@@ -206,7 +206,7 @@ export const hkicoPy3L1: PyStepsLesson = {
       },
       hint: {
         en: 'Press \'Run\' with 3 and read the error. input() gives text, and range needs whole numbers. range stops before its end: which end lets 1 be printed?',
-        th: 'กด \'รัน\' ด้วย 3 แล้วอ่านข้อผิดพลาด input() ให้ข้อความ แต่ range ต้องใช้จำนวนเต็ม และ range หยุดก่อนตัวเลขปลาย ต้องใช้ปลายเท่าไร 1 จึงจะได้พิมพ์ออกมา',
+        th: 'กด \'รัน\' ด้วย 3 แล้วอ่านข้อผิดพลาด input() ให้ข้อความ แต่ range ต้องใช้จำนวนเต็ม และ range หยุดก่อนตัวเลขปลาย ต้องใช้ค่าปลายเท่าไร เลข 1 จึงจะถูกพิมพ์ออกมา',
       },
       ask: {
         kind: 'code',

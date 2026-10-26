@@ -152,7 +152,7 @@ export const posnPy1L1: PyStepsLesson = {
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
-      source: { en: 'POSN camp 1 selection test 2568, question 36 (the first round of its loop written out, lines as printed; the last two prints are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 36 (เขียนรอบแรกของลูป (loop: ส่วนที่ทำซ้ำ) ออกมาทีละบรรทัด บรรทัดตามที่พิมพ์ในข้อสอบ ส่วน print สองบรรทัดสุดท้ายเราเพิ่มเอง)' },
+      source: { en: 'POSN camp 1 selection test 2568, question 36 (the first round of its loop written out, lines as printed; the last two prints are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 36 (เขียนรอบแรกของส่วนที่ทำซ้ำออกมาทีละบรรทัด บรรทัดตามที่พิมพ์ในข้อสอบ ส่วน print สองบรรทัดสุดท้ายเราเพิ่มเอง)' },
       prompt: {
         en: 'Work out what shows on the screen, and type only that. Don\'t copy the code.\nYou have a program from a real POSN paper! It has no input. print(a, b) shows a, then one space, then b.\nYou\'re done when the box has one line for each print. Example: print("hi", 5) shows hi 5.\nPress \'Check\'. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).\nYou\'ll learn: how boxes change, and how print(a, b), str( ) and * show values.',
         th: 'คิดว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น ไม่ต้องลอกโค้ด\nในหน้านี้มีโจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล print(a, b) จะแสดง a เว้น 1 ช่อง แล้วตามด้วย b\nเสร็จเมื่อในช่องมี 1 บรรทัดต่อ print 1 ครั้ง ตัวอย่าง: print("hi", 5) จอขึ้น hi 5\nกด \'ตรวจคำตอบ\' ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)\nสิ่งที่จะได้เรียนรู้: ค่าในกล่องเปลี่ยนอย่างไร และ print(a, b), str( ) กับ * แสดงค่าอย่างไร',

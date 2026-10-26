@@ -20,7 +20,7 @@ export const posnPy3L5: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '8\n4', th: '8\n4' }, note: { en: 'print is after z = z - 4. Check what z holds the first time print runs.', th: 'print อยู่หลัง z = z - 4 ลองดูว่าตอน print ทำงานครั้งแรก z เก็บค่าอะไร' } },
-        { id: 'b', text: { en: '4\n0', th: '4\n0' }, note: { en: '8 → 4 → 0. When z is 0, z != 0 is False and the herd stops. print comes after the update, so 8 never shows.', th: '8 → 4 → 0 พอ z เป็น 0 จะได้ z != 0 เป็น False ฝูงจึงหยุด print อยู่หลังการอัปเดต (เปลี่ยนค่าให้ใหม่) 8 จึงไม่ขึ้นบนจอ' } },
+        { id: 'b', text: { en: '4\n0', th: '4\n0' }, note: { en: '8 → 4 → 0. When z is 0, z != 0 is False and the herd stops. print comes after the update, so 8 never shows.', th: '8 → 4 → 0 พอ z เป็น 0 จะได้ z != 0 เป็น False ฝูงจึงหยุด print อยู่หลังการอัปเดต (update: เปลี่ยนเป็นค่าใหม่) 8 จึงไม่ขึ้นบนจอ' } },
         { id: 'c', text: { en: '4\n0\n-4', th: '4\n0\n-4' }, note: { en: 'The question is checked again after every round. Check z != 0 before you add a third round.', th: 'Python ตรวจคำถามอีกครั้งหลังทุกรอบ ลองตรวจ z != 0 ก่อนจะนับรอบที่สาม' } },
         { id: 'd', text: { en: 'It never stops', th: 'ไม่มีวันหยุด' }, note: { en: 'Write z after each round: does one of them make z != 0 False? (Step 4 shows a counter that skips its stop value.)', th: 'ลองเขียนค่า z หลังแต่ละรอบ: มีค่าไหนที่ทำให้ z != 0 เป็น False ไหม (ขั้นที่ 4 จะได้เห็นตัวนับที่กระโดดข้ามค่าที่ต้องหยุด)' } },
       ] },
@@ -116,8 +116,8 @@ export const posnPy3L5: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Fix this program so Nana can log each round. The program in the editor has one bug.\nRead: n, the zebras still on the bank.\nWork out: each round, print n, then 2 zebras cross.\nPrint: when no zebras are left, print done.\nExample: we enter 7, so the screen should show 7, 5, 3, 1, then done.\nPress \'Run\' first and watch what happens, then fix the bug.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find a bug by watching what the program really does.',
-        th: 'แก้โปรแกรมนี้ให้นานาจดบันทึกทุกรอบได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโค้ด) 1 ที่\nรับค่า: n คือจำนวนม้าลายที่ยังอยู่บนฝั่ง\nคำนวณ: แต่ละรอบให้จอขึ้น n แล้วม้าลายข้ามไป 2 ตัว\nแสดงผล: เมื่อไม่เหลือม้าลายแล้ว ให้จอขึ้น done\nตัวอย่าง: เราป้อน 7 จอจึงควรขึ้น 7, 5, 3, 1 แล้วตามด้วย done\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊ก\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หาบั๊กจากการดูว่าโปรแกรมทำอะไรจริง',
+        en: 'Fix this program so Nana can log each round. The program in the editor has one bug.\nRead: n, the zebras still on the bank.\nEach round: print n, then 2 zebras cross.\nAt the end: when no zebras are left, print done.\nExample: we enter 7, so the screen should show 7, 5, 3, 1, then done.\nPress \'Run\' first and watch what happens, then fix the bug.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find a bug by watching what the program really does.',
+        th: 'แก้โปรแกรมนี้ให้นานาจดบันทึกทุกรอบได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโปรแกรม) 1 ที่\nรับค่า: n คือจำนวนม้าลายที่ยังอยู่บนฝั่ง\nแต่ละรอบ: ให้จอขึ้น n แล้วม้าลายข้ามไป 2 ตัว\nตอนจบ: เมื่อไม่เหลือม้าลายแล้ว ให้จอขึ้น done\nตัวอย่าง: เราป้อน 7 จอจึงควรขึ้น 7, 5, 3, 1 แล้วตามด้วย done\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊ก\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หาบั๊กจากการดูว่าโปรแกรมทำอะไรจริง',
       },
       hint: {
         en: 'Steps of 2 from an odd number skip 0. Which question turns False for 0 and for -1?',

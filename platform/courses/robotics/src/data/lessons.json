@@ -169,7 +169,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "Read the text above, then answer. A routine turns the front lights green and prints Ready. The last line is light_off(). What can you still see? What changes? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: lights and the screen each keep their own state.",
+          "prompt": "Read the text above, then answer. A routine turns the front lights green and prints Ready. The last line is light_off(). What can you still see? What changes? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: what light_off() changes and what it leaves alone.",
           "answer": "The lights on the robot's body (chassis) turn off. The Ready message stays, because light_off only controls lights, not the screen."
         }
       },
@@ -755,7 +755,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "Read the text above, then answer. When the code checks A, nobody is pressing it. Someone presses A after the program ends. Does the saved answer change by itself? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: a saved reading does not change by itself.",
+          "prompt": "Read the text above, then answer. When the code checks A, nobody is pressing it. Someone presses A after the program ends. Does the saved answer change by itself? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: when a program notices a button press.",
           "answer": "No. The saved answer is about the earlier check. The program must read the button again to notice the later press."
         }
       },
@@ -1245,7 +1245,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "Read the text above, then answer. color is None. Should the program guess red, or ask for another card? Then say what information is missing. Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: to treat a missing reading as missing, not as a guess.",
+          "prompt": "Read the text above, then answer. color is None. Should the program guess red, or ask for another card? Then say what information is missing. Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: what a program should do when the camera finds no color.",
           "answer": "Ask for another card or another try. No color was found, so guessing red would make up information."
         }
       },
@@ -1726,7 +1726,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "Read the text above, then answer. A program only calls clear(). Does that make sure the motors stopped? Which output does clear control? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: that each output needs its own stop or off step.",
+          "prompt": "Read the text above, then answer. A program only calls clear(). Does that make sure the motors stopped? Which output does clear control? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: which output each ending instruction controls.",
           "answer": "No. clear empties the screen. stop_moving controls the motors. Each output needs its own instruction."
         }
       },

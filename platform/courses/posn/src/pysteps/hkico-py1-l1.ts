@@ -249,7 +249,7 @@ export const hkicoPy1L1: PyStepsLesson = {
             text: { en: '(6.0, 16.0)', th: '(6.0, 16.0)' },
             note: {
               en: 'A float in a sum or as a power makes the result a float, and Python prints 6.0, not 6.00: the zeros typed in 4.00 are not kept.',
-              th: 'ถ้ามีทศนิยมอยู่ในการบวกหรือการยกกำลัง ผลจะเป็นทศนิยม และ Python พิมพ์ 6.0 ไม่ใช่ 6.00 เลขศูนย์ที่พิมพ์ใน 4.00 Python ไม่ได้เก็บไว้',
+              th: 'ถ้ามีทศนิยมอยู่ในการบวกหรือการยกกำลัง ผลจะเป็นทศนิยม และ Python พิมพ์ 6.0 ไม่ใช่ 6.00 เลขศูนย์ที่เขียนไว้ในโค้ด 4.00 Python ไม่ได้เก็บไว้',
             },
           },
           {

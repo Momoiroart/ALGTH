@@ -82,7 +82,7 @@ describe('the card’s markup, in English and Thai', () => {
   const lesson = byId('find-the-platform');
   it('the goal, the note that the code stays, and the hint closed behind a button', () => {
     expect(card(lesson, 'en')).toBe('<section class="luau-adapt" aria-labelledby="adapt-find-the-platform"><h2 id="adapt-find-the-platform">Try a change</h2>'
-      + '<p>Now change it: make the same Platform INVISIBLE instead (Transparency = 1). Press &#x27;Run code&#x27;. You&#x27;re done when this card shows ✓ Done. You&#x27;ll learn: one number decides if a part shows or hides.</p>'
+      + '<p>Now change it: make the same Platform INVISIBLE instead (Transparency = 1). Press Run. You&#x27;re done when this card shows ✓ Done. You&#x27;ll learn: one number decides if a part shows or hides.</p>'
       + '<p class="luau-adapt-keep">Start from the code in the editor and change it to reach the goal. The lesson stays finished, whatever you try.</p>'
       + '<button type="button" aria-expanded="false" aria-controls="adapt-hint-find-the-platform">Show the hint</button>'
       + '<p id="adapt-hint-find-the-platform" hidden="">Keep the path the same. Change the number you assign from 0 to 1.</p></section>');
@@ -99,7 +99,7 @@ describe('the card’s markup, in English and Thai', () => {
   });
   it('Thai: heading, goal, note and the hint button', () => {
     const html = card(lesson, 'th');
-    expect(html).toContain('<h2 id="adapt-find-the-platform">ลองเปลี่ยนโค้ดดู</h2><p>ลองเปลี่ยนดู: ทำให้ Platform ตัวเดิม “มองไม่เห็น” แทน (Transparency = 1) กด &#x27;รันโค้ด&#x27; เสร็จเมื่อการ์ดนี้ขึ้น ✓ เสร็จแล้ว สิ่งที่จะได้เรียนรู้: ตัวเลขตัวเดียวกำหนดว่าชิ้นส่วนจะเห็นหรือหายไป</p>');
+    expect(html).toContain('<h2 id="adapt-find-the-platform">ลองเปลี่ยนโค้ดดู</h2><p>ลองเปลี่ยนดู: ทำให้ Platform ตัวเดิม “มองไม่เห็น” แทน (Transparency = 1) กด &#x27;รัน&#x27; เสร็จเมื่อการ์ดนี้ขึ้น ✓ เสร็จแล้ว สิ่งที่จะได้เรียนรู้: ตัวเลขตัวเดียวกำหนดว่าชิ้นส่วนจะเห็นหรือหายไป</p>');
     expect(html).toContain('<p class="luau-adapt-keep">เริ่มจากโค้ดในตัวแก้ไข แล้วลองแก้ให้ได้ตามเป้าหมาย บทเรียนนี้ยังผ่านอยู่เหมือนเดิม ไม่ว่าจะลองแก้อย่างไร</p>');
     // build-the-route's challenge needs three changed lines, so the note never says "one thing" (หนึ่งจุด).
     expect([t.adaptKeep, th.adaptKeep].join(' ')).not.toMatch(/one thing|หนึ่งจุด/);

@@ -12,6 +12,7 @@ import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { posnPy1L1 } from './pysteps/posn-py1-l1.ts';
 import { posnPy1L3 } from './pysteps/posn-py1-l3.ts';
+import { posnPy1L5 } from './pysteps/posn-py1-l5.ts';
 import { hkicoPy1L1 } from './pysteps/hkico-py1-l1.ts';
 import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
 
@@ -193,9 +194,18 @@ describe('the clarity pass', () => {
     expect(code('ส่วน 3 > 2 == True ก็แปลว่า 3 > 2 and 2 == True เช่นกัน')).toEqual(['3 > 2 == True', '3 > 2 and 2 == True']);
     // Task clarity (Owner Q-3, 26 Oct): every exam stem kept above its Thai line reads as prose.
     for (const stem of ['What is the expected output?', 'What is the 5th expected output?', 'What is the Output of the following code?', 'What is the output?',
-      'What is the output of the program?', 'Which of the following is the possible output of the program below?', 'Which of the following will be printed after the execution of the script?'])
+      'What is the output of the program?', 'Which of the following is the possible output of the program below?', 'Which of the following will be printed after the execution of the script?',
+      'What is the output of the following nested loop', 'What is the output of the following function call', 'What is the output of the following variable assignment'])
       expect(thaiPieces(`${stem}\nผลลัพธ์ที่ได้คืออะไร`)[0]).toEqual({ text: stem, code: false });
+    expect(code('What is the output of the add() function call\nเรียก')).toEqual(['add()']);
+    expect(code('What is the output of the following displayPerson() function call\nเรียก')).toEqual(['displayPerson()']);
     expect(code('Which of the following is the value of variable ‘result’ in the program below?')).toEqual(['result']);
+  });
+  it('Relief 27 Oct: a value tile with a Thai gloss stays in the code font like the others (posn-py1-l5 q32)', () => {
+    const q32 = posnPy1L5.steps.find(step => step.id === 'q32')!;
+    const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...posnPy1L5, steps: [q32, ...posnPy1L5.steps.filter(step => step !== q32)] }, locale: 'th' }));
+    for (const tile of ['3 (คี่ บวก)', '0', '-4 (คู่ ลบ)', '4 (คู่ บวก)']) expect(page).toContain(`<code translate="no" lang="en" dir="ltr">${tile}</code>`);
+    expect(page).not.toContain('py-option-plain');
   });
   it('a pick-the-program step highlights only the lines that differ', () => {
     expect([...differingLines(['n = 1\ns = s + k\nprint(s)', 'n = 1\ns = k\nprint(s)'])]).toEqual([1]);

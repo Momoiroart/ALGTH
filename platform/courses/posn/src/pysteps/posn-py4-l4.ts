@@ -73,7 +73,7 @@ export const posnPy4L4: PyStepsLesson = {
         math: [{ en: 'round 1: y = 0 + 1 = ?, then x = 1 + y = ?', th: 'รอบที่ 1: y = 0 + 1 = ? แล้ว x = 1 + y = ?' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'In each round, x is updated with the new y.', th: 'ในแต่ละรอบ x อัปเดต (update: เปลี่ยนเป็นค่าใหม่) โดยใช้ค่า y ใหม่' }, note: { en: 'y changes on the line above, so x = x + y uses the new y.', th: 'y เปลี่ยนที่บรรทัดก่อนหน้า x = x + y จึงใช้ y ใหม่' } },
+        { id: 'a', text: { en: 'In each round, x is updated with the new y.', th: 'ในแต่ละรอบ x ได้ค่าใหม่ โดยใช้ค่า y ใหม่' }, note: { en: 'y changes on the line above, so x = x + y uses the new y.', th: 'y เปลี่ยนที่บรรทัดก่อนหน้า x = x + y จึงใช้ y ใหม่' } },
         { id: 'b', text: { en: 'Swapping the two lines inside the loop prints the same.', th: 'สลับสองบรรทัดในลูปแล้ว จอขึ้นค่าเดิม' }, note: { en: 'Then x uses the old y, so the result is different.', th: 'ถ้าสลับ x จะใช้ y เดิม ผลจึงไม่เท่ากัน' } },
         { id: 'c', text: { en: 'The loop runs 4 rounds.', th: 'ลูปนี้ทำงาน 4 รอบ' }, note: { en: 'x is 1, then 2, then 5: 5 <= 4 is False after 2 rounds.', th: 'x เป็น 1 แล้ว 2 แล้ว 5 หลัง 2 รอบ 5 <= 4 เป็น False' } },
         { id: 'd', text: { en: 'After round 1, x is 2 and y is 1.', th: 'หลังรอบที่ 1 x เป็น 2 และ y เป็น 1' }, note: { en: 'y = 0 + 1 = 1, then x = 1 + 1 = 2.', th: 'y = 0 + 1 = 1 แล้ว x = 1 + 1 = 2' } },

@@ -48,7 +48,7 @@ export const posnPy4L2: PyStepsLesson = {
       id: 'bracket', phase: 'practise', program: 'bracket', points: 2,
       prompt: {
         en: 'Work out what shows on the screen.\nThere is no bracket in the update line.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: why brackets matter in an update line.',
-        th: 'ลองคิดว่าจอจะขึ้นอะไร\nบรรทัดอัปเดต (update: บรรทัดที่เปลี่ยนค่าในกล่อง) ไม่มีวงเล็บ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ทำไมวงเล็บในบรรทัดอัปเดตจึงสำคัญ',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nบรรทัดที่อัปเดต (update: เปลี่ยนเป็นค่าใหม่) ค่าในกล่องไม่มีวงเล็บ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ทำไมวงเล็บในบรรทัดอัปเดตจึงสำคัญ',
       },
       hint: {
         en: 'In every round, do the * first, then the + 1.',

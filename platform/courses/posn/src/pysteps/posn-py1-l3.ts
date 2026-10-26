@@ -87,10 +87,10 @@ export const posnPy1L3: PyStepsLesson = {
     },
     {
       id: 'brackets', phase: 'practise', points: 3, intro: 'AT-6',
-      source: { en: 'POSN camp 1 selection test 2569, question 47 (its bracket lines as printed, without the loop; the numbers 5 and 3 are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัดที่มีวงเล็บตามที่พิมพ์ในข้อสอบ ไม่มีลูป (loop: ส่วนที่ทำซ้ำ) ส่วนเลข 5 กับ 3 เราตั้งเอง)' },
+      source: { en: 'POSN camp 1 selection test 2569, question 47 (its bracket lines as printed, without the loop; the numbers 5 and 3 are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัดที่มีวงเล็บตามที่พิมพ์ในข้อสอบ ไม่มีส่วนที่ทำซ้ำ ส่วนเลข 5 กับ 3 เราตั้งเอง)' },
       prompt: {
-        en: 'Pick the program that reaches the goal.\nYou have 4 programs (A to D). In each one, ans starts at 5 and i is 3. Compare the line that changes ans.\nGoal: ans must become ans × (2 × i + 1), so the screen shows 5 × 7 = 35. Only one program does that.\nYou\'re done when you have picked 1 program.\nPress \'Check\'.\nYou\'ll learn: how to write a sum so Python works it out in the order you mean.',
-        th: 'เลือกโปรแกรมที่ทำได้ตามเป้าหมาย\nในหน้านี้มี 4 โปรแกรม (ก ถึง ง) ทุกโปรแกรม ans เริ่มที่ 5 และ i เป็น 3 ให้เทียบบรรทัดที่เปลี่ยนค่า ans\nเป้าหมาย: ans ต้องกลายเป็น ans × (2 × i + 1) จอจึงขึ้น 5 × 7 = 35 มีโปรแกรมเดียวที่ทำได้\nเสร็จเมื่อเลือกได้ 1 โปรแกรม\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: เขียนการคำนวณให้ Python คิดตามลำดับที่เราต้องการ',
+        en: 'Pick the program that reaches the goal.\nYou have 4 programs (A to D). Each one sets ans and i, then changes ans. Look at every line, not only the one that changes ans.\nGoal: ans starts at 5 and i is 3. ans must become ans × (2 × i + 1), so the screen shows 5 × 7 = 35. Only one program does that.\nYou\'re done when you have picked 1 program.\nPress \'Check\'.\nYou\'ll learn: how to write a sum so Python works it out in the order you mean.',
+        th: 'เลือกโปรแกรมที่ทำได้ตามเป้าหมาย\nในหน้านี้มี 4 โปรแกรม (ก ถึง ง) แต่ละโปรแกรมตั้งค่า ans กับ i แล้วเปลี่ยนค่า ans ดูให้ครบทุกบรรทัด\nเป้าหมาย: ans เริ่มที่ 5 และ i เป็น 3 แล้ว ans ต้องกลายเป็น ans × (2 × i + 1) จอจึงขึ้น 5 × 7 = 35 มีโปรแกรมเดียวที่ทำได้\nเสร็จเมื่อเลือกได้ 1 โปรแกรม\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: เขียนการคำนวณให้ Python คิดตามลำดับที่เราต้องการ',
       },
       hint: {
         en: 'Without brackets, * goes before +. So only brackets keep 2*i+1 together as one number.',
@@ -108,7 +108,7 @@ export const posnPy1L3: PyStepsLesson = {
     },
     {
       id: 'fix', phase: 'fix', points: 5,
-      source: { en: 'POSN camp 1 selection test 2569, question 47 (the line ans = ans * 2*i+1 as printed, without the loop; the numbers are read with input()).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัด ans = ans * 2*i+1 ตามที่พิมพ์ในข้อสอบ ไม่มีลูป และรับเลขด้วย input())' },
+      source: { en: 'POSN camp 1 selection test 2569, question 47 (the line ans = ans * 2*i+1 as printed, without the loop; the numbers are read with input()).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47 (บรรทัด ans = ans * 2*i+1 ตามที่พิมพ์ในข้อสอบ ไม่มีส่วนที่ทำซ้ำ และรับเลขด้วย input())' },
       prompt: {
         en: 'Fix the bug in Wun\'s program.\nYou have Wun\'s program. It reads 2 whole numbers: first ans, then i. It should show ans × (2 × i + 1).\nYou\'re done when we enter 5, then 3, and the screen shows 35 (2 × 3 + 1 = 7 and 5 × 7 = 35).\nPress \'Run\' to see what it shows now. When it works, press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to make Python work out a sum in the order you mean.',
         th: 'แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ในโปรแกรมของวุ้น\nในหน้านี้มีโปรแกรมของวุ้น รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือ ans ตัวที่สองคือ i แล้วควรแสดง ans × (2 × i + 1)\nเสร็จเมื่อเราป้อน 5 แล้วตามด้วย 3 แล้วจอขึ้น 35 (2 × 3 + 1 = 7 และ 5 × 7 = 35)\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้จอขึ้นอะไร พอแก้เสร็จแล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ทำให้ Python คิดการคำนวณตามลำดับที่เราต้องการ',

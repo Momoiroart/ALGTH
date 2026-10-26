@@ -34,7 +34,7 @@ export const posnPy3L1: PyStepsLesson = {
       hint: {
         en: 'Count how many times the arrow lands on print("cross"), and how many times it lands on the while line.',
         th: 'นับว่าลูกศรไปที่ print("cross") กี่ครั้ง และไปที่บรรทัด while กี่ครั้ง',
-        math: [{ en: 'start → check → body → update → check again …', th: 'ค่าเริ่มต้น → ตรวจ → ทำส่วนในลูป → อัปเดต (เปลี่ยนค่าให้ใหม่) → ตรวจอีกครั้ง …' }],
+        math: [{ en: 'start → check → body → update → check again …', th: 'ค่าเริ่มต้น → ตรวจ → ทำส่วนในลูป → อัปเดต (update: เปลี่ยนเป็นค่าใหม่) → ตรวจอีกครั้ง …' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'The condition is checked before every round, and one last time when it is False.', th: 'Python ตรวจเงื่อนไขก่อนทุกรอบ และตรวจอีกครั้งสุดท้ายตอนเป็น False' }, note: { en: 'Yes: crossed is 0, 1, 2 (True) and then 3 (False), so it is checked 4 times and the body runs 3 times.', th: 'ใช่ crossed เป็น 0, 1, 2 (True) แล้วเป็น 3 (False) จึงตรวจ 4 ครั้ง และทำส่วนในลูป 3 ครั้ง' } },
@@ -119,7 +119,7 @@ export const posnPy3L1: PyStepsLesson = {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
         en: 'Fix this program so Nana can log the crossing. The program in the editor has more than one bug.\nRead: n, the zebras waiting (a whole number, at least 1).\nWork out: each zebra takes 3 minutes to cross.\nPrint one line: the number that crossed, then the total minutes.\nExample: we enter 4, so the screen should show 4 12.\nPress \'Run\' to see what happens now, then fix the bugs.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in a while loop.',
-        th: 'แก้โปรแกรมนี้ให้นานาจดบันทึกการข้ามแม่น้ำได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโค้ด) มากกว่า 1 ที่\nรับค่า: n คือจำนวนม้าลายที่รออยู่ (เลขจำนวนเต็ม อย่างน้อย 1)\nคำนวณ: ม้าลายแต่ละตัวใช้เวลาข้าม 3 นาที\nแสดงผล: ให้จอขึ้น 1 บรรทัด คือจำนวนที่ข้ามไปแล้ว ตามด้วยเวลารวมเป็นนาที\nตัวอย่าง: เราป้อน 4 จอจึงควรขึ้น 4 12\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หาและแก้บั๊กในลูป while',
+        th: 'แก้โปรแกรมนี้ให้นานาจดบันทึกการข้ามแม่น้ำได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโปรแกรม) มากกว่า 1 ที่\nรับค่า: n คือจำนวนม้าลายที่รออยู่ (เลขจำนวนเต็ม อย่างน้อย 1)\nคำนวณ: ม้าลายแต่ละตัวใช้เวลาข้าม 3 นาที\nแสดงผล: ให้จอขึ้น 1 บรรทัด คือจำนวนที่ข้ามไปแล้ว ตามด้วยเวลารวมเป็นนาที\nตัวอย่าง: เราป้อน 4 จอจึงควรขึ้น 4 12\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หาและแก้บั๊กในลูป while',
       },
       hint: {
         en: 'Read the error first: which line stops? After each fix, press \'Run\' again. If the program then never finishes, look at which lines really belong to the loop.',

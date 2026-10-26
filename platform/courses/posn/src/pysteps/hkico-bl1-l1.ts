@@ -287,7 +287,7 @@ export const hkicoBl1L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Fix the blocks. The keeper\'s score s gets 5 bonus points: read s (a whole number) and print the new score.\nYou have 4 blocks: they read s, set bonus to 5, use a \'change … by\' block, and print s.\nYou\'re done when the example works: we enter 10, so the screen should show 15.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use \'change … by\' to update a score.',
-        th: 'แก้บล็อกให้ถูก คะแนน s ของผู้ดูแลได้โบนัสเพิ่ม 5 คะแนน รับค่า s (ให้คนพิมพ์จำนวนเต็มเข้ามา) แล้วพิมพ์คะแนนใหม่\nบนจอมีบล็อก 4 อัน: รับค่า s ตั้ง bonus เป็น 5 บล็อก \'change … by\' และพิมพ์ s\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 10 จอควรขึ้น 15\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ \'change … by\' เพิ่มคะแนน',
+        th: 'แก้บล็อกให้ถูก คะแนน s ของผู้ดูแลได้โบนัสเพิ่ม 5 คะแนน รับค่า s (ให้คนพิมพ์จำนวนเต็มเข้ามา) แล้วพิมพ์คะแนนใหม่\nบนจอมีบล็อก 4 อัน: บล็อกรับค่า s, บล็อกตั้ง bonus เป็น 5, บล็อก \'change … by\' และบล็อกพิมพ์ s\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 10 จอควรขึ้น 15\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ \'change … by\' เพิ่มคะแนน',
       },
       hint: {
         en: 'Press \'Run\' and enter 10. The screen shows 10. Which variable does \'change … by\' add to?',

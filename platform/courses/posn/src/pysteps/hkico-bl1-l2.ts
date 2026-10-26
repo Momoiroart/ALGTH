@@ -95,7 +95,7 @@ export const hkicoBl1L2: PyStepsLesson = {
           {
             id: 'b',
             text: { en: 'a ÷ b on its own would print 3.', th: 'ถ้าใช้ a ÷ b อย่างเดียวจะพิมพ์ 3' },
-            note: { en: '17 ÷ 5 is 3.4. Only round down makes it 3.', th: '17 ÷ 5 ได้ 3.4 ต้องปัดลงก่อนถึงจะได้ 3' },
+            note: { en: '17 ÷ 5 is 3.4. The round down block makes it 3.', th: '17 ÷ 5 ได้ 3.4 ต้องมีบล็อก round down (ปัดลง) ถึงจะได้ 3' },
           },
           {
             id: 'c',
@@ -175,7 +175,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       },
       hint: {
         en: '10 ÷ 4 is exactly half way. Which way does Blockly round a half?',
-        th: '10 ÷ 4 ได้ .5 พอดี Blockly ปัด .5 ขึ้นหรือลง',
+        th: '10 ÷ 4 ลงท้ายด้วย .5 พอดี (อยู่กึ่งกลางระหว่างสองจำนวน) Blockly ปัด .5 ขึ้นหรือลง',
       },
       ask: {
         kind: 'choice',

@@ -127,7 +127,7 @@ export const posnPy3L4: PyStepsLesson = {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
         en: 'Fix this program so Nana can count the oxpecker birds riding the zebras. The program in the editor has more than one bug.\nZebras numbered 1 to n cross the river.\nRead: n.\nWork out: an even-numbered zebra carries 2 birds, an odd one carries 1.\nPrint: the total number of birds, once.\nExample: we enter 3, so the screen should show 4, on one line.\nPress \'Run\' to see what happens now, then fix the bugs.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use if and else inside a loop.',
-        th: 'แก้โปรแกรมนี้ให้นานานับนกบนหลังม้าลายได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโค้ด) มากกว่า 1 ที่\nม้าลายหมายเลข 1 ถึง n ข้ามแม่น้ำ\nรับค่า: n\nคำนวณ: ม้าลายเลขคู่มีนก 2 ตัว เลขคี่มีนก 1 ตัว\nแสดงผล: ให้จอขึ้นจำนวนนกทั้งหมดครั้งเดียว\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 4 บรรทัดเดียว\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ if กับ else ในลูป',
+        th: 'แก้โปรแกรมนี้ให้นานานับนกบนหลังม้าลายได้ โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโปรแกรม) มากกว่า 1 ที่\nม้าลายหมายเลข 1 ถึง n ข้ามแม่น้ำ\nรับค่า: n\nคำนวณ: ม้าลายเลขคู่มีนก 2 ตัว เลขคี่มีนก 1 ตัว\nแสดงผล: ให้จอขึ้นจำนวนนกทั้งหมดครั้งเดียว\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 4 บรรทัดเดียว\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ if กับ else ในลูป',
       },
       hint: {
         en: 'Read the error line first: what must come under else:? Then ask how many times the total should show.',

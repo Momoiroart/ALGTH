@@ -133,7 +133,7 @@ export const hkicoPy2Final: PyStepsLesson = {
         options: [
           {
             id: 'a',
-            text: { en: 'No, the script doesn’t have errors', th: 'No, the script doesn’t have errors' },
+            text: { en: 'No, the script doesn’t have errors', th: 'No, the script doesn’t have errors (สคริปต์นี้ไม่มีข้อผิดพลาด)' },
             note: {
               en: 'Can you call update() on a tuple? Check what methods a tuple has.',
               th: 'ทูเพิลมีเมธอด update() ให้เรียกใช้ไหม ลองตรวจดูว่าทูเพิลมีเมธอดอะไรบ้าง',
