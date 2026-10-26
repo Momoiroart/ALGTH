@@ -99,6 +99,9 @@ export function attendanceSummary(rows: AttendanceRow[]) {
   const firstAbsence = classes.findIndex(row => !row.present);
   return { classes, attended: classes.filter(row => row.present).length, total: classes.length, streak: firstAbsence < 0 ? classes.length : firstAbsence };
 }
+/** The latest of some instants (any ISO form), or undefined when there are none. */
+export const latestOf = (values: (string | null | undefined)[]) =>
+  values.reduce<string | undefined>((latest, value) => value && (!latest || Date.parse(value) > Date.parse(latest)) ? value : latest, undefined);
 /** A read-only function this backend does not have yet (PostgREST's PGRST202, or Postgres's 42883): the part that uses it
  * is left out quietly instead of showing an error. */
 export const missingFunction = (error: { code?: string } | null | undefined) => error?.code === 'PGRST202' || error?.code === '42883';

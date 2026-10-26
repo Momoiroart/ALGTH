@@ -41,7 +41,7 @@ export function useReportFeedback(childId: string | undefined) {
 export function FamilyAttendance({ query, day }: { query: ReturnType<typeof useChildAttendance>; day: (value: string) => string }) {
   const t = useFamilyCopy(); const data = query.data;
   if (query.isSuccess && !data) return null;
-  return <section className="family-panel family-card family-attendance" id="family-attendance" aria-labelledby="family-attendance-title">
+  return <section className="family-panel family-card family-attendance" id="family-attendance" tabIndex={-1} aria-labelledby="family-attendance-title">
     <h2 id="family-attendance-title"><ClipboardCheck size={20} aria-hidden="true"/>{t.attendance}</h2>
     {query.isPending ? <p className="family-attend-key">{t.attendLoading}</p>
       : query.isError ? <div className="family-attend-error" role="alert"><p>{t.attendUnavailable}</p><button type="button" onClick={() => void query.refetch()}>{t.tryAgain}</button></div>

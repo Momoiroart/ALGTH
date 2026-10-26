@@ -16,7 +16,7 @@ import { useFamilyCopy } from './copy';
 import { FamilyAttendance, useChildAttendance, useReportFeedback } from './FamilyAttendance';
 import { FamilyCalendar } from './FamilyCalendar';
 import { FamilyTopics } from './FamilyTopics';
-import { bangkokDay, cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, countSince, daysLearned, daysUntil, groupMoments, nextOpenLesson, notesSeenKey, openLessonIds, readNotesSeen, unseenNoteIds, weekDays, weekStart, writeNotesSeen, type ChildStatus } from './familyModel';
+import { bangkokDay, cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, countSince, daysLearned, daysUntil, groupMoments, latestOf, nextOpenLesson, notesSeenKey, openLessonIds, readNotesSeen, unseenNoteIds, weekDays, weekStart, writeNotesSeen, type ChildStatus } from './familyModel';
 import './family.css';
 
 // The family page is read in a spare minute: who, how is it going, what's next, what did the teacher
@@ -144,10 +144,12 @@ const statusIcon: Record<ChildStatus, LucideIcon> = { active: Sparkles, starting
 const storage = () => window.localStorage;
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** Scroll to a section and let it glow briefly, so the parent sees where they landed. */
+/** Scroll to a section and let it glow briefly, so the parent sees where they landed; keyboard focus moves there too
+ * (each target section has tabIndex -1). */
 function goTo(id: string) {
   const target = document.getElementById(id); if (!target) return;
   target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
+  target.focus({ preventScroll: true });
   target.classList.remove('family-flash'); void target.offsetWidth; target.classList.add('family-flash');
 }
 
@@ -157,6 +159,8 @@ export function FamilyPage() {
   const child = children.data?.find(item => item.id === childId);
   const details = useChildDetails(childId); const data = details.data;
   const attendance = useChildAttendance(childId); const feedback = useReportFeedback(childId);
+  // The address's topic is opened once per page load, so switching child does not jump back to it.
+  const hashOpened = useRef(false);
   // Read the seen time once per child for the page's life, before this visit saves the new one, so neither a refetch
   // nor switching to a sibling and back clears "New".
   const seenKey = auth.session && childId ? notesSeenKey(auth.session.user.id, childId) : '';
@@ -219,19 +223,22 @@ export function FamilyPage() {
     // Card 3, the school report: four tiles answer "is everything fine?" at a glance; each one jumps to its section.
     const marked = attendance.data;
     const learnedDays = daysLearned(days);
+    const told = feedback.data ?? [];
+    // The teacher's word covers both shared notes and feedback after class.
+    const latestWord = latestOf([data.notes[0]?.created_at, ...told.map(item => item.starts_at)]);
     const glance = [
       !data.sessionsUnavailable && { id: 'family-next', label: t.tileNext, value: next ? dayShort(next.starts_at) : t.glanceNone, sub: next && t.inDays(daysUntil(next.starts_at)) },
       marked && { id: 'family-attendance', label: t.attendance, value: marked.total ? t.glanceAttendance(marked.attended, marked.total) : t.glanceNone, sub: marked.total ? t.glanceAttendanceSub(marked.total) : undefined },
-      marked?.streak ? { id: 'family-attendance', label: t.glanceStreak, value: t.classStreak(marked.streak) } : { id: 'family-week', label: t.glanceStreak, value: t.daysLearned(learnedDays) },
-      !data.notesUnavailable && { id: 'family-reports', label: t.teacherWord, value: unseen.size ? t.notesNewCount(unseen.size) : data.notes[0] ? t.glanceNotesLatest(dayShort(data.notes[0].created_at)) : t.glanceNone },
+      marked?.streak ? { id: 'family-attendance', label: t.glanceStreak, value: t.classStreak(marked.streak) } : { id: 'family-week', label: t.glanceDays, value: t.daysLearned(learnedDays) },
+      (!data.notesUnavailable || told.length > 0) && { id: 'family-reports', label: t.teacherWord, value: unseen.size ? t.notesNewCount(unseen.size) : latestWord ? t.glanceNotesLatest(dayShort(latestWord)) : t.glanceNone },
     ].filter(tile => !!tile);
     const topics = [
       { id: 'family-next', label: t.tileNext }, { id: 'family-reports', label: t.teacherWord },
       ...(attendance.data === null ? [] : [{ id: 'family-attendance', label: t.attendance }]),
       { id: 'family-week', label: t.weekTitle }, { id: 'family-calendar', label: t.topicCalendar }, { id: 'family-learning', label: t.topicLearning },
     ];
-    const told = feedback.data ?? [];
-    const feedbackItem = (item: (typeof told)[number]) => <li key={item.session_id}>
+    // A teacher and a TA can both write after one class, so the session alone is not a unique key.
+    const feedbackItem = (item: (typeof told)[number], index: number) => <li key={`${item.session_id}:${index}`}>
       <p className="family-note-meta"><time dateTime={item.starts_at}>{dayShort(item.starts_at)}</time><span>{className(item.class_id)}</span></p>
       <p>{item.parent_feedback}</p>
     </li>;
@@ -241,11 +248,11 @@ export function FamilyPage() {
       </button>)}</div>
       {/* A cancelled class before the next one is the one heads-up, said in words (the icon and tint are extra). */}
       {!data.sessionsUnavailable && data.cancelled && <p className="family-next-notice family-headsup" role="note"><CircleSlash size={18} aria-hidden="true"/><span><b>{t.cancelledOn(className(data.cancelled.class_id), dayShort(data.cancelled.starts_at), daysUntil(data.cancelled.starts_at))}</b>{next && ` ${t.nextBelow}`}</span></p>}
-      <FamilyTopics topics={topics} label={t.topicsLabel} goTo={goTo}/>
+      <FamilyTopics topics={topics} label={t.topicsLabel} goTo={goTo} hashOpened={hashOpened}/>
       {/* The four things a parent checks, each said once: when the next class is, what the teacher wrote, whether the
           child came to class and how the week went. A failed request says so; it never pretends there is nothing. */}
       <div className="family-cards">
-      <section className="family-panel family-card family-next-class" id="family-next" aria-labelledby="family-next-title">
+      <section className="family-panel family-card family-next-class" id="family-next" tabIndex={-1} aria-labelledby="family-next-title">
         <header><h2 id="family-next-title"><CalendarDays size={20} aria-hidden="true"/>{t.tileNext}</h2>
           <button type="button" className="family-card-link" onClick={() => goTo('family-calendar')}>{t.fullSchedule}<ArrowRight size={16} aria-hidden="true"/></button></header>
         {data.sessionsUnavailable ? <p role="status">{t.scheduleUnavailable}</p> : <>
@@ -262,9 +269,9 @@ export function FamilyPage() {
           </>}
         </>}
       </section>
-      <section className="family-panel family-card family-reports" id="family-reports" aria-labelledby="family-reports-title">
+      <section className="family-panel family-card family-reports" id="family-reports" tabIndex={-1} aria-labelledby="family-reports-title">
         <header><h2 id="family-reports-title"><MessageSquareText size={20} aria-hidden="true"/>{t.teacherWord}</h2>{unseen.size > 0 && <span className="family-count-pill">{t.notesNewCount(unseen.size)}</span>}</header>
-        {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? !told.length && <p>{t.noNotes}</p> : <>
+        {data.notesUnavailable ? <p role="status">{t.notesUnavailable}</p> : !data.notes.length ? !told.length && !feedback.isPending && <p>{t.noNotes}</p> : <>
           <ol className="family-notes">{data.notes.slice(0, 3).map(note)}</ol>
           {data.notes.length > 3 && <details><summary>{t.allNotes(data.notes.length)}</summary><ol className="family-notes">{data.notes.slice(3).map(note)}</ol></details>}
         </>}
@@ -275,7 +282,7 @@ export function FamilyPage() {
         </div>}
       </section>
       <FamilyAttendance query={attendance} day={dayShort}/>
-      <section className="family-panel family-card family-week" id="family-week" aria-labelledby="family-week-title"><h2 id="family-week-title"><CalendarCheck2 size={20} aria-hidden="true"/>{t.weekTitle}</h2>
+      <section className="family-panel family-card family-week" id="family-week" tabIndex={-1} aria-labelledby="family-week-title"><h2 id="family-week-title"><CalendarCheck2 size={20} aria-hidden="true"/>{t.weekTitle}</h2>
         <ol className="family-week-days" aria-label={t.weekDays}>{days.map(item => {
           const name = item.today ? `${weekday(item.key, 'long')}, ${t.today}` : weekday(item.key, 'long');
           return <li key={item.key} data-learned={item.learned || undefined} data-today={item.today || undefined}>
@@ -295,13 +302,13 @@ export function FamilyPage() {
         <FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch} defaultView="week" studentId={childId}/>
       </div>
       {/* Learning: where each course stands, the child's world, badges and recent activity. */}
-      <section className="family-learning" id="family-learning" aria-labelledby="family-learning-title"><h2 id="family-learning-title" className="family-section-title">{t.topicLearning}</h2>
+      <section className="family-learning" id="family-learning" tabIndex={-1} aria-labelledby="family-learning-title"><h2 id="family-learning-title" className="family-section-title">{t.topicLearning}</h2>
       <div className="family-more">
-      <section className="family-panel family-card family-courses" id="family-courses" aria-labelledby="family-courses-title"><h2 id="family-courses-title"><BookOpen size={20} aria-hidden="true"/>{t.courses}</h2>
+      <section className="family-panel family-card family-courses" id="family-courses" aria-labelledby="family-courses-title"><h3 id="family-courses-title"><BookOpen size={20} aria-hidden="true"/>{t.courses}</h3>
         {!courses.length ? elsewhere ? <><p>{t.elsewhereCourses}</p><AlgonovaLink label={t.elsewhereLink} newTab={t.newTab}/></> : <p>{t.noCourses}</p> : <div className="family-course-list">{courses.map(total => {
           const upNext = nextOpenLesson(total.courseId, data.lessons, data.open, completed);
           return <div className="family-course" key={total.courseId}>
-            <h3>{courseName(total.courseId)}</h3>
+            <h4>{courseName(total.courseId)}</h4>
             {!total.open ? <p>{t.noneOpen}</p> : <>
               <div className="family-bar" role="progressbar" aria-valuemin={0} aria-valuemax={total.open} aria-valuenow={total.completed} aria-valuetext={t.courseCount(total.completed, total.open)} aria-label={courseName(total.courseId)}><span style={{ width: `${total.completed / total.open * 100}%` }}/></div>
               <p>{t.courseCount(total.completed, total.open)}</p>
@@ -311,7 +318,7 @@ export function FamilyPage() {
         })}</div>}
       </section>
         {/* The same three places the child sees in My World, opened by the same XP total. */}
-        <section className="family-panel family-world" aria-labelledby="family-world-title"><h2 id="family-world-title"><Globe2 size={20} aria-hidden="true"/>{t.worldTitle(child?.display_name ?? '')}</h2>
+        <section className="family-panel family-world" aria-labelledby="family-world-title"><h3 id="family-world-title"><Globe2 size={20} aria-hidden="true"/>{t.worldTitle(child?.display_name ?? '')}</h3>
           <p className="family-world-sub">{[child?.world_name, t.worldXp(data.xp)].filter(Boolean).join(' · ')}</p>
           <ol className="family-world-places">{worldPlaces(data.xp).map(place => {
             const Icon = placeIcon[place.id];
@@ -323,10 +330,10 @@ export function FamilyPage() {
             </li>;
           })}</ol>
         </section>
-        <section className="family-panel" aria-labelledby="family-badges-title"><h2 id="family-badges-title"><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>
+        <section className="family-panel" aria-labelledby="family-badges-title"><h3 id="family-badges-title"><Trophy size={20} aria-hidden="true"/>{t.achievements}</h3>
           {!data.awards.length ? <p>{t.noAchievements}</p> : <ul className="family-badges">{data.awards.map(item => <li key={item.achievement_id}><Trophy size={16} aria-hidden="true"/>{label((item.achievements as unknown as { name: Label })?.name, auth.locale, item.achievement_id)}<small>{date(item.awarded_at)}</small></li>)}</ul>}
         </section>
-        <section className="family-panel family-timeline" id="family-moments" aria-labelledby="family-moments-title"><h2 id="family-moments-title"><Code2 size={20} aria-hidden="true"/>{t.moments}</h2>
+        <section className="family-panel family-timeline" id="family-moments" aria-labelledby="family-moments-title"><h3 id="family-moments-title"><Code2 size={20} aria-hidden="true"/>{t.moments}</h3>
           {!moments.length ? <p>{t.noMoments}</p> : <>
             <ol>{moments.slice(0, 5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol>
             {moments.length > 5 && <details><summary>{t.allMoments(moments.length)}</summary><ol>{moments.slice(5).map(group => <Moment key={group.event.id} event={group.event} count={group.count} lessons={data.lessons} date={date}/>)}</ol></details>}

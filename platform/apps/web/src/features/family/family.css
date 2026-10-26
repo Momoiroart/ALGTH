@@ -31,9 +31,9 @@
 /* 3. Details. */
 .family-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .family-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:20px 22px}
-.family-panel h2{display:flex;gap:10px;align-items:center;font-size:19px;margin:0 0 14px}
-.family-panel h2 svg{color:var(--color-primary)}
-.family-panel h3{font-size:16px;margin:0 0 6px}
+.family-panel h2,.family-learning .family-panel>h3{display:flex;gap:10px;align-items:center;font-size:19px;margin:0 0 14px}
+.family-panel h2 svg,.family-learning .family-panel>h3 svg{color:var(--color-primary)}
+.family-panel h3,.family-panel h4{font-size:16px;margin:0 0 6px}
 .family-panel ul,.family-panel ol{list-style:none;margin:0;padding:0}
 .family-panel details summary{cursor:pointer;font-weight:700;color:var(--color-primary);align-content:center}
 .family-course+.family-course{border-top:1px solid var(--color-border);margin-top:12px;padding-top:12px}

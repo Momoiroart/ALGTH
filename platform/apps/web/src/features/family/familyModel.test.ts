@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { familyEn } from '../../i18n/family.en';
 import { familyTh } from '../../i18n/family.th';
 import { childSessions } from './FamilyPage';
-import { attendanceSummary, bangkokDay, cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, countSince, daysLearned, daysUntil, gridRange, groupMoments, inviteFailure, isStaffAccount, missingFunction, monthGrid, nextOpenLesson, notesSeenKey, readNotesSeen, unseenNoteIds, weekDays, weekStart, writeNotesSeen } from './familyModel';
+import { topicFromHash } from './FamilyTopics';
+import { attendanceSummary, bangkokDay, cancelNotice, childCourseTotals, childLearnsElsewhere, childStatus, completedThisWeek, countSince, daysLearned, daysUntil, gridRange, groupMoments, inviteFailure, isStaffAccount, latestOf, missingFunction, monthGrid, nextOpenLesson, notesSeenKey, readNotesSeen, unseenNoteIds, weekDays, weekStart, writeNotesSeen } from './familyModel';
 
 const now = Date.parse('2026-09-27T12:00:00Z');
 const classCourses = [{ class_id: 'class-a', course_id: 'luau' }, { class_id: 'class-b', course_id: 'robotics' }];
@@ -305,6 +306,21 @@ describe('attendance (card 3)', () => {
   it('says the attendance lines in plain words in both languages', () => {
     expect([familyEn.attendedOf(11, 12), familyEn.classStreak(1), familyEn.classStreak(4)]).toEqual(['Attended 11 of the last 12 classes', '1 class in a row', '4 classes in a row']);
     expect([familyTh.attendedOf(11, 12), familyTh.classStreak(4)]).toEqual(['มาเรียน 11 จาก 12 ครั้งล่าสุด', 'มาเรียนติดต่อกัน 4 ครั้ง']);
+  });
+  it('says one marked class in the singular (review C3-6)', () => {
+    expect([familyEn.attendedOf(1, 1), familyEn.attendedOf(0, 1), familyEn.glanceAttendanceSub(1), familyEn.glanceAttendanceSub(12)])
+      .toEqual(['Came to the last class', 'Missed the last class', 'last class', 'last 12 classes']);
+  });
+  it('labels the learning-days tile apart from the class streak, in plain Thai (C3-8, N3)', () => {
+    expect([familyEn.glanceStreak, familyEn.glanceDays]).toEqual(['Streak', 'Learning days']);
+    expect([familyTh.glanceStreak, familyTh.glanceDays, familyTh.attendAbsent]).toEqual(['มาเรียนต่อเนื่อง', 'วันที่เรียน', 'ขาดเรียน']);
+  });
+  it('picks the latest of the notes and the feedback for the teacher tile (C3-7)', () => {
+    expect(latestOf([undefined, null])).toBeUndefined();
+    expect(latestOf(['2026-10-20T03:00:00+00:00', undefined, '2026-10-24T10:00:00+07:00', '2026-10-22T03:00:00Z'])).toBe('2026-10-24T10:00:00+07:00');
+  });
+  it('reads a broken address topic as no topic instead of throwing (C3-3)', () => {
+    expect([topicFromHash('#family-reports'), topicFromHash('#%E0'), topicFromHash('')]).toEqual(['family-reports', '', '']);
   });
   it('never reads a staff comment, the teaching log note or a cancel reason in the family sources', () => {
     for (const file of ['./FamilyPage.tsx', './FamilyAttendance.tsx', './FamilyTopics.tsx']) {
