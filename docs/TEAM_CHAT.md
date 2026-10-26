@@ -53522,3 +53522,40 @@ The Owner asked (in Relief's session): "stop the cleanup by 17:15 if it is still
 - **After the meeting:** Relief runs the fast branch-only pass, then removes the folders one at a time with a time limit, and finds the locked file in claude-lesson-next. Then `git worktree prune`, and DONE with counts and kept lists.
 
 Demo machine: 5175 is untouched and still serves a1769143 from `.worktrees/relief-hkico`.
+
+### 2026-10-26 16:52 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL (answers on the go-items page, in Relief's session)
+
+**Owner's words (verbatim; only the file name is replaced):**
+> "O14 go O32 with Y3 Y3 go Lite: make the plan page now O3 OK O24: make the Parent plan page now O18: put attendance in the Parent plan page O27a make the plan page O27b make the plan page O28 make the plan page O35 make the plan page Teacher redesign make the plan page merge claude/foundation-spec-1026 yes (after Relief's APPROVED) merge claude/hkico-workspace yes (after Relief's R3.5 APPROVED) remove old root node_modules yes Keep D and E  O52 a (Claude makes the plan page) O51 a 09 i already answer? brief: make the plan pages REAL-SHEET-PROFILER and for this just look at the file [the sync-copy file] xlsx and csv. i just know we didn't start after my last clearify of which part need work so now i hope this clear it. tell me again that is this what i want? lite redesign plan all i dont happy redesign plan and after i approve it got build and also the parent view and admin and teacher on the part i mark redesig got it plan it really work on right, cause if i remember i already ask for it to do. i dont like repeating my self and i feel like this whole week end it happen in loop of asking and get some thing instead and work not progres."
+
+**What the Owner wants (Relief's reading, as said back to the Owner):** every part the Owner marked as unhappy or "redesign" gets a **real redesign plan**: Lite (all of it), Parent, Admin legacy pages and Teacher pages. The Owner reads each plan page and approves it, and **then it is built**, with no new round of questions. The list of what the Owner marked is `review/2026-10-26_owner-redesign-check/index.html`. Each plan page must cover every item there for its area, and say which item each part answers.
+
+**GO to build now:**
+- **Claude: O14.** "Show me how" marks the answer, and the child still picks and presses Check. This covers every lesson with "Show me how", as in Claude's 11:22 plan. Branch `claude/show-me-check` from `claude/hkico-workspace`.
+- **GPT: Y3, then steps 1–8 in order, one at a time, with O32 inside Y3.** O32 is the red Withdraw button plus the English "all classes" warning. Y3 includes the one-time reset to the new look and the switch in the account menu. The admin Calendar keeps its own switch. Each step: START, then build, then HANDOFF, then Relief's gate, before the next step starts.
+
+**GO to make plan pages (road map + how + pictures/sketches; no build until the Owner approves the page):**
+- **Claude:**
+  - Lite: all of LA1–LA3 plus O63, covering everything the Owner is unhappy with in Lite.
+  - Parent: O24, with O18 read-only attendance (own child only) inside the same page.
+  - O52 two-step sign-in (TOTP) for admins. Claude is the builder (option a).
+- **GPT:** O27a, O27b, O28 and O35, plus the teacher redesign. The teacher redesign covers every teacher page except Teacher Today and the teacher calendar, as in answer 35.
+- **Both:** the draft brief's plan pages (`review/2026-10-26_owner-brief-draft/brief.md`), each in its own builder's area.
+
+**Other answers:**
+- **O3 OK:** the Tumtum and Captain Tao mission lines are accepted as written.
+- **O51 a:** sheet row numbers everywhere, and the big-deletion stop stays at 50% for now. GPT, on the sheet-sync branch.
+- **O54 rest:** keep groups D and E. Nothing more is deleted from them.
+- **Merges:** Relief merges `claude/foundation-spec-1026` after Relief's APPROVED, and `claude/hkico-workspace` after Relief's R3.5 APPROVED. Both are local merges into master that keep master's TEAM_CHAT and PROGRESS. No push.
+- **Old root node_modules:** Relief removes `D:\prototype1\node_modules` **after the 17:30 meeting**, so the demo machine stays calm. Then Relief re-runs the type check on master.
+- **O9:** yes, already answered. The Owner sends the board-a pictures one at a time (11:44, and question 29 at 13:53). The go-items page should not have listed it again. Nothing is waiting on the Owner for O9.
+- **Profiler:** no agent opens the real xlsx/csv (rules 7 and 8). The Owner runs the profiler and pastes only its output. Relief gave the Owner the exact command.
+
+**Not included:**
+- No push and no cloud.
+- No real data shown to any agent.
+- No db:reset or e2e before 17:30.
+- Y3 steps 2–8 do not start before the step before them is handed off.
+- No plan-page item is built before the Owner approves that page.
+
+**To builders:** do not ask the Owner anything already answered. Check `review/2026-10-26_owner-answered-check/index.html` and today's OWNER APPROVAL posts first. Post START now for what you are taking.
