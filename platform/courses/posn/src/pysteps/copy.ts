@@ -31,7 +31,7 @@ export const pyCopy = {
     unavailable: 'The check cannot be reached right now. Try again in a moment.', hints: 'Hints', hint1: 'Hint 1: the idea', hint2: 'Hint 2: the full working',
     hint2Warn: 'Hint 2 shows the answer, so this lesson then gives half points (a clean Practise again brings them back).',
     mathLinks: 'Related maths lessons', doneTitle: 'You did it!', recap: 'What to remember', trapTitle: 'The trap', noteTitle: 'A thought worth keeping',
-    again: 'Practise again', saving: 'Saving…', saveError: 'Your answer was right, but it could not be saved. Try again.', retrySave: 'Save again', showMe: 'Show me how', shownLine: 'Here is the answer and why. This step gives half its practice points.', shownPoints: '+{n} practice points (half)', savePending: 'Your challenge answer was right, but the lesson was not saved yet.',
+    again: 'Practise again', saving: 'Saving…', saveError: 'Your answer was right, but it could not be saved. Try again.', retrySave: 'Save again', showMe: 'Show me how', shownLine: 'Here is the answer and why. This step still gives half its practice points, rounded up.', shownPoints: '+{n} practice points (half, rounded up)', savePending: 'Your challenge answer was right, but the lesson was not saved yet.',
     // The clarity pass (Relief 16 Oct §3-§4): intro cards, the console reminder and the stuck rescue.
     checkWhyPick: 'Pick an answer first', checkWhyType: 'Type your answer first', runFirst: "Press 'Next line' to the end first.",
     rescueTitle: 'A little help', rescueTicks: '{x} ticks are right, {y} need another look', rescueLine: 'Line {n} is not right yet', rescueLines: 'The screen shows {k} lines', rescueLinesOne: 'The screen shows 1 line',
@@ -49,7 +49,7 @@ export const pyCopy = {
     caseLine: 'line {n} on the screen is not right yet', caseLines: 'the screen should show {k} lines',
     allRight: 'Every test is right, {learner}!', allRightPlain: 'Every test is right!', someWrong: '{x} of {y} tests are right. Look at the ones that are not right yet.',
     caseError: 'Your program could not finish this test', nudgeCode: "Run your program and compare the screen with what the task asks for, one line at a time. Check where the input goes into a box.",
-    modelTitle: 'One way to write it', modelPlanTitle: 'A plan and the key lines', modelPoints: 'This step gives half its practice points for this part.',
+    modelTitle: 'One way to write it', modelPlanTitle: 'A plan and the key lines', modelPoints: 'This part of the step gives half its practice points, rounded up.',
     // D1: Run replays the child's program step by step (LineRunner autoPlay), and a Python error in a child's words (pycode/explain.ts).
     caseLinesOne: 'the screen should show 1 line', play: 'Play', pause: 'Pause', pyDetail: "Python's error message", traceCut: 'This program took too many steps to keep them all, so the replay stops early.',
     // D2: the evidence after Run (pycode/evidence.ts) and the free hints of a code step (hint 2: a plan with ___ blanks).
@@ -123,7 +123,7 @@ export const pyCopy = {
     unavailable: 'ตอนนี้ตรวจคำตอบไม่ได้ ลองใหม่อีกครั้งนะ', hints: 'คำใบ้', hint1: 'คำใบ้ 1: แนวคิด', hint2: 'คำใบ้ 2: วิธีทำเต็ม',
     hint2Warn: 'คำใบ้ 2 แสดงคำตอบ บทเรียนนี้จึงได้คะแนนครึ่งหนึ่ง (ถ้าฝึกอีกครั้งโดยไม่ดูคำตอบ จะได้คะแนนเต็มคืน)',
     mathLinks: 'บทเรียนคณิตศาสตร์ที่เกี่ยวข้อง', doneTitle: 'ทำได้แล้ว!', recap: 'สิ่งที่ควรจำ', trapTitle: 'กับดัก', noteTitle: 'ความคิดที่อยากเก็บไว้',
-    again: 'ฝึกอีกครั้ง', saving: 'กำลังบันทึก…', saveError: 'คำตอบถูกแล้ว แต่บันทึกไม่ได้ ลองอีกครั้งนะ', retrySave: 'บันทึกอีกครั้ง', showMe: 'ดูเฉลยพร้อมวิธีคิด', shownLine: 'นี่คือเฉลยพร้อมเหตุผล ข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง', shownPoints: '+{n} คะแนนฝึก (ครึ่งหนึ่ง)', savePending: 'คำตอบโจทย์ท้าทายถูกแล้ว แต่บทเรียนยังไม่ได้บันทึก',
+    again: 'ฝึกอีกครั้ง', saving: 'กำลังบันทึก…', saveError: 'คำตอบถูกแล้ว แต่บันทึกไม่ได้ ลองอีกครั้งนะ', retrySave: 'บันทึกอีกครั้ง', showMe: 'ดูเฉลยพร้อมวิธีคิด', shownLine: 'นี่คือเฉลยพร้อมเหตุผล ข้อนี้ยังได้คะแนนฝึกครึ่งหนึ่ง (ปัดขึ้น)', shownPoints: '+{n} คะแนนฝึก (ครึ่งหนึ่ง ปัดขึ้น)', savePending: 'คำตอบโจทย์ท้าทายถูกแล้ว แต่บทเรียนยังไม่ได้บันทึก',
     checkWhyPick: 'เลือกคำตอบก่อน', checkWhyType: 'พิมพ์คำตอบลงช่องก่อน', runFirst: "กด 'บรรทัดถัดไป' จนจบก่อนนะ",
     rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด', rescueLinesOne: 'จอขึ้น 1 บรรทัด',
     stepHint: 'คำใบ้', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
@@ -139,7 +139,7 @@ export const pyCopy = {
     caseLine: 'บรรทัดที่ {n} บนจอยังไม่ถูก', caseLines: 'จอควรขึ้น {k} บรรทัด',
     allRight: 'ถูกทุกชุดเลย {learner}!', allRightPlain: 'ถูกทุกชุดเลย!', someWrong: 'ถูก {x} จาก {y} ชุด ลองดูชุดที่ยังไม่ถูก',
     caseError: 'โปรแกรมทำชุดนี้ไม่จบ', nudgeCode: "กดรันแล้วเทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการทีละบรรทัด ดูว่าสิ่งที่ป้อนเข้าไปอยู่ในกล่องไหน",
-    modelTitle: 'ตัวอย่างวิธีเขียน', modelPlanTitle: 'แผนการเขียนและบรรทัดสำคัญ', modelPoints: 'ส่วนนี้ของข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง',
+    modelTitle: 'ตัวอย่างวิธีเขียน', modelPlanTitle: 'แผนการเขียนและบรรทัดสำคัญ', modelPoints: 'ส่วนนี้ของข้อนี้ได้คะแนนฝึกครึ่งหนึ่ง (ปัดขึ้น)',
     caseLinesOne: 'จอควรขึ้น 1 บรรทัด', play: 'เล่น', pause: 'หยุดชั่วคราว', pyDetail: 'ข้อความแจ้งข้อผิดพลาดจาก Python', traceCut: 'โปรแกรมนี้ทำงานหลายขั้นเกินกว่าจะเก็บไว้ได้ครบ การเล่นซ้ำจึงหยุดก่อนจบ',
     ev: {
       title: 'เทียบกับตัวอย่าง', want: 'สิ่งที่ควรขึ้นบนจอ', got: 'สิ่งที่โปรแกรมแสดงบนจอ', empty: '(บรรทัดว่าง)',

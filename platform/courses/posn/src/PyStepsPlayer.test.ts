@@ -129,7 +129,7 @@ const t = pyCopy.en;
 describe('O14 Show me how on a Python typed step', () => {
   const typed: PyStepsLesson = { ...lesson, steps: lesson.steps.map(each => (each.id === 'practise1' ? { ...each, ask: { kind: 'console' as const } } : each)) };
   const yes = { answer: 'a', correct: true, awarded: 0 };
-  const at = (practise1: object) => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: typed, locale: 'en',
+  const at = (practise1: object, locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: typed, locale,
     initialCode: JSON.stringify({ v: 2, at: 'practise1', answers: { guess: yes, learn1: yes, practise1 }, seen: ['R', 'AT-1'], code: {}, wrong: { practise1: 3 }, last: {} }) }));
   it('the right lines sit above the empty box with the line to type them; no verdict, no Next, no second Show me how', () => {
     const page = at({ answer: '', correct: false, awarded: 1, shown: true, marked: 'Hi\nthere' });
@@ -144,6 +144,12 @@ describe('O14 Show me how on a Python typed step', () => {
     expect(page).toContain('data-verdict="shown"'); expect(page).not.toContain(t.rightPlain);
     expect(page).toContain(t.shownPoints.replace('{n}', '1'));
     expect(page).not.toContain('py-marked-lines'); expect(page).toContain(`>${t.next}</button>`);
+  });
+  it('Q-O14-1 (the Owner 26 Oct, b): a 1-point step pays 1 when shown (the server rounds half up), and the line says so in both languages', () => {
+    const done = { answer: 'Hi\nthere', correct: true, awarded: 1, shown: true, marked: 'Hi\nthere' };
+    expect(at(done)).toContain('+1 practice points (half, rounded up)');
+    expect(at(done, 'th')).toContain('+1 คะแนนฝึก (ครึ่งหนึ่ง ปัดขึ้น)');
+    expect(at(done, 'th')).toContain(pyCopy.th.shownLine);
   });
 });
 
