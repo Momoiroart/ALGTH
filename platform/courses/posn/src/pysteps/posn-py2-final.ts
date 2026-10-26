@@ -14,7 +14,7 @@ export const posnPy2Final: PyStepsLesson = {
   steps: [
     {
       id: 'predict', phase: 'predict', program: 'ask', points: 0,
-      prompt: { en: 'Have a guess. Being wrong is OK. These are two separate ifs, not a chain. What shows on the screen? Pick 1 card, then press \'Check\'.', th: 'ลองทายดูก่อน ผิดก็ไม่เป็นไร โค้ดนี้มี if สองตัวแยกกัน ไม่ใช่ชุดป้าย if / elif จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Guess what shows on the screen.\nYou have a program with two separate ifs, not a chain, and 4 cards.\nYou\'re done when you have picked 1 card. Being wrong is OK.\nPress \'Check\'.\nYou\'ll learn: how two separate ifs run.', th: 'ลองทายดูว่าจอจะขึ้นอะไร\nในหน้านี้มีโค้ดที่มี if สองตัวแยกกัน ไม่ใช่ชุดป้าย if / elif และตัวเลือก 4 ข้อ\nเสร็จเมื่อ{learner}เลือกได้ 1 ข้อ ผิดก็ไม่เป็นไร\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: if สองตัวที่แยกกันทำงานอย่างไร' },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'X\nY', th: 'X\nY' }, note: { en: 'Two separate ifs: each one is checked. 5 > 1 and 5 > 3 are both True.', th: 'if สองตัวแยกกัน จึงตรวจทั้งคู่ 5 > 1 และ 5 > 3 เป็น True ทั้งคู่' } },
         { id: 'b', text: { en: 'X', th: 'X' }, note: { en: 'X alone is what elif would do. These are two separate ifs, so Python checks the second one too.', th: 'ขึ้น X อย่างเดียวคือสิ่งที่ elif จะทำ แต่นี่คือ if สองตัวแยกกัน Python จึงตรวจตัวที่สองด้วย' } },
@@ -24,7 +24,7 @@ export const posnPy2Final: PyStepsLesson = {
     },
     {
       id: 'learn', phase: 'learn', points: 2,
-      prompt: { en: 'Which sentences are true? Tick 2, then press \'Check\'.', th: 'ข้อไหนจริงบ้าง {learner} เลือก 2 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Read the 4 sentences about separate ifs, elif, != and and, then tick the true ones.\nYou have 4 sentences. 2 of them are true.\nYou\'re done when you have ticked 2 sentences.\nPress \'Check\'.\nYou\'ll learn: the rules for separate ifs, elif, != and and.', th: 'อ่านประโยค 4 ข้อเรื่อง if ที่แยกกัน, elif, != และ and แล้วติ๊กข้อที่จริง\nในหน้านี้มีประโยค 4 ข้อ จริงอยู่ 2 ข้อ\nเสร็จเมื่อ{learner}เลือกได้ 2 ข้อ\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: กฎของ if ที่แยกกัน, elif, != และ and' },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'Python checks every separate if, even after one of them has printed.', th: 'Python ตรวจ if ที่แยกกันทุกตัว ถึงจะมีตัวหนึ่งทำให้จอขึ้นไปแล้วก็ตาม' }, note: { en: 'True: each if is a sign of its own.', th: 'จริง: if แต่ละตัวเป็นป้ายแยกกัน' } },
         { id: 'b', text: { en: 'With elif, Python stops at the first true branch.', th: 'ถ้าใช้ elif Python จะหยุดที่ทางแรกที่เป็นจริง' }, note: { en: 'True: the rest of the chain is skipped.', th: 'จริง: Python ข้ามป้ายที่เหลือในชุดไป' } },
@@ -35,7 +35,7 @@ export const posnPy2Final: PyStepsLesson = {
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 43: the code (spacing as printed) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 43: โค้ด (เว้นวรรคตามที่พิมพ์) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
-      prompt: { en: 'Challenge from a real POSN paper! What does the program show? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.', th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้จะขึ้นอะไรบนจอ {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย' },
+      prompt: { en: 'Work out what the program shows, then pick that card.\nYou have a program from a real POSN paper, and 4 cards. It has 4 separate ifs. Check each one on its own, from the top, with the values of A, B and C.\nYou\'re done when you have picked 1 card.\nPress \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: how to work out separate ifs that use and, != and >=.', th: 'คิดว่าโปรแกรมจะขึ้นอะไรบนจอ แล้วเลือกข้อนั้น\nในหน้านี้มีโจทย์ท้าทายจากข้อสอบ สอวน. จริง! และตัวเลือก 4 ข้อ โปรแกรมนี้มี if 4 ตัวแยกกัน ตรวจทีละตัวจากบนลงล่าง ด้วยค่า A, B และ C\nเสร็จเมื่อเลือกได้ 1 ข้อ\n{learner} กด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: คิด if แต่ละตัวที่ใช้ and, != และ >=' },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'P', th: 'P' }, note: { en: 'A >= 20 is True (25), but B < 10 is False (B is 12). With and, one False part makes it all False.', th: 'A >= 20 จริง (25) แต่ B < 10 ไม่จริง (B คือ 12) ใช้ and ถ้ามีส่วนหนึ่งเป็น False ทั้งหมดจะเป็น False' } },
         { id: 'b', text: { en: 'Q', th: 'Q' }, note: { en: 'A < 30 is True, but C != 1 asks "is C not 1?". C is 1, so it is False.', th: 'A < 30 จริง แต่ C != 1 ถามว่า C ไม่ใช่ 1 ใช่ไหม C คือ 1 จึงเป็น False' } },

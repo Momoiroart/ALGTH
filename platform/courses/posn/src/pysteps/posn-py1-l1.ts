@@ -14,8 +14,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'ages', points: 0, intro: 'AT-1',
       prompt: {
-        en: 'input() waits for you to enter something. This program has 2 input(). First you enter 5 and press Enter. Then you enter 7 and press Enter. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'input() คือคำสั่งที่รอให้เราป้อนข้อมูล โปรแกรมนี้มี input() 2 ตัว ครั้งแรกเราป้อน 5 แล้วกด Enter ครั้งที่สองป้อน 7 แล้วกด Enter จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen.\nYou have a short program with 2 input() and 4 cards. input() waits for you to enter something. First you enter 5 and press Enter. Then you enter 7 and press Enter.\nYou\'re done when you have picked 1 card. Just guess, this one has no points.\nPress \'Check\'.\nYou\'ll learn: what input() gives back.',
+        th: 'ทายดูว่าจอจะขึ้นอะไร\nในหน้านี้มีโปรแกรมสั้น ๆ ที่มี input() 2 ตัว และตัวเลือก 4 ข้อ input() คือคำสั่งที่รอให้เราป้อนข้อมูล ครั้งแรกเราป้อน 5 แล้วกด Enter ครั้งที่สองป้อน 7 แล้วกด Enter\nเสร็จเมื่อเลือกได้ 1 ข้อ ทายได้เลย ข้อนี้ไม่คิดคะแนน\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: input() ให้ค่าแบบไหนกลับมา',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '12', th: '12' }, note: { en: 'That would be number adding. Look at what input() hands back.', th: 'แบบนั้นคือการบวกตัวเลข ลองดูว่า input() ส่งค่าอะไรกลับมา' } },
@@ -27,8 +27,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'boxes', phase: 'learn', program: 'ages', runner: 'ages', points: 2, intro: 'AT-2',
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Look at the Boxes: a value inside quotes (\'hi\' or "hi") is text, a value with no quotes is a number. 3) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ดูช่อง \'กล่อง\' ค่าที่มีเครื่องหมายคำพูดล้อมอยู่ เช่น \'hi\' หรือ "hi" คือข้อความ ค่าที่ไม่มีคือตัวเลข 3) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes, then tick every true sentence.\nYou have the same program (we enter 5, then 7), the \'Boxes\' panel and 4 sentences. In the Boxes, a value inside quotes (\'hi\' or "hi") is text. A value with no quotes is a number.\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: what kind of value input() puts in a box.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊กทุกข้อที่ถูก\nในหน้านี้มีโปรแกรมเดิม (เราป้อน 5 แล้วป้อน 7) ช่อง \'กล่อง\' และประโยค 4 ข้อ ในช่อง \'กล่อง\' ค่าที่มีเครื่องหมายคำพูดล้อมอยู่ เช่น \'hi\' หรือ "hi" คือข้อความ ค่าที่ไม่มีคือตัวเลข\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: input() ใส่ค่าแบบไหนลงในกล่อง',
       },
       hint: {
         en: 'Check each sentence against the Boxes after the last line: does box a show quotes? Then look at what a + b put on the screen.',
@@ -45,8 +45,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'repeat', phase: 'practise', program: 'repeat', points: 2,
       prompt: {
-        en: '* also works with text: it repeats the text. What shows on the screen? Read every choice carefully, then pick 1 and press \'Check\'.',
-        th: 'เครื่องหมาย * ใช้กับข้อความได้ด้วย จะเป็นการทำข้อความซ้ำ จอจะขึ้นอะไร อ่านทุกตัวเลือกให้ดี เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen, then pick that card.\nYou have 2 lines of code: word = "ha", then print(word * 3). * also works with text: it repeats the text. Read every choice carefully.\nYou\'re done when you have picked 1 card.\nPress \'Check\'.\nYou\'ll learn: what * does to text.',
+        th: 'คิดว่าจอจะขึ้นอะไร แล้วเลือกข้อนั้น\nในหน้านี้มีโค้ด 2 บรรทัด คือ word = "ha" แล้วตามด้วย print(word * 3) เครื่องหมาย * ใช้กับข้อความได้ด้วย จะเป็นการทำข้อความซ้ำ อ่านทุกตัวเลือกให้ดี\nเสร็จเมื่อเลือกได้ 1 ข้อ\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: * ทำอะไรกับข้อความ',
       },
       hint: {
         en: 'Text * a whole number makes copies of the text. Count how many copies, then compare each choice with the text letter by letter.',
@@ -63,8 +63,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'int-boxes', phase: 'learn', program: 'ages-int', runner: 'ages-int', points: 2,
       prompt: {
-        en: 'Now Wun puts int( ) around input(). Press \'Next line\' to the end. How do boxes a and b look different from last time? Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: 'คราวนี้วุ้นใส่ int( ) ครอบ input() ไว้ กด \'บรรทัดถัดไป\' จนจบ แล้วดูว่ากล่อง a กับ b ต่างจากเมื่อกี้ตรงไหน ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' to the end, then tick every true sentence.\nYou have Wun\'s new program: int( ) now sits around input(). We enter 5, then 7, like before. You also have the \'Boxes\' panel and 4 sentences. See how boxes a and b look different from last time.\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: what int( ) does to the text from input().',
+        th: 'กด \'บรรทัดถัดไป\' จนจบ แล้วติ๊กทุกข้อที่ถูก\nในหน้านี้มีโปรแกรมใหม่ของวุ้น คราวนี้วุ้นใส่ int( ) ครอบ input() ไว้ เราป้อน 5 แล้วป้อน 7 เหมือนเดิม มีช่อง \'กล่อง\' และประโยค 4 ข้อ ลองดูว่ากล่อง a กับ b ต่างจากเมื่อกี้ตรงไหน\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: int( ) ทำอะไรกับข้อความที่ได้จาก input()',
       },
       hint: {
         en: 'Put this run next to the last one: are there quotes around the values in boxes a and b now? Then look at what a + b put on the screen this time.',
@@ -81,8 +81,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2, intro: 'AT-3',
       prompt: {
-        en: 'One word is missing on line 2 (the ____). We enter 5, then 7, like before. Pick the word that makes the screen show 12, then press \'Check\'. If it is not right, you will see what that word really does, and you can try another.',
-        th: 'บรรทัด 2 มีคำหายไป 1 คำ (ตรง ____) เราป้อน 5 แล้วป้อน 7 เหมือนเดิม เลือกคำที่ทำให้จอขึ้น 12 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าคำนั้นทำให้จอขึ้นอะไร แล้วลองคำอื่นได้',
+        en: 'Pick the word for the gap ____ on line 2 so the screen shows 12.\nYou have a 3-line program with one gap, and 4 word cards. We enter 5, then 7, like before.\nYou\'re done when the screen shows 12. If it is not right, you will see what that word really does, and you can try another.\nPress \'Check\'. It runs the program with your word.\nYou\'ll learn: how to read a number with input().',
+        th: 'เลือกคำมาเติมช่อง ____ ในบรรทัด 2 ให้จอขึ้น 12\nในหน้านี้มีโปรแกรม 3 บรรทัดที่มีช่องว่าง 1 ช่อง และการ์ดคำ 4 ใบ เราป้อน 5 แล้วป้อน 7 เหมือนเดิม\nเสร็จเมื่อจอขึ้น 12 ถ้ายังไม่ใช่ จะได้เห็นว่าคำนั้นทำให้จอขึ้นอะไร แล้วลองคำอื่นได้\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมกับคำที่เลือก\nสิ่งที่จะได้เรียนรู้: วิธีรับตัวเลขด้วย input()',
       },
       hint: {
         en: 'For the screen to show 12, a + b must add two numbers. input() hands back text, so the word in the gap has to turn the text \'7\' into the number 7.',
@@ -99,8 +99,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'name', phase: 'practise', program: 'name', points: 3, intro: 'AT-4',
       prompt: {
-        en: 'Don\'t copy the code. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes, capitals exactly as in the code. len( ) counts how many letters there are.\nExample: for print("hi") then print(5), you type:\nhi\n5',
-        th: 'ไม่ต้องลอกโค้ด ลองคิดในใจว่าโปรแกรมทำงานแล้วจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด ตัวพิมพ์ใหญ่-เล็กให้ตรงกับในโค้ด ส่วน len( ) คือการนับว่ามีกี่ตัวอักษร\nตัวอย่าง: ถ้าโค้ดคือ print("hi") แล้ว print(5) ให้พิมพ์ลงช่องว่า\nhi\n5',
+        en: 'Work out in your head what shows on the screen, and type only that. Don\'t copy the code.\nYou have 4 lines of code and an empty answer box. len( ) counts how many letters there are.\nYou\'re done when the box has one line for each print, no quotes, capitals exactly as in the code. Example: for print("hi") then print(5), you type:\nhi\n5\nPress \'Check\'.\nYou\'ll learn: what *, len( ) and + do with text.',
+        th: 'คิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น ไม่ต้องลอกโค้ด\nในหน้านี้มีโค้ด 4 บรรทัดและช่องให้พิมพ์คำตอบ ส่วน len( ) คือการนับว่ามีกี่ตัวอักษร\nเสร็จเมื่อในช่องมี 1 บรรทัดต่อ print 1 ครั้ง ไม่ต้องใส่เครื่องหมายคำพูด ตัวพิมพ์ใหญ่-เล็กให้ตรงกับในโค้ด ตัวอย่าง: ถ้าโค้ดคือ print("hi") แล้ว print(5) ให้พิมพ์ลงช่องว่า\nhi\n5\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: *, len( ) และ + ทำอะไรกับข้อความ',
       },
       hint: {
         en: 'Go one print at a time and keep what is in box name in mind. * with text repeats it, len( ) counts the letters, and + with two texts joins them.',
@@ -115,8 +115,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Wun\'s program reads 2 whole numbers: first the coins Wun has, then the coins a friend gives.\nIt should show 2 lines: all the coins together, then the coins left after Wun buys a kite for 5 coins.\nExample: we enter 12, then 8. The screen should show 20 on the first line and 15 on the second.\nPress \'Run\' to see what happens now. Fix the bug, then press \'Check\'.',
-        th: 'โปรแกรมของวุ้นรับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือเหรียญที่วุ้นมี ตัวที่สองคือเหรียญที่เพื่อนให้\nจอควรขึ้น 2 บรรทัด: เหรียญทั้งหมดรวมกัน แล้วตามด้วยเหรียญที่เหลือหลังวุ้นซื้อว่าวราคา 5 เหรียญ\nตัวอย่าง: เราป้อน 12 แล้วตามด้วย 8 จอควรขึ้น 20 ในบรรทัดแรก และ 15 ในบรรทัดที่สอง\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Fix the bug in Wun\'s program.\nYou have Wun\'s program. It reads 2 whole numbers: first the coins Wun has, then the coins a friend gives. It should show 2 lines: all the coins together, then the coins left after Wun buys a kite for 5 coins.\nYou\'re done when we enter 12, then 8, and the screen shows 20 on the first line and 15 on the second.\nPress \'Run\' to see what happens now. When it works, press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to read an error message and fix a bug.',
+        th: 'แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ในโปรแกรมของวุ้น\nในหน้านี้มีโปรแกรมของวุ้น รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือเหรียญที่วุ้นมี ตัวที่สองคือเหรียญที่เพื่อนให้ จอควรขึ้น 2 บรรทัด: เหรียญทั้งหมดรวมกัน แล้วตามด้วยเหรียญที่เหลือหลังวุ้นซื้อว่าวราคา 5 เหรียญ\nเสร็จเมื่อเราป้อน 12 แล้วตามด้วย 8 แล้วจอขึ้น 20 ในบรรทัดแรก และ 15 ในบรรทัดที่สอง\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น พอแก้เสร็จแล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: วิธีอ่านข้อความแจ้งข้อผิดพลาดแล้วแก้บั๊ก',
       },
       hint: {
         en: 'Read the error first: which line stops? Look at what kind of value each box holds when that line runs.',
@@ -135,8 +135,8 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Wun plants a rectangle-shaped garden. Write a program in 3 parts.\nRead: 2 whole numbers, first the length of the garden, then its width (in metres).\nWork out: the area and the perimeter (the fence all the way round).\nPrint: the area on the first line, then the perimeter on the second line.\nExample: we enter 4, then 3. The screen should show 12 on the first line and 14 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: 'วุ้นปลูกสวนรูปสี่เหลี่ยมผืนผ้า {learner} ช่วยวุ้นเขียนโปรแกรม 3 ส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือความยาวของสวน ตัวที่สองคือความกว้าง (หน่วยเป็นเมตร)\nส่วนคำนวณ: หาพื้นที่และความยาวรอบรูป (รั้วที่ล้อมรอบสวน)\nส่วนแสดงผล: ให้จอขึ้นพื้นที่ในบรรทัดแรก แล้วขึ้นความยาวรอบรูปในบรรทัดที่สอง\nตัวอย่าง: เราป้อน 4 แล้วตามด้วย 3 จอควรขึ้น 12 ในบรรทัดแรก และ 14 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program for Wun\'s rectangle-shaped garden.\nYou have a starter with a # note for each of the 3 parts.\nRead: 2 whole numbers, first the length of the garden, then its width (in metres).\nWork out: the area and the perimeter (the fence along all 4 sides).\nPrint: the area on the first line, then the perimeter on the second line.\nYou\'re done when we enter 4, then 3, and the screen shows 12 on the first line and 14 on the second.\nPress \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to read numbers, work out two answers and print each one.',
+        th: '{learner} ช่วยวุ้นเขียนโปรแกรมให้สวนรูปสี่เหลี่ยมผืนผ้า\nในหน้านี้มีโค้ดตั้งต้นที่มีบรรทัด # บอกไว้ทั้ง 3 ส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือความยาวของสวน ตัวที่สองคือความกว้าง (หน่วยเป็นเมตร)\nส่วนคำนวณ: หาพื้นที่และความยาวรอบรูป (ความยาวรั้วทั้ง 4 ด้าน)\nส่วนแสดงผล: ให้จอขึ้นพื้นที่ในบรรทัดแรก แล้วขึ้นความยาวรอบรูปในบรรทัดที่สอง\nเสร็จเมื่อเราป้อน 4 แล้วตามด้วย 3 แล้วจอขึ้น 12 ในบรรทัดแรก และ 14 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: รับตัวเลข คำนวณสองค่า แล้วแสดงทีละบรรทัด',
       },
       hint: {
         en: 'Read each number into a separate box with int(input()). Then use the two formulas, and print each answer with a separate print.',
@@ -154,8 +154,8 @@ export const posnPy1L1: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 36 (the first round of its loop written out, lines as printed; the last two prints are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 36 (เขียนรอบแรกของลูป (loop: ส่วนที่ทำซ้ำ) ออกมาทีละบรรทัด บรรทัดตามที่พิมพ์ในข้อสอบ ส่วน print สองบรรทัดสุดท้ายเราเพิ่มเอง)' },
       prompt: {
-        en: 'Challenge from a real POSN paper! This program has no input. print(a, b) shows a, then one space, then b. Type only what shows on the screen, one line per print, not the code. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล print(a, b) จะแสดง a เว้น 1 ช่อง แล้วตามด้วย b พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ไม่ต้องลอกโค้ด ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)',
+        en: 'Work out what shows on the screen, and type only that. Don\'t copy the code.\nYou have a program from a real POSN paper! It has no input. print(a, b) shows a, then one space, then b.\nYou\'re done when the box has one line for each print. Example: print("hi", 5) shows hi 5.\nPress \'Check\'. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).\nYou\'ll learn: how boxes change, and how print(a, b), str( ) and * show values.',
+        th: 'คิดว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น ไม่ต้องลอกโค้ด\nในหน้านี้มีโจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้ไม่มีการป้อนข้อมูล print(a, b) จะแสดง a เว้น 1 ช่อง แล้วตามด้วย b\nเสร็จเมื่อในช่องมี 1 บรรทัดต่อ print 1 ครั้ง ตัวอย่าง: print("hi", 5) จอขึ้น hi 5\nกด \'ตรวจคำตอบ\' ถ้าติด เปิด \'คำใบ้ 1\' ก่อน (คำใบ้ 2 จะเฉลย คะแนนเหลือครึ่งเดียว)\nสิ่งที่จะได้เรียนรู้: ค่าในกล่องเปลี่ยนอย่างไร และ print(a, b), str( ) กับ * แสดงค่าอย่างไร',
       },
       ask: { kind: 'console' },
     },

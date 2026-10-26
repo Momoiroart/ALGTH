@@ -28,8 +28,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'ask', points: 0,
       prompt: {
-        en: 'Python can answer yes/no questions: True = yes, False = no. Guess what Python shows on the screen. Pick one card, then press \'Check\'. A wrong guess is OK: no points here.',
-        th: 'Python ตอบคำถาม ใช่/ไม่ใช่ ได้ True แปลว่า ใช่ False แปลว่า ไม่ใช่ ทายว่า Python จะขึ้นอะไรบนจอ เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายผิดไม่เป็นไร ข้อนี้ไม่มีคะแนน',
+        en: 'Guess what Python shows on the screen.\nYou have print(3 > 5) and 4 cards. Python can answer yes/no questions: True = yes, False = no.\nYou\'re done when you have picked 1 card. A wrong guess is OK: no points here.\nPress \'Check\'.\nYou\'ll learn: what a comparison like 3 > 5 gives.',
+        th: 'ทายว่า Python จะขึ้นอะไรบนจอ\nในหน้านี้มีโค้ด print(3 > 5) และตัวเลือก 4 ข้อ Python ตอบคำถาม ใช่/ไม่ใช่ ได้ True แปลว่า ใช่ False แปลว่า ไม่ใช่\nเสร็จเมื่อเลือกได้ 1 ข้อ ทายผิดไม่เป็นไร ข้อนี้ไม่มีคะแนน\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: การเปรียบเทียบอย่าง 3 > 5 ให้ค่าอะไร',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'True', th: 'True' }, note: { en: 'Read the sign again: > asks whether the left number is the bigger one.', th: 'อ่านเครื่องหมายอีกครั้ง > ถามว่าเลขทางซ้ายมากกว่าไหม' } },
@@ -41,8 +41,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'compare', phase: 'learn', program: 'cmp', runner: 'cmp', points: 2, intro: 'CC-4',
       prompt: {
-        en: '1) Press \'Next line\' to the end. Watch \'Boxes\': what goes into same and big? 2) Tick every true sentence (there may be more than one). Press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูช่อง \'กล่อง\' ว่า same กับ big ได้ค่าอะไร 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' to the end, then tick every true sentence.\nYou have a program that fills the boxes same and big, the \'Boxes\' panel and 4 sentences. Watch what goes into same and big.\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: what = and == each do.',
+        th: 'กด \'บรรทัดถัดไป\' จนจบ แล้วติ๊กทุกข้อที่ถูก\nในหน้านี้มีโปรแกรมที่ใส่ค่าลงกล่อง same กับ big ช่อง \'กล่อง\' และประโยค 4 ข้อ ดูว่า same กับ big ได้ค่าอะไร\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: = กับ == ทำอะไร',
       },
       hint: {
         en: 'Look at the line same = a == b. Which sign puts something into the box same, and which part does Python work out first? Then check each sentence against what is in the boxes.',
@@ -62,8 +62,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'logic', phase: 'learn', program: 'logic', runner: 'logic', points: 2, intro: 'CC-5',
       prompt: {
-        en: '1) Press \'Next line\' to the end. In \'Boxes\', is p True or False? And q? 2) Tick every true sentence (there may be more than one). Press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูช่อง \'กล่อง\' ว่า p เป็น True หรือ False แล้ว q ล่ะ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' to the end, then tick every true sentence.\nYou have a program with boxes p and q and 3 prints, the \'Boxes\' panel and 4 sentences. In \'Boxes\', is p True or False? And q?\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: what and, or and not do.',
+        th: 'กด \'บรรทัดถัดไป\' จนจบ แล้วติ๊กทุกข้อที่ถูก\nในหน้านี้มีโปรแกรมที่มีกล่อง p กับ q และ print 3 ครั้ง ช่อง \'กล่อง\' และประโยค 4 ข้อ ดูช่อง \'กล่อง\' ว่า p เป็น True หรือ False แล้ว q ล่ะ\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: and, or และ not ทำอะไร',
       },
       hint: {
         en: 'Find p and q in \'Boxes\' first. Then check each sentence against the three lines the screen shows from print(p and q), print(p or q) and print(not q).',
@@ -82,8 +82,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'and', phase: 'practise', program: 'and', points: 2,
       prompt: {
-        en: 'Work out each side first, then see what and makes of them. Pick what shows on the screen. Press \'Check\'.',
-        th: 'คิดทีละฝั่งก่อน แล้วดูว่า and รวมออกมาเป็นอะไร เลือกสิ่งที่ขึ้นบนจอ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out each side first, then see what and makes of them. Pick the card that shows on the screen.\nYou have print(2 < 3 and 5 < 4) and 4 cards.\nYou\'re done when you have picked 1 card.\nPress \'Check\'.\nYou\'ll learn: and gives True only when both sides are True.',
+        th: 'คิดทีละฝั่งก่อน แล้วดูว่า and รวมออกมาเป็นอะไร เลือกสิ่งที่ขึ้นบนจอ\nในหน้านี้มีโค้ด print(2 < 3 and 5 < 4) และตัวเลือก 4 ข้อ\nเสร็จเมื่อเลือกได้ 1 ข้อ\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: and ให้ True ก็ต่อเมื่อทั้งสองฝั่งเป็น True',
       },
       hint: {
         en: 'Take the line apart at and. Is the left side True or False? The right side? Then think back to the lamp gate from the last step.',
@@ -102,8 +102,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'Pick one card for the gap ____ so the screen shows True. Press \'Check\' to see what it really shows. Not True? Try another card.',
-        th: 'เลือก 1 การ์ดมาเติมช่อง ____ ให้จอขึ้น True กด \'ตรวจคำตอบ\' เพื่อดูว่าจอขึ้นอะไร ถ้ายังไม่ใช่ True ลองการ์ดอื่นได้',
+        en: 'Pick one card for the gap ____ so the screen shows True.\nYou have print(5 > 3 ____ 2 > 4) and 3 cards.\nYou\'re done when the screen shows True. Not True? You will see what it really shows. Try another card.\nPress \'Check\'. It runs the code with your card.\nYou\'ll learn: which word joins two comparisons the way you need.',
+        th: 'เลือก 1 การ์ดมาเติมช่อง ____ ให้จอขึ้น True\nในหน้านี้มีโค้ด print(5 > 3 ____ 2 > 4) และการ์ด 3 ใบ\nเสร็จเมื่อจอขึ้น True ถ้ายังไม่ใช่ True จะได้เห็นว่าจอขึ้นอะไร แล้วลองการ์ดอื่นได้\nกด \'ตรวจคำตอบ\' ระบบจะลองโค้ดกับการ์ดที่เลือก\nสิ่งที่จะได้เรียนรู้: เลือกคำมาเชื่อมการเปรียบเทียบสองข้อให้ได้ผลที่ต้องการ',
       },
       hint: {
         en: 'Work out the comparison on each side of the gap ____ first. Then ask which card turns those two answers into True.',
@@ -122,8 +122,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'age', phase: 'practise', program: 'age', points: 3,
       prompt: {
-        en: 'Don\'t copy the code. Type only what the screen shows. One print = one line. Example: print(1 < 2, 3 < 1) shows True False. Use a capital T and a capital F.',
-        th: 'ไม่ต้องลอกโค้ด พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด ตัวอย่าง: print(1 < 2, 3 < 1) จอขึ้น True False (T กับ F ตัวใหญ่)',
+        en: 'Work out what the screen shows, and type only that. Don\'t copy the code.\nYou have 4 lines of code with age = 12, and an empty answer box.\nYou\'re done when the box has one line for each print. Use a capital T and a capital F. Example: print(1 < 2, 3 < 1) shows True False.\nPress \'Check\'.\nYou\'ll learn: how >=, ==, != and not answer questions about a number.',
+        th: 'คิดว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น ไม่ต้องลอกโค้ด\nในหน้านี้มีโค้ด 4 บรรทัดที่มี age = 12 และช่องให้พิมพ์คำตอบ\nเสร็จเมื่อในช่องมี 1 บรรทัดต่อ print 1 ครั้ง (T กับ F ตัวใหญ่) ตัวอย่าง: print(1 < 2, 3 < 1) จอขึ้น True False\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: >=, ==, != และ not ตอบคำถามเรื่องตัวเลขอย่างไร',
       },
       // Clarity list §2 step 6 chip row (>=, !=, not ... <) lives in the math lines until the player has a chip row.
       hint: {
@@ -141,8 +141,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Wun\'s boat takes children aged 10 to 14.\nThe program reads an age (a whole number) and should show 3 lines: 1) is the age from 10 to 14? 2) is the age exactly 12? 3) is the age NOT from 10 to 14? Each line is True or False.\nExample: we enter 15, so the screen should show False, False, then True.\nPress \'Run\' to see what it does now, fix it, then press \'Check\'. Careful: there may be more than one bug.',
-        th: 'เรือของวุ้นรับเด็กอายุ 10 ถึง 14 ปี\nโปรแกรมรับอายุ (เลขจำนวนเต็ม) แล้วจอควรขึ้น 3 บรรทัด: 1) อายุอยู่ในช่วง 10 ถึง 14 ไหม 2) อายุเท่ากับ 12 พอดีไหม 3) อายุไม่อยู่ในช่วง 10 ถึง 14 ใช่ไหม แต่ละบรรทัดเป็น True หรือ False\nตัวอย่าง: เราป้อน 15 จอจึงควรขึ้น False, False แล้วตามด้วย True\nกด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร แก้ให้ถูก แล้วกด \'ตรวจคำตอบ\' {learner} ระวังนะ บั๊ก (bug: จุดที่ผิดในโปรแกรม) อาจมีมากกว่า 1 ที่',
+        en: 'Fix Wun\'s boat program. Careful: there may be more than one bug.\nYou have Wun\'s program. The boat takes children aged 10 to 14. It reads an age (a whole number) and should show 3 lines, each True or False: 1) is the age from 10 to 14? 2) is the age exactly 12? 3) is the age NOT from 10 to 14?\nYou\'re done when we enter 15 and the screen shows False, False, then True, one on each line.\nPress \'Run\' to see what it does now. When it works, press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to read an error and check each True/False line against its question.',
+        th: 'แก้โปรแกรมเรือของวุ้น ระวังนะ บั๊ก (bug: จุดที่ผิดในโปรแกรม) อาจมีมากกว่า 1 ที่\nในหน้านี้มีโปรแกรมของวุ้น เรือรับเด็กอายุ 10 ถึง 14 ปี โปรแกรมรับอายุ (เลขจำนวนเต็ม) แล้วจอควรขึ้น 3 บรรทัด แต่ละบรรทัดเป็น True หรือ False: 1) อายุอยู่ในช่วง 10 ถึง 14 ไหม 2) อายุเท่ากับ 12 พอดีไหม 3) อายุไม่อยู่ในช่วง 10 ถึง 14 ใช่ไหม\nเสร็จเมื่อเราป้อน 15 แล้วจอขึ้น False, False แล้วตามด้วย True บรรทัดละค่า\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เป็นอย่างไร พอแก้เสร็จแล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: อ่านข้อความแจ้งข้อผิดพลาด แล้วเทียบแต่ละบรรทัด True/False กับคำถามของบรรทัดนั้น',
       },
       hint: {
         en: 'Read the error first: which line stops? After each fix, press \'Run\' again and compare each line with the three questions.',
@@ -160,8 +160,8 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Wun rolls two dice. Write a program in 3 parts.\nRead: 2 whole numbers, the first dice a, then the second dice b.\nWork out and print 3 lines, each True or False: 1) is it a double (both dice the same)? 2) is the total more than 7? 3) is at least one dice a 6?\nExample: we enter 3, then 5. The screen should show False on the first line, True on the second and False on the third.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: 'วุ้นทอยลูกเต๋า 2 ลูก เขียนโปรแกรม 3 ส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือลูกเต๋าลูกแรก a ตัวที่สองคือลูกเต๋าลูกที่สอง b\nส่วนคำนวณและแสดงผล: ให้จอขึ้น 3 บรรทัด แต่ละบรรทัดเป็น True หรือ False 1) ได้แต้มเท่ากันทั้งสองลูกไหม 2) ผลรวมมากกว่า 7 ไหม 3) มีลูกใดลูกหนึ่งได้ 6 ไหม\nตัวอย่าง: เราป้อน 3 แล้วตามด้วย 5 จอควรขึ้น False ในบรรทัดแรก True ในบรรทัดที่สอง และ False ในบรรทัดที่สาม\n{learner} กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program for Wun\'s two dice.\nYou have a starter with a # note for each part.\nRead: 2 whole numbers, the first dice a, then the second dice b.\nWork out and print 3 lines, each True or False: 1) is it a double (both dice the same)? 2) is the total more than 7? 3) is at least one dice a 6?\nYou\'re done when we enter 3, then 5, and the screen shows False on the first line, True on the second and False on the third.\nPress \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to turn a yes/no question into a comparison.',
+        th: 'เขียนโปรแกรมเรื่องลูกเต๋า 2 ลูกของวุ้น\nในหน้านี้มีโค้ดตั้งต้นที่มีบรรทัด # บอกไว้ทุกส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ตัวแรกคือลูกเต๋าลูกแรก a ตัวที่สองคือลูกเต๋าลูกที่สอง b\nส่วนคำนวณและแสดงผล: ให้จอขึ้น 3 บรรทัด แต่ละบรรทัดเป็น True หรือ False 1) ได้แต้มเท่ากันทั้งสองลูกไหม 2) ผลรวมมากกว่า 7 ไหม 3) มีลูกใดลูกหนึ่งได้ 6 ไหม\nเสร็จเมื่อเราป้อน 3 แล้วตามด้วย 5 แล้วจอขึ้น False ในบรรทัดแรก True ในบรรทัดที่สอง และ False ในบรรทัดที่สาม\n{learner} กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เปลี่ยนคำถาม ใช่/ไม่ใช่ ให้เป็นการเปรียบเทียบ',
       },
       hint: {
         en: 'Read each dice into its own box with int(input()). Each line is one print of one question.',
@@ -179,8 +179,8 @@ export const posnPy1L4: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 27 (x = 3, y = 5 and the condition x * 2 < y + 2 as printed; the if is replaced by prints).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 27 (x = 3, y = 5 และเงื่อนไข x * 2 < y + 2 ตามที่พิมพ์ในข้อสอบ แต่เปลี่ยน if เป็น print)' },
       prompt: {
-        en: 'The challenge! Do not copy the code.\nWork out each print on paper or in your head, then type only what the screen shows, one line per print.\nCan\'t work it out? Open \'Hint 1\'.',
-        th: 'โจทย์ท้าทาย! ไม่ต้องลอกโค้ด\nให้คิดทีละ print ในกระดาษหรือในใจ แล้วพิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ print 1 ครั้ง = 1 บรรทัด\nคิดไม่ออก เปิด \'คำใบ้ 1\' ได้',
+        en: 'Work out each print, then type only what the screen shows. Don\'t copy the code.\nYou have 6 lines of code with x = 3 and y = 5. Use paper or your head.\nYou\'re done when the box has one line for each print. Example: for print(1 < 2) then print(5), you type:\nTrue\n5\nPress \'Check\'. Can\'t work it out? Open \'Hint 1\'.\nYou\'ll learn: how to work out long True/False lines with and, or and not.',
+        th: 'คิดทีละ print แล้วพิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด\nในหน้านี้มีโค้ด 6 บรรทัดที่มี x = 3 และ y = 5 คิดในกระดาษหรือในใจก็ได้\nเสร็จเมื่อในช่องมี 1 บรรทัดต่อ print 1 ครั้ง ตัวอย่าง: ถ้าโค้ดคือ print(1 < 2) แล้ว print(5) ให้พิมพ์ลงช่องว่า\nTrue\n5\nกด \'ตรวจคำตอบ\' คิดไม่ออก เปิด \'คำใบ้ 1\' ได้\nสิ่งที่จะได้เรียนรู้: คิดบรรทัด True/False ยาว ๆ ที่มี and, or และ not',
       },
       ask: { kind: 'console' },
     },

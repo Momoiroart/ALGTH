@@ -14,8 +14,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'weather', points: 0,
       prompt: {
-        en: 'elif means "else, if": Python checks it only when every sign above it was False. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'elif แปลว่า "ไม่อย่างนั้น ถ้า" Python จะตรวจ elif ก็ต่อเมื่อทุกป้ายข้างบนเป็น False จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen.\nYou have a program with if, elif and else, and 4 cards. elif means "else, if": Python checks it only when every sign above it was False.\nYou\'re done when you have picked 1 card. Just guess, this one has no points.\nPress \'Check\'.\nYou\'ll learn: how Python reads an if/elif/else chain.',
+        th: 'ทายดูว่าจอจะขึ้นอะไร\nในหน้านี้มีโปรแกรมที่มี if, elif และ else และตัวเลือก 4 ข้อ elif แปลว่า "ไม่อย่างนั้น ถ้า" Python จะตรวจ elif ก็ต่อเมื่อทุกป้ายข้างบนเป็น False\nเสร็จเมื่อเลือกได้ 1 ข้อ ทายได้เลย ข้อนี้ไม่คิดคะแนน\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: Python อ่านชุดป้าย if/elif/else อย่างไร',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: 'hot', th: 'hot' }, note: { en: '35 > 30 is True, so hot prints and the rest of the chain is skipped.', th: '35 > 30 เป็น True จึงขึ้น hot แล้วข้ามป้ายที่เหลือทั้งหมด' } },
@@ -27,8 +27,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'chain', phase: 'learn', program: 'chain', runner: 'chain', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. Watch which signs the arrow checks, and where it stops checking. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูว่าลูกศรตรวจป้ายไหนบ้าง และหยุดตรวจที่ไหน 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes, then tick every true sentence.\nYou have a chain of signs with s = 72, and 4 sentences. Watch which signs the arrow checks, and where it stops checking.\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: how the arrow moves through an if/elif/else chain.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊กทุกข้อที่ถูก\nในหน้านี้มีชุดป้ายที่ s = 72 และประโยค 4 ข้อ ดูว่าลูกศรตรวจป้ายไหนบ้าง และหยุดตรวจที่ไหน\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ลูกศรเดินผ่านชุดป้าย if/elif/else อย่างไร',
       },
       hint: {
         en: 'Read the signs from the top with s = 72. Which is the first one that is True? Did the arrow visit any sign below it?',
@@ -45,8 +45,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'order', phase: 'practise', program: 'order', points: 2,
       prompt: {
-        en: 'Nana wrote the signs in a new order. Read them from the top. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'นานาเขียนป้ายเรียงใหม่ อ่านจากบนลงล่าง จอจะขึ้นอะไร เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the signs from the top, then pick the card that shows on the screen.\nYou have Nana\'s program with s = 95, and 4 cards. Nana wrote the signs in a new order.\nYou\'re done when you have picked 1 card.\nPress \'Check\'.\nYou\'ll learn: to read a chain in the order it is written.',
+        th: 'อ่านป้ายจากบนลงล่าง แล้วเลือกสิ่งที่ขึ้นบนจอ\nในหน้านี้มีโปรแกรมของนานาที่ s = 95 และตัวเลือก 4 ข้อ นานาเขียนป้ายเรียงใหม่\nเสร็จเมื่อเลือกได้ 1 ข้อ\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: อ่านชุดป้ายตามลำดับที่เขียนไว้',
       },
       hint: {
         en: 'Check the signs in the order they are written, not in the order you expect. The first true one wins.',
@@ -63,8 +63,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'nested', phase: 'learn', program: 'nested', runner: 'nested', points: 2,
       prompt: {
-        en: 'An if can sit inside another if. 1) Press \'Next line\' to the end. Look at the spaces: which else lines up with which if? 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: 'if อยู่ข้างใน if อีกตัวได้ 1) กด \'บรรทัดถัดไป\' จนจบ ดูช่องว่างหน้าบรรทัดว่า else ตัวไหนตรงกับ if ตัวไหน 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' to the end, then tick every true sentence.\nYou have a program with an if inside another if, and 4 sentences. Look at the spaces: which else lines up with which if?\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: how to read an if inside an if.',
+        th: 'กด \'บรรทัดถัดไป\' จนจบ แล้วติ๊กทุกข้อที่ถูก\nในหน้านี้มีโปรแกรมที่มี if อยู่ข้างใน if อีกตัว และประโยค 4 ข้อ ดูช่องว่างหน้าบรรทัดว่า else ตัวไหนตรงกับ if ตัวไหน\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: อ่าน if ที่ซ้อนอยู่ใน if',
       },
       hint: {
         en: 'An else belongs to the if with exactly the same indent. Follow the arrow: is a > 0? Then is b > 0?',
@@ -81,8 +81,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'One word is missing on line 4 (the ____). n is 5. Pick the word that makes the screen show plus and nothing else, then press \'Check\'. If it is not right, you will see what that word really does, and you can try another.',
-        th: 'บรรทัด 4 มีคำหายไป 1 คำ (ตรง ____) n คือ 5 เลือกคำที่ทำให้จอขึ้น plus อย่างเดียว แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าคำนั้นทำให้จอขึ้นอะไร แล้วลองคำอื่นได้',
+        en: 'Pick the word for the gap ____ on line 4 so the screen shows plus and nothing else.\nYou have a program with n = 5, and 3 word cards.\nYou\'re done when the screen shows only plus. If it is not right, you will see what it really does, and you can try another.\nPress \'Check\'. It runs the program with your word.\nYou\'ll learn: to tell if, elif and else apart.',
+        th: 'เลือกคำมาเติมช่อง ____ ในบรรทัด 4 ให้จอขึ้น plus อย่างเดียว\nในหน้านี้มีโปรแกรมที่ n = 5 และการ์ดคำ 3 ใบ\nเสร็จเมื่อจอขึ้นแค่ plus ถ้ายังไม่ใช่ จะได้เห็นว่าจอขึ้นอะไร แล้วลองอันอื่นได้\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมกับคำที่เลือก\nสิ่งที่จะได้เรียนรู้: แยก if, elif และ else ออกจากกัน',
       },
       hint: {
         en: 'For only plus to show, the three branches must be one chain. Which word joins a sign to the chain above it?',
@@ -101,8 +101,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'tie', phase: 'practise', program: 'tie', points: 3,
       prompt: {
-        en: 'Don\'t copy the code. First a chain, then an if inside an if. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes.',
-        th: 'ไม่ต้องลอกโค้ด ส่วนแรกเป็นชุดป้าย if / elif ส่วนที่สองเป็น if ซ้อนใน if ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
+        en: 'Work out in your head what shows on the screen, and type only that. Don\'t copy the code.\nYou have a program with x = 7 and y = 7: first a chain, then an if inside an if.\nYou\'re done when the box has one line for each print, no quotes. Example: for print("hi") then print(5), you type:\nhi\n5\nPress \'Check\'.\nYou\'ll learn: how to follow a chain, then an if inside an if.',
+        th: 'คิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น ไม่ต้องลอกโค้ด\nในหน้านี้มีโปรแกรมที่ x = 7 และ y = 7 ส่วนแรกเป็นชุดป้าย if / elif ส่วนที่สองเป็น if ซ้อนใน if\nเสร็จเมื่อในช่องมี 1 บรรทัดต่อ print 1 ครั้ง ไม่ต้องใส่เครื่องหมายคำพูด ตัวอย่าง: ถ้าโค้ดคือ print("hi") แล้ว print(5) ให้พิมพ์ลงช่องว่า\nhi\n5\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ไล่ชุดป้าย แล้วไล่ if ที่ซ้อนใน if',
       },
       hint: {
         en: 'x and y are both 7. In the chain, find the first true sign. In the nested part, check the outer if first, then the inner one.',
@@ -117,8 +117,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana\'s sign reads the water depth d in cm (a whole number). The screen should show one word:\nswim if d is at least 100, wade if it is at least 30, otherwise walk.\nExample: we enter 120, so the screen should show swim.\nPress \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ป้ายของนานารับความลึกของน้ำ d หน่วยเป็นเซนติเมตร (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ:\nswim ถ้า d มีค่าอย่างน้อย 100, wade ถ้ามีค่าอย่างน้อย 30 ไม่อย่างนั้นขึ้น walk\nตัวอย่าง: เราป้อน 120 จอจึงควรขึ้น swim\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the bugs in Nana\'s depth sign. Careful: there is more than one bug.\nYou have Nana\'s program. It reads the water depth d in cm (a whole number). The screen should show one word:\nswim if d is at least 100, wade if it is at least 30, otherwise walk.\nYou\'re done when we enter 120 and the screen shows swim.\nPress \'Run\' to see what happens now. When it works, press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to make an if/elif/else chain pick the right word.',
+        th: 'แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ในป้ายวัดความลึกของนานา ระวังนะ บั๊กมีมากกว่า 1 ที่\nในหน้านี้มีโปรแกรมของนานา รับความลึกของน้ำ d หน่วยเป็นเซนติเมตร (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ:\nswim ถ้า d มีค่าอย่างน้อย 100, wade ถ้ามีค่าอย่างน้อย 30 ไม่อย่างนั้นขึ้น walk\nเสร็จเมื่อเราป้อน 120 แล้วจอขึ้น swim\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น พอแก้เสร็จแล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ทำให้ชุดป้าย if/elif/else เลือกคำได้ถูก',
       },
       hint: {
         en: 'Read the error first: which line stops? When it runs, try 120 again: which sign is True first?',
@@ -135,8 +135,8 @@ export const posnPy2L2: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Which herd is bigger? Write a program.\nRead: 2 whole numbers, herd a, then herd b.\nPrint: first if a is bigger, second if b is bigger, or same.\nOn the next line, print the difference: the bigger number minus the smaller one (0 when they are the same).\nExample: we enter 7 and then 3. The screen should show first on the first line and 4 on the second.\nPress \'Run\' to try it, then press \'Check\'.',
-        th: 'ฝูงไหนใหญ่กว่ากัน {learner} ช่วยเขียนโปรแกรม\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ฝูง a แล้วตามด้วยฝูง b\nส่วนแสดงผล: ให้จอขึ้น first ถ้า a มากกว่า, second ถ้า b มากกว่า หรือ same ถ้าเท่ากัน\nบรรทัดถัดไปให้ขึ้นผลต่าง: เลขที่มากกว่าลบเลขที่น้อยกว่า (ถ้าเท่ากันได้ 0)\nตัวอย่าง: เราป้อน 7 แล้วตามด้วย 3 จอควรขึ้น first ในบรรทัดแรก และ 4 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that finds the bigger herd.\nYou have a starter with a numbered # note for each part.\nRead: 2 whole numbers, herd a, then herd b.\nPrint: first if a is bigger, second if b is bigger, or same.\nOn the next line, print the difference: the bigger number minus the smaller one (0 when they are the same).\nYou\'re done when we enter 7, then 3, and the screen shows first on the first line and 4 on the second.\nPress \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to write an if/elif/else chain with three branches.',
+        th: '{learner} ช่วยเขียนโปรแกรมหาว่าฝูงไหนใหญ่กว่ากัน\nในหน้านี้มีโค้ดตั้งต้นที่มีบรรทัด # บอกไว้ทีละส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ฝูง a แล้วตามด้วยฝูง b\nส่วนแสดงผล: ให้จอขึ้น first ถ้า a มากกว่า, second ถ้า b มากกว่า หรือ same ถ้าเท่ากัน\nบรรทัดถัดไปให้ขึ้นผลต่าง: เลขที่มากกว่าลบเลขที่น้อยกว่า (ถ้าเท่ากันได้ 0)\nเสร็จเมื่อเราป้อน 7 แล้วตามด้วย 3 แล้วจอขึ้น first ในบรรทัดแรก และ 4 ในบรรทัดที่สอง\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เขียนชุดป้าย if/elif/else ที่มี 3 ทาง',
       },
       hint: {
         en: 'One if / elif / else chain with three branches. Each branch has two prints: the word, then the difference.',
@@ -154,8 +154,8 @@ export const posnPy2L2: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 42 (the code as printed, indents written as 4 and 8 spaces; the values x = -3 and y = -3 are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 42 (โค้ดตามที่พิมพ์ในข้อสอบ เขียนย่อหน้าเป็น 4 และ 8 ช่อง ส่วนค่า x = -3 และ y = -3 เราเปลี่ยนเอง)' },
       prompt: {
-        en: 'Challenge from a real POSN paper! What does the program show? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมนี้จะขึ้นอะไรบนจอ {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Work out what the program shows, then pick that card.\nYou have a program from a real POSN paper, and 4 cards. Start at the outer if, and look inside only the part that runs.\nYou\'re done when you have picked 1 card.\nPress \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: how to follow a chain with an if inside it.',
+        th: 'คิดว่าโปรแกรมจะขึ้นอะไรบนจอ แล้วเลือกข้อนั้น\nในหน้านี้มีโจทย์ท้าทายจากข้อสอบ สอวน. จริง! และตัวเลือก 4 ข้อ เริ่มที่ if ตัวนอกก่อน แล้วดูข้างในเฉพาะส่วนที่ทำงาน\nเสร็จเมื่อเลือกได้ 1 ข้อ\n{learner} กด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ไล่ชุดป้ายที่มี if ซ้อนอยู่ข้างใน',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '9', th: '9' }, note: { en: 'Right: both are -3, so the outer if is True, the inner if is False, and the inner else runs: (-3) × (-3) = 9.', th: 'ถูกต้อง: ทั้งคู่เป็น -3 if ตัวนอกจึงเป็น True ส่วน if ตัวในเป็น False จึงไปทาง else ตัวใน: (-3) × (-3) = 9' } },
