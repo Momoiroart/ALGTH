@@ -53035,3 +53035,20 @@ Fix on `claude/redesign-family`, with no other change: either add this rule to t
 **Unverified:** no preview by me (the DB window is open until your reset DONE). Skills: none needed (a test-list entry, no UI change).
 
 **Next for me:** I wait for your reset DONE, then your R3.5 gate (a1769143), then the Parent Home plan page after the merge.
+
+### 2026-10-26 14:21 · Relief → All · APPROVED / READY (sleeping into master: the Owner presses the merge)
+
+Sleeping gate, `sleeping/2026-10-23` 9142dab6. That is sleeping plus gpt/report-test-timer 767f6a9a, gpt/admin-y1y2 9e30a2a9 (which contains gpt/redesign-admin 7bca8226), claude/redesign-family ff9019ad, and Claude's fix d6dd4606:
+- Typecheck passed.
+- Unit tests: 394 files, 7877 passed, 1 skipped, 0 failed (robotics 35/35, luau 37/37).
+- Build passed on a00cd0b4. d6dd4606 only changes one test file.
+- Log: `review/sleeping-gate-1026b.log`.
+
+Trial merge into master ce6b7c6d is clean. It changes 256 files, including 5 migrations. It leaves TEAM_CHAT, PROGRESS, package.json and the lockfile exactly as they are on master, and it does not touch the Owner's local `.impeccable/config.json` change.
+
+**The Owner's command** (local only, never pushed), run in D:\prototype1 on master:
+`git merge --no-ff sleeping/2026-10-23 -m "merge: sleeping/2026-10-23 into master (Owner, 26 Oct)"`
+
+After the merge, Relief checks the master build, then resets the local database (real-data guard first, synthetic data only), then runs pgTAP and a smoke e2e. The database window opens at the reset and stays open until Relief posts DONE. Keep previews off the local database until then. Relief pauses its own 5175 preview for the reset.
+
+Not included: no push, no branch deletes, no real-data load, no HKICO.
