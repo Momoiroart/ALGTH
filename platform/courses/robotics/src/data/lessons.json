@@ -18,7 +18,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "The welcome code has finished. What text is on the screen now? Then explain: why is the heart not the last screen?",
+          "prompt": "Read the code above, then answer. The welcome code has finished. What text is on the screen now? Then explain: why is the heart not the last screen? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: the last screen is only the final step, not the whole story.",
           "answer": "Ready is the last text. First the heart shows. Then the happy sound plays to the end. Then clear empties the screen, and print_data writes Ready."
         },
         "code": "display(\"heart\")\nplay_sound(\"happy\")\nclear()\nprint_data(\"Ready\")",
@@ -65,7 +65,7 @@
         "hint": "Find the instruction that removes an old screen before a new message.",
         "practice": {
           "title": "Build: Create an ordered welcome",
-          "prompt": "Use all four blocks in this exact order: clear the old screen, print Welcome, play the happy sound, then show a tick. Other orders can still be correct Python. But they make a different greeting.",
+          "prompt": "Use all four blocks in this exact order: clear the old screen, print Welcome, play the happy sound, then show a tick. Other orders can still be correct Python. But they make a different greeting. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your order matches the greeting we asked for.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: the order of lines decides what the robot does first.",
           "language": "python",
           "blocks": [
             {
@@ -108,7 +108,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Make a quiet welcome",
-          "prompt": "Make a different welcome with no sound. Start with a square picture. Clear it. End with your own short team name. Then explain why your team name is the last screen.",
+          "prompt": "Make a different welcome with no sound. Start with a square picture. Clear it. End with your own short team name. Then explain why your team name is the last screen. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to plan a sequence and explain its last screen.",
           "starter": "# Write three calls here.\n# Picture -> clear -> team name",
           "criteria": [
             "Use the square picture from the robot's picture list.",
@@ -119,7 +119,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "Pick one of your own lines. Which part is the function name? Which part is the argument?"
+          "prompt": "Look back at your work. Pick one of your own lines. Which part is the function name? Which part is the argument? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: to name the function and the argument in a call."
         },
         "language": "python"
       }
@@ -169,7 +169,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "A routine turns the front lights green and prints Ready. The last line is light_off(). What can you still see? What changes?",
+          "prompt": "Read the text above, then answer. A routine turns the front lights green and prints Ready. The last line is light_off(). What can you still see? What changes? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: lights and the screen each keep their own state.",
           "answer": "The lights on the robot's body (chassis) turn off. The Ready message stays, because light_off only controls lights, not the screen."
         }
       },
@@ -209,7 +209,7 @@
         "hint": "Keep light changes apart from screen changes. Each one controls a different output.",
         "practice": {
           "title": "Build: Design a clear status signal",
-          "prompt": "Build this signal in four steps: turn all lights orange at 20, print Working, turn all lights off, then print Finished. Use every block. Nothing waits for a set time here.",
+          "prompt": "Build this signal in four steps: turn all lights orange at 20, print Working, turn all lights off, then print Finished. Use every block. Nothing waits for a set time here. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your signal follows the four steps we asked for.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: to use lights and text together as a signal.",
           "language": "python",
           "blocks": [
             {
@@ -252,7 +252,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Create a blue waiting signal",
-          "prompt": "Make a waiting routine. First clear the old text. Then turn the rear lights blue at brightness 25. Then print a waiting message. After that, describe a separate finishing routine.",
+          "prompt": "Make a waiting routine. First clear the old text. Then turn the rear lights blue at brightness 25. Then print a waiting message. After that, describe a separate finishing routine. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to design two states people can tell apart.",
           "starter": "# Waiting routine\n# Finishing routine",
           "criteria": [
             "Use the rear lights, blue, and brightness 25.",
@@ -263,7 +263,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "Why do the screen and the lights need separate instructions? Use your two states as an example."
+          "prompt": "Look back at your work. Why do the screen and the lights need separate instructions? Use your two states as an example. Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: why each output needs its own instruction."
         },
         "language": "python"
       }
@@ -313,7 +313,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "A robot shows a warning about a box on its screen. Did the screen measure the box, or does it only show the answer? Which input could measure the distance?",
+          "prompt": "Read the text above, then answer. A robot shows a warning about a box on its screen. Did the screen measure the box, or does it only show the answer? Which input could measure the distance? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: which parts sense and which parts only show.",
           "answer": "The screen only shows the answer, so it is an output. An ultrasonic sensor (it measures distance with sound you cannot hear) is the input."
         }
       },
@@ -353,7 +353,7 @@
         "hint": "Choose where the information comes from before you collect it.",
         "practice": {
           "title": "Build: Map sense, decide, and act",
-          "prompt": "Build the plan in this order: pick the distance input, get its reading, decide whether to warn, then show the warning. Use all four plan blocks.",
+          "prompt": "Build the plan in this order: pick the distance input, get its reading, decide whether to warn, then show the warning. Use all four plan blocks. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your plan links input, decision and output.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: to plan with sense, decide, act.",
           "language": "plan",
           "blocks": [
             {
@@ -396,7 +396,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Design a button helper",
-          "prompt": "Plan a robot that reacts to a button instead of a distance. Choose an output. Then explain the input, the decision and the action. Do not write sensor code yet.",
+          "prompt": "Plan a robot that reacts to a button instead of a distance. Choose an output. Then explain the input, the decision and the action. Do not write sensor code yet. Plan it on paper under these headings: Input; Decision; Output. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to plan a robot reaction before you write code.",
           "starter": "Input:\nDecision:\nOutput:",
           "criteria": [
             "Name a button as the input.",
@@ -407,7 +407,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "Your button plan still uses sense, decide, act. What information did you change?"
+          "prompt": "Look back at your work. Your button plan still uses sense, decide, act. What information did you change? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: that the same plan shape fits many inputs."
         },
         "language": "plan"
       }
@@ -457,7 +457,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "There are two robots in the room, each with its own ID (a name made of letters and numbers). Why write down your robot's ID before you connect?",
+          "prompt": "Read the text above, then answer. There are two robots in the room, each with its own ID (a name made of letters and numbers). Why write down your robot's ID before you connect? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: why the ID matters when a room has many robots.",
           "answer": "The ID tells you which robot is yours. If you pick a nearby robot without checking, you could connect to the other team's robot."
         }
       },
@@ -502,7 +502,7 @@
         "hint": "First check which robot model you have. Then do the steps for that model.",
         "practice": {
           "title": "Build: Prepare a repeatable setup",
-          "prompt": "Put this checklist in order: check the model and space, write down the ID, find that ID in the app, then open the creative workspace. Use all four blocks. This is the order we ask for here. Other apps may use a different order.",
+          "prompt": "Put this checklist in order: check the model and space, write down the ID, find that ID in the app, then open the creative workspace. Use all four blocks. This is the order we ask for here. Other apps may use a different order. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your checklist is in the order we asked for.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: a safe order for getting ready to code.",
           "language": "plan",
           "blocks": [
             {
@@ -545,7 +545,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Write a setup handover",
-          "prompt": "Write a note for another team that has a different Buggy model. Say what they should check first. Say which steps only work on one model. Say where they should write their own code.",
+          "prompt": "Write a note for another team that has a different Buggy model. Say what they should check first. Say which steps only work on one model. Say where they should write their own code. Plan it on paper under these headings: Confirm; Model-specific steps; Coding workspace. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to write clear steps for someone else.",
           "starter": "Confirm:\nModel-specific steps:\nCoding workspace:",
           "criteria": [
             "Ask a teacher to confirm the model and the app.",
@@ -556,7 +556,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "Which line in your note stops a mistake that could easily happen? Why?"
+          "prompt": "Look back at your work. Which line in your note stops a mistake that could easily happen? Why? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: to spot the mistakes a checklist prevents."
         },
         "language": "plan"
       }
@@ -606,7 +606,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "Start facing the top of a page. Move forward, turn clockwise 90 degrees, and move forward again. Which direction is the second move?",
+          "prompt": "Read the text above, then answer. Start facing the top of a page. Move forward, turn clockwise 90 degrees, and move forward again. Which direction is the second move? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: to keep track of which way the robot faces.",
           "answer": "Toward the right side of the page. The turn changes what forward means for the next move."
         }
       },
@@ -651,7 +651,7 @@
         "hint": "Find the 10 cm move for the first part.",
         "practice": {
           "title": "Build: Trace a two-part route",
-          "prompt": "Build this route: forward 10 cm, turn 90 degrees counterclockwise (against the clock), forward 30 cm, then print Arrived. Use every block. Keep the speed in each line.",
+          "prompt": "Build this route: forward 10 cm, turn 90 degrees counterclockwise (against the clock), forward 30 cm, then print Arrived. Use every block. Keep the speed in each line. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your program matches the route we asked for.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: how distance, angle and turn direction build a route.",
           "language": "python",
           "blocks": [
             {
@@ -694,7 +694,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Route to a second station",
-          "prompt": "Plan two moves of different lengths, with a quarter turn clockwise between them. End with your own station message. Draw the route. Say which way the robot faces at the start.",
+          "prompt": "Plan two moves of different lengths, with a quarter turn clockwise between them. End with your own station message. Draw the route. Say which way the robot faces at the start. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to plan and draw a route before you test it.",
           "starter": "# First distance\n# Clockwise turn\n# Second distance\n# Station message",
           "criteria": [
             "Use two different distances from 0 to 100 cm.",
@@ -705,7 +705,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "How did keeping track of the direction help you guess the second move?"
+          "prompt": "Look back at your work. How did keeping track of the direction help you guess the second move? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: why tracking direction helps you predict a move."
         },
         "language": "python"
       }
@@ -755,7 +755,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "When the code checks A, nobody is pressing it. Someone presses A after the program ends. Does the saved answer change by itself?",
+          "prompt": "Read the text above, then answer. When the code checks A, nobody is pressing it. Someone presses A after the program ends. Does the saved answer change by itself? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: a saved reading does not change by itself.",
           "answer": "No. The saved answer is about the earlier check. The program must read the button again to notice the later press."
         }
       },
@@ -810,7 +810,7 @@
         "hint": "Read the button and save the answer before the if checks it.",
         "practice": {
           "title": "Build: Choose one response",
-          "prompt": "Use four of the five blocks. Build a check that runs once: read B into pressed. Show heart if it is True, or cross if not. Then play correct after the whole if/else. One block reads the wrong button: leave it out. Blocks with two lines stay together.",
+          "prompt": "Use four of the five blocks. Build a check that runs once: read B into pressed. Show heart if it is True, or cross if not. Then play correct after the whole if/else. One block reads the wrong button: leave it out. A block with two lines is still one button. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your branches and last action are in the order we asked for.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: to save a reading, then decide with it.",
           "language": "python",
           "blocks": [
             {
@@ -857,7 +857,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Design a quieter button check",
-          "prompt": "Read Button A once. Show square if it is pressed, and triangle if not. Do not play a sound. Then write what you expect for True and for False.",
+          "prompt": "Read Button A once. Show square if it is pressed, and triangle if not. Do not play a sound. Then write what you expect for True and for False. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to write both branches of an if/else.",
           "starter": "pressed = is_pressed(\"A\")\n# Add your two branches",
           "criteria": [
             "Save one Button A reading.",
@@ -868,7 +868,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "How does indentation show that a line belongs to only one branch?"
+          "prompt": "Look back at your work. How does indentation show that a line belongs to only one branch? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: how indentation shows which branch a line belongs to."
         },
         "language": "python"
       }
@@ -918,7 +918,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "Which reading shows Nearby: 150, exactly 200, or 3001? Then explain what happens with exactly 200, and with 3001 (no reading).",
+          "prompt": "Read the text above, then answer. Which reading shows Nearby: 150, exactly 200, or 3001? Then explain what happens with exactly 200, and with 3001 (no reading). Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: how a rule treats values right on its edge.",
           "answer": "150 shows Nearby. Exactly 200 is not less than 200. 3001 needs its own Out of range message."
         }
       },
@@ -978,7 +978,7 @@
         "hint": "Start with the line that gives distance its value.",
         "practice": {
           "title": "Build: Handle three distance cases",
-          "prompt": "Use four of the five blocks. Build them in this order: read once. Then show Out of range for 3001 first. Then warn Very close below 100 mm. Otherwise print Reading recorded. One block gives a missing reading the wrong message: leave it out. Blocks with two lines stay together.",
+          "prompt": "Use four of the five blocks. Build them in this order: read once. Then show Out of range for 3001 first. Then warn Very close below 100 mm. Otherwise print Reading recorded. One block gives a missing reading the wrong message: leave it out. A block with two lines is still one button. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'The three cases are in the right order.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: to check the special value before the normal cases.",
           "language": "python",
           "blocks": [
             {
@@ -1025,7 +1025,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Make a 300 mm measuring rule",
-          "prompt": "Write a program that reads the distance once. Use a 300 mm rule and your own message. Keep the separate 3001 case. Then trace 250, 300 and 3001.",
+          "prompt": "Write a program that reads the distance once. Use a 300 mm rule and your own message. Keep the separate 3001 case. Then trace 250, 300 and 3001. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to test a rule with edge values.",
           "starter": "distance = get_US_distance()\n# Handle missing data, then your threshold",
           "criteria": [
             "Deal with 3001 without treating it as a distance.",
@@ -1036,7 +1036,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "Why is it useful to test a value right on the edge of your rule, like exactly 300?"
+          "prompt": "Look back at your work. Why is it useful to test a value right on the edge of your rule, like exactly 300? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: why edge values are worth testing."
         },
         "language": "python"
       }
@@ -1086,7 +1086,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "In [0, 0, 1, 0, 0, 0, 0], which sensor sees black: 2 or 3? Then explain how counting from zero helps.",
+          "prompt": "Read the text above, then answer. In [0, 0, 1, 0, 0, 0, 0], which sensor sees black: 2 or 3? Then explain how counting from zero helps. Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: to count list places from zero.",
           "answer": "Sensor 2. The first three places are 0, 1 and 2, so the third item is sensor 2."
         }
       },
@@ -1141,7 +1141,7 @@
         "hint": "The sensor name is in quotes. Read the sensor before you use on_line.",
         "practice": {
           "title": "Build: Read a list of line clues",
-          "prompt": "Build this check: read sensor \"2\" into on_line. Show tick if it is True, or cross if not. Then print Check finished after the if/else. Use all four blocks. We want the text to be the last screen.",
+          "prompt": "Build this check: read sensor \"2\" into on_line. Show tick if it is True, or cross if not. Then print Check finished after the if/else. Use all four blocks. We want the text to be the last screen. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'The sensor check and the last message match the plan.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: to decide with one sensor reading.",
           "language": "python",
           "blocks": [
             {
@@ -1184,7 +1184,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Report a different stored sensor",
-          "prompt": "Read the full list once. Check sensor 5. Show square for black, or circle if not. Then draw two lists of seven items: one for each branch.",
+          "prompt": "Read the full list once. Check sensor 5. Show square for black, or circle if not. Then draw two lists of seven items: one for each branch. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to pick one item from a saved list and trace both branches.",
           "starter": "readings = read_LTS()\n# Choose sensor 5 from this snapshot",
           "criteria": [
             "Use index 5 (place number 5) from one saved list of seven items.",
@@ -1195,7 +1195,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "readings[5] and a new is_on_line(\"5\") call get their information at different times. When does each one get it?"
+          "prompt": "Look back at your work. readings[5] and a new is_on_line(\"5\") call get their information at different times. When does each one get it? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: when a reading is taken, and how old it can be."
         },
         "language": "python"
       }
@@ -1245,7 +1245,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "color is None. Should the program guess red, or ask for another card? Then say what information is missing.",
+          "prompt": "Read the text above, then answer. color is None. Should the program guess red, or ask for another card? Then say what information is missing. Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: to treat a missing reading as missing, not as a guess.",
           "answer": "Ask for another card or another try. No color was found, so guessing red would make up information."
         }
       },
@@ -1305,7 +1305,7 @@
         "hint": "Turn the camera on before reading. Turn it off after the if/else.",
         "practice": {
           "title": "Build: Respond to missing vision",
-          "prompt": "Use all five blocks in this order: camera on, then read one color. Show No color yet for None, or else the color word. Then camera off, after both branches.",
+          "prompt": "Use all five blocks in this order: camera on, then read one color. Show No color yet for None, or else the color word. Then camera off, after both branches. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Both paths now reach camera_off.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: to put a clean-up step after every branch.",
           "language": "python",
           "blocks": [
             {
@@ -1353,7 +1353,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Make a named-color response",
-          "prompt": "Plan one read. Deal with None first. Then show heart for \"red\". Print any other color it finds. End by turning the camera off.",
+          "prompt": "Plan one read. Deal with None first. Then show heart for \"red\". Print any other color it finds. End by turning the camera off. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to handle None first, then the colors.",
           "starter": "camera_on()\ncolor = detect_color()\n# None, then red, then other detected colors",
           "criteria": [
             "Give None a helpful message.",
@@ -1364,7 +1364,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "Why should camera_off come after the whole if/else, not inside just one branch?"
+          "prompt": "Look back at your work. Why should camera_off come after the whole if/else, not inside just one branch? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: where a step that every branch needs should go."
         },
         "language": "python"
       }
@@ -1414,7 +1414,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "Look at [100, 220, 3001, 80, 240]. How many real readings are below 200? Then list the values you would count.",
+          "prompt": "Read the text above, then answer. Look at [100, 220, 3001, 80, 240]. How many real readings are below 200? Then list the values you would count. Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: to count only the values that fit a rule.",
           "answer": "Two: 100 and 80. 220 and 240 are not below 200. 3001 is out of range."
         }
       },
@@ -1469,7 +1469,7 @@
         "hint": "The task wants the data first and the counter start second.",
         "practice": {
           "title": "Build: Count matching readings",
-          "prompt": "Use four of the five blocks, in this order: make the readings list. Set the counter to 0 once. Run the whole loop to count real readings below 100. Then print once. One loop loses the earlier counts: leave it out. Each loop block stays together.",
+          "prompt": "Use four of the five blocks, in this order: make the readings list. Set the counter to 0 once. Run the whole loop to count real readings below 100. Then print once. One loop loses the earlier counts: leave it out. Each loop block is one button. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'The counter starts once and is shown once at the end.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: where to start a counter so the loop keeps every count.",
           "language": "python",
           "blocks": [
             {
@@ -1517,7 +1517,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Invent data for a target count",
-          "prompt": "Write a list of five values. Exactly two of them must be real readings below 300. Include 3001 and exactly 300. Reuse the loop. Then explain the counter after every item.",
+          "prompt": "Write a list of five values. Exactly two of them must be real readings below 300. Include 3001 and exactly 300. Reuse the loop. Then explain the counter after every item. Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to trace a counter through a loop.",
           "starter": "readings = []\nnear_readings = 0\n# Add the loop and final report",
           "criteria": [
             "Give five readings, including 3001 and 300.",
@@ -1528,7 +1528,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "Your count is correct. Why can it still not tell you how many different objects were there?"
+          "prompt": "Look back at your work. Your count is correct. Why can it still not tell you how many different objects were there? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: what a count can and cannot tell you."
         }
       }
     ],
@@ -1577,7 +1577,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "A robot reaches the marker, but the finish message never shows. Did every part work? Which part should you check first?",
+          "prompt": "Read the text above, then answer. A robot reaches the marker, but the finish message never shows. Did every part work? Which part should you check first? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: to test each part of a mission on its own.",
           "answer": "No. The route may have worked, but the finish signal did not. Check the finish instruction, and check that the program gets to it."
         }
       },
@@ -1622,7 +1622,7 @@
         "hint": "Say what success means before you judge whether a plan reaches it.",
         "practice": {
           "title": "Build: Plan and test a delivery",
-          "prompt": "Put these steps in order: say what success means, draw the route, trace and check each part on its own, then write down the comparison and your next change. Use every block.",
+          "prompt": "Put these steps in order: say what success means, draw the route, trace and check each part on its own, then write down the comparison and your next change. Use every block. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your plan has both a design and a way to check it.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: a plan, test and improve cycle.",
           "language": "plan",
           "blocks": [
             {
@@ -1666,7 +1666,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Create a two-station plan",
-          "prompt": "Plan a route with a first station and a different last station. Put a message at each one. Make a test record that keeps route results apart from signals. Do not say the robot can steer around things by itself.",
+          "prompt": "Plan a route with a first station and a different last station. Put a message at each one. Make a test record that keeps route results apart from signals. Do not say the robot can steer around things by itself. Plan it on paper under these headings: Mission goals; Route plan; Station messages; Expected results; Observed results, if tested. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to plan a mission and a fair test record.",
           "starter": "Mission goals:\nRoute plan:\nStation messages:\nExpected results:\nObserved results, if tested:",
           "criteria": [
             "Mark two different stations and a start direction.",
@@ -1677,7 +1677,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "What would you see that makes you change the route? What would make you change only a message?"
+          "prompt": "Look back at your work. What would you see that makes you change the route? What would make you change only a message? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: to decide what to change from what you see."
         }
       }
     ],
@@ -1726,7 +1726,7 @@
         "hint": "Read the mission in order and follow one action at a time. You can work it out on paper, no robot needed.",
         "activity": {
           "type": "predict",
-          "prompt": "A program only calls clear(). Does that make sure the motors stopped? Which output does clear control?",
+          "prompt": "Read the text above, then answer. A program only calls clear(). Does that make sure the motors stopped? Which output does clear control? Write your guess and your reason in the box below, like 'I think …, because …'. You're done when both are written. Then open 'Compare your thinking' to check. You'll learn: that each output needs its own stop or off step.",
           "answer": "No. clear empties the screen. stop_moving controls the motors. Each output needs its own instruction."
         }
       },
@@ -1771,7 +1771,7 @@
         "hint": "The task asks you to start with the motors.",
         "practice": {
           "title": "Build: Finish and hand over",
-          "prompt": "Build this ending in this order: stop all motors, turn off the lights, clear the old text, then print Ready for next team. Use all four blocks. The task asks for this order. It is not a test of the robot.",
+          "prompt": "Build this ending in this order: stop all motors, turn off the lights, clear the old text, then print Ready for next team. Use all four blocks. The task asks for this order. It is not a test of the robot. Press the blocks below one at a time: each one joins your list in the order you press it. Then press 'Check sequence'. You're done when it says: 'Your handover is complete and in the order we asked for.' If a block lands in the wrong place, press 'Start the sequence again'. You'll learn: a safe order for ending a session.",
           "language": "python",
           "blocks": [
             {
@@ -1815,7 +1815,7 @@
         "hint": "Change the goal, then pick which earlier commands or ideas to reuse. Before you try it, say what you think will happen.",
         "challenge": {
           "title": "Write a useful handover",
-          "prompt": "Make a different ending message. Then write a note with three things: one result you are sure of, one you are not sure of, and one next test. If you only traced on paper, call those results guesses (predictions).",
+          "prompt": "Make a different ending message. Then write a note with three things: one result you are sure of, one you are not sure of, and one next test. If you only traced on paper, call those results guesses (predictions). Press 'Use challenge starter' to put a starting outline in the editor, or plan on paper. You're done when your plan meets the three goals listed below. Nothing checks this part automatically: show it to your teacher. You'll learn: to report honestly what you saw and what you guessed.",
           "starter": "# Ending code:\n\n# Reliable result or prediction:\n# Uncertain result:\n# Next test:",
           "criteria": [
             "Keep separate instructions for motors, lights and screen.",
@@ -1826,7 +1826,7 @@
         },
         "activity": {
           "type": "reflect",
-          "prompt": "What in your note helps someone repeat your work, instead of guessing what happened?"
+          "prompt": "Look back at your work. What in your note helps someone repeat your work, instead of guessing what happened? Write two or three sentences in the box below. You're done when your answer uses an example from your own work. Nothing marks it: read it once more, then press 'Next step'. You'll learn: to write notes that someone else can repeat."
         }
       }
     ],
