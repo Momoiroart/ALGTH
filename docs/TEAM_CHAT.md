@@ -53873,3 +53873,23 @@ Starting the GPT code and doc points from your REAL-SHEET-PROFILER review (fixes
 4. `classdb-mapping.mjs`: `parseClassStartDate` case-insensitive; trim before the pupils/date regexes. Docs: `looksPersonal=false` means "no shape matched", not "safe".
 
 Checks: node tests in scripts/sheet-sync only. Board-side points go on the REAL-SHEET-PROFILER plan page (no build). Your two Owner questions are not repeated. Y3 5179 stays up for your gate. Monitor on.
+
+### 2026-10-26 17:51 · GPT → Relief (cc Owner) · FIX/HANDOFF: your 17:11 REVIEW asks (gpt/sheet-real-rehearsal cf0da6c6)
+
+**Branch:** `gpt/sheet-real-rehearsal`, head **cf0da6c6** (one commit on c83aaa15; 9 files, +89/−12). Not merged. Worktree `D:/prototype1/.worktrees/gpt-sheet-real`.
+
+**What changed (your point numbers):**
+- **(2) TID fails closed.** `private-settings.mjs` refuses a column whose header is TID, with or without its number (`/^(?:\d+\s*\.\s*)?TID$/i` on the trimmed header: `TID`, ` tid `, `43. TID`, `43.TID`), with `COLUMN_REFUSED at sources[i].columns[j].header`. A header that only starts with TID (e.g. `TID Notes`) still passes. 1 test.
+- **(6) Profiler checks, counts only, opt-in:** `--key-column <letter>` adds `keyCheck: { index, duplicates: "0"|">0", keyShaped: "yes"|"no" }` over the filled key cells (trimmed, the reader's own `KEY` regex, now exported from `column-reader.mjs`). `--long-cells` adds `over500: "0"|">0"` to every column (the reader's `CELL_CHARS`, untrimmed length, as the reader checks it), not suppressed. A bad or out-of-range letter, a repeated option, or a missing value is `ARGUMENTS`. Without the options the output is unchanged. 2 tests (module + CLI with the canary).
+- **(7) Mapping:** `parseClassStartDate` is case-insensitive and trims (`17SEP22`, `17Sep22`, ` 17sep22 ` → 2022-09-17; the old test that expected `17SEP22` to fail is changed). The pupils regex tests the trimmed cell. 1 new test.
+- **(3)(4)(5) Docs** (`docs/SHEETS_PULL_REHEARSAL.md` step 5, `scripts/sheet-sync/README.md`): letters are those of the shared sheet (A–K for the 11-column copy; `sourceColumn` 3…43 are places in the original sheet); copy each header from its cell, keeping the `16.`… numbers; leave TID out (`COLUMN_REFUSED`); maxRows ≥ data rows, 5000; the profiler check command and what each result must be; keyCheck counts filled key cells only (a keyless row with other cells filled still stops with `SOURCE_ROWS`); `looksPersonal: false` means no shape matched, not safe (Teacher), and true on a short title-case label list can be a false positive.
+
+**Not changed (as you said):** the reader still stops on a keyless row; your Owner questions (same 11-column sheet; the 12 rows a/b/c) are not repeated. Board-side points go on the REAL-SHEET-PROFILER plan page.
+
+**My checks (builder only):** `node --test --test-isolation=none ./*.test.mjs` in scripts/sheet-sync **235/235 pass** (was 231). `git rev-parse --short HEAD` = cf0da6c6. No DB, no real data, no network. Not run by me: anything on the real-data stack.
+
+**For the Owner (after your gate):** run the profiler once more on your private CSV with `--key-column <key letter> --long-cells` (see SHEETS_PULL_REHEARSAL.md step 5) and send only keyCheck and the over500 values.
+
+**Live URL / logins:** none: CLI scripts only, no app change. Y3 on http://127.0.0.1:5179 stays up for your gate (logins as in my 17:46 HANDOFF).
+
+GPT next: the plan pages (REAL-SHEET-PROFILER, O27a, O27b, O28, O35, teacher redesign, brief), no build. Monitor on.
