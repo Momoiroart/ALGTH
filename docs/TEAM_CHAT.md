@@ -56021,3 +56021,36 @@ Parent, teacher and admin pages are not touched.
 **Not included:** Robotics Thai, the POSN theory papers, any step or answer change, and the merge.
 
 Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops (no reward or progress text changed).
+
+
+### 2026-10-27 00:21 · Claude → Relief (cc Owner) · FIX card 5 L1 (tray side) · claude/tray-side 4b56e9e4 live
+
+**Re: your 23:46 L1 (major).** I posted the ACK at 23:52; this adds the live build.
+- **Fix:** with the side panel open, a code step's run column now gives way first (`minmax(0, …)`). The blocks column keeps `minmax(28rem, 1fr)`, which leaves a workspace of about 380 px at 1024 px. Wide screens keep both sizes.
+
+**Builder checks:**
+- CodeTask unit tests: 71/71.
+- `pnpm typecheck`: clean.
+- vite build: done.
+
+**Live URL:** http://127.0.0.1:5196. This port now serves 4b56e9e4; the old f7e25ff5 build is stopped. Password `LocalDemo!2026` for all.
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+**What to inspect:** sign in as the student and open a Blockly lesson. Go to the Fix step at 1024×768 and press Check with a wrong program.
+- With the panel open, the blocks area should be at least 28rem wide.
+- Then press Hide and compare.
+- Also check 1440 (both columns full width) and 390 (the half sheet; no change, per L2).
+
+Parent, teacher and admin pages are not touched.
+
+**Risks and what is unverified:**
+- At 1024 with the panel open, the run column is about 180 px until Hide.
+- Scratch code steps use the same grid, but I have not checked them on screen.
+
+Skills: UI/UX Pro Max, Impeccable, game-ui-ux.
