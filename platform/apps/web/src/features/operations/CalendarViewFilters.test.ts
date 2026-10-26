@@ -53,9 +53,9 @@ it('changes selected Month day without rebuilding the period projection', async(
 
 it('preserves preview controls and export scope across periods, then opens the selected issue in Day', async()=>{
   await mount(fixture(),true); await click('Week');
-  await change('Branch','branch:samyan'); await click('Teachers');
+  await click('Samyan'); await click('Teachers');
   await click('Month'); await click('Week');
-  expect(reactProps(find(e=>e.tagName==='SELECT'&&!!e.parentElement?.textContent.startsWith('Branch'))!).value).toBe('branch:samyan');
+  expect(reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent==='Samyan')!)['aria-pressed']).toBe(true);
   expect(reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent==='Teachers')!)['aria-pressed']).toBe(true);
   await click('Export this week');
   const ics=vi.mocked(downloadText).mock.calls.at(-1)![1];

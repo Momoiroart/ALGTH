@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, ChevronRight, Compass, FileText, Globe2, Lock, ShieldAlert, Sparkles, Star, X } from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, ChevronRight, Compass, FileText, Globe2, Lock, ShieldAlert, Ship, Sparkles, Star, X } from 'lucide-react';
 import { isCalm, loadMotion, motionTokens, cue, LEARNER_SLOT } from '@algorithmics/course-sdk';
 import { RevisedFriendArt as FriendArt } from '../auth/journey/RevisedFriendArt';
 import { useAuth } from '../auth/AuthProvider';
@@ -14,7 +14,8 @@ import { dockFriend, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
 import { getCompanionProgress } from './chart/companionProgress';
 import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap } from './courseMap';
-import { levelFor, XP_PER_LEVEL, type Highlights } from './highlights';
+import { lessonWeek, levelFor, XP_PER_LEVEL, type Highlights } from './highlights';
+import { worldPlaces } from './worldGrowth';
 import { practiceScorecard } from './practiceScorecard';
 import { trapDeck } from './trapDeckModel';
 import { LobbyParticles, type ParticleHandle } from './LobbyParticles';
@@ -42,6 +43,10 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const xp = highlights?.xp ?? 0;
   const currentLevel = levelFor(xp);
   const xpIntoLevel = xp % XP_PER_LEVEL;
+  const week = lessonWeek(highlights?.learnedAt);
+  const nextPlace = worldPlaces(xp).find(place => place.state === 'next');
+  const weekId = useId();
+  const coursesId = useId();
 
   // Next open lesson and module
   const next = nextLesson(map.lessons);
@@ -51,6 +56,15 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const homeFriend = dockFriend(course?.slug, next?.moduleId ?? activeModule?.id);
 
   const moduleSlugs = moduleLessons.map(lesson => lesson.slug);
+
+  // Each course with its units' lesson counts, in map order; a course or unit with no lessons here is left out.
+  const courseCards = map.courses.map(item => {
+    const lessons = map.lessons.filter(lesson => lesson.courseId === item.id);
+    const units = map.modules.filter(module => module.courseId === item.id)
+      .map(module => ({ id: module.id, ...countLessons(lessons.filter(lesson => lesson.moduleId === module.id)) }))
+      .filter(unit => unit.total > 0);
+    return { course: item, units, counts: countLessons(lessons) };
+  }).filter(card => card.counts.total > 0);
 
   // Companion growth count
   const grownCount = map.modules.filter(module => {
@@ -137,42 +151,41 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
           <span className="lobby-hud-avatar-ring">
             <Avatar value={auth.student?.avatar} size={44} label={t.explorer} />
           </span>
-          <div className="lobby-hud-profile">
-            <h1 className="lobby-greeting">
-              <LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity} />
-            </h1>
-            <div className="lobby-xp-pill">
-              <span className="lobby-xp-bar" role="progressbar" aria-valuenow={xpIntoLevel} aria-valuemax={XP_PER_LEVEL}>
-                <span className="lobby-xp-fill" style={{ width: `${(xpIntoLevel / XP_PER_LEVEL) * 100}%` }} />
-              </span>
-              <span className="lobby-xp-text">
-                {t.levelLabel(currentLevel)} · {xpIntoLevel}/{XP_PER_LEVEL} XP
-              </span>
-            </div>
-          </div>
+          <h1 className="lobby-greeting">
+            <LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity} />
+          </h1>
         </div>
 
-        <div className="lobby-hud-streak" aria-label={t.thisWeek}>
-          <span className="lobby-streak-label">{t.thisWeek}</span>
-          <div className="lobby-streak-dots" role="group" aria-label="7-day activity">
-            {[0, 1, 2, 3, 4, 5, 6].map(day => {
-              const active = day === 0 || day === 2; // Active days indicator
-              return <span key={day} className="lobby-streak-dot" data-active={active || undefined} title={`Day ${day + 1}`} />;
-            })}
+        {/* Three labelled tiles (Owner pick B, 23 Oct 22:36): Level, this week's real lesson days, what My world opens next. */}
+        <div className="lobby-tiles">
+          <div className="lobby-tile">
+            <b className="lobby-tile-label"><Star size={16} fill="currentColor" aria-hidden="true" />{t.levelLabel(currentLevel)}</b>
+            <strong className="lobby-tile-value">{t.xpOf(xpIntoLevel, XP_PER_LEVEL)}</strong>
+            <span className="lobby-xp-bar" role="progressbar" aria-label={t.levelLabel(currentLevel)} aria-valuenow={xpIntoLevel} aria-valuemax={XP_PER_LEVEL}>
+              <span className="lobby-xp-fill" style={{ width: `${(xpIntoLevel / XP_PER_LEVEL) * 100}%` }} />
+            </span>
+            <small className="lobby-tile-note">{t.xpToLevel(XP_PER_LEVEL - xpIntoLevel, currentLevel + 1)}</small>
           </div>
-          <b className="lobby-streak-count">2/3</b>
-        </div>
 
-        <nav className="lobby-hud-nav" aria-label="Quick links">
-          <Link to={mapLink(classId)} className="lobby-nav-link" data-cue="select">
-            <BookOpen size={18} aria-hidden="true" />
-            <span>{t.letsLearn}</span>
+          <div className="lobby-tile lobby-tile-week">
+            <b className="lobby-tile-label" id={weekId}>{t.thisWeek}</b>
+            <ol className="lobby-week" aria-labelledby={weekId}>
+              {t.weekDays.map((day, index) => (
+                <li key={index} className="lobby-week-day" data-on={week.on[index] || undefined} data-today={index === week.today || undefined}>
+                  <span className="lobby-week-mark" aria-hidden="true">{week.on[index] && <Check size={16} strokeWidth={3} />}</span>
+                  <span aria-hidden="true">{day}</span>
+                  <span className="lobby-sr">{t.weekDayState(t.weekDayNames[index]!, week.on[index]!, index === week.today)}</span>
+                </li>
+              ))}
+            </ol>
+            <small className="lobby-tile-note">{t.learnedDays(week.count)}</small>
+          </div>
+
+          <Link to="/learn/world" className="lobby-tile lobby-tile-world" data-cue="select">
+            <strong className="lobby-tile-value"><Globe2 size={20} aria-hidden="true" />{t.myWorld}</strong>
+            <small className="lobby-tile-note">{nextPlace ? t.worldNext(nextPlace.toGo, nextPlace.name[auth.locale]) : t.worldXp(xp)}</small>
           </Link>
-          <Link to="/learn/world" className="lobby-nav-link" data-cue="select">
-            <Globe2 size={18} aria-hidden="true" />
-            <span>{t.myWorld}</span>
-          </Link>
-        </nav>
+        </div>
       </header>
 
       {/* VOYAGE RIBBON (CONCEPT C) */}
@@ -272,7 +285,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                   <Star size={14} fill="currentColor" aria-hidden="true" />
                   <span>{t.hardestStep(1)}</span>
                 </span>
-                <div className="quest-step-dots" aria-label="Step progress">
+                {/* Decorative: the step counts are still the concept's placeholders, so screen readers are not told them. */}
+                <div className="quest-step-dots" aria-hidden="true">
                   {Array.from({ length: lessonStepTotal }).map((_, i) => (
                     <span key={i} className="quest-step-dot" data-done={i < lessonStepsDone || undefined} />
                   ))}
@@ -311,25 +325,45 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
         )}
       </div>
 
-      {/* ISLANDS / UNITS BAR (CONCEPT B/C OVERVIEW) */}
-      <section className="lobby-islands-bar" aria-label="Islands overview">
-        {map.modules.map(module => {
-          const lessons = map.lessons.filter(l => l.moduleId === module.id);
-          const counts = countLessons(lessons);
-          const isComplete = counts.total > 0 && counts.completed === counts.total;
-          return (
-            <Link
-              key={module.id}
-              to={mapLink(classId, module.id)}
-              className="lobby-island-chip"
-              data-cue="select"
-              data-state={isComplete ? 'done' : undefined}
-            >
-              <span className="lobby-island-chip-title">{module.title[auth.locale] || module.title.en}</span>
-              <span className="lobby-island-chip-count">{counts.completed}/{counts.total}</span>
-            </Link>
-          );
-        })}
+      {/* One card per course (Owner pick B): lessons done, a bar with one piece per unit, and where to continue. */}
+      <section className="lobby-courses" aria-labelledby={coursesId}>
+        <h2 id={coursesId} className="lobby-courses-title">{t.myCourses}</h2>
+        <div className="lobby-course-cards">
+          {courseCards.map(card => {
+            const here = card.course.id === next?.courseId;
+            return (
+              <Link
+                key={card.course.id}
+                to={mapLink(classId, here ? activeModule?.id : '', card.course.id)}
+                className="lobby-course-card"
+                data-cue="select"
+                data-here={here || undefined}
+                data-state={card.counts.completed === card.counts.total ? 'done' : undefined}
+              >
+                <span className="lobby-course-name">
+                  {card.course.title[auth.locale] || card.course.slug}
+                  <ChevronRight size={20} aria-hidden="true" />
+                </span>
+                <small className="lobby-course-count">
+                  {t.unitCount(card.units.length)} · {t.lessonsDoneOf(card.counts.completed, card.counts.total)}
+                </small>
+                <span className="lobby-course-units" aria-hidden="true">
+                  {card.units.map(unit => (
+                    <span key={unit.id} style={{ flexGrow: unit.total }}>
+                      <span style={{ width: `${(unit.completed / unit.total) * 100}%` }} />
+                    </span>
+                  ))}
+                </span>
+                {here && activeModule && (
+                  <span className="lobby-course-here">
+                    <Ship size={18} aria-hidden="true" />
+                    {t.continueAt(activeModule.title[auth.locale] || activeModule.title.en)}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </div>
       </section>
 
       {/* FLOATING SIDE QUEST TOGGLE BUTTON */}

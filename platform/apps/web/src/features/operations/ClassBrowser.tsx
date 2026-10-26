@@ -64,6 +64,14 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
       </tr>)}</tbody>
     </table>
   </div>;
+  const moreFilters = <>
+    <label className="ops-field">{copy.teacher}<select value={filter.teacher} onChange={e => onFilter({ ...filter, teacher: e.target.value })}>
+      <option value="">{copy.allTeachers}</option><option value={NO_TEACHER}>{copy.noTeacher}</option>{teachers.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
+    </select></label>
+    <label className="ops-field">{ops.platformFilter}<select value={filter.platform} onChange={e => onFilter({ ...filter, platform: e.target.value as BrowserFilter['platform'] })}>
+      <option value="all">{ops.platformAll}</option><option value="algonova">{ops.learnsOnAlgonova}</option><option value="ours">{ops.platformOurs}</option>
+    </select></label>
+  </>;
   return <section className={`ops-class-browser${preview ? ' admin-class-table-view' : ''}`} aria-labelledby={`${ids}-title`} hidden={!browsing}>
     <header className="class-browser-header">
       <div><h2 id={`${ids}-title`}>{copy.title}</h2><p>{copy.help}</p></div>
@@ -87,12 +95,8 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
         {!preview && <label className="ops-field">{copy.status}<select value={filter.status} onChange={e => onFilter({ ...filter, status: e.target.value as BrowserFilter['status'] })}>
           {Object.entries(copy.statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>}
-        <label className="ops-field">{copy.teacher}<select value={filter.teacher} onChange={e => onFilter({ ...filter, teacher: e.target.value })}>
-          <option value="">{copy.allTeachers}</option><option value={NO_TEACHER}>{copy.noTeacher}</option>{teachers.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
-        </select></label>
-        <label className="ops-field">{ops.platformFilter}<select value={filter.platform} onChange={e => onFilter({ ...filter, platform: e.target.value as BrowserFilter['platform'] })}>
-          <option value="all">{ops.platformAll}</option><option value="algonova">{ops.learnsOnAlgonova}</option><option value="ours">{ops.platformOurs}</option>
-        </select></label>
+        {/* The new view keeps branch, search and status in sight; teacher and platform sit one click away (M1). */}
+        {preview ? <details className="class-browser-more"><summary>{copy.moreFilters(Number(filter.teacher !== '') + Number(filter.platform !== 'all'))}</summary>{moreFilters}</details> : moreFilters}
       </div>
       <div ref={resultsRef} className="class-browser-results" aria-label={copy.results}>
         <div className="class-browser-results-heading"><p ref={pageHeading} tabIndex={-1} role="status">{copy.range(rows.length ? (result.page - 1) * CLASS_PAGE_SIZE + 1 : 0, Math.min(result.page * CLASS_PAGE_SIZE, rows.length), rows.length)}</p>

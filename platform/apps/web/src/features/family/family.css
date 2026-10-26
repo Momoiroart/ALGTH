@@ -28,12 +28,6 @@
 :root[data-theme=dark] .family-status[data-status=starting]{--status-bg:#172d49;--status-ink:#cfe2fb}
 :root[data-theme=dark] .family-status[data-status=quiet]{--status-bg:#3d2c0c;--status-ink:#ffe4ad}
 
-/* 2. Four glance tiles. */
-.family-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}
-.family-tile strong{display:block;font-size:22px;line-height:1.25;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.family-tile:last-child strong{font-size:16px;font-weight:700}
-.family-tile small{color:var(--color-muted);font-size:13px}
-
 /* 3. Details. */
 .family-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .family-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:20px 22px}
@@ -47,10 +41,15 @@
 .family-next{font-weight:700;color:var(--color-primary)}
 .family-bar{height:10px;border-radius:99px;background:var(--color-border);overflow:hidden;margin:4px 0}
 .family-bar span{display:block;height:100%;background:var(--color-primary);border-radius:inherit}
-.family-notes li{padding:12px 14px;border-radius:14px;background:var(--color-primary-soft);overflow-wrap:anywhere}
+/* Teacher notes: a note the parent has not seen yet is tinted and says New in words; the rest are plain. */
+.family-notes li{padding:12px 14px;border-radius:14px;border:1px solid var(--color-border);overflow-wrap:anywhere}
+.family-notes li[data-unread]{background:var(--color-primary-soft);border-color:transparent}
 .family-notes li+li{margin-top:8px}
 .family-notes p{margin:0}
-.family-notes small,.family-badges small{display:block;color:var(--color-muted);font-size:13px;margin-top:4px}
+.family-notes .family-note-meta{display:flex;align-items:center;gap:8px;margin-bottom:4px;color:var(--color-muted);font-size:13px;font-weight:700}
+.family-new{padding:1px 8px;border-radius:99px;background:var(--color-primary);color:var(--color-on-primary);font-size:14px;line-height:1.5;white-space:nowrap}
+.family-count-pill{white-space:nowrap;padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px;font-weight:800}
+.family-badges small{display:block;color:var(--color-muted);font-size:13px;margin-top:4px}
 .family-schedule li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--color-border)}
 .family-schedule li:last-child{border-bottom:0}
 .family-schedule time{font-weight:800}
@@ -72,7 +71,7 @@
 .family-invite form{max-width:600px;padding:12px 0;display:grid;gap:12px}
 
 @media(max-width:900px){.family-grid{grid-template-columns:1fr}}
-@media(max-width:520px){.family-page{gap:14px}.family-child-hero{gap:12px}.family-child-hero h2{font-size:22px}.family-child-hero .explorer-avatar{width:64px;height:64px}.family-tiles{gap:8px}.family-tile{padding:12px 14px;border-radius:16px}.family-tile strong{font-size:18px}.family-status{padding:14px 16px}.family-panel{padding:16px}}
+@media(max-width:520px){.family-page{gap:14px}.family-child-hero{gap:12px}.family-child-hero h2{font-size:22px}.family-child-hero .explorer-avatar{width:64px;height:64px}.family-status{padding:14px 16px}.family-panel{padding:16px}}
 
 .family-accept{max-width:620px;padding:32px 20px}.family-staff-note{padding:14px 16px;border:1px solid var(--color-border);border-left:4px solid var(--color-primary);border-radius:12px;background:var(--color-surface);line-height:1.6}.family-accept form{display:grid;gap:18px}.family-accept a{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline}
 .family-count{margin-left:8px;padding:1px 8px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:13px}
@@ -83,9 +82,8 @@
 @keyframes fam-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes fam-bob{50%{transform:translateY(-5px)}}
 @keyframes fam-confetti{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--x),var(--y)) rotate(200deg);opacity:0}}
-.family-page>*,.family-tiles>*,.family-layout>*{animation:fam-rise .45s ease-out both}
-.family-tiles>*:nth-child(2){animation-delay:.06s}.family-tiles>*:nth-child(3){animation-delay:.12s}.family-tiles>*:nth-child(4){animation-delay:.18s}
-.family-layout>*:nth-child(2){animation-delay:.06s}.family-layout>*:nth-child(3){animation-delay:.12s}.family-layout>*:nth-child(4){animation-delay:.18s}.family-layout>*:nth-child(n+5){animation-delay:.24s}
+.family-page>*,.family-cards>*{animation:fam-rise .45s ease-out both}
+.family-cards>*:nth-child(2){animation-delay:.06s}.family-cards>*:nth-child(3){animation-delay:.12s}.family-cards>*:nth-child(4){animation-delay:.18s}
 .family-explorer{display:grid;place-items:center;width:88px;height:88px;border-radius:50%;background:radial-gradient(circle at 50% 72%,var(--color-primary-soft) 0 55%,transparent 56%);flex:none}
 .family-explorer .explorer-avatar{animation:fam-bob 3.4s ease-in-out infinite;filter:drop-shadow(0 5px 5px #2314381f)}
 .family-status{position:relative;overflow:hidden}
@@ -95,30 +93,14 @@
 .family-confetti i{position:absolute;width:8px;height:8px;border-radius:2px;background:#f0b429;animation:fam-confetti 1.1s ease-out .35s both}
 .family-confetti i:nth-child(1){--x:60px;--y:-30px}.family-confetti i:nth-child(2){--x:90px;--y:10px;background:#e0524a}.family-confetti i:nth-child(3){--x:40px;--y:36px;background:#2f8fd8}.family-confetti i:nth-child(4){--x:120px;--y:-18px;background:#3fae6a}
 .family-confetti i:nth-child(5){--x:150px;--y:24px}.family-confetti i:nth-child(6){--x:70px;--y:-44px;background:#8b5bd6}.family-confetti i:nth-child(7){--x:110px;--y:40px;background:#e0524a}.family-confetti i:nth-child(8){--x:170px;--y:-6px;background:#2f8fd8}
-/* One colour per glance tile: blue, green, amber, pink (text colours meet AA on their tints). */
-.family-tile{--tile-bg:#e4effc;--tile-ink:#1b4574;border-color:transparent;background:var(--tile-bg);transition:transform .2s ease-out,box-shadow .2s ease-out}
-.family-tile:nth-child(2){--tile-bg:#e3f5e9;--tile-ink:#174d2c}.family-tile:nth-child(3){--tile-bg:#fff1d6;--tile-ink:#6b4100}.family-tile:nth-child(4){--tile-bg:#fde7f1;--tile-ink:#7a1f4c}
-:root[data-theme=dark] .family-tile{--tile-bg:#172d49;--tile-ink:#cfe2fb}
-:root[data-theme=dark] .family-tile:nth-child(2){--tile-bg:#173826;--tile-ink:#c9f2d7}:root[data-theme=dark] .family-tile:nth-child(3){--tile-bg:#3d2c0c;--tile-ink:#ffe4ad}:root[data-theme=dark] .family-tile:nth-child(4){--tile-bg:#40152a;--tile-ink:#fbd3e6}
-.family-tile:hover{transform:translateY(-3px);box-shadow:0 10px 22px #2314381a}
 .family-panel{transition:box-shadow .2s ease-out}.family-panel:hover{box-shadow:0 10px 22px #23143812}
 .family-bar span{transform-origin:left center;animation:fam-grow .8s ease-out .3s both}
 .family-badges li svg{animation:fam-bob 2.4s ease-in-out 3}
-@media(prefers-reduced-motion:reduce){.family-page>*,.family-tiles>*,.family-layout>*,.family-explorer .explorer-avatar,.family-status-icon,.family-confetti i,.family-bar span,.family-badges li svg{animation:none!important}.family-confetti{display:none}.family-tile,.family-panel{transition:none}}
+@media(prefers-reduced-motion:reduce){.family-page>*,.family-cards>*,.family-explorer .explorer-avatar,.family-status-icon,.family-confetti i,.family-bar span,.family-badges li svg{animation:none!important}.family-confetti{display:none}.family-panel{transition:none}}
 /* The child's card gets the same warm gradient as the student's own welcome banner. */
 .family-child-hero{padding:16px 22px;border-radius:24px;background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 70%,#fff4d6 100%)}
 :root[data-theme=dark] .family-child-hero{background:linear-gradient(120deg,var(--color-primary-soft) 0%,var(--color-surface) 75%,#3a2f14 100%)}
 .family-child-hero .family-explorer{background:radial-gradient(circle at 50% 72%,var(--color-surface) 0 55%,transparent 56%)}
-/* Owner 28 Sep: fill the width. Main column (status, tiles, teacher reports, course status, more) and the
-   class calendar down the side; on narrower screens everything stacks with the calendar after the reports. */
-.family-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(460px,42%);grid-template-areas:"status side" "tiles side" "reports side" "courses side" "more side";gap:16px;align-items:start}
-.family-status{grid-area:status}.family-tiles{grid-area:tiles}.family-reports{grid-area:reports}.family-courses{grid-area:courses}
-/* The side column stays in view (sticky) and scrolls on its own when the calendar is taller than the window, so its
-   lower part is never out of reach; the panel's own padding keeps every focus ring inside the scrolled box. */
-.family-side{grid-area:side;position:sticky;top:16px;display:grid;gap:12px;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
-.family-more{grid-area:more;display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-@media(max-width:1180px){.family-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"status" "tiles" "reports" "side" "courses" "more"}.family-side{position:static;max-height:none;overflow-y:visible}}
-@media(max-width:700px){.family-more{grid-template-columns:1fr}}
 
 /* Month calendar. */
 .fam-calendar-bar{display:flex;align-items:center;gap:8px;margin-bottom:10px}
@@ -163,20 +145,6 @@
 .fam-calendar-list button[data-status=cancelled] strong{text-decoration:line-through}
 .fam-calendar-dots{display:none;flex-wrap:wrap;gap:3px;margin-top:4px}.fam-calendar-dots i{width:8px;height:8px;border-radius:50%;background:var(--color-primary)}.fam-calendar-dots i[data-status=cancelled]{background:#000}
 .family-page .fam-calendar-list button{min-height:52px}
-/* Interactive glance tiles: each one jumps to its section (which glows briefly). */
-.family-page button.family-tile{display:grid;align-content:start;gap:10px;min-width:0;padding:16px 18px;border-radius:20px;border:2px solid transparent;background:var(--tile-bg);color:var(--tile-ink);text-align:left;font:inherit;font-weight:400;cursor:pointer}
-.family-page button.family-tile:hover{border-color:currentColor}
-.family-page button.family-tile:focus-visible{outline:3px solid var(--tile-ink);outline-offset:3px}
-.family-tile-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}
-.family-tile-go{margin-left:auto;opacity:0;transform:translateX(-4px);transition:opacity .2s,transform .2s}
-.family-tile:hover .family-tile-go,.family-tile:focus-visible .family-tile-go{opacity:1;transform:none}
-.family-tile-body{display:flex;align-items:center;gap:12px;min-width:0}
-.family-tile-body>span{display:grid;gap:4px;min-width:0}
-.family-tile small{display:block;font-size:13px}
-.family-tile-ring{flex:none;width:52px;height:52px}
-.family-tile-ring circle{fill:none;stroke-width:6;stroke:color-mix(in srgb,currentColor 20%,transparent)}
-.family-tile-ring .fill{stroke:currentColor;stroke-linecap:round;animation:fam-ring .9s ease-out .2s both}
-@keyframes fam-ring{from{stroke-dashoffset:var(--ring-from)}to{stroke-dashoffset:0}}
 @keyframes fam-flash{0%{box-shadow:0 0 0 0 var(--color-primary)}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--color-primary) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .family-flash{animation:fam-flash 1.2s ease-out}
 .family-reports,.family-courses,.family-calendar,.family-timeline{scroll-margin-top:16px}
@@ -188,16 +156,96 @@
 /* Celebrate again: the status icon is a button when the child learned this week. */
 .family-page button.family-status-icon{padding:0;border:0;color:inherit;cursor:pointer;transition:transform .2s}
 .family-page button.family-status-icon:hover{transform:rotate(-8deg) scale(1.08)}
-/* Teacher notes feel like little letters. */
-.family-notes li{position:relative;padding-left:44px;transition:transform .2s ease-out,box-shadow .2s ease-out}
-.family-notes li:hover{transform:translateY(-2px);box-shadow:0 8px 18px #2314381a}
-.family-quote{position:absolute;left:12px;top:12px;color:var(--color-primary);opacity:.6}
 /* Calendar: days light up on hover; a new month slides in. */
 .fam-calendar-grid td:not([data-out]){transition:background .15s}
 .fam-calendar-grid td:not([data-out]):hover{background:var(--color-primary-soft)}
 .family-page .fam-calendar-class{transition:transform .15s ease-out}
 .family-page .fam-calendar-class:hover{transform:scale(1.04)}
 .fam-calendar-body{animation:fam-rise .3s ease-out both}
-@media(prefers-reduced-motion:reduce){.family-tile-ring .fill,.family-flash,.family-explorer[data-waving] .explorer-avatar,.family-hi,.fam-calendar-body{animation:none!important}.family-tile-go,.family-notes li,.family-page .fam-calendar-class,.family-page button.family-status-icon{transition:none}}
+@media(prefers-reduced-motion:reduce){.family-flash,.family-explorer[data-waving] .explorer-avatar,.family-hi,.fam-calendar-body{animation:none!important}.family-notes li,.family-page .fam-calendar-class,.family-page button.family-status-icon{transition:none}}
 /* Phones: dots in the day cells (after the base rule above, so it wins). */
 @media(max-width:700px){.fam-calendar-dots{display:flex}}
+/* The last 7 days (plan phase 5): one dot per Bangkok day, ticked when the child learned; today is ringed. The tick
+   and the per-day label carry the meaning, the green is extra. */
+.family-week-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center}
+.family-week-days li{display:grid;justify-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--color-muted)}
+.family-week-dot{display:grid;place-items:center;width:100%;max-width:36px;aspect-ratio:1;border-radius:50%;border:2px solid var(--color-muted);color:var(--color-on-primary)}
+.family-week-days li[data-learned] .family-week-dot{border-color:var(--color-primary);background:var(--color-primary)}
+.family-week-days li[data-today]{color:var(--color-ink)}
+.family-week-days li[data-today] .family-week-dot{outline:3px solid var(--color-ink);outline-offset:2px}
+/* The two counts, number first to the eye (the term stays first for screen readers). */
+.family-week-stats{display:flex;flex-wrap:wrap;gap:12px 32px;margin:18px 0 0}
+.family-week-stats div{display:flex;flex-direction:column-reverse}
+.family-week-stats dd{margin:0;font-size:26px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums}
+.family-week-stats dt{color:var(--color-muted);font-size:14px;font-weight:700}
+.family-week-days+p{margin:18px 0 0;color:var(--color-muted)}
+.family-card p{text-wrap:pretty}
+/* The child's world: the three places of My World, full width above badges and activity. */
+.family-world{grid-column:1/-1}
+.family-world-sub{color:var(--color-muted);margin:-6px 0 12px}
+.family-world-places{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.family-world-places li{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;border:1px solid var(--color-border)}
+.family-world-places li[data-state=unlocked]{background:#e3f5e9;border-color:transparent;color:#174d2c}
+:root[data-theme=dark] .family-world-places li[data-state=unlocked]{background:#173826;color:#c9f2d7}
+.family-world-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--color-primary-soft);color:var(--color-primary);flex:none}
+.family-world-places strong{display:block}
+.family-world-places small{display:flex;gap:4px;align-items:center;font-size:13px;margin-top:2px}
+.family-world-places li:not([data-state=unlocked]) small{color:var(--color-muted)}
+@media(max-width:700px){.family-world-places{grid-template-columns:1fr}}
+/* Parent home (PLAN item 3, after admin Today): one band says how the week went, then four cards each say one thing
+   once (next class, the teacher's word, the last 7 days, courses). The calendar takes the full width under them, so its
+   Week grid has room; world, badges and activity follow. The band's edge, icon and words carry the state, not the tint. */
+
+
+.family-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
+.family-top .family-status{align-items:center}
+/* Phone one column; tablet two, with Next class and Teacher notes full width; wide 7/5 over 5/7. */
+/* One column below 1100: at half width the week dots overlap in Thai (Relief 01:42), and Courses alone would leave a gap. */
+.family-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+@media(min-width:1100px){.family-cards{grid-template-columns:repeat(12,minmax(0,1fr))}.family-cards>:is(.family-next-class,.family-courses){grid-column:span 7}.family-cards>:is(.family-reports,.family-week),.family-skeleton .family-cards>span{grid-column:span 5}.family-skeleton .family-cards>span:nth-child(3n+1){grid-column:span 7}}
+.family-card>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
+.family-card>header h2{margin:0}
+.family-page button.family-card-link{display:inline-flex;align-items:center;gap:6px;padding:0 6px;border:0;background:none;color:var(--color-primary)}
+.family-page button.family-card-link:hover{text-decoration:underline}
+/* Next class: a cancelled class before it says so in words (the icon and tint are extra), then when, where and who. */
+.family-next-class{--fam-warn:#9a3412;--fam-warn-bg:#fff1e7;--fam-warn-line:#f6cfb4}
+:root[data-theme=dark] .family-next-class{--fam-warn:#fdba8c;--fam-warn-bg:#3a1d0e;--fam-warn-line:#7c3a1a}
+.family-next-class .family-next-notice{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--fam-warn-line);border-radius:12px;background:var(--fam-warn-bg);color:var(--fam-warn)}
+.family-next-notice svg{flex:none;margin-top:3px}
+.family-next-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0}
+.family-next-when strong{font-size:26px;line-height:1.3}
+.family-next-when span{color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
+.family-next-when .family-next-in{white-space:nowrap;padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:14px}
+.family-panel .family-next-facts{display:grid;gap:6px;margin-top:12px}
+.family-next-facts li{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.family-next-facts svg{flex:none;color:var(--color-muted)}
+.family-next-class .family-next-later{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--color-border);color:var(--color-muted)}
+.family-next-later b{color:var(--color-ink);font-variant-numeric:tabular-nums}
+/* Courses sit two across once their card is wide enough. */
+.family-courses{container:fam-courses/inline-size}
+@container fam-courses (min-width:560px){.family-course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}.family-course-list .family-course+.family-course{border-top:0;margin-top:0;padding-top:0}}
+.family-schedule-area{display:grid;gap:12px;min-width:0}
+.family-more{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:1100px){.family-top{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.family-more{grid-template-columns:1fr}}
+
+/* Loading, failure and linking (PLAN item 3, F3): the page's own shape while it loads; a failure says so and offers a retry. */
+.family-skeleton,.family-skeleton>div{display:grid;gap:16px}
+.family-skeleton-note{margin:0;color:var(--color-muted);font-weight:700}
+.family-skeleton span{display:block;min-block-size:200px;border-radius:22px;background:var(--color-primary-soft)}
+.family-skeleton .family-top span{min-block-size:130px}
+.family-error{display:flex;flex-wrap:wrap;align-items:center;gap:12px;border-color:#b45309}
+.family-error svg{color:#b45309;flex:none}
+.family-error p{margin:0;flex:1 1 220px;font-weight:700}
+:root[data-theme=dark] .family-error{border-color:#f5b866}
+:root[data-theme=dark] .family-error svg{color:#f5b866}
+.family-invite-note{margin:0;padding:10px 14px;border-radius:12px;background:var(--color-primary-soft);line-height:1.6}
+.family-invite-note[data-state=error]{background:#fff1d6;color:#6b4100}
+:root[data-theme=dark] .family-invite-note[data-state=error]{background:#3d2c0c;color:#ffe4ad}
+.family-accept{margin:24px auto;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:28px 24px}
+.family-accept h1{margin:0}
+.family-accept a.family-accept-signin{justify-self:start;padding:0 18px;border-radius:12px;background:var(--color-primary);color:var(--color-on-primary);font-weight:700;text-decoration:none}
+/* Critique fixes (PLAN item 3): parent cards are read, not pressed, so they do not lift on hover; the week's classes
+   are already on the grid beside them, so the list under it shows only where the grid gives way to it (narrow). */
+.family-home .family-panel:hover{box-shadow:none}
+@container (min-width:620px){.family-home .sched-list-title,.family-home .sched-list-day{display:none}}

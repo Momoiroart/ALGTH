@@ -12,6 +12,7 @@ import { studentEn } from '../apps/web/src/i18n/student.en';
 import { studentTh } from '../apps/web/src/i18n/student.th';
 import { freshLearner, pinPosn, posnSeeded } from './support/learner';
 import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
+import { skipPageTour } from './support/lesson';
 
 // POSN batch 3b (29 Sep 2026, E13 nested loops): each new written-test lesson (2560 Q4, 2562 Q8, 2565 Q9, 2566m Q5),
 // for a fresh synthetic learner whose class has only that lesson pinned (locked until the test opens it). The learner
@@ -28,6 +29,7 @@ import { readLocalSql, runLocalSql, seedPassword } from './support/local-db';
 // (batch 3a: 290-300 here, 302-311 in its review pack; the Thai review uses 360-361).
 let removeFixture: (() => void) | undefined;
 test.afterEach(() => { removeFixture?.(); removeFixture = undefined; });
+test.beforeEach(({ page }) => skipPageTour(page));
 
 const projects = ['desktop', 'tablet', 'phone'];
 const ids = ['posn-2560-q4', 'posn-2562-q8', 'posn-2565-q9', 'posn-2566m-q5'];

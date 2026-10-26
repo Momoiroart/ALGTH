@@ -176,14 +176,14 @@ test('phone: immediate sign-in shows the native form on the first screen and Bac
   await expect(page.locator('.journey-sheet')).toBeHidden();
   await expect(page.locator('[data-journey-sign-in]')).toBeFocused();
 });
-test('reduced motion: home highlights stand still and long Thai text wraps inside the box', async ({page}) => {
+// Lobby B (Owner 23 Oct): the ticker became three tiles and one card per course; their Thai text must stay inside.
+test('reduced motion: lobby tiles and course cards keep long Thai text inside the box', async ({page}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await signIn(page,'demo.student.ready',false,'th'); await expect(page).toHaveURL(/\/learn$/);
-  const ticker = page.locator('.ticker');
-  await expect(ticker.locator('ul:not([aria-hidden]) li').first()).toBeVisible();
-  expect(await ticker.locator('.ticker-track').evaluate(el => getComputedStyle(el).animationName)).toBe('none');
-  await expect(ticker.locator('ul[aria-hidden]')).toBeHidden();
-  const overflow = await ticker.evaluate(el => { const edge = el.getBoundingClientRect().right + 1; return [...el.querySelectorAll('ul:not([aria-hidden]) li')].filter(li => li.getBoundingClientRect().right > edge || li.scrollWidth > li.clientWidth + 1).length; });
+  await expect(page.locator('.lobby-tile')).toHaveCount(3);
+  await expect(page.locator('.lobby-week-day')).toHaveCount(7);
+  await expect(page.locator('.lobby-course-card').first()).toBeVisible();
+  const overflow = await page.locator('.lobby-tile, .lobby-course-card').evaluateAll(boxes => boxes.filter(box => box.scrollWidth > box.clientWidth + 1).length);
   expect(overflow).toBe(0);
 });
 
@@ -197,10 +197,12 @@ for (const [themeIndex, theme] of ([{ mode: 'dark', color: '#663bc4' }, { mode: 
     runLocalSql(`update public.student_profiles set theme_mode='${theme.mode}', theme_color='${theme.color}' where user_id='${learner.id}';`);
     await signIn(page, learner.username, false, 'en');
     await expect(page).toHaveURL(/\/learn$/);
-    await expect(page.locator('.level-row b')).toBeVisible(); await settled(page);
-    const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.next-card').include('.level-row').include('.student-actions').analyze();
+    await expect(page.locator('.lobby-tile-value').first()).toBeVisible(); await settled(page);
+    const home = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lobby-tiles').include('.lobby-primary-quest').include('.lobby-courses').analyze();
     expect(home.violations).toEqual([]);
-    await page.goto('/learn/courses'); await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
+    // /learn/courses opens on the course board now; the lesson path (and its .lesson-action) is in the unit view.
+    await page.locator('.voyage-caption-link').click(); await expect(page).toHaveURL(/\/learn\/courses\?.*unit=/);
+    await expect(page.locator('.lesson-action').first()).toBeVisible(); await settled(page);
     const learn = await new AxeBuilder({page}).withRules(['color-contrast']).include('.lesson-grid').analyze();
     expect(learn.violations).toEqual([]);
   });
@@ -235,21 +237,23 @@ test('parent sees only the verified child, with that child’s own courses; logo
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p').first()).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
   await expect(page.locator('.family-course', { hasText: 'Robotics Lab' }).locator('p')).toHaveText('No lessons are open in this course yet.');
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('.family-next')).toHaveText(/^(Now on: .+|All open lessons done!)$/);
-  // The first screen answers "how is it going?": a status line and four glance tiles.
+  // The first screen answers "how is it going?": a status line, then four cards (Parent Home rev 5).
   await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
-  await expect(page.locator('.family-tiles .family-tile')).toHaveCount(4);
-  await expect(page.locator('.family-tile', { hasText: 'Next class' })).toBeVisible();
-  // Tiles are shortcuts: Course progress jumps to course status.
-  await page.locator('.family-tile', { hasText: 'Course progress' }).click();
-  await expect(page.locator('#family-courses')).toBeInViewport();
+  await expect(page.locator('.family-cards > section')).toHaveCount(4);
+  await expect(page.locator('.family-cards > section h2')).toHaveText(['Next class', 'Teacher notes', 'The last 7 days', 'Course status']);
+  // Full schedule jumps to the class calendar.
+  await page.locator('.family-next-class').getByRole('button', { name: 'Full schedule' }).click();
+  await expect(page.locator('#family-calendar')).toBeInViewport();
   // Teacher reports come before course status; the class calendar opens a class's details in a pop-up.
-  // Both positions read at the same moment (a tile click above may still be smooth-scrolling).
+  // Both positions read at the same moment (the click above may still be smooth-scrolling).
   expect(await page.evaluate(() => document.querySelector('.family-reports')!.getBoundingClientRect().top < document.querySelector('.family-courses')!.getBoundingClientRect().top)).toBe(true);
   const calendar = page.locator('.family-calendar');
   await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
   for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
-  // Phones mark class days with dots in the grid (the list below opens the details).
-  if (page.viewportSize()!.width <= 700) await expect(calendar.locator('.fam-calendar-dots i').first()).toBeVisible();
+  // Phones keep the class blocks in the month grid (Owner layout return, 63d24df6): the month canvas scrolls sideways, the page does not.
+  const month = calendar.locator('.fam-month-viewport');
+  await expect(month.locator('.fam-calendar-class').first()).toBeVisible();
+  if (page.viewportSize()!.width <= 700) expect(await month.evaluate(box => box.scrollWidth > box.clientWidth && document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await calendar.locator('.fam-calendar-list button').first().click();
   const dialog = page.getByRole('dialog');
   await expect(dialog.getByRole('heading')).toHaveText('Demo Class A');
@@ -351,14 +355,13 @@ test('Me: my explorer comes first, and any theme colour can be chosen and saved'
   await accessible(page);
 });
 
-test('parent glance tiles say "unavailable" when the schedule or notes cannot load', async ({page}) => {
+test('parent cards say "unavailable" when the schedule or notes cannot load', async ({page}) => {
   // Only the parent page's own reads fail; nothing is written.
   await page.route(/\/rest\/v1\/(sessions|teacher_notes)\?/, route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"test failure"}' }));
   await signIn(page,'demo.parent.a@example.test',true);
   await expect(page).toHaveURL(/\/family$/);
-  await expect(page.locator('.family-tile', { hasText: 'Next class' }).locator('strong')).toHaveText('Unavailable right now');
-  await expect(page.locator('.family-tile', { hasText: 'From the teacher' }).locator('strong')).toHaveText('Unavailable right now');
-  await expect(page.locator('.family-reports')).toContainText('Teacher notes are unavailable.');
+  await expect(page.locator('.family-next-class').getByRole('status')).toHaveText('The schedule is unavailable. Try refreshing later.');
+  await expect(page.locator('.family-reports').getByRole('status')).toHaveText('Teacher notes are unavailable.');
 });
 
 // C4 (K20): the staff password. Needs migration 20260930050000 and the change-own-password function on the local

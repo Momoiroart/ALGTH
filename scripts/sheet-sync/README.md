@@ -26,6 +26,21 @@ projection column, original source column and timetable-line coordinates;
 headers occupy row 1. Diagnostics never echo a rejected value. Successful
 records contain the synthetic labels needed by the future demo.
 
+Room codes must be `SY`, `PK`, `EK` or `Z` plus a number from 1 to 99 (the
+fixture uses SY1-3, PK1-4, EK1-3 and Z1-8). Anything else, including a branch
+label swapped into the room column, holds the result with `ROOM_CODE` at
+projection column 7 / source column 18.
+
+`compareWithAcceptedClassDb(mapped, acceptedClassIds)` is the rule 40h check
+for a future live reader: the mapper is stateless, so the caller passes the
+class IDs of the last accepted snapshot. Losing 50% or more of them returns
+`hold: 'LARGE_DELETION_REQUIRES_CONFIRMATION'` and `publish: false`, with
+counts only and no IDs. The first snapshot (no accepted IDs) may publish; an
+unpublishable mapping never does; a malformed accepted list fails closed as
+`ACCEPTED_SNAPSHOT`. The 50% threshold matches the synthetic-sync example and
+is not adopted production policy; the rolling 24-hour baseline stays in
+`synthetic-sync.mjs`. No live ClassDB reader exists yet.
+
 ```powershell
 node --test --test-isolation=none .\classdb-fixture.test.mjs .\classdb-mapping.test.mjs
 ```
@@ -189,7 +204,7 @@ The model demonstrates:
 - 30-day removed-row retention, expiry and restoration when a key reappears;
 - failed/held quarantine records containing only mapped codes, counts, times and row/column positions. Only previously validated invented rows survive in the synthetic inspection API; rejected values are discarded.
 
-API: `setEnabled`, `poll`, `status`, `snapshot`, `history`, `rollback(snapshotId)`, `acceptHeld(runId)`, `runs`, `quarantine`, `inspectQuarantine`, `retained`. These are local model methods, **not authenticated endpoints**. A 50% removal threshold and rolling 24-hour baseline of recently seen keys are conservative synthetic examples, not adopted production policy. Both per-poll and cumulative disappearance are checked; accepting a specific held run resets the baseline. Identical held candidates reuse quarantine storage while retaining separate run records and occurrence counts. Run positions are one-based data rows and schema columns, with null when no location applies.
+API: `setEnabled`, `poll`, `status`, `snapshot`, `history`, `rollback(snapshotId)`, `acceptHeld(runId)`, `runs`, `quarantine`, `inspectQuarantine`, `retained`. These are local model methods, **not authenticated endpoints**. A 50% removal threshold and rolling 24-hour baseline of recently seen keys are conservative synthetic examples, not adopted production policy. Both per-poll and cumulative disappearance are checked; accepting a specific held run resets the baseline. Identical held candidates reuse quarantine storage while retaining separate run records and occurrence counts. The `maxQuarantine` cap evicts only diagnostic or already accepted entries, oldest first; an unaccepted held candidate is never evicted (rule 40i), so holds alone may exceed the cap and `quarantineCount` shows it. Run positions are one-based data rows and schema columns, with null when no location applies.
 
 **Limits:** all state is in process memory, so exiting loses it. This is not a durable backup, Google integration or real-data rehearsal. There is no organization isolation, admin authorization, persistent storage, live UI, source authentication or distributed lease. Quarantine holds only validated synthetic rows; it is not a production failed-payload archive. Production diagnostic retention and storage limits must be specified before persistent implementation. The offline tests cannot pass rule 40j's full org/role gate. Relief must independently review this slice, and the integrated implementation needs a later gate before any real rehearsal. Native F4 is a design proposal, not a connected app.
 ## Reproducible synthetic checks
@@ -207,8 +222,10 @@ The Owner's 20 October 17:49 decision restores Sheets API pull; the Apps Script 
 Auth, reader, worker and signed admin refresh have **mandatory injected fake transports** and no live CLI. Tests generate an ephemeral RSA key in memory; they never read an existing key, email, sheet ID or credential file. The reader accepts only synthetic source/file identifiers and exact five-column fixtures. Its matching rereads detect observed changes but cannot prove an atomic Google snapshot.
 
 ```powershell
-node --test .\google-auth.test.mjs .\sheets-reader.test.mjs .\pull-worker.test.mjs .\admin-refresh.test.mjs .\pull-integration.test.mjs
+node --test .\google-auth.test.mjs .\sheets-reader.test.mjs .\pull-worker.test.mjs .\admin-refresh.test.mjs .\pull-integration.test.mjs .\fetch-transport.test.mjs .\mirror-bridge.test.mjs
 ```
+
+`fetch-transport.mjs` is the HTTP adapter the rehearsal guide asks for: https to `sheets.googleapis.com` and `oauth2.googleapis.com` only, redirects always refused, a timeout (10 s by default), and the byte cap enforced while the body streams (1 MiB for the reader, 16 KiB for a token). `readerTransport` and `authTransport` fit it to the two existing call shapes. Its tests use a fake `fetch` only. `mirror-bridge.mjs` `recordRead` turns one read, or one failed read, into one `ingest_sheet_snapshot` call (migration `20261024150000_sheet_mirror.sql`) through an injected rpc, codes and positions only. No credential loader, scheduler or real source list exists. Open before rule 40j step 2: the reader's revision counter lives in memory, so after a restart its revision 1 sits below the mirror's high water and the database answers `SOURCE_ROLLBACK`; the revision needs a durable source.
 
 The worker has separate recovery instances for up to five sources. Both global and source switches default off. Scheduled and admin refresh calls share the same lock and rate limit. No real scheduler, authenticated application route, database storage, or deployed Edge Function is supplied. Persistent state, role/org gates, complete-read contract and real-data authorization remain separate requirements.
 

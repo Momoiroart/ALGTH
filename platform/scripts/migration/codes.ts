@@ -4,6 +4,15 @@
  * build one from data at a call site.
  */
 const CODES = [
+  // H1 history projection: fixed diagnostics and counters, never source values.
+  'history', 'source_records', 'parsed', 'structurally_invalid', 'blank_skipped', 'out_of_window', 'decision_reviews',
+  'exact_duplicate', 'needs_review', 'explicitly_excluded', 'accepted', 'meetings', 'people', 'aliases',
+  'notes', 'present', 'absent', 'unknown', 'matched', 'unmatched', 'conflicting', 'excluded', 'slots',
+  'class_anchor_missing', 'meeting_time_seconds', 'meeting_conflict', 'meeting_too_large', 'alias_limit',
+  'key_collision', 'history_invalid', 'history_date', 'history_duration', 'history_author', 'history_person',
+  'history_link', 'history_link_classes', 'history_link_people', 'history_link_reports', 'history_text_limit', 'history_attendance', 'history_overlap', 'history_decision_changed',
+  // H2 history apply: batch outcomes, receipt count keys and the driver's own checks.
+  'batches', 'applied', 'replayed', 'class', 'comment', 'history_counts_mismatch', 'history_safety_changed',
   // The handler's own counters and generic counts.
   'suppressed', 'console', 'warnings', 'writes', 'files', 'rows',
   // Offline bundled ClassDB rehearsal: aggregate keys and fixed hold reason only.
@@ -69,6 +78,10 @@ const CODES = [
   'classes_sessions_end_within_14d', 'roster_pupils_without_class', 'migration_runs_open_must_be_0',
   // Local privacy checks on this PC (section 10), printed as privacy.<key>; each must be 0.
   'names_with_pupil_name', 'display_names_with_surname', 'teacher_full_names', 'rooms_with_links', 'names_with_contact',
+  // R19 historical pay comparison (runbook r19-acceptance-preparation section 2), printed as r19.<key>; positions only.
+  'r19', 'reference', 'payable', 'nonpayable', 'teacher_map_missing', 'duplicate_record', 'reference_missing', 'amount_unavailable',
+  'rule_unconfirmed', 'period_mismatch', 'teaching_date_unreadable', 'blocked', 'compared', 'mismatched',
+  'net_zero_not_a_pass', 'case_pass', 'ready_for_official_pay', 'r19_input_invalid', 'r19_map_duplicate', 'r19_rule_duplicate',
 ] as const;
 
 export type Code = typeof CODES[number];

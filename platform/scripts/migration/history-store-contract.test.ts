@@ -384,8 +384,9 @@ describe('history store migration, H0a (static contract, not DB evidence)', () =
     expect(pin, 'pin 2 of roster_pupil_purge.test.sql').toBeDefined();
     const pinned = [...(pin ?? '').matchAll(/'([^']+)'/g)].map(match => match[1]);
     const added = 'history_private.people(org_id,profile_id)';
-    // H0a adds one entry to the original 15; subsequent migrations add these three staff references.
-    const later = ['class_setup_requests(actor_id)', 'classes(org_id,previous_teacher_id)', 'slip_private.slips(org_id,reviewed_by)'];
+    // H0a adds one entry to the original 15; subsequent migrations add these four staff references.
+    const later = ['class_setup_requests(actor_id)', 'classes(org_id,previous_teacher_id)', 'slip_private.slips(org_id,reviewed_by)',
+      'teaching_log_reviews(org_id,reviewer_id)'];
     for (const entry of later) expect(pinned).toContain(entry);
     expect(pinned.filter(entry => entry !== added && !later.includes(entry))).toHaveLength(15);
     expect(new Set([...pinned, added]).size).toBe(16 + later.length);

@@ -96,6 +96,22 @@ export function previewSyntheticClassDbArchive(json, { cutoffDate = null, comple
   return result;
 }
 
+/** Rule 40h: a mapped snapshot is compared with the last accepted class IDs before it may publish. */
+export function compareWithAcceptedClassDb(mapped, acceptedClassIds = []) {
+  const result = { publish: false, hold: null, acceptedCount: 0, removedCount: 0 };
+  if (!mapped?.publishable) return result;
+  if (!Array.isArray(acceptedClassIds) || acceptedClassIds.length > MAX_ROWS
+      || acceptedClassIds.some(id => typeof id !== 'string')) return { ...result, hold: 'ACCEPTED_SNAPSHOT' };
+  const next = new Set(mapped.records.map(record => record.classCode));
+  const accepted = new Set(acceptedClassIds);
+  result.acceptedCount = accepted.size;
+  result.removedCount = [...accepted].filter(id => !next.has(id)).length;
+  // Same conservative synthetic threshold as synthetic-sync; an empty read already fails as SOURCE_EMPTY.
+  if (accepted.size && result.removedCount / accepted.size >= 0.5) result.hold = 'LARGE_DELETION_REQUIRES_CONFIRMATION';
+  result.publish = result.hold === null;
+  return result;
+}
+
 /** Accept JSON text only: no source objects, getters, file paths, network or credentials. */
 export function mapSyntheticClassDb(json, { cutoffDate = null } = {}) {
   const issues = [], warnings = [], adminContactsByClassId = {};
@@ -153,6 +169,8 @@ export function mapSyntheticClassDb(json, { cutoffDate = null } = {}) {
     for (const [v, col] of [[status, 1], [teacherLabel, 2], [roomCode, 7], [branchLabel, 8], [courseLabel, 9]]) {
       if (!v.trim() || /[\r\n]/.test(v)) issue('REQUIRED_LABEL', row, col);
     }
+    // A branch label swapped into the room column fails here instead of mapping as a room.
+    if (roomCode.trim() && !/^(?:SY|PK|EK|Z)[1-9]\d?$/.test(roomCode)) issue('ROOM_CODE', row, 7);
     if (!/^(0|[1-9]\d{0,3})$/.test(pupils)) issue('PUPIL_COUNT', row, 10);
     const startDate = parseClassStartDate(rawStart);
     if (!startDate) issue('START_DATE', row, 4);

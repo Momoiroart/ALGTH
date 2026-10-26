@@ -6,13 +6,14 @@ import { slipDate, useSlipCopy, type SlipCopy } from '../../slips/copy';
 import { SlipView } from '../../slips/ParentSlip';
 import '../../slips/slips.css';
 import { useSharedAdminWorkspace } from '../admin-v2/useAdminWorkspace';
+import { listWaitingSlips } from '../admin-v2/queueModel';
 import { SlipEvidence } from '../admin-v2/SlipEvidence';
 import { schoolSlipsEn, schoolSlipsTh } from '../admin-v2/school-slips.i18n';
 import '../admin-v2/school-slips.css';
 
 /** Rule 39: the admin's slips of one session, with view, accept, reject and remove. Every call is rechecked and audited
  * on the server; a non-admin gets nothing (the component renders nothing for them). */
-export function SessionSlips({ sessionId }: { sessionId: string }) {
+export function SessionSlips({ sessionId, classIds, empty }: { sessionId?: string; classIds?: string[]; empty?: string }) {
   const auth = useAuth(), t = useSlipCopy(), client = useQueryClient(), id = useId();
   const locale = auth.locale === 'en' ? 'en' : 'th';
   const admin = auth.roles.includes('admin');
@@ -22,9 +23,12 @@ export function SessionSlips({ sessionId }: { sessionId: string }) {
   const trigger = useRef<HTMLButtonElement | null>(null);
   const detail = useRef<HTMLUListElement | null>(null);
   useEffect(() => { if (preview && selected) detail.current?.focus(); }, [preview, selected]);
-  const key = ['payment-slips-session', auth.session?.user.id, sessionId];
-  const slips = useQuery({ queryKey: key, enabled: admin, queryFn: () => slipApi.listSession(sessionId) });
-  const qrOn = useQuery({ queryKey: ['payment-slip-qr-enabled', auth.session?.user.id], enabled: admin, queryFn: slipApi.qrEnabled }).data === true;
+  // With classIds (the /admin/queue): only slips still waiting across those classes, oldest first.
+  const key = classIds ? ['payment-slips-waiting', auth.session?.user.id, classIds] : ['payment-slips-session', auth.session?.user.id, sessionId];
+  // A remount (the calendar dialog's parent re-rendering it) reuses a read under 30 s old; this panel's own
+  // actions invalidate the key, so a decision shows at once. The QR switch is a school setting, read like ParentSlip's.
+  const slips = useQuery({ queryKey: key, enabled: admin, staleTime: 30_000, queryFn: () => classIds ? listWaitingSlips(classIds) : slipApi.listSession(sessionId!) });
+  const qrOn = useQuery({ queryKey: ['payment-slip-qr-enabled', auth.session?.user.id], enabled: admin, staleTime: 5 * 60_000, queryFn: slipApi.qrEnabled }).data === true;
   const [busy, setBusy] = useState(false), [note, setNote] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   if (!admin) return null;
   // A finished query with no data (null, as a shared query mock gives) is an empty list, never a crash in the dialog.
@@ -42,7 +46,7 @@ export function SessionSlips({ sessionId }: { sessionId: string }) {
     <p className="slip-help">{t.adminNote}</p>
     {slips.isPending ? <p role="status">{t.loading}</p>
       : slips.isError ? <div role="alert"><p>{t.loadError}</p><button type="button" onClick={() => void slips.refetch()}>{t.retry}</button></div>
-      : !rows.length ? <p className="slip-help">{t.adminEmpty}</p>
+      : !rows.length ? <p className="slip-help">{empty ?? t.adminEmpty}</p>
       : <div className={preview ? 'school-slip-columns' : undefined}>
         {preview && <ul className="school-slip-picker">{rows.map(slip => <li key={slip.id}><button type="button" disabled={busy} aria-pressed={selected === slip.id} onClick={event => { trigger.current = event.currentTarget; setSelected(slip.id); }}>
           <strong>{slip.student_name}</strong><small>{slip.parent_name} · {slipDate(slip.uploaded_at, locale)}</small><span className="slip-status" data-status={slip.status}>{t.statuses[slip.status]}</span>

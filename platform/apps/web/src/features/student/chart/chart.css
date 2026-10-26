@@ -33,14 +33,17 @@
 @container(max-width:500px){.island-route ol{grid-template-columns:minmax(0,1fr);gap:24px}.island-caption{padding:20px}.module-illustration{aspect-ratio:1.5}.island-chart>header>svg{width:28px}}
 @media(forced-colors:active){.island-stop{border:1px solid CanvasText}.module-progress-track{border:1px solid CanvasText}.module-progress-track>span{background:Highlight}}
 .course-selection-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
-.course-all,.island-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--color-primary);font-weight:750;text-decoration:none}
+.course-back{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 18px 4px 4px;border:2px solid var(--color-primary);border-radius:999px;background:var(--color-primary-soft);color:var(--color-primary);font-weight:800;text-decoration:none;transition:background-color .15s ease,transform .15s ease}
+.course-back-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary)}
+.course-back:hover{background:var(--color-surface)}
+.course-back:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){.course-back{transition:none}.course-back:active{transform:none}}
 .course-map-course{display:flex;align-items:center;gap:10px;min-width:0;max-width:100%;font-weight:700}
 .course-map-course select{min-width:0;max-width:360px;min-height:44px;border:1px solid var(--color-border);border-radius:12px;padding:8px 32px 8px 12px;background:var(--color-surface);color:var(--color-ink);font:inherit}
-.course-choices a:focus-visible,.course-all:focus-visible,.course-map-course select:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
+.course-choices a:focus-visible,.course-back:focus-visible,.course-map-course select:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
 @media(max-width:650px){.course-map-course{width:100%}.course-map-course select{flex:1;max-width:none}}
 
 .course-selected-title{font-size:1.05rem;font-weight:750;color:var(--color-ink)}
-.course-map-unit>.island-all{padding-left:0;margin-bottom:12px}
 .course-map-unit #unit-heading:focus{outline:none}
 .course-map-unit #unit-heading:focus-visible{outline:3px solid var(--color-primary);outline-offset:6px}
 

@@ -49,7 +49,8 @@ test('calendar conflict stays visible inside the open details dialog', async ({ 
     await page.goto(`/admin/calendar?class=${classId}`);
     await page.locator('input[type=month]').fill(month);
     await page.locator(`.calendar-date time[datetime="${date}"]`).click();
-    const session = page.locator('.dense-day-session:visible').filter({ hasText: title }).first();
+    // Day cards show the class code (or an opaque one), never the class name (cd6b3eae), so the card is found by its session.
+    const session = page.locator(`.dense-day-session[data-session-id="${sessionId}"]:visible`);
     await session.click();
     const dialog = page.getByRole('dialog', { name: title });
     await expect(dialog).toBeVisible();

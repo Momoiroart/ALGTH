@@ -1,0 +1,25 @@
+import type { Code } from '../codes.ts';
+export type Status = 'present' | 'absent' | 'unknown';
+export type Kind = 'private' | 'group' | 'weekly' | 'intensive' | 'intro' | 'makeup' | 'catchup';
+export type ClassDecision = { id: string; class_id: string | null; code: string | null; branch: string | null; course_id: string | null; anchor: string | null; ends_on: string | null };
+export type Identity = { role: 'teacher' | 'pupil'; name: string; class_id: string | null; discriminator: number | null };
+export type PersonDecision = { id: string; primary: Identity | null; aliases: Identity[]; profile_id: string | null; ref: string | null; display_name: string | null };
+export type SlotDecision = { slot: number; action: 'match' | 'exclude'; person_id: string | null; status: Status; comment: string | null };
+export type ReportDecision = {
+  source: string; action: 'accept' | 'exclude'; class_id: string | null; author_id: string | null;
+  starts_at: string | null; duration_minutes: number | null; submitted_at: string | null;
+  room_id: string | null; kind: Kind | null; lessons: string[] | null; reported_present: number | null;
+  reported_total: number | null; class_note: string | null; slots: SlotDecision[]; overlap_accepted: boolean;
+};
+export type DecisionMap = { version: 1; classes: ClassDecision[]; people: PersonDecision[]; reports: ReportDecision[] };
+export type WireClass = { source_key: string; class_id: string | null; code: string | null; branch: string | null; course_id: string | null; starts_on: string | null; ends_on: string | null };
+export type Person = { ref: string | null; profile_id: string | null; display_name: string | null; aliases: string[] };
+export type Attendance = { person: string; status: Status; comment: string | null };
+export type Report = { source_key: string; author: string; submitted_at: string | null; lessons: string[]; reported_present: number | null; reported_total: number | null; class_note: string | null; attendance: Attendance[]; decision_sha256: string };
+export type Meeting = { source_key: string; starts_at: string; ends_at: string; room_id: string | null; kind: Kind | null };
+export type PlanRow = { class: WireClass; meeting: Meeting; people: Person[]; reports: Report[] };
+export type Batch = { number: number; rows: (PlanRow & { row: number })[]; sha256: string; bytes: number };
+export type Disposition = 'blank_skipped' | 'structurally_invalid' | 'out_of_window' | 'exact_duplicate' | 'needs_review' | 'explicitly_excluded' | 'accepted';
+export type SourceRecord = { file: string; record: number; source: string | null; disposition: Disposition; problems: Code[] };
+export type SourceFile = { sha256: string; records: readonly (readonly string[])[] };
+export type Window = { from: string; to: string; cutover: string };

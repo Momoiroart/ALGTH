@@ -27,9 +27,9 @@ export function childCourseTotals(classIds: string[], classCourses: ClassCourse[
   });
 }
 
-/** Lessons completed in the last 7 days. */
+/** Lessons completed in the last 7 Bangkok days (the days on the week strip). */
 export function completedThisWeek(progress: ProgressRow[], now = Date.now()) {
-  const since = now - 7 * 24 * 60 * 60 * 1000;
+  const since = weekStart(now);
   return progress.filter(row => row.status === 'completed' && row.completed_at && new Date(row.completed_at).getTime() >= since).length;
 }
 
@@ -73,6 +73,42 @@ export function groupMoments<T extends { kind: string; lesson_id: string | null 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** 'YYYY-MM-DD' of an instant in Bangkok. */
 export const bangkokDay = (value: string | Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(value));
+
+/** The last 7 Bangkok days, oldest first, each marked when the child learned that day (any of the given instants). */
+export function weekDays(learnedAt: (string | null | undefined)[], now = Date.now()) {
+  const learned = new Set(learnedAt.filter((value): value is string => !!value).map(bangkokDay));
+  return Array.from({ length: 7 }, (_, index) => { const key = bangkokDay(new Date(now - (6 - index) * DAY_MS)); return { key, learned: learned.has(key), today: index === 6 }; });
+}
+/** Bangkok midnight 6 days ago: where the week strip starts, so the band, the counts and the dots cover the same days. */
+export const weekStart = (now = Date.now()) => Date.parse(`${bangkokDay(new Date(now - 6 * DAY_MS))}T00:00:00+07:00`);
+
+/** Bangkok days from today to an instant: 0 today, 1 tomorrow (so 23:30 tonight and 00:30 tomorrow differ). */
+export const daysUntil = (value: string, now = Date.now()) =>
+  Math.round((Date.parse(`${bangkokDay(value)}T00:00:00Z`) - Date.parse(`${bangkokDay(new Date(now))}T00:00:00Z`)) / DAY_MS);
+
+/** The cancelled class worth a notice on Next class: one before the next scheduled class, or any when none is scheduled. */
+export const cancelNotice = <T extends { starts_at: string }>(cancelled: T | undefined, next: T | undefined) =>
+  cancelled && (!next || Date.parse(cancelled.starts_at) < Date.parse(next.starts_at)) ? cancelled : undefined;
+
+// Teacher notes the parent has not seen yet. shortcut: seen time is per device in localStorage, and opening the page
+// marks every loaded note seen for the next visit (new ones stay marked "New" until the page is left); upgrade to a
+// server read-state table (GATED) if parents use several devices or want per-note read marks.
+type Note = { id: string; created_at: string };
+export const notesSeenKey = (userId: string, childId: string) => `algorithmics.family.notesSeen:${userId}:${childId}`;
+/** The saved seen time; null when there is none, it does not parse or storage throws (then no note counts as new). */
+export function readNotesSeen(storage: () => Pick<Storage, 'getItem'>, key: string) {
+  try { const time = Date.parse(storage().getItem(key) ?? ''); return Number.isNaN(time) ? null : time; } catch { return null; }
+}
+/** Notes newer than the seen time. A first visit has no seen time, so nothing is new. */
+export const unseenNoteIds = (notes: Note[], seen: number | null) =>
+  new Set(seen === null ? [] : notes.filter(note => Date.parse(note.created_at) > seen).map(note => note.id));
+/** After a good render, saves the newest loaded note's time (not the device clock, which may run fast). Never while the
+ * notes could not be read; a failed write is ignored. With no notes yet the time is 1970, so the first note is new. */
+export function writeNotesSeen(storage: () => Pick<Storage, 'setItem'>, key: string, { notes, notesUnavailable }: { notes: Note[]; notesUnavailable: boolean }) {
+  if (notesUnavailable) return;
+  const newest = Math.max(0, ...notes.map(note => Date.parse(note.created_at)));
+  try { storage().setItem(key, new Date(newest).toISOString()); } catch { /* private mode or blocked storage */ }
+}
 
 export type CalendarDay = { key: string; day: number; inMonth: boolean };
 /** Weeks (Monday first) covering a month; month is 0-11. Only weeks that touch the month are kept. */

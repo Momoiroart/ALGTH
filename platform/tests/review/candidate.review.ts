@@ -902,7 +902,7 @@ for (const locale of ['en', 'th'] as const) {
       f.create();
       await signIn(page, locale, 'demo.teacher.a@example.test');
       await page.goto('/teach/classes');
-      const tabs = page.locator('.ops-tabs').first();
+      const tabs = page.locator('.app-navigation').first(); // teachers have the school look: the side menu holds their pages
       await expect(tabs).toBeVisible();
       expect.soft(await page.locator('.ops-class-areas').count(), 'no areas for a teacher').toBe(0);
       expect.soft(await page.locator('.ops-class-crumb').count(), 'no admin crumb for a teacher').toBe(0);

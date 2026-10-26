@@ -1,0 +1,67 @@
+import { useCallback, useEffect, useId, useMemo, useState } from 'react';
+import { Minus, Plus } from 'lucide-react';
+import { useAuth } from '../../auth/AuthProvider';
+import { meetingSpan, useBookingRoomUse } from '../bookingRoomUse';
+import type { OpsData } from '../useOps';
+import { guidedSetupScheduleEn, guidedSetupScheduleTh } from '../../../i18n/guided-setup-schedule';
+import { generateSetupDates, MAX_SETUP_MEETINGS, setupAvailability, setupDateGroups, type GuidedSetupScheduleValue } from './guidedSetupScheduleModel';
+import './guided-setup-schedule.css';
+export { defaultGuidedSetupSchedule, generateSetupDates } from './guidedSetupScheduleModel';
+export type { GuidedSetupScheduleValue } from './guidedSetupScheduleModel';
+type Copy = typeof guidedSetupScheduleEn;
+const withNextDay = (dates: string[]) => dates.length ? [...dates, new Date(Date.parse(`${dates.at(-1)}T00:00:00Z`) + 86_400_000).toISOString().slice(0, 10)] : [];
+const dateLabel = (day: string, locale: string) => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', weekday: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(`${day}T12:00:00+07:00`));
+function DateGroup({ dates, value, teacherId, selected, onSelect, onReport, copy, locale, disabled }: { dates: string[]; value: GuidedSetupScheduleValue; teacherId: string; selected: string; onSelect: (day: string) => void; onReport: (key: string, clear: boolean) => void; copy: Copy; locale: string; disabled?: boolean }) {
+  const query = useBookingRoomUse(withNextDay(dates));
+  const states = dates.map(day => setupAvailability(query.data, day, value, teacherId, query.isSuccess && !query.isFetching, query.isError));
+  const key = dates.join(), clear = states.every(availability => availability.state === 'clear');
+  useEffect(() => onReport(key, clear), [key, clear, onReport]);
+  return <>{dates.map((day, index) => {
+    const availability = states[index];
+    return <button type="button" key={day} disabled={disabled} aria-pressed={day === selected} onClick={() => onSelect(day)} data-status={availability.state}><span>{dateLabel(day, locale)}</span><small>{copy[availability.state]}</small></button>;
+  })}{query.isError && <button type="button" disabled={disabled || query.isFetching} onClick={() => void query.refetch()}>{copy.retry}</button>}</>;
+}
+export function GuidedSetupSchedule({ data, teacherId, value, onChange, onReadyChange, disabled = false }: { data: OpsData; teacherId: string; value: GuidedSetupScheduleValue; onChange: (value: GuidedSetupScheduleValue) => void; onReadyChange?: (ready: boolean) => void; disabled?: boolean }) {
+  const { locale } = useAuth();
+  const copy = locale === 'th' ? guidedSetupScheduleTh : guidedSetupScheduleEn;
+  const id = useId();
+  const dates = useMemo(() => generateSetupDates(value), [value.startDate, value.weeks, value.weekdays]);
+  const groups = useMemo(() => setupDateGroups(dates), [dates]);
+  const [selection, setSelection] = useState('');
+  const [groupClear, setGroupClear] = useState<Record<string, boolean>>({});
+  const report = useCallback((key: string, clear: boolean) => setGroupClear(state => state[key] === clear ? state : { ...state, [key]: clear }), []);
+  // Ready means every planned date was checked clear; the booking panel checks again before saving.
+  const allReady = dates.length > 0 && dates.length <= MAX_SETUP_MEETINGS && value.minutes >= 15 && value.minutes <= 480 && groups.every(group => groupClear[group.join()] === true);
+  useEffect(() => onReadyChange?.(allReady), [allReady, onReadyChange]);
+  const selected = dates.includes(selection) ? selection : dates[0] ?? '';
+  const query = useBookingRoomUse(selected ? withNextDay([selected]) : []);
+  const ready = query.isSuccess && !query.isFetching && !!meetingSpan({ day: selected, time: value.time, minutes: value.minutes });
+  const availability = setupAvailability(query.data, selected, value, teacherId, ready, query.isError);
+  const change = (patch: Partial<GuidedSetupScheduleValue>) => onChange({ ...value, ...patch });
+  const rooms = data.rooms.filter(room => room.active !== false);
+  const timeOptions = Array.from({ length: 23 }, (_, i) => `${String(8 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+  return <section className="guided-schedule" aria-labelledby={`${id}-title`}>
+    <header><h3 id={`${id}-title`}>{copy.title}</h3><strong>{copy.count(dates.length)}</strong></header>
+    <fieldset disabled={disabled} className="guided-schedule-pattern">
+      <label>{copy.start}<input type="date" value={value.startDate} onChange={event => change({ startDate: event.target.value })} /></label>
+      <div><span id={`${id}-weeks`}>{copy.weeks}</span><div className="guided-schedule-counter"><button type="button" aria-label={copy.fewer} disabled={disabled || value.weeks <= 1} onClick={() => change({ weeks: value.weeks - 1 })}><Minus size={16} aria-hidden="true" /></button><input aria-labelledby={`${id}-weeks`} type="number" min="1" max="52" value={value.weeks} onChange={event => change({ weeks: Number(event.target.value) })} /><button type="button" aria-label={copy.more} disabled={disabled || value.weeks >= 52} onClick={() => change({ weeks: value.weeks + 1 })}><Plus size={16} aria-hidden="true" /></button></div></div>
+      <label>{copy.time}<input type="time" value={value.time} onChange={event => change({ time: event.target.value })} /></label>
+      <label>{copy.minutes}<input type="number" min="15" max="480" value={value.minutes} onChange={event => change({ minutes: Number(event.target.value) })} /></label>
+      <div className="guided-schedule-weekdays"><span id={`${id}-weekdays`}>{copy.weekdays}</span><div role="group" aria-labelledby={`${id}-weekdays`}>{[1, 2, 3, 4, 5, 6, 0].map(day => <button type="button" key={day} aria-label={copy.weekdaysLong[day]} aria-pressed={value.weekdays.includes(day)} onClick={() => change({ weekdays: value.weekdays.includes(day) ? value.weekdays.filter(d => d !== day) : [...value.weekdays, day] })}>{copy.weekdaysShort[day]}</button>)}</div></div>
+    </fieldset>
+    <div className="guided-schedule-dates"><h4>{copy.dates}</h4>{dates.length > MAX_SETUP_MEETINGS && <p className="guided-schedule-warning" role="alert">{copy.tooMany}</p>}{!dates.length ? <p>{copy.noDates}</p> : <div className="guided-schedule-date-grid">{groups.map(group => <DateGroup key={group[0]} dates={group} value={value} teacherId={teacherId} selected={selected} onSelect={setSelection} onReport={report} copy={copy} locale={locale} disabled={disabled} />)}</div>}</div>
+    {selected && <div className="guided-schedule-inspector"><h4>{dateLabel(selected, locale)}</h4>
+      <div className="guided-schedule-teacher" role="status"><strong>{copy.teacher}</strong><span data-status={availability.teacher}>{!teacherId ? copy.chooseTeacher : query.isError ? copy.unavailable : copy[availability.teacher]}</span></div>
+      <div className="guided-schedule-times" role="group" aria-label={copy.time}>{timeOptions.map(time => {
+        const slot = setupAvailability(query.data, selected, { ...value, time }, teacherId, ready, query.isError);
+        return <button type="button" key={time} disabled={disabled} aria-pressed={value.time === time} onClick={() => change({ time })} data-status={slot.teacher}><span>{time}</span><small>{query.isError ? copy.unavailable : slot.teacher === 'clear' ? copy.free : slot.teacher === 'clash' ? copy.busy : copy.checking}</small></button>;
+      })}</div>
+      {availability.teacher === 'clash' && <p className="guided-schedule-warning">{copy.teacherBusy}</p>}
+      {query.isError && <button type="button" disabled={disabled || query.isFetching} onClick={() => void query.refetch()}>{copy.retry}</button>}
+    </div>}
+    <fieldset disabled={disabled} className="guided-schedule-rooms"><legend>{copy.room}</legend><div className="guided-schedule-room-grid"><button type="button" aria-pressed={!value.roomId} onClick={() => change({ roomId: '' })}>{copy.later}</button>{rooms.map(room => <button type="button" key={room.id} aria-pressed={value.roomId === room.id} onClick={() => change({ roomId: room.id })}><strong>{room.name}</strong><small>{room.branch} · {!selected || !ready ? query.isError ? copy.unavailable : copy.checking : availability.busyRoomIds.has(room.id) ? copy.busy : copy.free}</small></button>)}</div>
+      {selected && ready && availability.state === 'clash' && availability.teacher === 'clear' && <div className="guided-schedule-suggestions"><strong>{copy.suggestion}</strong>{rooms.filter(room => !availability.busyRoomIds.has(room.id)).length ? <div>{rooms.filter(room => !availability.busyRoomIds.has(room.id)).map(room => <button type="button" key={room.id} onClick={() => change({ roomId: room.id })}>{room.name}</button>)}</div> : <p>{copy.noFree}</p>}</div>}
+      <p>{copy.allDates}</p>
+    </fieldset><p className="guided-schedule-note">{copy.timezone}</p>
+  </section>;
+}

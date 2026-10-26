@@ -382,8 +382,9 @@ for (const locale of ['en', 'th'] as const) {
     // relabelled solely because its class was declined.
     const protectedReport = page.locator('.ops-sessions > li[data-status="rejected"]');
     await expect(protectedReport).toContainText('Synthetic correction requested');
-    const status = page.getByRole('combobox', { name: reportCopy.reportStatus, exact: true });
-    await status.selectOption('cancelled-history');
+    // The teacher's status filter is counted segments (M5).
+    const status = page.getByRole('group', { name: reportCopy.reportStatus, exact: true });
+    await status.getByRole('button').filter({ hasText: reportCopy.cancelledHistory }).click();
     await expect(page.locator('.ops-sessions > li')).toHaveCount(1);
     await cancelled.scrollIntoViewIfNeeded();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

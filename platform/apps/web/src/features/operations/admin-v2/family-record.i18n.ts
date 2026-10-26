@@ -16,6 +16,11 @@ export const familyRecordEn = {
   historyHelp: 'Recorded departures only. Earlier roster changes may not have been recorded.',
   currentHelp: 'Current roster links are shown here, including paused or archived classes. They do not confirm an upcoming booking.',
   teacherHelp: 'Teacher shown is the current class assignment.', invalidDate: 'Date unavailable',
+  pageTitle: 'Families', pageHelp: 'Find a parent to see their children and classes, or give them a new sign-in card if they lose their password.',
+  count: (n: number) => n === 1 ? '1 parent account' : `${n} parent accounts`, shownOf: (shown: number, all: number) => `${shown} of ${all} parent accounts`,
+  find: 'Find a parent', findHelp: "Type the parent's name, a child's name or a class code.",
+  noMatch: (query: string) => `No parent matches "${query}". Check the spelling, or try the child's name or class code.`, clear: 'Clear search',
+  giveCard: 'Give a new card', keepCard: 'Keep the old card',
 };
 export const familyRecordTh: typeof familyRecordEn = {
   noParents: 'ยังไม่มีบัญชีผู้ปกครอง สร้างบัญชีผู้ปกครองเพื่อเริ่มข้อมูลครอบครัว',
@@ -35,4 +40,9 @@ export const familyRecordTh: typeof familyRecordEn = {
   historyHelp: 'แสดงเฉพาะการออกจากชั้นเรียนที่บันทึกไว้ การเปลี่ยนรายชื่อก่อนหน้านี้อาจไม่ได้บันทึก',
   currentHelp: 'แสดงการเชื่อมโยงรายชื่อปัจจุบัน รวมชั้นเรียนที่พักหรือเก็บถาวร ข้อมูลนี้ไม่ยืนยันการจองครั้งถัดไป',
   teacherHelp: 'ครูที่แสดงคือผู้ที่ได้รับมอบหมายให้ชั้นเรียนในปัจจุบัน', invalidDate: 'ไม่พบวันที่',
+  pageTitle: 'ครอบครัว', pageHelp: 'ค้นหาผู้ปกครองเพื่อดูบุตรหลานและชั้นเรียน หรือออกบัตรเข้าสู่ระบบใบใหม่หากผู้ปกครองลืมรหัสผ่าน',
+  count: (n: number) => `บัญชีผู้ปกครอง ${n} บัญชี`, shownOf: (shown: number, all: number) => `แสดง ${shown} จาก ${all} บัญชีผู้ปกครอง`,
+  find: 'ค้นหาผู้ปกครอง', findHelp: 'พิมพ์ชื่อผู้ปกครอง ชื่อเด็ก หรือรหัสชั้นเรียน',
+  noMatch: (query: string) => `ไม่พบผู้ปกครองที่ตรงกับ "${query}" ตรวจสอบตัวสะกด หรือลองค้นด้วยชื่อเด็กหรือรหัสชั้นเรียน`, clear: 'ล้างการค้นหา',
+  giveCard: 'ออกบัตรใหม่', keepCard: 'ใช้บัตรเดิมต่อ',
 };

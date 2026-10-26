@@ -10,6 +10,8 @@ import { ClassRegisterWorkspace } from './ClassRegisterWorkspace';
 import { OperationsPage, tabFromPath } from './OperationsPage';
 import { classRegisterEn as copy } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
+import { classBrowserEn } from '../../i18n/class-browser.en';
+import { registerPageEn as rp } from './admin-v2/catalog-pages.i18n';
 import type { ClassRecord, ClassRegisterData } from './classRegister';
 
 const mocks = vi.hoisted(() => ({ roles: ['admin'], locale: 'en', load: vi.fn(), history: vi.fn() }));
@@ -22,11 +24,11 @@ const base: ClassRegisterData = {
   profiles: [{ id: 'teacher', display_name: 'Demo teacher' }], rooms: [], courses: [], class_courses: [], class_members: [],
 };
 const history: ClassRecord = { sessions: [{ id: 'old-meeting', class_id: 'class-0', starts_at: '2020-01-02T03:00:00Z', ends_at: '2020-01-02T04:00:00Z', status: 'cancelled', cancel_reason: 'Synthetic closure', teacher_id: 'teacher' }], reports: [], events: [{ id: 1, entity: 'classes', action: 'class.urgent_confirmed', created_at: '2019-12-16T00:00:00Z', actor_id: 'teacher' }] };
-const mount = async (cached = true, initialEntry = '/admin/class-database') => {
+const mount = async (cached = true, initialEntry = '/admin/class-database', preview = false) => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   if (cached) client.setQueryData(['class-register', 'synthetic-admin', 'synthetic-org'], base);
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [initialEntry] }, createElement(ClassRegisterWorkspace)))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [initialEntry] }, createElement(ClassRegisterWorkspace, { preview })))); await settle(); });
   await act(settle);
 };
 const click = async (text: string) => { await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === text)).onClick(); await settle(); }); await act(settle); };
@@ -111,6 +113,30 @@ describe('admin class register interactions (DOM unit harness, not browser accep
     await mount(); await open(); await click(copy.changes);
     expect(dom.document.body.textContent).toContain('Submitted → Approved');
     expect(dom.document.body.textContent).not.toContain('[object Object]');
+  });
+});
+describe('new admin view register', () => {
+  it('keeps the list beside the open record, marks the open row and closes back to it', async () => {
+    await mount(true, '/admin/classes?view=register', true);
+    expect(find(e => e.tagName === 'DETAILS' && e.textContent?.startsWith(classBrowserEn.moreFilters(0)))).not.toBeNull();
+    expect(dom.document.body.textContent).toContain(rp.statusHelp);
+    await open('class-2');
+    expect(records()).toHaveLength(25);
+    expect(records().find(e => e.getAttribute('aria-current') === 'true')?.getAttribute('data-record-id')).toBe('class-2');
+    expect(dom.document.activeElement?.textContent).toBe(`Demo 3 · ${copy.record}`);
+    expect(dom.document.body.textContent).toContain(rp.about);
+    expect(dom.document.body.textContent).toContain(copy.historyLimit);
+    await open('class-0');
+    expect(dom.document.activeElement?.textContent).toBe(`Demo 1 · ${copy.record}`);
+    await click(rp.close);
+    expect(dom.document.activeElement?.getAttribute('data-record-id')).toBe('class-0');
+    expect(records().some(e => e.hasAttribute('aria-current'))).toBe(false);
+  });
+  it('keeps the legacy register when the switch is off', async () => {
+    await mount(); await open();
+    expect(find(e => e.tagName === 'DETAILS' && e.textContent?.startsWith(classBrowserEn.moreFilters(0)))).toBeNull();
+    expect(dom.document.body.textContent).not.toContain(rp.about);
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.back)).not.toBeNull();
   });
 });
 // Relief 9 Oct 00:11 P3: a cancelled meeting in the register uses the calendars' black, not a near-black of its own.

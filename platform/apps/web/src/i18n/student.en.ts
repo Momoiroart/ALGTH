@@ -44,6 +44,8 @@ export const studentEn = {
   journeyGuide: 'Follow the dotted route. Choose a stop to open its lesson.',
   journeyEnd: 'End of this module',
   courseName: 'Course', chooseCourse: 'Choose a course', chooseCourseGuide: 'Choose your course, then a module to see its lessons.',
+  // The course page's one back control: it names where it goes, one level up.
+  backToCourses: 'Back to courses', backToIslands: 'Back to the island map',
   wardrobeSections: 'Explorer settings', wardrobeNote: 'Try any section. Your preview changes now; Save keeps all your choices together.', wardrobeSave: 'Save my changes', wardrobeReset: 'Undo unsaved changes',
   newDiscoveries: (badges: number, places: number) => [badges > 0 ? `${badges} new ${badges === 1 ? 'badge' : 'badges'}` : '', places > 0 ? `${places} newly opened ${places === 1 ? 'place' : 'places'}` : ''].filter(Boolean).join(' and '),
   chartOverview: 'World overview', chartExplore: 'Explore lessons',
@@ -150,6 +152,17 @@ export const studentEn = {
   voyageProgress: (island: number, unit: string, lesson: number, total: number) => `Island ${island} · ${unit} · lesson ${lesson} of ${total}`,
   hardestStep: (n: number) => `Hardest ${n}`,
   thisWeek: 'This week',
+  // The lobby's three tiles and course cards (Owner pick B, 23 Oct 22:36).
+  xpToLevel: (xp: number, level: number) => `${xp} XP to Level ${level}`,
+  weekDays: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  weekDayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+  weekDayState: (day: string, learned: boolean, today: boolean) => `${day}${today ? ', today' : ''}: ${learned ? 'learned' : 'no lesson'}`,
+  learnedDays: (days: number) => (days === 0 ? 'No lessons yet this week' : days === 1 ? 'Learned on 1 day' : `Learned on ${days} days`),
+  worldNext: (xp: number, place: string) => `${xp} XP to open the ${place}`,
+  myCourses: 'My courses',
+  unitCount: (units: number) => (units === 1 ? '1 unit' : `${units} units`),
+  lessonsDoneOf: (done: number, total: number) => `${done} of ${total} lessons done`,
+  continueAt: (unit: string) => `Continue: ${unit}`,
   friendSpeechDefault: "How many piles can the oranges make? Let's find out!",
 };
 export type StudentCopy = typeof studentEn;

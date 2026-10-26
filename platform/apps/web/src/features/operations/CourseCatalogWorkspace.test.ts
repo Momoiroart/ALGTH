@@ -6,18 +6,19 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { CourseCatalogWorkspace } from './CourseCatalogWorkspace';
 import { operationalCoursesEn as copy } from '../../i18n/operational-courses.en';
 import { coursePayEn as payCopy } from '../../i18n/course-pay.en';
+import { coursePageEn as cp } from './admin-v2/catalog-pages.i18n';
 
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session: { user: { id: 'synthetic-admin' } }, profile: { org_id: 'synthetic-org' }, roles: ['admin'] }) }));
 const backend = vi.hoisted(() => vi.fn(async () => { throw new Error('Synthetic offline'); }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: backend }));
 let root: Root | undefined, client: QueryClient;
-const mount = async (withData: boolean, count = 26, withPay = false) => {
+const mount = async (withData: boolean, count = 26, withPay = false, preview = false) => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   if (withData) client.setQueryData(['operational-course-catalog', 'synthetic-admin', 'synthetic-org'], {
     courses: Array.from({ length: count }, (_, i) => ({ id: `synthetic-${i}`, name: `Course ${String(i).padStart(2, '0')}`, kind: 'custom', status: 'active', restrict_teachers: false, revision: 1, ...(withPay ? {default_pay_kind:'IL',default_course_levels:[]} : {}) })), links: [], teachers: [],
   });
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(CourseCatalogWorkspace))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(CourseCatalogWorkspace, { preview }))); await settle(); });
   await act(settle);
 };
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); backend.mockReset(); resetDom(); });
@@ -104,5 +105,36 @@ describe('catalog load and page navigation', () => {
     await act(async () => reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === copy.previous)).onClick());
     expect(dom.document.activeElement?.textContent).toBe(copy.page(1, 2));
     expect(copy.count(1)).toBe('1 course'); expect(copy.teacherCount(1)).toBe('1 eligible teacher');
+  });
+});
+
+describe('new admin view', () => {
+  const button = (text: string) => find(e => e.tagName === 'BUTTON' && e.textContent === text);
+  it('keeps the legacy list when the switch is off', async () => {
+    await mount(true, 3, true);
+    expect(find(e => e.tagName === 'TABLE')).toBeNull();
+    expect(find(e => e.tagName === 'SELECT')).not.toBeNull();
+    expect(dom.document.body.textContent).toContain(copy.help);
+    expect(dom.document.body.textContent).not.toContain(cp.needYou(3));
+  });
+  it('lists courses that need the admin, filters by status segments and opens the fix', async () => {
+    await mount(true, 6, true, true);
+    const text = () => dom.document.body.textContent;
+    expect(text()).toContain(cp.listLine(6, 6));
+    expect(text()).toContain(cp.needYou(6));
+    expect(text()).toContain(cp.more(2));
+    expect(find(e => e.tagName === 'TABLE')).not.toBeNull();
+    expect(find(e => e.tagName === 'SELECT')).toBeNull();
+    expect(button(`${copy.archived}0`)?.getAttribute('aria-pressed')).toBe('false');
+    await act(async () => reactProps(button(`${copy.archived}0`)).onClick());
+    expect(text()).toContain(copy.count(0));
+    expect(button(`${copy.archived}0`)?.getAttribute('aria-pressed')).toBe('true');
+    await act(async () => reactProps(find(e => e.tagName === 'BUTTON' && reactProps(e)['aria-label'] === cp.fixNamed(cp.fix.pay, 'Course 00'))).onClick());
+    expect(find(e => e.tagName === 'DIALOG')).not.toBeNull();
+  });
+  it('shows the clear state when every active course can be booked and paid', async () => {
+    await mount(true, 2, false, true);
+    expect(dom.document.body.textContent).toContain(cp.allClear);
+    expect(dom.document.body.textContent).toContain(cp.noPay);
   });
 });

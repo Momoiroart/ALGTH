@@ -296,7 +296,8 @@ for (const locale of ['en', 'th'] as const) {
     }).locator('dd');
     await expect(attendance).toHaveText(locale === 'en' ? '3/3 (includes 3 guests)' : '3/3 (รวมผู้เรียนรับเชิญ 3 คน)');
     await expect(attendance).not.toContainText('+3');
-    await attendance.scrollIntoViewIfNeeded();
+    // Centre it: scrollIntoViewIfNeeded can stop on a fractional pixel at the edge (tablet th ratio 0.993).
+    await attendance.evaluate(el => el.scrollIntoView({ block: 'center' }));
     await expect(attendance).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     await capture(page, info, '36-pay-includes-guests', locale,

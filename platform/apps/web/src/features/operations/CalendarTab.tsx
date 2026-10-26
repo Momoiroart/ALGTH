@@ -1,5 +1,7 @@
 import { adminBoardEn, adminBoardTh } from '../../i18n/admin-v2';
 import { RoomBoard } from './admin-v2/RoomBoard';
+import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import './admin-v2/teacher-today.css';
 import { AdminPeriodBoard } from './admin-v2/AdminPeriodBoard';
 import { buildPeriodBoard } from './admin-v2/periodBoardModel';
 import { ClassCoverQueue } from './admin-v2/ClassCoverQueue';
@@ -12,6 +14,7 @@ import { historyCopy } from './auditHistory';
 import { HighestOverlapCase } from './HighestOverlapCase';
 import { loadClassDetails } from './classDetails';
 import { IrregularBooking } from './IrregularBooking';
+import { setupBookingPlan } from './chosenDateBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
@@ -34,7 +37,7 @@ import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
 import { RoomManager } from './RoomManager';
-import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -97,6 +100,16 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const filtersId = useId();
   const filtersToggle = useRef<HTMLButtonElement>(null);
   const closeFilters = () => { filtersToggle.current?.focus(); setFiltersOpen(false); };
+  useEffect(() => {
+    if (!filtersOpen) return;
+    // Escape inside the panel is handled there; this catches it from anywhere else on the page.
+    const onKey = (event: KeyboardEvent) => {
+      const result = filtersEscape(event, document);
+      if (result === 'close-focus') closeFilters(); else if (result === 'close') setFiltersOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [filtersOpen]); // eslint-disable-line react-hooks/exhaustive-deps
   const boardCopy = auth.locale === 'en' ? adminBoardEn : adminBoardTh;
   const location = useLocation();
   const navigate = useNavigate();
@@ -106,6 +119,9 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const linkedClassId = new URLSearchParams(location.search).get('class') ?? '';
   const chosenDateEntry = new URLSearchParams(location.search).get('booking') === 'chosen-dates';
   const [bookingClass, setBookingClass] = useState(linkedClassId);
+  // Read the guided-setup plan once, then drop it from history so a reload or Back never re-offers booked dates.
+  const [setupState] = useState(() => location.state);
+  useEffect(() => { if (setupState) navigate(location.pathname + location.search, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (linkedClassId) setBookingClass(linkedClassId); }, [linkedClassId]);
   const now = Date.now();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
@@ -241,6 +257,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(safeRoom(selectedRoom).branch || safeRoom(data.classes.find(c => c.id === selected?.class_id)).branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  const plannedMeetings = setupBookingPlan(setupState, linkedClassId, teachers.map(t => String(t.id)), data.rooms.filter(r => r.active !== false).map(r => String(r.id))) ?? undefined;
   const bookingClasses = data.classes.filter(c => c.status === 'active');
   const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
   const [teacherBlock, setTeacherBlock] = useState<{ id: string; blocked: boolean } | null>(null);
@@ -331,7 +348,18 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
           }}>{exportToolbar}{filterFields}</div>
-      </> : <>{exportToolbar}{viewOptions}{filterFields}</>}
+      </> : admin ? <>{exportToolbar}{viewOptions}{filterFields}</>
+        // Teachers (M5b): the admin toolbar idea, with the filters behind one button.
+        : <div className="admin-v2 teacher-calendar-tools">
+          <div className="teacher-calendar-toolbar">{viewOptions}{exportToolbar}
+            <button ref={filtersToggle} type="button" aria-expanded={filtersOpen} aria-controls={filtersId}
+              onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>
+              {(auth.locale === 'en' ? teacherTodayEn : teacherTodayTh).filters} ({Object.values(filters).filter(Boolean).length})
+            </button></div>
+          <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
+            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
+          }}>{filterFields}</div>
+        </div>}
       {preview && admin && view !== 'day' ? <AdminPeriodBoard view={view} toolbar={calendarToolbar}
         input={periodInput} dataCurrent={dataCurrent} selectedDate={selectedDate}
         allSessions={data.sessions} catalogCourseTitles={catalogCourseTitles} courseForSession={resolveCourse}
@@ -512,7 +540,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           </fieldset>
         </details>
       )}
-      {admin && <IrregularBooking preview={preview} key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} />}
+      {admin && <IrregularBooking preview={preview} key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} plannedMeetings={plannedMeetings} />}
       {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );

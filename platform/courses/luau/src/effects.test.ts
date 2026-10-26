@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { collideWord, crossingReach, dyeOf, FAR_X, GATE_STOP_X, lineNote, luauFriendState, reactionOf, verdictOf, type Verdict } from './lib/effects';
+import { collideWord, crossingReach, dyeOf, FAR_X, GATE_STOP_X, HOME_X, lineNote, luauFriendState, reactionOf, runnerX, verdictOf, type Verdict } from './lib/effects';
 import type { SceneState } from './types';
 
 // A7 (the Owner: "not just plain paper with code"; Relief 05:15): the world shows what the run really did, and no more.
@@ -55,6 +55,13 @@ describe('the crossing (never drawn unless the run supports it)', () => {
     const glass = scene(true, true, false); glass.Platform.Transparency = 1;
     expect(crossingReach(glass, verdict('pass'))).toBe(FAR_X);
   });
+  it('an x still at home is no move: the runtime reports x after every run (Relief 13:01)', () => {
+    expect(runnerX(undefined)).toBeUndefined();
+    expect(runnerX({ health: 100 })).toBeUndefined();
+    expect(runnerX({ health: 100, x: HOME_X, coins: 0, saved: 0 })).toBeUndefined();
+    expect(runnerX({ x: 2 })).toBe(2);
+    expect(runnerX({ x: FAR_X })).toBe(FAR_X);
+  });
 });
 
 describe('the learner\'s colours on the explorer (step 4)', () => {
@@ -81,7 +88,7 @@ describe('the same facts in words (Lite, reduced motion)', () => {
   it('the page shows them and hands the world the verdict only after the replay; the world draws CanCollide as a rim, not opacity', () => {
     const page = readFileSync(new URL('./LessonPlayground.tsx', import.meta.url), 'utf8');
     expect(page).toContain('verdictOf(checked,adaptMet&&edited,attempts)');
-    expect(page).toContain('verdict={worldVerdict} running={busy}');
+    expect(page).toContain('verdict:worldVerdict,running:busy}');
     expect(page).toContain("key==='CanCollide'&&");
     const world = readFileSync(new URL('./components/World.tsx', import.meta.url), 'utf8');
     expect(world).toContain('rim.solid.visible = part.CanCollide; rim.ghost.visible = !part.CanCollide;');

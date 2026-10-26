@@ -1,9 +1,12 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
 import { useEffect, useId, useRef, useState } from 'react';
-import { Plus, X } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
+import { getSupabaseClient } from '../../lib/backend-client';
+import { ClassMonitor } from './ClassMonitor';
+import { reviewChanges } from './classMonitorModel';
 import { formatBangkok } from './domain';
 import { friendlyError, invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
@@ -23,6 +26,13 @@ import { useCoursePayCopy } from './CoursePayEditor';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 import { SelectedReport } from './SelectedReport';
+import { logPageEn, logPageTh } from './admin-v2/log-audit.i18n';
+import './admin-v2/school-today.css';
+import './admin-v2/log-audit.css';
+import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import './admin-v2/catalog-pages.css';
+import './admin-v2/class-page.css';
+import './admin-v2/teacher-today.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
@@ -48,7 +58,30 @@ function useReportAction(run: Run, action: 'submit' | 'approve') {
   return { perform, error, errorElement };
 }
 
-export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+/** Shared by each review card and the clean bulk approval, so both read one cached check. */
+const evidenceQuery = (log: Row) => ({
+  queryKey: ['evidence', log.id, log.updated_at],
+  queryFn: async () => {
+    const r = await rpc('teaching_log_evidence', { p_log: log.id });
+    if (r.error) throw r.error;
+    return r.data as { matches: boolean; flags: string[] };
+  },
+});
+
+/** Send-back rounds of one report (admin, or its own teacher under RLS). */
+function useLogReviews(log: Row | undefined) {
+  return useQuery({
+    queryKey: ['log-reviews', log?.id, log?.updated_at],
+    enabled: !!log,
+    queryFn: async () => {
+      const r = await (await getSupabaseClient()).from('teaching_log_reviews').select('round,reason,seen,reply').eq('log_id', log!.id).order('round');
+      if (r.error) throw r.error;
+      return r.data as Row[];
+    },
+  });
+}
+
+export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const copy = useOpsCopy();
@@ -116,8 +149,45 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   }, [linkedReviewClass]);
   const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me
     && (!linkedReviewClass || sessionOf(l.session_id)?.class_id === linkedReviewClass));
+  const evidence = useQueries({ queries: queue.map(evidenceQuery) });
+  const clean = queue.filter((l, i) => evidence[i]?.data?.matches && reportEndState(sessionOf(l.session_id)?.ends_at).ended);
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkResult, setBulkResult] = useState('');
+  async function approveClean() {
+    setBulkBusy(true); setBulkResult('');
+    let ok = 0; let skip = 0;
+    await run(async () => {
+      for (const l of clean) {
+        // The server checks every report again; a report that changed since the list loaded is left for the admin.
+        const check = await rpc('teaching_log_evidence', { p_log: l.id });
+        const done = !check.error && (check.data as { matches: boolean }).matches
+          && !(await rpc('review_teaching_log', { p_log: l.id, p_approve: true })).error;
+        if (done) ok++; else skip++;
+      }
+      return { error: null };
+    });
+    setBulkResult(reportCopy.approveCleanDone.replace('{ok}', String(ok)).replace('{skip}', String(skip)));
+    setBulkBusy(false);
+  }
+  const lp = auth.locale === 'en' ? logPageEn : logPageTh;
+  const [reviewGroup, setReviewGroup] = useState<keyof typeof lp.groups>('all');
+  const reviewId = useId();
+  const cleanIds = new Set(clean.map(l => l.id));
+  const reviewShown = queue.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
+  const pickFromMonitor = (s: Row) => {
+    if (!toLog.some(x => x.id === s.id)) return;
+    addPicked([s.id]); const day = bangkokDay(s.starts_at); setSelectedDate(day); showMonthForDay(day);
+    requestAnimationFrame(() => openReport(s.id));
+  };
+  // Teacher school look: sent-back reports lead, and status filters become counted segments.
+  const tt = auth.locale === 'en' ? teacherTodayEn : teacherTodayTh;
+  const shownStatus = (l: Row) => reportDisplayStatus(l, sessionOf(l.session_id));
+  const sentBack = myLogs.filter(l => !!l.review_reason && (shownStatus(l) === 'rejected' || shownStatus(l) === 'draft'));
+  const statusCounts: Record<string, number> = {};
+  for (const l of myLogs) statusCounts[shownStatus(l)] = (statusCounts[shownStatus(l)] ?? 0) + 1;
+  const activeStatus = !admin && !statusCounts[status] ? '' : status;
 
   function chooseDay(day: string) {
     setSelectedDate(day);
@@ -126,8 +196,46 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     else if (onDay.length > 1) setDayChoice(day);
   }
 
+  // New admin view: the review queue is the work, so it comes first; the month monitor follows.
+  const reviewV2 = <section className="admin-log-review school-today" aria-labelledby={reviewId}>
+    {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
+      review={log => <ReviewCard log={log} data={data} run={run} preview />} />}
+    <header className="admin-log-head">
+      <div><h2 id={reviewId} ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2><p>{lp.line(queue.length, clean.length)}</p></div>
+      {clean.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
+        onClick={() => void approveClean()}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>}
+    </header>
+    {clean.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
+    {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
+    {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
+      <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
+    {queue.length === 0 ? <section className="school-today-band" data-state="clear" aria-label={copy.noReview}>
+      <h3><CheckCircle2 size={22} aria-hidden="true" />{copy.noReview}</h3><p>{lp.clearHint}</p>
+    </section> : <>
+      <div className="admin-segments" role="group" aria-label={lp.filter}>
+        {(['all', 'clean', 'check'] as const).map(group => <button key={group} type="button" aria-pressed={reviewGroup === group} onClick={() => setReviewGroup(group)}>
+          {lp.groups[group]}<span>{group === 'all' ? queue.length : group === 'clean' ? clean.length : queue.length - clean.length}</span></button>)}
+      </div>
+      {reviewShown.length === 0 ? <p className="ops-muted">{lp.noneInGroup}</p>
+        : <div className="admin-log-cards">{reviewShown.map(l => <ReviewCard key={l.id} log={l} data={data} run={run} preview />)}</div>}
+    </>}
+  </section>;
+
   return (
     <>
+      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && sentBack.length > 0 && <div className="admin-v2 school-today">
+        <section className="school-today-band" data-state="issues" aria-labelledby={`${reviewId}-back`}>
+          <h2 id={`${reviewId}-back`}>{tt.sentBack(sentBack.length)}</h2>
+          <ul className="school-today-issues">{sentBack.map(l => {
+            const s = sessionOf(l.session_id);
+            return <li key={l.id} className="school-today-issue" data-kind="sent-back">
+              <strong><AlertTriangle size={18} aria-hidden="true" />{s ? title(s) : ''}</strong>
+              <span>{tt.reason(String(l.review_reason))}</span>
+              {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
+            </li>;
+          })}</ul>
+        </section>
+      </div>}
       {teacher && (
         <>
           <p className="ops-muted">{reportCopy.pastHelp}</p>
@@ -207,10 +315,14 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               setCreatedSessionId(session.id);
             }} />
           <h2>{copy.myLogs}</h2>
-          <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+          {admin ? <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+            : myLogs.length > 0 && <div className="admin-v2"><div className="admin-segments teacher-log-status" role="group" aria-label={reportCopy.reportStatus}>
+              {['', ...Object.keys(statusLabels).filter(key => statusCounts[key])].map(key => <button type="button" key={key || 'all'} aria-pressed={activeStatus === key} onClick={() => setStatus(key)}>
+                {key ? statusLabels[key] : reportCopy.allStatuses}<span>{key ? statusCounts[key] : myLogs.length}</span></button>)}
+            </div></div>}
           {myLogs.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
           <ul className="ops-sessions">
-            {myLogs.filter(l => !status || reportDisplayStatus(l, sessionOf(l.session_id)) === status).map((l) => {
+            {myLogs.filter(l => !activeStatus || shownStatus(l) === activeStatus).map((l) => {
               const s = sessionOf(l.session_id);
               return (
                 <li key={l.id} data-status={reportDisplayStatus(l, s)}>
@@ -229,17 +341,38 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
           </ul>
         </>
       )}
-      {admin && (
+      {!admin && teacher && <div className="admin-v2"><ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} /></div>}
+      {admin && !preview && (
         <>
           {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
             review={log => <ReviewCard log={log} data={data} run={run}/>} />}
           <h2 ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2>
           {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
             <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
+          {clean.length > 0 && <div className="report-bulk">
+            <button type="button" className="primary" disabled={bulkBusy} onClick={() => void approveClean()}>{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>
+            <p className="ops-muted">{reportCopy.approveCleanHelp}</p>
+          </div>}
+          {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
           {queue.length === 0 ? <p className="ops-muted">{copy.noReview}</p> : queue.filter(l => l.id !== searchParams.get('report')).map((l) => <ReviewCard key={l.id} log={l} data={data} run={run} />)}
         </>
       )}
     </>
+  );
+}
+
+/** The teacher's answer to the latest send-back; the hidden copy lets save() skip an unchanged reply. */
+function ReplyField({ log, helpId }: { log: Row; helpId: string }) {
+  const auth = useAuth();
+  const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
+  const history = useLogReviews(log);
+  const storedReply = String(history.data?.at(-1)?.reply ?? '');
+  return (
+    <label className="ops-field">{reportCopy.replyLabel}
+      <textarea key={storedReply} name="reply" rows={2} maxLength={1000} defaultValue={storedReply} aria-describedby={helpId} />
+      <input type="hidden" name="reply-saved" value={storedReply} />
+      <span id={helpId} className="ops-muted">{reportCopy.replyHelp}</span>
+    </label>
   );
 }
 
@@ -258,10 +391,15 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const endHelp = end.endsAt === null ? reportCopy.reportEndUnknown : reportCopy.reportEndWait.replace('{time}', formatBangkok(session.ends_at, auth.locale));
   // R10: each pupil's comment, staff-only; the saved one is the starting text.
   const commentOf = (studentId: string) => String(data.attendance.find(a => a.log_id === existing?.id && a.student_id === studentId)?.comment ?? '');
+  // Sent back (or saved again after a send-back): the teacher may answer the admin's latest reason.
+  const sentBack = !!existing?.review_reason && (existing.status === 'rejected' || existing.status === 'draft');
 
   async function save(form: HTMLFormElement, submit: boolean) {
     if (submit && reportEndState(session.ends_at).endsAt === null) return;
     const f = new FormData(form);
+    const replyField = f.get('reply');
+    const storedReply = String(f.get('reply-saved') ?? '');
+    const reply = replyField === null || replyField === undefined ? storedReply : String(replyField).trim();
     const attendance = attendanceRows(roster, f);
     const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
     await action.perform(async () => {
@@ -269,7 +407,12 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         p_session: session.id, p_lessons: lessons, p_attendance: attendance, p_guests: Number(f.get('guests') || 0),
         p_note: String(f.get('note') || ''), p_english: f.get('english') === 'on', p_is_ta: f.get('ta') === 'on',
       });
-      if (saved.error || !submit) return saved;
+      if (saved.error) return saved;
+      if (reply !== storedReply) {
+        const answered = await rpc('reply_teaching_log', { p_log: (saved.data as Row).id, p_reply: reply });
+        if (answered.error) return answered;
+      }
+      if (!submit) return saved;
       return rpc('submit_teaching_log', { p_log: (saved.data as Row).id });
     });
   }
@@ -300,6 +443,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         <label className="ops-check"><input type="checkbox" name="english" defaultChecked={existing?.english} />{copy.english}</label>
         <label className="ops-check"><input type="checkbox" name="ta" defaultChecked={existing?.is_ta} />{copy.ta}</label>
         <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} /></label>
+        {sentBack && existing && <ReplyField log={existing} helpId={`${ids}-reply-help`} />}
         <div className="ops-toolbar">
           <button name="action" value="draft">{copy.saveDraft}</button>
           <button name="action" value="submit" className="primary" disabled={end.endsAt === null} aria-describedby={!end.ended ? `${ids}-end-help` : undefined}>{copy.submit}</button>
@@ -313,7 +457,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   );
 }
 
-export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
+export function ReviewCard({ log, data, run, preview = false }: { log: Row; data: OpsData; run: Run; preview?: boolean }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
@@ -321,20 +465,37 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
   const action = useReportAction(run, 'approve');
   const endId = useId();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
-  const evidence = useQuery({
-    queryKey: ['evidence', log.id, log.updated_at],
-    queryFn: async () => {
-      const r = await rpc('teaching_log_evidence', { p_log: log.id });
-      if (r.error) throw r.error;
-      return r.data as { matches: boolean; flags: string[] };
-    },
-  });
+  const evidence = useQuery(evidenceQuery(log));
+  const history = useLogReviews(log);
+  const last = history.data?.at(-1);
+  const changes = last ? reviewChanges(last.seen, log) : [];
+  const [sendBack, setSendBack] = useState(false);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState('');
+  const [sending, setSending] = useState(false);
+  const formId = useId();
+  async function confirmSendBack() {
+    const text = reason.trim();
+    if (!text) { setReasonError(reportCopy.reasonRequired); return; }
+    setSending(true);
+    const ok = await run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: false, p_reason: text }));
+    setSending(false);
+    if (ok) { setSendBack(false); setReason(''); }
+  }
   return (
     <article className="ops-review">
       <header>
         <strong>{s ? data.classes.find((c) => c.id === s.class_id)?.name : ''}{s?.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</strong>
         <span>{s && formatBangkok(s.starts_at, auth.locale)} · {data.profiles.find((p) => p.id === log.author_id)?.display_name}</span>
       </header>
+      {last && <div className="report-resent">
+        <p className="report-resent-round"><RotateCcw size={16} aria-hidden="true" />{reportCopy.resentRound.replace('{n}', String(Number(last.round) + 1))}</p>
+        <p><b>{reportCopy.previousReason}:</b> {last.reason}</p>
+        <p><b>{reportCopy.teacherReply}:</b> {last.reply || reportCopy.noReply}</p>
+        <p><b>{reportCopy.changed}:</b>{changes.length === 0 && ` ${reportCopy.noChange}`}</p>
+        {changes.length > 0 && <ul>{changes.map(c => <li key={c.field}>{reportCopy.changeFields[c.field]}: {c.before || '—'} → {c.after || '—'}</li>)}</ul>}
+      </div>}
+      {history.isError && <p className="ops-muted">{reportCopy.historyError}</p>}
       {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.confirmOrDeclineClass}</Link></p>}
       <p>{copy.present}: {log.present}/{log.total} · {log.lessons.join(', ')}{log.english ? ` · ${copy.english}` : ''}{log.is_ta ? ` · ${copy.ta}` : ''}</p>
       {log.note && <p className="ops-muted">{log.note}</p>}
@@ -342,7 +503,7 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
         <summary>{copy.pupilCommentsReview} ({reportComments(log, data.attendance, data.profiles).length})</summary>
         <ul>{reportComments(log, data.attendance, data.profiles).map((row, i) => <li key={i}><strong>{row.name}</strong>: {row.comment}</li>)}</ul>
       </details>}
-      <div className="ops-evidence" role="status">
+      <div className="ops-evidence" role="status" data-evidence={preview && evidence.data ? evidence.data.matches ? 'ok' : 'flag' : undefined}>
         <b>{copy.evidence}:</b>{' '}
         {evidence.data ? (evidence.data.matches ? copy.evidenceOk : evidence.data.flags.map((f) => copy.flags[f] ?? f).join(' · ')) : evidence.isError ? reportCopy.reviewError : copy.loading}
         {evidence.isError && <button type="button" onClick={() => void evidence.refetch()}>{reportCopy.retryEvidence}</button>}
@@ -353,12 +514,23 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
         {!end.ended && <p id={endId} className="report-notice report-end-wait" role="status">{end.endsAt === null ? reportCopy.reviewEndUnknown : reportCopy.reviewEndWait.replace('{time}', formatBangkok(s!.ends_at, auth.locale))}</p>}
         <button className="primary" type="button" disabled={end.endsAt === null} aria-describedby={!end.ended ? endId : undefined}
           onClick={() => { if (reportEndState(s?.ends_at).endsAt !== null) void action.perform(() => rpc('review_teaching_log', { p_log: log.id, p_approve: true })); }}>{copy.approve}</button>
-        <button type="button" onClick={() => {
-          const reason = window.prompt(copy.rejectReason);
-          if (reason?.trim()) void run(() => rpc('review_teaching_log', { p_log: log.id, p_approve: false, p_reason: reason.trim() }));
-        }}>{copy.reject}</button>
+        <button type="button" aria-expanded={sendBack} aria-controls={formId} onClick={() => setSendBack(v => !v)}>{copy.reject}</button>
       </div>
       {action.error && <p ref={action.errorElement} className="ops-flag" role="alert" tabIndex={-1}>{action.error}</p>}
+      {sendBack && <form id={formId} className="report-send-back" aria-label={reportCopy.sendBackTitle} onSubmit={e => { e.preventDefault(); void confirmSendBack(); }}>
+        <label className="ops-field">{copy.rejectReason}
+          <textarea autoFocus rows={3} maxLength={1000} value={reason} aria-invalid={!!reasonError || undefined} aria-describedby={reasonError ? `${formId}-error` : undefined}
+            onChange={e => { setReason(e.target.value); setReasonError(''); }} />
+        </label>
+        {reasonError && <p id={`${formId}-error`} className="ops-flag" role="alert">{reasonError}</p>}
+        <div className="report-quick-reasons" role="group" aria-label={reportCopy.quickReasons}>
+          {reportCopy.quickReasonList.map(text => <button key={text} type="button" onClick={() => { setReason(text); setReasonError(''); }}>{text}</button>)}
+        </div>
+        <div className="ops-toolbar">
+          <button type="submit" className="primary" disabled={sending}>{reportCopy.sendBackConfirm}</button>
+          <button type="button" onClick={() => setSendBack(false)}>{reportCopy.sendBackCancel}</button>
+        </div>
+      </form>}
     </article>
   );
 }

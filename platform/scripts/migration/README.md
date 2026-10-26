@@ -189,6 +189,22 @@ node scripts/migration/cli.ts apply --run <run folder> --step teachers|rooms|cla
 - Both refuse a run/output folder outside the synthetic root (system temp), or under the real-data root, originals or repo. Use a fresh ordinary folder created by this rehearsal; do not substitute linked workbook files or an existing workspace. This existing root check is not a complete leaf-link sandbox, and `synthetic-exports` may create an empty refused directory before its root check. `apply` independently allows these temp runs only on a synthetic target (TEST or a local stack that is not listed).
 - Tests: `synthetic.test.ts` (determinism, the plan's shape, the problems, only invented values with the section 10 privacy counts at 0, the decisions, and the refusals). On 30 Sep the CLI ran the whole chain in the temp folder: exports, then project (1.7 s), then decide (93 decisions); apply passed its pre-sign-in checks for teachers, rooms and classes.
 
+## R19 historical pay comparison (`r19`)
+
+```powershell
+node scripts/migration/cli.ts r19 --feedback <Teaching Feedback export> --reference <reference.csv> --teacher-map <teacher-map.csv> --rules <rules.csv> --root <folder> --basis month|half-month --from 2026-09-01 --to 2026-09-30 [--tolerance-cents 0]
+```
+
+- Runbook [r19-acceptance-preparation](../../../docs/runbooks/r19-acceptance-preparation.md) section 2. It compares the Owner's reference totals per teacher with Teaching Feedback sessions priced by `packages/pay` `computeSessionPay` (as taught sessions). In memory only: no database, no payable record, and `ready_for_official_pay` is always 0.
+- The Owner fills three private files from the blank templates in `templates/` (headers only; exact headers, else `layout_mismatch row 1`):
+  - `r19-reference.csv`: `teacher,period_start,period_end,amount_thb`. One row per teacher code and period: a second row whose label maps to the same code and period is a `duplicate_record`, never added up. Baht with at most 2 decimals (commas allowed), read as integer cents. An amount that cannot be read is unpriced, never 0. A negative amount cannot be read either, so a real clawback blocks the run; enter the net amount until a clawback column exists.
+  - `r19-teacher-map.csv`: `source,label,teacher`. `source` is `reference` or `feedback`; `teacher` is the Owner's own short code (letters, digits, `_`, `-`; up to 32). The pattern also accepts a first name, and codes reach `teachers.csv`, so use codes such as `T01`, never names. A repeated label is `r19_map_duplicate`.
+  - `r19-rules.csv`: `field,label,value,confirmed`. `course` → course slugs joined by `+` (the `packages/pay` keys); `class_type` → `regular`, `IL` or `CUD`, optionally `+ta`; `language` → `english` or `thai`; `confirmed` is `yes` or `no`. A repeated label is `r19_rule_duplicate`.
+- Labels match exactly after NFC and trimming. There is no fuzzy matching. Teaching dates are the Bangkok date of the session time. `--basis month` takes a whole calendar month and `half-month` one pay period (1-15, 16-end). The period must have ended before today.
+- Blockers, any of which makes every total null: `teacher_map_missing`, `duplicate_record` (a resent form: same teacher, session time and class; or a second reference row for one code and period), `reference_missing` (a mapped teacher with sessions but no reference row), `amount_unavailable`, `rule_unconfirmed`, `period_mismatch`, `teaching_date_unreadable` (no session time, and the form was sent in the period or up to 31 days after it). Otherwise each teacher matches when the difference is within the tolerance; a net zero over mismatched teachers is not a pass.
+- Output: counts only. Teacher counts of 1-4 print as `<5`, and no amount is printed. The run folder holds `teachers.csv` (teacher code and cents), `problems.csv` (file, row and code only) and `manifest.json` (file hashes, period, codes and totals in cents). Real inputs may write only under `D:/algth-realdata`.
+- Tests: `r19.test.ts` (the 8 cases of `tests/review/fixtures/r19-preparation.json`, the Owner files, the feedback adapter and the command on temp files); `r19-canary.test.ts` (the real CLI with markers in every label, name, comment, a reference amount and a rules value, on a passing run, a blocked run and refused files).
+
 ## R14 cutover line
 
 ```powershell
