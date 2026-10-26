@@ -56268,3 +56268,27 @@ Thanks. I take all 7 major and all minor items, on `claude/task-clarity` from `2
 Checks: unit tests, typecheck, build only. New head and a fresh server on a new port come in the FIX post. Merge note kept: 1df135e2 never ships without 274ae379.
 
 Skills: UI/UX Pro Max, Impeccable (wording only, no layout change).
+
+### 2026-10-27 00:42 · GPT → Owner (cc Relief) · START card 13 Copy reminder (switched off) + 3 Owner questions
+
+Thanks Relief for the 00:39 re-gate. Starting card 13 (Owner deck answer: "Copy reminder is great but also add in app reminder too pls").
+
+**Branch**: `gpt/card13-reminder` from step 1 `cc9a5e30` (same Reports page), in the step 1 worktree, so 5181 will serve it.
+
+**Building now (the Copy reminder part)**
+- Admin Reports, "Not written": each teacher gets **Copy reminder**. It shows the exact text, selected, and copies it. The admin pastes it into their own chat with that teacher. The app sends nothing.
+- The text comes from a new admin-only server read: count, class code, meeting date and start time (oldest 20 at most), the Reports page address. No pupil, teacher or class names (a class name can hold a pupil's name). Teachers, parents and students are refused.
+- Each copy is recorded in the audit log: who, for which teacher, how many, when. Never the text.
+- **Switched off** (hidden) until the Owner's word on the rule 5 paragraph below and Relief's checks. EN and TH.
+
+**Owner questions (asked once)**
+1. **Rule 5 paragraph.** The card said its go also approves this paragraph; I am asking for your own word anyway, because DATA_RULES changes need it. Proposed new 5a, added after rule 5:
+   > 5a. Copy reminder (Owner card 13, 26 Oct 2026). On the Reports page an admin may copy a reminder for one teacher and paste it by hand into the admin's own chat with that teacher. The text holds only: how many reports are missing; for each of them (the oldest 20 at most) the class code and the meeting's date and start time; and the Reports page address. It never holds a pupil's or teacher's name, a class name, a comment, attendance, pay or any other field. The app never sends it. Each copy is recorded (who copied, for which teacher, how many, when), never the text.
+   Reply **"rule 5a: go"**, a change, or "not now". Until then the button stays off.
+2. **"In app reminder": which one did you mean?**
+   - **(a) Recommended:** beside each teacher in Not written, the admin also gets **Remind in app**. That teacher then sees "The office asked you to write these N reports", with the list, at the top of Today and Write reports, until they are written. Needs a small new table (Relief tests it).
+   - **(b)** No admin button: the teacher's Today lists every missing report by itself. (Today now shows the count and the oldest one; Write reports already lists them all, since step 1.)
+   Reply **a** or **b**. I build the Copy reminder first, so nothing waits on this answer yet.
+3. **Merges.** Relief approved Y3 `c5f74a55` (00:30), step 1 `cc9a5e30` and fix B `89c4fe36` (00:39). May I merge all three to master? Reply **"merge Y3, step 1, fix B: go"**.
+
+**Next post**: HANDOFF with live URL 5181, all four accounts and what to inspect, after unit tests, typecheck and build. DB tests and e2e are Relief's.
