@@ -8,7 +8,8 @@ import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 import { AdminWorkspaceContext } from '../operations/admin-v2/useAdminWorkspace';
 import { AccountControls } from './AccountControls';
-import { AdminLookHint, AdminLookSwitch } from './AdminLookSwitch';
+import { AdminLookHint, AdminLookSwitch, useAdminLookToggle } from './AdminLookSwitch';
+import { hintKey } from '../operations/admin-v2/preference';
 
 // Synthetic account only.
 const auth = vi.hoisted(() => ({
@@ -79,6 +80,41 @@ describe('Y3: the Old look / New look switch in the top bar', () => {
     await act(async () => { reactProps(switchButton()).onClick(); });
     expect(workspace.toggle).toHaveBeenCalledTimes(1);
     expect(statusText()).toBe(authEn.adminLook.nowOld);
+  });
+  it('the status follows a language change, and the Calendar switch says it too and hands focus to the top bar', async () => {
+    blockStorage();
+    await mount('/admin/today');
+    await act(async () => { reactProps(switchButton()).onClick(); });
+    expect(statusText()).toBe(authEn.adminLook.nowOld);
+    auth.locale = 'th';
+    await mount('/admin/today');
+    expect(statusText()).toBe(authTh.adminLook.nowOld);
+    // The Calendar's own switch: the same hook, from the new look back to the old one.
+    let press: ((focusTopBar?: boolean) => void) | undefined;
+    const focus = vi.fn();
+    Object.assign(dom.document, { querySelector: (selector: string) => selector === '.admin-look-switch' ? { focus } : null });
+    const Probe = () => { press = useAdminLookToggle(false); return null; };
+    workspace.enabled = false;
+    await act(async () => { root!.render(createElement(MemoryRouter, { initialEntries: ['/admin/calendar'] },
+      createElement(AdminWorkspaceContext.Provider, { value: { ...workspace } }, createElement(AdminLookSwitch, { saving: false }), createElement(Probe)))); });
+    await act(async () => { press!(true); });
+    expect(workspace.toggle).toHaveBeenCalledTimes(2);
+    expect(focus).toHaveBeenCalledTimes(1);
+    expect(statusText()).toBe(authTh.adminLook.nowNew);
+  });
+  it('Got it is kept in a working browser store, so the hint does not come back', async () => {
+    const store = new Map<string, string>();
+    Object.defineProperty(window, 'localStorage', { configurable: true, value: { getItem: (key: string) => store.get(key) ?? null, setItem: (key: string, value: string) => { store.set(key, value); } } });
+    Object.assign(dom.document, { querySelector: () => null });
+    auth.session = { user: { id: 'synthetic-admin-2' } };
+    await mount('/admin/today');
+    expect(dom.document.body.textContent).toContain(authEn.adminLook.hint);
+    await act(async () => { reactProps(buttons().find(element => element.textContent === authEn.adminLook.gotIt) ?? null).onClick(); });
+    expect(store.get(hintKey('synthetic-admin-2'))).toBe('seen');
+    await act(async () => root?.unmount()); root = undefined;
+    await mount('/admin/classes');
+    expect(dom.document.body.textContent).not.toContain(authEn.adminLook.hint);
+    auth.session = { user: { id: 'synthetic-admin' } };
   });
   it('shows the one-time hint with the new look; Got it hides it even when storage is blocked', async () => {
     blockStorage();

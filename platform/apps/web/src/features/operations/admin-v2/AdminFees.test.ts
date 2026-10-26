@@ -54,6 +54,9 @@ describe('O32: Withdraw is a danger action', () => {
       const run = vi.fn(async () => {}), root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
       await act(async () => { root.render(createElement(RoundList, { round, classId: 'c1', roundNumber: 1, initialAsk: 's2', ctx: { copy: feesEn, action: { busy, message: '', run } } as never })); });
       const form = elementsIn(dom.document.body).find(element => element.tagName === 'FORM') ?? null;
+      // While busy the danger OK looks held (aria-disabled), not a live red button that does nothing.
+      const ok = elementsIn(dom.document.body).find(element => element.tagName === 'BUTTON' && element.getAttribute('type') === 'submit');
+      expect(ok?.getAttribute('aria-disabled') ?? null, String(busy)).toBe(busy ? 'true' : null);
       await act(async () => { reactProps(form).onSubmit({ preventDefault() {} }); });
       expect(run, String(busy)).toHaveBeenCalledTimes(busy ? 0 : 1);
       await act(async () => root.unmount()); resetDom();

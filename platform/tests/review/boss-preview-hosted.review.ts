@@ -579,7 +579,8 @@ async function signIn(run: RoleRun, role: Role) {
     const home = landed === account.home || (role === 'admin' && landed === '/admin/today') || await recorder.check(`${role}: ${account.home} opens for this account (landed on ${landed})`, async () => {
       const outcome = await routeOutcome(page, account.home);
       expect(outcome.refusal, 'the role home is refused: another account is signed in').toBeNull();
-      expect(outcome.ended).toBe(account.home);
+      // Before pinOldAdminLook the admin still has the new look, whose /admin opens /admin/today.
+      expect(role === 'admin' ? [account.home, '/admin/today'] : [account.home]).toContain(outcome.ended);
       return outcome;
     });
     if (home) {

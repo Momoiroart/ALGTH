@@ -120,7 +120,7 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
           askFrom.current = event.currentTarget; setAsking(pupil.student_id);
         }}>{copy.withdraw}</button>}
       {/* Withdrawing deletes the pupil's charges and money received (41h), so it asks first, inside the row. */}
-      {pupil.choice !== null && asking === pupil.student_id && <InlineAsk text={copy.withdrawConfirm(pupil.display_name)} ok={copy.withdraw} cancel={copy.cancel} danger
+      {pupil.choice !== null && asking === pupil.student_id && <InlineAsk text={copy.withdrawConfirm(pupil.display_name)} ok={copy.withdraw} cancel={copy.cancel} danger busy={action.busy}
         // The ask and then the Withdraw button go away, so focus waits on the row (it keeps its key) instead of dropping to the page.
         // A second press while a save is on its way does nothing (the Withdraw button is disabled then, the ask is not).
         onOk={() => { if (action.busy) return; askFrom.current?.closest('li')?.focus(); setAsking(null); void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure); }}

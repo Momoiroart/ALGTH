@@ -77,8 +77,12 @@ async function run() {
         viewport: { width: vp.width, height: vp.height },
         locale: locale === 'th' ? 'th-TH' : 'en-US'
       });
-      // The new admin look, pinned (Y3 makes it the default). Key from apps/web/src/features/operations/admin-v2/preference.ts:2.
-      await context.addInitScript(() => localStorage.setItem('algorithmics:admin-workspace:v3:00000000-0000-4000-8000-000000000001', 'on'));
+      // The new admin look, pinned (Y3 makes it the default), with the one-time top-bar hint already seen, as for a returning
+      // admin. Keys from apps/web/src/features/operations/admin-v2/preference.ts (preferenceKey, hintKey).
+      await context.addInitScript(() => {
+        localStorage.setItem('algorithmics:admin-workspace:v3:00000000-0000-4000-8000-000000000001', 'on');
+        localStorage.setItem('algorithmics:admin-switch-hint:00000000-0000-4000-8000-000000000001', 'seen');
+      });
       const page = await context.newPage();
 
       console.log(`Setting up ${vp.name} in ${locale}...`);

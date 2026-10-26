@@ -78,4 +78,5 @@
 .admin-inline-ask > p, .admin-inline-ask > label { flex-basis: 100%; max-width: 65ch; margin: 0; }
 .admin-inline-ask input { min-height: 44px; }
 .admin-inline-ask button { min-height: 44px; }
+.admin-inline-ask .danger[aria-disabled=true], .admin-inline-ask .admin-classes-primary[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
 .ops-staff-list .admin-inline-ask { grid-column: 1 / -1; }

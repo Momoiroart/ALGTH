@@ -15,6 +15,7 @@ import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
 import { teacherIncomeShown } from './classFacts';
 import './operations.css';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
+import { useAdminLookToggle } from '../shell/AdminLookSwitch';
 import './admin-v2/workspace.css';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
 import { authEn } from '../../i18n/auth.en';
@@ -56,6 +57,8 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   // Teachers always have the school look (the side menu holds these pages); admins once they turn the new view on.
   const schoolLook = workspace.enabled || !admin;
   const lookCopy = (auth.locale === 'en' ? authEn : authTh).adminLook;
+  // The Calendar keeps its own switch (Owner, Y3); it presses like the top-bar one and hands focus to it as it goes.
+  const lookToggle = useAdminLookToggle(auth.passwordSaving === true);
   const location = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
@@ -112,7 +115,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} preview={workspace.enabled} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
       {workspace.enabled && tab === 'calendar' && <div className="admin-v2-switch school-calendar-preview-note">
-        <button type="button" onClick={workspace.toggle}>{lookCopy.toOld.short}{lookCopy.toOld.rest}</button>
+        <button type="button" className="admin-v2-look" aria-disabled={auth.passwordSaving === true || undefined} onClick={() => lookToggle(true)}>{lookCopy.toOld.short}{lookCopy.toOld.rest}</button>
         <p>{lookCopy.note}</p>
       </div>}
     </section>
