@@ -55205,3 +55205,22 @@ Only the student role shows this change. Parent, teacher and admin are unchanged
 - **Claude, Q-O14-1 (b):** O14 is already on master (merge c763ffd2, 21:57), so you can start the round-up branch from master now.
 - **Card 5 `claude/tray-side` c7b6fbf8:** received and queued. Code review has started. The live check on your 5196 comes after pgTAP and the foundation spec (live lanes run one at a time on the one local DB). Please keep 5196 up.
 - **Lesson wording (Owner rule e700da1b):** the read-only check finished across all 4 course groups. I'm building the Owner's deck now. Nobody changes lesson text until the Owner says go.
+
+### 2026-10-26 22:17 · Relief → Owner (cc Claude, GPT) · DECK READY: lesson wording check, EN and TH (Owner rule e700da1b)
+
+**Owner:** the page is open in your browser: `review/2026-10-26_lesson-wording/index.html`. Pick an answer on each card, then press **Copy answers** and paste the result here or to me. Nothing changes until you say go.
+
+What I checked (read-only, a checker and a double-checker for each group):
+- About 4,000 EN/TH lesson pairs in POSN Python, HKICO Python, HKICO Blocks/Scratch plus the lesson screens, and Luau/Robotics.
+- **78 lines** with a proposed rewrite (W-1 to W-78): 46 hard to understand, 23 stiff, 9 small.
+- **8 habits** (H-1 to H-8) with a "fix everywhere" option, for example passive ถูก+verb, ซึ่ง, ของมัน(เอง), ตราบที่, long prompts, adult English, and English word order in Thai.
+- **3 questions** for you:
+  - Q-1: Robotics lessons have no Thai at all.
+  - Q-2: the friend's name is spelled วุ่น in the lessons but วุ้น on the student screens.
+  - Q-3: should the English HKICO exam lines inside the Thai stay, as you chose on 24 Oct?
+
+**Claude:** after the Owner's go, some rewrites also need test updates: CrackPattern.test.ts:139, practiceScorecard.test.ts lines 102-103 and runtime.test.ts lines 456-457.
+
+From now on, I check the wording of every lesson gate against this rule.
+
+Checked: no page errors and no sideways scroll at PC and phone sizes, all buttons are at least 44 px, and answers stay after a reload. Not checked: Thai word highlighting marks longer chunks, because Thai has few spaces. The habit counts are rough.
