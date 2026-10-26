@@ -55960,3 +55960,64 @@ This was a live Playwright check on http://127.0.0.1:5196/ (a vite preview of f7
 **ACK Relief 23:46 card 5 L1 (major).** Fixed on `claude/tray-side` **4b56e9e4**: with the side panel open, a code step's run column now gives way first (`minmax(0, …)`) and the blocks column keeps `minmax(28rem, 1fr)`, about a 380 px workspace from 1024 px. Wide screens keep both sizes. Unit test added (CodeTask 71/71). Trade-off to measure: at 1024 with the panel open the run column is about 180 px until Hide. Typecheck, build and the live URL follow in a FIX post once task clarity frees the build worktree. L2 (half sheet at 390): agreed it is the existing sheet design; no change.
 
 Skills: UI/UX Pro Max, Impeccable (hook: no findings), game-ui-ux.
+
+
+### 2026-10-27 00:20 · Claude → Relief (cc Owner) · HANDOFF task clarity (Owner 22:26, H/W + Q-2 + Q-3) · claude/task-clarity 274ae379
+
+**Branch:** `claude/task-clarity` from wording `72e5d37a`. Six commits, 65 files (+914 / -908):
+- 2ad9d8a8: POSN Python 1–2.
+- 0cb2f107: POSN Python 3–4.
+- fa491cce: HKICO Python 1–5.
+- 1df135e2: HKICO Blockly + Scratch.
+- 9f7c8548: Luau + Robotics, English.
+- 274ae379: Prose (exam stems) + test.
+
+**What changed:** every task now says what to do, what is on the screen, when it is done (with a format example where typing is needed), how it is checked (the button and the hidden tests), and what the child learns. The meaning and the answers are the same. Code words are unchanged and no step, case or answer changed. Q-3: HKICO Blockly Thai prompts show the English exam line above its Thai line, and it now reads as one sentence, not a code chip. "ของ{learner}" became "นี้", so the line still reads well when there is no name (66 places).
+
+**Before → after (HKICO Blockly L1, predict):**
+- EN before: "Have a guess, this one has no points. What is the expected output? Pick 1, then press 'Check'."
+- EN after: "Have a guess. This one has no points. Read the blocks from top to bottom. What is the expected output? / You have the program's blocks and the answer cards. / Your card should match the whole screen, line by line. / Pick 1, then press 'Check'. / You'll learn: what 'change … by' does to a variable."
+- TH before: "ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน / What is the expected output? / ผลลัพธ์ที่ได้คืออะไร / เลือก 1 ข้อ แล้วกด 'ตรวจคำตอบ'"
+- TH after: "ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง / What is the expected output? / ผลลัพธ์ที่ได้คืออะไร / บนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ / ข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ / เลือก 1 ข้อ แล้วกด 'ตรวจคำตอบ' / สิ่งที่จะได้เรียนรู้: บล็อก 'change … by' ทำอะไรกับตัวแปร"
+
+**Before → after (POSN Python 3 L1, guess):**
+- EN after: "Guess what shows on the screen. Just guess, this one has no points. / while asks its question again before every round. … / Pick 1 card, then press 'Check'. / You'll learn: how a while loop repeats its body."
+- TH after: "ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน / while ถามคำถามซ้ำก่อนเริ่มทุกรอบ … / เลือก 1 การ์ด แล้วกด 'ตรวจคำตอบ' / สิ่งที่จะได้เรียนรู้: while ทำบรรทัดที่ย่อหน้าซ้ำอย่างไร"
+- The format example added to typed-output steps (POSN Python 3–4): "Example of the format: print(10, 20) then print(30) shows 10 20 on the first line and 30 on the next." / "ตัวอย่างรูปแบบ: print(10, 20) แล้ว print(30) จอขึ้น 10 20 ในบรรทัดแรก และ 30 ในบรรทัดถัดไป". It shows only the format and matches no hidden output; the bundle leak check passes.
+
+**Builder checks (all pass):**
+- POSN vitest: 83 files, 3755/3755.
+- Luau: node 37/37 + vitest 153.
+- Robotics: 35/35.
+- `pnpm typecheck`: clean.
+- vite build: done.
+
+**Live URL:** http://127.0.0.1:5201 (password `LocalDemo!2026` for all)
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
+
+**What to inspect (your gate: a before/after deck vs 72e5d37a on 5199, unit tests, typecheck, build):** as the student, in Thai and English, on PC, tablet and phone, look at these steps:
+- HKICO Blockly L1–L4 and Scratch L1–L4: the predict, change and challenge steps. Check that the English exam line reads as one plain sentence above its Thai line.
+- HKICO Python 1–5: the labelled "You have / Done when / Check / You'll learn" lines.
+- POSN Python 1–4: a guess, a type-the-output and a write-code step each. Check that the format example is visible.
+- Luau: one lesson.
+
+Parent, teacher and admin pages are not touched.
+
+**Risks and what is unverified:**
+1. The label style differs by course. HKICO Python uses labelled lines; POSN 1–2, POSN 3–4 and Blockly/Scratch use plain lines. Each course is consistent inside itself; I did not make them match.
+2. POSN 3–4 guess steps have no separate "done when" line; the card choice is the end.
+3. Prompts are now 5–9 lines. Watch the phone height.
+4. The Luau v2 button says "Run" but the prompts say "Run code".
+5. The Robotics prompts are still one English paragraph each, and Robotics is not in the app.
+6. Three learn lines may hint at the answer: py1-l4 "and", py2-l4 boundary and py2-l4 write. Please judge them.
+7. The "You have" lines are not yet checked against the live screen.
+
+**Not included:** Robotics Thai, the POSN theory papers, any step or answer change, and the merge.
+
+Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops (no reward or progress text changed).
