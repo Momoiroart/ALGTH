@@ -153,7 +153,9 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me
     && (!linkedReviewClass || sessionOf(l.session_id)?.class_id === linkedReviewClass));
   const evidence = useQueries({ queries: queue.map(evidenceQuery) });
-  const clean = queue.filter((l, i) => evidence[i]?.data?.matches && reportEndState(sessionOf(l.session_id)?.ends_at).ended);
+  // Review fix F1: text for families is read one report at a time, never approved in bulk (the server flags it too).
+  const clean = queue.filter((l, i) => evidence[i]?.data?.matches && !String(l.parent_feedback ?? '').trim()
+    && reportEndState(sessionOf(l.session_id)?.ends_at).ended);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState('');
   async function approveClean() {

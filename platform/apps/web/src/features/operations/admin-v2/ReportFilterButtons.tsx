@@ -17,7 +17,8 @@ export function ReportFilterButtons({ filter, onChange, teachers, today, locale 
   const lp = locale === 'en' ? logPageEn : logPageTh;
   const shown = filter.period ?? half(today);
   const halves = [half(`${shown.start.slice(0, 7)}-01`), half(`${shown.start.slice(0, 7)}-16`)];
-  const pick = (period: Period | undefined) => onChange({ ...filter, period });
+  // Review fix F2: new dates start from all teachers, so a teacher with nothing in them is never kept hidden.
+  const pick = (period: Period | undefined) => onChange({ period });
   return <div className="admin-report-filters">
     <div className="admin-segments" role="group" aria-label={lp.dates}>
       <button type="button" aria-pressed={!filter.period} onClick={() => pick(undefined)}>{lp.allDates}</button>
@@ -25,7 +26,7 @@ export function ReportFilterButtons({ filter, onChange, teachers, today, locale 
       {halves.map(p => <button key={p.start} type="button" aria-pressed={filter.period?.start === p.start} onClick={() => pick(p)}>{periodLabel(p, locale)}</button>)}
       <button type="button" aria-label={lp.later} onClick={() => pick(shiftPeriod(shown, 1))}><ChevronRight size={18} aria-hidden="true" /></button>
     </div>
-    {teachers.length > 0 && <div className="admin-segments" role="group" aria-label={lp.teachers}>
+    {(teachers.length > 0 || filter.teacherId) && <div className="admin-segments" role="group" aria-label={lp.teachers}>
       <button type="button" aria-pressed={!filter.teacherId} onClick={() => onChange({ ...filter, teacherId: undefined })}>{lp.allTeachers}</button>
       {teachers.map(t => <button key={t.id} type="button" aria-pressed={filter.teacherId === t.id} onClick={() => onChange({ ...filter, teacherId: t.id })}>
         {t.name}<span>{t.count}</span></button>)}

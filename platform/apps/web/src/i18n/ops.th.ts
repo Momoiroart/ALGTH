@@ -198,6 +198,7 @@ export const opsTh: OpsCopy = {
     'future-session': 'คาบนี้ยังไม่ถึงเวลา',
     'present-without-activity': 'นักเรียนบางคนที่มาเรียนไม่มีกิจกรรมในช่วงเวลาเรียน',
     'no-attendance': 'ไม่มีใครถูกบันทึกว่ามาเรียน',
+    'parent-feedback': 'มีความเห็นถึงผู้ปกครอง อ่านก่อนอนุมัติ',
   },
   approve: 'อนุมัติ',
   reject: 'ส่งกลับให้แก้',

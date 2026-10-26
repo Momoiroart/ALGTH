@@ -1,6 +1,7 @@
 import { dom, elementsIn, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
@@ -14,6 +15,7 @@ vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ from: () => ({ select: () => ({ eq: () => ({ order: async () => ({ data: [], error: null }) }) }) }) }) }));
 vi.mock('./useOps', async importOriginal => ({ ...await importOriginal<typeof import('./useOps')>(), rpc: mock.rpc }));
 import { LogsTab } from './LogsTab';
+import { ReportFilterButtons } from './admin-v2/ReportFilterButtons';
 
 const meeting = (id: string) => ({ id, class_id: 'class', teacher_id: 'teacher', status: 'scheduled', starts_at: '2000-01-01T09:00:00+07:00', ends_at: '2000-01-01T10:00:00+07:00', room_id: 'room', pay_kind: 'regular', course_levels: ['demo'] });
 const log = (id: string) => ({ id, session_id: id, author_id: 'teacher', status: 'submitted', updated_at: 'u', created_at: '2000-01-01T04:00:00Z', present: 3, total: 4, lessons: ['demo-lesson'] });
@@ -79,6 +81,28 @@ describe('new admin view class log review', () => {
     await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === 'Demo Teacher2')!).onClick(); await settle(); });
     expect(headings()).toEqual([logPageEn.waiting(1), logPageEn.notWritten(0), logPageEn.sentBack(1)]);
     expect(find(e => e.tagName === 'SUMMARY')!.textContent).toBe(logPageEn.ownReport);
+    // Review fix F2: changing the dates drops the teacher choice, so nothing stays hidden behind a missing button.
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.getAttribute('aria-label') === logPageEn.earlier)!).onClick(); await settle(); });
+    await act(async () => { reactProps(button(logPageEn.allDates)).onClick(); await settle(); });
+    expect(headings()).toEqual([logPageEn.waiting(1), logPageEn.notWritten(1), logPageEn.sentBack(1)]);
+  });
+
+  it('keeps "All teachers" while a teacher is chosen, even with no teacher left in the dates (review fix F2)', () => {
+    const html = renderToStaticMarkup(createElement(ReportFilterButtons, { filter: { teacherId: 'gone' }, onChange: () => {}, teachers: [], today: '2026-10-26', locale: 'en' }));
+    expect(html).toContain(`>${logPageEn.allTeachers}</button>`);
+    expect(renderToStaticMarkup(createElement(ReportFilterButtons, { filter: {}, onChange: () => {}, teachers: [], today: '2026-10-26', locale: 'en' }))).not.toContain(logPageEn.allTeachers);
+  });
+
+  it('never counts a report with feedback for parents as clean (review fix F1)', async () => {
+    const value = data(['clean', 'family']);
+    value.teaching_logs[1].parent_feedback = 'Synthetic class feedback';
+    mock.rpc.mockImplementation(async () => ({ data: { matches: true, flags: [] }, error: null }));
+    const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/admin/logs'] }, createElement(LogsTab, { data: value, run: async () => true, admin: true, preview: true })))); await settle(); });
+    await act(async () => { await settle(); });
+    expect(button(reportsEn.approveClean.replace('{n}', '1'))).toBeTruthy();
+    expect(button(reportsEn.approveClean.replace('{n}', '2'))).toBeFalsy();
   });
 
   it('leaves the legacy admin view unchanged with the switch off', async () => {

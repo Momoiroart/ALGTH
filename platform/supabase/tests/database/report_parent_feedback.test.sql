@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(17);
+select plan(20);
 
 -- GPT step 1 (20261026221000_report_parent_feedback, Owner deck answer a1, 26 Oct): a report keeps the note for the school
 -- (staff only) and a separate parent box; parents read approved parent boxes only through family_report_feedback.
@@ -58,6 +58,18 @@ select throws_ok($$select public.save_teaching_log_parent_feedback((select id fr
  'a sent report cannot be changed');
 reset role;
 
+-- B2. Review fixes F1 and F3 (Relief 23:12): a report with parent text is never clean, and a send-back keeps the box.
+select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+set local role authenticated;
+select ok((public.teaching_log_evidence((select id from fb_log))->'flags') ? 'parent-feedback'
+ and not (public.teaching_log_evidence((select id from fb_log))->>'matches')::boolean,'a report with parent text is flagged, so it is never approved in bulk');
+reset role;
+update public.teaching_logs set status='rejected',review_reason='Synthetic fix the attendance',reviewed_by='00000000-0000-4000-8000-000000000001'
+ where id=(select id from fb_log);
+select is((select r.seen->>'parent_feedback'||' | '||l.parent_feedback from public.teaching_log_reviews r join public.teaching_logs l on l.id=r.log_id
+ where r.log_id=(select id from fb_log)),'Synthetic class feedback | Synthetic class feedback','a send-back keeps the parent box and records what the admin saw');
+update public.teaching_logs set status='submitted',review_reason=null where id=(select id from fb_log);
+
 -- C. Families: approved parent boxes only, through the read function, for their own verified child only.
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000006","role":"authenticated"}',true);
 set local role authenticated;
@@ -72,6 +84,12 @@ select is((select session_id||' '||class_id||' '||parent_feedback from public.fa
  'the verified parent reads the approved parent box of the child''s meeting');
 select is((select count(*)::integer from public.family_report_feedback('00000000-0000-4000-8000-000000000005')),0,
  'nothing for a child whose link is not verified');
+reset role;
+delete from public.class_members where class_id='fb000000-0000-4000-8000-000000000201' and student_id='00000000-0000-4000-8000-000000000005';
+update public.guardian_links set verified_at=now() where guardian_id='00000000-0000-4000-8000-000000000006' and student_id='00000000-0000-4000-8000-000000000005';
+set local role authenticated;
+select is((select count(*)::integer from public.family_report_feedback('00000000-0000-4000-8000-000000000005')),0,
+ 'a verified guardian of a child outside the class reads nothing');
 reset role;
 select set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000010","role":"authenticated"}',true);
 set local role authenticated;

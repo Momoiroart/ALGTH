@@ -51,3 +51,39 @@ language sql stable security definer set search_path=pg_catalog as $$
 $$;
 revoke all on function public.family_report_feedback(uuid) from public,anon,authenticated,service_role;
 grant execute on function public.family_report_feedback(uuid) to authenticated;
+
+-- Review fix F1 (Relief 23:12): a report with text in the parent box is never "clean", so "Approve all clean" skips it
+-- and an admin reads the family text one report at a time. Body as in 20260930020000 plus the parent-feedback flag.
+create or replace function public.teaching_log_evidence(p_log uuid) returns jsonb language plpgsql stable security definer set search_path=pg_catalog as $$
+declare l public.teaching_logs; s public.sessions; flags text[]:=array[]::text[]; active_present integer; marked_present integer; v_external boolean:=false;
+begin
+ if not public.has_role('admin') then raise exception 'Admin required' using errcode='42501'; end if;
+ select * into l from public.teaching_logs where id=p_log and org_id=public.current_org();
+ if l.id is null then raise exception 'Log unavailable' using errcode='42501'; end if;
+ select * into s from public.sessions where id=l.session_id;
+ if s.id is null then flags:=array_append(flags,'no-session'); else
+  v_external:=exists(select 1 from public.classes c where c.id=s.class_id and c.org_id=s.org_id and c.learning_platform='algonova');
+  if s.unscheduled then flags:=array_append(flags,'unscheduled-session'); end if;
+  if s.status='cancelled' then flags:=array_append(flags,'session-cancelled'); end if;
+  if s.teacher_id<>l.author_id and not l.is_ta then flags:=array_append(flags,'teacher-not-assigned'); end if;
+  if s.starts_at>now() then flags:=array_append(flags,'future-session'); end if;
+  select count(*) into marked_present from public.attendance where log_id=l.id and present;
+  select count(*) into active_present from public.attendance a where a.log_id=l.id and a.present and exists(select 1 from public.activity_events e where e.org_id=l.org_id and e.student_id=a.student_id and e.kind in ('run','lesson_completed') and e.created_at between s.starts_at-interval '15 minutes' and s.ends_at+interval '15 minutes');
+  if l.present>marked_present then flags:=array_append(flags,'unverified-guests'); end if;
+  if not v_external then
+  if cardinality(l.lessons)=0 or exists(select 1 from unnest(l.lessons) claimed where not exists(
+   select 1 from public.activity_events e join public.lessons lesson on lesson.id=e.lesson_id
+   join public.class_courses cc on cc.class_id=s.class_id and cc.course_id=lesson.course_id and cc.org_id=l.org_id
+   where e.org_id=l.org_id and e.kind in ('run','lesson_completed')
+    and (lesson.id::text=claimed or lesson.slug=claimed)
+    and exists(select 1 from public.attendance a where a.log_id=l.id and a.student_id=e.student_id and a.present)
+    and e.created_at between s.starts_at-interval '15 minutes' and s.ends_at+interval '15 minutes'))
+   then flags:=array_append(flags,'lessons-without-activity'); end if;
+  if marked_present>0 and active_present<marked_present then flags:=array_append(flags,'present-without-activity'); end if;
+  end if;
+ end if;
+ if l.present=0 then flags:=array_append(flags,'no-attendance'); end if;
+ if btrim(l.parent_feedback)<>'' then flags:=array_append(flags,'parent-feedback'); end if;
+ return jsonb_build_object('matches',cardinality(flags)=0,'flags',to_jsonb(flags),'marked_present',coalesce(marked_present,0),'active_present',coalesce(active_present,0),
+  'external_platform',v_external);
+end $$;

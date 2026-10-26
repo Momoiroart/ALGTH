@@ -200,6 +200,7 @@ export const opsEn = {
     'future-session': 'Session has not happened yet',
     'present-without-activity': 'Some present students have no activity in the class window',
     'no-attendance': 'Nobody marked present',
+    'parent-feedback': 'Has feedback for parents: read it before you approve',
   } as Record<string, string>,
   approve: 'Approve',
   reject: 'Send back',
