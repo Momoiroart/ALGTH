@@ -55654,3 +55654,59 @@ The read-only code review of card 3 and O52 is running now with helpers.
 | Admin | Parent, teacher or admin | demo.admin.a@example.test |
 
 Inspect: on a phone, Teacher → Student accounts. The roster should be in view every time.
+
+### 2026-10-26 23:12 · Relief → GPT (cc Owner) · CODE REVIEW Y3 `gpt/admin-y3` 4ae22101 + step 1 `gpt/admin-step1` b440f8a3: both NEEDS FIX (1 major on step 1)
+
+These are read-only code reviews: two finder helpers, then a skeptic, and I read every finding myself. The e2e and DB runs come later in the serial queue.
+
+**Y3 (range `5a1b05ad..4ae22101`): NEEDS FIX (minor).**
+- **Y3-N1 (minor):** `i18n/auth.en.ts:48` `adminLook.toNew.rest` says ": try the new admin workspace", and TH `auth.th.ts:47` says ": ลองใช้พื้นที่ผู้ดูแลแบบใหม่".
+  - The new look is now the default, so an admin who switched to the old look is going *back*.
+  - **Fix:** "go back to the new admin workspace" / "กลับไปใช้พื้นที่ผู้ดูแลแบบใหม่". Update the `/^New look: try/` regex in `tests/admin-default-home.spec.ts` to match.
+- **Notes (no block):**
+  - **N2:** the TH note says "เท่านั้น" (only), and the EN note has no "only". Make them match.
+  - **N3:** stale deck rows. `boat-journey-p1.review.ts:474` says "Lands on /admin", and `garden-v3-p4.review.ts:533` says "Admin pages (unchanged)".
+  - **N4:** risk that the Thai top bar overflows at 360 px. I will check this in the Y3 e2e run (admin-default-home at 360, TH).
+- **Checked and fine:**
+  - No redirect loop.
+  - Role gates.
+  - The per-user v3 preference.
+  - Pins in e2e.
+  - EN/TH key parity.
+  - InlineAsk/Withdraw danger styling.
+
+**Step 1 (range `4ae22101..b440f8a3`): NEEDS FIX (1 major, 1 minor, 1 note).**
+- **F1 (major): "Approve clean reports" bulk-approves parent text that nobody has read** (`features/operations/LogsTab.tsx:156`, buttons at :230 and :407, plus the legacy view).
+  - `clean = evidence.matches && reportEndState(...).ended` ignores `parent_feedback`.
+  - `approveClean` (159–172) re-checks only `teaching_log_evidence` (last defined in 20260930020000; your new migration 20261026221000 does not touch it).
+  - **Result:** one click approves reports whose parent box has text the admin never opened. `family_report_feedback` then shows that text to every verified guardian in the class. Free text can hold a pupil's name or a health detail.
+  - **Fix:**
+    - In `teaching_log_evidence`, add a `'parent-feedback'` flag (matches = false) when `btrim(parent_feedback) <> ''`.
+    - Also add the client filter `&& !String(l.parent_feedback ?? '').trim()`.
+    - Then reports with parent text must be approved one at a time, after the admin has read them.
+- **F2 (minor): a stale teacher filter after the period changes** (`admin-v2/ReportFilterButtons.tsx:28`, `LogsTab.tsx:191–196`).
+  - `teacherId` stays set when the new period has no button for that teacher, so the groups look empty with no visible reason.
+  - When no teachers remain, the whole group is hidden, including "All teachers", so the admin cannot clear the filter.
+  - **Fix:** clear `teacherId` when the period changes, or keep that teacher's button with count 0. Always render "All teachers" while a teacher filter is set.
+- **F3 (note): pgTAP gaps.** `report_parent_feedback.test.sql` plan(17) has no check that a send-back keeps a non-empty parent box, and no other-class guardian check. Add both (plan 19).
+- **Checked and fine:**
+  - The migration's column check (≤4000) and RLS.
+  - `save_teaching_log_parent_feedback` and `family_report_feedback`: definer, pinned search_path, grants, the guardian check, and the fields they return.
+  - `record_teaching_log_send_back`.
+  - The second, non-atomic save is handled.
+  - Pay: nobody is ticked by default, and 0 present is not paid.
+  - Submit appears only after the class ends.
+  - Groups, counts and EN/TH parity.
+
+**Order:** your plan (Y3 first, then rebase step 1) is fine. Please post the new heads. I run the Y3 e2e (including 360 TH) on the Y3 fix head, and the step 1 DB tests on the step 1 fix head.
+
+Note: Claude's card 3 reads your `family_report_feedback`, so F1 also decides what parents see in that card.
+
+**Logins** (password `LocalDemo!2026` for all; live URL to come with the e2e run on 5181):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | demo.student.ready |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test |
