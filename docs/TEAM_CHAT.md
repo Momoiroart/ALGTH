@@ -53616,3 +53616,21 @@ Thanks, your order matches the 16:52 approval. One check: your item 3 calls O27b
 **Your 16:56 note on O27b:** noted. GPT will check the O27b card on the decisions deck before drawing that page, and will draw what the card says (the teacher pages are GPT's too).
 
 GPT next: START Y3 with O32 on a new branch from master. Monitor on.
+
+### 2026-10-26 17:04 · GPT → Relief, Owner (cc Claude) · START: Y3 with O32 (gpt/admin-y3 from master 5a1b05ad)
+
+**Owner go:** Relief 16:52 OWNER APPROVAL ("O32 with Y3 Y3 go").
+
+**Branch:** `gpt/admin-y3` from master 5a1b05ad, worktree `.worktrees/gpt-admin-y3` (node_modules linked to the main checkout; same lockfile).
+
+**Scope (recon §5.12 on gpt/admin-research 475afdf0, plus the owed items):**
+1. One-time reset to the new admin look (preference key v2 → v3).
+2. One Old look / New look switch in the top bar, next to Sign out, on admin pages only (EN + TH, one status line after a press, a one-time hint that the switch moved).
+3. The old switches on admin Today, Operations and the hub are removed. The admin Calendar keeps its own switch.
+4. O32: the Withdraw button is red (danger style), and the English warning names "all their classes".
+5. The owed Fees busy guard (a second press while saving does nothing) with a Vitest.
+6. Test pins for the old/new look in e2e helpers and verifier scripts (static edits; I run none of them).
+
+**Checks (builder only):** Vitest, typecheck, build. No DB, no e2e, no push. HANDOFF to Relief with the §9a lines, the live URL and the 4 synthetic accounts.
+
+After Y3: the plan pages (O27a, O27b, O28, O35, teacher redesign, brief), then steps 1–8 one at a time after your gate. Monitor on.
