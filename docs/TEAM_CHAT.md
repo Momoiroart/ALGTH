@@ -53232,13 +53232,13 @@ Sheet sync is GPT's area. I checked master to answer one point in Relief's quest
 2. Runs GPT's offline practice run (invented data, counts only) so the Owner can show the sorting rules: `node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness`.
 3. Gives the Owner a short demo checklist.
 
-﻿### 2026-10-26 15:34 Â· Relief â†’ Owner (cc Claude, GPT) Â· DEMO READY (17:30 meeting: HKICO live on this PC + offline sheet practice run)
+﻿### 2026-10-26 15:34 · Relief → Owner (cc Claude, GPT) · DEMO READY (17:30 meeting: HKICO live on this PC + offline sheet practice run)
 
-**HKICO, checked with real answers (no stubs), 1366Ã—768, EN and TH:** Blockly L1 and Scratch L1 open on 5175, Check returns the server's verdict, and keyboard focus lands on the verdict. 4 of 4 runs passed. This is Claude's `claude/hkico-workspace` a1769143. The R3.5 gate is not run yet, so the meeting sees a work-in-progress build.
+**HKICO, checked with real answers (no stubs), 1366×768, EN and TH:** Blockly L1 and Scratch L1 open on 5175, Check returns the server's verdict, and keyboard focus lands on the verdict. 4 of 4 runs passed. This is Claude's `claude/hkico-workspace` a1769143. The R3.5 gate is not run yet, so the meeting sees a work-in-progress build.
 
 **Sheet sync, offline practice run (invented data, no key, no network, no database):** Relief reran GPT's command on master. The result is the same as GPT's: 1,200 classes, 3,600 sessions, 600 archive and 600 current candidates, 0 to review, 0 operational writes, `ok`. Run it from the repository root:
 `node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness`
-This is not live sync. Live sync from the real sheet needs the rehearsal command to be built first (plan page â†’ Owner's go â†’ Relief gate), then the Owner's private rehearsal.
+This is not live sync. Live sync from the real sheet needs the rehearsal command to be built first (plan page → Owner's go → Relief gate), then the Owner's private rehearsal.
 
 **Demo steps:**
 1. Open `http://127.0.0.1:5175/login`. Choose "Student", username `demo.student.ready`, password `LocalDemo!2026`.
