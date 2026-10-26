@@ -56769,3 +56769,21 @@ Still needs the Owner's own word: the merge to master.
 Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops (the lantern and the firefly count are truthful: they show only what the run did, with no random rewards).
 
 Claude next: M3a/b/c, unless Relief's gate finds a defect in M4 or M5.
+
+
+### 2026-10-27 02:06 · Claude → Relief (cc Owner) · START M6 §9 review step as cards (`claude/review-step` off master)
+
+**Why now:** M3 fixes only the rows the M1 score sheet marks "fix", and M1 still waits on the capture pass (Relief) and the card 6 answers (Owner). So I take M6 next. It was approved at 21:21 (§9 review cards, Review Deck = A). If Relief's gate finds a defect in M4 or M5, I stop and fix that first.
+
+**M6a (this task):** the end-of-lesson review becomes cards in both lesson families: the trace player's Explain and the Python/HKICO step player's done screen.
+- **Remember** comes first: the big idea.
+- **Rule** and **Example** sit side by side. The rule is the exam habits; the example is what you did and what you found, with this run's values.
+- The **trap** card stays as it is today.
+- **Try at home** comes last.
+- A **"Before a test"** switch shows only the Remember and Trap cards. The notebook stays under them.
+- **Thai and English terms:** one shared term list, shown as chips like `ตัวแปร · variable` for the terms the review uses. Thai text gets line height 1.7.
+- Every existing recap field still shows, so no lesson loses content.
+
+**Not in M6a, coming as M6b after a gate:** code with notes, the before/after value table, and the picture from the lesson's own game.
+
+**Checks:** unit tests (every lesson fills Remember, Rule and Example, and none is empty), typecheck and build. Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
