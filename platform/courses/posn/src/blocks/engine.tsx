@@ -154,7 +154,8 @@ export function BlockGate({ run, at, code = '', locale = 'en' }: { run: { steps?
   const state = gate.open === undefined ? 'wait' : gate.open ? 'open' : 'shut';
   return (
     <p className="block-gate" data-state={state}>
-      <svg viewBox="0 0 40 32" width="40" height="32" aria-hidden="true">
+      {/* Room above the posts for the open bar (raised 70°, its tip reaches y −16). */}
+      <svg viewBox="0 -18 40 50" width="40" height="50" aria-hidden="true">
         <rect x="3" y="6" width="5" height="24" rx="2"/><rect x="32" y="6" width="5" height="24" rx="2"/>
         <rect className="block-gate-bar" x="5" y="12" width="30" height="6" rx="3"/>
       </svg>
@@ -294,7 +295,8 @@ function engineFor(look: BlockLook): CodeEngine {
     lines: programLines,
     Program: function Program({ code, label }) { return <BlockProgramView code={code} label={label} look={look}/>; },
     Stage: look === 'scratch' ? ReplayStage : BlockGate,
-    notYet: notYetBlock,
+    // A Scratch look is checked on where the sprite ends, not on lines shown, so it names no block (Relief M4 gate minor 1).
+    notYet: look === 'scratch' ? undefined : notYetBlock,
     Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
     copy: blockCopy,
   };

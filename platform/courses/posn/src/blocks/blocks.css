@@ -49,6 +49,8 @@
 }
 /* M4 (card 7): the block a Not yet names glows amber; its own outline only, not the blocks inside it. */
 .block-editor .block-notyet>.blocklyPath{stroke:#b45309;stroke-width:3px;filter:drop-shadow(0 0 6px #f59e0b)}
+/* The replay lights that block too: keep Blockly's emboss under the glow, so the step on screen still shows. */
+.block-editor .block-notyet.blocklyHighlighted>.blocklyPath{filter:var(--blocklyEmbossFilter) drop-shadow(0 0 6px #f59e0b)}
 .py-tray .pc-blame{margin:8px 0 0;padding:4px 0 4px 12px;border-inline-start:4px solid #d97706;font-weight:700}
 /* The gate for the latest if: its words say open or shut too, so the colour is never the only sign. */
 .block-gate{display:flex;align-items:center;gap:8px;max-width:16em;margin:0;font-size:.9rem;line-height:1.3}

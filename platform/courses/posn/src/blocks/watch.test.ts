@@ -28,6 +28,13 @@ describe('gateAt', () => {
   it('has no gate without an if', () => {
     expect(gateAt('say "hi"', [{ line: 1, vars: {}, out: '' }, { line: 0, vars: {}, out: 'hi\n' }], 1)).toBeNull();
   });
+  it('an if with nothing inside is no gate: it cannot show true or false (Relief M4 minor 2)', () => {
+    const empty = 'score = 5\nif score > 2 do\nsay "end"';
+    const steps: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { score: '5' }, out: '' }, { line: 3, vars: { score: '5' }, out: '' }, { line: 0, vars: { score: '5' }, out: 'end\n' }];
+    expect(gateAt(empty, steps, 3)).toBeNull();
+    expect(gateAt(empty, [], 0)).toBeNull();
+    expect(notYetBlock(empty, steps, 1, 'en')?.line).not.toBe(2);
+  });
 });
 
 describe('notYetBlock', () => {
@@ -38,6 +45,11 @@ describe('notYetBlock', () => {
   it('names the block that showed a wrong line when no if skipped anything', () => {
     expect(notYetBlock(code, open, 2, 'en')).toEqual({ line: 4, sentence: 'say "end" showed end' });
     expect(notYetBlock(code, open, 2, 'th')).toEqual({ line: 4, sentence: 'say "end" แสดง end' });
+  });
+  it('names a box whose name has a space (Relief M4 minor 3)', () => {
+    const spaced = 'my score = 1\nif my score > 2 do\n  say "win"\nsay "end"';
+    const steps = shut.map((step): PyRunnerStep => ({ ...step, vars: 'score' in step.vars ? { 'my score': step.vars.score! } : {} }));
+    expect(notYetBlock(spaced, steps, 1, 'en')).toEqual({ line: 2, sentence: 'if my score > 2 was false: my score is 1' });
   });
   it('names nothing when no block can be blamed', () => {
     expect(notYetBlock('x = 1', [{ line: 1, vars: {}, out: '' }, { line: 0, vars: { x: '1' }, out: '' }], 1, 'en')).toBeNull();

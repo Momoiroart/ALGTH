@@ -9,16 +9,23 @@ const IF = /^\s*if\s/;
 /** A block's line as the child reads it: an if without its trailing "do". */
 const blockSays = (text: string) => text.trim().replace(/\s+do$/, '');
 const printed = (out: string) => out.split('\n').length - 1;
+const indent = (text: string) => text.length - text.trimStart().length;
+/** An if (line `n`, 1-based) with blocks inside: an empty one runs nothing either way, so the replay cannot say true or false. */
+const gates = (lines: readonly string[], n: number) => {
+  if (!IF.test(lines[n - 1] ?? '')) return false;
+  const next = lines.slice(n).find(text => text.trim());
+  return next !== undefined && indent(next) > indent(lines[n - 1]!);
+};
 
 /** The gate: the latest if the replay has passed (open: its blocks ran), else the program's first if, waiting. */
 export function gateAt(code: string, steps: readonly PyRunnerStep[], at: number): { cond: string; open?: boolean } | null {
   const lines = code.split('\n');
   for (let s = Math.min(at, steps.length - 1); s > 0; s--) {
-    const text = lines[steps[s - 1]!.line - 1] ?? '';
-    const test = IF.test(text) ? sceneBeat(code, steps, s).test : undefined;
-    if (test) return { cond: blockSays(text).replace(/^if\s+/, ''), open: test.ok };
+    const n = steps[s - 1]!.line;
+    const test = gates(lines, n) ? sceneBeat(code, steps, s).test : undefined;
+    if (test) return { cond: blockSays(lines[n - 1]!).replace(/^if\s+/, ''), open: test.ok };
   }
-  const first = lines.find(text => IF.test(text));
+  const first = lines.find((_, i) => gates(lines, i + 1));
   return first ? { cond: blockSays(first).replace(/^if\s+/, '') } : null;
 }
 
@@ -34,14 +41,14 @@ export function notYetBlock(code: string, steps: readonly PyRunnerStep[], first:
   const lines = code.split('\n'); const w = words[locale];
   const say = (s: number, sentence: string, got = '') => {
     const step = steps[s]!; const text = blockSays(lines[step.line - 1] ?? '');
-    const tokens = new Set(text.split(/[^\p{L}\p{N}_]+/u));
-    const boxes = Object.entries(step.vars).filter(([name]) => tokens.has(name)).map(([name, value]) => fill(w.is, { name, value: shownValue(value) }));
+    // A whole-word match, so a box name with a space in it ("my score") is named too (Relief M4 gate minor 3).
+    const reads = (name: string) => new RegExp(`(?<![\\p{L}\\p{N}_])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}_])`, 'u').test(text);
+    const boxes = Object.entries(step.vars).filter(([name]) => reads(name)).map(([name, value]) => fill(w.is, { name, value: shownValue(value) }));
     return { line: step.line, sentence: `${fill(sentence, { block: text, got })}${boxes.length ? `: ${boxes.join(', ')}` : ''}` };
   };
   const shown = steps.findIndex(step => printed(step.out) >= first);
   for (let s = (shown > 0 ? shown : steps.length) - 1; s > 0 && printed(steps[s - 1]!.out) >= first - 1; s--) {
-    const text = lines[steps[s - 1]!.line - 1] ?? '';
-    if (IF.test(text) && sceneBeat(code, steps, s).test?.ok === false) return say(s - 1, w.test);
+    if (gates(lines, steps[s - 1]!.line) && sceneBeat(code, steps, s).test?.ok === false) return say(s - 1, w.test);
   }
   return shown > 0 ? say(shown - 1, w.print, steps[shown]!.out.split('\n')[first - 1]) : null;
 }

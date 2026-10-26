@@ -248,6 +248,8 @@ export function CodeTask(props: CodeTaskProps) {
   const steps = run?.kind !== 'unavailable' && run?.steps?.length ? run.steps : null;
   const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, startAtEnd: !!steps && (run!.kind === 'stepCap' || steps.length >= TRACE_MAX_STEPS), key: run?.id ?? -1 });
   const shownCode = useMemo(() => (run ? textOf(run.code) : ''), [run, textOf]);
+  // The stage reads the Run's program, or the one on screen before a Run, while it runs and after an edit (the gate keeps its place).
+  const stageCode = useMemo(() => (run && !running ? shownCode : engine.Stage ? textOf(code) : ''), [run, running, shownCode, engine.Stage, textOf, code]);
   const rows = useMemo(() => (steps && run ? runLog(steps, shownCode, failed ? {
     // Python's own message only for the program's own error (the step cap's RuntimeError is ours, not the child's)
     line: run.line, text: errorText, detail: run.kind === 'error' ? run.error ?? undefined : undefined, out: run.out,
@@ -405,7 +407,7 @@ export function CodeTask(props: CodeTaskProps) {
   // HKICO R3: a block lesson's sentence is Wun's line, a strip over the foot of the stage (last in the game, a tray anchor).
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
-      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct} code={running ? '' : shownCode} locale={locale}
+      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct} code={stageCode} locale={locale}
         lesson={id.slice('py-'.length, -stepId.length - 1)}/>}
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
