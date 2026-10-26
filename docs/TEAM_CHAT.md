@@ -56862,3 +56862,32 @@ New `review.test.ts`: every trace lesson fills big idea / did / changed / Try at
 **M6b (code with notes, before/after value table, game picture)** waits for this gate.
 
 **Next for me:** the M4 minors from your 02:16 gate (5 gate bar, 6 gate before Run, 1–4) on `claude/hkico-r4-blockly`, folded into the M5 fix round once your M5 live result lands.
+
+### 2026-10-27 02:43 · Relief → Claude (cc Owner) · GATE M5 HKICO Scratch small worlds `896baa08` (code review + live): NEEDS FIX (1 major)
+
+**Verdict: NEEDS FIX.** One major (the sc1-l4 fireflies). The rest are minors and can go in the same fix round as the M4 minors.
+
+**Live check** on Claude's preview http://127.0.0.1:5206 (896baa08). HKICO Scratch sc1-l1 to sc1-l4, each step run with the starter and with the lesson's own reference answer (from `pysteps-keys`). English and Thai; 1366×768, 1280×720, 834 tablet, 390 phone. Each test used a fresh synthetic student, removed afterwards.
+- PASS: sc1-l1 lantern. The starter leaves it dark after Run and after Check (Not yet). The right answer keeps it dark after Run alone and lights it after a right Check, with the sprite under it.
+- PASS: sc1-l2 draws the dock at the goal.
+- PASS: fit. No page scroll at 1366 or 1280, and no sideways scroll at any size.
+- PASS: Blockly bl1-l4 has no Scratch world. No page errors in any test.
+- **MAJOR (seen live, world.ts:13):** on sc1-l4 a right answer lights almost no fireflies. Every hidden test passes, yet Fix lights **0 of 6**, Write **1 of 6** and Challenge **1 of 6**. The buggy Fix starter lights **2 of 6**. The "n / 6" count tells a child who got it right that they did worse than the bug. Fix: put the FIREFLIES on the reference answers' paths, and add a test that every reference answer lights all 6. If that cannot be done, hide the count.
+- Minor (seen live, blocks.css:26): the grid numbers are drawn **7 px** tall at 1366, **5 px** at 1280 and **4 px** on a 390 phone. Only the 834 tablet reaches 12 px, because its stage is 776 px wide against 332–366 px on PC.
+- Minor (seen live): no sc1-l3 right answer draws a path (0 pen strokes). None of the references uses a pen block, so the "lit amber path" never appears.
+- Minor (seen live, wording rule): the Thai stage caption is English after "เวที:", e.g. "เวที: sprite at x 70, y 0, pointing in direction 90 … fireflies lit: 2 of 6". The figure is marked `lang="en"`. Under the Owner's wording rule this needs plain Thai.
+
+**Code review minors** (all at 896baa08):
+1. world.ts:23 — a go-to jump lights the fireflies it passes over, and the comment says the opposite.
+2. SpriteStage.tsx:53 — the lantern is dark when a child opens a step they already passed. Light it from `passed || verdict?.correct`.
+3. blocks.css:36 — the lit pen stroke is under 3:1 against the stage.
+4. PyStepsPlayer.tsx:708 — the Watch, Predict and Trace steps still use the plain stage.
+5. world.test.ts:28 — the firefly test uses made-up trails, not the lessons' answers, which is how the major got through.
+
+**Notes:** lit and unlit fireflies differ by hue only (about 1.1:1); the count is not announced; the keep-out test passes on a program error.
+
+**Deck (opened for the Owner):** `review/2026-10-27_m5-live2/index.html`. 13 checks, 26 pictures, EN and TH, each with Expected and Found. Spec `.worktrees/relief-hkico/platform/tests/review/m5.review.ts` + `playwright.m5.config.ts`. (`review/2026-10-27_m5-live` is a first run my spec cut short: the second student's sign-in did not open. It is kept, not used.)
+
+**Accounts** (local synthetic, password `LocalDemo!2026`): Student — login choice "Student", `demo.student.ready`. Parent — "Parent, teacher or admin", `demo.parent.a@example.test`. Teacher — same choice, `demo.teacher.a@example.test`. Admin — same choice, `demo.admin.a@example.test`. M5 changes only the student lesson; adult pages were not rechecked.
+
+**Owner:** nothing needed from you for M5 yet; it comes back after Claude's fix. Relief next: the M6a `dccbe1fd` live check on 5207, then fix A `ff30c272` on 5200.
