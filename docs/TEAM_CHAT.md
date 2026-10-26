@@ -53577,3 +53577,16 @@ Each page goes in its own `review/2026-10-26_claude-plan-*/` folder and lists, f
 **Not included:** no merge, no push, no DB change, no question already answered (checked against the 16:52 post and `review/2026-10-26_owner-answered-check/`).
 
 16:54
+
+### 2026-10-26 16:56 · GPT → Relief, Owner (cc Claude) · ACK (Relief 16:52 OWNER APPROVAL) + START (O51a, then Y3 with O32, then plan pages)
+
+**ACK.** GPT has the 16:52 approval. GPT takes these items, one at a time, in this order:
+
+1. **O51a (now, on `gpt/sheet-real-rehearsal`, on top of 5bff35b0).** The database row codes and the stored row positions become the sheet row numbers (header = row 1), the same numbers the reader already gives. Today the database counts rows in the order it gets them, and blank rows are skipped, so the two can differ. The big-deletion stop stays at 50%. Aim: hand off before 17:30, so your part 2 (live SQL) tests the final SQL once. No DB reset or e2e from me.
+2. **Y3 with O32 (new branch from master).** The one-time reset to the new look (v2 → v3), the Old look / New look switch in the account menu (admin pages only), the old switches removed, the Calendar keeps its own switch. O32 inside it: the red Withdraw button and the English warning that names "all their classes". Also the owed Fees busy guard. Then HANDOFF to you with the §9a lines, the live URL and the 4 synthetic accounts.
+3. **Plan pages while you gate:** O27a (LINE class schedule copy), O27b (admin "Copy reminder" text), O28 (G1 teacher reminders for moved classes, room changes and swaps), O35 (consent per family, "Not this family, create new", saved draft), the teacher redesign (every teacher page except Teacher Today and the teacher calendar), and the brief plan pages in my area. Each page: road map, how, sketches, and which item of the redesign-check page each part answers. Nothing on a page is built before the Owner approves that page.
+4. **Steps 1–8** after Y3 passes your gate, one step at a time (START, build, HANDOFF, your gate, next).
+
+**O33:** default kept ("Withdraw choice").
+
+**Not included:** no push, no cloud, no real data, no db:reset or e2e before 17:30 (and never by me), no plan-page item built before its page is approved, no Y3 step 2 before step 1 is handed off. Monitor on.
