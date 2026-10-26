@@ -4,7 +4,9 @@ import { useState, type RefObject } from 'react';
 import { BookOpenCheck, Play, RotateCcw, Star } from 'lucide-react';
 import { before, fill, show } from '../trace-core.ts';
 import type { TrapCard } from '../trapCard.ts';
+import type { CValue } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
+import { ControlChar, isControl } from './ControlChar.tsx';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
 import { TermChips } from './TermChips.tsx';
@@ -25,14 +27,23 @@ export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractis
   const rows = Math.min(rounds.rows.length, lesson.table.maxRows);
   const [beforeTest, setBeforeTest] = useState(false);
   const recap = (key: keyof typeof lesson.recap) => fill(lesson.recap[key][locale], facts);
+  // A note that says what the trap card already says is not shown twice (Relief M6b minor 3).
+  const onCard = new Set(card ? [card.trap[locale].trim(), card.rule[locale].trim()] : []);
   const notes = Object.entries(lesson.lineNotes).flatMap(([line, note]) => (note ? [{ line: Number(line), text: fill(note[locale], facts) }] : []));
+  const newNotes = notes.filter(note => !onCard.has(note.text.trim()));
   // M6b: each table variable before the table's loop is first checked and when the program ends, where the two differ.
-  const loopAt = trace.steps.findIndex(step => step.line === lesson.table.round.line);
-  // A value is the program's own (a char such as 'A' too), so it is code: never translated, and not Thai copy.
-  const value = (text: string) => (text === '?' ? t.noValue : <code translate="no" lang="en">{text}</code>);
+  // The first of the table's loops to run: its round line may be an inner loop (2566m Q5) or an if inside a loop
+  // (2566m Q7), so the outer loop and the lesson's loop checks count too (Relief M6b minor 2).
+  const loopLines = new Set([lesson.table.round.line, lesson.table.outer?.line,
+    ...(lesson.conditions ?? []).flatMap(check => (check.role === 'loop' ? [check.line] : []))]);
+  const loopAt = trace.steps.findIndex(step => loopLines.has(step.line));
+  // A value is the program's own (a char such as 'A' too), so it is code: never translated, and not Thai copy. A char
+  // below 32 shows its escape (\0), as the replay's memory boxes do (Relief M6b major 1).
+  const value = (cell: CValue | undefined) => (isControl(cell) ? <ControlChar t={t} code={cell.v}/>
+    : show(cell) === '?' ? t.noValue : <code translate="no" lang="en">{show(cell)}</code>);
   const changes = loopAt < 0 ? [] : [...new Set(lesson.table.columns.map(column => column.var).filter(Boolean))]
-    .map(name => ({ name, from: show(before(memory, loopAt)[name]), to: show(memory.at(-1)?.[name]) }))
-    .filter(({ from, to }) => from !== to);
+    .map(name => ({ name, from: before(memory, loopAt)[name], to: memory.at(-1)?.[name] }))
+    .filter(({ from, to }) => show(from) !== show(to));
   return (
     <section className="trace-explain" id={`${id}-explain`} aria-labelledby={`${id}-explain-title`}>
       <h2 id={`${id}-explain-title`} tabIndex={-1} ref={headingRef}>{t.steps[3]}</h2>
@@ -68,12 +79,12 @@ export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractis
               <dl className="trace-recap">{exampleKeys.map(key => <div key={key}><dt>{t[key]}</dt><dd><Prose text={recap(key)}/></dd></div>)}</dl>
             </div>
           </div>
-          {(notes.length > 0 || changes.length > 0) && <div className="review-pair">
+          {(notes.length > 0 || changes.length > 0) && <div className="review-pair" data-kind="code">
             {notes.length > 0 && <div className="review-card" data-kind="code">
               <h3>{t.codeNotesTitle}</h3>
               {/* The trap's line carries the arrow, so the code and the trap card point at the same place. */}
-              <CodeView lines={code} firstLine={lesson.firstLine} active={card?.line ?? 0} label={t.codeLabel} currentLabel={t.trapLabel} labelLang={locale}/>
-              <ul className="review-notes">{notes.map(note => <li key={note.line}><b>{fill(t.trapLine, { n: note.line })}</b> <Prose text={note.text}/></li>)}</ul>
+              <CodeView lines={code} firstLine={lesson.firstLine} active={card?.line ?? 0} label={t.codeNotesTitle} currentLabel={t.trapLabel} labelLang={locale}/>
+              {newNotes.length > 0 && <ul className="review-notes">{newNotes.map(note => <li key={note.line}><b>{fill(t.trapLine, { n: note.line })}</b> <Prose text={note.text}/></li>)}</ul>}
             </div>}
             {changes.length > 0 && <div className="review-card" data-kind="values">
               <h3 id={`${id}-values`}>{t.valuesTitle}</h3>

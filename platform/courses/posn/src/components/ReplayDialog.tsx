@@ -8,9 +8,10 @@ import { loopJump, replayKey } from '../jumps.ts';
 import { drawable, drawPrinted, screenOverflows, screenScrolls, type Drawing } from '../draw.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
 import { belowZero, boxBeforeLastRow, fill, isCharVar, lines, literal, norm, reach, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
-import type { CValue, Worksheet } from '../types.ts';
+import type { Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
+import { ControlChar, isControl } from './ControlChar.tsx';
 import { PatternStrips } from './PatternStrips.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { compilerName, longCode, type Ctx, type PlayerCopy } from './shared.ts';
@@ -24,15 +25,6 @@ const pauseReason = (t: PlayerCopy, reason: Exclude<Reason, 'all'>, where: { cut
   reason === 'example' ? (where.cut ? t.pausedExampleCut : t.pausedExample) : reason === 'hint1' ? t.pausedHint1 : reason === 'hint2' ? t.pausedHint2
     : reason === 'box' ? (where.boxEarly ? t.pausedBoxEarly : t.pausedBox) : reason === 'early' ? t.pausedEarly : reason === 'match' ? t.pausedMatch : t.pausedPaper;
 
-/**
- * A char below 32 prints no letter (2566m Q5's ch_print is char 0 until line 12 runs), so a memory box shows its C
- * escape as code (\0, \n) and a screen reader hears "no letter (0)". Display only: show() and the marking are unchanged.
- */
-const ESCAPES: Record<number, string> = { 0: '\\0', 7: '\\a', 8: '\\b', 9: '\\t', 10: '\\n', 11: '\\v', 12: '\\f', 13: '\\r' };
-const isControl = (value: CValue | undefined): value is { t: 'char'; v: number } => value?.t === 'char' && value.v < 32;
-const ControlChar = ({ t, code }: { t: PlayerCopy; code: number }) => (
-  <><code translate="no" lang="en" dir="ltr" aria-hidden="true">{ESCAPES[code] ?? `\\x${code.toString(16).padStart(2, '0')}`}</code><span className="trace-sr">{fill(t.controlChar, { code })}</span></>
-);
 /**
  * "Draw it": the printed characters on squared paper, numbered rows and columns, every row as wide as the widest (the
  * cells nothing was printed in stay empty). Decoration for sighted learners: the Screen's text is what assistive

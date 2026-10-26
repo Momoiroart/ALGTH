@@ -304,8 +304,10 @@
 [data-theme=dark] .review-card[data-kind=remember] h3 svg{color:#fbbf24}
 .review-card[data-kind=remember] p{font-size:18px;font-weight:600}
 .review-notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+/* Code lines need the full width below a laptop, so the code card stacks over the values (Relief M6b minor 1). */
+@media (max-width:1023px){.review-pair[data-kind="code"]{grid-template-columns:1fr}}
 .review-values{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.review-values :is(th,td){padding:6px 8px;border-bottom:1px solid var(--color-border);text-align:start}
+.review-values :is(th,td){padding:6px 8px;border-bottom:1px solid var(--color-border);text-align:start;overflow-wrap:anywhere}
 .review-values thead th{color:var(--color-muted);font-weight:600}
 .review-cards:lang(th) :is(p,li,dd){line-height:1.7;line-break:strict}
 .review-terms ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
