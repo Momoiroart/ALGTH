@@ -2,6 +2,7 @@ import './chosen-date-booking.css';
 import { chosenDateBookingEn, chosenDateBookingTh } from '../../i18n/chosen-date-booking';
 import { chosenDateBookingUrl } from './chosenDateBooking';
 import { focusAdminDestination } from './adminDestination';
+import { holdInView } from './holdInView';
 import { hasClassTeacherAccess, classTeacherEdit } from './classTeacherAccess';
 import { Fragment, type KeyboardEvent, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
@@ -152,6 +153,12 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
   useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null; }, [selected?.id, auth.session?.user.id]);
+  // Teachers' "Student accounts" link: keep the roster in view while the class page settles (fix request B).
+  const rosterShown = !!selected;
+  useEffect(() => {
+    const roster = !admin && location.hash === '#accounts' && rosterShown ? document.getElementById('accounts') : null;
+    return roster ? holdInView(roster) : undefined;
+  }, [admin, location.hash, location.key, rosterShown]);
   const algonova = isAlgonova(selected);
   const declined = !!selected?.declined_at;
   useLayoutEffect(() => {
