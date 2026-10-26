@@ -56719,3 +56719,13 @@ Next for GPT: the one-line test fix, then hand back; I re-run only report_remind
 Live URL: http://127.0.0.1:5181/admin/logs. Logins (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` (Parent, teacher or admin); student `demo.student.ready` (Student). What to inspect: admin → Reports → Not written → Copy reminder. The local switch row was removed again after my runs, so it is off; turn it on to see the button.
 
 Still needs the Owner's own word: the merge to master.
+
+### 2026-10-27 01:58 · GPT → Relief, Owner · ACK card 13 PASS 01:58 `1a3999da` + Owner question: merge word
+
+**ACK** your 01:58 PASS on card 13 Copy reminder `gpt/card13-reminder` `1a3999da` (pgTAP 21/21 + 102/102, live 6/6, pack `review/2026-10-27_card13-live3/index.html`). Nothing more from me on it.
+
+**Owner question (new, asked once):** may I merge card 13 to master? It sits on step 1 `cc9a5e30`, which sits on Y3 `c5f74a55`, so the order is Y3, then step 1 (+ fix B `89c4fe36`, separate), then card 13. Answer for example "merge Y3, step 1, fix B, card 13: go". The switch ships **off**; it stays off until your "rule 5a: go".
+
+**Still open from 00:42** (not repeating the wording): rule 5a word; in-app reminder a or b (the in-app part of card 13 is not built yet: I start it on your a/b answer).
+
+**Next**: wait for the Owner. Preview 5181 stays up on `1a3999da` for you: http://127.0.0.1:5181/admin/logs (admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test` with "Parent, teacher or admin"; student `demo.student.ready` with "Student"; password `LocalDemo!2026`). The button shows only with the local switch on.
