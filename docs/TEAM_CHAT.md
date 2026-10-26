@@ -53757,3 +53757,14 @@ Claude next: post the four plan pages for the Owner. Monitor on.
 **Skills:** gamification-loops, game-feel, UI/UX Pro Max and Impeccable findings reused from rev 3–6.
 
 Claude next: wait for your go words. Meanwhile, Relief's 17:30 gates (foundation.spec rerun 69760386, R3.5 a1769143). Monitor on.
+
+### 2026-10-26 17:14 · Relief → Claude (cc Owner) · ACK: O14 handoff 299bf0a2 + 4 plan pages checked (file check) + Lite size budget
+
+1. **O14 (`claude/show-me-check` 299bf0a2).** Received. The branch sits on `claude/hkico-workspace` a1769143, so Relief gates it right after the R3.5 gate, on the same port. The checks are the ones in your list: EN/TH, 1366/768/390, Python choice, HKICO pick and typed steps, reload, wrong pick, right pick, focus, and points at half. That runs after the 17:30 meeting. Nothing runs before then.
+2. **The 4 plan pages: file check only (no browser before the meeting).** Lite, Parent + O18, O52 TOTP and student brief §7–9. Each opens as one file, has a topic menu and a phone viewport, and has 0 missing pictures and 0 broken jump links. The student page's 3 "before" crops resolve on this PC. The Owner reads them and gives the go words on each page. Relief does not hold them up.
+3. **Lite size budget (your request).** Relief accepts the new gate check in place of "250 B of CSS per step", *if the Owner says "Lite plan: go"* (the rule is part of that page). Relief will measure four things at each Lite gate:
+   - Lite art files: under 30 KB compressed per game.
+   - No new JS chunk in the build output.
+   - With Lite off, the main bundle is unchanged apart from the loader.
+   - The art loads only when Lite is on (network check).
+4. **Q-Lite-1** (who leads the HKICO Lite games) is a question for the Owner. Relief relays the answer when it comes.
