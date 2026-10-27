@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { blockCode, blockText } from './run.ts';
 import { runSprite, traceSprite } from './sprite.ts';
 import { SpriteStage, stageText, tickSize } from './SpriteStage.tsx';
-import { spriteEnd, spriteGoal } from './program.ts';
+import { missOf, spriteEnd, spriteGoal } from './program.ts';
 import { chain, get, num, program, set, spriteSamples, text } from './samples.ts';
 
 const block = (type: string, inputs: Record<string, unknown> = {}) => ({ type, inputs });
@@ -147,7 +147,11 @@ it('stage mock v2 by source: a Scratch ribbon after a Check, the tabs\' card ove
   const task = readFileSync(new URL('../pycode/CodeTask.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   expect(engine).toContain("stageSays: look === 'scratch' ? stageSays : undefined,");
-  expect(engine).toContain("ribbonCopy[locale][verdict === 'pass' ? 'pass' : worldOf(lesson) === 'fireflies' && FIREFLIES[step] ? 'flies' : 'notyet']");
+  expect(engine).toContain("ribbonCopy[locale][verdict === 'pass' ? 'pass' : worldOf(lesson) === 'fireflies' && FIREFLIES[step] ? 'flies' : missOf(miss)]");
+  // Every Not yet ribbon is in both languages (Relief 27 Oct 18:44 #5).
+  for (const key of ['place', 'turn', 'say', 'notyet']) expect(engine.match(new RegExp(`^    ${key}: '`, 'gm'))).toHaveLength(2);
+  // The blocks under the open card take no Tab or tap (#3); Esc on the open tab shuts it (#2).
+  expect(engine).toContain('aria-describedby={describedBy} inert={inert || undefined}');
   expect(task).toContain("const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : runEv?.first === null ? 'run' : undefined) : undefined;");
   expect(task).toContain('const overBlocks = !!props.rail && !!engine.stageSays;');
   expect(task).toContain('{overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}');
@@ -156,6 +160,18 @@ it('stage mock v2 by source: a Scratch ribbon after a Check, the tabs\' card ove
   for (const m of ['run', 'notyet', 'pass']) expect(css).toContain(`.pc-ev-line[data-m=${m}]{background:`);
   expect(css).toContain('.py-player[data-kind=code] .pc-editor>.pc-sheet{position:absolute;grid-row:2;grid-column:1/-1;inset:0;');
   expect(css).toContain('.py-player[data-kind=code] .pc-mini{display:none}');
+});
+
+it('stage mock v2 (Relief 27 Oct 18:44 #5): a Not yet names the first part of the end that differs', () => {
+  const end = (x: number, y: number, direction: number) => spriteEnd({ x, y, direction });
+  const want = ['hi', end(50, 0, 90)];
+  expect(missOf({ got: `hi\n${end(40, 0, 90)}\n`, want })).toBe('place');
+  expect(missOf({ got: `hi\n${end(50, 0, 0)}\n`, want })).toBe('turn');
+  expect(missOf({ got: `hello\n${end(50, 0, 90)}\n`, want })).toBe('say');
+  expect(missOf({ got: `hi\n${end(40, 0, 0)}\n`, want })).toBe('place');
+  expect(missOf({ got: '', want })).toBe('notyet');
+  expect(missOf({ got: `hi\n${end(40, 0, 90)}\n`, want: ['hi'] })).toBe('notyet');
+  expect(missOf(undefined)).toBe('notyet');
 });
 
 it('stage mock v2: the firefly count hides once the step is done and on the small live stage', () => {

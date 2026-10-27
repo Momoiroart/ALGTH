@@ -9,7 +9,7 @@ import * as Blockly from 'blockly/core';
 import { workspaceLines } from './run.ts';
 import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
-import { programLines, readProgram, runProgram, spriteGoal, type BlockRunResult } from './program.ts';
+import { missOf, programLines, readProgram, runProgram, spriteGoal, type BlockRunResult, type SpriteMiss } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
 import { type Mood, SpriteStage } from './SpriteStage.tsx';
 import { FIREFLIES, worldOf } from './world.ts';
@@ -55,7 +55,7 @@ export const toolboxes: Record<BlockLook, Blockly.utils.toolbox.ToolboxInfo> = {
 
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
 export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { look: BlockLook }>(function BlockEditor(
-  { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, notYetLine = null, look }, ref) {
+  { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, notYetLine = null, inert = false, look }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const space = useRef<Blockly.WorkspaceSvg | null>(null);
   // The JSON the workspace holds now, so a value we sent out is not loaded back in (that would drop the drag in hand).
@@ -118,7 +118,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     if (id) { space.current?.highlightBlock(id); space.current?.centerOnBlock(id, true); }
   } }), []);
   return (
-    <div className="block-editor" data-look={look} translate="no" lang="en" dir="ltr" aria-describedby={describedBy}
+    <div className="block-editor" data-look={look} translate="no" lang="en" dir="ltr" aria-describedby={describedBy} inert={inert || undefined}
       onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); onRun?.(); } }}>
       <div ref={host} className="block-editor-space"/>
       {/* Screen readers and the replay read the program as text lines (Blockly's own keyboard navigation edits it). */}
@@ -212,21 +212,28 @@ const sandboxCopy: Record<Locale, SandboxWords> = {
 const EMPTY = '{}';
 const NO_NOTES = new Map<number, string>();
 
-/** Stage mock v2: the ribbon under a Scratch-look stage after a Check. The fireflies step says what it is checked on. */
-const ribbonCopy: Record<Locale, Record<'notyet' | 'flies' | 'pass', string>> = {
+/** Stage mock v2: the ribbon under a Scratch-look stage after a Check. The fireflies step says what it is checked on; any
+ * other Not yet names what differs on the first visible test that failed (Relief 27 Oct 18:44 #5). */
+const ribbonCopy: Record<Locale, Record<SpriteMiss | 'flies' | 'pass', string>> = {
   en: {
-    notyet: 'Not yet. The sprite stopped somewhere else. The faint outline shows where it should end.',
+    place: 'Not yet. The sprite stopped somewhere else. The faint outline shows where it should end.',
+    turn: 'Not yet. The sprite ends in the right place but faces another way. The faint outline\'s nose shows the way.',
+    say: 'Not yet. The sprite ends in the right place, but what it says is different. Compare shows both.',
+    notyet: 'Not yet. The sprite does not end the way the test wants yet.',
     flies: 'Not yet. Some fireflies are still dark.',
     pass: 'Check passed. Every hidden test matches.',
   },
   th: {
-    notyet: 'ยังไม่ผ่าน ตัวละครไปหยุดที่อื่น เส้นจาง ๆ คือจุดที่ควรไปหยุด',
+    place: 'ยังไม่ผ่าน ตัวละครไปหยุดที่อื่น เส้นจาง ๆ คือจุดที่ควรไปหยุด',
+    turn: 'ยังไม่ผ่าน ตัวละครหยุดถูกที่แล้ว แต่หันไปอีกทาง จมูกของเส้นจาง ๆ บอกทิศที่ควรหัน',
+    say: 'ยังไม่ผ่าน ตัวละครหยุดถูกที่แล้ว แต่สิ่งที่พูดยังไม่ตรง ดูทั้งสองแบบได้ในแท็บเทียบผล',
+    notyet: 'ยังไม่ผ่าน ตัวละครยังจบไม่ตรงกับที่แบบทดสอบต้องการ',
     flies: 'ยังไม่ผ่าน ยังมีหิ่งห้อยที่ไม่สว่าง',
     pass: 'ตรวจผ่าน แบบทดสอบที่ซ่อนอยู่ตรงทุกข้อ',
   },
 };
-export const stageSays: NonNullable<CodeEngine['stageSays']> = (verdict, lesson, step, locale) =>
-  ribbonCopy[locale][verdict === 'pass' ? 'pass' : worldOf(lesson) === 'fireflies' && FIREFLIES[step] ? 'flies' : 'notyet'];
+export const stageSays: NonNullable<CodeEngine['stageSays']> = (verdict, lesson, step, locale, miss) =>
+  ribbonCopy[locale][verdict === 'pass' ? 'pass' : worldOf(lesson) === 'fireflies' && FIREFLIES[step] ? 'flies' : missOf(miss)];
 
 /** M3 (Owner 25 Oct: "we need a button for student to be able to open to test run the code freely"): a free workspace over
  * the code step, the whole screen. Nothing in it is marked or saved: the step's blocks are copied in, never back. Run plays

@@ -91,6 +91,8 @@ export interface PythonEditorProps {
   debug?: EditorDebug | null;
   /** M4: the block a Not yet names (blocks only; it glows amber). */
   notYetLine?: number | null;
+  /** Stage mock v2: under the open Task/Hints card (blocks only), so Tab and taps skip it. */
+  inert?: boolean;
 }
 
 export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(function PythonEditor({ value, onChange, onRun, locale, errorLine = null, describedBy, disabled = false, debug = null }, ref) {

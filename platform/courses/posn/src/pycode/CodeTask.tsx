@@ -59,7 +59,7 @@ export interface CodeEngine {
   Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; code?: string; locale?: Locale; lesson?: string; step?: string;
     mood?: StageMood; notYet?: boolean; compact?: boolean }>;
   /** Stage mock v2 (Scratch look): the ribbon under the stage after a Check, for this lesson's step. */
-  stageSays?: (verdict: 'notyet' | 'pass', lesson: string, step: string, locale: Locale) => string;
+  stageSays?: (verdict: 'notyet' | 'pass', lesson: string, step: string, locale: Locale, miss?: { got: string; want: readonly string[] }) => string;
   /** M4: after a Not yet, the block that showed the screen's first wrong line (or the if that stayed false), named. */
   notYet?: (code: string, steps: readonly PyRunnerStep[], first: number, locale: Locale) => { line: number; sentence: string } | null;
   /** A free workspace beside Run and Check (the block lessons' Try it freely): nothing in it is marked. */
@@ -164,7 +164,7 @@ function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
       <h5 id={`${id}-${key}`}>{heading}</h5>
       {lines.length ? <ol>{lines.map((line, i) => {
         const marked = ev.first === i + 1;
-        return <li key={i} data-diff={marked || undefined} aria-describedby={marked ? `${id}-ev-line` : undefined}>
+        return <li key={i} data-diff={marked || undefined} aria-describedby={marked ? `${id}-ev-why` : undefined}>
           <span className="pc-ev-n" aria-hidden="true">{i + 1}</span><code translate="no" lang="en" dir="ltr">{line || ' '}</code>{marked && <span className="pc-ev-mark">{t.differs}</span>}
         </li>;
       })}</ol> : <p className="pc-ev-none">{t.noOutput}</p>}
@@ -173,6 +173,8 @@ function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
   return (
     <div className="pc-evidence" data-match={ev.first === null || undefined}>
       <h4>{t.ev.title}</h4>
+      {/* The marked line's own sentence: a block lesson's line under the stage may say the Check's ribbon instead. */}
+      <span id={`${id}-ev-why`} hidden>{ev.sentence}</span>
       <div className="pc-ev-cols">{column(t.ev.want, ev.want, 'ev-want')}{column(t.ev.got, ev.got, 'ev-got')}</div>
     </div>
   );
@@ -311,8 +313,9 @@ export function CodeTask(props: CodeTaskProps) {
       // H1: a wrong Check opens the tab that helps next: Show me how once offered, else Compare when a visible example is
       // wrong and a Run is on screen to compare (focus stays on the verdict).
       if (!result.correct) {
-        if (props.canShow && wrong + 1 >= 3 && props.onRevealStep && !model) setRailTab(plan ? 'hint2' : 'hint1');
-        else if (runEv && result.cases.some(each => each.visible && !each.passed)) setRailTab('compare');
+        // A card the child closed over the blocks opens again with it (Relief 27 Oct 18:44 #1).
+        if (props.canShow && wrong + 1 >= 3 && props.onRevealStep && !model) { setRailTab(plan ? 'hint2' : 'hint1'); setRailShut(false); }
+        else if (runEv && result.cases.some(each => each.visible && !each.passed)) { setRailTab('compare'); setRailShut(false); }
       }
       await props.onChecked(result);
     } catch { setProblem(t.unavailable); } finally { setChecking(false); }
@@ -431,7 +434,10 @@ export function CodeTask(props: CodeTaskProps) {
   const mood: StageMood = won ? 'proud' : checkedWrong ? 'puzzled' : running || !run ? 'ready'
     : runner.playing ? 'watching' : atEnd && runEv?.first === null ? 'cheering' : 'ready';
   const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : runEv?.first === null ? 'run' : undefined) : undefined;
-  const ribbonText = ribbon && ribbon !== 'run' ? engine.stageSays!(ribbon, lessonId, stepId, locale) : runEv?.sentence;
+  // Not yet names what differs on the first visible test that failed (Relief 27 Oct 18:44 #5).
+  const missed = ribbon === 'notyet' ? verdict!.cases.find(each => each.visible && !each.passed) : undefined;
+  const ribbonText = ribbon && ribbon !== 'run' ? engine.stageSays!(ribbon, lessonId, stepId, locale,
+    missed && localRuns[missed.id] && expectedOf.get(missed.id) ? { got: localRuns[missed.id]!.out, want: expectedOf.get(missed.id)! } : undefined) : runEv?.sentence;
   const evLine = ((runEv && !running) || (ribbon && ribbon !== 'run')) && <p id={`${id}-ev-line`} className="pc-ev-line" data-m={ribbon}
     data-match={runEv?.first === null || undefined} data-wait={(!evNow && ribbon !== 'pass' && ribbon !== 'notyet') || undefined}>
     {ribbon && <svg viewBox="0 0 24 24" aria-hidden="true">{RIBBON_ICON[ribbon]}</svg>}{ribbonText}</p>;
@@ -493,9 +499,11 @@ export function CodeTask(props: CodeTaskProps) {
   }, [props.rail]);
   const panels = <ToolPanels id={railId} open={railOpen} tools={railTools} sheet={overBlocks ? { closeLabel: t.tabClose, onClose: () => setRailShut(true) } : undefined}/>;
   // Q-ST-2 (a): on a PC the Scratch tabs stay under the stage and their panel opens over the blocks (in the editor's box, so
-  // it covers the workspace exactly and never Run or Check; next in the tab order after its tab).
+  // it covers the workspace exactly and never Run or Check; next in the tab order after its tab). Esc on its tab shuts it
+  // and keeps focus there (Relief 27 Oct 18:44 #2); Esc inside the card is ToolPanels' own.
   const tabs = railTools.length > 0 && (
-    <section className="pc-tabs trace-tools" aria-label={t.railTabs} data-over={overBlocks || undefined} data-shut={(overBlocks && !railOpen) || undefined}>
+    <section className="pc-tabs trace-tools" aria-label={t.railTabs} data-over={overBlocks || undefined} data-shut={(overBlocks && !railOpen) || undefined}
+      onKeyDown={overBlocks ? event => { if (event.key === 'Escape' && railOpen) { event.preventDefault(); setRailShut(true); } } : undefined}>
       <ToolsBar id={railId} title={t.railTabs} open={railOpen} tools={railTools}
         onOpen={key => { if (!key) return; if (overBlocks && key === railOpen) { setRailShut(true); return; } setRailShut(false); setRailTab(key as RailKey); }}/>
       {!overBlocks && panels}
@@ -539,7 +547,7 @@ export function CodeTask(props: CodeTaskProps) {
       <div className="pc-editor">
         {overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}
         <Editor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
-          errorLine={crashShown ? run.line : null} debug={debug} notYetLine={blame?.line}
+          errorLine={crashShown ? run.line : null} debug={debug} notYetLine={blame?.line} inert={overBlocks && railTools.length > 0 && !!railOpen}
           // Any edit clears the last Run: its screen, replay and evidence belong to the program as it was (D2 review).
           onChange={value => { props.onCode(value); setRun(null); setLastCheck(false); }}
           onRun={() => void doRun()}/>

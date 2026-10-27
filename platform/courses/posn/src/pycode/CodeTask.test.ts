@@ -717,8 +717,10 @@ describe('the evidence after Run (D2)', () => {
     expect(marked).toHaveLength(2); // the same line in both columns
     for (const each of marked) {
       expect(each.textContent).toContain(t.differs);
-      expect(each.attributes['aria-describedby']).toBe('py-demo-fix-sum-ev-line');
+      // The panel's own copy of the sentence: a block lesson's line may say the Check's ribbon instead (Relief 27 Oct 18:44 #6).
+      expect(each.attributes['aria-describedby']).toBe('py-demo-fix-sum-ev-why');
     }
+    expect(dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-why')!.textContent).toBe('Line 1 should be 5, but your program printed 23.');
     expect(dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-line')!.textContent).toBe('Line 1 should be 5, but your program printed 23.');
     runReply = () => ({ kind: 'ok', out: '5\n', error: null, line: null, timedOut: false, truncated: false });
     await press(button(t.runCode));
@@ -749,7 +751,8 @@ describe('the evidence after Run (D2)', () => {
     expect(text()).toContain('Your program stopped at code line 2 before printing line 1.');
     runReply = () => ({ kind: 'timeout', out: '', error: null, line: null, timedOut: true, truncated: false });
     await press(button(t.runCode));
-    expect(text().split(t.timeout)).toHaveLength(3); // the visible sentence and its spoken copy in the status
+    // the visible sentence, its spoken copy in the status and the hidden copy the marked line points at (Relief 27 Oct 18:44 #6)
+    expect(text().split(t.timeout)).toHaveLength(4);
     await act(async () => { root!.render(createElement(Host, { ask: bare, initialCode: 'x = 1' })); });
     await press(button(t.runCode));
     expect(text()).not.toContain(t.ev.want);
@@ -1402,5 +1405,53 @@ describe('card 6 M2: a new verdict reacts again', () => {
     await show(2);
     expect(parts()).toHaveLength(2);
     expect(parts().some(each => first.includes(each))).toBe(false);
+  });
+});
+
+// Stage mock v2 fix (Relief 27 Oct 18:44 #1, #2, #3, #5): the Scratch tabs' card over the blocks, on a wide screen.
+describe('stage mock v2: the tabs\' card over the blocks', () => {
+  const said: unknown[][] = [];
+  const over = async (extra: Partial<Props> = {}) => {
+    const { PythonEditor: Editor } = await import('./PythonEditor.tsx');
+    const engine = { Editor, run: async (code: string, input: string) => runReply(code, input), runCases: async (code: string, inputs: readonly string[]) => inputs.map(input => runReply(code, input)),
+      stageSays: (...args: unknown[]) => { said.push(args); return 'ribbon'; } };
+    function Over() {
+      const [slot, setSlot] = useState<HTMLElement | null>(null);
+      return createElement('div', null, createElement('aside', { className: 'rail-slot', ref: setSlot }), createElement(Host, { engine, rail: slot, task: slot ? 'the task' : undefined, ...extra }));
+    }
+    said.length = 0;
+    await act(async () => { root!.render(createElement(Over)); });
+  };
+  const sheet = () => dom.all().find(each => each.attributes.class === 'pc-sheet')!;
+  const inert = () => (globalThis as { editorProps?: { inert?: boolean } }).editorProps!.inert;
+  const wrongCheck = { onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) };
+  it('opens on the Task card (Q-ST-2 a) with the blocks under it inert; its tab again shuts it and the blocks take input', async () => {
+    await over();
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
+    expect(sheet().attributes['data-shut']).toBeUndefined();
+    expect(inert()).toBe(true);
+    await press(tabOf('rail', 'task'));
+    expect(sheet().attributes['data-shut']).toBe('true');
+    expect(inert()).toBe(false);
+  });
+  it('#2: Esc on the open tab shuts the card and goes no further; Esc with it shut does nothing', async () => {
+    await over();
+    const tabs = dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-tabs'))!;
+    const esc = vi.fn();
+    await act(async () => { reactProps(tabs).onKeyDown?.({ key: 'Escape', preventDefault: esc }); });
+    expect(esc).toHaveBeenCalledTimes(1);
+    expect(sheet().attributes['data-shut']).toBe('true');
+    await act(async () => { reactProps(tabs).onKeyDown?.({ key: 'Escape', preventDefault: esc }); });
+    expect(esc).toHaveBeenCalledTimes(1);
+  });
+  it('#1 + #5: a wrong Check opens the shut card on Compare, and the ribbon is told what the first failed test printed and wants', async () => {
+    await over(wrongCheck);
+    await press(tabOf('rail', 'task'));
+    expect(sheet().attributes['data-shut']).toBe('true');
+    await press(button(t.check));
+    expect(sheet().attributes['data-shut']).toBeUndefined();
+    expect(tabOf('rail', 'compare').attributes['aria-selected']).toBe('true');
+    expect(inert()).toBe(true);
+    expect(said.at(-1)).toEqual(['notyet', 'demo', 'fix-sum', 'en', { got: '23\n', want: ['5'] }]);
   });
 });
