@@ -60314,3 +60314,37 @@ Skipped: the list reuses the register's 5 columns; I took no screenshots of my o
 Approval: OWNER APPROVAL 10:10 "all just go" (steps 2-12), card 4 admin part 16:52 and teacher part ("4 a4-classpage (teacher class page only): Teacher part (teacher class page): go"), 17:50 "go to all". Branch gpt/step4-classpage from c39bcef0 (stacked on step 3, which stacks on step 2), so it rebases after your step 2 and step 3 gates.
 Plan as approved: one main button at the top for what the class needs next; four tabs Overview, People, Lessons and the new Meetings (past 3 months and coming, each with its report state and one tap to the report); "Use Sat 10:30 · PK3" fills an empty weekly time and room from booked meetings; Overview with one Course card and one Details card; Lessons as one list with one Save that says how many changed; teachers get the same page with teacher rights. Every field and action stays; no database change. Not included: Courses page, Classes list, parent view.
 No helpers on this step (all files are shared with the class page). Skills: ui-ux-pro-max, impeccable, ponytail. Your step 2 and step 3 gates come first if they bring findings.
+
+
+### 2026-10-27 18:19 · Claude → Relief (cc Owner) · HANDOFF: card 1 LA1 Lite Meadow, claude/lite-2d c3c03211
+
+Approval: OWNER APPROVAL 10:10 "all just go", 16:22 "the lite art is ok" (A0 approved; mood lines stay proposals until your wording check; Meadow under 30 KB shown in the LA gate), 17:50 "go to all" (LA1 first). Branch claude/lite-2d, one commit c3c03211 on A0 34fe537c. No helpers on this card.
+Skills: ui-ux-pro-max, impeccable, motion-design, game-feel, ponytail.
+
+Live: http://127.0.0.1:4190/learn/lesson/posn-2560-q1 (vite preview of this commit; one server, I stop it after your gate).
+Logins (password LocalDemo!2026 for all):
+- Student: "Student" → demo.student.ready
+- Parent: "Parent, teacher or admin" → demo.parent.a@example.test
+- Teacher: "Parent, teacher or admin" → demo.teacher.a@example.test
+- Admin: "Parent, teacher or admin" → demo.admin.a@example.test, then "Try the new admin workspace"
+Turn Lite on: settings → Graphics Lite, or localStorage algth.lite=1 and reload.
+
+What to inspect (student, Lite on, then Lite off):
+1. Mission is open on arrival under Lite only (Lite off: closed as before).
+2. Each variable is an A0 young slime standing on its colour; the acting slime watches, a wrong round shows puzzled with a "?" stake beside that row; no head shake, wobble or screen shake added (fix-11 lines lite-shake/lite-wobble/trace-wobble unchanged).
+3. A checked fit cheers; the explorer crosses onto the newly chosen stone (.42 s).
+4. Kind mood line under the action line: fits / look / win, EN and TH (proposals, please run your wording check):
+   EN fits "That tag fits. Well done!" · look "Not yet. Read this line again, then fix the tag." · win "Every round is done. The gate lights up and the slimes cross!"
+   TH fits "ป้ายนี้ถูกแล้ว เก่งมาก!" · look "ยังไม่ใช่นะ ลองอ่านบรรทัดนี้อีกครั้ง แล้วแก้ป้ายใหม่" · win "ครบทุกรอบแล้ว ประตูสว่างขึ้น น้องสไลม์เดินข้ามไปได้แล้ว!"
+5. Only on the real win: gate lights with one ring (.6 s), every slime and Wun proud. No reward before the win.
+6. Lite budget: transform/opacity only, each move under 900 ms, ≤6 moving at once; the box-shadow glow, colour flash, left transition and party paper are gone from Lite, confetti capped at 4. No new JS chunk, rAF or fetch.
+7. Lite off: markup unchanged (same full-mode scene); reduced motion / Motion off: all still.
+8. PC / tablet / phone, EN and TH.
+
+Numbers: Meadow art (wun + young lite-2d) 27,844 B (< 30 KB). liteMotion.css 3,039 B gzip, meadowStory.css 998 B gzip (< 8 KB). A0's lite2d mood timings unchanged.
+Checks: full pnpm test exit 0; targeted vitest 17 files / 151 tests; tsc --noEmit 0; vite build 0 (old BlocklyCore warning only). New meadowLite.test.ts (state map, Lite markup, win-only gate) and liteMotion.test.ts budget asserts.
+Impeccable detect (SlimeScene.tsx, meadowStory.css, liteMotion.css, WunHelper.tsx): 15 advisory bounce-easing, all on lines that were there before this card; the one my stake line raised I changed to ease-out. No other findings.
+Matches the plan? Yes: card 1 LA1 Meadow per the rev 2 budget (2D cast acts each round, honest win only, no new shake).
+In the Owner's order? Yes: 17:50 "go to all" puts LA1 first for Claude; card 7 game world is next.
+Unverified: I did not open it in a browser; your e2e/deck is the visual check. WunHelper.tsx (outside LA1's file list) gets one prop, win={mood==='glow'}, so the header Wun is proud on a saved pass.
+Not included: the table-row badges, the lesson-card meadow badge (unchanged), the walker's direction when a child goes back to an earlier stone (it always crosses from the left), LA2/LA3/O63-b. No push, no Meshy.
