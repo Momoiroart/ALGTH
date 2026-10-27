@@ -4,6 +4,7 @@ import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
 import type { Row } from './useOps';
 import { getSupabaseClient } from '../../lib/backend-client';
+import { bangkokDay } from './calendarModel';
 
 export type HistoryData = { profiles: Row[]; rooms: Row[] };
 export const historyCopy = (locale: 'en' | 'th') => locale === 'en' ? historyEn : historyTh;
@@ -64,16 +65,24 @@ export function dedupeAuditEvents(events: Row[]): Row[] {
       sessionSnapshotFields.every(key => (event.detail.after[key] ?? null) === (other.detail.to[key] ?? null)))));
 }
 
-export type AuditFilters = { action: string; actor: string; from: string; to: string; session: string };
+// Step 6: subject and lists ('1' shows list views) are read by the new admin view only.
+export type AuditFilters = { action: string; actor: string; from: string; to: string; session: string; subject?: string; lists?: string };
+/** The subject buttons; audit_events.subject also has 'other', shown only under All. */
+export const auditSubjects = ['accounts','classes','reports','pay','lessons','families'] as const;
 export const auditPageSize = 25;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function validAuditFilters(filters: AuditFilters) {
   const date = (s: string) => !s || /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
-  return (!filters.session || uuid.test(filters.session)) && (!filters.actor || uuid.test(filters.actor)) && date(filters.from) && date(filters.to) && (!filters.from || !filters.to || filters.from <= filters.to);
+  return (!filters.session || uuid.test(filters.session)) && (!filters.actor || uuid.test(filters.actor)) && date(filters.from) && date(filters.to) && (!filters.from || !filters.to || filters.from <= filters.to)
+    && (!filters.subject || (auditSubjects as readonly string[]).includes(filters.subject)) && (!filters.lists || filters.lists === '1');
 }
-export async function loadAuditPage(client: Awaited<ReturnType<typeof getSupabaseClient>>, org: string, filters: AuditFilters, page: number) {
+/** `changes` is the new admin view: it reads audit_events, filters by subject and hides list views unless asked. */
+export async function loadAuditPage(client: Awaited<ReturnType<typeof getSupabaseClient>>, org: string, filters: AuditFilters, page: number, changes = false) {
   if (!org || !validAuditFilters(filters)) throw new Error('invalid');
-  let query = client.from('audit_log').select('id,org_id,created_at,actor_id,action,entity,entity_id,detail').eq('org_id', org);
+  let query = client.from(changes ? 'audit_events' : 'audit_log').select(`id,org_id,created_at,actor_id,action,entity,entity_id,detail${changes ? ',subject' : ''}`).eq('org_id', org);
+  const hideLists = changes && !filters.lists;
+  if (changes && filters.subject) query = query.eq('subject', filters.subject);
+  if (hideLists) query = query.eq('list_view', false);
   if (filters.session) query = query.eq('entity', 'sessions').eq('entity_id', filters.session);
   if (filters.action) query = query.eq('action', filters.action);
   if (filters.actor) query = query.eq('actor_id', filters.actor);
@@ -104,5 +113,12 @@ export async function loadAuditPage(client: Awaited<ReturnType<typeof getSupabas
     if (match.error) throw new Error('load');
     return !!match.data?.length;
   }));
-  return { rows: pageRows.filter((_,index) => !hidden[index]), hasNext: (result.data?.length ?? 0) > auditPageSize };
+  let hiddenToday = 0;
+  if (hideLists) {
+    const lists = await client.from('audit_events').select('id', { count: 'exact', head: true }).eq('org_id', org).eq('list_view', true)
+      .gte('created_at', `${bangkokDay(new Date())}T00:00:00+07:00`);
+    if (lists.error) throw new Error('load');
+    hiddenToday = lists.count ?? 0;
+  }
+  return { rows: pageRows.filter((_,index) => !hidden[index]), hasNext: (result.data?.length ?? 0) > auditPageSize, hiddenToday };
 }

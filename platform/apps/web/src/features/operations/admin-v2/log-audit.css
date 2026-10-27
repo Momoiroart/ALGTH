@@ -51,7 +51,16 @@
 .admin-v2 .admin-audit-days h3 { margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--color-border); font-size: 15px; color: var(--color-muted); }
 .admin-v2 .admin-audit-events > li { display: grid; grid-template-columns: 4.5rem minmax(0, 1fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
 .admin-v2 .admin-audit-events time { font-weight: 700; font-variant-numeric: tabular-nums; }
-.admin-v2 .admin-audit-actor { margin: 0 0 4px; color: var(--color-muted); font-size: 14px; }
+/* Step 6: subject buttons and the list-view switch on one line, person and dates folded under one line, a sentence per row. */
+.admin-v2 .admin-audit-controls { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; }
+.admin-v2 .admin-audit-lists { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+.admin-v2 .admin-audit-lists input { inline-size: 20px; block-size: 20px; margin: 0; }
+.admin-v2 .admin-audit > .admin-audit-hidden { font-size: 14px; }
+.admin-v2 .admin-audit-more > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.admin-v2 .admin-audit-more[open] > summary { margin-bottom: 8px; }
+.admin-v2 .admin-audit-line { margin: 0 0 4px; font-weight: 600; }
+.admin-v2 .admin-audit-subject { display: inline-block; margin-inline-end: 6px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--color-muted); }
+.admin-v2 .admin-audit-changes { margin: 4px 0; padding: 0; list-style: none; display: grid; gap: 2px; }
 .admin-v2 .admin-audit-pager { justify-content: flex-end; }
 @media (max-width: 639px) {
   .admin-v2 .admin-audit-events > li { grid-template-columns: minmax(0, 1fr); gap: 4px; }

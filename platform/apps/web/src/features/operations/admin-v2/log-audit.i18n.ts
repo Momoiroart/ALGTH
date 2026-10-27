@@ -80,8 +80,48 @@ export const logPageTh: typeof logPageEn = {
 export const auditPageEn = {
   filters: 'Filter changes',
   filtersOn: (n: number) => n === 1 ? '1 filter on' : `${n} filters on`,
+  // Step 6 (card a6-audit): subject buttons, hidden list views, plain sentences.
+  help: 'Changes people made, newest first. Times are shown in Bangkok time (UTC+7).',
+  subject: 'Subject',
+  subjects: { all: 'All', accounts: 'Accounts', classes: 'Classes', reports: 'Reports', pay: 'Rates and pay', lessons: 'Lesson access', families: 'Families', other: 'Other' } as Record<string, string>,
+  showLists: 'Show list views too',
+  hidden: (n: number) => `Off: ${n === 1 ? '1 time' : `${n} times`} someone only opened a list ${n === 1 ? 'is' : 'are'} hidden today. They are still recorded. Contact reveals and slip views always show.`,
+  personDates: 'Person and dates', anyDate: 'any date',
+  fromDay: (day: string) => `from ${day}`, toDay: (day: string) => `until ${day}`,
+  // Who did what: the person's name comes first. Actions not listed fall back to "name · change".
+  did: {
+    'session.edited': 'changed a meeting', 'session.rescheduled': 'moved a meeting', 'session.moved': 'moved a meeting',
+    'session.cancelled': 'cancelled a meeting', 'session.created': 'booked a meeting', 'session.booked': 'booked a meeting',
+    'class.updated': 'changed a class', 'class.created': 'created a class', 'class.teacher_swapped': 'changed the class teacher',
+    'class.lesson_access_bulk_set': 'changed lesson access', 'room.updated': 'changed a room',
+    'teaching_log.submitted': 'sent a report', 'teaching_log.approved': 'approved a report', 'teaching_log.rejected': 'returned a report',
+    'teaching_log.pay_recalculated': 'recalculated report pay',
+    'registration.contact_revealed': 'opened a family’s contact details', 'payment_slip.viewed': 'looked at a payment slip',
+    'payment_slip.listed': 'opened the payment slip list', 'payment_slip.listed_own': 'opened their own payment slips',
+    'registration.listed': 'opened the registration list', 'fee.charges_listed': 'opened the fee list', 'fee.round_listed': 'opened a fee round',
+    'update profiles': 'changed an account', 'update pay_rates': 'changed a pay rate', 'update teaching_logs': 'changed a report',
+  } as Record<string, string>,
 };
 export const auditPageTh: typeof auditPageEn = {
   filters: 'กรองการเปลี่ยนแปลง',
   filtersOn: (n) => `ใช้ตัวกรอง ${n} รายการ`,
+  help: 'การเปลี่ยนแปลงที่ผู้ใช้ทำ ล่าสุดอยู่บน แสดงเวลาประเทศไทย (UTC+7)',
+  subject: 'เรื่อง',
+  subjects: { all: 'ทั้งหมด', accounts: 'บัญชี', classes: 'ชั้นเรียน', reports: 'รายงาน', pay: 'อัตราและค่าสอน', lessons: 'สิทธิ์บทเรียน', families: 'ครอบครัว', other: 'อื่น ๆ' },
+  showLists: 'แสดงการเปิดดูรายการด้วย',
+  hidden: (n) => `ปิดอยู่: ซ่อนการเปิดดูรายการ ${n} ครั้งของวันนี้ แต่ยังบันทึกไว้ครบ การเปิดดูข้อมูลติดต่อและการดูสลิปจะแสดงเสมอ`,
+  personDates: 'ผู้เปลี่ยนแปลงและวันที่', anyDate: 'ทุกวัน',
+  fromDay: day => `ตั้งแต่ ${day}`, toDay: day => `ถึง ${day}`,
+  did: {
+    'session.edited': 'แก้ไขนัดเรียน', 'session.rescheduled': 'เลื่อนนัดเรียน', 'session.moved': 'เลื่อนนัดเรียน',
+    'session.cancelled': 'ยกเลิกนัดเรียน', 'session.created': 'จองนัดเรียน', 'session.booked': 'จองนัดเรียน',
+    'class.updated': 'แก้ไขชั้นเรียน', 'class.created': 'สร้างชั้นเรียน', 'class.teacher_swapped': 'เปลี่ยนครูประจำชั้น',
+    'class.lesson_access_bulk_set': 'เปลี่ยนสิทธิ์บทเรียน', 'room.updated': 'แก้ไขห้องเรียน',
+    'teaching_log.submitted': 'ส่งรายงาน', 'teaching_log.approved': 'อนุมัติรายงาน', 'teaching_log.rejected': 'ส่งรายงานกลับให้แก้',
+    'teaching_log.pay_recalculated': 'คำนวณค่าสอนของรายงานใหม่',
+    'registration.contact_revealed': 'เปิดดูข้อมูลติดต่อของครอบครัว', 'payment_slip.viewed': 'ดูสลิปการชำระเงิน',
+    'payment_slip.listed': 'เปิดดูรายการสลิป', 'payment_slip.listed_own': 'เปิดดูสลิปของตัวเอง',
+    'registration.listed': 'เปิดดูรายการสมัครเรียน', 'fee.charges_listed': 'เปิดดูรายการค่าเรียน', 'fee.round_listed': 'เปิดดูรอบค่าเรียน',
+    'update profiles': 'แก้ไขบัญชี', 'update pay_rates': 'แก้ไขอัตราค่าสอน', 'update teaching_logs': 'แก้ไขรายงาน',
+  },
 };
