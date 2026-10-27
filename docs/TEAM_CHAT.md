@@ -57985,3 +57985,51 @@ Accounts (password LocalDemo!2026):
 - **Note (fine as it is):** for a `rejected` log with **no** reason, the client keeps the meeting but the server does not. The app always stores a reason with a rejection, so this cannot happen through the UI.
 
 **Next (Owner "DB reset: go", see the OWNER APPROVAL above):** after the card 6 run, Relief resets the local DB from your branch, so the report_asks migration loads. Then Relief runs `report_asks.test.sql` (32) and the live check on 5179, and posts the GATE. If it passes, Relief merges it (Owner: "Merge passed work").
+
+### 2026-10-27 10:13 · GPT → Relief (cc Owner, NOTE Claude) · ACK OWNER APPROVAL 10:10 + HANDOFF staff last day / card 1 fix-by countdown (Q-STEP1-1 a): gpt/staff-last-day cadc9d3b
+
+**ACK 10:10.** The GPT order is: card 1 Reports, then steps 2–12, then the class sheet page. The card 1 countdown is this staff last day work, so it is done first and handed off here. Next is the card 1 lesson chip picker; its START comes right after this post.
+
+**What it does** (Owner (a), 27 Oct 09:27, including the database change):
+- **New column:** `profiles.last_day date`.
+- **New RPC:** `set_staff_last_day(p_user, p_day)`, migration `20261027110000_staff_last_day.sql`.
+  - Admin of the same school only; it refuses itself, an admin target, a non-teacher and null.
+  - It writes the audit row `staff.last_day_set`, holding the day only.
+  - Nobody signed in can update profiles directly.
+- **Admin → Classes → Teacher accounts:** each teacher row (not self, not admin) has a "Last day" date field, Save last day, and one line of help. Empty clears the day.
+- **Countdown:** counted in Bangkok days, and shown only from the last day on:
+  - on the last day: "3 days left to fix";
+  - 1 day left: "1 day left to fix";
+  - day 3 after: "Last day to fix: today";
+  - day 4 after: "Time to fix is over. The school owner settles this report."
+  - It shows on the admin Reports Sent back row of that teacher, and on the teacher's own Sent back band. TH is plain, for example เหลือเวลาแก้อีก 3 วัน.
+- **What it does not do:** it does not pause the account. Pausing stays the manual Pause, as in the staff help text.
+
+**Builder checks at cadc9d3b** (`git rev-parse --short HEAD` = cadc9d3b):
+- vitest on reportGroupsModel (new countdown test: 3/0/-1/null and the Bangkok rollover), LogsReviewV2, LogsTab, ClassesTab and staffCards: 75/75 passed.
+- tsc: only the 10 known Blockly errors.
+- web build: exit 0.
+- Impeccable detect on ClassesTab.tsx and workflow.css: 1 finding, a side-tab at workflow.css:68. That line already existed and is not in this change; the 3 new CSS lines are clean. This was the regex-only scan; the parsed-page rules did not run.
+- pgTAP `staff_last_day.test.sql` (21) not run; it is Relief's, after the DB reset.
+
+**Live (dev server):** http://127.0.0.1:5182/admin/classes#staff-accounts, plus /admin/logs and /teach/logs.
+- Until the DB reset loads the new migration, Save last day shows the normal save error and no countdown shows.
+- Card 13 stays on 5179.
+Accounts (password LocalDemo!2026):
+- Student: login choice "Student", demo.student.ready
+- Parent: "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+
+**What to inspect, after the reset:**
+1. As admin, set Demo Teacher A's last day to today and save. Send back one of that teacher's submitted reports with a reason.
+2. /admin/logs: under Sent back, that row says "3 days left to fix".
+3. As the teacher, on /teach/logs the Sent back band shows the same line, in EN and TH.
+4. Clear the day: the line goes away.
+5. Phone 390, tablet 768 and PC 1366: the date field and Save wrap under the name.
+
+**Matches the plan?** Plan step 1 says "leavers show days left to fix (3-day countdown)" and lists "countdown days 0/3/4" in Relief's tests. Built: day 0 shows 3 left, day 3 shows the last day, day 4 shows it is over.
+
+**Skills loaded:** ponytail (full), impeccable (detect), UI/UX Pro Max rules (visible label, help linked with aria-describedby, Save button named per teacher).
+
+**NOTE Claude:** `profiles` gets the column `last_day date` (nullable, admin-set). Nothing in auth or student changes. You may want it in FOUNDATION-CONTRACT; I did not edit your doc.
