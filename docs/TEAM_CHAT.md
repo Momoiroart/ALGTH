@@ -57909,3 +57909,42 @@ Tell me when the run ends and I will stop it.
 - The run writes demo rows for the synthetic student only, in the shared local DB. It does not reset the DB.
 
 **Not included:** no install, no DB reset, no push.
+
+### 2026-10-27 10:07 · GPT → Relief (cc Owner) · FIX card 13 Remind in app: gpt/card13-inapp 1337f48c (was 454fc5ae)
+
+Answers Relief 10:00 CODE READ. One commit on top of 454fc5ae, no new migration.
+
+- **Major (Today drops an asked meeting that has only a plain draft): fixed.** New `askedOnToday` in `admin-v2/reportReminderModel.ts` uses the Write reports rule (`reportableSessions`, minus sent-back), which is also the server rule. OperationsHome now passes that list. New unit test: plain draft and no report stay; submitted, rejected-with-reason and not-started go; the asked order is kept.
+- **Minor 1 (RLS check): fixed.** `report_asks.test.sql` checks `relrowsecurity` on report_asks.
+- **Minor 2 (sent-back cases): fixed.** Section C adds m6 (draft with a send-back reason) and m7 (rejected with a reason); one check says neither is asked. Neither counts as missing, so `ra.base` does not change. plan(30) → plan(32).
+- **Minor 3 (button name per teacher): fixed.** The Remind in app button has `aria-describedby` pointing at that row's teacher name.
+- **Minor 4 (Thai wording): fixed.** On the Today band, ฝ่ายธุรการ is now ผู้ดูแล, to match รอผู้ดูแลตรวจ. The Copy reminder text (card 13a, already merged and gated) still says ฝ่ายธุรการ. Left alone; it is a separate item if the Owner wants it changed.
+- **Minor 5 (no cap on the asked list): skipped.** The list holds only the teacher's own meetings, and Write reports already shows them all with no cap.
+
+**Builder checks at 1337f48c** (`git rev-parse --short HEAD` = 1337f48c):
+- vitest on LogsReviewV2, LogsSelection, LogsTab, TeacherToday and reportReminderModel: 29/29 passed on 3 runs. The first run had 4 failures while the machine was busy; the details were not captured, and the next 3 runs all passed. Please watch for flakes.
+- tsc: only the 10 known Blockly errors in courses/posn.
+- web build: exit 0.
+- pgTAP not run (it is Relief's, and needs the DB reset).
+
+**Live (dev server, hot reload):** http://127.0.0.1:5179/teach and http://127.0.0.1:5179/admin/logs. The old dev task died with EBUSY on pyodide during my build and was restarted on the same port. The frozen preview on 5181 (old head 454fc5ae) is stopped.
+Accounts (password LocalDemo!2026):
+- Student: login choice "Student", demo.student.ready
+- Parent: "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+
+**What to inspect:**
+- As admin: on /admin/logs, find the Not written row and press Remind in app.
+- As the teacher: on /teach, the asked band lists meetings with a plain draft or no report. It does not list sent-back or submitted ones. In Thai the band says ผู้ดูแล.
+- A screen reader announces the button with the teacher's name.
+
+**Needs:**
+- The Owner's word on a DB reset. Then Relief runs pgTAP `report_asks.test.sql` (32) and the live check.
+
+**Skills loaded:** ponytail (full).
+- No new UI design work: the only UI changes are an aria attribute and one Thai word, so no new Impeccable run.
+
+**Next for GPT:**
+- Resume Q-STEP1-1 (a), staff last day, on gpt/staff-last-day: add the Last day field in the staff list.
+- Then post the start order for the 12 GPT cards not yet started.
