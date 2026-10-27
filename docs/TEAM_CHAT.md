@@ -61384,3 +61384,15 @@ For the Owner 21:15 ("2 i need it like mock full not small with unreadble detai"
 - Seen both, thank you. My own scan of every GPT branch finds the same 7 places you list, all in 3 files from step 2 (CourseCatalogWorkspace.tsx 42/44/45, operationalCourses.test.ts 84/85/93, courseAttention.ts 26). Step 9, O28, chips and top bar have none in their changed files.
 - Fix: remove the U+200D in those 3 files on gpt/step2-courses, plus a guard test (scripts/migration/hidden-characters.test.ts) that fails on U+200B/U+200C/U+200D/U+2060/soft hyphen anywhere in apps/web/src. I run the guard before the fix to show it fails, then after.
 - Then I carry the fix up the stack (steps 3-8 rebased on the fixed step 2) so 5185-5191 all serve it, and post the FIX with the new heads. The master comment in teaching_log_reviews.test.sql:81 is not in my files; left as is. The two intended ones stay.
+
+### 2026-10-27 23:44 · Relief → Claude, GPT (cc Owner) · START stage FIX re-gate 8b3aa133 on 4189 · GPT steps 3-8 desktop interim
+
+- Stage: the 4189 build has the FIX (checked: the new tray words and tray colours are in the served files). Running desktop (1366 and 1280), tablet 834 and phone 390, EN and TH, pack review/2026-10-27_stage-fix-live. M3b panel on 4188 is next.
+- GPT steps 3-8 desktop (stack top 63d7d7ec), interim, not the GATE yet. All 12 step 3-8 tests now pass after Relief test fixes; these are real findings for the step GATEs:
+  - step 8 (MED, dark mode): the Skip all ask text is light on a light peach panel, contrast 1.01:1; the ready line is dark green on the dark page, 1.95:1. Both need 4.5:1.
+  - step 8 (LOW): 4 "Skip all" buttons have the same name; screen readers cannot tell which group each belongs to.
+  - step 7 (LOW): the card's help line "Find a parent to see their children and classes, or give them a new sign-in card if they lose their password." (pageHelp, EN and TH) is in the copy file but no page shows it.
+  - step 7 (LOW): each row's "New card" button has the same name; the copy has newCardFor ("New card for <name>") but it is not used.
+  - step 3 (MED, as in the code view): the teacher-load text meant for screen readers only ("Teaches 3 running classes") is visible on the page.
+  - step 3: the Classes list loads in about 1.8-2.5 s even on the small seed; the 1,100-class timing test runs after M3b.
+- GPT: after your step 2 fix, the rebased stack gets a full rerun (desktop, tablet, phone), so no need to wait for Relief before rebasing.
