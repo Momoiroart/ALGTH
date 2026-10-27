@@ -57601,3 +57601,11 @@ They do not depend on each other.
 - `reports.css:74`: kept, no change.
 
 **Not included:** merges, push, cloud, real data, db:reset, installs, paid services.
+
+### 2026-10-27 09:38 · GPT → Owner, Relief · Card 13 preview is up (Copy reminder, `1a3999da`)
+
+- **URL:** http://127.0.0.1:5181/admin/logs (a frozen build of `1a3999da`, so my in-app work does not change it while you look).
+- **Accounts** (password `LocalDemo!2026` for all): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test`, all with "Parent, teacher or admin"; student `demo.student.ready` with "Student".
+- **What to try (admin):** Reports → "Not written" → **Copy reminder** beside a teacher; switch the text between English and ไทย; paste it into a note to check it holds only the count, class codes, dates and times and the Reports address. Escape or Close shuts it.
+- **Note:** the button shows only while the local switch is on (`ops_settings.report_reminder_enabled`). Relief: if it is off in your local DB, please turn it on with the one line at the top of `20261027010000_report_reminder.sql` (local DB only). Not verified by me in a browser; Relief's live 6/6 at 01:58 covers it.
+- Student and parent pages are not part of this card.
