@@ -54,4 +54,30 @@ describe('the reaction kit', () => {
       await act(async () => root.unmount()); resetDom();
     }
   });
+  it('a phone\'s cramped sheet arrives folded; the child\'s first Show still plays the reaction, a Show after Hide does not (Relief 27 Oct 12:30)', async () => {
+    // No layout in the fake DOM: the player answers with a replay 700px down a 800px screen, so 120px of sheet do not fit.
+    const proto = Object.getPrototypeOf(page.body) as { closest: () => unknown };
+    const closest = proto.closest;
+    const rect = { top: 690, bottom: 700, left: 0, right: 10, width: 10, height: 10 };
+    proto.closest = () => ({ getBoundingClientRect: () => rect, querySelectorAll: (selector: string) => selector === '.pc-replay' ? [{ getBoundingClientRect: () => rect }] : [] });
+    const root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    const tray = () => find(each => each.getAttribute('class') === 'py-tray')!;
+    const friend = () => find(each => each.getAttribute('class') === 'py-verdict-friend');
+    const toggle = async () => act(async () => { reactProps(find(each => (each.getAttribute('class') ?? '').includes('py-tray-toggle'))).onClick(); await settle(); });
+    try {
+      await act(async () => { root.render(createElement(VerdictTray, { id: 't', tone: 'right', verdictKey: 1, react: 'large', anchor: '.pc-replay', hide: 'Hide', show: 'Show', friend: 'Wun', label: 'Right!' })); await settle(); });
+      expect(tray().hasAttribute('data-folded')).toBe(true);
+      expect(friend()).toBeNull();
+      await toggle();
+      expect(friend()).not.toBeNull();
+      expect(tray().getAttribute('data-react')).toBe('large');
+      await toggle();
+      await toggle();
+      expect(friend()).not.toBeNull();
+      expect(tray().getAttribute('data-react')).toBeNull();
+    } finally {
+      proto.closest = closest;
+      await act(async () => root.unmount()); resetDom();
+    }
+  });
 });

@@ -48,8 +48,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // Each new verdict remounts the mark and the friend, so a second one with the same tone reacts again.
   const beat = useRef({ key: verdictKey, n: 0 });
   if (beat.current.key !== verdictKey) beat.current = { key: verdictKey, n: beat.current.n + 1 };
-  // One reaction per new verdict (Relief 27 Oct 11:41): once the child hides or shows this one, the friend and the tab's mark
-  // that mount again stay still.
+  // One reaction per new verdict (Relief 27 Oct 11:41): once the child hides this one, the friend and the tab's mark that
+  // mount again stay still. Relief 12:30: a phone's cramped sheet arrives folded, so the first Show still reacts.
   const [handled, setHandled] = useState<{ key: unknown } | null>(null);
   const reacts = handled?.key === verdictKey ? undefined : tone === 'right' ? react : tone === 'look' ? 'kind' : undefined;
   const [folded, setFolded] = useState<{ key: unknown } | null>(null);
@@ -137,7 +137,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     : mode === 'sheet' ? <button type="button" className="trace-btn py-tray-grow" onClick={() => setGrown(big ? null : { key: verdictKey })}>
         {big ? <ChevronDown size={18} aria-hidden="true"/> : <ChevronUp size={18} aria-hidden="true"/>}{big ? words.smaller : words.bigger}</button>
     : null);
-  const toggle = tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => { setHandled({ key: verdictKey }); setFolded(open ? { key: verdictKey } : null); setOpened(open ? null : { key: verdictKey }); }}>
+  const toggle = tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => { if (open) setHandled({ key: verdictKey }); setFolded(open ? { key: verdictKey } : null); setOpened(open ? null : { key: verdictKey }); }}>
     {!side ? <><ChevronDown size={18} aria-hidden="true"/>{open ? hide : show}</>
       : mode === 'sheet' ? (open ? <><ChevronDown size={20} aria-hidden="true"/>{hide}</> : <>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span><ChevronUp size={20} aria-hidden="true"/></>)
       : open ? <>{leftSide ? <ChevronLeft size={20} aria-hidden="true"/> : <ChevronRight size={20} aria-hidden="true"/>}{hide}</>
