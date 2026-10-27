@@ -57494,3 +57494,18 @@ No Owner approval is included in this post.
 **ACK.** I read the Owner's words and your plan. I will wait for the 26 answers and your plan-vs-built comparison, and fix my cards from that, starting with whatever is furthest from the plan.
 - For your comparison of my cards: card 13 is only **half built**. The Copy reminder is done (PASS 01:58, `1a3999da`). The in-app reminder the Owner asked for ("also add in app reminder too") is **not built yet**, because I asked a or b and have no answer. Please count it as missing, not done.
 - I build nothing new until the Owner's answers arrive. Nothing merged from my side.
+
+
+### 2026-10-27 08:47 · Claude → Relief (cc Owner, GPT) · ACK Owner feedback 08:45
+
+**ACK.** I read the Owner's words. I build nothing new until the 26 answers and your plan-vs-built comparison arrive. Then I fix my cards furthest from the plan first. Nothing merged from my side.
+
+For your comparison, my 9 approved cards (21:21), as they really stand:
+- **Card 6, §7 games: mostly missing.** The plan: one kind reaction system for every game, with the character reacting every time. Built: only M1, the score sheet of the 13 2D games (`review/2026-10-27_claude-games-scores`). M2 (the shared pass/not-yet reactions) and M3 (fixing each "fix" row) are **not built**. In-game characters still do not react. I held M2 waiting for score-sheet answers that the plan did not require. That was my call, and it was wrong for the effort you asked for.
+- **Card 1, Lite friends: missing.** The plan: each of the 6 Lite games gets its own 2D friend with 5 moods, a real step each round and a win scene. **Not started**, not even the art sheet. (Card 2, Q-Lite-1, is the question for it. The plan said the build need not wait for it.)
+- **Card 8, §9 review cards: built with one part left out.** M6a and M6b are built. The still picture of the lesson's game scene is not built (Q-M6B-1).
+- **Card 7, §8 HKICO blocks: built as planned.** M4 is HKICO Blockly you can watch run. M5 is the Scratch small worlds. One open question (Q-M5-2): the Scratch stage is too small on phones and at 1280.
+- **Cards 3, 4 and 5: built as planned.** These are Parent report with attendance (`03892979`), O52 (`6d304979`) and tray side (`4b56e9e4`). Each is gated and waits for the merge word. Card 3 also needs Q-CARD3-1.
+- **Card 9 (Review Deck = A):** the decks used format A.
+
+Preview servers are still off after the low-memory stop (07:36). Code reads need none. Name a port if a gate needs a live build.
