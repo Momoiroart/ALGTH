@@ -519,6 +519,8 @@ export function CodeTask(props: CodeTaskProps) {
   const overBlocks = !!props.rail && !!engine.stageSays;
   const railPick = railTab && railTools.some(tool => tool.key === railTab) ? railTab : railTools[0]?.key ?? null;
   const railOpen = overBlocks && railShut ? null : railPick;
+  // A hint open by default was read too (Relief 27 Oct 13:16), so Not yet's hint button skips it; onHintOpen stays for a chosen tab.
+  useEffect(() => { if (railOpen === 'hint1' || railOpen === 'hint2') setHintsSeen(seen => seen.includes(railOpen) ? seen : [...seen, railOpen]); }, [railOpen]);
   if (shownRail.current !== props.rail) {
     shownRail.current = props.rail;
     const active = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null;
@@ -565,7 +567,7 @@ export function CodeTask(props: CodeTaskProps) {
   // its replay under the stage.
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
-      <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
+      <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
       {!passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
       {notYet}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}

@@ -293,13 +293,15 @@ describe('a code step, used', () => {
     await press(button(t.check));
     expect(action(t.tryAgain)!.attributes.class).toBe('trace-btn primary');
     expect(button(t.check).attributes.class).toBe('trace-btn');
+    // Relief 27 Oct 13:16: a wrong Check with no Run first leaves Try again the one filled button, Run too.
+    expect(button(t.runCode).attributes.class).toBe('trace-btn');
+    expect(dom.all().filter(node => node.nodeName === 'BUTTON' && node.attributes.class === 'trace-btn primary')).toHaveLength(1);
     await press(action(t.tryAgain)!);
     expect(editorFocus.count).toBe(1);
-    // A wrong Check opens Compare, so the footer offers Hint 1, then Hint 2; once that is open there is no next hint.
+    // A wrong Check opens Compare. Hint 1 was the tab open by default before it, so it counts as read (Relief 27 Oct 13:16):
+    // the footer offers Hint 2; once that is open there is no next hint.
     expect(open()).toBe('py-demo-fix-sum-rail-tab-compare');
-    expect(action(t.tabHint2)).toBeUndefined();
-    await press(action(t.tabHint1)!);
-    expect(open()).toBe('py-demo-fix-sum-rail-tab-hint1');
+    expect(action(t.tabHint1)).toBeUndefined();
     await press(action(t.tabHint2)!);
     expect(tabOf('rail', 'hint2').attributes['aria-selected']).toBe('true');
     expect(action(t.tabHint2)).toBeUndefined();

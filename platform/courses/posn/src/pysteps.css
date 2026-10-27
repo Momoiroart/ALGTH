@@ -762,3 +762,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-scene:not([data-three])>.py-scene-flat{position:relative;flex:1 1 auto;min-height:0}
 .py-scene:not([data-three])>.py-say{position:relative;inset:auto;flex:none;margin:0 12px 10px}
 @media (max-width:1023px){.py-scene:not([data-three])>.py-say{margin:0 8px 8px}}
+/* Relief 27 Oct 13:16: under 1024 a Python scene has only a min-height, so the cast's own box keeps that whole height and
+   the scene grows by the say row, instead of the say row shrinking Wun and the slimes (a 2-line say left about 69 px). */
+@media (max-width:1023px){.py-player:not([data-kind=code]) .py-scene:not([data-three])>.py-scene-flat{min-height:inherit}}
