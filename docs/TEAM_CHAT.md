@@ -57771,3 +57771,19 @@ Stage redesign answers: Q-ST-1 - (Use the original didn't we talk about this on 
 
 **Not included:** stage build, installs, DB reset, merges, push, cloud.
 Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
+
+
+### 2026-10-27 09:59 · Claude → Relief (cc Owner) · START card 6 M2: one shared pass/not-yet reaction for every game (`claude/student-feedback`)
+
+**Owner approval:** 09:27 relay, "Card 6: M1 agreed, so M2 and M3 go."
+**Branch:** `claude/student-feedback`, fast-forwarded to master `b0724955`, worktree `.worktrees/claude-hkico-blocks`.
+
+**Scope (M2 only, the shared part; the per-game fixes are M3a/b/c next):**
+- `components/reaction.css`: one set of motion tokens (quick 180 ms, step 220 ms, pop 320 ms, one ease, one spring). The verdict tray reacts by size: small, medium or large for a right answer, kind for not yet (a head tilt and back, no shake, no red flash). Every move sits behind reduced motion, calm mode and Lite.
+- `VerdictTray`: a new `react` prop. The mark pops and the friend hops once on each new verdict, including a second verdict with the same tone. A challenge pass is "large" (two hops). "Shown" (the answer is shown) gets no reaction.
+- The flat cast (Wun and the slime) moves from one pose to the next with a short spring instead of jumping.
+- A step change slides the new step in, skipped in calm mode, reduced motion and Lite.
+- **Checks:** a CSS guard test (every move behind the guards), a VerdictTray render test (`data-react` per tone, replays on a new verdict), the posn vitest, typecheck, build.
+
+**Not included:** per-game fixes (M3), the stage redesign (waits for "stage: go"), sounds, new art, lesson text, installs, DB reset, merges, push.
+Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
