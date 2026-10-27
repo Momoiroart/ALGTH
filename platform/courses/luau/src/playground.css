@@ -61,10 +61,14 @@
  * button and Wun's line (160px + 12rem), up to 62% of the body so the card keeps room; the panel is never squeezed. */
 @media(max-width:1023px){.luau-frame-body{grid-template-columns:1fr;grid-template-rows:minmax(0,4fr) minmax(min(calc(160px + 12rem),62%),5fr)}.luau-scene-panel{flex-shrink:0}.luau-playground.luau-frame{padding-bottom:0}.luau-frame .luau-output{padding-bottom:10px}.luau-scene{overflow:auto}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:160px}}
 @media(max-width:639px){.luau-frame{height:calc(100dvh - 140px)}}
-/* Phones (Relief 27 Oct 12:42): the card and the scene split the body evenly, each scrolling inside itself, so the mission
- * and the verdict stay in the card's half and Wun's line and the fold's button sit high in the scene's half. The world
- * gives way first (down to 64px), the heading is one tight row, and Wun's line comes before the button, under the world. */
-@media(max-width:639px){.luau-frame-body{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.luau-world-heading{padding:4px 10px}.luau-world-heading a{padding-block:4px}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:64px;flex:1 1 auto}.luau-scene-panel{max-height:none;gap:6px;padding:6px 10px 8px}.luau-say{order:-1;padding:6px 10px;font-size:13px;line-height:1.45}}
+/* Phones (Relief 27 Oct 12:42 and 13:16): the game keeps the room (#12). The scene row is its own height: a tight heading,
+ * a world that never drops under 120px (20dvh on a taller phone), Wun's line, then the fold's button; the card takes the
+ * rest and scrolls inside itself. An open fold scrolls inside the scene, which stops at 62% of the body, so the card is
+ * never squeezed out. The map is one row of marks (only the current step shows its words; each keeps its name), and the
+ * Lite note and the replay caption stay to one line so they never cover the drawing. */
+@media(max-width:639px){.luau-frame-body{grid-template-rows:minmax(0,1fr) auto}.luau-scene{max-height:calc((100dvh - 196px)*.62)}.luau-world-heading{padding:4px 10px}.luau-world-heading a{padding-block:4px}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:max(120px,20dvh);flex:1 0 auto}.luau-scene-panel{max-height:none;gap:6px;padding:6px 10px 8px}.luau-say{order:-1;padding:6px 10px;font-size:13px;line-height:1.45}
+  .luau-map ol{flex-wrap:nowrap;overflow-x:auto;gap:6px}.luau-map li{flex-shrink:0}.luau-map li>*{padding:6px 7px;gap:6px}.luau-map li>button[aria-current=step]{padding-inline-end:12px}.luau-map li>:not([aria-current=step]) .luau-map-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+  .world-flat-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.luau-replay>div{top:6px;left:6px;right:6px;padding:3px 3px 3px 10px}.luau-replay p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.luau-playground .luau-replay button{min-height:36px;padding-block:4px}}
 /* Phones: the action row fits one line at 320-375px where it can (tighter gaps and padding, the hint link's short label;
  * its full words stay its name). It may still wrap in Thai at 320px; the scroll padding follows its real height. */
 @media(max-width:639px){.luau-actions{gap:6px;padding-inline:12px}.luau-actions button{padding-inline:10px;font-size:14px;white-space:nowrap}.luau-frame .luau-primary{min-width:0}.luau-actions .luau-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.luau-actions .luau-short{display:inline}}

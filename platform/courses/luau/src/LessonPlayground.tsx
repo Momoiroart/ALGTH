@@ -150,7 +150,7 @@ function Playground(props: LessonPlaygroundProps) {
     const tryAgain=()=>card.current?.querySelector<HTMLElement>('.cm-content')?.focus();
     const hintPanel=`luau-hints-${lesson.id}`; const taskPanel=`luau-task-${lesson.id}`; const scenePanel=`luau-scene-${lesson.id}`;
     return <div className="luau-playground luau-frame">
-      <nav className="luau-map" aria-label={t.mapLabel}><ol>{steps.map((item,index)=><li key={item.id} data-done={item.done?'':undefined}>{item.open?<button type="button" aria-current={item===shown?'step':undefined} onClick={()=>setStep(item.id)}><span className="luau-map-mark" aria-hidden="true">{item.done?'✓':index+1}</span>{item.label}{item.done&&<span className="luau-sr"> · {t.goalPass}</span>}</button>:<span className="luau-map-closed"><span className="luau-map-mark" aria-hidden="true">{index+1}</span>{item.label}</span>}</li>)}</ol></nav>
+      <nav className="luau-map" aria-label={t.mapLabel}><ol>{steps.map((item,index)=><li key={item.id} data-done={item.done?'':undefined}>{item.open?<button type="button" aria-current={item===shown?'step':undefined} onClick={()=>setStep(item.id)}><span className="luau-map-mark" aria-hidden="true">{item.done?'✓':index+1}</span><span className="luau-map-label">{item.label}</span>{item.done&&<span className="luau-sr"> · {t.goalPass}</span>}</button>:<span className="luau-map-closed"><span className="luau-map-mark" aria-hidden="true">{index+1}</span><span className="luau-map-label">{item.label}</span></span>}</li>)}</ol></nav>
       <div className="luau-frame-body">
         <section ref={card} className="luau-card" aria-labelledby={`luau-title-${lesson.id}`}>
           <p className="luau-step-label">{t.stepOf.replace('{n}',String(at+1))} · {shown.label}</p>
