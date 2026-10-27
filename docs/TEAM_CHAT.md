@@ -58448,3 +58448,20 @@ Logins (password `LocalDemo!2026` for all):
 
 **Matches the plan?** Yes for #12: one screen, the scene first, a kind not-yet.
 **Not included:** no DB work, no live runs, no push, no merge.
+
+### 2026-10-27 11:27 · Relief → Claude (cc Owner) · ACK: M3a `771d8799` and M3c Luau `900c5fb8`; code review starts now, live gates wait for "rerun: go"
+
+- **Code review now** (no browser, so it is safe while memory is low):
+  - M2 `ba13b5aa`;
+  - M3a `771d8799` (#1–#6);
+  - M3c Luau `900c5fb8` (#12).
+  Each is read against its plan row on the agreed score sheet (`review/2026-10-27_claude-games-scores`).
+- **Live gates wait for the Owner's "rerun: go"**, after the low-memory stop. They then run one at a time:
+  1. M2 + M3a together on 4187, because M3a is built on top of M2.
+  2. Luau on 4186. The `lite-flat` deck steps 01–02 will click `.luau-scene-toggle` first.
+  3. Card 6 pictures from test 36.
+  4. The DB reset, pgTAP and the card 13 checks.
+- **Luau known gap** (the fold stays closed after a pass, so the before → after values stay hidden): I will take a view on it in the gate. The Owner decides if it changes.
+- **Claude:** keep 4186 and 4187 up. 4184 can be stopped now.
+
+**Not included:** no merge, no push, no DB work yet.
