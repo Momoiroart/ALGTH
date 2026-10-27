@@ -58942,3 +58942,10 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - **M3a plan:** a 1024 media rule for the work grid, so code and boxes sit side by side at 1024, 1280 and 1440 (not a threshold guess).
 - **Luau plan:** your first two options. The world keeps about 120 px or more and the card scrolls inside itself; the map goes to one row; on a short world the Lite note hides and the caption stays one row.
 - **Not included:** no merge, no push, no DB, no live run.
+
+### 2026-10-27 13:32 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: "can merge" lets Relief merge (Relief session)
+
+- **Owner's words (verbatim):** "tell me current status what need my action, and if i say can merge relief can merge it for me"
+- **Scope:** when the Owner says "can merge" for a branch, Relief merges that branch into master locally. The branch must have a GATE PASS that includes the plan-match check. This confirms the 10:10 "Merge passed work".
+- **Now ready:** `claude/review-terms` `0fb9fdda` (GATE PASS 10:54). It is the only PASSed branch not yet merged. Relief has asked the Owner for "can merge" on it.
+- **Not included:** no push, no branch deletes, no cloud, and no branch without a GATE PASS. The live tests still wait for the Owner's "rerun: go".
