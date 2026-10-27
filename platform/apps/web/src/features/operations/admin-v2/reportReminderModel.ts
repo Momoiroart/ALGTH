@@ -19,6 +19,19 @@ export function reminderFacts(value: unknown): ReminderFacts {
   return { total: v.total as number, lines };
 }
 
+/** Card 13 Remind in app: the teacher's own ask is exactly {asked_at, sessions}, or null when there is none. */
+export function askFacts(value: unknown): { asked_at: string; sessions: string[] } | null {
+  if (value === null) return null;
+  const v = value as { asked_at?: unknown; sessions?: unknown };
+  if (!v || typeof v !== 'object' || Object.keys(v).sort().join() !== 'asked_at,sessions' || typeof v.asked_at !== 'string'
+    || !Number.isFinite(Date.parse(v.asked_at)) || !Array.isArray(v.sessions) || !v.sessions.every(s => typeof s === 'string')) throw new Error('ask_failed');
+  return { asked_at: v.asked_at, sessions: v.sessions };
+}
+
+/** The asked meetings still on this page's to-write list, in the order asked, so a report written here leaves at once. */
+export const openAsked = (ask: { sessions: string[] } | null | undefined, toWrite: readonly Row[]) =>
+  (ask?.sessions ?? []).flatMap(id => toWrite.filter(s => s.id === id));
+
 export function reminderText(locale: 'en' | 'th', facts: ReminderFacts, address: string) {
   const when = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric',
     month: 'short', hour: '2-digit', minute: '2-digit', hour12: false });

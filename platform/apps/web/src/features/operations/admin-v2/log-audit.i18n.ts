@@ -27,6 +27,13 @@ export const logPageEn = {
   reminderOff: 'Copy reminder is turned off. Ask the school owner to turn it on.',
   reminderDenied: 'Only admins can copy a reminder.',
   reminderFailed: 'The reminder could not be made. Try again.',
+  // Card 13: Remind in app; the teacher sees the asked reports when they open the app.
+  remindInApp: 'Remind in app',
+  remindDone: (n: number) => `Asked in the app: ${n === 1 ? '1 report' : `${n} reports`}. The teacher sees the list when they open the app.`,
+  remindNone: 'Nothing is missing now, so there is nothing to ask.',
+  remindOff: 'Remind in app is turned off. Ask the school owner to turn it on.',
+  remindDenied: 'Only admins can remind a teacher in the app.',
+  remindFailed: 'The reminder could not be sent. Try again.',
 };
 export const logPageTh: typeof logPageEn = {
   line: (waiting, ready) => waiting ? `${waiting} รายงานรอตรวจ · พร้อมอนุมัติ ${ready}` : 'ไม่มีรายงานรอตรวจ',
@@ -54,6 +61,12 @@ export const logPageTh: typeof logPageEn = {
   reminderOff: 'ตอนนี้ปิดการคัดลอกข้อความเตือนไว้ ติดต่อเจ้าของโรงเรียนเพื่อเปิดใช้',
   reminderDenied: 'เฉพาะแอดมินเท่านั้นที่คัดลอกข้อความเตือนได้',
   reminderFailed: 'สร้างข้อความเตือนไม่สำเร็จ ลองอีกครั้ง',
+  remindInApp: 'เตือนในแอป',
+  remindDone: (n) => `เตือนในแอปแล้ว: รายงาน ${n} รายการ ครูจะเห็นรายการนี้เมื่อเปิดแอป`,
+  remindNone: 'ตอนนี้ไม่มีรายงานค้าง จึงไม่มีอะไรต้องเตือน',
+  remindOff: 'ตอนนี้ปิดการเตือนในแอปไว้ ติดต่อเจ้าของโรงเรียนเพื่อเปิดใช้',
+  remindDenied: 'เฉพาะแอดมินเท่านั้นที่เตือนครูในแอปได้',
+  remindFailed: 'ส่งการเตือนไม่สำเร็จ ลองอีกครั้ง',
 };
 
 export const auditPageEn = {

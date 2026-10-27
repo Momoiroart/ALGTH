@@ -1,6 +1,6 @@
 import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AlertTriangle, ArrowRight, CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, Wallet, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BellRing, CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, Wallet, type LucideIcon } from 'lucide-react';
 import type { OpsData, Row } from '../useOps';
 import { formatBangkok } from '../domain';
 import { reportDisplayStatus } from '../reportModel';
@@ -13,9 +13,9 @@ import './school-today.css';
 import './teacher-today.css';
 
 /** Teacher home in the school look: reads only the already-loaded, teacher-scoped data the old home used. */
-export function TeacherToday({ data, me, now, locale, displayName, daySessions, toWrite, classes }: {
+export function TeacherToday({ data, me, now, locale, displayName, daySessions, toWrite, classes, asked = [] }: {
   data: OpsData; me: string | undefined; now: number; locale: 'en' | 'th'; displayName?: string;
-  daySessions: Row[]; toWrite: Row[]; classes: Row[];
+  daySessions: Row[]; toWrite: Row[]; classes: Row[]; asked?: Row[];
 }) {
   const t = locale === 'en' ? workflowEn : workflowTh, copy = locale === 'en' ? teacherTodayEn : teacherTodayTh;
   const id = useId();
@@ -26,6 +26,11 @@ export function TeacherToday({ data, me, now, locale, displayName, daySessions, 
   const oldest = [...toWrite].sort((a, b) => a.starts_at.localeCompare(b.starts_at))[0];
   const className = (classId: string) => data.classes.find(c => c.id === classId)?.name ?? '';
   const cards: ReactNode[] = [];
+  // Card 13: the office's in-app ask leads, with its list, until each of them is written.
+  if (asked.length) cards.push(<li key="asked" className="school-today-issue" data-kind="asked">
+    <strong><BellRing size={18} aria-hidden="true" />{copy.officeAsked(asked.length)}</strong>
+    <ul className="teacher-today-asked">{asked.map(s => <li key={s.id}>{className(s.class_id)} · {formatBangkok(s.starts_at, locale)}</li>)}</ul>
+    <Link to="/teach/logs">{copy.writeReports}</Link></li>);
   if (oldest) cards.push(<li key="write" className="school-today-issue" data-kind="write">
     <strong><AlertTriangle size={18} aria-hidden="true" />{copy.toWrite(toWrite.length)}</strong>
     <span>{copy.oldest(className(oldest.class_id), formatBangkok(oldest.starts_at, locale))}</span>
