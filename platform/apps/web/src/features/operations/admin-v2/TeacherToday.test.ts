@@ -4,7 +4,8 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { OpsData, Row } from '../useOps';
 import { TeacherToday } from './TeacherToday';
-import { teacherTodayEn as copy } from './teacher-today.i18n';
+import { teacherTodayEn as copy, teacherTodayTh } from './teacher-today.i18n';
+import type { ScheduleChange } from './scheduleChangesModel';
 
 const data = (logs: Row[], sessions: Row[] = []): OpsData => ({
   classes: [{ id: 'c1', name: 'Synthetic A', status: 'active' }, { id: 'c2', name: 'Synthetic B', status: 'paused' }], profiles: [], user_roles: [],
@@ -12,11 +13,13 @@ const data = (logs: Row[], sessions: Row[] = []): OpsData => ({
   class_courses: [], class_lesson_access: [], lesson_progress: [], rooms: [], sessions, teaching_logs: logs, attendance: [], pay_rates: [],
   payouts: [], audit_log: [],
 } as unknown as OpsData);
-const render = (logs: Row[], toWrite: Row[], sessions: Row[] = [], asked: Row[] = []) => {
+const render = (logs: Row[], toWrite: Row[], sessions: Row[] = [], asked: Row[] = [], extra: { changes?: ScheduleChange[]; changesFailed?: boolean; locale?: 'en' | 'th' } = {}) => {
   const d = data(logs, sessions);
   return renderToStaticMarkup(createElement(MemoryRouter, null, createElement(TeacherToday,
-    { data: d, me: 't1', now: Date.parse('2026-10-25T05:00:00Z'), locale: 'en', daySessions: [], toWrite, classes: d.classes, asked })));
+    { data: d, me: 't1', now: Date.parse('2026-10-25T05:00:00Z'), locale: 'en', daySessions: [], toWrite, classes: d.classes, asked, ...extra })));
 };
+const change = (i: number, kind: ScheduleChange['kind'], more: Partial<ScheduleChange> = {}): ScheduleChange =>
+  ({ id: `m${i}`, kind, className: `Synthetic ${i}`, start: `2026-11-0${i}T10:00:00Z`, ...more });
 
 describe('teacher home (school look)', () => {
   it('puts the oldest unwritten report and the sent-back reports in the band, with counts', () => {
@@ -59,5 +62,52 @@ describe('teacher home (school look)', () => {
       [{ id: 's9', class_id: 'c1', status: 'cancelled', starts_at: '2026-10-10T03:00:00Z' }]);
     expect(html).toContain('data-state="clear"');
     expect(html).not.toContain('Old reason');
+  });
+
+  describe('schedule changes (card o28-changes)', () => {
+    it('shows no card when nothing changed, and the clear band stays', () => {
+      const html = render([], [], [], [], { changes: [] });
+      expect(html).not.toContain('teacher-today-changes');
+      expect(html).not.toContain(copy.changesNone);
+      expect(html).toContain('data-state="clear"');
+    });
+
+    it('shows one change with old and new side, links to that day, and is not counted as needing the teacher', () => {
+      const html = render([], [], [], [], { changes: [change(5, 'moved', { start: '2026-11-06T10:00:00Z', oldStart: '2026-11-05T10:00:00Z', oldRoom: 'Room 3', newRoom: 'Room 2' })] });
+      expect(html).toContain(copy.changesHead(1));
+      expect(html).toContain('data-kind="moved"');
+      expect(html).toContain(copy.changeKind.moved);
+      expect(html).toContain('href="/teach/calendar?date=2026-11-06"');
+      expect(html.indexOf('Thu 5 Nov')).toBeLessThan(html.indexOf('Fri 6 Nov'));
+      expect(html).toContain(`<span class="school-today-sr-only">${copy.to}</span>`);
+      expect(html.indexOf('Room 3')).toBeLessThan(html.indexOf('Room 2'));
+      expect(html).toContain('data-state="clear"');
+      expect(html.indexOf(copy.changesHead(1))).toBeLessThan(html.indexOf('school-today-kpis'));
+    });
+
+    it('lists five of eight lines, then "+ 3 more"', () => {
+      const html = render([], [], [], [], { changes: [1, 2, 3, 4, 5, 6, 7, 8].map(i => change(i, i % 2 ? 'new' : 'given')) });
+      expect(html).toContain(copy.changesHead(8));
+      expect(html.match(/data-kind=/g)).toHaveLength(5);
+      expect(html).toContain(copy.more(3));
+      expect(html).not.toContain('Synthetic 6');
+    });
+
+    it('says to check the calendar when the lookup fails, with or without lines', () => {
+      const alone = render([], [], [], [], { changesFailed: true });
+      expect(alone).toContain(copy.changesNone);
+      expect(alone).toContain(copy.changesFailed);
+      const withLine = render([], [], [], [], { changesFailed: true, changes: [change(1, 'cancelled')] });
+      expect(withLine).toContain(copy.changesHead(1));
+      expect(withLine).toContain(copy.changeKind.cancelled);
+      expect(withLine).toContain(copy.changesFailed);
+    });
+
+    it('speaks Thai and says "No room" for a missing room', () => {
+      const html = render([], [], [], [], { locale: 'th', changes: [change(2, 'room', { oldRoom: null, newRoom: 'Room 2' })] });
+      expect(html).toContain(teacherTodayTh.changesHead(1));
+      expect(html).toContain(teacherTodayTh.changeKind.room);
+      expect(html.indexOf(teacherTodayTh.noRoom)).toBeLessThan(html.indexOf('Room 2'));
+    });
   });
 });

@@ -1,8 +1,10 @@
-import { useId, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { AlertTriangle, ArrowRight, BellRing, CalendarDays, CheckCircle2, ClipboardCheck, GraduationCap, Wallet, type LucideIcon } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BellRing, CalendarClock, CalendarDays, CalendarPlus, CalendarX, CheckCircle2, ClipboardCheck, DoorOpen, GraduationCap, UserMinus, Wallet, type LucideIcon } from 'lucide-react';
 import type { OpsData, Row } from '../useOps';
 import { formatBangkok } from '../domain';
+import { bangkokDay } from '../calendarModel';
+import type { ScheduleChange, ScheduleChangeKind } from './scheduleChangesModel';
 import { reportDisplayStatus } from '../reportModel';
 import { teacherIncomeShown } from '../classFacts';
 import { workflowEn } from '../../../i18n/workflow.en';
@@ -13,9 +15,9 @@ import './school-today.css';
 import './teacher-today.css';
 
 /** Teacher home in the school look: reads only the already-loaded, teacher-scoped data the old home used. */
-export function TeacherToday({ data, me, now, locale, displayName, daySessions, toWrite, classes, asked = [] }: {
+export function TeacherToday({ data, me, now, locale, displayName, daySessions, toWrite, classes, asked = [], changes = [], changesFailed = false }: {
   data: OpsData; me: string | undefined; now: number; locale: 'en' | 'th'; displayName?: string;
-  daySessions: Row[]; toWrite: Row[]; classes: Row[]; asked?: Row[];
+  daySessions: Row[]; toWrite: Row[]; classes: Row[]; asked?: Row[]; changes?: ScheduleChange[]; changesFailed?: boolean;
 }) {
   const t = locale === 'en' ? workflowEn : workflowTh, copy = locale === 'en' ? teacherTodayEn : teacherTodayTh;
   const id = useId();
@@ -54,6 +56,7 @@ export function TeacherToday({ data, me, now, locale, displayName, daySessions, 
     </section> : <section className="school-today-band" data-state="clear" aria-labelledby={`${id}-band`}>
       <h2 id={`${id}-band`}><CheckCircle2 size={22} aria-hidden="true" />{copy.allClear}</h2><p>{copy.allClearHint}</p>
     </section>}
+    <ScheduleChangesCard id={`${id}-changes`} changes={changes} failed={changesFailed} locale={locale} />
     <Panel id={`${id}-today`} title={t.today} action={<Link to="/teach/calendar">{t.calendar}</Link>}>
       <TodayAgenda sessions={daySessions} data={data} locale={locale} base="/teach" />
     </Panel>
@@ -80,6 +83,38 @@ export function TeacherToday({ data, me, now, locale, displayName, daySessions, 
       </Link></li>)}</ul>
     </nav>
   </section>;
+}
+
+const CHANGE_ICONS: Record<ScheduleChangeKind, LucideIcon> = { cancelled: CalendarX, moved: CalendarClock, room: DoorOpen, new: CalendarPlus, given: UserMinus };
+const CHANGES_SHOWN = 5;
+
+/** Card o28-changes: each changed meeting with its old and new side and a link to that day; informs, so it never
+ *  joins the "needs you" count. Kind is said in words and an icon, never by colour alone. */
+function ScheduleChangesCard({ id, changes, failed, locale }: { id: string; changes: ScheduleChange[]; failed: boolean; locale: 'en' | 'th' }) {
+  const copy = locale === 'en' ? teacherTodayEn : teacherTodayTh;
+  const [all, setAll] = useState(false);
+  const list = useRef<HTMLUListElement>(null);
+  // The "+ N more" button goes away once pressed, so focus moves to the first line it brought in.
+  useEffect(() => { if (all) list.current?.querySelectorAll('a')[CHANGES_SHOWN]?.focus(); }, [all]);
+  if (!changes.length && !failed) return null;
+  const when = (iso: string) => formatBangkok(iso, locale), room = (name?: string | null) => name || copy.noRoom;
+  const shown = all ? changes : changes.slice(0, CHANGES_SHOWN), more = changes.length - shown.length;
+  const fromTo = (from: string, to: string) => <>{from}<ArrowRight size={14} aria-hidden="true" /><span className="school-today-sr-only">{copy.to}</span>{to}</>;
+  return <Panel id={id} title={changes.length ? copy.changesHead(changes.length) : copy.changesNone}
+    action={<Link to="/teach/calendar">{copy.openCalendar}</Link>}>
+    {changes.length > 0 && <ul ref={list} className="teacher-today-changes">{shown.map((c, i) => {
+      const Icon = CHANGE_ICONS[c.kind];
+      return <li key={c.id} data-kind={c.kind} data-revealed={i >= CHANGES_SHOWN || undefined}>
+        <Link to={`/teach/calendar?date=${bangkokDay(c.start)}`}>
+          <Icon size={18} aria-hidden="true" />
+          <span><strong>{copy.changeKind[c.kind]}</strong> {c.className}
+            <small>{c.kind === 'moved' && c.oldStart ? fromTo(when(c.oldStart), when(c.start)) : when(c.start)}
+              {(c.kind === 'room' || (c.kind === 'moved' && c.oldRoom !== c.newRoom)) && <> · {fromTo(room(c.oldRoom), room(c.newRoom))}</>}</small></span>
+        </Link></li>;
+    })}</ul>}
+    {more > 0 && <button type="button" className="teacher-today-more" onClick={() => setAll(true)}>{copy.more(more)}</button>}
+    {failed && <p className="teacher-today-changes-failed"><AlertTriangle size={16} aria-hidden="true" />{copy.changesFailed}</p>}
+  </Panel>;
 }
 
 function Panel({ id, title, action, children }: { id: string; title: string; action?: ReactNode; children: ReactNode }) {

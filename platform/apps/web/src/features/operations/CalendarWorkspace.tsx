@@ -10,6 +10,7 @@ import { useOpsAction, useOpsCopy } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import type { CalendarView } from './WeekCalendar';
+import { isCalendarDate } from './weekCalendarModel';
 
 /** Keeps navigation state while loading only the selected month or week. */
 export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; preview?: boolean }) {
@@ -17,15 +18,18 @@ export function CalendarWorkspace({ admin, preview = false }: { admin: boolean; 
   const copy = useOpsCopy();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
   const [initial] = useState(() => {
+    // Card o28-changes: Schedule changes links open that meeting's day.
+    const asked = new URLSearchParams(globalThis.location?.search ?? '').get('date') ?? '';
+    if (isCalendarDate(asked)) return { month: asked.slice(0, 7), day: asked, view: 'day' as CalendarView };
     const day = bangkokDay(Date.now());
     const currentMonth = day.slice(0, 7);
     const boundedMonth = currentMonth < MIN_CALENDAR_MONTH ? MIN_CALENDAR_MONTH
       : currentMonth > MAX_CALENDAR_MONTH ? MAX_CALENDAR_MONTH : currentMonth;
-    return { month: boundedMonth, day: currentMonth === boundedMonth ? day : `${boundedMonth}-01` };
+    return { month: boundedMonth, day: currentMonth === boundedMonth ? day : `${boundedMonth}-01`, view: (preview ? 'day' : 'month') as CalendarView };
   });
   const [month, setMonth] = useState(initial.month);
   const [selectedDate, setSelectedDate] = useState(initial.day);
-  const [view, setView] = useState<CalendarView>(preview ? 'day' : 'month');
+  const [view, setView] = useState<CalendarView>(initial.view);
   const query = useCalendarData(month, view === 'week' ? selectedDate : undefined);
   const action = useOpsAction(() => query.refetch());
   const retry = useRef<HTMLButtonElement>(null);

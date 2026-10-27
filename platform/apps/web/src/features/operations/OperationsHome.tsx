@@ -2,6 +2,8 @@ import { TodayAgenda } from './admin-v2/TodayAgenda';
 import { TeacherToday } from './admin-v2/TeacherToday';
 import { useReportAsk } from './admin-v2/RemindInApp';
 import { askedOnToday } from './admin-v2/reportReminderModel';
+import { useScheduleChanges } from './admin-v2/useScheduleChanges';
+import { scheduleChanges } from './admin-v2/scheduleChangesModel';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 import { AdminHub } from './AdminHub';
 import { hasClassTeacherAccess } from './classTeacherAccess';
@@ -23,6 +25,7 @@ export function OperationsHome({ admin = false }: { admin?: boolean }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(timer); }, []);
   const ask = useReportAsk(!admin && auth.roles.includes('teacher'));
+  const looked = useScheduleChanges(!admin && auth.roles.includes('teacher'));
   if (query.isPending) return <section className="ops-page"><p role="status">{t.loading}</p></section>;
   if (query.isError) return <section className="ops-page"><p role="alert">{t.loadError}</p><button onClick={()=>void query.refetch()}>{t.retry}</button></section>;
   const data=query.data; const sessions=workspaceSessions(data.sessions,auth.session?.user.id,admin);
@@ -31,7 +34,8 @@ export function OperationsHome({ admin = false }: { admin?: boolean }) {
   const daySessions=sessions.filter(s=>new Date(Date.parse(s.starts_at)+7*3600000).toISOString().slice(0,10)===today).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
   if (!admin) { const toWrite=reportsToWrite(data.sessions,data.teaching_logs,auth.session?.user.id,now);
     return <TeacherToday data={data} me={auth.session?.user.id} now={now} locale={auth.locale} displayName={auth.profile?.display_name} daySessions={daySessions}
-      toWrite={toWrite} asked={askedOnToday(ask,data.sessions,data.teaching_logs,auth.session?.user.id,now)} classes={classes} />; }
+      toWrite={toWrite} asked={askedOnToday(ask,data.sessions,data.teaching_logs,auth.session?.user.id,now)} classes={classes}
+      changes={scheduleChanges(data.sessions,data.classes,auth.session?.user.id,now,looked.changes)} changesFailed={looked.failed} />; }
   // Admin home; teachers have the school look above.
   const live=liveSchool(data,now); const pending=data.teaching_logs.filter(l=>l.status==='submitted').length;
   return <section className="ops-page ops-home">
