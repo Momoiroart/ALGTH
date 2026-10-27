@@ -18,7 +18,7 @@ export function WunHelper({ step, mood, side = false }: { step: number; mood: Wu
   useEffect(() => { if (step !== shown.current) { shown.current = step; setHop(true); } }, [step]);
   return (
     <span className="trace-wun" data-mood={mood} data-side={side || undefined} aria-hidden="true">
-      <Friend id="wun" state={MOOD_STATE[mood]} pose={mood === 'lean' || mood === 'puzzled' ? 'look' : 'idle'} className="trace-wun-body" data-hop={hop || undefined} onAnimationEnd={() => setHop(false)}>
+      <Friend id="wun" state={MOOD_STATE[mood]} pose={mood === 'lean' || mood === 'puzzled' ? 'look' : 'idle'} className="trace-wun-body" win={mood === 'glow'} data-hop={hop || undefined} onAnimationEnd={() => setHop(false)}>
         {(mood === 'puzzled' || mood === 'speak' || mood === 'cheer') && <span className="trace-wun-mark">{mood === 'puzzled' ? '?' : mood === 'speak' ? '…' : '!'}</span>}
         <span className="trace-wun-lantern"><LanternMark size={16}/><span className="trace-wun-halo"/></span>
       </Friend>

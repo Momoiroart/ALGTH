@@ -37,6 +37,10 @@ describe('Lite A (PLAN item 4): Graphics Lite moves its flat 2D scenes; reduced 
     for (const name of ['hop', 'shake', 'nod', 'jump', 'grow', 'wobble', 'pop']) expect(css).toMatch(new RegExp(`lite-${name}-a[\\s\\S]*lite-${name}-b`));
     // Both lesson players load the Lite rules themselves, not only through the cast.
     for (const player of ['../PyStepsPlayer.tsx', '../TracePlayground.tsx']) expect(readFileSync(new URL(player, import.meta.url), 'utf8')).toContain("import './components/liteMotion.css';");
+    // Card 1 LA1's budget: no box-shadow glow, colour flash, left transition or falling party paper; four confetti at once.
+    expect(css).not.toMatch(/trace-glow|trace-flash|transition:left|party-paper|var\(--k\) \* 40ms/);
+    expect(css).toContain('.trace-confetti i:nth-child(n+5){display:none}');
+    for (const frames of css.match(/@keyframes (?:lite-tag|lite-ring)[^{]*\{.*\}\}/g) ?? []) expect(frames).not.toMatch(/box-shadow|background|color/);
     // The island scenes' 3D stays off in Lite (the flat scene is the one that moves).
     expect(readFileSync(new URL('./scenes/islandGate.ts', import.meta.url), 'utf8')).toContain("still() || document.documentElement.hasAttribute('data-lite') || liteCeiling()");
   });

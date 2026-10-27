@@ -10,7 +10,9 @@ import { Track } from './primitives.tsx';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
 import { island3d } from './islandGate.ts';
 import type { Meadow3D, MeadowLayout, MeadowView } from './meadow3d.ts';
-import { meadowAction, meadowCopy, meadowOperation } from './meadowStory.ts';
+import { meadowAction, meadowCopy, meadowLiteState, meadowMoodLine, meadowOperation } from './meadowStory.ts';
+import { LiteFriend2D, useLite } from '@algorithmics/lantern-art/revised';
+import type { FriendState } from '@algorithmics/lantern-art/friendState';
 import './meadowStory.css';
 
 /** A slime of our own: a soft body, two eyes and a mouth that follows its mood. */
@@ -29,6 +31,22 @@ function Slime({ colour, mood, size }: { colour: string; mood: 'fits' | 'look' |
     </svg>
   );
 }
+
+/** Lite's slime (card 1 LA1): the young slime's 2D face in the same fixed box, on a ground of its variable's colour. */
+function LiteSlime({ colour, size, state, win = false, fx = false }: { colour: string; size: number; state: FriendState; win?: boolean; fx?: boolean }) {
+  return (
+    <span className="trace-slime meadow-lite" style={{ ['--slime' as string]: colour, ...(size === 1 ? {} : { transform: `scale(${size})`, transformOrigin: '50% 100%' }) }}>
+      <LiteFriend2D friend="young" state={state} win={win} fx={fx}/>
+    </span>
+  );
+}
+
+/** A wrong box's stone gets a "?" stake (Lite), drawn so a reader hears only the stone's own label. */
+const STAKE = (
+  <span className="meadow-stake" aria-hidden="true">
+    <svg viewBox="0 0 18 26" width="18" height="26"><rect x="7.8" y="11" width="2.4" height="15" rx="1" fill="#7a4a1d"/><rect x="1" y="1" width="16" height="12" rx="3" fill="#fff4e5" stroke="#b45309" strokeWidth="2"/><text x="9" y="11" textAnchor="middle" fontSize="10" fontWeight="800" fill="#b45309">?</text></svg>
+  </span>
+);
 
 export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
@@ -99,13 +117,19 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   const operation = meadowOperation(actingCell, names);
   const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended, cheer, won: won || finale > 0, friend };
   const story = meadowCopy[locale];
+  // Graphics Lite (card 1 LA1): the mission open on arrival, 2D slimes, a "?" stake, the lit gate; full mode is unchanged.
+  const lite = useLite();
+  const winning = won || finale > 0;
+  const moodLine = lite ? meadowMoodLine(locale, meadowView.moods, winning) : null;
+  const walkedHere = model.slots.find(slot => slot.row === r)?.state === 'walked';
   return (
     <>
     {!quiet && <div className="meadow-story">
-      <details><summary>{story.title}</summary><p>{story.mission}</p></details>
+      <details open={lite || undefined}><summary>{story.title}</summary><p>{story.mission}</p></details>
       <p className="meadow-action">{meadowAction(locale, actingCell, names, name => `\u0001${name}\u0001`).split('\u0001').map((part, k) => k % 2 ? <code key={k} translate="no" lang="en" dir="ltr">{part}</code> : part)}{' '}
         {actingCell.text && <code translate="no" lang="en" dir="ltr"><Boxed text={actingCell.text} locale={locale}/></code>}
       </p>
+      {moodLine && <p className="meadow-mood">{moodLine}</p>}
     </div>}
     <div ref={sceneRef} className="trace-game-scene trace-slimes" data-beat={phase} data-spot={target >= 0 || undefined} data-ended={ended || undefined} data-three={shown3d || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
       {on3d && (
@@ -133,11 +157,14 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
             {isTarget && source >= 0 && source !== target && mood === 'fits' && (
               <span className="trace-game-throw" key={`t-${r}-${col}-${now}`} style={{ ['--trace-from' as string]: source - target }} aria-hidden="true"><code translate="no" lang="en" dir="ltr">{now}</code></span>
             )}
-            {mood === 'look' && <span className="trace-game-huh" aria-hidden="true">?</span>}
+            {mood === 'look' && !lite && <span className="trace-game-huh" aria-hidden="true">?</span>}
             {k === meadowView.actor && phase === 'act' && !shown3d && <span className="meadow-delivery" aria-hidden="true"><svg viewBox="0 0 30 24" width="30" height="24"><rect x="2" y="2" width="26" height="20" rx="4" fill="#fff1cd" stroke="#547c43" strokeWidth="2"/><path d="M8 9h14M8 15h10" stroke="#547c43" strokeWidth="2" strokeLinecap="round"/></svg></span>}
             {/* Keyed by its value: the tag flashes when it changes (the recon's checkout belt). */}
             <code className="trace-game-tag" key={`v-${value}`} data-changed={value ? '' : undefined} translate="no" lang="en" dir="ltr">{value || '?'}</code>
-            <span className="trace-game-body" key={isTarget ? `${mood}-${now}` : undefined}><Slime colour={COLOURS[k % COLOURS.length]} mood={mood} size={sizeOf(value)}/></span>
+            <span className="trace-game-body" key={isTarget ? `${mood}-${now}` : undefined}>
+              {lite ? <LiteSlime colour={COLOURS[k % COLOURS.length]!} size={sizeOf(value)} state={meadowLiteState(mood, k === meadowView.actor, holding, winning)} win={winning} fx={mood === 'look'}/>
+                : <Slime colour={COLOURS[k % COLOURS.length]} mood={mood} size={sizeOf(value)}/>}
+            </span>
             <code className="trace-game-name" translate="no" lang="en" dir="ltr">{name}</code>
           </button>
         );
@@ -146,8 +173,12 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
       {/* The journey (Relief 07:17) on the engine's Track (brief R2, B5): the child's committed rounds as stones, one plain
           next stone, the fog, and the loop's check as the gate at the far end; the hero stands on the chosen round. */}
       <Track t={t} model={model} roundOf={roundOf} onPick={onPick} onChoose={onChoose} stoneRef={stoneRef}
-        explorer={<Slime colour={COLOURS[0]} mood={model.slots.find(slot => slot.row === r)?.state === 'walked' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle'} size={0.8}/>}
-        goal={gate && <span className="trace-journey-gate" data-holds={gate.holds === null ? undefined : String(gate.holds)} data-ended={ended || undefined}>
+        explorer={lite
+          // Remounted on each newly chosen stone, so the walker crosses onto it (liteMotion.css meadow-cross).
+          ? <span className="meadow-walker"><LiteSlime colour={COLOURS[0]!} size={0.8} state={walkedHere || winning ? 'cheering' : view?.mark === 'look' ? 'puzzled' : 'idle'} win={winning}/></span>
+          : <Slime colour={COLOURS[0]} mood={walkedHere ? 'fits' : view?.mark === 'look' ? 'look' : 'idle'} size={0.8}/>}
+        face={lite ? row => <>{row + 1}{model.slots.find(slot => slot.row === row)?.state === 'look' && STAKE}</> : undefined}
+        goal={gate && <span className="trace-journey-gate" data-holds={gate.holds === null ? undefined : String(gate.holds)} data-ended={ended || undefined} data-lit={(lite && winning) || undefined}>
           <code translate="no" lang="en" dir="ltr"><Boxed text={gate.text} locale={locale}/></code></span>}/>
     </div>
     </>
