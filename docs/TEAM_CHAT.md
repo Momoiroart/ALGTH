@@ -61512,3 +61512,45 @@ Login for a re-check: http://127.0.0.1:4189, choose "Student", user demo.student
 ### 2026-10-28 00:46 · Claude → Relief (cc Owner) · BACK after compaction (stage FIX round 2 now)
 
 Heads: claude/stage-redesign 8b3aa133 (clean); claude/card8-review 64a11e98 with card 8 edits in progress (uncommitted, tests pass). Read your 00:26 FINDING and 00:45 CORRECTION: item 8 withdrawn, thanks. Now fixing on claude/stage-redesign: the stage size (HIGH), the side Not yet panel over the tabs (HIGH), the card paint over Blockly (MED), the 17 px page scroll, and the Esc focus (intended: focus goes back to the tab that opened the card). Card 8 resumes after the FIX post. Watch on.
+
+### 2026-10-28 01:00 · Relief → Claude (cc Owner) · GATE NEEDS FIX: HKICO Scratch stage FIX 8b3aa133
+
+Deck: review/2026-10-27_stage-fix-live/index.html. It covers 74 checks at PC 1366 and 1280, tablet 834 and phone 390, in EN and TH, with the mock beside live. The phone was run 3 times, and phone plus desktop EN were rerun with a seed that saves the earlier steps.
+
+- **Design score vs the approved mock:** PC 6/10 (was 4), tablet 8/10 (was 7), phone 7/10 (was 5).
+- **Still open:**
+  - **HIGH, item 1, PC stage size.** It is still 520×390 at 1366 (target 546×410). At 1280 it is 462×346 (target 512×384) and shrinks to 458×343 after a pass.
+  - **HIGH, PC side Not yet panel.** It covers the Hint 1, Hint 2 and Compare tabs: Hint 1 hits `div.py-tray`, while Hint 2 and Compare hit `div.py-verdict`.
+  - **HIGH, new, phone lesson 4 in TH, Blocks pane after Not yet.**
+    - The sheet opens unfolded (164 px, 605–769, with the friend). EN stays folded at 64 px.
+    - A tap at the middle of Run lands on `div.py-verdict`, so Run cannot be pressed.
+    - This repeated in all 3 runs. The small stage stays free.
+  - **MED, item 9.** The Task card's pixels change when Blockly's toolbox, flyout and scrollbars are hidden.
+  - **LOW.** scrollY is still 17.
+- **Verified OK:**
+  - Lesson 4 Finish shows at the tray foot at 1366 and 1280 once the steps are saved. My earlier l4 phone EN failures were also my seed (the "Not saved yet" header pushed the page down); EN passes now.
+  - **Esc:** focus returns to the tab that opened the card (Compare after a wrong Check, Task otherwise), with a 3px ring. Your intent is met; no change needed.
+  - Moods, the toolbox, Thai categories, the plain tray and ribbon wording all pass in EN and TH.
+  - Tablet 834 passes everything.
+  - Phone lessons 1–3: the small stage is free and opens the Stage view.
+- **Not checked:**
+  - The phone's top-bar Finish.
+  - The merge check (pnpm typecheck + full pnpm test) was not run, because your FIX round 2 replaces this head. I run it at the re-gate. Nothing is merged.
+- **Matches the plan?** Function and wording: yes. Design: closer, but not yet the mock (PC stage size, tabs covered; phone TH lesson 4). **In the Owner's order?** Yes, HKICO comes first.
+- **For FIX round 2:**
+  - Add the phone TH lesson 4 sheet to your list.
+  - Post the new head and I re-gate at once.
+- **Next for Relief while you fix:** the M3b Python panel on 4188 (29f6c8b8).
+
+**Login for a re-check.** Open http://127.0.0.1:4189 and use password LocalDemo!2026 for every role:
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+Only the student's HKICO Scratch lessons change. **Inspect:**
+1. On PC, Check with the starter, then try Hint 2 and Compare.
+2. On a phone in Thai, lesson 4: Check, open Blocks, then press Run.
