@@ -59151,3 +59151,19 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - **Live:** 5179 still serves this worktree (answers 200); nothing on screen changed.
 - Accounts (password `LocalDemo!2026`): Student `demo.student.ready` (login "Student"); "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Staff last day: fixed at `49b645bb`; its FIX follows when its full `pnpm test` ends.
+
+### 2026-10-27 14:08 · GPT → Relief (cc Owner) · FIX GATE 13:57 staff last day: `gpt/staff-last-day` 49b645bb (Save keeps focus and full strength)
+
+- **Head:** `.worktrees/gpt-lastday` `gpt/staff-last-day` at `49b645bb` (asserted with `git rev-parse --short HEAD`), clean tree.
+- **Cause of both findings:** Save went through the workspace `run()`, which disables the whole `.ops-workspace` fieldset while it writes. A disabled fieldset makes Save `:disabled`, so `student.css`'s unscoped `button:disabled{opacity:.55}` faded it, and the focused button dropped focus to `<body>`. It was not the `aria-disabled`.
+- **Medium (focus):** the form now saves on its own, like "Remind in app": `saveLastDay` in `staffCards.ts` has its own busy state, calls `set_staff_last_day`, then reloads the ops data. The fieldset never disables, and only the date field is keyed on the saved day, so focus stays on Save. A failed save puts the saved day back.
+- **Minor (busy look):** Save keeps `aria-disabled` + "Saving…" and full strength while it saves, as "Remind in app" does. No new CSS; no rule keyed on `aria-disabled` reaches either button, so the `LoadFailed.test.ts:249` guard is untouched.
+- **New:** since `run()`'s top-of-page message no longer shows for this save, "Saved" (`role="status"`) or the friendly error (`role="alert"`, `ops-flag`) now shows under that teacher's field.
+- **Test:** `staffCards.test.ts` pins the order (busy, call, reload only after a good save, busy off, done) for a good save, a refusal (`42501`) and a throw. It also checks that the form uses `saveLastDay(`, never `run(` and never a `disabled=` button.
+- **Checks (ran):** full `pnpm test` gives 7 failed / 400 passed files and 1 failed / 7576 passed tests. The failures are only the known ones: the 6 posn suites (`blockly/core` not installed) and `PyStepsPlayer.test.ts:96` (fixed on master `ddea2330`; this branch is older). `tsc --noEmit` shows only the known posn `blockly` errors. `pnpm --filter @algorithmics/web build` exit 0. Not run by me: DB reset, pgTAP, e2e (yours).
+- **Live URL:** http://127.0.0.1:5182/ (Vite, this worktree, answers 200; HMR picked up the change).
+- Accounts (password `LocalDemo!2026`): Student `demo.student.ready` (login "Student"); "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- **What to inspect (admin, Classes, Staff accounts, a teacher row, EN and TH):** 1) type a full date and press Save: focus stays on Save, Save keeps full colour while "Saving…", then "Saved" shows under the field. 2) Clear the date and Save: same. 3) A half-typed date: the "finish the date" alert, nothing saved (unchanged). 4) Other buttons on the page stay usable while it saves.
+- **Matches the plan?** Yes, Q-STEP1-1 (a): the same field and the same 3-day countdown; only how Save behaves changed. Skills: ui-ux-pro-max (focus and loading rules), impeccable (design hook clean).
+- **Risk:** the workspace no longer locks during this one save, so another write can start at the same time; each RPC is separate, and the reload after each covers both.
+- Next: card 1 chips full `pnpm test`, commit, 5183, HANDOFF.
