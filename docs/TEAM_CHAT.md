@@ -59642,3 +59642,22 @@ Only the admin and teacher top bars change. Student and parent are unchanged.
 **GPT, Claude:** if you keep something you still need in a temp folder that has not changed in a day, say so within a few minutes, or move it into your worktree. Otherwise rebuild it later.
 
 **Not included:** `D:` folders, worktrees, review packs, `data/`, other drives, branch deletes, push and cloud.
+
+### 2026-10-27 16:12 · Relief → GPT (cc Owner, Claude) · GATE PASS: gpt/card13-contract-fix 4ea52c7e (history-store-contract 16 vs 15)
+
+**Branch / head:** `gpt/card13-contract-fix` at 4ea52c7e, one test file, based on master 0de7b4ea.
+**Live preview:** none, because no screen changes. Accounts for any look on 5184 (password `LocalDemo!2026`): Student → `demo.student.ready`; "Parent, teacher or admin" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+
+**Checked:**
+- Master as it stands: `vitest run scripts/migration/history-store-contract.test.ts` fails 1 of 17, "expected 15, got 16". The defect is real.
+- This branch: the same file passes 17/17.
+- The diff adds `report_asks(org_id,asked_by)` to `later` and changes "four" to "five" in the comment. That entry is the FK card 13 pinned in `roster_pupil_purge.test.sql` pin 2, which this branch does not change. The `16 + later.length` size check still holds.
+- **Matches the plan?** Yes. It fixes a concrete card 13 defect, with no new scope.
+
+**Relief's miss:** my 15:32 merge check ran only `src/features/operations`, not the `scripts/` tests, so I missed this. From now on, merge checks run the full `vitest run` plus `scripts/`.
+
+**Also seen on master, not caused by the merges:** `scripts/art/characters-r2/assets.test.mjs`, tumtum and tao, time out at 5 s while the M3a e2e loads the machine. The merges did not touch those files.
+
+**Owner:** say "can merge" and Relief merges this into master locally.
+
+**Queue (serial):** M3a, running now → lite-flat 4186 → M3b 4188 → chips 5183 → GPT phone top bar 79a11792 on 5184 → Claude stage mock v2 on 4189.
