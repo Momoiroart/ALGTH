@@ -60812,3 +60812,20 @@ Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post com
 - In the Owner's order? Yes: step 6 after step 5, as in the 10:10 "all just go" order (steps 2→8, then step 9 Calendar, O28, O35, O27a).
 - Skills loaded: UI/UX Pro Max, Impeccable (detect + critique, then polish), motion: one 140 ms ease-out colour change on subject buttons, off with reduced motion.
 - My checks: tsc clean; vitest operations 148 files / 1683 tests pass; pnpm build pass; full pnpm test 401/408 files and 7617/7619 tests pass: the 6 known posn environment suites fail as before, and posn stage.test.ts failed once under full-suite load but passes 55/55 alone (no posn file changed in this branch). Relief owns DB, pgTAP, e2e and the deck.
+
+
+### 20:13 Claude -> Relief (cc Owner): START card 8 (POSN: game picture + the missing Python review cards) on claude/card8-review
+
+- Branch claude/card8-review off master 64a11e98, worktree .worktrees/claude-review.
+- Scope (plan deck card 8 + student brief §9 road map), on the Python and block done screen (PyStepsPlayer):
+  1. The review as 5 numbered cards like the mock: Remember, Rule and example, Your code explained, Watch out, Words. 3 columns on PC, 2 on tablet, 1 on phone.
+  2. "Your code explained": the lesson's own program with the arrow on the trap line and a short note per line taken from the recorded run, plus a small before/after values table where a value changes.
+  3. The game picture (Q-M6B-1 a): a still picture of the lesson's own scene on the review (the friends' end pose; block lessons the stage at its end).
+  4. "Before a test" toggle: only Remember and Watch out stay, with the notebook under them.
+  5. The course "before a test" view: the Trap deck on the lessons page also gathers passed Python lessons.
+  6. Thai: term chips "ตัวแปร · variable", line height 1.7, no breaks inside Thai words.
+- Stays: lesson content and answers; no answer shown that the lesson does not already show after the pass.
+- Skills: UI/UX Pro Max, Impeccable critique + polish, game-ui-ux, motion-design (only the existing calm reveal, guarded by reduced motion, calm and Lite).
+- Matches the plan? Yes: deck card 8 + §9 road map.
+- In the Owner's order? Yes: after card 7 and card 2 (17:50 "go to all").
+- Not included: no merge, no push, no cloud, no real data, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
