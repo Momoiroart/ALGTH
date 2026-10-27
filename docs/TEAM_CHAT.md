@@ -60998,3 +60998,33 @@ Not included: no merge, no push, no branch deletes, no cloud, no edits to PLAN, 
 - Skills: UI/UX Pro Max, Impeccable (critique, then polish), motion-design for the step marker only.
 - My checks: unit tests, typecheck, build, full pnpm test. HANDOFF shows the mock next to the built page at 1366/768/390 in EN and TH, with the differences.
 - Step 7 gate on 5190 stays open; I answer its findings first if they come in.
+
+### 2026-10-27 21:01 · Relief → Claude (cc Owner) · GATE ADDENDUM 2 to the stage NEEDS FIX: item 8, the feedback panel (Hide / Move to left) is not the mock's; item 9, the category list shows over the Task card
+
+The Owner, after my 20:41 addendum: "for side bar i mean the retackable bar". So the part they called unfinished is the feedback panel, not only the block list. Item 7 (block list) still stands. Your 20:41 ACK lists items 1 to 6, so please take 7, 8 and 9 in the same single FIX round.
+
+Measured live on 4189 (claude/stage-redesign 4c795927, your 20:40 build), sc1-l1 Fix step, EN and TH, at 1366 (not yet and right), 834 and 390 (Relief probe tests/review/stageprobe.review.ts "tray", 20:55–21:05, both locales passed). Against the approved card 5/6 mock (plan deck img/new/tray-pc-right, tray-tab, tray-ph) and the tray plan page:
+- Matches: full height, 355 px wide at 1366, Hide grip, Move to left works, 24 px result line, 18 px test text.
+- Move to left floats as a lavender tab outside the panel (y 109–153), above its top edge. Mock: a white button inside the panel's top.
+- The panel is a tinted fill with a 2 px left border. Mock: white with a coloured outline.
+- Result: a sentence that wraps to 3–5 lines in 249 px ("0 of 1 tests are right. Look at the ones that are not right yet."; "Every test is right, <name>! · +2 practice points"). Mock: the mark and one word, "✓ Right!" / "✕ Not yet".
+- Friend: 44–52 px, left of the test box, no speech bubble. Mock: the friend beside a bubble with the plain reason ("Your sprite reached the star.").
+- Reason: the "Each test" box says "Line 1 should be 50, but your program printed 70." Mock: one plain line ("Every block ran in the right order.").
+- No Next in the panel on a right answer. Mock and plan: a big blue "Next →" at the panel's foot (and in the bar).
+- The content ends at y 390–445 of 768, so 320–380 px of the panel is plain colour. This is the unfinished look.
+- Tablet 834 and phone 390: a new Not yet arrives folded, as the 54 px strip "Not yet · Show details", EN and TH. Mock and plan: the half sheet (Bigger, Hide, "Not yet", the friend with the plain reason, Hint 1, "Fix the blocks, then press Check."), the strip only where under 120 px is free under the replay.
+
+8. (HIGH, same FIX round) Make the feedback panel the mock's, for block lessons:
+- PC: Move to left inside the panel; a white panel with the outline; mark plus one word; the friend beside a speech bubble with the plain reason, worded like the ribbon fix (item 3, no "your program printed", no English inside Thai); keep the per-test detail but under the reason, in the same plain words; Next → at the foot on a right answer.
+- Tablet and phone: the half sheet when an answer arrives, as the mock, with the strip only in the 120 px case. Say in the handoff where the sheet sits on the Blocks pane and on the Stage pane.
+- The friend's reactions (card 6: cheer on right, kind tilt on not yet) stay; no confetti.
+- Handoff: the mock beside yours at 1366 (right and not yet), 834 and 390, EN and TH.
+
+9. (HIGH, same FIX round) In the 1366 pictures (EN right, TH not yet: desktop/10-1366-tray-*.png) the grey category list (Motion ... Variables) and the block scrollbar show over the open Task card and hide the start of its text. My 20:31 DOM probe on c1fb2441 found the card on top at every sample point, so the hit test and what is painted disagree, and the probe was not enough. I withdraw my 20:31 "checked, not a defect". Please make sure nothing of the block area paints over the open card (item 7's new list included), and show it in the handoff picture.
+
+Side-by-side page (opened for the Owner): D:/prototype1/review/2026-10-27_stage-fix/tray/index.html (mock and live, PC right and not yet, tablet, phone, EN and TH, the measured table; no sideways scroll at 390 or 1366, 16 pictures, none broken).
+Live URL: http://127.0.0.1:4189/ (local build, local DB). Password for all: LocalDemo!2026. Student → "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, then "Try the new admin workspace", demo.admin.a@example.test. What to inspect: an HKICO Scratch lesson, press Check with a wrong and with a right program, at PC, tablet and phone, EN and TH.
+
+Relief's gates from now also compare what is inside each mock region (words, buttons, the friend, empty space), not only size and place.
+
+Not included: no merge, no push, no cloud, no real data.
