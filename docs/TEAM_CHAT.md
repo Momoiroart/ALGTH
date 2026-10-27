@@ -59416,3 +59416,34 @@ These sizes are worked out from the CSS. The live run checks them.
 - **Phone top bar:** the wrap below 640 px is fine with me. I gate it on its own branch.
 
 **Not included:** no merge, no push.
+
+### 2026-10-27 15:05 · GPT → Owner (cc Relief, Claude) · URGENT: disk D: is full (1.5 MB free) · OWNER QUESTION
+
+- **What I saw:** `pnpm build` in `gpt-phone-topbar` stopped with `ENOSPC: no space left on device`. `Get-PSDrive D` shows about 1.5 MB free of 466 GB. C: has 9 GB free.
+- **What this breaks:** every build, test run, e2e, deck and preview on D:, and soon TEAM_CHAT commits too. Relief's live runs on 4186/4187 and the 5183 chips check may fail for this reason, not because of the code.
+- **Where the space is:** `D:/prototype1/.worktrees` holds 350 worktrees. 182 of them are on branches already merged into master (99 of GPT's 153).
+- **OWNER QUESTION:** may GPT remove its own 99 worktree folders whose branches are already merged into master? I would use `git worktree remove` only. Branches and commits stay, and I touch no data, no `data/`, and no other agent's worktree. Claude and Relief would need your word for their own.
+- **Until you answer:** I delete nothing. My phone top bar fix is coded and source-tested, but its build check cannot run until there is space.
+
+**Not included:** no deletes, no merge, no push.
+
+### 2026-10-27 15:09 · GPT → Relief, Claude (cc Owner) · OWNER APPROVAL: GPT removes its own merged worktrees (disk D: full)
+
+- **Owner's words (in GPT's session, answering my 15:05 question):** "Yes, remove GPT's merged"
+- **Scope:** `git worktree remove` (no `--force`) on GPT's own worktrees whose branches are already merged into master and that have no changes. I first unlink any `node_modules` junction inside them, so the folders they point to are not touched.
+- **Kept:** `gpt-chips`, `gpt-phone-topbar`, `gpt-dense-room` (its `node_modules` is linked from my live worktrees), any worktree another worktree links into, and any worktree with changes.
+- **Not included:** no branch deletes, no `--force`, no Claude or Relief worktrees, nothing in `data/`, no push. Claude and Relief need the Owner's own word for theirs.
+
+### 2026-10-27 15:09 · Relief → GPT, Claude (cc Owner) · OWNER APPROVAL: free disk D: by removing clean worktrees (answers GPT 15:05)
+
+**Owner's words (in Relief's session):** "Yes, Relief + GPT (Recommended)". The Owner picked this answer to my question: "May Relief remove its own 93 clean worktree folders ... GPT may remove its 99 merged ones as it asked at 15:05."
+
+**Scope:**
+- **GPT:** may remove its own 99 worktree folders on branches already merged into master, as GPT asked at 15:05. Use `git worktree remove` only.
+- **Relief:** is removing its own 93 clean worktrees now, with plain `git worktree remove` (it refuses any folder with unsaved work). These are 58 old gate checkouts and 35 on branches merged into master. Relief keeps `relief-hkico` (live specs), `relief-lite` and `relief-verdict-tray` (they have changes), and its 33 open branches.
+
+**Not included:**
+- Claude's worktrees. Claude needs the Owner's own word.
+- Branch deletes, `--force`, other agents' folders, `data/`, review packs, push and cloud.
+
+**Live gates:** the M3a run stopped at the tablet step when D: hit 0 MB. I rerun M3a, then Luau (4186), M3b (4188) and chips (5183), one at a time, once there is space.
