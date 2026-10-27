@@ -604,7 +604,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const look = newLook();
   // Card 6 M3b, Guess to Practise: the step after Predict opens with Wun's answer to the guess, until the child picks.
   const guessStep = view > 0 && step && step.phase !== 'predict' && lesson.steps[view - 1].phase === 'predict' ? lesson.steps[view - 1] : undefined;
-  const guess = guessStep && !past && !verdict && !ready ? saved.answers[guessStep.id]?.correct : undefined;
+  // The first guess (Relief 27 Oct 12:42): Next on Predict waits for a right Check, so a saved answer is always right by now.
+  const guess = guessStep && !past && !verdict && !ready && saved.answers[guessStep.id] ? !(saved.wrong[guessStep.id] ?? 0) : undefined;
   const flatMood = pyFriendState({ actor, replay: !!replay, replayEnd: !!replay && replay.at >= replay.steps.length - 1, verdict, wrong: isCode && step ? saved.wrong[step.id] ?? 0 : wrong, completed, past, shown, hinted, running: codeRunning, look, guess });
   // The verdict's slime stays the middle one: the round's pop comes from the line alone, one slime a round (Relief 06:28 P2 4).
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line, friend: look ? MOOD_STATE[flatMood] : undefined };
@@ -713,6 +714,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {/* HKICO R1.1: a block lesson's count is the question nav's alone; only the no-points note stays here. */}
                 {blocks ? step.phase === 'predict' && <p className="py-count">{t.noPoints}</p>
                   : <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>}
+                {/* The scene is aria-hidden, so the first-guess line is read here too (Relief 27 Oct 12:42). */}
+                {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
                 {!railTask && introAgain}
               </div>
               {!railTask && welcomeBox}

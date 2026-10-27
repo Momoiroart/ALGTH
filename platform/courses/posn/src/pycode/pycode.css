@@ -112,6 +112,8 @@
   .py-player[data-kind=code]:not([data-blocks]) .pc-game ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
   .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-name{font-size:1.05rem}
   .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-value{padding:8px 10px;font-size:1.3rem;font-variant-numeric:tabular-nums}
+  /* A long name or value wraps inside its tile instead of being cut by the tile's rounded edge (Relief 27 Oct 12:42). */
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-name,.py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-value{min-width:0;overflow-wrap:anywhere}
 }
 /* Short screens (1280x720, 1366x768): tighter gaps, console tabs and lines, so the editor still gets about 60%+. */
 @media (min-width:1024px) and (max-height:800px){

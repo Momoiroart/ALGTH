@@ -321,6 +321,14 @@ describe('round 2: the strip, the hint and Wun\'s line', () => {
     expect(page).toContain(t.noPoints);
     expect(page).toContain(t.sayPick);
   });
+  it('card 6 M3b (Relief 27 Oct 12:42): the step after Predict answers the first guess, not the right Check that opened Next', () => {
+    const after = (wrong: Record<string, number>) => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en',
+      initialCode: JSON.stringify({ v: 2, at: 'learn1', answers: { guess: { answer: 'a', correct: true, awarded: 0 } }, seen: ['R', 'AT-1'], code: {}, wrong, last: {} }) }));
+    const html = (line: string) => line.replace(/'/g, '&#x27;');
+    expect(after({})).toContain(html(t.sayGuessRight));
+    expect(after({ guess: 1 })).toContain(html(t.sayGuessWrong));
+    expect(after({ guess: 1 })).not.toContain(html(t.sayGuessRight));
+  });
   it('a wrong one-pick answer: its note is the reason in the strip, not under the card; Try again is the filled button', () => {
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrongAt('practise1', 'b') }));
     expect(page).toContain('<p class="py-verdict-why">');

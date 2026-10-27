@@ -303,6 +303,11 @@ describe('a code step, used', () => {
     await press(action(t.tabHint2)!);
     expect(tabOf('rail', 'hint2').attributes['aria-selected']).toBe('true');
     expect(action(t.tabHint2)).toBeUndefined();
+    // Relief 27 Oct 12:42: a Run after it ends Not yet's footer, so Check is the one filled button again.
+    await press(button(t.runCode));
+    expect(action(t.tryAgain)).toBeUndefined();
+    expect(button(t.check).attributes.class).toBe('trace-btn primary');
+    expect(button(t.runCode).attributes.class).toBe('trace-btn');
     reply = right;
     await press(button(t.check));
     expect(action(t.tryAgain)).toBeUndefined();

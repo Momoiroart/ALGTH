@@ -199,7 +199,8 @@ export function CodeTask(props: CodeTaskProps) {
   // Relief 20:31 #3-4: the child's own Run (not the fix step's run on open): the sprite waves until then, and no ribbon shows.
   const [ran, setRan] = useState(() => !!props.last && !props.last.starter);
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
-  // Stage mock v2: the ribbon says Not yet after a Check until the child edits or Runs again.
+  // Stage mock v2 and Relief 27 Oct 12:42: after a Check, until the child edits or Runs again, the ribbon says Not yet and
+  // Not yet's Try again holds, so one button is ever the filled one.
   const [lastCheck, setLastCheck] = useState(false);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
   const [problem, setProblem] = useState('');
@@ -216,7 +217,13 @@ export function CodeTask(props: CodeTaskProps) {
   const [railShut, setRailShut] = useState(false);
   // A Hint tab opened is a hint for the player's friend (Student v2 P2: encouraging).
   const onHintOpen = useRef(props.onHintOpen); onHintOpen.current = props.onHintOpen;
-  useEffect(() => { if (railTab === 'hint1' || railTab === 'hint2') onHintOpen.current?.(); }, [railTab]);
+  // The hints seen this step, so Not yet's hint button offers one the child has not read (Relief 27 Oct 12:42).
+  const [hintsSeen, setHintsSeen] = useState<readonly RailKey[]>([]);
+  useEffect(() => {
+    if (railTab !== 'hint1' && railTab !== 'hint2') return;
+    onHintOpen.current?.();
+    setHintsSeen(seen => seen.includes(railTab) ? seen : [...seen, railTab]);
+  }, [railTab]);
   const railId = `${id}-rail`;
   // F1 review: crossing 1024 moves the tabs between the rail and the task (a remount); the open tab lives here, and a
   // focus inside the tabs comes back on the open tab after the move.
@@ -446,6 +453,8 @@ export function CodeTask(props: CodeTaskProps) {
   // carries the new value into its box (she drops in, remounted each step) and stays by it, a mark that is not colour.
   const before = steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;
   const names = now ? Object.entries(now.vars) : [];
+  // One Wun: a line that fills two boxes (a, b = b, a) has her drop into the first; both still mark as changed (Relief 12:42).
+  const carried = before ? names.find(([name, value]) => before[name] !== value)?.[0] : undefined;
   // The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: the sentence
   // is spoken from a status that stays on the page; one inserted already holding its text is often not read. H1 review: it is
   // about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. R2.1 (Relief 03:59 P2 4):
@@ -472,7 +481,7 @@ export function CodeTask(props: CodeTaskProps) {
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
         <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}
-          {!blocks && before && before[name] !== value && <span key={runner.at} className="py-box-carry" aria-hidden="true"><RevisedFriendArt friend="wun"/></span>}</span><span key={value} className="py-box-value">
+          {!blocks && name === carried && <span key={runner.at} className="py-box-carry" aria-hidden="true"><RevisedFriendArt friend="wun"/></span>}</span><span key={value} className="py-box-value">
           {blocks && before && NUMBER.test(before[name] ?? '') && NUMBER.test(value) ? <CountUp from={Number(before[name])} to={value}/> : shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
       {blocks && evLine}
@@ -547,9 +556,8 @@ export function CodeTask(props: CodeTaskProps) {
   // Card 6 M3b: a Python Not yet ends like every other step, Try again (back into the editor, the caret where it was; the
   // verdict keeps focus first so it is heard) and the next free hint. Block lessons keep their fixed one-screen row.
   const hintKeys = railTools.map(tool => tool.key).filter((key): key is 'hint1' | 'hint2' => key === 'hint1' || key === 'hint2');
-  const openHint = hintKeys.findIndex(key => key === railOpen);
-  const nextHint = hintKeys[openHint + 1];
-  const notYet = !blocks && !passed && !!verdict && !verdict.correct && <>
+  const nextHint = hintKeys.find(key => key !== railOpen && !hintsSeen.includes(key));
+  const notYet = !blocks && !passed && lastCheck && !!verdict && !verdict.correct && <>
     <button type="button" className="trace-btn primary" onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
     {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
   </>;

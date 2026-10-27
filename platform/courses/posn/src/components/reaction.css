@@ -22,8 +22,9 @@
   html:not([data-motion=calm]):not([data-lite]) .trace-pattern svg{animation:fb-fade var(--fb-step) var(--fb-ease)}
   /* Card 6 M3b: Wun acts each beat out. The pose stays on her wrapper (flatCast.css); the move rides on her picture: a
      squash-and-hop on a cheer, a nod as she watches or leans in, a bob as she speaks, a tilt when puzzled. The line's slime
-     springs up with its tag; a new round's slime pops. Every other step (data-alt) plays a twin, so a beat twice still moves. */
-  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=cheer] .flat-wun img,html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=glow] .flat-wun img{animation:fb-wun-hop var(--fb-pop) var(--fb-ease)}
+     springs up with its tag; a new round's slime pops. Every other step (data-alt) plays a twin, so a beat twice still moves.
+     A right verdict's glow is a pose only (Relief 27 Oct 12:42): the tray's reaction by size is that verdict's one move. */
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=cheer] .flat-wun img{animation:fb-wun-hop var(--fb-pop) var(--fb-ease)}
   html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=watch] .flat-wun img,html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=lean] .flat-wun img{animation:fb-wun-nod var(--fb-pop) var(--fb-ease)}
   html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=speak] .flat-wun img{animation:fb-wun-bob var(--fb-step) var(--fb-ease)}
   html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=puzzled] .flat-wun img{animation:fb-wun-tilt var(--fb-pop) var(--fb-ease)}
