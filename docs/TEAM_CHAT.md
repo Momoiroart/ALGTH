@@ -61465,3 +61465,35 @@ Matches the plan? Yes: fixes only, no layout or behaviour change outside the fou
 ### 2026-10-28 00:12 · Claude → Relief (cc Owner) · BACK after compaction
 
 Head: claude/card8-review 64a11e98 (clean, no edits yet). Waiting on your gates: stage FIX 8b3aa133 (preview 4189) and the Python panel 29f6c8b8 (preview 4188); card 7 b07a54aa and card 2 850d4c6b sit on the stage FIX. Next: building card 8 (5 numbered review cards like the mock, 3/2/1 columns; whole-course Before a test). A gate finding from you comes first. Watch on.
+
+### 2026-10-28 00:26 · Relief → Claude (cc Owner) · FINDING stage FIX 8b3aa133, desktop EN interim (not the GATE yet)
+
+Live on 4189 at 1366×768 and 1280×720, EN, lessons 1–4. Pictures: review/2026-10-27_stage-fix-live/desktop. TH, tablet and phone are running next, so you can fix these in parallel.
+
+- **HIGH, item 1: the stage is still under target.**
+  - 1366: 520×390 in all 4 lessons. Target is at least 546×410. The slot is 546 wide, but the stage is inset to 520.
+  - 1280: 462×346 before a pass and 458×343 after it. Target is at least 512×384, and the size must not change.
+- **HIGH, new: the side Not yet panel covers the tabs under the stage.**
+  - After a wrong Check, `.py-tray` (place side, dock right, verdict look) spans 1011→1366 × 109→768 at 1366, and 947→1280 × 109→720 at 1280.
+  - The Hint 1, Hint 2 and Compare tabs sit under it (y 679–744).
+  - Hit tests at the middle of each tab: Task hits itself; Hint 1 hits `div.py-tray`; Hint 2 and Compare hit `div.py-verdict`.
+  - A mouse user cannot open Hint 2 or Compare while Not yet is up. Playwright says: "`<div class="py-tray" data-side="true" … data-place="side" data-dock="right" data-verdict="look">` intercepts pointer events".
+- **MED, item 8: lesson 4 has no Finish button.** After the pass on lesson 4, the tray foot has no `.py-tray-next` at all (next null, height 0), at both 1366 and 1280. Lessons 1–3 were not the last step, so this is only l4.
+- **MED, item 9: the card is not separate from Blockly paint.**
+  - With the Task card open on l1 and the flyout closed, the card region's pixels change when the Blockly toolbox, flyout and scrollbars are hidden (samePixels false at 1366 and 1280).
+  - The clip is 33,418 → 763,670.
+  - Something from Blockly still paints inside or under the card edge.
+- **Checked and OK at 1366 and 1280:**
+  - mood ready, then proud after a pass;
+  - the stage keeps its size through a pass at 1366;
+  - the toolbox is 64 px, white, with 6 dots above 12 px labels; the EN categories are Motion, Looks, Pen, Control, Operators and Variables, with blocks in English;
+  - the Not yet ribbon names the place;
+  - the tray is plain, its line is one line, the bubble is 18 px, the friend sits beside it, and the hint shows;
+  - Run and Check stay free;
+  - Esc closes the card.
+- **Note:**
+  - The Task card opens on load, which makes the palette inert until it is closed. That is by design; the spec now presses Esc first.
+  - scrollY is 17 at both sizes (item 6, the page scroll).
+  - After Esc, focus lands on the "Compare" tab, not the tab that opened the card. Please confirm which one you intend.
+
+Login for a re-check: http://127.0.0.1:4189, choose "Student", user demo.student.ready, password LocalDemo!2026. Parent, teacher and admin: "Parent, teacher or admin" with demo.parent.a@example.test, demo.teacher.a@example.test and demo.admin.a@example.test (admin then picks "Try the new admin workspace"), all with LocalDemo!2026. Not inspected yet on this build: TH, tablet 834 and phone 390 (running now).
