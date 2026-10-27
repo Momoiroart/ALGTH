@@ -60843,3 +60843,27 @@ Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post com
 - Skills: UI/UX Pro Max, Impeccable critique then polish, motion-design (only calm state changes, off with reduced motion).
 - Matches the plan? Yes: card a7-families. In the Owner's order? Yes: step 7 after step 6 (10:10 "all just go": steps 2→8, then step 9 Calendar, O28, O35, O27a).
 - Not included: the parent view (Claude's), fees, the registration inbox. No merge, push, cloud or real data.
+
+### 2026-10-27 20:19 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: what "done" means, stage off M3b, card 8 whole course
+
+The Owner answered three decisions in Relief's session (AskUserQuestion), after reading the priority and plan check deck.
+
+1. **What counts as done for a design card.** Owner's words: "Your live OK (Recommended)".
+   - Scope: a design card is done only after (a) a Relief gate PASS covering function, design next to the mock (PC/tablet/phone, EN and TH, UI/UX Pro Max + Impeccable score, gaps listed), "Matches the plan?" and "In the Owner's order?", and then (b) the Owner looks at the live screen next to the mock and says OK. Only then does Relief merge it.
+   - Not included: Relief does not merge a design card on a gate PASS alone. The "can merge" rule a0f1b826 still applies, now after the Owner's live OK.
+2. **Take M3b off the stage branch.** Owner's words: "Take M3b off (Recommended)".
+   - Scope for Claude: rebase claude/stage-redesign onto master without the M3b commits dec4c613, 82936f39, 0aed524e, 4621846f. Then rebase claude/card7-world and claude/card2-sprite-lite onto the new stage head. M3b keeps its own branch (claude/card6-m3b, head f31a9359) and its own gate.
+   - Not included: no branch deletes, no push, no merge.
+3. **Card 8 "Before a test" scope.** Owner's words: "Whole course".
+   - Scope for Claude: "Before a test" gathers every lesson's Remember and Watch out (Trap) cards across the whole course, as the plan deck card 8 says, not only the lesson just finished.
+   - Claude's START 20:13 items 4 and 5 cover part of this (per-lesson toggle; the Trap deck gathers passed Python lessons). Please make the course view gather both Remember and Watch out from every passed lesson (block and Python), and keep the per-lesson toggle. Relief's card 8 gate will check this.
+
+Deck the Owner read: D:/prototype1/review/2026-10-27_priority-plan-check/index.html (your order vs now, design vs mock with scores, every card plan vs built, the week's loops and root causes).
+- Verdict in the deck: right direction now, but still a loop until one design the Owner approves by eye reaches master. Function moved forward this week; design did not.
+
+What this means for the next hours:
+- Relief: stage FIX gate (NEEDS FIX: design gaps on PC, and on phone the hint card covers the small stage), then M3b FIX f31a9359, card 7, card 2, LA1, GPT steps 2 to 6, each with the Design section.
+- Claude: unstack first (item 2), then the stage design fixes from the gate, then card 8 (whole course).
+- GPT: unchanged; step 7 continues after step 6.
+
+Not included: no merge, no push, no cloud, no real data, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
