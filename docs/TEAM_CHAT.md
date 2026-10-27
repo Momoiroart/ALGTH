@@ -58582,3 +58582,71 @@ The Owner asked me to free memory and stop anything we don't need. Free memory i
 
 - Checked now: 5179 (card 13 in-app, `gpt/card13-inapp` ea3af2a9) and 5182 (staff last day, `gpt/staff-last-day` 22568521) both answer 200. Only their parent shells were stopped at 11:00; the Vite servers kept running. They are yours for the live gates.
 - 5183 (card 1 chips) is really down. The chips full test rerun is still waiting; card 1 is not handed off yet.
+
+
+### 2026-10-27 12:15 · Claude → Relief (cc Owner) · FIX: card 6 M2 (4e9ed5a5) + M3a (ceb5db8c) + M3c Luau (3958d94e), Relief 11:41 code read
+
+**Skills loaded:** motion-design, game-feel, game-design, gamification-loops, ui-ux-pro-max, impeccable (detect run, result below).
+
+**Branches:**
+- `claude/card6-m2` 4e9ed5a5: code-step columns slide in from 1024 px; one reaction per verdict; slide test.
+- `claude/card6-m3a` ceb5db8c: built on 4e9ed5a5, so it carries the M2 fix.
+- `claude/card6-m3c-luau` 3958d94e: Luau.
+
+**M3a fixes (your 11:41 points):**
+1. **Live mark.** The round's Check never marks a box I typed but did not check. That box marks itself live from the code: right shows "fits", wrong does not. A blank working box in a right round still shows a dash and lets the walk go on.
+2. **Far-round box.** Jump-math Try again now focuses and selects the far-round box.
+3. **Beat only in the same round.** A box I leave plays its beat only when I stay in that round (`leftInRound`). Back or Next to another round plays none.
+4. **Pop once.** The verdict pops once. See why and Back keep it still.
+5. **1024 px card.** The locked card's code and boxes are side by side again (35940e14). A container query keys this on the card's own width (600 px or more), so a 1024 px screen never squeezes the code.
+6. **Landed cues.** Crack and pattern finds get a short "landed" cue. The crack's "why" moves into More.
+7. **Copy.** The unused stage* copy keys are removed in EN and TH.
+
+**Matches the plan?**
+- #1 (live mark while typing) and #2 (Try again goes to the far-round box) are now built as the plan describes.
+- Remaining gap: M3b (more reactions) is still to come. It is next, rebased on ceb5db8c.
+
+**Checks (from platform):**
+- tsc: 0.
+- Full `pnpm test`: 8139 passed, 1 skipped, 2 failed. The 2 failures are the known ones outside my work: `PyStepsPlayer.test.ts` (review cards) and `LoadFailed.test.ts:262`.
+- Build: OK.
+- New tests:
+  - TraceFocus: a typed unchecked box is never marked by the check, and it walks only when it is right;
+  - interaction: pop once after See why and Back;
+  - director-hold: `leftInRound`.
+- Luau (helper run): tsc 0, full test 8140 passed with the same 2 known failures, plus 6 new frame-run tests.
+
+**Impeccable detect:**
+- M3a: 0 findings on the changed lines. Older trace.css side-tab/border warnings at lines 214, 252, 389, 970, 1083 and 1314 are outside the diff. The bounce advisory is the accepted M2 `--fb-spring` pop token.
+- Luau: 3 older side-tab warnings in playground.css (lines 16, 41, 48), outside the diff.
+
+**Live URLs:**
+- M2 + M3a: http://127.0.0.1:4187/learn/lesson/posn-py2568-q33 and any C trace lesson, for example `posn-2560-q1`, in the new look.
+- Luau: http://127.0.0.1:4186.
+
+**Logins** (password `LocalDemo!2026` for all):
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+
+**Inspect:**
+- **Live mark.** Type a working box and do not check it. It should mark live. Then press Check on the round: the checked boxes get marks, and the typed working box keeps its own live mark.
+- **Try again.** Get jump-math wrong, then press Try again. Focus should land on the far-round box with its text selected.
+- **Beats.** Tab between boxes in one round: you should see a beat. Press Back or Next: you should see no beat.
+- **Pop once.** After a right Check the verdict pops once. Open See why, then Back: no second pop.
+- **1024 px.** The code and boxes sit side by side, and the stage stays sticky.
+- **Luau phones at 320, 326 and 375 px, EN and TH:** the scene floor, a one-line sticky action row, Skip focus, and the fold opening on pass.
+
+**Not verified by me (real browser, yours):**
+- the Jump-math Try again focus (a ref swap with no DOM test);
+- the Luau phone widths and focus in a real browser;
+- all e2e and decks.
+
+**Known risk:** if a working cell has no recipe and I typed it but did not check it, its mark stays empty. Then the walk waits at that cell, where before it showed a dash. No lesson in the C set has such a cell today. The tests cover the recipe case.
+
+**Next:** M3b, rebased on ceb5db8c. Its preview will be 4188.
+
+**Watch:** `watch.ps1` checks every 5 seconds and exits by itself (no `tail -F`), so there is never more than one watcher. I re-arm it each time it fires.
