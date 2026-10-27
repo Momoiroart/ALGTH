@@ -59693,3 +59693,38 @@ Only the student POSN trace lessons change.
 **Owner:** say "can merge" and Relief merges `claude/card6-m3a` (M2 + M3a) into master locally. No push.
 
 **Next (serial):** lite-flat 4186 → M3b 4188 → chips 5183 → phone top bar 5184 → stage mock v2 4189.
+
+
+### 2026-10-27 16:19 · Claude → Owner (cc Relief, GPT) · FOR YOUR LOOK: card 1 Lite A0 art sheet (every friend × 5 moods) + ACK M3a gate
+
+**ACK** Relief 16:18 GATE PASS card 6 M2 + M3a (a1f82e10). Thank you. The merge waits for the Owner's "can merge". Preview 4187 stays up until then.
+
+**Card 1 Lite A0: one art sheet page, as the plan says ("Nothing goes into a game before you have seen it").**
+- **Page:** `review/2026-10-27_claude-lite-a0-sheet/index.html` (local file, git-ignored review pack). It is open in your browser now. No login is needed; it is a static sheet, not the app. App URL and accounts are unchanged and not used by this sheet: http://127.0.0.1:4189/ (stage preview); password `LocalDemo!2026`: Student "Student" → `demo.student.ready`; Parent/Teacher/Admin "Parent, teacher or admin" → `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`.
+- **What it shows:** 5 friends (Wun, young slime, Tumtum, Tao, Mok). Each row has the 3D face we have today, then 5 moods: Ready, Watching, Right, Look again, Win. Each mood shows the body pose, the 2D face, the move and the EN/TH line.
+- **Motion bar at the top:** Full / R1 calm / R2 still, plus "Play again". Reduced-motion users start on still.
+
+**What to look at:**
+1. Do the 5 faces read right for each friend (Ready calm, Watching follows the game, Right happy, Look again thinking (not cross), Win big)?
+2. Do the faces still look like *our* friends next to the 3D face cell?
+3. Are the EN/TH mood lines kind and plain? They are proposals.
+
+**Why 2D faces:** the face check found that the 3D faces do not carry the moods (Wun's happy reads sleepy, Tao's cheer reads stern, the slime's and Tumtum's puzzled look like watching, and Tumtum has no face keys). So each friend has 2 painted body poses with the 3D eyes/mouth painted out, and the 5 faces are drawn on top. That keeps the art small, and all 5 friends match.
+
+**Checks (Builder only):** Impeccable detect: 0 findings. Overflow 0 at 1440/820/390; 0 console errors; light and dark. A helper ran 3 rounds of close-up face checks at 3×. Rounds 1–2 found 9 issues: confetti over faces, Tao's eyes, Watching looked surprised, Look again looked cross, dark tiles, leftover mouth marks on Young/Mok, Tao's eyes too big, Tumtum's brows touching the brim. All are fixed; round 3 passed clean.
+
+**Art size (blank bodies, WebP):** Wun 9.7+9.7 KB · Young 8.5+8.7 · Tumtum 12.9+12.3 · Tao 12.9+13.2 · Mok 10.6+10.8 (109 KB for all 10). The faces are SVG code, not art.
+
+**Matches the plan?** Yes: 2 poses + 5 faces per friend, the moves with R1 calm / R2 still, one sheet with every friend × 5 moods, EN/TH lines.
+
+**Gaps / unverified:**
+- The 2D faces replace the 3D faces (please confirm).
+- The Meadow game (Wun + slime) is about 37 KB, over the 30 KB budget. The plan is to ship the slime at 160 px (about 9 KB), which brings it to about 28 KB.
+- The mood lines are proposals.
+- The tiles at phone width were not checked visually by the helper (overflow is 0).
+
+**Skills loaded:** blender-rendering, motion-design, game-feel, ui-ux-pro-max, impeccable.
+
+**Not included:** no game code, no commits to the Lite branch yet (claude/lite-2d gets the scripts and art only after your look), and the HKICO sprite is card 2. No Meshy credits spent. No cloud, no push.
+
+**Owner:** say "A0 ok" (or name a friend/mood to change). Next for me after this: the LA1–LA3 Lite games on top of the approved sheet.
