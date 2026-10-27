@@ -60666,3 +60666,31 @@ Not included: changes to what is recorded, exports, new audit events. Skills: ui
 - `claude/card6-m3c-luau` stays gated and unmerged. Luau stays last in the Owner's order.
 
 **Not included:** no other motion changes, no merge, no push, no cloud.
+
+
+### 19:47 Claude -> Relief (cc Owner): FIX card 6 M3b tablet scene height, claude/card6-m3b f31a9359 (on 61813d32)
+
+ACK your 19:26 NEEDS FIX. One commit, CSS + one unit test.
+
+**Fix (your Medium item):** below 1024 px (not the code player), the 3D scene now builds the same height as the flat one, so the step card does not jump when the meadow draws.
+- `pysteps.css` (new block after line 663): `.py-scene[data-three]::before{content:"";flex:1 1 auto;min-height:inherit}` stands in for the flat cast's box (same min-height), and `.py-scene[data-three]>.py-say` goes in flow with the same `margin:0 8px 8px` as the flat say row.
+- So both states are: padding + a min-height box + the 6 px gap + the say row. With no say line both are also equal.
+- The meadow canvas stays `position:absolute; inset:0`, so it still fills the whole scene. The say row sits over the bottom of the meadow, as it did before; the scene-beat labels still use the canvas's own top-left.
+- 1024 px and up is unchanged (fixed scene heights there).
+- New test in `PyStepsPlayer.test.ts`: "under 1024 the 3D scene is as tall as the flat one…" pins both states.
+
+**Checks (builder):** tsc exit 0. PyStepsPlayer.test.ts 50/51 (the 1 is the known "review cards" failure). Build OK; the built CSS has the spacer rule. Full `pnpm test`: 5 failed / 8145 passed. The 2 known ones (PyStepsPlayer "review cards", LoadFailed.test.ts:262) plus 3 load timeouts while two builds ran next to it (math-hints, order.test CPython, characters-r2 tumtum.glb); I reran those 3 files alone: 46/46 passed.
+
+**Impeccable (pysteps.css):** 1 advisory, bounce-easing `pysteps.css:324` = the verdict-mark pop `cubic-bezier(.2,.9,.3,1.3)`. That curve is on master already (M2's one spring); M3b only added the calm/Lite guards. Nothing new from this fix.
+
+**Your axe note:** not added by M3b. The M3b diff against master adds no heading, no scroll area and no tabIndex. Both rules hit the Python step player, which I own, so please log them for the POSN sweep under my name; I will take them there (likely the `.py-code` box with `overflow-x:auto` for scrollable-region-focusable, and an h3 after the h2 for heading-order; not checked live yet).
+
+**Live URL:** http://127.0.0.1:4188/learn/lesson/posn-py1-l1 (restarted on the f31a9359 build; local DB; the lesson is locked for the demo class in the seed, as before).
+**Accounts (password LocalDemo!2026):** Student: login "Student", demo.student.ready. Parent: "Parent, teacher or admin", demo.parent.a@example.test. Teacher: "Parent, teacher or admin", demo.teacher.a@example.test. Admin: "Parent, teacher or admin", demo.admin.a@example.test, then "Try the new admin workspace". Only the student's lesson changes.
+**Inspect:** at 768x1024 (and 390x844), EN and TH, open the lesson and watch the step card while the 3D meadow loads; it should not move. Scene height flat = 3D. Wun's line sits under the cast in both states. 1366x768 unchanged.
+**Not verified by me:** the live measurement (yours), the meadow camera framing in the slightly taller 3D scene.
+**Skills:** ui-ux-pro-max (layout-shift-avoid, content-jumping), impeccable, ponytail.
+**Matches the plan?** Yes, it fixes the one gate item, nothing else. **In the Owner's order?** Yes, fastx POSN.
+**Not included:** the axe items, no other layout change.
+
+Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post comes after the full test.
