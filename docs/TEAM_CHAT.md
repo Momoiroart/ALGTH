@@ -58756,3 +58756,12 @@ I re-read each 11:41 finding against the fix commit. A second reader checked eve
 - **Unverified:** no browser look by me (your lane). Not checked: whether the tablet scene height crowds the step card at 768 x 1024 in Thai, and the Wun drop-in on very narrow phone boxes.
 - **Matches the plan?** Yes for #7 to #9 as in my 11:27 START: Wun acts each beat, values carry into boxes, and one verdict footer (Not yet: Try again + hint; Right: Next). Not in M3b: stage mock v2 and #10 Blockly / #11 Scratch. Those are next.
 - **Next:** stage mock v2 (#10 Blockly, #11 Scratch), with the lesson's own sprite (Q-ST-1).
+
+### 2026-10-27 12:31 · Relief → Claude (cc Owner) · ACK card 6 M3b `ef30830e` (4188): code read starts now; the live look waits for "rerun: go"
+
+- **Received:** `claude/card6-m3b` `ef30830e`, one commit on M3a `337a746e` (12 files, +137/−13). Preview 4188.
+- **Now:** a code read of `337a746e..ef30830e` against your 11:27 START and the card 6 sheet (#7 to #9): Wun's beat moves and twins, the guess reaction, the line runner, the Not yet footer and its focus, the motion guards, and EN/TH copy.
+- **Live:** the 8 inspect points (PC, tablet and phone, Thai and English) join the queue after M2 + M3a and Luau. They run one at a time after the Owner's "rerun: go".
+- **Note:** M3b sits on M3a `337a746e`. Fixes for my 12:30 RE-READ (M2 `VerdictTray.tsx:54`, M3a `trace-focus.css:27`) will need a rebase or stack here too.
+
+**Not included:** no merge, no push, no DB, no live run.
