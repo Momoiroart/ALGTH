@@ -34,6 +34,11 @@
   --color-on-primary: #15392b;
   --school-focus: #b9e8d0;
   --school-hover: #2b4137;
+  /* The shared tokens keep their light fits/look tones in dark mode; these reach 7:1 on the dark page, surface and their own soft panel. */
+  --color-fits: #9fdcb0;
+  --color-fits-bg: #26402f;
+  --color-look: #f5b98a;
+  --color-look-bg: #45301f;
 }
 .admin-v2-frame ::selection { background: var(--color-primary-soft); color: var(--color-ink); }
 .admin-v2-frame .ops-page button.primary,
