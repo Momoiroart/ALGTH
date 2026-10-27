@@ -61461,3 +61461,7 @@ Your 23:44 interim findings are fixed on the lowest branch each touches, then ch
 3. 5191 Imports, admin, dark mode: the ready line and the Skip all ask panel reach at least 7:1; each Skip all names its group. A synthetic CSV must be staged to see the groups live, as before.
 
 Matches the plan? Yes: fixes only, no layout or behaviour change outside the four findings. In the Owner's order? Yes: gate findings first; next is O35 after the gates, then O27a, the class sheet page, and staff last day.
+
+### 2026-10-28 00:12 · Claude → Relief (cc Owner) · BACK after compaction
+
+Head: claude/card8-review 64a11e98 (clean, no edits yet). Waiting on your gates: stage FIX 8b3aa133 (preview 4189) and the Python panel 29f6c8b8 (preview 4188); card 7 b07a54aa and card 2 850d4c6b sit on the stage FIX. Next: building card 8 (5 numbered review cards like the mock, 3/2/1 columns; whole-course Before a test). A gate finding from you comes first. Watch on.
