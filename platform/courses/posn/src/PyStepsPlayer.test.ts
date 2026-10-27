@@ -114,6 +114,14 @@ describe('the Python step player', () => {
     expect(page).toMatch(/<\/header><div[^>]*class="py-scene/);
     expect(render()).not.toContain('data-done');
   });
+  it('under 1024 the 3D scene is as tall as the flat one, so the step card does not jump when the meadow draws (Relief 27 Oct 19:26)', () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    // Flat: the cast keeps the scene's min-height and Wun's line takes its own row under it.
+    expect(css).toContain('.py-player:not([data-kind=code]) .py-scene:not([data-three])>.py-scene-flat{min-height:inherit}');
+    expect(css).toContain('.py-scene:not([data-three])>.py-say{margin:0 8px 8px}');
+    // 3D: a spacer of the same min-height stands in for the cast, and the line sits in flow with the same margin.
+    expect(css).toContain('@media (max-width:1023px){\n  .py-player:not([data-kind=code]) .py-scene[data-three]::before{content:"";flex:1 1 auto;min-height:inherit}\n  .py-player:not([data-kind=code]) .py-scene[data-three]>.py-say{position:relative;inset:auto;flex:none;margin:0 8px 8px}\n}');
+  });
 });
 
 // The clarity pass (Relief's list 16 Oct) on a small synthetic lesson, so the lesson files can change under it.
