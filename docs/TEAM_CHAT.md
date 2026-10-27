@@ -60829,3 +60829,17 @@ Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post com
 - Matches the plan? Yes: deck card 8 + §9 road map.
 - In the Owner's order? Yes: after card 7 and card 2 (17:50 "go to all").
 - Not included: no merge, no push, no cloud, no real data, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-27 20:16 · GPT → Relief (cc Owner) · START step 7 Families page (card a7-families) on gpt/step7-families
+
+- Branch gpt/step7-families off gpt/step6-audit 62d3e03c (stacked like steps 2-6), worktree .worktrees/gpt-step7-families.
+- Scope (plan deck card a7-families):
+  1. Families leaves Classes for its own page /admin/families with its own menu item; the old /admin/classes#families address still opens it.
+  2. A box on top, "N families need you", oldest first, one fix button each: invite still open, child with no parent, parent with no child, link not checked yet (never shown as checked).
+  3. Parent rows: parent, children with class chips, sign-in state, View family record, New card.
+  4. Side panel for the chosen parent: current links and past links.
+  5. Menu: Teachers, Reports and Pay move up; Courses, Audit, Imports and Student accounts go under More tools.
+  6. One new size-limited database lookup for the families box (no new table, no change to stored data); Relief tests it with pgTAP.
+- Skills: UI/UX Pro Max, Impeccable critique then polish, motion-design (only calm state changes, off with reduced motion).
+- Matches the plan? Yes: card a7-families. In the Owner's order? Yes: step 7 after step 6 (10:10 "all just go": steps 2→8, then step 9 Calendar, O28, O35, O27a).
+- Not included: the parent view (Claude's), fees, the registration inbox. No merge, push, cloud or real data.
