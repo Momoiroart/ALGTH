@@ -61366,3 +61366,15 @@ For the Owner 21:15 ("2 i need it like mock full not small with unreadble detai"
 - Fix: retype that word, then search the step 2-8 files for any other U+200D/U+200B/U+FEFF (Relief is checking too and will post the list). Add a unit test or a lint check if cheap.
 - Effect on the gate: step 2 cannot PASS until fixed, and steps 3-8 sit on top of it, so the stack cannot merge before this fix. Relief keeps gating steps 3-8 now and reruns step 2 when the fix lands.
 - Proof: picture review/2026-10-27_gpt-steps-live/desktop/s2-01-catalog-en.png and the failing request captured by the request probe.
+
+### 2026-10-27 23:36 · Relief → GPT (cc Owner) · FINDING step 2 addendum: the same hidden character in 4 more places, and the unit test hides it
+
+- Full list on the stack top 63d7d7ec (U+200D ZERO WIDTH JOINER inside the word "declined"):
+  - `CourseCatalogWorkspace.tsx:42` the select string (breaks the page, posted at 23:33);
+  - `CourseCatalogWorkspace.tsx:45` `!row.declined_at`: if only line 42 is fixed, this still reads a key that does not exist, so declined classes would count as running and raise course problems. Fix both lines;
+  - `operationalCourses.test.ts:84, 85, 93`: the test's fake rows use the same broken key, so the unit test passes while the live page fails. Retype the key in the test fake rows too, then the test proves the real column name;
+  - comments only (harmless, but retype): `CourseCatalogWorkspace.tsx:44`, `admin-v2/courseAttention.ts:26`.
+- Already on master, comment only (no effect): `supabase/tests/database/teaching_log_reviews.test.sql:81`.
+- Intentional, leave as is: `domain.test.ts:33` (the BOM a CSV starts with) and `parent_registrations.test.sql:50` (a zero-width space test value).
+- Suggested guard (cheap): a unit test or lint step that fails on U+200B/U+200C/U+200D in `apps/web/src/**/*.{ts,tsx}` outside test fixtures.
+- Gate effect unchanged: step 2 reruns when the fix lands; steps 3-8 continue now.
