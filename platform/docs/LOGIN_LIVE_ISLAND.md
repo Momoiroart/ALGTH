@@ -25,7 +25,7 @@ and its authentication behavior are unchanged.
 - Loading/local island failure: show the current stop's still immediately;
   local failure offers the existing Retry island action in the form panel.
 - Lite, reduced motion or global renderer failure: current-stop still artwork;
-  no live scene requirement. Adult entry keeps its existing static art.
+  no live scene requirement. Adult entry (26 Oct, Owner finding) uses the same live island: it visits one random friend's stop, and Back returns the learner to their stop; Lite and reduced motion keep the static plate.
 - Scene disposal, hidden-page scheduling, quality/triangle limits, cel lighting,
   model files and CSP remain unchanged. No new data: model fetches or assets.
 
@@ -60,9 +60,9 @@ Local synthetic roles for that candidate, all passwords `LocalDemo!2026`:
 | Role | Login choice | Username/email | Inspect |
 | --- | --- | --- | --- |
 | Student | Sign in now | demo.student.ready | Each of six stops → Sign in → Back; live island, same friend, focus/form, retry and pause |
-| Parent | Parent or teacher? | demo.parent.a@example.test | Existing adult static form and family landing |
-| Teacher | Parent or teacher? | demo.teacher.a@example.test | Existing adult static form and studio landing |
-| Admin | Parent or teacher? | demo.admin.a@example.test | Existing adult static form and admin landing |
+| Parent | Parent or teacher? | demo.parent.a@example.test | Adult form beside a live friend island; family landing |
+| Teacher | Parent or teacher? | demo.teacher.a@example.test | Adult form beside a live friend island; studio landing |
+| Admin | Parent or teacher? | demo.admin.a@example.test | Adult form beside a live friend island; admin landing |
 
 All role sign-ins on this candidate are unverified by GPT. Relief checks Thai
 and English PC/tablet/phone at each stop, form/keyboard scrolling, reduced

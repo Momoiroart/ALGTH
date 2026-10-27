@@ -138,10 +138,50 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     await press('PageUp'); expect(shell().attributes['data-station']).toBe('0');
     await press('End'); expect(shell().attributes['data-panel']).toBe('login');
   });
-  it('adult mode removes the canvas mount and opens the same form', async () => {
-    const returnToStudent = vi.fn(); await show('adult', vi.fn(), returnToStudent); expect(find(container, n => n.attributes.class === 'journey-canvas')).toBeNull();
-    expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
+  it('adult mode opens the same form beside one friend island, live, and returns the learner to their stop', async () => {
+    vi.spyOn(Math, 'random').mockReturnValue(.6);
+    const returnToStudent = vi.fn(); await show('adult', vi.fn(), returnToStudent);
+    const shell = () => find(container, n => n.attributes.class === 'boat-journey')!;
+    expect(find(container, n => n.attributes.class === 'journey-canvas')).not.toBeNull();
+    expect(shell().attributes['data-panel']).toBe('login'); expect(shell().attributes['data-live-login']).toBe('');
+    expect(shell().attributes['data-station']).toBe('3');
+    expect(find(container, n => n.attributes.class === 'journey-login-place')!.textContent).toBe(`${journeyEn.signInVisit}${journeyEn.friends[3]}${journeyEn.stations[3]}`);
+    expect(find(container, n => n.attributes.class === 'journey-signin-island')).toBeNull();
     await click(button(journeyEn.back)); expect(returnToStudent).toHaveBeenCalledOnce();
+    await show('student'); expect(shell().attributes['data-station']).toBe('0');
+  });
+  it('Relief M-1: the in-form Student switch, a second adult visit and Back all return the learner to their own stop', async () => {
+    const frames: (() => void)[] = []; let callbacks!: SceneCallbacks;
+    Object.assign(window, {requestAnimationFrame: (fn: () => void) => frames.push(fn), cancelAnimationFrame: vi.fn()});
+    sceneMount.mockClear(); sceneMount.mockImplementation((_host, _rail, cb) => { callbacks = cb; return {wake: vi.fn(), dispose: vi.fn(), retryStop: vi.fn()}; });
+    vi.spyOn(Math, 'random').mockReturnValue(.6);
+    await show(); await act(async () => { frames.shift()!(); frames.shift()!(); });
+    await act(async () => callbacks.station(2));
+    const shell = () => find(container, n => n.attributes.class === 'boat-journey')!;
+    await show('adult'); expect(shell().attributes['data-station']).toBe('3');
+    await show('student'); expect(shell().attributes['data-station']).toBe('2'); expect(shell().attributes['data-panel']).toBe('login');
+    await show('adult'); expect(shell().attributes['data-station']).toBe('3');
+    await click(button(journeyEn.back)); await show('student'); expect(shell().attributes['data-station']).toBe('2');
+  });
+  it('Relief minor 1: a deep link that opens the adult form with the sign-in notice keeps the rail on the friend', async () => {
+    const frames: (() => void)[] = [];
+    Object.assign(window, {requestAnimationFrame: (fn: () => void) => frames.push(fn), cancelAnimationFrame: vi.fn()});
+    sceneMount.mockClear(); sceneMount.mockImplementation(() => ({wake: vi.fn(), dispose: vi.fn(), retryStop: vi.fn()}));
+    vi.spyOn(Math, 'random').mockReturnValue(.6);
+    await act(async () => root.render(createElement(BoatJourney, { kind: 'adult', showSignIn: true, locale: 'en', onAdult: vi.fn(), onStudent: vi.fn(), children: createElement('input', { id: 'login-identifier' }) })));
+    await act(async () => { frames.shift()!(); frames.shift()!(); });
+    expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('3');
+    expect(sceneMount.mock.calls[0][1].destination).toBe(3);
+  });
+  it('adult mode keeps the still plate under reduced motion and Lite', async () => {
+    for (const pref of ['reducedMotion', 'lite'] as const) {
+      Object.assign(device, { lite: false, reducedMotion: false, [pref]: true });
+      vi.spyOn(Math, 'random').mockReturnValue(0); await show('adult');
+      const shell = find(container, n => n.attributes.class === 'boat-journey')!;
+      expect(shell.attributes['data-live-login']).toBeUndefined(); expect(shell.attributes['data-station']).toBe('0');
+      expect(find(container, n => n.attributes.class === 'journey-signin-island')!.attributes['data-friend']).toBe('1');
+      await act(async () => root.unmount()); root = createRoot(container as unknown as HTMLElement);
+    }
   });
   it('captures swipes on the Board and caption, never behind a sheet or on controls', async () => {
     device.lite = true; await show();
