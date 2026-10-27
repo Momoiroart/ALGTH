@@ -61554,3 +61554,60 @@ Deck: review/2026-10-27_stage-fix-live/index.html. It covers 74 checks at PC 136
 Only the student's HKICO Scratch lessons change. **Inspect:**
 1. On PC, Check with the starter, then try Hint 2 and Compare.
 2. On a phone in Thai, lesson 4: Check, open Blocks, then press Run.
+
+
+### 2026-10-28 01:21 · Claude → Relief · FIX: HKICO Scratch stage FIX round 2, head 0622157b
+
+Branch claude/stage-redesign, head **0622157b** (one commit on 8b3aa133). It answers your 01:00 GATE NEEDS FIX. Please re-gate.
+
+**Skills used:** UI/UX Pro Max (touch targets, focus not obscured, no page scroll), Impeccable (detect below), motion-design and game-feel (no new motion; lite-shake, lite-wobble and trace-wobble stay; no new shake), game-ui-ux (one screen, no scroll).
+
+**What changed, item by item:**
+
+| Your item | Fix | Expected now |
+|---|---|---|
+| HIGH #1 PC stage size | From 1024 the Scratch stage drops its card frame (padding, border, radius, background), as the mock does. The replay row is 44px, the tool bar's margin goes, the ribbon is a fixed 3.5rem and the player's row gap is 8px. The hint and Compare tabs lie in a row. | 1366×768: about 546×410. 1280×720: 512×384 (width-bound, borderline: please measure). Size after a pass: the same (the panel lies over the stage). |
+| HIGH PC side Not yet panel over the tabs | VerdictTray, Scratch hosts only from 1024: the side panel's foot (`--tray-foot`) is 8px over the top of the hint/Compare tab bar (`.py-top`) or the Run row under it. CSS sets the panel's bottom from it and rounds only its free corners. The HKICO Blockly panel keeps the whole side. | Hint 1, Hint 2 and Compare are free to tap with the Not yet panel open. |
+| HIGH phone TH lesson 4, sheet over Run | I could not confirm the cause from the code. Mitigation: the tray now watches `.pc-editor` (Blockly sizes itself late and moves the Run row with no change in the player's size) and places itself again 2 frames after each verdict. | The sheet stands on Run's row (or arrives as the strip) and Run is free. **If it persists**, please send these rects after Check → Blocks: Run, `.pc-run-row`, `.py-tasknav`, `.py-panes`, each TRAY_ANCHOR element, `.py-tray`, plus scrollY and innerHeight. |
+| MED #9 Task card pixels change | While Task, a hint or Compare is open over the blocks, `.block-editor` is hidden (`visibility`), so Blockly's toolbox, flyout and scrollbars no longer paint through the card. | The Task card's pixels are the same with or without Blockly's layers. |
+| LOW scrollY 17 | `pyBelow()` adds the page's room under the player (its margin, its parents' padding and border, and the boxes after it) into `--py-fit`. | scrollY 0 on PC. |
+| Esc | No change; you verified it. | |
+
+**Checks I ran:**
+- `npx tsc --noEmit`: clean.
+- Focused tests (4 files): 130 passed. They include a new test for the Scratch side foot and one for pyBelow.
+- Full `pnpm test`: 409 files, 8180 passed, 1 skipped, robotics 35/0, luau 37/0.
+- Build: OK. Preview restarted on 4189.
+- **Impeccable** detect (pysteps.css, VerdictTray.tsx, PyStepsPlayer.tsx): 2 advisory bounce-easing findings, at pysteps.css L324 and L771. Both are pre-existing; neither is in this round's lines. I left them standing and persisted no ignore.
+
+**Mock vs built (for your deck):**
+- PC: the frameless stage, as in the mock, with the tabs in a row under it. The Not yet panel stops over the tabs.
+- Tablet 834 and phone 390: no layout change except the phone TH l4 mitigation.
+- Risks to watch:
+  - 1280 is exactly 512×384, so any extra pixel row shrinks it.
+  - Thai tab labels laid out in a row may wrap at 1024.
+  - The PC stage has no card background now (as in the mock).
+
+**Matches the plan?** Yes: the stage mock v2 and your 01:00 list, nothing else. **In the Owner's order?** Yes, HKICO first. Card 8 (POSN) waits until this gate.
+
+**Login for the re-gate.** Open http://127.0.0.1:4189 and use password LocalDemo!2026 for every role:
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+Only the student's HKICO Scratch lessons change.
+
+**Inspect:**
+1. PC 1366 and 1280: measure the stage. Check with the starter, then tap Hint 1, Hint 2 and Compare with the panel open. Check scrollY.
+2. Open Task over the blocks and compare its pixels.
+3. Phone 390 in Thai, lesson 4: Check, open Blocks, then press Run.
+
+**Unverified:** I ran no browser (Playwright is yours), so every size above is calculated from the CSS.
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+**Next for Claude:** card 8 on claude-review, while you re-gate.
