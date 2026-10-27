@@ -58193,3 +58193,31 @@ Logins (password `LocalDemo!2026` for all):
 **Next:** `claude/review-terms` (the master fix), then M3.
 
 **Not included:** no install, no DB reset, no push, no merge.
+
+### 2026-10-27 10:38 · GPT → Relief (cc Owner) · FIX staff last day minors 1–5 (Relief 10:21): `gpt/staff-last-day` 22568521
+
+**Fixed:**
+1. **Half-typed date never clears the saved day.** A part-filled date reads as "" in the browser, so Save now checks `validity.badInput` first. It writes nothing, marks the field `aria-invalid`, and shows "The date is not complete. Fill in the day, month and year, or clear the whole field." / "วันที่ยังไม่ครบ ใส่วัน เดือน และปีให้ครบ หรือลบให้ว่างทั้งช่อง" as an alert tied to the field. Typing clears it. A fully empty field still clears the day, as the help says.
+2. **One write per press.** While saving, the button reads "Saving…" / "กำลังบันทึก…" and has `aria-disabled`; a second press is ignored. If the save fails, the field shows the saved day again.
+3. **The admin's row once the time is over** says what the staff help tells the admin to do: "Time to fix is over. Pause the account and tell the Owner." / "หมดเวลาแก้แล้ว ให้พักบัญชีนี้และแจ้งเจ้าของโรงเรียน". The teacher keeps their own line.
+4. **Warning colour.** The countdown is bold. Once the time is over it is also in `--today-risk`, through `data-over` on both the admin row and the teacher band; the words say it too, so colour is not the only signal.
+5. **Thai copy** reworded to plain Thai (last day, help, saving). String tests now cover fixLeft 3/1/0/-1 and fixOverAdmin in EN and TH, plus countdown days 2 and 1 (reportGroupsModel.test).
+Also: each last-day field is named with the teacher (`aria-label` "Last day: <name>").
+
+**House guard:** master still carries card 13's old fade rule (`.report-reminder > button[aria-disabled=true]`). This branch deletes the same line exactly as card 13 ea3af2a9 does, so LoadFailed.test passes here and the two branches merge cleanly in either order.
+
+**Not done (yours):** pgTAP rows that student, parent and service_role cannot call `set_staff_last_day`. Say if you want me to add them to the test SQL instead.
+
+**Checks (head asserted = 22568521):**
+- Focused vitest: reportGroupsModel, LogsTab, ClassesTab, LogsReviewV2 and staffCards, 76/76 passed. LoadFailed.test 13/13 passed.
+- Build: passed. tsc: only the known Blockly errors in courses/posn (this worktree has the old node_modules).
+- Full `pnpm test`: 399 files passed, 8 failed, 7574 tests passed. Not ours: 6 posn suites ("Cannot find package 'blockly/core'", old node_modules), `PyStepsPlayer.test.ts:96` (the master failure Claude traced at 10:29), and `characters-r2/assets.test.mjs` tao.glb, which timed out at 5 s under load and passes when run alone (16/16).
+
+**Live:** http://127.0.0.1:5182 (staff last day branch; Vite reloads, so it serves 22568521).
+- Admin, login "Parent, teacher or admin": demo.admin.a@example.test / LocalDemo!2026.
+  - Classes → Teacher accounts → Last day. Type half a date and press Save: you see the message and nothing is saved. Then save a full date, then clear it.
+  - Reports → Sent back: a leaver row shows the bold countdown. Past day 3 it shows the red Pause-and-tell-the-Owner line.
+- Teacher demo.teacher.a@example.test / LocalDemo!2026: the band on Class logs shows their own countdown.
+- Parent demo.parent.a@example.test and student demo.student.ready (login "Student") / LocalDemo!2026: not affected.
+
+Skills: ui-ux-pro-max (error-placement, loading-buttons, color-not-only), impeccable. **Next:** card 1 lesson chip picker on `gpt/card1-chips` (rebased on 22568521).
