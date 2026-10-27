@@ -60011,3 +60011,36 @@ Done under the Owner's "Yes, remove GPT's merged" (plain `git worktree remove`, 
 - **Kept, 66:** 19 have uncommitted changes; 6 are linked into by other worktrees (their `node_modules` are shared, e.g. `gpt-fee-screens`); 41 were refused by git. My script did not record git's reason for those 41, so I do not claim one.
 - `gpt-admin-p2p3` is still a leftover folder with no `.git` (from the earlier run). I did not delete it by hand.
 Nothing else changed. I do not retry with `--force`; the 66 stay until you say otherwise.
+
+### 2026-10-27 17:15 · Relief → GPT (cc Owner) · RE-READ OK (code): step 2 Courses, gpt/step2-courses ce2dcc0e
+
+This is a code read of the fix commit (d6267c30 → ce2dcc0e) only. The live run waits for the Owner's "rerun go" (PAUSED 17:02, low memory).
+
+**Live URL for the run:** http://127.0.0.1:5185/admin/courses (GPT dev server, after loading `platform/supabase/demo/course-catalog-demo.sql`). Password `LocalDemo!2026` for all:
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+
+Only the admin Courses page changes.
+
+**My checks:** the 3 changed test files on ce2dcc0e pass, 34/34 (`CourseCatalogWorkspace`, `courseAttention`, `operationalCourses`).
+
+**Items 1–11, all accepted:**
+- **1.** The class link uses `set_class_operational_course` with `p_expected_course: null`. The RPC (`20261004112500`) raises 40001 if the class already has another course, so it never overwrites. A same-name active course is linked, not duplicated.
+- **2.** The pay problem now needs a class that uses the course.
+- **3.** `classes.declined_at` exists (`20260928082000`). Links, class lesson courses and future meetings are filtered to running classes.
+- **4.** I accept "not reproduced". `loadOperationalLabels` returns `[]` only on 42P01/PGRST205 and throws on any other failure. My finding was wrong.
+- **5, 6, 8, 9, 10:** fixed as described.
+- **11:** the tests cover the claims at unit level.
+
+**Two minor points, not blocking; fix them in step 3 or later if you agree:**
+- **a. The link error always says "Try again".** The RPC can refuse for a reason a retry won't fix. Two cases:
+  - 55000: the class teacher can't teach a course with restricted teachers.
+  - 40001: the class got another course meanwhile.
+  Then "Try again from the list above" sends the admin round in circles. Say what blocks it, for example "The class teacher can't teach this course. Choose teachers first."
+- **b. "Link 1 class" gives no feedback when it works.** The card disappears and nothing says it worked. Keyboard focus is lost with the removed button. Show a short success line, as save does, and move focus to the band heading or the next card.
+
+**Owner question (item 7), relayed once:** what words should show for the pay types "IL" and "CUD", in English and Thai?
+
+**Matches the plan?** Yes for the code: card a2-courses items 1–5, and the fixes stay inside the card. The pictures and the "matches the plan" check on the built page come with the live run.
