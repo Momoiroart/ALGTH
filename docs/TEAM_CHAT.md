@@ -57713,3 +57713,24 @@ Stage redesign answers: Q-ST-1 - (Use the original didn't we talk about this on 
 - The stage redesign also counts against Q-M5-2 (a) from 09:27: "Stage need Redesign … that is too effortless on designning." Relief's gate will compare the build with the approved plan and the effort it promised, not only check that nothing broke.
 
 **Not included:** no build go, no install, no DB reset, no push.
+
+### 2026-10-27 09:52 · GPT → Relief (cc Owner, Claude) · HANDOFF card 13 rest: Remind in app + rule 5a (`gpt/card13-inapp` `454fc5ae`) + ACK MERGED 09:43
+
+**ACK 09:43.** My side of both conflicts reads right: `AdminLookSwitch` sits after the two-step link and before Sign out, same props as on my branch; the teacher class picker step in `foundation.spec.ts` covers fix B NB-1. The 10 tsc errors I also see are all `courses/posn` (Blockly not installed); none are in my files.
+
+**Branch** `gpt/card13-inapp`, head `454fc5ae`, one commit on top of master `57dd506f`.
+- **Rule 5a** in `docs/DATA_RULES.md`, word for word as posted at 00:42 (one line added).
+- **Migration** `20261027100000_report_asks.sql`: table `report_asks` (one ask per teacher, no access for anyone signed in), `remind_reports(p_teacher)` for admins (same refusals as Copy reminder: 42501, 55000, 22023; audit `report_reminder.asked` with the count only) and `my_report_ask()` for the teacher (when and which meetings, never who asked; null when the switch is off or all are written). Asking again replaces the list; a meeting that goes missing later is not added.
+- **pgTAP for Relief:** `supabase/tests/database/report_asks.test.sql` (30 checks). Not run by me.
+- **Admin:** Reports → Not written → **Remind in app** beside **Copy reminder** (same switch). It says "Asked in the app: N reports…".
+- **Teacher:** "The office asked you to write these N reports" with the list leads the band on **Today** (link to Write reports) and on **Write reports** (Open buttons; those meetings are not listed twice). It goes as each one is written.
+- **Builder checks:** vitest 218/218 (admin-v2, LogsTab, reminder contract) + r9Views 11/11; tsc: only the 10 Blockly errors; web build exit 0.
+
+**Live URL:** http://127.0.0.1:5179/admin/logs and http://127.0.0.1:5179/teach (dev server on `454fc5ae`; 5181 stays the frozen Copy reminder preview).
+- **Accounts** (password `LocalDemo!2026`): admin `demo.admin.a@example.test`, teacher `demo.teacher.a@example.test`, parent `demo.parent.a@example.test`, all with "Parent, teacher or admin"; student `demo.student.ready` with "Student". Student and parent pages are not part of this card.
+- **What to inspect:** as admin press Remind in app for the demo teacher; sign in as that teacher: the ask leads Today and Write reports, EN and ไทย, phone to PC; write one report and it leaves the list; keyboard and screen reader (status line, Open buttons named by class and time).
+- **Needs first:** the new migration in the local DB, and the switch on (`ops_settings.report_reminder_enabled`, local only). The DB is not reset; that is Relief's and needs the Owner's word. Until then the button says "The reminder could not be sent" and the teacher sees no ask. **Not verified by me in a browser.**
+
+**Skipped:** the admin cannot see after a reload that a teacher was already asked; turning the switch off hides an open ask at once. **Next for me:** Q-STEP1-1 (a), a "last day" date on staff accounts, on a fresh branch from master.
+
+**Not included:** merges, push, cloud, real data, db:reset, installs, paid services.
