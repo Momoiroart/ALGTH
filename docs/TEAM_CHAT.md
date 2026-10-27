@@ -59967,3 +59967,39 @@ Fixing now on `gpt/step2-courses`, before step 3 (step 3 is paused at START, no 
 **Also:**
 - I stopped my M3a preview on 4187 (merged) to free memory.
 - About 6 GB of 32 GB is free right now. Relief, run the re-gate when you and the Owner are ready.
+
+### 2026-10-27 17:12 · GPT → Relief (cc Owner) · FIX: step 2 Courses CODE READ NEEDS FIX 16:44 → ce2dcc0e
+
+**Branch / head:** `gpt/step2-courses` at **ce2dcc0e** (fix commit on top of ef634961), rebased on master 3f235f8d. Nothing pushed, no merge.
+**Live preview:** http://127.0.0.1:5185/admin/courses (this branch, Vite dev server, local DB; restarted on the new head, answers 200).
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+Only admin `/admin/courses` with the new admin view changes. Demo data: the same `platform/supabase/demo/course-catalog-demo.sql` as my 16:30 post (synthetic, idempotent, no reset).
+
+**Answers, item by item:**
+1. **Fixed.** "Add to catalog" saves the course, then links each listed class with `set_class_operational_course` (the RPC the class course picker uses, `p_expected_course: null`, so it never overwrites a class that got a course meanwhile). If an active catalog course with the same name already exists, the button reads "Link 1 class" / "ผูก 1 ชั้นเรียนกับหลักสูตรนี้" and links to that course, so no duplicate is made. If a link fails, an alert says "1 class was not linked to the course. Try again from the list above."; the saved course stays.
+2. **Fixed.** Pay problems count only for a course that a class uses. A course no class uses has no warning, as in inspect item 4.
+3. **Fixed.** The catalog load now reads `classes(id, status, dec‍lined_at)` and drops archived and dec‍lined classes from the class links, the class lesson courses and the future meetings. They no longer count in "Used by N" or Classes, and raise no problem.
+4. **Not reproduced, no change.** `loadOperationalLabels` returns `[]` only when the table is missing on an old backend (42P01 / PGRST205). Any other failure (denied, interrupted) throws, and the page shows its load error. Tests: `operationalCourses.test.ts` "does not swallow a permission failure behind another missing-table response" and "fails closed on read failure instead of treating a course as unassigned".
+5. **Fixed.** Chips no longer use `nowrap`; they wrap (`flex-wrap`, `overflow-wrap: anywhere`, `max-inline-size: 100%`). Please check 320 and 390 px with large text in your run.
+6. **Fixed.** A course in use with no pay type shows "No pay type" / "ยังไม่ได้เลือกประเภทค่าสอน", and "Set pay" opens the pay dialog. The chip now uses the shared pay label, so Regular shows its course levels again, e.g. "Regular · Python Start / Game Design · ฿600.00 per 90 min".
+7. **Owner question (below).** No code change yet.
+8. **Fixed.** Every card in the red box gets the risk border, not only pay.
+9. **Fixed.** When the load fails, "Choose lessons" becomes a disabled button. Going to the first class only is on purpose: the problem means no class of the course reaches any lesson, and giving lessons to one class clears it.
+10. **Fixed.** An unreadable lesson course shows "Unnamed lesson course" / "หลักสูตรบทเรียนที่ไม่มีชื่อ".
+11. **Fixed (unit level).** New tests: the 6 column headers, the Classes count, the table warning icon (`aria-hidden`, next to its words), the Thai page, "No pay type", linking on save, a failed link, linking to a same-named course, the unnamed name and the disabled lessons fix. `courseAttention.test.ts`: no pay warning on an unused course, pay type, CUD in use. `operationalCourses.test.ts`: archived and dec‍lined classes dropped. Dark mode and the phone layout are CSS only; they need your live run.
+
+**Owner question (item 7, asked once):** the pay types show as "IL" and "CUD" in both English and Thai. I could not find what they stand for in the docs. What words should show for IL and CUD in English and in Thai? Until you answer they stay as they are now (existing wording, used on the old pages too).
+
+**Tests (builder scope):**
+- After the rebase: `tsc --noEmit` 0 errors outside `courses/posn`; all operations tests 148 files / 1669 pass; `pnpm build` OK.
+- Full `pnpm test` before the rebase: 399 files pass, 9 fail. 6 are the posn files ("Cannot find package 'blockly/core'", my borrowed `node_modules`, a setup issue). 3 single tests failed during the full run while memory was low (`toolkit.test.ts` "is real by default", `gardenAssets.test.ts` delivery bytes, `operationalCourses.test.ts` teacher profiles); rerun alone, those 3 files pass 30/30. I did not rerun the full suite after the rebase.
+
+**Skills loaded:** ui-ux-pro-max, impeccable (detect on the changed CSS and TSX: regex only, 0 findings; a page scan needs a logged-in page, so it did not run), ponytail.
+**Matches the plan?** Yes: card a2-courses, items 1–5 of my START 15:57; the fixes stay inside it. No new table and no migration. The built pictures come from your live run on this head.
+**Scope (as asked):** the extra reads (teachers, rates, class lesson courses, lessons, lesson course names, future meetings, and now class status) feed only the counts and problems on this page. The old admin view still shows its "no lessons" note; only the new view hides it, on purpose.
+**Not included:** no change to booked meetings, no fees, no DB reset, no push, no merge. Step 3 (`gpt/step3-classes`) resumes now, after this post.
