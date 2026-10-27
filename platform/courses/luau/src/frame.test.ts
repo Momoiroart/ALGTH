@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -77,11 +78,50 @@ describe('the new look’s markup, before a run', () => {
     expect(html).toContain('<p class="luau-step-label">Step 3 · Try a change</p>');
     expect(html).toContain('<section class="luau-adapt" aria-labelledby="adapt-make-it-solid">');
   });
+  it('M3c #12: Explorer and Properties fold under the scene behind one keyboard button, closed until asked', () => {
+    const html = page(byId('find-the-platform'), { initialPrediction: 'pass' });
+    expect(html).toContain(`<button type="button" class="luau-scene-toggle" aria-expanded="false" aria-controls="luau-scene-find-the-platform">${t.explorer} · ${t.properties} <span aria-hidden="true">›</span></button>`);
+    expect(html).toContain('<div id="luau-scene-find-the-platform" class="luau-scene-fold" hidden=""><div class="luau-scene-tabs">');
+    // Wun's line stays outside the fold.
+    expect(html).toContain('</ul></div><p class="luau-say">');
+  });
   it('every lesson renders in Thai with no slot left and no address word', () => {
     for (const lesson of lessons) for (const extra of [{}, { initialPrediction: 'more' as const }, { initialCompleted: true }]) {
       const html = page(lesson, { locale: 'th', ...extra });
       expect(html, lesson.id).not.toContain('{learner}');
       expect(thaiAddressWords(html.replace(/<[^>]+>/g, ' ')), lesson.id).toEqual([]);
     }
+  });
+});
+
+// M3c #12 by source and sheet (a run's states are Relief's e2e on the live page).
+describe('M3c #12: not yet is kind, and the frame is one screen', () => {
+  const source = readFileSync(new URL('./LessonPlayground.tsx', import.meta.url), 'utf8');
+  const frame = source.slice(source.indexOf('if(look){'), source.indexOf('return <div className="luau-playground"><nav'));
+  const css = readFileSync(new URL('./playground.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('a not-yet run is announced once, by the verdict status; the runtime error shows without a second alert', () => {
+    expect(frame).toContain('<p role="status">{checked&&(goalMet?t.adaptChecks:checked.passed?');
+    expect(frame).toContain('<><b>{t.notYet}</b> {missing?t.sayName:t.failed}</>');
+    expect(frame).toContain('{checked?.result.error&&<p className="luau-run-error">{checked.result.error}</p>}');
+    // The only alert left is a save that failed.
+    expect(frame.match(/role="alert"/g)).toEqual(['role="alert"']);
+    expect(frame).toContain('{error&&<p role="alert" className="luau-error">{error}</p>}');
+  });
+  it('not yet is amber (the look token), never red, and keeps its mark and words; right is unchanged', () => {
+    expect(css).toContain('.luau-mission li[data-goal=fail]>span:first-child,.luau-mission li[data-goal=fail] b{color:var(--color-look,#9a3412)}');
+    expect(css).toContain('.luau-missing{color:var(--color-look,#9a3412);font-weight:700}');
+    expect(css).toContain('.luau-run-error{color:var(--color-look,#9a3412);');
+    expect(css).toContain('.luau-verdict[data-verdict=pass]{background:#e8f6ec;color:#173f26}');
+    expect(frame).toContain("goal==='pass'?'✓':goal==='fail'?'✗':'○'");
+    expect(frame).toContain('{goal===\'pass\'?t.goalPass:goal===\'fail\'?t.goalFail:t.goalNone}');
+  });
+  it('the frame is capped to the window (dvh), the card scrolls inside it, and the scene is the larger track', () => {
+    expect(css).toContain('.luau-frame{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;height:calc(100dvh - 165px);min-height:360px}');
+    expect(css).toContain('@media(max-width:639px){.luau-frame{height:calc(100dvh - 140px)}}');
+    expect(css).toContain('.luau-frame-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px;min-height:0}');
+    expect(css).toContain('grid-template-rows:minmax(0,4fr) minmax(0,5fr)');
+    expect(css).toMatch(/\.luau-card\{[^}]*min-height:0;overflow:auto/);
+    // The scene follows the card in the markup, so the 5fr track is the scene's.
+    expect(frame.indexOf('className="luau-card"')).toBeLessThan(frame.indexOf('className="luau-world-pane luau-scene"'));
   });
 });
