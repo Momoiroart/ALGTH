@@ -32,7 +32,7 @@ export const importTh: ImportCopy = {
   csvPosition: 'รายการ CSV ที่ {record} คอลัมน์ที่ {column}',
   rowCount: '{n} แถว', rowCountOne: '{n} แถว', reviewOf: 'ตรวจสอบ: {name}', stagedNothing: 'เตรียมไว้ {rows} · ยังไม่ได้สร้างอะไร',
   readySummary: 'พร้อม {ready} · มีปัญหา {problems} จัดกลุ่มตามประเภท', readySummaryOne: 'พร้อม {ready} · มีปัญหา {problems}', noProblems: 'พร้อม {ready} · ไม่มีแถวที่ต้องตรวจสอบ',
-  example: 'ตัวอย่างแถว {record}: “{value}”', exampleRow: 'ตัวอย่างแถว {record}', fix: 'แก้ไข', fixLabel: 'แก้ไข: เปิดแถว {record}', skipAll: 'ข้ามทั้งหมดแบบนี้',
+  example: 'ตัวอย่างแถว {record}: “{value}”', exampleRow: 'ตัวอย่างแถว {record}', fix: 'แก้ไข', fixLabel: 'แก้ไข: เปิดแถว {record}', skipAll: 'ข้ามทั้งหมดแบบนี้', skipAllLabel: 'ข้ามทั้งหมดแบบนี้ ({rows}: {problem})',
   fixHelp: 'ปุ่มแก้ไขจะเปิดแถวตัวอย่าง ให้แก้ค่าในไฟล์ต้นฉบับแล้วเตรียมข้อมูลใหม่ หรือข้ามแถวเหล่านี้',
   skipAllAsk: 'ข้าม {rows}ที่มีปัญหานี้ไหม ข้อมูลต้นฉบับยังเก็บไว้', skipAllConfirm: 'ข้าม {rows}', cancel: 'ยกเลิก',
   skipAllBusy: 'กำลังข้าม {done} จาก {total}…', skipAllDone: 'ข้าม {rows} แล้ว', skipAllStopped: 'หยุดหลังข้ามไป {done} จาก {total}',

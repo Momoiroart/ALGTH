@@ -118,6 +118,9 @@ describe('new admin view import review groups', () => {
     const spans = groups().map(li => elementsIn(li).find(e => e.tagName === 'SPAN')!.textContent);
     // The session problem shows the mapped source cell; a missing teacher has no value to show.
     expect(spans).toEqual(['For example row 2: “31/02/202”', 'For example row 4']);
+    // Relief 23:44: each Skip all names its own group, starting with the words on the button.
+    expect(groups().map(li => elementsIn(li).find(e => e.tagName === 'BUTTON' && e.textContent === importEn.skipAll)!.getAttribute('aria-label')))
+      .toEqual(['Skip all like this (3 rows: the session date or time is invalid)', 'Skip all like this (2 rows: the teacher name is missing)']);
   });
 
   it('Fix opens the example row', async () => {

@@ -30,7 +30,7 @@ export const importEn = {
   csvPosition: 'CSV record {record}, column {column}.',
   rowCount: '{n} rows', rowCountOne: '{n} row', reviewOf: 'Review: {name}', stagedNothing: '{rows} staged · nothing created yet',
   readySummary: '{ready} ready · {problems} have a problem, grouped by type', readySummaryOne: '{ready} ready · {problems} has a problem', noProblems: '{ready} ready · no rows need review',
-  example: 'For example row {record}: “{value}”', exampleRow: 'For example row {record}', fix: 'Fix', fixLabel: 'Fix: open row {record}', skipAll: 'Skip all like this',
+  example: 'For example row {record}: “{value}”', exampleRow: 'For example row {record}', fix: 'Fix', fixLabel: 'Fix: open row {record}', skipAll: 'Skip all like this', skipAllLabel: 'Skip all like this ({rows}: {problem})',
   fixHelp: 'Fix opens the example row. Correct the value in the original file and stage it again, or skip these rows.',
   skipAllAsk: 'Skip {rows} with this problem? The source rows are kept.', skipAllConfirm: 'Skip {rows}', cancel: 'Cancel',
   skipAllBusy: 'Skipping {done} of {total}…', skipAllDone: 'Skipped {rows}.', skipAllStopped: 'Stopped after {done} of {total}.',

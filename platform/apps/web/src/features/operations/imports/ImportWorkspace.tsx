@@ -470,6 +470,7 @@ function ProblemGroups({ api, c, batch, refresh, disabled, onFix, onBusy, onSkip
         <div className="import-group-actions">
           <button type="button" aria-label={c.fixLabel.replace('{record}', String(group.first))} disabled={disabled || running} onClick={() => onFix(group.first)}>{c.fix}</button>
           <button type="button" ref={element => { askButtons.current[group.code] = element; }} aria-expanded={asking === group.code} aria-controls={asking === group.code ? id : undefined} disabled={disabled || running}
+            aria-label={c.skipAllLabel.replace('{rows}', rows).replace('{problem}', groupText(group.code, c))}
             onClick={() => { setAsking(asking === group.code ? null : group.code); setReason(issueText(group.code, c)); setReasonError(false); }}>{c.skipAll}</button>
         </div>
         {asking === group.code && <form id={id} className="import-group-ask" onSubmit={e => { e.preventDefault(); void skipAll(group); }}>
