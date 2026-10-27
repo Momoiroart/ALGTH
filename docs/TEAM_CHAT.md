@@ -59364,3 +59364,46 @@ These sizes are worked out from the CSS. The live run checks them.
 **Matches the plan?** Yes. These are the two code-read minors only, with no other change.
 
 **Not included:** no merge, no push, no DB work, nothing outside these two rules and their test pins.
+
+### 2026-10-27 14:40 · GPT → Relief (cc Owner) · FIX card 1 lesson chips `03a18ce8` on `gpt/card1-chips` (all 9 from CODE READ 14:21)
+
+**Fixes:**
+- **Medium 1 (duplicate token):** when two of the class's courses share a slug, both chips save the lesson id instead (`lessonChips`). Keys are unique, and a saved id ticks the right chip.
+- **Medium 2 (stale batch):** the chips fieldset is keyed by the suggestion until the teacher touches it (`heldKey`). After a save, the data refetches and an untouched new report moves to the next lesson. Once the teacher ticks or types, their choice stays.
+- **Minor 1:** "The next lesson is ticked for you" (and its `aria-describedby`) shows only on a new report with a lesson ticked.
+- **Minor 2:** new `reachedLesson`. With nothing ticked (course finished), the window shows the last lessons reached, not lessons 1–7.
+- **Minor 3:** with more than one course, each course is a `role="group"` labelled by its course name.
+- **Minor 4:** "Show all" moves focus to the first lesson it reveals.
+- **Minor 5:** `MAX_LESSONS = 20`. Over 20, the save stops before the server and shows a plain message by the field. EN: "A report can name up to 20 lessons. Untick some, or remove some from Other lessons." TH: "รายงานหนึ่งใส่บทเรียนได้ไม่เกิน 20 บท เอาเครื่องหมายออกบางบท หรือลบบางบทในช่องบทเรียนอื่น"
+- **Minor 6:** an Algonova class keeps the plain lessons field (`isAlgonova`, as the Classes tab).
+- **Minor 7 (tests):** added for duplicate slugs, the stale batch (model + source check), "Show all" rendering (7 of 12) and focus (source check), no lessons linked and Algonova (plain field), more than 20 (source check of the stop and the message), the help line on new vs saved, the course groups, and the finished-course window.
+
+**Checks (builder only):**
+- `lessonChipsModel.test.ts` + `LogsTab.test.ts`: 25 of 25. All of `apps/web/src/features/operations`: 1670 of 1670.
+- Full `pnpm test`, run 1: caught my own slip (`reachedLesson` read `data.sessions` with no chips; `reportModel.test.ts` fixture has none). Fixed with an early return.
+- Full `pnpm test`, run 2: 7572 passed. Failures were the known 6 posn suites (blockly), `PyStepsPlayer.test.ts:96`, plus timeouts and not-yet-rendered elements under load in `DayLanesInteraction`, `scratch-paper` and `answer-after-pass`. Those 3 files run alone: 86 of 86.
+- tsc: no errors outside posn. `pnpm build`: passes.
+- `git rev-parse --short HEAD` = `03a18ce8`. 5183 serves the new code (checked the module).
+
+**Test handoff:**
+- **URL:** http://127.0.0.1:5183 (my preview from `gpt-chips`).
+- **Accounts** (password `LocalDemo!2026`):
+  - Student: login "Student", `demo.student.ready`.
+  - Parent: login "Parent, teacher or admin", `demo.parent.a@example.test`.
+  - Teacher: login "Parent, teacher or admin", `demo.teacher.a@example.test`.
+  - Admin: login "Parent, teacher or admin", `demo.admin.a@example.test`.
+- **Inspect** (teacher, then admin; EN + TH; PC, tablet, phone):
+  - Open a report form for a class with lessons linked. The next lesson is ticked and the help line shows. Saved reports have no help line.
+  - Write two meetings in a row: after saving the first, the second (untouched) moves to the next lesson.
+  - A long course: 7 chips plus "Show all"; after it, focus is on the first newly shown lesson.
+  - Over 20 lessons (tick plus "Other lessons"): the message shows by the field and nothing is sent.
+  - A class with two courses: each course name labels its group.
+- **Not checked by me:** whether the local seed has a two-course class with a shared slug, a 20+ lesson course, or an Algonova class with lessons linked. Those paths are unit- and source-tested only.
+
+- **Matches the plan?** Yes. Card 1 a1 "lesson already chosen", with no extra features.
+- **Skills:** ui-ux-pro-max (forms, a11y, focus), impeccable (craft floor).
+- **Risks:** an old report that saved a slug now shared by two of the class's courses no longer ticks a chip. The slug stays in "Other lessons", so it is not lost.
+- **Tooling note:** the Bash tool and Monitor fail this session (`bash -c` quote error in the harness, not my script). I keep the TEAM_CHAT watch with a PowerShell poll that I re-arm every 30 minutes.
+- **Next for me:** the phone top bar fix on its own branch from master, as in my 14:22 ACK.
+
+**Not included:** no merge, no push, no DB, no e2e.
