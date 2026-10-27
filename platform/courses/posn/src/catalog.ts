@@ -125,9 +125,10 @@ export const practiceQuestions: Readonly<Record<string, PracticeQuestion>> = {
 };
 
 /**
- * The lessons that have a trap card (lesson idea 6, trapCard.ts: a quiz stop and a rule for it), so the lessons page can
- * count the learner's Trap deck without loading any lesson text. trap-card.test.ts checks it against trapCard over every
- * shipped lesson.
+ * The lessons that have a review card in the deck (lesson idea 6, trapCard.ts: a quiz stop and a rule for it), so the
+ * lessons page can count the learner's deck without loading any lesson text: the trace lessons with a trap card, then
+ * (card 8, the Owner 27 Oct: the whole course) every Python and block step lesson, each of which has its trap.
+ * trap-card.test.ts checks it against trapCard over every shipped trace lesson and against the step lessons.
  */
 export const trapCardSlugs: ReadonlySet<string> = new Set([
   'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
@@ -135,4 +136,5 @@ export const trapCardSlugs: ReadonlySet<string> = new Set([
   'posn-2567m-q3', 'posn-2564-q1', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8', 'posn-2563-q2', 'posn-2564-q4',
   'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4',
   'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2567m-q8', 'posn-2564-q2', 'posn-py2568-q33',
+  ...[...lessonSlugs].filter(slug => /-(py|bl|sc)\d+-(l\d+|final)$/.test(slug)),
 ]);

@@ -112,13 +112,14 @@ export const studentEn = {
   practicePassed: (passed: number, total: number) => `${passed} of ${total} ${total === 1 ? 'question' : 'questions'} passed`,
   practiceScore: (earned: string, possible: string) => `${earned} of ${possible} practice ${possible === '1' ? 'point' : 'points'}`,
   practiceComplete: 'Practice paper complete',
-  // The POSN Trap deck (TrapDeck, idea 6): one trap card per POSN lesson passed, the cards loaded only on request.
-  trapDeckTitle: 'Trap deck',
-  trapDeckNote: 'Each POSN lesson you pass adds its trap card: where the question tries to catch you, and the rule that gets you past it.',
-  trapDeckCount: (collected: number, total: number) => `${collected} of ${total} trap ${total === 1 ? 'card' : 'cards'} collected`,
-  trapDeckEmpty: 'No trap card yet. Pass a POSN lesson to collect its card.',
-  trapDeckShow: 'Show my trap cards', trapDeckHide: 'Hide my trap cards',
-  trapDeckLoading: 'Loading the trap cards…', trapDeckError: 'The trap cards could not be loaded.',
+  // The review deck (TrapDeck, idea 6; card 8, the Owner 27 Oct: the whole course before a test): one review card per
+  // lesson passed (trace, Python or block), its Remember and Watch out, the cards loaded only on request.
+  trapDeckTitle: 'Review before the test',
+  trapDeckNote: 'Each lesson you pass adds its review card: what to remember, and where a question tries to catch you, with the rule that gets you past it.',
+  trapDeckCount: (collected: number, total: number) => `${collected} of ${total} review ${total === 1 ? 'card' : 'cards'} collected`,
+  trapDeckEmpty: 'No review card yet. Pass a lesson to collect its card.',
+  trapDeckShow: 'Show my review cards', trapDeckHide: 'Hide my review cards',
+  trapDeckLoading: 'Loading the review cards…', trapDeckError: 'The review cards could not be loaded.',
   // My schedule (Owner 5-6 Oct): the learner's own classes, read-only. The same keys as the family calendar's copy.
   schedule: {
     title: 'My schedule', intro: 'See when your classes meet.',
@@ -143,8 +144,8 @@ export const studentEn = {
   hideSideQuests: 'Hide side quests',
   challengeAgain: 'Challenge ★ again',
   challengeBonus: 'Bonus XP with no hints',
-  reviewTraps: 'Review the traps you met',
-  trapCardCount: (collected: number) => `Trap deck: ${collected} ${collected === 1 ? 'card' : 'cards'}`,
+  reviewTraps: 'What to remember, and the traps you met',
+  trapCardCount: (collected: number) => `Review cards: ${collected}`,
   practicePaperSet: (name: string, count: number) => `Paper ${name} · ${count} ${count === 1 ? 'question' : 'questions'}`,
   tryFullSet: 'Try the full set',
   friendsGrownTitle: (grown: number, total: number) => `Friends grown ${grown}/${total}`,

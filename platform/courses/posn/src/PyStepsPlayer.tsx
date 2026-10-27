@@ -22,8 +22,7 @@ import { LessonMap } from './components/LessonMap.tsx';
 import { ChevronLeft, ChevronRight, Lightbulb, Lock, Star } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
-import { TermChips } from './components/TermChips.tsx';
-import { TrapTiles } from './components/TrapCard.tsx';
+import { PyReview } from './components/PyReview.tsx';
 import { WunHelper } from './components/WunHelper.tsx';
 import { newLook, pyFriendState } from './components/friendStates.ts';
 import { MOOD_STATE } from '@algorithmics/lantern-art/friendState';
@@ -828,12 +827,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   <button type="button" className="trace-btn" onClick={() => void practiseAgain(true)}>{t.againCode}</button></div>
                 : <button type="button" className="trace-btn" onClick={() => void practiseAgain()}>{t.again}</button>)}
             </div>
-            {/* M6 (§9): the same review cards as the trace player's Explain: what to remember, the trap, the term chips. */}
-            <div className="review-cards">
-              <div className="review-card" data-kind="remember"><h3><Star size={20} aria-hidden="true"/>{t.recap}</h3><p><Prose text={keepMai(lesson.recap[locale])}/></p></div>
-              <div className="py-trap"><h3>{t.trapTitle}</h3><TrapTiles card={lesson.trap}/></div>
-              <TermChips id={id} texts={[lesson.recap.en, lesson.trap.trap.en, lesson.trap.rule.en]}/>
-            </div>
+            {/* M6 (§9), card 8: the same numbered review cards as the trace player's Explain. */}
+            <PyReview id={id} lesson={lesson} locale={locale} t={t} programs={programs} runners={runners}/>
             <div className="trace-notebook">
               <label htmlFor={`${id}-note`}>{t.noteTitle}</label>
               <p id={`${id}-note-help`} className="trace-help"><Prose text={lesson.notePrompt[locale]}/></p>

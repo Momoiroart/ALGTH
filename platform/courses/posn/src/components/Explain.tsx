@@ -1,10 +1,11 @@
-// After a pass: watch the whole trace, compare the paper, then the review cards (M6): "Keep this idea", the trap card
-// (idea 6), the exam habits beside this question's example, Try at home and the term chips.
+// After a pass: watch the whole trace, compare the paper, then the review as numbered cards (card 8 mock): Remember,
+// Rule and example, Your code explained, Watch out (the trap card, idea 6) and Words, then Try at home.
 import { useState, type RefObject } from 'react';
-import { BookOpenCheck, Play, RotateCcw, Star } from 'lucide-react';
+import { Play, RotateCcw } from 'lucide-react';
 import { before, fill, show } from '../trace-core.ts';
 import type { TrapCard } from '../trapCard.ts';
 import type { CValue } from '../types.ts';
+import { BeforeTest } from './BeforeTest.tsx';
 import { CodeView } from './CodeView.tsx';
 import { ControlChar, isControl } from './ControlChar.tsx';
 import { Prose } from './Prose.tsx';
@@ -55,49 +56,39 @@ export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractis
       <p>{rows < rounds.rows.length
         ? fill(t.paperVsComputerPart, { same, rows, total: rounds.rows.length })
         : fill(t.paperVsComputer, { same, rows })}</p>
-      <div className="trace-row">
-        <button type="button" className="trace-btn" aria-pressed={beforeTest} aria-describedby={beforeTest ? `${id}-before-test` : undefined} onClick={() => setBeforeTest(on => !on)}><BookOpenCheck size={18} aria-hidden="true"/>{t.beforeTest}</button>
-      </div>
-      {/* Mounted empty and filled on the switch, so screen readers announce it (Relief M6a minor 1). */}
-      <p id={`${id}-before-test`} role="status">{beforeTest && t.beforeTestOn}</p>
-      {/* M6 (§9): the review as cards. Remember and the trap come first, so "before a test" keeps just those two. */}
+      <BeforeTest id={id} on={beforeTest} onToggle={() => setBeforeTest(on => !on)}/>
+      {/* The review as numbered cards (CSS counts them). "Before a test" keeps Remember and Watch out. */}
       <div className="review-cards">
-        <div className="review-card" data-kind="remember"><h3><Star size={20} aria-hidden="true"/>{t.recapTitle}</h3><p><Prose text={recap('bigIdea')}/></p></div>
+        <div className="review-card" data-kind="remember"><h3>{t.recapTitle}</h3><p><Prose text={recap('bigIdea')}/></p></div>
+        {!beforeTest && <div className="review-card" data-kind="rule">
+          <h3>{t.ruleTitle}</h3>
+          {/* The habit the card shows as its rule is not listed again right under it (Relief's P3, 5 Oct). */}
+          <ul className="trace-habits">{lesson.habits.map((habit, i) => (i === card?.habit ? null : <li key={i}><Prose text={fill(habit[locale], facts)}/></li>))}</ul>
+          <h4>{t.exampleTitle}</h4>
+          <dl className="trace-recap">{exampleKeys.map(key => <div key={key}><dt>{t[key]}</dt><dd><Prose text={recap(key)}/></dd></div>)}</dl>
+        </div>}
+        {!beforeTest && (notes.length > 0 || changes.length > 0) && <div className="review-card" data-kind="code">
+          <h3>{t.codeNotesTitle}</h3>
+          {/* The trap's line carries the arrow, so the code and the trap card point at the same place. */}
+          <CodeView lines={code} firstLine={lesson.firstLine} active={card?.line ?? 0} label={t.codeNotesLabel} currentLabel={t.trapLabel} labelLang={locale}/>
+          {newNotes.length > 0 && <ul className="review-notes">{newNotes.map(note => <li key={note.line}><b>{fill(t.trapLine, { n: note.line })}</b> <Prose text={note.text}/></li>)}</ul>}
+          {changes.length > 0 && <>
+            <h4 id={`${id}-values`}>{t.valuesTitle}</h4>
+            <table className="review-values" aria-labelledby={`${id}-values`}>
+              <thead><tr><th scope="col">{t.valueName}</th><th scope="col">{t.valueBefore}</th><th scope="col">{t.valueAfter}</th></tr></thead>
+              <tbody>{changes.map(({ name, from, to }) => <tr key={name}><th scope="row"><code translate="no" lang="en">{name}</code></th><td>{value(from)}</td><td>{value(to)}</td></tr>)}</tbody>
+            </table>
+          </>}
+        </div>}
         {card && (
-          <div className="trace-trap" role="group" aria-labelledby={`${id}-trap-title`}>
-            <h3 id={`${id}-trap-title`}>{t.trapTitle}</h3>
+          <div className="review-card trace-trap" data-kind="trap" role="group" aria-labelledby={`${id}-trap-title`}>
+            <h3 id={`${id}-trap-title`}>{t.watchOutTitle}</h3>
             <TrapTiles card={card}/>
           </div>
         )}
         {!beforeTest && <>
-          <div className="review-pair">
-            <div className="review-card" data-kind="rule">
-              <h3>{t.habitsTitle}</h3>
-              {/* The habit the card shows as its rule is not listed again right under it (Relief's P3, 5 Oct). */}
-              <ul className="trace-habits">{lesson.habits.map((habit, i) => (i === card?.habit ? null : <li key={i}><Prose text={fill(habit[locale], facts)}/></li>))}</ul>
-            </div>
-            <div className="review-card" data-kind="example">
-              <h3>{t.exampleTitle}</h3>
-              <dl className="trace-recap">{exampleKeys.map(key => <div key={key}><dt>{t[key]}</dt><dd><Prose text={recap(key)}/></dd></div>)}</dl>
-            </div>
-          </div>
-          {(notes.length > 0 || changes.length > 0) && <div className="review-pair" data-kind="code">
-            {notes.length > 0 && <div className="review-card" data-kind="code">
-              <h3>{t.codeNotesTitle}</h3>
-              {/* The trap's line carries the arrow, so the code and the trap card point at the same place. */}
-              <CodeView lines={code} firstLine={lesson.firstLine} active={card?.line ?? 0} label={t.codeNotesLabel} currentLabel={t.trapLabel} labelLang={locale}/>
-              {newNotes.length > 0 && <ul className="review-notes">{newNotes.map(note => <li key={note.line}><b>{fill(t.trapLine, { n: note.line })}</b> <Prose text={note.text}/></li>)}</ul>}
-            </div>}
-            {changes.length > 0 && <div className="review-card" data-kind="values">
-              <h3 id={`${id}-values`}>{t.valuesTitle}</h3>
-              <table className="review-values" aria-labelledby={`${id}-values`}>
-                <thead><tr><th scope="col">{t.valueName}</th><th scope="col">{t.valueBefore}</th><th scope="col">{t.valueAfter}</th></tr></thead>
-                <tbody>{changes.map(({ name, from, to }) => <tr key={name}><th scope="row"><code translate="no" lang="en">{name}</code></th><td>{value(from)}</td><td>{value(to)}</td></tr>)}</tbody>
-              </table>
-            </div>}
-          </div>}
-          <div className="review-card" data-kind="home"><h3>{t.tryAtHome}</h3><p><Prose text={recap('tryAtHome')}/></p></div>
           <TermChips id={id} texts={[...Object.values(lesson.recap), ...lesson.habits, ...(card ? [card.trap, card.rule] : [])].map(copy => fill(copy.en, facts))}/>
+          <div className="review-card" data-kind="home"><h3>{t.tryAtHome}</h3><p><Prose text={recap('tryAtHome')}/></p></div>
         </>}
       </div>
       <div className="trace-row">

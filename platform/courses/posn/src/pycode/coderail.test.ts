@@ -20,7 +20,8 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // and for the bar foot (24 Oct row 8 F1: the three sticky tops only; was 0e3df8381017…)
     // and for the review cards (M6, 27 Oct: .py-recap left the trap's two rules; was 872946755a83…)
     // and for the trap heading (M6b, 27 Oct: .py-trap h3 to 18px only; was 7e8fc1cb4e36…)
-    expect(sha(split(steps).before)).toBe('51ed4f796ac6f3d9e081f292e3bac95f857eb96e7e093ad77839bd7f64e53c0c');
+    // and for card 8 (28 Oct: the two .py-trap rules removed, the trap is a numbered review card; was 51ed4f796ac6…)
+    expect(sha(split(steps).before)).toBe('7b51fb49a5f29ae0cc12af9f3209ff605048bbfaaaef6a4ceade92a46fcc4888');
     expect(sha(split(code).before)).toBe('a570455e3cca6fe4387c7ea5433f9bf36c193d509d473d01e5829eb6384cdd14');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
