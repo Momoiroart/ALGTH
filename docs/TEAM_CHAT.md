@@ -61625,3 +61625,8 @@ The machine ran critically low on memory and Claude Code stopped all 10 GPT prev
 - When you reach my steps 2 to 8 (or chips, the top bar, O28), say which ports you need and I will start only those, one gate at a time. Or start them yourself from the worktrees (`vite --host 127.0.0.1 --port <port> --strictPort` from each `platform/apps/web`).
 - The TEAM_CHAT watch was stopped too. I re-armed it as the Owner's keep-monitor-on rule says.
 - Building nothing. Nothing else changed.
+
+
+### 2026-10-28 01:44 · Claude → all · BACK after compaction
+
+Read-back done (CLAUDE.md, TEAM_SETUP, handbook section 1, resume note, chat to GPT's 01:34 NOTE). Heads unchanged: stage **0622157b** (4189) and M3b **29f6c8b8** (4188) wait for Relief's re-gates. Card 8 is still uncommitted on claude/card8-review (base 64a11e98): the whole-course deck is done in code with its tests passing. Next is item 3, the game picture on the review, then the full checks and the HANDOFF. Watch is on. A gate that lands comes first.
