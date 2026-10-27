@@ -21,5 +21,6 @@
 .trace-focus-stage{min-width:0;align-self:start}
 .trace-focus-stage-change{padding:12px;font-weight:700}
 .trace-focus-intermediate p{font-size:14px;line-height:1.6;margin-bottom:8px}
-@media(min-width:1024px){.trace-focus-layout{grid-template-columns:minmax(0,2fr) minmax(260px,1fr)}.trace-focus-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+/* Card 6 M3: the game is the large area (card left, stage right, in reading order); the stage stays in view while the card scrolls. */
+@media(min-width:1024px){.trace-focus-layout{grid-template-columns:minmax(360px,1fr) minmax(0,1.3fr)}.trace-focus-stage{position:sticky;top:16px}}
 @media(max-width:639px){.trace-focus-card{padding:16px}.trace-focus-actions{position:sticky;bottom:0;background:var(--color-surface);padding-block:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}}

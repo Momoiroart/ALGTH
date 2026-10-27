@@ -121,16 +121,25 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // marked), the end, the mark, or what to do next.
   const mine = norm(rows[r]?.[col]);
   // A box the stage cannot check still answers (the Owner 06:45): saved for any value, brighter when it fits the child's pattern.
-  const soft = !current?.recipe && r >= example && settled(col) && sentMark(recipe, r, col) === null ? softMark(rows, r, col) : null;
+  const softAt = (k: number, c: number) => (!recipe.cells[c]?.recipe && k >= example && settled(c) && sentMark(recipe, k, c) === null ? softMark(rows, k, c) : null);
+  const soft = softAt(r, col);
   // A saved or own-pattern value gets a calm, neutral beat with its own words; only a checked fits cheers (the Owner, 10 Oct
   // 21:32, reversing 06:45). The scene gets the cell's real mark (view below), so it never plays the happy act for it.
   // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
   // on a move to another box. Bright only for checked fits; own-pattern and saved stay neutral (S2). The pinned copy
   // (quiet) plays the beat without its sound, so a sound never plays twice and the phone's pinned scene still moves.
-  const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
+  const markOf = (kind: string | null, cell: CellView | undefined) => (kind ? `soft-${kind}` : cell?.mark === 'fits' || cell?.mark === 'look' ? cell.mark : null);
+  const beatMark = markOf(soft, view);
   // The Director (v2 plan 3.0): the column's neutral act first (the same for any value), then the mark's react.
   const act = actOf(recipe, col);
-  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' || fitsCue === 'whistle' || fitsCue === 'beep' ? fitsCue : undefined);
+  // The box chosen last render: when the focus leaves it in the same moment its mark settles (Tab or Enter at the end of
+  // typing, card 6 M3), its beat still plays, aimed at that box.
+  const shownBox = useRef({ r, col }); const left = shownBox.current;
+  useEffect(() => { shownBox.current = { r, col }; });
+  const leftAct = actOf(recipe, left.col);
+  const leftBeat = left.r === r && left.col === col || left.r >= rows.length ? undefined
+    : { mark: markOf(softAt(left.r, left.col), (left.r === r ? views : rowViews(recipe, family, rows, left.r, chars, charTargets, settled))[left.col]), act: leftAct, actCue: actCue(leftAct) };
+  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' || fitsCue === 'whistle' || fitsCue === 'beep' ? fitsCue : undefined, leftBeat);
   const phase = stage.phase;
   // The neutral act holds the verdict's words too: the line under the scene and the live line wait for the react.
   const holding = phase === 'highlight' || phase === 'act';

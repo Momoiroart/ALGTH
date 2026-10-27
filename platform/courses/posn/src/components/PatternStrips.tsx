@@ -9,10 +9,12 @@ import { PATTERN_MIN_PASSES, type Pattern } from '../patterns.ts';
 import { barScale, columnPatterns, type ColumnStrip } from '../patternStrips.ts';
 import type { PlayerCopy } from '../copy.ts';
 import { Prose } from './Prose.tsx';
+import './reaction.css';
 import type { Ctx } from './shared.ts';
 import type { TraceColumn } from '../types.ts';
 
-const BAR = 7; const GAP = 2; const BREAK = 8; const HEIGHT = 44;
+// Card 6 M3: taller, wider bars so a strip's shape reads at a glance on a phone.
+const BAR = 9; const GAP = 3; const BREAK = 10; const HEIGHT = 64;
 
 /** A value as the learner reads it: the letter for a letter column, else the number. */
 const say = (strip: ColumnStrip, value: number) => (strip.letters ? String.fromCharCode(value) : String(value));
@@ -87,7 +89,7 @@ function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; r
   const text = rule?.pattern ? ruleText(t, rule, rule.pattern, rule.within, names) : fill(t.patternBars, { var: names[strip.id] ?? strip.label });
   return (
     <figure className="trace-pattern" data-rule={rule ? rule.pattern?.kind ?? 'none' : 'bars'}>
-      <figcaption><Prose text={text}/></figcaption>
+      <figcaption>{rule?.pattern && <span className="trace-pattern-rule">{t.patternRule}</span>}{rule?.pattern && ' '}<Prose text={text}/></figcaption>
       {/* A long strip overflows: the box is then a named, focusable group so a keyboard can scroll it back (Relief 9 Oct
           01:02, axe scrollable-region-focusable); a strip that fits is no tab stop (01:58). The bars stay aria-hidden;
           the caption carries the rule. */}

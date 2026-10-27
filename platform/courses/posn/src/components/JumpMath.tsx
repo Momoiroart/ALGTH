@@ -4,7 +4,7 @@
 // scratch paper (which works it out), and a check of the far value that says only right or look again (the Owner 11:53).
 // Everything comes from the child's rows and the recipes; the far value is never shown by this card, and nothing on it
 // depends on where the loop stops (Relief 14:19 P1 1-2: the round count and a boxed bound are the lessons' traps).
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Check, Calculator, RotateCcw } from 'lucide-react';
 import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
@@ -14,6 +14,7 @@ import type { StageFamily } from '../stage/run.ts';
 import { cellName, unitName } from './CodeStage.tsx';
 import { EmptyState } from './EmptyState.tsx';
 import { Prose } from './Prose.tsx';
+import './reaction.css';
 
 export interface JumpState { round: number; column: number; result: JumpResult }
 
@@ -35,6 +36,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
   const [col, setCol] = useState(() => columns.find(cell => cell.kind === 'line')?.column ?? columns[0]?.column ?? 0);
   const [far, setFar] = useState(''); const [value, setValue] = useState('');
   const [result, setResult] = useState<JumpResult | null>(null);
+  const valueBox = useRef<HTMLInputElement>(null);
   const farRound = /^\d+$/.test(far) ? Number(far) : 0;
   const k = farRound - 1 - base;
   const series = rows.slice(0, Math.max(base, 0) + 1).map(row => norm(row[col]));
@@ -101,23 +103,27 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
       {farRound >= 1 && farRound - 1 <= base && <p className="trace-help"><Prose text={t.jumpInTable}/></p>}
       {/* Whether that round runs at all is the child's own check, never this card's (P1 1). */}
       {k > 0 && loop && <p className="trace-help"><Prose text={fill(t.jumpLoopStill, { round: roundOf(farRound - 1), var: loop.name, unit: unitName(t, loop.unit) })}/></p>}
-      <div className="trace-jump-row">
-        <button type="button" className="trace-btn" disabled={k <= 0} onClick={() => onScratch(`${roundOf(farRound - 1)}: ${target} = ${sure && sum ? sum : ''}`)}>{t.jumpScratch}</button>
-      </div>
+      {/* Card 6 M3: Check is the one main action; the scratch paper is the helper beside it (main only with no check). */}
       {checkable && (
         <div className="trace-jump-row">
-          <label><Prose text={fill(t.jumpValue, { var: target || '?', round: farRound ? roundOf(farRound - 1) : '?' })}/> <input className="trace-jump-input" value={value} maxLength={12}
+          <label><Prose text={fill(t.jumpValue, { var: target || '?', round: farRound ? roundOf(farRound - 1) : '?' })}/> <input ref={valueBox} className="trace-jump-input" value={value} maxLength={12}
             onChange={event => { setValue(event.target.value); decide(null); }}/></label>
-          <button type="button" className="trace-btn" disabled={k <= 0 || !value.trim() || k > JUMP_LIMIT} onClick={check}>{t.jumpCheck}</button>
+          <button type="button" className="trace-btn" data-primary disabled={k <= 0 || !value.trim() || k > JUMP_LIMIT} onClick={check}>{t.jumpCheck}</button>
         </div>
       )}
-      <p className="trace-help trace-jump-note" aria-live="polite">
-        {result === 'right' && <span className="trace-stage-mark" data-mark="fits"><Check size={16} aria-hidden="true"/>{fill(t.jumpRight, { round: roundOf(farRound - 1) })}</span>}
-        {result === 'look' && <><span className="trace-stage-mark" data-mark="look"><RotateCcw size={16} aria-hidden="true"/>{t.stageLook}</span> {fill(t.jumpLook, { from: roundOf(base), to: roundOf(farRound - 1), n: k })}</>}
+      <div className="trace-jump-row">
+        <button type="button" className="trace-btn" data-primary={!checkable || undefined} disabled={k <= 0} onClick={() => onScratch(`${roundOf(farRound - 1)}: ${target} = ${sure && sum ? sum : ''}`)}>{t.jumpScratch}</button>
+      </div>
+      <div className="trace-help trace-jump-note" aria-live="polite" data-result={result ?? undefined}>
+        {result === 'right' && <><strong className="trace-jump-landed">{t.jumpRightTitle}</strong>
+          <p><span className="trace-stage-mark" data-mark="fits"><Check size={16} aria-hidden="true"/>{fill(t.jumpRight, { round: roundOf(farRound - 1) })}</span></p>
+          <button type="button" className="trace-btn" onClick={onTable}>{t.jumpBackToTable}</button></>}
+        {result === 'look' && <><p><span className="trace-stage-mark" data-mark="look"><RotateCcw size={16} aria-hidden="true"/>{t.stageLook}</span> {fill(t.jumpLook, { from: roundOf(base), to: roundOf(farRound - 1), n: k })}</p>
+          <button type="button" className="trace-btn" onClick={() => valueBox.current?.select()}>{t.jumpTryAgain}</button></>}
         {result === 'fix' && <Prose text={fill(t.jumpFix, { round: roundOf(Math.max(wrong, 0)) })}/>}
         {result === 'none' && t.jumpNone}
         {!result && !checkable && t.jumpNoCheck}
-      </p>
+      </div>
     </section>
   );
 }

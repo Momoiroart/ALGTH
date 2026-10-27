@@ -671,9 +671,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           onFocusColumn={setFocusColumn} toolsOpen={!!tool} predictionRequest={predictionRequest}
           topLink={<a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>}
           result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>} toolsLabel={tools.filter(item => item.key !== 'result').map(item => item.label).join(' · ')}
-          stage={(row, checked, explanation) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
-            recipe={{ ...recipe, sent: checked ? recipe.sent : undefined, cells: recipe.cells.map(cell => ({ ...cell, recipe: undefined })) }} family={family}
-            rows={mine} row={row} col={table.columns.length - 1} chars={charNames} charTargets={charColumns} settled={() => checked} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
+          stage={(row, checked, explanation, view) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
+            recipe={{ ...recipe, sent: view.sent, cells: recipe.cells.map(cell => ({ ...cell, recipe: undefined })) }} family={family}
+            rows={view.rows} row={row} col={view.col} chars={charNames} charTargets={charColumns} settled={() => checked} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
             module={lesson.module} code={code} explorer={props.explorer} run={runButton} say={run ? runSay : explanation || focusText(locale, table).watch}/>
             {explanation && <p className="trace-focus-stage-change" role="status">{explanation}</p>}</>}/>
         : <>
@@ -702,8 +702,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               </figure>
             )}
             {/* The guided tour ("?", GPT S7) now introduces the page (the Owner, 10 Oct 16:43: keep the new tour only); the
-                question's own instruction stays, in view on a phone or tablet and for a screen reader on a wide page. */}
-            <p className={wide ? 'trace-instruction trace-sr' : 'trace-instruction'}>{t.instruction}</p>
+                question's own instruction stays in view: here on a phone or tablet, above the arena on a wide page (card 6 M3). */}
+            {!wide && <p className="trace-instruction">{t.instruction}</p>}
           </header>
           <div className="trace-code" data-tour="code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
@@ -713,7 +713,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Wide (Relief 07:33: the game must be the biggest block): What the code does sits under the code, every line,
                 scrolling on its own, so the game takes the whole middle column. */}
             {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
-              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell}/>}
           </div>
           <TrainPlaybackContext.Provider value={trainOwnership}>
           <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
@@ -725,6 +725,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
+            {wide && <p className="trace-instruction trace-arena-task">{t.instruction}</p>}
             <div className="trace-arena" data-tour="game">
             <GameStage id={id} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
@@ -733,7 +734,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
             {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
             {!wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
-              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell}/>}
             </div>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} runRow={runStep?.row ?? null} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}

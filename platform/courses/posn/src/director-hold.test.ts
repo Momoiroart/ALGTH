@@ -38,6 +38,25 @@ describe('useDirector: the render that brings a new mark is already the commit (
     // This fake page counts as a calm device (no styles), so the Director plays no phases: the pending highlight must clear.
     expect(seen.at(-1)).toBe('fits:idle');
   });
+  it('card 6 M3: a mark that settles on the box just left still plays its beat there; a mark already shown does not', async () => {
+    const seen: string[] = []; const cues: string[] = [];
+    function Probe({ box, mark, left }: { box: string; mark: string | null; left?: string | null }) {
+      const stage = useDirector(box, mark, 'step', null, settled => { cues.push(settled); return null; }, false, undefined, left === undefined ? undefined : { mark: left, act: 'store', actCue: null });
+      seen.push(`${box}:${stage.phase}:${stage.box ?? '-'}:${stage.act ?? '-'}`);
+      return null;
+    }
+    await mount(createElement(Probe, { box: '1-0', mark: null }));
+    // Tab at the end of typing: the focus is on 1-1 in the same render that 1-0's mark settles.
+    await mount(createElement(Probe, { box: '1-1', mark: null, left: 'fits' }));
+    expect(seen[1]).toBe('1-1:highlight:1-0:store');
+    expect(cues).toEqual(['fits']);
+    // A move onto a box that fits, from one with no mark, plays nothing (never a beat on a move).
+    await mount(createElement(Probe, { box: '1-0', mark: 'fits', left: null }));
+    expect(cues).toEqual(['fits']);
+    // Leaving 1-0, whose fits was already shown, plays nothing again.
+    await mount(createElement(Probe, { box: '1-1', mark: null, left: 'fits' }));
+    expect(cues).toEqual(['fits']);
+  });
 });
 
 describe('the garden keeps the goal at its settled state through the neutral act (review 23:40 P2)', () => {

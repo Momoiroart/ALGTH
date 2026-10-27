@@ -12,7 +12,7 @@ const css = readFileSync(new URL('./reaction.css', import.meta.url), 'utf8');
 const GUARD = 'html:not([data-motion=calm]):not([data-lite])';
 
 describe('the reaction kit', () => {
-  it('every move is behind reduced motion, calm and Lite, short, and moves only transform', () => {
+  it('every move is behind reduced motion, calm and Lite, short, and moves only transform and opacity', () => {
     const guarded = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference){'), css.indexOf('@keyframes'));
     for (const line of css.split('\n').filter(each => /animation:|transition:/.test(each) && !/animation:none/.test(each))) {
       expect(guarded, line).toContain(line);
@@ -20,7 +20,13 @@ describe('the reaction kit', () => {
     }
     for (const ms of css.match(/--fb-\w+:(\d+)ms/g)!.map(each => Number(each.match(/(\d+)ms/)![1]))) expect(ms).toBeLessThanOrEqual(320);
     for (const frames of css.match(/@keyframes[^{]+\{([^{}]*\{[^}]*\})+\}/g)!) {
-      expect(frames.replace(/@keyframes[^{]+\{/, '').match(/[a-z-]+(?=:)/g)!.every(prop => prop === 'transform'), frames).toBe(true);
+      expect(frames.replace(/@keyframes[^{]+\{/, '').match(/[a-z-]+(?=:)/g)!.every(prop => prop === 'transform' || prop === 'opacity'), frames).toBe(true);
+    }
+  });
+  it('card 6 M3: the round, the landed far round, the found pattern and the unlocked rule move only inside the guard', () => {
+    const guarded = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference){'), css.indexOf('@keyframes'));
+    for (const name of ['.trace-focus-round', '.trace-jump-landed', '.trace-crack-found', '.trace-pattern-rule', '.trace-pattern svg']) {
+      expect(guarded, name).toContain(`${GUARD} ${name}{`);
     }
   });
   it('right reacts by size (medium unless told), not yet is kind, the shown answer and no verdict get none', () => {

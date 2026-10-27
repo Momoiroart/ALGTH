@@ -140,9 +140,10 @@ export class Director {
 /**
  * The chosen box's Director (v2 plan 3.0): when its mark settles on the same box (never on a move to another box), the
  * commit plays `act` (from the column, never the value) with `actCue`, then the verdict's react with `cueOf(mark)`.
- * `quiet` (the phone's pinned copy) keeps the phases and plays no sound, so a sound never plays twice.
+ * `quiet` (the phone's pinned copy) keeps the phases and plays no sound, so a sound never plays twice. `left`: the box
+ * chosen last render, now; its mark settling in the same moment the focus moved still plays its beat, aimed at that box.
  */
-export function useDirector(box: string, mark: string | null, act: string, actCue: Cue | null, cueOf: (mark: string) => Cue | null, quiet = false, texture?: CueOptions['texture']): DirectorStage {
+export function useDirector(box: string, mark: string | null, act: string, actCue: Cue | null, cueOf: (mark: string) => Cue | null, quiet = false, texture?: CueOptions['texture'], left?: { mark: string | null; act: string; actCue: Cue | null }): DirectorStage {
   const [stage, setStage] = useState<DirectorStage>({ phase: 'idle', act: null, verdict: null, box: null });
   const director = useRef<Director | null>(null);
   const sound = useRef({ box, texture }); sound.current = { box, texture };
@@ -152,18 +153,22 @@ export function useDirector(box: string, mark: string | null, act: string, actCu
   const was = useRef({ box, mark });
   // The render that brings the new mark is already the commit's first frame: it reads as highlight, so a scene never draws
   // the verdict before the beat starts (the Director's own phases only begin in the effect below).
-  const pending = was.current.box === box && was.current.mark !== mark && !!mark;
+  const moved = (before: { box: string; mark: string | null }) => before.box !== box && !!left?.mark && left.mark !== before.mark;
+  const pending = was.current.box === box ? was.current.mark !== mark && !!mark : moved(was.current);
   useEffect(() => {
     const before = was.current; was.current = { box, mark };
-    if (before.box !== box || before.mark === mark || !mark) return;
-    playing.current = box;
-    director.current?.commit(act, actCue, quiet);
-    director.current?.verdict(mark, cueOf(mark), quiet);
+    const beat = before.box !== box ? (moved(before) ? { at: before.box, mark: left!.mark!, act: left!.act, actCue: left!.actCue } : null)
+      : before.mark !== mark && mark ? { at: box, mark, act, actCue } : null;
+    if (!beat) return;
+    playing.current = beat.at;
+    director.current?.commit(beat.act, beat.actCue, quiet);
+    director.current?.verdict(beat.mark, cueOf(beat.mark), quiet);
     // A burst or a still device plays no phases: render once more so the pending highlight never lingers.
     setStage(current => ({ ...current }));
   }, [box, mark, quiet]);
   useEffect(() => () => director.current?.stop(), []);
-  return pending && stage.phase === 'idle' ? { phase: 'highlight', act, verdict: null, box } : stage;
+  if (!pending || stage.phase !== 'idle') return stage;
+  return was.current.box === box ? { phase: 'highlight', act, verdict: null, box } : { phase: 'highlight', act: left!.act, verdict: null, box: was.current.box };
 }
 
 /** A polite live line at most once every `gap` ms (brief 3.13, check 56): a newer line waits and replaces an older waiting one. */

@@ -8,7 +8,9 @@ import { posn2564q6 } from '../lessons/theory2564.ts';
 import { traceLessons } from '../lessons.ts';
 import { codeLines, deriveRounds, states, serializeWorksheet, parseWorksheet } from '../trace-core.ts';
 import { TracePlayground } from '../TracePlayground.tsx';
-import { checkedRound, focusPlan, roundExplanation, sameCheckedRow, TraceFocus } from './TraceFocus.tsx';
+import { checkedRound, focusPlan, focusView, roundExplanation, sameCheckedRow, TraceFocus } from './TraceFocus.tsx';
+import { cFamily, cRecipe } from '../stage/c.ts';
+import { roundStates } from '../stage/scene.ts';
 import { copyFor } from './shared.ts';
 const trace = await lesson.trace();
 const code = codeLines(lesson.code);
@@ -31,6 +33,22 @@ describe('the same-frame card', () => {
     expect(sameCheckedRow(rows[1]!, ['2', '', '6', '4'])).toBe(false);
     const sheet = { ...parseWorksheet('', lesson.table), rows };
     expect(parseWorksheet(serializeWorksheet(sheet), lesson.table).rows).toEqual(rows);
+  });
+  it('card 6 M3: the game reads only checked rounds, which stay walked after Next; a blank working box is a dash', () => {
+    const plan = focusPlan(lesson.table); const ex = lesson.table.example; const columns = lesson.table.columns;
+    const real = rounds.rows.map(round => columns.map(column => round.cells[column.id]?.value ?? ''));
+    const mine = [real[ex]!.map((value, c) => (plan.working.includes(c) ? '' : value)), real[ex + 1]!];
+    const checks = { [ex]: { values: [...mine[0]!], marks: checkedRound(ctx, ex, mine[0]!, plan.checked) } };
+    const view = focusView(ctx, mine, checks, plan.checked, 3);
+    expect(view.sent[ex]).toEqual(columns.map(() => true));
+    expect(view.rows[ex]![plan.working[0]!]).toBe('—');
+    expect(view.sent[ex + 1]).toEqual(columns.map(() => null));
+    expect(view.sent.slice(0, ex).flat().every(mark => mark === null)).toBe(true);
+    const recipe = cRecipe(lesson, code);
+    const states = roundStates({ recipe: { ...recipe, sent: view.sent, cells: recipe.cells.map(cell => ({ ...cell, recipe: undefined })) }, family: cFamily, rows: view.rows, row: ex + 1, col: 3, example: ex, chars: new Set(), charTargets: columns.map(() => false), settled: () => false });
+    expect(states[ex]).toBe('walked');
+    // A changed box drops its round's check: no mark leaks from an old Check.
+    expect(focusView(ctx, [['9', ...mine[0]!.slice(1)], mine[1]!], checks, plan.checked, 3).sent[ex]).toEqual(columns.map(() => null));
   });
   it('takes its boxes from each table: a value a later line writes again is working, a start or loop-end value is not', () => {
     expect(focusPlan(posn2562q2.table)).toEqual({ checked: [0, 2], working: [1] });

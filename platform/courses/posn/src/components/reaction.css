@@ -11,7 +11,17 @@
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=large] .py-verdict-friend{animation:fb-hop var(--fb-step) var(--fb-spring) 2}
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=kind] .py-verdict-friend{animation:fb-tilt var(--fb-pop) var(--fb-ease)}
   html:not([data-motion=calm]):not([data-lite]) .flat-wun,html:not([data-motion=calm]):not([data-lite]) .flat-slime{transition:transform var(--fb-step) var(--fb-spring)}
+  /* Card 6 M3: a new round slides in; a right round's verdict pops once. */
+  html:not([data-motion=calm]):not([data-lite]) .trace-focus-round{animation:fb-in var(--fb-step) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-focus-verdict[data-result=right] strong{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-jump-landed{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  /* Pattern found (a passed lesson's whole run): the line pops once; a strip's named rule pops as it unlocks; bars fade in. */
+  html:not([data-motion=calm]):not([data-lite]) .trace-crack-found{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-pattern-rule{animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-pattern svg{animation:fb-fade var(--fb-step) var(--fb-ease)}
 }
+@keyframes fb-fade{from{opacity:0}to{opacity:1}}
+@keyframes fb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes fb-pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:none}}
 @keyframes fb-settle{from{transform:scale(.85)}to{transform:none}}
 @keyframes fb-hop{0%,100%{transform:none}45%{transform:translateY(-8px)}}

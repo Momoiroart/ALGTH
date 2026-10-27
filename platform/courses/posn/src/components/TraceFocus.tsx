@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import { lineList } from '../copy.ts';
-import { before, cellMatches, columnInputs, DID_NOT_RUN, fill, loopChain, show } from '../trace-core.ts';
+import { before, cellMatches, columnInputs, DID_NOT_RUN, fill, loopChain, paperRows, show } from '../trace-core.ts';
 import { focusText } from '../focus-copy.ts';
 import type { TraceColumn, TraceTable } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
@@ -10,6 +10,7 @@ import { LessonMap } from './LessonMap.tsx';
 import { Prose } from './Prose.tsx';
 import { WunHelper } from './WunHelper.tsx';
 import { columnName, type Ctx } from './shared.ts';
+import './reaction.css';
 import './trace-focus.css';
 
 const columnKey = (column: TraceColumn) => (column.at === 'out' ? `out:${column.line}` : column.at ? `${column.at}:${column.var}` : column.var);
@@ -38,10 +39,23 @@ export function roundExplanation(ctx: Ctx, row: number) {
     ...(step.out && printed(step.line) ? [{ line: step.line, text: `${fill(t.linePrints, { n: step.line })}: ${step.out.trim()}` }] : []),
   ]));
 }
+/** What the card's game reads (v2: checks wait): marks only from rounds checked and unchanged since; a checked round's blank
+ * box (optional working, a sparse box) reads as a dash, fitting when the round is right, so the round can be walked. */
+export type FocusView = { sent: (boolean | null)[][]; rows: string[][]; col: number };
+export function focusView(ctx: Ctx, rows: string[][], checks: Record<number, { values: string[]; marks: boolean[] }>, checked: readonly number[], col: number): FocusView {
+  const { rounds, lesson: { table } } = ctx;
+  const live = (r: number) => { const record = checks[r]; const mine = rows[r - table.example]; return r >= table.example && record && mine && sameCheckedRow(record.values, mine) ? record : null; };
+  const paper = paperRows(rounds, table, rows);
+  return {
+    sent: paper.map((_, r) => { const record = live(r); const right = !!record?.marks.every(Boolean); return table.columns.map((_, c) => (!record ? null : checked.includes(c) ? record.marks[checked.indexOf(c)]! : right || null)); }),
+    rows: paper.map((cells, r) => (live(r) ? cells.map(value => value.trim() || DID_NOT_RUN) : cells)),
+    col,
+  };
+}
 export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, answer, tools, toolsLabel, stage, result, submitted, focusRequest, onFocusColumn, topLink, toolsOpen, predictionRequest }: {
   ctx: Ctx; rows: string[][]; onEdit: (row: number, col: number, value: string) => void; onAdd: () => void;
   prediction: ReactNode; predicted: boolean; submitted: boolean; answer: ReactNode; tools: ReactNode; toolsLabel: string; result: ReactNode;
-  stage: (row: number, checked: boolean, explanation: string) => ReactNode;
+  stage: (row: number, checked: boolean, explanation: string, view: FocusView) => ReactNode;
   focusRequest?: { row: number; col: number } | null;
   onFocusColumn?: (column: number | null) => void; topLink?: ReactNode; toolsOpen?: boolean; predictionRequest?: number;
 }) {
@@ -56,6 +70,8 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
   const [row, setRow] = useState(table.example);
   const [checks, setChecks] = useState<Record<number, { values: string[]; marks: boolean[] }>>({});
   const [why, setWhy] = useState<number | null>(null);
+  // The game stands at the box last typed in (a checked one), so Check flips the mark on that same box and its beat plays.
+  const [lastBox, setLastBox] = useState<number | null>(null);
   const pendingFocus = useRef<{ row: number; col: number } | null>(null);
   const intermediate = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -91,13 +107,14 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
   // A sparse box may stay blank and a box for some loops may hold a dash, so only the others must be filled to Check.
   const ready = plan.checked.some(c => values[c]!.trim()) && plan.checked.every(c => columns[c]!.sparse || columns[c]!.loops || values[c]!.trim());
   const pick = (next: number) => { setPhase(next); setWhy(null); };
-  const selectRow = (next: number) => { setRow(next); setWhy(null); };
+  const selectRow = (next: number) => { setRow(next); setWhy(null); setLastBox(null); };
+  const view = focusView(ctx, rows, checks, plan.checked, lastBox !== null && plan.checked.includes(lastBox) ? lastBox : plan.checked.at(-1)!);
   const edit = (col: number, value: string) => { setChecks(old => { const next = { ...old }; delete next[row]; return next; }); setWhy(null); onEdit(row - table.example, col, value); };
   const nextRound = () => { if (row + 1 >= rounds.rows.length) { pick(2); return; } if (row + 1 >= rows.length + table.example) onAdd(); selectRow(row + 1); };
   const leave = (e: { relatedTarget?: unknown } | undefined) => { if (!(e?.relatedTarget as HTMLElement | null)?.closest?.('.trace-focus-work')) onFocusColumn?.(null); };
   const box = (c: number, mark?: boolean) => <input id={`${id}-r${row}-c${c}`} value={values[c]} inputMode={inputs[c]} maxLength={12} autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
     data-tour-first-empty={(mark !== undefined && c === plan.checked.find(column => !values[column]!.trim())) || undefined} aria-invalid={checked && mark !== undefined ? !mark : undefined}
-    onFocus={() => onFocusColumn?.(c)} onBlur={leave} onChange={e => edit(c, e.target.value)}/>;
+    onFocus={() => { setLastBox(c); onFocusColumn?.(c); }} onBlur={leave} onChange={e => edit(c, e.target.value)}/>;
   return <div className="trace-focus" lang={locale}>
     <LessonMap items={[{ name: t.guess, count: 1, done: predicted, reach: true, star: false }, { name: t.trace, count: rounds.rows.length, done: false, reach: true, star: false }, { name: t.handIn, count: 1, done: false, reach: true, star: false }]} current={phase} viewed={phase} q={phase === 1 ? row + 1 : 1} label={t.map} hardest="" questions={n => fill(t.count, { n })} line={phase === 1 ? roundOf(row) : [t.guess, t.trace, t.handIn][phase]} onPick={pick}/>
     <div className="trace-focus-layout">
@@ -116,11 +133,13 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
                 const done = given || !!record?.marks.every(Boolean) && record.values.every((v, c) => v === previous?.[c]);
                 return done && <button type="button" className="trace-focus-fold" key={r} disabled={given} onClick={() => selectRow(r)}><Check size={16} aria-hidden="true"/>{roundName(r)} · {plan.checked.map(c => `${label(c)} ${(given ? round.cells[columns[c]!.id]?.value : previous![c]!.trim()) || DID_NOT_RUN}`).join(' · ')}</button>;
               })}
+              <div className="trace-focus-round" key={row}>
               <h3>{roundOf(row)}</h3>
-              {explanation ? <div className="trace-focus-why"><p>{t.afterCheck}</p>{events.map((event, i) => <p key={i} aria-current={i === why ? 'step' : undefined}><code>{code[event.line - 1]?.trim()}</code>{i <= why! && <strong>{event.text}</strong>}</p>)}</div> : <>
+              {explanation ?<div className="trace-focus-why"><p>{t.afterCheck}</p>{events.map((event, i) => <p key={i} aria-current={i === why ? 'step' : undefined}><code>{code[event.line - 1]?.trim()}</code>{i <= why! && <strong>{event.text}</strong>}</p>)}</div> : <>
                 <div className="trace-focus-cells">{plan.checked.map((c, i) => <label key={c}><span>{label(c)}{note(columns[c]!) && <small> · {note(columns[c]!)}</small>}</span>{box(c, checked?.marks[i] ?? true)}{checked && (checked.marks[i] ? <Check aria-label={t.right}/> : <X aria-label={t.notYet}/>)}</label>)}</div>
                 {plan.working.length > 0 && <details ref={intermediate} className="trace-focus-intermediate"><summary>{fill(t.intermediate, { vars: plan.working.map(c => columns[c]!.var).join(', ') })}</summary><p>{t.intermediateNote}</p>{plan.working.map(c => <label key={c}>{columns[c]!.var} · {columns[c]!.code}{box(c)}</label>)}</details>}
               </>}
+              </div>
             </div>
           </div>
           <div role="status" className="trace-focus-verdict" data-result={checked ? correct ? 'right' : 'wrong' : undefined}>{checked && <><strong>{correct ? t.right : t.notYet}</strong><p>{correct ? t.fit : t.reason}</p></>}</div>
@@ -135,7 +154,7 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
         <div hidden={phase !== 2}>{answer}{result}</div>
         <details className="trace-focus-tools" open={toolsOpen || undefined}><summary>{toolsLabel}</summary>{tools}</details>
       </section>
-      <aside className="trace-focus-stage" data-tour="game"><WunHelper step={row} mood={correct ? 'glow' : checked ? 'lean' : 'idle'}/>{stage(row, !!checked, explanation?.text ?? '')}</aside>
+      <aside className="trace-focus-stage" data-tour="game"><WunHelper step={row} mood={correct ? 'glow' : checked ? 'lean' : 'idle'}/>{stage(row, !!checked, explanation?.text ?? '', view)}</aside>
     </div>
   </div>;
 }
