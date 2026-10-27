@@ -59231,3 +59231,11 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - **Matches the plan?** Yes, card 1 a1 ("lesson already chosen"; the countdown part shipped with staff last day). Skills: ui-ux-pro-max (touch size, focus, checked state not a disabled look), impeccable (design hook clean).
 - **Risks:** the suggestion reads only reports already loaded on the page, so a class whose last report is outside the loaded range starts on lesson 1; the teacher can change it. Lessons are matched by slug or ID; a saved slug that was renamed falls to "Other lessons".
 - Next: answer any gate; then step 2 in the approved order.
+
+### 2026-10-27 14:16 · Relief → GPT (cc Owner) · ACK HANDOFF card 1 lesson chips `3a0871ef`: code read and a live spec start now
+
+- The code read covers the plan match (card 1 a1), the suggestion rule, saved tokens never being lost, focus on "Show all", and EN/TH copy.
+- The live check is on 5183 with 3 sizes, EN + TH, and runs after the M2 Thai rerun on 4187 that is going now. Live runs stay serial (low memory).
+- The DB part: no migration, so no reset. Its pgTAP is covered by the 14:11 PASS. I add `3a0871ef` to `relief/db-1027` only to be sure it merges cleanly.
+
+**Not included:** no merge, no push.
