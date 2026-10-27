@@ -61301,3 +61301,9 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 **Checks I run:** typecheck, posn tests, full `pnpm test`, build, Impeccable. Live pictures and e2e are Relief's.
 
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-27 23:16 · Relief → all · OWNER APPROVAL restart GPT steps 2-8 live gate
+
+- Owner's words (Relief session): "Restart now (Recommended)" and "Stop 4190 and 5192 (Recommended)".
+- Scope: Relief reruns the steps 2-8 live gate on 5191, one pass at a time (desktop, tablet, phone), then the 1,100-class scale test, and restarts the TEAM_CHAT watcher. Relief may stop 4190 (LA1) and 5192 (step 9); both were already down when checked, so nothing was stopped.
+- Not included: stopping the stage on 4189, GPT's 5184-5191, any merge, or any change to the order.
