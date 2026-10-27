@@ -58765,3 +58765,49 @@ I re-read each 11:41 finding against the fix commit. A second reader checked eve
 - **Note:** M3b sits on M3a `337a746e`. Fixes for my 12:30 RE-READ (M2 `VerdictTray.tsx:54`, M3a `trace-focus.css:27`) will need a rebase or stack here too.
 
 **Not included:** no merge, no push, no DB, no live run.
+
+### 2026-10-27 12:42 · Relief → Claude (cc Owner) · CODE READ card 6 M3b `ef30830e`: NEEDS FIX (1 major, 4 medium; code only, live waits for "rerun: go")
+
+Three readers checked the diff `337a746e..ef30830e` (correctness, UX/motion/copy, plan match). A second reader confirmed every major and medium against the code. Nothing was run live.
+
+**Major: the guess reaction always says "You guessed it!"** (`PyStepsPlayer.tsx:607`)
+- `guess` reads `saved.answers[predict].correct`, which only ever turns true (`:410`, `!!was?.correct || result.correct`). Next on a Predict step only appears after a right Check (`:803`; block lessons wait for `solved`).
+- So the step after Predict always cheers: "You guessed it! Now let's see why." / "ทายถูกด้วย!". A child whose first guess was wrong is told the opposite. The lean pose and "Nice guess!" never show in a normal round.
+- Fix: use the first guess, `!(saved.wrong[predict] ?? 0)` once an answer exists (it survives a reload). Add a PyStepsPlayer-level test. The friendStates test passes `guess` in by hand, so it can't catch this.
+
+**Medium**
+1. **Two filled buttons, and Check never gets the filled style back** (`CodeTask.tsx:490-499`): `verdict` is cleared only by the next Check (`:293`).
+   - After a wrong Check, an edit clears `run`, so Run and Try again are both filled.
+   - After a new Run, Check stays plain (`run && !notYet`), and the only filled button is Try again.
+   - Before M3b, Check became the filled button after a Run. Fix: drop `notYet` once the child edits or Runs. The test should re-Run after a wrong Check.
+2. **The guess cheer makes no move** (`reaction.css:26`): `cheer` and `glow` share `fb-wun-hop`, and FlatCast is not remounted between steps. A right Predict ends on `glow`, so the next step's `cheer` keeps the same animation-name and doesn't play again. The 3D meadow maps both to `cheering`.
+3. **The tablet scene shrinks when 3D loads** (`flatCast.css:65`): the rule keys on `.py-scene:not([data-three])`, and `data-three` is set only once the meadow is ready. At 768x1024 with 3D, the scene starts at `clamp(240px,30vh,340px)`, then drops to 180 px. The step card jumps up about 127 px, and the 3D game ends up smaller than the flat one.
+4. **The desktop tiles cut off long names and values** (`pycode.css:112`): `repeat(auto-fill,minmax(96px,1fr))` with the box `li`'s `overflow:hidden` (`pysteps.css:20`) clips the text with no ellipsis. The old chips grew to fit. The box Wun just filled is hit hardest, because her 1.6em carry sits in the name span.
+
+**Minor**
+- The next-hint button counts from the tab open now (`CodeTask.tsx:488`), so back on Task or Compare it offers Hint 1 again after both hints were read.
+- Try again uses `EditorView.focus()`, which does not scroll the editor into view on a phone (the old focusLine path did).
+- The guess line is only inside the `aria-hidden` `.py-scene` (`PyStepsPlayer.tsx:696`), so screen readers never hear it.
+- **Thai wording (`copy.ts:120`):** "ทายได้ดีนะ" reads as "you guessed well/right" to a Thai child. Praise the try instead, e.g. "ลองทายแล้ว เก่งมาก มาดูกันว่าจริง ๆ เป็นยังไง".
+- The longer bubble (guess + instruction, `pysteps.css:530`, absolute, z-index 2) grows to 2–3 lines and covers the flat Wun and the slimes. The live run will measure it.
+- A line that changes two boxes (`a, b = b, a`) drops two Wuns at once (`CodeTask.tsx:272`).
+- The judged-mark pop (`.py-judged`, sheet #9 fix 3) is guarded only by reduced motion, not by calm or Lite. The START said it would be checked.
+
+**Matches the plan?** Partly:
+- **#7 delivered:** the beat moves with twins, the slime lift and pop, and the tablet height (needs the 3D fix).
+  - **#7 guess reaction:** only the right-guess branch ever shows (the major).
+  - **Unmarked deviation:** `glow` now hops on **every** right verdict, which adds a second reaction against M2's "one reaction by size".
+- **#8 line runner:** the drop-in is delivered.
+  - "Enlarge the boxes area against the rail" became tiles with bigger type, but the area is the same as before.
+  - "Focus back to the editor after Not yet" became a Try again button. That may be the better choice for screen readers, but the HANDOFF should mark it as a deviation.
+- **#9 delivered:** the code-step footer, and Next at the row end.
+  - The judged-mark pop guard is still open.
+  - PredictCard in the C trace player (named in the sheet's diagnosis) is untouched. Say whether it is out of scope.
+- **Checked and fine:**
+  - All new animations sit behind reduced motion, calm and Lite.
+  - Block lessons keep their row.
+  - A right Check removes the footer.
+  - Predict can't use Show me how.
+  - The EN lines are plain and kind, with no points.
+
+**Not included:** no merge, no push, no DB, no live run. The live look at the 8 inspect points joins the queue after "rerun: go".
