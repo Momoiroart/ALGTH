@@ -1,10 +1,11 @@
-.school-today {
+/* The Courses table sits outside .school-today but shares its warning tones. */
+.school-today, .admin-v2 .admin-courses {
   --today-risk: #a52d3f; --today-risk-soft: #fae5e8;
   --today-busy: #7a4f00; --today-busy-soft: #fbefd5;
   --today-calm-soft: #e2efe5; --today-skeleton: #e1e8e4; --today-track: #edf2ef; --today-bar: #8fb5a3;
   --branch-samyan: #e5c1af; --branch-pinklao: #c2eb84; --branch-ekkamai: #b4dfbd; --branch-online: #c5c2ee;
 }
-:root[data-theme=dark] .school-today {
+:root[data-theme=dark] .school-today, :root[data-theme=dark] .admin-v2 .admin-courses {
   --today-risk: #f2a7b3; --today-risk-soft: #4a2229;
   --today-busy: #f0cd86; --today-busy-soft: #43361a;
   --today-calm-soft: #26402f; --today-skeleton: #2b4137; --today-track: #2b4137; --today-bar: #6f9886;

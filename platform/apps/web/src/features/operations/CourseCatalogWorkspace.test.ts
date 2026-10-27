@@ -2,6 +2,8 @@ import { dom, find, reactProps, removeDom, resetDom, settle } from './payDialogT
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
+import { bahtFormatter } from './domain';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { CourseCatalogWorkspace } from './CourseCatalogWorkspace';
 import { operationalCoursesEn as copy } from '../../i18n/operational-courses.en';
@@ -12,13 +14,13 @@ vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session
 const backend = vi.hoisted(() => vi.fn(async () => { throw new Error('Synthetic offline'); }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: backend }));
 let root: Root | undefined, client: QueryClient;
-const mount = async (withData: boolean, count = 26, withPay = false, preview = false) => {
+const mount = async (withData: boolean, count = 26, withPay = false, preview = false, extra: Record<string, unknown> = {}) => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   if (withData) client.setQueryData(['operational-course-catalog', 'synthetic-admin', 'synthetic-org'], {
-    courses: Array.from({ length: count }, (_, i) => ({ id: `synthetic-${i}`, name: `Course ${String(i).padStart(2, '0')}`, kind: 'custom', status: 'active', restrict_teachers: false, revision: 1, ...(withPay ? {default_pay_kind:'IL',default_course_levels:[]} : {}) })), links: [], teachers: [],
+    courses: Array.from({ length: count }, (_, i) => ({ id: `synthetic-${i}`, name: `Course ${String(i).padStart(2, '0')}`, kind: 'custom', status: 'active', restrict_teachers: false, revision: 1, ...(withPay ? {default_pay_kind:'IL',default_course_levels:[]} : {}) })), links: [], teachers: [], ...extra,
   });
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(CourseCatalogWorkspace, { preview }))); await settle(); });
+  await act(async () => { root!.render(createElement(MemoryRouter, null, createElement(QueryClientProvider, { client }, createElement(CourseCatalogWorkspace, { preview })))); await settle(); });
   await act(settle);
 };
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); backend.mockReset(); resetDom(); });
@@ -131,6 +133,23 @@ describe('new admin view', () => {
     expect(button(`${copy.archived}0`)?.getAttribute('aria-pressed')).toBe('true');
     await act(async () => reactProps(find(e => e.tagName === 'BUTTON' && reactProps(e)['aria-label'] === cp.fixNamed(cp.fix.pay, 'Course 00'))).onClick());
     expect(find(e => e.tagName === 'DIALOG')).not.toBeNull();
+  });
+  it('shows lessons, pay and classes per course and fixes catalog and lesson problems', async () => {
+    const rate = { id: 'r1', pay_kind: 'IL', course_level: '', valid_from: '2026-01-01', confirmed_at: '2026-01-01T00:00:00Z', amount: 300, per_minutes: 60 };
+    await mount(true, 2, true, true, { rates: [rate],
+      classLinks: [{ class_id: 'c0', course_id: 'synthetic-0' }, { class_id: 'c1', course_id: 'synthetic-1' }],
+      classCourses: [{ class_id: 'c0', course_id: 'luau' }, { class_id: 'c9', course_id: 'luau' }],
+      lessons: [{ id: 'l1', course_id: 'luau' }, { id: 'l2', course_id: 'luau' }],
+      lessonCourses: [{ id: 'luau', title: { en: 'Synthetic Luau', th: 'ลูอาสังเคราะห์' }, slug: 'luau' }],
+      sessions: [{ id: 's1', class_id: 'c0', pay_kind: 'regular', course_levels: ['python-start'] }] });
+    const text = () => dom.document.body.textContent;
+    expect(text()).toContain(cp.lessonCount(2));
+    expect(text()).toContain(cp.payLine('IL', bahtFormatter('en').format(300), 60));
+    expect(text()).toContain(cp.payDiffers(1));
+    expect(text()).toContain(`${cp.problems.catalog} · ${cp.usedBy(1)}`);
+    expect(find(e => e.tagName === 'A' && reactProps(e)['aria-label'] === cp.fixNamed(cp.fix.lessons, 'Course 01'))?.getAttribute('href')).toBe('/admin/classes?class=c1#lesson-access');
+    await act(async () => reactProps(find(e => e.tagName === 'BUTTON' && reactProps(e)['aria-label'] === cp.fixNamed(cp.fix.catalog, 'Synthetic Luau'))).onClick());
+    expect(reactProps(find(e => e.tagName === 'INPUT' && reactProps(e).list !== undefined)).value).toBe('Synthetic Luau');
   });
   it('shows the clear state when every active course can be booked and paid', async () => {
     await mount(true, 2, false, true);
