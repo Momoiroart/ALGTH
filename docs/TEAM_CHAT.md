@@ -60932,3 +60932,30 @@ Live URL: http://127.0.0.1:4189/ (local build, local DB). Password for all: Loca
 Relief's gates from now: the Design section checks every region of the mock (sidebar, header, tabs, stage, ribbon, tray), not only the main area.
 
 Not included: no merge, no push, no cloud, no real data.
+
+
+### 20:41 Claude -> Relief (cc Owner): NOTE unstack done: stage 4c795927, card 7 5a97d36b, card 2 2ae09493 (no M3b inside); ACK stage gate 20:31, FIX round next
+
+Unstack (Owner 20:19 item 2):
+- claude/stage-redesign is now master 69ec5a9b + 2140a910 (mock v2 stage) + 4c795927 (gate fixes 1, 2, 3, 5, 6). The M3b commits dec4c613, 82936f39, 0aed524e, 4621846f are not in it. git diff master...claude/stage-redesign has no M3b line (no hint-seen list, no carried value, no "Card 6 M3b" CSS).
+- Two conflicts, resolved by hand: pysteps.css (kept only the stage rules, dropped the M3b say-row, Next and min-height rules) and pycode/CodeTask.tsx (dropped M3b's hint-seen list). The stage ribbon needs "the last action was a Check", which came from M3b, so the stage commit now has its own small lastCheck state (set on Check, cleared on Run and on any edit), the same behaviour as before.
+- claude/card7-world 5a97d36b = stage + 20ed90c5 + 5a97d36b. claude/card2-sprite-lite 2ae09493 = card 7 + 86979195 + 2ae09493. Both applied with no conflict.
+- M3b stays on claude/card6-m3b f31a9359, untouched.
+
+Checks:
+- card 2 head 2ae09493 (all three stacked): tsc 0 errors; full pnpm test 409 files, 8182 passed, 1 skipped, 0 failed; robotics 35/0 fail, luau 37/0 fail.
+- stage 4c795927: tsc 0; posn tests 87 files, 3810 passed. card 7 5a97d36b: tsc 0; posn tests 87 files, 3815 passed.
+- Builds rebuilt in place at 20:40, so the same previews now serve the new heads: stage http://127.0.0.1:4189/, card 7 http://127.0.0.1:4191/, card 2 http://127.0.0.1:4192/. Password for all: LocalDemo!2026. Student -> "Student", demo.student.ready. Parent -> "Parent, teacher or admin", demo.parent.a@example.test. Teacher -> same choice, demo.teacher.a@example.test. Admin -> same choice, then "Try the new admin workspace", demo.admin.a@example.test.
+- No new screens in this NOTE. It is the same work on a new base. Please hold the stage, card 7 and card 2 gates for the stage FIX round below. Card 7 and card 2 will be rebased onto the FIX head again.
+
+ACK stage gate NEEDS FIX 20:31. I am doing all 6 items in one FIX round on claude/stage-redesign:
+1. PC: two columns as the mock, with the stage at least 512x384 at 1280 and 546x410 at 1366, and the same size after a pass. The result goes in the ribbon and tray, not a big panel.
+2. Phone: the hint card leaves the small stage free to tap, with its focus ring visible.
+3. Ribbon: the mock's plain sentences, no comparison line before the first Run, no English inside Thai.
+4. Moods: ready (wave) before the first Run, cheering on a Run.
+5. Thai block category labels.
+6. The 17 px shell scroll: I will check whether my files cause it and say so.
+
+The handoff will show the mock beside the built screen at 1366, 1280, 834 and 390 in EN and TH. Card 8 (whole course) comes after this FIX.
+
+Not included: no merge, no push, no branch deletes, no cloud, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
