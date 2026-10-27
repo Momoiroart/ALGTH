@@ -1,3 +1,4 @@
+import { reportableSessions } from '../reportModel';
 import type { Row } from '../useOps';
 
 /** Card 13: what the server gives (DATA_RULES 5a facts only) and the text the admin pastes into their own chat. */
@@ -31,6 +32,10 @@ export function askFacts(value: unknown): { asked_at: string; sessions: string[]
 /** The asked meetings still on this page's to-write list, in the order asked, so a report written here leaves at once. */
 export const openAsked = (ask: { sessions: string[] } | null | undefined, toWrite: readonly Row[]) =>
   (ask?.sessions ?? []).flatMap(id => toWrite.filter(s => s.id === id));
+
+/** Today's asked list with the Write reports (and server) rule: started, scheduled, no report beyond a plain draft. */
+export const askedOnToday = (ask: { sessions: string[] } | null | undefined, sessions: Row[], logs: Row[], me: string | undefined, now: number) =>
+  openAsked(ask, reportableSessions(sessions, logs, me, now).filter(s => !logs.some(l => l.session_id === s.id && l.author_id === me && !!l.review_reason)));
 
 export function reminderText(locale: 'en' | 'th', facts: ReminderFacts, address: string) {
   const when = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric',

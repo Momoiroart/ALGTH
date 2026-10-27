@@ -30,5 +30,5 @@ export const teacherTodayTh: typeof teacherTodayEn = {
   toWriteKpi: 'ต้องเขียน', waitingKpi: 'รอผู้ดูแลตรวจ', sentBackKpi: 'ถูกส่งกลับ',
   myClasses: 'ชั้นเรียนของฉัน', goTo: 'ไปที่', filters: 'ตัวกรอง',
   listLine: (write, back) => `ต้องเขียน ${write} · ส่งกลับมาแก้ ${back}`, open: 'เปิด',
-  officeAsked: (n) => n === 1 ? 'ฝ่ายธุรการขอให้คุณเขียนรายงานนี้' : `ฝ่ายธุรการขอให้คุณเขียนรายงาน ${n} รายการนี้`,
+  officeAsked: (n) => n === 1 ? 'ผู้ดูแลขอให้คุณเขียนรายงานนี้' : `ผู้ดูแลขอให้คุณเขียนรายงาน ${n} รายการนี้`,
 };

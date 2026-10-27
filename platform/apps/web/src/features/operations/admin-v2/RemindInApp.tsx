@@ -7,7 +7,7 @@ import { logPageEn, logPageTh } from './log-audit.i18n';
 import { askFacts } from './reportReminderModel';
 
 /** Card 13: the admin asks this teacher, in the app, for the reports missing now; the server records it in the audit log. */
-export function RemindInApp({ teacherId }: { teacherId: string }) {
+export function RemindInApp({ teacherId, describedBy }: { teacherId: string; describedBy?: string }) {
   const auth = useAuth(), lp = auth.locale === 'en' ? logPageEn : logPageTh;
   const [busy, setBusy] = useState(false), [message, setMessage] = useState(''), [error, setError] = useState(false);
   const ask = async () => {
@@ -25,7 +25,7 @@ export function RemindInApp({ teacherId }: { teacherId: string }) {
     } finally { setBusy(false); }
   };
   return <div className="report-reminder">
-    <button type="button" aria-disabled={busy} onClick={() => void ask()}><BellRing size={16} aria-hidden="true" />{lp.remindInApp}</button>
+    <button type="button" aria-disabled={busy} aria-describedby={describedBy} onClick={() => void ask()}><BellRing size={16} aria-hidden="true" />{lp.remindInApp}</button>
     {message && <p role={error ? 'alert' : 'status'} className={error ? 'ops-flag' : undefined}>{message}</p>}
   </div>;
 }

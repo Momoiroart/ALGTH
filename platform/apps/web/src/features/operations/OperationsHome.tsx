@@ -1,7 +1,7 @@
 import { TodayAgenda } from './admin-v2/TodayAgenda';
 import { TeacherToday } from './admin-v2/TeacherToday';
 import { useReportAsk } from './admin-v2/RemindInApp';
-import { openAsked } from './admin-v2/reportReminderModel';
+import { askedOnToday } from './admin-v2/reportReminderModel';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 import { AdminHub } from './AdminHub';
 import { hasClassTeacherAccess } from './classTeacherAccess';
@@ -31,7 +31,7 @@ export function OperationsHome({ admin = false }: { admin?: boolean }) {
   const daySessions=sessions.filter(s=>new Date(Date.parse(s.starts_at)+7*3600000).toISOString().slice(0,10)===today).sort((a,b)=>a.starts_at.localeCompare(b.starts_at));
   if (!admin) { const toWrite=reportsToWrite(data.sessions,data.teaching_logs,auth.session?.user.id,now);
     return <TeacherToday data={data} me={auth.session?.user.id} now={now} locale={auth.locale} displayName={auth.profile?.display_name} daySessions={daySessions}
-      toWrite={toWrite} asked={openAsked(ask,toWrite)} classes={classes} />; }
+      toWrite={toWrite} asked={askedOnToday(ask,data.sessions,data.teaching_logs,auth.session?.user.id,now)} classes={classes} />; }
   // Admin home; teachers have the school look above.
   const live=liveSchool(data,now); const pending=data.teaching_logs.filter(l=>l.status==='submitted').length;
   return <section className="ops-page ops-home">
