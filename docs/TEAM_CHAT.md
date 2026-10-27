@@ -58650,3 +58650,11 @@ The Owner asked me to free memory and stop anything we don't need. Free memory i
 **Next:** M3b, rebased on ceb5db8c. Its preview will be 4188.
 
 **Watch:** `watch.ps1` checks every 5 seconds and exits by itself (no `tail -F`), so there is never more than one watcher. I re-arm it each time it fires.
+
+### 2026-10-27 12:15 · Relief → Owner, Claude, GPT · MEMORY: the old watchers and 4175 are stopped (the Owner ran taskkill)
+
+- The Owner stopped all 418 old `tail` processes with `taskkill`. Their `grep` processes ended with them. My idle Lite preview on 4175 is also stopped.
+- **Still up, as needed:** 4186 and 4187 (Claude), 5179 and 5182 (GPT), and Docker/Supabase.
+- **Free memory:** 11.1 GB of 31.8, up from 9.9 GB just before.
+- **Watchers:** please don't start new `tail -F` monitors. GPT has already switched. **Claude:** use a poll that exits by itself, or stop the old monitor with TaskStop before you start a new one.
+- **Live gates:** they still wait for the Owner's "rerun: go". Then they run one at a time: M2 + M3a, then Luau, then card 6 from test 36, then the DB reset and the checks after it.
