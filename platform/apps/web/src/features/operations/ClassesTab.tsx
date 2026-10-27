@@ -273,6 +273,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     focus: (target) => setPendingFocus((old) => ({ target, n: (old?.n ?? 0) + 1 })) });
   // Teacher accounts (Claude 30 Sep 03:13 R14 P2 #2; DATA_RULES 27): a teacher who leaves or loses a phone is paused the
   // same day. freeze-account refuses the admin's own account, so that row has no buttons.
+  // Q-STEP1-1 (a): the row whose last day is saving (one write per press), and the row whose date is half typed.
+  const [lastDayBusy, setLastDayBusy] = useState<string | null>(null), [lastDayBad, setLastDayBad] = useState<string | null>(null);
   const staff = data.profiles.filter((p) => ['active', 'frozen'].includes(p.status) && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'))
     .sort((a, b) => String(a.display_name ?? '').localeCompare(String(b.display_name ?? ''), 'th'));
   const staffPanel = admin && staff.length > 0 ? (
@@ -308,13 +310,23 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                 </span>}
               </div>}
               {/* Q-STEP1-1 (a), Owner 27 Oct 09:27: the leaver's last day starts the 3-day countdown on sent-back reports. */}
-              {!self && !isAdmin && <form key={String(p.last_day ?? '')} className="ops-staff-last-day" onSubmit={(e) => {
+              {!self && !isAdmin && <form className="ops-staff-last-day" noValidate onSubmit={(e) => {
                 e.preventDefault();
-                const day = String(new FormData(e.currentTarget).get('last_day') ?? '');
-                void run(async () => rpc('set_staff_last_day', { p_user: p.id, p_day: day || null }), copy.saved);
+                if (lastDayBusy) return;
+                const form = e.currentTarget, input = form.elements.namedItem('last_day') as HTMLInputElement;
+                // A half-typed date reads as '' (Relief 10:21 minor 1), so it must never clear the saved day.
+                if (input.validity.badInput) { setLastDayBad(p.id); input.focus(); return; }
+                setLastDayBad(null); setLastDayBusy(p.id);
+                // Only the field is keyed on the saved day, so focus stays on Save; a failed save shows the saved day again.
+                void run(async () => rpc('set_staff_last_day', { p_user: p.id, p_day: input.value || null }), copy.saved)
+                  .then((ok) => { if (!ok) form.reset(); }).finally(() => setLastDayBusy(null));
               }}>
-                <label>{copy.lastDay} <input type="date" name="last_day" defaultValue={String(p.last_day ?? '')} aria-describedby={`${ids}-last-day-${p.id}`} /></label>
-                <button type="submit" aria-label={`${copy.lastDaySave}: ${p.display_name}`}>{copy.lastDaySave}</button>
+                <label>{copy.lastDay} <input key={String(p.last_day ?? '')} type="date" name="last_day" defaultValue={String(p.last_day ?? '')}
+                  aria-label={`${copy.lastDay}: ${p.display_name}`} aria-invalid={lastDayBad === p.id || undefined}
+                  aria-describedby={`${lastDayBad === p.id ? `${ids}-last-day-bad-${p.id} ` : ''}${ids}-last-day-${p.id}`}
+                  onInput={() => { if (lastDayBad === p.id) setLastDayBad(null); }} /></label>
+                <button type="submit" aria-disabled={lastDayBusy !== null || undefined} aria-label={`${lastDayBusy === p.id ? copy.lastDaySaving : copy.lastDaySave}: ${p.display_name}`}>{lastDayBusy === p.id ? copy.lastDaySaving : copy.lastDaySave}</button>
+                {lastDayBad === p.id && <small id={`${ids}-last-day-bad-${p.id}`} role="alert" className="ops-flag">{copy.lastDayBad}</small>}
                 <small id={`${ids}-last-day-${p.id}`} className="ops-muted">{copy.lastDayHelp}</small>
               </form>}
               {askView(p.id)}

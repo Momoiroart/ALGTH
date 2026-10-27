@@ -271,7 +271,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
           <span>{s ? title(s) : ''}</span>
           <span>{copy.reason}: {String(l.review_reason)}</span>
           {days !== null && <span>{lp.sentAgo(days)}</span>}
-          {left !== null && <span className="admin-log-fix-left">{lp.fixLeft(left)}</span>}
+          {left !== null && <span className="admin-log-fix-left" data-over={left < 0 || undefined}>{left < 0 ? lp.fixOverAdmin : lp.fixLeft(left)}</span>}
         </li>;
       })}</ul>
     </>}
@@ -288,7 +288,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
             return <li key={l.id} className="school-today-issue" data-kind="sent-back">
               <strong><AlertTriangle size={18} aria-hidden="true" />{s ? title(s) : ''}</strong>
               <span>{tt.reason(String(l.review_reason))}</span>
-              {myFixLeft !== null && <span className="admin-log-fix-left">{lp.fixLeft(myFixLeft)}</span>}
+              {myFixLeft !== null && <span className="admin-log-fix-left" data-over={myFixLeft < 0 || undefined}>{lp.fixLeft(myFixLeft)}</span>}
               {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
             </li>;
           })}</ul>}

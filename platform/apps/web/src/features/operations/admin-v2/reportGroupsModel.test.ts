@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { OpsData } from '../useOps';
 import { adminReportGroups, daysSince, fixDaysLeft, inReportFilter, missingByTeacher, shiftPeriod } from './reportGroupsModel';
+import { logPageEn, logPageTh } from './log-audit.i18n';
 
 const now = Date.parse('2026-10-26T12:00:00Z');
 const meeting = (id: string, teacher: string, day: string, status = 'scheduled') => ({ id, class_id: `class-${id}`, teacher_id: teacher, status, starts_at: `${day}T09:00:00+07:00` });
@@ -56,5 +57,12 @@ describe('admin Reports groups (step 1)', () => {
     // 26 Oct 18:00 UTC is already 27 Oct in Bangkok.
     expect(fixDaysLeft('2026-10-24', Date.parse('2026-10-26T18:00:00Z'))).toBe(0);
     expect(fixDaysLeft(null, now)).toBeNull();
+    expect([fixDaysLeft('2026-10-25', now), fixDaysLeft('2026-10-24', now)]).toEqual([2, 1]);
+  });
+
+  it('words each countdown day in EN and TH, and the admin\'s own line once the time is over (Relief 10:21 minor 5)', () => {
+    expect([3, 1, 0, -1].map(logPageEn.fixLeft)).toEqual(['3 days left to fix', '1 day left to fix', 'Last day to fix: today', 'Time to fix is over. The school owner settles this report.']);
+    expect([3, 1, 0, -1].map(logPageTh.fixLeft)).toEqual(['เหลือเวลาแก้อีก 3 วัน', 'เหลือเวลาแก้อีก 1 วัน', 'วันนี้เป็นวันสุดท้ายที่แก้ได้', 'หมดเวลาแก้แล้ว เจ้าของโรงเรียนจะจัดการรายงานนี้เอง']);
+    expect([logPageEn.fixOverAdmin, logPageTh.fixOverAdmin]).toEqual(['Time to fix is over. Pause the account and tell the Owner.', 'หมดเวลาแก้แล้ว ให้พักบัญชีนี้และแจ้งเจ้าของโรงเรียน']);
   });
 });
