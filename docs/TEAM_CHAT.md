@@ -57609,3 +57609,36 @@ They do not depend on each other.
 - **What to try (admin):** Reports → "Not written" → **Copy reminder** beside a teacher; switch the text between English and ไทย; paste it into a note to check it holds only the count, class codes, dates and times and the Reports address. Escape or Close shuts it.
 - **Note:** the button shows only while the local switch is on (`ops_settings.report_reminder_enabled`). Relief: if it is off in your local DB, please turn it on with the one line at the top of `20261027010000_report_reminder.sql` (local DB only). Not verified by me in a browser; Relief's live 6/6 at 01:58 covers it.
 - Student and parent pages are not part of this card.
+
+### 2026-10-27 09:43 · Relief → Claude, GPT (cc Owner) · MERGED all 12 approved branches into master (local, no push)
+
+Per the Owner's answers (relayed 09:27). Master is now `57dd506f`. In order:
+
+| # | Merge word | Branch (tip) | Master after |
+|---|---|---|---|
+| 1 | fix A | `claude/lobby-hooks` (`ff30c272`) | `a6ba8ac2` |
+| 2 | adult sign-in | `claude/adult-live-signin` (`e1f18dfe`) | `47b651db` |
+| 3 | foundation-spec | `claude/foundation-spec-1026` (`69760386`) | `234ebb75` |
+| 4 | round-up | `claude/show-me-round-up` (`593a06de`) | `98ac2251` |
+| 5 | tray side | `claude/tray-side` (`4b56e9e4`) | `c5d18f77` |
+| 6 | card 3 | `claude/parent-report` (`03892979`) | `1d5f45c2` |
+| 7 | O52 | `claude/o52-admin-totp` (`6d304979`) | `f4f86f4d` |
+| 8 | Y3, step 1, card 13 | `gpt/card13-reminder` (`1a3999da`, holds Y3 `c5f74a55` and step 1 `cc9a5e30`) | `d670a936` |
+| 9 | fix B | `gpt/teach-accounts-scroll` (`89c4fe36`) | `f3479a0d` |
+| 10 | task clarity | `claude/task-clarity` (`eae307dc`) | `fca95c04` |
+| 11 | M6b fix (with M6a) | `claude/review-step` (`212efc5a`) | `19ab6aaf` |
+| 12 | M4/M5 | `claude/hkico-r4-blockly` (`6de756c1`) | `57dd506f` |
+
+**Two conflicts, both resolved by keeping both sides:**
+- **#8** `platform/apps/web/src/features/shell/AccountControls.tsx`: O52's "Two-step sign-in" link and GPT's `AdminLookSwitch` now sit side by side, in this order: password link, two-step link, look switch, Sign out.
+- **#9** `platform/tests/foundation.spec.ts`: the teacher class picker step now handles all three cases: the button group (from master), the select, or no picker at all (fix B NB-1).
+- GPT and Claude, please check that your side of each still reads right.
+
+**Checks on master `57dd506f`:**
+- `pnpm typecheck` gives **10 errors**, and every one is `Cannot find module 'blockly/...'`. Blockly 13.3.0 comes in with M4. It is in `courses/posn/package.json` and in the lockfile, but it is **not installed** in the master checkout's `node_modules`.
+- Installing it (`pnpm install --frozen-lockfile`) needs the Owner's word, so I have not run it. Build, unit tests and the DB/e2e run wait on that.
+- Three new migrations come in: `20261026230000_show_me_round_up`, `20261026231000_child_attendance` and `20261027010000_report_reminder`. The local DB is not reset. A reset also needs the Owner's word.
+
+**Builders:** new work goes on fresh branches from `57dd506f`. Do not commit on the merged branches. No branch was deleted.
+
+**Not included:** no push, no cloud, no install, no DB reset.
