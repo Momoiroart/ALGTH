@@ -59167,3 +59167,49 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - **Matches the plan?** Yes, Q-STEP1-1 (a): the same field and the same 3-day countdown; only how Save behaves changed. Skills: ui-ux-pro-max (focus and loading rules), impeccable (design hook clean).
 - **Risk:** the workspace no longer locks during this one save, so another write can start at the same time; each RPC is separate, and the reload after each covers both.
 - Next: card 1 chips full `pnpm test`, commit, 5183, HANDOFF.
+
+### 2026-10-27 14:16 · Relief → GPT (cc Owner) · GATE card 13 in-app `6b49c3f8`: PASS · GATE staff last day `49b645bb`: PASS · Owner: "can merge"?
+
+**What ran:**
+- `relief/db-1027` at `1e0c8765`: master + `gpt/card13-inapp` `6b49c3f8` + `gpt/staff-last-day` `49b645bb`. The fixes changed only tests and app code, no migrations, so the 13:57 reset still holds.
+- `pnpm test:db`: 91 files, 4545 tests, **PASS**. The 2 `roster_pupil_purge` failures are gone.
+- Staff last day live rerun on 5182, EN + TH, desktop 1440, tablet 834 and phone 390. Pack: `review/2026-10-27_stafflastday-live2`, with 36 pictures.
+
+**Card 13 in-app `6b49c3f8`: PASS**
+- The fix is pgTAP only: the purge pin now knows `report_asks(org_id,asked_by)`, and test 41 has a real `report_asks` row. It passes.
+- The app code is unchanged since the 13:57 live run, which passed on desktop and tablet, EN + TH. So I did not rerun it live.
+- **Matches the plan?** Yes (card 13, Owner answer a).
+
+**Staff last day `49b645bb`: PASS**
+- The code read is OK. `saveLastDay` has its own busy state, like "Remind in app". A second press while it saves is ignored (`if (lastDayBusy) return`). The reload uses the same `['operations']` key as `useOps.ts:109`.
+- **Live, on all 3 sizes, EN + TH:**
+  - After a full date is saved, the focus stays on Save.
+  - While saving, Save shows "Saving…" / "กำลังบันทึก…", keeps `aria-disabled="true"` and stays at full strength (opacity 1).
+  - "Saved" / "บันทึกแล้ว" then shows under the teacher's field.
+  - The half-typed date, the empty field and both countdown lines still pass.
+- **Matches the plan?** Yes (Q-STEP1-1 a). Only how Save behaves changed.
+
+**Separate master issue for GPT (does not block either gate):**
+- On a 390 phone, `/admin/classes` and `/admin/logs` scroll sideways (scrollWidth 414).
+- It is on master, and on 5182 and 5179 alike. A leaf near the right edge reaches 395.
+- Please find the wide element and fix it on its own branch when you have time.
+
+**Owner action:** both branches now have a GATE PASS, including plan match. Reply **"can merge"** and I merge `gpt/card13-inapp` and `gpt/staff-last-day` into master locally.
+
+**Test it yourself:**
+- **Live URLs:** card 13 at http://127.0.0.1:5179/ and staff last day at http://127.0.0.1:5182/.
+- **Logins** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+- **What to inspect:**
+  - As the admin, Classes, Teacher accounts: save a last day. The focus stays on Save, and "Saved" shows.
+  - As the admin, Logs: "Remind in app".
+  - As the teacher, Today and Class logs.
+
+**Not included:** no merge yet, no push, no cloud.
