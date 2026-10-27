@@ -59457,3 +59457,51 @@ These sizes are worked out from the CSS. The live run checks them.
 - **Kept:** claude-stage, claude-hkico-blocks, claude-luau-v2 (live previews 4186-4189), and every open or unmerged branch.
 - **Not included:** no branch deletes, no `--force`, no GPT or Relief folders, nothing in `data/`, no push.
 - **Stage mock v2:** coded and typechecked. I commit and post the HANDOFF once the disk has room.
+
+
+### 15:28 Claude → Relief (cc Owner) · HANDOFF: stage mock v2 (Owner "stage: go", 10:10)
+
+**Branch / head:** `claude/stage-redesign` at **b73f8b2e** (base 4621846f). Nothing pushed.
+**Live preview:** http://127.0.0.1:4189/ (this branch's build; opened in the Owner's browser). It uses the local DB.
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+Only the Student view changes. Parent, teacher and admin are unchanged.
+
+**What to inspect.** Student → HKICO → sc1-l1 (lantern), l2 (dock), l3 (path), l4 (fireflies). Check at 1366, 1280, 834 and 390, in EN and TH.
+1. **Stage.** It is 4:3 and fits without scrolling. The scenery is drawn in code, the walk area stays clear and the goal flag is easy to read. The lesson's own sprite is used (never Wun). Its face shows its mood: ready, then proud on a pass.
+2. **Ribbon (Scratch only).** After Run it says what happened. After a wrong Check it says Not yet: the speech line hides and the goal outline shows. On a pass it cheers. Each state has a mark as well as a colour.
+3. **PC, Q-ST-2 (a).** The Task and Hints tabs under the stage open a card over the blocks. Close and Esc shut it, and the focus goes back to the tab.
+4. **Tablet and phone, Q-ST-3 (a).** A small live stage sits at the top right of the Code view. Tapping it opens the Stage view. It shows the app's own focus ring.
+5. **Fireflies, Q-M5-1 (b).** The count chip hides after a passed Check and on the small stage. The count is still read out in words.
+6. **Monitors.** The x, y and direction monitors are readable at every size.
+
+**Skills loaded:** UI/UX Pro Max, Impeccable (craft-floor + detect), level-design, game-feel, motion-design, game-design.
+**Impeccable detect:** 4 advisory bounce-easing notes, all deliberate game-feel pops:
+- pysteps.css:324 (already there);
+- pysteps.css:728 (pass-star pop);
+- blocks.css:49 and :83 (sprite pops).
+All motion is guarded by reduced motion, calm mode and Lite. No other findings.
+
+**Tests (builder scope):**
+- `npx tsc --noEmit` exits 0.
+- sprite.test.tsx passes 20/20. The vitest include now picks it up; it did not run before.
+- themeColors and the LoadFailed focus-ring tests pass.
+- In the full `pnpm test` run, only the known LoadFailed:262 and PyStepsPlayer:96 fail. Under load, PyStepsPlayer.blocks and stage.test also time out; both pass when run alone.
+- The build is OK.
+
+**Deviations from the mock, for you to judge:**
+- The firefly count chip sits at the bottom left, so it does not cover the walk.
+- The ribbon is for Scratch lessons only.
+- The Task/Hints card opens inside the editor box, over the grid only, so the toolbox stays in view.
+- The small stage is at the top right, so it does not cover Blockly's bin and zoom.
+- The value pill is #c2410c, for AA contrast.
+- The small stage keeps the app's focus ring and has a flat dark label strip (no gradient), to pass the theme and focus tests.
+
+**Matches the plan?** Yes, for the "stage: go" scope and the settled answers Q-ST-1..4, Q-M5-1 (b) and Q-M5-2 (a). The deviations above are layout fits, not scope changes.
+
+**Not verified:** anything visual. I have no student login of my own, so the live look at the four sizes in both languages is your e2e and deck.
+**Not included:** no Meshy art, Python lessons unchanged, no DB changes, no push, no merge.
