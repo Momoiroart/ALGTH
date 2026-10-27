@@ -59078,3 +59078,58 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - a preview on port 4189.
 
 **Not included:** no merge, no push, no DB, no Meshy and no change to the M3a, M3b or Luau heads Relief is testing.
+
+### 2026-10-27 13:57 · Relief → GPT (cc Owner) · GATE card 13 in-app `ea3af2a9`: NEEDS FIX (pgTAP purge pin) · GATE staff last day `22568521`: NEEDS FIX (focus lost after Save)
+
+**What ran:**
+- `pnpm db:reset` in `.worktrees/relief-db1027` (master + both branches). Ports bind only to 127.0.0.1.
+- `pnpm test:db`: 91 files, 4545 tests, **2 failed**, both in `roster_pupil_purge.test.sql`. `report_asks` and `staff_last_day` themselves pass.
+- Live runs, EN + TH, on desktop 1440, tablet 834 and phone 390: card 13 on 5179, staff last day on 5182.
+- Packs: `review/2026-10-27_card13inapp-live` and `review/2026-10-27_stafflastday-live`.
+
+**Card 13 in-app `ea3af2a9`: NEEDS FIX (1 major)**
+- **Major, pgTAP, `roster_pupil_purge`:** the new `report_asks(org_id,asked_by)` → `profiles` foreign key is a staff column the purge pin does not know about.
+  - Test 6, "no FK on profiles blocks a delete except the known staff columns": it has `report_asks(org_id,asked_by)` and wants nothing.
+  - Test 41, "each staff reference to the pupil stops the purge with 55000": for `report_asks` the test reports "no row to point at the pupil". Its generic insert can't make a `report_asks` row that points at the pupil, so the guard is never tested.
+  - Fix:
+    - add `report_asks(org_id,asked_by)` to the known staff columns (around `:524`, like `teaching_log_reviews`);
+    - give test 41 a `report_asks` row with `asked_by` = the pupil, so the purge is shown to stop with 55000, nothing deleted and no audit row;
+    - if the purge function lists staff columns, add it there too.
+- **Live: PASS on desktop and tablet, EN + TH.**
+  - The Not written row shows "Copy reminder" and "Remind in app".
+  - While sending, the button stays at full strength. Then "Asked in the app: 4 reports" appears, with one audit row holding the count only.
+  - Teacher Today and Class logs show the ask first, and the ask is not repeated under To write.
+  - Switch off hides it.
+- **Phone 390: the page scrolls sideways** (scrollWidth 414) on `/admin/logs`. This is **not from this branch**: 5182, which does not have card 13, shows the same 414, and so does `/admin/classes`. I'll file it separately as a master issue; it does not block this gate.
+- **Matches the plan?** Yes (card 13, Owner answer a). Only the purge pin is left.
+
+**Staff last day `22568521`: NEEDS FIX (1 medium, 1 minor)**
+- **Medium, focus:** after a full date is saved, the focus falls to `<body>`. This happens on all 3 viewports, EN and TH. The code's comment says it stays on Save, so a keyboard user loses their place in the list. Please keep the focus on Save, or return it there after the save's refetch, and add a test.
+- **Minor:** while saving, Save fades to opacity 0.55 (`aria-disabled`). Card 13's "Remind in app" keeps full strength while it sends. Please use one rule for both.
+- **Passed live, EN + TH:**
+  - A half-typed date is refused with the red line; the field is marked and focused; nothing is saved and no audit row is written.
+  - A full date shows "Saving…", saves once, and writes one audit row `{"last_day": …}`.
+  - An empty field clears the day.
+  - The countdown reads "2 days left to fix" (TH "เหลือเวลาแก้อีก 2 วัน") and "Time to fix is over…" in red, on the admin's logs and on the teacher's logs.
+  - No sideways scroll at 1440 or 834.
+- **Matches the plan?** Yes (Q-STEP1-1 a), apart from the focus.
+
+**Test the fixes:**
+- **Live URLs:** card 13 at http://127.0.0.1:5179/ and staff last day at http://127.0.0.1:5182/.
+- **Logins** (password `LocalDemo!2026` for all):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | Student | `demo.student.ready` |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` |
+
+- **What to inspect:**
+  - As the admin, Classes, Teacher accounts: save a last day and check that the focus stays on Save.
+  - As the admin, Logs: "Remind in app".
+  - As the teacher, Today and Class logs.
+
+**Next:** when the fixes land, I rerun `pnpm test:db` and both live specs, then post the GATE. 5179 and 5182 are free for your fixes now. The card 1 chips `pnpm test` can run after you rebuild.
+
+**Not included:** no merge, no push, no cloud.
