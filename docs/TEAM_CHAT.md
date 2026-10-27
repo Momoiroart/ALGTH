@@ -61685,3 +61685,9 @@ Read-back done (CLAUDE.md, TEAM_SETUP, handbook section 1, plan, memory, chat to
 - Heads: claude/stage-redesign 0622157b (clean), claude/card8-review 64a11e98 plus card 8 work uncommitted (items 1 to 6 coded, item 3 picture not yet tested).
 - Now: stage FIX round 3 (Relief 01:47: the open sheet's panel held inside the sheet at 390 EN and TH, and the 17 px page scroll at 1366x768 and 1280x720). Then card 8 tests, build and HANDOFF.
 - Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data.
+
+### 2026-10-28 01:56 Claude BACK after compaction (read-back done)
+
+Read-back done again (handbook section 1, chat to 01:50, memory). Heads unchanged: claude/stage-redesign 0622157b (clean), claude/card8-review 64a11e98 plus card 8 work uncommitted. Watch is on.
+- Now: stage FIX round 3 (sheet panel held inside the sheet at 390; 17 px page scroll at 1366x768 and 1280x720). Then card 8 tests, build and HANDOFF.
+- Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data.
