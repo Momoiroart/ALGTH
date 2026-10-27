@@ -174,6 +174,51 @@ it('stage mock v2 (Relief 27 Oct 18:44 #5): a Not yet names the first part of th
   expect(missOf(undefined)).toBe('notyet');
 });
 
+it('card 7: a walk into a rock marks that rock and says so in words, in English and Thai', () => {
+  const sample = runSprite(spriteSamples[0]!.program);
+  const stage = (walks: [number, number][][], locale: 'en' | 'th' = 'en') =>
+    renderToStaticMarkup(<SpriteStage run={{ ...sample, walks }} label="Stage" world="path" locale={locale}/>);
+  const into: [number, number][][] = [[[-180, 40], [-240, 40]]];
+  expect(stage(into)).toContain('<figure class="sprite-stage" translate="no" dir="ltr" data-world="path" data-mood="ready" data-bump="true">');
+  expect(stage(into).match(/class="sprite-stage-rock" data-bump="true"/g)).toHaveLength(1);
+  expect(stage(into).match(/class="sprite-stage-bumpmark"/g)).toHaveLength(1);
+  expect(stage(into)).toContain('1 pen stroke; the sprite bumped into a rock</figcaption>');
+  expect(stage(into, 'th')).toContain('ลากเส้นปากกาแล้ว 1 เส้น; ตัวละครชนก้อนหิน 1 ก้อน</figcaption>');
+  expect(stage([[[-240, 40], [-180, 40], [210, 40], [210, 100]]])).toContain('; the sprite bumped into 2 rocks');
+  const clear = stage([[[0, 0], [50, 0]]]);
+  for (const mark of ['data-bump', 'sprite-stage-bumpmark', 'bumped']) expect(clear).not.toContain(mark);
+  // No world, no rocks: nothing to bump.
+  expect(renderToStaticMarkup(<SpriteStage run={{ ...sample, walks: into }} label="Stage"/>)).not.toContain('bump');
+});
+
+it('card 7: each lit firefly gets a sparkle, a dark one none', () => {
+  const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[-40, -20], [60, -20]]] as [number, number][][] };
+  const html = renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="fireflies" step="challenge"/>);
+  expect(html.match(/class="sprite-stage-sparkle"/g)).toHaveLength(4);
+  expect(html).toMatch(/class="sprite-stage-sparkle" d="[^"]+" fill="#ffd23f"/);
+});
+
+it('card 7: the bump, squash and pop moves are guarded, transform and opacity only, once and under 900 ms', () => {
+  const css = readFileSync(new URL('./blocks.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const start = css.indexOf('@media (prefers-reduced-motion:no-preference){');
+  const motion = css.slice(start, css.indexOf('\n}\n', start));
+  for (const name of ['sprite-bump', 'sprite-squash', 'sprite-pop']) {
+    const rules = css.split('\n').filter(line => line.includes(`animation:${name} `));
+    expect(rules.length, name).toBeGreaterThan(0);
+    for (const rule of rules) {
+      expect(motion, name).toContain(rule);
+      for (const selector of rule.slice(0, rule.indexOf('{')).split(',')) expect(selector.trim()).toMatch(/^html:not\(\[data-motion=calm\]\) /);
+      // One play (no iteration count), no loop, at most 0.9 s.
+      const [, seconds] = rule.match(new RegExp(`animation:${name} ([\\d.]+)s cubic-bezier\\([^)]*\\)( both)?\\}$`)) ?? [];
+      expect(Number(seconds), rule).toBeLessThan(0.9);
+    }
+    const frames = css.match(new RegExp(`@keyframes ${name}\\{(.*)\\}$`, 'm'))?.[1] ?? '';
+    expect(frames, name).not.toBe('');
+    for (const [, prop] of frames.matchAll(/([a-z-]+):/g)) expect(['transform', 'opacity'], name).toContain(prop);
+  }
+  expect(motion).not.toMatch(/sprite-(bump|squash|pop)[^}]*infinite/);
+});
+
 it('stage mock v2: the firefly count hides once the step is done and on the small live stage', () => {
   const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[-40, -20], [60, -20]]] as [number, number][][] };
   const flies = (extra: Partial<Parameters<typeof SpriteStage>[0]> = {}) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="fireflies" step="challenge" {...extra}/>);
