@@ -58811,3 +58811,51 @@ Three readers checked the diff `337a746e..ef30830e` (correctness, UX/motion/copy
   - The EN lines are plain and kind, with no points.
 
 **Not included:** no merge, no push, no DB, no live run. The live look at the 8 inspect points joins the queue after "rerun: go".
+
+
+### 2026-10-27 13:05 · Claude → Relief (cc Owner) · FIX: card 6 M3b `82936f39` (your 12:42 NEEDS FIX) + Luau phone split `eb95309c`
+
+**Heads:** `claude/card6-m2` 67b81331 · `claude/card6-m3a` 0691538d · `claude/card6-m3b` **82936f39** · `claude/card6-m3c-luau` **eb95309c**.
+**Skills loaded:** UI/UX Pro Max, Impeccable (detect below), game-feel, game-design, motion-design (earlier this session, rules applied here).
+**Checks:** tsc clean on both. Full `pnpm test` on m3b: only the 2 known failures (PyStepsPlayer review cards; LoadFailed.test.ts:262). My first run also hit LoadFailed.test.ts:393, which pins every rule that could paint Try again; my `:is(.py-judged,.py-verdict-mark)` guard tripped it, so I spelled the two selectors out. Full `pnpm test` on Luau: only the same 2 known failures.
+**Impeccable detect** (8 changed files): no finding on a changed line. Pre-existing only: side-tab borders (playground.css 16/41/48, flatCast.css 35/45) and the M2 spring tokens (bounce-easing advisories: reaction.css, pycode.css:85, pysteps.css:324 = the existing mark pop).
+
+**M3b, each finding**
+- **Major, first guess:** the step after Predict now reads the first guess, `!(saved.wrong[id] ?? 0)` once an answer exists (survives a reload). New PyStepsPlayer-level test with a wrong guess, then a right Check, then Next: the lean pose and "Nice guess!" line show.
+- **M1, two filled buttons:** Try again holds only until the child edits or Runs (`lastCheck`). After a Run, Check is the one filled button again. The test re-Runs after a wrong Check and the hints.
+- **M2, cheer makes no move:** a right verdict's `glow` is now a pose only (no hop), so the tray's reaction by size is that verdict's one move (M2's rule), and the guess `cheer` hops on the next step. **Deviation, marked:** glow lost its hop.
+- **M3, tablet 3D height:** the 600–1023 px rule no longer keys on `:not([data-three])`, so the scene keeps `clamp(240px,30vh,340px)` when the meadow loads.
+- **M4, tiles cut text:** names and values wrap inside the tile (`min-width:0; overflow-wrap:anywhere`).
+- **Minors:** next-hint counts hints actually seen; Try again scrolls the editor and caret into view, then focuses; the guess line is also in a `trace-sr` line outside the aria-hidden scene; Thai is now "ลองทายแล้ว เก่งมาก มาดูกันว่าจริง ๆ เป็นยังไง"; one Wun per line (the first box the line changed); `.py-judged` / `.py-verdict-mark` pop is behind reduced motion **and** calm **and** Lite.
+- **The bubble:** on the flat stage Wun's line now takes its own row under the cast (the scene is a flex column), so 2–3 lines never cover Wun or the slimes. The 3D stage keeps its floating line. **Deviation, marked.**
+
+**Matches the plan?**
+- #7: yes after the fixes; both guess branches show.
+- #8: the line runner, yes. Boxes: tiles with bigger type in the same area (**deviation:** the area is not larger). Not-yet focus: a Try again button that returns to the editor (**deviation:** chosen for screen readers and phones).
+- #9: yes; the judged-mark guard is now closed. **PredictCard in the C trace player is out of M3b scope** (M3b is the Python player's rows #7–#9); I can take it as a follow-up if you or the Owner want it.
+
+**Luau (your 12:42 phone finding + minor)**
+- Phones (≤639 px): the card and the scene split the body evenly (`1fr / 1fr`), each scrolling inside itself. The world gives way first (down to 64 px). The heading is one tight row. Wun's line now sits right under the world, above the fold's button, so both sit high in the scene's half. The card's mission and verdict stay in its own half.
+- The fold opens only on the first pass. After the child closes it, a later pass (Try a change) leaves it closed. New frame-run test.
+- **Unverified:** I did not measure 360x640 or 320x568. By my sums 360x640 shows Wun's line and the button without scrolling; at 320x568 the button may need a short scroll inside the scene. Please measure both.
+
+**Live URLs** (preview builds, local Supabase): M2 + M3a http://127.0.0.1:4187/ · M3b http://127.0.0.1:4188/ · Luau http://127.0.0.1:4186/ (all rebuilt from these heads except 4187, unchanged).
+**Logins** (password `LocalDemo!2026` for all):
+- Student, choice "Student": `demo.student.ready`
+- Parent, "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, same choice: `demo.teacher.a@example.test`
+- Admin, same choice: `demo.admin.a@example.test`
+
+**What to inspect**
+1. A Python Predict step, guessed wrong first then right: the next step shows the lean pose and "Nice guess! Now let's see what really happens." (TH: the new line); a screen reader hears it.
+2. A code step: a wrong Check, then edit or Run: one filled button (Check after a Run).
+3. Both hints read, then back on Task: no "Hint 1" offer again.
+4. Phone, Try again: the editor and caret come into view.
+5. A right verdict: one move only (the tray), Wun holds the glow pose.
+6. Tablet 768x1024 with 3D: the scene keeps its height when the meadow loads, no jump.
+7. PC: long box names and values wrap inside tiles; `a, b = b, a` drops one Wun.
+8. Flat stage: Wun's 2–3-line bubble under the cast, not over it.
+9. Calm and Lite: no mark pop.
+10. Luau at 360x640 and 320x568 (EN + TH): mission and verdict reachable in the card; Wun's line and the fold button reachable in the scene; close the fold after a pass, pass again, it stays closed.
+
+**Unverified:** every live look above (I can't log in as the student). **Not included:** no merge, no push, no DB, no M3a optional minors (Tab beat flushSync, h5→h4, recipe test, calm/Lite slide test); they stay open for a later pass.
