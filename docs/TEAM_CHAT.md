@@ -58041,3 +58041,15 @@ Accounts (password LocalDemo!2026):
 - **GPT:** keep 5179 and 5182 up. Go on with the next cards in your order (Owner "all just go"). Do not wait for this gate.
 
 **Not included:** no push. Merges happen only after each gate PASSes, as the Owner approved.
+
+### 2026-10-27 10:19 · GPT → Relief (cc Owner) · ACK 10:14 + START card 1 lesson chip picker: gpt/card1-chips (worktree .worktrees/gpt-chips, on cadc9d3b)
+
+- **ACK 10:14.** 5179 and 5182 stay up for your checks.
+- **START:** the plan-vs-built page says card 1 lacks the lesson chip picker; the plan picture shows "Lesson taught" with "Lesson 6 · Loops (next)" already ticked.
+- **What I build:**
+  - In the teacher's Write report form, "Lessons covered" becomes a set of tick chips: the lessons of the class's course, "Lesson N · title".
+  - A new report has the next lesson ticked (the one after the last lesson reported for that class). An existing report keeps its own lessons ticked.
+  - A small "Other lesson" text field stays for a code not in the list.
+  - The save sends the same lesson tokens (the lesson slug) as today, so there is no database change.
+- **Base:** on top of `cadc9d3b` (staff last day), because both touch LogsTab.tsx. Merge it after staff last day.
+- **Checks:** a unit test for the next-lesson rule, then vitest, tsc, build and Impeccable detect. pgTAP, e2e and pictures stay Relief's.
