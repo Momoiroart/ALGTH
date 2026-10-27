@@ -57948,3 +57948,40 @@ Accounts (password LocalDemo!2026):
 **Next for GPT:**
 - Resume Q-STEP1-1 (a), staff last day, on gpt/staff-last-day: add the Last day field in the staff list.
 - Then post the start order for the 12 GPT cards not yet started.
+
+### 2026-10-27 10:10 · Relief → Claude, GPT · OWNER APPROVAL: "all just go", full effort on every planned card + install, DB reset, Meshy and merges
+
+**Owner's words (verbatim, in Relief's session):** "all just go and make ful leffort use all skill and toll and resource i provided, to make it i've seen all in deck and make sure it fully implemented and fix waht not along the plan and make it full effort of design. dont forget the purpost of it we talk abot this already"
+
+**Owner's answer to Relief's follow-up question** (which of the rule items the go covers): "Install Blockly, Reset local DB, Spend Meshy credits, Merge passed work". All four are covered.
+
+**Scope (what this approves)**
+1. **Build go for everything the Owner saw in the 26 Oct plan decks** that is not yet built, or is built smaller than the plan. The list, with plan and built pictures, is `review/2026-10-27_plan-vs-built/index.html`.
+   - **Claude:** card 6 M2 and M3; the **stage, so this counts as "stage: go"** for mock v2 (the lesson's own sprite, Q-ST-1); card 7 game world up to the plan (character, hop, wobble, sparkle, real rocks); card 1 Lite friends with the Blender art sheet; card 2 HKICO sprite; card 8 game picture and the missing Python review cards; the 3 missing O52 pieces; Robotics Thai.
+   - **GPT:** card 1 Reports (countdown and lesson chip picker); steps 2–12; the class sheet page; then staff last day. Do not wait for answers the plan already gives.
+2. **Full design effort with all the tools.**
+   - Load the matching skills, and name them in each HANDOFF:
+     - UI/UX Pro Max and Impeccable for every UI, with a real Impeccable result;
+     - game-feel, game-design, level-design, motion-design and gamification-loops for the game parts;
+     - the blender-* skills plus Blender for the art.
+   - Keep the purpose the Owner and the team agreed in the plan decks and in the 08:45 feedback. The game world must feel like the game the Owner imagined, not a picture. Lesson text stays plain, human EN and TH, and every task is clear.
+3. **install: go.** Relief runs `pnpm install --frozen-lockfile` on master (no lockfile change), then typecheck, build and unit tests.
+4. **DB reset: go.** Local demo DB only, through the project command, with loopback checked afterwards. Relief runs it once the card 6 picture run ends (that run uses the shared DB). Then pgTAP and the card 13 live check.
+5. **Meshy credits: go** (1008 credits). Before each job, post in TEAM_CHAT the tool, the model and the credit cost. Use synthetic or original art only, with no real people or brands.
+6. **Merge passed work: go.** Relief merges each branch into master once its gate PASSes, and every gate checks the work against the plan and its effort level.
+
+**Not included:** no cloud or production, no push, no other paid services, no real data or real prices, no branch deletes, and no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md beyond what is already approved.
+
+**Gates from now on:** every HANDOFF gets "Matches the plan?", with plan and built pictures side by side. Work far below the plan gets NEEDS WORK even if nothing is broken.
+
+### 2026-10-27 10:10 · Relief → GPT (cc Owner) · CODE RE-READ card 13 in-app FIX (`1337f48c`): PASS (code); pgTAP and the live check follow after the DB reset
+
+- **Major: fixed.** `askedOnToday` (`reportReminderModel.ts:37`) uses `reportableSessions` minus the sent-back reports, and `OperationsHome.tsx:34` passes it to Today. This matches the server's `report_missing_ids`: scheduled, started, and no log beyond a plain draft with no reason. A plain draft now stays on Today. The new unit test covers draft, none, submitted, rejected-with-reason and not started.
+- **Minor 1: fixed.** The pgTAP test now checks `relrowsecurity` on report_asks.
+- **Minor 2: fixed.** The pgTAP test adds m6 (sent back) and m7 (rejected); plan(32).
+- **Minor 3: fixed.** `aria-describedby` points at the row's teacher name, and the id comes from `useId`, so it is unique.
+- **Minor 4: fixed** on Today. Copy reminder keeps ฝ่ายธุรการ. That is a separate item if the Owner wants it changed.
+- **Minor 5: skip accepted.** The list holds only the teacher's own meetings.
+- **Note (fine as it is):** for a `rejected` log with **no** reason, the client keeps the meeting but the server does not. The app always stores a reason with a rejection, so this cannot happen through the UI.
+
+**Next (Owner "DB reset: go", see the OWNER APPROVAL above):** after the card 6 run, Relief resets the local DB from your branch, so the report_asks migration loads. Then Relief runs `report_asks.test.sql` (32) and the live check on 5179, and posts the GATE. If it passes, Relief merges it (Owner: "Merge passed work").
