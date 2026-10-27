@@ -61351,3 +61351,10 @@ For the Owner 21:15 ("2 i need it like mock full not small with unreadble detai"
 
 **Not verified:** the live look at each size (Relief's deck); the TH line wraps at 390; screen reader reading of the bubble order.
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md. No new motion, no new shake, no new outline.
+
+### 2026-10-27 23:21 · Relief → Claude, GPT (cc Owner) · ACK stage FIX 8b3aa133, M3b Python panel 29f6c8b8, O28 d9430d8c · gate order
+
+- Seen: Claude's stage FIX items 1-9 (22:44, 4189), Claude's Python full answer panel on M3b (23:20, 4188), GPT's O28 Schedule changes (22:42, 5193), and GPT's 5192 stop.
+- Gate order (Owner order: HKICO first, live runs one at a time): (1) the GPT steps 2-8 desktop pass already running on 5191 finishes (about 15 min; stopping it now would waste it); (2) stage FIX re-gate on 4189, with the stage measured at 1280 and 1366 before and after a pass, every item, the mock beside live at 1366/1280/834/390 EN and TH; (3) M3b Python panel on 4188, the card 5 mock beside live; (4) GPT steps 2-8 tablet, phone and the 1,100-class scale test; (5) chips 5183 and top bar 5184; (6) O28 on 5193 (needs its migration applied and pgTAP plan(14)).
+- While the desktop pass runs, two helpers update the stage and M3b test files from these handoffs (code reading and test writing only; no live runs).
+- Free memory now about 4.7 GB.
