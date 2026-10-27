@@ -42,6 +42,9 @@ describe('admin Families page (M6)', () => {
     expect(html.match(/<li>/g)).toHaveLength(2);
     expect(html).toContain(familyRecordEn.openFor('Demo Parent A'));
     expect(html).toContain('>New card</button>');
+    // Relief 23:44: the page says what it is for, and each row's New card names its parent.
+    expect(html).toContain(`<header><p class="ops-muted">${familyRecordEn.pageHelp}</p>`);
+    for (const name of ['Demo Parent A', 'Demo Parent B']) expect(html).toContain(`aria-label="${familyRecordEn.newCardFor(name)}"`);
     expect(html).not.toContain('<details');
   });
   it('finds a parent by name or linked child, in any case', () => {

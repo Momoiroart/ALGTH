@@ -53,7 +53,7 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
     onParent={(parent, trigger) => { if (!parents.some(person => person.id === parent)) return; setQuery(''); openFamily(parent, trigger); }}
     retry={() => void attention.refetch()} /> : null;
   if (!parents.length) return preview ? <section id="families" tabIndex={-1} className="admin-v2 admin-families" aria-label={familyCopy.pageTitle}>
-    {band}<p>{familyCopy.noParents}</p></section> : null;
+    <header><p className="ops-muted">{familyCopy.pageHelp}</p></header>{band}<p>{familyCopy.noParents}</p></section> : null;
   const identityOf = (person: string) => links.isSuccess && !links.isFetching ? parentPasswordIdentity(data, links.data, person, org!) : null;
   const labelOf = (person: Row, identity: string | null) => `${person.display_name} — ${identity ?? ''} · ${String(person.id).slice(-8)}`;
   const issue = (person: Row, label: string, confirm: (message: string) => boolean) => void runNewCard({ state, dispatch, copy,
@@ -81,7 +81,7 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
     const recordIdentity = recordParent ? identityOf(recordParent.id) : null;
     const stateText = { unchecked: familyCopy.unchecked, not_signed_in: familyCopy.notSignedIn, signed_in: familyCopy.signedIn } as const;
     return <section id="families" tabIndex={-1} ref={summary} className="admin-v2 admin-families" aria-label={familyCopy.pageTitle}>
-      <header><p role="status">{query.trim() ? familyCopy.shownOf(shown.length, parents.length) : familyCopy.count(parents.length)}</p></header>
+      <header><p className="ops-muted">{familyCopy.pageHelp}</p><p role="status">{query.trim() ? familyCopy.shownOf(shown.length, parents.length) : familyCopy.count(parents.length)}</p></header>
       {band}
       {loadState}
       <div className="admin-families-layout" data-record={record ? 'open' : undefined}>
@@ -103,7 +103,7 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
               </div> : <div className="admin-families-actions">
                 {admin && actor.current && <button type="button" aria-label={familyCopy.openFor(person.display_name)} aria-expanded={open} aria-controls={open ? `family-record-${person.id}` : undefined}
                   onClick={event => openFamily(person.id, event.currentTarget)}>{familyCopy.open}</button>}
-                <button id={`${ids}-new-${person.id}`} type="button" disabled={state.busy !== null || !identity} onClick={() => setConfirming(person.id)}>{state.busy === person.id ? copy.newCardBusy : copy.newCard}</button>
+                <button id={`${ids}-new-${person.id}`} type="button" aria-label={state.busy === person.id ? undefined : familyCopy.newCardFor(String(person.display_name))} disabled={state.busy !== null || !identity} onClick={() => setConfirming(person.id)}>{state.busy === person.id ? copy.newCardBusy : copy.newCard}</button>
               </div>}
             </li>; })}</ul>
             : <p>{familyCopy.noMatch(query.trim())} <button type="button" onClick={() => { setQuery(''); find.current?.focus(); }}>{familyCopy.clear}</button></p>}
