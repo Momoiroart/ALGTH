@@ -154,20 +154,17 @@ describe('teacher class page (M5b)', () => {
     finally { identity.mockRestore(); }
   };
 
-  it('switches classes with buttons and puts pupils before the class setup', () => {
+  it('switches classes with buttons and shows the admin class page tabs with teacher rights (a4-classpage)', () => {
     const html = render(2);
     const group = html.match(/<div class="admin-segments teacher-class-switch" role="group" aria-label="Class">([\s\S]*?)<\/div>/)?.[1] ?? '';
     expect(group.match(/<button /g)).toHaveLength(2);
     expect(group).toContain('aria-pressed="true">SYN000 · Synthetic class 0');
     expect(group).toContain(`SYN001 · Synthetic class 1<span>${workflowEn.reviewPending}</span>`);
     expect(html).not.toMatch(/<label class="ops-field teacher-class-switch">/);
-    const at = (pattern: RegExp) => html.search(pattern);
-    expect(at(/aria-labelledby="[^"]*-people"/)).toBeGreaterThan(-1);
-    expect(at(/aria-labelledby="[^"]*-people"/)).toBeLessThan(at(/aria-labelledby="[^"]*-setup"/));
-    if (html.includes('aria-labelledby="lesson-access"')) {
-      expect(at(/aria-labelledby="[^"]*-people"/)).toBeLessThan(at(/aria-labelledby="lesson-access"/));
-      expect(at(/aria-labelledby="lesson-access"/)).toBeLessThan(at(/aria-labelledby="[^"]*-setup"/));
-    }
+    const tabs = [...html.matchAll(/role="tab"[^>]*>([^<]*)</g)].map(m => m[1]);
+    expect(tabs).toEqual(['Overview', 'People (1)', 'Lessons', 'Meetings']);
+    // Teacher rights: no add-pupils, course change or class edit, and no admin crumb.
+    for (const adminOnly of ['admin-class-add', 'Change course', 'Edit class details', 'ops-class-crumb']) expect(html).not.toContain(adminOnly);
     expect(html).toContain('Synthetic Pupil');
   });
 
@@ -278,6 +275,7 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(selectedTab(html)).toBe('Overview');
     expect(html).toContain('>People (1)</button>');
     expect(html).toContain('>Lessons</button>');
+    expect(html).toContain('>Meetings</button>');
     expect(html).not.toContain('class="ops-class-jump"');
     expect(selectedTab(render(true, '/admin/classes?class=ours#accounts', 'en', true))).toBe('People (1)');
     expect(selectedTab(render(true, '/admin/classes?class=ours#lesson-access', 'en', true))).toBe('Lessons');

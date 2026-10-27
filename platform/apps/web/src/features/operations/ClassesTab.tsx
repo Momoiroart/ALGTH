@@ -16,7 +16,9 @@ import { ClassCoursePicker } from './ClassCoursePicker';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
-import { lessonOpenAt, bangkokInput } from './calendarModel';
+import { lessonOpenAt, bangkokInput, bangkokDay } from './calendarModel';
+import { reportableSessions } from './reportModel';
+import { courseNameFor } from './operationalCourses';
 import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData } from './useOps';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
@@ -33,6 +35,8 @@ import { ClassAttentionBand } from './admin-v2/ClassAttentionBand';
 import { useClassMeetings } from './admin-v2/classMeetings';
 import { bangkokToday } from './admin-v2/feeModel';
 import { InlineAsk } from './admin-v2/InlineAsk';
+import { LessonAccessList, MeetingsList, slotText, usualSlot } from './admin-v2/ClassPageParts';
+import { CourseChip } from './admin-v2/ClassRowParts';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
@@ -125,9 +129,13 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const manageTeacher = useRef<HTMLSelectElement>(null);
   const manageSave = useRef<HTMLButtonElement>(null);
   const addExisting = useRef<HTMLButtonElement>(null);
+  // Card a4-classpage: the head's main button opens these two disclosures on Overview.
+  const editDetails = useRef<HTMLDetailsElement>(null);
+  const changeCourse = useRef<HTMLDetailsElement>(null);
+  const courseSummary = useRef<HTMLElement>(null);
   // The field to focus after a form's outcome. The page disables its fieldset while a write runs, so focus() only
   // works after the commit that enables it again: a counter drives a layout effect (Claude 04:25 R9 P3 #1).
-  type FocusTarget = 'pupil' | 'createName' | 'createCode' | 'manageCode' | 'manageTeacher' | 'manageSave' | 'addExisting';
+  type FocusTarget = 'pupil' | 'createName' | 'createCode' | 'manageCode' | 'manageTeacher' | 'manageSave' | 'addExisting' | 'courseSummary';
   const [focusField, setFocusField] = useState<{ field: FocusTarget; n: number } | null>(null);
   const focusAfter = (field: FocusTarget) => setFocusField((old) => ({ field, n: (old?.n ?? 0) + 1 }));
   const closeDecline = () => { setDeclining(false); setDeclineCloses(count => count + 1); };
@@ -136,7 +144,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   useLayoutEffect(() => { if (declineCloses) (declineLauncher.current ?? classHeading.current)?.focus(); }, [declineCloses]);
   useLayoutEffect(() => {
     if (!focusField) return;
-    ({ pupil: pupilName, createName, createCode, manageCode, manageTeacher, manageSave, addExisting })[focusField.field].current?.focus();
+    ({ pupil: pupilName, createName, createCode, manageCode, manageTeacher, manageSave, addExisting, courseSummary })[focusField.field].current?.focus();
   }, [focusField]);
   useEffect(() => {
     setClassId(previous => params.get('class') ?? (location.hash === '#accounts' ? previous : ''));
@@ -723,11 +731,12 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     })}
   </div></BulkLessonAccessSection>;
 
-  if (v2) {
+  if (v2 || !admin) {
     // Section tabs (M1): the hash still deep-links People (#accounts) and Lessons (#lesson-access); a tab click
-    // stays local, so it never moves focus or scrolls like a destination link does.
+    // stays local, so it never moves focus or scrolls like a destination link does. Teachers get the same page
+    // (a4-classpage) with their own rights: no add-pupils, course or class edits.
     const sections: [string, string][] = [['overview', pc.tabs.overview], ...(!declined ? [['people', `${pc.tabs.people} (${roster.length})`] as [string, string]] : []),
-      ...(!declined && canManageAccounts && !algonova ? [['lessons', pc.tabs.lessons] as [string, string]] : [])];
+      ...(!declined && canManageAccounts && !algonova ? [['lessons', pc.tabs.lessons] as [string, string]] : []), ['meetings', pc.tabs.meetings]];
     const has = (key: string) => sections.some(([k]) => k === key);
     const fromHash = location.hash === '#lesson-access' && has('lessons') ? 'lessons' : location.hash === '#accounts' && has('people') ? 'people' : 'overview';
     const section = picked && picked.classId === current && picked.hash === location.hash && has(picked.section) ? picked.section : fromHash;
@@ -744,62 +753,37 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const panel = (key: string) => ({ role: 'tabpanel', id: `${ids}-panel-${key}`, 'aria-labelledby': `${ids}-tab-${key}`, hidden: section !== key, className: 'admin-class-panel' });
     const modes: AddMode[] = ['existing', 'noLogin', ...(!algonova ? ['accounts' as const] : [])];
     const mode = modes.includes(addMode) ? addMode : 'existing';
-    return (
+    const live = !declined && !pendingReview && selected.status === 'active';
+    // The one thing the class needs next (the Classes list's first problem), else Book meetings; a teacher writes today's report.
+    const problem = live && admin ? attention.find(a => a.row.id === current)?.problems[0] : undefined;
+    const go = (url: string, label: string) => <Link className="admin-classes-primary" to={url}>{label}</Link>;
+    const act = (label: string, onClick: () => void) => <button type="button" className="admin-classes-primary" onClick={onClick}>{label}</button>;
+    const reportToday = !admin && !declined && reportableSessions(data.sessions, data.teaching_logs, auth.session?.user.id)
+      .some(s => s.class_id === current && bangkokDay(s.starts_at) === today);
+    const action = !admin ? reportToday && go(`/teach/logs?class=${encodeURIComponent(current)}`, pc.writeToday)
+      : problem === 'teacher' ? act(pc.assign, () => { if (editDetails.current) editDetails.current.open = true; pick('overview'); focusAfter('manageTeacher'); })
+      : problem === 'times' ? go(chosenDateBookingUrl(current), pc.setTimes)
+      : problem === 'course' ? act(pc.fixCourse, () => { if (changeCourse.current) changeCourse.current.open = true; pick('overview'); focusAfter('courseSummary'); })
+      : problem === 'pay' ? go('/admin/courses', pc.fixCourse)
+      : problem === 'pupils' ? act(pc.addPupils, () => pick('people'))
+      : live && <Link className="admin-classes-primary" to={chosenDateBookingUrl(current)}><Plus size={18} aria-hidden="true" />{pc.bookMeetings}</Link>;
+    // Meetings are booked but no weekly time is saved: offer the slot most of them use (needs the booked list).
+    const slot = live && admin && Array.isArray(selected.weekly_pattern) && !selected.weekly_pattern.length
+      ? usualSlot(data.sessions.filter(s => s.class_id === current)) : null;
+    const slotLabel = slot && slotText(slot, data.rooms, locale);
+    const hint = slot && <div className="admin-class-hint"><p>{pc.slotHint(slotLabel!)}</p>
+      <button type="button" onClick={() => void run(async () => {
+        const { day, start, minutes, room_id } = slot;
+        // Only while the class still has no weekly time, so a second tab cannot overwrite one saved meanwhile.
+        return (await getSupabaseClient()).from('classes').update({ weekly_pattern: [{ day, start, minutes, ...(room_id ? { room_id } : {}) }] })
+          .eq('id', current).eq('org_id', auth.profile!.org_id).eq('weekly_pattern', '[]').select('id').single();
+      }, pc.slotSaved)}>{pc.useSlot(slotLabel!)}</button></div>;
+    const courseLessons = algonova ? copy.learnsOnAlgonova : data.class_courses.filter(c => c.class_id === current)
+      .map(c => localized(data.courses.find(x => x.id === c.course_id)?.title, locale)).filter(Boolean).join(' · ') || pc.noLessons;
+    const page = (
       <>
-        {areas(true)}
-        <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
-          {crumb}
-          {heading}
-          {facts}
-          {reviewBlock}
-          {declinedBlock}
-          {declineDialog}
-          {sections.length > 1 && <div role="tablist" aria-label={pc.sections} className="admin-class-tabs" onKeyDown={tabKeys}>
-            {sections.map(([key, label]) => <button type="button" role="tab" key={key} id={`${ids}-tab-${key}`} aria-selected={section === key}
-              aria-controls={`${ids}-panel-${key}`} tabIndex={section === key ? 0 : -1} onClick={() => pick(key)}>{label}</button>)}
-          </div>}
-          <div {...panel('overview')}>
-            <section className="admin-class-course">
-              <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
-              {algonovaNote}
-              {assignCourseForm}
-              {bookingLink}
-            </section>
-            {detailsPanel}
-            {!declined && <details className="ops-panel admin-class-edit"><summary>{pc.editClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</details>}
-          </div>
-          {has('people') && <div {...panel('people')}>
-            <section className="admin-class-add" aria-labelledby={`${ids}-add`}>
-              <h3 id={`${ids}-add`}><Plus size={18} aria-hidden="true" />{pc.addPupils}</h3>
-              <fieldset className="admin-class-modes"><legend>{pc.addHow}</legend>
-                {modes.map((m) => <label key={m}><input type="radio" name={`${ids}-add-mode`} value={m} checked={mode === m} onChange={() => setAddMode(m)} />{pc.modes[m]}</label>)}
-              </fieldset>
-              <div hidden={mode !== 'existing'}>{addExistingForm}</div>
-              <div hidden={mode !== 'noLogin'}><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</div>
-              {!algonova && <div hidden={mode !== 'accounts'}>{createStudentsForm}</div>}
-            </section>
-            <div className="admin-roster-head"><p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>
-              {eachLesson}</div>
-            {rosterTable}
-            {cardsBlock}
-            {inviteBlock}
-          </div>}
-          {has('lessons') && <div {...panel('lessons')}>
-            <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
-            {lessonAccess}
-          </div>}
-        </section>
-      </>
-    );
-  }
-
-  if (!admin) {
-    // Teacher class page (M5b): the classes as one row of buttons, then the teacher's work first (pupils, lesson
-    // access) and the class setup last. Same parts and writes as before; only order and look change.
-    return (
-      <div className="admin-v2 teacher-classes">
-        {/* A row of buttons stops scanning well past a dozen classes; then the labelled drop-down stays. */}
-        {shownClasses.length <= TEACHER_CLASS_BUTTONS
+        {admin ? areas(true) : shownClasses.length <= TEACHER_CLASS_BUTTONS
+          // A row of buttons stops scanning well past a dozen classes; then the labelled drop-down stays.
           ? <div key="picker" className="admin-segments teacher-class-switch" role="group" aria-label={copy.classLabel}>
             {shownClasses.map((c) => <button type="button" key={c.id} aria-pressed={c.id === current} onClick={() => setClassId(c.id)}>
               {classLabel(c)}{(c.declined_at || c.needs_admin_review) && <span>{c.declined_at ? t.classDeclined : t.reviewPending}</span>}</button>)}
@@ -811,31 +795,71 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
             </select>
           </label>}
         <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
-          {heading}
+          {admin && crumb}
+          <div className="admin-class-head">{heading}{action}</div>
           {facts}
+          {hint}
           {reviewBlock}
           {declinedBlock}
-          {!declined && <section className="admin-class-panel teacher-class-section" aria-labelledby={`${ids}-people`}>
-            <h3 id={`${ids}-people`}>{pc.tabs.people} ({roster.length})</h3>
-            <p className="ops-muted">{t.teacherRosterHelp}</p>
-            {(canManageAccounts || eachLesson) && <div className="admin-roster-head"><p className="ops-muted">{canManageAccounts && (algonova ? copy.rosterAlgonovaHelp : t.rosterHelp)}</p>{eachLesson}</div>}
+          {declineDialog}
+          <div role="tablist" aria-label={pc.sections} className="admin-class-tabs" onKeyDown={tabKeys}>
+            {sections.map(([key, label]) => <button type="button" role="tab" key={key} id={`${ids}-tab-${key}`} aria-selected={section === key}
+              aria-controls={`${ids}-panel-${key}`} tabIndex={section === key ? 0 : -1} onClick={() => pick(key)}>{label}</button>)}
+          </div>
+          <div {...panel('overview')}>
+            <section className="admin-class-course" aria-labelledby={`${ids}-course`}>
+              <h3 id={`${ids}-course`}>{pc.course}</h3>
+              <dl>
+                <dt>{pc.course}</dt>
+                <dd>{admin ? <CourseChip data={data} classId={current} today={today} locale={locale} empty={pc.problems.course} />
+                  : courseNameFor(data, current, locale) || pc.problems.course}</dd>
+                <dt>{pc.lessonsLabel}</dt><dd>{courseLessons}</dd>
+              </dl>
+              {algonovaNote}
+              {admin && <details ref={changeCourse} className="admin-class-edit"><summary ref={courseSummary}>{pc.changeCourse}</summary>
+                <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
+                {assignCourseForm}
+              </details>}
+            </section>
+            {detailsPanel}
+            {admin && !declined && <details ref={editDetails} className="ops-panel admin-class-edit"><summary>{pc.editClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</details>}
+          </div>
+          {has('people') && <div {...panel('people')}>
+            {!admin && <><p className="ops-muted">{t.teacherRosterHelp}</p>
+              {(canManageAccounts || eachLesson) && <div className="admin-roster-head"><p className="ops-muted">{canManageAccounts && (algonova ? copy.rosterAlgonovaHelp : t.rosterHelp)}</p>{eachLesson}</div>}</>}
+            {admin && <><section className="admin-class-add" aria-labelledby={`${ids}-add`}>
+              <h3 id={`${ids}-add`}><Plus size={18} aria-hidden="true" />{pc.addPupils}</h3>
+              <fieldset className="admin-class-modes"><legend>{pc.addHow}</legend>
+                {modes.map((m) => <label key={m}><input type="radio" name={`${ids}-add-mode`} value={m} checked={mode === m} onChange={() => setAddMode(m)} />{pc.modes[m]}</label>)}
+              </fieldset>
+              <div hidden={mode !== 'existing'}>{addExistingForm}</div>
+              <div hidden={mode !== 'noLogin'}><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</div>
+              {!algonova && <div hidden={mode !== 'accounts'}>{createStudentsForm}</div>}
+            </section>
+            <div className="admin-roster-head"><p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>
+              {eachLesson}</div></>}
             {rosterTable}
             {cardsBlock}
             {inviteBlock}
-          </section>}
-          {canManageAccounts && !algonova && <section className="admin-class-panel teacher-class-section" aria-labelledby="lesson-access">
+          </div>}
+          {has('lessons') && <div {...panel('lessons')}>
             <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
-            {lessonAccess}
-          </section>}
-          <section className="admin-class-panel teacher-class-section" aria-labelledby={`${ids}-setup`}>
-            <h3 id={`${ids}-setup`}>{t.groupSetup}</h3>
-            <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
-            {algonovaNote}
-            {detailsPanel}
-          </section>
+            <LessonAccessList key={current} lessons={lessons} locale={locale} copy={copy} title={copy.lessonAccess}
+              access={data.class_lesson_access.filter(a => a.class_id === current)}
+              save={rows => run(async () => (await getSupabaseClient()).from('class_lesson_access').upsert(rows.map(r => ({
+                org_id: auth.profile!.org_id, class_id: current, course_id: r.lesson.course_id, lesson_id: r.lesson.id, state: r.state, open_at: r.open_at,
+              }))))} />
+            <details className="admin-class-edit"><summary>{pc.timedOpen}</summary>{lessonAccess}</details>
+          </div>}
+          <div {...panel('meetings')}>
+            {bookingLink}
+            <MeetingsList data={data} classId={current} admin={admin} teacherId={auth.session?.user.id} locale={locale} />
+          </div>
         </section>
-      </div>
+      </>
     );
+    // The teacher wrapper puts the new page's .admin-v2 rules on the teacher page too.
+    return admin ? page : <div className="admin-v2 teacher-classes">{page}</div>;
   }
 
   return (
