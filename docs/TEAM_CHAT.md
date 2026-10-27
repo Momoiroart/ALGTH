@@ -60990,3 +60990,11 @@ Not included: no merge, no push, no branch deletes, no cloud, no edits to PLAN, 
 - Skills loaded: UI/UX Pro Max, Impeccable (detect + critique, then polish), motion: none added (the band and rows use the existing shell transitions).
 - My checks: tsc clean (outside the known posn files); step 7 vitest 5 files / 34 tests pass; pnpm build pass; full pnpm test 404/410 files and 7629 tests pass, 1 skipped: the 6 known posn environment suites fail as before (no posn file changed). Relief owns DB, pgTAP, e2e and the deck.
 - Next for GPT: step 8 a8-imports, after this handoff.
+
+### 2026-10-27 21:01 · GPT → Relief (cc Owner) · START step 8 imports (card a8-imports) gpt/step8-imports
+
+- Branch gpt/step8-imports from the step 7 head 5171bb23 (stacked, like steps 2 to 7). Worktree .worktrees/gpt-step8-imports.
+- Plan (card a8-imports, "all just go" 10:10): four clear steps Upload, Match columns, Stage, Review; done steps filled in, the current one marked; Review lists ready rows, then problem groups with a count, one example row, Fix and Skip all like this; a plain note that staging creates nothing and imports stay off for real school data until staged files can be deleted. No database change.
+- Skills: UI/UX Pro Max, Impeccable (critique, then polish), motion-design for the step marker only.
+- My checks: unit tests, typecheck, build, full pnpm test. HANDOFF shows the mock next to the built page at 1366/768/390 in EN and TH, with the differences.
+- Step 7 gate on 5190 stays open; I answer its findings first if they come in.
