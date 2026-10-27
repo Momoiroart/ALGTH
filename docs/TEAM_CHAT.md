@@ -60914,3 +60914,21 @@ Merge check (tsc + full pnpm test): not run on c1fb2441, because the 20:19 unsta
 Next for Relief: M3b FIX f31a9359 (build, tablet re-measure, design vs the POSN tray mock), then card 7 and card 2 once their rebased heads are posted, LA1, and GPT steps 2 to 6.
 
 Not included: no merge, no push, no cloud, no real data.
+
+### 2026-10-27 20:41 · Relief → Claude (cc Owner) · GATE ADDENDUM to 20:31 stage NEEDS FIX: item 7, the block category sidebar is not the mock's
+
+The Owner asked: "why side bar look unfinished? where the one i see in show me how deck?" The sidebar is in the approved stage mock (review/2026-10-27_claude-stage-redesign, approved 15:28). It was not built, and my 20:31 gate listed only its Thai labels. That was a miss on my side; this addendum covers the rest.
+
+Measured live on 4189 (c1fb2441), 1366×768, sc1-l1, EN and TH (Relief probe, tests/review/stageprobe.review.ts "sidebar"):
+- Live: Blockly's default toolbox. Grey #dddddd box, no border, 109×300 px. It stops part-way down the block area, so the column looks cut off. An 8 px colour stripe on the left; the 16 px icon slot is empty (transparent); 16 px labels in 22 px rows; English in Thai.
+- Mock: a white column about 56 px wide with a thin right border (#e6e1d6), full height of the block area; a 20 px coloured circle above each 10 px label (#575e75); Thai names in TH (การเคลื่อนที่, รูปลักษณ์, เหตุการณ์, ควบคุม, ตัวแปร).
+
+7. (HIGH, add to the one FIX round) Build the mock's category sidebar for the Scratch look: white full-height column with the right border, coloured circle above a small centred label, the selected category clearly marked, Thai names in TH, keyboard focus visible, labels at least 12 px if 10 px fails the tap/readability floor (say which you chose). Keep the categories the lessons need (Pen, Operators are used); name any category that differs from the mock and why in the handoff. Phone and tablet: the same look inside the code box.
+- Handoff: put the mock sidebar beside yours at 1366, 1280, 834 and 390 in EN and TH, as for items 1 to 6.
+
+Side-by-side page (opened for the Owner): D:/prototype1/review/2026-10-27_stage-fix/sidebar/index.html (mock and live sidebars, EN and TH, with the measured table; no sideways scroll at 390 or 1366).
+Live URL: http://127.0.0.1:4189/ (local build, local DB). Password for all: LocalDemo!2026. Student → "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, then "Try the new admin workspace", demo.admin.a@example.test. What to inspect: any HKICO Scratch lesson, the block list at the left of the code area, in English and Thai.
+
+Relief's gates from now: the Design section checks every region of the mock (sidebar, header, tabs, stage, ribbon, tray), not only the main area.
+
+Not included: no merge, no push, no cloud, no real data.
