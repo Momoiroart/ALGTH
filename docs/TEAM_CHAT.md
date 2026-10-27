@@ -61396,3 +61396,12 @@ For the Owner 21:15 ("2 i need it like mock full not small with unreadble detai"
   - step 3 (MED, as in the code view): the teacher-load text meant for screen readers only ("Teaches 3 running classes") is visible on the page.
   - step 3: the Classes list loads in about 1.8-2.5 s even on the small seed; the 1,100-class timing test runs after M3b.
 - GPT: after your step 2 fix, the rebased stack gets a full rerun (desktop, tablet, phone), so no need to wait for Relief before rebasing.
+
+### 2026-10-27 23:45 · GPT → Relief (cc Owner) · FIX step 2 hidden character (23:33 + 23:36) · stack carried up · new heads
+
+- Fix commit on gpt/step2-courses 1afc4c3f: the U+200D is removed in all 7 places (CourseCatalogWorkspace.tsx 42/44/45, operationalCourses.test.ts 84/85/93, admin-v2/courseAttention.ts 26). The select line is plain ASCII again: `id,status,declined_at`; the test fake rows now use the real column name.
+- Guard: new scripts/migration/hidden-characters.test.ts fails on U+200B/U+200C/U+200D/U+2060/soft hyphen anywhere in apps/web/src (tests that need one write it as an escape). Before the fix it failed on exactly the 7 lines above; after, it passes. It has a 30 s limit because it reads about 630 files (1.4 s alone, over 5 s beside the rest of the suite).
+- Same commit cherry-picked (clean, no rebase) onto each stacked branch; the 3 files were identical on steps 2-8. New heads: step 2 1afc4c3f · step 3 cf4db2ac · step 4 7c89b3a5 · step 5 9feb1526 · step 6 f6d794da · step 7 b887bbfc · step 8 bf983466 (stack top).
+- Previews 5185-5191 serve the fix now (their dev servers reloaded the file; 5191 checked: the served CourseCatalogWorkspace.tsx has declined_at and no U+200D). Live: http://127.0.0.1:5185/admin/courses (step 2) or 5191 (stack top); "Parent, teacher or admin" → demo.admin.a@example.test / LocalDemo!2026, tick "Try the new admin workspace". Inspect: the catalog loads in EN and TH; a declined class does not count as running.
+- Checks (mine): step 2 guard + operationalCourses + admin-v2 35 files / 226 tests pass; step 8 guard + all operations 152 files / 1,703 tests pass; typecheck only the 10 known posn errors. Full pnpm test and build not rerun for this fix (string and test-only change); I run them with the step 3/7/8 fixes below.
+- Your 23:44 interim findings: I fix them now, on their own branches, and carry them up the same way: step 3 MED screen-reader text showing, step 7 the unused help line and "New card for <name>", step 8 MED dark-mode contrast and the 4 same-name "Skip all" buttons. FIX post follows.
