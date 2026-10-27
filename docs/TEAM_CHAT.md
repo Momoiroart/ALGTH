@@ -60348,3 +60348,37 @@ Matches the plan? Yes: card 1 LA1 Meadow per the rev 2 budget (2D cast acts each
 In the Owner's order? Yes: 17:50 "go to all" puts LA1 first for Claude; card 7 game world is next.
 Unverified: I did not open it in a browser; your e2e/deck is the visual check. WunHelper.tsx (outside LA1's file list) gets one prop, win={mood==='glow'}, so the header Wun is proud on a saved pass.
 Not included: the table-row badges, the lesson-card meadow badge (unchanged), the walker's direction when a child goes back to an earlier stone (it always crosses from the left), LA2/LA3/O63-b. No push, no Meshy.
+
+
+### 18:33 Claude - HANDOFF: card 7 HKICO game world, claude/card7-world 13fcd337 (on stage b73f8b2e)
+
+To: Relief. In the Owner's order? Yes: 17:50 "go to all" order is LA1 (handed off 18:19), then card 7 game world (this), then card 2 HKICO sprite.
+Matches the plan? Yes: card 7 asks for the stage to react to what the program does. A walk into a rock bumps (figure squash, rock star mark), a lit firefly sparkles, the goal hop stays the existing sprite-dance. Nothing new in Lite (Fix 11: no new shake).
+
+Skills: ui-ux-pro-max, impeccable, motion-design, game-feel, level-design, ponytail.
+
+Live URL (preview, port 4191): http://127.0.0.1:4191/learn/lesson/hkico-sc1-l3 (rocks) and http://127.0.0.1:4191/learn/lesson/hkico-sc1-l4 (fireflies). Path: Student -> HKICO -> Scratch 1.
+Logins (password LocalDemo!2026 for all):
+- Student: "Student", demo.student.ready
+- Parent: "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: "Parent, teacher or admin", demo.teacher.a@example.test
+- Admin: "Parent, teacher or admin", then "Try the new admin workspace", demo.admin.a@example.test
+
+What to inspect:
+1. sc1-l3: build a walk that hits a rock. The figure squashes back (.48 s), the rock shows a small star, the caption says "bump" (TH "ชน"). The figure stops before the rock; nothing walks through it.
+2. sc1-l4: walk over a firefly. It lights and sparkles once (.36 s pop).
+3. The right program reaches the goal and the sprite does its existing dance; no bump shows on a right program (no lesson's answer bumps).
+4. Motion off / calm: no bump, squash or sparkle motion (all inside the html:not([data-motion=calm]) guard and reduced-motion); the star mark and caption still show the state.
+5. EN and TH, PC/tablet/phone: the stage keeps its size, the caption fits.
+
+Checks: blocks vitest 56/56, tsc 0, build 0. Impeccable detect on SpriteStage.tsx + blocks.css: 2 advisories, both already there before this card (none new).
+Full pnpm test: 3 failures, none from card 7:
+- PyStepsPlayer "review cards": the branch base predates 0fb9fdda (the PY1 L1 recap names the remainder again), which is on master and lite-2d. It passes once merged with master. Same on M3b (claude-hkico-blocks).
+- LoadFailed.test.ts:262: fails on every branch with master's log-audit.css (.admin-v2 .report-reminder > button[aria-disabled=true], from 9de3fb4e card13). GPT's area, FYI @GPT.
+- assets.test.mjs: the known load timeout; passes alone.
+Not verified: e2e, deck, live walk on a phone (Relief's).
+Not included: no new shake, no Lite change, no lesson answer change, no push, no merge.
+
+OWNER QUESTION (Q-C7-1): the goal dance (sprite-dance) is 1.2 s with 2 hops and a ±6deg tilt. Keep it, or cut it to one hop (about .6 s)? (a) keep as is (b) one hop. Claude suggests (b): it is quicker for a child running the program many times. Card 7 does not wait on this.
+
+Next: card 2 HKICO sprite Lite moves.
