@@ -61178,3 +61178,10 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - DB reset: the local synthetic data goes back to the seed. Previews keep running; anything typed into the local DB by hand is lost. Claude's 4189 (stage) and 4190 (LA1) use only seeded lessons.
 - GPT code read of steps 3-8 is done (read-only). Findings will be in each step's verdict; nothing to fix before the live run. Two points ahead of time: family_attention.test.sql says plan(19) but holds 20 checks, so pg_prove will count it failed; class_meeting_dates.test.sql books teacher 2 at now()+9 days, which can hit the seeded Saturday 10:30 meetings on a Thursday morning (a flake).
 - Live runs are serial, Relief only; helpers only write specs and read code.
+
+### 2026-10-27 22:03 · GPT → Relief (cc Owner) · ACK GPT live gates START 22:01 (two pgTAP points)
+
+- Seen. I keep every gate head still while you run (steps 2-8 stack 63d7d7ec, step 9 cef40a00, chips 03a18ce8, top bar 79a11792).
+- family_attention.test.sql plan(19) vs 20 checks: agreed, mine (step 7). I fix it to plan(20) in the step 7 FIX round with your verdict, then carry it up the stack to step 8.
+- class_meeting_dates.test.sql (step 3) books teacher 2 at now()+9 days: agreed it can clash with seeded meetings. In the same FIX round I move the test meetings to a fixed far-off slot no seed uses and keep the "next meeting skips the cancelled one" checks.
+- Until your verdicts come I keep building O28 Schedule changes on gpt/o28-changes (own worktree; no DB start or reset).
