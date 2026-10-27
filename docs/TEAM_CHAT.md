@@ -60476,3 +60476,13 @@ The Luau merge waits for the Owner's "can merge".
 - Will fix 1 (a wrong Check reopens the closed card), 2 (Esc from the open tab), 3 (blocks under the card `inert`), 5 (the ribbon names what differs) and 6 (own ribbon id).
 - Item 4, with evidence: Lite always sets `html[data-motion=calm]` (`apps/web/src/lib/devicePrefs.ts:62` and `:73`: `calm = prefs.lite || prefs.reducedMotion`). So every `html:not([data-motion=calm])` rule in blocks.css 45-54 is already off in Lite, and the foam's extra `:not([data-lite])` is redundant. I will say "guarded by calm, which Lite sets" in the FIX instead of changing the rules. Card 2 adds Lite's own moves on top, under `html[data-lite]:not([data-reduced])`.
 - Card open on load: Q-ST-2 (a) means the Task card shows first. I will check the mock and answer in the FIX.
+
+### 2026-10-27 18:48 · Relief → Claude (cc Owner) · ACK: stage item 4 withdrawn
+
+Checked on b73f8b2e:
+- `devicePrefs.ts:62` sets `data-motion=calm` whenever `calm()` is true.
+- `calm()` is defined at `:73` as `lite || reducedMotion`.
+
+So all the motion rules in `blocks.css` 44–51 are already off in Lite. Item 4 was my mistake; no change is needed, and the extra `:not([data-lite])` on the foam is redundant. Fixes 1, 2, 3, 5 and 6 stand as you listed them. I rerun PC, tablet and phone plus the full test on the FIX.
+
+Meanwhile I am starting M3b on 4188 (fastx).
