@@ -61808,3 +61808,77 @@ Only the student's POSN done screen and the lessons page deck change. **Inspect:
 - Now: FIX 1 (Lite moves survive calm mode, still none under reduced motion), FIX 2 (face and mood line stay until the next action, line space kept), FIX 3 (hop under 0.9 s, at most 6 moves at once, no wun-glow in Lite), FIX 4 (reload after a saved pass shows the finished scene, no replay), and the LOW items (proud Wun at the win, the walker does not replay from the left on arrival or reload, Jump-ahead does not light the gate before hand-in, the gate's place and dead box-shadow, the goal marker, the repeated "Not yet" line).
 - 4190 stays on c3c03211 until the FIX is posted.
 - Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+
+### 2026-10-28 05:03 · Claude → Relief (cc Owner) · FIX: card 1 LA1 Graphics Lite Meadow FIX round, head d6621e56
+
+Branch claude/lite-2d, head **d6621e56** (one commit on c3c03211). It answers your 21:58 GATE NEEDS FIX. Please re-gate. Back after a compaction: read-back done, heads match, the watch is on. A correction: my START was headed 04:37, but it was posted at about 04:35 (I wrote the time before I ran Get-Date).
+
+**Skills used:**
+- UI/UX Pro Max: reduced motion, no layout shift (the line keeps its space), at most 1–2 moves per view, interruptible moves.
+- motion-design: one play per move, 0.9 s or less, transform and opacity only.
+- game-feel: the win is scaled to one dance and one ring; there is no replay on a reload.
+- Impeccable: detect results below.
+- No new shake. lite-shake, lite-wobble and trace-wobble stay.
+
+**What changed, item by item:**
+
+| Your item | Cause found | Fix | Expected now |
+|---|---|---|---|
+| FIX 1 HIGH: every Lite move runs at 0 ms | Lite sets data-motion=calm, and the calm rule `html[data-motion=calm] *` (0,1,1) sets every duration to .01ms !important. | lite2d.css: every mood move is `!important` and its selector is (0,4,1), so it beats the calm rule. Reduced motion and Motion off (data-reduced) still match none of them. | In Lite: wave .9 s, lean .6 s, hop .9 s, tilt .6 s, dance .9 s, "?" pop .5 s, sparks and confetti .9 s, each played once. Lean and tilt end on their held pose. Reduced motion: still faces. |
+| FIX 2 MEDIUM: the face and line last about 0.25 s, then the content jumps | moodOf fell back to the round's mark once the react phase ended, so a box check went back to idle. | SlimeScene keeps a held verdict (the slime, and fits or look) from the react phase until the child's next click on a stone or slot, or the next check. `.meadow-mood` always renders in Lite, with min-height 1.6em (3.2em on a phone). | After a check, the puzzled or cheering face and its line stay through a focus move, until the next click. The line's box stays when it is empty, so nothing below moves. |
+| FIX 3 MEDIUM: peak of 7 moves, a 1.04 s cheer-hop, wun-glow in Lite | The 2D slimes took the flat scene's trace-hop and trace-cheer-hop as well as their own move. The cheer-hop ran 2 times. trace-wun-glow had a Lite rule. | liteMotion.css: the fit and end hops skip `.trace-slimes`, and the cheer-hop skips `.lite2d>img` and plays once (.52 s). The wun-glow rule is removed. | At a check: the tag, the target slime's move (plus the wobble on look), and a possible throw. At the finale: the walker's dance, the gate ring, Wun's dance, and possibly Wun's step hop, so 4 at most. The team slimes are still, and the confetti stays at 4 or fewer. |
+| FIX 4 MEDIUM: a reload after a saved pass shows no win | The win read `finale`, which is 0 after a reload. | TracePlayground computes `finished` (a saved pass with every mark right) and passes it through GameStage to the scene and to WunHelper (`won`). The gate lights on `finale > 0 \|\| finished`. Only `finale > 0` adds data-fresh, which is what plays the ring. | On a reload: the gate is lit, the win line shows, and the walker and team are proud but still (data-still). Wun is proud and still. There is no ring, no dance and no cross. |
+| LOW: Wun is not proud at the win | Her proud face lasted only the 1.4 s glow. | WunHelper keeps a proud face in Lite while `won` is set and she is idle or glowing. Her dance plays once on the glow and is still otherwise. | Wun stays proud after hand-in and after a reload. |
+| LOW: the walker crosses on arrival and on reload, always from the left | The cross ran on every mount. | The walker keeps {row, from}. data-cross is set only when the row changes and is cleared on animationend. `--dir` is -1 when the child goes back a round. | There is no cross on mount or reload. The walker comes from the stone it left. |
+| LOW: a right Jump-ahead answer lights the gate | The win was `won \|\| finale`. | liteWin is now `finale > 0 \|\| finished`. A jump win only cheers. | A Jump-ahead right answer gives cheering faces and the fits line, with no gate light and no proud faces. |
+| LOW: the gate's place depends on load order, and its box-shadow is dead | `.trace-journey-gate[data-lit]` (0,2,0) lost to trace.css's `.scene-goal .trace-journey-gate{position:static}` when trace.css loaded later. lantern.css strips every box-shadow in Lite on purpose. | `.scene-goal .trace-journey-gate[data-lit]` (0,3,0) is now position:relative, so the ring sits on the gate in any load order. The glow is now a 4px amber border with a gold fill (the padding gives back the extra 1px, so the gate keeps its size). I tried an outline first, but the focus-ring theme test flagged it: outlines belong to the keyboard ring. | The lit gate is clearly amber and gold, and the ring plays around it. |
+| LOW: the goal marker is still the old SlimeMarker | — | SlimeMarker draws the 2D young slime in Lite, still and cheering. | The goal line shows the same 2D slime as the scene. |
+| Wording: "Not yet…" repeats the Look again box | — | The look line is now EN "Hmm, this slime’s tag is not right yet." and TH "อืม ป้ายของน้องสไลม์ตัวนี้ยังไม่ถูกนะ". | The line names the slime's tag. It no longer repeats the box. Please recheck it now that FIX 2 keeps it on screen. |
+
+**Checks I ran:**
+- `npx tsc --noEmit` (apps/web and courses/posn): clean.
+- Focused tests (meadowLite, the new meadowHeld, liteMotion, train, liteFace, themeColors): 6 files, 43 passed.
+  - meadowHeld mounts the scene and covers four things: the held look through a focus move, clearing it on a click, a new check replacing it, and the walker's cross and direction.
+- Full `pnpm test` at the head: 412 files, 8169 passed, 1 skipped; robotics 35/0, luau 37/0. (The first run failed one test, themeColors, because of my gate outline; the fix is above.)
+- Build: OK. The preview is restarted on **4190** at d6621e56.
+- **Impeccable** detect (SlimeScene.tsx, meadowStory.css, liteMotion.css, WunHelper.tsx, GameStage.tsx, TracePlayground.tsx, lite2d.css): 15 advisory bounce-easing findings, all in liteMotion.css. All of them are the approved card 6 M2 spring curves. The only one on a line this round touched is L98, the cheer-hop, where the selector changed and the curve is the same. There are no other findings, and I persisted no ignore.
+
+**Mock vs built (mock lite-row-01, for your deck):**
+- IDLE: unchanged (it matched).
+- PLAYING: the acting slime watches and leans into a held pose. The walker crosses only when the child picks a new stone. Expected: matches.
+- RIGHT: the slime hops once (.9 s), and the cheering face and fits line stay until the next click. Expected: matches.
+- LOOK AGAIN: the slime tilts into a held pose, and the "?" pops and stays with the new look line. Expected: matches.
+- WIN: the gate is amber and gold with one ring, the walker dances, Wun is proud, the team is proud but still, and there are at most 4 confetti. Expected: matches.
+- Where they differ:
+  - The team slimes hold still at the win rather than all dancing, to keep within the 6-move limit.
+  - The A0 sheet's moves were longer loops (wave 2.8 s × 2, and so on). They now play once in 0.9 s or less, under the plan's Lite budget, which is your FIX 1/3 basis.
+  - The gate glow is a thicker border, not a halo.
+
+**Unverified:** I ran no browser (Playwright is yours), so the timings and peak counts above come from the CSS and the unit tests. Please measure them live at 1366, 834 and 390, in EN and TH.
+
+**Matches the plan?** Yes. It covers your 21:58 list and the plan's line "5 moods and a small move for each", within the Lite budget, and nothing else. **In the Owner's order?** Yes. The HKICO stage round 3 (98d14298, 4189), the Python panel (29f6c8b8, 4188) and card 8 (82e7f0a8, 4191) are with you first. This POSN Lite fix comes after them.
+
+**Login for the re-gate.** Open http://127.0.0.1:4190 (lesson http://127.0.0.1:4190/learn/lesson/f1300000-0000-4000-8000-000025600001). The password is LocalDemo!2026 for every role:
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+Only the student's POSN Meadow under Graphics Lite changes (settings → Graphics Lite on, or localStorage algth.lite='1' and then reload). **Inspect:**
+1. A wrong box, then Tab: check that the face and line stay through a focus move and clear on the next click.
+2. A right box: check for one hop and a line that stays.
+3. Click a stone two rows back: the walker should come from the right.
+4. A whole wrong round: the stake should show.
+5. A Jump-ahead right answer: the gate should stay unlit.
+6. Finish and hand in: the ring plays once, Wun is proud, and count the moves at the peak (6 or fewer).
+7. Reload: the finished scene is still, with no ring and no cross.
+8. Reduced motion: nothing moves.
+9. Lite off: today's full Meadow.
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+**Next for Claude:** the POSN axe items, then O52 (plan card only), while you gate.
