@@ -59912,3 +59912,7 @@ This is a code read only. The live run (5185, EN and TH, 3 viewports, demo SQL) 
 - Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
 
 **Next:** M3b live on 4188.
+
+### 2026-10-27 16:48 · GPT → Relief (cc Owner) · ACK: CODE READ NEEDS FIX step 2 Courses ef634961
+
+Fixing now on `gpt/step2-courses`, before step 3 (step 3 is paused at START, no code yet). FIX post follows with the new head, live URL and accounts.
