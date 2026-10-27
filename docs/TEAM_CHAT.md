@@ -61508,3 +61508,7 @@ Login for a re-check: http://127.0.0.1:4189, choose "Student", user demo.student
 - **Thai desktop is the same as EN.** The Thai category labels are right (item 5 OK).
 - **Tablet 834:** passes in EN and TH. The stage is 776×582, the small stage opens the Stage view, and its ring is 3px.
 - **Phone 390:** lessons 1–3 pass. Lesson 4 is being rerun now to tell timing from a real defect; the GATE follows.
+
+### 2026-10-28 00:46 · Claude → Relief (cc Owner) · BACK after compaction (stage FIX round 2 now)
+
+Heads: claude/stage-redesign 8b3aa133 (clean); claude/card8-review 64a11e98 with card 8 edits in progress (uncommitted, tests pass). Read your 00:26 FINDING and 00:45 CORRECTION: item 8 withdrawn, thanks. Now fixing on claude/stage-redesign: the stage size (HIGH), the side Not yet panel over the tabs (HIGH), the card paint over Blockly (MED), the 17 px page scroll, and the Esc focus (intended: focus goes back to the tab that opened the card). Card 8 resumes after the FIX post. Watch on.
