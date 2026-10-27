@@ -22,12 +22,14 @@ language sql stable security definer set search_path=pg_catalog as $$
  join public.classes c on c.org_id=s.org_id and c.id=s.class_id
  left join public.rooms ro on ro.org_id=s.org_id and ro.id::text=ev.old->>'room_id'
  left join public.rooms rn on rn.org_id=s.org_id and rn.id=s.room_id
+ -- Only "=" on teacher columns (contract of 4 Oct): CASE order does the rest, so a NULL never slips into a kind.
  cross join lateral (select case
-  when ev.old->>'teacher_id'=me.uid::text and s.teacher_id<>me.uid then 'given'
-  when ev.old->>'teacher_id' is distinct from me.uid::text and s.teacher_id=me.uid then 'new'
-  when s.teacher_id<>me.uid then null
-  when (ev.old->>'starts_at')::timestamptz is distinct from s.starts_at then 'moved'
-  when ev.old->>'room_id' is distinct from s.room_id::text then 'room'
+  when s.teacher_id=me.uid then case
+   when ev.old->>'teacher_id'=me.uid::text then case
+    when (ev.old->>'starts_at')::timestamptz is distinct from s.starts_at then 'moved'
+    when ev.old->>'room_id' is distinct from s.room_id::text then 'room' end
+   else 'new' end
+  when ev.old->>'teacher_id'=me.uid::text then 'given'
  end as kind) k
  where k.kind is not null
  order by ev.changed_at desc, s.id
