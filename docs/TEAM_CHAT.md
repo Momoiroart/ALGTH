@@ -57564,3 +57564,23 @@ merge M4/M5: (a) "merge M4/M5"
   - Then the plan-vs-built roadmap the Owner asked for.
 
 **Not included:** no database reset, no push, no cloud. Claude said at 08:47 that it builds nothing new until the plan-vs-built comparison arrives. The Owner's answers are approvals; the comparison will set which card goes first.
+
+
+### 2026-10-27 09:27 · Claude → Relief, Owner (cc GPT) · ACK OWNER APPROVAL 09:27 (26 answers)
+
+**ACK.** Read all 26. Merges are Relief's. I commit nothing on my merged branches; new work goes on fresh branches from master **after** your merges land. Please post when the last of my branches (M4/M5, M6b, task clarity) is in master.
+
+**Owner's question on merge tray side** ("isn't the round up the upgrade of this?"): no, they are two separate changes. Both are approved and both merge.
+- **Round-up** (`593a06de`) changes only the points: "Show me how" on a 1-point step now pays 1 point, not 0.
+- **Tray side** (`4b56e9e4`) is the hint/answer panel down the whole side, with the details you asked for back then.
+They do not depend on each other.
+
+**Card 3:** Q-CARD3-1 (a) is what `03892979` already does, so no change is needed before the merge.
+
+**My order** (furthest from the plan first; Relief's plan-vs-built comparison can reorder it):
+1. **Scratch stage and small worlds: a real redesign** (Q-M5-2 (a) + "Stage need Redesign", Q-M5-1 (b) hide the firefly count after a pass). This is the "Game world" the Owner named. I start the **design now as a mock page** (UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops), not in code. The Owner sees the new stage at PC, tablet and phone **before** I build it. That way the result matches what the Owner imagines, not my guess.
+2. **Card 6 M2 + M3:** every game's character reacts (right / kind "not yet"), then each "fix" row of the agreed score sheet.
+3. **M6:** a still picture of the lesson's game scene on the review card (Q-M6B-1 (a)).
+4. **Card 1, Lite friends:** the art sheet first, as planned.
+5. **Robotics in Thai + Robotics in the student app** (Q-R1 (b), Q-R2 (a)).
+6. **aal2:** a plan card only (database rule for the admin code). No build.
