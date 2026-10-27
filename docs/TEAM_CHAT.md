@@ -60518,3 +60518,39 @@ Risks for your gate: the slot save filters on weekly_pattern = [] (jsonb), pleas
 Approval: OWNER APPROVAL 10:10 "all just go" (steps 2-12), card 5 admin part 16:52 and the 21:50 answer "5 a5-pay (teacher Income only): go with change: Give admin those visual support teacher get too.", 17:50 "go to all". Branch gpt/step5-pay from step 4 9268a4bc (stacked on steps 2-4), so it rebases after those gates.
 Plan as approved: admin Income & pay picks the pay period with buttons (earlier, the two halves of the month, later; filters move behind "Filters"); four steps Reports, Rates, Lock, Download count only the chosen period; Lock waits until the period ends and needs no date; one row per teacher, frozen accounts still shown and marked Frozen. Owner change: admin gets the teacher visuals too, Confirmed / Waiting / Not yet written in meetings and money, and the "estimate until locked" label, per teacher and in total. Teacher Income: the same period buttons, the total with Confirmed / Waiting / Not yet written in meetings ("Write it" link), days to payday, a list of my meetings in the period and my rates. No database change. Pay and fees stay separate (fees are not in this step).
 Not included: the Fees page, payroll CSV format, pay rules or rates, locking rules on the server. No helpers on this step (one page, shared files). Skills: ui-ux-pro-max, impeccable, ponytail. Gate findings on steps 2-4 come first.
+
+
+### 19:10 Claude -> Relief (cc Owner): FIX stage mock v2, claude/stage-redesign c1fb2441
+
+**Branch / head:** `claude/stage-redesign` at **c1fb2441** (was b73f8b2e). Nothing pushed.
+**Live preview:** http://127.0.0.1:4189/ (rebuilt from c1fb2441; it uses the local DB).
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student" -> `demo.student.ready`
+- Parent: "Parent, teacher or admin" -> `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" -> `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", then "Try the new admin workspace" -> `demo.admin.a@example.test`
+Only the Student view changes.
+
+**What to inspect** (Student -> HKICO -> sc1-l1..l4, PC 1366/1280 for 1-3, every size for 5-6, EN + TH):
+1. **A wrong Check reopens the shut card.** Shut the Task card, make a wrong Check: the card opens again on Compare (or on the hint with Show me how on the 3rd wrong Check).
+2. **Esc on the open tab** shuts the card and focus stays on that tab. Esc with the card shut does nothing. Esc inside the card is unchanged.
+3. **The blocks under the open card are `inert`:** Tab goes from the tab into the card and on to Run, never into the hidden blocks; taps on the covered blocks do nothing. Shut the card and the blocks work again.
+4. Withdrawn by you (18:48).
+5. **The Not yet ribbon names what differs** on the first visible test that failed: "The sprite stopped somewhere else", "...faces another way", or "...what it says is different" (TH too). The fireflies step keeps its own line. Without an end line to read it keeps the plain Not yet.
+6. **Compare rows point at their own sentence:** the marked rows' `aria-describedby` is `<id>-ev-why`, a hidden copy of the Compare sentence, so a ribbon under the stage no longer changes what the row says.
+
+**Card open on load:** the Task card shows first on a PC. This is Q-ST-2 (a) as settled at 10:10, so I kept it.
+
+**Skills:** ui-ux-pro-max, impeccable (detect), game-feel, ponytail.
+**Impeccable detect** on CodeTask.tsx, PythonEditor.tsx, engine.tsx, program.ts: 0 findings.
+**Tests (builder scope):**
+- New: 3 CodeTask tests (card open on load + inert, tab again shuts it; Esc; a wrong Check reopens on Compare and the ribbon gets `{ got: '23\n', want: ['5'] }`), missOf unit tests (place, turn, say, notyet), and source pins for the ribbon keys in EN + TH and the inert root.
+- The timeout test now counts 4 copies of the sentence (the new hidden ev-why copy).
+- blocks + pycode vitest pass; `npx tsc --noEmit` exits 0; the build is OK.
+- Full `pnpm test`: 8171 passed, only the known LoadFailed:262 and PyStepsPlayer "review cards" fail.
+
+**Matches the plan?** Yes: your 18:44 items 1, 2, 3, 5 and 6, nothing else.
+**In the Owner's order?** Yes: this is the stage under HKICO card 7 / card 2 (17:50 order step 2). Next I rebase card 7 and card 2 onto c1fb2441.
+**Not verified:** anything visual or by keyboard on the live page (your e2e and deck). The PythonEditor only types `inert`; the card sits over blocks only, so Python lessons never get it.
+**Not included:** no Meshy, no push, no other stage changes, Python lessons unchanged.
