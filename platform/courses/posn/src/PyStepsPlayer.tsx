@@ -359,12 +359,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     return () => cancelAnimationFrame(frame);
   }, [pane]);
   // Card 6 M2: a new step slides in from the side it comes from (on, from the right; back, from the left); still devices
-  // (Lite, calm, reduced motion) show it at once.
+  // (Lite, calm, reduced motion) show it at once. From 1024 a code step has no box of its own (display:contents, its
+  // columns sit in the player's grid), so its columns slide instead (Relief 27 Oct 11:41).
   const stepRef = useRef<HTMLElement>(null); const lastView = useRef(view);
   useEffect(() => {
     const from = lastView.current; lastView.current = view;
-    if (from === view || still() || typeof stepRef.current?.animate !== 'function') return;
-    stepRef.current.animate([{ opacity: 0, transform: `translateX(${view > from ? 16 : -16}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' });
+    const step = stepRef.current;
+    if (from === view || still() || !step || typeof step.animate !== 'function') return;
+    const boxless = typeof getComputedStyle === 'function' && getComputedStyle(step).display === 'contents';
+    const movers = boxless ? [...step.children].filter((each): each is HTMLElement => typeof (each as HTMLElement).animate === 'function') : [step];
+    for (const mover of movers) mover.animate([{ opacity: 0, transform: `translateX(${view > from ? 16 : -16}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' });
   }, [view]);
   const remind = step?.ask.kind === 'console' && !seen.has('R') && !introFull && !past;
   const markSeen = (...ids: (string | false | undefined)[]) => {

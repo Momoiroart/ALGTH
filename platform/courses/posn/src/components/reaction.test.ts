@@ -1,8 +1,11 @@
-// Card 6 M2 (the Owner 27 Oct 09:27): the reaction kit's guards, and the size each verdict gets.
+// Card 6 M2 (the Owner 27 Oct 09:27): the reaction kit's guards, and the size each verdict gets. The fake DOM loads before
+// React DOM (scratch-dom.test-helper.ts).
+import { document as page, find, reactProps, removeDom, resetDom, settle } from '../scratch-dom.test-helper.ts';
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import { VerdictTray } from './VerdictTray.tsx';
 
 const css = readFileSync(new URL('./reaction.css', import.meta.url), 'utf8');
@@ -28,5 +31,27 @@ describe('the reaction kit', () => {
     expect(react({ tone: 'look', react: 'large' })).toBe('kind');
     expect(react({ tone: 'shown' })).toBeUndefined();
     expect(react({})).toBeUndefined();
+  });
+  afterAll(() => removeDom());
+  it('one reaction per new verdict (Relief 27 Oct 11:41): Hide then Show does not play it again; the next verdict does', async () => {
+    const root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    const show = async (verdictKey: number) => act(async () => { root.render(createElement(VerdictTray, { id: 't', tone: 'right', verdictKey, hide: 'Hide', show: 'Show', friend: 'Wun', label: 'Right!' })); await settle(); });
+    const tray = () => find(each => each.getAttribute('class') === 'py-tray')!;
+    const toggle = async () => act(async () => { reactProps(find(each => (each.getAttribute('class') ?? '').includes('py-tray-toggle'))).onClick(); await settle(); });
+    try {
+      await show(1);
+      expect(tray().getAttribute('data-react')).toBe('medium');
+      await toggle();
+      expect(tray().hasAttribute('data-folded')).toBe(true);
+      expect(tray().getAttribute('data-react')).toBeNull();
+      await toggle();
+      // open again, the friend is back, still
+      expect(find(each => each.getAttribute('class') === 'py-verdict-friend')).not.toBeNull();
+      expect(tray().getAttribute('data-react')).toBeNull();
+      await show(2);
+      expect(tray().getAttribute('data-react')).toBe('medium');
+    } finally {
+      await act(async () => root.unmount()); resetDom();
+    }
   });
 });
