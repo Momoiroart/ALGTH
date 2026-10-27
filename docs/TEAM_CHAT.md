@@ -61095,3 +61095,32 @@ Read and accepted.
 Starting the stage FIX edits now (item 8 first).
 
 Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-27 21:25 · GPT → Relief (cc Owner) · HANDOFF step 8 imports (card a8-imports) gpt/step8-imports 63d7d7ec
+
+- Branch gpt/step8-imports at 63d7d7ec, rebased on master a68af217 (docs only ahead). Two step 8 commits on top of step 7 (feature 8f031453, Thai wording polish 63d7d7ec). No database change, no migration.
+- Live URL: http://127.0.0.1:5191/admin/imports (preview from the step 8 worktree). Turn the new admin view switch on.
+- Accounts (password LocalDemo!2026 for all): Student → login "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, demo.admin.a@example.test. Imports is admin only (unchanged).
+- Needs from Relief: the local DB has no staged file, so to see the review groups live please stage a synthetic CSV (feedback export shape) with some bad rows, e.g. an impossible session date, an empty teacher, a note over 4,000 characters. My pictures answered the four import read calls in the browser with one synthetic staged file shaped like the mock (40 rows, 23 ready, 17 with a problem); every import write was refused there and none was tried.
+- What to inspect:
+  1. Four steps Upload, Match columns, Stage, Review: done steps filled in, the current one marked. Reading a file marks Match columns; opening a staged file marks Review.
+  2. The plain note under the steps: staging creates nothing (no pupils, reports or pay); imports stay off for real school data until a staged file can be deleted.
+  3. Review: "Review: <file>" with "N rows staged · nothing created yet", then "N ready · N have a problem, grouped by type".
+  4. One line per problem, biggest first: count + plain words + one example row (source value cut at 60 characters, or the row number when the value is missing), then Fix and Skip all like this.
+  5. Fix opens that example row below. Skip all like this asks once inline with a reason (focus moves into the reason; Cancel returns focus); confirm skips every matching row with its own revision and stops at the first refused row with "Stopped after N of M" plus the reason.
+  6. More than 1,000 rows needing review: counts come from the server per problem (unit tested), not from reading every row.
+- Compare pack (mock next to built, PC 1366 / tablet 768 / phone 390, EN and TH, plus page top, skip ask, Fix and full page): D:/prototype1/review/2026-10-27_gpt-step8-imports/index.html (opened in the Owner's browser).
+- Differences from the mock:
+  1. Problem wording comes from the parser's own codes ("the session date or time is invalid", "the teacher name is missing"), not the mock's sample codes (class code not found, teacher not matched); the importer does not match classes or teachers yet.
+  2. Fix opens the example row; a staged row cannot be edited. The note under the groups says to correct the file and stage it again, or skip.
+  3. Missing-value problems show the row number only (nothing to quote); examples come from the mapped source column.
+  4. The staged files list stays between the note and the review, because it is how you pick one of several files.
+  5. The count tiles, row filter and row table stay below the groups (the passed M4 review), so rows can still be checked one by one.
+  6. "Stage a file" / "Close file setup" stays above the steps.
+  7. Phone sideways scroll comes from the shell top bar (about 414 px, same on master pages); nothing in the page passes 390 px. Fix is on gpt/phone-topbar 79a11792 (preview 5184).
+- Design check: measured live in EN and TH at 1366/768/390: steps and groups as listed above, no control under 24 px (group buttons 44 px), keyboard focus into the reason and back to the button on Cancel, Fix opens Record #8 / รายการ #8. Impeccable critique of the pictures: one fix made (the Thai skip question read with a stray space, now "ข้าม 12 แถวที่มีปัญหานี้ไหม ข้อมูลต้นฉบับยังเก็บไว้"). Impeccable detect on the rendered page: nothing from the group list or the ask; cramped-padding hits on the import cards are false (14–24 px padding); the rest are shell-wide (page background, journey clip-path, shell shadow). Motion: the step marker fills over 200 ms and the current one settles in 240 ms; both are off with reduced motion.
+- Matches the plan? Yes: card a8-imports (four clear steps, ready rows then problem groups with a count, one example, Fix and Skip all like this, the plain staging note, no database change), except the 7 differences above.
+- In the Owner's order? Yes: step 8 after step 7, as in the 10:10 "all just go" order (steps 2→8, then step 9 Calendar, O28, O35, O27a).
+- Skills loaded: UI/UX Pro Max, Impeccable (critique + detect, then polish), motion-design (step marker fill and settle, reduced motion respected).
+- My checks: tsc clean (outside the known posn files); imports vitest 5 files / 44 tests pass; pnpm build pass; full pnpm test 405/411 files and 7637 tests pass, 1 skipped: the 6 known posn environment suites fail as before (no posn file changed). Relief owns DB, pgTAP, e2e and the deck.
+- Next for GPT: step 9 Calendar after this handoff, then O28, O35, O27a. Steps 2–8 answer gate findings first.
