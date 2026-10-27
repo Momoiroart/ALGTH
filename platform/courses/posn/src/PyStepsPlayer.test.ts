@@ -337,10 +337,12 @@ describe('round 2: the strip, the hint and Wun\'s line', () => {
     expect(after({ guess: 1 })).toContain(html(t.sayGuessWrong));
     expect(after({ guess: 1 })).not.toContain(html(t.sayGuessRight));
   });
-  it('a wrong one-pick answer: its note is the reason in the strip, not under the card; Try again is the filled button', () => {
+  it('a wrong one-pick answer: its note is the reason in Wun\'s bubble (the card 5 panel), not under the card; Try again is the filled button', () => {
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrongAt('practise1', 'b') }));
-    expect(page).toContain('<p class="py-verdict-why">');
-    expect(page).toContain('note practise1-b');
+    expect(page).toContain('data-plain="true"');
+    expect(page).toContain(`${t.notYet}</p><div class="py-verdict-say">`);
+    expect(page).toContain('<p class="py-verdict-bubble">note practise1-b</p>');
+    expect(page).not.toContain('class="py-verdict-why"');
     expect(page).not.toContain('class="py-note"');
     expect(page).toContain('data-judged="wrong"');
     expect(page).toContain(`>${t.tryAgain}</button>`);
@@ -363,7 +365,8 @@ describe('the clarity pass, used', () => {
     await mount({ initialCode: right('guess'), onCheckStep: async (step, answer) => { asked.push([step, answer]); return replies.shift()!; } });
     await tick('a'); await tick('b');
     await press(button(t.check));
-    expect(text()).toContain(t.look);
+    // The Owner 27 Oct 21:15: the one-word Not yet, and Wun's kind line in the bubble while there is no note yet.
+    expect(text()).toContain(`${t.notYet}${t.sayWrong}`);
     expect(text()).not.toContain('note b');
     expect(text()).not.toContain(t.rescueTitle);
     await press(button(t.tryAgain)); await press(button(t.check));
@@ -486,22 +489,26 @@ describe('the verdict tray', () => {
   it('sits on the actions by Try again, labelled in English and Thai', () => {
     const wrong = JSON.stringify({ v: 1, answers: { guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a,b', correct: true, awarded: 0 }, practise1: { answer: 'b', correct: false, awarded: 0 } }, wrong: { practise1: 1 } });
     const en = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrong }));
-    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look" data-react="kind">/);
+    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look" data-react="kind" data-plain="true">/);
     expect(en.indexOf('class="py-tray"')).toBeLessThan(en.indexOf(`>${t.tryAgain}</button>`));
     expect(en).toContain(`aria-expanded="true" aria-controls="py-${lesson.id}-tray"`);
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: wrong }));
     expect(th).toContain(`${pyCopy.th.trayHide}</button>`);
     expect([pyCopy.en.trayHide, pyCopy.en.trayShow, pyCopy.th.trayHide, pyCopy.th.trayShow]).toEqual(['Hide', 'Show details', 'ซ่อน', 'ดูรายละเอียด']);
   });
-  // R2 (the Owner 23 Oct "retracable from side"): under the action bar it is a side panel; pulled back, a slim tab.
-  it('R2: in the bar, a side panel whose Hide grip pulls it back to a tab with its word; Need a hint? goes inside Not yet', async () => {
-    const bar = new Node(1, 'DIV', null); bar.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 80, width: 0, height: 80 });
-    const spy = vi.spyOn(Node.prototype, 'closest').mockImplementation(function (this: Node, selector?: string) { return selector === '.py-bar' && this.attributes.class === 'py-tray' ? bar : null; });
+  // R2 (the Owner 23 Oct "retracable from side"), card 5 on Python (the Owner 27 Oct 21:15): from 1024 px the full-side
+  // panel the work moves over for; pulled back, a slim tab.
+  it('R2: from 1024 px a full-side panel whose Hide grip pulls it back to a tab with its word; Need a hint? goes inside Not yet', async () => {
+    const player = Object.assign(new Node(1, 'DIV', null), { querySelectorAll: () => [] });
+    (window as unknown as { innerWidth: number }).innerWidth = 1366;
+    const spy = vi.spyOn(Node.prototype, 'closest').mockImplementation(function (this: Node, selector?: string) { return selector === '.py-player' && this.attributes.class === 'py-tray' ? player : null; });
     await mount({ initialCode: right('guess'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
     expect(text()).toContain('Look at the quotes.'); // before any try, in the task area
     await tick('a'); await press(button(t.check));
     const tray = () => page.all().find(node => node.attributes.class === 'py-tray')!;
     expect(tray().attributes['data-side']).toBe('true');
+    expect(tray().attributes['data-place']).toBe('side');
+    expect(player.attributes['data-dock']).toBe('right');
     const panel = page.all().find(node => node.attributes.id === `py-${lesson.id}-tray`)!;
     expect(panel.textContent).toContain('Look at the quotes.');
     expect(text().split('Look at the quotes.')).toHaveLength(2); // once, inside the panel

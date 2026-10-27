@@ -6,7 +6,8 @@
 // again stay in the bar. Outside a bar (no `.py-bar` above it) it stays the inline tray.
 // Card 5 (the Owner 26 Oct, "more space ... cover the whole side ... it can switch"): a block lesson's tray is, from 1024 px,
 // a full-height side panel the work moves over for (data-dock on the player), on the right or the left (kept on the device);
-// under 1024 it is a sheet on the Run row (or the screen's foot): half, Bigger, or a one-line strip.
+// under 1024 it is a sheet on the Run row (or the screen's foot): half, Bigger, or a one-line strip. Python lessons too since
+// the Owner 27 Oct 21:15.
 // Card 6 M2 (the Owner 27 Oct 09:27): each new verdict gets one reaction by size (reaction.css): right is small, medium or
 // large, not yet is kind, the shown answer none.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
@@ -66,7 +67,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
   const [foot, setFoot] = useState<number | null>(null);
-  // Card 5: 'side' from 1024 px, 'sheet' under it (block lessons only); the side kept on the device; the sheet made bigger
+  // Card 5: 'side' from 1024 px, 'sheet' under it (with an anchor); the side kept on the device; the sheet made bigger
   // for this verdict only (a new one arrives at half).
   const [mode, setMode] = useState<'side' | 'sheet' | null>(null);
   const [dock, setDock] = useState(savedSide);
@@ -94,7 +95,11 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
       const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
       // Stage FIX (Relief 20:31 #2): the Code view's small stage counts too, so the sheet leaves it free to tap.
-      const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor), ...shown('.pc-mini'));
+      // The Owner 27 Oct 21:15: a Python lesson has no task nav, so the sheet stays under the sticky action bar, and at half
+      // it opens as the half sheet from the screen's middle.
+      const navs = shown('.py-tasknav');
+      const nav = navs.length ? Math.max(...navs) : Math.max(0, ...shown('.py-bar'));
+      const lowest = navs.length ? Math.max(nav, ...shown(anchor), ...shown('.pc-mini')) : Math.max(nav, Math.round(window.innerHeight / 2) - 8);
       const panes = rects('.py-panes').length > 0;
       const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
       const folds = box.hasAttribute('data-folded');

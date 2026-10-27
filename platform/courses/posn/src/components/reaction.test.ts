@@ -88,7 +88,9 @@ describe('the reaction kit', () => {
     const proto = Object.getPrototypeOf(page.body) as { closest: () => unknown };
     const closest = proto.closest;
     const rect = { top: 690, bottom: 700, left: 0, right: 10, width: 10, height: 10 };
-    proto.closest = () => ({ getBoundingClientRect: () => rect, querySelectorAll: (selector: string) => selector === '.pc-replay' ? [{ getBoundingClientRect: () => rect }] : [] });
+    // A block lesson's task nav at the top (a Python lesson, with none, opens its sheet from the screen's middle).
+    const nav = { top: 0, bottom: 60, left: 0, right: 10, width: 10, height: 60 };
+    proto.closest = () => ({ getBoundingClientRect: () => rect, querySelectorAll: (selector: string) => selector === '.pc-replay' ? [{ getBoundingClientRect: () => rect }] : selector === '.py-tasknav' ? [{ getBoundingClientRect: () => nav }] : [] });
     const root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
     const tray = () => find(each => each.getAttribute('class') === 'py-tray')!;
     const friend = () => find(each => each.getAttribute('class') === 'py-verdict-friend');

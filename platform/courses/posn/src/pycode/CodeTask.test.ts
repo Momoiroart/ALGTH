@@ -214,9 +214,13 @@ describe('a code step, used', () => {
     expect(sent[0]!.outputs).toEqual([{ id: 'case-1', out: '23\n', error: null, timedOut: false }, { id: 'case-2', out: '105\n', error: null, timedOut: false }]);
     // One Check = one runPythonCases call (one fresh worker) with every case's input.
     expect(checks.at(-1)![1]).toEqual(['2\n3', '10\n5']);
-    expect(text()).toContain('1 of 2 tests are right');
-    expect(text()).toContain('Example 1: not right yet · Line 1 should be 5, but your program printed 23.');
+    // The Owner 27 Oct 21:15 (the card 5 panel on Python): Not yet on the line, the first failing example's sentence in Wun's
+    // bubble (said once), then each test and what to do.
+    expect(text()).toContain(`${t.notYet}Line 1 should be 5, but your program printed 23.`);
+    expect(text()).toContain('Example 1: not right yet');
+    expect(text()).not.toContain('Example 1: not right yet · ');
     expect(text()).toContain('Hidden test 1: right');
+    expect(text()).toContain(t.pyFix);
     expect(text()).not.toContain(t.nudgeTitle);
     await press(button(t.check));
     expect(text()).toContain(t.nudgeTitle);
@@ -229,7 +233,8 @@ describe('a code step, used', () => {
     await type('a = int(input())\nb = int(input())\nprint(a + b)');
     await press(button(t.check));
     expect(sent.at(-1)!.code).toBe('a = int(input())\nb = int(input())\nprint(a + b)');
-    expect(text()).toContain(t.allRightPlain);
+    expect(text()).toContain(`${t.rightPlain}${t.pyRight}`);
+    expect(text()).toContain(`${t.pyMore} · +4 practice points`);
     expect(checked.map(each => each.correct)).toEqual([false, false, false, true]);
     expect(() => button(t.check)).toThrow();
   });

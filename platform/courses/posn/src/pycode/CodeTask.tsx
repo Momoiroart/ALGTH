@@ -353,7 +353,12 @@ export function CodeTask(props: CodeTaskProps) {
   const blame = verdict && !verdict.correct && steps && !failed && !running && runEv?.first && engine.notYet ? engine.notYet(shownCode, steps, runEv.first, locale) : null;
   // Relief 20:31 #8 (the card 5 mock): a block lesson's panel says the result in one word and the reason in plain words in
   // the friend's bubble (the named block when there is one); the per-test detail goes under it.
-  const plainWhy = verdict && blocks && engine.stageWhy ? engine.stageWhy(verdict.correct, lessonId, stepId, locale, missFor(missed)) : undefined;
+  // The Owner 27 Oct 21:15: a Python lesson's panel is the same, its reason the first failing visible test's sentence.
+  const missRun = missed && localRuns[missed.id]; const missWant = missed && expectedOf.get(missed.id);
+  const plainWhy = !verdict ? undefined : blocks ? engine.stageWhy?.(verdict.correct, lessonId, stepId, locale, missFor(missed)) : {
+    why: verdict.correct ? t.pyRight : missRun && missWant ? evidence(missWant, missRun.out, missRun.timedOut ? { timeout: true } : missRun.error ? { crash: true, line: null } : null, t).sentence : t.pyNotYet,
+    more: verdict.correct ? t.pyMore : t.pyFix,
+  };
   const reason = plainWhy && (blame?.sentence ?? plainWhy.why);
   const visibleIndex = new Map(ask.visibleCases.map((each, i) => [each.id, i + 1]));
   let hiddenCount = 0;
@@ -390,7 +395,7 @@ export function CodeTask(props: CodeTaskProps) {
       verdictKey={verdict}
       react={props.react}
       statusRef={verdictRef}
-      anchor={blocks ? TRAY_ANCHOR : undefined}
+      anchor={TRAY_ANCHOR}
       hide={t.trayHide}
       show={t.trayShow}
       words={{ left: t.trayLeft, right: t.trayRight, bigger: t.trayBigger, smaller: t.traySmaller }}
