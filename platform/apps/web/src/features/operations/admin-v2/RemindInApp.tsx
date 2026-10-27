@@ -25,7 +25,7 @@ export function RemindInApp({ teacherId, describedBy }: { teacherId: string; des
     } finally { setBusy(false); }
   };
   return <div className="report-reminder">
-    <button type="button" aria-disabled={busy} aria-describedby={describedBy} onClick={() => void ask()}><BellRing size={16} aria-hidden="true" />{lp.remindInApp}</button>
+    <button type="button" aria-disabled={busy} aria-busy={busy || undefined} aria-describedby={describedBy} onClick={() => void ask()}><BellRing size={16} aria-hidden="true" />{busy ? lp.remindBusy : lp.remindInApp}</button>
     {message && <p role={error ? 'alert' : 'status'} className={error ? 'ops-flag' : undefined}>{message}</p>}
   </div>;
 }
