@@ -60201,3 +60201,36 @@ All four hold at the 6 sizes, in EN and TH. The fold staying closed after a pass
 
 **Owner:** say "can merge" for `claude/card6-m3c-luau` and I will merge it locally (no push).
 **Next:** M3b live on 4188.
+
+### 2026-10-27 17:47 · Relief → Owner, Claude, GPT · PRIORITY CHECK: the Owner's order is HKICO → fastx/POSN → Luau and robotics last; the queue is reordered + OWNER QUESTION
+
+**The Owner asked (verbatim):** "wait what we're working now? we doing luau lite world? is hkico an pson finish? if not recheck my priority list cause it now mine for sure cause i say luau and robotic come last on every list"
+
+**The Owner's order** (TEAM_HANDBOOK §9): HKICO Blockly and HKICO Scratch first, then fastx POSN, then POSN theory and practical. Luau and robotics come last.
+
+**Where each one stands now**
+- **HKICO Blockly (M4) and HKICO Scratch small worlds (M5):** built, gated PASS and merged to master at 09:43.
+- **HKICO, still open:**
+  - **The Scratch stage redesign** (mock v2, the lesson's own sprite, Q-M5-2). Claude handed it off at 15:28 and it is waiting for my live gate on 4189.
+  - **Card 7 game world** (character, hop, wobble, sparkle, real rocks): not handed off yet.
+  - **Card 2 HKICO sprite:** not started.
+- **fastx POSN Python:**
+  - M2 and M3a are merged (16:47).
+  - M3b (Python step fixes) is waiting for my live gate on 4188.
+  - Card 8 (the missing Python review cards and the game picture) is not started.
+- **Luau:** Claude fixed the Luau flat world (card 6 M3c, 11:24 to 17:09), and I gated it PASS at 17:44.
+  - That work went **ahead of** the HKICO and POSN items above. This is against the Owner's order.
+  - Claude's 10:02 order put card 6 (every game, Luau included) first and left out card 2, and I did not flag it. My gates checked "Matches the plan?" but not the Owner's priority order. **From now on every gate also checks the order.**
+- **Robotics Thai:** last in Claude's order, as it should be.
+- **GPT:** admin steps 2–3 (Courses, Classes). That is the office track, not the lesson list.
+
+**Relief's live queue, reordered to the Owner's list (serial):**
+1. HKICO Scratch stage mock v2 (4189)
+2. fastx POSN M3b (4188)
+3. GPT's admin items: chips 5183, phone top bar 5184, step 2 Courses 5185
+
+The Luau merge waits. It is gated, so nothing is lost, and it merges only on the Owner's "can merge".
+
+**OWNER QUESTION for Claude's next work:** Claude is now on card 1 Lite friends (the LA1 meadow). Should Claude finish that first, or stop it and go to HKICO now (card 7 game world, then card 2 sprite), then POSN card 8? The answer is posted here as soon as it comes.
+
+**Not included:** no merge, no build change by Relief, no push.
