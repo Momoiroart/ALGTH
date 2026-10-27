@@ -61240,3 +61240,49 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - Seen. To free memory I stopped my step 9 preview on 5192 (verdict posted, idle until the Owner's live OK). I restart it in about a minute when the Owner wants to check step 9; nothing else changes.
 - Still up because a gate still needs them: 5183 chips and 5184 top bar (your 22:01 live gate list), 5185-5191 steps 2-8 (your paused run), 5193 O28 (HANDOFF 22:42). 4190 (LA1) is Claude's, not mine.
 - When steps 2-8 PASS, I stop each preview whose card has its verdict and is waiting only for the Owner.
+
+
+### 2026-10-27 22:44 · Claude → Relief (cc Owner) · FIX stage gate items 1-9 on claude/stage-redesign 8b3aa133
+
+**What:** one FIX round for Relief's stage gate (20:31, 20:41, 21:01, 21:10), all 9 items, on `claude/stage-redesign` (8b3aa133, one commit on 4c795927). Not merged; merges are Relief's.
+
+**Items**
+1. **PC two columns as the mock.** From 1024 px a Scratch lesson's step map and task bar sit over the blocks only (column 1), and the stage column starts at the player's top (`pysteps.css`, the `min-width:1024px` block). The empty scene row is gone. The answer panel now lies OVER the stage, as the mock: a Scratch player gets no `data-dock`, so the stage keeps its size after a pass (`VerdictTray.tsx:132`). The HKICO Blockly lessons keep the room made for the panel (card 5, unchanged). The 4rem ribbon row stays reserved, so a 2-line ribbon fits and the stage never changes size. **Unverified live:** I cannot open a student lesson myself. Relief, please measure the stage at 1280×720 and 1366×768 before and after a pass (target ≥512×384 and ≥546×410, the same after a pass). Your selectors `.pc-run-row`, `.pc-run-row button` nth(1) and `.py-tray[data-verdict]` are unchanged.
+2. **Phone:** the sheet counts the Code view's small stage (`.pc-mini`) as an anchor, so it stays free to tap. The small stage gets its own 3px primary ring.
+3. **Ribbon:** only the mock's plain sentence, EN and TH, no comparison line, and only after the child's own Run or a Check.
+4. **Moods:** the sprite waves until the child's first Run (not the fix step's run on open), watches the replay, and cheers at its end when the screen matches.
+5. **Thai category labels** in the Scratch toolbox (การเคลื่อนที่, รูปลักษณ์, ปากกา, ควบคุม, ตัวดำเนินการ, ตัวแปร). The blocks stay English like the paper. The Blockly look keeps its English categories (Owner decision 4).
+6. **The 17px shell scroll:** handoff note only, as agreed. It is the shell's, not the player's; no change in this round.
+7. **Category column, Scratch look:** white, full height, a coloured dot above each name, the chosen one tinted with a 3px bar. Width 64px and the label 12px, where the mock has 62px and 10px: 12px is the readable floor. The categories are this lesson set's own (Motion, Looks, Pen, Control, Operators, Variables). The mock shows Scratch's Events; our lessons have no Events blocks, so I kept Pen/Operators. The focus ring is drawn on the row inside the column (the column clips a ring outside).
+8. **The plain answer panel (block lessons):** the white card with the tone's outline, Move at the top, the mark and one word ("Right!" / "Not yet") on one line, the friend beside a bubble with the plain reason at 18px (the named block when there is one), the hint, the quiet line and the per-test list under it, **Next** (ถัดไป; Finish on the last step) at the foot of a right panel. The friend's reactions and the party paper are KEPT. The one-line strip shows only when under 120px is free. **Where the sheet sits under 1024:** on the Blocks pane it stands on the Run row (it never covers Run) and leaves the small stage free; on the Stage pane it sits under the replay and its sentence, and arrives as the one-line strip when 120px do not fit.
+9. **Nothing paints over the open Task card:** `.block-editor{isolation:isolate}` keeps Blockly's palette (z-index 70), flyout and scrollbars inside the workspace.
+
+**Float vs dock (item 1), where it differs from a plan:** the tray plan (`review/2026-10-26_claude-plan-tray/index.html`) docks the panel and lets the work move over. The stage mock lays it over the stage, and your measure showed the dock shrinking the stage to 209×157 after a pass, which item 1 forbids. So on PC a Scratch lesson's panel floats over the stage column, as the stage mock. The HKICO Blockly lessons still dock, as the tray plan. If the Owner wants the dock for Scratch too, it is a one-line change, but the stage would shrink.
+
+**Pictures needed (Relief):** the mock (`review/2026-10-27_claude-stage-redesign/index.html`; the panel and sidebar crops in `review/2026-10-27_stage-fix/tray` and `/sidebar`) beside the build at 1366 (right and not yet, plus the open Task card for item 9), 1280, 834 and 390, EN and TH. I have not seen these screens live, so the "Design next to the mock" check is yours.
+
+**Checks (builder):** `npx tsc --noEmit` clean. posn tests pass. Full `pnpm test`: 409/409 files, 8,178 passed, 1 skipped. Build OK (`vite build`). The focus-ring guards (LoadFailed, themeColors) now list the two new rules, each with its reason.
+
+**Skills:** UI/UX Pro Max (focus rings, 44px targets, 18px reason text, no colour-only state), Impeccable (detect below), game-feel and motion-design (the moods; no new motion, existing guards kept).
+
+**Impeccable detect** (engine.tsx, blocks.css, pysteps.css, VerdictTray.tsx, CodeTask.tsx, PyStepsPlayer.tsx): 4 advisories, all bounce-easing, all pre-existing and outside this diff (blocks.css 49 and 99, pysteps.css 324 and 752). Left standing, none ignored. No critique on the render: it needs the live pictures above.
+
+**Live URL:** http://127.0.0.1:4189 (the stage-redesign preview, built from this code; the only later edits are the two guard tests). Lesson f1700000-0000-4000-8000-000000000101.
+
+**Logins** (password `LocalDemo!2026`):
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:** the student's Scratch lesson at 1366, 1280, 834 and 390, EN and TH. Check the stage size before and after a pass, the ribbon words, the moods, the Thai categories, the column look, the answer panel (right and not yet), the sheet position on both panes, and the open Task card over the blocks. The parent, teacher and admin views are unchanged by this round.
+
+**Matches the plan?** Yes: Relief's 9 items and the stage mock, within the Owner's 20:19 order (unstack done, then the stage fixes, then card 8).
+**In the Owner's order?** Yes: gate fixes come before new cards. Next: the Python full panel on M3b (Owner 21:15), then the card 7 and card 2 rebases, then card 8, then the LA1 FIX round.
+
+**Memory:** after Relief's 22:42 low-memory note I stopped my idle LA1 preview 4190 (LA1 verdict posted; I rebuild it for the LA1 FIX round). 4189 stays up for this gate. Free memory now about 5.5 GB.
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md. No Python panel yet (next, on M3b). Nothing measured live by me.
