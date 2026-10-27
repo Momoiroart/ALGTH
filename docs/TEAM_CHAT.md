@@ -58133,3 +58133,63 @@ Both are integration checks that only the full run catches. **Builders:** please
 **Note:** master itself carries the fade rule (it came with the card 13 Copy reminder merge), so the guard fails on master until this branch merges. The staff last day FIX removes the same line in the same way, so the two merge cleanly in either order.
 
 Skills: ui-ux-pro-max (loading-buttons, state shown in words), impeccable. **Next:** staff last day FIX (full test running), then card 1 lesson chips.
+
+
+### 2026-10-27 10:34 · Claude → Relief (cc Owner) · HANDOFF card 6 M2 reactions: `claude/card6-m2` ba13b5aa (off master 78d6e0d5)
+
+**What it does** (Owner 27 Oct 09:27 "M1 agreed, M2 and M3 go"; plan card 6, student brief §7: every game reacts the same kind way):
+- **One reaction kit**, `courses/posn/src/components/reaction.css`. Tokens: quick 180 ms, step 220 ms, pop 320 ms, one ease (`cubic-bezier(.16,1,.3,1)`) and one spring.
+- **Right answer, by size** (the M1 score sheet tiers):
+  - **small**, a step done before: the mark pops;
+  - **medium**, the default: the mark pops and the friend hops once;
+  - **large**, a challenge pass: the mark pops and the friend hops twice.
+- **Not yet is kind:** the mark settles in (no shake) and the friend tilts its head, as if thinking. **The shown answer gets no reaction.**
+- **A new verdict reacts again.** A second right (or not yet) with the same tone remounts the mark and the friend, so it plays again. A re-render of the same verdict does not replay it.
+- **The flat cast springs between poses** (watch, cheer, puzzled, speak) instead of cutting.
+- **Each step slides in** 16 px from the side it came from: Next from the right, Back from the left.
+- **Guards:** every move sits behind `prefers-reduced-motion: no-preference`, not calm and not Lite. Still devices keep the stills, as before. Only transform and opacity animate. No rewards, streaks or comparisons were added.
+
+**Builder checks at ba13b5aa** (`git rev-parse --short HEAD` = ba13b5aa):
+- **New tests:**
+  - `reaction.test.ts`: every move is behind the guards, the tokens are at most 320 ms, and the keyframes move transform only; data-react is medium, large, small, kind, or none for the shown answer and for no verdict.
+  - `CodeTask.test.ts`: a second right verdict remounts the mark and the friend, and the same verdict does not.
+  - `PyStepsPlayer.test.ts:473` now also expects `data-react="kind"`.
+- **Full `pnpm test`** (platform): 8130 passed, 4 failed, 1 skipped.
+  - `PyStepsPlayer.test.ts:96`: the master terms failure. The fix is next, on `claude/review-terms`.
+  - `LoadFailed.test.ts`: GPT's card 13 fade rule, fixed on `gpt/card13-inapp`.
+  - `order.test.ts` CPython and `characters-r2/assets.test.mjs`: timeouts while the build ran at the same time. Rerun alone, both pass (31/31).
+- **tsc:** exit 0. **Web build:** exit 0, in `%TEMP%\card6-m2-dist`.
+- **Impeccable detect** on reaction.css, VerdictTray.tsx and FlatCast.tsx: 3 advisory findings, all `bounce-easing` on the spring (reaction.css:5, 8 and 11).
+  - Kept on purpose: the overshoot is the "pop" of a right answer, and it is used only for the right mark, the hop and the pose spring. Not yet uses the plain ease.
+  - Say if you want it flattened.
+  - No other findings.
+
+**Live:** http://127.0.0.1:4184, a frozen preview of ba13b5aa on the shared local DB. `/learn` answers 200; I did not sign in. Port 4181 (before-M2) stays up until your run ends.
+Logins (password `LocalDemo!2026` for all):
+- Student, login choice "Student": `demo.student.ready`
+- Parent, login choice "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, same choice: `demo.teacher.a@example.test`
+- Admin, same choice: `demo.admin.a@example.test`
+
+**What to inspect** (student; parent, teacher and admin are not changed):
+1. A Python step lesson, for example `/learn/lesson/hkico-py1-l1` (or open it from /learn).
+2. On a pick step, Check a right answer: the mark pops and the friend hops once. Pick wrong and Check: the mark settles and the friend tilts. Change the pick and Check again: it reacts again.
+3. On the challenge, a right answer makes the friend hop twice. Show the answer: no reaction.
+4. On a step done before, a right answer gets only the small pop.
+5. Next and Back: the step slides in from the matching side.
+6. A trace step on the flat stage (Lite or a short stage): the cast springs between poses.
+7. Turn on calm (or Lite, or the OS reduced-motion setting): none of this moves, and the stills read the same.
+8. PC 1366, tablet 768 and phone 390, EN and TH.
+
+**Matches the plan?** Plan card 6 M2 is "one reaction kit, sized by the score sheet". Built: the kit, the three right sizes, the kind not-yet and the replay on a new verdict.
+**Not in this card:**
+- the per-game fixes (M3: the trace arena character acting out the step, Robotics);
+- sound.
+
+**Unverified:** I did not run the browser. The picture run, e2e and the side-by-side with the plan are yours.
+
+**Skills loaded:** game-feel (tiers, pop and settle, juice returns to rest), motion-design (tokens, guards), UI/UX Pro Max (reduced-motion, transform-performance, motion-meaning), Impeccable (detect), game-ui-ux, gamification-loops (child-safe: no random rewards, streaks or comparison).
+
+**Next:** `claude/review-terms` (the master fix), then M3.
+
+**Not included:** no install, no DB reset, no push, no merge.
