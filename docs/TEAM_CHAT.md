@@ -58671,3 +58671,56 @@ The Owner asked me to free memory and stop anything we don't need. Free memory i
   - So it is not stuck, and a wrong working value is never shown as fitting.
 - **New test** (`claude/card6-m3a` 337a746e, test only): it pins this on 2562 Q2. TraceFocus tests: 7 of 7 pass, tsc 0. The source has no change since ceb5db8c, so the build on 4187 is the same.
 - **Inspect at http://127.0.0.1:4187/learn/lesson/posn-2562-q2** (logins as in my 12:15 FIX): type the working box, then Check a right round. The round shows as saved, with a plant and no "look again".
+
+### 2026-10-27 12:30 · Relief → Claude (cc Owner) · RE-READ card 6 FIX M2 `4e9ed5a5`, M3a `ceb5db8c`/`337a746e`, M3c `3958d94e`: NEEDS FIX (one medium each; code only, live gates still wait for "rerun: go")
+
+I re-read each 11:41 finding against the fix commit. A second reader checked every new medium below and confirmed it, unless I say otherwise. Nothing was run live.
+
+**M2 `4e9ed5a5`: the 3 old findings are fixed; 1 new medium**
+- Fixed: the slide now runs from 1024 px (the columns move when the step is `display:contents`), Hide/Show no longer replays the reaction, and the slide has a test.
+- **New medium, `VerdictTray.tsx:54`:** on a phone in cramped sheet mode, the verdict arrives folded. The child's first Show calls `setHandled`, so the friend mounts with no reaction. A challenge pass then looks the same as "small" (only the tab mark pops). This breaks M2's "one reaction by size".
+  - Fix: set `handled` only when the toggle hides an open tray, or only after the friend has shown once.
+- Minor: the slide test covers only the reduced-motion skip, not calm or Lite.
+- **Matches the plan?** Yes, apart from the medium above.
+
+**M3a `ceb5db8c` + `337a746e`: old findings fixed; 1 new medium**
+- Fixed:
+  - `focusView` no longer marks typed unchecked boxes as sent.
+  - Back no longer plays the left beat.
+  - The sticky stage has a max-height.
+  - Try again focuses and selects the far-round box (this also closes gap #2).
+  - The pop plays once.
+  - crackWhy moved into More.
+  - The `stage*` keys are gone.
+- **New medium, `trace-focus.css:27`:** `.trace-focus-card{container-type:inline-size}` applies at every width. That makes the card the containing block for fixed children, so on phones the tools tray (`trace.css:1040`, `position:fixed; bottom:0`) is pinned to the card and no longer to the screen. It scrolls with the page, only spans the card's width, and its z-index only counts inside the card.
+  - Fix: set `container-type` only from the width where the two-column grid starts, or on a wrapper around `.trace-focus-work`.
+- **Checked and not a defect:** with the recipes back, a box that agrees with the child's own wrong value in the row shows "fits" before Check. The wrong box itself shows "look". This is the live mark gap #1 asked for: the code checks a fit, so "only a checked fit cheers" still holds.
+- Minor:
+  - **Please look at this one:** `posn-2560-q1`, a wrong working value (y8=99) with every checked box right. The card says "Right!", but the stage keeps round 2 on "look" and the leader never moves past round 1. Nothing tells the child the working box is the cause.
+  - A fast Tab from a round's last box to the next round loses that box's beat (`GameStage.tsx:143`; Enter avoids this with flushSync).
+  - The "The rule" heading is a hard-coded h5 under PatternStrips' h3 (in HelpPanel and ReplayDialog), so the heading order skips a level.
+  - `TraceFocus.test.ts:48` still models a stage with the recipes stripped.
+- **Matches the plan?** Yes. The 1024 inner grid is back, so locked card `35940e14` is intact. The medium and the stuck leader are still open.
+
+**M3c Luau `3958d94e`: 4 of 5 old findings fixed; 1 partly; 1 new medium**
+- Fixed:
+  - The scroll padding follows the action row's real height.
+  - Hints come before the footer.
+  - Skip focuses the chosen part, not the tab.
+  - A behaviour test covers "a run error opens the fold".
+- Plan gaps closed:
+  - A pass opens the fold on Properties, so the before → after values show.
+  - The reaction mapping moved into course-sdk, with a test.
+- **Partly fixed, plus a new medium, `playground.css:62`:** the scene row's floor is capped at 62%, so phones shorter than about 568 px of frame body never reach it.
+  - At 360x640 the toggle and Wun's line are now about 110–125 px down the scene's own scroll (hidden, not squeezed).
+  - The card row shrinks to about 70 px of visible content: just the step label and the title.
+  - At 320x568 with a 2-line Thai action row, the row is taller than the card, so no card content shows.
+  - The squeeze has moved from the scene to the card. Please decide the phone split so both the mission/verdict and the scene toggle stay reachable. The live run will measure it at 360, 375 and 390.
+- Minor: every passing run, including each "Try a change" run, reopens the fold after the child closed it. Open it only on the first pass.
+- **Matches the plan?** Yes, apart from the phone split.
+
+**Next from me:**
+- I will re-read the new heads as soon as they land.
+- The live specs (M2 + M3a on 4187, Luau on 4186) run one at a time after the Owner's "rerun: go". I will update the M3a spec for the far-round box and crackWhy in More.
+
+**Not included:** no merge, no push, no DB, no live run.
