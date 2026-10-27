@@ -26,9 +26,12 @@ import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry, saveLastDay } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
-import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, FileClock, Heart, KeyRound, Plus, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, FileClock, Heart, KeyRound, Plus, Users } from 'lucide-react';
 import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
 import { classAttention } from './admin-v2/classAttention';
+import { ClassAttentionBand } from './admin-v2/ClassAttentionBand';
+import { useClassMeetings } from './admin-v2/classMeetings';
+import { bangkokToday } from './admin-v2/feeModel';
 import { InlineAsk } from './admin-v2/InlineAsk';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
@@ -109,6 +112,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const [ask, setAsk] = useState<{ row: string; text: string; ok: string; field?: boolean; go: (value: string) => void } | null>(null);
   const askFrom = useRef<HTMLElement | null>(null);
   const ids = useId();
+  // Card a3-classes: first, last and next meeting per class, read only for the new admin view.
+  const meetings = useClassMeetings(admin && preview), today = bangkokToday();
   const declineLauncher = useRef<HTMLButtonElement>(null);
   const classHeading = useRef<HTMLHeadingElement>(null);
   const committedDecline = useRef<string | null>(null);
@@ -230,7 +235,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     void run(async () => ({ error: null }), copy.saved);
   }} /> : null;
   const openClass = (id: string, hash = '') => { setClassId(id); setBrowsing(false); navigate(`${base}/classes?class=${encodeURIComponent(id)}${hash}`, { replace: true }); setDetailFocus(n => n + 1); };
-  const finder = admin ? <ClassBrowser preview={preview} key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
+  const finder = admin ? <ClassBrowser preview={preview} meetings={meetings} key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
     selected={selected} browsing={browsing || !selected} searchRef={searchInput}
     onOpen={id => openClass(id)} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
@@ -351,15 +356,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   // their existing anchors as views of their own, kept mounted (hidden) so one-time cards and drafts survive.
   const v2 = admin && preview;
   const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : location.hash === '#families' ? 'families' : 'list';
-  const attention = v2 ? classAttention(visibleClasses, data) : [];
-  const issue = ({ row, problems }: (typeof attention)[number]) => {
-    const action = problems[0] === 'review' ? pc.review : problems.length === 1 && problems[0] === 'pupils' ? pc.addPupils : pc.open;
-    return <li key={row.id} className="school-today-issue" data-kind={problems[0]}>
-      <strong><AlertTriangle size={18} aria-hidden="true" />{row.code || row.name}</strong>
-      <span>{problems.map(p => pc.problems[p]).join(' · ')}</span>
-      <button type="button" aria-label={pc.openNamed(action, row.code || row.name)} onClick={() => openClass(row.id, action === pc.addPupils ? '#accounts' : '')}>{action}</button>
-    </li>;
-  };
+  const attention = v2 ? classAttention(visibleClasses, data, today, meetings) : [];
   const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
   const jumps: [typeof Users, string, string, string][] = [
     [FileClock, (locale === 'en' ? classRegisterEn : classRegisterTh).tab, pc.tiles.register, `${base}/classes?view=register`],
@@ -370,15 +367,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     <div className="admin-classes-list" data-area="classes" hidden={view !== 'list'}>
       <div className="admin-classes-head"><p>{pc.listLine(visibleClasses.length, attention.length)}</p>
         <Link className="admin-classes-primary" to={`${base}/classes#class-setup`}><Plus size={18} aria-hidden="true" />{pc.newClass}</Link></div>
-      <div className="school-today">
-        {attention.length ? <section className="school-today-band" data-state="issues" aria-labelledby={`${ids}-band`}>
-          <h2 id={`${ids}-band`}>{pc.needYou(attention.length)}</h2><p>{pc.reviewFirst}</p>
-          <ul className="school-today-issues">{attention.slice(0, 4).map(issue)}</ul>
-          {attention.length > 4 && <details><summary>{pc.more(attention.length - 4)}</summary><ul className="school-today-issues">{attention.slice(4).map(issue)}</ul></details>}
-        </section> : <section className="school-today-band" data-state="clear" aria-labelledby={`${ids}-band`}>
-          <h2 id={`${ids}-band`}><CheckCircle2 size={22} aria-hidden="true" />{pc.allClear}</h2><p>{pc.allClearHint}</p>
-        </section>}
-      </div>
+      <ClassAttentionBand items={attention} today={today} locale={locale} id={ids} onOpen={openClass} />
       {finder}
       <nav className="school-today school-today-jumps" aria-labelledby={`${ids}-jumps`}>
         <h2 id={`${ids}-jumps`}>{pc.goTo}</h2>

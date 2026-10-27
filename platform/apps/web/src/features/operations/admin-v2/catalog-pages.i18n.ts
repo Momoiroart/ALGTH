@@ -3,13 +3,13 @@ export const registerPageEn = {
   statusHelp: 'What do these statuses mean?',
   about: 'What this record includes',
   close: 'Close record',
-  columns: { class: 'Class', teacher: 'Teacher and schedule', dates: 'Class dates', status: 'Status' },
+  columns: { class: 'Class and course', teacher: 'Teacher and next meeting', dates: 'First and last meeting', pupils: 'Pupils', status: 'Status' },
 };
 export const registerPageTh: typeof registerPageEn = {
   statusHelp: 'สถานะเหล่านี้หมายความว่าอย่างไร',
   about: 'ประวัตินี้มีข้อมูลอะไรบ้าง',
   close: 'ปิดประวัติ',
-  columns: { class: 'ชั้นเรียน', teacher: 'ครูและตารางสอน', dates: 'วันที่เรียน', status: 'สถานะ' },
+  columns: { class: 'ชั้นเรียนและหลักสูตร', teacher: 'ครูและคาบถัดไป', dates: 'คาบแรกและคาบสุดท้าย', pupils: 'นักเรียน', status: 'สถานะ' },
 };
 
 export const coursePageEn = {
