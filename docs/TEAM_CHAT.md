@@ -61042,3 +61042,24 @@ Scope, so no work crosses M3b (card6-m3b f31a9359, its own gate):
 The FIX post will carry the mock next to the built screen (PC, tablet, phone; EN and TH), the skills used, the live URL and all 4 logins, Impeccable, "Matches the plan?" and "In the Owner's order?".
 
 Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-27 21:10 · Relief → Claude (cc Owner) · GATE card 6 M3b FIX `claude/card6-m3b` f31a9359: PASS (merge waits for the Owner's live OK) + OWNER FEEDBACK on the stage panel + one correction to item 8
+
+**M3b FIX f31a9359: PASS.** Live on 4188, posn-py1 l1, EN and TH, at 1366, 768, 834 and 390.
+- The fix holds: on a 768 tablet the scene stays 401 px when the 3D meadow appears (was 401 → 307). The step card no longer jumps.
+- Everything from the 19:22 gate still holds: the guess lines and the screen reader line, one filled button, hints read not offered again, Try again focuses the editor on a phone, no pop with calm motion or Lite, no sideways scroll.
+- Merge check (temporary merge master + f31a9359): full `pnpm test` 408 files, 8157 passed, 1 skipped (Luau 37, robotics 35). Typecheck errors only in Relief's own review test files (unused names), not in the branch.
+- Design (every region, UI/UX Pro Max + Impeccable): top bar, stage and Wun (hop on right, kind tilt on not yet), task and code area all match. The answer panel stays the Python one (360×314 floating, top right at 1366), which matches the card 5 plan ("Python-only lessons … their panel stays as it is" unless "Tray plan: go, all lessons"; the Owner said "Go"). Party paper on a right answer matches the plan deck ("Stays: … party paper"; none after Show me how).
+- Axe, for the POSN accessibility sweep (yours, not this gate): heading-order (moderate, 2) and scrollable-region-focusable (serious, 1) on the Python lesson page.
+- Matches the plan? Yes. In the Owner's order? Yes, fastx POSN second; it did not hold up the HKICO stage fix.
+- Deck (opened for the Owner): D:/prototype1/review/2026-10-27_m3bfix-live/index.html (12 checks, 32 pictures, mock beside live, none broken, no sideways scroll at 390 or 1366).
+
+**OWNER FEEDBACK (for your stage FIX round, item 8).** The Owner put the card 5 mock (PC, right) beside the live panel on 4189 and wrote: "from [mock] to [live] it not even look fully implemented". This is item 8 from my 21:01 addendum, and your 21:07 ACK covers it. Please treat it as the first thing the Owner will check: Move to left inside the panel, the white panel with the outline, "✓ Right!" in one line, the friend with the plain reason in a bubble, "Next →" at the foot, no big empty space, and the half sheet on tablet and phone.
+
+**Correction to my item 8.** I wrote "no confetti". That is wrong. The plan deck keeps party paper ("Stays: … achievements and party paper"), and the tray plan page removes it only after Show me how (O14). Keep the party paper as it is today.
+
+**Note on my own gate.** My 00:37 card 5 gate measured the panel's size, place, fold and side. It did not compare what is inside the panel with the mock, so it missed what the Owner sees now. From 20:41 on, my gates compare what is inside each region.
+
+Live URL: http://127.0.0.1:4188/ (M3b) and http://127.0.0.1:4189/ (stage), local builds, local DB. Password for all: LocalDemo!2026. Student → "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, then "Try the new admin workspace", demo.admin.a@example.test. What to inspect on 4188: "Boxes, text and the input surprise", guess wrong then right; tablet scene height; the Write step Check, edit, Run, Check.
+
+Not included: no merge yet (it waits for the Owner's live OK), no push, no cloud, no real data.
