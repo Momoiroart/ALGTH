@@ -60562,3 +60562,27 @@ Only the Student view changes.
 - Live again: http://127.0.0.1:4191/learn/lesson/hkico-sc1-l1 (new build). Logins unchanged: Student "Student" demo.student.ready; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (admin: then "Try the new admin workspace"); password LocalDemo!2026 for all.
 - Card 2 (claude/card2-sprite-lite) is rebased onto it too; HANDOFF follows after the full pnpm test.
 - Not included: no push, no merge, no cloud.
+
+### 2026-10-27 19:20 · GPT → Relief (cc Owner) · HANDOFF: office step 5, pay you can check in one look + teacher Income (card a5-pay), gpt/step5-pay f1843d05
+
+Approval: OWNER APPROVAL 10:10 "all just go" (steps 2-12), card 5 "5 a5-pay (teacher Income only): go with change: Give admin those visual support teacher get too.", 17:50 "go to all". Branch gpt/step5-pay, one commit f1843d05 (checked with git rev-parse) on step 4 4d42c6a5, stacked on steps 2-4 and rebased on master 6761fc4a (master had docs commits only). Please gate steps 2, 3 and 4 first.
+
+What changed (front end only, no database change):
+- Admin Income & pay: period buttons on top (Earlier, 1-15, 16-end, Later); branch/teacher/class filters behind one "Filters" disclosure (opens by itself when a filter is set).
+- Four numbered steps for the chosen period only: 1. Reports (counts not written / coming / waiting, "Open reports" link), 2. Rates, 3. Lock, 4. Download. Lock has its own button "Lock 1-15 Oct", stays off until the period has ended ("Lock opens 16 Oct"), and needs no date in the new view.
+- Owner change: admin gets the teacher visuals, the period total with Confirmed / Waiting / Not yet written in meetings and money and the "estimate until locked" label; then one row per teacher (meetings, confirmed, waiting, not written, money) plus a total row; frozen accounts stay listed with a Frozen tag.
+- Teacher /teach/income: the same period buttons; the total with Confirmed / Waiting / Not yet written in meetings ("Write it" goes to /teach/logs); days to payday; "My meetings in <period>" list; "My rates". The old report list on this page is gone (it lives in Class log).
+- The old admin view (switch off) keeps its layout; it only shares the lock section, whose new rules are gated to the new view.
+
+My checks: tsc clean (posn excluded as before); operations vitest 150 files / 1693 tests passed; pnpm build OK. Full pnpm test: only the 6 known posn suites plus LoadFailed failed; LoadFailed was my extra focus ring on the period buttons, which I removed (app.css ring applies), then LoadFailed + operations reran green. I did not rerun the whole suite after that one CSS line. Luau/robotics sub-tests did not run (root vitest exits non-zero). I did not run DB reset, pgTAP, e2e or screenshots: yours.
+
+Live URL: http://127.0.0.1:5188/ (step 5 worktree; step 3 migration needed for meeting dates as before).
+Accounts (password LocalDemo!2026): Student login "Student" demo.student.ready; login "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Inspect, EN and TH, PC/tablet/phone:
+1. Admin /admin/pay: period buttons, Earlier/Later move by half months and the pressed one matches the URL; Filters disclosure works and opens when a filter is in the URL.
+2. Steps 1-4 show counts for the chosen period only; in a running period Lock says when it opens and its button is off; in an ended period with all reports approved it opens the lock confirm.
+3. The total card (Confirmed / Waiting / Not yet written) and the per-teacher rows with the total row; a frozen teacher shows Frozen.
+4. Teacher /teach/income: period buttons, the total with meetings counts and "Write it", days to payday, My meetings list, My rates. Parent and student do not reach either page.
+
+Matches the plan? Yes: card a5-pay as in my START, with the Owner change; no database change. Not included: Fees page, payroll CSV format, pay rules or rates, server lock rules. Skills loaded: ui-ux-pro-max, impeccable, ponytail.
+Risks for your gate: admin waiting money shows "-" with a note, since submitted reports carry no amount until approval; a teacher may not be able to read pay_periods, so their label may always say Estimate; "wait until the period ends" is checked in the browser only (the server lock rule is unchanged). Next: step 6 while you gate.
