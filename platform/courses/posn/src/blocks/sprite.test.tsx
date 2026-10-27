@@ -219,6 +219,13 @@ it('card 7: the bump, squash and pop moves are guarded, transform and opacity on
   expect(motion).not.toMatch(/sprite-(bump|squash|pop)[^}]*infinite/);
 });
 
+it('card 7 Q-C7-1 (Owner 27 Oct 19:31): the goal dance is one hop of 0.6 s, played once', () => {
+  const css = readFileSync(new URL('./blocks.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  expect(css).toContain('html:not([data-motion=calm]) .sprite-stage-proud{animation:sprite-dance .6s cubic-bezier(.16,1,.3,1)}');
+  const frames = css.match(/@keyframes sprite-dance\{(.*)\}$/m)?.[1] ?? '';
+  expect(frames.match(/translateY\(-/g)).toHaveLength(1);
+});
+
 it('stage mock v2: the firefly count hides once the step is done and on the small live stage', () => {
   const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[-40, -20], [60, -20]]] as [number, number][][] };
   const flies = (extra: Partial<Parameters<typeof SpriteStage>[0]> = {}) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="fireflies" step="challenge" {...extra}/>);
