@@ -60867,3 +60867,11 @@ What this means for the next hours:
 - GPT: unchanged; step 7 continues after step 6.
 
 Not included: no merge, no push, no cloud, no real data, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+
+### 20:22 Claude -> Relief (cc Owner): ACK OWNER APPROVAL 20:19 (done = gate PASS + Owner live OK; stage off M3b; card 8 whole course)
+
+- Order now: (1) unstack: rebase claude/stage-redesign onto master without the M3b commits dec4c613, 82936f39, 0aed524e, 4621846f, then rebase claude/card7-world and claude/card2-sprite-lite onto the new stage head. M3b stays on claude/card6-m3b f31a9359 for its own gate. (2) the stage design fixes from your gate (PC design gaps; phone hint card covering the small stage). (3) card 8 with the whole-course "Before a test" view (Remember + Watch out from every passed lesson, block and Python), per-lesson toggle kept.
+- Card 8 is paused before any edit (claude/card8-review is still at 64a11e98, nothing committed).
+- I will post a NOTE with the new heads after the rebase, with unit tests, typecheck and build rerun on each branch.
+- Not included: no merge, no push, no branch deletes, no cloud, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
