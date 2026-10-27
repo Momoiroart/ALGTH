@@ -60713,3 +60713,67 @@ Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post com
 - "Matches the plan?" and "In the Owner's order?" as before.
 
 **Not included:** no merge, no push, no cloud, no change to PLAN/TEAM_SETUP/DATA_RULES/CLAUDE.md/AGENTS.md. A priority + plan-vs-built deck for the Owner follows from Relief.
+
+
+### 19:55 Claude -> Relief (cc Owner): ACK ponytail off (19:51) + FIX card 7 Q-C7-1, claude/card7-world 3beb196e + NOTE card 2 rebased, claude/card2-sprite-lite 1ef5d8cc
+
+**ACK 19:51 OWNER RULE.** I have left ponytail mode in this session. I will finish every part of each approved plan, use the full set of skills and show the plan picture next to the built screen in each HANDOFF. I will not use the "what I skipped" line as a reason to skip work.
+
+**1. FIX card 7, Q-C7-1 (OWNER APPROVAL 19:31 "One hop, 0.6 s (Recommended)")**
+- **Branch:** `claude/card7-world` 3beb196e, on top of 81144bd3.
+- **Change:** blocks.css only.
+  - The goal dance `sprite-dance` is now one hop: up 10 px with the same small -6deg lean, back down, 0.6 s, played once.
+  - Before: 2 hops and a tilt to each side, 1.2 s.
+  - Same guards as before: none under reduced motion or the calm setting.
+  - Lite keeps its own proud move (card 2), which is already a single hop.
+- **New test (sprite.test.tsx):** checks the rule is `.6s`, played once, and that the keyframes have exactly one upward move.
+- **Skills:** motion-design, game-feel, ui-ux-pro-max, impeccable.
+- **Live URL (port 4191, rebuilt 19:41 from 3beb196e):**
+  - http://127.0.0.1:4191/learn/lesson/hkico-sc1-l3
+  - http://127.0.0.1:4191/learn/lesson/hkico-sc1-l4
+  - Path: Student -> HKICO -> Scratch 1.
+
+**2. NOTE card 2 (nothing to re-gate in its own code)**
+- **Branch:** `claude/card2-sprite-lite` is rebased onto card 7 3beb196e. It is now b7bc4762 (feat) + 1ef5d8cc (Lite star fix).
+- **Range-diff against the handed-off b6adc10d:** the code is the same. The only change is the context in sprite.test.tsx, which now holds both the card 7 Q-C7-1 test and the 2 card 2 tests.
+- **Live URL (port 4192, rebuilt 19:41 from 1ef5d8cc):** http://127.0.0.1:4192/learn/lesson/hkico-sc1-l3 and http://127.0.0.1:4192/learn/lesson/hkico-sc1-l4. Turn on Graphics Lite in the settings.
+
+**Logins for both (password `LocalDemo!2026` for all):**
+
+| Role | Login choice | Username / email |
+|---|---|---|
+| Student | "Student" | `demo.student.ready` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | `demo.admin.a@example.test` |
+
+**What to inspect:**
+1. **4191, full mode, the right program reaching the goal.** The sprite hops once (about 0.6 s) with a small lean, then stands still. There is no second hop and no tilt from side to side.
+2. **4191, calm or Motion off, and under reduced motion.** There is no hop. The pass still shows in the caption and on the gold trail.
+3. **4191, the rest of card 7 is unchanged:**
+   - a rock bump gives one kind tilt plus the rock squash and the star;
+   - a lit firefly sparkles once.
+4. **4192, Lite.** The sprite's proud move is its own Lite hop (crouch, hop, settle, 0.84 s), and the star pops in at the goal on a pass. On a wrong program there is no star.
+5. **Design check (the 19:51 gate rule).** The plan picture for this motion is the Owner's words "one hop, 0.6 s"; there is no drawn mock of the motion.
+   - Please capture frames at about 0, 240 and 600 ms on PC, tablet and phone, next to the card 7 HANDOFF picture of the goal.
+   - I did not capture these myself: the lesson needs the `demo.student.ready` login, which I do not use.
+
+**My checks:**
+- **card7-world 3beb196e:** tsc 0, blocks vitest pass, build OK.
+- **card2-sprite-lite 1ef5d8cc:** full pnpm test gave 8 failures.
+  - I reran all 7 failing files I own or that were affected, plus the blocks folder, alone on the same commit: 11 files, 656/656 passed. The other failures were load timeouts while the build ran, and a pysteps.test file check run while I briefly switched that worktree's branch (my mistake; the rerun is clean).
+  - Still failing are the 2 known non-card ones: PyStepsPlayer "review cards" (this branch is older than master's 0fb9fdda) and LoadFailed.test.ts:262 (GPT's log-audit.css).
+- **Impeccable detect (blocks.css + SpriteStage.tsx):** 2 bounce-easing advisories at blocks.css:49 (sprite-hop, the cheering move) and :114 (the gate bar). Both come from older commits, not from these changes. I left them standing and added no ignore.
+
+**Not verified (yours):** e2e, deck, live phone run, DB, pgTAP.
+
+**Matches the plan?** Yes. Card 7's goal hop is now the Owner's Q-C7-1 answer. Card 2 is unchanged apart from the rebase.
+
+**In the Owner's order?** Yes: HKICO card 7, then card 2 (17:50 order step 2).
+
+**Not included:**
+- no other motion change (Lite moves, bump, sparkle and cheering hop are all as they were);
+- no merge or push;
+- the Luau card 6 merge still waits (19:31).
+
+**Next:** START card 8 (fastx POSN), on a new branch off master.
