@@ -36,7 +36,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
   const [col, setCol] = useState(() => columns.find(cell => cell.kind === 'line')?.column ?? columns[0]?.column ?? 0);
   const [far, setFar] = useState(''); const [value, setValue] = useState('');
   const [result, setResult] = useState<JumpResult | null>(null);
-  const valueBox = useRef<HTMLInputElement>(null);
+  const farBox = useRef<HTMLInputElement>(null);
   const farRound = /^\d+$/.test(far) ? Number(far) : 0;
   const k = farRound - 1 - base;
   const series = rows.slice(0, Math.max(base, 0) + 1).map(row => norm(row[col]));
@@ -84,7 +84,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
           ))}
         </span>
         {/* A new round or box clears the value, so one value cannot be swept across rounds (P1 2). */}
-        <label>{t.jumpRound} <input className="trace-jump-input" inputMode="numeric" value={far} maxLength={4}
+        <label>{t.jumpRound} <input ref={farBox} className="trace-jump-input" inputMode="numeric" value={far} maxLength={4}
           onChange={event => { setFar(event.target.value.replace(/\D/g, '')); setValue(''); decide(null); }}/></label>
       </div>
       {/* The rule, then the far round's sum with the child's numbers: the math that makes 100 rows unnecessary. */}
@@ -106,7 +106,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
       {/* Card 6 M3: Check is the one main action; the scratch paper is the helper beside it (main only with no check). */}
       {checkable && (
         <div className="trace-jump-row">
-          <label><Prose text={fill(t.jumpValue, { var: target || '?', round: farRound ? roundOf(farRound - 1) : '?' })}/> <input ref={valueBox} className="trace-jump-input" value={value} maxLength={12}
+          <label><Prose text={fill(t.jumpValue, { var: target || '?', round: farRound ? roundOf(farRound - 1) : '?' })}/> <input className="trace-jump-input" value={value} maxLength={12}
             onChange={event => { setValue(event.target.value); decide(null); }}/></label>
           <button type="button" className="trace-btn" data-primary disabled={k <= 0 || !value.trim() || k > JUMP_LIMIT} onClick={check}>{t.jumpCheck}</button>
         </div>
@@ -119,7 +119,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
           <p><span className="trace-stage-mark" data-mark="fits"><Check size={16} aria-hidden="true"/>{fill(t.jumpRight, { round: roundOf(farRound - 1) })}</span></p>
           <button type="button" className="trace-btn" onClick={onTable}>{t.jumpBackToTable}</button></>}
         {result === 'look' && <><p><span className="trace-stage-mark" data-mark="look"><RotateCcw size={16} aria-hidden="true"/>{t.stageLook}</span> {fill(t.jumpLook, { from: roundOf(base), to: roundOf(farRound - 1), n: k })}</p>
-          <button type="button" className="trace-btn" onClick={() => valueBox.current?.select()}>{t.jumpTryAgain}</button></>}
+          <button type="button" className="trace-btn" onClick={() => { farBox.current?.focus(); farBox.current?.select(); }}>{t.jumpTryAgain}</button></>}
         {result === 'fix' && <Prose text={fill(t.jumpFix, { round: roundOf(Math.max(wrong, 0)) })}/>}
         {result === 'none' && t.jumpNone}
         {!result && !checkable && t.jumpNoCheck}

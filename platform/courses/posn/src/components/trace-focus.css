@@ -21,6 +21,10 @@
 .trace-focus-stage{min-width:0;align-self:start}
 .trace-focus-stage-change{padding:12px;font-weight:700}
 .trace-focus-intermediate p{font-size:14px;line-height:1.6;margin-bottom:8px}
-/* Card 6 M3: the game is the large area (card left, stage right, in reading order); the stage stays in view while the card scrolls. */
-@media(min-width:1024px){.trace-focus-layout{grid-template-columns:minmax(360px,1fr) minmax(0,1.3fr)}.trace-focus-stage{position:sticky;top:16px}}
+/* Card 6 M3: the game is the large area (card left, stage right, in reading order); the stage stays in view while the card
+   scrolls, never taller than the screen. The locked card's code and boxes side by side (35940e14) come back wherever the
+   card itself has room for both (Relief 27 Oct 11:41), so a 1024 px card never squeezes the code to a sliver. */
+.trace-focus-card{container-type:inline-size}
+@container (min-width:600px){.trace-focus-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(min-width:1024px){.trace-focus-layout{grid-template-columns:minmax(360px,1fr) minmax(0,1.3fr)}.trace-focus-stage{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}}
 @media(max-width:639px){.trace-focus-card{padding:16px}.trace-focus-actions{position:sticky;bottom:0;background:var(--color-surface);padding-block:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}}

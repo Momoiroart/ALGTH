@@ -50,6 +50,21 @@ describe('the same-frame card', () => {
     // A changed box drops its round's check: no mark leaks from an old Check.
     expect(focusView(ctx, [['9', ...mine[0]!.slice(1)], mine[1]!], checks, plan.checked, 3).sent[ex]).toEqual(columns.map(() => null));
   });
+  it('Relief 27 Oct 11:41: a typed unchecked box is never marked by the check; it marks itself live from the code', () => {
+    const plan = focusPlan(lesson.table); const ex = lesson.table.example; const columns = lesson.table.columns; const w = plan.working[0]!;
+    const real = rounds.rows.map(round => columns.map(column => round.cells[column.id]?.value ?? ''));
+    for (const typed of [real[ex]![w]!, '99']) {
+      const mine = [real[ex]!.map((value, c) => (c === w ? typed : value))];
+      const checks = { [ex]: { values: [...mine[0]!], marks: checkedRound(ctx, ex, mine[0]!, plan.checked) } };
+      const view = focusView(ctx, mine, checks, plan.checked, 3);
+      expect(view.sent[ex]![w], typed).toBeNull();
+      expect(plan.checked.map(c => view.sent[ex]![c]), typed).toEqual(plan.checked.map(() => true));
+      // With the recipes kept, a right working value still lets the leader walk the round; a wrong one does not.
+      const recipe = cRecipe(lesson, code);
+      const states = roundStates({ recipe: { ...recipe, sent: view.sent }, family: cFamily, rows: view.rows, row: ex + 1, col: 3, example: ex, chars: new Set(), charTargets: columns.map(() => false), settled: () => true });
+      expect(states[ex] === 'walked', typed).toBe(typed === real[ex]![w]);
+    }
+  });
   it('takes its boxes from each table: a value a later line writes again is working, a start or loop-end value is not', () => {
     expect(focusPlan(posn2562q2.table)).toEqual({ checked: [0, 2], working: [1] });
     expect(focusPlan(posn2564q6.table)).toEqual({ checked: [0, 1, 2], working: [] });

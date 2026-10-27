@@ -13,11 +13,12 @@
   html:not([data-motion=calm]):not([data-lite]) .flat-wun,html:not([data-motion=calm]):not([data-lite]) .flat-slime{transition:transform var(--fb-step) var(--fb-spring)}
   /* Card 6 M3: a new round slides in; a right round's verdict pops once. */
   html:not([data-motion=calm]):not([data-lite]) .trace-focus-round{animation:fb-in var(--fb-step) var(--fb-ease)}
-  html:not([data-motion=calm]):not([data-lite]) .trace-focus-verdict[data-result=right] strong{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-focus-verdict[data-result=right] strong[data-pop]{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
   html:not([data-motion=calm]):not([data-lite]) .trace-jump-landed{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
-  /* Pattern found (a passed lesson's whole run): the line pops once; a strip's named rule pops as it unlocks; bars fade in. */
-  html:not([data-motion=calm]):not([data-lite]) .trace-crack-found{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
-  html:not([data-motion=calm]):not([data-lite]) .trace-pattern-rule{animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  /* Pattern found (a passed lesson's whole run): the line pops once; a strip's named rule pops once as it unlocks (the class
+     goes at the pop's end, so opening the card again keeps both still); bars fade in. */
+  html:not([data-motion=calm]):not([data-lite]) .trace-crack-found{display:inline-block;transform-origin:0 50%;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-pattern-new{animation:fb-pop var(--fb-pop) var(--fb-spring)}
   html:not([data-motion=calm]):not([data-lite]) .trace-pattern svg{animation:fb-fade var(--fb-step) var(--fb-ease)}
 }
 @keyframes fb-fade{from{opacity:0}to{opacity:1}}

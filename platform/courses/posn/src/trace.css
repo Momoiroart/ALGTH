@@ -421,7 +421,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-pattern{margin:0;display:grid;gap:4px;min-width:0}
 .trace-pattern figcaption{font-weight:700;line-height:1.5}
 /* Card 6 M3: a named rule wears a small heading so the child sees it is the rule, not a caption. */
-.trace-pattern-rule{display:block;font-size:.8125rem;font-weight:800;letter-spacing:.02em;color:var(--color-primary)}
+.trace-pattern-rule{display:block;width:fit-content;margin:0;transform-origin:0 50%;font-size:.8125rem;font-weight:800;letter-spacing:.02em;color:var(--color-primary)}
 .trace-pattern[data-rule=none] figcaption{font-weight:400;color:var(--color-muted)}
 .trace-pattern-scroll{overflow-x:auto;padding-bottom:2px}
 .trace-pattern svg{display:block}

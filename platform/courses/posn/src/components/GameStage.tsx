@@ -29,6 +29,8 @@ import { actOf } from '../stage/world.ts';
 const PATH_WINDOW = 4;
 /** How long the frame holds a round's cheer for the still scenes (Lite, reduced motion): a mark that shows, then goes. */
 const CHEER_MS = 1600;
+/** A box left for another box of the same round can still play its beat; a move to another round (Back, Next) never does. */
+export const leftInRound = (left: { r: number; col: number }, r: number, col: number) => left.r === r && left.col !== col;
 
 export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0, runCheer = 0, failedSend = 0, failedFriend }: {
   /** "Run my answers" ended with every box checked and right (a count: each such run cheers once). */
@@ -132,13 +134,13 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const beatMark = markOf(soft, view);
   // The Director (v2 plan 3.0): the column's neutral act first (the same for any value), then the mark's react.
   const act = actOf(recipe, col);
-  // The box chosen last render: when the focus leaves it in the same moment its mark settles (Tab or Enter at the end of
-  // typing, card 6 M3), its beat still plays, aimed at that box.
+  // The box chosen last render: when the focus leaves it for another box of the same round in the same moment its mark
+  // settles (Tab or Enter at the end of typing, card 6 M3), its beat still plays, aimed at that box. A move to another
+  // round (Back, Next) never plays one (Relief 27 Oct 11:41).
   const shownBox = useRef({ r, col }); const left = shownBox.current;
   useEffect(() => { shownBox.current = { r, col }; });
   const leftAct = actOf(recipe, left.col);
-  const leftBeat = left.r === r && left.col === col || left.r >= rows.length ? undefined
-    : { mark: markOf(softAt(left.r, left.col), (left.r === r ? views : rowViews(recipe, family, rows, left.r, chars, charTargets, settled))[left.col]), act: leftAct, actCue: actCue(leftAct) };
+  const leftBeat = !leftInRound(left, r, col) ? undefined : { mark: markOf(softAt(r, left.col), views[left.col]), act: leftAct, actCue: actCue(leftAct) };
   const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' || fitsCue === 'whistle' || fitsCue === 'beep' ? fitsCue : undefined, leftBeat);
   const phase = stage.phase;
   // The neutral act holds the verdict's words too: the line under the scene and the live line wait for the react.

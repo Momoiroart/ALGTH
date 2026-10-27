@@ -25,7 +25,7 @@ describe('the reaction kit', () => {
   });
   it('card 6 M3: the round, the landed far round, the found pattern and the unlocked rule move only inside the guard', () => {
     const guarded = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference){'), css.indexOf('@keyframes'));
-    for (const name of ['.trace-focus-round', '.trace-jump-landed', '.trace-crack-found', '.trace-pattern-rule', '.trace-pattern svg']) {
+    for (const name of ['.trace-focus-round', '.trace-jump-landed', '.trace-crack-found', '.trace-pattern-new', '.trace-pattern svg']) {
       expect(guarded, name).toContain(`${GUARD} ${name}{`);
     }
   });

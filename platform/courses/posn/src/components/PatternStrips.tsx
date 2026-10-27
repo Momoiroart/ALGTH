@@ -71,6 +71,8 @@ export function keepNewestInView(box: Pick<HTMLElement, 'scrollLeft' | 'scrollWi
 
 function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; rule: ColumnStrip | null; names: Record<string, string> }) {
   const scroller = useRef<HTMLDivElement>(null); const [scrolls, setScrolls] = useState(false);
+  // The named rule pops once as it unlocks, not again each time the card is opened.
+  const [landed, setLanded] = useState(false);
   useEffect(() => (scroller.current ? keepNewestInView(scroller.current, setScrolls) : undefined), [strip.values.length]);
   const known = strip.values.filter((value): value is number => value !== null);
   // Letters scale from the lowest letter shown, so a run of letters is not drawn flat (Relief P3).
@@ -89,7 +91,7 @@ function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; r
   const text = rule?.pattern ? ruleText(t, rule, rule.pattern, rule.within, names) : fill(t.patternBars, { var: names[strip.id] ?? strip.label });
   return (
     <figure className="trace-pattern" data-rule={rule ? rule.pattern?.kind ?? 'none' : 'bars'}>
-      <figcaption>{rule?.pattern && <span className="trace-pattern-rule">{t.patternRule}</span>}{rule?.pattern && ' '}<Prose text={text}/></figcaption>
+      <figcaption>{rule?.pattern && <h5 className={landed ? 'trace-pattern-rule' : 'trace-pattern-rule trace-pattern-new'} onAnimationEnd={() => setLanded(true)}>{t.patternRule}</h5>}<Prose text={text}/></figcaption>
       {/* A long strip overflows: the box is then a named, focusable group so a keyboard can scroll it back (Relief 9 Oct
           01:02, axe scrollable-region-focusable); a strip that fits is no tab stop (01:58). The bars stay aria-hidden;
           the caption carries the rule. */}

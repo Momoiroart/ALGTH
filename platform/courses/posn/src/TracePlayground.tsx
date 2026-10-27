@@ -668,12 +668,12 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         {focus ? <TraceFocus ctx={ctx} rows={sheet.rows} focusRequest={focusRequest} onEdit={editCell} onAdd={addRound} predicted={!!prediction} submitted={!!sheet.last} prediction={predictCard}
           answer={<AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
             onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }} onHandIn={skip => void handIn(skip)} onChoosePrediction={() => { setPredictionRequest(n => n + 1); requestAnimationFrame(() => predictRef.current?.focus()); }}/>}
-          onFocusColumn={setFocusColumn} toolsOpen={!!tool} predictionRequest={predictionRequest}
+          onFocusColumn={column => { setFocusColumn(column); setTyping(null); }} toolsOpen={!!tool} predictionRequest={predictionRequest}
           topLink={<a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>}
           result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>} toolsLabel={tools.filter(item => item.key !== 'result').map(item => item.label).join(' · ')}
-          stage={(row, checked, explanation, view) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
-            recipe={{ ...recipe, sent: view.sent, cells: recipe.cells.map(cell => ({ ...cell, recipe: undefined })) }} family={family}
-            rows={view.rows} row={row} col={view.col} chars={charNames} charTargets={charColumns} settled={() => checked} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
+          stage={(row, _checked, explanation, view) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
+            recipe={{ ...recipe, sent: view.sent }} family={family}
+            rows={view.rows} row={row} col={view.col} chars={charNames} charTargets={charColumns} settled={column => !(typing && typing.row === row && typing.col === column)} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
             module={lesson.module} code={code} explorer={props.explorer} run={runButton} say={run ? runSay : explanation || focusText(locale, table).watch}/>
             {explanation && <p className="trace-focus-stage-change" role="status">{explanation}</p>}</>}/>
         : <>

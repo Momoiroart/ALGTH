@@ -32,6 +32,12 @@ it('Check gates line changes, edits invalidate, folded rows reopen, and final gr
   expect(page.body.textContent).not.toContain('y: 1 → 2');
   await click('Check this round');
   expect(button('Next round')).not.toBeNull();
+  // A right verdict pops once (Relief 27 Oct 11:41): after its pop ends, See why and Back keep it still.
+  const verdict = () => find(node => node.tagName === 'STRONG' && node.textContent === 'Right!');
+  expect(verdict()?.getAttribute('data-pop')).toBe('true');
+  await act(async () => { reactProps(verdict()).onAnimationEnd(); await settle(); });
+  await click('See why'); await click('Back to this row');
+  expect(verdict()?.getAttribute('data-pop')).toBeNull();
   expect(onRun).not.toHaveBeenCalled();
   const saved = JSON.parse(onProgress.mock.calls.at(-1)![0].code);
   expect(saved.rows[0]).toEqual(['1', '', '2', '3']);

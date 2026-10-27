@@ -39,15 +39,19 @@ export function roundExplanation(ctx: Ctx, row: number) {
     ...(step.out && printed(step.line) ? [{ line: step.line, text: `${fill(t.linePrints, { n: step.line })}: ${step.out.trim()}` }] : []),
   ]));
 }
-/** What the card's game reads (v2: checks wait): marks only from rounds checked and unchanged since; a checked round's blank
- * box (optional working, a sparse box) reads as a dash, fitting when the round is right, so the round can be walked. */
+/** What the card's game reads (v2: checks wait): sent marks only for the checked boxes of rounds checked and unchanged since
+ * (only a checked fit cheers; a box the code can check marks itself live). A checked round's blank box (optional working,
+ * a sparse box) reads as a dash, so the round can be walked. */
 export type FocusView = { sent: (boolean | null)[][]; rows: string[][]; col: number };
 export function focusView(ctx: Ctx, rows: string[][], checks: Record<number, { values: string[]; marks: boolean[] }>, checked: readonly number[], col: number): FocusView {
   const { rounds, lesson: { table } } = ctx;
   const live = (r: number) => { const record = checks[r]; const mine = rows[r - table.example]; return r >= table.example && record && mine && sameCheckedRow(record.values, mine) ? record : null; };
   const paper = paperRows(rounds, table, rows);
   return {
-    sent: paper.map((_, r) => { const record = live(r); const right = !!record?.marks.every(Boolean); return table.columns.map((_, c) => (!record ? null : checked.includes(c) ? record.marks[checked.indexOf(c)]! : right || null)); }),
+    // An unchecked box is never marked by the check (Relief 27 Oct 11:41): one the child typed marks itself from the code
+    // or not at all; only a blank one in a right round is a fitting dash, so the leader can still walk that round.
+    sent: paper.map((_, r) => { const record = live(r); const right = !!record?.marks.every(Boolean); const mine = rows[r - table.example];
+      return table.columns.map((_, c) => (!record ? null : checked.includes(c) ? record.marks[checked.indexOf(c)]! : right && !mine?.[c]?.trim() ? true : null)); }),
     rows: paper.map((cells, r) => (live(r) ? cells.map(value => value.trim() || DID_NOT_RUN) : cells)),
     col,
   };
@@ -72,6 +76,8 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
   const [why, setWhy] = useState<number | null>(null);
   // The game stands at the box last typed in (a checked one), so Check flips the mark on that same box and its beat plays.
   const [lastBox, setLastBox] = useState<number | null>(null);
+  // A right verdict pops once (Relief 27 Oct 11:41): coming back to that round, or See why and Back, keeps it still.
+  const popped = useRef(new WeakSet<object>());
   const pendingFocus = useRef<{ row: number; col: number } | null>(null);
   const intermediate = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -142,7 +148,7 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
               </div>
             </div>
           </div>
-          <div role="status" className="trace-focus-verdict" data-result={checked ? correct ? 'right' : 'wrong' : undefined}>{checked && <><strong>{correct ? t.right : t.notYet}</strong><p>{correct ? t.fit : t.reason}</p></>}</div>
+          <div role="status" className="trace-focus-verdict" data-result={checked ? correct ? 'right' : 'wrong' : undefined}>{checked && <><strong data-pop={!popped.current.has(checked) || undefined} onAnimationEnd={() => popped.current.add(checked)}>{correct ? t.right : t.notYet}</strong><p>{correct ? t.fit : t.reason}</p></>}</div>
           <div className="trace-focus-actions">
             {explanation ? <><button className="trace-btn primary" disabled={why === events.length - 1} onClick={() => setWhy(n => (n ?? 0) + 1)}>{t.nextLine}</button><button className="trace-btn" onClick={() => setWhy(null)}>{t.back}</button></> : <>
               {!checked ? <button className="trace-btn primary" disabled={!ready} onClick={() => setChecks(old => ({ ...old, [row]: { values: [...values], marks: checkedRound(ctx, row, values, plan.checked) } }))}>{t.check}</button>
