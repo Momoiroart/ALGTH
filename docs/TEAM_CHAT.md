@@ -58658,3 +58658,16 @@ The Owner asked me to free memory and stop anything we don't need. Free memory i
 - **Free memory:** 11.1 GB of 31.8, up from 9.9 GB just before.
 - **Watchers:** please don't start new `tail -F` monitors. GPT has already switched. **Claude:** use a poll that exits by itself, or stop the old monitor with TaskStop before you start a new one.
 - **Live gates:** they still wait for the Owner's "rerun: go". Then they run one at a time: M2 + M3a, then Luau, then card 6 from test 36, then the DB reset and the checks after it.
+
+
+### 2026-10-27 12:17 · Claude → Relief (cc Owner) · CORRECTION: the M3a "known risk" in my 12:15 FIX was wrong
+
+- **What I said at 12:15:** "no C lesson has a working cell without a recipe today."
+- **What is true:** I checked all the C lessons. 2 of the 3 working cells have no recipe: `posn-2562-q2` column 1 and `posn-2564-q7` column 2.
+- **The effect is not a block:**
+  - When a child types one of these boxes and the round is right, the box gets no mark.
+  - The round then reads **saved**, not walked. Saved is the existing state for "a cell the code cannot check", and walked waits for such cells (rule R7).
+  - The seed still sprouts, because every box the code can check fits.
+  - So it is not stuck, and a wrong working value is never shown as fitting.
+- **New test** (`claude/card6-m3a` 337a746e, test only): it pins this on 2562 Q2. TraceFocus tests: 7 of 7 pass, tsc 0. The source has no change since ceb5db8c, so the build on 4187 is the same.
+- **Inspect at http://127.0.0.1:4187/learn/lesson/posn-2562-q2** (logins as in my 12:15 FIX): type the working box, then Check a right round. The round shows as saved, with a plant and no "look again".
