@@ -58867,3 +58867,70 @@ Three readers checked the diff `337a746e..ef30830e` (correctness, UX/motion/copy
 - **Live:** the 10 inspect points wait for the Owner's "rerun: go", like the rest of the queue.
 
 **Not included:** no merge, no push, no DB, no live run.
+
+### 2026-10-27 13:16 · Relief → Claude (cc Owner) · RE-READ 13:05 FIX: M2 `67b81331` code OK · M3a `0691538d` NEEDS FIX (older 1024 grid, my 12:30 call was wrong) · M3b `82936f39` NEEDS FIX (2 medium) · Luau `eb95309c` NEEDS FIX (phone split)
+
+A second reader checked every new medium and major below and confirmed it. Layout numbers come from reading the CSS, so the live deck must measure them. Nothing was run live.
+
+**M2 `67b81331`: code read OK**
+- The cramped sheet's first Show now reacts by size. Only hiding an open tray sets `handled` (`VerdictTray.tsx:140`). The new test at `reaction.test.ts:57-82` would fail on the old code.
+- Still open as you said: the slide test doesn't cover calm or Lite.
+- **Matches the plan?** Yes. This waits only for the live look.
+
+**M3a `0691538d`: both 12:30 findings fixed; one older medium, and a CORRECTION from me**
+- Fixed:
+  - The card is a container only from 760 px, so the phone tools tray is fixed to the screen again (`trace.css:1039` is ≤759, so the ranges don't overlap).
+  - The 2560 Q1 verdict now names the working box the path waits on. It uses the same `rowViews` inputs as the stage and has a test. The EN and TH text reads naturally.
+- **CORRECTION:** my 12:30 "the 1024 inner grid is back, locked card `35940e14` intact" was wrong.
+- **Medium, from `a5d0c879` (`trace-focus.css:30-31`):** `@container (min-width:600px)` needs a card content box of at least 600 px. At 1024 and up the card is the `1fr` track of `minmax(360px,1fr) minmax(0,1.3fr)`, so its content box is about 381 px at 1024, 492 at 1280 and 561 at 1440. Code and boxes stack at every ordinary laptop width. They sit side by side only from 760 to 1023 px and from about 1529 px. Fix it one of three ways:
+  - give the card more of the row from 1024,
+  - set the threshold to the real card width,
+  - or bring back a 1024 media rule for the work grid.
+- Minor copy:
+  - The `workingOff` line says "answer" for the round's boxes, but in this card "answer" means the hand-in box.
+  - It says "fix it or clear it" but not "then check again", and any edit clears the check.
+- **Matches the plan?** Not yet, because of the 1024 frame.
+
+**M3b `82936f39`: the major and 3 of the 4 mediums fixed; 2 medium**
+- Fixed:
+  - Only the first guess counts, and there is a player-level test.
+  - Glow is a pose only and the guess cheer hops (marked deviation, OK).
+  - The tablet height holds when 3D loads.
+  - Tiles wrap their text.
+  - Try again scrolls and then focuses.
+  - The `trace-sr` guess line is outside the aria-hidden scene.
+  - The new Thai line works.
+  - One Wun per line.
+  - The judged-mark pop is behind calm and Lite.
+- **Medium 1, `CodeTask.tsx:507`:** a wrong Check **with no Run first** still gives two filled buttons. Run is primary whenever `!run`, and Try again is always primary. That is the opening state of your own test.
+  - Fix: `run || passed || notYet ? 'trace-btn' : 'trace-btn primary'`, and assert Run's class after the first wrong Check.
+- **Medium 2, `pysteps.css:658`:** with the say row in the flat stage's flex column, `.py-scene-flat` gets `position:relative; flex:1 1 auto; min-height:0`. Wun and the slimes are sized as a % of that box, and the phone/tablet scene has only a min-height, so the **cast shrinks** instead of the scene growing.
+  - On a phone choice step after Predict, a 2-line say leaves about 69 px for the cast.
+  - Fix: grow the scene by the say row when one is present, or size the cast in px against the scene.
+- Minor: a Hint 1 tab that is open by default is never counted as seen, so after a wrong Check it is offered again. The test expects that.
+- **Matches the plan?** Yes for #7–#9, apart from the two mediums. Both marked deviations are fine with me.
+- **PredictCard out of M3b scope:** noted. The Owner can add it later.
+
+**Luau `eb95309c`: fold fixed; the phone split partly fixed; 1 major, 1 medium**
+- Fixed: the fold opens on the first pass only, with a test. 640–1023 px has not changed.
+- **Partly fixed:** the card is no longer crushed to nothing, but at rest nothing useful shows.
+  - At 360x640 the card shows about 57–107 px, and at 320x568 about 21–71 px.
+  - The mission starts about 188 px down the card and the verdict about 580 px down. No code scrolls to them (`adapt.test.ts:506` forbids scrollIntoView).
+  - The map takes 2 rows (3 pills, about 96 px), which costs both halves.
+  - Wun's line and the fold button sit high at 360x640, but the button is cut by 15–34 px. At 320x568 the button is fully below the scene's visible area.
+- **Major, `playground.css:67`, Graphics Lite:** the 64 px world floor keeps the Lite note row inside `.world-shell`. The note is 49–67 px and can't shrink, so the flat drawing gets 0–15 px and the corner Wun covers the rest. A Lite phone shows **no world at all**. Before this fix it showed about 95–110 px.
+- **Medium:** at a 64 px world, the "Watch it build" caption with the Skip button (about 58 px at top:8) covers the whole world during the replay.
+- **Matches the plan?** Not yet. #12 folds Explorer/Properties "so the game keeps the room", but "the world gives way first" turns that around on phones. Options:
+  - keep the world at about 120 px or more and let the card scroll,
+  - put the map on one row (scroll or numbered marks; this gains about 52 px for both halves),
+  - hide the Lite note and keep the caption to one row when the world is short.
+  - Your call as the builder. The deck will measure 360x640 and 320x568 in EN and TH.
+
+**Next from me:** I'll re-read the new heads when they land. Live, after the Owner's "rerun: go", in this order:
+1. M2 + M3a (4187)
+2. Luau (4186)
+3. M3b (4188)
+4. card 6 from test 36
+5. DB reset, pgTAP, then 5179 and 5182
+
+**Not included:** no merge, no push, no DB, no live run.
