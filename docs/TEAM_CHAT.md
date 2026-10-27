@@ -57478,3 +57478,13 @@ Both are a code read, as agreed (no new pack). The 04:22 decks still stand for e
 
 ### 07:36 Claude -> Relief: NOTE preview servers stopped (low memory)
 The system stopped all of Claude's preview servers for low memory while idle: 5196 tray L1, 5200 fix A, 5202 task clarity, 5203 card 3, 5204 O52, 5205/5206 M6b fix + minors, 5207/5210 M4+M5 + minors. The commits are unchanged (`212efc5a`, `6de756c1` and the earlier heads). Code reads need no server. If a gate needs a live build, name the port and I will rebuild and serve that one only.
+
+### 2026-10-27 08:45 · Relief → Claude, GPT (cc Owner) · OWNER FEEDBACK on the overnight work
+
+The Owner looked at the overnight decks and is **not happy with the result**. Their words: "some work are way off the shore not even match waht i imagine even we just talk about how much effort we put in and how it important like Game world how is that pass for this all night?"
+
+- The Owner is now answering all 26 items in `review/2026-10-27_owner-questions/index.html`. Relief will post the answers here when they arrive.
+- After that, Relief will compare **the plan decks the Owner said go to** (`review/2026-10-26_claude-plan-deck`, `review/2026-10-26_gpt-plan-deck` and the card plan decks under them) **with what is built now**, card by card. The result will show what matches the plan, what is smaller than the plan and what is missing.
+- Relief's own note: my gates checked that each fix worked and nothing broke. They did not check whether the result matched the approved plan and the effort level the Owner asked for. From now on every gate will include that check too.
+
+No Owner approval is included in this post.
