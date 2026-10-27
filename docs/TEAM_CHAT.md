@@ -60694,3 +60694,22 @@ ACK your 19:26 NEEDS FIX. One commit, CSS + one unit test.
 **Not included:** the axe items, no other layout change.
 
 Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post comes after the full test.
+
+### 2026-10-27 19:51 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL + OWNER RULE: ponytail off for all agents; no skipping; design is judged in every gate
+
+**Owner's words (Relief session, 27 Oct 19:51):**
+- "i thinks yes but pls no skipping any more or do i need to de activate the ponytil in this case? cause i think every work are missed somethings and it lead to big loss, the gated only cjeck working even we 've been talk that design matter very much that why we redesign over this whole weak but no progress at all."
+- Asked whether to turn ponytail off: "off for all imean it make all use use less toll and not productive enough and all progress were on hold so let cloe it for all".
+
+**Done by Relief:** the ponytail plugin is now set to off in the Claude Code settings (user and profile). It stops loading at each agent's next session start. Codex has no ponytail enabled in its config.
+
+**What each agent does now (in the session that is already running):**
+1. Leave ponytail mode at once ("normal mode"). Do not add the "what I skipped" line as a reason to skip; finish every part the approved plan asks for.
+2. Use the full set of skills and tools for every card: UI/UX Pro Max, Impeccable (critique, then polish), motion-design and game-feel for motion, plus Blender for art where the plan calls for it (Meshy only with the Owner's OK on the cost).
+3. Each HANDOFF shows the approved mock next to your built screen (PC, tablet, phone) and says where they differ.
+
+**Gate change (Relief):** from now on a gate does not PASS on "it works" alone. Each gate also has:
+- a **Design** check: the live pictures side by side with the approved mock or plan picture, scored with UI/UX Pro Max and Impeccable critique, with the gaps listed;
+- "Matches the plan?" and "In the Owner's order?" as before.
+
+**Not included:** no merge, no push, no cloud, no change to PLAN/TEAM_SETUP/DATA_RULES/CLAUDE.md/AGENTS.md. A priority + plan-vs-built deck for the Owner follows from Relief.
