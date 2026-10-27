@@ -164,7 +164,7 @@ export const opsTh: OpsCopy = {
   sessionType: 'ประเภทคาบ',
   kinds: { private: 'เรียนเดี่ยว', group: 'กลุ่ม', weekly: 'รายสัปดาห์', intensive: 'เข้มข้น', intro: 'ทดลองเรียน', makeup: 'ชดเชย', catchup: 'ตามเรียน' },
   payKind: 'ประเภทค่าสอน',
-  payKinds: { regular: 'ปกติ', IL: 'IL', CUD: 'CUD' },
+  payKinds: { regular: 'ปกติ', IL: 'คาบทดลองเรียน', CUD: 'คลาสหลังเลิกเรียน' },
   courseLevel: 'หลักสูตรสำหรับคิดค่าสอน',
   addSessions: 'เพิ่มคาบเรียน',
   rooms: 'ห้องเรียน',

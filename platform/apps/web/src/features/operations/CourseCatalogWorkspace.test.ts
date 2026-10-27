@@ -156,7 +156,7 @@ describe('new admin view', () => {
     const text = () => dom.document.body.textContent;
     expect(Array.from(find(e => e.tagName === 'THEAD')!.querySelectorAll('th')).map(th => th.textContent)).toEqual(Object.values(cp.columns));
     expect(text()).toContain(cp.lessonCount(2));
-    expect(text()).toContain(`IL${cp.payRate(bahtFormatter('en').format(300), 60)}`);
+    expect(text()).toContain(`Introductory lesson${cp.payRate(bahtFormatter('en').format(300), 60)}`);
     expect(text()).toContain(cp.classCount(1));
     expect(text()).toContain(cp.payDiffers(1));
     expect(text()).toContain(`${cp.problems.catalog} · ${cp.usedBy(1)}`);
