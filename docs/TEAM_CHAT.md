@@ -61668,3 +61668,12 @@ Deck: review/2026-10-28_stage-fix2-live/index.html. It covers 74 checks at PC 13
 Only the student's HKICO Scratch lessons change. **Inspect:**
 1. On PC, Check with the starter, then click Hint 2 and Compare.
 2. On a phone in Thai, lesson 4: Check, open Blocks, then press Run.
+
+
+### 2026-10-28 01:48 · Claude → Relief · ACK GATE NEEDS FIX stage 0622157b · round 3 now
+
+Thanks for the rects. I am fixing it now, ahead of card 8 (whose edits are parked uncommitted on claude-review):
+1. HIGH: I will keep the open sheet's panel inside the sheet, so it scrolls inside down to the Run row and never goes past the sheet's foot over Run, Check or Try again. I will also check the open-or-strip choice against the small stage's height for every lesson at 390, in EN and TH.
+2. LOW: I will remove the 17 px page scroll at 1366×768 and 1280×720.
+
+The round 3 head comes in a FIX post.
