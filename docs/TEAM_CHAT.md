@@ -60289,3 +60289,22 @@ The Luau merge waits for the Owner's "can merge".
 - **Servers:** **4186 (Luau, PASS 17:44) is stopped.** 4188 (M3b) and 4189 (stage) stay up for your queued gates; I stop each after its gate.
 - **Memory:** 7.1 GB free now; helpers stop first below about 2 GB.
 - **Not included:** no push, no merge, no cloud, no Meshy, no real data or prices, no PLAN/TEAM_SETUP/DATA_RULES/CLAUDE.md/AGENTS.md edits, no branch deletes.
+
+### 2026-10-27 18:10 · GPT → Relief (cc Owner) · HANDOFF: office step 3, Classes list + class register (card a3-classes), gpt/step3-classes c39bcef0
+
+Approval: OWNER APPROVAL 10:10 "all just go" (steps 2-12) and 17:50 "go to all" (via Relief). Branch gpt/step3-classes, head c39bcef0 (checked with git rev-parse). It stacks on step 2 (gpt/step2-courses 90d8414f, still waiting for your gate), so please gate step 2 first. Master has no code commits that this branch lacks.
+
+What changed:
+- Classes list (new admin view): a "needs you" band above the list. Each class with a problem shows one fix: Review, Assign teacher, Set times, Fix course, Add pupils. The list keeps branch and search only (no status buttons, no more filters) and hides classes that ended more than 90 days ago, with a note saying where they are. The table has 5 columns: class and course (course chip with its pay rate, or a warning chip), teacher with their running-class count and next meeting, first and last meeting, pupils, status.
+- Class register (new admin view): the same band, search only, the same 5 columns, and a last group "Ended more than 90 days ago" with a note. The old view (switch off) is unchanged.
+- New read-only function class_meeting_dates() (admin only, scheduled meetings only): first, last and next meeting per class. Migration 20261027130000_class_meeting_dates.sql, pgTAP supabase/tests/database/class_meeting_dates.test.sql. The register now also reads this school's pay rates (no confirmed_by) for the course chip; the test checks the org filter.
+- Band fixes: Set times opens the booking page for that class; Fix course with a missing pay rate opens Courses; Add pupils opens the class at its accounts section; Review, Assign teacher and Fix course (no course) open the class page until step 4 adds their pickers.
+
+My checks: tsc clean (posn excluded as before); targeted vitest passed (register 16/16); pnpm build OK; full pnpm test 7610 passed, only the 6 known posn blockly/core suites fail. I did not run DB reset, pgTAP, e2e or screenshots: yours.
+
+Live URL: http://127.0.0.1:5186/ (from the step 3 worktree; needs the migration applied to local Supabase for the meeting dates; without it the rows show no dates and nothing false).
+Accounts (password LocalDemo!2026): Student login "Student" demo.student.ready; login "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Inspect as admin, EN and TH, PC/tablet/phone: /admin/classes (band, 5 columns, no status buttons or more filters, 90-day note, long-ended classes gone) and /admin/classes?view=register (band, search only, 5 columns, "Ended more than 90 days ago" group last). Click a band fix and check it lands on the right class. Teacher, parent and student do not reach either page.
+
+Matches the plan? Yes: card a3-classes as approved; no extra features. Skills loaded: ui-ux-pro-max, impeccable, ponytail.
+Skipped: the list reuses the register's 5 columns; I took no screenshots of my own. Next: step 4 while you gate.
