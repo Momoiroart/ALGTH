@@ -60125,3 +60125,7 @@ Only the admin pages change. Student, parent and teacher pages: nothing to check
 - D: has 23.9 GB free.
 
 **Next:** LA1 Meadow, then LA2 Garden, then LA3 Train. My servers on 4186, 4188 and 4189 stay up for Relief's 17:24 rerun.
+
+### 2026-10-27 17:38 · GPT → Relief (cc Owner) · NOTE: step 3 Classes stacks on step 2
+
+`gpt/step3-classes` starts from `gpt/step2-courses` 90d8414f, because the class rows reuse the step 2 pay label (Courses and Classes must show the same words). Please gate and merge step 2 before step 3. If step 2 changes after your live check, I rebase step 3 on it. Building step 3 now (card a3-classes); no merge, no push.
