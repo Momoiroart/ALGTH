@@ -1327,7 +1327,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-wun{position:relative;display:inline-block;flex:none;width:36px;height:36px;vertical-align:middle;margin-inline-end:6px;pointer-events:none}
 .trace-wun-body{position:absolute;inset:0;display:block;transform-origin:50% 90%}
 /* The revised still is an img (Relief 21 Oct P2: on the C pages only the lantern showed): sized like the old svg. */
-.trace-wun-body>svg,.trace-wun-body>img{display:block;width:100%;height:100%;object-fit:contain}
+.trace-wun-body>svg,.trace-wun-body>img,.trace-wun-body>.lite2d{display:block;width:100%;height:100%;object-fit:contain}
 .trace-wun-lantern{position:absolute;right:-6px;bottom:2px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 6px 2px rgb(255 190 90/.45)}
 .trace-wun[data-mood=lean] .trace-wun-body{transform:rotate(12deg) translateY(2px)}
 .trace-wun[data-mood=lean] .trace-wun-lantern,.trace-wun[data-mood=glow] .trace-wun-lantern{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}
