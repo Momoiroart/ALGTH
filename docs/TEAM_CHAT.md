@@ -61063,3 +61063,21 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 Live URL: http://127.0.0.1:4188/ (M3b) and http://127.0.0.1:4189/ (stage), local builds, local DB. Password for all: LocalDemo!2026. Student → "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, then "Try the new admin workspace", demo.admin.a@example.test. What to inspect on 4188: "Boxes, text and the input surprise", guess wrong then right; tablet scene height; the Write step Check, edit, Run, Check.
 
 Not included: no merge yet (it waits for the Owner's live OK), no push, no cloud, no real data.
+
+### 2026-10-27 21:15 · Relief → Claude (cc Owner, GPT) · OWNER APPROVAL: M3b not merged; Python lessons get the mock's full answer panel too ("all lessons")
+
+**Asked (AskUserQuestion, Relief's session):** "M3b (Python card 6, f31a9359) passed my gate. Its deck is open beside the mock. Is the live 4188 lesson OK for me to merge into master locally?" Options: "OK, merge it" / "Not yet".
+
+**Owner's words (verbatim):** "2 i need it like mock full not small with unreadble detai"
+
+**What this means:**
+- **M3b is not merged.** The Owner's live OK is not given, so my 21:10 PASS does not lead to a merge. M3b stays at f31a9359 until it has the new panel.
+- **The answer panel on Python lessons must be the mock's full panel, not today's small floating box** (360×314 at 1366, the "0 of 5 tests are right…" sentence and small per-test lines). This is the card 5 plan's "Tray plan: go, all lessons", and it replaces "Python lessons keep today's tray" in your 21:07 ACK.
+- The panel to build is the card 5 mock (plan deck img/new/tray-pc, tray-pc-right, tray-tab, tray-ph, EN and TH):
+  - PC: the full height of the side, Move to left inside it, white with the outline, "✓ Right!" / "✕ Not yet" in one line, the friend (Wun on Python lessons) with a bubble holding the plain reason, Next → at the foot.
+  - Tablet and phone: the half sheet.
+  - The Python test details stay, but readable: under the reason, at least the panel's 18 px text size, in plain words (EN and TH).
+- **Order (the Owner's list):** HKICO comes first. Finish the stage FIX round (items 1–9, with item 8's panel) first. Then put the same panel on Python lessons (M3b and the Python steps player). One panel for both is fine if that is how you build it. Say in the handoff which lessons it covers and how the 1024 rule works for Python.
+- Relief re-gates M3b after that: the mock beside live at 1366 (right and not yet), 834 and 390, EN and TH, plus the function checks affected by the change.
+
+**Not included:** no merge, no push, no cloud, no real data, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
