@@ -4,14 +4,20 @@
 // R2 (the Owner 23 Oct, "retracable from side"): in the action bar it is a panel at the screen's right edge just under the
 // bar, with a Hide grip on its edge; pulled back it is a slim tab (mark and word) that opens it again. Back, Next and Try
 // again stay in the bar. Outside a bar (no `.py-bar` above it) it stays the inline tray.
+// Card 5 (the Owner 26 Oct, "more space ... cover the whole side ... it can switch"): a block lesson's tray is, from 1024 px,
+// a full-height side panel the work moves over for (data-dock on the player), on the right or the left (kept on the device);
+// under 1024 it is a sheet on the Run row (or the screen's foot): half, Bigger, or a one-line strip.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Eye, X } from 'lucide-react';
+import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, X } from 'lucide-react';
+
+const SIDE_KEY = 'posn.tray-side';
+const savedSide = (): 'left' | 'right' => { try { return window.localStorage.getItem(SIDE_KEY) === 'left' ? 'left' : 'right'; } catch { return 'right'; } };
 
 /** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay and,
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
 export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
 
-export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor }: {
+export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
@@ -31,6 +37,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   show: string;
   /** HKICO R2 (block lessons, TRAY_ANCHOR): the side panel is placed under these, wherever the tray sits in the player. */
   anchor?: string;
+  /** Card 5 (with an anchor): the switch's and the sheet's words. */
+  words?: { left: string; right: string; bigger: string; smaller: string };
 }) {
   const [folded, setFolded] = useState<{ key: unknown } | null>(null);
   // R3.2 (Relief R3.1 P2-3): with no room for 120px of panel under the lowest anchor (a phone's Screen pane after a Run), a
@@ -42,21 +50,31 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
   const [foot, setFoot] = useState<number | null>(null);
+  // Card 5: 'side' from 1024 px, 'sheet' under it (block lessons only); the side kept on the device; the sheet made bigger
+  // for this verdict only (a new one arrives at half).
+  const [mode, setMode] = useState<'side' | 'sheet' | null>(null);
+  const [dock, setDock] = useState(savedSide);
+  const [grown, setGrown] = useState<{ key: unknown } | null>(null);
+  // Relief card 5 M-1: Bigger holds only while the sheet is open; folded, it is the strip on the Run row again.
+  const big = open && grown?.key === verdictKey;
   const placed = useRef<(() => void) | null>(null);
   // R3.5 (Relief R3.4 P3-2): the verdict whose tab, on a step with no panes, stays a tab while the child scrolls.
   const latched = useRef<{ key: unknown } | null>(null); const current = useRef(verdictKey); current.current = verdictKey;
+  const bigNow = useRef(big); bigNow.current = big;
   useEffect(() => {
     const host = tone ? box?.closest?.(anchor ? '.py-player' : '.py-bar') : null;
-    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); return; }
-    const panel = box.firstChild as HTMLElement;
+    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); setMode(null); return; }
+    const panel = box.querySelector?.('.py-verdict') as HTMLElement ?? box.firstChild as HTMLElement;
     const place = () => {
       if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
-      // With an anchor: 16px under the lowest anchor on screen; a tall panel rises until 120px of it (its full border-box
-      // height if less; a folded tray: the tab's) end 16px above the screen's foot, but never over the task nav. R3.1
-      // (Relief R3 P2-4): it no longer rises over the replay; the rest scrolls inside (pysteps.css, the side tray's max-height).
-      // R3.2: where 120px do not fit under the lowest anchor, the tab sits 8px under it (or 8px above the foot).
-      // R3.3 (Relief R3.2 P2-A, P2-C): on the panes (under 1024) the Run row under the anchors is the floor, so the tray never
-      // covers Run; the tab-on-arrival rule is for the panes only, so a short PC screen still opens each verdict.
+      // Card 5, from 1024 px: the whole side, from the player's top (the lesson's own bar above it stays clear) to the foot.
+      if (window.innerWidth >= 1024) { setMode('side'); setCramped(false); setFoot(null); setTop(Math.max(0, Math.round(host.getBoundingClientRect().top))); return; }
+      setMode('sheet');
+      // Under 1024 the sheet stands on the foot (--tray-foot): the Run row under the anchors on the panes (R3.3, Relief R3.2
+      // P2-A: it never covers Run), else the screen's. Its top (--tray-top) is how high it may grow: 8px under the lowest
+      // anchor on screen (the replay and its sentence stay clear, R3.1), or, made bigger, 8px under the task nav. R3.2: where
+      // 120px do not fit under the lowest anchor, a new verdict arrives as the one-line strip; opened, it may rise until 120px
+      // of it show, never over the task nav.
       const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
       const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
       const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor));
@@ -65,11 +83,11 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const folds = box.hasAttribute('data-folded');
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
       // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
-      const tight = panes ? lowest + 16 + 120 + 16 > floor : window.innerWidth < 1024 && ((!!latched.current && latched.current.key === current.current) || lowest + 16 + 120 + 16 > floor);
+      const tight = panes ? lowest + 16 + 120 + 16 > floor : (!!latched.current && latched.current.key === current.current) || lowest + 16 + 120 + 16 > floor;
       if (tight && !panes) latched.current = { key: current.current };
       setCramped(tight);
-      setFoot(panes ? Math.round(floor) : null);
-      setTop(Math.max(12, Math.round(Math.max(nav + 16, tight && folds ? Math.min(lowest + 8, floor - tall - 8) : Math.min(lowest + 16, floor - Math.min(tall, 120) - 16)))));
+      setFoot(Math.round(floor));
+      setTop(Math.max(12, Math.round(Math.max(nav + 8, bigNow.current || folds ? 0 : Math.min(lowest + 8, floor - Math.min(tall, 120) - 8)))));
     };
     place();
     window.addEventListener('scroll', place, { capture: true, passive: true });
@@ -88,22 +106,41 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // Folding or opening changes what is measured (the tab or the panel), so the tray is placed again at once. So does a new
   // verdict (the Owner 26 Oct 17:38, "sometime misplace"): a second one with the same tone kept the first one's tab latch
   // and top until the next scroll or resize.
-  useEffect(() => { placed.current?.(); }, [open, verdictKey]);
+  useEffect(() => { placed.current?.(); }, [open, verdictKey, big]);
+  // Card 5: while the side panel (or its full-height tab) is up, the player gives the work room on that side.
+  useEffect(() => {
+    const host = mode === 'side' && tone ? box?.closest?.('.py-player') : null;
+    if (!host) return;
+    host.setAttribute('data-dock', dock);
+    if (open) host.removeAttribute('data-dock-folded'); else host.setAttribute('data-dock-folded', '');
+    return () => { host.removeAttribute('data-dock'); host.removeAttribute('data-dock-folded'); };
+  }, [box, mode, tone, dock, open]);
   const side = top !== null;
+  const leftSide = mode === 'side' && dock === 'left';
   const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
+  // Outside the live region, so moving or growing it is not read as news; the button keeps focus and names the way back.
+  const tools = tone && open && words && (mode === 'side'
+    ? <button type="button" className="trace-btn py-tray-move" onClick={() => { const next = dock === 'right' ? 'left' : 'right'; setDock(next); try { window.localStorage.setItem(SIDE_KEY, next); } catch { /* blocked storage: this visit only */ } }}>
+        <ArrowLeftRight size={18} aria-hidden="true"/>{dock === 'right' ? words.left : words.right}</button>
+    : mode === 'sheet' ? <button type="button" className="trace-btn py-tray-grow" onClick={() => setGrown(big ? null : { key: verdictKey })}>
+        {big ? <ChevronDown size={18} aria-hidden="true"/> : <ChevronUp size={18} aria-hidden="true"/>}{big ? words.smaller : words.bigger}</button>
+    : null);
+  const toggle = tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => { setFolded(open ? { key: verdictKey } : null); setOpened(open ? null : { key: verdictKey }); }}>
+    {!side ? <><ChevronDown size={18} aria-hidden="true"/>{open ? hide : show}</>
+      : mode === 'sheet' ? (open ? <><ChevronDown size={20} aria-hidden="true"/>{hide}</> : <>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span><ChevronUp size={20} aria-hidden="true"/></>)
+      : open ? <>{leftSide ? <ChevronLeft size={20} aria-hidden="true"/> : <ChevronRight size={20} aria-hidden="true"/>}{hide}</>
+      : <>{leftSide ? <ChevronRight size={20} aria-hidden="true"/> : <ChevronLeft size={20} aria-hidden="true"/>}{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
+  </button>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && <span className="py-verdict-friend" aria-hidden="true">{friend}</span>}
         {tone && <p className="py-verdict-line">{mark}{label}</p>}
         {tone && <div id={id} className="py-tray-body" hidden={!open}>{detail}</div>}
       </div>
-      {tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => { setFolded(open ? { key: verdictKey } : null); setOpened(open ? null : { key: verdictKey }); }}>
-        {!side ? <><ChevronDown size={18} aria-hidden="true"/>{open ? hide : show}</>
-          : open ? <><ChevronRight size={20} aria-hidden="true"/>{hide}</>
-          : <><ChevronLeft size={20} aria-hidden="true"/>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
-      </button>}
+      {/* Relief card 5 m-1: one DOM order (verdict, Hide, the tool) so Tab after a Check reaches Hide; CSS places them. */}
+      {toggle}{tools}
     </div>
   );
 }
