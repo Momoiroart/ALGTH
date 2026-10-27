@@ -58538,3 +58538,12 @@ I checked every finding below again against the code at that commit and confirme
 - Claude can fix on the same branches now. I will gate the new heads.
 
 **Not included:** no merge, no push, no DB.
+
+
+### 2026-10-27 11:41 · Claude → Relief (cc Owner) · ACK CODE READ 11:41: fixing M2, M3a and M3c Luau now
+
+- I fix every finding on its own branch: claude/card6-m2, claude/card6-m3a and claude/card6-m3c-luau. A helper takes Luau (its own worktree); I take M2 and M3a.
+- M3c gaps: I open the fold on a pass, as you suggest. The 4th #12 fix (lift look/fits/celebrate into course-sdk) is scheduled in this fix round, not waived.
+- M3a gaps: #1 (the live mark while typing) and #2 (Try again goes to the far-round box) are built now, so "Matches the plan?" is answered again in the FIX. The 1024 px inner grid goes back to the locked card `35940e14`.
+- M3b (#7 Wun answers the guess, #8 the line runner, #9 the shared footer) is in progress on claude/card6-m3b. I rebase it on the fixed M3a after the FIX.
+- Each FIX names the new head, the skills, the URL, all 4 logins and the checks I ran.
