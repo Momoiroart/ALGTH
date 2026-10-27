@@ -15,7 +15,7 @@ export const hkicoPy3L1: PyStepsLesson = {
   title: { en: 'for loops and range', th: 'ลูป for และ range' },
   story: {
     en: 'Night watch at the Beacon. Wun flashes the lamp in rounds, and range counts the rounds: it starts at 0 and stops before its end.',
-    th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ่นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
+    th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy3L1: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about for loops and range.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องลูป for และ range มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -54,7 +54,7 @@ export const hkicoPy3L1: PyStepsLesson = {
             text: { en: '4', th: '4' },
             note: {
               en: 'print is inside the loop, so it runs in every round. 4 alone is what a print after the loop would give.',
-              th: 'print อยู่ในลูป จึงทำงานทุกรอบ ถ้าได้ 4 ตัวเดียว คือ print ที่อยู่หลังลูป',
+              th: 'print อยู่ในลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) จึงทำงานทุกรอบ ถ้าได้ 4 ตัวเดียว คือ print ที่อยู่หลังลูป',
             },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
@@ -68,13 +68,13 @@ export const hkicoPy3L1: PyStepsLesson = {
       runner: 'range-step',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with for loops and range one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องลูป for และ range ทีละบรรทัด',
       },
       hint: {
         en: 'Write down k and total after every round.',
         th: 'เขียน k และ total ใหม่ทุกครั้งหลังจบแต่ละรอบ',
-        math: [{ en: 'range(a, b, s) gives a, a + s, a + 2s, ... while the number is below b', th: 'range(a, b, s) ให้ a, a + s, a + 2s, ... ตราบที่ยังน้อยกว่า b' }],
+        math: [{ en: 'range(a, b, s) gives a, a + s, a + 2s, ... while the number is below b', th: 'range(a, b, s) ให้ a, a + s, a + 2s, ... ไปเรื่อย ๆ ถ้ายังน้อยกว่า b' }],
       },
       ask: {
         kind: 'choice',
@@ -85,7 +85,7 @@ export const hkicoPy3L1: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'k takes the values 2, 5 and 8.', th: 'k มีค่าเป็น 2, 5 และ 8' },
-            note: { en: 'Start at 2 and add 3 each time: 2, 5, 8. The next one, 11, is not below 9.', th: 'เริ่มที่ 2 แล้วบวก 3 ทุกครั้ง: 2, 5, 8 ตัวถัดไปคือ 11 ซึ่งไม่น้อยกว่า 9' },
+            note: { en: 'Start at 2 and add 3 each time: 2, 5, 8. The next one, 11, is not below 9.', th: 'เริ่มที่ 2 แล้วบวก 3 ทุกครั้ง: 2, 5, 8 ตัวถัดไปคือ 11 แต่ 11 ไม่น้อยกว่า 9' },
           },
           { id: 'b', text: { en: 'The body runs 4 times.', th: 'ส่วนในลูปทำงาน 4 รอบ' }, note: { en: 'k grows by 3 each round and must stay below 9. Count the rounds again.', th: 'k เพิ่มทีละ 3 ทุกรอบ และต้องน้อยกว่า 9 ลองนับจำนวนรอบใหม่อีกครั้ง' } },
           {
@@ -107,13 +107,13 @@ export const hkicoPy3L1: PyStepsLesson = {
       program: 'count-down',
       points: 2,
       prompt: {
-        en: 'Careful: this range counts down. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง range นี้นับถอยหลัง What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Careful: this range counts down.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses for loops and range.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง range นี้นับถอยหลัง\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูป for และ range',
       },
       hint: {
         en: 'A negative step counts down. range still stops before its end.',
         th: 'step ติดลบคือการนับถอยหลัง และ range ยังคงหยุดก่อนตัวเลขปลาย',
-        math: [{ en: 'range(start, stop, -k): start, start − k, start − 2k, ... while the number is above stop', th: 'range(start, stop, -k): start, start − k, start − 2k, ... ตราบที่ยังมากกว่า stop' }],
+        math: [{ en: 'range(start, stop, -k): start, start − k, start − 2k, ... while the number is above stop', th: 'range(start, stop, -k): start, start − k, start − 2k, ... ไปเรื่อย ๆ ถ้ายังมากกว่า stop' }],
       },
       ask: {
         kind: 'choice',
@@ -138,12 +138,12 @@ export const hkicoPy3L1: PyStepsLesson = {
             text: { en: '5\n3\n1', th: '5\n3\n1' },
             note: {
               en: 'Start at 5 and take 2 away each time: 5, 3, 1. The next, -1, is not above 0, so the loop ends.',
-              th: 'เริ่มที่ 5 แล้วลดทีละ 2: 5, 3, 1 ตัวถัดไปคือ -1 ซึ่งไม่มากกว่า 0 ลูปจึงจบ',
+              th: 'เริ่มที่ 5 แล้วลดทีละ 2: 5, 3, 1 ตัวถัดไปคือ -1 แต่ -1 ไม่มากกว่า 0 ลูปจึงจบ',
             },
           },
           {
             id: 'e',
-            text: { en: 'Nothing is printed', th: 'Nothing is printed' },
+            text: { en: 'Nothing is printed', th: 'ไม่มีอะไรพิมพ์ออกมา' },
             note: {
               en: 'A negative step counts down, so a start above the end is fine: the loop does run.',
               th: 'step ติดลบนับถอยหลัง การเริ่มที่ค่ามากกว่าตัวเลขปลายจึงทำได้ ลูปทำงานจริง',
@@ -158,8 +158,8 @@ export const hkicoPy3L1: PyStepsLesson = {
       program: 'positions',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses for loops and range.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูป for และ range',
       },
       hint: {
         en: 'len(w) is 3, so range(len(w)) is range(3). i is a position; w[i] is the letter there.',
@@ -192,7 +192,7 @@ export const hkicoPy3L1: PyStepsLesson = {
               th: 'range(len(w)) ให้เฉพาะตำแหน่งที่มีจริงใน w ดังนั้น w[i] จึงไม่เกินท้ายข้อความ (ถ้าเป็น range(len(w) + 1) จะเกิน)',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -201,12 +201,12 @@ export const hkicoPy3L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The Beacon counts down before the lamp turns on. Read a whole number n. Print n, n - 1, ..., 1, each on its own line, then Go!. In the example we enter 3, so the screen should show 3, 2, 1 and Go! on four lines. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ประภาคารนับถอยหลังก่อนเปิดไฟ รับจำนวนเต็ม n แล้วพิมพ์ n, n - 1, ..., 1 บรรทัดละตัว จากนั้นพิมพ์ Go! ในตัวอย่าง ป้อน 3 จอจึงควรขึ้น 3, 2, 1 และ Go! รวม 4 บรรทัด {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: The Beacon counts down before the lamp turns on. Read a whole number n. Print n, n - 1, ..., 1, each on its own line, then Go!.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows 3, 2, 1 and Go! on four lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses for loops and range.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารนับถอยหลังก่อนเปิดไฟ รับจำนวนเต็ม n แล้วพิมพ์ n, n - 1, ..., 1 บรรทัดละตัว จากนั้นพิมพ์ Go!\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น 3, 2, 1 และ Go! รวม 4 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูป for และ range',
       },
       hint: {
         en: 'Press \'Run\' with 3 and read the error. input() gives text, and range needs whole numbers. range stops before its end: which end lets 1 be printed?',
-        th: 'กด \'รัน\' ด้วย 3 แล้วอ่านข้อผิดพลาด input() ให้ข้อความ แต่ range ต้องใช้จำนวนเต็ม และ range หยุดก่อนตัวเลขปลาย ปลายเท่าไรที่ทำให้ 1 ถูกพิมพ์',
+        th: 'กด \'รัน\' ด้วย 3 แล้วอ่านข้อผิดพลาด input() ให้ข้อความ แต่ range ต้องใช้จำนวนเต็ม และ range หยุดก่อนตัวเลขปลาย ต้องใช้ค่าปลายเท่าไร เลข 1 จึงจะถูกพิมพ์ออกมา',
       },
       ask: {
         kind: 'code',
@@ -222,8 +222,8 @@ export const hkicoPy3L1: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a word, then a whole number k, on two lines. Print the word k times, each time after its number from 1 to k. In the example we enter Lamp and 3, so the screen should show 1 Lamp, 2 Lamp and 3 Lamp on three lines. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ แล้วรับจำนวนเต็ม k คนละบรรทัด พิมพ์คำนั้น k ครั้ง โดยมีเลขลำดับ 1 ถึง k นำหน้า ในตัวอย่าง ป้อน Lamp และ 3 จอควรขึ้น 1 Lamp, 2 Lamp และ 3 Lamp รวม 3 บรรทัด กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read a word, then a whole number k, on two lines. Print the word k times, each time after its number from 1 to k.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter Lamp and 3, and the screen shows 1 Lamp, 2 Lamp and 3 Lamp on three lines.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses for loops and range.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ แล้วรับจำนวนเต็ม k คนละบรรทัด พิมพ์คำนั้น k ครั้ง โดยมีเลขลำดับ 1 ถึง k นำหน้า\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน Lamp และ 3 แล้วจอขึ้น 1 Lamp, 2 Lamp และ 3 Lamp รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลูป for และ range',
       },
       hint: {
         en: 'range(a, b) stops before b. Which range gives 1, 2, ..., k?',
@@ -249,8 +249,8 @@ export const hkicoPy3L1: PyStepsLesson = {
         th: 'ข้อสอบตัวอย่าง HKICO รอบคัดเลือก 2021-2022 (Python) ชุด 0.2 ข้อ 8: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! Look closely at the numbers given to range. What is the Output of the following code? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่า range ได้รับตัวเลขอะไร What is the Output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. Look closely at the numbers given to range.\nWhat is the Output of the following code?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on for loops and range.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่า range ได้รับตัวเลขอะไร\nWhat is the Output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องลูป for และ range',
       },
       ask: {
         kind: 'choice',
@@ -287,7 +287,7 @@ export const hkicoPy3L1: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'The Program executed with errors', th: 'The Program executed with errors' },
+            text: { en: 'The Program executed with errors', th: 'The Program executed with errors (โปรแกรมทำงานแล้วเกิดข้อผิดพลาด)' },
             note: {
               en: 'range takes whole numbers only. Given 0.5, Python stops at line 1 with TypeError: \'float\' object cannot be interpreted as an integer, so print never runs.',
               th: 'range รับแค่จำนวนเต็ม พอได้ 0.5 Python จะหยุดที่บรรทัด 1 พร้อม TypeError: \'float\' object cannot be interpreted as an integer บรรทัด print จึงไม่ได้ทำงาน',

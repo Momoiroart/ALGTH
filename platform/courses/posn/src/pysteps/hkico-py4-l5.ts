@@ -15,7 +15,7 @@ export const hkicoPy4L5: PyStepsLesson = {
   title: { en: 'Recursion', th: 'การเรียกตัวเอง (recursion)' },
   story: {
     en: 'Nested crates in the workshop. To count the crates, Wun opens one and asks the same question about the smaller crate inside, until the last crate is empty.',
-    th: 'ลังซ้อนกันในโรงช่าง เพื่อจะนับลัง วุ่นเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า',
+    th: 'ลังซ้อนกันในโรงช่าง เพื่อจะนับลัง วุ้นเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy4L5: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about recursion.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องการเรียกตัวเอง (recursion) มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -57,7 +57,7 @@ export const hkicoPy4L5: PyStepsLesson = {
             text: { en: '6', th: '6' },
             note: {
               en: 'That is return n + count(n - 1), which adds 3 + 2 + 1. Here each call adds 1.',
-              th: 'นั่นคือ return n + count(n - 1) ซึ่งบวก 3 + 2 + 1 แต่ข้อนี้แต่ละการเรียกบวก 1',
+              th: 'นั่นคือ return n + count(n - 1) ที่บวก 3 + 2 + 1 แต่ข้อนี้แต่ละการเรียกบวก 1',
             },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
@@ -71,8 +71,8 @@ export const hkicoPy4L5: PyStepsLesson = {
       runner: 'call-stack',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with recursion one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องการเรียกตัวเอง (recursion) ทีละบรรทัด',
       },
       hint: {
         en: 'Each call waits at down(n - 1) until the smaller call has finished. Keep a list of the calls that are still waiting.',
@@ -86,18 +86,18 @@ export const hkicoPy4L5: PyStepsLesson = {
         options: [
           {
             id: 'a',
-            text: { en: 'out 2 is printed before out 1.', th: 'out 2 ถูกพิมพ์ก่อน out 1' },
+            text: { en: 'out 2 is printed before out 1.', th: 'out 2 พิมพ์ออกมาก่อน out 1' },
             note: { en: 'down(2) waits for down(1) to finish, so out 1 comes first.', th: 'down(2) รอให้ down(1) จบก่อน out 1 จึงมาก่อน' },
           },
           {
             id: 'b',
-            text: { en: 'down is called 3 times: with 2, 1 and 0.', th: 'down ถูกเรียก 3 ครั้ง: ด้วย 2, 1 และ 0' },
-            note: { en: 'down(2) calls down(1), which calls down(0), the base case.', th: 'down(2) เรียก down(1) ซึ่งเรียก down(0) ที่เป็นกรณีฐาน' },
+            text: { en: 'down is called 3 times: with 2, 1 and 0.', th: 'Python เรียก down 3 ครั้ง: ด้วย 2, 1 และ 0' },
+            note: { en: 'down(2) calls down(1), which calls down(0), the base case.', th: 'down(2) เรียก down(1) แล้ว down(1) เรียก down(0) ที่เป็นกรณีฐาน' },
           },
           {
             id: 'c',
             text: { en: 'The base case is print(\'in\', n).', th: 'กรณีฐานคือ print(\'in\', n)' },
-            note: { en: 'The base case is n == 0: it prints go and returns without calling down again.', th: 'กรณีฐานคือ n == 0 ซึ่งพิมพ์ go แล้ว return โดยไม่เรียก down อีก' },
+            note: { en: 'The base case is n == 0: it prints go and returns without calling down again.', th: 'กรณีฐานคือ n == 0 ตอนนั้นจะพิมพ์ go แล้ว return โดยไม่เรียก down อีก' },
           },
           {
             id: 'd',
@@ -113,8 +113,8 @@ export const hkicoPy4L5: PyStepsLesson = {
       program: 'power',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses recursion.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การเรียกตัวเอง (recursion)',
       },
       hint: {
         en: 'Write the calls one under another until e is 0, then multiply on the way back.',
@@ -140,7 +140,7 @@ export const hkicoPy4L5: PyStepsLesson = {
             text: { en: '0', th: '0' },
             note: {
               en: 'That is a base case of return 0, which makes every product 0. Here the base case returns 1.',
-              th: 'นั่นคือกรณีฐาน return 0 ซึ่งทำให้ผลคูณเป็น 0 หมด แต่ข้อนี้กรณีฐานคืนค่า 1',
+              th: 'นั่นคือกรณีฐาน return 0 ที่ทำให้ผลคูณเป็น 0 หมด แต่ข้อนี้กรณีฐานคืนค่า 1',
             },
           },
           {
@@ -158,8 +158,8 @@ export const hkicoPy4L5: PyStepsLesson = {
       program: 'reverse',
       points: 2,
       prompt: {
-        en: 'Careful: look where s[0] goes. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง ดูว่า s[0] ไปอยู่ตรงไหน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Careful: look where s[0] goes.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses recursion.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง ดูว่า s[0] ไปอยู่ตรงไหน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การเรียกตัวเอง (recursion)',
       },
       hint: {
         en: 'Each call keeps its first letter and puts it after the result for the rest of the word.',
@@ -172,7 +172,7 @@ export const hkicoPy4L5: PyStepsLesson = {
           {
             id: 'a',
             text: { en: 'cat', th: 'cat' },
-            note: { en: 'That is s[0] + rev(s[1:]). Here the first letter is added at the end.', th: 'นั่นคือ s[0] + rev(s[1:]) แต่ข้อนี้ตัวอักษรแรกถูกต่อไว้ท้าย' },
+            note: { en: 'That is s[0] + rev(s[1:]). Here the first letter is added at the end.', th: 'นั่นคือ s[0] + rev(s[1:]) แต่ข้อนี้เอาตัวอักษรแรกไปต่อไว้ท้าย' },
           },
           {
             id: 'b',
@@ -208,8 +208,8 @@ export const hkicoPy4L5: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read a whole number n (0 or more) and print 1 + 2 + ... + n, worked out by the recursive function total(n). For n = 0 the sum is 0. In the example we enter 4, so the screen should show 10. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับจำนวนเต็ม n (ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์ 1 + 2 + ... + n ที่คำนวณด้วยฟังก์ชันเรียกตัวเอง total(n) เมื่อ n = 0 ผลรวมคือ 0 ในตัวอย่าง ป้อน 4 จอจึงควรขึ้น 10 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: Read a whole number n (0 or more) and print 1 + 2 + ... + n, worked out by the recursive function total(n). For n = 0 the sum is 0.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 4 and the screen shows 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses recursion.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับจำนวนเต็ม n (ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์ 1 + 2 + ... + n ที่คำนวณด้วยฟังก์ชันเรียกตัวเอง (recursive function: ฟังก์ชันที่เรียกตัวเองกับโจทย์ที่เล็กลง) total(n) เมื่อ n = 0 ผลรวมคือ 0\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 4 แล้วจอขึ้น 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้การเรียกตัวเอง (recursion)',
       },
       hint: {
         en: 'Press \'Run\' with 4 and read the error. Does each call ask about a smaller number? And which base case also works when n is 0?',
@@ -236,8 +236,8 @@ export const hkicoPy4L5: PyStepsLesson = {
         th: 'ถูกแล้ว! ถ้า digits(n) ที่เขียนยังไม่ได้เรียกตัวเอง ลองเขียนใหม่แบบเรียกตัวเอง: จำนวนที่น้อยกว่า 10 มี 1 หลัก นอกนั้นมี 1 + digits(n // 10) หลัก',
       },
       prompt: {
-        en: 'Write a recursive function digits(n) that returns how many digits a whole number n (0 or more) has. Read n and print digits(n). In the example we enter 4071, so the screen should show 4. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนฟังก์ชันเรียกตัวเอง digits(n) ที่คืนค่าจำนวนหลักของจำนวนเต็ม n (ตั้งแต่ 0 ขึ้นไป) รับ n แล้วพิมพ์ digits(n) ในตัวอย่าง ป้อน 4071 จอควรขึ้น 4 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a recursive function digits(n) that returns how many digits a whole number n (0 or more) has. Read n and print digits(n).\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 4071 and the screen shows 4.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses recursion.',
+        th: '{learner} ช่วยเขียนฟังก์ชันเรียกตัวเอง digits(n) ที่คืนค่าจำนวนหลักของจำนวนเต็ม n (ตั้งแต่ 0 ขึ้นไป) รับ n แล้วพิมพ์ digits(n)\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 4071 แล้วจอขึ้น 4\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้การเรียกตัวเอง (recursion)',
       },
       hint: {
         en: 'A number below 10 has one digit: that is the base case. Otherwise drop the last digit and count one more.',
@@ -264,8 +264,8 @@ export const hkicoPy4L5: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 13: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบให้นิยามของฟังก์ชันและถามค่าของ func(24)',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! Follow the calls from func(24) until the base case. What is the value of func(24)? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ไล่การเรียกจาก func(24) ไปจนถึงกรณีฐาน What is the value of func(24)? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. Follow the calls from func(24) until the base case.\nWhat is the value of func(24)?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on recursion.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ไล่การเรียกจาก func(24) ไปจนถึงกรณีฐาน\nWhat is the value of func(24)?\nfunc(24) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องการเรียกตัวเอง (recursion)',
       },
       ask: {
         kind: 'choice',
@@ -286,7 +286,7 @@ export const hkicoPy4L5: PyStepsLesson = {
             text: { en: '6', th: '6' },
             note: {
               en: '6 is passed on to another call too. Follow the chain down to the base case.',
-              th: '6 ก็ถูกส่งต่อไปยังการเรียกอื่นเช่นกัน ให้ไล่สายการเรียกต่อจนถึงกรณีฐาน',
+              th: 'โค้ดส่ง 6 ต่อไปยังการเรียกอื่นเช่นกัน ให้ไล่สายการเรียกต่อจนถึงกรณีฐาน',
             },
           },
           {
@@ -294,10 +294,10 @@ export const hkicoPy4L5: PyStepsLesson = {
             text: { en: '1', th: '1' },
             note: {
               en: 'func(24) → func(12.0) → func(6.0) → func(3.0) → func(10.0) → func(5.0) → func(16.0) → func(8.0) → func(4.0) → func(2.0) → func(1.0), where a == 1 is True and return 1 runs; every call hands that 1 back.',
-              th: 'func(24) → func(12.0) → func(6.0) → func(3.0) → func(10.0) → func(5.0) → func(16.0) → func(8.0) → func(4.0) → func(2.0) → func(1.0) ซึ่ง a == 1 เป็น True และ return 1 ทำงาน ทุกการเรียกส่ง 1 นั้นกลับมา',
+              th: 'func(24) → func(12.0) → func(6.0) → func(3.0) → func(10.0) → func(5.0) → func(16.0) → func(8.0) → func(4.0) → func(2.0) → func(1.0) ตรงนี้ a == 1 เป็น True และ return 1 ทำงาน ทุกการเรียกส่ง 1 นั้นกลับมา',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -322,8 +322,8 @@ export const hkicoPy4L5: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'A recursive function calls itself on a smaller input until the base case returns without calling. Each call waits for the call it made, so lines after the recursive call run on the way back, in reverse order. A return that calls the function hands back what that call finally returns. With no reachable base case Python stops with RecursionError.',
-    th: 'ฟังก์ชันเรียกตัวเองจะเรียกตัวเองด้วยข้อมูลที่เล็กลง จนกรณีฐานคืนค่าโดยไม่เรียกต่อ แต่ละการเรียกรอการเรียกที่ตัวเองเรียก บรรทัดหลังการเรียกตัวเองจึงทำงานตอนกลับขึ้นมาในลำดับย้อนกลับ return ที่เรียกฟังก์ชันจะส่งค่าที่การเรียกนั้นคืนมาในที่สุด ถ้าไปไม่ถึงกรณีฐาน Python จะหยุดพร้อม RecursionError',
+    en: 'A recursive function calls itself with a smaller value each time, until it reaches the base case, which stops without calling again. Every call waits until the call it started is finished. So lines written after the self-call run on the way back, from the last call to the first. If a return calls the function, it sends back whatever that call gives in the end. If the base case is never reached, Python stops with RecursionError.',
+    th: 'ฟังก์ชันที่เรียกตัวเองจะเรียกซ้ำด้วยค่าที่เล็กลง จนถึงกรณีฐานที่หยุดและไม่เรียกต่อ การเรียกแต่ละครั้งต้องรอให้ครั้งถัดไปทำเสร็จก่อน บรรทัดที่อยู่หลังการเรียกตัวเองจึงทำงานตอนย้อนกลับ จากครั้งสุดท้ายไล่กลับไปครั้งแรก ถ้า return เรียกฟังก์ชัน ก็จะส่งค่าที่การเรียกนั้นได้ในตอนท้ายกลับมา ถ้าไปไม่ถึงกรณีฐานเลย Python จะหยุดและขึ้น RecursionError',
   },
   notePrompt: { en: 'What are the two parts every recursive function needs?', th: 'ฟังก์ชันเรียกตัวเองทุกตัวต้องมี 2 ส่วนอะไรบ้าง' },
   trap: {

@@ -136,7 +136,7 @@ describe('what a child sees and hears', () => {
     const plain = await say(lesson => !lesson.table.outer && !lesson.table.then && !lesson.table.rowsWhen && !rowIsIf(lesson) && !(lessonLines(lesson)[lesson.table.round.line - 1] ?? '').includes('□'));
     expect(plain.html).toContain(`Is the check on line ${plain.lesson.table.round.line} still true in`);
     const nested = await say(lesson => !!lesson.table.outer && !lesson.table.rowsWhen);
-    expect(nested.html).toContain(`The check on line ${nested.lesson.table.round.line} ends the inner loop for this pass of the outer loop only.`);
+    expect(nested.html).toContain(`When the check on line ${nested.lesson.table.round.line} is false, only the inner loop stops.`);
     expect(nested.html).toContain(`<span>line ${nested.lesson.table.outer!.line}</span>`);
     expect(nested.html).not.toContain('there are no more rows');
     const sequence = await say(lesson => !!lesson.table.then && !lesson.table.rowsWhen);

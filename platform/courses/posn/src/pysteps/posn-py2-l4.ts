@@ -15,8 +15,8 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'predict', phase: 'predict', program: 'ask', points: 0,
       prompt: {
-        en: 'This time the screen is known and the value is missing. Which value of n in the gap ____ makes the screen show hill? Pick 1 card, then press \'Check\'. Just guess, this one has no points.',
-        th: 'คราวนี้เรารู้ว่าจอขึ้นอะไร แต่ไม่รู้ค่า ค่า n ไหนในช่อง ____ ทำให้จอขึ้น hill เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Pick the value of n for the gap ____ that makes the screen show hill.\nYou have a program where the screen is known and the value is missing, and 4 cards.\nYou\'re done when you have picked 1 card. Just guess, this one has no points.\nPress \'Check\'. It runs the program with your card.\nYou\'ll learn: how to work back from the screen to a value.',
+        th: 'เลือกค่า n มาเติมช่อง ____ ให้จอขึ้น hill\nในหน้านี้มีโปรแกรมที่เรารู้ว่าจอขึ้นอะไร แต่ไม่รู้ค่า และการ์ด 4 ใบ\nเสร็จเมื่อเลือกได้ 1 การ์ด ทายได้เลย ข้อนี้ไม่คิดคะแนน\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมกับการ์ดที่เลือก\nสิ่งที่จะได้เรียนรู้: คิดย้อนจากสิ่งที่ขึ้นบนจอกลับไปหาค่า',
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'v15', text: { en: '15', th: '15' }, note: { en: '15 > 10 is True, so the rover takes the river.', th: '15 > 10 เป็น True รถจึงไปทาง river' } },
@@ -28,8 +28,8 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'boundary', phase: 'learn', program: 'boundary', runner: 'boundary', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end. Which road does age 12 take? 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ อายุ 12 ไปทางไหน 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' to the end, then tick every true sentence.\nYou have a program with age = 12, and 4 sentences. Which road does age 12 take?\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: what <= does with the number on the edge.',
+        th: 'กด \'บรรทัดถัดไป\' จนจบ แล้วติ๊กทุกข้อที่ถูก\nในหน้านี้มีโปรแกรมที่ age = 12 และประโยค 4 ข้อ อายุ 12 ไปทางไหน\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: <= ทำอย่างไรกับเลขที่อยู่ตรงขอบพอดี',
       },
       hint: {
         en: 'The number on the line itself is the edge. Does <= let the edge in? Then try 13 in your head.',
@@ -41,7 +41,7 @@ export const posnPy2L4: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '12 <= 12 is True, because <= includes the number itself.', th: '12 <= 12 เป็น True เพราะ <= นับเลขนั้นด้วย' }, note: { en: 'Yes: so kid prints.', th: 'ใช่ จึงขึ้น kid' } },
-        { id: 'b', text: { en: 'Age 12 goes to teen, because 12 is not less than 12.', th: 'อายุ 12 ไปทาง teen เพราะ 12 ไม่ได้น้อยกว่า 12' }, note: { en: 'That is how < works. Look at the sign again: is it < or <=?', th: 'แบบนั้นคือวิธีของ < ลองดูป้ายอีกครั้งว่าใช้ < หรือ <=' } },
+        { id: 'b', text: { en: 'Age 12 goes to teen, because 12 is not less than 12.', th: 'อายุ 12 ไปทาง teen เพราะ 12 ไม่ได้น้อยกว่า 12' }, note: { en: 'That is how < works. Look at the sign again: is it < or <=?', th: 'แบบนั้นคือการทำงานของ < ลองดูป้ายอีกครั้งว่าใช้ < หรือ <=' } },
         { id: 'c', text: { en: 'With age = 13, the screen would show teen.', th: 'ถ้า age = 13 จอจะขึ้น teen' }, note: { en: 'Yes: 13 <= 12 is False, so the else runs.', th: 'ใช่ 13 <= 12 เป็น False จึงไปทาง else' } },
         { id: 'd', text: { en: '<= and < give the same answer for 12.', th: '<= กับ < ให้คำตอบเดียวกันเมื่อเป็น 12' }, note: { en: 'Not at the edge. Try the age with each sign: does the number itself count?', th: 'ไม่ใช่ตรงค่าขอบ ลองเอาอายุไปเทียบกับทั้งสองป้าย ว่านับเลขนั้นด้วยไหม' } },
       ] },
@@ -49,8 +49,8 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'tile-right', phase: 'practise', program: 'tile-right', points: 2,
       prompt: {
-        en: 'Pick the value for the gap ____ so the screen shows right. Press \'Check\' to see what it really shows. Not that? Try another card.',
-        th: 'เลือกค่ามาเติมช่อง ____ ให้จอขึ้น right กด \'ตรวจคำตอบ\' เพื่อดูว่าจอขึ้นอะไรจริง ๆ ถ้ายังไม่ใช่ ลองการ์ดอื่นได้',
+        en: 'Pick the value for the gap ____ so the screen shows right.\nYou have a program with b = 4, a chain of signs, and 4 cards. Read the signs from the top and see which values reach right.\nYou\'re done when the screen shows right. Not that? You will see what it really shows. Try another card.\nPress \'Check\'. It runs the program with your card.\nYou\'ll learn: how to pick a value that reaches one branch of a chain.',
+        th: 'เลือกค่ามาเติมช่อง ____ ให้จอขึ้น right\nในหน้านี้มีโปรแกรมที่ b = 4 มีชุดป้าย และการ์ด 4 ใบ อ่านป้ายจากบนลงล่าง แล้วดูว่าค่าไหนไปถึง right\nเสร็จเมื่อจอขึ้น right ถ้ายังไม่ใช่ จะได้เห็นว่าจอขึ้นอะไรจริง ๆ แล้วลองการ์ดอื่นได้\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมกับการ์ดที่เลือก\nสิ่งที่จะได้เรียนรู้: เลือกค่าให้ไปถึงทางที่ต้องการในชุดป้าย',
       },
       hint: {
         en: 'right is the second sign. To get there, the first sign must be False and the second one True.',
@@ -70,8 +70,8 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'no-else', phase: 'learn', program: 'no-else', runner: 'no-else', points: 2,
       prompt: {
-        en: 'This chain has no else. 1) Press \'Next line\' to the end and watch the screen. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: 'ชุดป้ายนี้ไม่มี else 1) กด \'บรรทัดถัดไป\' จนจบ แล้วดูจอ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' to the end and watch the screen, then tick every true sentence.\nYou have a chain with no else, x = 4, and 4 sentences.\nYou\'re done when you have ticked every true sentence. There may be more than one.\nPress \'Check\'.\nYou\'ll learn: what a chain does when it has no else.',
+        th: 'กด \'บรรทัดถัดไป\' จนจบ แล้วดูจอ จากนั้นติ๊กทุกข้อที่ถูก\nในหน้านี้มีชุดป้ายที่ไม่มี else ค่า x = 4 และประโยค 4 ข้อ\nเสร็จเมื่อติ๊กครบทุกข้อที่ถูก (อาจถูกหลายข้อ)\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ชุดป้ายที่ไม่มี else ทำงานอย่างไร',
       },
       hint: {
         en: 'x is 4. Check each sign: is 4 more than 5? Is 4 more than 4? If no sign is True and there is no else, what is left to run?',
@@ -88,8 +88,8 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'tile-b', phase: 'practise', program: 'tile-b', points: 2,
       prompt: {
-        en: 'Pick the value for the gap ____ so the screen shows B. Press \'Check\' to see what it really shows. Not B? Try another card.',
-        th: 'เลือกค่ามาเติมช่อง ____ ให้จอขึ้น B กด \'ตรวจคำตอบ\' เพื่อดูว่าจอขึ้นอะไรจริง ๆ ถ้ายังไม่ใช่ B ลองการ์ดอื่นได้',
+        en: 'Pick the value for the gap ____ so the screen shows B.\nYou have a program with a chain of signs that use %, and 4 cards. Read the signs from the top and see which values reach B.\nYou\'re done when the screen shows B. Not B? You will see what it really shows. Try another card.\nPress \'Check\'. It runs the program with your card.\nYou\'ll learn: how to check a value against each sign in order.',
+        th: 'เลือกค่ามาเติมช่อง ____ ให้จอขึ้น B\nในหน้านี้มีโปรแกรมที่มีชุดป้ายใช้ % และการ์ด 4 ใบ อ่านป้ายจากบนลงล่าง แล้วดูว่าค่าไหนไปถึง B\nเสร็จเมื่อจอขึ้น B ถ้ายังไม่ใช่ B จะได้เห็นว่าจอขึ้นอะไรจริง ๆ แล้วลองการ์ดอื่นได้\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมกับการ์ดที่เลือก\nสิ่งที่จะได้เรียนรู้: ตรวจค่ากับทีละป้ายตามลำดับ',
       },
       hint: {
         en: 'B needs the first sign False and the second True. Check k % 3 == 0 first for every card, before k % 2 == 0.',
@@ -100,7 +100,7 @@ export const posnPy2L4: PyStepsLesson = {
         ],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
-        { id: 'v6', text: { en: '6', th: '6' }, note: { en: '6 is even, but k % 3 == 0 is checked first and is True: A. The first true sign hides the rest.', th: '6 เป็นเลขคู่ แต่ k % 3 == 0 ถูกตรวจก่อนและเป็น True: A ป้ายแรกที่เป็นจริงบังป้ายที่เหลือ' } },
+        { id: 'v6', text: { en: '6', th: '6' }, note: { en: '6 is even, but k % 3 == 0 is checked first and is True: A. The first true sign hides the rest.', th: '6 เป็นเลขคู่ แต่ Python ตรวจ k % 3 == 0 ก่อน และได้ True: A ป้ายแรกที่เป็นจริงบังป้ายที่เหลือ' } },
         { id: 'v8', text: { en: '8', th: '8' }, note: { en: '8 % 3 is 2, so the first sign is False; 8 % 2 is 0: B.', th: '8 % 3 ได้ 2 ป้ายแรกจึงเป็น False ส่วน 8 % 2 ได้ 0: B' } },
         { id: 'v9', text: { en: '9', th: '9' }, note: { en: '9 % 3 == 0 is True: A.', th: '9 % 3 == 0 เป็น True: A' } },
         { id: 'v7', text: { en: '7', th: '7' }, note: { en: '7 fits neither sign: C.', th: '7 ไม่ตรงกับป้ายไหนเลย: C' } },
@@ -109,12 +109,12 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'compass', phase: 'practise', program: 'compass', points: 3,
       prompt: {
-        en: 'Don\'t copy the code. h and w pick a road in the nested if; then h changes, and a plain if/else runs. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes.',
-        th: 'ไม่ต้องลอกโค้ด h กับ w เลือกทางใน if ซ้อน จากนั้น h เปลี่ยนค่า แล้ว if/else ธรรมดาทำงาน ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
+        en: 'Work out in your head what shows on the screen, and type only that. Don\'t copy the code.\nYou have a program where h and w pick a road in the nested if (an if inside an if). Then h changes, and a plain if/else runs.\nYou\'re done when the box has one line for each print, no quotes. Example: for print("hi") then print(5), you type:\nhi\n5\nPress \'Check\'.\nYou\'ll learn: how to follow a nested if, then a box that changes value.',
+        th: 'คิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น ไม่ต้องลอกโค้ด\nในหน้านี้มีโปรแกรมที่ h กับ w เลือกทางใน if ซ้อน (if ที่อยู่ใน if) จากนั้น h เปลี่ยนค่า แล้ว if/else ธรรมดาทำงาน\nเสร็จเมื่อในช่องมี 1 บรรทัดต่อ print 1 ครั้ง ไม่ต้องใส่เครื่องหมายคำพูด ตัวอย่าง: ถ้าโค้ดคือ print("hi") แล้ว print(5) ให้พิมพ์ลงช่องว่า\nhi\n5\nกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ไล่ if ซ้อน แล้วไล่ต่อเมื่อกล่องเปลี่ยนค่า',
       },
       hint: {
         en: 'Check the outer if first, then the inner one. Then look at h again: it gets a new value before the last sign.',
-        th: 'ตรวจ if ตัวนอกก่อน แล้วค่อยตรวจตัวใน จากนั้นดู h อีกครั้ง เพราะมันได้ค่าใหม่ก่อนป้ายสุดท้าย',
+        th: 'ตรวจ if ตัวนอกก่อน แล้วค่อยตรวจตัวใน จากนั้นดู h อีกครั้ง เพราะ h ได้ค่าใหม่ก่อนป้ายสุดท้าย',
         math: [
           { en: '>= 3 includes 3; < 9 does not include 9', th: '>= 3 นับ 3 ด้วย ส่วน < 9 ไม่นับ 9' },
         ],
@@ -124,8 +124,8 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana logs every herd that comes to drink. The program reads the number of animals n (a whole number) and should show one word: herd for 21 or more, group for 5 to 20, few for fewer than 5. In the example we enter 3, so the screen should show few. Press \'Run\' to see what happens now, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นานาจดบันทึกทุกฝูงที่มากินน้ำ โปรแกรมรับจำนวนสัตว์ n (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ: herd ถ้ามี 21 ตัวขึ้นไป, group ถ้ามี 5 ถึง 20 ตัว, few ถ้าน้อยกว่า 5 ตัว ในตัวอย่าง เราป้อน 3 จอจึงควรขึ้น few {learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the bugs in Nana\'s herd log. Careful: there is more than one bug.\nYou have Nana\'s program. It reads the number of animals n (a whole number). The screen should show one word:\nherd for 21 or more, group for 5 to 20, few for fewer than 5.\nYou\'re done when every number gets the right word, for example 3 shows few and 5 shows group.\nPress \'Run\' to see what happens now. When it works, press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to check that every number reaches the right word.',
+        th: 'แก้บั๊ก (bug: จุดที่ผิดในโปรแกรม) ในสมุดจดฝูงสัตว์ของนานา ระวังนะ บั๊กมีมากกว่า 1 ที่\nในหน้านี้มีโปรแกรมของนานา รับจำนวนสัตว์ n (เลขจำนวนเต็ม) แล้วจอควรขึ้น 1 คำ:\nherd ถ้ามี 21 ตัวขึ้นไป, group ถ้ามี 5 ถึง 20 ตัว, few ถ้าน้อยกว่า 5 ตัว\nเสร็จเมื่อทุกจำนวนได้คำที่ถูก เช่น ป้อน 3 แล้วจอขึ้น few และป้อน 5 แล้วจอขึ้น group\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น พอแก้เสร็จแล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ตรวจว่าทุกตัวเลขไปถึงคำที่ถูก',
       },
       hint: {
         en: 'Press \'Run\' with 3: the screen stays empty. Which sign should catch 3? Then think about 5: is 5 a group?',
@@ -143,12 +143,12 @@ export const posnPy2L4: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'The rover comes to a river. Write a program. Read: 2 whole numbers, the wheel height w, then the water depth d (both in cm). Print cross if d is less than w, slow if d is less than 2 × w, otherwise wait. In the example we enter 60 and then 30, so the screen should show cross. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'รถมาถึงแม่น้ำ {learner} ช่วยเขียนโปรแกรม ส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ความสูงของล้อ w แล้วตามด้วยความลึกของน้ำ d (หน่วยเป็นเซนติเมตรทั้งคู่) พิมพ์ cross ถ้า d น้อยกว่า w, slow ถ้า d น้อยกว่า 2 × w ไม่อย่างนั้นขึ้น wait ในตัวอย่าง เราป้อน 60 แล้วตามด้วย 30 จอจึงควรขึ้น cross กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program for the rover at the river.\nYou have a starter with a numbered # note for each part.\nRead: 2 whole numbers, the wheel height w, then the water depth d (both in cm).\nPrint: cross if d is less than w, slow if d is less than 2 × w, otherwise wait.\nYou\'re done when we enter 60, then 30, and the screen shows cross.\nPress \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: how to put the checks of a chain in the right order.',
+        th: '{learner} ช่วยเขียนโปรแกรมให้รถที่มาถึงแม่น้ำ\nในหน้านี้มีโค้ดตั้งต้นที่มีบรรทัด # บอกไว้ทีละส่วน\nส่วนรับค่า: รับเลขจำนวนเต็ม 2 ตัว ความสูงของล้อ w แล้วตามด้วยความลึกของน้ำ d (หน่วยเป็นเซนติเมตรทั้งคู่)\nส่วนแสดงผล: ให้จอขึ้น cross ถ้า d น้อยกว่า w, slow ถ้า d น้อยกว่า 2 × w ไม่อย่างนั้นขึ้น wait\nเสร็จเมื่อเราป้อน 60 แล้วตามด้วย 30 แล้วจอขึ้น cross\nกด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เรียงลำดับการตรวจในชุดป้ายให้ถูก',
       },
       hint: {
         en: 'Read w, then d. Then one if / elif / else chain. Which check must come first so the shallow water is caught before the deeper one?',
-        th: 'รับ w แล้วตามด้วย d จากนั้นเขียนชุดป้าย if / elif / else ชุดเดียว ป้ายไหนต้องมาก่อน น้ำตื้นจึงถูกรับไว้ก่อนน้ำที่ลึกกว่า',
+        th: 'รับ w แล้วตามด้วย d จากนั้นเขียนชุดป้าย if / elif / else ชุดเดียว ป้ายไหนต้องมาก่อน จึงจะรับน้ำตื้นไว้ได้ก่อนน้ำที่ลึกกว่า',
         math: [
           { en: 'less than: < (the number itself does not count)', th: 'น้อยกว่า: < (ไม่นับเลขนั้น)' },
           { en: '2 × w is written 2 * w in Python', th: '2 × w เขียนใน Python ว่า 2 * w' },
@@ -162,8 +162,8 @@ export const posnPy2L4: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 38 (the code as printed; the paper names age and member in its question, so each card puts those two lines before the code; the 100 Baht target and the four cards are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 38 (โค้ดตามที่พิมพ์ในข้อสอบ โจทย์บอกชื่อ age กับ member ไว้ แต่ละการ์ดจึงใส่สองบรรทัดนั้นไว้หน้าโค้ด ส่วนเป้าหมาย 100 บาทและการ์ดทั้ง 4 ใบ เราตั้งเอง)' },
       prompt: {
-        en: 'Challenge from a real POSN paper! The gap ____ stands for two lines that set age and member. Which card makes the screen show Ticket price is 100 Baht.? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ช่อง ____ แทนสองบรรทัดที่กำหนดค่า age กับ member การ์ดไหนทำให้จอขึ้น Ticket price is 100 Baht. {learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Pick the card that makes the screen show Ticket price is 100 Baht.\nYou have a program from a real POSN paper, and 4 cards. The gap ____ stands for two lines that set age and member.\nYou\'re done when you have picked 1 card.\nPress \'Check\'. It runs the program with your card. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: how to work back through an if inside an if.',
+        th: 'เลือกการ์ดที่ทำให้จอขึ้น Ticket price is 100 Baht.\nในหน้านี้มีโจทย์ท้าทายจากข้อสอบ สอวน. จริง! และการ์ด 4 ใบ ช่อง ____ แทนสองบรรทัดที่กำหนดค่า age กับ member\nเสร็จเมื่อเลือกได้ 1 การ์ด\n{learner} กด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมกับการ์ดที่เลือก ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: คิดย้อนกลับผ่าน if ที่ซ้อนอยู่ใน if',
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'v18t', text: { en: 'age = 18, member = True', th: 'age = 18, member = True' }, note: { en: '18 <= 18 is True: 18 still counts as young, so 60 Baht.', th: '18 <= 18 เป็น True: อายุ 18 ยังนับเป็นเด็ก จึงได้ 60 บาท' } },

@@ -15,7 +15,7 @@ export const hkicoPy5L2: PyStepsLesson = {
   title: { en: 'Methods and objects in a list', th: 'เมธอดและออบเจกต์ในลิสต์' },
   story: {
     en: 'Every boat in the shipyard can do things: sail, take on crew, count its trips. Wun writes these jobs inside the blueprint as methods, and lines the boats up in a list.',
-    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว วุ่นเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด แล้วเรียงเรือไว้ในลิสต์',
+    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว วุ้นเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด (method: งานที่เขียนไว้ในคลาส) แล้วเรียงเรือไว้ในลิสต์',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy5L2: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about methods and objects in a list.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องเมธอดและออบเจกต์ในลิสต์มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -41,7 +41,7 @@ export const hkicoPy5L2: PyStepsLesson = {
             text: { en: '5', th: '5' },
             note: {
               en: 'That is self.n = k, which keeps only the last number. Here each call adds k to self.n.',
-              th: 'นั่นคือ self.n = k ซึ่งเก็บแค่ตัวเลขตัวสุดท้าย แต่ข้อนี้การเรียกแต่ละครั้งบวก k เข้ากับ self.n',
+              th: 'นั่นคือ self.n = k ที่เก็บแค่ตัวเลขตัวสุดท้าย แต่ข้อนี้การเรียกแต่ละครั้งบวก k เข้ากับ self.n',
             },
           },
           {
@@ -49,7 +49,7 @@ export const hkicoPy5L2: PyStepsLesson = {
             text: { en: '0', th: '0' },
             note: { en: 'add stores the new total in self.n, so the calls do change c.n.', th: 'add เก็บผลรวมใหม่ไว้ใน self.n การเรียกจึงแก้ c.n จริง' },
           },
-          { id: 'd', text: { en: '2', th: '2' }, note: { en: 'That counts only the first call. Check how many times add is called.', th: 'นั่นนับแค่การเรียกครั้งแรก ลองดูว่า add ถูกเรียกกี่ครั้ง' } },
+          { id: 'd', text: { en: '2', th: '2' }, note: { en: 'That counts only the first call. Check how many times add is called.', th: 'นั่นนับแค่การเรียกครั้งแรก ลองดูว่าโค้ดเรียก add กี่ครั้ง' } },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
       },
@@ -61,12 +61,12 @@ export const hkicoPy5L2: PyStepsLesson = {
       runner: 'trips',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with methods and objects in a list one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องเมธอดและออบเจกต์ในลิสต์ทีละบรรทัด',
       },
       hint: {
         en: 'For each line, ask: is sail called here, and is its returned text printed?',
-        th: 'ทุกบรรทัดให้ถามว่า มีการเรียก sail ไหม และข้อความที่ส่งกลับมาถูกพิมพ์หรือเปล่า',
+        th: 'ทุกบรรทัดให้ถามว่า มีการเรียก sail ไหม และมีการพิมพ์ข้อความที่ส่งกลับมาหรือเปล่า',
       },
       ask: {
         kind: 'choice',
@@ -103,8 +103,8 @@ export const hkicoPy5L2: PyStepsLesson = {
       program: 'local-name',
       points: 2,
       prompt: {
-        en: 'Careful: look at what fill assigns to. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง ดูว่า fill กำหนดค่าให้อะไร What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Careful: look at what fill assigns to.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses methods and objects in a list.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง ดูว่า fill กำหนดค่าให้อะไร\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
       },
       hint: {
         en: 'Inside fill, is level the same as self.level? Which one does print(t.level) show?',
@@ -132,7 +132,7 @@ export const hkicoPy5L2: PyStepsLesson = {
             text: { en: '15\n10', th: '15\n10' },
             note: {
               en: 'fill works out 10 + 5 in a plain local name and returns it, so the first line is 15; t.level was never changed, so it is still 10.',
-              th: 'fill คำนวณ 10 + 5 ใส่ชื่อธรรมดาภายในแล้วส่งกลับ บรรทัดแรกจึงเป็น 15 ส่วน t.level ไม่เคยถูกแก้ จึงยังเป็น 10',
+              th: 'fill คำนวณ 10 + 5 ใส่ชื่อธรรมดาภายในแล้วส่งกลับ บรรทัดแรกจึงเป็น 15 ส่วน t.level ไม่มีบรรทัดไหนแก้ จึงยังเป็น 10',
             },
           },
           { id: 'd', text: { en: '15', th: '15' }, note: { en: 'print(t.level) runs too, so there is a second line.', th: 'print(t.level) ก็ทำงานด้วย จึงมีบรรทัดที่สอง' } },
@@ -146,8 +146,8 @@ export const hkicoPy5L2: PyStepsLesson = {
       program: 'fleet',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses methods and objects in a list.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
       },
       hint: { en: 'The loop calls board once on each boat. Which boat is fleet[1]?', th: 'ลูปเรียก board ครั้งเดียวกับเรือทุกลำ fleet[1] คือเรือลำไหน' },
       ask: {
@@ -186,8 +186,8 @@ export const hkicoPy5L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Wun keeps coins in a purse. Read whole numbers, one per line, until 0: each number is put in the purse (a negative number takes coins out). Use the class Purse and its method put, then print the coins left in the purse. In the example we enter 5, 8, -3 and 0, so the screen should show 10. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'วุ่นเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ทุกตัวถูกใส่ลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า ในตัวอย่าง ป้อน 5, 8, -3 และ 0 จอจึงควรขึ้น 10 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: Wun keeps coins in a purse. Read whole numbers, one per line, until 0: each number is put in the purse (a negative number takes coins out). Use the class Purse and its method put, then print the coins left in the purse.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 5, 8, -3 and 0, and the screen shows 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses methods and objects in a list.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: วุ้นเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 แล้วใส่ทุกตัวลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 5, 8, -3 และ 0 แล้วจอขึ้น 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
       },
       hint: {
         en: 'Press \'Run\' and read the error. When a method is called on an object, what does Python pass in first? Then: outside the class, which object holds the coins?',
@@ -208,8 +208,8 @@ export const hkicoPy5L2: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'The starter reads n, then n lines, each with a boat name and its whole-number length, and keeps a Boat for each one in the list fleet. Finish it: print the name of the longest boat (if two are equally long, the first of them). In the example we enter 3, then Kite 4, Swan 9 and Gull 6, so the screen should show Swan. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'โค้ดเริ่มต้นรับ n แล้วรับอีก n บรรทัด แต่ละบรรทัดมีชื่อเรือและความยาวเป็นจำนวนเต็ม และเก็บ Boat ของแต่ละลำไว้ในลิสต์ fleet {learner} ช่วยเขียนต่อให้เสร็จ: พิมพ์ชื่อเรือที่ยาวที่สุด (ถ้ายาวเท่ากัน ให้เอาลำที่มาก่อน) ในตัวอย่าง ป้อน 3 แล้วตามด้วย Kite 4, Swan 9 และ Gull 6 จอควรขึ้น Swan กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Finish the program: print the name of the longest boat (if two are equally long, the first of them).\nYou have: a starter that reads n, then n lines, each with a boat name and its whole-number length, and keeps a Boat for each one in the list fleet.\nDone when: you enter 3, then Kite 4, Swan 9 and Gull 6, and the screen shows Swan.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses methods and objects in a list.',
+        th: '{learner} ช่วยเขียนโปรแกรมต่อให้เสร็จ: พิมพ์ชื่อเรือที่ยาวที่สุด (ถ้ายาวเท่ากัน ให้เอาลำที่มาก่อน)\nสิ่งที่มีให้: โค้ดเริ่มต้นที่รับ n แล้วรับอีก n บรรทัด แต่ละบรรทัดมีชื่อเรือและความยาวเป็นจำนวนเต็ม แล้วเก็บ Boat ของแต่ละลำไว้ในลิสต์ fleet\nเสร็จเมื่อ: ป้อน 3 แล้วตามด้วย Kite 4, Swan 9 และ Gull 6 ครบแล้ว จอขึ้น Swan\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้เมธอดและออบเจกต์ในลิสต์',
       },
       hint: {
         en: 'Keep the best boat so far in one name. Visit every boat in fleet and swap in a boat only when it is strictly longer than the best so far.',
@@ -241,8 +241,8 @@ export const hkicoPy5L2: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 12: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! __init__ calls a method on the new object. Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! __init__ เรียกเมธอดผ่านออบเจกต์ใหม่ Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. __init__ calls a method on the new object.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on methods and objects in a list.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ __init__ เรียกเมธอดผ่านออบเจกต์ใหม่\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องเมธอดและออบเจกต์ในลิสต์',
       },
       ask: {
         kind: 'choice',
@@ -266,18 +266,18 @@ export const hkicoPy5L2: PyStepsLesson = {
           },
           {
             id: 'c',
-            text: { en: 'No Output', th: 'No Output' },
+            text: { en: 'No Output', th: 'No Output (ไม่มีอะไรพิมพ์ออกมา)' },
             note: { en: 'print(obj.variable) runs at the end and shows the attribute.', th: 'print(obj.variable) ทำงานตอนท้ายและแสดงแอตทริบิวต์' },
           },
           {
             id: 'd',
-            text: { en: 'Runtime Error', th: 'Runtime Error' },
+            text: { en: 'Runtime Error', th: 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)' },
             note: {
               en: 'Calling a method from __init__ through self is allowed, and Change has the two parameters it needs.',
               th: 'การเรียกเมธอดผ่าน self ใน __init__ ทำได้ และ Change มีพารามิเตอร์ 2 ตัวครบตามที่ต้องใช้',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -304,8 +304,8 @@ export const hkicoPy5L2: PyStepsLesson = {
     },
   ],
   recap: {
-    en: 'A method is a def inside the class; obj.m(...) calls it with self = obj. Through self a method reads and changes the object\'s attributes; a plain name or a parameter inside it is local and changes nothing on the object. A returned value shows only if it is printed. Objects can sit in a list, and a for loop can call a method on each one.',
-    th: 'เมธอดคือ def ที่อยู่ในคลาส obj.m(...) เรียกเมธอดโดย self คือ obj เมธอดอ่านและแก้แอตทริบิวต์ของออบเจกต์ผ่าน self ส่วนชื่อธรรมดาหรือพารามิเตอร์ในเมธอดเป็นชื่อภายใน ไม่ได้แก้ออบเจกต์ ค่าที่ส่งกลับจะแสดงก็ต่อเมื่อถูกพิมพ์ ออบเจกต์อยู่ในลิสต์ได้ และลูป for เรียกเมธอดกับออบเจกต์ทีละตัวได้',
+    en: 'A method is a def written inside the class. When you write obj.m(...), self is obj. A method uses self to read and change the object\'s values. A plain name or a name in the brackets only lives inside the method and does not change the object. A value a method sends back shows only if you print it. You can keep objects in a list and use a for loop to call a method on each one.',
+    th: 'เมธอดคือ def ที่เขียนไว้ในคลาส เวลาเขียน obj.m(...) ตัว self ก็คือ obj เมธอดใช้ self อ่านและแก้ค่าของออบเจกต์ ส่วนชื่อธรรมดาหรือชื่อในวงเล็บของเมธอดใช้ได้แค่ข้างในเมธอด ไม่ได้เปลี่ยนออบเจกต์ ค่าที่เมธอดส่งกลับมาจะขึ้นบนจอก็ต่อเมื่อเราสั่ง print เราเก็บออบเจกต์ไว้ในลิสต์ได้ แล้วใช้ลูป for เรียกเมธอดทีละตัว',
   },
   notePrompt: { en: 'Why does a method need self, and what is self when you call k.sail()?', th: 'ทำไมเมธอดต้องมี self และ self คืออะไรเมื่อเรียก k.sail()' },
   trap: {

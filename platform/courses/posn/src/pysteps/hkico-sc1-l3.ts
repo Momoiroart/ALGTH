@@ -16,8 +16,8 @@ export const hkicoSc1L3: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'Repeat', th: 'การทำซ้ำด้วย repeat' },
   story: {
-    en: 'The keeper\'s sprite walks the same path round the lamp every night. \'repeat\' runs the blocks inside it again and again, so the program stays short.',
-    th: 'ตัวละครของผู้ดูแลเดินเส้นทางเดิมรอบตะเกียงทุกคืน \'repeat\' ทำบล็อกข้างในซ้ำหลายรอบ โปรแกรมจึงสั้นลง',
+    en: 'The keeper\'s sprite walks the same path round the lamp every night. \'repeat\' runs the blocks inside it again and again. That keeps the program short.',
+    th: 'ตัวละครของผู้ดูแลเดินเส้นทางเดิมรอบตะเกียงทุกคืน \'repeat\' จะทำบล็อกข้างในซ้ำหลายรอบ โปรแกรมจึงสั้นลง',
   },
   steps: [
     {
@@ -26,8 +26,8 @@ export const hkicoSc1L3: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Have a guess. This one has no points. Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how many times a block inside \'repeat\' runs.',
+        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง แล้วทายว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อกที่อยู่ใน \'repeat\' ทำงานกี่ครั้ง',
       },
       ask: {
         kind: 'choice',
@@ -45,7 +45,7 @@ export const hkicoSc1L3: PyStepsLesson = {
             id: 'b',
             text: { en: '30', th: '30' },
             note: {
-              en: 'change x by 10 runs 3 times: 10 + 10 + 10 = 30.',
+              en: 'change x by 10 runs 3 times, so 10 + 10 + 10 = 30.',
               th: 'change x by 10 ทำงาน 3 ครั้ง: 10 + 10 + 10 = 30',
             },
           },
@@ -58,8 +58,8 @@ export const hkicoSc1L3: PyStepsLesson = {
             id: 'd',
             text: { en: '3', th: '3' },
             note: {
-              en: 'The sprite says its x position, not how many times the loop ran.',
-              th: 'ตัวละครพูดค่า x position ไม่ใช่จำนวนรอบของลูป',
+              en: 'The sprite says its x position, not how many times the loop (the repeat) ran.',
+              th: 'ตัวละครพูดค่า x position ไม่ใช่จำนวนรอบของลูป (ส่วนที่วนทำซ้ำ)',
             },
           },
           {
@@ -80,8 +80,8 @@ export const hkicoSc1L3: PyStepsLesson = {
       runner: 'inside',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes, and watch x position, y position and direction. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch x position, y position and direction.\n2) Tick the 2 true sentences.\nYou have the program\'s blocks and 4 sentences about it.\nYou\'re done when your 2 ticks match what the program did.\nThen press \'Check\'.\nYou\'ll learn: which blocks are inside a repeat and which come after it.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction\n2) ติ๊ก 2 ข้อที่ถูก\nบนจอมีบล็อกของโปรแกรมและประโยค 4 ข้อ\nเสร็จเมื่อ 2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำจริง\nแล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อกไหนอยู่ใน repeat และบล็อกไหนอยู่หลัง repeat',
       },
       hint: {
         en: 'Which blocks sit inside the repeat, and which come after it?',
@@ -112,14 +112,14 @@ export const hkicoSc1L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: 'The sprite says 20, then 40, then 5.', th: 'ตัวละครพูด 20 แล้ว 40 แล้ว 5' },
-            note: { en: 'Two says inside the loop, then one after it.', th: 'พูด 2 ครั้งในลูป แล้วอีก 1 ครั้งหลังลูป' },
+            note: { en: 'It speaks twice inside the loop, then once after it.', th: 'พูด 2 ครั้งในลูป แล้วอีก 1 ครั้งหลังลูป' },
           },
           {
             id: 'd',
             text: { en: 'The repeat puts y back to 0 each time round.', th: 'repeat ทำให้ y กลับเป็น 0 ทุกรอบ' },
             note: {
-              en: 'y keeps its value: the second time round it goes on from 20.',
-              th: 'y เก็บค่าไว้: รอบที่สองเลื่อนต่อจาก 20',
+              en: 'y keeps its value. The second time round, it goes on from 20.',
+              th: 'y ยังเก็บค่าเดิมไว้ รอบที่สองจึงเลื่อนต่อจาก 20',
             },
           },
         ],
@@ -131,12 +131,12 @@ export const hkicoSc1L3: PyStepsLesson = {
       program: 'square',
       points: 1,
       prompt: {
-        en: 'What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: what a repeat with a turn inside draws.',
+        th: 'อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: repeat ที่มีการหมุนอยู่ข้างในวาดรูปอะไร',
       },
       hint: {
-        en: 'Draw it: each time round the sprite walks one side and turns right.',
-        th: 'ลองวาดดู: แต่ละรอบตัวละครเดิน 1 ด้านแล้วหมุนขวา',
+        en: 'Draw it. Each time round, the sprite walks one side and turns right.',
+        th: 'ลองวาดดู แต่ละรอบตัวละครจะเดิน 1 ด้านแล้วหมุนขวา',
       },
       ask: {
         kind: 'choice',
@@ -159,7 +159,7 @@ export const hkicoSc1L3: PyStepsLesson = {
             id: 'c',
             text: { en: '0\n0\n90', th: '0\n0\n90' },
             note: {
-              en: 'Four sides and four right turns: the sprite is back at (0, 0), pointing right again.',
+              en: 'Four sides and four right turns bring the sprite back to (0, 0), pointing right again.',
               th: 'เดิน 4 ด้านและหมุนขวา 4 ครั้ง ตัวละครกลับมาที่ (0, 0) และหันขวาอีกครั้ง',
             },
           },
@@ -167,14 +167,14 @@ export const hkicoSc1L3: PyStepsLesson = {
             id: 'd',
             text: { en: '0\n0\n450', th: '0\n0\n450' },
             note: {
-              en: 'Scratch keeps a direction from -179 to 180, so it never says 450.',
-              th: 'Scratch เก็บทิศทางไว้ในช่วง -179 ถึง 180 จึงไม่มีวันพูด 450',
+              en: 'Scratch keeps a direction between -179 and 180, so it never says 450.',
+              th: 'Scratch เก็บทิศทางไว้แค่ช่วง -179 ถึง 180 จึงไม่มีทางพูดว่า 450',
             },
           },
           {
             id: 'e',
             text: { en: '0\n0\n0', th: '0\n0\n0' },
-            note: { en: 'Four turns of 90 degrees go all the way round.', th: 'หมุน 90 องศา 4 ครั้งคือหมุนครบรอบ' },
+            note: { en: 'Four turns of 90 degrees go all the way round, back to where it started.', th: 'หมุน 90 องศา 4 ครั้งคือหมุนครบรอบ กลับมาหันทางเดิม' },
           },
         ],
       },
@@ -185,8 +185,8 @@ export const hkicoSc1L3: PyStepsLesson = {
       program: 'nested',
       points: 1,
       prompt: {
-        en: 'What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: to count the runs of a repeat inside a repeat.',
+        th: 'อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: นับจำนวนครั้งของ repeat ที่ซ้อนอยู่ใน repeat',
       },
       hint: {
         en: 'How many times does the inner repeat run? And each time, how many times does change x run?',
@@ -200,34 +200,34 @@ export const hkicoSc1L3: PyStepsLesson = {
             id: 'a',
             text: { en: '5', th: '5' },
             note: {
-              en: 'The inner repeat runs 3 times each time the outer one runs: that is not 2 + 3.',
-              th: 'repeat ข้างในทำ 3 ครั้งทุกรอบของ repeat ข้างนอก ไม่ใช่ 2 + 3',
+              en: 'Each time the outer repeat runs, the inner one runs 3 times. So it is not 2 + 3.',
+              th: 'ทุกครั้งที่ repeat ข้างนอกวน 1 รอบ repeat ข้างในจะวน 3 ครั้ง จึงไม่ใช่ 2 + 3',
             },
           },
           {
             id: 'b',
             text: { en: '6', th: '6' },
             note: {
-              en: 'The outer repeat runs the inner one 2 times, and each runs change x 3 times: 2 × 3 = 6.',
-              th: 'repeat ข้างนอกทำ repeat ข้างใน 2 รอบ และแต่ละรอบ change x ทำงาน 3 ครั้ง: 2 × 3 = 6',
+              en: 'The outer repeat runs the inner one 2 times. Each time, change x runs 3 times. 2 × 3 = 6.',
+              th: 'repeat ข้างนอกสั่ง repeat ข้างในให้ทำ 2 รอบ และแต่ละรอบ change x ทำงาน 3 ครั้ง: 2 × 3 = 6',
             },
           },
           {
             id: 'c',
             text: { en: '3', th: '3' },
-            note: { en: 'The outer repeat runs the inner repeat twice.', th: 'repeat ข้างนอกทำ repeat ข้างใน 2 รอบ' },
+            note: { en: 'The outer repeat runs the inner repeat twice.', th: 'repeat ข้างนอกสั่ง repeat ข้างในให้ทำ 2 รอบ' },
           },
           {
             id: 'd',
             text: { en: '2', th: '2' },
-            note: { en: 'The inner repeat runs change x 3 times each time.', th: 'repeat ข้างในทำ change x 3 ครั้งทุกรอบ' },
+            note: { en: 'Each time, the inner repeat runs change x 3 times.', th: 'ทุกรอบ repeat ข้างในจะทำ change x 3 ครั้ง' },
           },
           {
             id: 'e',
             text: { en: '8', th: '8' },
             note: {
-              en: 'The two repeats multiply the count; they do not make 2 × 2 × 2.',
-              th: 'repeat 2 ชั้นคูณจำนวนครั้งกัน ไม่ใช่ 2 × 2 × 2',
+              en: 'There are only two repeats, so you multiply only two numbers: how many times the outer one runs and how many times the inner one runs. 2 × 2 × 2 would need three repeats.',
+              th: 'มี repeat แค่ 2 ชั้น จึงคูณกันแค่ 2 จำนวน คือจำนวนรอบของ repeat ข้างนอกกับ repeat ข้างใน ถ้าจะได้ 2 × 2 × 2 ต้องมี repeat 3 ชั้น',
             },
           },
         ],
@@ -239,8 +239,8 @@ export const hkicoSc1L3: PyStepsLesson = {
       program: 'change',
       points: 2,
       prompt: {
-        en: 'Change one block: \'repeat 4 times\' becomes \'repeat 6 times\'. What does the sprite say? Pick 1, then press \'Check\'.',
-        th: 'เปลี่ยนบล็อก 1 จุด: \'repeat 4 times\' กลายเป็น \'repeat 6 times\' ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Imagine one block is different (you don\'t edit the blocks): \'repeat 4 times\' becomes \'repeat 6 times\'. What does the sprite say?\nYou have the blocks before the change and the answer cards.\nYour card should match everything the sprite says after the change, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how the number in \'repeat\' changes the result.',
+        th: 'ลองนึกว่ามีบล็อกเปลี่ยนไป 1 อัน (ไม่ต้องแก้บล็อกจริง): \'repeat 4 times\' เปลี่ยนเป็น \'repeat 6 times\' แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกแบบก่อนเปลี่ยนและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูดหลังเปลี่ยนบล็อก เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ตัวเลขใน \'repeat\' เปลี่ยนผลลัพธ์อย่างไร',
       },
       hint: { en: 'How many times does change y run now?', th: 'ตอนนี้ change y ทำงานกี่ครั้ง' },
       ask: {
@@ -263,13 +263,13 @@ export const hkicoSc1L3: PyStepsLesson = {
           {
             id: 'c',
             text: { en: '16', th: '16' },
-            note: { en: 'The number of times multiplies the 10.', th: 'จำนวนรอบคูณกับ 10' },
+            note: { en: 'Multiply the 10 by how many times it runs.', th: 'ต้องเอาจำนวนรอบไปคูณกับ 10' },
           },
           {
             id: 'd',
             text: { en: '60', th: '60' },
             note: {
-              en: 'change y by 10 now runs 6 times: 6 × 10 = 60.',
+              en: 'change y by 10 now runs 6 times, so 6 × 10 = 60.',
               th: 'ตอนนี้ change y by 10 ทำงาน 6 ครั้ง: 6 × 10 = 60',
             },
           },
@@ -289,8 +289,8 @@ export const hkicoSc1L3: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'The sprite should walk a whole square and come back, so it says 0, but it says -20. Press \'Run\' to watch the stage, fix the blocks, then press \'Check\'. The last line of the screen shows where the sprite stops.',
-        th: 'ตัวละครควรเดินครบสี่เหลี่ยมจัตุรัสแล้วกลับมาที่เดิม จึงพูดว่า 0 แต่พูดว่า -20 {learner} กด \'รัน\' ดูเวทีก่อน แก้บล็อกให้ถูก แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+        en: 'Fix the blocks. The sprite should walk a whole square and come back, so it says 0. But it says -20.\nYou have a repeat with move 20 and turn right 90 inside it, then say y position.\nYou\'re done when the sprite says 0. The screen\'s last line shows where it stops, in the form \'x: …, y: …, direction: …\', and \'Check\' compares that line too.\nPress \'Run\' to watch the stage, then press \'Check\'.\nYou\'ll learn: how many times a repeat must run to finish a shape.',
+        th: 'แก้บล็อกให้ถูก ตัวละครควรเดินครบสี่เหลี่ยมจัตุรัสแล้วกลับมาที่เดิม จึงควรพูดว่า 0 แต่ตอนนี้พูดว่า -20\nบนจอมีบล็อก repeat ที่มีเดิน 20 กับหมุนขวา 90 อยู่ข้างใน แล้วตามด้วยพูด y position\nเสร็จเมื่อตัวละครพูดว่า 0 บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน ในรูป \'x: …, y: …, direction: …\' และ \'ตรวจคำตอบ\' จะเทียบบรรทัดนี้ด้วย\n{learner} กด \'รัน\' ดูเวทีก่อน แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: repeat ต้องทำงานกี่ครั้งจึงจะได้รูปครบ',
       },
       hint: {
         en: 'A square has 4 sides. How many times must the loop run?',
@@ -309,12 +309,12 @@ export const hkicoSc1L3: PyStepsLesson = {
       phase: 'write',
       points: 2,
       prompt: {
-        en: 'Make a staircase: repeat 3 times, move 20 and change y by 10. Then make the sprite say its x position and then its y position. Build it with blocks, press \'Run\' to try it, then press \'Check\'. The last line of the screen shows where the sprite stops.',
-        th: 'สร้างบันได: ทำซ้ำ 3 รอบ เดิน 20 แล้วเปลี่ยน y เพิ่ม 10 จากนั้นให้ตัวละครพูด x position ตามด้วย y position {learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน',
+        en: 'Make a staircase: repeat 3 times, move 20 and change y by 10. Then make the sprite say its x position, and then its y position.\nYou have one \'move 20\' block to start from.\nYou\'re done when the sprite says 60, then 30. The screen\'s last line shows where it stops, in the form \'x: …, y: …, direction: …\', and \'Check\' compares that line too.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.\nYou\'ll learn: to build a pattern with repeat.',
+        th: 'สร้างบันได: ทำซ้ำ 3 รอบ เดิน 20 แล้วเปลี่ยน y เพิ่ม 10 จากนั้นให้ตัวละครพูด x position ตามด้วย y position\nบนจอมีบล็อก \'move 20\' ให้เริ่ม 1 อัน\nเสร็จเมื่อตัวละครพูดว่า 60 แล้ว 30 บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน ในรูป \'x: …, y: …, direction: …\' และ \'ตรวจคำตอบ\' จะเทียบบรรทัดนี้ด้วย\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: สร้างรูปแบบซ้ำด้วยบล็อก repeat',
       },
       hint: {
         en: 'Put \'move 20\' and \'change y by 10\' inside \'repeat 3\'. The \'say\' blocks go after the loop.',
-        th: 'ใส่ \'move 20\' และ \'change y by 10\' ไว้ใน \'repeat 3\' บล็อก \'say\' อยู่หลังลูป',
+        th: 'ใส่ \'move 20\' และ \'change y by 10\' ไว้ใน \'repeat 3\' ส่วนบล็อก \'say\' วางไว้หลังลูป',
       },
       ask: {
         kind: 'code',
@@ -330,8 +330,8 @@ export const hkicoSc1L3: PyStepsLesson = {
       program: 'challenge',
       points: 5,
       prompt: {
-        en: 'Challenge, in the HKICO style! What does the sprite say? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายแบบ HKICO! ตัวละครพูดว่าอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Challenge, in the HKICO style! Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.\nYou\'ll learn: to count what a repeat does, block by block.',
+        th: 'โจทย์ท้าทายแบบ HKICO! อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: นับสิ่งที่ repeat ทำทีละบล็อก',
       },
       ask: {
         kind: 'choice',
@@ -365,13 +365,13 @@ export const hkicoSc1L3: PyStepsLesson = {
             id: 'd',
             text: { en: '30\n15', th: '30\n15' },
             note: {
-              en: '3 × 40 = 120 to the right: x = 60 and y = 3 × 5 = 15. Then the sprite turns round and walks 30 left: x = 30.',
-              th: '3 × 40 = 120 ไปทางขวา: x = 60 และ y = 3 × 5 = 15 แล้วตัวละครหมุนกลับและเดินซ้าย 30: x = 30',
+              en: 'It walks 3 × 40 = 120 to the right, so x = 60, and y = 3 × 5 = 15. Then the sprite turns round and walks 30 left, so x = 30.',
+              th: 'เดินไปทางขวา 3 × 40 = 120 x จึงเป็น 60 และ y = 3 × 5 = 15 แล้วตัวละครหมุนกลับหลังและเดินไปทางซ้าย 30 x จึงเป็น 30',
             },
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: {
               en: 'One of the cards does match. Write x, y and direction down after every block.',
               th: 'มีตัวเลือกหนึ่งที่ตรง ลองจด x, y และ direction หลังแต่ละบล็อก',
@@ -383,8 +383,8 @@ export const hkicoSc1L3: PyStepsLesson = {
   ],
   hints: [
     {
-      en: 'Count how many times each block runs: the blocks inside \'repeat 3 times\' run 3 times, the blocks below it once.',
-      th: 'นับว่าแต่ละบล็อกทำงานกี่ครั้ง: บล็อกข้างใน \'repeat 3 times\' ทำงาน 3 ครั้ง ส่วนบล็อกที่อยู่ใต้ทำงานครั้งเดียว',
+      en: 'Count how many times each block runs. The blocks inside \'repeat 3 times\' run 3 times. The blocks below it run once.',
+      th: 'นับว่าแต่ละบล็อกทำงานกี่ครั้ง บล็อกข้างใน \'repeat 3 times\' ทำงาน 3 ครั้ง ส่วนบล็อกที่อยู่ใต้ repeat ทำงานครั้งเดียว',
     },
     {
       en: 'Block by block:',
@@ -402,12 +402,12 @@ export const hkicoSc1L3: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '\'repeat\' runs the blocks inside it that many times, then goes on to the blocks below it. A repeat inside a repeat multiplies: 2 × 3 = 6 times. Four times (move, turn right 90) walks a square and ends where it started.',
-    th: '\'repeat\' ทำบล็อกข้างในตามจำนวนรอบ แล้วจึงไปทำบล็อกที่อยู่ใต้ repeat ที่ซ้อนอยู่ใน repeat คูณจำนวนครั้งกัน: 2 × 3 = 6 ครั้ง ทำ (move, turn right 90) 4 รอบคือเดินเป็นสี่เหลี่ยมและจบที่จุดเริ่มต้น',
+    en: '\'repeat\' runs the blocks inside it that many times, then goes on to the blocks below it.\nFor a repeat inside a repeat, multiply: 2 × 3 = 6 times.\nDoing (move, turn right 90) four times walks a square and ends where it started.',
+    th: '\'repeat\' ทำบล็อกข้างในตามจำนวนรอบ แล้วจึงไปทำบล็อกที่อยู่ใต้ repeat\nถ้ามี repeat ซ้อนอยู่ใน repeat ให้เอาจำนวนรอบมาคูณกัน: 2 × 3 = 6 ครั้ง\nทำ (move, turn right 90) 4 รอบคือเดินเป็นสี่เหลี่ยมและจบที่จุดเริ่มต้น',
   },
   notePrompt: {
     en: 'How do you count what a repeat does without drawing every step?',
-    th: 'นับผลของ repeat โดยไม่ต้องวาดทุกก้าวได้อย่างไร',
+    th: 'จะนับว่า repeat ทำอะไรไปบ้าง โดยไม่ต้องวาดทุกก้าวได้ยังไง',
   },
   trap: {
     line: 4,
@@ -415,8 +415,8 @@ export const hkicoSc1L3: PyStepsLesson = {
     habit: null,
     trap: { en: 'Running \'change y by 5\' only once.', th: 'คิดว่า \'change y by 5\' ทำงานครั้งเดียว' },
     rule: {
-      en: 'Every block inside the repeat runs each time round: y changes by 5 three times.',
-      th: 'ทุกบล็อกข้างใน repeat ทำงานทุกรอบ: y เปลี่ยนไป 5 สามครั้ง',
+      en: 'Every block inside the repeat runs each time round, so y changes by 5 three times.',
+      th: 'ทุกบล็อกข้างใน repeat ทำงานทุกรอบ y จึงเปลี่ยนไปทีละ 5 รวม 3 ครั้ง',
     },
   },
 };

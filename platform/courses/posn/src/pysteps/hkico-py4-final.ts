@@ -15,7 +15,7 @@ export const hkicoPy4Final: PyStepsLesson = {
   title: { en: 'Module 4 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 4: ข้อสอบ HKICO จริง' },
   story: {
     en: 'Exam day at the Beacon. Five real HKICO questions on functions, each with five cards A to E.',
-    th: 'วันสอบที่ประภาคาร ข้อสอบ HKICO จริง 5 ข้อ เรื่องฟังก์ชัน แต่ละข้อมีตัวเลือก A ถึง E',
+    th: 'วันสอบที่ประภาคาร ข้อสอบ HKICO จริง 5 ข้อ เรื่องฟังก์ชัน (function) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {
@@ -28,8 +28,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 14: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following is the output of the program below? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following is the output of the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
         en: 'listParam is a second name for mylist. For a list, does += change the same list or make a new one?',
@@ -49,7 +49,7 @@ export const hkicoPy4Final: PyStepsLesson = {
             text: { en: '4', th: '4' },
             note: {
               en: 'That would be right for listParam = listParam + [0,1], which builds a new list. For a list, += changes the list itself.',
-              th: 'แบบนั้นจะถูกถ้าเป็น listParam = listParam + [0,1] ซึ่งสร้างลิสต์ใหม่ แต่สำหรับลิสต์ += แก้ตัวลิสต์เอง',
+              th: 'แบบนั้นจะถูกถ้าเป็น listParam = listParam + [0,1] เพราะบรรทัดนี้สร้างลิสต์ใหม่ แต่สำหรับลิสต์ += แก้ตัวลิสต์เอง',
             },
           },
           { id: 'c', text: { en: '5', th: '5' }, note: { en: 'Check how many items [0, 1] has, and what += does with them.', th: 'ลองเช็กดูว่า [0, 1] มีสมาชิกกี่ตัว และ += ทำอะไรกับสมาชิกเหล่านั้น' } },
@@ -61,7 +61,7 @@ export const hkicoPy4Final: PyStepsLesson = {
               th: 'listParam กับ mylist เป็นลิสต์เดียวกัน += เติม 0 และ 1 เข้าไป mylist จึงเป็น [1, 2, 3, 4, 0, 1] และยาว 6',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -75,12 +75,12 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบตัวอย่าง HKICO Python ชุด 0.1 ข้อ 5: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the output of the following displayPerson() function call Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the output of the following displayPerson() function call {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the output of the following displayPerson() function call\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the following displayPerson() function call\nเรียก displayPerson() แบบนี้แล้วได้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
-        en: '*args collects positional arguments only. The call passes name= and age=: what kind of arguments are those?',
-        th: '*args รวบเฉพาะอาร์กิวเมนต์ตามตำแหน่ง การเรียกนี้ส่ง name= และ age= ซึ่งเป็นอาร์กิวเมนต์แบบไหน',
+        en: '*args only collects values sent without a name. This call sends name= and age=. Do those values have a name or not?',
+        th: '*args เก็บเฉพาะค่าที่ส่งมาแบบไม่มีชื่อ แต่การเรียกนี้ส่ง name= และ age= มา ค่าพวกนี้มีชื่อกำกับหรือเปล่า',
       },
       ask: {
         kind: 'choice',
@@ -98,8 +98,8 @@ export const hkicoPy4Final: PyStepsLesson = {
             id: 'b',
             text: { en: 'name\nage', th: 'name\nage' },
             note: {
-              en: 'Those are the parameter names, not values passed to *args. Check whether *args accepts keyword arguments.',
-              th: 'นั่นคือชื่อพารามิเตอร์ ไม่ใช่ค่าที่ส่งเข้า *args ลองดูว่า *args รับอาร์กิวเมนต์แบบระบุชื่อได้หรือไม่',
+              en: 'Those are the names in the call, not values that went into *args. Check: can *args take values that come with a name?',
+              th: 'นั่นเป็นชื่อที่เขียนไว้ตอนเรียก ไม่ใช่ค่าที่เข้าไปอยู่ใน *args ลองเช็กดูว่า *args รับค่าที่มีชื่อกำกับได้ไหม',
             },
           },
           {
@@ -115,7 +115,7 @@ export const hkicoPy4Final: PyStepsLesson = {
               th: '*args รับเฉพาะอาร์กิวเมนต์ตามตำแหน่ง name="Emma" จึงทำให้การเรียกหยุดพร้อม TypeError: displayPerson() got an unexpected keyword argument \'name\'',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -129,12 +129,12 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 16: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the value of (lambda a, b=3: a ** b)(3) ? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the value of (lambda a, b=3: a ** b)(3) ? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the value of (lambda a, b=3: a ** b)(3) ?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the value of (lambda a, b=3: a ** b)(3) ?\n(lambda a, b=3: a ** b)(3) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
-        en: 'The lambda is called at once with one argument. Which parameter gets the 3, and which keeps its default?',
-        th: 'lambda ถูกเรียกทันทีด้วยอาร์กิวเมนต์ 1 ตัว พารามิเตอร์ไหนได้ 3 และตัวไหนใช้ค่าเริ่มต้น',
+        en: 'The lambda runs straight away, and one value goes in. Look at the names after lambda: which one gets the 3, and which one keeps its default?',
+        th: 'lambda ทำงานทันทีและได้รับค่ามา 1 ค่า ดูชื่อที่อยู่หลัง lambda นะ ชื่อไหนได้ 3 และชื่อไหนใช้ค่าเริ่มต้น',
       },
       ask: {
         kind: 'choice',
@@ -152,7 +152,7 @@ export const hkicoPy4Final: PyStepsLesson = {
             text: { en: '27', th: '27' },
             note: { en: 'The 3 goes into a and b keeps its default 3, so a ** b = 3 ** 3 = 27.', th: '3 เข้าไปใน a และ b ใช้ค่าเริ่มต้น 3 ดังนั้น a ** b = 3 ** 3 = 27' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -166,8 +166,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 17: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       hint: {
         en: 'Work from the inside out: b(c) first, then a of that. What does b do with its argument?',
@@ -181,11 +181,11 @@ export const hkicoPy4Final: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '6', th: '6' },
-            note: { en: 'That is only the inside call. Check what is done with its result.', th: 'นั่นเป็นแค่การเรียกข้างใน ลองดูว่าผลลัพธ์นั้นถูกนำไปทำอะไรต่อ' },
+            note: { en: 'That is only the inside call. Check what is done with its result.', th: 'นั่นเป็นแค่การเรียกข้างใน ลองดูว่าโค้ดเอาผลลัพธ์นั้นไปทำอะไรต่อ' },
           },
           { id: 'c', text: { en: '12', th: '12' }, note: { en: 'b(3) calls a(3) = 6; then a(6) = 12.', th: 'b(3) เรียก a(3) = 6 จากนั้น a(6) = 12' } },
           { id: 'd', text: { en: '8', th: '8' }, note: { en: 'Nothing here adds. Check what operation each function performs.', th: 'ไม่มีการบวกในข้อนี้ ลองเช็กว่าแต่ละฟังก์ชันทำการคำนวณแบบไหน' } },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -199,8 +199,8 @@ export const hkicoPy4Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบแรก 2019-2020 (Python) ข้อ 5: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ข้อสอบให้นิยามของฟังก์ชันและถามค่าของ recur(-14)',
       },
       prompt: {
-        en: 'From a real HKICO paper! Following is a definition of a recursive function, what is the value of recur(-14)? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Following is a definition of a recursive function, what is the value of recur(-14)? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nFollowing is a definition of a recursive function, what is the value of recur(-14)?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 4.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nFollowing is a definition of a recursive function, what is the value of recur(-14)?\nข้างล่างคือฟังก์ชันที่เรียกตัวเอง recur(-14) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 4',
       },
       ask: {
         kind: 'choice',
@@ -208,7 +208,7 @@ export const hkicoPy4Final: PyStepsLesson = {
         options: [
           {
             id: 'a',
-            text: { en: 'The recursive function never terminates', th: 'The recursive function never terminates' },
+            text: { en: 'The recursive function never terminates', th: 'The recursive function never terminates (ฟังก์ชันเรียกตัวเองไปไม่มีวันหยุด)' },
             note: {
               en: 'Check the condition for negative numbers: does recur(-14) jump somewhere that terminates?',
               th: 'ลองดูเงื่อนไขสำหรับจำนวนลบ: recur(-14) กระโดดไปยังจุดที่ทำงานจนจบได้หรือไม่',
@@ -232,7 +232,7 @@ export const hkicoPy4Final: PyStepsLesson = {
               th: 'recur(-14) → recur(5) → recur(4) → ... → recur(0) ที่ 0 ไม่มี if ไหนเป็น True จึง return i ได้ 0 และทุกการเรียกส่ง 0 นั้นกลับมา',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -265,7 +265,7 @@ export const hkicoPy4Final: PyStepsLesson = {
     trap: { en: 'Thinking the jump to recur(5) makes the calls go on for ever.', th: 'คิดว่าการกระโดดไปที่ recur(5) ทำให้การเรียกไม่มีวันจบ' },
     rule: {
       en: 'Follow every call to a base case: from 5 the calls count down to 0, where return i ends them.',
-      th: 'ไล่ทุกการเรียกไปจนถึงกรณีฐาน: จาก 5 การเรียกนับลงจนถึง 0 ซึ่ง return i จบการเรียก',
+      th: 'ไล่ทุกการเรียกไปจนถึงกรณีฐาน: จาก 5 การเรียกนับลงจนถึง 0 แล้ว return i ก็จบการเรียก',
     },
   },
 };
