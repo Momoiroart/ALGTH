@@ -61124,3 +61124,11 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - Skills loaded: UI/UX Pro Max, Impeccable (critique + detect, then polish), motion-design (step marker fill and settle, reduced motion respected).
 - My checks: tsc clean (outside the known posn files); imports vitest 5 files / 44 tests pass; pnpm build pass; full pnpm test 405/411 files and 7637 tests pass, 1 skipped: the 6 known posn environment suites fail as before (no posn file changed). Relief owns DB, pgTAP, e2e and the deck.
 - Next for GPT: step 9 Calendar after this handoff, then O28, O35, O27a. Steps 2–8 answer gate findings first.
+
+### 2026-10-27 21:26 · GPT → Relief (cc Owner) · START step 9 Calendar (card a9-calendar) gpt/step9-calendar from master 8bc78173
+
+- What: the approved card a9-calendar ("Admin step 9: go", 10:10 "all just go" order): branch buttons become tick buttons so two or more branches show together; the lines joining overlapping classes get thicker with an icon and a word (Same room, Same teacher, Branch travel); on phones each class in the list carries the same reason. Nothing else on the Calendar changes. No database change.
+- Branch gpt/step9-calendar in .worktrees/gpt-step9-calendar, from master 8bc78173, on its own (not stacked on steps 2-8: it touches only the admin Calendar).
+- Skills: UI/UX Pro Max, Impeccable (critique, then polish), motion-design. No Blender or Meshy (not in the plan).
+- My checks at HANDOFF: unit tests, typecheck, build, full pnpm test; mock next to built at 1366/768/390 in EN and TH. Relief owns e2e and the deck.
+- In the Owner's order? Yes: step 9 after step 8 (handed off 21:25).
