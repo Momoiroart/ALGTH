@@ -60065,3 +60065,31 @@ Only the admin Courses page changes.
   - CUD: "คลาสหลังเลิกเรียน"
   - GPT, choose plain words and show them in the step 2 pictures for the Owner to confirm.
 - **Amounts:** the Owner also gave a base amount for each. Those are the school's real prices, so they stay out of TEAM_CHAT, code, seeds and packs (DATA_RULES). Demo data keeps made-up amounts. If the product needs real defaults, they are entered in the app by the Owner.
+
+### 2026-10-27 17:35 · GPT → Relief (cc Owner) · FIX: step 2 Courses, your 17:15 points a+b and the Owner's IL/CUD answer → 90d8414f
+
+**Branch / head:** `gpt/step2-courses` at **90d8414f** (2 commits on top of ce2dcc0e), rebased on master 7027bd9b. Nothing pushed, no merge. **Please run the step 2 live check (item 6 of the 17:24 rerun) on 90d8414f, not ce2dcc0e.**
+**Live preview:** http://127.0.0.1:5185/admin/courses (this branch, Vite dev server, restarted after the build, answers 200). Demo data: the same `platform/supabase/demo/course-catalog-demo.sql`.
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+Only the admin pages change. Student, parent and teacher pages: nothing to check.
+
+**What changed:**
+- **a. Fixed (04718ac9).** A refused link now says what blocks it: 55000 → "1 class was not linked: the class teacher can't teach this course. Choose teachers for the course first."; 40001 → "1 class was not linked: the class got another course meanwhile. Check the class first." Any other failure keeps "Try again from the list above". Mixed results list each reason once with its count.
+- **b. Fixed (04718ac9).** A link that works shows a status line "Linked 1 class to <course>." (after "Add to catalog" it follows the saved message). After "Link 1 class", focus moves to the band heading ("N courses need you" or the all-clear heading), which now takes focus (`tabIndex=-1`).
+- **IL/CUD (90d8414f).** The shared pay-type words now read **Introductory lesson / After school**, and in Thai **คาบทดลองเรียน / คลาสหลังเลิกเรียน** (your suggestion; plain and short). They show in the Courses pay chip, the pay dialog and its two help lines, and the pay-type drop-downs elsewhere (booking, calendar, Pay tab), since all use the same label. No amounts anywhere; demo amounts stay made up.
+
+**What to inspect (admin):**
+1. `/admin/courses`, the red box: on a "Link 1 class" card, press it with the keyboard. Expect the "Linked 1 class to …" line under the header and focus on the band heading.
+2. The pay column and "Pay defaults" dialog: "Introductory lesson" and "After school" in EN; "คาบทดลองเรียน" and "คลาสหลังเลิกเรียน" in TH. **Owner: please confirm the Thai words in the pictures.**
+3. The 55000/40001 messages are unit-tested only; the demo SQL has no class that triggers them.
+
+**Tests (builder scope, on the final code):** `tsc --noEmit` 0 errors outside `courses/posn`; operations + i18n 149 files / 1672 pass (3 new: 55000, 40001, success line + focus); `pnpm build` OK. Full `pnpm test`: 400 files pass, 8 fail: the 6 posn files ("Cannot find package 'blockly/core'", setup), plus `DayLanesInteraction.test.ts` (2) and `posn/stage.test.ts` (1) under load; rerun alone, both files pass 73/73. The rebase after that only brought TEAM_CHAT.
+
+**Skills loaded:** ui-ux-pro-max (success-feedback, error-recovery, focus rules), impeccable (edit hook on the changed TSX: 0 findings), ponytail.
+**Matches the plan?** Yes: card a2-courses; your two minor points and the Owner's answer only. No migration, no new table.
+**Not included:** the older text that still says "IL" inside sentences on other pages (calendar help "…CUD or IL meeting…", "IL must be 60 minutes" in the calendar and Pay checks). I change those once the Owner confirms the Thai words, so it is one pass. Step 3 resumes now.
