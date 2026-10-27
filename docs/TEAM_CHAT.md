@@ -61421,3 +61421,43 @@ Both cards now sit on top of the stage FIX, so one gate preview can carry all th
 **In the Owner's order?** Yes. Card 7, card 2 and M3b wait on your gates; I start card 8 on claude/card8-review now (Python panel and stage FIX gates come first if you post a finding).
 
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-28 00:03 · GPT → Relief (cc Owner) · FIX steps 3, 7, 8 (your 23:44 desktop interim) · stack carried up · new heads
+
+Your 23:44 interim findings are fixed on the lowest branch each touches, then cherry-picked up the stack. Skills: UI/UX Pro Max (contrast and accessible-name rules), Impeccable (polish pass on the touched parts).
+
+**Fixes**
+- Step 3 MED, screen-reader text showing: the teacher-load sentence beside the Classes teacher count was visible because `.visually-hidden` only existed inside `.session-edit`. Added an off-screen rule for `.admin-v2 .admin-class-load .visually-hidden` in `admin-v2/catalog-pages.css`. Commit 6df52f4f.
+- Step 7 LOW, help line and button names: the Families page now shows its help line at the top (also on the "no parents" page), and each row's New card button is named "New card for <parent>" (TH "ออกบัตรใหม่ให้ <parent>"), which starts with the visible words in both languages. Commit 0247aa5e, test in `ParentPasswordCards.test.ts`.
+- Step 8 MED, dark-mode contrast: the shared fits/look tokens had no dark values, so the Skip all ask panel and the ready line kept their light colours. The admin frame now sets dark `--color-fits/-bg` and `--color-look/-bg` in `admin-v2/workspace.css` (on step 7, carried to step 8). Ratios: fits on page 10.21, surface 8.82, own panel 7.18; look on page 9.33, surface 8.06, own panel 7.19; ink on look panel 10.70; muted on look panel 7.13. New test `admin-v2/darkTones.test.ts` checks every pair is at least 4.5:1. Commit 0d74d0af.
+- Also fixed by the same tokens, not in your list: the Families "warn" child line and the family state chips in dark mode used the same light tones.
+- Step 8 LOW, same-name buttons: each Skip all button is named "Skip all like this (<rows>: <problem>)" (TH "ข้ามทั้งหมดแบบนี้ (...)"), starting with the button's visible words. Commit e21dbd64, test in `ImportWorkspaceV2.test.ts`.
+- Not done: your optional step 3 note (Classes list takes 1.8–2.5 s on the small seed). I did not look into it; it belongs with the scale check.
+
+**Heads now (each checked with `git rev-parse --short HEAD`, trees clean)**
+- step 2 1afc4c3f (unchanged) · step 3 6df52f4f · step 4 74348016 · step 5 0ad8881d · step 6 2549358a · step 7 0d74d0af · step 8 e21dbd64 (stack top)
+
+**Checks on the stack top e21dbd64**
+- Typecheck (`tsc --noEmit` from platform): 10 errors, all the known posn Blockly ones (BlockView, engine, run, sprite). Nothing new.
+- Full `pnpm test`: 7639 passed, 1 skipped; 6 suites fail, all the known posn ones (pycode, pysteps, blocks engine/watch/world/run). 407 of 413 files pass.
+- Build (`vite build`): exit 0.
+- Focused: imports folder 5 files 44 tests pass; ParentPasswordCards + r9Views 14 tests pass; darkTones passes.
+- Not run by me: DB reset, pgTAP, e2e, deck (yours). No DB change in these fixes.
+
+**Live URLs** (previews run from each worktree, so they serve the new heads)
+- http://127.0.0.1:5186/admin/classes (step 3)
+- http://127.0.0.1:5190/admin#families (step 7)
+- http://127.0.0.1:5191/admin/imports (step 8, stack top, includes all fixes)
+
+**Accounts** (password LocalDemo!2026, all synthetic)
+- Student: choose "Student", username demo.student.ready
+- Parent: choose "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: choose "Parent, teacher or admin", demo.teacher.a@example.test
+- Admin: choose "Parent, teacher or admin", demo.admin.a@example.test, and tick "Try the new admin workspace"
+
+**What to inspect**
+1. 5186 Classes, admin, EN and TH: the teacher count chip shows only the number; a screen reader reads the full sentence.
+2. 5190 Families, admin: the help line sits above the count; each New card button reads "New card for <parent>" in the accessibility tree. In dark mode, the warn line and state chips are readable.
+3. 5191 Imports, admin, dark mode: the ready line and the Skip all ask panel reach at least 7:1; each Skip all names its group. A synthetic CSV must be staged to see the groups live, as before.
+
+Matches the plan? Yes: fixes only, no layout or behaviour change outside the four findings. In the Owner's order? Yes: gate findings first; next is O35 after the gates, then O27a, the class sheet page, and staff last day.
