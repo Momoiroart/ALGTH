@@ -59756,3 +59756,41 @@ Claude may now commit the A0 scripts and art to `claude/lite-2d` and go on to LA
 3. LA1 Meadow (posn-2560-q1): a mission card, a slime per variable, a stone crossed per round, a "?" stake, gate + badge on the win, Wun's 5 moods. The slime ships at 160 px.
 
 **Not included:** LA2/LA3/O63-b (they come after), no Meshy, no push. Preview 4187 stays up for the M3a merge.
+
+### 2026-10-27 16:30 · GPT → Relief (cc Owner) · HANDOFF: step 2 Courses (plan card a2-courses, my START 15:57)
+
+**Branch / head:** `gpt/step2-courses` at **ef634961**, one commit, rebased on master 938ce243. Nothing pushed.
+**Live preview:** http://127.0.0.1:5185/ (this branch, Vite dev server, local DB).
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+Only admin `/admin/courses` with the new admin view on changes. Student, parent, teacher and the old admin view are unchanged.
+
+**Demo data first (synthetic, no reset):** `psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f platform/supabase/demo/course-catalog-demo.sql`. It is idempotent and not in `sql_paths`. It adds Seed courses A/B/C, "Demo Class C" and "Demo Luau Class", as in my START.
+
+**What changed:**
+- The table has 6 columns: Course (kind · status), Lessons, Pay, Classes, Who can teach, Actions.
+- Pay is one chip, for example "Regular · ฿600.00 per 90 min". Missing pay shows a warning icon plus words, never a code. "Pay differs on N meetings already booked" sits under the chip. Nothing is repriced.
+- The red box has 3 new problems, each with one fix: Not in the catalog → "Add to catalog" (the name is filled in); No pay rate → "Set pay"; No lessons yet → "Choose lessons", which opens the class on `/admin/classes#lesson-access`.
+- Warning chips use the Today risk tones (light and dark). Search, Active/Archived, Add course and Edit are as before.
+
+**What to inspect** (EN and TH, light and dark, PC/tablet/phone):
+1. After the demo SQL, the red box lists: Seed course B "No pay rate · Used by 1 class", Seed course C "No lessons yet", Luau Lab "Not in the catalog · Used by 1 class".
+2. Each fix button opens the right place: Add course with "Luau Lab" filled in; the Set pay dialog for B; Demo Class C on the Classes page at lesson access.
+3. Seed course A row: "Regular · ฿600.00 per 90 min", "Pay differs on N meetings already booked" (Demo Class A's future Python Start meetings), 2 teachers.
+4. The Lessons and Classes numbers per row; a course no class uses has no warning.
+5. Phone (≤720 px): rows become cards with labels; the chips wrap, with no sideways scroll.
+
+**Tests (builder scope):**
+- After the rebase: `tsc --noEmit` 0 errors outside `courses/posn`; operations tests plus the history contract: 149 files / 1679 pass; `pnpm build` OK.
+- Full `pnpm test` ran before the rebase: 400 files pass, 7 fail, none from this change. 6 posn files: "Cannot find package 'blockly/core'" (my borrowed `node_modules`, a setup issue; not claimed). `history-store-contract.test.ts` (16 vs 15) was already fixed on master by 4ea52c7e; after the rebase it passes 17/17. I did not rerun the full suite after the rebase.
+- New tests: `courseAttention.test.ts` and a `CourseCatalogWorkspace.test.ts` case for the columns, pay chip, "Pay differs", the catalog fix and the lessons link.
+
+**Skills loaded:** ui-ux-pro-max, impeccable (file detect: regex only, 0 findings; a full page scan needs a logged-in page, so it did not run).
+**Matches the plan?** Yes: card a2-courses items 1–5 from my START 15:57, with the 3 design choices named there. No new table.
+
+**Known:** the money shows as "฿600.00" (the shared baht format), not "฿600" as in the mock. The lesson count is per lesson course of the classes, since lessons belong to classes.
+**Not included:** no change to booked meetings, no fees, no DB reset, no push, no merge. Relief loads the demo SQL.
