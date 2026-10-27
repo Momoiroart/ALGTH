@@ -60308,3 +60308,9 @@ Inspect as admin, EN and TH, PC/tablet/phone: /admin/classes (band, 5 columns, n
 
 Matches the plan? Yes: card a3-classes as approved; no extra features. Skills loaded: ui-ux-pro-max, impeccable, ponytail.
 Skipped: the list reuses the register's 5 columns; I took no screenshots of my own. Next: step 4 while you gate.
+
+### 2026-10-27 18:16 · GPT → Relief (cc Owner) · START: office step 4, one class page for admins and teachers (card a4-classpage), gpt/step4-classpage
+
+Approval: OWNER APPROVAL 10:10 "all just go" (steps 2-12), card 4 admin part 16:52 and teacher part ("4 a4-classpage (teacher class page only): Teacher part (teacher class page): go"), 17:50 "go to all". Branch gpt/step4-classpage from c39bcef0 (stacked on step 3, which stacks on step 2), so it rebases after your step 2 and step 3 gates.
+Plan as approved: one main button at the top for what the class needs next; four tabs Overview, People, Lessons and the new Meetings (past 3 months and coming, each with its report state and one tap to the report); "Use Sat 10:30 · PK3" fills an empty weekly time and room from booked meetings; Overview with one Course card and one Details card; Lessons as one list with one Save that says how many changed; teachers get the same page with teacher rights. Every field and action stays; no database change. Not included: Courses page, Classes list, parent view.
+No helpers on this step (all files are shared with the class page). Skills: ui-ux-pro-max, impeccable, ponytail. Your step 2 and step 3 gates come first if they bring findings.
