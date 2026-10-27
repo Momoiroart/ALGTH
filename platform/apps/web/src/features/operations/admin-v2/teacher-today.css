@@ -28,3 +28,5 @@
 .admin-v2 .teacher-calendar-toolbar .calendar-view-options button { padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink); }
 .admin-v2 .teacher-calendar-toolbar .calendar-view-options button[aria-pressed=true] { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
 .admin-v2 .teacher-calendar-toolbar + div:not([hidden]) { padding: 8px 0 12px; }
+/* Card 13: the office's in-app ask lists its meetings inside the lead card. */
+.admin-v2 .teacher-today-asked { margin: 0; padding-inline-start: 18px; display: grid; gap: 2px; color: var(--color-muted); font-size: 14px; font-variant-numeric: tabular-nums; }

@@ -1,3 +1,4 @@
+import { reportableSessions } from '../reportModel';
 import type { Row } from '../useOps';
 
 /** Card 13: what the server gives (DATA_RULES 5a facts only) and the text the admin pastes into their own chat. */
@@ -18,6 +19,23 @@ export function reminderFacts(value: unknown): ReminderFacts {
   });
   return { total: v.total as number, lines };
 }
+
+/** Card 13 Remind in app: the teacher's own ask is exactly {asked_at, sessions}, or null when there is none. */
+export function askFacts(value: unknown): { asked_at: string; sessions: string[] } | null {
+  if (value === null) return null;
+  const v = value as { asked_at?: unknown; sessions?: unknown };
+  if (!v || typeof v !== 'object' || Object.keys(v).sort().join() !== 'asked_at,sessions' || typeof v.asked_at !== 'string'
+    || !Number.isFinite(Date.parse(v.asked_at)) || !Array.isArray(v.sessions) || !v.sessions.every(s => typeof s === 'string')) throw new Error('ask_failed');
+  return { asked_at: v.asked_at, sessions: v.sessions };
+}
+
+/** The asked meetings still on this page's to-write list, in the order asked, so a report written here leaves at once. */
+export const openAsked = (ask: { sessions: string[] } | null | undefined, toWrite: readonly Row[]) =>
+  (ask?.sessions ?? []).flatMap(id => toWrite.filter(s => s.id === id));
+
+/** Today's asked list with the Write reports (and server) rule: started, scheduled, no report beyond a plain draft. */
+export const askedOnToday = (ask: { sessions: string[] } | null | undefined, sessions: Row[], logs: Row[], me: string | undefined, now: number) =>
+  openAsked(ask, reportableSessions(sessions, logs, me, now).filter(s => !logs.some(l => l.session_id === s.id && l.author_id === me && !!l.review_reason)));
 
 export function reminderText(locale: 'en' | 'th', facts: ReminderFacts, address: string) {
   const when = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric',

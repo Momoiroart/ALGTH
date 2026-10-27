@@ -1,6 +1,6 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { AlertTriangle, CheckCircle2, ClipboardList, Plus, RotateCcw, X } from 'lucide-react';
+import { AlertTriangle, BellRing, CheckCircle2, ClipboardList, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -34,7 +34,8 @@ import { ReportFilterButtons } from './admin-v2/ReportFilterButtons';
 import { adminReportGroups, daysSince, inReportFilter, missingByTeacher, type ReportFilter } from './admin-v2/reportGroupsModel';
 import { MeetingTeacher } from './CalendarTab';
 import { CopyReminder } from './admin-v2/CopyReminder';
-import { reminderShown } from './admin-v2/reportReminderModel';
+import { openAsked, reminderShown } from './admin-v2/reportReminderModel';
+import { RemindInApp, useReportAsk } from './admin-v2/RemindInApp';
 import './admin-v2/catalog-pages.css';
 import './admin-v2/class-page.css';
 import './admin-v2/teacher-today.css';
@@ -96,6 +97,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const sessionOf = (id: string) => data.sessions.find((s) => s.id === id);
   const myLogs = data.teaching_logs.filter((l) => l.author_id === me).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const toLog = reportableSessions(data.sessions, myLogs, me);
+  const ask = useReportAsk(teacher && !admin);
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const myClasses = data.classes.filter(c => data.sessions.some(s => s.class_id === c.id && s.teacher_id === me));
@@ -213,6 +215,8 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const sentBack = myLogs.filter(l => !!l.review_reason && (shownStatus(l) === 'rejected' || shownStatus(l) === 'draft'));
   // Step 1 (Owner deck a1): sent back first, then meetings with no report, oldest first.
   const missing = toLog.filter(s => !sentBack.some(l => l.session_id === s.id)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // Card 13: the office's ask leads; its meetings are not listed twice.
+  const asked = openAsked(ask, missing), rest = missing.filter(s => !asked.includes(s));
   const statusCounts: Record<string, number> = {};
   for (const l of myLogs) statusCounts[shownStatus(l)] = (statusCounts[shownStatus(l)] ?? 0) + 1;
   const activeStatus = !admin && !statusCounts[status] ? '' : status;
@@ -253,10 +257,10 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
     {missingRows.length === 0 ? <p className="ops-muted">{lp.noneHere}</p> : <>
       <p className="ops-muted">{lp.notWrittenHint}</p>
       <ul className="school-today-issues admin-log-rows">{missingRows.map(({ teacherId, sessions }) => <li key={teacherId} className="school-today-issue" data-kind="write">
-        <strong><ClipboardList size={18} aria-hidden="true" /><span><MeetingTeacher profiles={data.profiles} teacherId={teacherId} paused={copy.frozen} /></span></strong>
+        <strong><ClipboardList size={18} aria-hidden="true" /><span id={`${reviewId}-who-${teacherId}`}><MeetingTeacher profiles={data.profiles} teacherId={teacherId} paused={copy.frozen} /></span></strong>
         <span>{lp.missingLine(sessions.length, shortDay(sessions[0].starts_at))}</span>
         <Link to={`/admin/classes?class=${encodeURIComponent(sessions[0].class_id)}`}>{lp.openClass}</Link>
-        {reminderShown(data.ops_settings) && <CopyReminder teacherId={teacherId} />}
+        {reminderShown(data.ops_settings) && <><CopyReminder teacherId={teacherId} /><RemindInApp teacherId={teacherId} describedBy={`${reviewId}-who-${teacherId}`} /></>}
       </li>)}</ul>
     </>}
     <h3 className="admin-log-group">{lp.sentBack(backShown.length)}</h3>
@@ -279,6 +283,11 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
       {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && (sentBack.length > 0 || missing.length > 0) && <div className="admin-v2 school-today">
         <section className="school-today-band" data-state="issues" aria-labelledby={`${reviewId}-back`}>
           <h2 id={`${reviewId}-back`}>{tt.listLine(missing.length, sentBack.length)}</h2>
+          {asked.length > 0 && <h3>{tt.officeAsked(asked.length)}</h3>}
+          {asked.length > 0 && <ul className="school-today-issues">{asked.map(s => <li key={s.id} className="school-today-issue" data-kind="asked">
+            <strong><BellRing size={18} aria-hidden="true" />{title(s)}</strong>
+            <button type="button" aria-label={`${tt.open}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.open}</button>
+          </li>)}</ul>}
           {sentBack.length > 0 && <h3>{tt.sentBack(sentBack.length)}</h3>}
           {sentBack.length > 0 && <ul className="school-today-issues">{sentBack.map(l => {
             const s = sessionOf(l.session_id);
@@ -288,8 +297,8 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
               {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
             </li>;
           })}</ul>}
-          {missing.length > 0 && <h3>{tt.toWriteKpi}</h3>}
-          {missing.length > 0 && <ul className="school-today-issues">{missing.map(s => <li key={s.id} className="school-today-issue" data-kind="write">
+          {rest.length > 0 && <h3>{tt.toWriteKpi}</h3>}
+          {rest.length > 0 && <ul className="school-today-issues">{rest.map(s => <li key={s.id} className="school-today-issue" data-kind="write">
             <strong><ClipboardList size={18} aria-hidden="true" />{title(s)}</strong>
             <button type="button" aria-label={`${tt.open}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.open}</button>
           </li>)}</ul>}

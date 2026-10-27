@@ -19,7 +19,7 @@ export const logPageEn = {
   teachers: 'Teacher', allTeachers: 'All teachers',
   ownReport: 'Write my own report',
   // Card 13: Copy reminder, pasted by the admin into their own chat; the app sends nothing.
-  copyReminder: 'Copy reminder', copyAgain: 'Copy again', close: 'Close', textIn: 'Text language', reminderLabel: 'Reminder text',
+  copyReminder: 'Copy reminder', copyAgain: 'Copy again', copyBusy: 'Making the reminder…', close: 'Close', textIn: 'Text language', reminderLabel: 'Reminder text',
   reminderHelp: 'Paste it into your own chat with this teacher. The app sends nothing.',
   reminderCopied: 'Copied. Paste it into your chat with this teacher.',
   reminderSelect: 'Copying did not work. The text is selected: press Ctrl+C (Cmd+C on Mac), or hold it and choose Copy.',
@@ -27,6 +27,13 @@ export const logPageEn = {
   reminderOff: 'Copy reminder is turned off. Ask the school owner to turn it on.',
   reminderDenied: 'Only admins can copy a reminder.',
   reminderFailed: 'The reminder could not be made. Try again.',
+  // Card 13: Remind in app; the teacher sees the asked reports when they open the app.
+  remindInApp: 'Remind in app', remindBusy: 'Sending the reminder…',
+  remindDone: (n: number) => `Asked in the app: ${n === 1 ? '1 report' : `${n} reports`}. The teacher sees the list when they open the app.`,
+  remindNone: 'Nothing is missing now, so there is nothing to ask.',
+  remindOff: 'Remind in app is turned off. Ask the school owner to turn it on.',
+  remindDenied: 'Only admins can remind a teacher in the app.',
+  remindFailed: 'The reminder could not be sent. Try again.',
 };
 export const logPageTh: typeof logPageEn = {
   line: (waiting, ready) => waiting ? `${waiting} รายงานรอตรวจ · พร้อมอนุมัติ ${ready}` : 'ไม่มีรายงานรอตรวจ',
@@ -46,7 +53,7 @@ export const logPageTh: typeof logPageEn = {
   dates: 'ช่วงวันที่', allDates: 'ทุกวันที่', earlier: 'ช่วงก่อนหน้า', later: 'ช่วงถัดไป',
   teachers: 'ครู', allTeachers: 'ครูทุกคน',
   ownReport: 'เขียนรายงานของฉัน',
-  copyReminder: 'คัดลอกข้อความเตือน', copyAgain: 'คัดลอกอีกครั้ง', close: 'ปิด', textIn: 'ภาษาของข้อความ', reminderLabel: 'ข้อความเตือน',
+  copyReminder: 'คัดลอกข้อความเตือน', copyAgain: 'คัดลอกอีกครั้ง', copyBusy: 'กำลังสร้างข้อความเตือน…', close: 'ปิด', textIn: 'ภาษาของข้อความ', reminderLabel: 'ข้อความเตือน',
   reminderHelp: 'วางข้อความนี้ในแชตของคุณกับครูท่านนี้ แอปจะไม่ส่งให้เอง',
   reminderCopied: 'คัดลอกแล้ว วางในแชตกับครูท่านนี้ได้เลย',
   reminderSelect: 'คัดลอกไม่สำเร็จ ข้อความถูกเลือกไว้แล้ว กด Ctrl+C (Cmd+C บน Mac) หรือกดค้างแล้วเลือกคัดลอก',
@@ -54,6 +61,12 @@ export const logPageTh: typeof logPageEn = {
   reminderOff: 'ตอนนี้ปิดการคัดลอกข้อความเตือนไว้ ติดต่อเจ้าของโรงเรียนเพื่อเปิดใช้',
   reminderDenied: 'เฉพาะแอดมินเท่านั้นที่คัดลอกข้อความเตือนได้',
   reminderFailed: 'สร้างข้อความเตือนไม่สำเร็จ ลองอีกครั้ง',
+  remindInApp: 'เตือนในแอป', remindBusy: 'กำลังส่งคำเตือน…',
+  remindDone: (n) => `เตือนในแอปแล้ว: รายงาน ${n} รายการ ครูจะเห็นรายการนี้เมื่อเปิดแอป`,
+  remindNone: 'ตอนนี้ไม่มีรายงานค้าง จึงไม่มีอะไรต้องเตือน',
+  remindOff: 'ตอนนี้ปิดการเตือนในแอปไว้ ติดต่อเจ้าของโรงเรียนเพื่อเปิดใช้',
+  remindDenied: 'เฉพาะแอดมินเท่านั้นที่เตือนครูในแอปได้',
+  remindFailed: 'ส่งการเตือนไม่สำเร็จ ลองอีกครั้ง',
 };
 
 export const auditPageEn = {

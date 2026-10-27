@@ -32,9 +32,10 @@ export function CopyReminder({ teacherId }: { teacherId: string }) {
   };
   const close = () => { setFacts(null); setMessage(''); setError(false); trigger.current?.focus(); };
   return <div className="report-reminder">
-    <button ref={trigger} type="button" aria-disabled={busy} aria-expanded={!!facts} aria-controls={facts ? `${id}-panel` : undefined}
+    {/* Busy shows in the label, never as a fade (the house rule in LoadFailed.test). */}
+    <button ref={trigger} type="button" aria-disabled={busy} aria-busy={busy || undefined} aria-expanded={!!facts} aria-controls={facts ? `${id}-panel` : undefined}
       onClick={() => void copy()}>
-      <Copy size={16} aria-hidden="true" />{facts ? lp.copyAgain : lp.copyReminder}</button>
+      <Copy size={16} aria-hidden="true" />{busy ? lp.copyBusy : facts ? lp.copyAgain : lp.copyReminder}</button>
     {message && <p role={error ? 'alert' : 'status'} className={error ? 'ops-flag' : undefined}>{message}</p>}
     {facts && <div id={`${id}-panel`} className="report-reminder-panel" onKeyDown={(e) => { if (e.key === 'Escape') close(); }}>
       <p className="ops-muted">{lp.reminderHelp}</p>

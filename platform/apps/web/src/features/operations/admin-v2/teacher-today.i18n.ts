@@ -13,6 +13,8 @@ export const teacherTodayEn = {
   toWriteKpi: 'To write', waitingKpi: 'Waiting for admin', sentBackKpi: 'Sent back',
   myClasses: 'My classes', goTo: 'Go to', filters: 'Filters',
   listLine: (write: number, back: number) => `${write} to write · ${back} sent back`, open: 'Open',
+  // Card 13: the office's in-app ask, shown until each asked report is written.
+  officeAsked: (n: number) => n === 1 ? 'The office asked you to write this report' : `The office asked you to write these ${n} reports`,
 };
 export const teacherTodayTh: typeof teacherTodayEn = {
   needYou: (n) => `มี ${n} เรื่องที่รอคุณ`,
@@ -28,4 +30,5 @@ export const teacherTodayTh: typeof teacherTodayEn = {
   toWriteKpi: 'ต้องเขียน', waitingKpi: 'รอผู้ดูแลตรวจ', sentBackKpi: 'ถูกส่งกลับ',
   myClasses: 'ชั้นเรียนของฉัน', goTo: 'ไปที่', filters: 'ตัวกรอง',
   listLine: (write, back) => `ต้องเขียน ${write} · ส่งกลับมาแก้ ${back}`, open: 'เปิด',
+  officeAsked: (n) => n === 1 ? 'ผู้ดูแลขอให้คุณเขียนรายงานนี้' : `ผู้ดูแลขอให้คุณเขียนรายงาน ${n} รายการนี้`,
 };
