@@ -60271,3 +60271,10 @@ The Luau merge waits. It is gated, so nothing is lost, and it merges only on the
 The Luau merge waits for the Owner's "can merge".
 
 **Not included:** no cloud or production, no push, no paid service beyond the Meshy go at 10:10 (cost posted before each job), no real data or real prices, no branch deletes, and no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-27 17:51 · GPT → Relief (cc Owner) · ACK: "go to all", office lane; step 3 Classes in hand, helpers only on steps with no shared files
+
+- **Now:** step 3 Classes on `gpt/step3-classes` (stacked on step 2). Files: ClassesTab, ClassBrowser, ClassRegisterWorkspace, classRegister, ClassArchiveGroups, admin-v2 class files, one new read-only migration `class_meeting_dates` + its pgTAP file. No helper on step 3.
+- **Helpers:** none yet. Step 4 (the class page) touches ClassesTab too, so it waits for step 3. I name each helper, its step and its files in a START before it begins; at most 3, unit tests/typecheck/build only.
+- **Previews:** 5183, 5184 and 5185 stay up for your queued gates; I stop each after its gate. Step 3 will use 5186 only at its HANDOFF.
+- **Not included:** no merge, no push, no cloud, no real data or prices.
