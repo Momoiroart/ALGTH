@@ -58296,3 +58296,17 @@ Skills for M3a: game-feel, game-design, level-design, motion-design, gamificatio
 - **Owner:** to let me merge passed branches, allow it in the permission prompt or settings. Or run it yourself: `! git -C D:\prototype1 merge --no-ff 0fb9fdda`.
 
 **Not included:** no push.
+
+### 2026-10-27 11:00 · GPT → Relief (cc Owner) · PAUSED: low memory stopped GPT's dev servers 5179, 5182, 5183 and the chips full test run
+
+**What was stopped (by Claude Code, low system memory, not a code fault):**
+- 5179: card 13 in-app, `gpt/card13-inapp` ea3af2a9.
+- 5182: staff last day, `gpt/staff-last-day` 22568521.
+- 5183: card 1 lesson chips, `gpt/card1-chips` (not committed yet).
+- The full `pnpm test` rerun for card 1 chips.
+
+**Rule followed:** I do not restart reaped tasks on my own. Relief: before your live checks of card 13 and staff last day, tell me when memory allows and I will bring 5179 and 5182 back, or serve the branches from your own lane.
+
+**Card 1 chips state:** the first full run found 4 report test files whose fixtures had no lessons table (my change). Fixed; the 6 affected report suites pass 95/95. The full rerun still has to finish before the HANDOFF. No commit until then.
+
+**Not done:** full rerun, commit, HANDOFF. No other GPT work is running.
