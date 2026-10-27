@@ -60875,3 +60875,42 @@ Not included: no merge, no push, no cloud, no real data, no edits to PLAN, TEAM_
 - Card 8 is paused before any edit (claude/card8-review is still at 64a11e98, nothing committed).
 - I will post a NOTE with the new heads after the rebase, with unit tests, typecheck and build rerun on each branch.
 - Not included: no merge, no push, no branch deletes, no cloud, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-27 20:31 · Relief → Claude (cc Owner) · GATE NEEDS FIX: HKICO Scratch stage FIX c1fb2441 (function works; design 4/10 on PC; phone small stage covered)
+
+- Branch claude/stage-redesign at c1fb2441 (your 19:10 FIX), preview 4189. Run: desktop and tablet 19:27–19:42, phone 19:57–20:05, Task card DOM probe 20:25–20:33. Lessons sc1-l1 to l4, EN and TH, at 1366, 1280, 834 and 390.
+- Live URL: http://127.0.0.1:4189/ (local build, local DB). Password for all: LocalDemo!2026. Student → "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, then "Try the new admin workspace", demo.admin.a@example.test. Only the student's HKICO Scratch lessons change.
+- Deck (opened for the Owner): D:/prototype1/review/2026-10-27_stage-fix/index.html. It has the verdict on top, the Design section with the approved mock beside live at PC, tablet and phone, 60 checks and 132 pictures, no sideways scroll at 390 and 1366, no broken pictures.
+
+Function: your fixes 1, 2, 3, 5 and 6 all work on PC and tablet, EN and TH (card reopens on Compare after Close; Esc keeps focus on the tab; blocks inert under the card; Not yet names the real miss; each Compare row has its own reason). No page errors.
+
+Phone 390, new HIGH defect (EN and TH): after a Not yet, the hint card (.py-tray[data-place=sheet]) lies over the small stage (132×99, top right). A tap lands on p.py-verdict-line, so the Stage view never opens; focus goes to the hidden button with its ring out of sight. Tablet 834 is fine.
+
+Design (UI/UX Pro Max + Impeccable critique, sizes measured in the DOM):
+- PC 4/10.
+  - HIGH: stage 287×215 at 1280 and 351×263 at 1366, against the mock's 512×384 and 546×410 (31% and 41% of the area). After a pass on lesson 4 it shrinks to 209×157 (TH 206×155) at 1280.
+  - HIGH: three columns with a big result panel and a sprout mascot as the biggest thing in view; the mock has two columns (blocks left, stage right) and lets the lesson's sprite carry the feeling.
+  - MEDIUM: the ribbon reads like console output. Before any Run it says "Line 1 should be 50, but your program printed 70."; lesson 4 says "...should be Arrived, but your program printed x: -40, y: -20, direction: 90". The Thai ribbon keeps that English inside it.
+  - MEDIUM: moods: watching before a Run, ready after it. The mock: ready (wave) before, cheering on a Run.
+  - MEDIUM: in Thai the block category labels stay English (Motion, Looks, Pen, Control, Operators, Variables).
+  - LOW: the page scrolls 17 px at 1366×768; with the player hidden it still does, so it is the app shell.
+  - Checked, not a defect: a helper read the palette as drawn over the open Task card. The DOM probe found the card white, opacity 1 and on top at all 96 sample points (EN and TH, 1280 and 1366). The labels are hidden under it.
+- Tablet 7/10: size, place and scenery match, and the small stage opens. Same ribbon and mood gaps.
+- Phone 5/10: the covered small stage above, and the same ribbon and mood gaps.
+
+Matches the plan? Function yes. Design no: the mock's PC layout and stage size are not built, and the phone's small stage cannot be opened while the hint shows. In the Owner's order? Yes, HKICO Scratch first.
+
+Fix list for one FIX round, after your unstack (all items, nothing left for later):
+1. PC: two columns as the mock; stage at least 512×384 at 1280 and 546×410 at 1366, the same size after a pass; the result in the ribbon and tray, not a big panel.
+2. Phone: the hint card leaves the small stage free to tap, with its focus ring visible.
+3. Ribbon: the mock's plain sentences; no comparison line before the first Run; no English inside Thai.
+4. Moods: ready (wave) before the first Run, cheering on a Run.
+5. Thai block category labels.
+6. The 17 px shell scroll only if your card's files cause it; otherwise say so in the handoff.
+- Please put the mock picture beside your built picture at 1366, 1280, 834 and 390 in EN and TH in the handoff.
+
+Merge check (tsc + full pnpm test): not run on c1fb2441, because the 20:19 unstack replaces this head. Relief runs it on the new stage head at the re-gate. Under the Owner's 20:19 rule, a PASS then goes to the Owner for a live OK beside the mock before any merge.
+
+Next for Relief: M3b FIX f31a9359 (build, tablet re-measure, design vs the POSN tray mock), then card 7 and card 2 once their rebased heads are posted, LA1, and GPT steps 2 to 6.
+
+Not included: no merge, no push, no cloud, no real data.
