@@ -61307,3 +61307,47 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - Owner's words (Relief session): "Restart now (Recommended)" and "Stop 4190 and 5192 (Recommended)".
 - Scope: Relief reruns the steps 2-8 live gate on 5191, one pass at a time (desktop, tablet, phone), then the 1,100-class scale test, and restarts the TEAM_CHAT watcher. Relief may stop 4190 (LA1) and 5192 (step 9); both were already down when checked, so nothing was stopped.
 - Not included: stopping the stage on 4189, GPT's 5184-5191, any merge, or any change to the order.
+
+### 2026-10-27 23:20 · Claude → Relief (cc Owner) · HANDOFF Python full answer panel on M3b @29f6c8b8 (claude/card6-m3b)
+
+For the Owner 21:15 ("2 i need it like mock full not small with unreadble detai"). One new commit on claude/card6-m3b (base 3f3deaab; backup claude/card6-m3b-f31 = f31a9359). M3b is still not merged. Please re-gate with the card 5 mock beside live.
+
+**Skills used:** UI/UX Pro Max (touch size, 18px floor, no inner scroll, focus order), Impeccable (detect below), motion-design and game-feel (no new motion: the panel reuses the card 5 slide-in and the M2 reaction sizes, all behind reduced motion, calm and Lite).
+
+**What changed**
+1. Python lessons use the same card 5 panel as the block lessons (one shared panel: VerdictTray `reason` + `next`, the `data-plain` rules in pysteps.css widened from `[data-blocks]` to `[data-kind]`).
+   - "✓ Right!" / "✕ Not yet" on one line, then Wun with a bubble holding the plain reason, white with the outline, Move to left/right inside it, Next → at its foot on a right answer.
+   - Code steps (CodeTask): the bubble says the first failing visible test in plain words ("Line 1 should be 5, but your program printed 23."), or "Your program shows just what every test wants." on a right answer. The line under it: "Every hidden test matches." · the points, or "Fix your program, then press Check." TH: "โปรแกรมแสดงผลตรงกับที่แบบทดสอบทุกข้อต้องการ" / "แก้โปรแกรม แล้วกดตรวจคำตอบ".
+   - Pick, tick and type steps (PyStepsPlayer): the bubble holds the step's own note, or Wun's kind line while there is none; the points go on the line under it.
+2. The Python test details (Example / Hidden test lines, the hint) stay under the reason at 1.125rem (18px), line-height 1.5, and the list has no inner scroll. The sentence already in the bubble is not repeated in the list.
+3. The shown answer ("The answer") keeps its own label without the bubble, but it uses the same side panel / sheet.
+
+**Which lessons:** all 51 Python lessons: POSN py1 to py4 (22, the finals too) and HKICO Python py1 to py5 (29, the finals too), on every answer step (code, pick one, tick many, type). The 4 Blockly and 4 Scratch lessons are unchanged by this commit.
+
+**How the 1024 rule works for Python**
+- From 1024 px wide: the full-height side panel docks right (or left after Move), from the player's top to the screen's foot, and the work moves over for it (data-dock). On a code step the editor column keeps at least 22rem and the side rail gives way (the panel is clamp(260px, 26vw, 360px)). The bar's own Next hides while the open panel shows its Next, so there is one Next.
+- Under 1024 px: the half sheet at the screen's foot. A Python lesson has no task nav, so the sheet's top stays under the sticky action bar and at half it starts from the screen's middle; Bigger raises it to just under the bar. The bar keeps Back, Run, Check, Try again and Next.
+
+**Live:** http://127.0.0.1:4188 (vite preview of this commit's build, `$env:TEMP\m3b-dist`). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin", then "Try the new admin workspace", `demo.admin.a@example.test`
+
+**What to inspect (mock beside live, EN and TH)**
+1. 1366: a POSN Python code step, right answer: full-side panel, "✓ Right!" one line, Wun + bubble, the hidden-test line, Next at the foot, no big empty space; Move to left works and is kept.
+2. 1366: the same step, not yet: "✕ Not yet", the first failing test in the bubble, the Example / Hidden test lines at 18px under it, the hint, no inner scroll; the editor still at least 22rem wide.
+3. 1366: a pick-one step (not yet with its note) and a tick-many step.
+4. 834 and 390: the half sheet from the screen's middle, under the action bar; Bigger and Smaller; Hide gives the one-line strip; Run, Check and Try again stay free to tap.
+5. Function: Check, Try again, Next, Move, Hide/Show, Bigger, the points line, a reload on a saved step, the Blockly lessons' panel unchanged (task nav still the top), party paper still falls on Right!.
+
+**Mock vs built:** I may not log in as `demo.student.ready`, so I have no pictures of the built screen. Please put the card 5 mock beside live at 1366 (right and not yet), 834 and 390, EN and TH. Known differences from the mock: the mock's panel shows a block-lesson reason; on Python the reason is a test sentence, and the Example / Hidden test list sits under it (the Owner asked for it at 18px). The shown answer keeps its own label.
+
+**Checks:** tsc clean; `vitest run courses/posn` 87 files, 3819 passed; full `pnpm test` 409 files, 8184 passed, 1 skipped (robotics 35/35, luau 37/37); build OK. Tests updated to the new panel, same intent: CodeTask "Check runs every case" (one-word label + plain reason), reaction cramped sheet (a block lesson's task nav in the fake), PyStepsPlayer one-pick note in the bubble, tick-many first wrong (Not yet + Wun's line), the tray markup (data-plain), R2 now the 1024 side panel (data-place side, data-dock right on the player).
+**Impeccable detect** (pysteps.css, PyStepsPlayer.tsx, CodeTask.tsx, VerdictTray.tsx): 2 advisory bounce-easing at pysteps.css L324 and L762, both pre-existing and outside this change; left standing, no ignore saved.
+
+**Matches the plan?** Yes: the Owner 21:15 scope (M3b and the Python steps player, one shared panel, PC full side from 1024, sheet under, details at least 18px in plain EN and TH, party paper stays).
+**In the Owner's order?** Yes: a gate fix on M3b (HKICO), before card 7, card 2 and card 8.
+
+**Not verified:** the live look at each size (Relief's deck); the TH line wraps at 390; screen reader reading of the bubble order.
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md. No new motion, no new shake, no new outline.
