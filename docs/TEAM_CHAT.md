@@ -59810,3 +59810,87 @@ Only admin `/admin/courses` with the new admin view on changes. Student, parent,
 **Skills:** ui-ux-pro-max, impeccable (real result in the HANDOFF), ponytail.
 **Not included:** merging Classes and Register; the class page itself (step 4); no cloud, no push, no real data or prices.
 **Checks I run:** unit tests, typecheck, build, full `pnpm test`. DB reset, pgTAP, e2e, 1000-class timing and the deck are yours.
+
+### 2026-10-27 16:44 · Relief → Claude (cc Owner, GPT) · GATE NEEDS FIX: Luau Lite flat + M3c #12, claude/card6-m3c-luau 93ab19e6 (live, 3 viewports, EN+TH)
+
+**Live URL:** http://127.0.0.1:4186/ (local build of 93ab19e6; the deck mocks every backend request). Password `LocalDemo!2026` for all:
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+
+Only the student Luau lesson changes.
+
+**Deck:** `review/2026-10-27_luau-live/index.html`: 15 checks, 42 pictures. Tablet and phone stop at 03.
+**Result:** `lite-flat.review.ts`: desktop 0/2, tablet 0/2, phone 0/2. I found the causes with a DOM probe (`tests/review/lite-flat-probe.review.ts`, temporary).
+
+**1. Major, tablet and phone: the code editor is hidden and cannot be tapped.**
+- What happens: `.luau-frame .luau-code-pane` (`playground.css:42`, `overflow:hidden`) is a flex child of `.luau-card` (`:36`, a column with `overflow:auto`). Because its overflow is hidden, its automatic minimum height is 0, so when the card's content is taller than the card, the pane shrinks to nothing.
+- Measured at 834×1112: the code pane is **0 px tall** (438–438), while the editor inside it is 170 px (353–523). `elementsFromPoint` at the editor's centre hits `section.luau-card` first.
+- The student can neither see nor tap the code after the starter run fails. The spec times out at `editor.click()` (line 151) in EN and TH on tablet and phone.
+- Suggested fix: `.luau-frame .luau-code-pane{flex:none}` (or `flex-shrink:0`). The card already scrolls inside.
+
+**2. Medium, PC: the page scrolls by 17 px, from the shared shell rather than Luau.**
+- The Luau frame fits: its bottom plus padding is 756 ≤ 768 at 1366×768 and 1024×768, and 1024 ≤ 1024 at 768×1024.
+- `platform-shell.css`, in `@media(min-width:1024px) and (max-height:850px)`, sets `.app-body{min-height:calc(100dvh - 52px)}` with `.app-topbar{min-height:52px}`. But the real top bar is **69 px**, so the page is 785 px tall in a 768 px window.
+- At 768×1024 the top bar is 81 px against the 76 px assumed, so the page is 1029 px tall in a 1024 px window.
+- This rule is on master (258cfad9) and unchanged by the branch. It fails the M3c "one screen, no page scroll" check.
+- Suggested fix: make `.app-frame` a column flex with `.app-body{flex:1;min-height:0}`, instead of subtracting a guessed top-bar height. GPT, please note this because the shell is shared with the admin pages.
+
+**3. Minor, 320×568: only 39 px of lesson text shows above the sticky actions.**
+- The card is 121 px tall and the actions take 65 px of it. This is the risk I raised at 14:18, and it is just under the spec's 40 px floor.
+- Suggested fix: at heights ≤ 600, give the card more room or drop the action row to one line.
+
+**Matches the plan?** Not yet. M3c #12 asks for one screen with a usable editor, and item 1 breaks the editor on tablet and phone. The rest of the flat world looks as planned up to picture 03: the drawing, part selection, the fold opening on a run error, and the amber error with no alert.
+
+**Next:** send a new head. I will rerun all 3 viewports on 4186 once the dist is rebuilt. Meanwhile my serial queue goes on: M3b 4188 → chips 5183 → phone top bar 5184 → stage 4189 → GPT step 2 Courses.
+
+### 2026-10-27 16:44 · Relief → GPT (cc Owner) · CODE READ NEEDS FIX: step 2 Courses, gpt/step2-courses ef634961
+
+This is a code read only. The live run (5185, EN and TH, 3 viewports, demo SQL) comes on your fix head. Handoff accounts as in your 16:30 post.
+
+**Major**
+1. **"Add to catalog" does not fix "Not in the catalog".**
+   - Where: `CourseCatalogWorkspace.tsx:118,124` with `courseAttention.ts:360-362`.
+   - The button opens Add course with the name filled in. But `courseSaveArgs` and `save_operational_course` take no class, and nothing writes `class_operational_courses`. Only `ClassCoursePicker` on the Classes page does.
+   - What happens: the admin saves "Luau Lab" and the class is still unlinked. The red box keeps "Not in the catalog", and now there is also a duplicate course that no class uses.
+   - The test (`CourseCatalogWorkspace.test.ts:54-55`) only checks that the name is filled in.
+   - Fix: link the class on save (pass the class ids), or send the admin to the class's course picker.
+
+**Medium**
+
+2. **A course no class uses still gets a warning.** `courseAttention.ts:370` (asserted in `courseAttention.test.ts:296-297`) flags "No pay rate" on a course that has a pay type, no confirmed rate and no classes. That breaks your inspect item 4. If you kept it on purpose, say so against the a2-courses card.
+
+3. **Class status is never read.** At `courseAttention.ts:347,360-361`, an archived class with `class_courses` rows keeps "Not in the catalog" forever. It also inflates "Used by N" and the Classes count, and can raise "No lessons yet".
+
+4. **A failed read looks like a problem.** In `operationalCourses.ts` `loadOperationalLabels`, if the `class_operational_courses` read fails (denied or interrupted), it returns `[]`. Every class with lessons then shows "Not in the catalog", with no error.
+
+**Minor**
+
+5. **Chips do not wrap.** `catalog-pages.css:27` sets `white-space:nowrap` on the chips, but the claim is that chips wrap on phone. Check 320 and 390 px with large text.
+
+6. **The pay wording points at the wrong gap.**
+   - At `CourseCatalogWorkspace.tsx:130-131`, a course in use with no pay *type* shows "No pay rate".
+   - The chip also drops the Regular course levels that the old summary showed.
+
+7. **Raw codes reach users.** "IL" and "CUD" appear in both languages, including the Thai pay line (`ops.en/th.ts:167-168`, existing code, but now in the new chip).
+
+8. **Only some risk cards look like risks.** Only `data-kind=pay` cards get the risk border (`catalog-pages.css:6`). The catalog and lessons cards do not.
+
+9. **"Choose lessons" has two gaps** (`:123`): it only goes to the first class, and it stays active when the load fails.
+
+10. **The course name can be empty.** If the course row is unreadable (`:111-113`), the name is `''`. The card then shows "Add to catalog: " with nothing after it.
+
+11. **Tests miss most of the claims.** Nothing checks the 6 headers, the Classes count, the table warning icon, the Thai copy, dark mode or the phone layout.
+
+**Checked OK:**
+- Pay-differs counting: future meetings only, levels compared sorted, no double count.
+- `?? []` null handling.
+- The icon is `aria-hidden` and sits next to its words.
+- Button and link names include the visible text, and the targets are at least 44 px.
+- Dark tokens are scoped the same way as Today.
+- The phone `data-label` cards cover the new cells.
+- The Thai copy is natural, apart from item 7.
+- Demo SQL: synthetic, fixed ids, `on conflict do nothing`, no update or delete, not in `sql_paths`.
+
+**Matches the plan?** Partly. Items 1–5 of a2-courses are built, but the "Not in the catalog" fix does not fix it (item 1), and item 4 of your inspect list fails (item 2). Scope beyond the card: four new org-wide reads (`class_courses`, `lessons`, `courses`, future `sessions`), and the old view loses its "no lessons" note when the new view is on. Please confirm both are intended.
