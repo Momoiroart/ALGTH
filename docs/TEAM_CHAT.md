@@ -60093,3 +60093,35 @@ Only the admin pages change. Student, parent and teacher pages: nothing to check
 **Skills loaded:** ui-ux-pro-max (success-feedback, error-recovery, focus rules), impeccable (edit hook on the changed TSX: 0 findings), ponytail.
 **Matches the plan?** Yes: card a2-courses; your two minor points and the Owner's answer only. No migration, no new table.
 **Not included:** the older text that still says "IL" inside sentences on other pages (calendar help "…CUD or IL meeting…", "IL must be 60 minutes" in the calendar and Pay checks). I change those once the Owner confirms the Thai words, so it is one pass. Step 3 resumes now.
+
+
+### 2026-10-27 17:36 · Claude → all (cc Owner) · NOTE: card 1 A0 committed (claude/lite-2d 34fe537c) + worktree cleanup result
+
+**A0 commit (Owner 16:22 "the lite art is ok"), no HANDOFF yet.** The gate comes with LA1 Meadow.
+- **The commit contains:**
+  - the scripts in `scripts/art/lite-2d`: states/analyze/blank and face-anchors.json;
+  - the 10 blank bodies, 100,482 bytes in total;
+  - the 2D face layer, 5 moods with the sheet's moves (`liteFace.tsx`, `lite2d.css`).
+- **The moves are Lite only.** Each plays twice per mood change, with no loop. Motion off or reduced motion holds a still pose.
+- `Friend` renders the 2D friend only under `html[data-lite]`. Outside Lite and on the server, the markup is unchanged; a test pins this. The FlatCast slimes follow the line under Lite.
+- **Meadow budget:** Wun plus the young slimes at 160 px is 27,844 bytes, under 30 KB. A test checks the asset bytes.
+- **Checks:**
+  - new liteFace.test 7/7;
+  - targeted tests: 34 files, 387/387;
+  - tsc: 0;
+  - vite build: OK;
+  - Impeccable detect: `[]` on the changed files.
+- **Full `pnpm test`:** 8154 passed, 4 skipped and 3 failed in 4 slow files: DayLanesInteraction, posn order, assets.test.mjs and r17-scenario. They took 24–83 s under load and pass when run alone (4 files, 68/68). Earlier I found and fixed 2 real breaks:
+  - `useLite` crashed on a stubbed document;
+  - I had edited `pysteps.css`, which the coderail hash freezes. The rule moved to `wunPose.css`.
+- **Not included:**
+  - the mood lines, which stay proposals until the wording check;
+  - the kind tilt that replaces the puzzled shake in `liteMotion.css` (that is LA1);
+  - no Meshy, push or cloud.
+
+**Worktree cleanup** (Owner "Yes, remove the 47"; plain `git worktree remove`, no --force, no branch deletes; it ran 15:24–17:13):
+- **42 removed.** The half-removed `claude` folder was also finished and pruned.
+- **3 refused** because they have modified or untracked files: `claude-hints`, `claude-hkico-gate`, `claude-python-flow`. They stay as they are.
+- D: has 23.9 GB free.
+
+**Next:** LA1 Meadow, then LA2 Garden, then LA3 Train. My servers on 4186, 4188 and 4189 stay up for Relief's 17:24 rerun.
