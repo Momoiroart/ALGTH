@@ -119,8 +119,16 @@ describe('M3c #12: not yet is kind, and the frame is one screen', () => {
     expect(css).toContain('.luau-frame{display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;height:calc(100dvh - 165px);min-height:360px}');
     expect(css).toContain('@media(max-width:639px){.luau-frame{height:calc(100dvh - 140px)}}');
     expect(css).toContain('.luau-frame-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px;min-height:0}');
-    expect(css).toContain('grid-template-rows:minmax(0,4fr) minmax(0,5fr)');
+    // Relief 11:41: on a phone the scene's row has a floor (its panel never shrinks), capped so the card keeps room.
+    expect(css).toContain('grid-template-rows:minmax(0,4fr) minmax(min(calc(160px + 12rem),62%),5fr)}.luau-scene-panel{flex-shrink:0}');
     expect(css).toMatch(/\.luau-card\{[^}]*min-height:0;overflow:auto/);
+    // The sticky action row: the card's scroll padding follows its measured height, and on a phone it stays one line.
+    expect(css).toContain('scroll-padding-bottom:calc(var(--luau-actions-h,64px) + 16px)');
+    expect(source).toContain("card.current?.style.setProperty('--luau-actions-h',`${row.offsetHeight}px`)");
+    expect(css).toContain('.luau-actions .luau-short{display:none}');
+    expect(css).toContain('@media(max-width:639px){.luau-actions{gap:6px;padding-inline:12px}.luau-actions button{padding-inline:10px;font-size:14px;white-space:nowrap}');
+    // The hints open before the sticky row in the markup (so in the reading and tab order too).
+    expect(frame.indexOf('className="luau-hints"')).toBeLessThan(frame.indexOf('className="luau-actions"'));
     // The scene follows the card in the markup, so the 5fr track is the scene's.
     expect(frame.indexOf('className="luau-card"')).toBeLessThan(frame.indexOf('className="luau-world-pane luau-scene"'));
   });

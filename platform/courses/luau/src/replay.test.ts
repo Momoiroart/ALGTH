@@ -178,8 +178,7 @@ describe('the wiring (by source: the replay plays in a browser; Relief’s deck 
   it('the caption is not read out step by step; Skip is a labelled button; one polite status says start and end', () => {
     expect(playground).toContain('<div className="luau-replay"><div><p key={replay.step} aria-live="off">{stepCaption(locale,replay,replayChange)}{replayChange.line?<span className="luau-replay-line"> · {lineNote(locale,replayChange.line)}</span>:null}</p><button ref={skipButton} type="button" aria-label={t.skipLabel} onClick={()=>finishReplay(replay.total)}>{t.skip}</button></div></div>');
     expect(playground).toContain('<p className="luau-replay-status" role="status">{replayStatus}</p>');
-    // Skip with the focus hands it to the inspector's chosen part before the button goes (the fold's button when folded).
-    expect(playground).toContain('if(skipButton.current&&skipButton.current===document.activeElement)(explorer.current?.querySelector<HTMLButtonElement>(\'button[aria-pressed="true"]:not([hidden] *)\')??explorer.current?.querySelector<HTMLButtonElement>(\'.luau-scene-toggle\'))?.focus();');
+    // Where Skip hands the focus is tested by behaviour in frame-run.test.ts (Relief 11:41).
     expect(playground.match(/aria-live=/g)).toHaveLength(1);
   });
   it('the caption lies over the world in a box of no height (no layout shift); its fade only without reduced motion', () => {

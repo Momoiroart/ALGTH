@@ -33,7 +33,7 @@
 .luau-map-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--color-primary-soft,#ede5fc);color:var(--color-primary,#5830a8);font-size:13px}
 .luau-frame-body{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:12px;min-height:0}
 .luau-card,.luau-scene{min-width:0;border:1px solid var(--line,#dce0ea);border-radius:18px;background:var(--color-surface,#fff)}
-.luau-card{display:flex;flex-direction:column;gap:10px;padding:16px;min-height:0;overflow:auto;scroll-padding-bottom:80px}.luau-card h1{margin:0;font-size:20px;line-height:1.4}.luau-card h2{margin:0 0 6px;font-size:15px}.luau-card p{margin:0;font-size:14px;line-height:1.7}
+.luau-card{display:flex;flex-direction:column;gap:10px;padding:16px;min-height:0;overflow:auto;scroll-padding-bottom:calc(var(--luau-actions-h,64px) + 16px)}.luau-card h1{margin:0;font-size:20px;line-height:1.4}.luau-card h2{margin:0 0 6px;font-size:15px}.luau-card p{margin:0;font-size:14px;line-height:1.7}
 .luau-card .luau-step-label{font-size:13px;font-weight:800;color:var(--color-primary,#5830a8)}.luau-card .luau-ask{font-size:16px}
 .luau-frame .luau-link{align-self:flex-start;border-color:transparent;background:none;color:var(--color-primary,#5830a8);font-weight:700;text-decoration:underline;text-underline-offset:3px;padding-inline:4px}
 .luau-task,.luau-hints{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--color-primary-soft,#f3eff9)}.luau-task small{font-size:12px;overflow-wrap:anywhere}.luau-task .luau-notebook textarea{min-height:100px}.luau-hints pre{margin:0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--color-surface,#fff);padding:10px;border-radius:9px}
@@ -46,8 +46,9 @@
 .luau-run-error{color:var(--color-look,#9a3412);overflow-wrap:anywhere}
 .luau-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.luau-frame .luau-primary{min-width:120px;background:var(--color-primary,#663bc4);border-color:var(--color-primary,#663bc4);color:var(--color-on-primary,#fff);font-weight:800}
 .luau-card .luau-adapt{padding:12px;border:1px solid var(--line,#dce0ea);border-left:4px solid var(--color-primary,#663bc4);border-radius:12px}.luau-card .luau-adapt p{margin:6px 0}.luau-card .luau-adapt p[hidden]{display:none}
-/* The action row stays in reach at the foot of the card, which scrolls (it was phones only before the frame was capped). */
-.luau-actions{position:sticky;bottom:0;z-index:5;margin:0 -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#dce0ea);border-radius:0 0 18px 18px;background:var(--color-surface,#fff)}
+/* The action row stays in reach at the foot of the card, which scrolls (it was phones only before the frame was capped).
+ * Its real height (LessonPlayground's --luau-actions-h) is the card's scroll padding, so focus never lands under it. */
+.luau-actions{position:sticky;bottom:0;z-index:5;margin:0 -16px -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line,#dce0ea);border-radius:0 0 18px 18px;background:var(--color-surface,#fff)}.luau-actions .luau-short{display:none}
 /* The scene is the larger track (5fr) and fills its row; the world takes what the heading and the folded panel leave. */
 .luau-scene{display:flex;flex-direction:column;min-height:0;overflow:hidden}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:200px}
 .luau-scene-panel{display:grid;gap:10px;padding:12px;border-top:1px solid var(--line,#dce0ea);max-height:55%;overflow:auto}.luau-scene-tabs{display:flex;gap:8px}.luau-scene-tabs button{flex:1}
@@ -56,9 +57,13 @@
 .luau-props h3{margin:0 0 6px;font-size:14px}.luau-props dl{margin:0;font-size:13px}.luau-props dl>div{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-radius:8px;flex-wrap:wrap}.luau-props dd{margin:0}.luau-props [data-changed]{background:#e8f6ec;color:#173f26}.luau-props p{margin:6px 0 0;font-size:13px}
 .luau-say{margin:0;padding:10px 12px;border-radius:12px;background:var(--color-primary-soft,#f3eff9);font-size:14px;line-height:1.6}
 /* Phones and tablets: the card first, then the scene, both in the one screen (4fr / 5fr rows); each scrolls inside itself
- * if its content is taller, never the page. */
-@media(max-width:1023px){.luau-frame-body{grid-template-columns:1fr;grid-template-rows:minmax(0,4fr) minmax(0,5fr)}.luau-playground.luau-frame{padding-bottom:0}.luau-frame .luau-output{padding-bottom:10px}.luau-scene{overflow:auto}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:160px}}
+ * if its content is taller, never the page. The scene row is never shorter than its heading, the 160px world, the fold's
+ * button and Wun's line (160px + 12rem), up to 62% of the body so the card keeps room; the panel is never squeezed. */
+@media(max-width:1023px){.luau-frame-body{grid-template-columns:1fr;grid-template-rows:minmax(0,4fr) minmax(min(calc(160px + 12rem),62%),5fr)}.luau-scene-panel{flex-shrink:0}.luau-playground.luau-frame{padding-bottom:0}.luau-frame .luau-output{padding-bottom:10px}.luau-scene{overflow:auto}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:160px}}
 @media(max-width:639px){.luau-frame{height:calc(100dvh - 140px)}}
+/* Phones: the action row fits one line at 320-375px where it can (tighter gaps and padding, the hint link's short label;
+ * its full words stay its name). It may still wrap in Thai at 320px; the scroll padding follows its real height. */
+@media(max-width:639px){.luau-actions{gap:6px;padding-inline:12px}.luau-actions button{padding-inline:10px;font-size:14px;white-space:nowrap}.luau-frame .luau-primary{min-width:0}.luau-actions .luau-long{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}.luau-actions .luau-short{display:inline}}
 /* Graphics Lite's world (components/WorldFlat, the Owner's 24 Oct 11:36): the 3D scene drawn flat, with the 3D's sky. */
 .world-flat{background:#dceef4;overflow:hidden}.world-flat .flat-scene{display:block;flex:1;min-height:0;width:100%}
 .flat-ground{fill:#a9cbd3}html[data-theme=dark] .world-flat{background:#142333}html[data-theme=dark] .flat-ground{fill:#203d4b}

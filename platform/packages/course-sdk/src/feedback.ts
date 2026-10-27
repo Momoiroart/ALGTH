@@ -23,6 +23,13 @@ export function cue(name: Cue, options?: CueOptions): void {
   window.dispatchEvent(new CustomEvent<CueSignal>(CUE_EVENT, { detail: options ? { name, ...options } : name }));
 }
 
+/** A judged run as a course's world hears it: every check passed, a "Try a change" goal met, or not yet. */
+export type VerdictKind = 'pass' | 'goal' | 'fail';
+/** The world's one reaction to it (the Luau world's react states): a pass celebrates, a goal met nods "fits", anything
+ * else looks again, kindly. By the verdict only, never by the code; each course draws it in its own way. */
+export type Reaction = 'celebrate' | 'fits' | 'look';
+export const reactionOf = (kind: VerdictKind): Reaction => (kind === 'pass' ? 'celebrate' : kind === 'goal' ? 'fits' : 'look');
+
 /** True when the app asks for calm motion: animations jump to their end state. */
 export function isCalm(): boolean {
   // No real browser styling (a server render or a test's fake page): nothing to animate, so never load GSAP there.
