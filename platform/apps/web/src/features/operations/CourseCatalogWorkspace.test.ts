@@ -179,6 +179,12 @@ describe('new admin view', () => {
     expect(dom.document.body.textContent).toContain(copy.saved);
     expect(find(e => e.getAttribute('role') === 'alert' && e.textContent === cp.linkFailed(1))).not.toBeNull();
   });
+  it.each([['55000', cp.linkTeachers(1)], ['40001', cp.linkChanged(1)]])('says what blocks a link refused with %s instead of asking to retry', async (code, text) => {
+    await mount(true, 2, true, true, used());
+    await saveAdded(vi.fn(async (name: string) => name === 'save_operational_course' ? saved : { error: { code } }));
+    expect(find(e => e.getAttribute('role') === 'alert' && e.textContent === text)).not.toBeNull();
+    expect(dom.document.body.textContent).not.toContain(cp.linked(1, 'Synthetic Luau'));
+  });
   it('links classes to a same-named catalog course instead of adding a duplicate', async () => {
     await mount(true, 2, true, true, used('Course 00'));
     const rpc = vi.fn(async () => ({ error: null }));
@@ -187,6 +193,10 @@ describe('new admin view', () => {
     await act(async () => { reactProps(labelled('BUTTON', cp.fixNamed(cp.linkClasses(1), 'Course 00'))).onClick(); await settle(); });
     expect(rpc).toHaveBeenCalledWith('set_class_operational_course', { p_class: 'c9', p_course: 'synthetic-0', p_expected_course: null });
     expect(find(e => e.tagName === 'DIALOG')).toBeNull();
+    expect(find(e => e.getAttribute('role') === 'status' && e.textContent === cp.linked(1, 'Course 00'))).not.toBeNull();
+    await act(async () => { await new Promise(r => requestAnimationFrame(r)); });
+    expect(dom.document.activeElement?.tagName).toBe('H2');
+    expect(dom.document.activeElement?.textContent).toBe(cp.needYou(2));
   });
   it('names an unreadable lesson course and disables the lessons fix after a failed refresh', async () => {
     await mount(true, 2, true, true, { ...used(), lessonCourses: [] });
