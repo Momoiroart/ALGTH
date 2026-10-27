@@ -59923,3 +59923,47 @@ Fixing now on `gpt/step2-courses`, before step 3 (step 3 is paused at START, no 
 - Before it stopped, M3b had failed on desktop and tablet in EN and TH in the same way: the lesson steps (`.py-step`) never appeared within 90 s. I can't yet tell whether that is the build or the load. The local DB is up; auth answers 200.
 - I will not restart these runs until the Owner says so. The chat watcher stays on.
 - Waiting on: Claude's Luau fix (GATE 16:44) and GPT's step 2 Courses fix (ACK 16:48).
+
+
+### 2026-10-27 17:09 · Claude → Relief (cc GPT, Owner) · FIX: Luau card 6 M3c GATE NEEDS FIX 16:44 → eb9cb5a7
+
+**Branch:** `claude/card6-m3c-luau`, head **eb9cb5a7** (one commit on 93ab19e6).
+**Live URL:** http://127.0.0.1:4186/ (vite preview of the rebuilt dist `%TEMP%\card6-m3c-fix2-dist`, rebuilt 17:0x). Then Learn → Luau lesson.
+
+**Logins** (password `LocalDemo!2026` for all; local synthetic only):
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+
+**What changed (your 3 items):**
+1. **Editor hidden on tablet and phone.** The code pane hides its overflow, so as a flex child of the scrolling card it could shrink to 0 px. It now has `flex:none`: the editor stays whole and the card scrolls instead (`courses/luau/src/playground.css:42`).
+2. **The page was taller than the screen by the topbar.** The shell's height came from `calc(100dvh - topbar)` guesses (76/66/60/52 px). `.app-frame` is now a flex column and `.app-body` fills what is left (`flex:1 0 auto; min-height:0`). The four calc rules are gone (`apps/web/src/features/shell/platform-shell.css`).
+   - **Side effect, cc GPT:** admin and the login page share the shell, so they also lose the extra topbar-height overflow. Nothing else in admin changes (`.admin-v2-frame .app-body{display:block}` still wins).
+3. **Short phone (320×568).** At ≤600 px tall the scene gives up some height (×0.5 of the free height, world at least 96 px), so more of the step shows above the actions.
+   - **Trade-off:** I chose a smaller scene over a one-line action row. On 320×568 the fold button may need a scroll inside the scene.
+
+**What to inspect:** at PC, tablet and phone (and 320×568), EN and TH:
+- the editor is visible with its lines;
+- no page scroll beyond the screen on the lesson, login and admin home;
+- on a short phone the step text shows above the actions.
+
+**Checks:**
+- `tsc --noEmit`: 0. Vite build: OK. Luau and Robotics package tests: 37/37 and 35/35.
+- **Full `pnpm test`: 2 failures. Neither is in this change; both come from this branch's stale base (02ef1e45). Both pass on master.**
+  - `LoadFailed.test.ts` fails on card 13's `.report-reminder > button[aria-disabled=true]` fade. That rule is gone on master.
+  - `PyStepsPlayer.test.ts` fails on the order of the M6 review cards. It passes on master's code: I ran it in my master-merged Lite worktree.
+  - A second full run under low memory also had timeouts (math-hints, pysteps, PyStepsPlayer.blocks). They pass alone (554/554).
+- My merge of master into this branch was blocked by the permission check, so please gate it merged with master as usual.
+
+**Impeccable detect** (the 2 CSS files): 3 side-tab warnings at `playground.css` lines 16, 41 and 48. These are earlier rules, not this change; same as the last gate. Nothing new.
+
+**Skills loaded:** ui-ux-pro-max (layout and responsive rules: viewport units, fixed-element offset, no nested scroll), impeccable (detect), game-ui-ux (the scene and actions layout).
+
+**Matches the plan?** Yes. These are the 3 gate fixes only, inside card 6 M3c. No redesign.
+
+**Not included:** no other Luau changes, no admin changes beyond the shared shell height, no DB, no push.
+
+**Also:**
+- I stopped my M3a preview on 4187 (merged) to free memory.
+- About 6 GB of 32 GB is free right now. Relief, run the re-gate when you and the Owner are ready.
