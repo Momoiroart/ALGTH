@@ -22,7 +22,7 @@ vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   return { ...(await importOriginal<object>()), Meadow3DView: () => react.createElement('i') };
 });
 
-const { PyStepsPlayer, pyFit } = await import('./PyStepsPlayer.tsx');
+const { PyStepsPlayer, pyFit, pyBelow } = await import('./PyStepsPlayer.tsx');
 const { pyCopy } = await import('./pysteps/copy.ts');
 const { pyCodeIntros } = await import('./pycode/intros.ts');
 const { posnPy1L1 } = await import('./pysteps/posn-py1-l1.ts');
@@ -141,6 +141,15 @@ describe('the question nav, rendered', () => {
   it('R2.1 pyFit: the window under the player\'s top, less the gap below', () => {
     expect(pyFit(900, 303, 12)).toBe(585);
     expect(pyFit(900, 359.4, 12)).toBe(529);
+  });
+  it('Stage FIX round 2 (Relief 28 Oct 01:00, scrollY 17) pyBelow: margins, the parents\' foot padding and what flows below, never a side column or a fixed layer', () => {
+    type Box = { parentElement: Box | null; nextElementSibling: Box | null; style: Record<string, string>; rect: { top: number; bottom: number; height: number }; getBoundingClientRect: () => Box['rect'] };
+    const box = (style: Record<string, string>, top: number, height: number): Box => { const made: Box = { parentElement: null, nextElementSibling: null, style, rect: { top, bottom: top + height, height }, getBoundingClientRect: () => made.rect }; return made; };
+    const root = box({}, 0, 1000); const page = box({ paddingBottom: '16px', borderBottomWidth: '1px' }, 0, 1000); const player = box({ marginBottom: '4px' }, 100, 700);
+    const side = box({}, 100, 300); const foot = box({}, 801, 12); const toast = box({ position: 'fixed' }, 900, 60); const gone = box({ display: 'none' }, 820, 40);
+    page.parentElement = root; player.parentElement = page; player.nextElementSibling = side; side.nextElementSibling = foot; foot.nextElementSibling = toast; toast.nextElementSibling = gone;
+    const kept = (globalThis as { getComputedStyle?: unknown }).getComputedStyle; (globalThis as { getComputedStyle?: unknown }).getComputedStyle = (node: Box) => node.style;
+    try { expect(pyBelow(player as unknown as Element)).toBe(4 + 12 + 16 + 1); } finally { (globalThis as { getComputedStyle?: unknown }).getComputedStyle = kept; }
   });
 });
 

@@ -84,7 +84,16 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     const place = () => {
       if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
       // Card 5, from 1024 px: the whole side, from the player's top (the lesson's own bar above it stays clear) to the foot.
-      if (window.innerWidth >= 1024) { setMode('side'); setCramped(false); setFoot(null); setTop(Math.max(0, Math.round(host.getBoundingClientRect().top))); return; }
+      if (window.innerWidth >= 1024) {
+        setMode('side'); setCramped(false);
+        const hostTop = host.getBoundingClientRect().top; const own = box.getBoundingClientRect();
+        // Stage FIX round 2 (Relief 00:26 #1): a Scratch lesson's panel lies over the stage, but it stops 8px over the hint
+        // and Compare tabs (and the Run row) under it, so they stay free to tap.
+        const under = host.getAttribute?.('data-blocks') === 'scratch' ? [...host.querySelectorAll('.py-top, .pc-run-row')].map(each => each.getBoundingClientRect())
+          .filter(rect => rect.width > 0 && rect.height > 0 && rect.top > hostTop && rect.left < own.right && rect.right > own.left) : [];
+        setFoot(under.length ? Math.round(Math.min(...under.map(rect => rect.top)) - 8) : null);
+        setTop(Math.max(0, Math.round(hostTop))); return;
+      }
       setMode('sheet');
       // Under 1024 the sheet stands on the foot (--tray-foot): the Run row under the anchors on the panes (R3.3, Relief R3.2
       // P2-A: it never covers Run), else the screen's. Its top (--tray-top) is how high it may grow: 8px under the lowest
@@ -117,13 +126,17 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     // R3.4 (Relief R3.3 P2-1): a pane switch moves the Run row (the foot) with no size change, so the pane is watched too.
     const added = anchor && typeof MutationObserver !== 'undefined' ? new MutationObserver(place) : null;
     if (anchor) { watch?.observe(panel); watch?.observe(box); host.querySelectorAll('.pc-game-slot').forEach(slot => { watch?.observe(slot); added?.observe(slot, { childList: true, subtree: true }); }); added?.observe(host, { attributes: true, attributeFilter: ['data-pane'] }); }
+    // Stage FIX round 2 (Relief 01:00, phone TH lesson 4): the blocks settling after a verdict (Blockly sizes itself late)
+    // move the Run row with no change in the player's size, so the editor is watched and the tray placed again a frame later.
+    if (anchor) host.querySelectorAll('.pc-editor').forEach(editor => watch?.observe(editor));
+    let late = anchor && typeof requestAnimationFrame === 'function' ? requestAnimationFrame(() => { late = requestAnimationFrame(place); }) : 0;
     placed.current = place;
-    return () => { placed.current = null; window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); added?.disconnect(); };
+    return () => { if (late) cancelAnimationFrame(late); placed.current = null; window.removeEventListener('scroll', place, { capture: true }); window.removeEventListener('resize', place); watch?.disconnect(); added?.disconnect(); };
   }, [box, tone, anchor]);
   // Folding or opening changes what is measured (the tab or the panel), so the tray is placed again at once. So does a new
   // verdict (the Owner 26 Oct 17:38, "sometime misplace"): a second one with the same tone kept the first one's tab latch
   // and top until the next scroll or resize.
-  useEffect(() => { placed.current?.(); }, [open, verdictKey, big]);
+  useEffect(() => { placed.current?.(); }, [open, verdictKey, big, dock]);
   // Card 5: while the side panel (or its full-height tab) is up, the player gives the work room on that side.
   useEffect(() => {
     const host = mode === 'side' && tone ? box?.closest?.('.py-player') : null;

@@ -1133,8 +1133,10 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
   const host = {
     getBoundingClientRect: () => ({ top: 40, bottom: 80 }),
     setAttribute: (name: string, value: string) => { marks[name] = value; }, removeAttribute: (name: string) => { delete marks[name]; },
-    querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - 40, bottom: each.bottom, width: each.width ?? 100, height: 40 }) })),
+    querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - 40, bottom: each.bottom, left: 0, right: 2000, width: each.width ?? 100, height: 40 }) })),
+    getAttribute: (name: string) => name === 'data-blocks' ? blocksLook : null,
   };
+  let blocksLook: string | null = null;
   beforeEach(() => {
     asked = []; watched = []; marks = {};
     proto.closest = (selector: string) => { asked.push(selector); return host; };
@@ -1143,7 +1145,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     Object.defineProperty(Node.prototype, 'clientHeight', { configurable: true, get: () => 0 });
     vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resize = callback; } observe(node: unknown) { watched.push(node); } disconnect() {} });
   });
-  afterEach(() => { proto.closest = () => null; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; });
+  afterEach(() => { proto.closest = () => null; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; blocksLook = null; });
   const tray = async (anchor?: string) => {
     await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor })); });
     return () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string> | undefined)?.['--tray-top'];
@@ -1231,6 +1233,20 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(marks).toEqual({ 'data-dock': 'left', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-move'))).toBe(false);
     } finally { delete (window as { localStorage?: unknown }).localStorage; }
+  });
+  it('Stage FIX round 2 (Relief 28 Oct 01:00 #2): from 1024 a Scratch lesson\'s side panel stops 8px over the tab bar and Run under it', async () => {
+    (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
+    proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });
+    try {
+      shown = { '.py-tasknav': [{ bottom: 80 }], '.py-top, .pc-run-row': [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
+      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+      const style = () => reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>;
+      expect(style()['--tray-top']).toBe('40px');
+      expect(style()['--tray-foot']).toBe('664px'); // the tab bar's top (672), less 8; the hidden row does not count
+      expect(marks).toEqual({}); // and the stage keeps its size: no room is made
+      blocksLook = 'blockly'; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBeUndefined(); // the HKICO Blockly panel keeps the whole side
+    } finally { delete proto.getBoundingClientRect; }
   });
   it('Card 5: under 1024 Bigger lets the sheet grow to the task nav for this verdict only', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023;

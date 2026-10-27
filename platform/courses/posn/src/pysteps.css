@@ -727,6 +727,25 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m=notyet]{background:#fff1dc;color:#7a4100}
 .py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m=pass]{background:#e3f4ea;color:#14532d}
 .py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m]>svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* Stage FIX round 2 (Relief 28 Oct 01:00 #1): the mock's column from 1024, the stage, the ribbon, the replay and the tab bar
+   8px apart with no card padding round the picture, so 1280×720 holds 512×384 and 1366×768 546×410. The replay's row is
+   one fixed 44px and the ribbon's two lines, so a pass (Done, or a longer runner line) moves nothing. */
+@media (min-width:1024px){
+  .py-player[data-kind=code][data-blocks=scratch]{row-gap:8px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) 44px;row-gap:8px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{padding:0;border:0;border-radius:0;background:none;--st-w:min(100cqw,calc((100cqh - 4rem) * 4 / 3));grid-template-rows:auto 3.5rem}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game .pc-ev-line[data-m]{min-height:0;height:3.5rem;box-sizing:border-box;line-height:1.3;overflow:hidden}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .py-runner-now{font-size:.875rem;line-height:1.3}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-tabs>.trace-tools-bar{margin:0}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-tabs>.trace-tools-bar .trace-tool{flex-direction:row;justify-content:center;gap:6px;padding:4px 8px}
+  /* #2: the side panel stops 8px over the tab bar and Run (VerdictTray's --tray-foot), so Hint 1, Hint 2 and Compare stay free. */
+  .py-player[data-kind][data-blocks=scratch] .py-tray[data-place=side]{bottom:calc(100dvh - var(--tray-foot,100dvh))}
+  .py-player[data-kind][data-blocks=scratch] .py-tray[data-plain][data-place=side]:not([data-folded]){border-radius:20px 0 0 20px}
+  .py-player[data-kind][data-blocks=scratch] .py-tray[data-plain][data-dock=left][data-place=side]:not([data-folded]){border-radius:0 20px 20px 0}
+}
+/* #9: while Task, a hint or Compare is open over the blocks, Blockly's own layers are not drawn at all, so nothing of the
+   palette, the flyout or the scrollbars shows through or round the card (the workspace is inert under it already). */
+.py-player[data-kind=code] .pc-editor:has(>.pc-sheet:not([data-shut])) .block-editor{visibility:hidden}
 /* Over the blocks: the open tab's panel covers the workspace's own grid area (never Run or Check), with Close and Esc. */
 .py-player[data-kind=code] .pc-editor:has(>.pc-sheet){position:relative}
 .py-player[data-kind=code] .pc-editor>.pc-sheet{position:absolute;grid-row:2;grid-column:1/-1;inset:0;z-index:5;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);box-shadow:0 12px 32px rgb(27 36 64 / .22)}

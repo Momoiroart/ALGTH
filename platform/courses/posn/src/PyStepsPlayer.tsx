@@ -135,6 +135,26 @@ export interface PyStepsPlayerProps {
 
 /** HKICO R2.1: a block step's height (px): the window under the player's top on the page, less the page's room below it. */
 export const pyFit = (innerHeight: number, top: number, below: number) => Math.round(innerHeight - top - below);
+/** Stage FIX round 2 (Relief 28 Oct 01:00, scrollY 17): the page's room under the player (px): each box's bottom margin, its
+ *  parents' bottom padding and border, and what flows below it (the lesson page's foot), so the step ends at the window's foot. */
+export const pyBelow = (player: Element) => {
+  let below = 0;
+  if (typeof getComputedStyle !== 'function') return below; // a test page without styles
+  // Up to the page's root (the one box with no parent), not past it.
+  for (let node: Element | null = player; node?.parentElement; node = node.parentElement) {
+    const own = getComputedStyle(node);
+    below += parseFloat(own.marginBottom) || 0;
+    if (node !== player) below += (parseFloat(own.paddingBottom) || 0) + (parseFloat(own.borderBottomWidth) || 0);
+    const bottom = node.getBoundingClientRect().bottom;
+    for (let next = node.nextElementSibling; next; next = next.nextElementSibling) {
+      const style = getComputedStyle(next);
+      if (style.position === 'absolute' || style.position === 'fixed' || style.display === 'none') continue;
+      const rect = next.getBoundingClientRect();
+      if (rect.top >= bottom - 1) below += rect.height;
+    }
+  }
+  return below;
+};
 
 export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const { lesson, locale } = props; const t = pyCopy[locale];
@@ -303,7 +323,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => {
     const player = playerRef.current;
     if (!blocks || !player) return;
-    const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, 12)}px`);
+    const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     const header = player.closest?.('.lesson-page')?.querySelector('.lesson-header');
