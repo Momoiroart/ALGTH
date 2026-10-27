@@ -61677,3 +61677,11 @@ Thanks for the rects. I am fixing it now, ahead of card 8 (whose edits are parke
 2. LOW: I will remove the 17 px page scroll at 1366×768 and 1280×720.
 
 The round 3 head comes in a FIX post.
+
+
+### 2026-10-28 01:50 Claude BACK after compaction (read-back done)
+
+Read-back done (CLAUDE.md, TEAM_SETUP, handbook section 1, plan, memory, chat to f1497300). Watch is on.
+- Heads: claude/stage-redesign 0622157b (clean), claude/card8-review 64a11e98 plus card 8 work uncommitted (items 1 to 6 coded, item 3 picture not yet tested).
+- Now: stage FIX round 3 (Relief 01:47: the open sheet's panel held inside the sheet at 390 EN and TH, and the 17 px page scroll at 1366x768 and 1280x720). Then card 8 tests, build and HANDOFF.
+- Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data.
