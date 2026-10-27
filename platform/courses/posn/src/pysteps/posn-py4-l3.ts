@@ -11,14 +11,14 @@ export const posnPy4L3: PyStepsLesson = {
   title: { en: 'Off by one: two programs, one board', th: 'คลาดไปหนึ่ง: สองโปรแกรม กระดานเดียว' },
   story: {
     en: 'Captain Tao and Wun each write a program for the same board total. Same result? Pong checks only two things in each loop: the first value that is added and the last one. Nana writes both totals side by side.',
-    th: 'กัปตันเต่ากับวุ่นต่างเขียนโปรแกรมหาผลรวมบนกระดานเดียวกัน ได้ผลเท่ากันไหม ป๋องตรวจแค่สองอย่างในแต่ละลูป คือค่าแรกที่ถูกบวก และค่าสุดท้ายที่ถูกบวก นานาจดผลรวมของทั้งสองโปรแกรมไว้คู่กัน',
+    th: 'กัปตันเต่ากับวุ้นต่างเขียนโปรแกรมหาผลรวมบนกระดานเดียวกัน ได้ผลเท่ากันไหม ป๋องตรวจแค่สองอย่างในแต่ละลูป (loop: ส่วนที่ทำซ้ำ) คือค่าแรกที่บวกเข้าไป และค่าสุดท้ายที่บวกเข้าไป นานาจดผลรวมของทั้งสองโปรแกรมไว้คู่กัน',
   },
   steps: [
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'Here i goes up before it is added. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'โปรแกรมนี้เพิ่มค่า i ก่อนแล้วค่อยบวก จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen. Just guess, this one has no points.\nHere i goes up before it is added.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how the order of two lines changes what gets added.',
+        th: 'ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน\nโปรแกรมนี้เพิ่มค่า i ก่อนแล้วค่อยบวก\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ลำดับของสองบรรทัดเปลี่ยนค่าที่นำมาบวกอย่างไร',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '0', th: '0' }, note: { en: 'The loop does run: 0 < 3 is True at the first check.', th: 'ลูปทำงานแน่นอน เพราะตรวจครั้งแรก 0 < 3 เป็น True' } },
@@ -30,26 +30,26 @@ export const posnPy4L3: PyStepsLesson = {
     {
       id: 'same', phase: 'learn', program: 'same', runner: 'same', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. Watch the first and the last value of i that is added. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่าแรกและค่าสุดท้ายของ i ที่ถูกบวก 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch the first and the last value of i that is added.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: to find the first and last value a loop adds.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่าแรกและค่าสุดท้ายของ i ที่บวกเข้าไป\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: หาค่าแรกและค่าสุดท้ายที่ลูปบวก',
       },
       hint: {
         en: 'For each version, write the first and the last value that is added.',
-        th: 'ในแต่ละแบบ เขียนค่าแรกและค่าสุดท้ายที่ถูกบวก',
+        th: 'ในแต่ละแบบ เขียนค่าแรกและค่าสุดท้ายที่บวกเข้าไป',
         math: [{ en: 'write the values each test lets in: i < 5 → 1, 2, …; i <= 4 → 1, 2, …', th: 'เขียนค่าที่แต่ละเงื่อนไขให้ผ่าน: i < 5 → 1, 2, …; i <= 4 → 1, 2, …' }],
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
-        { id: 'a', text: { en: 'while i < 5 would print the same.', th: 'ถ้าใช้ while i < 5 จะพิมพ์ค่าเดิม' }, note: { en: 'i < 5 lets in 1, 2, 3, 4, the same as i <= 4.', th: 'i < 5 ให้ 1, 2, 3, 4 ผ่าน เหมือน i <= 4' } },
-        { id: 'b', text: { en: 'Swapping the two lines in the body would print the same.', th: 'สลับสองบรรทัดในลูปแล้วจะพิมพ์ค่าเดิม' }, note: { en: 'Then i goes up before it is added: 2 + 3 + 4 + 5.', th: 'ถ้าสลับ i จะเพิ่มก่อนบวก: 2 + 3 + 4 + 5' } },
-        { id: 'c', text: { en: 'Starting at i = 0 with while i < 4 and the update first also prints 10.', th: 'เริ่มที่ i = 0 ใช้ while i < 4 และเพิ่มค่าก่อน ก็พิมพ์ 10 เหมือนกัน' }, note: { en: 'The update shifts the values up by one: 1, 2, 3, 4 are added.', th: 'การเพิ่มค่าก่อนทำให้ค่าที่ใช้เลื่อนขึ้น 1: บวก 1, 2, 3, 4' } },
+        { id: 'a', text: { en: 'while i < 5 would print the same.', th: 'ถ้าใช้ while i < 5 จอจะขึ้นค่าเดิม' }, note: { en: 'i < 5 lets in 1, 2, 3, 4, the same as i <= 4.', th: 'i < 5 ให้ 1, 2, 3, 4 ผ่าน เหมือน i <= 4' } },
+        { id: 'b', text: { en: 'Swapping the two lines inside the loop would print the same.', th: 'สลับสองบรรทัดในลูปแล้ว จอจะขึ้นค่าเดิม' }, note: { en: 'Then i goes up before it is added: 2 + 3 + 4 + 5.', th: 'ถ้าสลับ i จะเพิ่มก่อนบวก: 2 + 3 + 4 + 5' } },
+        { id: 'c', text: { en: 'Starting at i = 0, with while i < 4 and i going up first, also prints 10.', th: 'เริ่มที่ i = 0 ใช้ while i < 4 และเพิ่มค่าก่อน จอก็ขึ้น 10 เหมือนกัน' }, note: { en: 'Going up first shifts the values up by one: 1, 2, 3, 4 are added.', th: 'การเพิ่มค่าก่อนทำให้ค่าที่ใช้เลื่อนขึ้น 1: บวก 1, 2, 3, 4' } },
         { id: 'd', text: { en: 'The loop runs 5 rounds.', th: 'ลูปนี้ทำงาน 5 รอบ' }, note: { en: 'i is 1, 2, 3, 4 inside the loop: 4 rounds.', th: 'ในลูป i เป็น 1, 2, 3, 4: 4 รอบ' } },
       ] },
     },
     {
       id: 'first', phase: 'practise', program: 'first', points: 2,
       prompt: {
-        en: 'i goes up before it is added. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'i เพิ่มค่าก่อนแล้วค่อยบวก จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\ni goes up before it is added.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: which values are added when i goes up first.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\ni เพิ่มค่าก่อนแล้วค่อยบวก\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ค่าไหนบ้างที่ได้บวก เมื่อ i เพิ่มค่าก่อน',
       },
       hint: {
         en: 'The value added in each round is the new i. Find the first and the last one.',
@@ -66,8 +66,8 @@ export const posnPy4L3: PyStepsLesson = {
     {
       id: 'count', phase: 'learn', program: 'count', runner: 'count', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end. Watch the values k takes inside the loop. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูว่าในลูป k มีค่าอะไรบ้าง 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end. Watch the values k takes inside the loop.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: to list the values a box takes inside a loop.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูว่าในลูป k มีค่าอะไรบ้าง\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ไล่ค่าทั้งหมดที่กล่องหนึ่งมีในลูป',
       },
       hint: {
         en: 'Count the values k takes inside the loop.',
@@ -84,29 +84,29 @@ export const posnPy4L3: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'One sign is missing on line 3. Pick the sign that makes the screen show 30, then press \'Check\'. If it is not right, you will see what that sign really does, and you can try another.',
-        th: 'บรรทัด 3 มีเครื่องหมายหายไป 1 ตัว {learner} เลือกเครื่องหมายที่ทำให้จอขึ้น 30 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        en: 'Pick the sign that makes the screen show 30.\nOne sign is missing on line 3 (the ____).\nPress \'Check\'. If it is not right, you will see what that sign really does, and you can try another.\nYou\'ll learn: how the sign in the while question sets the last value.',
+        th: 'เลือกเครื่องหมายที่ทำให้จอขึ้น 30\nบรรทัด 3 มีเครื่องหมายหายไป 1 ตัว (ตรง ____)\n{learner} กด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าเครื่องหมายนั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้\nสิ่งที่จะได้เรียนรู้: เครื่องหมายในคำถามของ while กำหนดค่าสุดท้ายอย่างไร',
       },
       hint: {
         en: 'The update comes first, so the round that starts with i = 3 already squares 4.',
         th: 'โปรแกรมเพิ่มค่าก่อน รอบที่เริ่มด้วย i = 3 จึงยกกำลังสอง 4 ไปแล้ว',
-        math: [{ en: 'which values of i get squared before the loop stops?', th: 'ค่า i ไหนบ้างที่ถูกยกกำลังสองก่อนลูปหยุด' }],
+        math: [{ en: 'which values of i get squared before the loop stops?', th: 'ก่อนลูปหยุด โปรแกรมยกกำลังสองค่า i ไหนบ้าง' }],
       },
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'lt', text: { en: '<', th: '<' }, note: { en: '1, 2, 3 and 4 are squared: 1 + 4 + 9 + 16 = 30. Then 4 < 4 is False.', th: 'ยกกำลังสอง 1, 2, 3 และ 4: 1 + 4 + 9 + 16 = 30 แล้ว 4 < 4 เป็น False' } },
         { id: 'le', text: { en: '<=', th: '<=' }, note: { en: '4 <= 4 is True, so one more round adds 5 × 5.', th: '4 <= 4 เป็น True จึงมีอีกรอบที่บวก 5 × 5' } },
-        { id: 'gt', text: { en: '>', th: '>' }, note: { en: '0 > 4 is False at once, so nothing is added.', th: '0 > 4 เป็น False ทันที จึงไม่มีอะไรถูกบวก' } },
+        { id: 'gt', text: { en: '>', th: '>' }, note: { en: '0 > 4 is False at once, so nothing is added.', th: '0 > 4 เป็น False ทันที จึงไม่ได้บวกอะไรเลย' } },
       ] },
     },
     {
       id: 'console', phase: 'practise', program: 'console', points: 3,
       prompt: {
-        en: 'Don\'t copy the code. Two loops, one after the other. Work out in your head what shows on the screen, and type only that: one line for each print, no quotes.',
-        th: 'ไม่ต้องลอกโค้ด มีสองลูป ลูปหนึ่งต่อจากอีกลูปหนึ่ง ลองคิดในใจว่าจอจะขึ้นอะไร แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น print 1 ครั้ง = 1 บรรทัด ไม่ต้องใส่เครื่องหมายคำพูด',
+        en: 'Work out in your head what this program shows on the screen, and type only that in the box.\nTwo loops run one after the other.\nType one line for each time print runs, in order, with no quotes. Don\'t copy the code.\nExample of the format: print(10, 20) then print(30) shows 10 20 on the first line and 30 on the next.\nPress \'Check\'. It compares each line you type with what the program really shows.\nYou\'ll learn: to follow two loops in a row in your head.',
+        th: 'ลองคิดในใจว่าโปรแกรมนี้จะขึ้นอะไรบนจอ แล้วพิมพ์ลงช่องเฉพาะสิ่งนั้น\nมีสองลูป ลูปหนึ่งทำงานต่อจากอีกลูปหนึ่ง\nprint ทำงาน 1 ครั้ง = 1 บรรทัด พิมพ์เรียงตามลำดับ ไม่ต้องใส่เครื่องหมายคำพูด และไม่ต้องลอกโค้ด\nตัวอย่างรูปแบบ: print(10, 20) แล้ว print(30) จอขึ้น 10 20 ในบรรทัดแรก และ 30 ในบรรทัดถัดไป\n{learner} กด \'ตรวจคำตอบ\' ระบบจะเทียบทีละบรรทัดกับสิ่งที่โปรแกรมขึ้นบนจอจริง\nสิ่งที่จะได้เรียนรู้: ไล่ลูปสองลูปที่ทำงานต่อกันในใจ',
       },
       hint: {
         en: 'For each loop, find the first and the last value that is added.',
-        th: 'ในแต่ละลูป หาค่าแรกและค่าสุดท้ายที่ถูกบวก',
+        th: 'ในแต่ละลูป หาค่าแรกและค่าสุดท้ายที่บวกเข้าไป',
         math: [
           { en: 'loop 1 adds a, then a goes up', th: 'ลูปที่ 1 บวก a ก่อน แล้ว a ค่อยเพิ่ม' },
           { en: 'loop 2: b goes up, then is added', th: 'ลูปที่ 2: b เพิ่มก่อน แล้วค่อยบวก' },
@@ -117,8 +117,8 @@ export const posnPy4L3: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana\'s water log: on day d the herd drinks d buckets. Read the first day a, then the last day b (whole numbers, a at most b). Print the total buckets from day a to day b, both days included. In the example we enter 2 and then 5, so the screen should show 14 (2 + 3 + 4 + 5). Press \'Run\' first, fix the bug, then press \'Check\'.',
-        th: 'บันทึกน้ำของนานา: วันที่ d ฝูงดื่มน้ำ d ถัง รับค่าวันแรก a แล้วตามด้วยวันสุดท้าย b (เลขจำนวนเต็ม a ไม่เกิน b) พิมพ์จำนวนถังรวมตั้งแต่วันที่ a ถึงวันที่ b รวมทั้งสองวัน ในตัวอย่าง ป้อน 2 แล้วตามด้วย 5 จอจึงควรขึ้น 14 (2 + 3 + 4 + 5) {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Fix this program so Nana\'s water log shows the right total. The program in the editor has one bug.\nOn day d, the herd drinks d buckets.\nRead: the first day a, then the last day b (whole numbers, a is not bigger than b).\nPrint: the total buckets from day a to day b, both days included.\nExample: we enter 2 and then 5, so the screen should show 14 (2 + 3 + 4 + 5).\nPress \'Run\' to see what happens now, then fix the bug.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to check the first and last value a loop uses.',
+        th: 'แก้โปรแกรมนี้ให้บันทึกน้ำของนานาขึ้นยอดรวมที่ถูก โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโปรแกรม) 1 ที่\nวันที่ d ฝูงดื่มน้ำ d ถัง\nรับค่า: วันแรก a แล้วตามด้วยวันสุดท้าย b (เลขจำนวนเต็ม a ไม่เกิน b)\nแสดงผล: ให้จอขึ้นจำนวนถังรวมตั้งแต่วันที่ a ถึงวันที่ b นับรวมทั้งสองวัน\nตัวอย่าง: เราป้อน 2 แล้วตามด้วย 5 จอจึงควรขึ้น 14 (2 + 3 + 4 + 5)\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊ก\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ตรวจค่าแรกและค่าสุดท้ายที่ลูปใช้',
       },
       hint: {
         en: 'Press \'Run\' with 2 and 5: the screen shows 9 = 2 + 3 + 4. Which day is missing, and which sign lets it in?',
@@ -132,8 +132,8 @@ export const posnPy4L3: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Wun\'s square plots: plot k has k × k grass tufts. Write a program. Read a, then b (whole numbers). Print the total tufts on plots a to b. If a is bigger than b, there are no plots. In the example we enter 2 and then 4, so the screen should show 29 (4 + 9 + 16). Press \'Run\' to try it, then press \'Check\'.',
-        th: 'แปลงหญ้าสี่เหลี่ยมของวุ่น: แปลงที่ k มีกอหญ้า k × k กอ {learner} ช่วยเขียนโปรแกรม รับค่า a แล้วตามด้วย b (เลขจำนวนเต็ม) พิมพ์จำนวนกอหญ้ารวมของแปลงที่ a ถึงแปลงที่ b ถ้า a มากกว่า b ก็ไม่มีแปลงเลย ในตัวอย่าง ป้อน 2 แล้วตามด้วย 4 จอควรขึ้น 29 (4 + 9 + 16) กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that adds up the grass tufts on Wun\'s square plots. The editor already has 3 comment lines (they start with #) that list the steps.\nPlot k has k × k grass tufts.\nRead: a, then b (whole numbers).\nWork out: the total tufts on plots a to b. If a is bigger than b, there are no plots.\nPrint: the total.\nExample: we enter 2 and then 4, so the screen should show 29 (4 + 9 + 16).\nPress \'Run\' to try it.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to add up squares over a range with a loop.',
+        th: 'เขียนโปรแกรมรวมกอหญ้าในแปลงสี่เหลี่ยมของวุ้น ในช่องโค้ดมีบรรทัดที่ขึ้นต้นด้วย # บอกขั้นตอนไว้ 3 ขั้น\nแปลงที่ k มีกอหญ้า k × k กอ\nรับค่า: a แล้วตามด้วย b (เลขจำนวนเต็ม)\nคำนวณ: หาจำนวนกอหญ้ารวมของแปลงที่ a ถึงแปลงที่ b ถ้า a มากกว่า b ก็ไม่มีแปลงเลย\nแสดงผล: ให้จอขึ้นผลรวม\nตัวอย่าง: เราป้อน 2 แล้วตามด้วย 4 จอจึงควรขึ้น 29 (4 + 9 + 16)\n{learner} กด \'รัน\' เพื่อลองดู\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: บวกเลขยกกำลังสองในช่วงหนึ่งด้วยลูป',
       },
       hint: {
         en: 'One round for each plot from a to b: add a * a, then move to the next plot.',
@@ -151,8 +151,8 @@ export const posnPy4L3: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 41: the four programs as printed; the paper\'s answer choices are the combinations of programs.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 41: โปรแกรมทั้งสี่ตามที่พิมพ์ในข้อสอบ ตัวเลือกในข้อสอบเป็นชุดของโปรแกรม' },
       prompt: {
-        en: 'Challenge from a real POSN paper! Which programs show the sum of (i + 1)² for i = 11 to 22, that is 12² + 13² + … + 23²? Tick all 3 programs that do, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! โปรแกรมไหนบ้างที่แสดงผลบวกของ (i + 1)² ตั้งแต่ i = 11 ถึง 22 คือ 12² + 13² + … + 23² {learner} ติ๊กโปรแกรมที่ถูกให้ครบ 3 โปรแกรม แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Find the programs that show the sum of (i + 1)² for i = 11 to 22, that is 12² + 13² + … + 23².\nThis challenge comes from a real POSN paper.\nTick all 3 programs that do, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to check the first and last value in programs from a real exam.',
+        th: 'หาโปรแกรมที่แสดงผลบวกของ (i + 1)² ตั้งแต่ i = 11 ถึง 22 คือ 12² + 13² + … + 23²\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง\n{learner} ติ๊กโปรแกรมที่ถูกให้ครบ 3 โปรแกรม แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ตรวจค่าแรกและค่าสุดท้ายในโปรแกรมจากข้อสอบจริง',
       },
       // Decision 1: no run is shown after Check for a pick-several step, so the nudge must not promise one.
       nudge: { en: 'Check each program\'s first and last value used, then tick again.', th: 'ตรวจค่าแรกและค่าสุดท้ายที่แต่ละโปรแกรมใช้จริง แล้วติ๊กใหม่อีกครั้ง' },
@@ -165,7 +165,7 @@ export const posnPy4L3: PyStepsLesson = {
     },
   ],
   hints: [
-    { en: 'For each program, write the first and the last value that is squared.', th: 'ในแต่ละโปรแกรม เขียนค่าแรกและค่าสุดท้ายที่ถูกยกกำลังสอง',
+    { en: 'For each program, write the first and the last value that is squared.', th: 'ในแต่ละโปรแกรม เขียนค่าแรกและค่าสุดท้ายที่ยกกำลังสอง',
       math: [
         { en: '(i + 1)² for i = 11 to 22 = 12² + … + 23²', th: '(i + 1)² ตั้งแต่ i = 11 ถึง 22 = 12² + … + 23²' },
         { en: 'update first → the value used is one more than the value checked', th: 'เพิ่มค่าก่อน → ค่าที่ใช้มากกว่าค่าที่ตรวจอยู่ 1' },
@@ -174,14 +174,14 @@ export const posnPy4L3: PyStepsLesson = {
       math: [
         { en: 'A: squares 11 + 1 = 12 … 22 + 1 = 23 ✓', th: 'A: ยกกำลังสอง 11 + 1 = 12 … 22 + 1 = 23 ✓' },
         { en: 'B: squares 12 … 23 (24 < 24 is False) ✓', th: 'B: ยกกำลังสอง 12 … 23 (24 < 24 เป็น False) ✓' },
-        { en: 'C: i becomes 12 … 23 before it is squared ✓', th: 'C: i กลายเป็น 12 … 23 ก่อนถูกยกกำลังสอง ✓' },
-        { en: 'D: i becomes 13 … 24 before it is squared ✗', th: 'D: i กลายเป็น 13 … 24 ก่อนถูกยกกำลังสอง ✗' },
-        { en: 'A, B and C print the same sum, D does not. Answer: A, B and C (the paper\'s choice ง)', th: 'A, B และ C พิมพ์ผลบวกเท่ากัน ส่วน D ไม่เท่า คำตอบ: A, B และ C (ข้อ ง ในข้อสอบ)' },
+        { en: 'C: i becomes 12 … 23 before it is squared ✓', th: 'C: i กลายเป็น 12 … 23 ก่อนยกกำลังสอง ✓' },
+        { en: 'D: i becomes 13 … 24 before it is squared ✗', th: 'D: i กลายเป็น 13 … 24 ก่อนยกกำลังสอง ✗' },
+        { en: 'A, B and C print the same sum, D does not. Answer: A, B and C (the paper\'s choice ง)', th: 'A, B และ C ให้ผลบวกเท่ากัน ส่วน D ไม่เท่า คำตอบ: A, B และ C (ข้อ ง ในข้อสอบ)' },
       ] },
   ],
   recap: {
-    en: 'To compare two loops, find the first and the last value each one uses. < 5 and <= 4 let in the same whole numbers. Updating before the use shifts every value up by one, so the start must be one lower to match. The number of rounds is last − first + 1. The checks only look at the screen, so a formula can print the same total, but the loop is the point: it works for any rule.',
-    th: 'จะเทียบสองลูป ให้หาค่าแรกและค่าสุดท้ายที่แต่ละลูปใช้ < 5 กับ <= 4 ให้จำนวนเต็มชุดเดียวกันผ่าน การเพิ่มค่าก่อนใช้ทำให้ทุกค่าเลื่อนขึ้น 1 จึงต้องเริ่มต่ำลง 1 ถึงจะเท่ากัน จำนวนรอบ = ค่าสุดท้าย − ค่าแรก + 1 การตรวจคำตอบดูแค่สิ่งที่ขึ้นบนจอ สูตรคำนวณจึงอาจพิมพ์ค่าเดียวกันได้ แต่หัวใจของบทนี้คือลูป เพราะลูปใช้ได้กับทุกกฎ',
+    en: 'To compare two loops, find the first and the last value each one uses. < 5 and <= 4 let in the same whole numbers. If the value goes up before it is used, every value shifts up by one, so start one lower to match. The number of rounds is last − first + 1. \'Check\' only looks at the screen, so a maths formula could print the same total. But this lesson is about the loop, because a loop works for any rule.',
+    th: 'จะเทียบสองลูป ให้หาค่าแรกและค่าสุดท้ายที่แต่ละลูปใช้ < 5 กับ <= 4 ให้จำนวนเต็มชุดเดียวกันผ่าน ถ้าเพิ่มค่าก่อนแล้วค่อยใช้ ทุกค่าจะเลื่อนขึ้น 1 จึงต้องเริ่มต่ำลง 1 ถึงจะเท่ากัน จำนวนรอบ = ค่าสุดท้าย − ค่าแรก + 1 ปุ่ม \'ตรวจคำตอบ\' ดูแค่สิ่งที่ขึ้นบนจอ ใช้สูตรคณิตก็อาจได้คำตอบเท่ากัน แต่บทนี้ฝึกลูป เพราะลูปใช้ได้กับทุกกฎ',
   },
   notePrompt: { en: 'Which two values do you check to see whether two loops add the same numbers?', th: 'ตรวจค่าไหนสองค่าเพื่อดูว่าสองลูปบวกจำนวนชุดเดียวกันหรือไม่' },
   trap: {

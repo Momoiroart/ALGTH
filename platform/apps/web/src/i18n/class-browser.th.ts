@@ -11,4 +11,5 @@ export const classBrowserTh: ClassBrowserCopy = {
   range: (start: number, end: number, total: number) => `${start}–${end} จาก ${total} ชั้นเรียน`,
   emptyHelp: 'ลองเลือกสาขาอื่น หรือล้างตัวกรอง', clear: 'ล้างตัวกรอง',
   schedule: 'เวลาเรียนรายสัปดาห์', class: 'ชั้นเรียน', noCode: 'ยังไม่มีรหัส',
+  moreFilters: (active) => active ? `ตัวกรองเพิ่มเติม (ใช้อยู่ ${active})` : 'ตัวกรองเพิ่มเติม',
 };

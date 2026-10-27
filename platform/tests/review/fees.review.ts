@@ -2,6 +2,7 @@ import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openSignIn } from '../support/sign-in';
+import { pinAdminLook } from '../support/admin-look';
 import { demoOrg, readLocalSql, runLocalSql, seedPassword } from '../support/local-db';
 import { feesEn, feesTh } from '../../apps/web/src/features/operations/admin-v2/fees.i18n';
 import { capture } from './support';
@@ -87,7 +88,7 @@ function writeReviewArtifacts(dir: string, base: string) {
     ['Student', 'Student', 'demo.student.ready', 'Not affected; cannot reach /admin.'],
     ['Parent', 'Parent, teacher or admin', 'demo.parent.a@example.test', 'Not affected; cannot reach /admin.'],
     ['Teacher', 'Parent, teacher or admin', 'demo.teacher.a@example.test', '/admin/fees shows "This space is not available" with a link to Teaching; no Fees link.'],
-    ['Admin', 'Parent, teacher or admin', 'demo.admin.a@example.test', 'Press "Try the new admin workspace". With fee records off (the default) there is no Fees link and /admin/fees shows the finance-only note. The filled screens need the owner setup SQL (switch, finance grant, codes, notice, price), which this deck runs and removes; it is not left on.'],
+    ['Admin', 'Parent, teacher or admin', 'demo.admin.a@example.test', 'Admin lands on the new look. To compare, press Old look / แบบเดิม in the top bar (on a phone or tablet it is the icon button next to Sign out); New look / แบบใหม่ brings the new look back. The Calendar keeps its own switch under the calendar. With fee records off (the default) there is no Fees link and /admin/fees shows the finance-only note. The filled screens need the owner setup SQL (switch, finance grant, codes, notice, price), which this deck runs and removes; it is not left on.'],
   ];
   writeFileSync(join(dir, 'accounts.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fee screens review accounts</title>
 <style>body{font:16px/1.6 system-ui,sans-serif;max-width:960px;margin:32px auto;padding:0 16px}table{border-collapse:collapse;width:100%}th,td{padding:8px 12px;border:1px solid #ddd;text-align:left}code{background:#f3effb;padding:2px 6px}</style></head>
@@ -114,7 +115,7 @@ for (const locale of ['en', 'th'] as const) {
     cleanup();
     try {
       makeClass();
-      await page.addInitScript(id => localStorage.setItem(`algorithmics:admin-workspace:v2:${id}`, 'on'), admin);
+      await pinAdminLook(page, 'on');
       await signIn(page, locale);
       await page.goto('/admin/fees');
       await expect(page.locator('.admin-fees-note')).toHaveText(c.noAccess);

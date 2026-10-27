@@ -5,6 +5,9 @@ import {weekCalendarEn} from '../../apps/web/src/i18n/week-calendar.en';
 import {weekCalendarTh} from '../../apps/web/src/i18n/week-calendar.th';
 import {sessionEditEn} from '../../apps/web/src/i18n/session-edit.en';
 import {sessionEditTh} from '../../apps/web/src/i18n/session-edit.th';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner-authorized local QA, exclusive window; exact synthetic IDs, no seeded learning writes.
 const k=(n:number)=>`8f070000-0000-4000-8000-${String(n).padStart(12,'0')}`;

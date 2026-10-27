@@ -7,6 +7,9 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { importEn } from '../apps/web/src/features/operations/imports/copy.en';
 import { importTh } from '../apps/web/src/features/operations/imports/copy.th';
 import { normalizeTeachingFeedbackCsv, TEACHING_FEEDBACK_51_MAPPING } from '../scripts/import/normalize';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Real local synthetic Auth/role reads. Every import RPC, including mutations,
 // is fulfilled here; a tripwire blocks all other backend writes. The worker,

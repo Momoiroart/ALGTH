@@ -115,6 +115,33 @@ describe('code steps, used', () => {
     expect(text()).toContain('task write-sum [starter write-sum] wrong 0');
     expect(JSON.parse(saves.at(-1)!).at).toBe('write-sum');
   });
+  it('card 6 M2 (Relief 27 Oct 11:41): a new step slides in from its side; a boxless code step (from 1024) slides its columns; still devices skip it', async () => {
+    const proto = Object.getPrototypeOf(page.body) as Record<string, unknown>;
+    const slides: { cls: string; from: string }[] = [];
+    const host = globalThis as { getComputedStyle?: unknown }; const win = window as unknown as { matchMedia?: unknown };
+    let display = 'contents'; let reduce = false;
+    proto.animate = function (this: { getAttribute(name: string): string | null }, frames: { transform: string }[]) { slides.push({ cls: this.getAttribute('class') ?? '', from: frames[0]!.transform }); };
+    Object.defineProperty(proto, 'children', { configurable: true, get(this: { childNodes: { nodeType: number }[] }) { return this.childNodes.filter(each => each.nodeType === 1); } });
+    host.getComputedStyle = (element: { getAttribute(name: string): string | null }) => ({ display: element.getAttribute('class') === 'py-step' ? display : 'block' });
+    win.matchMedia = (query: string) => ({ matches: query.includes('reduce') && reduce, addEventListener() {}, removeEventListener() {} });
+    try {
+      await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(slides).toEqual([]);
+      await click('right'); await click(t.next);
+      // the step has no box: every column it holds moves, from the right (on)
+      expect(slides.length).toBeGreaterThan(0);
+      expect(slides.every(each => each.cls !== 'py-step' && each.from === 'translateX(16px)')).toBe(true);
+      slides.length = 0; display = 'grid';
+      await click(t.stepBack);
+      // a boxed step moves itself, from the left (back)
+      expect(slides).toEqual([{ cls: 'py-step', from: 'translateX(-16px)' }]);
+      slides.length = 0; reduce = true;
+      await click(t.next);
+      expect(slides).toEqual([]);
+    } finally {
+      delete proto.animate; Reflect.deleteProperty(proto, 'children'); delete host.getComputedStyle; delete win.matchMedia;
+    }
+  });
   it('E1: a Run is kept as the step\'s last Run, an edit drops it, and a visit opens at the saved step with it', async () => {
     const saves: string[] = [];
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
@@ -189,7 +216,11 @@ describe('code steps, used', () => {
     const evidence: unknown[] = [];
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum', 'write-sum')), onRun: async value => { evidence.push(value); }, onComplete: async () => ({ cleanRetry: false }) });
     expect(text()).toContain('task final [starter final] wrong 0 passed false show false');
-    await click('wrong'); await click('right');
+    // M4: a code challenge has CodeTask's hint and plan, not the choice challenge's Hint 1 / Hint 2 ladder.
+    expect(text()).not.toContain(t.needHint);
+    await click('wrong');
+    expect(text()).not.toContain(t.needHint);
+    await click('right');
     expect(evidence).toHaveLength(1);
     expect(evidence[0]).toMatchObject({ passed: true, attempts: 2, checks: [{ id: 'code-steps-test:challenge', passed: true }] });
     await click(t.next);

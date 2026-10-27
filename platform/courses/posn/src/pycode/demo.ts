@@ -4,7 +4,7 @@ import type { PyCodeLesson } from './types.ts';
 export const pyCodeDemo: PyCodeLesson = {
   format: 'py-code', id: 'posn-pycode-demo', module: 'posn-py-demo', order: 1, time: 10, language: 'python', mode: 'fix',
   title: { en: 'Add two numbers', th: 'บวกเลขสองจำนวน' },
-  story: { en: 'Wun wants the sum of two numbers, {learner}.', th: 'วุ่นอยากได้ผลบวกของเลขสองจำนวน {learner}' },
+  story: { en: 'Wun wants the sum of two numbers, {learner}.', th: 'วุ้นอยากได้ผลบวกของเลขสองจำนวน {learner}' },
   prompt: { en: 'We enter 2 and 3. The screen should show 5.', th: 'เราป้อน 2 และ 3 จอควรขึ้น 5' },
   starter: 'a = input()\nb = input()\nprint(a + b)',
   visibleCases: [{ id: 'v1', input: ['2', '3'] }],

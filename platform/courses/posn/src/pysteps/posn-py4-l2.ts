@@ -9,19 +9,19 @@ export const posnPy4L2: PyStepsLesson = {
   format: 'py-steps', id: 'posn-py4-l2', module: 'posn-py-patterns', order: 2, time: 25, language: 'python',
   title: { en: 'Sums and products: the water board and the growth board', th: 'ผลบวกและผลคูณ: กระดานน้ำและกระดานการเติบโต' },
   story: {
-    en: 'At the waterhole, Nana keeps two boards. The water board adds up the buckets drunk each day, so it starts at 0. The growth board multiplies the herd\'s growth each season, so it starts at 1: a board that started at 0 would stay 0 forever. Captain Tao reads the brackets aloud, because a missing bracket changes what is multiplied.',
-    th: 'ที่แหล่งน้ำ นานาดูแลกระดาน 2 แผ่น กระดานน้ำบวกจำนวนถังน้ำที่ดื่มในแต่ละวัน จึงเริ่มที่ 0 ส่วนกระดานการเติบโตคูณการเติบโตของฝูงในแต่ละฤดู จึงเริ่มที่ 1 ถ้าเริ่มที่ 0 กระดานจะเป็น 0 ตลอดไป กัปตันเต่าอ่านวงเล็บออกเสียง เพราะวงเล็บที่หายไปทำให้สิ่งที่ถูกคูณเปลี่ยนไป',
+    en: 'At the waterhole, Nana keeps two boards. The water board adds up the buckets drunk each day, so it starts at 0. The growth board multiplies by the herd\'s growth each season, so it starts at 1, because anything times 0 is still 0. Captain Tao reads the brackets out loud, because a missing bracket changes what gets multiplied.',
+    th: 'ที่แหล่งน้ำ นานามีกระดาน 2 แผ่น กระดานน้ำบวกจำนวนถังน้ำที่สัตว์ดื่มในแต่ละวัน จึงเริ่มที่ 0 กระดานการเติบโตคูณการเติบโตของฝูงในแต่ละฤดู จึงเริ่มที่ 1 เพราะถ้าเริ่มที่ 0 คูณอะไรก็ยังเป็น 0 ตลอด กัปตันเต่าอ่านวงเล็บออกเสียงด้วย เพราะถ้าวงเล็บหายไป สิ่งที่เอามาคูณก็จะเปลี่ยน',
   },
   steps: [
     {
       id: 'predict', phase: 'predict', program: 'predict', points: 0,
       prompt: {
-        en: 'total collects a number in every round. What shows on the screen? Pick 1, then press \'Check\'. Just guess, this one has no points.',
-        th: 'total เก็บสะสมตัวเลขทุกรอบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ทายได้เลย ข้อนี้ไม่คิดคะแนน',
+        en: 'Guess what shows on the screen. Just guess, this one has no points.\ntotal collects a number in every round.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: how a total collects a number in every round.',
+        th: 'ลองทายว่าจอจะขึ้นอะไร ทายได้เลย ข้อนี้ไม่คิดคะแนน\ntotal เก็บสะสมตัวเลขทุกรอบ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ผลรวมสะสมตัวเลขทีละรอบอย่างไร',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '4', th: '4' }, note: { en: '4 is the last number added, not the total.', th: '4 คือตัวเลขสุดท้ายที่บวก ไม่ใช่ผลรวม' } },
-        { id: 'b', text: { en: '5', th: '5' }, note: { en: '5 is k after the loop. print shows total.', th: '5 คือค่า k หลังลูป แต่ print แสดงค่า total' } },
+        { id: 'b', text: { en: '5', th: '5' }, note: { en: '5 is k after the loop. print shows total.', th: '5 คือค่า k หลังลูป (loop: ส่วนที่ทำซ้ำ) จบ แต่ print แสดงค่า total' } },
         { id: 'c', text: { en: '6', th: '6' }, note: { en: 'That is what while k < 4 would give. <= lets k = 4 in.', th: 'นั่นคือผลของ while k < 4 แต่ <= ให้ k = 4 ผ่านเข้าไปด้วย' } },
         { id: 'd', text: { en: '10', th: '10' }, note: { en: 'total adds 1 + 2 + 3 + 4 = 10.', th: 'total บวก 1 + 2 + 3 + 4 = 10' } },
       ] },
@@ -29,8 +29,8 @@ export const posnPy4L2: PyStepsLesson = {
     {
       id: 'product', phase: 'learn', program: 'product', runner: 'product', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. Watch p after every round. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่า p หลังจบแต่ละรอบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' until the program finishes. Watch p after every round.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: how a product grows round by round.',
+        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ ดูค่า p หลังจบแต่ละรอบ\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ผลคูณโตขึ้นทีละรอบอย่างไร',
       },
       hint: {
         en: 'Write p after every round.',
@@ -39,7 +39,7 @@ export const posnPy4L2: PyStepsLesson = {
       },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'p starts at 1, because multiplying by 1 changes nothing.', th: 'p เริ่มที่ 1 เพราะการคูณด้วย 1 ไม่ทำให้อะไรเปลี่ยน' }, note: { en: '1 × 1 × 2 × 3 × 4 = 24.', th: '1 × 1 × 2 × 3 × 4 = 24' } },
-        { id: 'b', text: { en: 'Starting with p = 0 would also print 24.', th: 'ถ้าเริ่มที่ p = 0 ก็จะพิมพ์ 24 เหมือนกัน' }, note: { en: '0 times anything is 0: with p = 0, the screen shows 0.', th: '0 คูณอะไรก็ได้ 0 ถ้าเริ่มที่ p = 0 จอจะขึ้น 0' } },
+        { id: 'b', text: { en: 'Starting with p = 0 would also print 24.', th: 'ถ้าเริ่มที่ p = 0 จอก็จะขึ้น 24 เหมือนกัน' }, note: { en: '0 times anything is 0: with p = 0, the screen shows 0.', th: '0 คูณอะไรก็ได้ 0 ถ้าเริ่มที่ p = 0 จอจะขึ้น 0' } },
         { id: 'c', text: { en: 'After round 2, p is 2.', th: 'หลังรอบที่ 2 p เป็น 2' }, note: { en: 'Round 1: p = 1 × 1 = 1. Round 2: p = 1 × 2 = 2.', th: 'รอบที่ 1: p = 1 × 1 = 1 รอบที่ 2: p = 1 × 2 = 2' } },
         { id: 'd', text: { en: 'p = p * k adds k to p.', th: 'p = p * k คือการบวก k เข้าไปใน p' }, note: { en: 'It multiplies: p becomes p times k.', th: 'บรรทัดนี้คูณ p กลายเป็น p คูณ k' } },
       ] },
@@ -47,8 +47,8 @@ export const posnPy4L2: PyStepsLesson = {
     {
       id: 'bracket', phase: 'practise', program: 'bracket', points: 2,
       prompt: {
-        en: 'There is no bracket in the update line. What shows on the screen? Pick 1, then press \'Check\'.',
-        th: 'บรรทัดอัปเดตไม่มีวงเล็บ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what shows on the screen.\nThere is no bracket in the update line.\nPick 1 card, then press \'Check\'.\nYou\'ll learn: why brackets matter in an update line.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nบรรทัดอัปเดต (update: เปลี่ยนเป็นค่าใหม่) ไม่มีวงเล็บ\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ทำไมวงเล็บในบรรทัดอัปเดตจึงสำคัญ',
       },
       hint: {
         en: 'In every round, do the * first, then the + 1.',
@@ -65,8 +65,8 @@ export const posnPy4L2: PyStepsLesson = {
     {
       id: 'water', phase: 'learn', program: 'water', runner: 'water', points: 2,
       prompt: {
-        en: '1) Press \'Next line\' to the end. Watch the bracket\'s value and water in every round. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่าในวงเล็บและค่า water ทุกรอบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: '1) Press \'Next line\' to the end. Watch the bracket\'s value and water in every round.\n2) Tick every true sentence (there may be more than one), then press \'Check\'.\nYou\'ll learn: to work out the bracket first in every round.',
+        th: '1) กด \'บรรทัดถัดไป\' จนจบ ดูค่าในวงเล็บและค่า water ทุกรอบ\n2) {learner} ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: คิดค่าในวงเล็บก่อนในทุกรอบ',
       },
       hint: {
         en: 'Work out the bracket for day = 1, 2 and 3 first.',
@@ -83,8 +83,8 @@ export const posnPy4L2: PyStepsLesson = {
     {
       id: 'tile', phase: 'practise', program: 'tile', points: 2,
       prompt: {
-        en: 'The start value is missing (the ____). Pick the value that makes the screen show 48, then press \'Check\'. If it is not right, you will see what that value really does, and you can try another.',
-        th: 'ค่าเริ่มต้นหายไป (ตรง ____) {learner} เลือกค่าที่ทำให้จอขึ้น 48 แล้วกด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าค่านั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้',
+        en: 'Pick the value that makes the screen show 48.\nThe start value is missing (the ____).\nPress \'Check\'. If it is not right, you will see what that value really does, and you can try another.\nYou\'ll learn: why a product needs the right start value.',
+        th: 'เลือกค่าที่ทำให้จอขึ้น 48\nค่าเริ่มต้นหายไป (ตรง ____)\n{learner} กด \'ตรวจคำตอบ\' ถ้ายังไม่ใช่ จะได้เห็นว่าค่านั้นทำให้เกิดอะไร แล้วลองตัวอื่นได้\nสิ่งที่จะได้เรียนรู้: ทำไมผลคูณต้องเริ่มด้วยค่าที่ถูก',
       },
       hint: {
         en: 'Which start value changes nothing when something is multiplied by it?',
@@ -101,12 +101,12 @@ export const posnPy4L2: PyStepsLesson = {
       id: 'q47', phase: 'practise', points: 2,
       source: { en: 'POSN camp 1 selection test 2569, question 47: the four programs as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 47: โปรแกรมทั้งสี่ตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'From a real POSN paper! Which program shows the product of (2i + 1) for i = 1 to 29, that is 3 × 5 × 7 × … × 59? You met two of these lines in module 1; now they loop. Pick 1 program, then press \'Check\'.',
-        th: 'จากข้อสอบ สอวน. จริง! โปรแกรมไหนแสดงผลคูณของ (2i + 1) ตั้งแต่ i = 1 ถึง 29 คือ 3 × 5 × 7 × … × 59 บางบรรทัดเคยเจอแล้วในบทที่ 1 คราวนี้อยู่ในลูป {learner} เลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Find the program that shows the product of (2i + 1) for i = 1 to 29, that is 3 × 5 × 7 × … × 59.\nThis question comes from a real POSN paper. You met two of these lines in module 1. Now they sit inside a loop.\nPick 1 program, then press \'Check\'.\nYou\'ll learn: to match a program to a product from a real exam.',
+        th: 'หาโปรแกรมที่แสดงผลคูณของ (2i + 1) ตั้งแต่ i = 1 ถึง 29 คือ 3 × 5 × 7 × … × 59\nโจทย์นี้มาจากข้อสอบ สอวน. จริง มี 2 บรรทัดในนี้ที่เคยเจอแล้วในบทที่ 1 คราวนี้ 2 บรรทัดนั้นอยู่ในลูป\n{learner} เลือก 1 โปรแกรม แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: จับคู่โปรแกรมกับผลคูณจากข้อสอบจริง',
       },
       hint: {
         en: 'Check two things in each program: the start value of ans, and what each round multiplies by.',
-        th: 'ตรวจสองอย่างในแต่ละโปรแกรม: ค่าเริ่มต้นของ ans และสิ่งที่ถูกคูณในแต่ละรอบ',
+        th: 'ตรวจสองอย่างในแต่ละโปรแกรม: ค่าเริ่มต้นของ ans และแต่ละรอบคูณด้วยอะไร',
         math: [
           { en: 'ans * 2*i+1 = ((ans × 2) × i) + 1', th: 'ans * 2*i+1 = ((ans × 2) × i) + 1' },
           { en: 'a product starts at 1', th: 'ผลคูณเริ่มที่ 1' },
@@ -122,8 +122,8 @@ export const posnPy4L2: PyStepsLesson = {
     {
       id: 'fix', phase: 'fix', points: 5,
       prompt: {
-        en: 'Nana\'s growth board: on day i the herd grows by a factor of (i + 1). Read n, the number of days (a whole number, at least 1). Multiply the factors of days 1 to n and print the board. In the example we enter 3, so the screen should show 24 (2 × 3 × 4). Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'กระดานการเติบโตของนานา: วันที่ i ฝูงโตขึ้น (i + 1) เท่า รับค่า n คือจำนวนวัน (เลขจำนวนเต็ม อย่างน้อย 1) คูณตัวคูณของวันที่ 1 ถึง n แล้วพิมพ์ค่าบนกระดาน ในตัวอย่าง ป้อน 3 จอจึงควรขึ้น 24 (2 × 3 × 4) {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix this program so Nana\'s growth board shows the right number. The program in the editor has more than one bug.\nOn day i, the herd grows (i + 1) times bigger. We call (i + 1) the factor.\nRead: n, the number of days (a whole number, at least 1).\nWork out: multiply the factors of days 1 to n.\nPrint: the board.\nExample: we enter 3, so the screen should show 24 (2 × 3 × 4).\nPress \'Run\' to see what happens now, then fix the bugs.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to fix a loop that multiplies.',
+        th: 'แก้โปรแกรมนี้ให้กระดานการเติบโตของนานาขึ้นค่าที่ถูก โปรแกรมในช่องโค้ดมีบั๊ก (bug: จุดที่ผิดในโปรแกรม) มากกว่า 1 ที่\nวันที่ i ฝูงโตขึ้น (i + 1) เท่า เราเรียก (i + 1) ว่าตัวคูณ\nรับค่า: n คือจำนวนวัน (เลขจำนวนเต็ม อย่างน้อย 1)\nคำนวณ: คูณตัวคูณของวันที่ 1 ถึง n\nแสดงผล: ให้จอขึ้นค่าบนกระดาน\nตัวอย่าง: เราป้อน 3 จอจึงควรขึ้น 24 (2 × 3 × 4)\n{learner} กด \'รัน\' ดูก่อนว่าตอนนี้เกิดอะไรขึ้น แล้วแก้บั๊กให้ครบ\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: แก้ลูปที่คูณสะสม',
       },
       hint: {
         en: 'Press \'Run\' with 3: the board shows 10, not 2 × 3 × 4. Look at the start value first, then at what each round multiplies by.',
@@ -140,8 +140,8 @@ export const posnPy4L2: PyStepsLesson = {
     {
       id: 'write', phase: 'write', points: 5,
       prompt: {
-        en: 'Write a program. Read a, then b (whole numbers). Add up the numbers from a to b, and multiply them too. Print one line: the sum, then the product. If a is bigger than b, there are no numbers, so each board keeps its start value. In the example we enter 2 and then 5, so the screen should show 14 120. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับค่า a แล้วตามด้วย b (เลขจำนวนเต็ม) บวกจำนวนตั้งแต่ a ถึง b และคูณจำนวนชุดเดียวกันด้วย พิมพ์ 1 บรรทัด: ผลบวก ตามด้วยผลคูณ ถ้า a มากกว่า b ก็ไม่มีจำนวนเลย กระดานแต่ละแผ่นจึงคงค่าเริ่มต้นไว้ ในตัวอย่าง ป้อน 2 แล้วตามด้วย 5 จอควรขึ้น 14 120 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program that adds up the numbers from a to b, and multiplies them too. The editor already has 3 comment lines (they start with #) that list the steps.\nRead: a, then b (whole numbers).\nWork out: if a is bigger than b, there are no numbers, so each board keeps its start value.\nPrint: one line, the sum and then the product.\nExample: we enter 2 and then 5, so the screen should show 14 120.\nPress \'Run\' to try it.\nPress \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to keep a sum and a product in one loop.',
+        th: 'เขียนโปรแกรมบวกจำนวนตั้งแต่ a ถึง b และคูณจำนวนชุดเดียวกันด้วย ในช่องโค้ดมีบรรทัดที่ขึ้นต้นด้วย # บอกขั้นตอนไว้ 3 ขั้น\nรับค่า: a แล้วตามด้วย b (เลขจำนวนเต็ม)\nคำนวณ: ถ้า a มากกว่า b ก็ไม่มีจำนวนเลย กระดานแต่ละแผ่นจึงคงค่าเริ่มต้นไว้\nแสดงผล: ให้จอขึ้น 1 บรรทัด คือผลบวก ตามด้วยผลคูณ\nตัวอย่าง: เราป้อน 2 แล้วตามด้วย 5 จอจึงควรขึ้น 14 120\n{learner} กด \'รัน\' เพื่อลองดู\nกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เก็บผลบวกและผลคูณในลูปเดียว',
       },
       hint: {
         en: 'Two boards: a sum and a product. Each starts at the value that changes nothing.',
@@ -160,8 +160,8 @@ export const posnPy4L2: PyStepsLesson = {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2569, question 28: the code (spacing as printed) and the 4 choices as printed.', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2569 ข้อ 28: โค้ด (เว้นวรรคตามที่พิมพ์) และตัวเลือกทั้ง 4 ข้อตามที่พิมพ์ในข้อสอบ' },
       prompt: {
-        en: 'Challenge from a real POSN paper! ans multiplies a new factor in every round. What shows on the screen? Pick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ สอวน. จริง! ans คูณตัวคูณใหม่ทุกรอบ จอจะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Work out what shows on the screen.\nThis challenge comes from a real POSN paper. In every round, ans is multiplied by a new factor.\nPick 1 card, then press \'Check\'. Stuck? Open \'Hint 1\' below.\nYou\'ll learn: to follow a product through a loop from a real exam.',
+        th: 'ลองคิดว่าจอจะขึ้นอะไร\nโจทย์ท้าทายนี้มาจากข้อสอบ สอวน. จริง ทุกรอบ ans จะคูณกับตัวคูณตัวใหม่\n{learner} เลือก 1 การ์ด แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ไล่ผลคูณในลูปจากข้อสอบจริง',
       },
       ask: { kind: 'choice', mode: 'output', options: [
         { id: 'a', text: { en: '105', th: '105' }, note: { en: 'That is one round short (what x < 5 would give). Look at the sign: does x = 5 get a round too?', th: 'แบบนี้ขาดไป 1 รอบ (ผลของ x < 5) ลองดูเครื่องหมาย: รอบที่ x = 5 ได้ทำงานด้วยไหม' } },
@@ -188,7 +188,7 @@ export const posnPy4L2: PyStepsLesson = {
       ] },
   ],
   recap: {
-    en: 'A sum starts at 0 and a product at 1: the start value must change nothing. If the loop runs no round, the board keeps its start value. Brackets decide what is multiplied: ans * x + 1 multiplies first and then adds 1, while ans * (x + 1) multiplies by the whole bracket. In a sum, a bracket around an added term changes nothing.',
+    en: 'A sum starts at 0 and a product at 1: the start value must change nothing. If the loop runs no round, the board keeps its start value. Brackets decide what is multiplied: ans * x + 1 multiplies first and then adds 1, while ans * (x + 1) multiplies by the whole bracket. In a sum, a bracket around a number you add changes nothing.',
     th: 'ผลบวกเริ่มที่ 0 ผลคูณเริ่มที่ 1 ค่าเริ่มต้นต้องไม่ทำให้อะไรเปลี่ยน ถ้าลูปไม่ทำงานเลยสักรอบ กระดานจะคงค่าเริ่มต้นไว้ วงเล็บเป็นตัวกำหนดว่าคูณอะไร ans * x + 1 คูณก่อนแล้วค่อยบวก 1 ส่วน ans * (x + 1) คูณด้วยทั้งวงเล็บ ในการบวก วงเล็บรอบจำนวนที่บวกไม่ทำให้อะไรเปลี่ยน',
   },
   notePrompt: { en: 'Why does a product start at 1 and a sum at 0?', th: 'ทำไมผลคูณเริ่มที่ 1 แต่ผลบวกเริ่มที่ 0' },

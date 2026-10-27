@@ -8,6 +8,9 @@ import { opsEn } from '../apps/web/src/i18n/ops.en';
 import { opsTh } from '../apps/web/src/i18n/ops.th';
 import { routeKeyset } from './support/keyset-mock';
 import { customReportButton } from './support/report-buttons';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 const org = '11111111-1111-4111-8111-111111111111';
 const teacher = '00000000-0000-4000-8000-000000000002';

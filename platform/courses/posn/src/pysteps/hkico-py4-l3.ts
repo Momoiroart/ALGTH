@@ -15,7 +15,7 @@ export const hkicoPy4L3: PyStepsLesson = {
   title: { en: 'Scope and changing a list', th: 'ขอบเขตตัวแปรและการแก้ลิสต์' },
   story: {
     en: 'Each machine in the workshop has its own drawer of names. A name put in the drawer inside a machine stays there; but a list handed to a machine is the same list, so the machine can change it.',
-    th: 'เครื่องแต่ละเครื่องในโรงช่างมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งไว้ในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้',
+    th: 'เครื่องแต่ละเครื่องในโรงช่างมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งไว้ในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ (list: รายการของหลายค่า) ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy4L3: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about scope and changing a list.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องขอบเขตตัวแปรและการแก้ลิสต์มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -71,8 +71,8 @@ export const hkicoPy4L3: PyStepsLesson = {
       runner: 'same-list',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with scope and changing a list one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องขอบเขตตัวแปรและการแก้ลิสต์ทีละบรรทัด',
       },
       hint: {
         en: 'Ask for each line: does it change the list itself, or does it make a new list and point the name at it?',
@@ -102,7 +102,7 @@ export const hkicoPy4L3: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'The program prints [1, 4] [1].', th: 'โปรแกรมพิมพ์ [1, 4] [1]' },
-            note: { en: 'p was changed by append; q was not.', th: 'p ถูกแก้ด้วย append ส่วน q ไม่ถูกแก้' },
+            note: { en: 'p was changed by append; q was not.', th: 'append แก้ p แต่ไม่มีอะไรแก้ q' },
           },
         ],
       },
@@ -113,8 +113,8 @@ export const hkicoPy4L3: PyStepsLesson = {
       program: 'global-count',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses scope and changing a list.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
       },
       hint: { en: 'What does the global line let tick do? Count the calls.', th: 'บรรทัด global ทำให้ tick ทำอะไรได้ แล้วนับจำนวนครั้งที่เรียก' },
       ask: {
@@ -150,8 +150,8 @@ export const hkicoPy4L3: PyStepsLesson = {
       program: 'plus-equals',
       points: 2,
       prompt: {
-        en: 'Careful: one line changes the list, the next one does not. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง บรรทัดหนึ่งแก้ลิสต์ แต่อีกบรรทัดไม่ได้แก้ What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Careful: one line changes the list, the next one does not.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses scope and changing a list.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง บรรทัดหนึ่งแก้ลิสต์ แต่อีกบรรทัดไม่ได้แก้\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
       },
       hint: { en: 'For a list, += adds to the same list. What does nums = [9] do to data?', th: 'สำหรับลิสต์ += เติมลงในลิสต์เดิม แล้ว nums = [9] ทำอะไรกับ data' },
       ask: {
@@ -179,7 +179,7 @@ export const hkicoPy4L3: PyStepsLesson = {
             text: { en: '[7, 8]', th: '[7, 8]' },
             note: {
               en: 'That is nums = nums + [0], which builds a new list. For a list, += changes the list itself.',
-              th: 'นั่นคือ nums = nums + [0] ซึ่งสร้างลิสต์ใหม่ แต่สำหรับลิสต์ += แก้ตัวลิสต์เอง',
+              th: 'นั่นคือ nums = nums + [0] แบบนั้นสร้างลิสต์ใหม่ แต่สำหรับลิสต์ += แก้ตัวลิสต์เอง',
             },
           },
           {
@@ -196,8 +196,8 @@ export const hkicoPy4L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Wun logs lamp flashes. Read whole numbers, one per line, until 0. The function log(n) must keep every number in the list seen and add it to total. At the end print how many numbers were logged and their total. In the example we enter 3, 4 and 0, so the screen should show 2 7. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'วุ่นจดบันทึกการกะพริบไฟ รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ฟังก์ชัน log(n) ต้องเก็บทุกตัวไว้ในลิสต์ seen และบวกเข้า total ตอนจบให้พิมพ์จำนวนตัวเลขที่บันทึกและผลรวม ในตัวอย่าง ป้อน 3, 4 และ 0 จอจึงควรขึ้น 2 7 {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: Wun logs lamp flashes. Read whole numbers, one per line, until 0. The function log(n) must keep every number in the list seen and add it to total. At the end print how many numbers were logged and their total.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3, 4 and 0, and the screen shows 2 7.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses scope and changing a list.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: วุ้นจดบันทึกการกะพริบไฟ รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ฟังก์ชัน log(n) ต้องเก็บทุกตัวไว้ในลิสต์ seen และบวกเข้า total ตอนจบให้พิมพ์จำนวนตัวเลขที่บันทึกและผลรวม\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3, 4 และ 0 แล้วจอขึ้น 2 7\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
       },
       hint: {
         en: 'Press \'Run\' and read the error: assigning to a name inside a function makes it local. Which name should change the list itself, and which name needs the global line?',
@@ -218,12 +218,12 @@ export const hkicoPy4L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a function double_all(nums) that doubles every number in the list it is given, changing that list itself (it returns nothing). The starter reads whole numbers on one line, calls double_all and prints the list. In the example we enter 3 1 4, so the screen should show [6, 2, 8]. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนฟังก์ชัน double_all(nums) ที่คูณ 2 ให้ทุกตัวในลิสต์ที่ได้รับ โดยแก้ลิสต์นั้นเอง (ไม่ต้องคืนค่า) โค้ดเริ่มต้นรับจำนวนเต็มในบรรทัดเดียว เรียก double_all แล้วพิมพ์ลิสต์ ในตัวอย่าง ป้อน 3 1 4 จอควรขึ้น [6, 2, 8] กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a function double_all(nums) that doubles every number in the list it is given, changing that list itself (it returns nothing).\nYou have: a starter where double_all is still empty. It already reads whole numbers on one line, calls double_all and prints the list.\nDone when: you enter 3 1 4 and the screen shows [6, 2, 8].\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses scope and changing a list.',
+        th: '{learner} ช่วยเขียนฟังก์ชัน double_all(nums) ที่คูณ 2 ให้ทุกตัวในลิสต์ที่ได้รับ โดยแก้ลิสต์นั้นเอง (ไม่ต้องคืนค่า)\nสิ่งที่มีให้: โค้ดเริ่มต้นที่ double_all ข้างในยังว่าง ส่วนที่รับจำนวนเต็มในบรรทัดเดียว เรียก double_all แล้วพิมพ์ลิสต์ มีให้แล้ว\nเสร็จเมื่อ: ป้อน 3 1 4 แล้วจอขึ้น [6, 2, 8]\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
       },
       hint: {
-        en: 'A new list made inside the function (nums = [...]) would only move the local name. Change each place of the list instead, position by position.',
-        th: 'ลิสต์ใหม่ที่สร้างในฟังก์ชัน (nums = [...]) แค่ย้ายชื่อภายใน ให้แก้ทีละตำแหน่งของลิสต์เดิมแทน',
+        en: 'Making a new list inside the function (nums = [...]) does not touch the list outside. Change the old list one place at a time instead.',
+        th: 'ถ้าสร้างลิสต์ใหม่ในฟังก์ชัน (nums = [...]) ลิสต์ข้างนอกจะไม่เปลี่ยนเลย ให้แก้ลิสต์เดิมทีละตำแหน่งแทน',
         math: [{ en: 'positions 0 to len(nums) - 1: range(len(nums))', th: 'ตำแหน่ง 0 ถึง len(nums) - 1: range(len(nums))' }],
       },
       ask: {
@@ -246,8 +246,8 @@ export const hkicoPy4L3: PyStepsLesson = {
         th: 'ข้อสอบตัวอย่าง HKICO Python รอบคัดเลือก 2021-2022 (ชุด 0.2) ข้อ 13: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! Look at the line inside myfunc that assigns x. What is the output of the following variable assignment Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูบรรทัดใน myfunc ที่กำหนดค่าให้ x What is the output of the following variable assignment {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. Look at the line inside myfunc that assigns x.\nWhat is the output of the following variable assignment\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on scope and changing a list.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูบรรทัดใน myfunc ที่กำหนดค่าให้ x\nWhat is the output of the following variable assignment\nหลังให้ค่าตัวแปรแบบนี้ ผลลัพธ์คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องขอบเขตตัวแปรและการแก้ลิสต์',
       },
       ask: {
         kind: 'choice',
@@ -266,7 +266,7 @@ export const hkicoPy4L3: PyStepsLesson = {
             text: { en: '76', th: '76' },
             note: {
               en: 'That would need global x in myfunc. Without it, the x on the right is the local x, which has no value yet.',
-              th: 'แบบนั้นต้องมี global x ใน myfunc ถ้าไม่มี x ทางขวาคือ x ภายในซึ่งยังไม่มีค่า',
+              th: 'แบบนั้นต้องมี global x ใน myfunc ถ้าไม่มี x ทางขวาคือ x ภายในที่ยังไม่มีค่า',
             },
           },
           {
@@ -274,7 +274,7 @@ export const hkicoPy4L3: PyStepsLesson = {
             text: { en: '1', th: '1' },
             note: {
               en: 'A local name does not get 0 automatically. Check if the local x has been given any value yet.',
-              th: 'ตัวแปรภายในไม่ได้ค่า 0 โดยอัตโนมัติ ลองดูว่า x ภายในถูกกำหนดค่าแล้วหรือยัง',
+              th: 'ตัวแปรภายในไม่ได้ค่า 0 โดยอัตโนมัติ ลองดูว่า x ภายในได้ค่าแล้วหรือยัง',
             },
           },
           {
@@ -300,7 +300,7 @@ export const hkicoPy4L3: PyStepsLesson = {
   hints: [
     {
       en: 'Inside myfunc, x is assigned. What does that make x for the whole function, and does that x have a value when x + 1 is worked out?',
-      th: 'ใน myfunc มีการกำหนดค่าให้ x ซึ่งทำให้ x เป็นอะไรทั้งฟังก์ชัน และ x ตัวนั้นมีค่าแล้วหรือยังตอนคำนวณ x + 1',
+      th: 'ใน myfunc มีบรรทัดที่กำหนดค่าให้ x บรรทัดนี้ทำให้ x เป็นอะไรทั้งฟังก์ชัน และ x ตัวนั้นมีค่าแล้วหรือยังตอนคำนวณ x + 1',
       math: [
         {
           en: 'assigning a name anywhere in a function makes it local there (unless global is used)',
@@ -313,14 +313,14 @@ export const hkicoPy4L3: PyStepsLesson = {
       th: 'ทีละขั้น:',
       math: [
         { en: 'x = x + 1 makes x local in myfunc', th: 'x = x + 1 ทำให้ x เป็นตัวแปรภายในของ myfunc' },
-        { en: 'x + 1 reads the local x, which has no value yet → UnboundLocalError', th: 'x + 1 อ่าน x ภายในซึ่งยังไม่มีค่า → UnboundLocalError' },
-        { en: 'the program stops; nothing is printed. Answer: A', th: 'โปรแกรมหยุด ไม่มีอะไรถูกพิมพ์ ตอบข้อ A' },
+        { en: 'x + 1 reads the local x, which has no value yet → UnboundLocalError', th: 'x + 1 อ่าน x ภายในที่ยังไม่มีค่า → UnboundLocalError' },
+        { en: 'the program stops; nothing is printed. Answer: A', th: 'โปรแกรมหยุด ไม่มีอะไรพิมพ์ออกมา ตอบข้อ A' },
       ],
     },
   ],
   recap: {
-    en: 'A name assigned in a function is local: it hides the global and disappears after the call, and reading it before it has a value is an UnboundLocalError. global x lets the function assign the outer x. A list passed in is the same list: append, item assignment and += change it for the caller; nums = ... only moves the local name.',
-    th: 'ชื่อที่ถูกกำหนดค่าในฟังก์ชันเป็นตัวแปรภายใน บังตัวด้านนอกและหายไปหลังการเรียก ถ้าอ่านก่อนมีค่าจะเกิด UnboundLocalError ส่วน global x ทำให้ฟังก์ชันกำหนดค่า x ด้านนอกได้ ลิสต์ที่ส่งเข้าไปเป็นลิสต์เดียวกัน append การแก้ทีละตำแหน่ง และ += แก้ลิสต์ของผู้เรียกด้วย แต่ nums = ... แค่ย้ายชื่อภายใน',
+    en: 'If a function gives a name a value, that name belongs to the function only. It covers up the outside name with the same spelling and is gone when the call ends. Using it before it has a value gives UnboundLocalError. global x lets the function change the outside x. A list sent in is the same list, so append, changing one place, and += change it outside too. nums = ... only points the inside name at a new list.',
+    th: 'ถ้าฟังก์ชันให้ค่ากับชื่อไหน ชื่อนั้นจะเป็นของฟังก์ชันเท่านั้น ชื่อนี้จะทับชื่อเดียวกันข้างนอกไว้ และหายไปเมื่อเรียกเสร็จ ถ้าเอาไปใช้ก่อนมีค่าจะเจอ UnboundLocalError ส่วน global x ทำให้ฟังก์ชันเปลี่ยน x ข้างนอกได้ ลิสต์ที่ส่งเข้าไปเป็นลิสต์เดียวกัน append การแก้ทีละตำแหน่ง และ += จึงเปลี่ยนลิสต์ข้างนอกด้วย แต่ nums = ... แค่ให้ชื่อข้างในไปชี้ลิสต์ใหม่',
   },
   notePrompt: { en: 'Why does nums.append(1) change the caller\'s list while nums = nums + [1] does not?', th: 'ทำไม nums.append(1) แก้ลิสต์ของผู้เรียก แต่ nums = nums + [1] ไม่แก้' },
   trap: {

@@ -1,0 +1,108 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "53f26094c7183990b25481fcf24802da8c0d168e7b5fc6631ab1eda117a289a3",
+  "out": "true\n",
+  "error": null
+ },
+ "age": {
+  "hash": "8d853b884e35b6e4e220af946fc807221a25f4e04fe99db3f93069f0ff6b194f",
+  "out": "kid\ndone\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "age": "11"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "age": "11"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "age": "11"
+    },
+    "out": "kid\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "age": "11"
+    },
+    "out": "kid\ndone\n"
+   }
+  ]
+ },
+ "andor": {
+  "hash": "5a2ff8ce3c421830b2d9e904edaff301bec21a6072b36c8b346cd8800211ed78",
+  "out": "false\ntrue\n",
+  "error": null
+ },
+ "elseif": {
+  "hash": "c9f48b6d99243f66a5f67335ac7328b4c266f59c57963d5423689a4cfca35295",
+  "out": "B\n",
+  "error": null
+ },
+ "change": {
+  "hash": "feee329b2c321ff13d411ded170a1acbd1a810c4ec4193c68015adea8283d47a",
+  "out": "no\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "11eb9735614dc796e5b36b167dd6b0a5ce536ba9db0d0265a691a9b5c85537e1",
+  "out": "yes\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "even\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "odd\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "junior\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "other\n",
+    "error": null
+   }
+  },
+  "challenge": {
+   "case-1": {
+    "out": "stop\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "wait\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "go\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "error\n",
+    "error": null
+   }
+  }
+ }
+}

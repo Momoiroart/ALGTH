@@ -289,6 +289,29 @@
 .trace-trap-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.trace-trap-line span{font-weight:800;color:var(--color-muted)}
 .trace-trap code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.95em}
 .trace-trap-tile p code{background:var(--color-surface);border:1px solid var(--color-border);border-radius:6px;padding:0 4px;color:var(--color-ink)}
+/* M6 (§9): the review as cards, shared by Explain and the step player's done screen. Remember leads with a heavier edge;
+   the habits and this question's example sit side by side where two fit. Thai runs at line height 1.7 and wraps only
+   between words (line-break:strict; no overflow-wrap:anywhere inside the cards' prose). */
+.review-cards{display:grid;gap:12px;min-width:0}
+.review-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
+.review-card{display:grid;gap:8px;align-content:start;min-width:0;padding:14px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background);color:var(--color-ink)}
+.review-card h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.5}
+.review-card h3 svg{flex:none;color:var(--color-primary)}
+.review-card p,.review-card li,.review-card dd{margin:0;line-height:1.6;overflow-wrap:break-word}
+.review-card[data-kind=remember]{border:2px solid #d97706;background:#fff7e6}
+.review-card[data-kind=remember] h3 svg{color:#b45309}
+[data-theme=dark] .review-card[data-kind=remember]{border-color:#fbbf24;background:color-mix(in srgb,#f59e0b 14%,var(--color-surface))}
+[data-theme=dark] .review-card[data-kind=remember] h3 svg{color:#fbbf24}
+.review-card[data-kind=remember] p{font-size:18px;font-weight:600}
+.review-notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+/* Code lines need the full width below a laptop, so the code card stacks over the values (Relief M6b minor 1). */
+@media (max-width:1023px){.review-pair[data-kind="code"]{grid-template-columns:1fr}}
+.review-values{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.review-values :is(th,td){padding:6px 8px;border-bottom:1px solid var(--color-border);text-align:start;overflow-wrap:anywhere}
+.review-values thead th{color:var(--color-muted);font-weight:600}
+.review-cards:lang(th) :is(p,li,dd){line-height:1.7;line-break:strict}
+.review-terms ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.review-terms li{padding:4px 12px;border:1px solid var(--color-border);border-radius:999px;background:var(--color-surface);font-weight:600}
 .trace-notebook label{font-weight:800}
 .trace-notebook textarea{width:100%;min-height:88px;font:inherit;line-height:1.7;border:1px solid var(--color-muted);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical}
 .trace-source{font-size:14px;color:var(--color-muted)}
@@ -397,6 +420,8 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-patterns h3{margin:0;font-size:1rem}
 .trace-pattern{margin:0;display:grid;gap:4px;min-width:0}
 .trace-pattern figcaption{font-weight:700;line-height:1.5}
+/* Card 6 M3: a named rule wears a small heading so the child sees it is the rule, not a caption. */
+.trace-pattern-rule{display:block;width:fit-content;margin:0;transform-origin:0 50%;font-size:.8125rem;font-weight:800;letter-spacing:.02em;color:var(--color-primary)}
 .trace-pattern[data-rule=none] figcaption{font-weight:400;color:var(--color-muted)}
 .trace-pattern-scroll{overflow-x:auto;padding-bottom:2px}
 .trace-pattern svg{display:block}
@@ -436,6 +461,10 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-crack-q{min-width:var(--target-size);height:96px;border:2px dashed var(--color-primary);border-radius:6px;background:transparent;color:var(--color-primary);font:inherit;font-size:24px;font-weight:800;cursor:pointer}
 .trace-crack-q[aria-disabled]{border-color:var(--color-muted);color:var(--color-muted);cursor:not-allowed}
 .trace-crack-body>.trace-btn{justify-self:start}
+/* Card 6 M3: the lead line is the card's game; the extra lenses sit in a fold under the bars. */
+.trace-crack-lead{margin:0;font-size:1.0625rem;font-weight:800}
+.trace-crack-more{display:grid;gap:12px;min-width:0}
+.trace-crack-more>summary{min-height:var(--target-size);display:flex;align-items:center;font-weight:700;color:var(--color-primary);cursor:pointer}.trace-crack-more>.trace-btn{justify-self:start}
 .trace-crack-code{display:grid;gap:4px;min-width:0}
 .trace-crack-code p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
 .trace-crack-code code{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -482,16 +511,6 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player .trace-stage-from{min-height:44px;padding:4px 10px;border:1px dashed var(--color-primary);border-radius:10px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer;text-align:start}
 .trace-player .trace-stage-from:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .trace-stage-when{color:var(--color-muted);font-weight:700}
-.trace-stage-vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
-.trace-stage-var{display:grid;gap:2px;align-content:start;padding:6px 8px;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);min-width:0}
-.trace-stage-var code{color:var(--color-muted);font-weight:700;font-size:14px;overflow-wrap:anywhere}
-.trace-stage-var .trace-stage-now{color:var(--color-ink);font:800 22px/1.15 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
-.trace-stage-var[data-target]{border-style:dashed;border-color:var(--color-primary);background:var(--color-primary-soft)}
-.trace-stage-var[data-target] .trace-stage-now{color:var(--color-primary)}
-.trace-stage-var[data-carried] .trace-stage-now{color:var(--color-muted)}
-.trace-stage-bars{display:flex;align-items:flex-end;gap:3px;block-size:26px}
-.trace-stage-bars i{display:block;inline-size:7px;border-radius:2px 2px 0 0;background:var(--color-primary)}
-.trace-stage-bars i[data-blank]{background:none;border-bottom:2px dashed var(--color-primary)}
 .trace-stage-check{margin:0;padding-top:8px;border-top:1px dashed var(--color-border)}
 /* Two lines kept: the check filled with the child's value wraps, and must not move the table (Relief 14:19 P2 8). */
 .trace-stage-check{min-height:calc(8px + 3.2em);min-height:calc(8px + 2lh)}
@@ -525,8 +544,6 @@ details.trace-computer,.trace-worked{min-width:0}
   .trace-focus-line{flex-wrap:wrap}
   .trace-strip-note{flex-basis:100%;padding-inline-start:22px}
   .trace-stage-lines>li[data-now]{order:9;flex:1 1 100%}
-  .trace-stage-vars{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
-  .trace-stage-var .trace-stage-now{font-size:19px}
 }
 .trace-strip-note code{font-weight:700}
 @media (prefers-reduced-motion:no-preference){
@@ -608,7 +625,10 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-jump-rule{font-weight:700}
 .trace-jump-from{color:var(--color-muted);font-weight:600}
 .trace-jump-sum code{font-weight:800;padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border)}
-.trace-jump-note{min-height:1.6em}
+.trace-jump-note{min-height:1.6em;display:grid;justify-items:start;gap:6px}
+.trace-jump-note p{margin:0}
+/* Card 6 M3: a far round that lands says so in a title, as a win of its own. */
+.trace-jump-landed{font-size:1.15em;color:var(--color-ink)}
 @media (prefers-reduced-motion:no-preference){
   .trace-game-slot[data-mood=fits] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)}
   .trace-game-scene .trace-game-slot{animation:trace-drop .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i) * 60ms)}
@@ -820,6 +840,8 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
    view beside it on a wide page; both fill a fixed share of the column's height (so the table under them never moves),
    and on a 1440 px screen and wider they use the room instead of leaving margins. Narrower, the stage sits under the game. */
 .trace-arena{display:grid;gap:10px;min-width:0}
+/* Card 6 M3: the task line sits right above the game on a wide page, so the child reads what to do where they play. */
+.trace-arena-task{margin:0 0 8px;font-weight:600}
 .trace-player[data-wide] .trace-arena{grid-template-columns:minmax(0,1fr);align-items:stretch}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena{height:clamp(300px,64%,760px);overflow:clip}
 .trace-player[data-wide] .trace-arena>.trace-stage{height:auto;min-height:0;overflow:auto}

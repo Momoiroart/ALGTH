@@ -15,7 +15,7 @@ export const hkicoPy3Final: PyStepsLesson = {
   title: { en: 'Module 3 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 3: ข้อสอบ HKICO จริง' },
   story: {
     en: 'Exam day at the Beacon. Five real HKICO questions on loops, each with five cards A to E.',
-    th: 'วันสอบที่ประภาคาร ข้อสอบ HKICO จริง 5 ข้อ เรื่องลูป แต่ละข้อมีตัวเลือก A ถึง E',
+    th: 'วันสอบที่ประภาคาร ข้อสอบ HKICO จริง 5 ข้อ เรื่องลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {
@@ -28,8 +28,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 13: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following is the output of the program below? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following is the output of the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: { en: 'range(len(x)) gives the positions of x. Does print(i) show a position or a letter?', th: 'range(len(x)) ให้ตำแหน่งของ x แล้ว print(i) แสดงตำแหน่งหรือตัวอักษร' },
       ask: {
@@ -55,7 +55,7 @@ export const hkicoPy3Final: PyStepsLesson = {
             text: { en: 'd\nc\nb\na', th: 'd\nc\nb\na' },
             note: { en: 'Nothing here goes backwards, and print(i) prints numbers, not letters.', th: 'ไม่มีอะไรในข้อนี้ที่ย้อนกลับ และ print(i) พิมพ์ตัวเลข ไม่ใช่ตัวอักษร' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -69,8 +69,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'ข้อสอบจำลอง HKICO รอบชิงชนะเลิศ 2019-2020 (Python) ข้อ 8: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! The value of sum([a * 2 for a in range(10) if a % 2 == 0]) is? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! The value of sum([a * 2 for a in range(10) if a % 2 == 0]) is? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nThe value of sum([a * 2 for a in range(10) if a % 2 == 0]) is?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nThe value of sum([a * 2 for a in range(10) if a % 2 == 0]) is?\nsum([a * 2 for a in range(10) if a % 2 == 0]) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: { en: 'Which a from range(10) pass a % 2 == 0? Double each one, then add.', th: 'a ตัวไหนจาก range(10) ที่ผ่าน a % 2 == 0 คูณแต่ละตัวด้วย 2 แล้วนำมาบวกกัน' },
       ask: {
@@ -98,9 +98,9 @@ export const hkicoPy3Final: PyStepsLesson = {
           {
             id: 'd',
             text: { en: '60', th: '60' },
-            note: { en: 'That is range(11), which includes 10. range(10) stops at 9.', th: 'นั่นคือ range(11) ซึ่งมี 10 ด้วย แต่ range(10) หยุดที่ 9' },
+            note: { en: 'That is range(11), which includes 10. range(10) stops at 9.', th: 'นั่นคือ range(11) ที่มี 10 ด้วย แต่ range(10) หยุดที่ 9' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -114,8 +114,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบแรก 2021-2022 (Python) ข้อ 9: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ ไม่ได้ใส่เลขบรรทัดตามข้อสอบ และโจทย์ถามบรรทัดที่ 5 ที่พิมพ์ออกมา',
       },
       prompt: {
-        en: 'From a real HKICO paper! What is the 5th expected output? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! What is the 5th expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhat is the 5th expected output?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the 5th expected output?\nค่าที่พิมพ์ออกมาเป็นตัวที่ 5 คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: { en: 'The inner loop prints 3 lines for each x. Which x and which y make line 5?', th: 'ลูปในพิมพ์ 3 บรรทัดต่อ x แต่ละค่า x กับ y ค่าไหนที่ทำให้เกิดบรรทัดที่ 5' },
       ask: {
@@ -135,7 +135,7 @@ export const hkicoPy3Final: PyStepsLesson = {
             text: { en: '[‘A’ , ‘F’]', th: '[‘A’ , ‘F’]' },
             note: {
               en: '[\'A\', \'F\'] is line 3, the end of the first round. Keep counting the lines up to line 5.',
-              th: '[\'A\', \'F\'] คือบรรทัดที่ 3 ซึ่งเป็นท้ายรอบแรก ลองนับบรรทัดต่อไปจนถึงบรรทัดที่ 5',
+              th: '[\'A\', \'F\'] คือบรรทัดที่ 3 เป็นบรรทัดท้ายของรอบแรก ลองนับบรรทัดต่อไปจนถึงบรรทัดที่ 5',
             },
           },
           {
@@ -156,7 +156,7 @@ export const hkicoPy3Final: PyStepsLesson = {
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: { en: 'One of the cards above matches; Python just prints the list with quotes around each letter.', th: 'ข้อข้างบนข้อหนึ่งตรงแล้ว แค่ Python พิมพ์ลิสต์โดยมีเครื่องหมายคำพูดรอบตัวอักษรแต่ละตัว' },
           },
         ],
@@ -172,8 +172,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 12: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following is the output of the program below? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following is the output of the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       hint: {
         en: 'Follow i round by round. When does break run, and what does break do to the while loop\'s else?',
@@ -193,7 +193,7 @@ export const hkicoPy3Final: PyStepsLesson = {
             text: { en: '0\n1\n2', th: '0\n1\n2' },
             note: {
               en: 'i = 0, 1, 2 are printed; then i becomes 3 and break ends the loop, which also skips the else, so no 0 is printed.',
-              th: 'พิมพ์ i = 0, 1, 2 แล้ว i เป็น 3 และ break จบลูป ซึ่งข้าม else ด้วย จึงไม่พิมพ์ 0',
+              th: 'พิมพ์ i = 0, 1, 2 แล้ว i เป็น 3 และ break จบลูป และ break ยังข้าม else ไปด้วย จึงไม่พิมพ์ 0',
             },
           },
           {
@@ -209,7 +209,7 @@ export const hkicoPy3Final: PyStepsLesson = {
             text: { en: '0\n1\n2\n3\n0', th: '0\n1\n2\n3\n0' },
             note: { en: 'Check the order in each round: print, then i+=1, then the if. And what does break do to the else?', th: 'ลองดูลำดับในแต่ละรอบ: print แล้ว i+=1 แล้วจึง if และ break ทำอะไรกับ else' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -223,8 +223,8 @@ export const hkicoPy3Final: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 24: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ โค้ดแสดงตามที่พิมพ์ในข้อสอบ ข้อสอบถามว่าจะพิมพ์อะไรถ้าเปลี่ยน break เป็น continue',
       },
       prompt: {
-        en: 'From a real HKICO paper! Which of the following will be printed after the execution of the script if break is replaced by continue? Pick 1, then press \'Check\'.',
-        th: 'จากข้อสอบ HKICO จริง! Which of the following will be printed after the execution of the script if break is replaced by continue? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Solve this question from a real HKICO paper.\nWhich of the following will be printed after the execution of the script if break is replaced by continue?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following will be printed after the execution of the script if break is replaced by continue?\nถ้าเปลี่ยน break เป็น continue แล้วรันสคริปต์นี้ จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
       ask: {
         kind: 'choice',
@@ -253,10 +253,10 @@ export const hkicoPy3Final: PyStepsLesson = {
             text: { en: 'tlkng', th: 'tlkng' },
             note: {
               en: 'With continue at the i, only i and a are skipped: t, l, k, n, g are added, so short gives tlkng.',
-              th: 'เมื่อเป็น continue ที่ i จะข้ามแค่ i และ a: t, l, k, n, g ถูกเพิ่ม short จึงให้ tlkng',
+              th: 'ถ้าเป็น continue ตอนเจอ i ลูปจะข้ามแค่ i กับ a แล้วเติม t, l, k, n, g short จึงส่ง tlkng กลับมา',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -264,7 +264,7 @@ export const hkicoPy3Final: PyStepsLesson = {
   hints: [
     {
       en: 'Now both ifs only skip a letter, and the loop always reaches the end of the word. Which letters of talking are skipped?',
-      th: 'ตอนนี้ if ทั้งสองแค่ข้ามตัวอักษร และลูปไปถึงท้ายคำเสมอ ตัวอักษรไหนของ talking ที่ถูกข้าม',
+      th: 'ตอนนี้ if ทั้งสองแค่ข้ามตัวอักษร และลูปไปถึงท้ายคำเสมอ ลูปข้ามตัวอักษรไหนของ talking',
       math: [{ en: 'talking = t, a, l, k, i, n, g', th: 'talking = t, a, l, k, i, n, g' }],
     },
     {
@@ -272,7 +272,7 @@ export const hkicoPy3Final: PyStepsLesson = {
       th: 'ทีละตัวอักษร:',
       math: [
         { en: 'a and i → continue: skipped', th: 'a และ i → continue: ข้าม' },
-        { en: 't, l, k, n, g → added in order', th: 't, l, k, n, g → ถูกเพิ่มตามลำดับ' },
+        { en: 't, l, k, n, g → added in order', th: 't, l, k, n, g → เติมต่อกันตามลำดับ' },
         { en: 'short gives tlkng. Answer: D', th: 'short ให้ tlkng ตอบข้อ D' },
       ],
     },

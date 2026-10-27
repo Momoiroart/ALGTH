@@ -103,8 +103,8 @@ function CourseMapView() {
 }
 
 export function StudentHome({ courseList = false }: { courseList?: boolean }) {
-  const t = useStudentCopy(); const data = useCourseMap(); const highlights = useHighlights();
-  const rewards = useNewRewards(courseList ? '' : useAuth().session?.user.id ?? '', !courseList && highlights.isSuccess ? highlights.data : undefined);
+  const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap(); const highlights = useHighlights();
+  const rewards = useNewRewards(courseList ? '' : auth.session?.user.id ?? '', !courseList && highlights.isSuccess ? highlights.data : undefined);
   const [params] = useSearchParams();
   const scope = data.data ? lobbyScope(data.data, params.get('class') ?? '') : undefined;
   const classId = scope?.classId ?? '';

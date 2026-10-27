@@ -14,8 +14,13 @@ import { weeklyText } from './classFacts';
 import { bangkokToday, formatMeetingSpan } from './domain';
 import { classLife, EMPTY_REGISTER_FILTER, loadClassRecord, loadClassRegister, registerRows, type ClassRecord, type ClassRegisterData, type RegisterFilter } from './classRegister';
 import type { Row } from './useOps';
+import { classBrowserEn } from '../../i18n/class-browser.en';
+import { classBrowserTh } from '../../i18n/class-browser.th';
+import { registerPageEn, registerPageTh } from './admin-v2/catalog-pages.i18n';
 import './calendar-appearance.css';
 import './class-register.css';
+import './admin-v2/class-page.css';
+import './admin-v2/catalog-pages.css';
 
 export const useClassRegisterCopy = () => useAuth().locale === 'en' ? classRegisterEn : classRegisterTh;
 const recordDate = (value: string, locale: 'en' | 'th') => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', {
@@ -25,13 +30,14 @@ const dateText = (value: string | null, locale: 'en' | 'th', empty: string) => v
   ? new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${value}T00:00:00+07:00`)) : empty;
 
 /** Admin-only entry. Teacher routes cannot mount or trigger register reads. */
-export function ClassRegisterWorkspace() {
+export function ClassRegisterWorkspace({ preview = false }: { preview?: boolean }) {
   const auth = useAuth();
   return auth.roles.includes('admin') && auth.profile?.org_id
-    ? <Register key={`${auth.session?.user.id}:${auth.profile.org_id}`} orgId={auth.profile.org_id} /> : null;
+    ? <Register key={`${auth.session?.user.id}:${auth.profile.org_id}`} orgId={auth.profile.org_id} preview={preview} /> : null;
 }
 
-function Register({ orgId }: { orgId: string }) {
+/** `preview` = the admin's new workspace: the list stays beside the open record on wide screens. */
+function Register({ orgId, preview }: { orgId: string; preview: boolean }) {
   const auth = useAuth(), copy = useClassRegisterCopy();
   const query = useQuery({ queryKey: ['class-register', auth.session?.user.id, orgId], queryFn: async () => loadClassRegister(await getSupabaseClient(), orgId) });
   const [filter, setFilter] = useState<RegisterFilter>(EMPTY_REGISTER_FILTER);
@@ -57,22 +63,25 @@ function Register({ orgId }: { orgId: string }) {
   const reload = () => { retry.current = true; void query.refetch(); };
   const picked = query.data?.classes.find(row => row.id === selected);
   const today = bangkokToday();
-  return <section className="class-register">
+  const directory = <Directory data={query.data!} filter={filter} onFilter={setFilter} today={today} launchers={launchers.current} preview={preview} selected={picked?.id ?? ''} onOpen={id => { lastSelected.current = id; chooseClass(id); }} />;
+  const dossier = picked && <ClassDossier key={picked.id} row={picked} data={query.data!} orgId={orgId} today={today} preview={preview} onRefresh={() => { void query.refetch(); }} onBack={() => { chooseClass(''); setReturnFocus(n => n + 1); }} />;
+  return <section className={preview ? 'class-register register-v2' : 'class-register'}>
     <header className="register-heading">
       <div><h2 tabIndex={-1} ref={heading}>{copy.title}</h2><p>{copy.help}</p></div>
       <div className="register-actions">{!picked && <button type="button" disabled={query.isFetching} onClick={reload}>{copy.refresh}</button>}<Link to="/admin/classes">{copy.create}</Link></div>
     </header>
     {query.isPending && <p role="status">{copy.loading}</p>}
     {query.isError && <div role="alert" className="register-error"><p>{query.data ? copy.refreshError : copy.loadError}</p><button type="button" disabled={query.isFetching} onClick={reload}>{copy.retry}</button></div>}
-    {query.data && <>
-      <div hidden={!!picked}><Directory data={query.data} filter={filter} onFilter={setFilter} today={today} launchers={launchers.current} onOpen={id => { lastSelected.current = id; chooseClass(id); }} /></div>
-      {picked && <ClassDossier key={picked.id} row={picked} data={query.data} orgId={orgId} today={today} onRefresh={() => { void query.refetch(); }} onBack={() => { chooseClass(''); setReturnFocus(n => n + 1); }} />}
-    </>}
+    {query.data && (preview
+      // CSS hides the list under the open record below 1200px; wider screens keep both.
+      ? <div className="register-split" data-open={picked ? 'true' : undefined}><div className="register-directory">{directory}</div>{dossier}</div>
+      : <><div hidden={!!picked}>{directory}</div>{dossier}</>)}
   </section>;
 }
 
-function Directory({ data, filter, onFilter, today, onOpen, launchers }: { data: ClassRegisterData; filter: RegisterFilter; onFilter: (filter: RegisterFilter) => void; today: string; onOpen: (id: string) => void; launchers: Map<string, HTMLButtonElement> }) {
+function Directory({ data, filter, onFilter, today, onOpen, launchers, preview, selected }: { data: ClassRegisterData; filter: RegisterFilter; onFilter: (filter: RegisterFilter) => void; today: string; onOpen: (id: string) => void; launchers: Map<string, HTMLButtonElement>; preview: boolean; selected: string }) {
   const { locale } = useAuth(), copy = useClassRegisterCopy();
+  const rp = locale === 'en' ? registerPageEn : registerPageTh, more = locale === 'en' ? classBrowserEn.moreFilters : classBrowserTh.moreFilters;
   const search = useRef<HTMLInputElement>(null);
   const filterKey = JSON.stringify(filter);
   const [position, setPosition] = useState({ key: filterKey, page: 1 });
@@ -85,30 +94,32 @@ function Directory({ data, filter, onFilter, today, onOpen, launchers }: { data:
   for (const row of data.classes) counts.set(classLife(row, today), (counts.get(classLife(row, today)) ?? 0) + 1);
   const filtered = JSON.stringify(filter) !== JSON.stringify(EMPTY_REGISTER_FILTER);
   const clear = () => { onFilter(EMPTY_REGISTER_FILTER); search.current?.focus(); };
+  const teacherField = <label className="ops-field">{copy.teacher}<select value={filter.teacher} onChange={e => onFilter({ ...filter, teacher: e.target.value })}>
+    <option value="">{copy.allTeachers}</option><option value={NO_TEACHER}>{copy.noTeacher}</option>
+    {data.profiles.filter(row => teachers.has(row.id)).sort((a, b) => String(a.display_name).localeCompare(String(b.display_name), locale)).map(row => <option key={row.id} value={row.id}>{row.display_name}</option>)}
+  </select></label>;
+  const courseField = <label className="ops-field">{copy.course}<select value={filter.course} onChange={e => onFilter({ ...filter, course: e.target.value })}>
+    <option value="">{copy.allCourses}</option>{catalog.courses.map(row => <option key={row.id} value={row.id}>{row.title?.[locale] ?? row.title?.en ?? row.slug}</option>)}
+  </select></label>;
   return <>
     <div className="register-lifecycle" role="group" aria-label={copy.status}>
       {Object.entries(copy.life).map(([value, label]) => <button type="button" key={value} aria-pressed={filter.life === value} data-life={value}
         onClick={() => onFilter({ ...filter, life: value as RegisterFilter['life'] })}><span>{label}</span><strong>{value === 'all' ? data.classes.length : counts.get(value) ?? 0}</strong></button>)}
     </div>
-    <p className="register-help">{copy.lifecycleHelp}</p>
+    {preview ? <details className="register-about"><summary>{rp.statusHelp}</summary><p>{copy.lifecycleHelp}</p></details> : <p className="register-help">{copy.lifecycleHelp}</p>}
     <div className="register-filters" role="search" aria-label={copy.search}>
       <label className="ops-field register-search">{copy.search}<input ref={search} type="search" maxLength={100} autoComplete="off" placeholder={copy.searchHint} value={filter.query} onChange={e => onFilter({ ...filter, query: e.target.value })} /></label>
       <label className="ops-field">{copy.branch}<select value={filter.branch} onChange={e => onFilter({ ...filter, branch: e.target.value })}>
         <option value="">{copy.allBranches}</option>{branchCounts(data.classes).map(item => <option key={item.branch} value={item.branch}>{item.branch === NO_BRANCH ? copy.noBranch : item.branch} ({item.count})</option>)}
       </select></label>
-      <label className="ops-field">{copy.teacher}<select value={filter.teacher} onChange={e => onFilter({ ...filter, teacher: e.target.value })}>
-        <option value="">{copy.allTeachers}</option><option value={NO_TEACHER}>{copy.noTeacher}</option>
-        {data.profiles.filter(row => teachers.has(row.id)).sort((a, b) => String(a.display_name).localeCompare(String(b.display_name), locale)).map(row => <option key={row.id} value={row.id}>{row.display_name}</option>)}
-      </select></label>
-      <label className="ops-field">{copy.course}<select value={filter.course} onChange={e => onFilter({ ...filter, course: e.target.value })}>
-        <option value="">{copy.allCourses}</option>{catalog.courses.map(row => <option key={row.id} value={row.id}>{row.title?.[locale] ?? row.title?.en ?? row.slug}</option>)}
-      </select></label>
+      {preview ? <details className="class-browser-more"><summary>{more(Number(!!filter.teacher) + Number(!!filter.course))}</summary>{teacherField}{courseField}</details> : <>{teacherField}{courseField}</>}
     </div>
     <div className="register-results"><p role="status">{copy.count(rows.length)}</p>{filtered && <button type="button" onClick={clear}>{copy.clear}</button>}
       <RecordPages page={result.page} pages={result.pages} onPage={page => setPosition({ key: filterKey, page })} />
     </div>
-    {rows.length ? <ClassArchiveGroups key={filterKey} rows={result.rows} today={today} locale={locale} listClass="register-list" searching={filtered} renderRow={row => <li key={row.id}>
-      <div className="register-identity"><button type="button" ref={node => { if (node) launchers.set(row.id, node); else launchers.delete(row.id); }} data-record-id={row.id} onClick={() => onOpen(row.id)}><strong>{row.code || row.name}</strong><span aria-hidden="true"> →</span></button>
+    {preview && !!rows.length && <div className="register-columns" aria-hidden="true">{Object.values(rp.columns).map(label => <span key={label}>{label}</span>)}</div>}
+    {rows.length ? <ClassArchiveGroups key={filterKey} rows={result.rows} today={today} locale={locale} listClass="register-list" searching={filtered} renderRow={row => <li key={row.id} data-selected={preview && row.id === selected ? 'true' : undefined}>
+      <div className="register-identity"><button type="button" ref={node => { if (node) launchers.set(row.id, node); else launchers.delete(row.id); }} data-record-id={row.id} aria-current={preview && row.id === selected ? 'true' : undefined} onClick={() => onOpen(row.id)}><strong>{row.code || row.name}</strong><span aria-hidden="true"> →</span></button>
         {row.code && <span>{row.name}</span>}<small>{row.branch || copy.noBranch} · {courseNameFor(data, row.id, locale) || copy.noCourse}</small></div>
       <div><span className="register-field-label">{copy.teacher}</span><span>{names.get(row.teacher_id) || copy.noTeacher}</span>
         <small>{weeklyText(row.weekly_pattern, locale) || copy.noSchedule}</small></div>
@@ -135,8 +146,9 @@ export function RecordPages({ page, pages, onPage }: { page: number; pages: numb
   </nav>;
 }
 
-function ClassDossier({ row, data, orgId, today, onBack, onRefresh }: { row: Row; data: ClassRegisterData; orgId: string; today: string; onBack: () => void; onRefresh: () => void }) {
+function ClassDossier({ row, data, orgId, today, onBack, onRefresh, preview }: { row: Row; data: ClassRegisterData; orgId: string; today: string; onBack: () => void; onRefresh: () => void; preview: boolean }) {
   const auth = useAuth(), copy = useClassRegisterCopy(), heading = useRef<HTMLHeadingElement>(null);
+  const rp = auth.locale === 'en' ? registerPageEn : registerPageTh;
   useLayoutEffect(() => { heading.current?.focus(); }, []);
   const query = useQuery({ queryKey: ['class-record', auth.session?.user.id, orgId, row.id], queryFn: async () => loadClassRecord(await getSupabaseClient(), orgId, row.id) });
   const [view, setView] = useState<'sessions' | 'changes'>('sessions');
@@ -154,11 +166,12 @@ function ClassDossier({ row, data, orgId, today, onBack, onRefresh }: { row: Row
   ];
   const result = classPage(query.data ? view === 'sessions' ? query.data.sessions : query.data.events : [], page);
   return <article className="register-dossier">
-    <div className="register-actions"><button type="button" onClick={onBack}>{copy.back}</button><Link to={`/admin/classes?class=${encodeURIComponent(row.id)}`}>{copy.manage}</Link><button type="button" disabled={query.isFetching} onClick={reload}>{copy.refresh}</button></div>
+    <div className="register-actions"><button type="button" onClick={onBack}>{preview ? rp.close : copy.back}</button><Link to={`/admin/classes?class=${encodeURIComponent(row.id)}`}>{copy.manage}</Link><button type="button" disabled={query.isFetching} onClick={reload}>{copy.refresh}</button></div>
     <h2 ref={heading} tabIndex={-1}>{row.code || row.name} · {copy.record}</h2>{row.code && <p>{row.name}</p>}
     <LifeBadge row={row} today={today} />{row.needs_admin_review && !row.declined_at && <p>{copy.review}</p>}
     <dl className="register-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
-    <p>{copy.recordHelp}</p><p className="register-history-note">{copy.historyLimit}</p>
+    {preview ? <details className="register-about"><summary>{rp.about}</summary><p>{copy.recordHelp}</p><p>{copy.historyLimit}</p></details>
+      : <><p>{copy.recordHelp}</p><p className="register-history-note">{copy.historyLimit}</p></>}
     <div className="register-actions" role="group" aria-label={copy.record}>{(['sessions', 'changes'] as const).map(value => <button key={value} type="button" aria-pressed={view === value} onClick={() => { setView(value); setPage(1); }}>{copy[value]}</button>)}</div>
     {query.isPending && <p role="status">{copy.loading}</p>}
     {query.isError && <div role="alert" className="register-error"><p>{query.data ? copy.refreshError : copy.loadError}</p><button type="button" disabled={query.isFetching} onClick={reload}>{copy.retry}</button></div>}

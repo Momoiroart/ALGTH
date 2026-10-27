@@ -36,15 +36,8 @@ async function loginAsAdmin(page, locale) {
   await page.locator('#login-password').fill('LocalDemo!2026');
   await page.locator('form .auth-primary').click();
 
-  await page.waitForURL(/\/(teach|admin|family|learn)$/, { timeout: 15000 });
+  await page.waitForURL(/\/(teach|admin(\/today)?|family|learn)$/, { timeout: 15000 });
   await page.waitForTimeout(1000);
-
-  // Switch to new admin workspace if present
-  const newAdminBtn = page.getByRole('button', { name: /ลองใช้พื้นที่ผู้ดูแลแบบใหม่|Try new admin/i });
-  if (await newAdminBtn.count() > 0) {
-    await newAdminBtn.click();
-    await page.waitForTimeout(1500);
-  }
 
   // Ensure on /admin/calendar
   if (!page.url().includes('/admin/calendar')) {
@@ -83,6 +76,12 @@ async function run() {
       const context = await browser.newContext({
         viewport: { width: vp.width, height: vp.height },
         locale: locale === 'th' ? 'th-TH' : 'en-US'
+      });
+      // The new admin look, pinned (Y3 makes it the default), with the one-time top-bar hint already seen, as for a returning
+      // admin. Keys from apps/web/src/features/operations/admin-v2/preference.ts (preferenceKey, hintKey).
+      await context.addInitScript(() => {
+        localStorage.setItem('algorithmics:admin-workspace:v3:00000000-0000-4000-8000-000000000001', 'on');
+        localStorage.setItem('algorithmics:admin-switch-hint:00000000-0000-4000-8000-000000000001', 'seen');
       });
       const page = await context.newPage();
 

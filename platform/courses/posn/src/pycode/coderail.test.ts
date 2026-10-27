@@ -18,7 +18,9 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // pysteps.css re-pinned for the Order panel (the Owner 18 Oct: .py-order rules only; was 290fc5f4bd5f…)
     // and for the HKICO card letters (19 Oct: the .py-option-letter rule only; was 4b657023a88d…)
     // and for the bar foot (24 Oct row 8 F1: the three sticky tops only; was 0e3df8381017…)
-    expect(sha(split(steps).before)).toBe('872946755a8313d7c106ce0c3037c1a2b32e3bd8a1c77a40f64134a155cd9016');
+    // and for the review cards (M6, 27 Oct: .py-recap left the trap's two rules; was 872946755a83…)
+    // and for the trap heading (M6b, 27 Oct: .py-trap h3 to 18px only; was 7e8fc1cb4e36…)
+    expect(sha(split(steps).before)).toBe('51ed4f796ac6f3d9e081f292e3bac95f857eb96e7e093ad77839bd7f64e53c0c');
     expect(sha(split(code).before)).toBe('a570455e3cca6fe4387c7ea5433f9bf36c193d509d473d01e5829eb6384cdd14');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {

@@ -15,7 +15,7 @@ export const hkicoPy2L4: PyStepsLesson = {
   title: { en: 'Dictionaries', th: 'ดิกชันนารี' },
   story: {
     en: 'Every crate gets a label: the label is the key and the number of crates is the value. One label, one value.',
-    th: 'ลังทุกใบมีป้าย ป้ายคือคีย์ และจำนวนลังคือค่า ป้ายหนึ่งมีค่าเดียว',
+    th: 'ลังทุกใบมีป้าย ป้ายคือคีย์ (key: ชื่อที่ใช้หาค่า) และจำนวนลังคือค่า ป้ายหนึ่งมีค่าเดียว',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy2L4: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about dictionaries.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องดิกชันนารีมากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -42,7 +42,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'b',
             text: { en: '{\'a\': 1, \'b\': 2, \'a\': 5, \'c\': 3} 4', th: '{\'a\': 1, \'b\': 2, \'a\': 5, \'c\': 3} 4' },
-            note: { en: 'Can a dictionary hold the same key twice? Re-check what d[\'a\'] = 5 does to a key that is already there.', th: 'ดิกชันนารีมีคีย์เดียวกัน 2 ครั้งได้ไหม ลองตรวจอีกทีว่า d[\'a\'] = 5 ทำอะไรกับคีย์ที่มีอยู่แล้ว' },
+            note: { en: 'Can a dictionary hold the same key twice? Re-check what d[\'a\'] = 5 does to a key that is already there.', th: 'ดิกชันนารี (dictionary: ชุดของคู่คีย์กับค่า) มีคีย์เดียวกัน 2 ครั้งได้ไหม ลองตรวจอีกทีว่า d[\'a\'] = 5 ทำอะไรกับคีย์ที่มีอยู่แล้ว' },
           },
           {
             id: 'c',
@@ -72,8 +72,8 @@ export const hkicoPy2L4: PyStepsLesson = {
       runner: 'lookup',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with dictionaries one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องดิกชันนารีทีละบรรทัด',
       },
       hint: {
         en: 'A dictionary is looked up by its keys. For each line, ask: is it about the keys or the values?',
@@ -120,8 +120,8 @@ export const hkicoPy2L4: PyStepsLesson = {
       program: 'comprehension',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses dictionaries.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ดิกชันนารี',
       },
       hint: {
         en: 'Write the key: value pair for each i that range(5) gives.',
@@ -158,7 +158,7 @@ export const hkicoPy2L4: PyStepsLesson = {
               th: 'นั่นคือ {i % 3: i ...} ที่สลับคีย์กับค่า คีย์ที่ซ้ำจะเก็บแค่ค่าสุดท้าย',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -168,8 +168,8 @@ export const hkicoPy2L4: PyStepsLesson = {
       program: 'twice',
       points: 2,
       prompt: {
-        en: 'One key is typed twice. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'มีคีย์หนึ่งพิมพ์ซ้ำ 2 ครั้ง What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. One key is typed twice.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses dictionaries.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา มีคีย์หนึ่งพิมพ์ซ้ำ 2 ครั้ง\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ดิกชันนารี',
       },
       hint: { en: 'A key appears only once in a dictionary. Which value does \'x\' end up with?', th: 'ในดิกชันนารีคีย์มีได้ครั้งเดียว สุดท้าย \'x\' มีค่าเท่าไร' },
       ask: {
@@ -179,7 +179,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'a',
             text: { en: '3 1 6', th: '3 1 6' },
-            note: { en: 'That counts \'x\' twice and keeps its first value. Can a key appear twice? Re-check which value stays.', th: 'แบบนั้นนับ \'x\' 2 ครั้งและใช้ค่าแรก คีย์ซ้ำได้ไหม ลองตรวจอีกทีว่าค่าไหนถูกเก็บไว้' },
+            note: { en: 'That counts \'x\' twice and keeps its first value. Can a key appear twice? Re-check which value stays.', th: 'แบบนั้นนับ \'x\' 2 ครั้งและใช้ค่าแรก คีย์ซ้ำได้ไหม ลองตรวจอีกทีว่าดิกชันนารีเก็บค่าไหนไว้' },
           },
           { id: 'b', text: { en: '2 1 3', th: '2 1 3' }, note: { en: 'That keeps the first \'x\'. Re-check which of the two \'x\' values the dictionary keeps.', th: 'แบบนั้นเก็บ \'x\' ตัวแรกไว้ ลองตรวจอีกทีว่าดิกชันนารีเก็บค่าของ \'x\' ตัวไหน' } },
           {
@@ -194,7 +194,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           {
             id: 'e',
             text: { en: 'Error', th: 'Error' },
-            note: { en: 'Typing a key twice is allowed in a dictionary. Re-check which value stays.', th: 'พิมพ์คีย์ซ้ำในดิกชันนารีได้ ลองตรวจอีกทีว่าค่าไหนถูกเก็บไว้' },
+            note: { en: 'Typing a key twice is allowed in a dictionary. Re-check which value stays.', th: 'พิมพ์คีย์ซ้ำในดิกชันนารีได้ ลองตรวจอีกทีว่าดิกชันนารีเก็บค่าไหนไว้' },
           },
         ],
       },
@@ -204,12 +204,12 @@ export const hkicoPy2L4: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Crate tally: read one line of crate names. Print a dictionary from each different name to how many times it appears, with the names in A-Z order. In the example we enter oar net oar, so the screen should show {\'net\': 1, \'oar\': 2}. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'นับลังสินค้า: รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์ดิกชันนารีที่จับคู่ชื่อแต่ละชื่อกับจำนวนครั้งที่ชื่อนั้นปรากฏ โดยเรียงชื่อตาม A-Z ในตัวอย่าง ป้อน oar net oar จอจึงควรขึ้น {\'net\': 1, \'oar\': 2} {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: read one line of crate names. Print a dictionary from each different name to how many times it appears, with the names in A-Z order.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter oar net oar and the screen shows {\'net\': 1, \'oar\': 2}.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses dictionaries.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์ดิกชันนารีที่จับคู่ชื่อแต่ละชื่อกับจำนวนครั้งที่ชื่อนั้นปรากฏ โดยเรียงชื่อตาม A-Z\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน oar net oar แล้วจอขึ้น {\'net\': 1, \'oar\': 2}\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ดิกชันนารี',
       },
       hint: {
         en: 'Press \'Run\' with oar net oar: the screen shows {2: \'oar\', 1: \'net\'}. Which side of the : is the key? And in which order are the names taken?',
-        th: 'กด \'รัน\' ด้วย oar net oar จอขึ้น {2: \'oar\', 1: \'net\'} ฝั่งไหนของ : คือคีย์ และชื่อถูกหยิบมาตามลำดับไหน',
+        th: 'กด \'รัน\' ด้วย oar net oar จอขึ้น {2: \'oar\', 1: \'net\'} ฝั่งไหนของ : คือคีย์ และโค้ดหยิบชื่อมาตามลำดับไหน',
       },
       ask: {
         kind: 'code',
@@ -225,8 +225,8 @@ export const hkicoPy2L4: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read two lines: a line of crate names, then one name to look up. Make a dictionary of counts, then print how many crates have that name (0 if none: use get) and the different names in A-Z order. In the example we enter oar net oar and then oar, so the screen should show 2 [\'net\', \'oar\']. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 2 บรรทัด: บรรทัดแรกเป็นชื่อลังหลายชื่อ บรรทัดที่สองเป็นชื่อที่ต้องการค้นหา สร้างดิกชันนารีของจำนวน แล้วพิมพ์จำนวนลังที่มีชื่อนั้น (ถ้าไม่มีให้เป็น 0 โดยใช้ get) และชื่อที่ไม่ซ้ำกันเรียงตาม A-Z ในตัวอย่าง ป้อน oar net oar แล้วป้อน oar จอควรขึ้น 2 [\'net\', \'oar\'] กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read two lines: a line of crate names, then one name to look up. Make a dictionary of counts, then print how many crates have that name (0 if none: use get) and the different names in A-Z order.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter oar net oar and then oar, and the screen shows 2 [\'net\', \'oar\'].\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses dictionaries.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 2 บรรทัด: บรรทัดแรกเป็นชื่อลังหลายชื่อ บรรทัดที่สองเป็นชื่อที่ต้องการค้นหา สร้างดิกชันนารีของจำนวน แล้วพิมพ์จำนวนลังที่มีชื่อนั้น (ถ้าไม่มีให้เป็น 0 โดยใช้ get) และชื่อที่ไม่ซ้ำกันเรียงตาม A-Z\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน oar net oar แล้วป้อน oar ครบแล้ว จอขึ้น 2 [\'net\', \'oar\']\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ดิกชันนารี',
       },
       hint: {
         en: 'get(key, 0) gives 0 instead of an error when the key is missing. sorted() on a dictionary uses its keys.',
@@ -252,8 +252,8 @@ export const hkicoPy2L4: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 20: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! sorted() is given a whole dictionary. Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! sorted() ได้รับดิกชันนารีทั้งก้อน Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. sorted() is given a whole dictionary.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on dictionaries.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ sorted() ได้รับดิกชันนารีทั้งก้อน\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องดิกชันนารี',
       },
       ask: {
         kind: 'choice',
@@ -285,12 +285,12 @@ export const hkicoPy2L4: PyStepsLesson = {
             text: { en: '[5,7,9]', th: '[5,7,9]' },
             note: {
               en: 'That is sorted(a.values()). Here sorted() gets the dictionary itself: re-check what it takes from it.',
-              th: 'นั่นคือ sorted(a.values()) แต่ตรงนี้ sorted() ได้ดิกชันนารีทั้งก้อน ลองตรวจอีกทีว่ามันหยิบอะไรออกมา',
+              th: 'นั่นคือ sorted(a.values()) แต่ตรงนี้ sorted() ได้ดิกชันนารีทั้งก้อน ลองตรวจอีกทีว่า sorted() หยิบอะไรออกมา',
             },
           },
           {
             id: 'e',
-            text: { en: 'None of the above', th: 'None of the above' },
+            text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' },
             note: { en: 'One of the cards above matches; Python just prints it with straight quotes and spaces.', th: 'ข้อข้างบนข้อหนึ่งตรงแล้ว แค่ Python พิมพ์เครื่องหมายคำพูดแบบตรงและมีช่องว่าง' },
           },
         ],

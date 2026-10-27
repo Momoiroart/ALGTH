@@ -1,0 +1,131 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "a741bc01ed1ea6b5fc080d8fb23d2603423cab5be7192d479bf7a0e840eef4f6",
+  "out": "3.5\n",
+  "error": null
+ },
+ "groups": {
+  "hash": "da47134bf839b9720ba1ccaead429c2624073d098fffba6683f87f679af3c94b",
+  "out": "3\n2\n17\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "a": "17"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "a": "17",
+     "b": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "a": "17",
+     "b": "5",
+     "q": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "a": "17",
+     "b": "5",
+     "q": "3",
+     "r": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "a": "17",
+     "b": "5",
+     "q": "3",
+     "r": "2"
+    },
+    "out": "3\n"
+   },
+   {
+    "line": 7,
+    "vars": {
+     "a": "17",
+     "b": "5",
+     "q": "3",
+     "r": "2"
+    },
+    "out": "3\n2\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "a": "17",
+     "b": "5",
+     "q": "3",
+     "r": "2"
+    },
+    "out": "3\n2\n17\n"
+   }
+  ]
+ },
+ "nest": {
+  "hash": "ebc1f6e618a08571dc1e340c8691697e5bbc5b213472b708a03f79bf3ee00609",
+  "out": "20\n",
+  "error": null
+ },
+ "round": {
+  "hash": "1a38d07d13d5f0ce45fdabcd3bd87c3597ecda6254a11a6accb9699ef2df1d03",
+  "out": "3\n",
+  "error": null
+ },
+ "change": {
+  "hash": "c8c4ecadcacd01a3ce1c1d71526097e963d75893f4be25dde0190846fd41e294",
+  "out": "2\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "2130830136ee641b04a56edfcde25e8962e5b0961a12d3a48fc9ddb1681d0a8b",
+  "out": "3.3333333333333335\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "7925f09b9351f44568bb1cb3a63cb7c9afd1aa761576a84ec6a0c07625ab4450",
+  "out": "8\n6\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "7\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "3\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "2\n15\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "0\n59\n",
+    "error": null
+   }
+  }
+ }
+}

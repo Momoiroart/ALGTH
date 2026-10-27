@@ -1,0 +1,117 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "40f6ca850a039d4f27f831322c6cf0ca849a3e4375b01ba76470b05d7b010a6b",
+  "out": "180\n",
+  "error": null
+ },
+ "walk": {
+  "hash": "dff2c456aa0821481141ad21430ef045a0679979c6b880b83b45a8843afed327",
+  "out": "30\n50\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x position": "0",
+     "y position": "0",
+     "direction": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x position": "0",
+     "y position": "50",
+     "direction": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x position": "0",
+     "y position": "50",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x position": "30",
+     "y position": "50",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "x position": "30",
+     "y position": "50",
+     "direction": "90"
+    },
+    "out": "30\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "x position": "30",
+     "y position": "50",
+     "direction": "90"
+    },
+    "out": "30\n50\n"
+   }
+  ]
+ },
+ "wrap": {
+  "hash": "a83be3d213386b014493044e20b58a3cb27a70419f8bb08329a4f1a1eb6e49e8",
+  "out": "-150\n",
+  "error": null
+ },
+ "corner": {
+  "hash": "ff4cc137f17377c84ad2a4705d0cc8f667e0925a393e8236e43c81d29b6878c1",
+  "out": "40\n40\n-90\n",
+  "error": null
+ },
+ "change": {
+  "hash": "c1cb91784f41a19c3889de58581a990c9933d1b2977c5cbd9664585b50f5a10c",
+  "out": "100\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "b5b5b68d7dc754f237537e56cc88635becfa82b9bce82822161c4770192aa1bb",
+  "out": "-100\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "f5121b8d7d39d8f0fc4d9a8556018ffc069279f5b36e6e9e22d01b93a3dec15f",
+  "out": "180\n-70\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "0\nx: 0, y: 0, direction: 0\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "40\n60\nx: 40, y: 60, direction: 90\n",
+    "error": null
+   }
+  }
+ }
+}

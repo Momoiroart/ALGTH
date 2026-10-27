@@ -15,7 +15,7 @@ export const hkicoPy2L2: PyStepsLesson = {
   title: { en: 'List traps: same list, sort and sorted', th: 'กับดักของลิสต์: ลิสต์เดียวกัน sort และ sorted' },
   story: {
     en: 'Two dock workers share one cargo list. When one of them changes it, the other sees the change too: it is the same list with two names.',
-    th: 'คนงานท่าเรือ 2 คนใช้ลิสต์สินค้าร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย เพราะเป็นลิสต์เดียวกันที่มี 2 ชื่อ',
+    th: 'คนงานท่าเรือ 2 คนใช้ลิสต์สินค้า (list: รายการของหลายค่า) ร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย เพราะเป็นลิสต์เดียวกันที่มี 2 ชื่อ',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about shared lists, sort and sorted.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องลิสต์ที่ใช้ร่วมกัน sort และ sorted มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -65,8 +65,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       runner: 'names',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with shared lists, sort and sorted one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องลิสต์ที่ใช้ร่วมกัน sort และ sorted ทีละบรรทัด',
       },
       hint: { en: 'Draw one box for each list. Which names point at the same box?', th: 'วาดกล่อง 1 กล่องต่อ 1 ลิสต์ ชื่อไหนชี้ไปที่กล่องเดียวกัน' },
       ask: {
@@ -104,8 +104,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       program: 'join-repeat',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses shared lists, sort and sorted.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลิสต์ที่ใช้ร่วมกัน sort และ sorted',
       },
       hint: { en: 'On lists, + joins two lists and * repeats a list. * is done before +.', th: 'สำหรับลิสต์ + ต่อลิสต์ 2 ลิสต์ และ * ทำซ้ำลิสต์ โดยทำ * ก่อน +' },
       ask: {
@@ -149,8 +149,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       program: 'sort-names',
       points: 2,
       prompt: {
-        en: 'Watch which names share one list. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Watch which names share one list.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses shared lists, sort and sorted.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลิสต์ที่ใช้ร่วมกัน sort และ sorted',
       },
       hint: {
         en: 'sort() changes its own list; sorted() makes a new one. Which names share one list?',
@@ -183,7 +183,7 @@ export const hkicoPy2L2: PyStepsLesson = {
             text: { en: '[8, 5, 3] [8, 5, 3]', th: '[8, 5, 3] [8, 5, 3]' },
             note: { en: 'sorted() gives a new list and does not change a.', th: 'sorted() ให้ลิสต์ใหม่ และไม่เปลี่ยน a' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -192,8 +192,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Read one line of words. Print the words in A-Z order, then the words as they were typed. In the example we enter oar box net, so the screen should show [\'box\', \'net\', \'oar\'] on the first line and [\'oar\', \'box\', \'net\'] on the second. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'รับข้อความ 1 บรรทัดที่มีหลายคำ พิมพ์คำทั้งหมดเรียงตาม A-Z แล้วพิมพ์คำทั้งหมดตามลำดับที่ป้อน ในตัวอย่าง ป้อน oar box net จอจึงควรขึ้น [\'box\', \'net\', \'oar\'] ในบรรทัดแรก และ [\'oar\', \'box\', \'net\'] ในบรรทัดที่สอง {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: Read one line of words. Print the words in A-Z order, then the words as they were typed.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter oar box net and the screen shows [\'box\', \'net\', \'oar\'] on the first line and [\'oar\', \'box\', \'net\'] on the second.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses shared lists, sort and sorted.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับข้อความ 1 บรรทัดที่มีหลายคำ พิมพ์คำทั้งหมดเรียงตาม A-Z แล้วพิมพ์คำทั้งหมดตามลำดับที่ป้อน\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน oar box net แล้วจอขึ้น [\'box\', \'net\', \'oar\'] ในบรรทัดแรก และ [\'oar\', \'box\', \'net\'] ในบรรทัดที่สอง\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลิสต์ที่ใช้ร่วมกัน sort และ sorted',
       },
       hint: {
         en: 'Press \'Run\' with oar box net: the first line shows None and the second line is sorted too. What does sort() give back, and is s a new list or another name for w?',
@@ -214,8 +214,8 @@ export const hkicoPy2L2: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read one line of words. On the first line, print the first and the last word in A-Z order. On the second line, print all the words from Z to A. In the example we enter net oar box, so the screen should show box oar, then [\'oar\', \'net\', \'box\']. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีหลายคำ บรรทัดแรกให้พิมพ์คำแรกและคำสุดท้ายเมื่อเรียงตาม A-Z บรรทัดที่สองให้พิมพ์คำทั้งหมดเรียงจาก Z ไป A ในตัวอย่าง ป้อน net oar box จอควรขึ้น box oar แล้วตามด้วย [\'oar\', \'net\', \'box\'] กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a program. Read one line of words. On the first line, print the first and the last word in A-Z order. On the second line, print all the words from Z to A.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter net oar box and the screen shows box oar, then [\'oar\', \'net\', \'box\'].\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses shared lists, sort and sorted.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีหลายคำ บรรทัดแรกให้พิมพ์คำแรกและคำสุดท้ายเมื่อเรียงตาม A-Z บรรทัดที่สองให้พิมพ์คำทั้งหมดเรียงจาก Z ไป A\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน net oar box แล้วจอขึ้น box oar แล้วตามด้วย [\'oar\', \'net\', \'box\']\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลิสต์ที่ใช้ร่วมกัน sort และ sorted',
       },
       hint: {
         en: 'Sort once with sorted(): the first and last items are the smallest and the largest. sorted(..., reverse=True) goes from Z to A.',
@@ -241,8 +241,8 @@ export const hkicoPy2L2: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2023-2024 (Python) ข้อ 8: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! Watch which names share one list. Which of the following is the output of the program below? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน Which of the following is the output of the program below? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. Watch which names share one list.\nWhich of the following is the output of the program below?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on shared lists, sort and sorted.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่าชื่อไหนใช้ลิสต์เดียวกัน\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องลิสต์ที่ใช้ร่วมกัน sort และ sorted',
       },
       ask: {
         kind: 'choice',
@@ -274,7 +274,7 @@ export const hkicoPy2L2: PyStepsLesson = {
               th: 'แบบนั้น list2 ต้องเป็นสำเนา เช่น list2=list1[:] ลองดูว่า list2=list1 ทำอะไร',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

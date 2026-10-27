@@ -1,0 +1,194 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "d02e03ef55767e081fc10492034855985b7b8c6d1bd3ce06ffe7d68812ebcd11",
+  "out": "30\n",
+  "error": null
+ },
+ "grow": {
+  "hash": "d2e5deb7aaa59834456b4b256439b36f9b6206b33cd5e34ba403033c39a70a6c",
+  "out": "60\n40\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "10",
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "size": "10",
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "size": "10",
+     "x position": "10",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "20",
+     "x position": "10",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "size": "20",
+     "x position": "10",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "size": "20",
+     "x position": "30",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "30",
+     "x position": "30",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "size": "30",
+     "x position": "30",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "size": "30",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": "60\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "size": "40",
+     "x position": "60",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": "60\n40\n"
+   }
+  ]
+ },
+ "join": {
+  "hash": "374152a38347d55a974943234f84be08b6d43243328ad87ab644cb5cc7e4bf2b",
+  "out": "x=20\n",
+  "error": null
+ },
+ "remember": {
+  "hash": "6e4ca2ffc83c61db0616499bd0d308db9bcf7e3fdc6647ee46642f3bc145b5c8",
+  "out": "30\n50\n",
+  "error": null
+ },
+ "change": {
+  "hash": "7bc4318a629424ae9904cc08f781c5771da2c3cb1c289e8a8ed79776908c3f03",
+  "out": "40\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "bc6639f67b4255c8c0c5a982e1b626bd7f8ac68d730553459fbf8d3e97ce5b01",
+  "out": "-40\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "50\nx: 0, y: 50, direction: 0\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "15\n30\nx: 15, y: 30, direction: 90\n",
+    "error": null
+   }
+  },
+  "challenge": {
+   "case-1": {
+    "out": "Arrived\nx: 60, y: 40, direction: 0\n",
+    "error": null
+   }
+  }
+ }
+}

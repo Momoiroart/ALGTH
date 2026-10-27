@@ -1,6 +1,6 @@
 import { hasClassTeacherAccess } from './classTeacherAccess';
-import { useEffect, useId, useRef, useState } from 'react';
-import { Plus, RotateCcw, X } from 'lucide-react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { AlertTriangle, BellRing, CheckCircle2, ClipboardList, Plus, RotateCcw, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -26,6 +26,19 @@ import { useCoursePayCopy } from './CoursePayEditor';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 import { SelectedReport } from './SelectedReport';
+import { logPageEn, logPageTh } from './admin-v2/log-audit.i18n';
+import './admin-v2/school-today.css';
+import './admin-v2/log-audit.css';
+import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
+import { ReportFilterButtons } from './admin-v2/ReportFilterButtons';
+import { adminReportGroups, daysSince, fixDaysLeft, inReportFilter, missingByTeacher, type ReportFilter } from './admin-v2/reportGroupsModel';
+import { MeetingTeacher } from './CalendarTab';
+import { CopyReminder } from './admin-v2/CopyReminder';
+import { openAsked, reminderShown } from './admin-v2/reportReminderModel';
+import { RemindInApp, useReportAsk } from './admin-v2/RemindInApp';
+import './admin-v2/catalog-pages.css';
+import './admin-v2/class-page.css';
+import './admin-v2/teacher-today.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
@@ -74,7 +87,7 @@ function useLogReviews(log: Row | undefined) {
   });
 }
 
-export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   const queryClient = useQueryClient();
   const copy = useOpsCopy();
@@ -84,6 +97,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const sessionOf = (id: string) => data.sessions.find((s) => s.id === id);
   const myLogs = data.teaching_logs.filter((l) => l.author_id === me).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const toLog = reportableSessions(data.sessions, myLogs, me);
+  const ask = useReportAsk(teacher && !admin);
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const myClasses = data.classes.filter(c => data.sessions.some(s => s.class_id === c.id && s.teacher_id === me));
@@ -143,7 +157,9 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const queue = data.teaching_logs.filter((l) => l.status === 'submitted' && l.author_id !== me
     && (!linkedReviewClass || sessionOf(l.session_id)?.class_id === linkedReviewClass));
   const evidence = useQueries({ queries: queue.map(evidenceQuery) });
-  const clean = queue.filter((l, i) => evidence[i]?.data?.matches && reportEndState(sessionOf(l.session_id)?.ends_at).ended);
+  // Review fix F1: text for families is read one report at a time, never approved in bulk (the server flags it too).
+  const clean = queue.filter((l, i) => evidence[i]?.data?.matches && !String(l.parent_feedback ?? '').trim()
+    && reportEndState(sessionOf(l.session_id)?.ends_at).ended);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState('');
   async function approveClean() {
@@ -162,6 +178,30 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     setBulkResult(reportCopy.approveCleanDone.replace('{ok}', String(ok)).replace('{skip}', String(skip)));
     setBulkBusy(false);
   }
+  const lp = auth.locale === 'en' ? logPageEn : logPageTh;
+  const [reviewGroup, setReviewGroup] = useState<keyof typeof lp.groups>('all');
+  const reviewId = useId();
+  const cleanIds = new Set(clean.map(l => l.id));
+  // Step 1 (Owner deck a1): one period and teacher filter over the three admin groups.
+  const [reportFilter, setReportFilter] = useState<ReportFilter>({});
+  const now = Date.now();
+  const inClass = (s: Row | undefined) => !linkedReviewClass || s?.class_id === linkedReviewClass;
+  const groups = adminReportGroups(data, now);
+  const backAll = groups.back.filter(l => inClass(sessionOf(l.session_id)));
+  const missingAll = groups.missing.filter(inClass);
+  const logIn = (filter: ReportFilter) => (l: Row) => inReportFilter(filter, l.author_id, sessionOf(l.session_id)?.starts_at);
+  const sessionIn = (filter: ReportFilter) => (s: Row) => inReportFilter(filter, s.teacher_id, s.starts_at);
+  const queueShown = queue.filter(logIn(reportFilter));
+  const backShown = backAll.filter(logIn(reportFilter));
+  const missingRows = missingByTeacher(missingAll.filter(sessionIn(reportFilter)));
+  const teacherCounts = new Map<string, number>();
+  const periodOnly = { period: reportFilter.period };
+  for (const id of [...queue.filter(logIn(periodOnly)), ...backAll.filter(logIn(periodOnly))].map(l => l.author_id)
+    .concat(missingAll.filter(sessionIn(periodOnly)).map(s => s.teacher_id))) teacherCounts.set(id, (teacherCounts.get(id) ?? 0) + 1);
+  const teacherName = (id: string) => String(data.profiles.find(p => p.id === id)?.display_name || id);
+  const filterTeachers = [...teacherCounts].map(([id, count]) => ({ id, name: teacherName(id), count })).sort((a, b) => a.name.localeCompare(b.name));
+  const shortDay = (at: string) => new Intl.DateTimeFormat(auth.locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(at));
+  const reviewShown = queueShown.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
   const pickFromMonitor = (s: Row) => {
@@ -169,6 +209,18 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     addPicked([s.id]); const day = bangkokDay(s.starts_at); setSelectedDate(day); showMonthForDay(day);
     requestAnimationFrame(() => openReport(s.id));
   };
+  // Teacher school look: sent-back reports lead, and status filters become counted segments.
+  const tt = auth.locale === 'en' ? teacherTodayEn : teacherTodayTh;
+  const shownStatus = (l: Row) => reportDisplayStatus(l, sessionOf(l.session_id));
+  const sentBack = myLogs.filter(l => !!l.review_reason && (shownStatus(l) === 'rejected' || shownStatus(l) === 'draft'));
+  const myFixLeft = fixDaysLeft(data.profiles.find(p => p.id === me)?.last_day, now);
+  // Step 1 (Owner deck a1): sent back first, then meetings with no report, oldest first.
+  const missing = toLog.filter(s => !sentBack.some(l => l.session_id === s.id)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
+  // Card 13: the office's ask leads; its meetings are not listed twice.
+  const asked = openAsked(ask, missing), rest = missing.filter(s => !asked.includes(s));
+  const statusCounts: Record<string, number> = {};
+  for (const l of myLogs) statusCounts[shownStatus(l)] = (statusCounts[shownStatus(l)] ?? 0) + 1;
+  const activeStatus = !admin && !statusCounts[status] ? '' : status;
 
   function chooseDay(day: string) {
     setSelectedDate(day);
@@ -177,11 +229,87 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
     else if (onDay.length > 1) setDayChoice(day);
   }
 
+  // New admin view: the review queue is the work, so it comes first; the month monitor follows.
+  const reviewV2 = <section className="admin-log-review school-today" aria-labelledby={reviewId}>
+    {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
+      review={log => <ReviewCard log={log} data={data} run={run} preview />} />}
+    <header className="admin-log-head">
+      <div><h2 id={reviewId} ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2><p>{lp.line(queue.length, clean.length)}</p></div>
+      {clean.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
+        onClick={() => void approveClean()}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>}
+    </header>
+    {clean.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
+    {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
+    {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
+      <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
+    <ReportFilterButtons filter={reportFilter} onChange={setReportFilter} teachers={filterTeachers} today={bangkokDay(now)} locale={auth.locale} />
+    <h3 className="admin-log-group">{lp.waiting(queueShown.length)}</h3>
+    {queue.length === 0 ? <section className="school-today-band" data-state="clear" aria-label={copy.noReview}>
+      <h3><CheckCircle2 size={22} aria-hidden="true" />{copy.noReview}</h3><p>{lp.clearHint}</p>
+    </section> : <>
+      <div className="admin-segments" role="group" aria-label={lp.filter}>
+        {(['all', 'clean', 'check'] as const).map(group => <button key={group} type="button" aria-pressed={reviewGroup === group} onClick={() => setReviewGroup(group)}>
+          {lp.groups[group]}<span>{queueShown.filter(l => group === 'all' || (group === 'clean') === cleanIds.has(l.id)).length}</span></button>)}
+      </div>
+      {reviewShown.length === 0 ? <p className="ops-muted">{lp.noneInGroup}</p>
+        : <div className="admin-log-cards">{reviewShown.map(l => <ReviewCard key={l.id} log={l} data={data} run={run} preview />)}</div>}
+    </>}
+    <h3 className="admin-log-group">{lp.notWritten(missingRows.length)}</h3>
+    {missingRows.length === 0 ? <p className="ops-muted">{lp.noneHere}</p> : <>
+      <p className="ops-muted">{lp.notWrittenHint}</p>
+      <ul className="school-today-issues admin-log-rows">{missingRows.map(({ teacherId, sessions }) => <li key={teacherId} className="school-today-issue" data-kind="write">
+        <strong><ClipboardList size={18} aria-hidden="true" /><span id={`${reviewId}-who-${teacherId}`}><MeetingTeacher profiles={data.profiles} teacherId={teacherId} paused={copy.frozen} /></span></strong>
+        <span>{lp.missingLine(sessions.length, shortDay(sessions[0].starts_at))}</span>
+        <Link to={`/admin/classes?class=${encodeURIComponent(sessions[0].class_id)}`}>{lp.openClass}</Link>
+        {reminderShown(data.ops_settings) && <><CopyReminder teacherId={teacherId} /><RemindInApp teacherId={teacherId} describedBy={`${reviewId}-who-${teacherId}`} /></>}
+      </li>)}</ul>
+    </>}
+    <h3 className="admin-log-group">{lp.sentBack(backShown.length)}</h3>
+    {backShown.length === 0 ? <p className="ops-muted">{lp.noneHere}</p> : <>
+      <p className="ops-muted">{lp.sentBackHint}</p>
+      <ul className="school-today-issues admin-log-rows">{backShown.map(l => {
+        const s = sessionOf(l.session_id), days = daysSince(l.reviewed_at, now);
+        const left = fixDaysLeft(data.profiles.find(p => p.id === l.author_id)?.last_day, now);
+        return <li key={l.id} className="school-today-issue" data-kind="sent-back">
+          <strong><AlertTriangle size={18} aria-hidden="true" /><span><MeetingTeacher profiles={data.profiles} teacherId={l.author_id} paused={copy.frozen} /></span></strong>
+          <span>{s ? title(s) : ''}</span>
+          <span>{copy.reason}: {String(l.review_reason)}</span>
+          {days !== null && <span>{lp.sentAgo(days)}</span>}
+          {left !== null && <span className="admin-log-fix-left" data-over={left < 0 || undefined}>{left < 0 ? lp.fixOverAdmin : lp.fixLeft(left)}</span>}
+        </li>;
+      })}</ul>
+    </>}
+  </section>;
+
   return (
     <>
-      {admin ? <ClassMonitor data={data} /> : teacher && <ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} />}
+      {admin ? preview ? <>{reviewV2}<ClassMonitor data={data} /></> : <ClassMonitor data={data} /> : teacher && (sentBack.length > 0 || missing.length > 0) && <div className="admin-v2 school-today">
+        <section className="school-today-band" data-state="issues" aria-labelledby={`${reviewId}-back`}>
+          <h2 id={`${reviewId}-back`}>{tt.listLine(missing.length, sentBack.length)}</h2>
+          {asked.length > 0 && <h3>{tt.officeAsked(asked.length)}</h3>}
+          {asked.length > 0 && <ul className="school-today-issues">{asked.map(s => <li key={s.id} className="school-today-issue" data-kind="asked">
+            <strong><BellRing size={18} aria-hidden="true" />{title(s)}</strong>
+            <button type="button" aria-label={`${tt.open}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.open}</button>
+          </li>)}</ul>}
+          {sentBack.length > 0 && <h3>{tt.sentBack(sentBack.length)}</h3>}
+          {sentBack.length > 0 && <ul className="school-today-issues">{sentBack.map(l => {
+            const s = sessionOf(l.session_id);
+            return <li key={l.id} className="school-today-issue" data-kind="sent-back">
+              <strong><AlertTriangle size={18} aria-hidden="true" />{s ? title(s) : ''}</strong>
+              <span>{tt.reason(String(l.review_reason))}</span>
+              {myFixLeft !== null && <span className="admin-log-fix-left" data-over={myFixLeft < 0 || undefined}>{lp.fixLeft(myFixLeft)}</span>}
+              {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
+            </li>;
+          })}</ul>}
+          {rest.length > 0 && <h3>{tt.toWriteKpi}</h3>}
+          {rest.length > 0 && <ul className="school-today-issues">{rest.map(s => <li key={s.id} className="school-today-issue" data-kind="write">
+            <strong><ClipboardList size={18} aria-hidden="true" />{title(s)}</strong>
+            <button type="button" aria-label={`${tt.open}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.open}</button>
+          </li>)}</ul>}
+        </section>
+      </div>}
       {teacher && (
-        <>
+        <OwnReports behindButton={admin && preview} label={lp.ownReport} startOpen={searchParams.get('extra') === 'today'}>
           <p className="ops-muted">{reportCopy.pastHelp}</p>
           <div className="report-toolbar">
             <label className="ops-field report-picker">{reportCopy.selectClass}
@@ -259,10 +387,14 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               setCreatedSessionId(session.id);
             }} />
           <h2>{copy.myLogs}</h2>
-          <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+          {admin ? <label className="ops-field report-picker">{reportCopy.reportStatus}<select value={status} onChange={e => setStatus(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+            : myLogs.length > 0 && <div className="admin-v2"><div className="admin-segments teacher-log-status" role="group" aria-label={reportCopy.reportStatus}>
+              {['', ...Object.keys(statusLabels).filter(key => statusCounts[key])].map(key => <button type="button" key={key || 'all'} aria-pressed={activeStatus === key} onClick={() => setStatus(key)}>
+                {key ? statusLabels[key] : reportCopy.allStatuses}<span>{key ? statusCounts[key] : myLogs.length}</span></button>)}
+            </div></div>}
           {myLogs.length === 0 && <p className="ops-muted">{reportCopy.noReports}</p>}
           <ul className="ops-sessions">
-            {myLogs.filter(l => !status || reportDisplayStatus(l, sessionOf(l.session_id)) === status).map((l) => {
+            {myLogs.filter(l => !activeStatus || shownStatus(l) === activeStatus).map((l) => {
               const s = sessionOf(l.session_id);
               return (
                 <li key={l.id} data-status={reportDisplayStatus(l, s)}>
@@ -279,9 +411,10 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               );
             })}
           </ul>
-        </>
+        </OwnReports>
       )}
-      {admin && (
+      {!admin && teacher && <div className="admin-v2"><ClassMonitor data={data} teacherId={me} onPick={pickFromMonitor} /></div>}
+      {admin && !preview && (
         <>
           {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
             review={log => <ReviewCard log={log} data={data} run={run}/>} />}
@@ -298,6 +431,13 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
       )}
     </>
   );
+}
+
+/** Step 1 (Owner deck a1): the admin's own report form waits behind one button; a teacher sees it as before. */
+function OwnReports({ behindButton, label, startOpen, children }: { behindButton: boolean; label: string; startOpen: boolean; children: ReactNode }) {
+  // Read once: closing a dialog must not fold the form away again.
+  const [open] = useState(startOpen);
+  return behindButton ? <details className="admin-log-own" open={open || undefined}><summary>{label}</summary>{children}</details> : <>{children}</>;
 }
 
 /** The teacher's answer to the latest send-back; the hidden copy lets save() skip an unchanged reply. */
@@ -332,6 +472,15 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const commentOf = (studentId: string) => String(data.attendance.find(a => a.log_id === existing?.id && a.student_id === studentId)?.comment ?? '');
   // Sent back (or saved again after a send-back): the teacher may answer the admin's latest reason.
   const sentBack = !!existing?.review_reason && (existing.status === 'rejected' || existing.status === 'draft');
+  // Step 1: nobody is ticked for the teacher; the saved report's boxes are the start. Pay needs someone present (ticked or guest).
+  const savedTicked = existing ? roster.filter(m => data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)).length : 0;
+  const [counts, setCounts] = useState({ ticked: savedTicked, guests: Number(existing?.guests ?? 0) });
+  const recount = (form: HTMLFormElement) => { const f = new FormData(form); setCounts({ ticked: f.getAll('present').length, guests: Number(f.get('guests') || 0) }); };
+  function tickAll(form: HTMLFormElement | null) {
+    if (!form) return;
+    form.querySelectorAll<HTMLInputElement>('input[name="present"]').forEach(box => { box.checked = true; });
+    recount(form);
+  }
 
   async function save(form: HTMLFormElement, submit: boolean) {
     if (submit && reportEndState(session.ends_at).endsAt === null) return;
@@ -339,6 +488,8 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
     const replyField = f.get('reply');
     const storedReply = String(f.get('reply-saved') ?? '');
     const reply = replyField === null || replyField === undefined ? storedReply : String(replyField).trim();
+    const parentFeedback = String(f.get('parent_feedback') ?? '');
+    const storedParentFeedback = String(f.get('parent-feedback-saved') ?? '');
     const attendance = attendanceRows(roster, f);
     const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
     await action.perform(async () => {
@@ -347,6 +498,11 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         p_note: String(f.get('note') || ''), p_english: f.get('english') === 'on', p_is_ta: f.get('ta') === 'on',
       });
       if (saved.error) return saved;
+      // The parent box has its own save (save_teaching_log's signature is pinned); only when it changed.
+      if (parentFeedback !== storedParentFeedback) {
+        const kept = await rpc('save_teaching_log_parent_feedback', { p_log: (saved.data as Row).id, p_parent_feedback: parentFeedback });
+        if (kept.error) return kept;
+      }
       if (reply !== storedReply) {
         const answered = await rpc('reply_teaching_log', { p_log: (saved.data as Row).id, p_reply: reply });
         if (answered.error) return answered;
@@ -361,14 +517,16 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
       <summary>{copy.writeLog}: {title}{existing ? ` · ${copy.logStatus[existing.status as keyof typeof copy.logStatus]}` : ''}{session.unscheduled && <span className="report-unscheduled">{reportCopy.plannedExtra}</span>}</summary>
       {classPending && <p className="report-notice report-class-pending"><strong>{reportCopy.classPending}</strong> · {reportCopy.classPendingHelp}</p>}
       {existing?.review_reason && <p className="ops-flag">{copy.reason}: {existing.review_reason}</p>}
-      <form key={existing?.updated_at ?? 'new'} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
+      <form key={existing?.updated_at ?? 'new'} onChange={(e) => recount(e.currentTarget)} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
         <label className="ops-field">{copy.lessonsCovered}<input name="lessons" maxLength={400} defaultValue={existing?.lessons?.join(', ')} /></label>
         {roster.length === 0 ? <p className="ops-muted report-no-roster">{reportCopy.noRosterHelp}</p> : <fieldset className="ops-attendance">
-          <legend>{copy.present}</legend>
+          <legend>{copy.present} · {reportCopy.presentCount.replace('{n}', String(counts.ticked)).replace('{total}', String(roster.length))}</legend>
+          <div className="report-present-tools"><button type="button" onClick={(e) => tickAll(e.currentTarget.form)}>{reportCopy.allPresent}</button></div>
           {roster.map((m) => (
-            <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={existing ? data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present) : true} />{name(m.student_id)}</label>
+            <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={!!existing && data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)} />{name(m.student_id)}</label>
           ))}
         </fieldset>}
+        {counts.ticked + counts.guests === 0 && <p className="report-notice report-nobody" role="status">{reportCopy.nobodyPresent}</p>}
         {roster.length > 0 && <details className="ops-panel report-comments" open={roster.some((m) => commentOf(m.student_id) !== '')}>
           <summary>{copy.pupilComments}</summary>
           <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
@@ -381,12 +539,17 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         <label className="ops-field">{copy.guests}<input type="number" name="guests" min={0} max={50} defaultValue={existing?.guests ?? 0} /></label>
         <label className="ops-check"><input type="checkbox" name="english" defaultChecked={existing?.english} />{copy.english}</label>
         <label className="ops-check"><input type="checkbox" name="ta" defaultChecked={existing?.is_ta} />{copy.ta}</label>
-        <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} /></label>
+        <label className="ops-field">{copy.note}<textarea name="note" rows={3} maxLength={4000} defaultValue={existing?.note} aria-describedby={`${ids}-note-help`} />
+          <span id={`${ids}-note-help`} className="ops-muted">{reportCopy.noteHelp}</span></label>
+        <label className="ops-field">{reportCopy.parentFeedback}<textarea name="parent_feedback" rows={3} maxLength={4000} defaultValue={existing?.parent_feedback ?? ''} aria-describedby={`${ids}-parent-help`} />
+          <input type="hidden" name="parent-feedback-saved" value={existing?.parent_feedback ?? ''} />
+          <span id={`${ids}-parent-help`} className="ops-muted">{reportCopy.parentFeedbackHelp}</span></label>
         {sentBack && existing && <ReplyField log={existing} helpId={`${ids}-reply-help`} />}
         <div className="ops-toolbar">
           <button name="action" value="draft">{copy.saveDraft}</button>
-          <button name="action" value="submit" className="primary" disabled={end.endsAt === null} aria-describedby={!end.ended ? `${ids}-end-help` : undefined}>{copy.submit}</button>
-          {!end.ended && <p id={`${ids}-end-help`} className="report-notice report-end-wait" role="status">{endHelp}</p>}
+          {/* Step 1: Submit appears once the class has ended; until then the end time says why it is not there. */}
+          {end.ended ? <button name="action" value="submit" className="primary">{copy.submit}</button>
+            : <p id={`${ids}-end-help`} className="report-notice report-end-wait" role="status">{endHelp}</p>}
           {onRemove && <button type="button" className="report-remove" onClick={onRemove}>{removeLabel}</button>}
         </div>
         {action.error && <p ref={action.errorElement} className="ops-flag" role="alert" tabIndex={-1}>{action.error}</p>}
@@ -396,7 +559,7 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   );
 }
 
-export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: Run }) {
+export function ReviewCard({ log, data, run, preview = false }: { log: Row; data: OpsData; run: Run; preview?: boolean }) {
   const auth = useAuth();
   const copy = useOpsCopy();
   const s = data.sessions.find((x) => x.id === log.session_id);
@@ -437,12 +600,13 @@ export function ReviewCard({ log, data, run }: { log: Row; data: OpsData; run: R
       {history.isError && <p className="ops-muted">{reportCopy.historyError}</p>}
       {s && data.classes.some(c => c.id === s.class_id && c.needs_admin_review === true && !c.declined_at) && <p className="report-notice report-class-pending">{reportCopy.classPending}{' '}<Link to={`/admin/classes?class=${s.class_id}`}>{reportCopy.confirmOrDeclineClass}</Link></p>}
       <p>{copy.present}: {log.present}/{log.total} · {log.lessons.join(', ')}{log.english ? ` · ${copy.english}` : ''}{log.is_ta ? ` · ${copy.ta}` : ''}</p>
-      {log.note && <p className="ops-muted">{log.note}</p>}
+      {log.note && <p className="ops-muted"><b>{reportCopy.changeFields.note}:</b> {log.note}</p>}
+      {log.parent_feedback && <p className="ops-muted"><b>{reportCopy.changeFields.parent_feedback}:</b> {log.parent_feedback}</p>}
       {reportComments(log, data.attendance, data.profiles).length > 0 && <details className="report-comments-review">
         <summary>{copy.pupilCommentsReview} ({reportComments(log, data.attendance, data.profiles).length})</summary>
         <ul>{reportComments(log, data.attendance, data.profiles).map((row, i) => <li key={i}><strong>{row.name}</strong>: {row.comment}</li>)}</ul>
       </details>}
-      <div className="ops-evidence" role="status">
+      <div className="ops-evidence" role="status" data-evidence={preview && evidence.data ? evidence.data.matches ? 'ok' : 'flag' : undefined}>
         <b>{copy.evidence}:</b>{' '}
         {evidence.data ? (evidence.data.matches ? copy.evidenceOk : evidence.data.flags.map((f) => copy.flags[f] ?? f).join(' · ')) : evidence.isError ? reportCopy.reviewError : copy.loading}
         {evidence.isError && <button type="button" onClick={() => void evidence.refetch()}>{reportCopy.retryEvidence}</button>}

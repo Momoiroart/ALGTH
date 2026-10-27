@@ -2,8 +2,9 @@ import './chosen-date-booking.css';
 import { chosenDateBookingEn, chosenDateBookingTh } from '../../i18n/chosen-date-booking';
 import { chosenDateBookingUrl } from './chosenDateBooking';
 import { focusAdminDestination } from './adminDestination';
+import { holdInView } from './holdInView';
 import { hasClassTeacherAccess, classTeacherEdit } from './classTeacherAccess';
-import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
+import { Fragment, type KeyboardEvent, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { QuickClassCreate } from './QuickClassCreate';
 import { BulkLessonAccessSection } from './BulkLessonAccessSection';
@@ -12,7 +13,7 @@ import { validClassDates } from './classDetails';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassCoursePicker } from './ClassCoursePicker';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { lessonOpenAt, bangkokInput } from './calendarModel';
@@ -23,9 +24,19 @@ import './workflow.css';
 import { ParentPasswordCards } from './ParentPasswordCards';
 import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
-import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
+import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry, saveLastDay } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
-import { ArrowLeft, KeyRound, Plus, Users } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, FileClock, Heart, KeyRound, Plus, Users } from 'lucide-react';
+import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
+import { classAttention } from './admin-v2/classAttention';
+import { InlineAsk } from './admin-v2/InlineAsk';
+import { classRegisterEn } from '../../i18n/class-register.en';
+import { classRegisterTh } from '../../i18n/class-register.th';
+import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
+import './admin-v2/school-today.css';
+import './admin-v2/class-page.css';
+import './admin-v2/catalog-pages.css';
+import './admin-v2/teacher-today.css';
 import { ClassBrowser } from './ClassBrowser';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { classBrowserTh } from '../../i18n/class-browser.th';
@@ -37,7 +48,9 @@ import {
 
 // D4 (Owner, 29 Sep): the four branches; classes and rooms share this canonical text (K3).
 const BRANCHES = ['Samyan', 'Pinklao', 'Ekkamai', 'Online'] as const;
+const TEACHER_CLASS_BUTTONS = 12;
 
+type AddMode = keyof typeof classPageEn.modes;
 type Card = { username: string; temporary_password: string };
 /** A form's own error or confirmation, shown next to its button (Claude 02:18 R9 P3 #6). */
 type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' | 'teacher' };
@@ -84,10 +97,17 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const [filter, setFilter] = useState<BrowserFilter>(NO_BROWSER_FILTER);
   const [browsing, setBrowsing] = useState(!params.get('class') && location.hash !== '#accounts');
   const [detailFocus, setDetailFocus] = useState(0);
+  // New class page (M1): the section a tab click picked, the add-pupils way and the per-lesson columns.
+  const [picked, setPicked] = useState<{ classId: string; hash: string; section: string } | null>(null);
+  const [addMode, setAddMode] = useState<AddMode>('existing');
+  const [perLesson, setPerLesson] = useState(false);
   useEffect(() => { if (admin) focusAdminDestination(location.hash); }, [admin, location.hash, classId, browsing]);
   // The "Add pupil (no login)" attempt in progress: its new: ref belongs to one name in one class (P3 #9).
   const [pendingPupil, setPendingPupil] = useState<PendingPupil | null>(null);
   const [note, setNote] = useState<FormNote | null>(null);
+  // M6b: a row action asks inside the row (admin workspace and teachers) instead of a browser pop-up.
+  const [ask, setAsk] = useState<{ row: string; text: string; ok: string; field?: boolean; go: (value: string) => void } | null>(null);
+  const askFrom = useRef<HTMLElement | null>(null);
   const ids = useId();
   const declineLauncher = useRef<HTMLButtonElement>(null);
   const classHeading = useRef<HTMLHeadingElement>(null);
@@ -132,7 +152,13 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const selected = visibleClasses.find((c) => c.id === classId)
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
-  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); committedDecline.current = null; }, [selected?.id, auth.session?.user.id]);
+  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null; }, [selected?.id, auth.session?.user.id]);
+  // Teachers' "Student accounts" link: keep the roster in view while the class page settles (fix request B).
+  const rosterShown = !!selected;
+  useEffect(() => {
+    const roster = !admin && location.hash === '#accounts' && rosterShown ? document.getElementById('accounts') : null;
+    return roster ? holdInView(roster) : undefined;
+  }, [admin, location.hash, location.key, rosterShown]);
   const algonova = isAlgonova(selected);
   const declined = !!selected?.declined_at;
   useLayoutEffect(() => {
@@ -203,22 +229,38 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     setClassId(id); setBrowsing(false); navigate(chosenDates ? chosenDateBookingUrl(id) : base + '/classes?class=' + encodeURIComponent(id), { replace: true, state: plan ? { setupPlan: { classId: id, meetings: plan } } : undefined }); setDetailFocus(n => n + 1);
     void run(async () => ({ error: null }), copy.saved);
   }} /> : null;
+  const openClass = (id: string, hash = '') => { setClassId(id); setBrowsing(false); navigate(`${base}/classes?class=${encodeURIComponent(id)}${hash}`, { replace: true }); setDetailFocus(n => n + 1); };
   const finder = admin ? <ClassBrowser preview={preview} key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
     selected={selected} browsing={browsing || !selected} searchRef={searchInput}
-    onOpen={id => { setClassId(id); setBrowsing(false); navigate(`${base}/classes?class=${encodeURIComponent(id)}`, { replace: true }); setDetailFocus(n => n + 1); }} /> : null;
+    onOpen={id => openClass(id)} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
   // paused, its sign-in not yet blocked), so it says so and reloads, instead of 'nothing was saved'.
+  const pc = locale === 'en' ? classPageEn : classPageTh;
+  // The switched-off admin view keeps the browser's confirm and prompt (the W4 and workflow specs accept those dialogs).
+  const inline = preview || !admin;
+  const askFirst = (row: string, text: string, ok: string, go: (value: string) => void, field?: boolean) => {
+    if (!inline) {
+      const value = field ? window.prompt(text) : window.confirm(text) ? '' : null;
+      if (value !== null) go(value);
+      return;
+    }
+    askFrom.current = document.activeElement as HTMLElement | null;
+    setAsk({ row, text, ok, field, go });
+  };
+  const askView = (row: string) => ask?.row === row && <InlineAsk key={ask.text} text={ask.text} ok={ask.ok} cancel={pc.askCancel} field={ask.field}
+    onOk={(value) => { setAsk(null); ask.go(value); }} onCancel={() => { setAsk(null); askFrom.current?.focus(); }} />;
   const toggleFreeze = (userId: string, frozen: boolean) => {
-    if (!window.confirm(freezeConfirmText(copy, frozen, String(data.profiles.find((p) => p.id === userId)?.display_name ?? '')))) return;
-    void run(async () => {
-      await edge('freeze-account', { user_id: userId, frozen });
-      return { error: null };
-    }, copy.saved, freezeRunOptions(copy, frozen));
+    askFirst(userId, freezeConfirmText(copy, frozen, String(data.profiles.find((p) => p.id === userId)?.display_name ?? '')), frozen ? copy.freeze : copy.unfreeze,
+      () => void run(async () => {
+        await edge('freeze-account', { user_id: userId, frozen });
+        return { error: null };
+      }, copy.saved, freezeRunOptions(copy, frozen)));
   };
   // New card (C4; Claude 30 Sep 07:46 REQUEST): the confirm names the teacher, and the card shows once, in this
   // component's state only. The pending list is reloaded after each New card and each new teacher account.
-  const giveNewCard = (userId: string, name: string) => runNewCard({ state: newCard, confirm: (text) => window.confirm(text), call: edge,
-    dispatch: dispatchNewCard, refetch: () => pending.refetch(), actorNow: () => staffActor.current, copy }, userId, name);
+  const giveNewCard = (userId: string, name: string) => askFirst(userId, copy.newCardConfirm(name), copy.newCard,
+    () => void runNewCard({ state: newCard, confirm: () => true, call: edge,
+      dispatch: dispatchNewCard, refetch: () => pending.refetch(), actorNow: () => staffActor.current, copy }, userId, name));
   const pendingShown = pendingView(pending);
   // After a Retry, focus goes to the list's heading when it loaded, else back to the Retry block (Claude 08:39 P3 #6,
   // 09:59 P3 #4). Only the Retry's own read moves focus, once, and only if focus is still on the Retry, its block or the
@@ -231,6 +273,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     focus: (target) => setPendingFocus((old) => ({ target, n: (old?.n ?? 0) + 1 })) });
   // Teacher accounts (Claude 30 Sep 03:13 R14 P2 #2; DATA_RULES 27): a teacher who leaves or loses a phone is paused the
   // same day. freeze-account refuses the admin's own account, so that row has no buttons.
+  // Q-STEP1-1 (a): the row whose last day is saving (one write per press), and the row whose date is half typed.
+  const [lastDayBusy, setLastDayBusy] = useState<string | null>(null), [lastDayBad, setLastDayBad] = useState<string | null>(null);
+  const [lastDayNote, setLastDayNote] = useState<{ id: string; error: boolean; text: string } | null>(null), queryClient = useQueryClient();
   const staff = data.profiles.filter((p) => ['active', 'frozen'].includes(p.status) && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'))
     .sort((a, b) => String(a.display_name ?? '').localeCompare(String(b.display_name ?? ''), 'th'));
   const staffPanel = admin && staff.length > 0 ? (
@@ -265,6 +310,29 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                   <small id={`${ids}-staff-again-${p.id}`} className="ops-muted">{copy.pauseAgainStaffHelp}</small>
                 </span>}
               </div>}
+              {/* Q-STEP1-1 (a), Owner 27 Oct 09:27: the leaver's last day starts the 3-day countdown on sent-back reports. */}
+              {!self && !isAdmin && <form className="ops-staff-last-day" noValidate onSubmit={(e) => {
+                e.preventDefault();
+                if (lastDayBusy) return;
+                const form = e.currentTarget, input = form.elements.namedItem('last_day') as HTMLInputElement;
+                // A half-typed date reads as '' (Relief 10:21 minor 1), so it must never clear the saved day.
+                if (input.validity.badInput) { setLastDayBad(p.id); input.focus(); return; }
+                setLastDayBad(null); setLastDayNote(null);
+                // Only the field is keyed on the saved day, so focus stays on Save; a failed save shows the saved day again.
+                void saveLastDay({ call: () => rpc('set_staff_last_day', { p_user: p.id, p_day: input.value || null }),
+                  busy: (on) => setLastDayBusy(on ? p.id : null), refetch: () => queryClient.invalidateQueries({ queryKey: ['operations'] }),
+                  done: (error) => { if (error) form.reset(); setLastDayNote({ id: p.id, error: !!error, text: error ? friendlyError(error, copy) : copy.saved }); } });
+              }}>
+                <label>{copy.lastDay} <input key={String(p.last_day ?? '')} type="date" name="last_day" defaultValue={String(p.last_day ?? '')}
+                  aria-label={`${copy.lastDay}: ${p.display_name}`} aria-invalid={lastDayBad === p.id || undefined}
+                  aria-describedby={`${lastDayBad === p.id ? `${ids}-last-day-bad-${p.id} ` : ''}${ids}-last-day-${p.id}`}
+                  onInput={() => { if (lastDayBad === p.id) setLastDayBad(null); }} /></label>
+                <button type="submit" aria-disabled={lastDayBusy !== null || undefined} aria-label={`${lastDayBusy === p.id ? copy.lastDaySaving : copy.lastDaySave}: ${p.display_name}`}>{lastDayBusy === p.id ? copy.lastDaySaving : copy.lastDaySave}</button>
+                {lastDayBad === p.id && <small id={`${ids}-last-day-bad-${p.id}`} role="alert" className="ops-flag">{copy.lastDayBad}</small>}
+                {lastDayNote && lastDayNote.id === p.id && <small role={lastDayNote.error ? 'alert' : 'status'} className={lastDayNote.error ? 'ops-flag' : undefined}>{lastDayNote.text}</small>}
+                <small id={`${ids}-last-day-${p.id}`} className="ops-muted">{copy.lastDayHelp}</small>
+              </form>}
+              {askView(p.id)}
             </li>
           );
         })}
@@ -279,7 +347,54 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}<ParentPasswordCards data={data} /></Fragment> : null;
   // Browse, empty and detail paths keep the same keyed browser/create/accounts order.
   // Filtering preserves the search field and one-time teacher cards; opening/back keeps browser state.
-  const areas = (hidden: boolean) => admin ? <div key="areas" className="ops-class-areas" hidden={hidden}>
+  // The new admin view (M1): one job per view. The list leads; New class, Teacher accounts and Families open from
+  // their existing anchors as views of their own, kept mounted (hidden) so one-time cards and drafts survive.
+  const v2 = admin && preview;
+  const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : location.hash === '#families' ? 'families' : 'list';
+  const attention = v2 ? classAttention(visibleClasses, data) : [];
+  const issue = ({ row, problems }: (typeof attention)[number]) => {
+    const action = problems[0] === 'review' ? pc.review : problems.length === 1 && problems[0] === 'pupils' ? pc.addPupils : pc.open;
+    return <li key={row.id} className="school-today-issue" data-kind={problems[0]}>
+      <strong><AlertTriangle size={18} aria-hidden="true" />{row.code || row.name}</strong>
+      <span>{problems.map(p => pc.problems[p]).join(' · ')}</span>
+      <button type="button" aria-label={pc.openNamed(action, row.code || row.name)} onClick={() => openClass(row.id, action === pc.addPupils ? '#accounts' : '')}>{action}</button>
+    </li>;
+  };
+  const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
+  const jumps: [typeof Users, string, string, string][] = [
+    [FileClock, (locale === 'en' ? classRegisterEn : classRegisterTh).tab, pc.tiles.register, `${base}/classes?view=register`],
+    [KeyRound, t.areaAccounts, pc.tiles.accounts, `${base}/classes#staff-accounts`],
+    [Heart, (locale === 'en' ? schoolShellEn : schoolShellTh).families, pc.tiles.families, `${base}/classes#families`],
+  ];
+  const v2Areas = (hidden: boolean) => <div key="areas" className="ops-class-areas admin-classes" hidden={hidden}>
+    <div className="admin-classes-list" data-area="classes" hidden={view !== 'list'}>
+      <div className="admin-classes-head"><p>{pc.listLine(visibleClasses.length, attention.length)}</p>
+        <Link className="admin-classes-primary" to={`${base}/classes#class-setup`}><Plus size={18} aria-hidden="true" />{pc.newClass}</Link></div>
+      <div className="school-today">
+        {attention.length ? <section className="school-today-band" data-state="issues" aria-labelledby={`${ids}-band`}>
+          <h2 id={`${ids}-band`}>{pc.needYou(attention.length)}</h2><p>{pc.reviewFirst}</p>
+          <ul className="school-today-issues">{attention.slice(0, 4).map(issue)}</ul>
+          {attention.length > 4 && <details><summary>{pc.more(attention.length - 4)}</summary><ul className="school-today-issues">{attention.slice(4).map(issue)}</ul></details>}
+        </section> : <section className="school-today-band" data-state="clear" aria-labelledby={`${ids}-band`}>
+          <h2 id={`${ids}-band`}><CheckCircle2 size={22} aria-hidden="true" />{pc.allClear}</h2><p>{pc.allClearHint}</p>
+        </section>}
+      </div>
+      {finder}
+      <nav className="school-today school-today-jumps" aria-labelledby={`${ids}-jumps`}>
+        <h2 id={`${ids}-jumps`}>{pc.goTo}</h2>
+        <ul>{jumps.map(([Icon, title, line, to]) => <li key={to}><Link to={to}>
+          <Icon size={22} aria-hidden="true" /><span><strong>{title}</strong><small>{line}</small></span><ArrowRight size={18} aria-hidden="true" />
+        </Link></li>)}</ul>
+      </nav>
+    </div>
+    <section id="class-setup" className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`} hidden={view !== 'setup'}>
+      {backToList}<h2 id={`${ids}-area-new`}><Plus size={20} aria-hidden="true" />{t.areaNew}</h2><p className="ops-muted">{t.areaNewHelp}</p>{newClass}</section>
+    <section id="staff-accounts" className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`} hidden={view !== 'accounts'}>
+      {backToList}<h2 id={`${ids}-area-accounts`}><KeyRound size={20} aria-hidden="true" />{t.areaAccounts}</h2><p className="ops-muted">{t.areaAccountsHelp}</p>
+      <TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</section>
+    <div className="ops-class-area" data-area="families" hidden={view !== 'families'}>{backToList}<ParentPasswordCards data={data} /></div>
+  </div>;
+  const areas = (hidden: boolean) => v2 ? v2Areas(hidden) : admin ? <div key="areas" className="ops-class-areas" hidden={hidden}>
     <section className="ops-class-area" data-area="classes" aria-labelledby={`${ids}-area-classes`}>
       <h2 id={`${ids}-area-classes`}><Users size={20} aria-hidden="true" />{t.areaClasses}</h2><p className="ops-muted">{t.areaClassesHelp}</p>{finder}</section>
     <section id="class-setup" className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`}>
@@ -311,22 +426,22 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
 
   const resetPassword = (studentId: string, username: string) => {
     if (!canManageAccounts) return;
-    if (!window.confirm(copy.resetConfirm)) return;
-    void run(async () => {
+    askFirst(studentId, copy.resetConfirm, copy.resetPassword, () => void run(async () => {
       const r = await edge('reset-student-password', { student_id: studentId });
       setCards({ classId: current, list: [{ username, temporary_password: r.temporary_password }] });
       return { error: null };
-    });
+    }));
   };
   const inviteParent = (studentId: string) => {
     if (!canManageAccounts) return;
-    const email = window.prompt(copy.parentEmail);
-    if (!email) return;
-    void run(async () => {
-      const r = await edge('invite-parent', { student_id: studentId, email });
-      setInvite({ classId: current, token: r.token });
-      return { error: null };
-    });
+    askFirst(studentId, copy.parentEmail, pc.inviteOk, (email) => {
+      if (!email) return;
+      void run(async () => {
+        const r = await edge('invite-parent', { student_id: studentId, email });
+        setInvite({ classId: current, token: r.token });
+        return { error: null };
+      });
+    }, true);
   };
   const addPupil = (form: HTMLFormElement) => {
     const displayName = String(new FormData(form).get('display_name') ?? '').trim();
@@ -355,6 +470,385 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     });
   };
 
+  const crumb = <div className="ops-class-crumb">
+    <button type="button" onClick={() => { setBrowsing(true); navigate(`${base}/classes`, { replace: true }); }}><ArrowLeft size={18} aria-hidden="true" />{(locale === 'en' ? classBrowserEn : classBrowserTh).back}</button>
+    {!v2 && <span className="ops-class-kicker">{t.managing}</span>}
+  </div>;
+  const heading = <div className="ops-class-heading"><h2 ref={classHeading} tabIndex={admin || declined ? -1 : undefined}>{selected.name}</h2>
+    <div className="ops-class-badges">
+    <span className="ops-badge" data-status={selected.status}>{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span>
+    {pendingReview && <span className="ops-badge" data-status="pending-review">{t.reviewPending}</span>}
+    {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
+    {algonova && <span className="ops-badge" data-status="algonova">{copy.learnsOnAlgonova}</span>}
+  </div></div>;
+  const algonovaNote = algonova && <p className="ops-muted ops-class-note">{admin || teacherIncomeShown() ? copy.algonovaHelp : copy.algonovaHelpNoPay}</p>;
+  const reviewBlock = pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
+    <div><strong>{t.reviewPending}</strong><p>{admin ? t.reviewAdminHelp : t.reviewTeacherHelp}</p></div>
+    {admin && <div className="ops-toolbar"><button type="button" className="primary" onClick={() => {
+      // Keep this class selected when confirmation changes its position in the picker.
+      setClassId(current);
+      void run(async () => {
+        const client = await getSupabaseClient();
+        return client.from('classes').update({ needs_admin_review: false })
+          .eq('id', current).eq('org_id', auth.profile!.org_id).eq('needs_admin_review', true)
+          .select('id').single();
+      }, t.reviewConfirmed);
+    }}>{t.confirmClass}</button>
+      {/* 082000 and 083000 install atomically. Hide the action on an older
+          backend that has not returned the new class-state columns yet. */}
+      {Object.hasOwn(selected, 'declined_at') && <button ref={declineLauncher} type="button" onClick={() => {
+        setDeclineError(''); setDeclining(true);
+      }}>{t.declineClass}</button>}
+    </div>}
+  </section>;
+  const declinedBlock = declined && <section className="ops-class-review ops-class-declined" aria-label={t.classDeclined}>
+    <div><strong>{t.classDeclined}</strong><p>{t.declineHistoryHelp}</p>
+      <p><strong>{t.declineReason}:</strong> {selected.decline_reason}</p>
+    </div>
+  </section>;
+  const declineDialog = declining && pendingReview && admin && <DeclineClassDialog className={selected.name} locale={locale}
+    error={declineError} onClose={closeDecline} onConfirm={async reason => {
+      setDeclineError('');
+      let invalidReason = false;
+      const ok = await run(async () => {
+        const result = await rpc('decline_urgent_class', { p_class: current, p_reason: reason });
+        invalidReason = result.error?.code === '22023';
+        if (result.error && !invalidReason) setDeclineError(result.error.code === '55P03' ? t.declineBusy
+          : result.error.message === 'Pay period is locked' ? t.declineLocked
+          : result.error.code === '55000' ? t.declineUnavailable
+          : t.declineFailed);
+        else if (!result.error) { committedDecline.current = current; setClassId(current); }
+        return result;
+      }, t.declineSaved, { showFailureMessage: false });
+      if (!ok && !invalidReason) setDeclineError(value => value || t.declineFailed);
+      return { ok, invalidReason };
+    }} />;
+  const facts = <div className="ops-class-facts">
+    {selected.code && <span><span className="ops-muted">{copy.classCode}</span> <strong>{selected.code}</strong></span>}
+    {selected.branch && <span className={v2 ? 'admin-branch-chip' : undefined} data-branch={v2 ? String(selected.branch).toLowerCase() : undefined}>{selected.branch}</span>}
+    {Object.hasOwn(selected, 'weekly_pattern') && <span>{weeklyText(selected.weekly_pattern, locale) || copy.noWeekly}</span>}
+    {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
+    <span>{selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : (locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
+    <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
+    <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
+  </div>;
+  const bookingLink = admin && !declined && selected.status === 'active' && <div className="ops-toolbar"><Link className="chosen-date-link" to={chosenDateBookingUrl(current)}>{(locale === 'en' ? chosenDateBookingEn : chosenDateBookingTh).action}</Link></div>;
+  const detailsPanel = <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={selected} data={data} admin={admin} />;
+  const manageForm = <form key={current + selected.name + selected.starts_on + selected.ends_on + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{
+      e.preventDefault(); const f=new FormData(e.currentTarget);
+      if (!String(f.get('name') ?? '').trim()) { setNote({ form: 'manage', kind: 'error', text: copy.nameRequired }); return; }
+      if (!validClassDates(String(f.get('starts_on') ?? ''), String(f.get('ends_on') ?? ''))) { setNote({ form: 'manage', kind: 'error', text: detailCopy.invalidDates }); return; }
+      // Switching a class with courses to learn.algonova.id is refused (23503, K7): say what to do first (P3 #7).
+      const toAlgonova = f.get('learning_platform') === 'algonova' && !algonova;
+      submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({name:String(f.get('name')).trim(),...classTeacherEdit(selected, String(f.get('teacher') ?? '') || null),status:f.get('status'),starts_on:f.get('starts_on') || null,ends_on:f.get('ends_on') || null,...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
+        copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
+    }}>
+      <label className="ops-field">{copy.className}<input name="name" required maxLength={120} defaultValue={selected.name} /></label>
+      <label className="ops-field">{detailCopy.starts}<input type="date" name="starts_on" defaultValue={selected.starts_on ?? ''} /></label>
+      <label className="ops-field">{detailCopy.ends}<input type="date" name="ends_on" defaultValue={selected.ends_on ?? ''} /></label>
+      <div className="ops-field"><label htmlFor={`${ids}-manage-teacher`}>{t.assignedTeacher}</label><select ref={manageTeacher} id={`${ids}-manage-teacher`} name="teacher" required={pendingReview}
+        aria-invalid={invalid('manage', 'teacher')} aria-describedby={`${ids}-teacher-help${invalid('manage', 'teacher') ? ` ${ids}-manage-note` : ''}`}
+        defaultValue={selected.teacher_id ?? ''} onChange={() => { if (note?.field === 'teacher') setNote(null); }}>
+        <option value="" disabled={pendingReview}>{(locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</option>
+        {selected.teacher_id && !data.profiles.some(p => p.id === selected.teacher_id) && <option value={selected.teacher_id}>{detailCopy.teacherUnavailable}</option>}
+        {data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select>
+        {note?.field === 'teacher' && formNote('manage')}</div>
+      <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
+      {classFields('manage', selected)}
+      <small className="ops-teacher-help" id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small>
+      <div className="ops-class-save"><button className="primary" ref={manageSave}>{t.saveClass}</button></div>
+      {note?.field !== 'teacher' && formNote('manage')}
+    </form>;
+  const addExistingForm = availableStudents.length ? <form className="ops-inline" onSubmit={e=>{
+      e.preventDefault();const f=new FormData(e.currentTarget);
+      void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').insert({org_id:auth.profile!.org_id,class_id:current,student_id:f.get('student')});}).then(()=>focusAfter('addExisting'));
+    }}><label>{t.addStudent}<select name="student" required>{availableStudents.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label><button ref={addExisting}>{t.add}</button></form> : <p>{t.noStudent}</p>;
+  const noLoginForm = <form className="ops-inline" noValidate onSubmit={(e) => { e.preventDefault(); addPupil(e.currentTarget); }}>
+      <label>{copy.addNoLoginName}<input ref={pupilName} name="display_name" required maxLength={100} autoComplete="off"
+        aria-invalid={invalid('pupil', 'name')} aria-describedby={note?.form === 'pupil' ? `${ids}-pupil-note` : undefined} /></label>
+      <button>{copy.addNoLoginButton}</button>
+      {formNote('pupil')}
+    </form>;
+  const assignCourseForm = admin && !algonova && (
+    <form
+      className="ops-inline"
+      onSubmit={(e) => {
+        e.preventDefault();
+        const v = data.course_versions.find((x) => x.id === new FormData(e.currentTarget).get('version'));
+        if (!v) return;
+        void run(async () => {
+          const c = await getSupabaseClient();
+          return c.from('class_courses').upsert({ org_id: auth.profile!.org_id, class_id: current, course_id: v.course_id, version_id: v.id });
+        });
+      }}
+    >
+      <label>{copy.assignCourse}
+        <select name="version">
+          {data.course_versions.filter((v) => v.published).map((v) => (
+            <option key={v.id} value={v.id}>{localized(data.courses.find((c) => c.id === v.course_id)?.title, locale)} · {v.version}</option>
+          ))}
+        </select>
+      </label>
+      <button>{copy.assign}</button>
+    </form>
+  );
+  // The new view summarises lessons per pupil; the per-lesson columns open on request (M1; teachers since M5b).
+  const summary = (v2 || !admin) && lessons.length > 0;
+  const lessonColumns = !(v2 || !admin) || perLesson;
+  const eachLesson = lessons.length > 0 && <button type="button" aria-pressed={perLesson} onClick={() => setPerLesson((on) => !on)}>{pc.eachLesson}</button>;
+  const rosterTable = <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={algonova ? copy.pupilsRegion : copy.progressGrid}>
+    <table className="ops-grid">
+      <thead>
+        <tr>
+          <th scope="col">{copy.student}</th>
+          <th scope="col">{copy.account}</th>
+          {summary && <th scope="col">{pc.lessonsDone}</th>}
+          {lessonColumns && lessons.map((l) => <th scope="col" key={l.id}>{localized(l.title, locale)}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {roster.map((m) => {
+          const s = data.student_profiles.find((sp) => sp.user_id === m.student_id);
+          const status = data.profiles.find((p) => p.id === m.student_id)?.status;
+          // A pupil without a login (K9) has no account to reset, invite for or pause (7.6).
+          const frozen = status === 'frozen', noLogin = status === 'roster_only';
+          // Reset and invite need a login that is not paused (K17 refuses both); the group is drawn only when it
+          // holds a button (P3 #1, #4).
+          const actions = [
+            canManageAccounts && !noLogin && !frozen && <button key="reset" type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>,
+            canManageAccounts && !noLogin && !frozen && <button key="invite" type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>,
+            admin && !noLogin && <button key="freeze" type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>,
+            // A pause whose ban step failed stays paused; this repeats it (freeze-account's retry path). Secondary to
+            // Resume, with its reason beside it (P3 #2).
+            admin && frozen && <span key="again" className="ops-pause-again">
+              <button type="button" className="ops-quiet" aria-describedby={`${ids}-again-${m.student_id}`} onClick={() => toggleFreeze(m.student_id, true)}>{copy.pauseAgain}</button>
+              <small id={`${ids}-again-${m.student_id}`} className="ops-muted">{copy.pauseAgainHelp}</small>
+            </span>,
+            admin && <button key="remove" type="button" onClick={()=>askFirst(m.student_id, t.removeConfirm, t.removeStudent, ()=>{
+              void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').delete().eq('org_id',auth.profile!.org_id).eq('class_id',current).eq('student_id',m.student_id);});
+            })}>{t.removeStudent}</button>,
+          ].filter(Boolean);
+          const group = actions.length > 0 && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${name(m.student_id)}`}>{actions}</div>;
+          const progress = lessons.map((l) => data.lesson_progress.find((x) => x.student_id === m.student_id && x.lesson_id === l.id));
+          const done = progress.filter((p) => p?.status === 'completed').length;
+          const stuckCount = progress.filter((p) => p && p.status !== 'completed' && (p.attempts >= 3 || p.hints_used >= 2)).length;
+          return (
+            <tr key={m.student_id}>
+              <th scope="row">{name(m.student_id)}<small>{noLogin ? refOf(m.student_id) : s?.username}</small>
+                {group && (v2 ? <details className="admin-row-menu"><summary>{pc.manage}<span className="school-today-sr-only">: {name(m.student_id)}</span></summary>{group}</details> : group)}
+                {askView(m.student_id)}
+              </th>
+              <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
+              {summary && <td className="admin-roster-done">
+                <span className="admin-roster-meter" aria-hidden="true"><span style={{ inlineSize: `${Math.round(done / lessons.length * 100)}%` }} /></span>
+                <span>{pc.done(done, lessons.length)}</span>
+                {stuckCount > 0 && <small className="ops-flag">{pc.checkIn(stuckCount)}</small>}
+              </td>}
+              {lessonColumns && lessons.map((l, n) => {
+                const p = progress[n];
+                const label = p?.status === 'completed' ? copy.statusDone : p ? copy.statusStarted : copy.statusNone;
+                const stuck = p && p.status !== 'completed' && (p.attempts >= 3 || p.hints_used >= 2);
+                return (
+                  <td key={l.id} data-state={p?.status ?? 'none'}>
+                    <span aria-label={label} title={label}>{p?.status === 'completed' ? '✓' : p ? '•' : '–'}</span>
+                    {stuck && <small className="ops-flag">{copy.checkIn}</small>}
+                  </td>
+                );
+              })}
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
+  </div>;
+  const createStudentsForm = <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        const text = String(new FormData(e.currentTarget).get('students'));
+        const students = text.split(/\r?\n/).filter((line) => line.trim()).map((line) => {
+          const [username, ...names] = line.split(',');
+          return { username: username.trim(), display_name: names.join(',').trim() };
+        });
+        void run(async () => {
+          const r = await edge('provision-students', { class_id: current, students });
+          setCards({ classId: current, list: r.cards });
+          return { error: null };
+        });
+      }}
+    >
+      <label className="ops-field">{copy.createHelp}<textarea name="students" required rows={5} maxLength={5000} /></label>
+      <button>{copy.createAccounts}</button>
+    </form>;
+  const cardsBlock = cards.classId === current && cards.list.length > 0 && (
+    <section className="ops-cards ops-pupil-cards" aria-live="polite">
+      <h3>{copy.cardsTitle}</h3>
+      <p>{copy.cardsHelp}</p>
+      <div>{cards.list.map((c) => <article key={c.username}><strong>{c.username}</strong><code>{c.temporary_password}</code></article>)}</div>
+      <button type="button" onClick={event => {
+        const card = event.currentTarget.closest('section')!;
+        card.setAttribute('data-print', '');
+        window.addEventListener('afterprint', () => card.removeAttribute('data-print'), { once: true });
+        window.print();
+      }}>{copy.printCards}</button>
+      <button type="button" onClick={() => setCards(NO_CARDS)}>{copy.clearCodes}</button>
+    </section>
+  );
+  const inviteBlock = invite.classId === current && invite.token && (
+    <aside className="ops-cards" aria-live="polite">
+      <p>{copy.inviteHelp}</p>
+      <code>{invite.token}</code>
+      <button type="button" onClick={() => void navigator.clipboard.writeText(invite.token)}>{copy.copyCode}</button>
+      <button type="button" onClick={() => setInvite(NO_INVITE)}>{copy.clear}</button>
+    </aside>
+  );
+  const lessonAccess = <BulkLessonAccessSection data={data} classId={current}>
+  <p className="ops-muted">{t.accessHelp}</p>
+  <div className="ops-list">
+    {lessons.map((l) => {
+      const access = data.class_lesson_access.find((a) => a.class_id === current && a.lesson_id === l.id);
+      return (
+        <form
+          key={`${current}-${l.id}-${access?.state}-${access?.open_at ?? ''}`}
+          className="ops-inline ops-lesson-access"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const f = new FormData(e.currentTarget);
+            const open = String(f.get('open') || '');
+            void run(async () => {
+              const c = await getSupabaseClient();
+              return c.from('class_lesson_access').upsert({
+                org_id: auth.profile!.org_id, class_id: current, course_id: l.course_id, lesson_id: l.id,
+                state: f.get('state'), open_at: lessonOpenAt(open, access?.open_at),
+              });
+            });
+          }}
+        >
+          <span>{localized(l.title, locale)}</span>
+          <select name="state" aria-label={localized(l.title, locale)} defaultValue={access?.state ?? 'locked'}>
+            {(['hidden', 'locked', 'open'] as const).map((s) => <option key={s} value={s}>{copy.accessStates[s]}</option>)}
+          </select>
+          <label>{copy.openAt}<input type="datetime-local" name="open" defaultValue={access?.open_at ? bangkokInput(access.open_at) : ''} /></label>
+          <button>{copy.saveAccess}</button>
+        </form>
+      );
+    })}
+  </div></BulkLessonAccessSection>;
+
+  if (v2) {
+    // Section tabs (M1): the hash still deep-links People (#accounts) and Lessons (#lesson-access); a tab click
+    // stays local, so it never moves focus or scrolls like a destination link does.
+    const sections: [string, string][] = [['overview', pc.tabs.overview], ...(!declined ? [['people', `${pc.tabs.people} (${roster.length})`] as [string, string]] : []),
+      ...(!declined && canManageAccounts && !algonova ? [['lessons', pc.tabs.lessons] as [string, string]] : [])];
+    const has = (key: string) => sections.some(([k]) => k === key);
+    const fromHash = location.hash === '#lesson-access' && has('lessons') ? 'lessons' : location.hash === '#accounts' && has('people') ? 'people' : 'overview';
+    const section = picked && picked.classId === current && picked.hash === location.hash && has(picked.section) ? picked.section : fromHash;
+    const pick = (key: string) => setPicked({ classId: current, hash: location.hash, section: key });
+    const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+      const i = sections.findIndex(([k]) => k === section), n = sections.length;
+      const next = e.key === 'ArrowRight' ? i + 1 : e.key === 'ArrowLeft' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : null;
+      if (next === null) return;
+      e.preventDefault();
+      const key = sections[(next + n) % n][0];
+      pick(key);
+      document.getElementById(`${ids}-tab-${key}`)?.focus();
+    };
+    const panel = (key: string) => ({ role: 'tabpanel', id: `${ids}-panel-${key}`, 'aria-labelledby': `${ids}-tab-${key}`, hidden: section !== key, className: 'admin-class-panel' });
+    const modes: AddMode[] = ['existing', 'noLogin', ...(!algonova ? ['accounts' as const] : [])];
+    const mode = modes.includes(addMode) ? addMode : 'existing';
+    return (
+      <>
+        {areas(true)}
+        <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
+          {crumb}
+          {heading}
+          {facts}
+          {reviewBlock}
+          {declinedBlock}
+          {declineDialog}
+          {sections.length > 1 && <div role="tablist" aria-label={pc.sections} className="admin-class-tabs" onKeyDown={tabKeys}>
+            {sections.map(([key, label]) => <button type="button" role="tab" key={key} id={`${ids}-tab-${key}`} aria-selected={section === key}
+              aria-controls={`${ids}-panel-${key}`} tabIndex={section === key ? 0 : -1} onClick={() => pick(key)}>{label}</button>)}
+          </div>}
+          <div {...panel('overview')}>
+            <section className="admin-class-course">
+              <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
+              {algonovaNote}
+              {assignCourseForm}
+              {bookingLink}
+            </section>
+            {detailsPanel}
+            {!declined && <details className="ops-panel admin-class-edit"><summary>{pc.editClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</details>}
+          </div>
+          {has('people') && <div {...panel('people')}>
+            <section className="admin-class-add" aria-labelledby={`${ids}-add`}>
+              <h3 id={`${ids}-add`}><Plus size={18} aria-hidden="true" />{pc.addPupils}</h3>
+              <fieldset className="admin-class-modes"><legend>{pc.addHow}</legend>
+                {modes.map((m) => <label key={m}><input type="radio" name={`${ids}-add-mode`} value={m} checked={mode === m} onChange={() => setAddMode(m)} />{pc.modes[m]}</label>)}
+              </fieldset>
+              <div hidden={mode !== 'existing'}>{addExistingForm}</div>
+              <div hidden={mode !== 'noLogin'}><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</div>
+              {!algonova && <div hidden={mode !== 'accounts'}>{createStudentsForm}</div>}
+            </section>
+            <div className="admin-roster-head"><p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>
+              {eachLesson}</div>
+            {rosterTable}
+            {cardsBlock}
+            {inviteBlock}
+          </div>}
+          {has('lessons') && <div {...panel('lessons')}>
+            <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
+            {lessonAccess}
+          </div>}
+        </section>
+      </>
+    );
+  }
+
+  if (!admin) {
+    // Teacher class page (M5b): the classes as one row of buttons, then the teacher's work first (pupils, lesson
+    // access) and the class setup last. Same parts and writes as before; only order and look change.
+    return (
+      <div className="admin-v2 teacher-classes">
+        {/* A row of buttons stops scanning well past a dozen classes; then the labelled drop-down stays. */}
+        {shownClasses.length <= TEACHER_CLASS_BUTTONS
+          ? <div key="picker" className="admin-segments teacher-class-switch" role="group" aria-label={copy.classLabel}>
+            {shownClasses.map((c) => <button type="button" key={c.id} aria-pressed={c.id === current} onClick={() => setClassId(c.id)}>
+              {classLabel(c)}{(c.declined_at || c.needs_admin_review) && <span>{c.declined_at ? t.classDeclined : t.reviewPending}</span>}</button>)}
+          </div>
+          : <label key="picker" className="ops-field teacher-class-switch">
+            {copy.classLabel}
+            <select value={current} onChange={(e) => setClassId(e.target.value)}>
+              {shownClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
+            </select>
+          </label>}
+        <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
+          {heading}
+          {facts}
+          {reviewBlock}
+          {declinedBlock}
+          {!declined && <section className="admin-class-panel teacher-class-section" aria-labelledby={`${ids}-people`}>
+            <h3 id={`${ids}-people`}>{pc.tabs.people} ({roster.length})</h3>
+            <p className="ops-muted">{t.teacherRosterHelp}</p>
+            {(canManageAccounts || eachLesson) && <div className="admin-roster-head"><p className="ops-muted">{canManageAccounts && (algonova ? copy.rosterAlgonovaHelp : t.rosterHelp)}</p>{eachLesson}</div>}
+            {rosterTable}
+            {cardsBlock}
+            {inviteBlock}
+          </section>}
+          {canManageAccounts && !algonova && <section className="admin-class-panel teacher-class-section" aria-labelledby="lesson-access">
+            <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
+            {lessonAccess}
+          </section>}
+          <section className="admin-class-panel teacher-class-section" aria-labelledby={`${ids}-setup`}>
+            <h3 id={`${ids}-setup`}>{t.groupSetup}</h3>
+            <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
+            {algonovaNote}
+            {detailsPanel}
+          </section>
+        </section>
+      </div>
+    );
+  }
+
   return (
     <>
       {areas(true)}
@@ -365,276 +859,45 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
         </select>
       </label>}
       <section key="manage" className="ops-class-manage" aria-label={selected.name}>
-      {admin && <div className="ops-class-crumb">
-        <button type="button" onClick={() => { setBrowsing(true); navigate(`${base}/classes`, { replace: true }); }}><ArrowLeft size={18} aria-hidden="true" />{(locale === 'en' ? classBrowserEn : classBrowserTh).back}</button>
-        <span className="ops-class-kicker">{t.managing}</span>
-      </div>}
-      <div className="ops-class-heading"><h2 ref={classHeading} tabIndex={admin || declined ? -1 : undefined}>{selected.name}</h2>
-        <div className="ops-class-badges">
-        <span className="ops-badge" data-status={selected.status}>{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span>
-        {pendingReview && <span className="ops-badge" data-status="pending-review">{t.reviewPending}</span>}
-        {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
-        {algonova && <span className="ops-badge" data-status="algonova">{copy.learnsOnAlgonova}</span>}
-      </div></div>
+      {admin && crumb}
+      {heading}
       {admin && !declined && <nav className="ops-class-jump" aria-label={t.jump}><span aria-hidden="true">{t.jump}</span>
         {([['setup', t.groupSetup], ['people', t.groupPeople], ...(canManageAccounts && !algonova ? [['lessons', t.groupLessons]] : [])] as [string, string][]).map(([key, label], n) =>
           <button type="button" key={key} onClick={() => document.getElementById(`${ids}-${key}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><b>{n + 1}</b>{label}</button>)}</nav>}
       <h3 className="ops-class-group" id={`${ids}-setup`}><b>1</b>{t.groupSetup}</h3>
       <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
-      {algonova && <p className="ops-muted ops-class-note">{admin || teacherIncomeShown() ? copy.algonovaHelp : copy.algonovaHelpNoPay}</p>}
-      {pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
-        <div><strong>{t.reviewPending}</strong><p>{admin ? t.reviewAdminHelp : t.reviewTeacherHelp}</p></div>
-        {admin && <div className="ops-toolbar"><button type="button" className="primary" onClick={() => {
-          // Keep this class selected when confirmation changes its position in the picker.
-          setClassId(current);
-          void run(async () => {
-            const client = await getSupabaseClient();
-            return client.from('classes').update({ needs_admin_review: false })
-              .eq('id', current).eq('org_id', auth.profile!.org_id).eq('needs_admin_review', true)
-              .select('id').single();
-          }, t.reviewConfirmed);
-        }}>{t.confirmClass}</button>
-          {/* 082000 and 083000 install atomically. Hide the action on an older
-              backend that has not returned the new class-state columns yet. */}
-          {Object.hasOwn(selected, 'declined_at') && <button ref={declineLauncher} type="button" onClick={() => {
-            setDeclineError(''); setDeclining(true);
-          }}>{t.declineClass}</button>}
-        </div>}
-      </section>}
-      {declined && <section className="ops-class-review ops-class-declined" aria-label={t.classDeclined}>
-        <div><strong>{t.classDeclined}</strong><p>{t.declineHistoryHelp}</p>
-          <p><strong>{t.declineReason}:</strong> {selected.decline_reason}</p>
-        </div>
-      </section>}
-      {declining && pendingReview && admin && <DeclineClassDialog className={selected.name} locale={locale}
-        error={declineError} onClose={closeDecline} onConfirm={async reason => {
-          setDeclineError('');
-          let invalidReason = false;
-          const ok = await run(async () => {
-            const result = await rpc('decline_urgent_class', { p_class: current, p_reason: reason });
-            invalidReason = result.error?.code === '22023';
-            if (result.error && !invalidReason) setDeclineError(result.error.code === '55P03' ? t.declineBusy
-              : result.error.message === 'Pay period is locked' ? t.declineLocked
-              : result.error.code === '55000' ? t.declineUnavailable
-              : t.declineFailed);
-            else if (!result.error) { committedDecline.current = current; setClassId(current); }
-            return result;
-          }, t.declineSaved, { showFailureMessage: false });
-          if (!ok && !invalidReason) setDeclineError(value => value || t.declineFailed);
-          return { ok, invalidReason };
-        }} />}
-      <div className="ops-class-facts">
-        {selected.code && <span><span className="ops-muted">{copy.classCode}</span> <strong>{selected.code}</strong></span>}
-        {selected.branch && <span>{selected.branch}</span>}
-        {Object.hasOwn(selected, 'weekly_pattern') && <span>{weeklyText(selected.weekly_pattern, locale) || copy.noWeekly}</span>}
-        {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
-        <span>{selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : (locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
-        <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
-        <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
-      </div>
-      {admin && !declined && selected.status === 'active' && <div className="ops-toolbar"><Link className="chosen-date-link" to={chosenDateBookingUrl(current)}>{(locale === 'en' ? chosenDateBookingEn : chosenDateBookingTh).action}</Link></div>}
-      <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={selected} data={data} admin={admin} />
+      {algonovaNote}
+      {reviewBlock}
+      {declinedBlock}
+      {declineDialog}
+      {facts}
+      {bookingLink}
+      {detailsPanel}
       {!declined && <>{admin && <h3 className="ops-class-group" id={`${ids}-people`}><b>2</b>{t.groupPeople}</h3>}{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
-        <form key={current + selected.name + selected.starts_on + selected.ends_on + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{
-          e.preventDefault(); const f=new FormData(e.currentTarget);
-          if (!String(f.get('name') ?? '').trim()) { setNote({ form: 'manage', kind: 'error', text: copy.nameRequired }); return; }
-          if (!validClassDates(String(f.get('starts_on') ?? ''), String(f.get('ends_on') ?? ''))) { setNote({ form: 'manage', kind: 'error', text: detailCopy.invalidDates }); return; }
-          // Switching a class with courses to learn.algonova.id is refused (23503, K7): say what to do first (P3 #7).
-          const toAlgonova = f.get('learning_platform') === 'algonova' && !algonova;
-          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({name:String(f.get('name')).trim(),...classTeacherEdit(selected, String(f.get('teacher') ?? '') || null),status:f.get('status'),starts_on:f.get('starts_on') || null,ends_on:f.get('ends_on') || null,...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
-            copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
-        }}>
-          <label className="ops-field">{copy.className}<input name="name" required maxLength={120} defaultValue={selected.name} /></label>
-          <label className="ops-field">{detailCopy.starts}<input type="date" name="starts_on" defaultValue={selected.starts_on ?? ''} /></label>
-          <label className="ops-field">{detailCopy.ends}<input type="date" name="ends_on" defaultValue={selected.ends_on ?? ''} /></label>
-          <div className="ops-field"><label htmlFor={`${ids}-manage-teacher`}>{t.assignedTeacher}</label><select ref={manageTeacher} id={`${ids}-manage-teacher`} name="teacher" required={pendingReview}
-            aria-invalid={invalid('manage', 'teacher')} aria-describedby={`${ids}-teacher-help${invalid('manage', 'teacher') ? ` ${ids}-manage-note` : ''}`}
-            defaultValue={selected.teacher_id ?? ''} onChange={() => { if (note?.field === 'teacher') setNote(null); }}>
-            <option value="" disabled={pendingReview}>{(locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</option>
-            {selected.teacher_id && !data.profiles.some(p => p.id === selected.teacher_id) && <option value={selected.teacher_id}>{detailCopy.teacherUnavailable}</option>}
-            {data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select>
-            {note?.field === 'teacher' && formNote('manage')}</div>
-          <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
-          {classFields('manage', selected)}
-          <small className="ops-teacher-help" id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small>
-          <div className="ops-class-save"><button className="primary" ref={manageSave}>{t.saveClass}</button></div>
-          {note?.field !== 'teacher' && formNote('manage')}
-        </form>
-        {availableStudents.length ? <form className="ops-inline" onSubmit={e=>{
-          e.preventDefault();const f=new FormData(e.currentTarget);
-          void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').insert({org_id:auth.profile!.org_id,class_id:current,student_id:f.get('student')});}).then(()=>focusAfter('addExisting'));
-        }}><label>{t.addStudent}<select name="student" required>{availableStudents.map(s=><option key={s.id} value={s.id}>{s.label}</option>)}</select></label><button ref={addExisting}>{t.add}</button></form> : <p>{t.noStudent}</p>}
+        {manageForm}
+        {addExistingForm}
       </details>}
       {admin && <details className="ops-panel">
         <summary>{copy.addNoLogin}</summary>
         <p className="ops-muted">{copy.addNoLoginHelp}</p>
-        <form className="ops-inline" noValidate onSubmit={(e) => { e.preventDefault(); addPupil(e.currentTarget); }}>
-          <label>{copy.addNoLoginName}<input ref={pupilName} name="display_name" required maxLength={100} autoComplete="off"
-            aria-invalid={invalid('pupil', 'name')} aria-describedby={note?.form === 'pupil' ? `${ids}-pupil-note` : undefined} /></label>
-          <button>{copy.addNoLoginButton}</button>
-          {formNote('pupil')}
-        </form>
+        {noLoginForm}
       </details>}
-      {admin && !algonova && (
-        <form
-          className="ops-inline"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const v = data.course_versions.find((x) => x.id === new FormData(e.currentTarget).get('version'));
-            if (!v) return;
-            void run(async () => {
-              const c = await getSupabaseClient();
-              return c.from('class_courses').upsert({ org_id: auth.profile!.org_id, class_id: current, course_id: v.course_id, version_id: v.id });
-            });
-          }}
-        >
-          <label>{copy.assignCourse}
-            <select name="version">
-              {data.course_versions.filter((v) => v.published).map((v) => (
-                <option key={v.id} value={v.id}>{localized(data.courses.find((c) => c.id === v.course_id)?.title, locale)} · {v.version}</option>
-              ))}
-            </select>
-          </label>
-          <button>{copy.assign}</button>
-        </form>
-      )}
+      {assignCourseForm}
 
       {!admin && <p className="ops-muted">{t.teacherRosterHelp}</p>}
       {canManageAccounts && <p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>}
-      <div id="accounts" className="ops-scroll" tabIndex={0} role="region" aria-label={algonova ? copy.pupilsRegion : copy.progressGrid}>
-        <table className="ops-grid">
-          <thead>
-            <tr>
-              <th scope="col">{copy.student}</th>
-              <th scope="col">{copy.account}</th>
-              {lessons.map((l) => <th scope="col" key={l.id}>{localized(l.title, locale)}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {roster.map((m) => {
-              const s = data.student_profiles.find((sp) => sp.user_id === m.student_id);
-              const status = data.profiles.find((p) => p.id === m.student_id)?.status;
-              // A pupil without a login (K9) has no account to reset, invite for or pause (7.6).
-              const frozen = status === 'frozen', noLogin = status === 'roster_only';
-              // Reset and invite need a login that is not paused (K17 refuses both); the group is drawn only when it
-              // holds a button (P3 #1, #4).
-              const actions = [
-                canManageAccounts && !noLogin && !frozen && <button key="reset" type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>,
-                canManageAccounts && !noLogin && !frozen && <button key="invite" type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>,
-                admin && !noLogin && <button key="freeze" type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>,
-                // A pause whose ban step failed stays paused; this repeats it (freeze-account's retry path). Secondary to
-                // Resume, with its reason beside it (P3 #2).
-                admin && frozen && <span key="again" className="ops-pause-again">
-                  <button type="button" className="ops-quiet" aria-describedby={`${ids}-again-${m.student_id}`} onClick={() => toggleFreeze(m.student_id, true)}>{copy.pauseAgain}</button>
-                  <small id={`${ids}-again-${m.student_id}`} className="ops-muted">{copy.pauseAgainHelp}</small>
-                </span>,
-                admin && <button key="remove" type="button" onClick={()=>{
-                  if(!window.confirm(t.removeConfirm))return;
-                  void run(async()=>{const client=await getSupabaseClient();return client.from('class_members').delete().eq('org_id',auth.profile!.org_id).eq('class_id',current).eq('student_id',m.student_id);});
-                }}>{t.removeStudent}</button>,
-              ].filter(Boolean);
-              return (
-                <tr key={m.student_id}>
-                  <th scope="row">{name(m.student_id)}<small>{noLogin ? refOf(m.student_id) : s?.username}</small>
-                    {actions.length > 0 && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${name(m.student_id)}`}>{actions}</div>}
-                  </th>
-                  <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
-                  {lessons.map((l) => {
-                    const p = data.lesson_progress.find((x) => x.student_id === m.student_id && x.lesson_id === l.id);
-                    const label = p?.status === 'completed' ? copy.statusDone : p ? copy.statusStarted : copy.statusNone;
-                    const stuck = p && p.status !== 'completed' && (p.attempts >= 3 || p.hints_used >= 2);
-                    return (
-                      <td key={l.id} data-state={p?.status ?? 'none'}>
-                        <span aria-label={label} title={label}>{p?.status === 'completed' ? '✓' : p ? '•' : '–'}</span>
-                        {stuck && <small className="ops-flag">{copy.checkIn}</small>}
-                      </td>
-                    );
-                  })}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+      {rosterTable}
 
       {admin && !algonova && <details className="ops-panel">
         <summary>{copy.createStudents}</summary>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            const text = String(new FormData(e.currentTarget).get('students'));
-            const students = text.split(/\r?\n/).filter((line) => line.trim()).map((line) => {
-              const [username, ...names] = line.split(',');
-              return { username: username.trim(), display_name: names.join(',').trim() };
-            });
-            void run(async () => {
-              const r = await edge('provision-students', { class_id: current, students });
-              setCards({ classId: current, list: r.cards });
-              return { error: null };
-            });
-          }}
-        >
-          <label className="ops-field">{copy.createHelp}<textarea name="students" required rows={5} maxLength={5000} /></label>
-          <button>{copy.createAccounts}</button>
-        </form>
+        {createStudentsForm}
       </details>}
 
-      {cards.classId === current && cards.list.length > 0 && (
-        <section className="ops-cards ops-pupil-cards" aria-live="polite">
-          <h3>{copy.cardsTitle}</h3>
-          <p>{copy.cardsHelp}</p>
-          <div>{cards.list.map((c) => <article key={c.username}><strong>{c.username}</strong><code>{c.temporary_password}</code></article>)}</div>
-          <button type="button" onClick={event => {
-            const card = event.currentTarget.closest('section')!;
-            card.setAttribute('data-print', '');
-            window.addEventListener('afterprint', () => card.removeAttribute('data-print'), { once: true });
-            window.print();
-          }}>{copy.printCards}</button>
-          <button type="button" onClick={() => setCards(NO_CARDS)}>{copy.clearCodes}</button>
-        </section>
-      )}
-      {invite.classId === current && invite.token && (
-        <aside className="ops-cards" aria-live="polite">
-          <p>{copy.inviteHelp}</p>
-          <code>{invite.token}</code>
-          <button type="button" onClick={() => void navigator.clipboard.writeText(invite.token)}>{copy.copyCode}</button>
-          <button type="button" onClick={() => setInvite(NO_INVITE)}>{copy.clear}</button>
-        </aside>
-      )}
+      {cardsBlock}
+      {inviteBlock}
 
       {canManageAccounts && !algonova && <><h3 className="ops-class-group" id={`${ids}-lessons`}><b>{admin ? 3 : 1}</b>{t.groupLessons}</h3><h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
-      <BulkLessonAccessSection data={data} classId={current}>
-      <p className="ops-muted">{t.accessHelp}</p>
-      <div className="ops-list">
-        {lessons.map((l) => {
-          const access = data.class_lesson_access.find((a) => a.class_id === current && a.lesson_id === l.id);
-          return (
-            <form
-              key={`${current}-${l.id}-${access?.state}-${access?.open_at ?? ''}`}
-              className="ops-inline ops-lesson-access"
-              onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                const open = String(f.get('open') || '');
-                void run(async () => {
-                  const c = await getSupabaseClient();
-                  return c.from('class_lesson_access').upsert({
-                    org_id: auth.profile!.org_id, class_id: current, course_id: l.course_id, lesson_id: l.id,
-                    state: f.get('state'), open_at: lessonOpenAt(open, access?.open_at),
-                  });
-                });
-              }}
-            >
-              <span>{localized(l.title, locale)}</span>
-              <select name="state" aria-label={localized(l.title, locale)} defaultValue={access?.state ?? 'locked'}>
-                {(['hidden', 'locked', 'open'] as const).map((s) => <option key={s} value={s}>{copy.accessStates[s]}</option>)}
-              </select>
-              <label>{copy.openAt}<input type="datetime-local" name="open" defaultValue={access?.open_at ? bangkokInput(access.open_at) : ''} /></label>
-              <button>{copy.saveAccess}</button>
-            </form>
-          );
-        })}
-      </div></BulkLessonAccessSection></>}
+      {lessonAccess}</>}
       </>}
       </section>
     </>

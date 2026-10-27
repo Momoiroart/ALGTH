@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Navigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthProvider';
@@ -8,8 +8,11 @@ import { useSharedAdminWorkspace } from './useAdminWorkspace';
 import { bangkokToday, classRounds, feeErrorKey, feeMoney, reversedIds, roundRows, type FeeChain, type FeeReceipt, type FeeRound, type FeeSetup } from './feeModel';
 import { classChoices } from './queueModel';
 import { feesEn, feesTh } from './fees.i18n';
+import { InlineAsk } from './InlineAsk';
 import '../operations.css';
+import '../calendar.css';
 import './workspace.css';
+import './class-page.css';
 import './fees.css';
 
 type Copy = typeof feesEn;
@@ -100,21 +103,28 @@ function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect
   </>;
 }
 
-function RoundList({ round, classId, roundNumber, ctx }: { round: FeeRound; classId: string; roundNumber: number; ctx: Ctx }) {
+export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null }: { round: FeeRound; classId: string; roundNumber: number; ctx: Ctx; initialAsk?: string | null }) {
   const rows = roundRows(round);
+  // One withdraw question at a time, keyed by pupil; Cancel and Escape return focus to that pupil's Withdraw button.
+  const [asking, setAsking] = useState(initialAsk), askFrom = useRef<HTMLElement | null>(null);
   if (!rows.length) return <p className="ops-muted">{ctx.copy.noPupils}</p>;
   return <ul className="admin-fees-pupils">{rows.map(({ pupil, roundCharge, sessionCharges }) => {
     const { copy, action } = ctx;
-    return <li key={pupil.student_id}>
+    return <li key={pupil.student_id} tabIndex={-1}>
       <div className="admin-fees-head">
         <strong>{pupil.display_name}</strong>
         <span className="admin-fees-chip" data-choice={String(pupil.choice)}>{pupil.choice === true ? copy.choiceYes : pupil.choice === false ? copy.choiceNo : copy.choiceNone}</span>
       </div>
       {pupil.choice === null ? <ChoiceForm studentId={pupil.student_id} ctx={ctx} />
-        : <button type="button" className="admin-fees-quiet" disabled={action.busy} onClick={() => {
-          // Withdrawing deletes the pupil's charges and money received (41h), so it asks first.
-          if (window.confirm(copy.withdrawConfirm(pupil.display_name))) void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure);
+        : <button type="button" className="danger" disabled={action.busy} aria-expanded={asking === pupil.student_id} onClick={event => {
+          askFrom.current = event.currentTarget; setAsking(pupil.student_id);
         }}>{copy.withdraw}</button>}
+      {/* Withdrawing deletes the pupil's charges and money received (41h), so it asks first, inside the row. */}
+      {pupil.choice !== null && asking === pupil.student_id && <InlineAsk text={copy.withdrawConfirm(pupil.display_name)} ok={copy.withdraw} cancel={copy.cancel} danger busy={action.busy}
+        // The ask and then the Withdraw button go away, so focus waits on the row (it keeps its key) instead of dropping to the page.
+        // A second press while a save is on its way does nothing (the Withdraw button is disabled then, the ask is not).
+        onOk={() => { if (action.busy) return; askFrom.current?.closest('li')?.focus(); setAsking(null); void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure); }}
+        onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
       {pupil.choice === false && <p className="ops-muted">{copy.noAfterNo}</p>}
       {pupil.choice === true && (roundCharge ? <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={copy.roundCharge} ctx={ctx} />
         : <RaiseForm studentId={pupil.student_id} classId={classId} roundNumber={roundNumber} ctx={ctx} />)}

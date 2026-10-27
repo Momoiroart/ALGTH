@@ -3,6 +3,9 @@ import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { freshLearner } from '../support/learner';
 import { clearLearningSql, demoOrg, runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Full-platform showcase for the Owner's presentation (28 Sep): every role's main screens on
 // PC 1440×900, tablet 834×1112 and phone 390×844, in English and Thai.

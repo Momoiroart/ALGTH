@@ -1,0 +1,95 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "40f93d6e00791b2c5a6ec4783125a2cfc4085ea421a60b2c309059af8fb00320",
+  "out": "abcd\n",
+  "error": null
+ },
+ "letters": {
+  "hash": "c640e0f48b8871bc4123a819e259244befcddffa0c47978c3ba4706f60327943",
+  "out": "5\nR\nT\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "word": "\"ROBOT\""
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "word": "\"ROBOT\""
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "word": "\"ROBOT\""
+    },
+    "out": "5\nR\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "word": "\"ROBOT\""
+    },
+    "out": "5\nR\nT\n"
+   }
+  ]
+ },
+ "numtext": {
+  "hash": "493b16e4e2b2193f8179c641e3faa066a0405383a1f514da4288f267703742da",
+  "out": "45\n",
+  "error": null
+ },
+ "substring": {
+  "hash": "d4b9245c06d93a68cdc43c2ad6cdabb837bcf5a3bfd06fa5a933698d256b83ba",
+  "out": "LOC\n",
+  "error": null
+ },
+ "change": {
+  "hash": "18079a96d1ca71001a28a092ec664d0136772d5e9c5334e9ec76512aef833fd1",
+  "out": "3\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "9e76cee8fce764f9819943dfc19029060ad349e1b71da306f622718176152f2c",
+  "out": "1\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "40840cfc12ea7c41fad526eaff188e44e0c3f5b34cbc01c42d77cbd5a27c924a",
+  "out": "LAN6\nA\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "HI HI HI\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "go go go\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "P\n6\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "B\n6\n",
+    "error": null
+   }
+  }
+ }
+}

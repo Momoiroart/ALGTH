@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { boxed } from './box.ts';
 import { CodeStage, cellName, defaultFocus, valueAt } from './components/CodeStage.tsx';
+import { GameStage } from './components/GameStage.tsx';
 import { lessonWords, ProseContext } from './components/Prose.tsx';
 import { copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
@@ -35,10 +36,14 @@ async function setup(raw: TraceLesson, locale: Locale = 'en') {
   return { lesson, trace, code, rounds, recipe, family, chars, charColumns, real, locale };
 }
 type Setup = Awaited<ReturnType<typeof setup>>;
-const stage = (s: Setup, rows: string[][], focus = defaultFocus(rows, s.lesson.table.example), settled?: (c: number) => boolean) =>
-  renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: s.locale, words: lessonWords(s.lesson, s.trace, s.code), learner: s.locale === 'th' ? 'น้องมิว' : '' } },
-    createElement(CodeStage, { id: s.lesson.id, locale: s.locale, t: copyFor(s.locale, s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: s.family, rows, focus,
-      chars: s.chars, charTargets: s.charColumns, settled, onPick: () => undefined })));
+// The clear view and the arena's game, as the player shows them (card 6 M3: the game is only the arena's).
+const stage = (s: Setup, rows: string[][], focus = defaultFocus(rows, s.lesson.table.example), settled?: (c: number) => boolean) => {
+  const props = { id: s.lesson.id, locale: s.locale, t: copyFor(s.locale, s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: s.family, rows,
+    chars: s.chars, charTargets: s.charColumns, settled, onPick: () => undefined };
+  const row = Math.min(focus.row, rows.length - 1); const col = Math.min(focus.col, s.recipe.cells.length - 1);
+  return renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: s.locale, words: lessonWords(s.lesson, s.trace, s.code), learner: s.locale === 'th' ? 'น้องมิว' : '' } },
+    createElement(CodeStage, { ...props, focus }), createElement(GameStage, { ...props, row, col })));
+};
 const text = (html: string) => html.replace(/<[^>]+>/g, '').replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
 
 describe('the C family', () => {
@@ -276,7 +281,8 @@ describe('the game view and the jump to a far round (the Owner 11:31 and 11:53)'
   it('the game view: a slime per variable with its value on its head, the chosen one speaking its sum and showing its mood', async () => {
     const s = await setup(posn2567mq4);
     const two = stage(s, paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '9']]), { row: 2, col: 3 });
-    expect(two).toContain('class="trace-stage-tabs"');
+    // Card 6 M3: one game on the page, so the clear view has no Clear / Game tabs.
+    expect(two).not.toContain('class="trace-stage-tabs"');
     expect(two.match(/<svg class="trace-slime"/g)?.length).toBeGreaterThanOrEqual(4);
     expect(two).toMatch(/class="trace-game-slot" data-target="true" data-mood="look"/);
     expect(two).toContain('Hmm, look again.');
@@ -569,10 +575,10 @@ describe('Relief 14:19 review fixes', () => {
     }
     expect(seen).toBe(3);
   });
-  it('P2 8: the bars row is there before two numbers, and the check keeps two lines', async () => {
+  it('P2 8: the check keeps two lines (card 6 M3: the variable boxes and their bars went with the stage box\'s own game)', async () => {
     const s = await setup(posn2560q1);
     const html = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '', '', '']]), { row: 1, col: 0 });
-    expect(html.match(/class="trace-stage-bars"/g)?.length).toBe(3);
+    expect(html).not.toContain('class="trace-stage-bars"');
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
     expect(css).toContain('.trace-stage-check{min-height:calc(8px + 3.2em);min-height:calc(8px + 2lh)}');
   });

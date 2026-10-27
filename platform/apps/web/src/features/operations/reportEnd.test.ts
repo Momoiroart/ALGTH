@@ -90,12 +90,12 @@ describe('teacher report form end boundary', () => {
     existing: { ...report, status: 'draft' }, run: async () => true,
   });
 
-  it.each(locales)('keeps Submit available when a slow device clock says the meeting has not ended in $locale', ({ locale, copy, reportCopy }) => {
+  // Step 1 (Owner deck a1): Submit is hidden until the class has ended; the end time says why. The server still checks.
+  it.each(locales)('hides Submit before the meeting ends and shows the end time instead in $locale', ({ locale, copy, reportCopy }) => {
     const html = render(form(end), locale);
     expect(button(html, copy.saveDraft)).not.toContain('disabled');
-    const submit = button(html, copy.submit);
-    expect(submit).not.toContain('disabled');
-    helpIsConnected(html, submit);
+    expect(html).not.toContain(`>${copy.submit}</button>`);
+    expect(html).toMatch(new RegExp(`<p\\b[^>]*role="status"[^>]*>${reportCopy.reportEndWait.split('{time}')[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`));
     expect(html).toContain(reportCopy.reportEndWait.replace('{time}', formatBangkok(end, locale)));
     expect(html).toContain(locale === 'en' ? '(Bangkok time)' : '(เวลาไทย)');
   });
@@ -112,10 +112,10 @@ describe('teacher report form end boundary', () => {
     }
   });
 
-  it.each(locales)('blocks Submit but preserves Draft for missing or invalid end times in $locale', ({ locale, copy, reportCopy }) => {
+  it.each(locales)('hides Submit but preserves Draft for missing or invalid end times in $locale', ({ locale, copy, reportCopy }) => {
     for (const endsAt of [undefined, 'invalid']) {
       const html = render(form(endsAt), locale);
-      expect(button(html, copy.submit)).toContain('disabled=""');
+      expect(html).not.toContain(`>${copy.submit}</button>`);
       expect(button(html, copy.saveDraft)).not.toContain('disabled');
       expect(html).toContain(reportCopy.reportEndUnknown);
     }

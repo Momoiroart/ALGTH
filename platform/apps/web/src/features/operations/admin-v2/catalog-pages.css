@@ -1,0 +1,73 @@
+/* New admin Courses and class Register (M2). Every rule is under .admin-v2: legacy admin and other roles are unchanged. */
+.admin-v2 .admin-courses { display: grid; gap: 20px; min-inline-size: 0; }
+.admin-v2 .admin-courses .course-catalog-header p { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.admin-v2 .admin-courses .school-today-band { margin: 0; }
+.admin-v2 .admin-courses .school-today-issue strong { overflow-wrap: anywhere; }
+.admin-v2 .admin-courses .school-today-issue[data-kind=pay] { border-color: var(--today-risk); }
+.admin-v2 .admin-courses .course-catalog-filters { grid-template-columns: minmax(0, 2fr) auto; align-items: end; }
+
+/* Status segments: one pressed choice with its count, shared by Courses and Register. */
+.admin-v2 .admin-segments { display: inline-flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-primary-soft); }
+.admin-v2 .admin-segments button { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink); font: inherit; cursor: pointer; }
+.admin-v2 .admin-segments button span { font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.admin-v2 .admin-segments button[aria-pressed=true] { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+.admin-v2 .admin-segments button[aria-pressed=true] span { color: inherit; }
+
+/* Course table: name, who can teach, pay, actions. Cards on phone. */
+.admin-v2 .admin-course-table { border-collapse: collapse; inline-size: 100%; text-align: start; }
+.admin-v2 .admin-course-table th, .admin-v2 .admin-course-table td { text-align: start; vertical-align: middle; padding: 12px; border-bottom: 1px solid var(--color-border); }
+.admin-v2 .admin-course-table thead { background: var(--color-primary-soft); }
+.admin-v2 .admin-course-table thead th { font-size: 13px; font-weight: 700; }
+.admin-v2 .admin-course-table tbody th { inline-size: 36%; font-weight: 400; overflow-wrap: anywhere; }
+.admin-v2 .admin-course-table tbody th strong, .admin-v2 .admin-course-table tbody th small { display: block; }
+.admin-v2 .admin-course-table tbody th small { margin-top: 4px; font-size: 13px; color: var(--color-muted); }
+.admin-v2 .admin-course-table tbody tr[data-status=archived] { color: var(--color-muted); }
+.admin-v2 .admin-course-table tbody tr:hover { background: var(--color-primary-soft); }
+.admin-v2 .admin-course-table .course-catalog-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.admin-v2 .admin-course-table .course-catalog-actions button { min-height: 44px; }
+
+/* Course and pay forms: no side stripe on the error. */
+.admin-v2 .course-form-error, .admin-v2 .course-inherited-pay { border-left: 0; border: 1px solid var(--color-border); border-radius: 8px; }
+.admin-v2 .course-editor { border-radius: 12px; }
+
+@media (max-width: 720px) {
+  .admin-v2 .admin-courses .course-catalog-filters { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .admin-courses .admin-classes-primary { justify-content: center; inline-size: 100%; }
+  .admin-v2 .admin-course-table thead { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); }
+  .admin-v2 .admin-course-table, .admin-v2 .admin-course-table tbody, .admin-v2 .admin-course-table tr, .admin-v2 .admin-course-table th, .admin-v2 .admin-course-table td { display: block; inline-size: auto; }
+  .admin-v2 .admin-course-table tbody tr { padding-block: 8px; border-bottom: 1px solid var(--color-border); }
+  .admin-v2 .admin-course-table tbody th, .admin-v2 .admin-course-table td { border: 0; padding: 6px 4px; }
+  .admin-v2 .admin-course-table td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 4px; font-size: 13px; font-weight: 700; }
+  .admin-v2 .admin-course-table .course-catalog-actions { justify-content: flex-start; }
+}
+
+/* Register: a plain page, list and open record side by side on wide screens. */
+.admin-v2 .register-v2 { padding: 0; border: 0; border-radius: 0; background: none; }
+.admin-v2 .register-v2 .register-lifecycle { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-primary-soft); }
+.ops-page.admin-v2 .register-v2 .register-lifecycle button { flex-direction: row; align-items: center; gap: 8px; padding: 4px 14px; border: 0; border-radius: 8px; background: transparent; color: var(--color-ink); }
+.admin-v2 .register-v2 .register-lifecycle strong { font-size: 15px; font-variant-numeric: tabular-nums; color: var(--color-muted); }
+.ops-page.admin-v2 .register-v2 .register-lifecycle button[aria-pressed='true'] { background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
+.ops-page.admin-v2 .register-v2 .register-lifecycle button[aria-pressed='true'] strong { color: inherit; }
+.admin-v2 .register-v2 .register-badge { border-left-width: 1px; border-radius: 999px; padding: 2px 10px; }
+.admin-v2 .register-v2 .register-meeting[data-cancelled] { border-left: 0; padding-left: 0; }
+.admin-v2 .register-v2 .register-filters { grid-template-columns: minmax(200px, 2fr) minmax(130px, 1fr); margin-top: 16px; }
+.admin-v2 .register-about > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-primary); font-weight: 600; cursor: pointer; }
+.admin-v2 .register-about p { margin: 4px 0 8px; max-width: 75ch; color: var(--color-muted); }
+.admin-v2 .register-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, .8fr); gap: 16px; padding: 10px 12px; background: var(--color-primary-soft); font-size: 13px; font-weight: 700; }
+.admin-v2 .register-v2 .register-list > li { padding-inline: 12px; }
+.admin-v2 .register-v2 .register-list > li:hover, .admin-v2 .register-v2 .register-list > li[data-selected] { background: var(--color-primary-soft); }
+.admin-v2 .register-v2 .register-list > li[data-selected] .register-identity button { font-weight: 700; text-decoration: underline; }
+.admin-v2 .register-split { display: grid; gap: 24px; min-inline-size: 0; }
+.admin-v2 .register-directory { min-inline-size: 0; }
+.admin-v2 .register-v2 .register-dossier { min-inline-size: 0; }
+.admin-v2 .register-v2 .register-facts { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+@media (min-width: 1200px) {
+  .admin-v2 .register-split[data-open] { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); align-items: start; }
+  .admin-v2 .register-split[data-open] .register-dossier { position: sticky; top: 16px; max-block-size: calc(100dvh - 32px); overflow: auto; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+  /* Beside an open record the list is narrow: one stacked row per class, no column header. */
+  .admin-v2 .register-split[data-open] .register-columns { display: none; }
+  .admin-v2 .register-split[data-open] .register-list > li { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+}
+@media (max-width: 1199px) { .admin-v2 .register-split[data-open] .register-directory { display: none; } }
+@media (max-width: 1023px) { .admin-v2 .register-columns { display: none; } }
+@media (max-width: 639px) { .admin-v2 .register-v2 .register-filters { grid-template-columns: minmax(0, 1fr); } }

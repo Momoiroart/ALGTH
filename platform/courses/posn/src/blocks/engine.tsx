@@ -1,0 +1,306 @@
+// The block code workspace (Owner 25 Oct, PLAN item 1: "we need a code workspace for them to do like we have for c and
+// python"): the code step's engine for Blockly and Scratch-look lessons. The child's program is Blockly's JSON save as
+// text; the editor is a live Blockly workspace (drag, snap, delete, keyboard navigation from Blockly core) with a block
+// palette; Run plays it a block at a time like the Python debugger (the running block lights up) and Check runs it on
+// every case the server hands over. A Scratch-look program's output is what the sprite says, then where it stopped.
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import * as Blockly from 'blockly/core';
+import { workspaceLines } from './run.ts';
+import { gateAt, notYetBlock } from './watch.ts';
+import type { PyRunnerStep } from '../pysteps/types.ts';
+import { programLines, readProgram, runProgram, spriteGoal, type BlockRunResult } from './program.ts';
+import { BlockView, type BlockLook } from './BlockView.tsx';
+import { SpriteStage } from './SpriteStage.tsx';
+import { worldOf } from './world.ts';
+import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
+import { useLineRunner } from '../components/LineRunner.tsx';
+import { CodeTask, type CodeEngine, type CodeTaskProps } from '../pycode/CodeTask.tsx';
+import type { PyCopy } from '../pysteps/copy.ts';
+import type { Locale } from '../types.ts';
+import './blocks.css';
+
+type Json = Record<string, unknown>;
+const shadow = (type: string, fields: Json) => ({ shadow: { type, fields } });
+const num = (value: number) => shadow('math_number', { NUM: value });
+const word = (value: string) => shadow('text', { TEXT: value });
+const block = (type: string, inputs?: Json) => ({ kind: 'block', type, ...(inputs ? { inputs } : {}) });
+const category = (name: string, colour: string, ...contents: Json[]) => ({ kind: 'category', name, colour, contents });
+const variables = { kind: 'category', name: 'Variables', colour: '#ff8c1a', custom: 'VARIABLE' };
+
+/** The palettes: the blocks HKICO papers use, in English like the paper (Owner decision 4, 19 Oct). */
+export const toolboxes: Record<BlockLook, Blockly.utils.toolbox.ToolboxInfo> = {
+  blockly: { kind: 'categoryToolbox', contents: [
+    category('Text', '#5ba58c', block('text_print', { TEXT: word('Hello') }), block('text'), block('text_join'),
+      block('text_length', { VALUE: word('abc') }), block('text_prompt_ext', { TEXT: word('Your answer?') })),
+    category('Math', '#5b67a5', block('math_number'), block('math_arithmetic', { A: num(1), B: num(1) }),
+      block('math_modulo', { DIVIDEND: num(10), DIVISOR: num(3) }), block('math_round', { NUM: num(3.1) })),
+    category('Logic', '#5b80a5', block('controls_if'), block('logic_compare'), block('logic_operation'), block('logic_negate'), block('logic_boolean')),
+    category('Loops', '#5ba55b', block('controls_repeat_ext', { TIMES: num(3) }), block('controls_whileUntil'),
+      block('controls_for', { FROM: num(1), TO: num(5), BY: num(1) })),
+    variables,
+  ] },
+  scratch: { kind: 'categoryToolbox', contents: [
+    category('Motion', '#4c97ff', block('sprite_move', { STEPS: num(10) }), block('sprite_turn_right', { DEGREES: num(90) }),
+      block('sprite_turn_left', { DEGREES: num(90) }), block('sprite_go_to', { X: num(0), Y: num(0) }), block('sprite_point', { DIRECTION: num(90) }),
+      block('sprite_change_x', { DX: num(10) }), block('sprite_change_y', { DY: num(10) }), block('sprite_x'), block('sprite_y'), block('sprite_direction')),
+    category('Looks', '#9966ff', block('sprite_say', { MESSAGE: word('Hello!') })),
+    category('Pen', '#0fbd8c', block('sprite_pen_down'), block('sprite_pen_up')),
+    category('Control', '#ffab19', block('controls_repeat_ext', { TIMES: num(4) }), block('controls_if')),
+    category('Operators', '#59c059', block('math_number'), block('math_arithmetic', { A: num(1), B: num(1) }), block('logic_compare'),
+      block('math_modulo', { DIVIDEND: num(10), DIVISOR: num(3) }), block('text_join'), block('math_round', { NUM: num(3.1) })),
+    variables,
+  ] },
+};
+
+/** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
+export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { look: BlockLook }>(function BlockEditor(
+  { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, notYetLine = null, look }, ref) {
+  const host = useRef<HTMLDivElement>(null);
+  const space = useRef<Blockly.WorkspaceSvg | null>(null);
+  // The JSON the workspace holds now, so a value we sent out is not loaded back in (that would drop the drag in hand).
+  const held = useRef(''); const uncentred = useRef(false);
+  const change = useRef(onChange); change.current = onChange;
+  const [lines, setLines] = useState<string[]>([]);
+  const lineIds = useRef(new Map<number, string>());
+  const remap = (workspace: Blockly.WorkspaceSvg) => {
+    const at = new Map<string, number>();
+    setLines(workspaceLines(workspace, at));
+    lineIds.current = new Map([...at].map(([id, line]) => [line, id]));
+  };
+  useEffect(() => {
+    const box = host.current;
+    if (!box) return;
+    const workspace = Blockly.inject(box, {
+      toolbox: toolboxes[look], renderer: look === 'scratch' ? 'zelos' : 'geras', sounds: false, trashcan: true,
+      move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: true, wheel: true, startScale: look === 'scratch' ? 0.75 : 0.9, pinch: true },
+      grid: { spacing: 24, length: 2, colour: '#d6dae3', snap: true },
+    });
+    space.current = workspace;
+    const listen = (event: Blockly.Events.Abstract) => {
+      if (event.isUiEvent) return;
+      const saved = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
+      if (saved === held.current) return;
+      held.current = saved; remap(workspace); change.current(saved);
+    };
+    workspace.addChangeListener(listen);
+    // A workspace loaded while hidden (a narrow screen's Task or Stage view) is centred once it shows.
+    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth) { uncentred.current = false; workspace.scrollCenter(); } });
+    watch.observe(box);
+    return () => { watch.disconnect(); workspace.dispose(); space.current = null; held.current = ''; };
+  }, [look]);
+  useEffect(() => {
+    const workspace = space.current;
+    if (!workspace || value === held.current) return;
+    const program = readProgram(value);
+    workspace.clear();
+    if (program) Blockly.serialization.workspaces.load(program, workspace);
+    held.current = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
+    remap(workspace);
+    if (host.current?.offsetWidth) workspace.scrollCenter(); else uncentred.current = true;
+  }, [value, look]);
+  useEffect(() => { space.current?.setIsReadOnly(disabled); }, [disabled, look]);
+  // The replay's block (or the block it stopped on) lights up, as the Python editor's line does.
+  const lit = debug?.line ?? errorLine;
+  useEffect(() => {
+    const workspace = space.current;
+    if (!workspace) return;
+    workspace.highlightBlock(lit ? lineIds.current.get(lit) ?? null : null);
+  }, [lit, lines]);
+  useEffect(() => {
+    const id = notYetLine ? lineIds.current.get(notYetLine) : undefined;
+    const named = id ? space.current?.getBlockById(id) as Blockly.BlockSvg | null : null;
+    named?.addClass('block-notyet');
+    return () => { if (named && !named.isDisposed()) named.removeClass('block-notyet'); };
+  }, [notYetLine, lines]);
+  useImperativeHandle(ref, () => ({ focusLine(line: number) {
+    const id = lineIds.current.get(line);
+    if (id) { space.current?.highlightBlock(id); space.current?.centerOnBlock(id, true); }
+  } }), []);
+  return (
+    <div className="block-editor" data-look={look} translate="no" lang="en" dir="ltr" aria-describedby={describedBy}
+      onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); onRun?.(); } }}>
+      <div ref={host} className="block-editor-space"/>
+      {/* Screen readers and the replay read the program as text lines (Blockly's own keyboard navigation edits it). */}
+      <ol className="trace-sr" aria-label="Your blocks">{lines.map((line, i) => <li key={i} aria-current={lit === i + 1 || undefined}>{line}</li>)}</ol>
+    </div>
+  );
+});
+
+/** A program shown, not edited (Show me how's model, Hint 2's plan): the blocks as a picture. */
+export function BlockProgramView({ code, label, look }: { code: string; label: string; look: BlockLook }) {
+  const program = useMemo(() => readProgram(code), [code]);
+  return program ? <BlockView program={program} look={look} label={label}/> : null;
+}
+
+/** The stage as the replay step on screen left it (a Scratch look's game), with the case's goal, the pass cheer and the
+ * lesson's small world (M5), drawn from the frame's walks so far; done: the step is solved, now or before. */
+export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale }) {
+  const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
+  return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
+    done={done} world={worldOf(lesson)} step={step} locale={locale}/>;
+}
+
+const gateCopy: Record<Locale, Record<'open' | 'shut' | 'wait', string>> = {
+  en: { open: 'true: the gate opens', shut: 'false: the gate stays shut', wait: 'waiting for its turn' },
+  th: { open: 'จริง: ประตูเปิด', shut: 'เท็จ: ประตูปิดอยู่', wait: 'ยังไม่ถึงตา' },
+};
+/** M4: Blockly's stage beside the jars: a gate for the latest if the replay passed, open when its blocks ran. */
+export function BlockGate({ run, at, code = '', locale = 'en' }: { run: { steps?: readonly PyRunnerStep[] } | null; at: number; code?: string; locale?: Locale }) {
+  const gate = gateAt(code, run?.steps ?? [], at);
+  if (!gate) return null;
+  const state = gate.open === undefined ? 'wait' : gate.open ? 'open' : 'shut';
+  return (
+    <p className="block-gate" data-state={state}>
+      {/* Room above the posts for the open bar (raised 70°, its tip reaches y −16). */}
+      <svg viewBox="0 -18 40 50" width="40" height="50" aria-hidden="true">
+        <rect x="3" y="6" width="5" height="24" rx="2"/><rect x="32" y="6" width="5" height="24" rx="2"/>
+        <rect className="block-gate-bar" x="5" y="12" width="30" height="6" rx="3"/>
+      </svg>
+      <span><code translate="no" lang="en" dir="ltr">if {gate.cond}</code> {gateCopy[locale][state]}</span>
+    </p>
+  );
+}
+
+/** The step player's words for blocks, where its Python words would be wrong. */
+export const blockCopy: Record<Locale, Partial<PyCopy>> = {
+  en: {
+    fixTask: 'These blocks have a bug. Run them to see what goes wrong, then fix the blocks.',
+    writeTask: 'Build the program with blocks, run it, then check it.',
+    editorHelp: 'Drag blocks from the palette and snap them together. Drag a block to the bin to delete it. Ctrl+Enter (or Cmd+Enter) runs them.',
+    runWait: 'Press Run: your blocks run here one by one',
+    loading: 'Getting the blocks ready…', loadingTask: 'Opening the block workspace…',
+    errorAt: 'The blocks stopped with an error at block {n}', errorPlain: 'The blocks stopped with an error',
+    pyDetail: 'The message from the blocks',
+    pyUnavailable: 'The blocks could not run on this device. Try again, or try another browser.',
+    timeout: 'Your blocks ran too long (a loop ran more than 10,000 times). Is there a loop that never ends?',
+    line: 'Block {n} runs next', stoppedAt: 'Stopped at block {n}',
+    boxesWait: 'Press Run: the boxes fill as each block runs.', stage: 'The stage',
+    skeletonHow: 'Swap each ___ for your own blocks. The plan does not run until every ___ is gone.',
+  },
+  th: {
+    fixTask: 'บล็อกชุดนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้บล็อกให้ถูก',
+    writeTask: 'ต่อบล็อกเป็นโปรแกรม กดรัน แล้วกดตรวจ',
+    editorHelp: 'ลากบล็อกจากแถบบล็อกมาต่อกัน ลากบล็อกไปที่ถังขยะเพื่อลบ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน',
+    runWait: 'กดรัน แล้วบล็อกจะทำงานทีละบล็อกที่นี่',
+    loading: 'กำลังเตรียมบล็อก…', loadingTask: 'กำลังเปิดพื้นที่ต่อบล็อก…',
+    errorAt: 'บล็อกหยุดเพราะเกิดข้อผิดพลาดที่บล็อกที่ {n}', errorPlain: 'บล็อกหยุดเพราะเกิดข้อผิดพลาด',
+    pyDetail: 'ข้อความแจ้งข้อผิดพลาดจากบล็อก',
+    pyUnavailable: 'เครื่องนี้รันบล็อกไม่ได้ ลองอีกครั้ง หรือลองเบราว์เซอร์อื่น',
+    timeout: 'บล็อกทำงานนานเกินไป (มีลูปวนเกิน 10,000 รอบ) มีลูปที่ไม่มีวันจบหรือเปล่า',
+    line: 'บล็อกที่ {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บล็อกที่ {n}',
+    boxesWait: 'กดรัน แล้วกล่องจะมีค่าตามแต่ละบล็อกที่ทำงาน', stage: 'เวที',
+    skeletonHow: 'แทนที่ ___ แต่ละช่องด้วยบล็อกของเราเอง แผนนี้จะรันได้เมื่อไม่มี ___ เหลือ',
+  },
+};
+
+type SandboxWords = Record<'open' | 'title' | 'lead' | 'close' | 'empty' | 'mine' | 'run' | 'fast' | 'input' | 'screen' | 'boxes' | 'stage' | 'wait' | 'nothing' | 'error', string>;
+const sandboxCopy: Record<Locale, SandboxWords> = {
+  en: {
+    open: 'Try it freely', title: 'Free workspace', lead: 'Nothing here is marked or saved. Build anything, then press Run.',
+    close: 'Close', empty: 'Start empty', mine: 'Copy my step’s blocks', run: 'Run', fast: 'Skip to the end',
+    input: "Answers for the 'prompt' blocks, one per line", screen: 'Screen', boxes: 'Boxes', stage: 'The stage',
+    wait: 'Press Run to watch your blocks work.', nothing: '(nothing on the screen)', error: 'The blocks stopped with an error',
+  },
+  th: {
+    open: 'ลองเล่นอิสระ', title: 'พื้นที่ลองเล่นอิสระ', lead: 'ที่นี่ไม่มีการให้คะแนนและไม่บันทึก ต่อบล็อกอะไรก็ได้ แล้วกดรัน',
+    close: 'ปิด', empty: 'เริ่มจากว่าง', mine: 'คัดลอกบล็อกจากข้อนี้', run: 'รัน', fast: 'ข้ามไปตอนจบ',
+    input: "คำตอบสำหรับบล็อก 'prompt' บรรทัดละหนึ่งคำตอบ", screen: 'หน้าจอ', boxes: 'กล่อง', stage: 'เวที',
+    wait: 'กดรันเพื่อดูบล็อกทำงาน', nothing: '(ไม่มีอะไรขึ้นบนจอ)', error: 'บล็อกหยุดเพราะเกิดข้อผิดพลาด',
+  },
+};
+const EMPTY = '{}';
+const NO_NOTES = new Map<number, string>();
+
+/** M3 (Owner 25 Oct: "we need a button for student to be able to open to test run the code freely"): a free workspace over
+ * the code step, the whole screen. Nothing in it is marked or saved: the step's blocks are copied in, never back. Run plays
+ * the blocks one by one (the stage moves, the boxes fill); the page behind is inert until Close or Escape. */
+export function BlockSandbox({ code, locale, look }: { code: string; locale: Locale; look: BlockLook }) {
+  const c = sandboxCopy[locale];
+  const [open, setOpen] = useState(false);
+  // null until the first open, which copies the step's blocks; a later open keeps what the child built here
+  const [program, setProgram] = useState<string | null>(null);
+  const [answers, setAnswers] = useState('');
+  const [run, setRun] = useState<{ id: number; result: BlockRunResult } | null>(null);
+  const opener = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLDivElement>(null);
+  const steps = run?.result.steps;
+  const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, key: run?.id ?? -1 });
+  useEffect(() => {
+    const root = box.current;
+    if (!open || !root) return;
+    // Blockly's pop-ups (dropdowns, tooltips) are the body's own children and must stay live
+    const behind = [...document.body.children].filter((el): el is HTMLElement => el instanceof HTMLElement && el !== root && !el.inert && !/^blockly/.test(el.className));
+    behind.forEach(el => { el.inert = true; });
+    const page = document.documentElement; const overflow = page.style.overflow;
+    page.style.overflow = 'hidden';
+    root.focus();
+    const back = opener.current;
+    return () => { behind.forEach(el => { el.inert = false; }); page.style.overflow = overflow; back?.focus(); };
+  }, [open]);
+  const start = () => { if (program === null) setProgram(code); setOpen(true); };
+  const load = (value: string) => { setProgram(value); setRun(null); };
+  const doRun = () => setRun(was => ({ id: (was?.id ?? 0) + 1, result: runProgram(program ?? EMPTY, answers.replace(/\r/g, '').replace(/\n+$/, ''), look, true) }));
+  const result = run?.result ?? null;
+  const ended = !steps || runner.ended;
+  const now = steps?.[ended ? steps.length - 1 : runner.at];
+  const failed = !!result && ended && (result.kind === 'error' || result.kind === 'timeout');
+  const screen = result ? (ended ? result.out : now?.out ?? '') : '';
+  const vars = now ? Object.entries(now.vars) : [];
+  return <>
+    <button ref={opener} type="button" className="trace-btn" aria-haspopup="dialog" onClick={start}>{c.open}</button>
+    {open && createPortal(
+      <div ref={box} className="block-sandbox" data-look={look} role="dialog" aria-modal="true" aria-labelledby="block-sandbox-title" aria-describedby="block-sandbox-lead" tabIndex={-1} lang={locale}
+        onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setOpen(false); } }}>
+        <header className="block-sandbox-head">
+          <h2 id="block-sandbox-title">{c.title}</h2>
+          <p id="block-sandbox-lead">{c.lead}</p>
+          <button type="button" className="trace-btn" onClick={() => load(EMPTY)}>{c.empty}</button>
+          <button type="button" className="trace-btn" onClick={() => load(code)}>{c.mine}</button>
+          <button type="button" className="trace-btn" onClick={() => setOpen(false)}>{c.close}</button>
+        </header>
+        <div className="block-sandbox-body">
+          <BlockEditor value={program ?? EMPTY} locale={locale} look={look} onRun={doRun}
+            onChange={value => { setProgram(value); setRun(null); }}
+            debug={result && !ended && now ? { line: now.line, notes: NO_NOTES } : null} errorLine={failed ? result.line : null}/>
+          <section className="block-sandbox-side" aria-label={c.screen}>
+            {look === 'blockly' && (program ?? '').includes('text_prompt') && <label className="block-sandbox-input">{c.input}
+              <textarea value={answers} rows={2} translate="no" lang="en" dir="ltr" onChange={event => { setAnswers(event.target.value); setRun(null); }}/>
+            </label>}
+            <div className="block-sandbox-run">
+              <button type="button" className="trace-btn" data-primary="" onClick={doRun}>{c.run}</button>
+              {result && !ended && <button type="button" className="trace-btn" onClick={runner.runAll}>{c.fast}</button>}
+            </div>
+            {look === 'scratch' && <ReplayStage run={result} at={ended ? Infinity : runner.at} label={c.stage}/>}
+            <pre className="block-sandbox-screen" translate="no" lang="en" dir="ltr" aria-label={c.screen}>{result ? screen || c.nothing : c.wait}</pre>
+            {failed && <p className="block-sandbox-error" role="alert">{result.kind === 'timeout' ? blockCopy[locale].timeout : `${c.error}: ${result.error}`}</p>}
+            {vars.length > 0 && <ul className="block-sandbox-boxes" aria-label={c.boxes} translate="no" lang="en" dir="ltr">
+              {vars.map(([name, value]) => <li key={name} className="trace-chip">{name} = {value}</li>)}
+            </ul>}
+            <p className="trace-sr" role="status">{result && ended ? `${c.screen}: ${result.out || c.nothing}` : ''}</p>
+          </section>
+        </div>
+      </div>, document.body)}
+  </>;
+}
+
+function engineFor(look: BlockLook): CodeEngine {
+  const Editor = forwardRef<PythonEditorHandle, PythonEditorProps>(function LookEditor(props, ref) { return <BlockEditor ref={ref} {...props} look={look}/>; });
+  return {
+    Editor,
+    run: async (code, input) => runProgram(code, input, look, true),
+    runCases: async (code, inputs) => inputs.map(input => runProgram(code, input, look)),
+    lines: programLines,
+    Program: function Program({ code, label }) { return <BlockProgramView code={code} label={label} look={look}/>; },
+    Stage: look === 'scratch' ? ReplayStage : BlockGate,
+    // A Scratch look is checked on where the sprite ends, not on lines shown, so it names no block (Relief M4 gate minor 1).
+    notYet: look === 'scratch' ? undefined : notYetBlock,
+    Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
+    copy: blockCopy,
+  };
+}
+const engines: Record<BlockLook, CodeEngine> = { blockly: engineFor('blockly'), scratch: engineFor('scratch') };
+
+/** A Blockly or Scratch-look lesson's code step: the Python code step with the block engine (PyStepsPlayer loads it lazily). */
+export const BlocklyCodeTask = (props: CodeTaskProps) => <CodeTask {...props} engine={engines.blockly}/>;
+export const ScratchCodeTask = (props: CodeTaskProps) => <CodeTask {...props} engine={engines.scratch}/>;

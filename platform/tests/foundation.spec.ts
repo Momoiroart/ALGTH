@@ -5,6 +5,9 @@ import { freshFirstLoginStudent, seedPassword } from './support/first-login-stud
 import { freshFirstLoginTeacher } from './support/first-login-staff';
 import { freshLearner } from './support/learner';
 import { readLocalSql, runLocalSql } from './support/local-db';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Teacher/admin home headings: accept GPT's redesigned workflow titles too (gpt/teacher-admin-workflow).
 // Fixture accounts are removed after every test, pass or fail, so the seeded demo school
@@ -237,19 +240,27 @@ test('parent sees only the verified child, with that child’s own courses; logo
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p').first()).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
   await expect(page.locator('.family-course', { hasText: 'Robotics Lab' }).locator('p')).toHaveText('No lessons are open in this course yet.');
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('.family-next')).toHaveText(/^(Now on: .+|All open lessons done!)$/);
-  // The first screen answers "how is it going?": a status line and four glance tiles.
+  // The first screen answers "how is it going?": a status line, then four cards (Parent Home rev 5).
   await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
-  await expect(page.locator('.family-tiles .family-tile')).toHaveCount(4);
-  await expect(page.locator('.family-tile', { hasText: 'Next class' })).toBeVisible();
-  // Tiles are shortcuts: Course progress jumps to course status.
-  await page.locator('.family-tile', { hasText: 'Course progress' }).click();
-  await expect(page.locator('#family-courses')).toBeInViewport();
+  await expect(page.locator('.family-cards > section')).toHaveCount(4);
+  await expect(page.locator('.family-cards > section h2')).toHaveText(['Next class', 'Teacher notes', 'Attendance', 'The last 7 days']);
+  // Card 3: one row of topic tabs jumps along the same page; nothing is filtered or hidden.
+  await expect(page.getByRole('navigation', { name: 'Topics on this page' }).getByRole('link')).toHaveText(['Next class', 'Teacher notes', 'Attendance', 'The last 7 days', 'Calendar', 'Learning']);
+  // Full schedule jumps to the class calendar.
+  await page.locator('.family-next-class').getByRole('button', { name: 'Full schedule' }).click();
+  await expect(page.locator('#family-calendar')).toBeInViewport();
   // Teacher reports come before course status; the class calendar opens a class's details in a pop-up.
-  // Both positions read at the same moment (a tile click above may still be smooth-scrolling).
+  // Both positions read at the same moment (the click above may still be smooth-scrolling).
   expect(await page.evaluate(() => document.querySelector('.family-reports')!.getBoundingClientRect().top < document.querySelector('.family-courses')!.getBoundingClientRect().top)).toBe(true);
   const calendar = page.locator('.family-calendar');
-  await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
-  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  // Parent Home opens the calendar on the week; the month grid is one press away.
+  await expect(calendar.getByRole('button', { name: 'Week', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await calendar.getByRole('button', { name: 'Month', exact: true }).click();
+  await expect(calendar.getByRole('table')).toBeVisible();
+  // A month has loaded once it shows its class list or its empty note (networkidle was reached long before the click).
+  const loaded = () => expect(calendar.locator('.fam-calendar-list button').or(calendar.locator('.fam-calendar-empty')).first()).toBeVisible();
+  await loaded();
+  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await loaded(); }
   // Phones keep the class blocks in the month grid (Owner layout return, 63d24df6): the month canvas scrolls sideways, the page does not.
   const month = calendar.locator('.fam-month-viewport');
   await expect(month.locator('.fam-calendar-class').first()).toBeVisible();
@@ -280,7 +291,14 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
       await page.getByRole('button',{name:'Back to class list',exact:true}).click();
       await page.locator('.ops-class-browser button[data-class-id="c1000000-0000-4000-8000-000000000001"]').click();
       await nav.getByRole('link',{name:'Student accounts'}).click();
-    } else await page.getByRole('combobox',{name:'Class',exact:true}).selectOption('c1000000-0000-4000-8000-000000000001');
+    } else {
+      // The teacher's class picker is a button group (the seeded class may already be pressed) or a select; a teacher with
+      // one class gets no picker (fix B NB-1, Relief 00:30) and the heading check below still pins the class.
+      const classA = page.getByRole('group',{name:'Class',exact:true}).getByRole('button',{name:'Demo Class A',exact:true});
+      const picker = page.getByRole('combobox',{name:'Class',exact:true});
+      if (await classA.count()) { if (await classA.getAttribute('aria-pressed') !== 'true') await classA.click(); }
+      else if (await picker.count()) await picker.selectOption('c1000000-0000-4000-8000-000000000001');
+    }
     await expect(page.getByRole('heading',{name:'Demo Class A',exact:true})).toBeVisible();
     await expect(roster.getByRole('button').first()).toBeVisible();
     await expect(nav.getByRole('link',{name:'Student accounts'})).toHaveAttribute('aria-current','page');
@@ -355,14 +373,13 @@ test('Me: my explorer comes first, and any theme colour can be chosen and saved'
   await accessible(page);
 });
 
-test('parent glance tiles say "unavailable" when the schedule or notes cannot load', async ({page}) => {
+test('parent cards say "unavailable" when the schedule or notes cannot load', async ({page}) => {
   // Only the parent page's own reads fail; nothing is written.
   await page.route(/\/rest\/v1\/(sessions|teacher_notes)\?/, route => route.fulfill({ status: 500, contentType: 'application/json', body: '{"message":"test failure"}' }));
   await signIn(page,'demo.parent.a@example.test',true);
   await expect(page).toHaveURL(/\/family$/);
-  await expect(page.locator('.family-tile', { hasText: 'Next class' }).locator('strong')).toHaveText('Unavailable right now');
-  await expect(page.locator('.family-tile', { hasText: 'From the teacher' }).locator('strong')).toHaveText('Unavailable right now');
-  await expect(page.locator('.family-reports')).toContainText('Teacher notes are unavailable.');
+  await expect(page.locator('.family-next-class').getByRole('status')).toHaveText('The schedule is unavailable. Try refreshing later.');
+  await expect(page.locator('.family-reports').getByRole('status')).toHaveText('Teacher notes are unavailable.');
 });
 
 // C4 (K20): the staff password. Needs migration 20260930050000 and the change-own-password function on the local

@@ -329,7 +329,7 @@ describe('Try again’s colours', () => {
     expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
     // And nothing wraps them: the body follows the top bar, and only the menu, closed again, comes between the body and
     // the main (Relief's 3 Oct 13:38 P3 #2: a wrapper added to the shell).
-    expect(shell).toContain('</header><div className="app-body">');
+    expect(shell).toContain('</header><AdminLookHint/><div className="app-body">');
     expect(shell.slice(opens[1] + '<div className="app-body">'.length, opens[2]).replace(/^\{showNavigation && <nav [\s\S]*<\/nav>\}$/, '')).toBe('');
     // all: unset or the like resets the ring too (Relief's 3 Oct 13:38 P3 #2).
     const ring = (body: string) => names(body).some(name => /^(?:outline(?:-style|-width|-offset|-color)?|all)$/.test(name));
@@ -379,6 +379,8 @@ describe('Try again’s colours', () => {
       'courses/luau/src/playground.css: .luau-frame :focus-visible',
       // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
+      // "Try it freely" (HKICO M3): app.css's 3px primary ring, 2px out, scoped to the sandbox.
+      'courses/posn/src/blocks/blocks.css: .block-sandbox :where(button,textarea):focus-visible',
     ].sort());
   });
   it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {

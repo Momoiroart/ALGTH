@@ -4,6 +4,9 @@ import { payrollTh } from '../../apps/web/src/i18n/payroll.th';
 import { assertPayrollGeometry, installPayrollReadMocks, loginPayroll, payrollFixture,
   readPayrollDownload, setPayrollDates } from '../support/payroll-export';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // REVIEW_TOPIC=payroll-export pnpm review payroll-export.review.ts
 // Four viewport images × Thai/English × desktop/tablet/phone = 24 images, never stitched.

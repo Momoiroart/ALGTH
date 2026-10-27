@@ -58,6 +58,22 @@ export function focusStillOnRetry(doc: Pick<Document, 'activeElement' | 'body'>,
 }
 
 /**
+ * One staff last day save (Relief 13:57): its own busy state, like Remind in app, never the workspace's run, whose
+ * disabled fieldset would fade Save and drop focus to the page. The data is read again only after a save.
+ */
+export async function saveLastDay(deps: { call: () => PromiseLike<{ error: unknown }>; busy: (on: boolean) => void;
+  refetch: () => unknown; done: (error: unknown) => void }): Promise<void> {
+  let error: unknown = null;
+  deps.busy(true);
+  try {
+    error = (await deps.call()).error;
+    if (!error) await deps.refetch();
+  } catch (thrown) { error = thrown ?? new Error('save_failed'); }
+  deps.busy(false);
+  deps.done(error);
+}
+
+/**
  * New card (C4; Claude 30 Sep 07:46 and 07:50): once C4 is installed (the pending list loaded), on every teacher row
  * but the admin's own and other admins' (the Owner's (a)). A paused teacher gets one too: for a lost phone, the new
  * card comes before the resume, so the lost phone's session is gone before the account opens.

@@ -14,10 +14,12 @@ import { useInboxCopy } from './registrations/copy';
 import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
 import { teacherIncomeShown } from './classFacts';
 import './operations.css';
-import { adminV2En, adminV2Th } from '../../i18n/admin-v2';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
+import { useAdminLookToggle } from '../shell/AdminLookSwitch';
 import './admin-v2/workspace.css';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
+import { authEn } from '../../i18n/auth.en';
+import { authTh } from '../../i18n/auth.th';
 
 type Tab = 'classes' | 'class-database' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports' | 'courses' | 'registrations';
 const segments: Record<Tab, { teach: string; admin: string }> = {
@@ -52,7 +54,11 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const canPreview = admin && auth.roles.includes('admin');
   const sharedWorkspace = useSharedAdminWorkspace();
   const workspace = { ...sharedWorkspace, enabled: canPreview && sharedWorkspace.enabled };
-  const previewCopy = auth.locale === 'en' ? adminV2En : adminV2Th;
+  // Teachers always have the school look (the side menu holds these pages); admins once they turn the new view on.
+  const schoolLook = workspace.enabled || !admin;
+  const lookCopy = (auth.locale === 'en' ? authEn : authTh).adminLook;
+  // The Calendar keeps its own switch (Owner, Y3); it presses like the top-bar one and hands focus to it as it goes.
+  const lookToggle = useAdminLookToggle(auth.passwordSaving === true);
   const location = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
@@ -95,28 +101,22 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   return (
     <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
       <header className={workspace.enabled && tab === 'calendar' ? 'school-calendar-page-heading' : undefined}>
-        {!workspace.enabled && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
-        <h1>{workspace.enabled ? previewTitle : copy.title}</h1>
+        {!schoolLook && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
+        <h1>{schoolLook ? previewTitle : copy.title}</h1>
       </header>
-      {canPreview && !(workspace.enabled && tab === 'calendar') && <div className="admin-v2-switch">
-        <button type="button" onClick={workspace.toggle}>
-          {workspace.enabled ? previewCopy.currentView : previewCopy.tryView}
-        </button>
-        {workspace.enabled && <p>{previewCopy.note}</p>}
-      </div>}
-      {!workspace.enabled && <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
+      {!schoolLook && <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
             {t === 'class-database' ? registerCopy.tab : t === 'courses' ? courseCopy.tab : t === 'registrations' ? inboxCopy.tab : copy.tabs[t]}
           </NavLink>
         ))}
       </nav>}
-      {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
-        ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
+      {tab === 'class-database' ? null : tab === 'registrations' ? admin && auth.roles.includes('admin') && <RegistrationInbox key={auth.session?.user.id} /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} preview={workspace.enabled} /> : tab === 'imports'
+        ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} preview={workspace.enabled} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} preview={workspace.enabled} /> : <OperationsFields preview={workspace.enabled} tab={tab} admin={admin && auth.roles.includes('admin')} />}
       {workspace.enabled && tab === 'calendar' && <div className="admin-v2-switch school-calendar-preview-note">
-        <button type="button" onClick={workspace.toggle}>{previewCopy.currentView}</button>
-        <p>{previewCopy.note}</p>
+        <button type="button" className="admin-v2-look" aria-disabled={auth.passwordSaving === true || undefined} onClick={() => lookToggle(true)}>{lookCopy.toOld.short}{lookCopy.toOld.rest}</button>
+        <p>{lookCopy.note}</p>
       </div>}
     </section>
   );
@@ -164,14 +164,15 @@ function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; 
   return <>
       {action.message && <p role="status" className="ops-message">{action.message}</p>}
       {query.isError && <div className="ops-refresh-error" role="alert"><p>{copy.refreshError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={retryRead}>{query.isFetching ? copy.loading : copy.retry}</button></div>}
-      {tab === 'classes' && admin && <AdminClassesNav />}
+      {/* The new view opens the register from a Go to tile; this nav stays only as its way back (M1). */}
+      {tab === 'classes' && admin && (!preview || registerView) && <AdminClassesNav />}
       <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
         {tab === 'classes' && !registerView && <ClassesTab {...props} preview={preview} />}
-        {tab === 'logs' && <LogsTab {...props} />}
-        {tab === 'pay' && <PayTab {...props} />}
+        {tab === 'logs' && <LogsTab {...props} preview={preview} />}
+        {tab === 'pay' && <PayTab {...props} preview={preview} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
       </fieldset>
-      {registerView && <ClassRegisterWorkspace />}
+      {registerView && <ClassRegisterWorkspace preview={preview} />}
     </>;
 }
 

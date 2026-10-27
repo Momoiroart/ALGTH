@@ -89,6 +89,8 @@ export interface PythonEditorProps {
   errorLine?: number | null; describedBy?: string; disabled?: boolean;
   /** H1: the Run's replay step on screen (null: no replay shown). */
   debug?: EditorDebug | null;
+  /** M4: the block a Not yet names (blocks only; it glows amber). */
+  notYetLine?: number | null;
 }
 
 export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(function PythonEditor({ value, onChange, onRun, locale, errorLine = null, describedBy, disabled = false, debug = null }, ref) {

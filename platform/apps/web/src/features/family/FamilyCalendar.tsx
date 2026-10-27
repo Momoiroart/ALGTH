@@ -77,7 +77,7 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
     setView(next);
   };
 
-  return <section className="family-panel family-calendar calendar-palette" id="family-calendar" aria-labelledby="family-calendar-title">
+  return <section className="family-panel family-calendar calendar-palette" id="family-calendar" tabIndex={-1} aria-labelledby="family-calendar-title">
     <h2 id="family-calendar-title"><CalendarDays size={20} aria-hidden="true"/>{t.calendar}</h2>
     <div className="sched-view" role="group" aria-label={t.calendarView}>{(['week', 'month'] as const).map(mode =>
       <button key={mode} type="button" aria-pressed={view === mode} onClick={() => show(mode)}>{mode === 'week' ? t.viewWeek : t.viewMonth}</button>)}</div>

@@ -15,7 +15,7 @@ export const hkicoPy5L5: PyStepsLesson = {
   title: { en: 'Inheritance and super()', th: 'การสืบทอดคลาสและ super()' },
   story: {
     en: 'A ferry is a boat with seats; a barge is a boat that carries more. Wun writes their blueprints on top of the boat blueprint, keeping what a boat does and changing only what is new.',
-    th: 'เรือข้ามฟากคือเรือที่มีที่นั่ง เรือบรรทุกคือเรือที่บรรทุกได้มากกว่า วุ่นเขียนพิมพ์เขียวของเรือทั้งสองต่อจากพิมพ์เขียวเรือ เก็บสิ่งที่เรือทำได้ไว้ และเปลี่ยนเฉพาะส่วนที่ใหม่',
+    th: 'เรือข้ามฟากคือเรือที่มีที่นั่ง เรือบรรทุกคือเรือที่บรรทุกได้มากกว่า วุ้นเขียนพิมพ์เขียวของเรือทั้งสองต่อจากพิมพ์เขียวเรือ เก็บสิ่งที่เรือทำได้ไว้ และเปลี่ยนเฉพาะส่วนที่ใหม่',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy5L5: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about inheritance and super().',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องการสืบทอดคลาสและ super() มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -41,14 +41,14 @@ export const hkicoPy5L5: PyStepsLesson = {
             text: { en: 'toot', th: 'toot' },
             note: {
               en: 'Ferry(Boat) gets every method of Boat. Ferry has no horn of its own, so f.horn() runs Boat\'s horn: toot.',
-              th: 'Ferry(Boat) ได้ทุกเมธอดของ Boat และ Ferry ไม่มี horn ของตัวเอง f.horn() จึงเรียก horn ของ Boat ได้ toot',
+              th: 'Ferry(Boat) ได้ทุกเมธอด (method: งานที่เขียนไว้ในคลาส) ของ Boat และ Ferry ไม่มี horn ของตัวเอง f.horn() จึงเรียก horn ของ Boat ได้ toot',
             },
           },
           { id: 'c', text: { en: 'Ferry', th: 'Ferry' }, note: { en: 'print shows what horn returns, not the class name.', th: 'print แสดงค่าที่ horn ส่งกลับมา ไม่ใช่ชื่อคลาส' } },
           {
             id: 'd',
             text: { en: 'pass', th: 'pass' },
-            note: { en: 'pass only means "nothing more here"; it is not printed.', th: 'pass แค่หมายถึง "ไม่มีอะไรเพิ่ม" และไม่ได้ถูกพิมพ์' },
+            note: { en: 'pass only means "nothing more here"; it is not printed.', th: 'pass แค่หมายถึง "ไม่มีอะไรเพิ่ม" และไม่ได้พิมพ์อะไรออกมา' },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
         ],
@@ -61,8 +61,8 @@ export const hkicoPy5L5: PyStepsLesson = {
       runner: 'ferry',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with inheritance and super() one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องการสืบทอดคลาสและ super() ทีละบรรทัด',
       },
       hint: {
         en: 'The runner steps the lines at the bottom. When an object is made, super().__init__(name) runs the parent\'s __init__ first; when info() is called, the child\'s own info wins if it has one.',
@@ -77,7 +77,7 @@ export const hkicoPy5L5: PyStepsLesson = {
         options: [
           {
             id: 'a',
-            text: { en: 'super().__init__(name) runs Boat\'s __init__, which sets self.name.', th: 'super().__init__(name) เรียก __init__ ของ Boat ซึ่งตั้งค่า self.name' },
+            text: { en: 'super().__init__(name) runs Boat\'s __init__, which sets self.name.', th: 'super().__init__(name) เรียก __init__ ของ Boat และ __init__ นั้นตั้งค่า self.name' },
             note: {
               en: 'Ferry\'s __init__ hands name to the parent, and Boat\'s __init__ stores it on the ferry.',
               th: '__init__ ของ Ferry ส่ง name ให้คลาสแม่ แล้ว __init__ ของ Boat เก็บไว้ในเรือข้ามฟาก',
@@ -96,7 +96,7 @@ export const hkicoPy5L5: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'A Ferry has no name, because Ferry\'s __init__ never writes self.name.', th: 'Ferry ไม่มี name เพราะ __init__ ของ Ferry ไม่เคยเขียน self.name' },
-            note: { en: 'Look at the first line of Ferry\'s __init__ and follow where it goes.', th: 'ลองดูบรรทัดแรกใน __init__ ของ Ferry แล้วไล่ดูว่ามันไปทำงานที่ไหน' },
+            note: { en: 'Look at the first line of Ferry\'s __init__ and follow where it goes.', th: 'ลองดูบรรทัดแรกใน __init__ ของ Ferry แล้วไล่ดูว่าบรรทัดนั้นไปทำงานที่ไหน' },
           },
         ],
       },
@@ -107,8 +107,8 @@ export const hkicoPy5L5: PyStepsLesson = {
       program: 'override',
       points: 2,
       prompt: {
-        en: 'Careful: leave is written in Boat, but the object is a Ship. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง leave เขียนไว้ใน Boat แต่ออบเจกต์เป็น Ship What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Careful: leave is written in Boat, but the object is a Ship.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses inheritance and super().',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง leave เขียนไว้ใน Boat แต่ออบเจกต์เป็น Ship\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การสืบทอดคลาสและ super()',
       },
       hint: {
         en: 'Inside leave, self is the Ship object. Where does Python look first for self.horn?',
@@ -150,8 +150,8 @@ export const hkicoPy5L5: PyStepsLesson = {
       program: 'barge',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses inheritance and super().',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การสืบทอดคลาสและ super()',
       },
       hint: {
         en: 'Follow Barge(): which __init__ runs first, and what does the next line do to load? Is a Barge also a Boat?',
@@ -189,8 +189,8 @@ export const hkicoPy5L5: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'A Ferry is a Boat that also has seats. Read a name and the number of seats on two lines, make a Ferry, and print f.info(), which must show the name and the seats, like Swan has 40 seats. In the example we enter Swan and 40, so the screen should show Swan has 40 seats. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'Ferry คือ Boat ที่มีที่นั่งด้วย รับชื่อและจำนวนที่นั่ง คนละบรรทัด สร้าง Ferry แล้วพิมพ์ f.info() ซึ่งต้องแสดงชื่อและจำนวนที่นั่ง เช่น Swan has 40 seats ในตัวอย่าง ป้อน Swan และ 40 จอจึงควรขึ้น Swan has 40 seats {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: A Ferry is a Boat that also has seats. Read a name and the number of seats on two lines, make a Ferry, and print f.info(), which must show the name and the seats, like Swan has 40 seats.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter Swan and 40, and the screen shows Swan has 40 seats.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses inheritance and super().',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: Ferry คือ Boat ที่มีที่นั่งด้วย รับชื่อและจำนวนที่นั่ง คนละบรรทัด สร้าง Ferry แล้วพิมพ์ f.info() ให้แสดงชื่อและจำนวนที่นั่ง เช่น Swan has 40 seats\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน Swan และ 40 แล้วจอขึ้น Swan has 40 seats\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้การสืบทอดคลาสและ super()',
       },
       hint: {
         en: 'Press \'Run\' and read the error: which __init__ ran, and did anything set self.name? Then compare the two method names letter by letter: Python names are case-sensitive.',
@@ -211,12 +211,12 @@ export const hkicoPy5L5: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'The starter has a class Rect with __init__(self, w, h) and area(). Write a class Square that is a child of Rect: its __init__(self, s) uses super() to set up a Rect that is s by s. Read a whole number s and print the square\'s area. In the example we enter 3, so the screen should show 9. Press \'Run\' to try it, then press \'Check\'.',
-        th: 'โค้ดเริ่มต้นมีคลาส Rect ที่มี __init__(self, w, h) และ area() {learner} ช่วยเขียนคลาส Square ที่เป็นคลาสลูกของ Rect โดย __init__(self, s) ใช้ super() สร้าง Rect ขนาด s คูณ s รับจำนวนเต็ม s แล้วพิมพ์พื้นที่ของสี่เหลี่ยมจัตุรัส ในตัวอย่าง ป้อน 3 จอควรขึ้น 9 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a class Square that is a child of Rect: its __init__(self, s) uses super() to set up a Rect that is s by s.\nYou have: a starter with a class Rect that has __init__(self, w, h) and area(). It already reads a whole number s and prints the square\'s area with sq.area().\nDone when: you enter 3 and the screen shows 9.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses inheritance and super().',
+        th: '{learner} ช่วยเขียนคลาส Square ที่เป็นคลาสลูกของ Rect โดย __init__(self, s) ใช้ super() สร้าง Rect ขนาด s คูณ s\nสิ่งที่มีให้: โค้ดเริ่มต้นที่มีคลาส Rect พร้อม __init__(self, w, h) และ area() ส่วนที่รับจำนวนเต็ม s แล้วพิมพ์พื้นที่ด้วย sq.area() มีให้แล้ว\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น 9\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้การสืบทอดคลาสและ super()',
       },
       hint: {
         en: 'A square is a rectangle whose width and height are the same, so Square only needs its own __init__: it hands s twice to Rect\'s __init__, and area comes from Rect.',
-        th: 'สี่เหลี่ยมจัตุรัสคือสี่เหลี่ยมผืนผ้าที่กว้างและสูงเท่ากัน Square จึงต้องมีแค่ __init__ ของตัวเอง ซึ่งส่ง s 2 ครั้งให้ __init__ ของ Rect ส่วน area ได้มาจาก Rect',
+        th: 'สี่เหลี่ยมจัตุรัสคือสี่เหลี่ยมผืนผ้าที่กว้างและสูงเท่ากัน Square จึงต้องมีแค่ __init__ ของตัวเอง ที่ส่ง s 2 ครั้งให้ __init__ ของ Rect ส่วน area ได้มาจาก Rect',
         math: [{ en: 'area of a square = s × s', th: 'พื้นที่สี่เหลี่ยมจัตุรัส = s × s' }],
       },
       ask: {
@@ -239,8 +239,8 @@ export const hkicoPy5L5: PyStepsLesson = {
         th: 'HKICO รอบชิงชนะเลิศ 2024-2025 (Python) ข้อ 15: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! A.__init__(self, 3) runs the parent\'s __init__, like super().__init__(3). Which of the following will be printed after the execution of the following script? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! A.__init__(self, 3) เรียก __init__ ของคลาสแม่ เหมือน super().__init__(3) Which of the following will be printed after the execution of the following script? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. A.__init__(self, 3) runs the parent\'s __init__, like super().__init__(3).\nWhich of the following will be printed after the execution of the following script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on inheritance and super().',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ A.__init__(self, 3) เรียก __init__ ของคลาสแม่ เหมือน super().__init__(3)\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องการสืบทอดคลาสและ super()',
       },
       ask: {
         kind: 'choice',
@@ -265,7 +265,7 @@ export const hkicoPy5L5: PyStepsLesson = {
             text: { en: '1 0', th: '1 0' },
             note: { en: 'Follow B() again: what are x and y before obj.count(), and which count runs?', th: 'ไล่ B() อีกครั้ง ก่อน obj.count() x และ y เป็นเท่าไร แล้ว count ตัวไหนทำงาน' },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },

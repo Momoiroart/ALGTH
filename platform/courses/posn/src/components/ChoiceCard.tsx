@@ -15,6 +15,10 @@ export const paperCards = (ask: Choice) => ask.options.length === 5;
 /** A paper card that is an outcome, not printed output ("None of the above", "Runtime Error", "Error: invalid syntax"):
  * body text, not the code font (Relief 20 Oct P1). */
 export const plainCard = (text: string) => /^(?:None of the above|No Output|Runtime Error|Error(?:: [a-z ]+)?)$/.test(text);
+/** An output card whose Thai differs from its English is a sentence about the run ("An error", Q-3's
+ * "Runtime Error (เกิดข้อผิดพลาดตอนรัน)"), never printed output: real output is the same in both languages.
+ * Only for output cards: a tile's Thai gloss ("3 (คี่ บวก)") is still a value (Relief 27 Oct). */
+export const outcomeCard = (text?: { en: string; th: string }) => !!text && text.th !== text.en;
 
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
@@ -31,8 +35,9 @@ export const differingLines = (codes: readonly string[]) => {
 /** `notes`: the options whose note shows (the player decides: the judged pick, or the wrongly ticked ones in a rescue). */
 /** `order`: whether a program option shows its Order lines (the player holds them back until a pick-the-program step is answered). */
 /** `judged`: the picked cards the verdict speaks for, right or wrong (round 2: the mark sits on the card, icon + colour + words). */
-export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged }: {
-  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>;
+/** `marked` (O14): the right options "Show me how" marked; the child still picks them and presses Check. */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>; marked?: ReadonlySet<string>;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
@@ -49,16 +54,19 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
       <ul>
         {ask.options.map((option, index) => {
           const on = picked.has(option.id); const mark = judged?.get(option.id);
+          // Relief O14 review: the input points at the tag, so a screen reader hears which card is the answer.
+          const tag = !mark && marked?.has(option.id) ? `${id}-${option.id}-marked` : undefined;
           return (
-            <li key={option.id} data-picked={on || undefined} data-judged={mark}>
-              {mark && <span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
+            <li key={option.id} data-picked={on || undefined} data-judged={mark} data-marked={marked?.has(option.id) || undefined}>
+              {tag && <span id={tag} className="py-marked">{t.shownTab}</span>}
+              {mark &&<span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
               <label>
-                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)}/>
+                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
-                  : letters && plainCard(option.text?.en ?? '') ? <span className="py-option-plain">{option.text?.[locale]}</span>
-                  : ask.mode === 'output' || ask.mode === 'tile' ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
+                  : letters && (plainCard(option.text?.en ?? '') || (ask.mode === 'output' && outcomeCard(option.text))) ? <span className="py-option-plain">{option.text?.[locale]}</span>
+                  : ask.mode === 'tile' || (ask.mode === 'output' && !outcomeCard(option.text)) ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
               </label>
               {mark && <span className="trace-sr">{mark === 'right' ? t.judgedRight : t.judgedWrong}</span>}

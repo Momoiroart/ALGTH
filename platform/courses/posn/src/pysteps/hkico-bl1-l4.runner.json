@@ -1,0 +1,1 @@
+{"age":[{"line":1,"vars":{},"out":""},{"line":2,"vars":{"age":"11"},"out":""},{"line":5,"vars":{"age":"11"},"out":""},{"line":6,"vars":{"age":"11"},"out":"kid\n"},{"line":0,"vars":{"age":"11"},"out":"kid\ndone\n"}]}

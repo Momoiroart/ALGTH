@@ -3,6 +3,9 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { demoOrg, fixtureId, runLocalSql } from './support/local-db';
 import { reportsEn } from '../apps/web/src/i18n/reports.en';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Synthetic seed accounts only (supabase/seed.sql). Nothing here touches a hosted project.
 async function signIn(page: Page, user: string, locale: 'th' | 'en' = 'en') {
@@ -17,7 +20,7 @@ async function fitsAndAccessible(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({ page }).include('.ops-page').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
   expect(result.violations).toEqual([]);
-  for (const control of await page.locator('.ops-tabs a, .ops-workspace button:visible').all()) {
+  for (const control of await page.locator('.ops-tabs a, .admin-v2-navigation a:visible, .ops-workspace button:visible').all()) {
     const box = await control.boundingBox();
     if (box) expect(box.height).toBeGreaterThanOrEqual(44);
   }
@@ -25,7 +28,7 @@ async function fitsAndAccessible(page: Page) {
 
 const pages = [
   { user: 'demo.teacher.a@example.test', path: '/teach/classes', tab: { en: 'Classes', th: 'ชั้นเรียน' } },
-  { user: 'demo.teacher.a@example.test', path: '/teach/calendar', tab: { en: 'Calendar', th: 'ตารางเรียน' } },
+  { user: 'demo.teacher.a@example.test', path: '/teach/calendar', tab: { en: 'Schedule', th: 'ตารางเวลา' } },
   { user: 'demo.teacher.a@example.test', path: '/teach/logs', tab: { en: 'Class logs', th: 'บันทึกการสอน' } },
   { user: 'demo.teacher.a@example.test', path: '/teach/income', tab: { en: 'Income & pay', th: 'รายได้และค่าสอน' } },
   { user: 'demo.admin.a@example.test', path: '/admin/calendar', tab: { en: 'Calendar', th: 'ตารางเรียน' } },
@@ -40,7 +43,8 @@ for (const locale of ['th', 'en'] as const) for (const p of pages) {
     await signIn(page, p.user, locale);
     await page.waitForURL(/\/(teach|admin)$/);
     await page.goto(p.path);
-    await expect(page.locator('.ops-tabs a[aria-current=page]')).toHaveText(p.tab[locale]);
+    // Teachers have the school look: the side menu holds what the admin tab strip holds.
+    await expect(page.locator(`${p.path.startsWith('/teach') ? '.app-navigation' : '.ops-tabs'} a[aria-current=page]`)).toHaveText(p.tab[locale]);
     await expect(page.locator('.ops-page [role=alert]')).toHaveCount(0);
     await fitsAndAccessible(page);
     expect(errors).toEqual([]);
@@ -65,7 +69,7 @@ test('a teacher sees only their own pay and cannot confirm rates', async ({ page
   await expect(visual.locator('.pay-amount')).toContainText('฿'); // shared baht formatter (narrowSymbol) since the UI polish
   await expect(visual.locator('.pay-ring')).toHaveAttribute('aria-label', /classes reported/);
   await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0);
-  await expect(page.locator('.ops-tabs a')).toHaveCount(4);
+  await expect(page.locator('.app-navigation a')).toHaveCount(6);
 });
 
 test('teacher reports open on the day calendar; the class picker stays as a filter', async ({ page }) => {

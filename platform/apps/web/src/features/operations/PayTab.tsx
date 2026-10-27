@@ -3,7 +3,8 @@ import { adminRefinementEn } from '../../i18n/adminRefinement.en';
 import { adminRefinementTh } from '../../i18n/adminRefinement.th';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
+import { Circle, CircleAlert, CircleCheck } from 'lucide-react';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok, bangkokToday, COURSE_RATES, bahtFormatter } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row, type ActionOptions } from './useOps';
@@ -26,12 +27,19 @@ import { SessionPayCourseDialog } from './SessionPayCourseDialog';
 import { payCourseEn } from '../../i18n/payCourse.en';
 import { payCourseTh } from '../../i18n/payCourse.th';
 import './reports.css';
+import { payPageEn, payPageTh } from './admin-v2/pay-imports.i18n';
+import './admin-v2/school-today.css';
+import './admin-v2/catalog-pages.css';
+import './admin-v2/pay-imports.css';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 type Summary = { start: string; end: string; payday: string; estimated: number; confirmed: number; taught: number; scheduled: number };
 
-export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: boolean }) {
+export function PayTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
+  // The new admin view (M4) only; the teacher page and the switch-off view keep the legacy order.
+  const v2 = admin && preview;
+  const v = auth.locale === 'en' ? payPageEn : payPageTh;
   const copy = useOpsCopy();
   const refinement = auth.locale === 'en' ? adminRefinementEn : adminRefinementTh;
   const [confirmLock, setConfirmLock] = useState(false);
@@ -73,7 +81,13 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   const displayStatus = (log: typeof visibleLogs[number]) => reportDisplayStatus(log, data.sessions.find(s => s.id === log.session_id));
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const groups = groupReports(visibleLogs, data.sessions, data.classes);
-  const filteredGroups = groupReports(admin ? visibleLogs : visibleLogs.filter(l => (!statusFilter || displayStatus(l) === statusFilter) && (!classFilter || data.sessions.find(s => s.id === l.session_id)?.class_id === classFilter)), data.sessions, data.classes);
+  const statusCounts: Record<string, number> = {};
+  // Teachers (M5) share the new admin view's counted status segments and amount-first report cards.
+  const counted = v2 || !admin;
+  if (counted) for (const log of visibleLogs) statusCounts[displayStatus(log)] = (statusCounts[displayStatus(log)] ?? 0) + 1;
+  // A status that left the scope falls back to all, so the list never empties behind a hidden segment.
+  const activeStatus = counted && !statusCounts[statusFilter] ? '' : statusFilter;
+  const filteredGroups = groupReports(admin && !v2 ? visibleLogs : visibleLogs.filter(l => (!activeStatus || displayStatus(l) === activeStatus) && (!classFilter || data.sessions.find(s => s.id === l.session_id)?.class_id === classFilter)), data.sessions, data.classes);
   const money = bahtFormatter(auth.locale);
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const branchLabel = !filters.branch ? adminCopy.allBranches : filters.branch === UNASSIGNED_BRANCH ? adminCopy.unassigned : filters.branch;
@@ -101,14 +115,11 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
     },
   });
 
-  return (
-    <>
-      {teacher && !admin && (summary.data
-        ? <TeacherPayVisual summary={summary.data} locale={auth.locale} copy={reportCopy} money={money} />
-        : <p role="status">{summary.isError ? copy.loadError : copy.loading}</p>)}
-      {teacher && !admin && <p className="ops-muted">{copy.estimateNote}</p>}
+  const locksShown = payLocksShown(data.ops_settings);
+  const awaiting = scope?.awaitingCount ?? 0;
+  const amountText = (log: Row, session: Row | undefined) => reportDisplayStatus(log, session) === 'cancelled-history' ? reportCopy.cancelledAmount : log.status === 'draft' ? reportCopy.pendingAmount : log.status === 'submitted' ? reportCopy.waiting : log.status === 'rejected' ? reportCopy.changes : log.status === 'imported' ? reportCopy.historyAmount : log.payable ? money.format(Number(log.pay_amount || 0)) : `${copy.notPayable}: ${(log.pay_detail?.reasons ?? []).map((r: string) => copy.reasons[r] ?? r).join(', ')}`;
 
-      {admin && scope && <>
+  const adminControls = admin && scope && <>
         <AdminPayScopeControls filters={filters} branches={scopeOptions.branches} teachers={scopeOptions.teachers}
           classes={data.classes.map(c => ({ id: String(c.id), name: String(c.name) }))} locale={auth.locale} invalidFilter={scope.invalidFilter} invalidDates={scope.result.invalidRange && !scope.invalidFilter}
           onChange={setScope} onReset={() => { const dates = initialPayDates(data, '', bangkokToday()); setScope({ ...dates, branch: '', teacherId: '', classId: '' }); }} />
@@ -119,20 +130,47 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
         </dl><p className="ops-muted">{adminCopy.excludedHelp}</p></>}
         {scope.undatedCount > 0 && <p className="ops-flag">{adminCopy.undatedHelp.replace('{count}', String(scope.undatedCount))}</p>}
 
-      </>}
-      {admin && <nav className="pay-workflow" aria-label={refinement.steps}><a href="#pay-reports">{refinement.review}</a>{payLocksShown(data.ops_settings) && <a href="#pay-lock">{refinement.lock}</a>}<a href="#pay-download">{payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked}</a></nav>}
+      </>;
+
+  type Step = { id: string; label: string; state: 'done' | 'blocked' | 'todo'; note: string };
+  const lockStep: Step = { id: 'pay-lock', label: refinement.lock, state: periodLocked ? 'done' : canLock && !awaiting ? 'todo' : 'blocked',
+    note: periodLocked ? refinement.locked : unpricedPeriod ? v.lockUnpriced : !canShowPayouts ? v.lockScope : awaiting ? v.lockAwaiting : v.lockReady };
+  const steps: Step[] = [
+    { id: 'pay-reports', label: refinement.review, state: invalidScope || awaiting ? 'blocked' : 'done', note: invalidScope ? adminCopy.unavailableTotal : awaiting ? v.waiting(awaiting) : v.reviewed },
+    ...(locksShown ? [lockStep] : []),
+    { id: 'pay-download', label: locksShown ? refinement.download : refinement.downloadUnlocked, state: 'todo', note: locksShown && !periodLocked ? v.downloadDraft : v.downloadReady },
+  ];
+  const currentStep = steps.findIndex(step => step.state !== 'done');
+  const StepIcon = { done: CircleCheck, blocked: CircleAlert, todo: Circle };
+  const workflow = v2
+    ? <ol className="admin-pay-steps school-today" aria-label={refinement.steps}>
+        {steps.map((step, index) => { const Icon = StepIcon[step.state]; return <li key={step.id} data-state={step.state} aria-current={index === currentStep ? 'step' : undefined}>
+          <Icon aria-hidden="true" size={22} />
+          <div>
+            <a href={`#${step.id}`}>{step.label}</a>
+            <p><span className="school-today-sr-only">{v.state[step.state]}: </span>{step.note}</p>
+            {step.id === 'pay-reports' && awaiting > 0 && <Link to="/admin/logs">{v.openQueue}</Link>}
+          </div>
+        </li>; })}
+      </ol>
+    : admin && <nav className="pay-workflow" aria-label={refinement.steps}><a href="#pay-reports">{refinement.review}</a>{payLocksShown(data.ops_settings) && <a href="#pay-lock">{refinement.lock}</a>}<a href="#pay-download">{payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked}</a></nav>;
+
+  const reports = <>
       <h2 id="pay-reports">{reportCopy.reports}</h2>
       <p className="ops-muted">{admin ? adminCopy.scopedReports : reportCopy.payScope}</p>
       {!admin && <div className="report-tools">
         <label>{copy.classLabel}<select value={classFilter} onChange={e => setClassFilter(e.target.value)}><option value="">{reportCopy.allClasses}</option>{groups.filter(g => g.id).map(g => <option key={g.id} value={g.id}>{g.name}</option>)}</select></label>
-        <label>{reportCopy.reportStatus}<select value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">{reportCopy.allStatuses}</option>{Object.entries(statusLabels).map(([key, value]) => <option key={key} value={key}>{value}</option>)}</select></label>
+      </div>}
+      {counted && visibleLogs.length > 0 &&<div className="admin-segments" role="group" aria-label={reportCopy.reportStatus}>
+        {['', ...Object.keys(statusLabels).filter(key => statusCounts[key])].map(key => <button type="button" key={key || 'all'} aria-pressed={activeStatus === key} onClick={() => setStatusFilter(key)}>
+          {key ? statusLabels[key] : reportCopy.allStatuses}<span>{key ? statusCounts[key] : visibleLogs.length}</span></button>)}
       </div>}
       {filteredGroups.length === 0 && <p className="ops-muted">{invalidScope ? adminCopy.unavailableTotal : admin ? adminCopy.empty : reportCopy.noReports}</p>}
       <div className="report-groups">
         {filteredGroups.map(group => <details key={group.id} className="report-group" open={group.reports.some(({ log }) => log.id === focusedReport) || undefined}>
           <summary>{group.name || reportCopy.historyClass}<span>{group.reports.length} {reportCopy.reportsCount}</span></summary>
           {group.reports.map(({ log, session }) => <article className="report-item" id={payReportId(log.id)} tabIndex={-1} key={log.id}>
-            <header><strong>{session ? formatBangkok(session.starts_at, auth.locale) : reportCopy.historyClass}</strong><span className="ops-badge" data-status={reportDisplayStatus(log, session)}>{statusLabels[reportDisplayStatus(log, session)]}</span></header>
+            <header><strong>{session ? formatBangkok(session.starts_at, auth.locale) : reportCopy.historyClass}</strong>{counted && <span className="admin-pay-amount"><span className="school-today-sr-only">{reportCopy.recordedAmount}: </span>{amountText(log, session)}</span>}<span className="ops-badge" data-status={reportDisplayStatus(log, session)}>{statusLabels[reportDisplayStatus(log, session)]}</span></header>
             <dl className="report-detail">
               {admin && <div><dt>{reportCopy.author}</dt><dd>{name(log.author_id)}</dd></div>}
               <div><dt>{copy.present}</dt><dd>{log.present}/{log.total} {log.guests > 0 && `(${log.guests === 1 ? reportCopy.includesOneGuest : reportCopy.includesGuests.replace('{count}', String(log.guests))})`}</dd></div>
@@ -143,7 +181,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
               {session?.mixed_group_id && <div><dt>{copy.mixedPay}</dt><dd>{session.mixed_pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate}</dd></div>}
               {log.submitted_at && <div><dt>{reportCopy.submittedAt}</dt><dd>{formatBangkok(log.submitted_at, auth.locale)}</dd></div>}
               {log.status === 'approved' && log.reviewed_at && <div><dt>{correctionCopy.approvedAt}</dt><dd>{formatBangkok(log.reviewed_at, auth.locale)}</dd></div>}
-              <div><dt>{reportCopy.recordedAmount}</dt><dd>{reportDisplayStatus(log, session) === 'cancelled-history' ? reportCopy.cancelledAmount : log.status === 'draft' ? reportCopy.pendingAmount : log.status === 'submitted' ? reportCopy.waiting : log.status === 'rejected' ? reportCopy.changes : log.status === 'imported' ? reportCopy.historyAmount : log.payable ? money.format(Number(log.pay_amount || 0)) : `${copy.notPayable}: ${(log.pay_detail?.reasons ?? []).map((r: string) => copy.reasons[r] ?? r).join(', ')}`}</dd></div>
+              {!counted && <div><dt>{reportCopy.recordedAmount}</dt><dd>{amountText(log, session)}</dd></div>}
             </dl>
             {(log.english || log.is_ta) && <p>{[log.english && copy.english, log.is_ta && copy.ta].filter(Boolean).join(' / ')}</p>}
             <p className="ops-muted">{copy.note}: {log.note || reportCopy.noNote}</p>
@@ -174,7 +212,9 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
       {admin && assigningCourse && <SessionPayCourseDialog key={assigningCourse.session.id} sessionId={assigningCourse.session.id}
         courseLevels={assigningCourse.session.course_levels ?? []} availableLevels={Object.keys(COURSE_RATES)} context={assigningCourse.context}
         locale={auth.locale} run={run} onClose={() => setAssigningCourse(null)} />}
+    </>;
 
+  const rates = <>
       <h2>{copy.rates}</h2>
       <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.rates}>
         <table className="ops-grid">
@@ -189,13 +229,13 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
           </tbody>
         </table>
       </div>
+    </>;
 
-      {admin && (
-        <>
-          {/* 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway. */}
-          {payLocksShown(data.ops_settings) && !canLock && <p className={unpricedPeriod ? 'ops-flag' : 'ops-muted'}>{unpricedPeriod ? adminCopy.lockUnpriced : adminCopy.lockScope}</p>}
-          {payLocksShown(data.ops_settings) && <section id="pay-lock" className="ops-panel">
+  // 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway.
+  const lockNote = payLocksShown(data.ops_settings) && !canLock && <p className={unpricedPeriod ? 'ops-flag' : 'ops-muted'}>{unpricedPeriod ? adminCopy.lockUnpriced : adminCopy.lockScope}</p>;
+  const lock = payLocksShown(data.ops_settings) && <section id="pay-lock" className="ops-panel">
             <h2>{refinement.lock}</h2><p>{refinement.reviewHelp}</p>
+            {v2 && !periodLocked && lockNote}
             {periodLocked ? <p role="status">{refinement.locked}</p> : payLocksShown(data.ops_settings) && canLock && period && <>
               <label>{copy.lockDate}<input type="date" name="date" value={filters.start} readOnly /></label>
               {!!scope?.awaitingCount && <p className="ops-flag">{refinement.awaiting}</p>}
@@ -213,17 +253,49 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
                 <button type="submit" disabled={locking}>{locking ? refinement.pending : refinement.confirm}</button>
               </form>}
             </>}
-          </section>}
-          {scope && <section id="pay-download"><h2>{payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked}</h2>
+          </section>;
+  const download = scope && <section id="pay-download"><h2>{payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked}</h2>
         <PayrollExport data={scope.data} locale={auth.locale} prepared={{ result: scope.result, label: scopeLabel,
           blocked: scope.invalidFilter ? adminCopy.invalidFilter : undefined,
           filename: payrollFilename(scope.result).replace('.csv', scopeSuffix ? `_${scopeSuffix}.csv` : '.csv') }} />
-          </section>}
+          </section>;
+  const payouts = <>
           <h2>{copy.payouts}</h2>
           {!canShowPayouts && <p className="ops-muted">{adminCopy.payoutScope}</p>}
           <ul className="ops-sessions">
             {(canShowPayouts ? data.payouts.filter(p => p.period_start === period?.start && (!filters.teacherId || p.teacher_id === filters.teacherId)) : []).map((p) => <li key={p.id}><div><strong>{name(p.teacher_id)}</strong><span>{copy.period}: {p.period_start}</span></div><span>{money.format(p.amount)} · {p.log_count}</span></li>)}
           </ul>
+        </>;
+
+  if (v2) return (
+    <>
+      {adminControls}
+      {workflow}
+      {reports}
+      <div className="admin-pay-close">{lock}{download}</div>
+      {payouts}
+      {rates}
+    </>
+  );
+
+  return (
+    <>
+      {teacher && !admin && (summary.data
+        ? <TeacherPayVisual summary={summary.data} locale={auth.locale} copy={reportCopy} money={money} />
+        : <p role="status">{summary.isError ? copy.loadError : copy.loading}</p>)}
+      {teacher && !admin && <p className="ops-muted">{copy.estimateNote}</p>}
+
+      {adminControls}
+      {workflow}
+      {admin ? reports : <div className="admin-v2">{reports}</div>}
+      {rates}
+
+      {admin && (
+        <>
+          {lockNote}
+          {lock}
+          {download}
+          {payouts}
         </>
       )}
     </>

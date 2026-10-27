@@ -16,6 +16,7 @@ const backend = vi.hoisted(() => ({
   listener: null as ((event: string, session: unknown) => void) | null,
   signInError: null as unknown,
   profileError: null as unknown,
+  aal: { data: { currentLevel: 'aal1', nextLevel: 'aal1' }, error: null } as { data: { currentLevel: string; nextLevel: string } | null; error: unknown },
 }));
 vi.mock('../../lib/backend-client', () => {
   const client = {
@@ -24,6 +25,8 @@ vi.mock('../../lib/backend-client', () => {
       signOut: vi.fn(async () => ({ error: backend.signOutError })),
       signInWithPassword: vi.fn(async () => (backend.signInError ? { data: { session: null }, error: backend.signInError } : { data: { session: backend.session }, error: null })),
       onAuthStateChange: vi.fn((listener: (event: string, session: unknown) => void) => { backend.listener = listener; return { data: { subscription: { unsubscribe: () => {} } } }; }),
+      // O52: by default an admin with no authenticator app (the wiring is the last describe below).
+      mfa: { getAuthenticatorAssuranceLevel: vi.fn(async (_jwt?: string) => backend.aal) },
     },
     from: vi.fn((table: string) => {
       const chain: Record<string, unknown> = {};
@@ -206,5 +209,48 @@ describe('a sign-in without an answer, read live (Relief 2 Oct 03:38)', () => {
     await call(() => auth().signIn('adult', 'synthetic.teacher@example.test', 'synthetic-pass-1234'));
     expect(auth().status).toBe('ready');
     expect(auth().session?.user.id).toBe(teacher.user.id);
+  });
+});
+
+describe('O52: the admin code check, read live (Relief 26 Oct 23:23 N6)', () => {
+  const admin = { user: { id: 'synthetic-admin-a', email: 'synthetic.admin@example.test' }, access_token: 'synthetic-token' };
+  const aalCheck = async () => vi.mocked((await import('../../lib/backend-client') as unknown as { client: { auth: { mfa: { getAuthenticatorAssuranceLevel: ReturnType<typeof vi.fn> } } } }).client.auth.mfa.getAuthenticatorAssuranceLevel);
+  beforeEach(async () => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
+    Object.assign(backend, { session: null, sessionError: null, signOutError: null, profile: null, roles: [], getSessionThrows: false, listener: null, signInError: null, profileError: null, aal: { data: { currentLevel: 'aal1', nextLevel: 'aal1' }, error: null } });
+    (await aalCheck()).mockClear();
+  });
+  afterEach(async () => {
+    await act(async () => { root?.unmount(); });
+    root = undefined; value = undefined;
+    vi.unstubAllGlobals();
+  });
+  const signedIn = (role: string) => {
+    backend.session = admin as unknown as typeof backend.session;
+    backend.profile = { id: admin.user.id, org_id: ORG, display_name: 'Test Admin A', locale: 'en', status: 'active', must_change_password: false };
+    backend.roles = [{ role, org_id: ORG }];
+  };
+
+  it('an admin with a device asks the server (the access token) and needs the code; the reload says it worked', async () => {
+    const auth = await mount(); signedIn('admin');
+    backend.aal = { data: { currentLevel: 'aal1', nextLevel: 'aal2' }, error: null };
+    expect(await call(() => auth().refresh())).toBe(true);
+    expect(auth().codeNeeded).toBe(true);
+    expect(await aalCheck()).toHaveBeenLastCalledWith('synthetic-token');
+    backend.aal = { data: { currentLevel: 'aal2', nextLevel: 'aal2' }, error: null };
+    await call(() => auth().refresh());
+    expect(auth().codeNeeded, 'the code was typed').toBe(false);
+  });
+  it('a failed check fails closed: the error view, and refresh reports false', async () => {
+    const auth = await mount(); signedIn('admin');
+    backend.aal = { data: null, error: { status: 0, message: 'synthetic' } };
+    expect(await call(() => auth().refresh())).toBe(false);
+    expect(auth().status).toBe('error');
+  });
+  it('other roles are never checked', async () => {
+    const auth = await mount();
+    for (const role of ['teacher', 'parent', 'student']) { signedIn(role); await call(() => auth().refresh()); }
+    expect(await aalCheck()).not.toHaveBeenCalled();
   });
 });

@@ -199,3 +199,12 @@ export function moveErrorText(error: { code?: string; message?: string }, copy: 
   };
   return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
 }
+
+/**
+ * Y2: Escape anywhere closes the open Filters panel, unless a dialog or another control took it first.
+ * Focus goes back to the Filters button only when it was nowhere, so a press elsewhere keeps the user's place.
+ */
+export function filtersEscape(event: Pick<KeyboardEvent, 'key' | 'defaultPrevented'>, doc: Pick<Document, 'activeElement' | 'body' | 'querySelector'>): 'keep' | 'close' | 'close-focus' {
+  if (event.key !== 'Escape' || event.defaultPrevented || doc.querySelector('dialog[open], [aria-modal="true"]')) return 'keep';
+  return !doc.activeElement || doc.activeElement === doc.body ? 'close-focus' : 'close';
+}

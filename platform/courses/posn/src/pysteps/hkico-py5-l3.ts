@@ -15,7 +15,7 @@ export const hkicoPy5L3: PyStepsLesson = {
   title: { en: 'Class attributes and instance attributes', th: 'แอตทริบิวต์ของคลาสและของออบเจกต์' },
   story: {
     en: 'The shipyard has one big board on the wall that every boat shares: how many boats were built. Each boat also has its own logbook. Wun learns which writing goes on the shared board and which goes in a logbook.',
-    th: 'อู่ต่อเรือมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง วุ่นเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
+    th: 'อู่ต่อเรือมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง วุ้นเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
   },
   steps: [
     {
@@ -24,8 +24,8 @@ export const hkicoPy5L3: PyStepsLesson = {
       program: 'predict',
       points: 0,
       prompt: {
-        en: 'Have a guess, this one has no points. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about class attributes and instance attributes.',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องแอตทริบิวต์ของคลาสและของออบเจกต์มากแค่ไหนแล้ว',
       },
       ask: {
         kind: 'choice',
@@ -35,8 +35,8 @@ export const hkicoPy5L3: PyStepsLesson = {
             id: 'a',
             text: { en: '0', th: '0' },
             note: {
-              en: 'That is self.built += 1, which writes an own attribute on each boat and leaves Boat.built at 0. Here Boat.built += 1 changes the shared value.',
-              th: 'นั่นคือ self.built += 1 ซึ่งเขียนแอตทริบิวต์ของเรือแต่ละลำเอง และปล่อยให้ Boat.built เป็น 0 แต่ข้อนี้ Boat.built += 1 แก้ค่าที่ใช้ร่วมกัน',
+              en: 'That would happen with self.built += 1, which gives each boat its own built and leaves Boat.built at 0. Here the code says Boat.built += 1, so it changes the one number all boats share.',
+              th: 'แบบนั้นจะเกิดถ้าเขียน self.built += 1 เพราะเรือแต่ละลำจะได้ built ของตัวเอง และ Boat.built ยังเป็น 0 แต่ข้อนี้เขียน Boat.built += 1 จึงเปลี่ยนตัวเลขที่เรือทุกลำใช้ร่วมกัน',
             },
           },
           {
@@ -44,7 +44,7 @@ export const hkicoPy5L3: PyStepsLesson = {
             text: { en: '1', th: '1' },
             note: {
               en: 'That counts one boat only. Count how many times Boat(...) is called.',
-              th: 'นั่นนับเรือแค่ลำเดียว ลองนับว่า Boat(...) ถูกเรียกกี่ครั้ง',
+              th: 'นั่นนับเรือแค่ลำเดียว ลองนับว่าโค้ดเรียก Boat(...) กี่ครั้ง',
             },
           },
           {
@@ -57,7 +57,7 @@ export const hkicoPy5L3: PyStepsLesson = {
             text: { en: '2', th: '2' },
             note: {
               en: 'built = 0 is one shared class attribute; each Boat(...) runs Boat.built += 1, so after two boats it is 2.',
-              th: 'built = 0 เป็นแอตทริบิวต์ของคลาสที่ใช้ร่วมกัน Boat(...) แต่ละครั้งทำ Boat.built += 1 พอสร้าง 2 ลำจึงเป็น 2',
+              th: 'built = 0 เป็นแอตทริบิวต์ (attribute: ค่าที่เก็บไว้กับคลาสหรือออบเจกต์) ของคลาสที่ใช้ร่วมกัน Boat(...) แต่ละครั้งทำ Boat.built += 1 พอสร้าง 2 ลำจึงเป็น 2',
             },
           },
           { id: 'e', text: { en: 'Error', th: 'Error' }, note: { en: 'Python can run this program without an error.', th: 'Python รันโปรแกรมนี้ได้โดยไม่มีข้อผิดพลาด' } },
@@ -71,8 +71,8 @@ export const hkicoPy5L3: PyStepsLesson = {
       runner: 'shared-board',
       points: 2,
       prompt: {
-        en: '1) Press \'Next line\' until the program finishes. 2) Tick every true sentence (there may be more than one), then press \'Check\'.',
-        th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ 2) ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with class attributes and instance attributes one line at a time.',
+        th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องแอตทริบิวต์ของคลาสและของออบเจกต์ทีละบรรทัด',
       },
       hint: {
         en: 'For each lamp, ask: does it have its own colour, or does it read the class one?',
@@ -103,7 +103,7 @@ export const hkicoPy5L3: PyStepsLesson = {
           {
             id: 'd',
             text: { en: 'The program prints green blue.', th: 'โปรแกรมพิมพ์ green blue' },
-            note: { en: 'x reads the class colour, now green; y keeps its own blue.', th: 'x อ่านสีของคลาสซึ่งตอนนี้เป็น green ส่วน y ใช้สี blue ของตัวเอง' },
+            note: { en: 'x reads the class colour, now green; y keeps its own blue.', th: 'x อ่านสีของคลาสที่ตอนนี้เป็น green ส่วน y ใช้สี blue ของตัวเอง' },
           },
         ],
       },
@@ -114,12 +114,12 @@ export const hkicoPy5L3: PyStepsLesson = {
       program: 'own-count',
       points: 2,
       prompt: {
-        en: 'Careful: self.count += 1 is not the same as Tally.count += 1. What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'ระวัง self.count += 1 ไม่เหมือนกับ Tally.count += 1 What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints. Careful: self.count += 1 is not the same as Tally.count += 1.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses class attributes and instance attributes.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง self.count += 1 ไม่เหมือนกับ Tally.count += 1\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
       },
       hint: {
         en: 'self.count += 1 means self.count = self.count + 1. Where is the new value written: on t or on the class?',
-        th: 'self.count += 1 หมายถึง self.count = self.count + 1 ค่าใหม่ถูกเขียนไว้ที่ไหน ที่ t หรือที่คลาส',
+        th: 'self.count += 1 หมายถึง self.count = self.count + 1 ค่าใหม่ไปอยู่ที่ไหน ที่ t หรือที่คลาส',
       },
       ask: {
         kind: 'choice',
@@ -138,7 +138,7 @@ export const hkicoPy5L3: PyStepsLesson = {
             text: { en: '2 0', th: '2 0' },
             note: {
               en: 'The first hit reads the class 0 and writes t.count = 1 on t; the second makes t.count 2. Tally.count was never written, so it stays 0.',
-              th: 'hit ครั้งแรกอ่าน 0 จากคลาสแล้วเขียน t.count = 1 ไว้ที่ t ครั้งที่สองทำให้ t.count เป็น 2 ส่วน Tally.count ไม่เคยถูกเขียน จึงยังเป็น 0',
+              th: 'hit ครั้งแรกอ่าน 0 จากคลาสแล้วเขียน t.count = 1 ไว้ที่ t ครั้งที่สองทำให้ t.count เป็น 2 ส่วน Tally.count ไม่มีบรรทัดไหนเขียนทับ จึงยังเป็น 0',
             },
           },
           {
@@ -161,8 +161,8 @@ export const hkicoPy5L3: PyStepsLesson = {
       program: 'shared-list',
       points: 2,
       prompt: {
-        en: 'What is the output of the following code? Pick 1, then press \'Check\'.',
-        th: 'What is the output of the following code? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses class attributes and instance attributes.',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
       },
       hint: {
         en: 'Where does the list items live: in the class body or in __init__? How many lists are there?',
@@ -185,7 +185,7 @@ export const hkicoPy5L3: PyStepsLesson = {
             text: { en: '[]', th: '[]' },
             note: {
               en: 'That needs self.items = [] in __init__, which gives each bag its own list. Here the list is in the class body.',
-              th: 'แบบนั้นต้องมี self.items = [] ใน __init__ ซึ่งให้กระเป๋าแต่ละใบมีลิสต์ของตัวเอง แต่ข้อนี้ลิสต์อยู่ในตัวคลาส',
+              th: 'แบบนั้นต้องมี self.items = [] ใน __init__ บรรทัดนี้ให้กระเป๋าแต่ละใบมีลิสต์ของตัวเอง แต่ข้อนี้ลิสต์อยู่ในตัวคลาส',
             },
           },
           {
@@ -203,12 +203,12 @@ export const hkicoPy5L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'The ferry office gives every Ticket the next number: 1, 2, 3, ... Read n, then n names, one per line. Print each name with its ticket number, then Total: and how many tickets were made. In the example we enter 2, Kite and Swan, so the screen should show Kite 1, Swan 2 and Total: 2 on three lines. Press \'Run\' first, fix the bugs, then press \'Check\'. Careful: there is more than one bug.',
-        th: 'ห้องขายตั๋วเรือข้ามฟากให้ Ticket ทุกใบได้เลขถัดไป: 1, 2, 3, ... รับ n แล้วรับชื่ออีก n ชื่อ บรรทัดละชื่อ พิมพ์ชื่อแต่ละชื่อพร้อมเลขตั๋ว แล้วพิมพ์ Total: ตามด้วยจำนวนตั๋วที่ออกทั้งหมด ในตัวอย่าง ป้อน 2, Kite และ Swan จอจึงควรขึ้น Kite 1, Swan 2 และ Total: 2 รวม 3 บรรทัด {learner} กด \'รัน\' ดูก่อน แก้บั๊กให้ถูก แล้วกด \'ตรวจคำตอบ\' ระวังนะ บั๊กมีมากกว่า 1 ที่',
+        en: 'Fix the program. It should do this: The ferry office gives every Ticket the next number: 1, 2, 3, ... Read n, then n names, one per line. Print each name with its ticket number, then Total: and how many tickets were made.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 2, Kite and Swan, and the screen shows Kite 1, Swan 2 and Total: 2 on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses class attributes and instance attributes.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ห้องขายตั๋วเรือข้ามฟากให้ Ticket ทุกใบได้เลขถัดไป: 1, 2, 3, ... รับ n แล้วรับชื่ออีก n ชื่อ บรรทัดละชื่อ พิมพ์ชื่อแต่ละชื่อพร้อมเลขตั๋ว แล้วพิมพ์ Total: ตามด้วยจำนวนตั๋วที่ออกทั้งหมด\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 2, Kite และ Swan แล้วจอขึ้น Kite 1, Swan 2 และ Total: 2 รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
       },
       hint: {
         en: 'Press \'Run\' with the example. Is the counter written on the class or on each ticket? And which lines run once for every name?',
-        th: 'กด \'รัน\' ด้วยตัวอย่าง ตัวนับถูกเขียนไว้ที่คลาสหรือที่ตั๋วแต่ละใบ แล้วบรรทัดไหนบ้างที่ทำงานทุกครั้งที่มีชื่อ',
+        th: 'กด \'รัน\' ด้วยตัวอย่าง ตัวนับเก็บไว้ที่คลาสหรือที่ตั๋วแต่ละใบ แล้วบรรทัดไหนบ้างที่ทำงานทุกครั้งที่มีชื่อ',
       },
       ask: {
         kind: 'code',
@@ -225,8 +225,8 @@ export const hkicoPy5L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a class Vote: every Vote made adds 1 to the class attribute count, and Vote(\'Y\') also adds 1 to the class attribute yes. Read votes, one per line, until 0 (each vote is Y or N); make a Vote for each, then print the yes votes and all the votes on one line. In the example we enter Y, N, Y and 0, so the screen should show 2 3. Press \'Run\' to try it, then press \'Check\'.',
-        th: '{learner} ช่วยเขียนคลาส Vote: ทุกครั้งที่สร้าง Vote ให้บวก 1 ที่แอตทริบิวต์ของคลาส count และ Vote(\'Y\') ให้บวก 1 ที่แอตทริบิวต์ของคลาส yes ด้วย รับคะแนนโหวตบรรทัดละตัวจนกว่าจะเจอ 0 (แต่ละตัวเป็น Y หรือ N) สร้าง Vote ให้ทุกตัว แล้วพิมพ์จำนวนโหวต yes และจำนวนโหวตทั้งหมดในบรรทัดเดียว ในตัวอย่าง ป้อน Y, N, Y และ 0 จอควรขึ้น 2 3 กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'',
+        en: 'Write a class Vote: every Vote made adds 1 to the class attribute count, and Vote(\'Y\') also adds 1 to the class attribute yes. Read votes, one per line, until 0 (each vote is Y or N); make a Vote for each, then print the yes votes and all the votes on one line.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter Y, N, Y and 0, and the screen shows 2 3.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses class attributes and instance attributes.',
+        th: '{learner} ช่วยเขียนคลาส Vote: ทุกครั้งที่สร้าง Vote ให้บวก 1 ที่แอตทริบิวต์ของคลาส count และ Vote(\'Y\') ให้บวก 1 ที่แอตทริบิวต์ของคลาส yes ด้วย รับคะแนนโหวตบรรทัดละตัวจนกว่าจะเจอ 0 (แต่ละตัวเป็น Y หรือ N) สร้าง Vote ให้ทุกตัว แล้วพิมพ์จำนวนโหวต yes และจำนวนโหวตทั้งหมดในบรรทัดเดียว\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน Y, N, Y และ 0 แล้วจอขึ้น 2 3\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
       },
       hint: {
         en: 'Both counters are shared, so write them in the class body and change them through the class name inside __init__, never through self.',
@@ -252,8 +252,8 @@ export const hkicoPy5L3: PyStepsLesson = {
         th: 'HKICO รอบแรก 2021-2022 (Python) ข้อ 15: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Challenge from a real HKICO paper! Look closely at which methods are called. What is the expected output? Pick 1, then press \'Check\'. Stuck? Open \'Hint 1\' below.',
-        th: 'โจทย์ท้าทายจากข้อสอบ HKICO จริง! ดูให้ดีว่าเมธอดไหนบ้างที่ถูกเรียก What is the expected output? {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\' ติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย',
+        en: 'Solve this challenge from a real HKICO paper. Look closely at which methods are called.\nWhat is the expected output?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on class attributes and instance attributes.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่าโค้ดเรียกเมธอดไหนบ้าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องแอตทริบิวต์ของคลาสและของออบเจกต์',
       },
       ask: {
         kind: 'choice',
@@ -266,7 +266,7 @@ export const hkicoPy5L3: PyStepsLesson = {
             text: { en: '3000', th: '3000' },
             note: {
               en: 'That needs obj.cal() to run before obj.dis(). Check which methods are really called.',
-              th: 'แบบนั้นต้องเรียก obj.cal() ก่อน obj.dis() ลองดูว่าเมธอดไหนถูกเรียกจริง ๆ',
+              th: 'แบบนั้นต้องเรียก obj.cal() ก่อน obj.dis() ลองดูว่าโค้ดเรียกเมธอดไหนจริง ๆ',
             },
           },
           {
@@ -274,10 +274,10 @@ export const hkicoPy5L3: PyStepsLesson = {
             text: { en: '0', th: '0' },
             note: {
               en: '__init__ gives obj its own fir and sen, but only cal would give it its own ans, and cal is never called. So self.ans reads the class attribute ans = 0.',
-              th: '__init__ ให้ obj มี fir และ sen ของตัวเอง แต่มีแค่ cal ที่จะให้ ans ของตัวเอง และ cal ไม่เคยถูกเรียก self.ans จึงอ่านแอตทริบิวต์ของคลาส ans = 0',
+              th: '__init__ ให้ obj มี fir และ sen ของตัวเอง แต่มีแค่ cal ที่จะให้ ans ของตัวเอง แต่ไม่มีบรรทัดไหนเรียก cal เลย self.ans จึงอ่านแอตทริบิวต์ของคลาส ans = 0',
             },
           },
-          { id: 'e', text: { en: 'None of the above', th: 'None of the above' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
+          { id: 'e', text: { en: 'None of the above', th: 'None of the above (ไม่มีข้อใดถูก)' }, note: { en: 'One of the cards above is right. Walk through the code once more, line by line.', th: 'ข้อข้างบนข้อหนึ่งถูกแล้ว ลองไล่โค้ดทีละบรรทัดอีกรอบ' } },
         ],
       },
     },
@@ -293,14 +293,14 @@ export const hkicoPy5L3: PyStepsLesson = {
       th: 'ทีละขั้น:',
       math: [
         { en: 'obj=Add(1000,2000): obj gets its own fir = 1000 and sen = 2000', th: 'obj=Add(1000,2000): obj ได้ fir = 1000 และ sen = 2000 ของตัวเอง' },
-        { en: 'cal is never called, so obj has no ans of its own', th: 'cal ไม่เคยถูกเรียก obj จึงไม่มี ans ของตัวเอง' },
+        { en: 'cal is never called, so obj has no ans of its own', th: 'ไม่มีบรรทัดไหนเรียก cal obj จึงไม่มี ans ของตัวเอง' },
         { en: 'obj.dis() prints self.ans → the class attribute ans = 0. Answer: D', th: 'obj.dis() พิมพ์ self.ans → แอตทริบิวต์ของคลาส ans = 0 ตอบข้อ D' },
       ],
     },
   ],
   recap: {
-    en: 'A name in the class body is a class attribute, shared by all objects. obj.x looks on the object first, then on the class. obj.x = v writes an own attribute on one object and hides the class one; Class.x = v changes the shared value. Change a shared counter with Class.count += 1: self.count += 1 writes an own attribute instead. A list in the class body is one list for everyone.',
-    th: 'ชื่อที่อยู่ในตัวคลาสเป็นแอตทริบิวต์ของคลาส ใช้ร่วมกันทุกออบเจกต์ obj.x ดูที่ออบเจกต์ก่อน แล้วจึงดูที่คลาส obj.x = v เขียนแอตทริบิวต์ของออบเจกต์ตัวเดียวและบังค่าของคลาส ส่วน Class.x = v แก้ค่าที่ใช้ร่วมกัน ตัวนับที่ใช้ร่วมกันให้แก้ด้วย Class.count += 1 เพราะ self.count += 1 จะเขียนแอตทริบิวต์ของออบเจกต์เองแทน ลิสต์ในตัวคลาสเป็นลิสต์เดียวที่ทุกตัวใช้ร่วมกัน',
+    en: 'A name written in the class body belongs to the class, and every object shares it. obj.x looks in the object first, then in the class. obj.x = v gives that one object its own x, which covers the class x. Class.x = v changes the shared value. To count with a shared counter, write Class.count += 1, because self.count += 1 gives one object its own count instead. A list in the class body is one list that everyone shares.',
+    th: 'ชื่อที่เขียนไว้ในตัวคลาสเป็นของคลาส ทุกออบเจกต์ใช้ร่วมกัน obj.x จะหาในออบเจกต์ก่อน ถ้าไม่เจอค่อยไปดูที่คลาส obj.x = v ทำให้ออบเจกต์ตัวนั้นมี x เป็นของตัวเอง และ x นี้จะทับ x ของคลาสไว้ ส่วน Class.x = v เปลี่ยนค่าที่ทุกตัวใช้ร่วมกัน ถ้าจะนับรวมให้เขียน Class.count += 1 เพราะ self.count += 1 จะสร้าง count แยกให้ออบเจกต์ตัวนั้นตัวเดียว ลิสต์ในตัวคลาสมีลิสต์เดียวที่ทุกตัวใช้ร่วมกัน',
   },
   notePrompt: {
     en: 'Why does self.count += 1 not change the shared counter, while Tally.count += 1 does?',
@@ -313,7 +313,7 @@ export const hkicoPy5L3: PyStepsLesson = {
     trap: { en: 'Thinking cal runs by itself and answering 3000.', th: 'คิดว่า cal ทำงานเองแล้วตอบ 3000' },
     rule: {
       en: 'A method runs only when it is called. An attribute the object never got is read from the class.',
-      th: 'เมธอดทำงานก็ต่อเมื่อถูกเรียก แอตทริบิวต์ที่ออบเจกต์ไม่เคยได้รับจะอ่านจากคลาส',
+      th: 'เมธอดทำงานก็ต่อเมื่อเราเรียก แอตทริบิวต์ที่ออบเจกต์ไม่เคยได้รับ Python จะไปอ่านจากคลาส',
     },
   },
 };

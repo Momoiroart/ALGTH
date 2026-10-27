@@ -1,6 +1,9 @@
 import { test, expect, type Page, type TestInfo, type Locator } from '@playwright/test';
 import { weekFixture, signIn, shot, text, weekPage, noHorizontalScroll, revealInGrid, bangkokDay, type Locale } from './calendar-review-helpers';
 import { demoOrg, runLocalSql } from '../support/local-db';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner's one-time QA exception, TEAM_CHAT 2026-10-06 21:32. Real synthetic demo reads.
 // No existing row is changed. Exact-ID fixture cleanup runs even when an assertion fails.

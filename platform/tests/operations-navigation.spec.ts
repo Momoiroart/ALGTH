@@ -2,9 +2,14 @@ import { openSignIn } from './support/sign-in';
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { routeKeyset } from './support/keyset-mock';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
-async function expectActiveTabInView(page: Page) {
-  await expect.poll(() => page.locator('.ops-tabs').evaluate(nav => {
+// Teachers have the school look: their pages sit in the side menu; admins keep the tab strip until they turn the new view on.
+const menu = (role: 'teacher' | 'admin') => role === 'teacher' ? '.app-navigation' : '.ops-tabs';
+async function expectActiveTabInView(page: Page, selector: string) {
+  await expect.poll(() => page.locator(selector).evaluate(nav => {
     const active = nav.querySelector('[aria-current="page"]');
     if (!active) return false;
     const outer = nav.getBoundingClientRect();
@@ -43,9 +48,9 @@ for (const role of ['teacher', 'admin'] as const) {
       // The admin page opens on its pay filters (scoped totals); the teacher page on the pay hero.
       await expect(role === 'admin' ? page.getByRole('heading', { name: 'Pay filters', level: 2 }) : page.locator('.pay-hero')).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
-      await expectActiveTabInView(page);
+      await expectActiveTabInView(page, menu(role));
       expect(await page.evaluate(() => scrollY)).toBe(0);
-      const nav = page.locator('.ops-tabs');
+      const nav = page.locator(menu(role));
       await expect(nav.locator('[aria-current="page"]')).toHaveText('Income & pay');
 
       for (const locale of ['en', 'th'] as const) {
@@ -61,7 +66,7 @@ for (const role of ['teacher', 'admin'] as const) {
             control.dispatchEvent(new Event('change', { bubbles: true }));
           });
           await expect(nav.locator('[aria-current="page"]')).toHaveText('รายได้และค่าสอน');
-          await expectActiveTabInView(page);
+          await expectActiveTabInView(page, menu(role));
           expect(await page.evaluate(() => scrollY)).toBe(beforeY);
           await expect(language).toBeFocused();
           await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
@@ -83,12 +88,12 @@ for (const role of ['teacher', 'admin'] as const) {
       await expect(nav.locator('a[href$="/logs"]')).toBeFocused();
       await page.keyboard.press('Enter');
       await page.waitForURL(/\/logs$/);
-      await expectActiveTabInView(page);
+      await expectActiveTabInView(page, menu(role));
       await page.keyboard.press('Tab');
       await expect(nav.locator(`a[href="${path}"]`)).toBeFocused();
       await page.keyboard.press('Enter');
       await page.waitForURL(new RegExp(`${path}$`));
-      await expectActiveTabInView(page);
+      await expectActiveTabInView(page, menu(role));
       await expect(nav.locator('[aria-current="page"]')).toBeFocused();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
       expect(blockedWrites).toEqual([]);

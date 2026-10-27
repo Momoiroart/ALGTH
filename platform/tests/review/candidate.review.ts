@@ -28,6 +28,9 @@ import { familyEn } from '../../apps/web/src/i18n/family.en';
 import { familyTh } from '../../apps/web/src/i18n/family.th';
 import { studentEn } from '../../apps/web/src/i18n/student.en';
 import { studentTh } from '../../apps/web/src/i18n/student.th';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner review pack for the local candidate (b3a58d9a + CLAUDE's fix round through 76e04620): the staff Week/Day/Month
 // calendars with the crowded-day room lanes, the shared pickers, mixed booking and the meeting edit dialogs, the parent and
@@ -902,7 +905,7 @@ for (const locale of ['en', 'th'] as const) {
       f.create();
       await signIn(page, locale, 'demo.teacher.a@example.test');
       await page.goto('/teach/classes');
-      const tabs = page.locator('.ops-tabs').first();
+      const tabs = page.locator('.app-navigation').first(); // teachers have the school look: the side menu holds their pages
       await expect(tabs).toBeVisible();
       expect.soft(await page.locator('.ops-class-areas').count(), 'no areas for a teacher').toBe(0);
       expect.soft(await page.locator('.ops-class-crumb').count(), 'no admin crumb for a teacher').toBe(0);

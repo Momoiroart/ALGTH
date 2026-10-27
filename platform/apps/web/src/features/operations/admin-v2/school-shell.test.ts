@@ -10,10 +10,13 @@ import { authTh } from '../../../i18n/auth.th';
 import { schoolShellEn, schoolShellTh } from './school-shell.i18n';
 import { preferenceKey } from './preference';
 
+const site = vi.hoisted(() => ({ hosted: false }));
+vi.mock('../classFacts', async (importOriginal) => ({ ...(await importOriginal<typeof import('../classFacts')>()), teacherIncomeShown: () => !site.hosted }));
+
 function render({ preview = true, role = 'admin', locale = 'en', hash = '', saving = false, forced = false }: {
   preview?: boolean; role?: 'admin' | 'teacher'; locale?: 'en' | 'th'; hash?: string; saving?: boolean; forced?: boolean;
 } = {}) {
-  const storage = { getItem: (key: string) => key === 'algorithmics.language' ? locale : key === preferenceKey('synthetic-admin') && preview ? 'on' : null };
+  const storage = { getItem: (key: string) => key === 'algorithmics.language' ? locale : key === preferenceKey('synthetic-admin') ? (preview ? 'on' : 'off') : null };
   vi.stubGlobal('localStorage', storage);
   vi.stubGlobal('window', { localStorage: storage });
   vi.spyOn(auth, 'useAuth').mockReturnValue({
@@ -27,7 +30,7 @@ function render({ preview = true, role = 'admin', locale = 'en', hash = '', savi
   return renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
     createElement(MemoryRouter, { initialEntries: [`/${role === 'admin' ? 'admin' : 'teach'}/classes${hash}`] }, createElement(PlatformApp))));
 }
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); site.hosted = false; });
 
 it('opens More tools for its current destinations including account anchors', () => {
   for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees']) expect(adminSecondaryRoute(path, '')).toBe(true);
@@ -52,13 +55,27 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: preview has five prim
   for (const path of ['/admin/classes#accounts', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(html).toContain(`href="${path}"`);
 });
 
-it('keeps the legacy shell when preview is off and excludes teacher routes even with a saved preference', () => {
-  for (const options of [{ preview: false }, { role: 'teacher' as const }]) {
-    const html = render(options);
-    expect(html).not.toContain('admin-v2-frame');
-    expect(html).not.toContain('admin-v2-primary-links');
-    expect(html).toContain('class="app-navigation"');
-  }
+it('keeps the legacy shell when preview is off', () => {
+  const html = render({ preview: false });
+  expect(html).not.toContain('admin-v2-frame');
+  expect(html).not.toContain('admin-v2-primary-links');
+  expect(html).toContain('class="app-navigation"');
+});
+
+for (const locale of ['en', 'th'] as const) it(`${locale}: teachers always have the school look with their own menu and no More tools`, () => {
+  const html = render({ role: 'teacher', locale });
+  const copy = locale === 'en' ? schoolShellEn : schoolShellTh;
+  expect(html).toContain('admin-v2-frame');
+  expect(html).toContain(`<p class="admin-v2-school-title">${copy.teaching}</p>`);
+  const primary = html.match(/<div class="admin-v2-primary-links">(.*?)<\/div>/s)?.[1] ?? '';
+  const hrefs = [...primary.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+  expect(hrefs).toEqual(['/teach', '/teach/calendar', '/teach/classes', '/teach/logs', '/teach/income', '/teach/classes#accounts']);
+  site.hosted = true;
+  expect(render({ role: 'teacher', locale })).not.toContain('href="/teach/income"');
+  expect(primary).toMatch(/aria-current="page"[^>]*href="\/teach\/classes"/);
+  expect(primary.match(/aria-current="page"/g)).toHaveLength(1);
+  expect(html).not.toContain('admin-v2-menu-toggle');
+  expect(html).not.toContain('/admin/');
 });
 
 it('holds every preview destination while a password is saving and hides navigation during a forced change', () => {

@@ -1,0 +1,43 @@
+{
+ "lessonUuid": "f1700000-0000-4000-8000-000000000103",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "inside": "a,c",
+  "square": "c",
+  "nested": "b",
+  "change": "d",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"controls_repeat_ext\",\"inputs\":{\"TIMES\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":4}}},\"DO\":{\"block\":{\"type\":\"sprite_move\",\"inputs\":{\"STEPS\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":20}}}},\"next\":{\"block\":{\"type\":\"sprite_turn_right\",\"inputs\":{\"DEGREES\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":90}}}}}}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}},\"x\":0,\"y\":0}]},\"variables\":[]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"controls_repeat_ext\",\"inputs\":{\"TIMES\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":4}}},\"DO\":{\"block\":{\"type\":\"sprite_move\",\"inputs\":{\"STEPS\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":20}}}},\"next\":{\"block\":{\"type\":\"sprite_turn_right\",\"inputs\":{\"DEGREES\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":90}}}}}}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}},\"x\":0,\"y\":0}]},\"variables\":[]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [],
+     "visible": true,
+     "points": 2
+    }
+   ]
+  },
+  "write": {
+   "reference": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"controls_repeat_ext\",\"inputs\":{\"TIMES\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":3}}},\"DO\":{\"block\":{\"type\":\"sprite_move\",\"inputs\":{\"STEPS\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":20}}}},\"next\":{\"block\":{\"type\":\"sprite_change_y\",\"inputs\":{\"DY\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":10}}}}}}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_x\"}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[]}",
+   "how": "{\"blocks\":{\"languageVersion\":0,\"blocks\":[{\"type\":\"controls_repeat_ext\",\"inputs\":{\"TIMES\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":3}}},\"DO\":{\"block\":{\"type\":\"sprite_move\",\"inputs\":{\"STEPS\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":20}}}},\"next\":{\"block\":{\"type\":\"sprite_change_y\",\"inputs\":{\"DY\":{\"block\":{\"type\":\"math_number\",\"fields\":{\"NUM\":10}}}}}}}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_x\"}}},\"next\":{\"block\":{\"type\":\"sprite_say\",\"inputs\":{\"MESSAGE\":{\"block\":{\"type\":\"sprite_y\"}}}}}}},\"x\":0,\"y\":0}]},\"variables\":[]}",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [],
+     "visible": true,
+     "points": 2
+    }
+   ]
+  }
+ }
+}

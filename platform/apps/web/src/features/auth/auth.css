@@ -138,3 +138,22 @@
 .auth-state .auth-retry[aria-busy=true]::before{content:"";display:inline-block;width:14px;height:14px;margin-right:8px;vertical-align:-2px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:auth-spin .8s linear infinite}
 @keyframes auth-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.auth-state .auth-retry[aria-busy=true]::before{animation:none}}
+/* O52: the sign-in code page and the two-step section, in the staff password page's card and tips layout. */
+.auth-card input.auth-code{font-size:22px;letter-spacing:.25em;font-variant-numeric:tabular-nums}
+.auth-lost{margin-top:16px;font-size:14px;line-height:1.7;color:var(--muted,#5a657a)}
+.auth-lost summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:800;color:var(--color-primary,#5830a8)}
+.auth-lost ul{margin:4px 0 0;padding-left:20px;display:grid;gap:6px}
+.auth-lost summary:focus-visible,.two-step-card h1:focus-visible,.two-step-setup h2:focus-visible{outline:3px solid var(--color-primary,#663bc4);outline-offset:2px}
+.two-step-card h2{font-size:18px;line-height:1.5;margin:16px 0 4px}
+.two-step-notice{margin:0;font-weight:800;color:#1d7a46}:root[data-theme=dark] .two-step-notice{color:#7ddc9f}
+.two-step-status{display:flex;gap:10px;align-items:baseline;margin:14px 0 6px}.two-step-status dt{font-weight:800}.two-step-status dd{margin:0}
+.two-step-devices{list-style:none;margin:0 0 10px;padding:0;display:grid;gap:10px}
+.two-step-devices li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line,#e2e5ef);border-radius:12px;padding:8px 8px 8px 14px}
+.two-step-ask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex-basis:100%}.two-step-ask p{flex-basis:100%;margin:0;font-size:14px;line-height:1.6}
+.auth-card .two-step-remove{color:#9c263d;border-color:#9c263d;font-weight:800}
+.two-step-card>.auth-primary{width:100%}
+div.two-step-setup{display:grid;gap:8px;justify-items:start}div.two-step-setup .staff-password-actions{justify-self:stretch}
+.two-step-setup p{margin:0;line-height:1.7}
+.two-step-qr{display:block;width:200px;height:200px;margin:6px 0;padding:8px;background:#fff;border:1px solid var(--line,#e2e5ef);border-radius:12px}
+.two-step-key{display:block;font-size:16px;letter-spacing:.05em;overflow-wrap:anywhere;padding:10px 12px;background:var(--color-primary-soft,#f3effb);border-radius:10px}
+.two-step-copied{font-size:14px;color:var(--muted,#5a657a)}

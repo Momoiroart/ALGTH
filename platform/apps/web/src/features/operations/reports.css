@@ -77,6 +77,11 @@
 .ops-badge[data-status='cancelled-history'] { background: var(--color-background); color: var(--color-muted); border: 1px solid var(--color-border); }
 .ops-toolbar > .report-no-pay { flex-basis: 100%; margin: 0; }
 .ops-toolbar > .report-end-wait { flex-basis: 100%; margin: 0; }
+/* Step 1: "All present" on its own row of the attendance grid; nobody present is a warning (amber, text first). */
+.report-present-tools { grid-column: 1 / -1; display: flex; padding-top: 4px; }
+.report-present-tools button { min-height: 44px; }
+.report-nobody { --report-warn: #7a4f00; border-inline-start-color: var(--report-warn); background: #fbefd5; margin: 8px 0; }
+:root[data-theme='dark'] .report-nobody { --report-warn: #f0cd86; background: #43361a; }
 .report-dialog { --report-error: #b3261e; }
 :root[data-theme='dark'] .report-dialog { --report-error: #ffb4ab; }
 .report-custom-form [aria-invalid='true'] { border: 2px solid var(--report-error); }

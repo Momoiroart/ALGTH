@@ -10,7 +10,7 @@ import { adminTodayEn, adminTodayTh } from '../../../i18n/admin-today';
 import './today-agenda.css';
 
 /** Presents the already-loaded, role-scoped day; no additional reads. */
-export function TodayAgenda({ sessions, data, locale }: { sessions: Row[]; data: OpsData; locale: 'en' | 'th' }) {
+export function TodayAgenda({ sessions, data, locale, base = '/admin' }: { sessions: Row[]; data: OpsData; locale: 'en' | 'th'; base?: '/admin' | '/teach' }) {
   const copy = locale === 'en' ? workflowEn : workflowTh;
   const board = locale === 'en' ? adminBoardEn : adminBoardTh;
   const times = locale === 'en' ? adminTodayEn : adminTodayTh;
@@ -26,7 +26,7 @@ export function TodayAgenda({ sessions, data, locale }: { sessions: Row[]; data:
         <span>{teacher?.display_name || board.unassignedTeacher}</span>
         <span>{room?.name ? <RoomColour room={room} /> : board.unassignedRoom}</span></div>
       <span>{session.status === 'cancelled' ? copy.cancelled : copy.scheduled}</span>
-      <Link to={`/admin/calendar?class=${encodeURIComponent(session.class_id)}`}>{copy.openCalendar}</Link>
+      <Link to={`${base}/calendar?class=${encodeURIComponent(session.class_id)}`}>{copy.openCalendar}</Link>
     </li>;
   })}</ol>;
 }

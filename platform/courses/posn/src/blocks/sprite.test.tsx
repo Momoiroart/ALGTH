@@ -1,0 +1,124 @@
+import { describe, expect, it } from 'vitest';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { blockCode, blockText } from './run.ts';
+import { runSprite, traceSprite } from './sprite.ts';
+import { SpriteStage, stageText, tickSize } from './SpriteStage.tsx';
+import { spriteEnd, spriteGoal } from './program.ts';
+import { chain, get, num, program, set, spriteSamples, text } from './samples.ts';
+
+const block = (type: string, inputs: Record<string, unknown> = {}) => ({ type, inputs });
+const one = (type: string, value: number, name: string) => block(type, { [name]: num(value) });
+
+describe('runSprite: Scratch stage rules', () => {
+  it('starts at (0, 0) pointing right; direction 0 is up', () => {
+    expect(runSprite(program([], one('sprite_move', 10, 'STEPS'))).sprite).toMatchObject({ x: 10, y: 0, direction: 90 });
+    expect(runSprite(program([], one('sprite_point', 0, 'DIRECTION'), one('sprite_move', 10, 'STEPS'))).sprite).toMatchObject({ x: 0, y: 10 });
+  });
+  it('keeps directions in -179..180 like Scratch', () => {
+    expect(runSprite(program([], one('sprite_turn_left', 270, 'DEGREES'))).sprite.direction).toBe(180);
+    expect(runSprite(program([], one('sprite_turn_right', 91, 'DEGREES'))).sprite.direction).toBe(-179);
+    expect(runSprite(program([], one('sprite_point', 360, 'DIRECTION'))).sprite.direction).toBe(0);
+  });
+  it('gives whole numbers where Scratch shows them, and keeps real fractions', () => {
+    const run = runSprite(program([], one('sprite_point', 30, 'DIRECTION'), one('sprite_move', 20, 'STEPS')));
+    expect(run.sprite.x).toBe(10);
+    expect(run.sprite.y).toBeCloseTo(17.3205, 4);
+  });
+  it('records each pen stroke from pen down to pen up', () => {
+    const run = runSprite(program([], one('sprite_move', 10, 'STEPS'), block('sprite_pen_down'), one('sprite_change_y', 5, 'DY'), block('sprite_pen_up'),
+      one('sprite_change_x', 5, 'DX'), block('sprite_pen_down'), one('sprite_change_x', 5, 'DX')));
+    expect(run.strokes).toEqual([[[10, 0], [10, 5]], [[15, 5], [20, 5]]]);
+  });
+  it('reads a text argument that is not a number as 0, and says any value', () => {
+    const run = runSprite(program(['word'], set('word', text('abc')), block('sprite_move', { STEPS: get('word') }), block('sprite_say', { MESSAGE: { block: { type: 'sprite_direction' } } })));
+    expect(run.sprite).toMatchObject({ x: 0, saying: '90' });
+    expect(run.said).toEqual(['90']);
+  });
+  it('still stops a loop that never ends', () => {
+    const forever = { type: 'controls_whileUntil', fields: { MODE: 'WHILE' }, inputs: { BOOL: { block: { type: 'logic_boolean', fields: { BOOL: 'TRUE' } } }, DO: { block: chain(one('sprite_move', 1, 'STEPS')) } } };
+    expect(runSprite(program([], forever)).error).toMatch(/more than 10000 times/);
+  });
+});
+
+it.each(spriteSamples)('sample $id ends where the preview says', ({ program: sample, end }) => {
+  const run = runSprite(sample);
+  expect(run.error).toBeUndefined();
+  expect(run.sprite).toEqual(end);
+});
+
+it('the square sample draws one closed stroke', () => {
+  expect(runSprite(spriteSamples[0]!.program).strokes).toEqual([[[0, 0], [100, 0], [100, -100], [0, -100], [0, 0]]]);
+});
+
+it('sprite blocks read as English lines and show the JavaScript they run', () => {
+  const square = spriteSamples[0]!.program;
+  expect(blockText(square)).toEqual(['pen down', 'repeat 4 times do', '  move 100 steps', '  turn right 90 degrees', 'say "done"']);
+  expect(blockCode(square)).toContain('window.sprite.move(100);');
+  expect(blockText(spriteSamples[1]!.program)).toContain('say x position');
+});
+
+it('the stage picture is hidden from screen readers, which get the same facts as a caption', () => {
+  const run = runSprite(spriteSamples[0]!.program);
+  const html = renderToStaticMarkup(<SpriteStage run={run} label="Square"/>);
+  expect(html).toContain('<svg viewBox="-240 -180 480 360" aria-hidden="true" lang="en">');
+  expect(html).toContain('points="0,0 100,0 100,100 0,100 0,0"');
+  expect(stageText(run)).toBe('sprite at x 0, y 0, pointing in direction 90, saying "done", 1 pen stroke');
+  expect(html).toContain('Square: sprite at x 0');
+});
+
+it('traceSprite shows x position, y position and direction before each block, and what the sprite has said', () => {
+  const steps = traceSprite(program([], one('sprite_change_x', 10, 'DX'), one('sprite_turn_right', 90, 'DEGREES'), block('sprite_say', { MESSAGE: { block: { type: 'sprite_direction' } } })));
+  expect(steps.map(step => step.line)).toEqual([1, 2, 3, 0]);
+  expect(steps[1]!.vars).toEqual({ 'x position': '10', 'y position': '0', direction: '90' });
+  expect(steps.at(-1)).toEqual({ line: 0, vars: { 'x position': '10', 'y position': '0', direction: '180' }, out: '180\n' });
+});
+
+it('a box named like a sprite value keeps its own value in the replay (Relief M5 fix minor 2)', () => {
+  const steps = traceSprite(program(['direction', 'x position'], set('direction', num(5)), set('x position', num(7)), one('sprite_turn_right', 90, 'DEGREES')));
+  expect(steps.at(-1)!.vars).toEqual({ direction: '5', 'x position': '7', 'y position': '0' });
+});
+
+it('the goal is the expected end line read back, drawn faintly and told in the caption; cheer marks the figure', () => {
+  expect(spriteGoal(['hi', spriteEnd({ x: -60, y: 20.5, direction: 180 })])).toEqual({ x: -60, y: 20.5, direction: 180 });
+  expect(spriteGoal(['hi'])).toBeUndefined();
+  expect(spriteGoal(undefined)).toBeUndefined();
+  const html = renderToStaticMarkup(<SpriteStage run={runSprite(spriteSamples[0]!.program)} label="Square" goal={{ x: -60, y: 20, direction: 180 }} cheer/>);
+  expect(html).toContain('class="sprite-stage-goal" transform="translate(-60 -20)"');
+  expect(html).toContain('; goal x -60, y 20, direction 180');
+  expect(html).toContain('data-cheer="true"');
+  expect(html).not.toContain('sprite-stage-beacon');
+});
+
+it('M5: a lesson\'s world draws its scenery; the lantern lights on a pass and the firefly count is told in words', () => {
+  const run = runSprite(spriteSamples[0]!.program);
+  const lantern = (cheer: boolean) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" goal={{ x: -60, y: 20, direction: 90 }} cheer={cheer} world="lantern"/>);
+  expect(lantern(false)).toContain('data-world="lantern"');
+  expect(lantern(false)).toContain('sprite-stage-beacon');
+  expect(lantern(false)).toContain('<g class="sprite-stage-lantern">');
+  expect(lantern(false)).not.toContain('sprite-stage-flag');
+  expect(lantern(true)).toContain('<g class="sprite-stage-lantern" data-lit="true">');
+  expect(renderToStaticMarkup(<SpriteStage run={run} label="Stage" goal={{ x: -60, y: 20, direction: 90 }} done world="lantern"/>)).toContain('data-lit="true"');
+  const flies = (step: string, locale: 'en' | 'th' = 'en') => renderToStaticMarkup(<SpriteStage run={{ ...run, walks: [[[-40, -20], [60, -20]]] }} label="Stage" world="fireflies" step={step} locale={locale}/>);
+  expect(flies('challenge').match(/class="sprite-stage-fly" data-lit="true"/g)).toHaveLength(5);
+  expect(flies('challenge')).toContain('4 / 6');
+  expect(flies('challenge')).toContain('aria-live="polite">fireflies lit: 4 of 6');
+  expect(flies('challenge', 'th')).toContain('หิ่งห้อยสว่างแล้ว 4 จาก 6 ตัว');
+  expect(flies('fix')).not.toContain('sprite-stage-fly');
+  expect(flies('fix')).not.toContain('fireflies lit');
+});
+
+it('M5: the path world draws where the sprite walked, and the caption speaks the page\'s language', () => {
+  const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[0, 0], [50, 0]], [[10, 10]]] as [number, number][][] };
+  const html = renderToStaticMarkup(<SpriteStage run={run} label="เวที" world="path" locale="th" goal={{ x: 50, y: 0, direction: 90 }}/>);
+  expect(html.match(/class="sprite-stage-walk"/g)).toHaveLength(1);
+  expect(html).toContain('<figcaption class="trace-sr" lang="th">เวที: ตัวละครอยู่ที่ x 0, y 0 หันไปทาง direction 90 พูดว่า &quot;done&quot; ลากเส้นปากกาแล้ว 1 เส้น; จุดหมายคือ x 50, y 0, direction 90</figcaption>');
+  expect(html).toContain('<svg viewBox="-240 -180 480 360" aria-hidden="true" lang="en">');
+});
+
+it('M5: the grid numbers keep about 13 px on screen at any stage width, and hide on a stage too small for them (Relief minor 1)', () => {
+  // Stage widths Relief measured: phone 110 px, 1280 desktop 185 px, 1366 desktop 277 px, tablet 461 px.
+  expect([110, 185, 277, 461].map(width => tickSize(width))).toEqual([0, 32, 23, 14]);
+  expect([185, 277, 461].map(width => Math.round(tickSize(width) * width / 480))).toEqual([12, 13, 13]);
+  const html = renderToStaticMarkup(<SpriteStage run={runSprite(spriteSamples[0]!.program)} label="Stage" world="path"/>);
+  expect(html).toContain('<text class="sprite-stage-tick" style="font-size:26px" x="100" y="28" text-anchor="middle">100</text>');
+});

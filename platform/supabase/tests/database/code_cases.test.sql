@@ -11,8 +11,9 @@ select no_plan();
 -- after an all-right Check, and spoils a clean retry. check_lesson_step refuses a step id with ':'.
 -- Written by the builder, not run by the builder (Relief runs pgTAP). Synthetic seed learner 5 and a synthetic Python
 -- lesson made inside this transaction; the rollback undoes all.
--- No C or Luau lesson key has an input (taken before the fixture; the seed's Python lessons are in course 004).
-create temp table code_inputs_before on commit drop as select count(*) as n from public.lesson_step_keys k join public.lessons l on l.id=k.lesson_id where k.input is not null and l.course_id not in ('d1000000-0000-4000-8000-000000000004','d1000000-0000-4000-8000-000000000005'); -- the Python courses: POSN Python, HKICO Python
+-- No C or Luau lesson key has an input (taken before the fixture; the seed's Python lessons are in courses 004 and 005,
+-- and the HKICO Blockly and Scratch lessons, which use code cases too, in 006 and 007).
+create temp table code_inputs_before on commit drop as select count(*) as n from public.lesson_step_keys k join public.lessons l on l.id=k.lesson_id where k.input is not null and l.course_id not in ('d1000000-0000-4000-8000-000000000004','d1000000-0000-4000-8000-000000000005','d1000000-0000-4000-8000-000000000006','d1000000-0000-4000-8000-000000000007'); -- the code-case courses: POSN Python, HKICO Python, HKICO Blockly, HKICO Scratch
 grant select on code_inputs_before to authenticated;
 -- The lesson: 'challenge' a choice gate (right: b, 5 points). Code step fix: case-1 visible 2/3 prints 5, case-2 hidden
 -- 10/25 prints 35, case-3 hidden 7/8 prints 15; fix:how worth 8 (half: 4). Code step write: case-1 visible 4/3 prints

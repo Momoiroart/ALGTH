@@ -26,7 +26,8 @@ const log = { id: 'report', session_id: 'meeting', author_id: 'other-teacher', s
 let root: Root | null = null;
 let client: QueryClient | null = null;
 afterEach(async () => { await act(async () => root?.unmount()); root = null; client?.clear(); client = null; resetDom(); vi.restoreAllMocks(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
-afterAll(removeDom);
+// The query library flushes its batched updates on a zero timer; let the last one run while the page still exists.
+afterAll(async () => { await settle(); removeDom(); });
 
 async function mount(kind: 'teacher' | 'admin', patch: Row = {}, language: 'en' | 'th' = 'en') {
   auth.locale = language;

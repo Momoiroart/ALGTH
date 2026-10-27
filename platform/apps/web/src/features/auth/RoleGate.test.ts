@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter, Navigate } from 'react-router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as auth from './AuthProvider';
-import { RoleGate, StaffPasswordRedirect, staffPasswordRedirect } from './RoleGate';
+import { AdminCodeRedirect, RoleGate, StaffPasswordRedirect, adminCodeRedirect, staffPasswordRedirect } from './RoleGate';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -83,5 +83,38 @@ describe('the staff password step', () => {
   it('checks a paused account before the password step', () => {
     const element = gate({ profile: { ...profile(true), status: 'frozen' }, roles: ['teacher'] }, { roles: ['teacher'] });
     expect(redirect(element)).toBeNull();
+  });
+});
+
+// O52: the authenticator code is optional. Only an admin who added a device (codeNeeded, from adminCodeNeeded) is sent
+// to the code page, from every page including the password step; everyone else passes as before.
+describe('the optional admin code step', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  const profile: auth.Profile = { id: 'synthetic-user', org_id: 'synthetic-org', display_name: 'Test Admin 1', locale: 'en', status: 'active', must_change_password: false };
+  const gate = (state: { roles: auth.Role[]; codeNeeded?: boolean; profile?: auth.Profile }, props: { roles?: auth.Role[]; allowCode?: boolean; allowPasswordChange?: boolean }) => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ status: 'ready', session: { user: { id: 'synthetic-user' } }, locale: 'en', student: null, profile, ...state } as unknown as ReturnType<typeof auth.useAuth>);
+    vi.spyOn(auth, 'useAuthCopy').mockReturnValue(authEn as unknown as ReturnType<typeof auth.useAuthCopy>);
+    return RoleGate({ ...props, children: 'inside the app' }) as { type: unknown } | string;
+  };
+  const toCode = (element: ReturnType<typeof gate>) => typeof element === 'object' && element !== null && element.type === AdminCodeRedirect;
+  it('sends an admin with a device to the code page from every other page', () => {
+    expect(toCode(gate({ roles: ['admin'], codeNeeded: true }, { roles: ['admin'] }))).toBe(true);
+    expect(toCode(gate({ roles: ['admin', 'teacher'], codeNeeded: true }, { roles: ['teacher'] }))).toBe(true);
+    expect(toCode(gate({ roles: ['admin'], codeNeeded: true, profile: { ...profile, must_change_password: true } }, { roles: ['admin'], allowPasswordChange: true }))).toBe(true);
+    expect(gate({ roles: ['admin'], codeNeeded: true }, { roles: ['admin'], allowCode: true })).toBe('inside the app');
+  });
+  it('lets an admin with no device, or after the code, in as before', () => {
+    expect(gate({ roles: ['admin'], codeNeeded: false }, { roles: ['admin'] })).toBe('inside the app');
+    expect(gate({ roles: ['admin'] }, { roles: ['admin'] })).toBe('inside the app');
+  });
+  it('leaves teachers and parents unchanged', () => {
+    expect(gate({ roles: ['teacher'] }, { roles: ['teacher'] })).toBe('inside the app');
+    expect(gate({ roles: ['parent'] }, { roles: ['parent'] })).toBe('inside the app');
+  });
+  it('checks a paused account before the code', () => {
+    expect(toCode(gate({ roles: ['admin'], codeNeeded: true, profile: { ...profile, status: 'frozen' } }, { roles: ['admin'] }))).toBe(false);
+  });
+  it('remembers the page that was opened, and replaces it', () => {
+    expect(adminCodeRedirect({ pathname: '/admin/queue', search: '?x=1', hash: '#top' })).toEqual({ to: '/sign-in/code', replace: true, state: { from: '/admin/queue?x=1#top' } });
   });
 });

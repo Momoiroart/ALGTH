@@ -1,0 +1,108 @@
+{
+ "blockly": "13.3.0",
+ "predict": {
+  "hash": "89602c46769e1db5283ff16ec001be0544b76fd6543dba89bf28e56e091af5dd",
+  "out": "80\n",
+  "error": null
+ },
+ "place": {
+  "hash": "009b7b5c3e8914c4558b7118c18a8fdfe1922b7780cae40a14f95fb6b30efc08",
+  "out": "-60\n-30\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {
+     "x position": "0",
+     "y position": "0",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "x position": "-100",
+     "y position": "50",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "x position": "-100",
+     "y position": "-30",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "x position": "-60",
+     "y position": "-30",
+     "direction": "90"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "x position": "-60",
+     "y position": "-30",
+     "direction": "90"
+    },
+    "out": "-60\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "x position": "-60",
+     "y position": "-30",
+     "direction": "90"
+    },
+    "out": "-60\n-30\n"
+   }
+  ]
+ },
+ "both": {
+  "hash": "17e542dd357bfde8247100eb544455e81e6d616ee240f039d7de885ec536b92c",
+  "out": "15\n10\n",
+  "error": null
+ },
+ "down": {
+  "hash": "2c896698e46f028642e2fa9d09251aa449d77fccfb01a8cce804df41dd04a662",
+  "out": "30\n-20\n0\n",
+  "error": null
+ },
+ "change": {
+  "hash": "2a62d3ef1139250b5b1aee2a120c209c47b1bfce3bfa7058917d1873417c182e",
+  "out": "40\n",
+  "error": null
+ },
+ "change-changed": {
+  "hash": "ea6cab3aeb8ed8d578397dd208d181caacff2bb2a6a00625a99f89e43bf1a404",
+  "out": "20\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "ddf87a2971eaa23cbaad1d123c3f15770c57d56e7c69079496f4b5f109b099cc",
+  "out": "-25\n-40\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "50\nx: 50, y: 0, direction: 90\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "30\n40\nx: 30, y: 40, direction: 90\n",
+    "error": null
+   }
+  }
+ }
+}

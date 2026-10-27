@@ -16,14 +16,8 @@ import { rowViews, valueAt, type StageFamily } from '../stage/run.ts';
 export { valueAt };
 import { softMark } from '../stage/jump.ts';
 import { sentMark } from '../stage/run.ts';
-import { GameStage } from './GameStage.tsx';
 import { liteMoves, still } from './scenes/beat.ts';
-import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
-
-/** Which pane a narrow box shows (both show side by side when it is wide); a per-device convenience, never required. */
-const PANE_KEY = 'posn-stage-pane';
-const savedPane = (): 'clear' | 'game' => { try { return window.localStorage.getItem(PANE_KEY) === 'game' ? 'game' : 'clear'; } catch { return 'clear'; } };
 
 /** The cell the stage explains: a row (an index into the rows, examples first) and a column. */
 export interface StageFocus { row: number; col: number }
@@ -54,13 +48,6 @@ export function sourceName(t: PlayerCopy, cell: StageCell, round: string): strin
   return fill(t.stageSourceLine, { unit: unitName(t, cell.unit), round });
 }
 
-/** A variable's value at the end of each row up to `r`: its last column in the row. */
-function history(recipe: StageRecipe, rows: readonly (readonly string[])[], name: string, r: number): string[] {
-  let last = -1;
-  recipe.cells.forEach((cell, c) => { if (cell.target === name) last = c; });
-  return last < 0 ? [] : rows.slice(0, r + 1).map(row => norm(row[last]));
-}
-
 /**
  * A mark's place, always there and as wide as the longer word (Relief 12:39 P2 4): a settling mark never moves the line.
  * Both words sit in one grid cell; only the current one is visible.
@@ -74,26 +61,19 @@ export function MarkSlot({ t, mark }: { t: PlayerCopy; mark: CellView['mark'] })
   );
 }
 
-export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick, withGame = true, jump = null }: {
+// Card 6 M3: the game is only ever the arena's (one game on the page); this box is the clear view alone.
+export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; focus: StageFocus; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   /** False for the cell the child is still typing in (no mark until it settles). */
   settled?: (column: number) => boolean;
   onPick: (row: number, col: number) => void;
-  /** The game view in this box, behind Clear / Game tabs (a phone, a tablet); a wide page shows it in its side panel. */
-  withGame?: boolean;
-  /** The far round's check (JumpMath), for the game's leap to the flag. */
-  jump?: JumpState | null;
 }) {
-  const [pane, setPane] = useState<'clear' | 'game'>('clear');
-  useEffect(() => { setPane(savedPane()); }, []);
-  const choose = (next: 'clear' | 'game') => { setPane(next); try { window.localStorage.setItem(PANE_KEY, next); } catch { /* the choice is only remembered when the browser allows it */ } };
-  const r = Math.min(focus.row, rows.length - 1); const col = Math.min(focus.col, recipe.cells.length - 1);
+  const r =Math.min(focus.row, rows.length - 1); const col = Math.min(focus.col, recipe.cells.length - 1);
   const views = useMemo(() => rowViews(recipe, family, rows, r, chars, charTargets, settled), [recipe, family, rows, r, chars, charTargets, settled]);
   const roundOf = (row: number) => fill(t.round, { n: row + 1 });
   const roundName = roundOf(r);
   const given = r < example;
-  const names = [...new Set(recipe.cells.map(cell => cell.target).filter(Boolean))];
   const current = recipe.cells[col]; const view: CellView | undefined = views[col];
   const mine = norm(rows[r]?.[col]);
   const fromText = (from: CellSource) => fill(t.stageFrom, { where: sourceName(t, recipe.cells[from.column], roundOf(r + from.row)) });
@@ -143,15 +123,7 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
     <section ref={boxRef} className="trace-stage" aria-labelledby={`${id}-stage`} data-given={given || undefined}>
       <h3 id={`${id}-stage`}><Cpu size={20} aria-hidden="true"/>{t.stageTitle}<small>{roundName}</small></h3>
       <p className="trace-help"><Prose text={t.stageHelp}/></p>
-      {/* On a wide page the game is beside the table in the side panel (the Owner 12:40: one scroll); narrower, tabs here. */}
-      {withGame && (
-        <div className="trace-stage-tabs" role="group" aria-label={t.stageViews}>
-          {(['clear', 'game'] as const).map(each => (
-            <button key={each} type="button" aria-pressed={pane === each} onClick={() => choose(each)}>{each === 'clear' ? t.stageClear : t.stageGame}</button>
-          ))}
-        </div>
-      )}
-      <div className="trace-stage-panes" data-pane={withGame ? pane : 'clear'}>
+      <div className="trace-stage-panes" data-pane="clear">
       <div className="trace-stage-clear">
       <ol className="trace-stage-lines">
         {recipe.cells.map(cell => {
@@ -195,27 +167,6 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
           : current.recipe.quiet || current.kind === 'start' ? <Prose text={fill(t.stageLookWhyStep, { var: current.target })}/>
           : fill(t.stageLookWhy, { where: unitName(t, current.unit) })}
       </p>
-      {/* Beside the game (a wide page) the slimes show the values: no second set of boxes (the Owner 12:40: one scroll). */}
-      {withGame && <div className="trace-stage-vars" role="group" aria-label={t.stageVars}>
-        {names.map(name => {
-          const at = valueAt(recipe, rows, name, r, col); const series = history(recipe, rows, name, r).slice(-10);
-          const plain = series.every(value => value === '' || /^-?\d+$/.test(value));
-          const numbers = series.filter(value => value !== '').map(Number);
-          const low = Math.min(...numbers), high = Math.max(...numbers);
-          const target = current.target === name;
-          return (
-            <div key={name} className="trace-stage-var" data-target={target || undefined} data-carried={at.carried || undefined}>
-              <code translate="no" lang="en" dir="ltr">{name}</code>
-              <code className="trace-stage-now" translate="no" lang="en" dir="ltr">{at.value || '?'}</code>
-              {/* The child's rows, lowest to highest (a value below 0 is lower, not taller). The row is always there, empty
-                  until two numbers show, so the first value never moves the table (Relief 14:19 P2 8). */}
-              <span className="trace-stage-bars" aria-hidden="true">
-                {plain && numbers.length > 1 && series.map((value, k) => <i key={k} data-blank={value === '' || undefined} style={{ blockSize: `${value === '' ? 2 : 4 + Math.round(24 * (Number(value) - low) / Math.max(1, high - low))}px` }}/>)}
-              </span>
-            </div>
-          );
-        })}
-      </div>}
       {loop && (
         <p className="trace-stage-check">
           {/* A leading space keeps "Line 12" a word of its own when the page is read as plain text. */}
@@ -227,8 +178,6 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
         </p>
       )}
       </div>
-      {withGame && <GameStage id={id} locale={locale} t={t} example={example} recipe={recipe} family={family} rows={rows} row={r} col={col}
-        chars={chars} charTargets={charTargets} settled={settled} jump={jump} onPick={onPick}/>}
       </div>
       <p className="trace-sr trace-stage-say" aria-live="polite">{say}</p>
     </section>

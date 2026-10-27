@@ -1,0 +1,512 @@
+{
+ "predict": {
+  "code": "turn right 90 degrees\nsay direction\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_turn_right",
+      "inputs": {
+       "DEGREES": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_say",
+        "inputs": {
+         "MESSAGE": {
+          "block": {
+           "type": "sprite_direction"
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "walk": {
+  "code": "point in direction 0\nmove 50 steps\nturn right 90 degrees\nmove 30 steps\nsay x position\nsay y position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_point",
+      "inputs": {
+       "DIRECTION": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 0
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_move",
+        "inputs": {
+         "STEPS": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 50
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_turn_right",
+          "inputs": {
+           "DEGREES": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 90
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_move",
+            "inputs": {
+             "STEPS": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 30
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "sprite_say",
+              "inputs": {
+               "MESSAGE": {
+                "block": {
+                 "type": "sprite_x"
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "sprite_say",
+                "inputs": {
+                 "MESSAGE": {
+                  "block": {
+                   "type": "sprite_y"
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  },
+  "trace": true
+ },
+ "wrap": {
+  "code": "point in direction 150\nturn right 60 degrees\nsay direction\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_point",
+      "inputs": {
+       "DIRECTION": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 150
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_turn_right",
+        "inputs": {
+         "DEGREES": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 60
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_direction"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "corner": {
+  "code": "move 40 steps\nturn left 90 degrees\nmove 40 steps\nturn left 90 degrees\nsay x position\nsay y position\nsay direction\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_move",
+      "inputs": {
+       "STEPS": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 40
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_turn_left",
+        "inputs": {
+         "DEGREES": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 90
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_move",
+          "inputs": {
+           "STEPS": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 40
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_turn_left",
+            "inputs": {
+             "DEGREES": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 90
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "sprite_say",
+              "inputs": {
+               "MESSAGE": {
+                "block": {
+                 "type": "sprite_x"
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "sprite_say",
+                "inputs": {
+                 "MESSAGE": {
+                  "block": {
+                   "type": "sprite_y"
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "sprite_say",
+                  "inputs": {
+                   "MESSAGE": {
+                    "block": {
+                     "type": "sprite_direction"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "change": {
+  "code": "point in direction 90\nmove 100 steps\nsay x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_point",
+      "inputs": {
+       "DIRECTION": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_move",
+        "inputs": {
+         "STEPS": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 100
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_x"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "change-changed": {
+  "code": "point in direction -90\nmove 100 steps\nsay x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_point",
+      "inputs": {
+       "DIRECTION": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": -90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_move",
+        "inputs": {
+         "STEPS": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 100
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_say",
+          "inputs": {
+           "MESSAGE": {
+            "block": {
+             "type": "sprite_x"
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ },
+ "challenge": {
+  "code": "turn left 90 degrees\nmove 30 steps\nturn left 90 degrees\nmove 70 steps\nturn left 90 degrees\nsay direction\nsay x position\n",
+  "blocks": {
+   "blocks": {
+    "languageVersion": 0,
+    "blocks": [
+     {
+      "type": "sprite_turn_left",
+      "inputs": {
+       "DEGREES": {
+        "block": {
+         "type": "math_number",
+         "fields": {
+          "NUM": 90
+         }
+        }
+       }
+      },
+      "next": {
+       "block": {
+        "type": "sprite_move",
+        "inputs": {
+         "STEPS": {
+          "block": {
+           "type": "math_number",
+           "fields": {
+            "NUM": 30
+           }
+          }
+         }
+        },
+        "next": {
+         "block": {
+          "type": "sprite_turn_left",
+          "inputs": {
+           "DEGREES": {
+            "block": {
+             "type": "math_number",
+             "fields": {
+              "NUM": 90
+             }
+            }
+           }
+          },
+          "next": {
+           "block": {
+            "type": "sprite_move",
+            "inputs": {
+             "STEPS": {
+              "block": {
+               "type": "math_number",
+               "fields": {
+                "NUM": 70
+               }
+              }
+             }
+            },
+            "next": {
+             "block": {
+              "type": "sprite_turn_left",
+              "inputs": {
+               "DEGREES": {
+                "block": {
+                 "type": "math_number",
+                 "fields": {
+                  "NUM": 90
+                 }
+                }
+               }
+              },
+              "next": {
+               "block": {
+                "type": "sprite_say",
+                "inputs": {
+                 "MESSAGE": {
+                  "block": {
+                   "type": "sprite_direction"
+                  }
+                 }
+                },
+                "next": {
+                 "block": {
+                  "type": "sprite_say",
+                  "inputs": {
+                   "MESSAGE": {
+                    "block": {
+                     "type": "sprite_x"
+                    }
+                   }
+                  }
+                 }
+                }
+               }
+              }
+             }
+            }
+           }
+          }
+         }
+        }
+       }
+      },
+      "x": 0,
+      "y": 0
+     }
+    ]
+   },
+   "variables": []
+  }
+ }
+}

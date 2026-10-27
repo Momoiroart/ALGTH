@@ -88,8 +88,8 @@
 .py-hint{padding:8px 12px;border:1px solid var(--color-border);background:color-mix(in srgb,var(--color-primary,#7652c8) 6%,#fbf8f2);border-radius:8px}
 .py-hint p{margin:0 0 6px}
 .py-hint-math{margin:0;padding-left:20px}
-.py-recap,.py-trap{display:grid;gap:6px}
-.py-recap h3,.py-trap h3{margin:0;font-size:1rem}
+.py-trap{display:grid;gap:6px}
+.py-trap h3{margin:0;font-size:18px}
 @media (prefers-reduced-motion:reduce){.py-player *{transition:none!important;animation:none!important}}
 .py-scene-flat{display:grid;place-items:center;min-height:inherit;padding:16px}
 .py-scene-flat .trace-wun{transform:scale(2.2);transform-origin:center}
@@ -249,6 +249,55 @@
   .py-player[data-kind=code] .py-scene{height:56px}
   .py-player[data-kind=code] .py-scene-flat .trace-wun{transform:scale(1.25)}
 }
+/* HKICO M5 (the Owner 25 Oct: "a page for all of it to fit in no scroll"): a Blockly or Scratch code step is one screen at
+   every width. PyStepsPlayer places the lesson header 8 px from the top; the player is the window's height, and the block
+   workspace takes the room left over. Scratch's stage is the game panel (no Wun strip); Blockly keeps flat Wun at 56 px.
+   From 1024: the workspace column, and the stage, boxes and tabs column. Under 1024 (data-pane): one view at a time. */
+.py-player[data-kind=code][data-blocks=scratch] .py-scene{display:none}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot{margin-top:0}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game{border-top:1px solid var(--color-border);border-radius:var(--radius-control)}
+.py-player[data-kind=code][data-blocks] .pc-game .sprite-stage{max-width:none}
+.py-player[data-kind=code][data-blocks] .pc-game .sprite-stage svg{width:auto;max-width:100%;margin-inline:auto}
+@media (min-width:1024px){
+  .py-player[data-kind=code][data-blocks]{height:max(28rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:12px}
+  .py-player[data-kind=code][data-blocks] .py-story{display:none}
+  .py-player[data-kind=code][data-blocks] .py-scene,.py-player[data-kind=code][data-blocks] .py-scene[data-want3d]{height:56px;min-height:0}
+  .py-player[data-kind=code][data-blocks] .py-scene-flat .trace-wun{transform:scale(1.25)}
+  .py-player[data-kind=code][data-blocks] .pc-game .sprite-stage svg{max-height:clamp(150px,30dvh,340px)}
+  .py-player[data-kind=code][data-blocks] .py-top{position:static;align-self:stretch;max-height:none;min-height:0}
+  .py-player[data-kind=code][data-blocks] .py-task{grid-row:3/span 3;align-self:stretch;display:flex;flex-direction:column;gap:12px;min-height:0}
+  .py-player[data-kind=code][data-blocks] .pc-task-body{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+  .py-player[data-kind=code][data-blocks] .pc-task-body>*{flex:none}
+  .py-player[data-kind=code][data-blocks] .pc-editor{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr)}
+  .py-player[data-kind=code][data-blocks] .pc-editor .block-editor{grid-row:2;grid-column:1/-1;align-self:stretch;min-height:0}
+  .py-player[data-kind=code][data-blocks] .pc-editor .block-editor-space{height:100%;min-height:200px}
+}
+/* data-pane is set under 1024 only (PyStepsPlayer). R2.1: --py-fit is the window under the player's top (PyStepsPlayer). */
+.py-player[data-kind=code][data-pane]{display:flex;flex-direction:column;gap:8px;height:max(28rem,var(--py-fit,calc(100dvh - 16px)))}
+.py-player[data-kind=code][data-pane]>*{flex:none}
+.py-player[data-kind=code][data-pane] .py-story,.py-player[data-kind=code][data-pane] .py-scene{display:none}
+.py-player[data-kind=code][data-pane]:not([data-pane=stage]) .pc-game-slot,.py-player[data-kind=code][data-pane]:not([data-pane=stage]) .py-bar .pc-replay,.py-player[data-kind=code][data-pane]:not([data-pane=stage]) .py-bar .py-runner-now{display:none}
+.py-player[data-kind=code][data-pane] .py-panes{flex-wrap:nowrap}
+.py-player[data-kind=code][data-pane] .py-panes button{flex:1 1 0;min-width:0}
+.py-player[data-kind=code][data-pane] .py-step{flex:1 1 0;min-height:0;display:flex;flex-direction:column;gap:12px;overflow-y:auto;overscroll-behavior:contain}
+.py-player[data-kind=code][data-pane]:not([data-pane=task]) .py-top{display:none}
+.py-player[data-kind=code][data-pane] .py-task{flex:1 0 auto;display:flex;flex-direction:column;gap:12px}
+.py-player[data-kind=code][data-pane] .pc-task-body{display:flex;flex-direction:column;flex:1 0 auto;gap:8px}
+.py-player[data-kind=code][data-pane] .pc-task-body>*{flex:none}
+/* The editor's drag and Ctrl+Enter help stays for screen readers; on a narrow screen the blocks need its room. */
+.py-player[data-kind=code][data-pane] .pc-editor-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Each view keeps its own parts (and the spoken status lines); the verdict tray (fixed at the side) stays over every view. */
+.py-player[data-kind=code][data-pane=task] .pc-task-body>:not(.pc-task):not(.pc-tabs):not(.py-sr):not(.py-tray){display:none}
+.py-player[data-kind=code][data-pane=code] .pc-task-body>:not(.pc-goal):not(.pc-editor):not(.pc-run-row):not(.py-sr):not(.py-tray){display:none}
+.py-player[data-kind=code][data-pane=stage] .pc-task-body>:not(.pc-ev-line):not(.py-sr):not(.py-tray){display:none}
+.py-player[data-kind=code][data-pane=code] .py-step{overflow:hidden}
+.py-player[data-kind=code][data-pane=code] .py-task,.py-player[data-kind=code][data-pane=code] .pc-task-body,.py-player[data-kind=code][data-pane=code] .pc-editor{flex:1 1 0;min-height:0}
+.py-player[data-kind=code][data-pane=code] .pc-editor{display:flex;flex-direction:column}
+.py-player[data-kind=code][data-pane=code] .pc-editor .block-editor{flex:1 1 0;min-height:0}
+.py-player[data-kind=code][data-pane=code] .pc-editor .block-editor-space{height:100%;min-height:200px}
+.py-player[data-kind=code][data-pane=stage] .pc-game .sprite-stage svg{max-height:26dvh}
+.py-player[data-kind=code][data-pane=stage] .pc-game-slot{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.py-player[data-kind=code][data-pane=stage] .py-step{min-height:8rem}
 
 /* HKICO round 2, concept A (Owner 20 Oct 17:18, accepted 21:46): one header row with the lesson map, ONE focus card for a
    choice or console step (prompt, program and answer together, not three boxes) and the scene beside it; the verdict sits
@@ -264,13 +313,27 @@
 .py-choice li[data-judged=wrong] .py-judged{background:#a8490c}
 .py-verdict[data-verdict=right]{border:1.5px solid #1f7a4d}
 .py-verdict[data-verdict=look]{border:1.5px solid #a8490c}
+/* HKICO R1: a shown answer (block lessons) is neutral: no green, no spark. */
+.py-verdict[data-verdict=shown]{background:#eef1f8;border:1.5px solid #3d4a6b}
 .py-verdict-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .py-verdict-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;flex:none}
 .py-verdict[data-verdict=right] .py-verdict-mark{background:#1f7a4d}
 .py-verdict[data-verdict=look] .py-verdict-mark{background:#a8490c}
+.py-verdict[data-verdict=shown] .py-verdict-mark{background:#3d4a6b}
 .py-verdict[data-verdict=look] .py-verdict-line strong{color:#a8490c}
 @media (prefers-reduced-motion:no-preference){.py-judged,.py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
 @keyframes py-mark-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+/* O14: Show me how marks the answer in the neutral shown colours (a word tag, not colour alone); the child picks it. */
+/* Relief O14 review: theme tokens (dark mode); a picked marked card keeps the picked fill, with the dash and a ring. */
+.py-choice li[data-marked]:not([data-judged]){border-style:dashed;color:var(--color-ink)}
+.py-choice li[data-marked]:not([data-judged]):not([data-picked]){border-color:var(--color-ink);background:color-mix(in srgb,var(--color-muted) 10%,var(--color-surface))}
+.py-choice li[data-marked][data-picked]:not([data-judged]){box-shadow:0 0 0 2px var(--color-primary)}
+.py-marked{position:absolute;top:-11px;inset-inline-end:10px;padding:1px 8px;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-size:.8125rem;font-weight:700;line-height:1.5;z-index:1}
+.py-marked-lines{margin:0 0 8px;padding:8px 12px;border:2px dashed var(--color-ink);border-radius:10px;background:color-mix(in srgb,var(--color-muted) 10%,var(--color-surface));color:var(--color-ink)}
+.py-marked-lines h4{margin:0 0 4px;font-size:.875rem;color:var(--color-muted)}
+/* The "pick the marked answer" live region stays mounted (announced when its text comes); empty, it takes no room. */
+.py-live:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.py-marked-lines pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 
 /* One focus card on a choice or console step from 1024: the card (about 65%) and the scene column (sticky) beside it. */
 @media (min-width:1024px){
@@ -299,6 +362,158 @@
 .py-bar :is(.py-actions,.pc-actions){flex:1 1 auto;margin:0}
 .py-bar .py-tray,.py-bar-task>:not(.pc-actions){order:9;flex:1 1 100%}
 .py-bar-step .py-actions>.trace-btn.primary{margin-inline-start:auto}
+/* HKICO R1: the question nav (block lessons): Previous, the count, why Next waits, Next at the end. R1.1 (Relief 03:44,
+   the rev 4 mock): one 58px row (80px on the phone, the reason under the buttons), a locked Next that is dashed and
+   full strength (its focus ring too), and on the phone an icon-only Previous that keeps its name. */
+.py-player[data-blocks] .py-bar{padding:0}
+/* R2.1 (Relief 04:06 N1, N4): one class more than the new look's bar row (newLook.css, padding 0); a row that holds only the
+   tray (at the side, or empty before a verdict) takes no room. */
+.py-player[data-blocks] .py-bar .py-bar-step>.py-actions{padding:6px 12px 0}
+.py-player[data-blocks] .py-bar .py-bar-step>.py-actions:not(:has(>:not(.py-tray))){padding:0}
+.py-bar-step>.py-actions:empty{display:none}
+.py-tasknav{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,auto) auto;grid-template-areas:"prev count why next";align-items:center;gap:12px;flex:1 1 100%;min-width:0;min-height:58px;padding:6px 12px;box-sizing:border-box}
+.py-tasknav-prev{grid-area:prev}
+.py-tasknav-count{grid-area:count;justify-self:center;color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
+.py-tasknav-why{grid-area:why;margin:0;max-width:26ch;min-width:0;color:var(--color-muted);text-align:end;line-height:1.3}
+.py-tasknav-next{grid-area:next}
+.py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:1px dashed var(--color-primary)}
+.py-player[data-blocks] .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line-height:1.5}
+/* R2.1 (Relief 04:06 N6): on a PC an English reason up to 60 characters fits one line, so the nav stays 58px. */
+@media (min-width:1024px){.py-tasknav-why{max-width:44ch}}
+@media (max-width:599px){
+  .py-tasknav{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prev count next" "why why why";row-gap:2px;min-height:80px;padding:4px 6px 6px}
+  .py-tasknav-prev{width:var(--target-size);padding:0}
+  .py-tasknav-prev>span{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-tasknav-next{padding-inline:12px}
+  .py-tasknav-why{max-width:none;text-align:center}
+}
+/* HKICO R2: a block lesson's code step keeps Run, Check and Try it freely under the blocks (.pc-run-row) and the replay
+   under the stage; its tray sits outside the bar, so it carries the bar tray's side panel itself. */
+.py-player[data-blocks] .pc-game-slot .pc-replay{padding-inline-start:0;border-inline-start:0}
+.py-player[data-blocks] .py-tray[data-side]:not([data-folded])>.py-verdict{grid-template-columns:auto minmax(0,1fr);padding:18px 18px 20px;border-width:2px 0 2px 2px;border-radius:20px 0 0 20px;box-shadow:-12px 12px 32px rgb(27 36 64 / .22);max-height:calc(100dvh - var(--tray-top) - 16px);overflow-y:auto}
+/* HKICO R3 (plan rev 7 mock) and R3.1 (Relief R3 gate): the stage is the art (Blockly's Wun scene, Scratch's sprite
+   stage), Wun's line (the Run's sentence, a strip in its own row of the game, so it never covers the art), the boxes, and
+   the replay row. The strip's and the replay's rows keep their height before the first Run, so a Run moves nothing but
+   the art. Under 1024 the Screen pane holds a stage of --stage-h; from 1024 the right column is the stage, then the tools
+   card (Task, the hints, Compare: one panel, scrolling inside) of a fixed height, and the art takes the rest, so the page
+   never scrolls. */
+.py-player[data-kind=code][data-blocks]{--stage-h:345px}
+.py-player[data-kind=code][data-blocks=scratch]{--stage-h:420px}
+@media (max-width:599px){
+  .py-player[data-kind=code][data-blocks]{--stage-h:308px}
+  .py-player[data-kind=code][data-blocks=scratch]{--stage-h:336px}
+}
+.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(44px,auto);align-items:center;gap:8px}
+/* R3.2 (Relief R3.1 P1-1): under 1024 the game shows in the Screen pane only; one class more than the grid above. */
+.py-player[data-kind=code][data-blocks][data-pane]:not([data-pane=stage]) .pc-game-slot{display:none}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game-slot{margin-top:-8px}
+.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px}
+.py-player[data-kind=code][data-blocks] .pc-game-slot .pc-replay{grid-row:2;grid-column:1;margin:0}
+.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{grid-row:2;grid-column:2;margin:0;text-align:end}
+.py-player[data-kind=code][data-blocks] .pc-game>h4{grid-column:1}
+.py-player[data-kind=code][data-blocks] .pc-game>ul,.py-player[data-kind=code][data-blocks] .pc-game>.trace-help{grid-column:2}
+.py-player[data-kind=code][data-blocks] .pc-game>.pc-ev-line{grid-column:1/-1;margin:0;border-radius:14px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game{grid-template-rows:minmax(40px,auto) auto}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{grid-row:1}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>h4,.py-player[data-kind=code][data-blocks=blockly] .pc-game>ul,.py-player[data-kind=code][data-blocks=blockly] .pc-game>.trace-help{grid-row:2}
+/* M4: Blockly's gate (blocks/engine.tsx BlockGate) stands after the jars; on a phone it takes its own line under them. */
+.py-player[data-kind=code][data-blocks=blockly] .pc-game-slot>.pc-game{grid-template-columns:auto minmax(0,1fr) auto}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>.block-gate{grid-row:2;grid-column:3}
+@media (max-width:599px){.py-player[data-kind=code][data-blocks=blockly] .pc-game>.block-gate{grid-row:3;grid-column:1/-1}}
+.py-player[data-kind=code][data-blocks=blockly] .py-scene{height:calc(var(--stage-h) - 120px)}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game{height:var(--stage-h);grid-template-rows:minmax(0,1fr) minmax(40px,auto) auto}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game .sprite-stage svg{height:100%;max-height:none}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{grid-row:2}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>h4,.py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:3}
+/* Under 1024: the Screen pane shows Blockly's Wun again. The spoken status lines (.py-sr) stay inside the step. */
+.py-player[data-kind=code][data-pane] .py-step{position:relative}
+.py-player[data-kind=code][data-blocks=blockly][data-pane=stage] .py-scene{display:block}
+.py-player[data-kind=code][data-blocks][data-pane=stage] .py-step{min-height:0}
+/* Under 1024 the game keeps its own height and Blockly's Wun gives way to it in the Screen pane (never under 120 px). */
+@media (max-width:1023px){
+  .py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){grid-template-rows:auto minmax(44px,auto)}
+  .py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{min-height:auto}
+  /* The slot does not shrink, so it need not scroll; drawn whole, the replay's focus rings are not clipped (R3.2). */
+  .py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0;overflow:visible}
+  .py-player[data-kind=code][data-blocks=blockly][data-pane=stage] .py-scene{flex:0 1 auto;min-height:120px}
+}
+@media (max-width:599px){.py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}}
+/* Blockly's Thai replay buttons leave its line about 60 px beside them in a narrow PC column, so it goes under them; R3.2
+   (Relief R3.1 P3): its row is kept before the first Run too, so a Run does not take room from Wun. */
+@media (min-width:1024px) and (max-width:1279px){
+  .py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(44px,auto) minmax(27px,auto)}
+  .py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}
+}
+@media (min-width:1024px){
+  .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,40vw,574px)}
+  /* M4 (card 7): Blockly's game takes at least 45% of a PC's width; Scratch keeps its R3 columns. */
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,760px)}
+  /* The tools card is 12.25rem (a panel of at least 120 px under its tab bar, Thai's too: R3.2) to 14rem from about 820 px
+     tall; the art takes the rest. */
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(12.25rem,100dvh - 37rem,14rem)}
+  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(12.25rem,100dvh - 37rem,14rem)}
+  .py-player[data-kind=code][data-blocks=blockly] .py-scene,.py-player[data-kind=code][data-blocks=blockly] .py-scene[data-want3d]{height:auto;align-self:stretch}
+  .py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-12px;min-height:0;align-self:stretch}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game{height:auto}
+  .py-player[data-kind=code][data-blocks] .py-top{display:flex;flex-direction:column;gap:8px;padding:0;overflow:hidden}
+  .py-player[data-kind=code][data-blocks] .py-heading{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-player[data-kind=code][data-blocks] .py-top>.py-past{margin:8px 12px 0}
+  .py-player[data-kind=code][data-blocks] .pc-rail{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+  .py-player[data-kind=code][data-blocks] .pc-tabs{flex:1 1 0;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:stretch;gap:0}
+  .py-player[data-kind=code][data-blocks] .pc-tabs>.trace-tools-bar{margin:6px}
+  .py-player[data-kind=code][data-blocks] .pc-tabs .trace-tool-panel:not([hidden]){min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 14px 12px;border-top:1px solid var(--color-border)}
+  /* The panel scrolls (it clips what is outside it), so its focus ring is drawn inside. */
+  .py-player[data-kind=code][data-blocks] .pc-tabs .trace-tool-panel:focus-visible{outline-offset:-3px}
+}
+/* A short PC screen: each box shows its name beside its value, so the art keeps about 30 px more. */
+@media (min-width:1024px) and (max-height:800px){
+  .py-player[data-kind=code][data-blocks] .pc-game li{grid-auto-flow:column}
+  .py-player[data-kind=code][data-blocks] .pc-game li>span{display:grid;align-content:center}
+}
+/* R3.2 (Relief R3.1 P2-1, P2-2): under 720 px tall (an iPad in landscape, about 1024×690) the stage column is wider and the
+   tools card gives way (8rem to 12rem), so Wun and the sprite keep their room and a Run moves neither. */
+@media (min-width:1024px) and (max-height:719px){
+  .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,760px)}
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(8rem,100dvh - 33rem,12rem)}
+  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(8rem,100dvh - 33rem,12rem)}
+  .py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-8px}
+}
+/* R3.3 (Relief R3.2 P2-B): from 1024 Scratch's boxes stand in a column beside the sprite, each name beside its value, and
+   the sentence's row keeps two lines and the replay's row the runner line's two, so a Run's sentence never takes the
+   sprite's room. On a short screen the boxes are compact and their heading is for screen readers only. */
+@media (min-width:1024px){
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(54px,auto)}
+  /* R3.4 (Relief R3.3 P1-1): the slot's child selector, as the shared game rule has, so these columns win at every width. */
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-columns:minmax(0,1fr) fit-content(50%);grid-template-rows:auto minmax(0,1fr) minmax(4.625rem,auto)}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1/3;grid-column:1}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{grid-row:1;grid-column:2}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:2;grid-column:2;align-self:start;min-height:0;max-height:100%;overflow-y:auto}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{grid-row:3;align-self:center}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game ul{flex-direction:column;flex-wrap:nowrap;gap:6px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:column}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{display:grid;align-content:center}
+}
+@media (min-width:2200px){.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(5.125rem,auto)}}
+@media (min-width:1024px) and (max-height:800px){
+  /* R3.4 (Relief R3.3 P3): two lines of the sentence; 4.625rem above, where its padding is 3 px more. */
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.125rem,auto)}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:1/3}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game .py-box-value{padding-block:0}
+}
+/* R3.5 (Relief R3.4 P3-1): wide and short, two lines of the sentence (74.6 px at 2560x720); after both rules above. */
+@media (min-width:2200px) and (max-height:800px){.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.75rem,auto)}}
+/* R3.2 (Relief R3.1 P2-3): on a phone or tablet the folded tray's tab is one touch target tall, so it fits under the runner line. */
+.py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:44px;padding-block:4px}
+/* R3.3 (Relief R3.2 P2-A): on the panes the open panel ends 16 px above the Run row (--tray-foot, set by VerdictTray), so
+   it never covers Run; one attribute more than the side tray's rule (R2). P2-C: a folded verdict given focus rings its tab;
+   R3.5 (Relief R3.4 P2-1): on every step of a block lesson, as choice and predict steps fold too. */
+.py-player[data-kind=code][data-pane] .py-tray[data-side]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh) - var(--tray-top) - 16px)}
+.py-player[data-kind][data-blocks] .py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px solid var(--color-primary);outline-offset:2px}
 @media (max-width:479px){.py-bar{padding:8px}}
 @media (min-width:1024px){
   .py-bar{grid-column:1/-1;grid-row:2}
@@ -365,6 +580,7 @@
 .py-tray[data-side] .py-verdict-line{font-size:1.25rem;font-weight:800;line-height:1.3}
 .py-tray[data-side][data-verdict=right] .py-verdict-line{color:#1f7a4d}
 .py-tray[data-side][data-verdict=look] .py-verdict-line{color:#a8490c}
+.py-tray[data-side][data-verdict=shown] .py-verdict-line{color:#3d4a6b}
 .py-tray[data-side] .py-tray-body{font-size:1.05rem}
 .py-tray[data-side] .py-step-hint{justify-self:start}
 .py-tray[data-side] .py-step-hint summary{padding:0 14px;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary)}
@@ -377,6 +593,8 @@
 .py-tray[data-side][data-folded][data-verdict=look] .py-tray-toggle{background:#fdf0e1;color:#a8490c}
 .py-tray[data-side][data-folded][data-verdict=right] .py-verdict-mark{background:#1f7a4d}
 .py-tray[data-side][data-folded][data-verdict=look] .py-verdict-mark{background:#a8490c}
+.py-tray[data-side][data-folded][data-verdict=shown] .py-tray-toggle{background:#eef1f8;color:#3d4a6b}
+.py-tray[data-side][data-folded][data-verdict=shown] .py-verdict-mark{background:#3d4a6b}
 @media (max-width:1023px){.py-bar .py-tray[data-side]>.py-verdict{max-height:calc(100dvh - var(--tray-top) - 96px)}}
 /* It slides in from the edge (a new verdict, or the tab pressed); the tab slides in when the panel is pulled back. */
 @media (prefers-reduced-motion:no-preference){
@@ -384,6 +602,48 @@
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-folded] .py-tray-toggle{animation:py-side-in .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
 }
 @keyframes py-side-in{from{transform:translateX(100%)}to{transform:none}}
+/* Card 5 (the Owner 26 Oct, plan review/2026-10-26_claude-plan-tray): a block lesson's tray. From 1024 px (data-place=side)
+   it is the whole side under the lesson's bar (--tray-top, the player's top) to the foot, 26% of the screen (300-400 px),
+   on the right or the left (data-dock, kept on the device); the player moves the work over for it and its grip, or for the
+   full-height tab when folded. Under 1024 (data-place=sheet) it stands on the Run row (--tray-foot): half (its top no higher
+   than the replay), Bigger (up to the task nav), or a one-line strip. One attribute more than the R2/R3 rules above. */
+.py-player[data-blocks]{--tray-w:clamp(300px,26vw,400px)}
+.py-player[data-blocks][data-dock=right]{padding-right:calc(var(--tray-w) + 50px)}
+.py-player[data-blocks][data-dock=left]{padding-left:calc(var(--tray-w) + 50px)}
+.py-player[data-blocks][data-dock=right][data-dock-folded]{padding-right:66px}
+.py-player[data-blocks][data-dock=left][data-dock-folded]{padding-left:66px}
+/* Relief card 5 L1: with the panel open, a code step's run column gives way first, so the blocks column keeps 28rem (a
+   workspace of about 380 px) from 1024 px; on a wide screen there is room and both keep their sizes. */
+.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,clamp(340px,40vw,574px))}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side]:not([data-folded]){display:flex;flex-direction:column}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;border-width:0 0 0 2px;border-radius:0}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side] .py-verdict-line{font-size:1.5rem}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side] .py-tray-body{font-size:1.125rem}
+.py-player[data-kind][data-blocks] .py-tray-move{order:-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;border-radius:0;font-weight:800}
+.py-player[data-kind][data-blocks] .py-tray[data-dock=left]{right:auto;left:0}
+.py-player[data-kind][data-blocks] .py-tray[data-dock=left]:not([data-folded])>.py-verdict{border-width:0 2px 0 0;box-shadow:12px 12px 32px rgb(27 36 64 / .22)}
+.py-player[data-kind][data-blocks] .py-tray[data-dock=left]:not([data-folded]) .py-tray-toggle{right:auto;left:100%;border:2px solid currentColor;border-left:0;border-radius:0 14px 14px 0}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side][data-folded]{width:58px}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side][data-folded] .py-tray-toggle{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;min-height:0;padding:16px 4px;border-width:0 0 0 2px;border-radius:0}
+.py-player[data-kind][data-blocks] .py-tray[data-dock=left][data-folded] .py-tray-toggle{border-width:0 2px 0 0;border-style:solid;box-shadow:8px 8px 24px rgb(27 36 64 / .2)}
+.py-player[data-kind][data-blocks] .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:vertical-rl}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]{top:auto;left:0;right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));width:auto;max-height:calc(var(--tray-foot,100dvh) - var(--tray-top));display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:4px 8px 0;border-top:2px solid var(--color-ink);border-radius:20px 20px 0 0;background:var(--color-surface);box-shadow:0 -12px 32px rgb(27 36 64 / .22)}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-big]{top:var(--tray-top)}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]>.py-tray-toggle{grid-row:1;grid-column:2;position:static;flex-direction:row;width:auto;min-height:44px;padding:4px 12px;border:0;border-radius:12px;font-size:1rem;box-shadow:none}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]>.py-tray-grow{grid-row:1;grid-column:3;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{grid-row:2;grid-column:1/-1;min-height:0;max-height:none;padding:8px 10px 12px;border-width:0;border-radius:0;box-shadow:none}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-folded]>.py-tray-toggle{grid-column:1/-1;justify-content:flex-start;gap:8px;margin-bottom:4px}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-folded]>.py-tray-toggle>svg:last-child{margin-inline-start:auto}
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet] .py-tray-sr{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-weight:600}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-verdict]:not([data-folded]),
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-folded] .py-tray-toggle{animation:py-side-in-left .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-place=sheet][data-verdict]:not([data-folded]),
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-place=sheet][data-folded] .py-tray-toggle{animation:py-sheet-up .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
+}
+@keyframes py-side-in-left{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes py-sheet-up{from{transform:translateY(100%)}to{transform:none}}
 /* F3 (Relief 24 Oct row 8: on a phone a first award left Look back and Practise again below the screen): in one column
    the done screen puts the result first. The story (read on arrival) goes, and the scene (decoration, aria-hidden) moves under it. */
 @media (max-width:1023px){

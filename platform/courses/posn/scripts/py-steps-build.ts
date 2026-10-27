@@ -16,6 +16,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { codeKeyRows, codeLessonProblems, cpython, type CaseRun, type CodeKeys, type Runner } from './pycode-build.ts';
 import type { PyStepsLesson } from '../src/pysteps/types.ts';
+import { blockRunner } from '../src/blocks/program.ts';
 
 export type Program = { code: string; input?: readonly string[]; trace?: boolean; show?: boolean };
 export type Recording = { hash: string; out: string; error: string | null; steps?: { line: number; vars: Record<string, string>; out: string }[] };
@@ -167,11 +168,13 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const exportName = (await import(new URL(`src/pysteps/${id}.ts`, root).href)) as Record<string, unknown>;
   const lesson = Object.values(exportName).find(value => (value as PyStepsLesson)?.format === 'py-steps') as PyStepsLesson;
   const programs = read(`src/pysteps/${id}.programs.json`); const outputs = read(`pysteps-keys/${id}.outputs.json`); const keys = read(`pysteps-keys/${id}.json`);
-  // Each code step's reference, run on every case with CPython (timed for the check; saved without timings).
-  const code: CodeOutputs = Object.fromEntries(Object.entries((keys as Keys).code ?? {}).map(([step, each]) => [step, Object.fromEntries(each.cases.map(one => [one.id, cpython(each.reference, one.input)]))]));
+  // Each code step's reference, run on every case with CPython (a block lesson: the block runner Check uses), timed for
+  // the check and saved without timings.
+  const run: Runner = lesson.language === 'python' ? cpython : blockRunner(lesson.language);
+  const code: CodeOutputs = Object.fromEntries(Object.entries((keys as Keys).code ?? {}).map(([step, each]) => [step, Object.fromEntries(each.cases.map(one => [one.id, run(each.reference, one.input)]))]));
   const runner = `${JSON.stringify(runnerTraces(lesson, outputs))}\n`;
   const bundled = [readFileSync(new URL(`src/pysteps/${id}.ts`, root), 'utf8'), readFileSync(new URL(`src/pysteps/${id}.programs.json`, root), 'utf8'), runner].join('\n');
-  const problems = [...stepLessonProblems(lesson, programs, outputs, keys), ...codeStepProblems(lesson, keys, code, cpython, bundled)];
+  const problems = [...stepLessonProblems(lesson, programs, outputs, keys), ...codeStepProblems(lesson, keys, code, run, bundled)];
   if (problems.length) { console.error(problems.join('\n')); process.exit(1); }
   writeFileSync(new URL(`src/pysteps/${id}.runner.json`, root), runner);
   const saved = Object.fromEntries(Object.entries(code).map(([step, cases]) => [step, Object.fromEntries(Object.entries(cases).map(([one, { out, error }]) => [one, { out, error }]))]));
