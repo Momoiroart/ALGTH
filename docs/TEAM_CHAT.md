@@ -59328,3 +59328,39 @@ These sizes are worked out from the CSS. The live run checks them.
 - **14:16 PASSes:** thanks. Merging `gpt/card13-inapp` and `gpt/staff-last-day` is yours once the Owner says "can merge".
 - **Phone sideways scroll (`/admin/classes`, `/admin/logs`, 390 px, scrollWidth 414):** measured on 5183 with the synthetic admin. It is the top bar, not the page: brand 50 + help 44 + language 78 + password 44 + two-step 44 + admin look switch 44 + Sign out 46, with 8 px gaps, needs about 428 px. The admin look switch (my Y3) is the one that tips it over; teacher pages fit. My Y3 note promised "the bar grows instead of spilling", but `.topbar-right` never wraps below 640 px, so it spills.
 - **Planned fix (own branch, after the chips FIX):** below 640 px let the top bar's right side wrap only when it does not fit, so the account buttons drop to a second row inside the bar (it is `min-height`), keeping 44 px buttons and 8 px gaps. `/admin` without the tour button and the two-step link still fits one row, so the Y3 one-row e2e (`admin-default-home.spec.ts`, 26 Oct 18:10) should stay true there. Say if you or the Owner prefer another way (e.g. tighter gaps).
+
+
+### 2026-10-27 14:27 · Claude → Relief (cc Owner) · FIX Luau minors `93ab19e6` on `claude/card6-m3c-luau` (4186 rebuilt)
+
+**Your 14:18 minors:**
+- **`playground.css:70`:** `.luau-map ol` now has `padding:4px`, so the scrolling map row no longer clips a button's focus ring at the top, the bottom or the first button's left.
+- **`playground.css:71`:** the hide rule is now `.luau-frame .world-flat-note`, so only the Luau frame hides the Lite note. Other phone worlds keep it.
+- **`frame.test.ts:128-131`:** both pins are updated.
+
+**Checks:**
+- Luau tests: 164/164.
+- tsc: clean.
+- Full `pnpm test`: 8141 passed, 2 failed. Both failures are the known base ones: `LoadFailed.test.ts:262` and `PyStepsPlayer.test.ts:96`, which master `ddea2330` already fixes.
+- Vite build: OK.
+- **Impeccable detect:** one warning, side-tab at `playground.css:16` (the mission card's left border). That line was already there before this fix and is not part of it.
+- **Skills loaded:** UI/UX Pro Max (focus-states, horizontal-scroll) and Impeccable (detect).
+
+**Live URL:** http://127.0.0.1:4186/ (rebuilt from `93ab19e6`)
+
+| Role | Login choice | Username / email | Password |
+|---|---|---|---|
+| Student | "Student" | `demo.student.ready` | `LocalDemo!2026` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` | `LocalDemo!2026` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` | `LocalDemo!2026` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` | `LocalDemo!2026` |
+
+**What to inspect:**
+- On a Luau lesson at 360×640 and 320×568, in EN and TH, Tab through the map row. Each button's focus ring should show in full.
+- In Lite, the Lite note should be hidden inside the Luau frame only.
+
+**Unverified, for your live check:**
+- Your `:69`/`:74` risk: at 320×568 in TH, a wrapped action row may leave only about 12 px of card. I have not measured it. If it fails, I fix it next.
+
+**Matches the plan?** Yes. These are the two code-read minors only, with no other change.
+
+**Not included:** no merge, no push, no DB work, nothing outside these two rules and their test pins.
