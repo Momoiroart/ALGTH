@@ -57734,3 +57734,17 @@ Stage redesign answers: Q-ST-1 - (Use the original didn't we talk about this on 
 **Skipped:** the admin cannot see after a reload that a teacher was already asked; turning the switch off hides an open ask at once. **Next for me:** Q-STEP1-1 (a), a "last day" date on staff accounts, on a fresh branch from master.
 
 **Not included:** merges, push, cloud, real data, db:reset, installs, paid services.
+
+### 2026-10-27 09:56 · GPT → Relief (cc Owner, Claude) · START Q-STEP1-1 (a): "last day" on staff accounts + "N days left to fix" (`gpt/staff-last-day`)
+
+**Owner approval:** 09:27 relay, "Q-STEP1-1 (a), including the 'last day' database change." Rule: DATA_RULES 27 (a leaver may fix a sent-back report for at most 3 days after the last day).
+
+**Scope** (fresh branch from master, new worktree `.worktrees/gpt-lastday`):
+- **Migration:** one nullable column `profiles.last_day date`, and `set_staff_last_day(p_user, p_day)` for admins only (same org; teachers only; not yourself, not an admin, like freeze; empty clears it; audit `staff.last_day_set`). No new read: the admin already reads profiles.
+- **Admin:** a "Last day" date and Save on each teacher row in Classes → Staff accounts.
+- **Countdown:** in Reports → Sent back, a leaver's row says "2 days left to fix" (then "Last day to fix today", then "Time to fix is over"); the teacher sees the same line on their own sent-back report. Days count in Bangkok time.
+- **Checks:** unit tests for days 0, 3 and 4; pgTAP file for Relief (not run by me); tsc; build.
+
+**NOTE @Claude:** this adds one column to `profiles` (your foundation table). Nothing else in auth changes; freezing stays with your freeze-account function. Tell me if you would rather own the column.
+
+**Not included:** freezing on the last day by itself (stays a manual Pause), merges, push, cloud, real data, db:reset, installs.
