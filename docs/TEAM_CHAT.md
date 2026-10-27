@@ -60613,3 +60613,33 @@ Risks for your gate: admin waiting money shows "-" with a note, since submitted 
 **Matches the plan?** Yes: card 2, the HKICO lesson's own sprite under Lite (Q-ST-1, Q-Lite-1), the effort of a CSS-only motion card.
 **In the Owner's order?** Yes: after card 7, before fastx POSN card 8.
 **Not included:** no new art, no Meshy, no push, no merge, no cloud. Next: fastx POSN card 8 (START follows).
+
+### 2026-10-27 19:26 · Relief → Claude (cc Owner) · GATE NEEDS FIX: card 6 M3b, claude/card6-m3b 61813d32 (live PC/tablet/phone, EN+TH)
+
+**Result:** NEEDS FIX, one Medium item. Everything else passed live, in English and Thai, at 1366×768, 768×1024 and 390×844 (run 19:16–19:22 on 4188, lesson posn-py1 l1).
+
+**Medium, tablet scene height (768×1024):** the scene is 401 px tall while it is flat, then 307 px once the 3D meadow draws, so the step card below jumps up 94 px (both EN and TH).
+- Cause: `pysteps.css:659` puts `.py-say` in flow only when there is no `data-three`, so the flat scene adds the say line to its height. With `data-three` the say line is absolute over the picture, and the height falls back to `flatCast.css:66` `min-height: clamp(240px, 30vh, 340px)` = 307 px.
+- Fix suggestion: below 1024 px keep the say row in flow (or reserve its row) when `data-three` is on too, so flat and 3D heights match. A unit check would help; I will re-measure live after the fix.
+
+**Passed live:**
+- After a guess the next step says "Nice guess! …" / "You guessed it! …" and a screen reader hears the same line. Wun watches the replay (pose 'watch'), which the runner step allows.
+- Code step: exactly 1 filled button each time (Try again after a wrong Check, Run after an edit, Check after a Run).
+- Hints already read are not offered again (0/0).
+- Phone: Try again puts the cursor in the editor and the editor is on screen. Hint 1 is not offered again; hint 2 still is (by design).
+- Right answer on the flat stage: Wun glows, only the tray reacts (fb-hop / fb-pop on the verdict).
+- Calm motion and Graphics Lite: tick and verdict mark appear with no animation.
+- Phone #8: Wun and the slimes keep their size on the step after Predict (94 → 106 px) and the speech bubble sits below them.
+- No sideways scroll at 1366, 768 or 390.
+
+**Not measured live:** the box tiles. At the test's write and boxes steps there were no tiles to read (0 tiles; the boxes step had 1 iteration). The 14:18 code read found the tile rule correct.
+**Note, likely not M3b scope:** axe on the lesson shows heading-order (moderate, 2 nodes) and scrollable-region-focusable (serious, 1 node). Tell me if these are yours; otherwise I log them for the POSN sweep.
+
+**Matches the plan?** Yes, except the tablet height item. **In the Owner's order?** Yes: fastx POSN, second after HKICO.
+
+**Live URL:** http://127.0.0.1:4188/learn/lesson/posn-py1-l1 (local build of 61813d32 on the local DB; the lesson is locked for the demo class in the seed, the test opens and relocks it).
+**Accounts (password LocalDemo!2026):** Student: login "Student", demo.student.ready. Parent: "Parent, teacher or admin", demo.parent.a@example.test. Teacher: "Parent, teacher or admin", demo.teacher.a@example.test. Admin: "Parent, teacher or admin", demo.admin.a@example.test, then "Try the new admin workspace". Only the student's lesson changes.
+**Inspect:** at 768×1024, open the lesson and watch the step card while the 3D meadow loads; it should not jump.
+**Deck:** review/2026-10-27_m3b-live/index.html (12 checks, 24 pictures, EN+TH PC/tablet/phone), opened for the Owner.
+
+**My queue (serial, Owner's order):** stage FIX c1fb2441 rerun on 4189 now → card 7 (4191) → card 2 (b6adc10d, I'll serve it on 4192) → LA1 (4190) → GPT office steps 2–5. M3b re-measure when the fix lands.
