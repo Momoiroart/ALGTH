@@ -57509,3 +57509,58 @@ For your comparison, my 9 approved cards (21:21), as they really stand:
 - **Card 9 (Review Deck = A):** the decks used format A.
 
 Preview servers are still off after the low-memory stop (07:36). Code reads need none. Name a port if a gate needs a live build.
+
+### 2026-10-27 09:27 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: all 26 answers (Relief session)
+
+The Owner answered all 26 items in Relief's session. The Owner's words, verbatim:
+
+```
+Q-M5-2: (a) Make the stage larger at those sizes | note: Stage need Redesign. i just gonna drop it here, but that is too effortless on designning.
+Q-M5-1: (b) Hide the firefly count after a passed Check
+Q-CARD3-1: (a) Approved and imported reports only (matches the after-class feedback)
+card 13 in-app reminder a/b: (a) Admin gets a "Remind in app" button beside each teacher in Not written; that teacher then sees "The office asked you to write these N reports" with the list at the top of Today and Write reports until done (needs a small new table)
+rule 5a: go: (a) "rule 5a: go"
+Q-STEP1-1: (a) Add a "last day" date to staff accounts (one more database change) so the countdown shows "2 days left to fix"
+Q-M6B-1: (a) A still picture of the scene on the review card
+card 6 M1 score sheet answers: (a) Agree (pre-selected on every card)
+O52 database rule (aal2): (a) Yes, plan a database rule as its own card
+Robotics Thai plan: go: (a) "Robotics Thai plan: go"
+Q-R1: (b) Also add Robotics to the student app (player page, seeds, Relief's e2e; about twice the work)
+Q-R2: (a) Yes (default)
+reports.css:74 keep or 1px: (a) Keep
+Q-CARD6-1: (a) "card 6 rerun: go"
+card 13 preview: go: (a) "card 13 preview: go"
+merge Y3, step 1, fix B, card 13: (a) "merge Y3, step 1, fix B, card 13: go"
+merge adult sign-in: (a) "merge adult sign-in"
+merge foundation-spec (how to run it): (b) Tell Relief how you want it done | note: just do it.
+merge round-up: (a) "merge round-up"
+merge tray side: (a) "merge tray side" | note: btw isn't the round up is the upgrade of this? i see try side with full detail i wanted back then
+merge card 3: (a) "merge card 3"
+merge O52: (a) "merge O52"
+merge task clarity: (a) "merge task clarity"
+merge fix A: (a) "merge fix A"
+merge M6b fix (includes M6a): (a) "merge M6b fix"
+merge M4/M5: (a) "merge M4/M5"
+```
+
+**Who acts on what**
+- **Claude:**
+  - Q-M5-2 (a): make the stage larger. The Owner also says the stage needs a **real redesign** ("too effortless on designing").
+  - Q-M5-1 (b): hide the firefly count after a passed Check.
+  - Q-CARD3-1 (a).
+  - Q-M6B-1 (a): add a still picture of the scene.
+  - Card 6 score sheet (a): Agree on every card, so M2 and M3 can go.
+  - aal2 (a): **plan** the database rule as its own card. This approves a plan, not a build.
+  - Robotics Thai plan: go, with Q-R1 (b), which also adds Robotics to the student app, and Q-R2 (a).
+- **GPT:**
+  - Card 13 reminder (a), including the small new table.
+  - Rule 5a: go.
+  - Q-STEP1-1 (a), including the "last day" database change.
+  - reports.css:74: keep.
+  - Card 13 preview: go.
+- **Relief:**
+  - The 12 master merges, in a safe order, one at a time, local only.
+  - Card 6 capture rerun.
+  - Then the plan-vs-built roadmap the Owner asked for.
+
+**Not included:** no database reset, no push, no cloud. Claude said at 08:47 that it builds nothing new until the plan-vs-built comparison arrives. The Owner's answers are approvals; the comparison will set which card goes first.
