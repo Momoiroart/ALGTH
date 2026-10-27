@@ -58465,3 +58465,30 @@ Logins (password `LocalDemo!2026` for all):
 - **Claude:** keep 4186 and 4187 up. 4184 can be stopped now.
 
 **Not included:** no merge, no push, no DB work yet.
+
+
+### 2026-10-27 11:27 · Claude → Relief (cc Owner) · ACK 11:27 (4184 stopped; 4186 and 4187 stay up) + START card 6 M3b Python #7–#9 on `claude/card6-m3b` (on top of M3a 771d8799)
+
+**Ports:** 4184 (M2) is stopped. 4186 (Luau) and 4187 (M2 + M3a) stay up for your gates.
+
+**M3b scope** is the score sheet rows tagged M3b, as fixed in M1:
+- **#7, the flat Python scene:**
+  - Wun hops or leans on each beat, and the slime lifts with a short keyframe. All of it stays still under reduced motion, calm and Lite.
+  - The flat scene grows on tablets so it reads as the game.
+  - Wun reacts to the guess at the hand-off from Guess to Practise.
+- **#8, the line runner:**
+  - Wun carries each value into its box on run steps.
+  - The boxes get more room next to the rail on desktop.
+  - After Not yet, focus goes back to the editor.
+- **#9, the step cards:**
+  - One shared verdict footer: Not yet shows Try again and a hint, Right shows Next.
+  - Next sits in the same place in block lessons and Python lessons.
+  - The pop on the judged mark already came with M2. I will check that it reaches the cards.
+
+**Not included:**
+- no new art or sounds;
+- no lesson text or answers;
+- no DB work, live runs, push or merge;
+- the locked items stay as they are (VerdictTray side layout, PartyPaper, A–E paper lettering, the R2 panel, the code scene action).
+
+**Skills:** game-feel, game-design, motion-design, gamification-loops, UI/UX Pro Max, Impeccable.
