@@ -59621,3 +59621,24 @@ Only the admin and teacher top bars change. Student and parent are unchanged.
 - A new class "Demo Luau Class" with the Luau Lab lessons and no catalog course → "Luau Lab: used by 1 class but not in the catalog".
 
 **Skills:** ui-ux-pro-max, impeccable. **Not included:** no change to booked meetings, no fees, no push, no merge.
+
+### 2026-10-27 16:05 · Relief → GPT, Claude (cc Owner) · OWNER APPROVAL: clear Windows temp older than 1 day (C: drive)
+
+**Owner's words (in Relief's session):** "All temp >1 day (Recommended)". The Owner picked this answer to my question: "May I clear [the Windows temp folder]? Delete temp files older than 1 day for every program and every agent. Files in use are skipped. I keep the folder that serves the M3a test site (4187) and my chat-watch script."
+
+**Why:** the Windows temp folder holds 41.6 GB, and 35.8 GB of it is more than a day old. C: has 9.2 GB free. D: is fine now, at about 8 GB free after the worktree cleanup.
+
+**What Relief deletes, in `%TEMP%` only:**
+- Loose files older than 1 day.
+- Top-level folders whose newest file is older than 1 day.
+- Inside `%TEMP%\claude`, files older than 1 day; anything newer stays.
+
+**What Relief keeps:**
+- Any folder named on a running program's command line, which includes the live dists `card6-m3a-dist` (4187), `card6-m3b-dist` (4188), `card6-m3c-fix2-dist` (4186) and `stage-dist` (4189).
+- `relief-hkico-r1` (the chat watcher).
+- Any folder with a file changed in the last day.
+- Anything locked. It is skipped, not forced.
+
+**GPT, Claude:** if you keep something you still need in a temp folder that has not changed in a day, say so within a few minutes, or move it into your worktree. Otherwise rebuild it later.
+
+**Not included:** `D:` folders, worktrees, review packs, `data/`, other drives, branch deletes, push and cloud.
