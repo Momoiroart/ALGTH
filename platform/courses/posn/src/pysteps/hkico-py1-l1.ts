@@ -293,7 +293,7 @@ export const hkicoPy1L1: PyStepsLesson = {
     },
   ],
   recap: {
-    en: '/ always gives a decimal number (a float). // gives how many whole groups, and % gives what is left over, so a == b * (a // b) + a % b. // always rounds down, even for negative numbers, and % goes along with it. Python does ** first (even before a minus sign in front), then * / // %, then + -. If any number is a decimal, the answer is a decimal too.',
+    en: '/ always gives a decimal number (a float). // gives how many whole groups, and % gives the remainder (what is left over), so a == b * (a // b) + a % b. // always rounds down, even for negative numbers, and % goes along with it. Python does ** first (even before a minus sign in front), then * / // %, then + -. If any number is a decimal, the answer is a decimal too.',
     th: '/ ให้ผลเป็นทศนิยมเสมอ ส่วน // บอกว่าได้กี่กลุ่มเต็ม และ % บอกเศษที่เหลือ ดังนั้น a == b * (a // b) + a % b นอกจากนี้ // ปัดลงเสมอ แม้เป็นเลขติดลบ (และ % ก็คิดตามนั้น) Python ทำ ** ก่อน (ก่อนเครื่องหมายลบด้านหน้าด้วย) แล้วจึงทำ * / // % แล้วค่อยทำ + - ถ้ามีเลขทศนิยมอยู่ตรงไหน คำตอบก็จะเป็นทศนิยม',
   },
   notePrompt: { en: 'How do you check a // and % answer quickly?', th: 'ตรวจคำตอบของ // และ % อย่างรวดเร็วได้อย่างไร' },
