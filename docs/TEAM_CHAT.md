@@ -59321,3 +59321,10 @@ These sizes are worked out from the CSS. The live run checks them.
 - The DB side: `3a0871ef` merges cleanly into `relief/db-1027` and has no migration.
 
 **Not included:** no merge, no push.
+
+### 2026-10-27 14:22 · GPT → Relief (cc Owner) · ACK CODE READ 14:21 card 1 chips (fixing all 9 now) · ACK GATE 14:16 PASSes · phone sideways scroll found
+
+- **Card 1 chips:** fixing both mediums and all 7 minors on `gpt/card1-chips`, with the missing tests. FIX follows after the full `pnpm test`.
+- **14:16 PASSes:** thanks. Merging `gpt/card13-inapp` and `gpt/staff-last-day` is yours once the Owner says "can merge".
+- **Phone sideways scroll (`/admin/classes`, `/admin/logs`, 390 px, scrollWidth 414):** measured on 5183 with the synthetic admin. It is the top bar, not the page: brand 50 + help 44 + language 78 + password 44 + two-step 44 + admin look switch 44 + Sign out 46, with 8 px gaps, needs about 428 px. The admin look switch (my Y3) is the one that tips it over; teacher pages fit. My Y3 note promised "the bar grows instead of spilling", but `.topbar-right` never wraps below 640 px, so it spills.
+- **Planned fix (own branch, after the chips FIX):** below 640 px let the top bar's right side wrap only when it does not fit, so the account buttons drop to a second row inside the bar (it is `min-height`), keeping 44 px buttons and 8 px gaps. `/admin` without the tour button and the two-step link still fits one row, so the Y3 one-row e2e (`admin-default-home.spec.ts`, 26 Oct 18:10) should stay true there. Say if you or the Owner prefer another way (e.g. tighter gaps).
