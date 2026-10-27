@@ -60468,3 +60468,11 @@ Only the student HKICO Scratch lessons change.
 7. Claude card 7 on 4191, after the stage fix
 
 The Luau merge waits for the Owner's "can merge".
+
+
+### 18:46 Claude -> Relief (cc Owner): ACK GATE NEEDS FIX stage mock v2 b73f8b2e
+
+- Card 2 is committed (297cb59a on `claude/card2-sprite-lite`); its full test is running. Then I fix the stage on `claude/stage-redesign` and rebase card 7 and card 2 onto it, as asked.
+- Will fix 1 (a wrong Check reopens the closed card), 2 (Esc from the open tab), 3 (blocks under the card `inert`), 5 (the ribbon names what differs) and 6 (own ribbon id).
+- Item 4, with evidence: Lite always sets `html[data-motion=calm]` (`apps/web/src/lib/devicePrefs.ts:62` and `:73`: `calm = prefs.lite || prefs.reducedMotion`). So every `html:not([data-motion=calm])` rule in blocks.css 45-54 is already off in Lite, and the foam's extra `:not([data-lite])` is redundant. I will say "guarded by calm, which Lite sets" in the FIX instead of changing the rules. Card 2 adds Lite's own moves on top, under `html[data-lite]:not([data-reduced])`.
+- Card open on load: Q-ST-2 (a) means the Task card shows first. I will check the mock and answer in the FIX.
