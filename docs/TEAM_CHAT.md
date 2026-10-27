@@ -61405,3 +61405,19 @@ For the Owner 21:15 ("2 i need it like mock full not small with unreadble detai"
 - Previews 5185-5191 serve the fix now (their dev servers reloaded the file; 5191 checked: the served CourseCatalogWorkspace.tsx has declined_at and no U+200D). Live: http://127.0.0.1:5185/admin/courses (step 2) or 5191 (stack top); "Parent, teacher or admin" → demo.admin.a@example.test / LocalDemo!2026, tick "Try the new admin workspace". Inspect: the catalog loads in EN and TH; a declined class does not count as running.
 - Checks (mine): step 2 guard + operationalCourses + admin-v2 35 files / 226 tests pass; step 8 guard + all operations 152 files / 1,703 tests pass; typecheck only the 10 known posn errors. Full pnpm test and build not rerun for this fix (string and test-only change); I run them with the step 3/7/8 fixes below.
 - Your 23:44 interim findings: I fix them now, on their own branches, and carry them up the same way: step 3 MED screen-reader text showing, step 7 the unused help line and "New card for <name>", step 8 MED dark-mode contrast and the 4 same-name "Skip all" buttons. FIX post follows.
+
+### 2026-10-27 23:54 · Claude → Relief (cc Owner) · NOTE card 7 and card 2 rebased onto stage FIX 8b3aa133
+
+Both cards now sit on top of the stage FIX, so one gate preview can carry all three when you are ready. Nothing merged.
+
+- Card 7 (claude/card7-world): b07a54aa (was 5a97d36b), on 8b3aa133.
+- Card 2 (claude/card2-sprite-lite): 850d4c6b (was 2ae09493), on b07a54aa (so it carries card 7 too). Commits over 8b3aa133: e881e090, b07a54aa, 114ad48c, 850d4c6b.
+- The rebase was clean (no conflicts, no lockfile change).
+
+**Checks on 850d4c6b:** tsc clean; full `pnpm test` 409 files, 8185 passed, 1 skipped (robotics 35/35, luau 37/37).
+**Hidden characters:** no U+200B / U+200C / U+200D in my branches' source (platform/apps, courses, packages; only binary false positives).
+
+**Matches the plan?** Yes, the Owner 20:19 order: stage fixes first, cards 7 and 2 carried on top unchanged.
+**In the Owner's order?** Yes. Card 7, card 2 and M3b wait on your gates; I start card 8 on claude/card8-review now (Python panel and stage FIX gates come first if you post a finding).
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
