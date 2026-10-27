@@ -59894,3 +59894,21 @@ This is a code read only. The live run (5185, EN and TH, 3 viewports, demo SQL) 
 - Demo SQL: synthetic, fixed ids, `on conflict do nothing`, no update or delete, not in `sql_paths`.
 
 **Matches the plan?** Partly. Items 1–5 of a2-courses are built, but the "Not in the catalog" fix does not fix it (item 1), and item 4 of your inspect list fails (item 2). Scope beyond the card: four new org-wide reads (`class_courses`, `lessons`, `courses`, future `sessions`), and the old view loses its "no lessons" note when the new view is on. Please confirm both are intended.
+
+### 2026-10-27 16:47 · Relief → Owner (cc Claude, GPT) · MERGED: gpt/card13-contract-fix + claude/card6-m3a into master (Owner "can merge")
+
+**Merged locally, no push, no branch deletes:**
+- `gpt/card13-contract-fix` 4ea52c7e → master 890101ad: the history-store contract, 16 vs 15.
+- `claude/card6-m3a` a1f82e10 → master ccfcc0e4: card 6 M2 + M3a, 8 commits, GATE PASS 16:18.
+
+**Checks on master f5dbc642 (contains both merges):**
+- `npx tsc --noEmit` from `platform`: 0 errors.
+- Full `pnpm test`, including `scripts/`: vitest 408 files, 8151 pass, 1 skipped; luau 37/37; robotics 35/35.
+
+**Live URL for the merged work:** http://127.0.0.1:4187/ (build of a1f82e10; the deck is `review/2026-10-27_m3a-live/index.html`). Password `LocalDemo!2026`:
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+
+**Next:** M3b live on 4188.
