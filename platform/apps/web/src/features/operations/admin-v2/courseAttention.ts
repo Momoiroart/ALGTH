@@ -23,7 +23,7 @@ export function courseUsage(courses: OperationalCourse[], classLinks: Row[], cla
 
 /** Problems first: lesson courses taught in classes with no catalog course, then active catalog courses that cannot be
  * booked, paid or learned. A course no class uses may stay unpriced; each booking then chooses its pay. Archived courses never need attention.
- * Callers pass only running classes' links (see loadCourseCatalog), so archived or dec‍lined classes never raise a problem. */
+ * Callers pass only running classes' links (see loadCourseCatalog), so archived or declined classes never raise a problem. */
 export function courseAttention(courses: OperationalCourse[], links: Row[], rates: Row[], day: string,
   usage: Map<string, CourseUsage>, classLinks: Row[], classCourses: Row[], lessonCourseName: (id: string) => string): CourseIssue[] {
   const cataloged = new Set(classLinks.map(link => link.class_id)), missing = new Map<string, string[]>();

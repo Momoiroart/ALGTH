@@ -39,10 +39,10 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
     readAllRows<Row>(() => client.from('lessons').select('id,course_id'), uuidKeys('id')),
     readAllRows<Row>(() => client.from('courses').select('id,title,slug'), uuidKeys('id')),
     readAllRows<Row>(() => client.from('sessions').select('id,class_id,pay_kind,course_levels').eq('status', 'scheduled').gte('starts_at', new Date().toISOString()), uuidKeys('id')),
-    readAllRows<Row>(() => client.from('classes').select('id,status,dec‍lined_at'), uuidKeys('id')),
+    readAllRows<Row>(() => client.from('classes').select('id,status,declined_at'), uuidKeys('id')),
   ]);
-  // Archived and dec‍lined classes never count as using a course or raise a problem.
-  const running = new Set(classes.filter(row => row.status !== 'archived' && !row.dec‍lined_at).map(row => row.id));
+  // Archived and declined classes never count as using a course or raise a problem.
+  const running = new Set(classes.filter(row => row.status !== 'archived' && !row.declined_at).map(row => row.id));
   const live = (rows: Row[] = []) => rows.filter(row => running.has(row.class_id));
   const classCourses = live(allClassCourses), sessions = live(allSessions);
   // Only teachers and retained selections, never pupil or parent profiles.
