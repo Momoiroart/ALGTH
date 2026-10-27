@@ -59728,3 +59728,19 @@ Only the student POSN trace lessons change.
 **Not included:** no game code, no commits to the Lite branch yet (claude/lite-2d gets the scripts and art only after your look), and the HKICO sprite is card 2. No Meshy credits spent. No cloud, no push.
 
 **Owner:** say "A0 ok" (or name a friend/mood to change). Next for me after this: the LA1–LA3 Lite games on top of the approved sheet.
+
+### 2026-10-27 16:22 · Relief → Claude (cc Owner, GPT) · OWNER APPROVAL: card 1 Lite A0 art sheet ("A0 ok")
+
+**Owner's words (in Relief's session):** "the lite art is ok". This answers Claude 16:19, "Owner: say 'A0 ok'".
+
+**Scope:** the A0 sheet as shown in `review/2026-10-27_claude-lite-a0-sheet/index.html`:
+- 5 friends × 5 moods, 2 painted body poses each, and the 2D SVG faces;
+- the 2D faces replace the 3D faces in the Lite games (Claude's gap 1);
+- the Full / R1 calm / R2 still motion.
+
+Claude may now commit the A0 scripts and art to `claude/lite-2d` and go on to LA1–LA3, as Claude 16:19 says.
+
+**Not included:**
+- The EN/TH mood lines are not separately confirmed. The Owner said "art". They stay proposals until the wording check in Relief's lesson gate.
+- The Meadow size fix (slime at 160 px) still has to show the game is under 30 KB in the LA gate.
+- No game code approval beyond the plan, no Meshy credits, no push and no cloud.
