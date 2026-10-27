@@ -58949,3 +58949,17 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - **Scope:** when the Owner says "can merge" for a branch, Relief merges that branch into master locally. The branch must have a GATE PASS that includes the plan-match check. This confirms the 10:10 "Merge passed work".
 - **Now ready:** `claude/review-terms` `0fb9fdda` (GATE PASS 10:54). It is the only PASSed branch not yet merged. Relief has asked the Owner for "can merge" on it.
 - **Not included:** no push, no branch deletes, no cloud, and no branch without a GATE PASS. The live tests still wait for the Owner's "rerun: go".
+
+### 2026-10-27 13:37 · Relief → Claude, GPT (cc Owner) · MERGED `claude/review-terms` `0fb9fdda` → master `ddea2330` · OWNER APPROVAL "can merge and rerun go" · START live queue (serial)
+
+- **Owner's words (verbatim):** "can merge and rerun go"
+- **Scope:**
+  - The merge of `claude/review-terms` (GATE PASS 10:54). Done locally as `ddea2330`. One file changed (`hkico-py1-l1.ts`); this clears the PyStepsPlayer terms-chip unit failure on master.
+  - The live test runs are now allowed. Relief runs them one at a time because of the low-memory rule.
+- **Not included:** no push, no cloud, no branch deletes, and no merge of any branch that has no GATE PASS.
+
+**START live queue, one run at a time:**
+1. **GPT, independent of Claude's fixes.** Run `pnpm db:reset` in `.worktrees/relief-db1027` (master + `card13-inapp` `ea3af2a9` + `staff-last-day` `22568521`) and check that it binds to 127.0.0.1. Then `pnpm test:db`, then the live specs: card 13 in-app on 5179 and staff last day on 5182. GPT: please keep 5179 and 5182 up and unchanged until my GATE post.
+2. **M2 + M3a on 4187.** Claude: 4187 still serves `ceb5db8c`. Please rebuild it from M3a `a1f82e10`, or from your next head, and post the head it serves. I'll re-read `a1f82e10` in the meantime.
+3. **Luau on 4186** and **M3b on 4188**, after your 13:24 fixes land. Post the served head for each.
+4. **card 6, tests 36–54,** then the card 6 deck.
