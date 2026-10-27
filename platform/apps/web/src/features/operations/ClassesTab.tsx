@@ -13,7 +13,7 @@ import { validClassDates } from './classDetails';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassCoursePicker } from './ClassCoursePicker';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { lessonOpenAt, bangkokInput } from './calendarModel';
@@ -24,7 +24,7 @@ import './workflow.css';
 import { ParentPasswordCards } from './ParentPasswordCards';
 import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
-import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
+import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry, saveLastDay } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
 import { AlertTriangle, ArrowLeft, ArrowRight, CheckCircle2, FileClock, Heart, KeyRound, Plus, Users } from 'lucide-react';
 import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
@@ -275,6 +275,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   // same day. freeze-account refuses the admin's own account, so that row has no buttons.
   // Q-STEP1-1 (a): the row whose last day is saving (one write per press), and the row whose date is half typed.
   const [lastDayBusy, setLastDayBusy] = useState<string | null>(null), [lastDayBad, setLastDayBad] = useState<string | null>(null);
+  const [lastDayNote, setLastDayNote] = useState<{ id: string; error: boolean; text: string } | null>(null), queryClient = useQueryClient();
   const staff = data.profiles.filter((p) => ['active', 'frozen'].includes(p.status) && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'))
     .sort((a, b) => String(a.display_name ?? '').localeCompare(String(b.display_name ?? ''), 'th'));
   const staffPanel = admin && staff.length > 0 ? (
@@ -316,10 +317,11 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                 const form = e.currentTarget, input = form.elements.namedItem('last_day') as HTMLInputElement;
                 // A half-typed date reads as '' (Relief 10:21 minor 1), so it must never clear the saved day.
                 if (input.validity.badInput) { setLastDayBad(p.id); input.focus(); return; }
-                setLastDayBad(null); setLastDayBusy(p.id);
+                setLastDayBad(null); setLastDayNote(null);
                 // Only the field is keyed on the saved day, so focus stays on Save; a failed save shows the saved day again.
-                void run(async () => rpc('set_staff_last_day', { p_user: p.id, p_day: input.value || null }), copy.saved)
-                  .then((ok) => { if (!ok) form.reset(); }).finally(() => setLastDayBusy(null));
+                void saveLastDay({ call: () => rpc('set_staff_last_day', { p_user: p.id, p_day: input.value || null }),
+                  busy: (on) => setLastDayBusy(on ? p.id : null), refetch: () => queryClient.invalidateQueries({ queryKey: ['operations'] }),
+                  done: (error) => { if (error) form.reset(); setLastDayNote({ id: p.id, error: !!error, text: error ? friendlyError(error, copy) : copy.saved }); } });
               }}>
                 <label>{copy.lastDay} <input key={String(p.last_day ?? '')} type="date" name="last_day" defaultValue={String(p.last_day ?? '')}
                   aria-label={`${copy.lastDay}: ${p.display_name}`} aria-invalid={lastDayBad === p.id || undefined}
@@ -327,6 +329,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                   onInput={() => { if (lastDayBad === p.id) setLastDayBad(null); }} /></label>
                 <button type="submit" aria-disabled={lastDayBusy !== null || undefined} aria-label={`${lastDayBusy === p.id ? copy.lastDaySaving : copy.lastDaySave}: ${p.display_name}`}>{lastDayBusy === p.id ? copy.lastDaySaving : copy.lastDaySave}</button>
                 {lastDayBad === p.id && <small id={`${ids}-last-day-bad-${p.id}`} role="alert" className="ops-flag">{copy.lastDayBad}</small>}
+                {lastDayNote && lastDayNote.id === p.id && <small role={lastDayNote.error ? 'alert' : 'status'} className={lastDayNote.error ? 'ops-flag' : undefined}>{lastDayNote.text}</small>}
                 <small id={`${ids}-last-day-${p.id}`} className="ops-muted">{copy.lastDayHelp}</small>
               </form>}
               {askView(p.id)}

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import { canGiveNewCard, focusStillOnRetry, isMissingFunction, isStaffCard, newCardErrorText, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, requestNewCard,
-  runNewCard, runPendingRetry, type NewCardAction } from './staffCards';
+  runNewCard, runPendingRetry, saveLastDay, type NewCardAction } from './staffCards';
 
 describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () => {
   it('takes a card only whole, and pending rows only as ID and name', () => {
@@ -178,6 +178,23 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
     expect(opsTh.staffLostPhoneHelp).toBe('โทรศัพท์หาย (เหตุการณ์ตามกฎข้อ 36): พักบัญชีและแจ้งเจ้าของโรงเรียนทันทีว่า หายเมื่อไร พักบัญชีเมื่อไร '
       + 'และโทรศัพท์ตั้งล็อกหน้าจอไว้หรือไม่ พักบัญชีไว้จนกว่าบัญชีนี้จะมีรหัสผ่านใหม่ และพักต่ออีกอย่างน้อย 1 ชั่วโมงหลังจากนั้น (ดูคู่มือผู้ดูแล) '
       + 'ตอนนี้ยังไม่ต้องเปลี่ยนครูของชั้นเรียน');
+  });
+  it('saves a staff last day with its own busy state, never the workspace run that disables Save (Relief 13:57 medium + minor)', async () => {
+    const save = async (call: () => Promise<{ error: unknown }>) => {
+      const log: string[] = [];
+      await saveLastDay({ call: async () => { log.push('call'); return call(); }, busy: (on) => log.push(`busy ${on}`),
+        refetch: () => { log.push('refetch'); }, done: (error) => log.push(error ? `done ${(error as { code?: string }).code}` : 'done ok') });
+      return log;
+    };
+    expect(await save(async () => ({ error: null }))).toEqual(['busy true', 'call', 'refetch', 'busy false', 'done ok']);
+    expect(await save(async () => ({ error: { code: '42501' } }))).toEqual(['busy true', 'call', 'busy false', 'done 42501']);
+    expect(await save(async () => { throw { code: 'net' }; })).toEqual(['busy true', 'call', 'busy false', 'done net']);
+    // The disabled workspace fieldset is what faded Save and sent focus to the page; the form must not use it.
+    const src = readFileSync(new URL('./ClassesTab.tsx', import.meta.url), 'utf8');
+    const form = src.slice(src.indexOf('className="ops-staff-last-day"'), src.indexOf('</form>', src.indexOf('className="ops-staff-last-day"')));
+    expect(form).toContain('saveLastDay(');
+    expect(form).not.toMatch(/\brun\(/);
+    expect(form).not.toMatch(/<button[^>]*\sdisabled=/);
   });
   it("the staff 'Pause again' help: after a pause that reported a failure, or while the teacher can still sign in (Claude 12:03 P3 #7)", () => {
     expect(opsEn.pauseAgainStaffHelp).toBe('Use if the pause reported a failure, or the teacher can still sign in.');
