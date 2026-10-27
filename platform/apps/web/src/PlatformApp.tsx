@@ -7,6 +7,9 @@ import { RoleGate } from './features/auth/RoleGate';
 import { LoginPage } from './features/auth/LoginPage';
 import { FirstPasswordPage } from './features/auth/FirstPasswordPage';
 import { StaffPasswordPage } from './features/auth/StaffPasswordPage';
+import { TotpCodePage } from './features/auth/TotpCodePage';
+import { TwoStepPage } from './features/auth/TwoStepPage';
+import { ADMIN_CODE_PATH, TWO_STEP_PATH } from './features/auth/totp';
 import { AccountControls } from './features/shell/AccountControls';
 import { ScrollToTop } from './features/shell/ScrollToTop';
 import { ThemeSync } from './features/shell/ThemeSync';
@@ -83,9 +86,10 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const scenePage = location.pathname === '/login'; useHashScroll();
   // The staff password page (C4) belongs to no role's space: there the shell shows the space the person came from
   // (the top-bar link passes it), else the staff home space.
-  const accountPage = location.pathname === STAFF_PASSWORD_PATH;
+  // O52: so do the two-step section and the sign-in code page.
+  const accountPage = [STAFF_PASSWORD_PATH, TWO_STEP_PATH, ADMIN_CODE_PATH].includes(location.pathname);
   const activeRole: Role = accountPage ? (staffReturn(location.state, auth.roles).startsWith('/admin') ? 'admin' : staffReturn(location.state, auth.roles).startsWith('/family') ? 'parent' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
-  const adminWorkspace = useAdminWorkspace(auth.session?.user.id, activeRole === 'admin' && auth.roles.includes('admin'));
+  const adminWorkspace = useAdminWorkspace(auth.session?.user.id, activeRole === 'admin' && auth.roles.includes('admin') && !auth.codeNeeded);
   const adminCopy = language === 'en' ? adminHubEn : adminHubTh;
   const operationsCopy = language === 'en' ? opsEn : opsTh;
   const schoolCopy = language === 'en' ? schoolShellEn : schoolShellTh;
@@ -106,7 +110,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // While the card password still has to be replaced, every link leads to the password step, the brand included; also
   // while that forced change is on its way (Relief's 09:18 P3 #4: a focus refresh may already read the flag as false).
   const flagged = staffPasswordStep(auth);
-  const brand = brandTarget(!!auth.session, flagged, auth.roles, activeRole, location);
+  // O52: until an admin with a device types the code, the brand leads to the code page too.
+  const brand = auth.codeNeeded ? { to: ADMIN_CODE_PATH, state: location.pathname === ADMIN_CODE_PATH ? location.state : undefined } : brandTarget(!!auth.session, flagged, auth.roles, activeRole, location);
   const pickedClass = activeRole === 'student' ? new URLSearchParams(location.search).get('class') : null;
   const classQuery = pickedClass ? `?class=${encodeURIComponent(pickedClass)}` : '';
   const base = activeRole === 'admin' ? '/admin' : '/teach'; const onAccounts = location.hash === '#accounts';
@@ -158,7 +163,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // Teachers always have the school look; admins only once they turn the new view on.
   const teacherFrame = activeRole === 'teacher' && auth.roles.includes('teacher'), schoolFrame = adminWorkspace.enabled || teacherFrame;
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
-  const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged;
+  const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged && !auth.codeNeeded;
   const navLinks = nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>);
@@ -172,6 +177,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/first-password" element={<RoleGate roles={['student']} allowPasswordChange><FirstPasswordPage/></RoleGate>}/>
     <Route path="/onboarding" element={<RoleGate roles={['student']} allowOnboarding><Onboarding/></RoleGate>}/>
     <Route path={STAFF_PASSWORD_PATH} element={<RoleGate roles={['teacher','admin','parent']} allowPasswordChange><StaffPasswordPage/></RoleGate>}/>
+    <Route path={ADMIN_CODE_PATH} element={<RoleGate roles={['admin']} allowCode><TotpCodePage/></RoleGate>}/>
+    <Route path={TWO_STEP_PATH} element={<RoleGate roles={['admin']}><TwoStepPage/></RoleGate>}/>
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
     <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><LessonPage/></Suspense></RoleGate>}/>

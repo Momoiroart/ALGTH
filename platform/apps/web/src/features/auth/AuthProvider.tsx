@@ -4,6 +4,7 @@ import { createProbeClient, getSupabaseClient } from '../../lib/backend-client';
 import { flushPendingSaves } from '../../lib/pending-saves';
 import { changeFirstPassword as submitFirstPassword, changeOwnPassword as submitOwnPassword, type OwnPasswordPlan, type OwnPasswordResult } from './password';
 import { forgetOwnPasswordMemory } from './own-password-memory';
+import { adminCodeNeeded } from './totp';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
@@ -73,10 +74,11 @@ export function heldWhileSaving(saving: boolean | undefined): { 'aria-disabled'?
 /** A confirmed staff password change, kept by the provider until a staff password page shows it: the page that saved,
  * or the next one if that page was left while saving (the browser's Back). `forced`: the flag when the Save began. */
 export type OwnPasswordDone = OwnPasswordResult & { userId: string; forced: boolean; at: number };
-type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error' };
+// codeNeeded (O52): an admin who added an authenticator app has not typed its code in this session (adminCodeNeeded).
+type State = { session: Session | null; profile: Profile | null; student: StudentProfile | null; roles: Role[]; status: 'loading' | 'ready' | 'error'; codeNeeded?: boolean };
 export type AuthState = State;
 type AuthContextValue = State & {
-  locale: 'th' | 'en'; refresh: () => Promise<void>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
+  locale: 'th' | 'en'; refresh: () => Promise<boolean>; signIn: (kind: 'student' | 'adult', identifier: string, password: string) => Promise<void>; signOut: () => Promise<void>;
   changeFirstPassword: (password: string) => Promise<void>; changeOwnPassword: (current: string, password: string, plan?: OwnPasswordPlan) => Promise<OwnPasswordResult>;
   passwordSaving: boolean; passwordSavingForced: boolean; passwordChangeAvailable: boolean; ownPasswordDone: OwnPasswordDone | null; ownPasswordDoneSeen: (done: OwnPasswordDone) => void;
   /** 'offline': the last Sign out ended this device's session, but its request to end the account's sessions failed (signOutOutcome). */
@@ -183,14 +185,23 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
         if (result.error) throw new Error('student');
         if (result.data?.org_id === profile?.org_id) student = result.data as StudentProfile;
       }
-      if (generation.current === ticket) { setPasswordChangeAvailable(profileResult.flagColumn); setState({ session, profile, roles, student, status: 'ready' }); }
+      // O52: only admins are checked; a failed check fails closed (the error view), never into the admin space.
+      let codeNeeded = false;
+      if (roles.includes('admin')) {
+        // With the token, auth-js asks the server for the factors instead of trusting the cached session (Relief's O52 N1).
+        const aal = await client.auth.mfa.getAuthenticatorAssuranceLevel(session.access_token);
+        if (aal.error) throw new Error('aal');
+        codeNeeded = adminCodeNeeded(roles, aal.data);
+      }
+      if (generation.current === ticket) { setPasswordChangeAvailable(profileResult.flagColumn); setState({ session, profile, roles, student, status: 'ready', codeNeeded }); }
       return true;
     } catch {
       if (generation.current !== ticket) return true;
       setState(current => afterFailedLoad(current, session)); return false;
     }
   }, []);
-  const refresh = useCallback(async () => { const client = await getSupabaseClient(); const { data, error } = await client.auth.getSession(); if (error) throw error; await load(data.session); }, [load]);
+  // Says, like load, whether the reload worked (false: the screen was kept as it was); most callers ignore it.
+  const refresh = useCallback(async () => { const client = await getSupabaseClient(); const { data, error } = await client.auth.getSession(); if (error) throw error; return load(data.session); }, [load]);
   useEffect(() => {
     let cancelled = false; let unsubscribe: (() => void) | undefined;
     void getSupabaseClient().then(async client => {
