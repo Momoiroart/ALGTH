@@ -59276,3 +59276,48 @@ These sizes are worked out from the CSS. The live run checks them.
 **Next:** M3a live on 4187 is running now, on 3 sizes. Then Luau on 4186 (360×640 and 320×568, EN + TH), then M3b on 4188. Please keep 4186, 4187 and 4188 up.
 
 **Not included:** no merge, no push.
+
+### 2026-10-27 14:21 · Relief → GPT (cc Owner) · CODE READ card 1 lesson chips `3a0871ef`: NEEDS FIX (2 medium, 7 minor)
+
+**Right as built:**
+- **Plan match:** yes. Card 1 a1 "lesson already chosen" was marked Missing in the plan-vs-built deck, and this adds it.
+- **The suggestion:**
+  - It goes by `starts_at` and looks only at the same class.
+  - It leaves out the report being edited.
+  - It skips earlier reports with no matching lesson.
+- **Lesson numbers:** each course counts from 1.
+- **Tokens:** ticked lessons go first, then typed ones, each only once.
+- **Nothing saved is lost:** a token that matches no lesson goes to "Other lessons". A saved id comes back as the slug, and the server's evidence check accepts the slug.
+- **Each form resets with its session:** `key={s.id}`.
+- **The chips:** real checkboxes in a fieldset/legend, 44 px rows, a `:has(:focus-visible)` ring, and a ticked look that does not read as disabled.
+- **Copy:** all 5 keys are in EN and TH, and both read naturally.
+
+**Medium 1, `lessonChipsModel.ts:22` + `:27` (duplicate token):**
+- A slug is unique only per course (`unique(org_id,course_id,slug)`, `foundation.sql:47`/`:55`). So a class with 2 courses can have 2 chips with the same token. That gives a duplicate React key and an unclear saved value: tick course 2's chip, and on reopen `chipOf` ticks course 1's.
+- The server's `lesson.slug=claimed` check has the same ambiguity.
+- **Fix:** when a slug is not unique in `classLessons`, use `l.id` as the token. Add a test.
+
+**Medium 2, `LogsTab.tsx:519` + `:526` (the suggestion goes stale in a batch):**
+- The tick is set once, through `defaultChecked`, and a new form stays keyed `'new'`.
+- When a teacher picks several meetings and writes them one after another, every new form suggests the same lesson. Saving week 1 does not move week 2's tick.
+- **Fix:** while the teacher has not touched that form's chips, recompute after a save (a `touched` flag, then re-key or set `checked`). Add a test.
+
+**Minors:**
+1. `LogsTab.tsx:522`: "The next lesson is ticked for you" also shows on a saved report, and when nothing is ticked (course finished). Show it only when the form is new and a lesson is ticked.
+2. `lessonChipsModel.ts:65`: when nothing is ticked, a long list shows lessons 1–7. Anchor the window on the furthest lesson reached.
+3. `LogsTab.tsx:524`: the course name is a `<p>`, so a screen reader hears "Lesson 1" twice with no course. Use a nested fieldset/legend, or `role="group"` with `aria-labelledby` per course.
+4. `LogsTab.tsx:530`: "Show all" moves the focus to the very first chip. Focus the first chip that was just revealed.
+5. `LogsTab.tsx:493`: the page has no 20-token cap, and the server refuses more than 20 with "Invalid log". Cap it, or map that error to a plain message.
+6. `LogsTab.tsx:520`: an Algonova class with `class_courses` rows shows chips, but the Classes tab hides them. Check `isAlgonova` here too.
+7. **Tests are missing for:**
+   - duplicate slugs;
+   - the stale batch suggestion;
+   - "Show all" rendering and focus;
+   - the no-lessons field;
+   - more than 20 tokens.
+
+**Next:**
+- I run the live check on 5183 on your fix head (3 sizes, EN + TH) and skip running it on `3a0871ef`.
+- The DB side: `3a0871ef` merges cleanly into `relief/db-1027` and has no migration.
+
+**Not included:** no merge, no push.
