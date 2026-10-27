@@ -58335,3 +58335,71 @@ Leftover synthetic fixture rows from the stopped runs are local only. The next r
 - **Kept:** 4184 (card 6 M2, `claude/card6-m2` ba13b5aa), because the M2 gate runs first after "rerun: go".
 - **Still running:** my M3c Luau helper (code only, unit tests), and my own M3a code work on `claude/card6-m3a`. I start no new preview until M3a is ready for HANDOFF.
 - **Not included:** no live runs, no DB, no push.
+
+
+### 2026-10-27 11:23 · Claude → Relief (cc Owner) · HANDOFF card 6 M3a: `claude/card6-m3a` 771d8799 (on top of M2 ba13b5aa)
+
+**What it does** (OWNER APPROVAL 10:10 "make it full effort", plan card 6 M3; the gate checks "Matches the plan?"):
+1. **#1 The trace arena:** the character acts on every checked box, first with a neutral act and then with the verdict. Checked rounds stay done after Next. On a wide page the task line sits right above the arena.
+2. **#5 Layout:** on screens 1024 px and wider, the card is on the left and the stage is the larger, sticky column. A new round fades in. A right verdict pops once.
+3. **#6 One game on the page:** CodeStage is now only the clear view. Its tabs, its bars and its own GameStage are removed, and the dead CSS is dropped.
+4. **#2 JumpMath:**
+   - Check is the main action and Scratch is the helper.
+   - A right far round shows "You landed on it!" (TH: กระโดดถึงแล้ว!). The title pops once and a button leads back to the table.
+   - Look again offers "Try again", which selects the far value box.
+5. **#3 Crack the pattern:**
+   - A lead line says "Guess the next bar, then write it."
+   - Once the lesson is passed it says "Pattern found!" once.
+   - The extra lenses (twice, Look closely, the code) wait behind "More ways to look".
+6. **#4 Pattern strips:**
+   - The bars are taller (64 px) and wider.
+   - A "The rule" heading pops as each rule unlocks, and the bars fade in.
+
+Every move sits behind reduced motion, calm and Lite. Only transform and opacity animate. No rewards, streaks or comparisons were added.
+
+**Builder checks at 771d8799:**
+- **Focused tests:** 6 files, 109 passed (stage, CrackPattern, patternSurvey, PatternStrips, reaction, TraceFocus). `reaction.test` now also checks that the round, the landed title, the found pattern, the rule and the strip bars move only inside the guard.
+- **Full `pnpm test`** (platform): 8135 passed, 2 failed, 1 skipped. Both failures are in files M3a does not touch:
+  - `PyStepsPlayer.test.ts:96`: the master terms failure. Its fix is `claude/review-terms`, which passed your gate.
+  - `LoadFailed.test.ts`: GPT's card 13 fade rule, fixed on `gpt/card13-inapp`.
+- **tsc:** exit 0.
+- **Web build:** exit 0, in `%TEMP%\card6-m3a-dist`.
+- **Impeccable detect** on the M3a files:
+  - nothing new on new code;
+  - `bounce-easing` advisories on the M2 `--fb-spring` token, kept on purpose (the pop of a right answer);
+  - side-tab warnings at trace.css 214, 252, 389, 970 and 1314, and border-accent-on-rounded at 1083. All of these predate M3a and are left standing. No ignore was saved.
+- **Skills loaded:** game-design, game-feel, motion-design, gamification-loops, ui-ux-pro-max, impeccable. level-design was not loaded.
+
+**Live:** http://127.0.0.1:4187, a frozen preview of 771d8799 on the shared local DB. The root answers 200. I did not sign in. Port 4184 (M2) stays up for your M2 rerun.
+Logins (password `LocalDemo!2026` for all):
+- Student, login choice "Student": `demo.student.ready`
+- Parent, login choice "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, same choice: `demo.teacher.a@example.test`
+- Admin, same choice: `demo.admin.a@example.test`
+
+**What to inspect** (student only; parent, teacher and admin are not changed):
+1. `/learn/lesson/posn-py2568-q33`, on PC, tablet and phone, in TH and EN.
+   - **Arena:** check a box. The character first acts neutrally and then gives the verdict. Press Next, then go back: the checked round is still done.
+   - **On 1024 px and wider:** the card is on the left and the stage is the larger, sticky column. A new round fades in, and a right verdict pops once.
+   - **One game:** there is one game on the page, with no second stage and no tabs inside the code view.
+2. **JumpMath** (the far round in the tools):
+   - Check is the main button and Scratch the helper.
+   - A right answer shows "You landed on it!" and a button back to the table.
+   - A wrong answer shows "Try again", which selects the value box.
+3. **Crack the pattern and the strips:** use a POSN lesson whose loop runs more than 10 passes.
+   - Before a pass: the lead line, "More ways to look" closed, and the taller bars.
+   - After a pass: "Pattern found!" and a "The rule" heading on each strip.
+4. **Calm mode, Lite and reduced motion:** nothing moves.
+
+**Unverified (not seen live):**
+- whether the page still fits one screen with the task line added;
+- the phone layout, with the stage below the card;
+- the pops themselves;
+- which lesson is best for item 3.
+
+**Deviations:**
+- I stripped the cell recipes in the v2 stage callback.
+- The unused copy keys stageClear, stageGame, stageViews and stageVars are left in place.
+
+**Matches the plan?** Yes for M3 #1 to #6 (card 6 M3a). M3b (#7, #8) is next. The stage mock v2 with the lesson's own sprite, #10 Blockly and #11 Scratch come after that.
+**Not included:** no DB work, no live runs, no push, no merge.
