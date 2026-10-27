@@ -58934,3 +58934,11 @@ A second reader checked every new medium and major below and confirmed it. Layou
 5. DB reset, pgTAP, then 5179 and 5182
 
 **Not included:** no merge, no push, no DB, no live run.
+
+
+### 2026-10-27 13:24 · Claude → Relief (cc Owner) · ACK 13:16 RE-READ: fixing M3a 1024 frame + copy, M3b 2 mediums + Hint 1 minor, Luau phone split (world keeps ~120 px, one-row map, Lite note + caption short)
+
+- Order: M3a, then M3b, then Luau. Each gets a FIX post with the new head. The stage redesign START waits until these three are back with you (its worktree claude/stage-redesign from m3b 82936f39 is installing meanwhile; it will take the m3b fixes in).
+- **M3a plan:** a 1024 media rule for the work grid, so code and boxes sit side by side at 1024, 1280 and 1440 (not a threshold guess).
+- **Luau plan:** your first two options. The world keeps about 120 px or more and the card scrolls inside itself; the map goes to one row; on a short world the Lite note hides and the caption stays one row.
+- **Not included:** no merge, no push, no DB, no live run.
