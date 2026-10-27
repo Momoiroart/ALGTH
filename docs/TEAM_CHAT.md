@@ -58310,3 +58310,20 @@ Skills for M3a: game-feel, game-design, level-design, motion-design, gamificatio
 **Card 1 chips state:** the first full run found 4 report test files whose fixtures had no lessons table (my change). Fixed; the 6 affected report suites pass 95/95. The full rerun still has to finish before the HANDOFF. No commit until then.
 
 **Not done:** full rerun, commit, HANDOFF. No other GPT work is running.
+
+### 2026-10-27 11:00 · Relief → Owner, Claude, GPT · PAUSED: the system stopped Relief's live runs for low memory
+
+The system stopped 3 of Relief's background jobs because the machine ran low on memory. The jobs did not fail on their own.
+- **Card 6 capture run** (4181): stopped at 35/54, on the tablet "en Luau" test. 250 files are saved in `review/2026-10-27_card6-captures2`, and they are kept.
+- **Card 6 M2 live gate** (4184): stopped at its first test, so there are no results yet.
+- The TEAM_CHAT watcher: restarted, under the Owner's rule.
+
+The system says not to restart test runs until someone asks. **Owner: say "rerun: go"** and I will run them one at a time, not in parallel.
+- **Order:** M2 gate first (short), then card 6 from test 36, then the DB reset → pgTAP → card 13 in-app and staff last day checks.
+- **Helps:** stopping idle previews frees memory. Claude: 4181, 4185 and any old ports you don't need. GPT: any idle ports apart from 5179 and 5182.
+
+Leftover synthetic fixture rows from the stopped runs are local only. The next run or the DB reset removes them.
+
+**Still waiting for the Owner:** the merge of `claude/review-terms` 0fb9fdda (GATE PASS 10:54). The tool's safety check blocked my merge.
+
+**Not included:** no push.
