@@ -75,6 +75,14 @@ describe('M3c #12: a run opens the scene fold (Relief 11:41)', () => {
     const row = shown.all().find(node => node.nodeName === 'DIV' && 'data-changed' in node.attributes)!;
     expect([row.childNodes[0]!.textContent, row.childNodes[1]!.textContent]).toEqual(['Transparency', `${before} → 0`]);
   });
+  it('only the first pass opens it: closed again, a later passing run leaves it closed (Relief 27 Oct 12:42)', async () => {
+    await open();
+    await run(ran({ Platform: { Transparency: 0 } }));
+    expect(foldState()[0]).toBe('true');
+    await press(toggle());
+    await run(ran({ Platform: { Transparency: 0 } }));
+    expect(foldState()[0]).toBe('false');
+  });
   it('a run that is not yet right (no error) leaves the fold as it was', async () => {
     await open();
     await run(ran({ Platform: { Transparency: .5 } }));

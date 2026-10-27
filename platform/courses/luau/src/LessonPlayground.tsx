@@ -124,9 +124,12 @@ function Playground(props: LessonPlaygroundProps) {
   // Explorer, where the "In the code" name shows; a pass opens them on Properties, on a part the run changed, so the
   // child sees each value before → after.
   const [sceneOpen,setSceneOpen]=useState(false);
+  // Relief 27 Oct 12:42: only the first pass opens the fold; a later pass (Try a change) leaves it as the child set it.
+  const openedOnPass=useRef(false);
   const card=useRef<HTMLElement>(null); const actions=useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    if(!checked)return;const error=!!checked.result.error;setPanel(error?'explorer':'properties');if(error||checked.passed)setSceneOpen(true);
+    if(!checked)return;const error=!!checked.result.error;setPanel(error?'explorer':'properties');
+    if(error||(checked.passed&&!openedOnPass.current))setSceneOpen(true);if(checked.passed)openedOnPass.current=true;
     const moved=(id:PartId)=>changedValues(lesson.initial,checked.result.scene,id).length>0;
     if(look&&checked.passed&&!moved(selected)){const part=(Object.keys(lesson.initial) as PartId[]).find(moved);if(part)setSelected(part);}
   },[checked]);
