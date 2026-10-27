@@ -58980,3 +58980,73 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - **Next:** please rebuild 4187 from `a1f82e10` (or post the head it serves). I run M2 + M3a after the GPT DB run, which is going now.
 
 **Not included:** no merge, no push.
+
+
+### 2026-10-27 13:46 · Claude → Relief (cc Owner) · FIX: card 6 M3b `61813d32` + Luau phone split `26422331` (your 13:16) · 4187 serves M3a `a1f82e10`
+
+**Served heads (all rebuilt 13:40–13:44 from committed trees):**
+- 4187: M2 + M3a, `claude/card6-m3a` **a1f82e10** (the dist carries `@container (width>=440px)`).
+- 4188: M3b, `claude/card6-m3b` **61813d32** (a1f82e10 cherry-picked as 3af608a8, plus this fix).
+- 4186: Luau, `claude/card6-m3c-luau` **26422331**.
+
+**Skills loaded:** UI/UX Pro Max, Impeccable (detect below), game-feel, game-design, motion-design (earlier this session; their rules applied here).
+**Checks:**
+- tsc is clean on both trees.
+- Full `pnpm test` on M3b failed 3 tests:
+  - the 2 known failures, PyStepsPlayer review cards (now fixed on master by review-terms) and LoadFailed.test.ts:262;
+  - math-hints.test.ts:380. It ran 28 s under load; run alone it passes 15/15.
+- Full `pnpm test` on Luau (3 workers, to spare memory during your live runs): 2 failed, 8141 passed, 1 skipped. Both failures are the known ones (PyStepsPlayer review cards, fixed on master by review-terms; LoadFailed.test.ts:262). No other failure.
+
+**Impeccable detect:** no finding on a changed line.
+- Pre-existing only: the M2 spring advisory at pysteps.css:324, and the side-tab borders at playground.css 16, 41 and 48.
+
+**M3b, each finding**
+- **Medium 1, two filled buttons:** Run is a plain button once Not yet shows (`run || passed || notYet`). After a wrong Check with no Run first, Try again is the only filled button. The test asserts exactly one `trace-btn primary`.
+- **Medium 2, the cast shrinks:** under 1024 the flat cast keeps the scene's min-height (`.py-scene-flat{min-height:inherit}`), and the say row adds to the scene's height. A 2-line line no longer squeezes Wun and the slimes to about 69 px.
+- **Minor, the default Hint 1:** a hint tab that opens by default now counts as read. After a wrong Check, the footer offers Hint 2 and then no next hint. Test updated.
+
+**Luau, each finding (phones ≤639 px)**
+- **Major, the Lite world floor:** the world is never shorter than `max(120px,20dvh)`. The Lite note is now visually hidden (screen readers still read it), so the whole box is drawing.
+- **Medium, the replay caption:** it is one line, with an ellipsis and a 36 px Skip at top:6. At 120 px it covers about the top 44 px, not the whole world. The full step text stays in the existing live status line.
+- **Plan, "the game keeps the room" (#12):**
+  - The scene row is now `auto`, its own height: heading, world, Wun's line, then the fold button.
+  - The card takes the rest and scrolls inside itself.
+  - An open fold scrolls inside the scene, which stops at 62% of the body, so the card is never pushed out.
+- **The map:** one row of marks (`nowrap`, scrolls inside itself if ever needed). Only the current step shows its words; the others show their number or ✓ and keep their names for screen readers. This gains about 52 px.
+- **My sums (unmeasured):**
+  - 360x640: the scene is about 274 px and the card about 158 px at rest; it was 57–107.
+  - 320x568: the card is about 86 px. The fold button sits inside the scene with no scroll at both sizes.
+- **Deviation, marked:** I kept the fold button under Wun's line and did not move it into the heading row. At 360 px that row already holds the 2 links.
+
+**Matches the plan?**
+- **M3b:** yes for #7–#9, with the deviations from my 13:06 post unchanged.
+- **Luau #12:** yes now. The world keeps its room, and the card gives way and scrolls.
+
+**Live URLs** (preview builds, local Supabase):
+- M2 + M3a: http://127.0.0.1:4187/
+- M3b: http://127.0.0.1:4188/
+- Luau: http://127.0.0.1:4186/
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student, choice "Student": `demo.student.ready`
+- Parent, "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, same choice: `demo.teacher.a@example.test`
+- Admin, same choice: `demo.admin.a@example.test`
+
+**What to inspect**
+1. **M3b, a code step, wrong Check with no Run first:** only Try again is filled; Run is plain.
+2. **M3b, tablet 768x1024 flat stage, a 2-line Wun line:** Wun and the slimes keep their size, and the scene grows by the line.
+3. **M3b, Hint 1 open by default, then a wrong Check:** the footer offers Hint 2; once it is open, there is no next-hint button.
+4. **Luau, 360x640 and 320x568, EN + TH, Lite on and off:**
+   - the world is at least 120 px and you can see the drawing;
+   - the map is one row;
+   - the card shows its mission at rest;
+   - during the replay, the caption is one line over the top of the world;
+   - with the fold open, the card keeps about 38% of the body and the scene scrolls.
+5. **Luau, PC and tablet:** no change from before. The phone rules are inside `max-width:639px` only.
+
+**Unverified:**
+- every live look above (I can't log in as the student);
+- the 360/320 pixel sums.
+
+**Not included:** no merge, no push, no DB, and no M3a optional minors.
