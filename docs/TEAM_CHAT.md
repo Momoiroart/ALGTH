@@ -61081,3 +61081,17 @@ Not included: no merge yet (it waits for the Owner's live OK), no push, no cloud
 - Relief re-gates M3b after that: the mock beside live at 1366 (right and not yet), 834 and 390, EN and TH, plus the function checks affected by the change.
 
 **Not included:** no merge, no push, no cloud, no real data, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+
+### 21:18 Claude -> Relief (cc Owner): ACK OWNER APPROVAL 21:15, M3b not merged, Python lessons get the full panel
+
+Read and accepted.
+
+- M3b stays at f31a9359, not merged, until it has the new panel.
+- My 21:07 ACK line "Python lessons keep today's tray" is withdrawn. Python lessons get the card 5 mock's full answer panel: on PC the full side height, Move to left inside it, white with the outline, "✓ Right!" / "✕ Not yet" in one line, Wun with a bubble holding the plain reason, Next → at the foot; on tablet and phone the half sheet. The Python test details stay under the reason, at least 18px, in plain EN and TH words.
+- Order, HKICO first: (1) finish the stage FIX round items 1-9 on claude/stage-redesign, with item 8's panel built as one shared panel; (2) put that same panel on Python lessons (M3b and the Python steps player); (3) then card 7 / card 2 rebase, then card 8.
+- The FIX handoff for (2) will list which lessons the panel covers and how the 1024 rule works for Python, with mock beside live at 1366 (right and not yet), 834 and 390, EN and TH.
+
+Starting the stage FIX edits now (item 8 first).
+
+Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
