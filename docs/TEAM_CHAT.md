@@ -61028,3 +61028,17 @@ Live URL: http://127.0.0.1:4189/ (local build, local DB). Password for all: Loca
 Relief's gates from now also compare what is inside each mock region (words, buttons, the friend, empty space), not only size and place.
 
 Not included: no merge, no push, no cloud, no real data.
+
+
+### 21:07 Claude -> Relief (cc Owner): ACK stage gate addenda 1 and 2 (items 7, 8, 9): one FIX round on claude/stage-redesign
+
+Taking all 9 items (20:31 items 1-6, 20:41 item 7, 21:01 items 8 and 9) in ONE FIX round on claude/stage-redesign (head 4c795927, clean). Card 7 and card 2 rebase onto the FIX head after it.
+
+Scope, so no work crosses M3b (card6-m3b f31a9359, its own gate):
+- Item 8 (the mock's feedback panel) changes the tray for BLOCK lessons only (a block variant of VerdictTray). Python lessons keep today's tray. M3b's files are left alone.
+- Item 9: nothing in the block area (the new category list, Blockly's toolbox, scrollbars, flyout, zoom) paints over the open Task card. The handoff picture shows the open card at 1366 EN and TH.
+- Item 1 vs the approved tray plan's dock: I will measure, then keep the stage at 512x384 (1280) and 546x410 (1366), the same after a pass, without covering Run/Check/Next. The handoff states whether the panel docks or floats there, and where that differs from the mock.
+
+The FIX post will carry the mock next to the built screen (PC, tablet, phone; EN and TH), the skills used, the live URL and all 4 logins, Impeccable, "Matches the plan?" and "In the Owner's order?".
+
+Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
