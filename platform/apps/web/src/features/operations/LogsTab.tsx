@@ -31,7 +31,7 @@ import './admin-v2/school-today.css';
 import './admin-v2/log-audit.css';
 import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
 import { ReportFilterButtons } from './admin-v2/ReportFilterButtons';
-import { adminReportGroups, daysSince, inReportFilter, missingByTeacher, type ReportFilter } from './admin-v2/reportGroupsModel';
+import { adminReportGroups, daysSince, fixDaysLeft, inReportFilter, missingByTeacher, type ReportFilter } from './admin-v2/reportGroupsModel';
 import { MeetingTeacher } from './CalendarTab';
 import { CopyReminder } from './admin-v2/CopyReminder';
 import { reminderShown } from './admin-v2/reportReminderModel';
@@ -211,6 +211,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const tt = auth.locale === 'en' ? teacherTodayEn : teacherTodayTh;
   const shownStatus = (l: Row) => reportDisplayStatus(l, sessionOf(l.session_id));
   const sentBack = myLogs.filter(l => !!l.review_reason && (shownStatus(l) === 'rejected' || shownStatus(l) === 'draft'));
+  const myFixLeft = fixDaysLeft(data.profiles.find(p => p.id === me)?.last_day, now);
   // Step 1 (Owner deck a1): sent back first, then meetings with no report, oldest first.
   const missing = toLog.filter(s => !sentBack.some(l => l.session_id === s.id)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const statusCounts: Record<string, number> = {};
@@ -264,11 +265,13 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
       <p className="ops-muted">{lp.sentBackHint}</p>
       <ul className="school-today-issues admin-log-rows">{backShown.map(l => {
         const s = sessionOf(l.session_id), days = daysSince(l.reviewed_at, now);
+        const left = fixDaysLeft(data.profiles.find(p => p.id === l.author_id)?.last_day, now);
         return <li key={l.id} className="school-today-issue" data-kind="sent-back">
           <strong><AlertTriangle size={18} aria-hidden="true" /><span><MeetingTeacher profiles={data.profiles} teacherId={l.author_id} paused={copy.frozen} /></span></strong>
           <span>{s ? title(s) : ''}</span>
           <span>{copy.reason}: {String(l.review_reason)}</span>
           {days !== null && <span>{lp.sentAgo(days)}</span>}
+          {left !== null && <span className="admin-log-fix-left">{lp.fixLeft(left)}</span>}
         </li>;
       })}</ul>
     </>}
@@ -285,6 +288,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
             return <li key={l.id} className="school-today-issue" data-kind="sent-back">
               <strong><AlertTriangle size={18} aria-hidden="true" />{s ? title(s) : ''}</strong>
               <span>{tt.reason(String(l.review_reason))}</span>
+              {myFixLeft !== null && <span className="admin-log-fix-left">{lp.fixLeft(myFixLeft)}</span>}
               {s && toLog.some(x => x.id === s.id) && <button type="button" aria-label={`${tt.fixReports}: ${title(s)}`} onClick={() => pickFromMonitor(s)}>{tt.fixReports}</button>}
             </li>;
           })}</ul>}

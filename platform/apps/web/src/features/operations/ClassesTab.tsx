@@ -307,6 +307,16 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                   <small id={`${ids}-staff-again-${p.id}`} className="ops-muted">{copy.pauseAgainStaffHelp}</small>
                 </span>}
               </div>}
+              {/* Q-STEP1-1 (a), Owner 27 Oct 09:27: the leaver's last day starts the 3-day countdown on sent-back reports. */}
+              {!self && !isAdmin && <form key={String(p.last_day ?? '')} className="ops-staff-last-day" onSubmit={(e) => {
+                e.preventDefault();
+                const day = String(new FormData(e.currentTarget).get('last_day') ?? '');
+                void run(async () => rpc('set_staff_last_day', { p_user: p.id, p_day: day || null }), copy.saved);
+              }}>
+                <label>{copy.lastDay} <input type="date" name="last_day" defaultValue={String(p.last_day ?? '')} aria-describedby={`${ids}-last-day-${p.id}`} /></label>
+                <button type="submit" aria-label={`${copy.lastDaySave}: ${p.display_name}`}>{copy.lastDaySave}</button>
+                <small id={`${ids}-last-day-${p.id}`} className="ops-muted">{copy.lastDayHelp}</small>
+              </form>}
               {askView(p.id)}
             </li>
           );

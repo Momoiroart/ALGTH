@@ -14,6 +14,9 @@ export const logPageEn = {
   sentBack: (n: number) => `Sent back · ${n}`,
   sentBackHint: 'Waiting for the teacher to fix.',
   sentAgo: (days: number) => days === 0 ? 'Sent back today' : days === 1 ? 'Sent back 1 day ago' : `Sent back ${days} days ago`,
+  // Q-STEP1-1 (DATA_RULES 27): a leaver's days to fix after their last day.
+  fixLeft: (left: number) => left > 1 ? `${left} days left to fix` : left === 1 ? '1 day left to fix' : left === 0 ? 'Last day to fix: today'
+    : 'Time to fix is over. The school owner settles this report.',
   noneHere: 'Nothing here for these dates and teachers.',
   dates: 'Dates', allDates: 'All dates', earlier: 'Earlier dates', later: 'Later dates',
   teachers: 'Teacher', allTeachers: 'All teachers',
@@ -42,6 +45,8 @@ export const logPageTh: typeof logPageEn = {
   sentBack: n => `ส่งกลับให้แก้ · ${n}`,
   sentBackHint: 'รอครูแก้ไข',
   sentAgo: days => days === 0 ? 'ส่งกลับวันนี้' : `ส่งกลับเมื่อ ${days} วันก่อน`,
+  fixLeft: left => left > 0 ? `เหลือเวลาแก้อีก ${left} วัน` : left === 0 ? 'วันนี้เป็นวันสุดท้ายที่แก้ได้'
+    : 'หมดเวลาแก้แล้ว เจ้าของโรงเรียนจะจัดการรายงานนี้เอง',
   noneHere: 'ไม่มีรายการในช่วงวันที่และครูที่เลือก',
   dates: 'ช่วงวันที่', allDates: 'ทุกวันที่', earlier: 'ช่วงก่อนหน้า', later: 'ช่วงถัดไป',
   teachers: 'ครู', allTeachers: 'ครูทุกคน',

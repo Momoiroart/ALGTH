@@ -44,3 +44,11 @@ export const daysSince = (at: unknown, now: number) => {
   const time = typeof at === 'string' ? Date.parse(at) : NaN;
   return Number.isFinite(time) ? Math.max(0, Math.floor((now - time) / 86_400_000)) : null;
 };
+
+/** DATA_RULES 27: days a leaver has left to fix a sent-back report (3 after the last day, Bangkok days; below 0 is over).
+ * Null when no last day is set or it has not come yet. */
+export const fixDaysLeft = (lastDay: unknown, now: number) => {
+  if (typeof lastDay !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(lastDay)) return null;
+  const past = (Date.parse(`${bangkokDay(now)}T00:00:00Z`) - Date.parse(`${lastDay}T00:00:00Z`)) / 86_400_000;
+  return past >= 0 ? 3 - past : null;
+};

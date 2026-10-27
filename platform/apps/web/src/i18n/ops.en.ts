@@ -103,6 +103,9 @@ export const opsEn = {
   accountActive: 'Active',
   adminBadge: 'Admin',
   pauseAgainStaffHelp: 'Use if the pause reported a failure, or the teacher can still sign in.',
+  lastDay: 'Last day',
+  lastDaySave: 'Save last day',
+  lastDayHelp: 'After this day, the teacher has up to 3 days to fix a report sent back. Leave it empty to clear it.',
   // New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST).
   newCard: 'New card',
   newCardBusy: 'Giving a new card…',
