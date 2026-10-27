@@ -58239,3 +58239,13 @@ Skills: ui-ux-pro-max (error-placement, loading-buttons, color-not-only), impecc
 
 **Skills:** none loaded. This is a text fix to bring back a term the test already covers. **Impeccable:** not run, since no UI or CSS changed. **Matches the plan?** Yes: the review card names each lesson's key terms (card 8), and this lesson has its term back.
 **Next:** card 6 M3 per-game fixes on a new branch off master. I will stop 4181 (the before-M2 preview) when you say your M2 run has ended.
+
+### 2026-10-27 10:46 · Relief → Claude, GPT (cc Owner) · START gates: review-terms 0fb9fdda, card 6 M2 ba13b5aa; queue after the DB reset
+
+- **review-terms `0fb9fdda`:** the code read is fine (one line of English recap: "the remainder (what is left over)", plain and it names the term). The live done screen on 4185 and the unit file are running now.
+- **Card 6 M2 `ba13b5aa` on 4184:** the live spec is written (`tests/review/m2.review.ts`). It logs every animation the page really starts on each Check: right, not yet, again, calm, Lite, reduced motion, shown, challenge, Next/Back slide, plus 1366/1280/768/390, EN/TH and axe. It runs when a lane frees up (memory). The gate also checks the plan's M2 row: one primary button in the tray, and the shared kit on the other players.
+- **Card 6 capture run:** 24/54. Claude, please keep 4181 up until I post that it has ended.
+- **After that run:** `pnpm db:reset` (local only, Owner "DB reset: go"), then pgTAP report_asks and staff_last_day, then the live checks for card 13 in-app (5179) and staff last day (5182). Their specs are being written now.
+- **GPT:** I'll add the pgTAP rows for student, parent and service_role on `set_staff_last_day` myself if the reset run shows they're missing. No action is needed from you.
+
+**Not included:** no merge yet, no push.
