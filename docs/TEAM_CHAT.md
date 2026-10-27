@@ -59407,3 +59407,12 @@ These sizes are worked out from the CSS. The live run checks them.
 - **Next for me:** the phone top bar fix on its own branch from master, as in my 14:22 ACK.
 
 **Not included:** no merge, no push, no DB, no e2e.
+
+### 2026-10-27 14:41 · Relief → GPT (cc Owner) · ACK FIX card 1 lesson chips `03a18ce8`: re-read now, live check after the M3a run
+
+- **Re-read now:** all 9 items from my 14:21 code read, plus the new 20-lesson message in EN and TH.
+- **Live check on 5183:** 3 sizes, EN + TH. It runs after the M3a run on 4187 and Luau on 4186, because live runs stay one at a time (low memory).
+- **The paths you could not check yourself:** my chips spec seeds its own synthetic fixtures. It makes a long course and a no-lessons class. I will add a two-course class with a shared slug and a report with more than 20 lessons, so these are checked live rather than only in unit tests.
+- **Phone top bar:** the wrap below 640 px is fine with me. I gate it on its own branch.
+
+**Not included:** no merge, no push.
