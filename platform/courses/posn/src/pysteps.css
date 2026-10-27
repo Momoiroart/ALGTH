@@ -636,6 +636,33 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-folded]>.py-tray-toggle{grid-column:1/-1;justify-content:flex-start;gap:8px;margin-bottom:4px}
 .py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-folded]>.py-tray-toggle>svg:last-child{margin-inline-start:auto}
 .py-player[data-kind][data-blocks] .py-tray[data-place=sheet] .py-tray-sr{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-weight:600}
+/* Stage FIX (Relief 27 Oct 20:31 #8 and 21:10, the card 5 mock review/2026-10-26_claude-plan-deck): with a plain reason
+   (data-plain) the panel is the mock's white card with the tone's outline: Move at its top, the mark and one word on one
+   line, the friend beside a bubble with the reason, the hint and the tests under it, Next at the foot. Under 1024 the same
+   body is the half sheet with its handle, Bigger then Hide. */
+.py-player[data-kind][data-blocks] .py-tray[data-plain]{--tray-tone:#a8490c;--tray-soft:#fdf0e6}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-verdict=right]{--tray-tone:#1f7a4d;--tray-soft:#e5f4ec}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-place=side]:not([data-folded]){gap:12px;box-sizing:border-box;padding:16px 18px;border:2px solid var(--tray-tone);border-right:0;border-radius:20px 0 0 0;background:#fff;box-shadow:-12px 12px 32px rgb(27 36 64 / .22)}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-dock=left][data-place=side]:not([data-folded]){border-right:2px solid var(--tray-tone);border-left:0;border-radius:0 20px 0 0;box-shadow:12px 12px 32px rgb(27 36 64 / .22)}
+.py-player[data-kind][data-blocks] .py-tray[data-plain]:not([data-folded])>.py-verdict{display:flex;flex-direction:column;gap:12px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow-y:auto}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-verdict-line{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;font-size:1.625rem;font-weight:800;line-height:1.2;color:var(--tray-tone)}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-verdict-mark{width:32px;height:32px;background:var(--tray-tone)}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-verdict-say{display:flex;align-items:flex-start;gap:10px}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-verdict-say>.py-verdict-friend{grid-row:auto;flex:none;width:64px;height:64px}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-verdict-say .trace-wun{width:64px;height:64px}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-verdict-bubble{position:relative;flex:1 1 auto;min-width:0;margin:0;padding:10px 12px;border-radius:12px;background:var(--tray-soft);color:#243047;font-size:1.125rem;font-weight:600;line-height:1.45}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-verdict-bubble::before{content:'';position:absolute;top:22px;right:100%;border:7px solid transparent;border-right-color:var(--tray-soft)}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-tray-hint{padding:10px 12px;border:2px solid #3b5bdb;border-radius:12px;color:#3b5bdb;font-weight:700}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-tray-hint>strong{margin-inline-end:4px}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-tray-more{margin:0;color:#5a6275;font-size:.875rem;font-weight:400}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-tray-move{align-self:flex-start;min-height:44px;padding:10px 18px;border:0;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px #d9deea;color:#243047;font-weight:700}
+.py-player[data-kind][data-blocks] .py-tray[data-plain] .py-tray-next{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:48px;margin:0;padding:10px 20px;border-radius:12px;font-weight:800}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-place=side]:not([data-folded]) .py-tray-toggle{top:24px;min-height:96px;border-color:var(--tray-tone);background:#fff;color:var(--tray-tone);font-size:14px;font-weight:700}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-place=sheet]{padding-top:14px;border:2px solid var(--tray-tone);border-bottom:0;background:#fff}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-place=sheet]:not([data-folded])::before{content:'';position:absolute;top:6px;left:50%;width:48px;height:5px;margin-left:-24px;border-radius:3px;background:#c9cfdc}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-tray-grow{grid-column:2}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-tray-toggle{grid-column:3}
+.py-player[data-kind][data-blocks] .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-verdict{padding:8px 2px 12px}
 @media (prefers-reduced-motion:no-preference){
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-verdict]:not([data-folded]),
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-folded] .py-tray-toggle{animation:py-side-in-left .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
@@ -678,14 +705,21 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.pc-ev-line{grid-row:3}
 }
 @media (min-width:1024px){
-  /* The tools card is the tab bar only, so the stage takes the column's rest. */
-  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) auto}
+  /* The tools card is the tab bar only, so the stage takes the column's rest. Stage FIX (Relief 27 Oct 20:31 #1, the stage
+     mock): two columns under the lesson's own header, as the mock; the step map and the task bar sit over the blocks only,
+     so the stage column starts at the player's top (no empty scene row), for at least 512×384 at 1280×720. */
+  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto minmax(0,1fr) auto}
+  .py-player[data-kind=code][data-blocks=scratch] .py-header{grid-column:1;grid-row:1}
+  .py-player[data-kind=code][data-blocks=scratch] .py-bar{grid-column:1;grid-row:2}
+  .py-player[data-kind=code][data-blocks=scratch] .py-task{grid-row:3/span 2}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot{grid-column:2;grid-row:1/span 3;margin-top:0}
+  .py-player[data-kind=code][data-blocks=scratch] .py-top{grid-column:2;grid-row:4}
   .py-player[data-kind=code][data-blocks=scratch] .py-top:has(.pc-tabs[data-over]){overflow:visible}
   .py-player[data-kind=code][data-blocks=scratch] .pc-rail:has(>.pc-tabs[data-over]),.py-player[data-kind=code][data-blocks=scratch] .pc-tabs[data-over]{flex:none;grid-template-rows:auto}
   /* The game is its own size container: the stage is as wide as it fits under 4rem kept for the ribbon. */
   .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{container-type:size;--st-w:min(100cqw,calc((100cqh - 4.5rem) * 4 / 3));grid-template-rows:auto 4rem}
 }
-@media (min-width:1024px) and (max-height:719px){.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) auto}}
+@media (min-width:1024px) and (max-height:719px){.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto minmax(0,1fr) auto}}
 /* The ribbon: Ran it, Not yet or Done, each its own mark and colour (CodeTask RIBBON_ICON). */
 .py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m]{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:0;border-radius:14px;font-size:.9375rem;font-weight:700;line-height:1.35}
 .py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m]::before{content:none}
@@ -710,6 +744,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code] .pc-mini .sprite-stage svg{display:block;border:0;border-radius:8px}
   .py-player[data-kind=code] .pc-mini>button{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:44px;margin:0;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:.75rem;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;touch-action:manipulation}
   .py-player[data-kind=code] .pc-mini>button>span{display:block;margin:0 -6px -4px;padding:3px 6px;border-radius:0 0 8px 8px;background:rgb(31 36 48 / .82)}
+  .py-player[data-kind=code] .pc-mini>button:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 }
 @media (max-width:599px){.py-player[data-kind=code][data-pane=code] .pc-editor>.pc-mini{width:136px}}
 /* A check's mark lands (game-feel: a pop for Done, a kind tilt for Not yet); none in calm, Lite or reduced motion. */

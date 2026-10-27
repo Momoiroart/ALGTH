@@ -38,6 +38,18 @@ describe('the reaction kit', () => {
     expect(react({ tone: 'shown' })).toBeUndefined();
     expect(react({})).toBeUndefined();
   });
+  it('a plain reason (Stage FIX, Relief 27 Oct 20:31 #8): the one-line word, then the friend beside a bubble; Next waits for the side panel', () => {
+    const html = (props: Partial<Parameters<typeof VerdictTray>[0]>) => renderToStaticMarkup(createElement(VerdictTray, { id: 't', tone: 'right', verdictKey: 1, hide: 'Hide', show: 'Show', friend: 'Wun', label: 'Right!', ...props }));
+    const plain = html({ reason: 'Your sprite ends just where every test wants.', next: { label: 'Next', onClick: () => {} } });
+    expect(plain).toContain('data-plain="true"');
+    expect(plain).toMatch(/<p class="py-verdict-line">.*Right!<\/p><div class="py-verdict-say"><span class="py-verdict-friend" aria-hidden="true">Wun<\/span><p class="py-verdict-bubble">Your sprite ends just where every test wants\.<\/p><\/div>/);
+    // Not placed yet (no side panel in a static page), so no Next at the foot.
+    expect(plain).not.toContain('py-tray-next');
+    const old = html({});
+    expect(old).not.toContain('data-plain');
+    expect(old).not.toContain('py-verdict-say');
+    expect(old).toContain('<span class="py-verdict-friend" aria-hidden="true">Wun</span><p class="py-verdict-line">');
+  });
   afterAll(() => removeDom());
   it('one reaction per new verdict (Relief 27 Oct 11:41): Hide then Show does not play it again; the next verdict does', async () => {
     const root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);

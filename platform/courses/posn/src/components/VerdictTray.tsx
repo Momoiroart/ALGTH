@@ -20,7 +20,7 @@ const savedSide = (): 'left' | 'right' => { try { return window.localStorage.get
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
 export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
 
-export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium' }: {
+export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium', reason, next }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
@@ -44,6 +44,10 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   words?: { left: string; right: string; bigger: string; smaller: string };
   /** Card 6 M2: how big a right answer's reaction is (large: a challenge pass, small: a step done before). */
   react?: 'small' | 'medium' | 'large';
+  /** Stage FIX (Relief 27 Oct 20:31 #8, the card 5 mock): the plain reason in a bubble beside the friend, under the one-word line. */
+  reason?: ReactNode;
+  /** With a right verdict on the side panel: Next at its foot. */
+  next?: { label: string; onClick: () => void };
 }) {
   // Each new verdict remounts the mark and the friend, so a second one with the same tone reacts again.
   const beat = useRef({ key: verdictKey, n: 0 });
@@ -89,7 +93,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       // of it show, never over the task nav.
       const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
       const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
-      const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor));
+      // Stage FIX (Relief 20:31 #2): the Code view's small stage counts too, so the sheet leaves it free to tap.
+      const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor), ...shown('.pc-mini'));
       const panes = rects('.py-panes').length > 0;
       const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
       const folds = box.hasAttribute('data-folded');
@@ -122,7 +127,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // Card 5: while the side panel (or its full-height tab) is up, the player gives the work room on that side.
   useEffect(() => {
     const host = mode === 'side' && tone ? box?.closest?.('.py-player') : null;
-    if (!host) return;
+    // Stage FIX (Relief 20:31 #1, the stage mock): a Scratch lesson's panel lies over the stage like the mock, so the
+    // stage keeps its size after a pass; the HKICO Blockly lessons keep the room made for it.
+    if (!host || host.getAttribute?.('data-blocks') === 'scratch') return;
     host.setAttribute('data-dock', dock);
     if (open) host.removeAttribute('data-dock-folded'); else host.setAttribute('data-dock-folded', '');
     return () => { host.removeAttribute('data-dock'); host.removeAttribute('data-dock-folded'); };
@@ -144,15 +151,20 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       : <>{leftSide ? <ChevronRight size={20} aria-hidden="true"/> : <ChevronLeft size={20} aria-hidden="true"/>}{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
   </button>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
-        {tone && open && friend && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}
+        {tone && open && friend && !reason && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}
         {tone && <p className="py-verdict-line">{mark}{label}</p>}
+        {tone && reason && <div className="py-verdict-say">
+          {open && friend && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}
+          <p className="py-verdict-bubble">{reason}</p>
+        </div>}
         {tone && <div id={id} className="py-tray-body" hidden={!open}>{detail}</div>}
       </div>
       {/* Relief card 5 m-1: one DOM order (verdict, Hide, the tool) so Tab after a Check reaches Hide; CSS places them. */}
       {toggle}{tools}
+      {tone === 'right' && open && mode === 'side' && next && <button type="button" className="trace-btn primary py-tray-next" onClick={next.onClick}>{next.label}<ChevronRight size={20} aria-hidden="true"/></button>}
     </div>
   );
 }

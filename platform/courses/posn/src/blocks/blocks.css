@@ -63,6 +63,22 @@
 .block-editor{position:relative;min-width:0;border:1px solid var(--color-border,#d6dae3);border-radius:12px;overflow:hidden;background:#fff}
 .block-editor-space{height:clamp(320px,55dvh,640px)}
 .block-editor .blocklyMainBackground{stroke:none}
+/* Stage FIX (Relief 27 Oct 20:41 #9): Blockly's own layers (the palette at z-index 70, the flyout, the scrollbars) stay
+   inside the workspace, so the open Task card over it is never painted over. */
+.block-editor{isolation:isolate}
+/* Stage FIX (Relief 20:41 #7, the stage mock): the Scratch look's category column, white and the full height, a coloured
+   circle above each name (12px, the readable floor, where the mock has 10px); the chosen one has a tint and a bar. */
+.block-editor[data-look=scratch] .blocklyToolbox{box-sizing:border-box;width:64px;height:100% !important;padding:4px 0;background:#fff;border-right:1px solid #e6e1d6}
+.block-editor[data-look=scratch] .blocklyToolboxCategoryContainer{outline:none}
+.block-editor[data-look=scratch] .blocklyToolboxCategory{display:block;height:auto;margin:0;padding:6px 2px;line-height:normal;white-space:normal;border-radius:0;cursor:pointer}
+.block-editor[data-look=scratch] .blocklyTreeRowContentContainer{display:flex;flex-direction:column;align-items:center;gap:3px}
+.block-editor[data-look=scratch] .scratch-cat-dot{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .15)}
+.block-editor[data-look=scratch] .blocklyToolboxCategoryLabel{padding:0;font:600 12px/1.2 var(--font-sans,system-ui,sans-serif);color:#575e75;text-align:center;overflow-wrap:anywhere;cursor:pointer}
+.block-editor[data-look=scratch] .blocklyToolboxCategory:hover{background:#f4f6fb}
+.block-editor[data-look=scratch] .blocklyToolboxSelected,.block-editor[data-look=scratch] .blocklyToolboxSelected:hover{background:#eaf2ff;box-shadow:inset 3px 0 0 #4c97ff}
+.block-editor[data-look=scratch] .blocklyToolboxSelected .blocklyToolboxCategoryLabel{color:#1d3f80;font-weight:800}
+.block-editor[data-look=scratch] .blocklyToolboxCategoryContainer:focus-visible>.blocklyToolboxCategory,
+.blocklyKeyboardNavigation .block-editor[data-look=scratch] .blocklyToolboxCategoryContainer.blocklyActiveFocus>.blocklyToolboxCategory{outline:3px solid var(--color-primary,#3b5bdb);outline-offset:-3px}
 @media (min-width:1024px){
   .py-player[data-kind=code] .pc-editor .block-editor{grid-column:1/-1}
   .py-player[data-kind=code] .pc-editor .block-editor-space{min-height:260px;height:clamp(260px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px)}

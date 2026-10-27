@@ -58,8 +58,10 @@ export interface CodeEngine {
   Program?: ComponentType<{ code: string; label: string }>;
   Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; code?: string; locale?: Locale; lesson?: string; step?: string;
     mood?: StageMood; notYet?: boolean; compact?: boolean }>;
-  /** Stage mock v2 (Scratch look): the ribbon under the stage after a Check, for this lesson's step. */
-  stageSays?: (verdict: 'notyet' | 'pass', lesson: string, step: string, locale: Locale, miss?: { got: string; want: readonly string[] }) => string;
+  /** Stage mock v2 (Scratch look): the ribbon under the stage after a Run that matches the example and after a Check. */
+  stageSays?: (verdict: 'run' | 'notyet' | 'pass', lesson: string, step: string, locale: Locale, miss?: { got: string; want: readonly string[] }) => string;
+  /** Relief 20:31 #8 (block lessons): the answer panel's plain reason (the friend's bubble) and the quiet line under it. */
+  stageWhy?: (right: boolean, lesson: string, step: string, locale: Locale, miss?: { got: string; want: readonly string[] }) => { why: string; more: string };
   /** M4: after a Not yet, the block that showed the screen's first wrong line (or the if that stayed false), named. */
   notYet?: (code: string, steps: readonly PyRunnerStep[], first: number, locale: Locale) => { line: number; sentence: string } | null;
   /** A free workspace beside Run and Check (the block lessons' Try it freely): nothing in it is marked. */
@@ -130,6 +132,8 @@ export interface CodeTaskProps {
   taskTop?: ReactNode;
   /** The block lessons' engine (absent: Python). */
   engine?: CodeEngine;
+  /** Relief 20:31 #8: Next (or Finish) at the foot of a right answer's panel, when the player's own Next would go on. */
+  onNext?: () => void; nextLabel?: string;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -191,6 +195,8 @@ export function CodeTask(props: CodeTaskProps) {
   const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(() => props.last
     ? { ...props.last, timedOut: props.last.kind === 'timeout', truncated: false, starter: !!props.last.starter, code, id: 0 } : null);
   const runId = useRef(0);
+  // Relief 20:31 #3-4: the child's own Run (not the fix step's run on open): the sprite waves until then, and no ribbon shows.
+  const [ran, setRan] = useState(() => !!props.last && !props.last.starter);
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
   // Stage mock v2: the ribbon says Not yet after a Check until the child edits or Runs again.
   const [lastCheck, setLastCheck] = useState(false);
@@ -232,7 +238,7 @@ export function CodeTask(props: CodeTaskProps) {
   const doRun = async (program = code, onOpen = false) => {
     if (busy) return;
     pendingRun.current = null; opening.current = onOpen;
-    setRunning(true); setProblem('');
+    setRunning(true); setProblem(''); if (!onOpen) setRan(true);
     try {
       const result = await engine.run(program, stdin(firstInput)); setLoadedOnce(true);
       if (onOpen && holding.current) pendingRun.current = { result, program };
@@ -261,6 +267,7 @@ export function CodeTask(props: CodeTaskProps) {
   const why = failed ? explain(run.error, run.line, t) : '';
   const errorText = why && why !== errorTitle ? `${errorTitle}: ${why}` : errorTitle;
   const firstExpected = ask.visibleCases[0]?.expected;
+  const lessonId = id.slice('py-'.length, -stepId.length - 1);
   const runEnd: RunEnd = failed ? { crash: true, line: run.line } : run?.kind === 'timeout' ? { timeout: true } : null;
   const runEv = run && firstExpected && run.kind !== 'unavailable' ? evidence(firstExpected, run.out, runEnd, t) : null;
   const plan = locale === 'th' && ask.skeletonTh ? ask.skeletonTh : ask.skeleton;
@@ -331,8 +338,15 @@ export function CodeTask(props: CodeTaskProps) {
   };
 
   const stuck = !!verdict && !verdict.correct && wrong >= 2;
+  // Not yet names what differs on the first visible test that failed (Relief 27 Oct 18:44 #5).
+  const missed = verdict && !verdict.correct ? verdict.cases.find(each => each.visible && !each.passed) : undefined;
+  const missFor = (each: typeof missed) => (each && localRuns[each.id] && expectedOf.get(each.id) ? { got: localRuns[each.id]!.out, want: expectedOf.get(each.id)! } : undefined);
   // M4: a Not yet with this Run on screen names the block to look at (an edit clears the Run, and so the name).
   const blame = verdict && !verdict.correct && steps && !failed && !running && runEv?.first && engine.notYet ? engine.notYet(shownCode, steps, runEv.first, locale) : null;
+  // Relief 20:31 #8 (the card 5 mock): a block lesson's panel says the result in one word and the reason in plain words in
+  // the friend's bubble (the named block when there is one); the per-test detail goes under it.
+  const plainWhy = verdict && blocks && engine.stageWhy ? engine.stageWhy(verdict.correct, lessonId, stepId, locale, missFor(missed)) : undefined;
+  const reason = plainWhy && (blame?.sentence ?? plainWhy.why);
   const visibleIndex = new Map(ask.visibleCases.map((each, i) => [each.id, i + 1]));
   let hiddenCount = 0;
   const modelTitle = ask.showHow === 'partial' ? t.modelPlanTitle : t.modelTitle;
@@ -345,11 +359,14 @@ export function CodeTask(props: CodeTaskProps) {
       const local = localRuns[each.id];
       // A visible case with its expected lines says what differs in the evidence sentence (D2).
       const want = each.visible ? expectedOf.get(each.id) : undefined;
-      const said = !each.passed && want && local ? evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence : '';
+      // Relief 20:31 #8: a Scratch look says it in the sprite's plain words (where it ends), never as printed lines.
+      const said = !each.passed && want && local ? (engine.stageSays && engine.stageWhy && !local.error && !local.timedOut
+        ? engine.stageWhy(false, lessonId, stepId, locale, { got: local.out, want }).why
+        : evidence(want, local.out, local.timedOut ? { timeout: true } : local.error ? { crash: true, line: null } : null, t).sentence) : '';
       return (
         <li key={each.id} data-passed={each.passed || undefined}>
           <span className="pc-case-name">{name}</span>: <strong>{each.passed ? t.casePass : t.caseFail}</strong>
-          {said ? <span> · {said}</span> : null}
+          {said && said !== reason ? <span> · {said}</span> : null}
           {!said && !each.passed && each.visible && each.rescue?.line ? <span> · {fill(t.caseLine, { n: each.rescue.line })}</span> : null}
           {!said && !each.passed && each.visible && each.rescue?.lines ? <span> · {each.rescue.lines === 1 ? t.caseLinesOne : fill(t.caseLines, { k: each.rescue.lines })}</span> : null}
           {!said && !each.passed && local && (local.error || local.timedOut) ? <span> · {local.timedOut ? t.timeout : t.caseError}</span> : null}
@@ -372,12 +389,16 @@ export function CodeTask(props: CodeTaskProps) {
       tab={verdict ? (verdict.correct ? t.rightPlain : t.notYet) : undefined}
       problem={problem && <p role="alert">{problem}</p>}
       friend={verdict && <WunHelper step={wrong} mood={props.friend ?? (verdict.correct ? 'glow' : 'lean')}/>}
-      label={verdict && <>{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
-        {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</>}
+      label={verdict && (plainWhy ? (verdict.correct ? t.rightPlain : t.notYet) : <>{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
+        {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</>)}
+      reason={reason}
+      next={props.onNext && verdict?.correct ? { label: props.nextLabel ?? t.trayNext, onClick: props.onNext } : undefined}
       detail={(verdict || stuck) && (
         <>
+          {plainWhy && !verdict?.correct && props.hint && <div className="py-tray-hint"><strong>{t.tabHint1} <span aria-hidden="true">▸</span></strong><HintBody hint={props.hint} locale={locale}/></div>}
+          {plainWhy && <p className="py-tray-more">{plainWhy.more}{verdict?.correct && verdict.awarded > 0 && <> · {fill(t.points, { n: verdict.awarded })}</>}</p>}
           {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
-          {blame && <p className="pc-blame">{blame.sentence}</p>}
+          {blame && !plainWhy && <p className="pc-blame">{blame.sentence}</p>}
           {casesList}
           {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
         </>
@@ -429,16 +450,15 @@ export function CodeTask(props: CodeTaskProps) {
   // a block replay that does not play by itself (reduced motion) shows and says it at once, as Python's Error tab opens.
   const evNow = atEnd || (!!blocks && waiting);
   // Stage mock v2: the sprite's moment, and (Scratch look) the sentence as a ribbon that says the Check's result once there is one.
-  const lessonId = id.slice('py-'.length, -stepId.length - 1);
   const won = passed || !!verdict?.correct; const checkedWrong = lastCheck && !!verdict && !verdict.correct;
-  const mood: StageMood = won ? 'proud' : checkedWrong ? 'puzzled' : running || !run ? 'ready'
-    : runner.playing ? 'watching' : atEnd && runEv?.first === null ? 'cheering' : 'ready';
-  const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : runEv?.first === null ? 'run' : undefined) : undefined;
-  // Not yet names what differs on the first visible test that failed (Relief 27 Oct 18:44 #5).
-  const missed = ribbon === 'notyet' ? verdict!.cases.find(each => each.visible && !each.passed) : undefined;
-  const ribbonText = ribbon && ribbon !== 'run' ? engine.stageSays!(ribbon, lessonId, stepId, locale,
-    missed && localRuns[missed.id] && expectedOf.get(missed.id) ? { got: localRuns[missed.id]!.out, want: expectedOf.get(missed.id)! } : undefined) : runEv?.sentence;
-  const evLine = ((runEv && !running) || (ribbon && ribbon !== 'run')) && <p id={`${id}-ev-line`} className="pc-ev-line" data-m={ribbon}
+  // Relief 20:31 #4: the sprite waves (ready) until the child's own first Run, watches it play, and cheers at its end when
+  // the screen matches the example (a replay that waits, reduced motion, is at its end for this).
+  const mood: StageMood = won ? 'proud' : checkedWrong ? 'puzzled' : running || !run || !ran ? 'ready'
+    : runner.playing ? 'watching' : evNow && runEv?.first === null ? 'cheering' : 'ready';
+  const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : ran && runEv?.first === null ? 'run' : undefined) : undefined;
+  // Relief 20:31 #3: a Scratch look's line under the stage is only the ribbon, in the mock's plain words (no comparison line).
+  const ribbonText = ribbon ? engine.stageSays!(ribbon, lessonId, stepId, locale, missFor(missed)) : runEv?.sentence;
+  const evLine = (engine.stageSays ? !!ribbon : !!runEv && !running) && <p id={`${id}-ev-line`} className="pc-ev-line" data-m={ribbon}
     data-match={runEv?.first === null || undefined} data-wait={(!evNow && ribbon !== 'pass' && ribbon !== 'notyet') || undefined}>
     {ribbon && <svg viewBox="0 0 24 24" aria-hidden="true">{RIBBON_ICON[ribbon]}</svg>}{ribbonText}</p>;
   // HKICO R3: a block lesson's sentence is Wun's line, a strip over the foot of the stage (last in the game, a tray anchor).
@@ -566,7 +586,7 @@ export function CodeTask(props: CodeTaskProps) {
         <ToolPanels id={`${id}-con`} open={conOpen} tools={consoleTools}/>
       </section>}
       {!blocks && evLine}
-      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? runEv.sentence : ''}</p>
+      <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? (engine.stageSays ? (ribbon === 'run' ? ribbonText : '') : runEv.sentence) : ''}</p>
       {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
       {props.game && createPortal(stage, props.game)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}

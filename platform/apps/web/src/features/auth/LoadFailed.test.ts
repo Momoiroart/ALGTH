@@ -381,6 +381,8 @@ describe('Try again’s colours', () => {
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
       // "Try it freely" (HKICO M3): app.css's 3px primary ring, 2px out, scoped to the sandbox.
       'courses/posn/src/blocks/blocks.css: .block-sandbox :where(button,textarea):focus-visible',
+      // The Code view's small stage (Stage FIX, Relief 27 Oct 20:31 #2): app.css's 3px primary ring, 2px out, scoped to it.
+      'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-mini>button:focus-visible',
     ].sort());
   });
   it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {

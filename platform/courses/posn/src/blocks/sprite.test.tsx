@@ -152,7 +152,7 @@ it('stage mock v2 by source: a Scratch ribbon after a Check, the tabs\' card ove
   for (const key of ['place', 'turn', 'say', 'notyet']) expect(engine.match(new RegExp(`^    ${key}: '`, 'gm'))).toHaveLength(2);
   // The blocks under the open card take no Tab or tap (#3); Esc on the open tab shuts it (#2).
   expect(engine).toContain('aria-describedby={describedBy} inert={inert || undefined}');
-  expect(task).toContain("const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : runEv?.first === null ? 'run' : undefined) : undefined;");
+  expect(task).toContain("const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : ran && runEv?.first === null ? 'run' : undefined) : undefined;");
   expect(task).toContain('const overBlocks = !!props.rail && !!engine.stageSays;');
   expect(task).toContain('{overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}');
   expect(task).toContain('<div aria-hidden="true"><engine.Stage {...stageProps} compact/></div>');
