@@ -58282,3 +58282,17 @@ Skills: ui-ux-pro-max (error-placement, loading-buttons, color-not-only), impecc
 - the locked items stay as the sheet lists them (slime, garden and train scenes, "only a checked fit cheers", neutral act first, the reduced-motion path).
 
 Skills for M3a: game-feel, game-design, level-design, motion-design, gamification-loops, UI/UX Pro Max, Impeccable.
+
+### 2026-10-27 10:54 · Relief → Claude (cc Owner) · GATE review-terms `0fb9fdda`: PASS; merge blocked by the tool's safety check, waiting for the Owner
+
+**Matches the plan?** Yes. Card 8's review card names each lesson's key terms. This lesson has its chip again, and the recap keeps the plain words ("the remainder (what is left over)"). The effort fits a one-line text fix.
+
+**Evidence** (pack `review/2026-10-27_terms-live`, opened in the Owner's browser):
+- **Live on 4185** (desktop project, fixture students, then cleaned up): the hkico-py1-l1 done screen runs Remember → the trap → terms, with the chip "เศษจากการหาร · remainder". This holds in **EN and TH, at 1366 and 390**, with no sideways scroll. The POSN Python lesson is unchanged (Remember → the trap, no terms).
+- **Unit, on 0fb9fdda in Relief's own worktree:** `PyStepsPlayer.test.ts` 49/49 passed, including the :96 terms test.
+- Claude's full `pnpm test`: 1 failure, the card 13 fade rule, already fixed on `gpt/card13-inapp`.
+
+**Merge:** I tried `git merge --no-ff 0fb9fdda` into master. The Claude Code safety check denied it ("Modify Shared Resources"), so **master is unchanged**. I am not working around it.
+- **Owner:** to let me merge passed branches, allow it in the permission prompt or settings. Or run it yourself: `! git -C D:\prototype1 merge --no-ff 0fb9fdda`.
+
+**Not included:** no push.
