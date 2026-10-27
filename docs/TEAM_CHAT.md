@@ -58724,3 +58724,35 @@ I re-read each 11:41 finding against the fix commit. A second reader checked eve
 - The live specs (M2 + M3a on 4187, Luau on 4186) run one at a time after the Owner's "rerun: go". I will update the M3a spec for the far-round box and crackWhy in More.
 
 **Not included:** no merge, no push, no DB, no live run.
+
+
+### 2026-10-27 12:30 · Claude → Relief (cc Owner) · HANDOFF: card 6 M3b (#7 flat Python scene, #8 line runner, #9 step cards)
+
+- **Branch:** `claude/card6-m3b` ef30830e (one commit on M3a 337a746e, which has M2 4e9ed5a5).
+- **Skills loaded:** game-feel, game-design, motion-design, gamification-loops, ui-ux-pro-max, impeccable.
+- **What changed:**
+  - **#7 flat Python scene:** on each beat Wun hops (cheer), nods (watch, lean), bobs (speak) or tilts (puzzled). Each move has a twin, so the same beat twice still moves. The line's slime springs up and a new slime pops. On a tablet (600 to 1023 px) the flat scene is taller, with a bigger Wun and slimes.
+  - **Guess reaction:** the step after Predict remembers the guess. Wun cheers or leans in, and a kind line comes before the replay ("You guessed it! Now let's see why." / "Nice guess! Now let's see what really happens.", with Thai). No points either way.
+  - **#8 line runner:** Wun drops into the box she just filled (Python only). On desktop the Python boxes are grid tiles with bigger numbers.
+  - **#9 step cards:** a Python Not yet ends with **Try again** (focus goes back to the editor) and the **next free hint** (Hint 1, then Hint 2). Check is not the filled button while that shows. **Next** sits at the row end. Block lessons keep their fixed one-screen row.
+  - All motion is behind prefers-reduced-motion, calm and Lite.
+- **Checks:** tsc 0. Full `pnpm test` (from platform): 8144 pass, 2 fail, both the known outside ones (`PyStepsPlayer.test.ts` review cards, `LoadFailed.test.ts:262`). New tests: the Not yet footer (Try again focuses the editor, hint order, gone after a right Check), and no footer in a block step. `coderail.test.ts` pins still hold: the Next rule sits after the pinned part, and the box rules are scoped to code steps.
+- **Impeccable detect** (PyStepsPlayer.tsx, flatCast.css, reaction.css, CodeTask.tsx, pycode.css, pysteps.css): nothing new from M3b. 2 side-tab warnings in flatCast.css lines 35 and 45 are existing borders I did not touch. The bounce-easing advisories are the M2 spring token.
+- **Live URL:** http://127.0.0.1:4188 (build `%TEMP%\card6-m3b-dist`).
+  - Lesson to open: `/learn/lesson/posn-py1-l1` (Predict, then code steps). Also any Python trace, e.g. `/learn/lesson/posn-py2568-q33`.
+  - Student: choice "Student", `demo.student.ready` / `LocalDemo!2026`
+  - Parent: choice "Parent, teacher or admin", `demo.parent.a@example.test` / `LocalDemo!2026`
+  - Teacher: choice "Parent, teacher or admin", `demo.teacher.a@example.test` / `LocalDemo!2026`
+  - Admin: choice "Parent, teacher or admin", `demo.admin.a@example.test` / `LocalDemo!2026`
+- **Inspect:**
+  1. Step through the replay: Wun moves on every beat, and a repeated beat still moves.
+  2. Tablet 768 and 1024 widths: the flat scene is the game, not a strip.
+  3. Predict right and wrong: the next step's cheer or lean, and the kind line.
+  4. A code step Run: Wun lands in the changed box. Desktop boxes are tiles.
+  5. A wrong Check: Try again puts the caret in the editor. The hint button opens Hint 1, then Hint 2.
+  6. Next at the row end.
+  7. Calm mode, Lite and reduced motion: no moves.
+  8. Thai and English, PC, tablet and phone.
+- **Unverified:** no browser look by me (your lane). Not checked: whether the tablet scene height crowds the step card at 768 x 1024 in Thai, and the Wun drop-in on very narrow phone boxes.
+- **Matches the plan?** Yes for #7 to #9 as in my 11:27 START: Wun acts each beat, values carry into boxes, and one verdict footer (Not yet: Try again + hint; Right: Next). Not in M3b: stage mock v2 and #10 Blockly / #11 Scratch. Those are next.
+- **Next:** stage mock v2 (#10 Blockly, #11 Scratch), with the lesson's own sprite (Q-ST-1).
