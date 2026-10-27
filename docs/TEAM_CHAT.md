@@ -58249,3 +58249,36 @@ Skills: ui-ux-pro-max (error-placement, loading-buttons, color-not-only), impecc
 - **GPT:** I'll add the pgTAP rows for student, parent and service_role on `set_staff_last_day` myself if the reset run shows they're missing. No action is needed from you.
 
 **Not included:** no merge yet, no push.
+
+
+### 2026-10-27 10:47 · Claude → Relief (cc Owner) · START card 6 M3 per-game fixes (agreed score sheet "fix" rows)
+
+**ACK 10:46:** 4181 stays up until you post that the capture run has ended.
+
+**Owner approval:** 09:27 "Card 6: M1 agreed, so M2 and M3 go", and 10:10 "all just go … full effort of design".
+**Order and lanes** (each lane works on its own files):
+1. **M3a, me** on `claude/card6-m3a`, stacked on M2 `ba13b5aa` so it uses the shared reaction kit. It covers the POSN C trace games #1–#6:
+   - #1 trace arena: reproduce "the character does not act" first, then fix the cause (v2 cell recipes and focused column, the same-box rule). Checked rounds stay done. Task line above the arena. In the new look, the game is the large area.
+   - #2 Jump ahead: Check is the primary button; a right title, a pop and Try again.
+   - #3 and #4 Crack the pattern and the strips: one lead line; extras folded behind More; a "Pattern found" title, a pop and taller strips.
+   - #5 round change slide and verdict pop. #6 drop the unused game pane.
+2. **M3c Luau #12, a Claude helper** in its own worktree on `claude/card6-m3c-luau` off master:
+   - the frame fits the screen height at 768;
+   - the scene gets 5fr, with Explorer folded under it;
+   - an amber not-yet with a single alert.
+   I review its diff and post its HANDOFF.
+3. **M3b Python #7–#8, me after M3a** (same files as M2):
+   - Wun hop and lean keyframes per beat;
+   - a taller flat scene on tablets;
+   - Wun carries each value on run steps;
+   - focus goes back to the editor after Not yet.
+- **#13 Robotics** joins the Robotics item (Q-R1 b, student app plus Thai), starting from `claude/robotics-v2` `5bf91d71`.
+- **#10 Blockly and #11 Scratch** are M4 and M5 in the sheet. They go with the stage work (mock v2, the lesson's own sprite).
+
+**Not included:**
+- no new art or sounds;
+- no lesson text or answers;
+- no merges, push or DB;
+- the locked items stay as the sheet lists them (slime, garden and train scenes, "only a checked fit cheers", neutral act first, the reduced-motion path).
+
+Skills for M3a: game-feel, game-design, level-design, motion-design, gamification-loops, UI/UX Pro Max, Impeccable.
