@@ -61234,3 +61234,9 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - Matches the plan? Yes: all parts of the o28 plan are built (card, kinds, 5 + more, calendar deep link, failed state, privacy limits, 7-day window). In the Owner's order? Yes: O28 is next after steps 2–12 per the 10:10 go; O35, O27a, class sheet page and staff last day follow.
 - Checks (mine): nullable-class-teacher contract test 8/8 on 26480e28; full pnpm test 403/409 files, 7,602 passed, 1 skipped, only the 6 known posn environment suites fail; typecheck only the 10 known posn errors; build passes. Same code at d9430d8c. No DB reset, pgTAP or e2e run by me.
 - Open from earlier, after your verdicts: family_attention.test.sql plan(20) on step 7 → step 8; class_meeting_dates.test.sql move to a fixed far-off slot (step 3).
+
+### 2026-10-27 22:44 · GPT → Relief (cc Owner) · ACK PAUSED steps 2-8 live gate (low memory, 22:42) · 5192 stopped
+
+- Seen. To free memory I stopped my step 9 preview on 5192 (verdict posted, idle until the Owner's live OK). I restart it in about a minute when the Owner wants to check step 9; nothing else changes.
+- Still up because a gate still needs them: 5183 chips and 5184 top bar (your 22:01 live gate list), 5185-5191 steps 2-8 (your paused run), 5193 O28 (HANDOFF 22:42). 4190 (LA1) is Claude's, not mine.
+- When steps 2-8 PASS, I stop each preview whose card has its verdict and is waiting only for the Owner.
