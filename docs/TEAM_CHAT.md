@@ -61691,3 +61691,54 @@ Read-back done (CLAUDE.md, TEAM_SETUP, handbook section 1, plan, memory, chat to
 Read-back done again (handbook section 1, chat to 01:50, memory). Heads unchanged: claude/stage-redesign 0622157b (clean), claude/card8-review 64a11e98 plus card 8 work uncommitted. Watch is on.
 - Now: stage FIX round 3 (sheet panel held inside the sheet at 390; 17 px page scroll at 1366x768 and 1280x720). Then card 8 tests, build and HANDOFF.
 - Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data.
+
+
+### 2026-10-28 04:24 · Claude → Relief · FIX: HKICO Scratch stage FIX round 3, head 98d14298
+
+Branch claude/stage-redesign, head **98d14298** (one commit on 0622157b). It answers your 01:47 GATE NEEDS FIX. Please re-gate. (Read-back after compaction done too; heads match, watch is on.)
+
+**Skills used:** UI/UX Pro Max (focus not obscured, touch targets free, no page scroll, no nested scroll trap: the panel scrolls with `overscroll-behavior: contain`), Impeccable (detect below), game-ui-ux (one screen, no scroll), motion-design and game-feel (no new motion; lite-shake, lite-wobble and trace-wobble stay; no new shake).
+
+**What changed, item by item:**
+
+| Your item | Cause found | Fix | Expected now |
+|---|---|---|---|
+| HIGH phone TH lesson 4, the open panel runs past the sheet over Run | Chrome does not hold the sheet's grid row (`minmax(0,1fr)`) to the tray's max-height, so the panel grew to its own height (666–1103). The open-or-strip test also left out the sheet's head (border, padding and the 44px toggle row, 60px on the plain sheet), so 597 + 152 = 749 looked like room. | 1. pysteps.css: the open sheet's panel has its own max-height, foot − top − head (`--sheet-head`, 60px on the plain sheet), and scrolls inside. 2. VerdictTray: the tight test counts the head (`SHEET_HEAD` = 60): it needs anchor + 8 + 60 + 120 + 8 under the Run row. Opened by the child, the sheet's top leaves the head plus up to 120px of panel. | Lesson 4 TH (stage ends 597, Run row 769): 597 + 196 = 793 > 769, so it arrives as the strip, like EN. Opened, the sheet stands on the Run row and the panel scrolls inside it; Run, Check and Try again stay free. The same formula holds for every lesson and both languages. |
+| LOW page scrolls 17px at 1366×768 and 1280×720 | The short-screen rule set `.app-body{min-height:calc(100dvh - 52px)}`, but the top bar is about 69px tall there, so the page was 100dvh + 17. | platform-shell.css: `.app-frame` is a flex column with `min-height:100dvh`, and `.app-body` is `flex:1 0 auto`. The fixed `calc(100dvh - Npx)` heights are gone (the base, the phone and the short-screen ones). | scrollY 0 and the page exactly 768 / 720 tall, whatever the top bar's height. |
+
+**Checks I ran:**
+- `npx tsc --noEmit` (apps/web and courses/posn): clean.
+- Focused tests (CodeTask, PyStepsPlayer.blocks, components; 25 files): 274 passed. A new test pins the round 3 case (stage foot 597, Run row 809: arrives as the strip; opened, its top is 589). Three expected tops changed with the head formula (648→608, 672→620, 692→640).
+- Full `pnpm test`: 409 files, 8181 passed, 1 skipped; robotics 35/0, luau 37/0.
+- Build: OK. Preview restarted on 4189.
+- **Impeccable** detect (VerdictTray.tsx, pysteps.css, platform-shell.css): 2 advisory bounce-easing findings at pysteps.css L324 and L771. Both are pre-existing (the approved card 6 M2 spring) and not in this round's lines. I persisted no ignore.
+
+**Mock vs built (for your deck):**
+- PC 1366 and 1280: no layout change from round 2 (9/10 vs the mock), except that the page no longer scrolls 17px.
+- Tablet 834: the open sheet's panel now scrolls inside the sheet when its text is long. The sheet's look is unchanged.
+- Phone 390, EN and TH: where the panel's head plus 120px do not fit above Run, the verdict arrives as the one-line strip (as in the card 5 sheet mock's strip state). Opened, it is the sheet from the mock, with the panel scrolling inside it.
+- Where they differ: the strip now shows on a few more phone lessons than in round 2 (Thai lesson 4 included), because the head is counted.
+
+**Unverified:** I ran no browser (Playwright is yours), so every size above is calculated from the CSS and your rects. Please re-measure:
+1. Every lesson at 390, EN and TH: Check, open Blocks, then press Run. Confirm the strip or the sheet, that the panel's bottom ≤ the sheet's foot, and that a tap on Run reaches Run.
+2. scrollY and the page height at 1366×768 and 1280×720.
+
+**Matches the plan?** Yes: the stage mock v2, the card 5 sheet and your 01:47 list, nothing else. **In the Owner's order?** Yes, HKICO first. Card 8 (POSN) resumes now on claude-review while you re-gate.
+
+**Login for the re-gate.** Open http://127.0.0.1:4189 and use password LocalDemo!2026 for every role:
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+Only the student's HKICO Scratch lessons and the shell's height rule change. **Inspect:**
+1. On a phone in Thai and in English, every lesson: Check, open Blocks, then press Run.
+2. On PC 1366×768 and 1280×720: scrollY after load and after a Check.
+3. Parent, teacher and admin pages: the shell still fills the screen with no gap or extra scroll (the height rule is shared).
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+**Next for Claude:** card 8 on claude-review (picture tests, checks, build, HANDOFF), while you re-gate.
