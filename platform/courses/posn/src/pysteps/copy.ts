@@ -70,7 +70,7 @@ export const pyCopy = {
     console: 'Console', tabScreen: 'Screen', tabError: 'Error', tabSteps: 'Steps', railTabs: 'Task, hints and compare',
     tabTask: 'Task', tabHint1: 'Hint 1', tabHint2: 'Hint 2', tabCompare: 'Compare', hintsFree: 'Free: hints never change the points.',
     // HKICO M5: under 1024 px a block code step shows one view at a time (Task, the blocks, the stage), so it fits one screen.
-    panes: 'What to show', paneBlocks: 'Blocks', paneStage: 'Stage',
+    panes: 'What to show', paneBlocks: 'Blocks', paneStage: 'Stage', paneStageMini: 'Tap to open the stage', tabClose: 'Close',
     // HKICO R1: block lessons move by question (nav.py-tasknav); Next stays locked, with its reason, until this question is solved.
     tasks: 'Questions', prevTask: 'Previous question', nextTask: 'Next question', finishTask: 'Finish',
     nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
@@ -157,7 +157,7 @@ export const pyCopy = {
     replayTitle: 'โปรแกรมทีละบรรทัด',
     console: 'คอนโซล', tabScreen: 'จอ', tabError: 'ข้อผิดพลาด', tabSteps: 'ทีละบรรทัด', railTabs: 'โจทย์ คำใบ้ และการเทียบผล',
     tabTask: 'โจทย์', tabHint1: 'คำใบ้ 1', tabHint2: 'คำใบ้ 2', tabCompare: 'เทียบผล', hintsFree: 'ใช้คำใบ้ได้ฟรี ไม่ลดคะแนน',
-    panes: 'เลือกสิ่งที่จะดู', paneBlocks: 'บล็อก', paneStage: 'เวที',
+    panes: 'เลือกสิ่งที่จะดู', paneBlocks: 'บล็อก', paneStage: 'เวที', paneStageMini: 'แตะเพื่อเปิดเวที', tabClose: 'ปิด',
     tasks: 'ข้อ', prevTask: 'ข้อก่อนหน้า', nextTask: 'ข้อต่อไป', finishTask: 'จบบทเรียน',
     nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
     nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',

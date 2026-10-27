@@ -6,7 +6,7 @@ export type World = 'lantern' | 'dock' | 'path' | 'fireflies';
 const worlds: Record<string, World> = { 'hkico-sc1-l1': 'lantern', 'hkico-sc1-l2': 'dock', 'hkico-sc1-l3': 'path', 'hkico-sc1-l4': 'fireflies' };
 export const worldOf = (lesson?: string): World | undefined => (lesson ? worlds[lesson] : undefined);
 
-/** Stage points (y up) and sizes: the sea along the bottom, rocks on the shore and the Beacon in the top left corner. */
+/** Stage points (y up) and sizes: the sea along the bottom, rocks on the shore and the Beacon in the top right corner. */
 export const SEA_Y = -150;
 export const ROCKS: readonly [x: number, y: number, r: number][] = [[-205, -140, 14], [-178, -146, 9], [175, -138, 12], [214, -128, 9], [-212, 40, 10], [210, 70, 12]];
 /** The variables lesson's fireflies, by step: on the challenge's walk (right 100 from x -40, then up 60 to the flag), so its

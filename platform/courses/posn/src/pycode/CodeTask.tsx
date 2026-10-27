@@ -37,6 +37,14 @@ import './pycode.css';
 /** What Check sends the server for each case: the screen output and whether Python stopped with an error or ran too long. */
 export interface PyCaseOutput { id: string; out: string; error: string | null; timedOut: boolean }
 export type CodeAsk = Extract<PyAsk, { kind: 'code' }>;
+/** The stage sprite's moment (blocks/SpriteStage.tsx Mood). */
+type StageMood = 'ready' | 'watching' | 'cheering' | 'puzzled' | 'proud';
+/** The stage ribbon's mark, so its state is a shape as well as a colour: a tick, a dash, a star. */
+const RIBBON_ICON: Record<'run' | 'notyet' | 'pass', ReactNode> = {
+  run: <><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.6"/></>,
+  notyet: <><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></>,
+  pass: <path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>,
+};
 
 /** What edits and runs a code step's program (PLAN item 1, 25 Oct): Python by default; the HKICO block lessons pass the
  * block workspace (blocks/engine.tsx). run is a traced Run; lines is the program as text lines for the replay's log and
@@ -48,7 +56,10 @@ export interface CodeEngine {
   runCases: (code: string, inputs: readonly string[]) => Promise<RunResult[]>;
   lines?: (code: string) => string;
   Program?: ComponentType<{ code: string; label: string }>;
-  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; code?: string; locale?: Locale; lesson?: string; step?: string }>;
+  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; code?: string; locale?: Locale; lesson?: string; step?: string;
+    mood?: StageMood; notYet?: boolean; compact?: boolean }>;
+  /** Stage mock v2 (Scratch look): the ribbon under the stage after a Check, for this lesson's step. */
+  stageSays?: (verdict: 'notyet' | 'pass', lesson: string, step: string, locale: Locale) => string;
   /** M4: after a Not yet, the block that showed the screen's first wrong line (or the if that stayed false), named. */
   notYet?: (code: string, steps: readonly PyRunnerStep[], first: number, locale: Locale) => { line: number; sentence: string } | null;
   /** A free workspace beside Run and Check (the block lessons' Try it freely): nothing in it is marked. */
@@ -91,6 +102,8 @@ export interface CodeTaskProps {
   rail?: HTMLElement | null;
   /** H1: the player's game slot beside Wun: the boxes go there (absent: they stay first in the task). */
   game?: HTMLElement | null;
+  /** Stage mock v2 (Q-ST-3): a narrow block lesson's Code view keeps a small live stage in the corner; a tap opens the Stage view. */
+  onStage?: () => void;
   /** The player's action bar over the scene (the Owner 22 Oct): Run, Check, the replay and the verdict go there (absent:
    * they stay under the console). Block lessons keep them in the step (HKICO R2). */
   bar?: HTMLElement | null;
@@ -177,6 +190,8 @@ export function CodeTask(props: CodeTaskProps) {
     ? { ...props.last, timedOut: props.last.kind === 'timeout', truncated: false, starter: !!props.last.starter, code, id: 0 } : null);
   const runId = useRef(0);
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
+  // Stage mock v2: the ribbon says Not yet after a Check until the child edits or Runs again.
+  const [lastCheck, setLastCheck] = useState(false);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
   const [problem, setProblem] = useState('');
   const [model, setModel] = useState<{ lines: readonly string[]; awarded: number } | null>(null);
@@ -187,6 +202,9 @@ export function CodeTask(props: CodeTaskProps) {
   const [conTab, setConTab] = useState<ConsoleKey>('screen');
   // null: the first tab (Task when there is one) until the child or a wrong Check picks one
   const [railTab, setRailTab] = useState<RailKey | null>(null);
+  // Stage mock v2 (Q-ST-2): on a wide Scratch-look step the tabs sit under the stage and their card opens over the blocks,
+  // so it can be closed (Close, Esc or its tab again) to give the blocks back.
+  const [railShut, setRailShut] = useState(false);
   // A Hint tab opened is a hint for the player's friend (Student v2 P2: encouraging).
   const onHintOpen = useRef(props.onHintOpen); onHintOpen.current = props.onHintOpen;
   useEffect(() => { if (railTab === 'hint1' || railTab === 'hint2') onHintOpen.current?.(); }, [railTab]);
@@ -200,7 +218,7 @@ export function CodeTask(props: CodeTaskProps) {
 
   const showRun = (result: RunResult, program: string) => {
     const starter = program === ask.starter && ask.mode === 'fix';
-    setRun({ ...result, starter, code: program, id: ++runId.current });
+    setRun({ ...result, starter, code: program, id: ++runId.current }); setLastCheck(false);
     cue(result.kind === 'ok' ? 'fits' : 'look');
     if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line, ...(starter ? { starter } : {}) });
     if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
@@ -289,7 +307,7 @@ export function CodeTask(props: CodeTaskProps) {
       const outputs: PyCaseOutput[] = cases.map((each, i) => ({ id: each.id, out: results[i]!.out, timedOut: results[i]!.timedOut,
         error: results[i]!.kind === 'notRun' ? 'Not run: an earlier test ran too long.' : results[i]!.error }));
       const result = await props.onCheckCases(stepId, code, outputs);
-      setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result);
+      setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result); setLastCheck(true);
       // H1: a wrong Check opens the tab that helps next: Show me how once offered, else Compare when a visible example is
       // wrong and a Run is on screen to compare (focus stays on the verdict).
       if (!result.correct) {
@@ -407,12 +425,22 @@ export function CodeTask(props: CodeTaskProps) {
   // about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. R2.1 (Relief 03:59 P2 4):
   // a block replay that does not play by itself (reduced motion) shows and says it at once, as Python's Error tab opens.
   const evNow = atEnd || (!!blocks && waiting);
-  const evLine = runEv && !running && <p id={`${id}-ev-line`} className="pc-ev-line" data-match={runEv.first === null || undefined} data-wait={!evNow || undefined}>{runEv.sentence}</p>;
+  // Stage mock v2: the sprite's moment, and (Scratch look) the sentence as a ribbon that says the Check's result once there is one.
+  const lessonId = id.slice('py-'.length, -stepId.length - 1);
+  const won = passed || !!verdict?.correct; const checkedWrong = lastCheck && !!verdict && !verdict.correct;
+  const mood: StageMood = won ? 'proud' : checkedWrong ? 'puzzled' : running || !run ? 'ready'
+    : runner.playing ? 'watching' : atEnd && runEv?.first === null ? 'cheering' : 'ready';
+  const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : runEv?.first === null ? 'run' : undefined) : undefined;
+  const ribbonText = ribbon && ribbon !== 'run' ? engine.stageSays!(ribbon, lessonId, stepId, locale) : runEv?.sentence;
+  const evLine = ((runEv && !running) || (ribbon && ribbon !== 'run')) && <p id={`${id}-ev-line`} className="pc-ev-line" data-m={ribbon}
+    data-match={runEv?.first === null || undefined} data-wait={(!evNow && ribbon !== 'pass' && ribbon !== 'notyet') || undefined}>
+    {ribbon && <svg viewBox="0 0 24 24" aria-hidden="true">{RIBBON_ICON[ribbon]}</svg>}{ribbonText}</p>;
   // HKICO R3: a block lesson's sentence is Wun's line, a strip over the foot of the stage (last in the game, a tray anchor).
+  const stageProps = { run: running ? null : run, at: runner.at, label: t.stage, goal: firstExpected, cheer: !!verdict?.correct, code: stageCode, locale,
+    lesson: lessonId, step: stepId, done: won, mood, notYet: checkedWrong };
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
-      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct} code={stageCode} locale={locale}
-        lesson={id.slice('py-'.length, -stepId.length - 1)} step={stepId} done={passed || !!verdict?.correct}/>}
+      {engine.Stage && <engine.Stage {...stageProps}/>}
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
         <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">
@@ -450,7 +478,9 @@ export function CodeTask(props: CodeTaskProps) {
     </div> }] : []),
     ...(firstExpected ? [{ key: 'compare' as const, label: t.tabCompare, content: runEv && !running ? <EvidencePanel ev={runEv} id={id} t={t}/> : <p className="trace-help">{t.compareWait}</p> }] : []),
   ];
-  const railOpen = railTab && railTools.some(tool => tool.key === railTab) ? railTab : railTools[0]?.key ?? null;
+  const overBlocks = !!props.rail && !!engine.stageSays;
+  const railPick = railTab && railTools.some(tool => tool.key === railTab) ? railTab : railTools[0]?.key ?? null;
+  const railOpen = overBlocks && railShut ? null : railPick;
   if (shownRail.current !== props.rail) {
     shownRail.current = props.rail;
     const active = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null;
@@ -461,10 +491,14 @@ export function CodeTask(props: CodeTaskProps) {
     const target = refocus.current; refocus.current = null;
     if (target) document.getElementById(target)?.focus();
   }, [props.rail]);
+  const panels = <ToolPanels id={railId} open={railOpen} tools={railTools} sheet={overBlocks ? { closeLabel: t.tabClose, onClose: () => setRailShut(true) } : undefined}/>;
+  // Q-ST-2 (a): on a PC the Scratch tabs stay under the stage and their panel opens over the blocks (in the editor's box, so
+  // it covers the workspace exactly and never Run or Check; next in the tab order after its tab).
   const tabs = railTools.length > 0 && (
-    <section className="pc-tabs trace-tools" aria-label={t.railTabs}>
-      <ToolsBar id={railId} title={t.railTabs} open={railOpen} onOpen={key => { if (key) setRailTab(key as RailKey); }} tools={railTools}/>
-      <ToolPanels id={railId} open={railOpen} tools={railTools}/>
+    <section className="pc-tabs trace-tools" aria-label={t.railTabs} data-over={overBlocks || undefined} data-shut={(overBlocks && !railOpen) || undefined}>
+      <ToolsBar id={railId} title={t.railTabs} open={railOpen} tools={railTools}
+        onOpen={key => { if (!key) return; if (overBlocks && key === railOpen) { setRailShut(true); return; } setRailShut(false); setRailTab(key as RailKey); }}/>
+      {!overBlocks && panels}
     </section>
   );
 
@@ -503,12 +537,18 @@ export function CodeTask(props: CodeTaskProps) {
         <span className="pc-goal-got">{t.goalGot} {run && !running ? <code translate="no" lang="en" dir="ltr">{run.out.replace(/\n$/, '') || t.noOutput}</code> : t.goalNotRun}</span>
       </p>}
       <div className="pc-editor">
+        {overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}
         <Editor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
           errorLine={crashShown ? run.line : null} debug={debug} notYetLine={blame?.line}
           // Any edit clears the last Run: its screen, replay and evidence belong to the program as it was (D2 review).
-          onChange={value => { props.onCode(value); setRun(null); }}
+          onChange={value => { props.onCode(value); setRun(null); setLastCheck(false); }}
           onRun={() => void doRun()}/>
         <p id={`${id}-help`} className="trace-help pc-editor-help">{t.editorHelp}</p>
+        {/* The same stage again, small and silent: the Stage view is where it is read (Q-ST-3). */}
+        {props.onStage && engine.Stage && <div className="pc-mini">
+          <div aria-hidden="true"><engine.Stage {...stageProps} compact/></div>
+          <button type="button" onClick={props.onStage}><span>{t.paneStageMini}</span></button>
+        </div>}
       </div>
       {blocks && <>{actions}{verdictBox}</>}
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}

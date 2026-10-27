@@ -11,8 +11,8 @@ import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 import { programLines, readProgram, runProgram, spriteGoal, type BlockRunResult } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
-import { SpriteStage } from './SpriteStage.tsx';
-import { worldOf } from './world.ts';
+import { type Mood, SpriteStage } from './SpriteStage.tsx';
+import { FIREFLIES, worldOf } from './world.ts';
 import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
 import { useLineRunner } from '../components/LineRunner.tsx';
 import { CodeTask, type CodeEngine, type CodeTaskProps } from '../pycode/CodeTask.tsx';
@@ -135,10 +135,10 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
 
 /** The stage as the replay step on screen left it (a Scratch look's game), with the case's goal, the pass cheer and the
  * lesson's small world (M5), drawn from the frame's walks so far; done: the step is solved, now or before. */
-export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale }) {
+export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale, mood, notYet, compact }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale; mood?: Mood; notYet?: boolean; compact?: boolean }) {
   const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
   return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
-    done={done} world={worldOf(lesson)} step={step} locale={locale}/>;
+    done={done} world={worldOf(lesson)} step={step} locale={locale} mood={mood} notYet={notYet} compact={compact}/>;
 }
 
 const gateCopy: Record<Locale, Record<'open' | 'shut' | 'wait', string>> = {
@@ -211,6 +211,22 @@ const sandboxCopy: Record<Locale, SandboxWords> = {
 };
 const EMPTY = '{}';
 const NO_NOTES = new Map<number, string>();
+
+/** Stage mock v2: the ribbon under a Scratch-look stage after a Check. The fireflies step says what it is checked on. */
+const ribbonCopy: Record<Locale, Record<'notyet' | 'flies' | 'pass', string>> = {
+  en: {
+    notyet: 'Not yet. The sprite stopped somewhere else. The faint outline shows where it should end.',
+    flies: 'Not yet. Some fireflies are still dark.',
+    pass: 'Check passed. Every hidden test matches.',
+  },
+  th: {
+    notyet: 'ยังไม่ผ่าน ตัวละครไปหยุดที่อื่น เส้นจาง ๆ คือจุดที่ควรไปหยุด',
+    flies: 'ยังไม่ผ่าน ยังมีหิ่งห้อยที่ไม่สว่าง',
+    pass: 'ตรวจผ่าน แบบทดสอบที่ซ่อนอยู่ตรงทุกข้อ',
+  },
+};
+export const stageSays: NonNullable<CodeEngine['stageSays']> = (verdict, lesson, step, locale) =>
+  ribbonCopy[locale][verdict === 'pass' ? 'pass' : worldOf(lesson) === 'fireflies' && FIREFLIES[step] ? 'flies' : 'notyet'];
 
 /** M3 (Owner 25 Oct: "we need a button for student to be able to open to test run the code freely"): a free workspace over
  * the code step, the whole screen. Nothing in it is marked or saved: the step's blocks are copied in, never back. Run plays
@@ -295,6 +311,7 @@ function engineFor(look: BlockLook): CodeEngine {
     Stage: look === 'scratch' ? ReplayStage : BlockGate,
     // A Scratch look is checked on where the sprite ends, not on lines shown, so it names no block (Relief M4 gate minor 1).
     notYet: look === 'scratch' ? undefined : notYetBlock,
+    stageSays: look === 'scratch' ? stageSays : undefined,
     Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
     copy: blockCopy,
   };

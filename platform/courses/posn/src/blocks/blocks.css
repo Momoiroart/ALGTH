@@ -6,41 +6,58 @@
 .sprite-stage-floor{fill:#fff}
 .sprite-stage-axis{stroke:#d6dae3;stroke-width:1;fill:none}
 .sprite-stage-pen{stroke:#0b7a5c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sprite-stage-body{fill:#4c97ff;stroke:#1f5fbf;stroke-width:2}
-.sprite-stage-nose{fill:#1f5fbf}
-.sprite-stage-bubble rect{fill:#fff;stroke:#5c6475;stroke-width:1.5}
-.sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#1d2230}
-/* HKICO M5: the goal is a faint dashed sprite under a flag; a passed Check hops the sprite once inside a ring. */
-.sprite-stage-goal{fill:none;stroke:#1f5fbf;stroke-width:2;stroke-dasharray:4 3;opacity:.55}
+/* Stage mock v2 (Owner "stage: go", Q-ST-1): the lesson's own sprite, a round body with its nose (still the exact
+   direction) and an upright face for each moment; the speech bubble with its tail. */
+.sprite-stage-body{fill:#4c97ff;stroke:#1f5fbf;stroke-width:3}
+.sprite-stage-nose{fill:#1f5fbf;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
+.sprite-stage-face{fill:#10325f;stroke:#10325f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sprite-stage-ask{font:800 18px system-ui,sans-serif;fill:#1f5fbf}
+.sprite-stage-bubble path{fill:#fff;stroke:#c7c9d3;stroke-width:2}
+.sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#3a3d4a}
+/* The goal is a dashed outline of the sprite (under a flag where the world has no marker). */
+.sprite-stage-goal{fill:none;stroke:rgb(90 64 30/.8);stroke-width:2.5;stroke-dasharray:5 4}
 .sprite-stage-goal .sprite-stage-flag{fill:#ffbf00;stroke:#a86a00;stroke-dasharray:none}
-.sprite-stage-ring{fill:none;stroke:#ffbf00;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+/* M5 (card 7): a Scratch lesson's small world on the Beacon's coast (SpriteStage Scenery, world.ts): the grid, the numbers
+   on tags, and the dusk where the lesson's light matters. Every state also shows in words or a count, never by colour alone. */
+.sprite-stage[data-world] .sprite-stage-axis{stroke:rgb(90 64 30/.38);stroke-width:1.6}
+.sprite-stage-grid{stroke:rgb(90 64 30/.16);stroke-width:1;stroke-dasharray:2 4;fill:none}
+.sprite-stage[data-dusk] .sprite-stage-axis{stroke:rgb(255 250 235/.38)}
+.sprite-stage[data-dusk] .sprite-stage-grid{stroke:rgb(255 250 235/.16)}
+.sprite-stage[data-dusk] .sprite-stage-goal{stroke:rgb(255 250 235/.8)}
+.sprite-stage-tag{fill:rgb(255 250 238/.86)}
+.sprite-stage-tick{font-family:system-ui,sans-serif;font-weight:600;fill:#5a4630}
+.sprite-stage-lantern rect{fill:#3a3c4a;stroke:#2b1d12;stroke-width:2.5}
+.sprite-stage-lantern[data-lit] rect{fill:#ffd25a}
+/* The lit path: a sandy track where the sprite walked, its dots brown, then gold on a pass. */
+.sprite-stage-walk{fill:none;stroke:#d9b57c;stroke-width:18;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.sprite-stage-trail{fill:none;stroke:#a77b48;stroke-width:7;stroke-dasharray:0 17;stroke-linecap:round;stroke-linejoin:round}
+.sprite-stage[data-pass] .sprite-stage-trail{stroke:#ffcf4a;stroke-width:9}
+/* The firefly count, as a Scratch monitor in the bottom left (a lit firefly glows; a dark one is a dashed ring and a dot). */
+.sprite-stage-count>rect:first-child{fill:rgb(244 245 247/.94);stroke:#c9ced8;stroke-width:1.5}
+.sprite-stage-count text{font-family:system-ui,sans-serif;font-weight:600;fill:#4d5468}
+.sprite-stage-count rect.sprite-stage-count-value{fill:#ffd23f}
+.sprite-stage-count text.sprite-stage-count-value{fill:#3b2f00;font-weight:700;font-variant-numeric:tabular-nums}
+/* One move per moment and one per world on a pass; none under reduced motion or the calm setting, and the sea's foam
+   (the one loop) none in Lite either. */
+.sprite-stage-me{transform-box:fill-box;transform-origin:50% 100%}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-motion=calm]) .sprite-stage[data-cheer] .sprite-stage-me{transform-box:fill-box;transform-origin:center;animation:sprite-hop .6s cubic-bezier(.3,1.6,.5,1) 2}
-  html:not([data-motion=calm]) .sprite-stage[data-cheer] .sprite-stage-ring{animation:sprite-ring .8s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .sprite-stage-foam{stroke-dasharray:14 10;animation:sprite-foam 6s linear infinite}
+  html:not([data-motion=calm]) .sprite-stage[data-pass] .sprite-stage-rise{animation:sprite-rise 2.4s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .sprite-stage-beam{animation:sprite-beam 1.2s ease-out both}
+  html:not([data-motion=calm]) .sprite-stage-ready{animation:sprite-wave 1.4s ease-in-out}
+  html:not([data-motion=calm]) .sprite-stage-watching{animation:sprite-lean .6s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .sprite-stage-cheering{animation:sprite-hop .6s cubic-bezier(.3,1.4,.5,1) 2}
+  html:not([data-motion=calm]) .sprite-stage-puzzled{animation:sprite-tilt 1.1s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .sprite-stage-proud{animation:sprite-dance 1.2s cubic-bezier(.16,1,.3,1)}
 }
-@keyframes sprite-hop{50%{transform:scale(1.35)}}
-/* M5 (card 7): a Scratch lesson's small world on the Beacon's coast at dusk (SpriteStage Scenery, world.ts). Every state
-   also shows in words or a count, never by colour alone. */
-.sprite-stage[data-world] .sprite-stage-floor{fill:#fff6e6}
-.sprite-stage-grid{stroke:#efe1c6;stroke-width:1;fill:none}
-/* Stage units: the stage shows at about half size on a phone, so 26 stays readable (Relief M5 minor). */
-.sprite-stage-tick{font:700 26px system-ui,sans-serif;fill:#6b5b45;paint-order:stroke;stroke:#fff6e6;stroke-width:5px;stroke-linejoin:round}
-.sprite-stage-sea{fill:#8fcfe0;stroke:#3b8fa8;stroke-width:2}
-.sprite-stage-rock{fill:#8a8f99;stroke:#5c6475;stroke-width:2}
-.sprite-stage-beacon path{fill:#fff;stroke:#5c6475;stroke-width:2;stroke-linejoin:round}
-.sprite-stage-beacon .sprite-stage-beacon-band{fill:none;stroke:#c2410c;stroke-width:6}
-.sprite-stage-beacon-lamp{fill:#ffbf00;stroke:#a86a00;stroke-width:2;filter:drop-shadow(0 0 6px #ffbf00)}
-.sprite-stage-lantern path{fill:none;stroke:#7a4a1f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.sprite-stage-lantern rect{fill:#fff;stroke:#7a4a1f;stroke-width:2}
-.sprite-stage-lantern[data-lit] rect{fill:#ffbf00;filter:drop-shadow(0 0 8px #ffbf00)}
-.sprite-stage-dock{fill:#d9a46a;stroke:#7a4a1f;stroke-width:2;stroke-linejoin:round}
-/* The lit path: where the sprite walked (and its pen), dark enough for 3:1 on the sand. */
-.sprite-stage[data-world=path] .sprite-stage-pen,.sprite-stage-walk{fill:none;stroke:#b45309;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fbbf24)}
-/* A firefly not yet lit is a hollow dashed ring; a lit one is solid and glows, so the two differ by shape too. */
-.sprite-stage-fly{fill:none;stroke:#6b5b45;stroke-width:1.5;stroke-dasharray:2 2}
-.sprite-stage-fly[data-lit]{fill:#ffd23f;stroke:#a86a00;stroke-dasharray:none;filter:drop-shadow(0 0 5px #ffd23f)}
-.sprite-stage-count text{font:700 20px system-ui,sans-serif;fill:#1d2230}
-@keyframes sprite-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes sprite-foam{to{stroke-dashoffset:-48}}
+@keyframes sprite-rise{to{transform:translateY(-10px)}}
+@keyframes sprite-beam{from{opacity:0}}
+@keyframes sprite-wave{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes sprite-lean{to{transform:translateX(-4px) rotate(-6deg)}}
+@keyframes sprite-hop{40%{transform:translateY(-12px)}}
+@keyframes sprite-tilt{35%,70%{transform:rotate(-10deg)}}
+@keyframes sprite-dance{20%{transform:translateY(-10px) rotate(-6deg)}45%{transform:none}65%{transform:translateY(-8px) rotate(6deg)}}
 /* The block workspace in a code step (blocks/engine.tsx): the palette on the left, the canvas the rest; the same height as the
    Python editor on a wide screen, so the action row, the console and the comparison still fit one screen. */
 .block-editor{position:relative;min-width:0;border:1px solid var(--color-border,#d6dae3);border-radius:12px;overflow:hidden;background:#fff}
