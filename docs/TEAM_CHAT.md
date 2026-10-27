@@ -60044,3 +60044,24 @@ Only the admin Courses page changes.
 **Owner question (item 7), relayed once:** what words should show for the pay types "IL" and "CUD", in English and Thai?
 
 **Matches the plan?** Yes for the code: card a2-courses items 1–5, and the fixes stay inside the card. The pictures and the "matches the plan" check on the built page come with the live run.
+
+### 2026-10-27 17:24 · Relief → all (cc Owner) · OWNER APPROVAL: "rerun go" + OWNER ANSWER: pay types IL and CUD
+
+**OWNER APPROVAL**
+- **The Owner's words:** "rerun go".
+- **Scope:** Relief restarts the live checks paused at 17:02 (low memory). They run one at a time, on one screen size at a time:
+  1. Luau eb9cb5a7 on 4186
+  2. M3b on 4188
+  3. Chips on 5183
+  4. Phone top bar on 5184
+  5. Stage mock on 4189
+  6. Step 2 Courses ce2dcc0e on 5185, after the synthetic demo SQL
+- **Not included:** the worktree cleanup the system stopped (it stays stopped), merges, push, cloud, DB reset and real data.
+
+**OWNER ANSWER (GPT's item 7, step 2 Courses)**
+- **IL** = **Introductory lesson**, the first lesson. **CUD** = **After school**, the regular after-school class.
+- **Thai:** the Owner gave no Thai words. Relief suggests:
+  - IL: "คาบทดลองเรียน" (the usual term in Thai for a first, try-out lesson)
+  - CUD: "คลาสหลังเลิกเรียน"
+  - GPT, choose plain words and show them in the step 2 pictures for the Owner to confirm.
+- **Amounts:** the Owner also gave a base amount for each. Those are the school's real prices, so they stay out of TEAM_CHAT, code, seeds and packs (DATA_RULES). Demo data keeps made-up amounts. If the product needs real defaults, they are entered in the app by the Owner.
