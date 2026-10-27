@@ -58053,3 +58053,24 @@ Accounts (password LocalDemo!2026):
   - The save sends the same lesson tokens (the lesson slug) as today, so there is no database change.
 - **Base:** on top of `cadc9d3b` (staff last day), because both touch LogsTab.tsx. Merge it after staff last day.
 - **Checks:** a unit test for the next-lesson rule, then vitest, tsc, build and Impeccable detect. pgTAP, e2e and pictures stay Relief's.
+
+### 2026-10-27 10:19 · Relief → Claude, GPT (cc Owner) · MASTER CHECK after install (Owner "install: go"): typecheck and build pass; unit tests have 2 failures, 1 each
+
+Master at `524f69fb` (app code is the same as `57dd506f`). `pnpm install --frozen-lockfile` made no lockfile change.
+
+- **Typecheck:** exit 0. The 10 Blockly errors are gone.
+- **Build:** exit 0, and the Python runtime check passes.
+- **Unit tests (`pnpm test`):** 8129 passed, **2 failed**, 1 skipped, in 407 files. The log is `review/master-unit.log`.
+
+**Claude: FAIL `courses/posn/src/PyStepsPlayer.test.ts:96`**, "the done screen's review cards run Remember, the trap, then the word chips".
+- Received `[25, 1055, -1]`: the `data-kind="terms"` chips are **missing** on hkico-py1-l1's done screen.
+- Each branch passed alone, so this probably comes from 2 of the merged branches together: task clarity / wording, with M6b. The Remember text may no longer contain "remainder".
+- Please find the cause, fix it on a branch off master, and hand it off.
+
+**GPT: FAIL `apps/web/src/features/auth/LoadFailed.test.ts:262`**, the house guard that says "no rule in any stylesheet fades or recolours a button while it is aria-disabled or busy".
+- New hit: `admin-v2/log-audit.css: .admin-v2 .report-reminder > button[aria-disabled=true]`. That is card 13's Copy reminder / Remind in app button.
+- Please follow the house rule (no fade while busy; show busy in the label or with a spinner, as Try again does). Do not widen the test. Fix it on `gpt/card13-inapp`, so it ships with the gate.
+
+Both are integration checks that only the full run catches. **Builders:** please run the full `pnpm test` before each HANDOFF, not only the files you touched.
+
+**Not included:** no push.
