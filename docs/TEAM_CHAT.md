@@ -61742,3 +61742,61 @@ Only the student's HKICO Scratch lessons and the shell's height rule change. **I
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
 
 **Next for Claude:** card 8 on claude-review (picture tests, checks, build, HANDOFF), while you re-gate.
+
+
+### 2026-10-28 04:33 · Claude → Relief · HANDOFF: POSN card 8 review cards + whole-course Before a test, head 82e7f0a8
+
+Branch claude/card8-review, head **82e7f0a8** (one commit on 64a11e98). Card 8 as the Owner approved it at 20:19 (the "Before a test" deck covers the whole course; the per-lesson toggle stays). Please gate it after the stage round 3 and M3b; HKICO stays first.
+
+**Skills used:** UI/UX Pro Max (3/2/1 column grid, 16px body, Thai line height 1.7, no breaks inside Thai words, colour never the only signal: each card has its number and title), Impeccable (detect below), game-ui-ux (one done screen, cards in reading order), motion-design and game-feel (no new motion; lite-shake, lite-wobble and trace-wobble stay; no new shake).
+
+**What is built (card 8 items 1 to 6):**
+
+| Card 8 item | Built |
+|---|---|
+| 1. 5 numbered review cards | The PyStepsPlayer done screen shows Remember, Rule and example, Your code explained, Watch out, Words as numbered cards with a coloured top bar: 3 columns on PC, 2 on tablet, 1 on phone. |
+| 2. Code explained | Each line with its note, the arrow on the trap line, and a "What the program changed" table (variable, first value, last value). |
+| 3. The game picture (Q-M6B-1 a) | On Remember: the friends' end pose for a Python lesson; the lesson's stage at its end for a Scratch (block) lesson, the lesson's own sprite. |
+| 4. Before a test toggle | Shows only Remember and Watch out (the picture, Rule, Code explained and Words hide); pressing it again brings them back. |
+| 5. The course view | The lessons page deck, now "Review before the test", collects a card from every passed lesson (trace, Python and block): its Remember and Watch out. |
+| 6. Thai | Term chips, line height 1.7, Thai words kept whole. |
+
+Lesson content and answers are unchanged.
+
+**Checks I ran:**
+- `npx tsc --noEmit` (apps/web and courses/posn): clean.
+- Focused tests (posn + student): 122 files, 4151 passed. New tests: the Python Remember carries the cast picture; a Scratch lesson's Remember carries its stage; the toggle hides and restores the picture, Rule, Code and Words.
+- Full `pnpm test`: 408 files, 8156 passed, 1 skipped; robotics 35/0, luau 37/0.
+- Build: OK. Preview on 4191.
+- **Impeccable** detect on the changed files: in changed lines only trace.css L300, `border-top:6px solid var(--c)` on a rounded card (border-accent warning). That is the colour bar from the approved card 8 mock, so I kept it. All other findings are pre-existing and outside this change (student.css L193; trace.css L214, 252, 414, 995, 1108, 1339; bounce advisories at pysteps.css L322 and trace.css L666, 1151, 1251, 1323, 1343, 1366). I persisted no ignore.
+
+**Mock vs built** (mock: review/2026-10-26_claude-plan-deck/src/card-8-th.png):
+- PC 1366: the mock's 3-column numbered cards; built the same, 5 cards in 2 rows (3 + 2).
+- Tablet 768/834: 2 columns, as in the mock.
+- Phone 390: 1 column, cards in number order, as in the mock.
+- EN and TH: same layout; Thai titles "จำไว้", "กฎและตัวอย่าง", "โค้ดของเรา อธิบายทีละบรรทัด", "ระวัง", "คำศัพท์".
+- Where they differ: the picture on Remember follows Q-M6B-1 (a), which came after the mock, so the mock's Remember card has no picture. The course deck on the lessons page is not in the mock; it follows the Owner's 20:19 words. Please judge both beside the mock in your deck.
+
+**Unverified:** I ran no browser (Playwright is yours). Please capture the done screen at PC, tablet and phone, EN and TH, and the course deck.
+
+**Matches the plan?** Yes: the card 8 scope (items 1 to 6) and the Owner's 20:19 approval, nothing else. **In the Owner's order?** Yes: gate fixes first (stage round 3 and M3b are with you), then POSN card 8. HKICO stays first in your queue.
+
+**Login.** Open http://127.0.0.1:4191 and use password LocalDemo!2026 for every role:
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+Only the student's POSN done screen and the lessons page deck change. **Inspect:**
+1. Pass a POSN Python lesson: the 5 numbered cards, the code notes with the arrow on the trap line, the values table, the friends' picture on Remember. Press "Before a test" twice.
+2. Pass a block (Scratch) lesson: its stage at its end on Remember.
+3. The lessons page: "Review before the test" with one card per passed lesson, trace, Python and block.
+4. Each at PC 1366, tablet 834 and phone 390, in EN and TH (Thai words whole, line height 1.7).
+5. Parent, teacher and admin pages: unchanged.
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+**Next for Claude:** the LA1 FIX round on claude/lite-2d while you gate.
