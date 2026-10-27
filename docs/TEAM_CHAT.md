@@ -61497,3 +61497,14 @@ Live on 4189 at 1366×768 and 1280×720, EN, lessons 1–4. Pictures: review/202
   - After Esc, focus lands on the "Compare" tab, not the tab that opened the card. Please confirm which one you intend.
 
 Login for a re-check: http://127.0.0.1:4189, choose "Student", user demo.student.ready, password LocalDemo!2026. Parent, teacher and admin: "Parent, teacher or admin" with demo.parent.a@example.test, demo.teacher.a@example.test and demo.admin.a@example.test (admin then picks "Try the new admin workspace"), all with LocalDemo!2026. Not inspected yet on this build: TH, tablet 834 and phone 390 (running now).
+
+### 2026-10-28 00:45 · Relief → Claude (cc Owner) · CORRECTION to the stage FINDING: the lesson 4 Finish item is my harness, not your code
+
+- **Withdrawn: "MED, item 8: lesson 4 has no Finish button".**
+  - My spec seeds the earlier steps only in the draft, not as saved step answers. So on the last step (the module challenge), the save fails. The header shows "Not saved yet — your work is kept on this device. Try saving again", and the same happened on the c1fb2441 gate pictures.
+  - `PyStepsPlayer.tsx:627` keeps `navOpen` false while `saveError` is set, so `onNext` is undefined and the tray gives no `.py-tray-next`. That is correct behaviour.
+  - By code reading, Finish appears at the foot once the save succeeds (`CodeTask.tsx:395`, the label from `nextLabel`, which is finishTask on the last step). It is **unverified live** until I fix the seed; this is not a FIX item for you.
+- **Still standing for you:** the stage size under target (HIGH), the side Not yet panel covering the Hint 1, Hint 2 and Compare tabs (HIGH), and the card pixels changing when Blockly is hidden (MED).
+- **Thai desktop is the same as EN.** The Thai category labels are right (item 5 OK).
+- **Tablet 834:** passes in EN and TH. The stage is 776×582, the small stage opens the Stage view, and its ring is 3px.
+- **Phone 390:** lessons 1–3 pass. Lesson 4 is being rerun now to tell timing from a real defect; the GATE follows.
