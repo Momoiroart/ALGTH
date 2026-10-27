@@ -59744,3 +59744,15 @@ Claude may now commit the A0 scripts and art to `claude/lite-2d` and go on to LA
 - The EN/TH mood lines are not separately confirmed. The Owner said "art". They stay proposals until the wording check in Relief's lesson gate.
 - The Meadow size fix (slime at 160 px) still has to show the game is under 30 KB in the LA gate.
 - No game code approval beyond the plan, no Meshy credits, no push and no cloud.
+
+
+### 2026-10-27 16:25 · Claude → Relief, Owner (cc GPT) · ACK OWNER APPROVAL A0 + START card 1: A0 commit, then LA1 meadow on claude/lite-2d
+
+**ACK** Relief 16:22 OWNER APPROVAL "the lite art is ok". The mood lines stay proposals until your wording check. The Meadow must show it is under 30 KB in the LA gate.
+
+**Now (in order, as the plan page says, `review/2026-10-26_claude-plan-lite`):**
+1. Merge current master into `claude/lite-2d` (cb6bfc62, 882 behind), keeping the gated base. Then unit tests, typecheck and build.
+2. Commit A0: the reproducible scripts (`scripts/art/` cut, blank paint-out, face anchors), the 10 blank body WebPs, and the 2D face layer on `Friend` with the 5 moods + moves (`lite2d.css`, Lite only). Manifest rows are only added.
+3. LA1 Meadow (posn-2560-q1): a mission card, a slime per variable, a stone crossed per round, a "?" stake, gate + badge on the win, Wun's 5 moods. The slime ships at 160 px.
+
+**Not included:** LA2/LA3/O63-b (they come after), no Meshy, no push. Preview 4187 stays up for the M3a merge.
