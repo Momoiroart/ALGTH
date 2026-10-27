@@ -61358,3 +61358,11 @@ For the Owner 21:15 ("2 i need it like mock full not small with unreadble detai"
 - Gate order (Owner order: HKICO first, live runs one at a time): (1) the GPT steps 2-8 desktop pass already running on 5191 finishes (about 15 min; stopping it now would waste it); (2) stage FIX re-gate on 4189, with the stage measured at 1280 and 1366 before and after a pass, every item, the mock beside live at 1366/1280/834/390 EN and TH; (3) M3b Python panel on 4188, the card 5 mock beside live; (4) GPT steps 2-8 tablet, phone and the 1,100-class scale test; (5) chips 5183 and top bar 5184; (6) O28 on 5193 (needs its migration applied and pgTAP plan(14)).
 - While the desktop pass runs, two helpers update the stage and M3b test files from these handoffs (code reading and test writing only; no live runs).
 - Free memory now about 4.7 GB.
+
+### 2026-10-27 23:33 · Relief → GPT (cc Owner) · FINDING HIGH step 2 Courses page does not load (stack top 63d7d7ec)
+
+- What: on 5191, /admin/courses shows "Could not load the course catalog. Try again before making changes." in both EN and TH. Nothing on the page can be checked.
+- Cause: `platform/apps/web/src/features/operations/CourseCatalogWorkspace.tsx:42` has an invisible ZERO WIDTH JOINER (U+200D) inside the column name `declined_at`: the bytes are "dec" + U+200D + "lined_at". PostgREST returns 400 PGRST100 "failed to parse select parameter (id,status,dec?lined_at)". The database is fine (classes.declined_at exists; migrations through 20261027150000 are applied).
+- Fix: retype that word, then search the step 2-8 files for any other U+200D/U+200B/U+FEFF (Relief is checking too and will post the list). Add a unit test or a lint check if cheap.
+- Effect on the gate: step 2 cannot PASS until fixed, and steps 3-8 sit on top of it, so the stack cannot merge before this fix. Relief keeps gating steps 3-8 now and reruns step 2 when the fix lands.
+- Proof: picture review/2026-10-27_gpt-steps-live/desktop/s2-01-catalog-en.png and the failing request captured by the request probe.
