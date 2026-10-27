@@ -79,6 +79,7 @@ export const reportsEn = {
   // Card 1 (plan a1, "lesson already chosen"): the class's lessons as chips; the next one is ticked for the teacher.
   lessonsLegend: 'Lessons taught', lessonsHelp: 'The next lesson is ticked for you. Change it if you taught something else.', lessonNumber: 'Lesson {n}',
   showAllLessons: 'Show all {n} lessons', otherLessons: 'Other lessons (optional)', otherLessonsHelp: 'Only for a lesson not in the list: its short name or ID, separated by commas.',
+  tooManyLessons: 'A report can name up to {n} lessons. Untick some, or remove some from Other lessons.',
   approveClean: 'Approve clean reports ({n})', approveCleanHelp: 'Only reports that match the schedule and class list. Each one is checked again first.', approveCleanDone: '{ok} approved · {skip} left for you to check',
 } as const;
 type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };

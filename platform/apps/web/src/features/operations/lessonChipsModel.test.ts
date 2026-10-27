@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { chipWindow, lessonChips, lessonTokens, splitSavedLessons, suggestedLessons } from './lessonChipsModel';
+import { chipWindow, lessonChips, lessonTokens, MAX_LESSONS, reachedLesson, splitSavedLessons, suggestedLessons } from './lessonChipsModel';
 import type { OpsData, Row } from './useOps';
 
 const lesson = (n: number, course = 'c1') => ({ id: `id-${course}-${n}`, course_id: course, module_id: `m-${course}`, slug: `${course}-l${n}`, sort_order: n, title: { en: `Topic ${n}`, th: `หัวข้อ ${n}` } });
@@ -49,5 +49,36 @@ describe('lesson chips (card 1)', () => {
     expect([...chipWindow(chips, ['c1-l20'])][0]).toBe('c1-l14');
     expect([...chipWindow(chips, [])][0]).toBe('c1-l1');
     expect(chipWindow(chips, ['c1-l1', 'c1-l18']).has('c1-l18')).toBe(true);
+  });
+
+  it('shows the last 7 of a finished course, where the last report stopped', () => {
+    const data = make(Array.from({ length: 20 }, (_, i) => lesson(i + 1)), [{ session_id: 's17', lessons: ['c1-l20'] }]);
+    const chips = lessonChips(data, 'k', 'en');
+    expect(suggestedLessons(data, today, chips)).toEqual([]);
+    expect(reachedLesson(data, today, chips)).toBe(19);
+    expect([...chipWindow(chips, [], reachedLesson(data, today, chips))]).toEqual(chips.slice(13).map((c) => c.token));
+  });
+
+  it('saves the lesson id when two of the class\'s courses share a slug, so each chip is its own', () => {
+    const shared = (course: string) => ({ ...lesson(1, course), slug: 'intro' });
+    const data = make([shared('c1'), shared('c2'), lesson(2, 'c2')], [], ['c1', 'c2']);
+    const chips = lessonChips(data, 'k', 'en');
+    expect(chips.map((c) => c.token)).toEqual(['id-c1-1', 'id-c2-1', 'c2-l2']);
+    expect(new Set(chips.map((c) => c.token)).size).toBe(chips.length);
+    expect(splitSavedLessons(['id-c2-1'], chips).ticked).toEqual(['id-c2-1']);
+  });
+
+  it('moves next week\'s suggestion once this week\'s report is saved (same batch)', () => {
+    const lessons = [1, 2, 3].map((n) => lesson(n));
+    const week2 = { id: 's17', class_id: 'k', starts_at: at(17) };
+    const before = make(lessons, [{ session_id: 's10', lessons: ['c1-l1'] }]);
+    expect(suggestedLessons(before, today, lessonChips(before, 'k', 'en'))).toEqual(['c1-l2']);
+    expect(suggestedLessons(before, week2, lessonChips(before, 'k', 'en'))).toEqual(['c1-l2']);
+    const after = make(lessons, [{ session_id: 's10', lessons: ['c1-l1'] }, { session_id: 's17', lessons: ['c1-l2'] }]);
+    expect(suggestedLessons(after, today, lessonChips(after, 'k', 'en'))).toEqual(['c1-l3']);
+  });
+
+  it('caps a report at the 20 lessons the server accepts', () => {
+    expect(MAX_LESSONS).toBe(20);
   });
 });

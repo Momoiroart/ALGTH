@@ -13,7 +13,8 @@ import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
-import { chipWindow, lessonChips, lessonTokens, splitSavedLessons, suggestedLessons } from './lessonChipsModel';
+import { chipWindow, lessonChips, lessonTokens, MAX_LESSONS, reachedLesson, splitSavedLessons, suggestedLessons } from './lessonChipsModel';
+import { isAlgonova } from './classFacts';
 import { SessionCalendar } from './SessionCalendar';
 import { calendarDaySummaries } from './CalendarAppearance';
 import { reportEndError, reportEndState, useReportEnd } from './reportEnd';
@@ -469,10 +470,16 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const [counts, setCounts] = useState({ ticked: savedTicked, guests: Number(existing?.guests ?? 0) });
   const recount = (form: HTMLFormElement) => { const f = new FormData(form); setCounts({ ticked: f.getAll('present').length, guests: Number(f.get('guests') || 0) }); };
   // Card 1 (plan a1): the class's lessons as chips. A saved report keeps its own; a new one starts on the next lesson.
-  const chips = lessonChips(data, session.class_id, auth.locale);
+  // An Algonova class's lessons live on learn.algonova.id (K1), so it keeps the plain field.
+  const chips = isAlgonova(data.classes.find((c) => c.id === session.class_id)) ? [] : lessonChips(data, session.class_id, auth.locale);
   const saved = existing ? splitSavedLessons(existing.lessons ?? [], chips) : { ticked: suggestedLessons(data, session, chips), other: [] };
-  const shown = chipWindow(chips, saved.ticked);
+  const shown = chipWindow(chips, saved.ticked, reachedLesson(data, session, chips));
   const [showAll, setShowAll] = useState(false);
+  const [tooMany, setTooMany] = useState(false);
+  // An untouched new report follows the suggestion when the data refetches (e.g. last week's report saved in the same batch); once the teacher ticks, their choice is kept.
+  const [heldKey, setHeldKey] = useState<string | null>(null);
+  const chipsKey = heldKey ?? saved.ticked.join(',');
+  const suggested = !existing && saved.ticked.length > 0;
   const chipsRef = useRef<HTMLFieldSetElement>(null);
   const courseIds = [...new Set(chips.map((c) => c.courseId))];
   function tickAll(form: HTMLFormElement | null) {
@@ -491,6 +498,8 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
     const storedParentFeedback = String(f.get('parent-feedback-saved') ?? '');
     const attendance = attendanceRows(roster, f);
     const lessons = lessonTokens(f.getAll('lessons'), f.get('lessons-other'));
+    setTooMany(lessons.length > MAX_LESSONS);
+    if (lessons.length > MAX_LESSONS) return;
     await action.perform(async () => {
       const saved = await rpc('save_teaching_log', {
         p_session: session.id, p_lessons: lessons, p_attendance: attendance, p_guests: Number(f.get('guests') || 0),
@@ -517,25 +526,32 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
       {classPending && <p className="report-notice report-class-pending"><strong>{reportCopy.classPending}</strong> · {reportCopy.classPendingHelp}</p>}
       {existing?.review_reason && <p className="ops-flag">{copy.reason}: {existing.review_reason}</p>}
       <form key={existing?.updated_at ?? 'new'} onChange={(e) => recount(e.currentTarget)} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
-        {chips.length > 0 ? <fieldset ref={chipsRef} className="report-lesson-chips" aria-describedby={`${ids}-lessons-help`}>
+        {chips.length > 0 ? <fieldset key={chipsKey} ref={chipsRef} className="report-lesson-chips" aria-describedby={suggested ? `${ids}-lessons-help` : undefined}
+          onChange={() => { if (heldKey === null) setHeldKey(chipsKey); }}>
           <legend>{reportCopy.lessonsLegend}</legend>
-          <p id={`${ids}-lessons-help`} className="ops-muted">{reportCopy.lessonsHelp}</p>
-          {courseIds.map((courseId) => <div key={courseId} className="report-lesson-group">
-            {courseIds.length > 1 && <p className="report-lesson-course">{chips.find((c) => c.courseId === courseId)?.courseTitle}</p>}
-            {chips.filter((c) => c.courseId === courseId && (showAll || shown.has(c.token))).map((c) => (
-              <label key={c.token}><input type="checkbox" name="lessons" value={c.token} defaultChecked={saved.ticked.includes(c.token)} />
-                <span><strong>{reportCopy.lessonNumber.replace('{n}', String(c.number))}</strong> {c.title || c.token}</span></label>
-            ))}
-          </div>)}
+          {suggested && <p id={`${ids}-lessons-help`} className="ops-muted">{reportCopy.lessonsHelp}</p>}
+          {courseIds.map((courseId, i) => {
+            const many = courseIds.length > 1;
+            return <div key={courseId} className="report-lesson-group" role={many ? 'group' : undefined} aria-labelledby={many ? `${ids}-course-${i}` : undefined}>
+              {many && <p id={`${ids}-course-${i}`} className="report-lesson-course">{chips.find((c) => c.courseId === courseId)?.courseTitle}</p>}
+              {chips.filter((c) => c.courseId === courseId && (showAll || shown.has(c.token))).map((c) => (
+                <label key={c.token}><input type="checkbox" name="lessons" value={c.token} defaultChecked={saved.ticked.includes(c.token)} />
+                  <span><strong>{reportCopy.lessonNumber.replace('{n}', String(c.number))}</strong> {c.title || c.token}</span></label>
+              ))}
+            </div>;
+          })}
           {!showAll && shown.size < chips.length && <button type="button" className="report-lesson-more" onClick={() => {
+            // The button goes away; move focus to the first lesson it reveals.
+            const first = chips.find((c) => !shown.has(c.token))?.token;
             setShowAll(true);
-            // The button goes away; keep focus in the list.
-            requestAnimationFrame(() => chipsRef.current?.querySelector<HTMLInputElement>('input')?.focus());
+            requestAnimationFrame(() => [...(chipsRef.current?.querySelectorAll<HTMLInputElement>('input[name="lessons"]') ?? [])].find((box) => box.value === first)?.focus());
           }}>{reportCopy.showAllLessons.replace('{n}', String(chips.length))}</button>}
           <label className="ops-field">{reportCopy.otherLessons}<input name="lessons-other" maxLength={400} defaultValue={saved.other.join(', ')} aria-describedby={`${ids}-other-help`} />
             <span id={`${ids}-other-help`} className="ops-muted">{reportCopy.otherLessonsHelp}</span></label>
+          {tooMany && <p className="ops-flag" role="alert">{reportCopy.tooManyLessons.replace('{n}', String(MAX_LESSONS))}</p>}
         </fieldset>
-          : <label className="ops-field">{copy.lessonsCovered}<input name="lessons-other" maxLength={400} defaultValue={saved.other.join(', ')} /></label>}
+          : <label className="ops-field">{copy.lessonsCovered}<input name="lessons-other" maxLength={400} defaultValue={saved.other.join(', ')} />
+            {tooMany && <span className="ops-flag" role="alert">{reportCopy.tooManyLessons.replace('{n}', String(MAX_LESSONS))}</span>}</label>}
         {roster.length === 0 ? <p className="ops-muted report-no-roster">{reportCopy.noRosterHelp}</p> : <fieldset className="ops-attendance">
           <legend>{copy.present} · {reportCopy.presentCount.replace('{n}', String(counts.ticked)).replace('{total}', String(roster.length))}</legend>
           <div className="report-present-tools"><button type="button" onClick={(e) => tickAll(e.currentTarget.form)}>{reportCopy.allPresent}</button></div>
