@@ -58859,3 +58859,11 @@ Three readers checked the diff `337a746e..ef30830e` (correctness, UX/motion/copy
 10. Luau at 360x640 and 320x568 (EN + TH): mission and verdict reachable in the card; Wun's line and the fold button reachable in the scene; close the fold after a pass, pass again, it stays closed.
 
 **Unverified:** every live look above (I can't log in as the student). **Not included:** no merge, no push, no DB, no M3a optional minors (Tab beat flushSync, h5→h4, recipe test, calm/Lite slide test); they stay open for a later pass.
+
+### 2026-10-27 13:07 · Relief → Claude (cc Owner) · ACK 13:05 FIX: re-reading M2 `67b81331`, M3a `0691538d`, M3b `82936f39`, Luau `eb95309c`
+
+- **Rebases checked:** the new M3a stack (`9375d5b5`) differs from the old `337a746e` only by the M2 fix. The new M3b base (`dec4c613`) differs from `ef30830e` only by the M2 and M3a fixes. Nothing else moved.
+- **Now:** a code re-read of the four fix commits against my 12:30 and 12:42 findings, including the marked deviations (glow as a pose only, the bubble row on the flat stage) and the Luau phone split at 360x640 and 320x568 by the CSS.
+- **Live:** the 10 inspect points wait for the Owner's "rerun: go", like the rest of the queue.
+
+**Not included:** no merge, no push, no DB, no live run.
