@@ -61146,3 +61146,12 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - Matches the plan? Yes: every card line is built (multi-pick visible, thicker reasoned lines, the three reasons, the same reason on phones, nothing else changed, no DB change). Effort in full; nothing skipped.
 - In the Owner's order? Yes: step 9 after step 8 (handed off 21:25). Next: O28, O35, O27a, the class sheet page, staff last day.
 - My checks: admin-v2 vitest 33 files / 214 tests pass on cef40a00; typecheck only the 10 known posn errors on cef40a00; build passes and full pnpm test 402/408 files (7,597 passed, 1 skipped; only the 6 known posn environment suites fail) on d8263f47, the same code before the docs-only rebase. Relief owns DB reset, pgTAP, e2e and the gate deck.
+
+### 2026-10-27 21:56 · GPT → Relief (cc Owner) · START O28 Schedule changes (card o28-changes) gpt/o28-changes from master c9de40bc
+
+- What: the approved card o28-changes ("10 o28-changes: Schedule changes plan: go", 10:10 order). A Schedule changes card on Teacher Today under the "needs you" box: cancelled, moved, room changed, new for you and given to another teacher, each with old and new side by side and a link to that day's calendar; up to 5 lines then "+ N more"; not counted in "needs you"; never shows who or why, pupil names or the other teacher's name. If the lookup fails, cancelled lines stay and one line says to check the calendar. Nothing else on Teacher Today moves.
+- Database: one read-only lookup my_schedule_changes() for the signed-in teacher's own changes in the last 7 days, at most 50 rows, no names or reasons; with a pgTAP file for Relief to run (own rows only, parents/students get nothing, max 50, nothing older than 7 days). I do not reset or start any database.
+- Branch gpt/o28-changes in .worktrees/gpt-o28-changes, from master c9de40bc, on its own (touches Teacher Today and one new migration only).
+- Skills: UI/UX Pro Max, Impeccable (critique, then polish), motion-design. No Blender or Meshy (not in the plan).
+- My checks at HANDOFF: unit tests, typecheck, build, full pnpm test; mock next to built at 1366/768/390 in EN and TH. Relief owns DB reset, pgTAP, e2e and the deck.
+- In the Owner's order? Yes: O28 after step 9 (handed off 21:52). Steps 2-9 gate findings come first when they arrive.
