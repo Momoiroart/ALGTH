@@ -125,9 +125,10 @@ describe('M3c #12: not yet is kind, and the frame is one screen', () => {
     // the map is one row of marks (only the current step's words show) and the Lite note never takes the drawing's room.
     expect(css).toContain('@media(max-width:639px){.luau-frame-body{grid-template-rows:minmax(0,1fr) auto}.luau-scene{max-height:calc((100dvh - 196px)*.62)}');
     expect(css).toContain('.luau-frame .luau-scene .world-canvas{min-height:max(120px,20dvh);flex:1 0 auto}');
-    expect(css).toContain('.luau-map ol{flex-wrap:nowrap;overflow-x:auto;gap:6px}');
+    // Relief 14:18: 4px room so the scroll row never clips a button's focus ring; the Lite note hides only in this frame.
+    expect(css).toContain('.luau-map ol{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:4px}');
     expect(css).toContain('.luau-map li>:not([aria-current=step]) .luau-map-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)');
-    expect(css).toContain('.world-flat-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}');
+    expect(css).toContain('.luau-frame .world-flat-note{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}');
     expect(css).not.toContain('min-height:64px');
     expect(css).toMatch(/\.luau-card\{[^}]*min-height:0;overflow:auto/);
     // The sticky action row: the card's scroll padding follows its measured height, and on a phone it stays one line.
