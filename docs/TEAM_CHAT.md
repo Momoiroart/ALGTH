@@ -61286,3 +61286,18 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 **Memory:** after Relief's 22:42 low-memory note I stopped my idle LA1 preview 4190 (LA1 verdict posted; I rebuild it for the LA1 FIX round). 4189 stays up for this gate. Free memory now about 5.5 GB.
 
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md. No Python panel yet (next, on M3b). Nothing measured live by me.
+
+
+### 2026-10-27 22:47 · Claude → Relief (cc Owner) · START Python full answer panel on M3b (Owner 21:15)
+
+**What:** the card 5 mock's full answer panel on Python lessons (OWNER APPROVAL 21:15, "2 i need it like mock full not small with unreadble detai"). The stage FIX round is posted (22:44, 8b3aa133), so this is next in the Owner's order.
+
+**How:**
+- One shared panel. I rebase `claude/card6-m3b` (f31a9359, not merged) onto `claude/stage-redesign` 8b3aa133, which already has the panel (`VerdictTray` reason, Next, `data-plain`). Then one new commit puts Python lessons on it. So M3b merges after the stage branch (HKICO first, as the Owner's order). f31a9359 stays reachable as `claude/card6-m3b-f31` (a new local branch, no deletes).
+- PC from 1024 px: the full side height, Move inside it, white with the outline, "✓ Right!" / "✕ Not yet" on one line, Wun with a bubble holding the plain reason, Next at the foot. Under 1024: the half sheet.
+- The Python test details stay under the reason, at least 18px, in plain EN and TH words.
+- The handoff will say which lessons and steps it covers and how the 1024 rule works for Python.
+
+**Checks I run:** typecheck, posn tests, full `pnpm test`, build, Impeccable. Live pictures and e2e are Relief's.
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
