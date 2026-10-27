@@ -7,8 +7,11 @@
 // Card 5 (the Owner 26 Oct, "more space ... cover the whole side ... it can switch"): a block lesson's tray is, from 1024 px,
 // a full-height side panel the work moves over for (data-dock on the player), on the right or the left (kept on the device);
 // under 1024 it is a sheet on the Run row (or the screen's foot): half, Bigger, or a one-line strip.
+// Card 6 M2 (the Owner 27 Oct 09:27): each new verdict gets one reaction by size (reaction.css): right is small, medium or
+// large, not yet is kind, the shown answer none.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, X } from 'lucide-react';
+import './reaction.css';
 
 const SIDE_KEY = 'posn.tray-side';
 const savedSide = (): 'left' | 'right' => { try { return window.localStorage.getItem(SIDE_KEY) === 'left' ? 'left' : 'right'; } catch { return 'right'; } };
@@ -17,7 +20,7 @@ const savedSide = (): 'left' | 'right' => { try { return window.localStorage.get
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
 export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
 
-export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words }: {
+export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium' }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
@@ -39,7 +42,13 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   anchor?: string;
   /** Card 5 (with an anchor): the switch's and the sheet's words. */
   words?: { left: string; right: string; bigger: string; smaller: string };
+  /** Card 6 M2: how big a right answer's reaction is (large: a challenge pass, small: a step done before). */
+  react?: 'small' | 'medium' | 'large';
 }) {
+  // Each new verdict remounts the mark and the friend, so a second one with the same tone reacts again.
+  const beat = useRef({ key: verdictKey, n: 0 });
+  if (beat.current.key !== verdictKey) beat.current = { key: verdictKey, n: beat.current.n + 1 };
+  const reacts = tone === 'right' ? react : tone === 'look' ? 'kind' : undefined;
   const [folded, setFolded] = useState<{ key: unknown } | null>(null);
   // R3.2 (Relief R3.1 P2-3): with no room for 120px of panel under the lowest anchor (a phone's Screen pane after a Run), a
   // new verdict shows as the tab under it, so it never covers the replay; opened by the child, it may.
@@ -117,7 +126,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   }, [box, mode, tone, dock, open]);
   const side = top !== null;
   const leftSide = mode === 'side' && dock === 'left';
-  const mark = tone && <span className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
+  const mark = tone && <span key={beat.current.n} className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   // Outside the live region, so moving or growing it is not read as news; the button keeps focus and names the way back.
   const tools = tone && open && words && (mode === 'side'
     ? <button type="button" className="trace-btn py-tray-move" onClick={() => { const next = dock === 'right' ? 'left' : 'right'; setDock(next); try { window.localStorage.setItem(SIDE_KEY, next); } catch { /* blocked storage: this visit only */ } }}>
@@ -132,10 +141,10 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       : <>{leftSide ? <ChevronRight size={20} aria-hidden="true"/> : <ChevronLeft size={20} aria-hidden="true"/>}{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
   </button>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
-        {tone && open && friend && <span className="py-verdict-friend" aria-hidden="true">{friend}</span>}
+        {tone && open && friend && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}
         {tone && <p className="py-verdict-line">{mark}{label}</p>}
         {tone && <div id={id} className="py-tray-body" hidden={!open}>{detail}</div>}
       </div>

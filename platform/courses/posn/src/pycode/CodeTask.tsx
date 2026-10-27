@@ -108,6 +108,8 @@ export interface CodeTaskProps {
   onHintOpen?: () => void;
   /** The player's Wun pose for the verdict under the new look (the old look keeps glow / lean). */
   friend?: WunMood;
+  /** Card 6 M2: the size of a right verdict's reaction (VerdictTray). */
+  react?: 'small' | 'medium' | 'large';
   /** H1: the step's task text (prompt, source, intro line) for the Task tab, given by the player only with a rail. */
   task?: ReactNode;
   /** H1 P3: what opens the Task tab above its task line (the Welcome back line, the intro card or its reopen link), so
@@ -340,6 +342,7 @@ export function CodeTask(props: CodeTaskProps) {
       id={`${id}-tray`}
       tone={verdict ? (verdict.correct ? 'right' : 'look') : undefined}
       verdictKey={verdict}
+      react={props.react}
       statusRef={verdictRef}
       anchor={blocks ? TRAY_ANCHOR : undefined}
       hide={t.trayHide}

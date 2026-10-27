@@ -2,12 +2,14 @@
 // stepped line a clear pose a child sees in one still (Relief 06:28 P1: one mirrored Wun read the same for every line).
 // Wun watches (leans in), cheers (jumps up with sparks), is puzzled (tilts with a ?) or speaks (the print bubble beside
 // her, SceneBeat); the line's slime lifts with its tag, a new round's slime grows, an error makes the slimes wobble still.
-// Decorative only (aria-hidden): the runner announces the lines.
+// Decorative only (aria-hidden): the runner announces the lines. Card 6 M2: with motion allowed, a pose springs into the next
+// (reaction.css); still devices keep the stills.
 import { MOOD_STATE } from '@algorithmics/lantern-art/friendState';
 import { Friend, RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { CAST_SLIMES, signLabel, type ActorBeat } from './SceneBeat.tsx';
 import type { WunMood } from './WunHelper.tsx';
 import './flatCast.css';
+import './reaction.css';
 
 /** alt: every other replay step, so two steps of the same kind in a row still look different (a new nudge of the pose).
  * say: what a print line put on the screen, in a speech bubble at Wun's head with its tail to her. */

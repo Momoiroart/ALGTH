@@ -1388,3 +1388,19 @@ describe('HKICO R2.1: a block step\'s side tray is placed again as its stage cha
     expect(top()).toBe('88px');
   });
 });
+
+describe('card 6 M2: a new verdict reacts again', () => {
+  it('a second right answer with the same tone remounts the mark and the friend; a re-render of the same verdict does not', async () => {
+    const show = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'right', verdictKey, label: 'Right!', tab: 'Right!', hide: 'Hide', show: 'Show', friend: createElement('i'), react: 'large' })); });
+    const parts = () => dom.all().filter(each => /py-verdict-(mark|friend)/.test(each.attributes.class ?? ''));
+    await show(1);
+    const first = parts();
+    expect(first).toHaveLength(2);
+    expect(dom.all().find(each => each.attributes.class === 'py-tray')!.attributes['data-react']).toBe('large');
+    await show(1);
+    expect(parts()).toEqual(first);
+    await show(2);
+    expect(parts()).toHaveLength(2);
+    expect(parts().some(each => first.includes(each))).toBe(false);
+  });
+});
