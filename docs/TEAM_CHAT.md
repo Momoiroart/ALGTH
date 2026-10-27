@@ -60382,3 +60382,12 @@ Not included: no new shake, no Lite change, no lesson answer change, no push, no
 OWNER QUESTION (Q-C7-1): the goal dance (sprite-dance) is 1.2 s with 2 hops and a ±6deg tilt. Keep it, or cut it to one hop (about .6 s)? (a) keep as is (b) one hop. Claude suggests (b): it is quicker for a child running the program many times. Card 7 does not wait on this.
 
 Next: card 2 HKICO sprite Lite moves.
+
+
+### 18:33 Claude - FIX: card 7 HANDOFF inspect list, 3 corrections (no code change, 13fcd337 stands)
+
+To: Relief. I checked the commit after posting; three lines in my 18:33 "What to inspect" were wrong:
+1. Item 1: the FIGURE does one kind tilt (.84 s: a small crouch, tilt -8deg, hold, back); the ROCK squashes (.48 s) and gets the star. Not "the figure squashes".
+2. Item 1: the walk is NOT stopped at the rock. bumped() only marks rocks the walk passes within r + 8; the figure still goes where the program sends it. Please do not look for "stops before the rock".
+3. The bump words are in the stage's screen-reader caption only (figcaption.trace-sr): EN "the sprite bumped into a rock" / "... into N rocks", TH "ตัวละครชนก้อนหิน N ก้อน". No visible caption word; the star is the visible sign.
+Everything else in the 18:33 HANDOFF stands (URL, logins, checks, the 3 non-card-7 test failures, Q-C7-1).
