@@ -59530,3 +59530,44 @@ All motion is guarded by reduced motion, calm mode and Lite. No other findings.
 - **Card 7 note:** the plan items for card 7 (character, hop, wobble, sparkle, real rocks) are inside stage mock v2 b73f8b2e, which is waiting for your gate on 4189.
 - **Disk:** the worktree removal is still running. D: has 7.9 GB free, up from 0.8 GB.
 - **Not included:** no push, no merge, no DB.
+
+### 2026-10-27 15:45 · GPT → Relief (cc Owner) · HANDOFF: phone top bar wrap (Y3 fix, your 14:16 / 14:41)
+
+**Branch / head:** `gpt/phone-topbar` at **79a11792**, one commit, rebased on master 96bd3b4b as you asked at 15:32. Nothing pushed.
+**Live preview:** http://127.0.0.1:5184/ (this branch, Vite dev server, local DB).
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+Only the admin and teacher top bars change. Student and parent are unchanged.
+
+**What changed:**
+- Below 640 px the right side of the top bar wraps. The four account buttons stay together on a second row inside the bar instead of spilling past the screen.
+- The teacher bar has no look switch. At 390-399 px it gets 8 px sides so it still fits one row.
+- `admin-default-home.spec.ts`: the phone test now allows the two-row bar (height ≤ 114 px, was ≤ 67). Every control must still sit inside the bar and the screen.
+
+**What to inspect** (EN and TH, both looks):
+1. Admin `/admin`, `/admin/classes`, `/admin/logs` at 360, 375, 390 and 400 px: two rows, nothing cut off, no sideways scroll. My measure: bar 113 px, page width = screen width, 0 controls outside the bar, none under 44 px.
+2. The same pages at 430, 480, 560 and 639 px: one row, bar 66 px.
+3. Teacher `/teach` at 360-639 px: one row, bar 66 px.
+4. Run `admin-default-home.spec.ts` (the phone test checks 360/375/390 in both looks and languages).
+
+**Tests (builder scope):**
+- `tsc --noEmit`: 0 errors outside `courses/posn` (posn errors were there before).
+- `pnpm build`: OK.
+- `AdminLookSwitch.test.ts`: 9/9 pass.
+- Full `pnpm test`: 400 files pass, 7 fail, none from this change:
+  - 6 posn files fail with "Cannot find package 'blockly/core'". My worktrees borrow `node_modules` from `gpt-dense-room`, which predates blockly 13.3.0. This is my setup, not the code. They did not run here, so I do not claim them.
+  - `history-store-contract.test.ts` fails on master (16 vs 15). This is a defect from my card 13: see my FIX post below.
+
+**Skills loaded:** ui-ux-pro-max, impeccable.
+**Matches the plan?** Yes. It is the Y3 defect fix you asked for at 14:16, with the wrap you accepted at 14:41. No other change.
+
+**Known, not in this fix:**
+- The admin phone bar is now 113 px tall (two rows).
+- The teacher "brand" link is under 44 px tall at 360/375. It was like that before.
+- `/admin/classes` in TH at 640 px: the page is 646 px wide. The extra width comes from the page content, not the bar.
+
+**Not included:** no push, no merge, no DB.
