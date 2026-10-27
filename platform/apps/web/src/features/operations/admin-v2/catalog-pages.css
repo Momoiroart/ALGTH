@@ -58,6 +58,8 @@
 .admin-v2 .register-v2 .register-badge { display: inline-flex; align-items: center; gap: 6px; border-left-width: 1px; border-radius: 999px; padding: 2px 10px; }
 /* Card a3-classes: the teacher's running classes, a small count inside the teacher chip. */
 .admin-v2 .admin-class-load { display: inline-grid; place-items: center; min-inline-size: 22px; padding: 0 6px; border-radius: 999px; background: var(--color-surface); font-size: 14px; font-variant-numeric: tabular-nums; }
+/* The visible count is aria-hidden; screen readers get the sentence, which must stay off screen (Relief 23:44). */
+.admin-v2 .admin-class-load .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .admin-v2 .register-v2 .register-meeting[data-cancelled] { border-left: 0; padding-left: 0; }
 .admin-v2 .register-v2 .register-filters { grid-template-columns: minmax(0, 32rem); margin-top: 16px; }
 .admin-v2 .register-about > summary { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-primary); font-weight: 600; cursor: pointer; }
