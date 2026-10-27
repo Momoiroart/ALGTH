@@ -602,7 +602,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Relief 08:37 P2 2); a quiet beat shows the verdict, and a finished step looked back at glows. The new look feeds the same
   // pose to the header and verdict Wun and the 3D meadow too (Student v2 P2); the old look keeps their own.
   const look = newLook();
-  const flatMood = pyFriendState({ actor, replay: !!replay, replayEnd: !!replay && replay.at >= replay.steps.length - 1, verdict, wrong: isCode && step ? saved.wrong[step.id] ?? 0 : wrong, completed, past, shown, hinted, running: codeRunning, look });
+  // Card 6 M3b, Guess to Practise: the step after Predict opens with Wun's answer to the guess, until the child picks.
+  const guessStep = view > 0 && step && step.phase !== 'predict' && lesson.steps[view - 1].phase === 'predict' ? lesson.steps[view - 1] : undefined;
+  const guess = guessStep && !past && !verdict && !ready ? saved.answers[guessStep.id]?.correct : undefined;
+  const flatMood = pyFriendState({ actor, replay: !!replay, replayEnd: !!replay && replay.at >= replay.steps.length - 1, verdict, wrong: isCode && step ? saved.wrong[step.id] ?? 0 : wrong, completed, past, shown, hinted, running: codeRunning, look, guess });
   // The verdict's slime stays the middle one: the round's pop comes from the line alone, one slime a round (Relief 06:28 P2 4).
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line, friend: look ? MOOD_STATE[flatMood] : undefined };
   // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
@@ -661,7 +664,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Round 2: on a one-pick step the judged card's note is the verdict's reason, in the strip, not under the card.
   const why = verdict && step?.ask.kind === 'choice' && !many ? step.ask.options.find(option => picked.has(option.id))?.note : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
-  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard : step.ask.kind === 'console' ? t.sayType : t.sayPick;
+  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
+    : `${guess === undefined ? '' : `${guess ? t.sayGuessRight : t.sayGuessWrong} `}${step.ask.kind === 'console' ? t.sayType : t.sayPick}`;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
   // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
   const judged = !verdict || !step || step.ask.kind !== 'choice' ? undefined
@@ -785,7 +789,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {/* HKICO R1: a block lesson's Back, Next and save lines live in the question nav below. */}
                 {!blocks && view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
-                {!blocks && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary" disabled={busy} onClick={nextStep}>{t.next}</button>}
+                {!blocks && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary py-next" disabled={busy} onClick={nextStep}>{t.next}</button>}
                 {pendingPass && <>{!blocks && <p>{t.savePending}</p>}<button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
                 {verdict && !verdict.correct && !pendingPass && !isCode && (!past || again) && <button type="button" className="trace-btn primary" disabled={busy} onClick={() => { setVerdict(null); setProblem(''); taskRef.current?.focus(); }}>{t.tryAgain}</button>}
                 {!verdict && !pendingPass && !isCode && (!past || again) && <>
@@ -796,10 +800,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {/* Relief O14 review: the live region stays mounted on a step that can be shown; only its text changes. */}
                 {!isCode && !past && <p className={markedText !== undefined ? 'py-shown' : 'py-live'} role="status">{markedText !== undefined && <>{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</>}</p>}
                 {shown && !shownTone && markedText === undefined && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
-                {!blocks && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
+                {!blocks && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
                 {!blocks && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
                 {saveError && <>{!blocks && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
-                {!blocks && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary" onClick={nextStep}>{t.next}</button>}
+                {!blocks && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
               </div>
               {blocks && <nav className="py-tasknav" aria-label={t.tasks}>
                 {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{t.prevTask}</span></button>}

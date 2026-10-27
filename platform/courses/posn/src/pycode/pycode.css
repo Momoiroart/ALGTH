@@ -77,6 +77,10 @@
 .py-player[data-kind=code] .pc-game p{margin:0}
 .py-player[data-kind=code] .pc-game li{background:var(--color-surface)}
 .py-player[data-kind=code] .pc-game li[data-changed]{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-primary-soft)}
+/* Card 6 M3b: Wun by the box she just filled (her drop-in is in reaction.css, behind the motion guards). */
+.py-player[data-kind=code] .pc-game .py-box-name:has(.py-box-carry){display:flex;align-items:center;justify-content:space-between;gap:4px}
+.py-player[data-kind=code] .py-box-carry{flex:none;width:1.6em;height:1.6em;margin-block:-4px -2px;transform-origin:50% 100%}
+.py-player[data-kind=code] .py-box-carry img{display:block;width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion:no-preference){
   .py-player[data-kind=code]:not(:is([data-motion=calm] *)) .pc-game li[data-changed] .py-box-value{animation:pc-box-pop .45s cubic-bezier(.3,1.4,.5,1)}
 }
@@ -104,6 +108,10 @@
   .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){height:var(--pc-con)}
   .py-player[data-kind=code] .pc-ev-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
   .py-player[data-kind=code] .pc-ev-col ol{max-height:12rem;overflow-y:auto;overscroll-behavior:contain}
+  /* Card 6 M3b: a Python lesson's boxes are the game beside the rail, so they get real tiles, not chips. */
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-name{font-size:1.05rem}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-value{padding:8px 10px;font-size:1.3rem;font-variant-numeric:tabular-nums}
 }
 /* Short screens (1280x720, 1366x768): tighter gaps, console tabs and lines, so the editor still gets about 60%+. */
 @media (min-width:1024px) and (max-height:800px){
@@ -135,6 +143,8 @@
   .py-player[data-kind=code] .pc-console .py-log code{font-size:1.2rem}
   .py-player[data-kind=code] .pc-game .py-box-name{font-size:1.15rem}
   .py-player[data-kind=code] .pc-game .py-box-value{font-size:1.35rem}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-name{font-size:1.15rem}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-value{font-size:1.45rem}
 }
 
 /* HKICO round 2, Fix/Write (Owner call 3: the Screen under the editor): the goal line pinned over the editor. */

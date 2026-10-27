@@ -82,7 +82,7 @@ export function debugMarks(doc: Text, debug: EditorDebug | null | undefined) {
   return Decoration.set(marks, true);
 }
 
-export interface PythonEditorHandle { focusLine(line: number): void }
+export interface PythonEditorHandle { focusLine(line: number): void; /** Focus with the caret where it was (Try again). */ focus?(): void }
 export interface PythonEditorProps {
   value: string; onChange: (value: string) => void; onRun: () => void; locale: Locale;
   /** The line of the last Python error, marked until the code changes (the player clears it). */
@@ -110,7 +110,7 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
     const position = view.state.doc.line(Math.max(1, Math.min(line, view.state.doc.lines))).from;
     view.dispatch({ selection: { anchor: position }, scrollIntoView: true });
     view.focus();
-  } }), []);
+  }, focus() { editor.current?.focus(); } }), []);
   useEffect(() => {
     const state = EditorState.create({ doc: value, extensions: [
       lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), bracketMatching(), closeBrackets(), python(), indentUnit.of('    '),

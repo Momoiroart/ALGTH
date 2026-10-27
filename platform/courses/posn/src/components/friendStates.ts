@@ -30,10 +30,12 @@ export interface PyFriendInput {
   /** A code step's Run is going. */
   running: boolean;
   look: boolean;
+  /** Card 6 M3b: the Predict guess just made (true right, false wrong), on the next step until the child picks. */
+  guess?: boolean;
 }
 
 /** The Python step player and its code steps: one pose for the header Wun, the verdict, the flat cast and the 3D meadow. */
-export function pyFriendState({ actor, replay, replayEnd = false, verdict, wrong, completed, past, shown, hinted, running, look }: PyFriendInput): WunMood {
+export function pyFriendState({ actor, replay, replayEnd = false, verdict, wrong, completed, past, shown, hinted, running, look, guess }: PyFriendInput): WunMood {
   // A replay acts over the verdict and the lesson's glow to its last line (Relief 08:37 P2 2); under the new look a finished
   // replay gives way to the verdict, Show me how and a hint (P2 checker: a code step's Run stays on screen).
   if (replay && actor.kind !== 'idle' && !(look && replayEnd && (verdict || shown || hinted))) return actor.kind === 'print' ? 'speak' : actor.kind === 'error' || (actor.kind === 'test' && !actor.ok) ? 'puzzled' : actor.kind === 'test' ? 'cheer' : 'watch';
@@ -42,6 +44,8 @@ export function pyFriendState({ actor, replay, replayEnd = false, verdict, wrong
   if (verdict) return !look ? 'lean' : wrong >= 2 || hinted ? 'encouraging' : 'puzzled';
   if (look && hinted) return 'encouraging';
   if (replay || (look && running)) return 'watch';
+  // A right guess cheers once more; a wrong one leans in (no points were lost, so never puzzled).
+  if (guess !== undefined) return guess ? 'cheer' : 'lean';
   return 'idle';
 }
 

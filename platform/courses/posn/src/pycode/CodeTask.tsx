@@ -13,6 +13,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
+import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { fill, shownValue } from '../trace-core.ts';
 import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
@@ -441,7 +442,8 @@ export function CodeTask(props: CodeTaskProps) {
   const conOpen = consoleTools.some(tool => tool.key === conTab && !tool.disabled) ? conTab : 'screen';
 
   // The game: the boxes as the replay step on screen holds them; a box whose value just changed is marked (and pops,
-  // without prefers-reduced-motion), its value remounted so the pop plays again.
+  // without prefers-reduced-motion), its value remounted so the pop plays again. Card 6 M3b: in a Python lesson Wun
+  // carries the new value into its box (she drops in, remounted each step) and stays by it, a mark that is not colour.
   const before = steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;
   const names = now ? Object.entries(now.vars) : [];
   // The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: the sentence
@@ -469,7 +471,8 @@ export function CodeTask(props: CodeTaskProps) {
       {engine.Stage && <engine.Stage {...stageProps}/>}
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
-        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">
+        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}
+          {!blocks && before && before[name] !== value && <span key={runner.at} className="py-box-carry" aria-hidden="true"><RevisedFriendArt friend="wun"/></span>}</span><span key={value} className="py-box-value">
           {blocks && before && NUMBER.test(before[name] ?? '') && NUMBER.test(value) ? <CountUp from={Number(before[name])} to={value}/> : shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
       {blocks && evLine}
@@ -541,12 +544,22 @@ export function CodeTask(props: CodeTaskProps) {
     </span>
     <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
   </>;
+  // Card 6 M3b: a Python Not yet ends like every other step, Try again (back into the editor, the caret where it was; the
+  // verdict keeps focus first so it is heard) and the next free hint. Block lessons keep their fixed one-screen row.
+  const hintKeys = railTools.map(tool => tool.key).filter((key): key is 'hint1' | 'hint2' => key === 'hint1' || key === 'hint2');
+  const openHint = hintKeys.findIndex(key => key === railOpen);
+  const nextHint = hintKeys[openHint + 1];
+  const notYet = !blocks && !passed && !!verdict && !verdict.correct && <>
+    <button type="button" className="trace-btn primary" onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
+    {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
+  </>;
   // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
   // its replay under the stage.
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
-      {!passed && <button type="button" className={run ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+      {!passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+      {notYet}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
       {!blocks && replay}
     </div>

@@ -11,15 +11,17 @@ import type { PyRunnerStep } from '../pysteps/types.ts';
 // plain textarea here (CodeMirror needs a browser) and runPython is mocked; the real editor is rendered statically at the end.
 const runs: [string, string][] = [];
 const checks: [string, string[]][] = [];
-let runReply: (code: string, input: string) => RunResult = (_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
+const editorFocus = vi.hoisted(() => ({ count: 0 }));
+let runReply: (code: string, input: string) => RunResult =(_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
 vi.mock('./runtime/client.ts', () => ({
   runPython: async (code: string, input: string) => { runs.push([code, input]); return runReply(code, input); },
   runPythonCases: async (code: string, inputs: string[]) => { checks.push([code, inputs]); return inputs.map(input => runReply(code, input)); },
 }));
 vi.mock('./PythonEditor.tsx', async () => {
   const react = await import('react');
-  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, _ref) => {
+  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, ref) => {
     (globalThis as { editorProps?: unknown }).editorProps = props;
+    react.useImperativeHandle(ref, () => ({ focus: () => { editorFocus.count++; }, focusLine: () => {} }));
     return react.createElement('textarea', { className: 'fake-editor', value: props.value, onChange: (event: { target: { value: string } }) => props.onChange(event.target.value) });
   }) };
 });
@@ -279,6 +281,31 @@ describe('a code step, used', () => {
     expect(tray.getAttribute('data-verdict')).toBe('right');
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(tray.getAttribute('data-folded')).toBeNull();
+  });
+  it('card 6 M3b: a Python Not yet ends with Try again (into the editor) and the next free hint; a right Check drops them', async () => {
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
+    const right = { correct: true, awarded: 4, cases: [{ id: 'case-1', passed: true, visible: true }] };
+    let reply = wrong; editorFocus.count = 0;
+    const action = (label: string) => dom.all().find(node => node.nodeName === 'BUTTON' && node.parentNode?.attributes.class === 'py-actions pc-actions' && node.textContent === label);
+    const open = () => dom.all().find(node => node.attributes.role === 'tab' && node.attributes.id?.includes('-rail-') && node.attributes['aria-selected'] === 'true')?.attributes.id;
+    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => reply });
+    expect(action(t.tryAgain)).toBeUndefined();
+    await press(button(t.check));
+    expect(action(t.tryAgain)!.attributes.class).toBe('trace-btn primary');
+    expect(button(t.check).attributes.class).toBe('trace-btn');
+    await press(action(t.tryAgain)!);
+    expect(editorFocus.count).toBe(1);
+    // A wrong Check opens Compare, so the footer offers Hint 1, then Hint 2; once that is open there is no next hint.
+    expect(open()).toBe('py-demo-fix-sum-rail-tab-compare');
+    expect(action(t.tabHint2)).toBeUndefined();
+    await press(action(t.tabHint1)!);
+    expect(open()).toBe('py-demo-fix-sum-rail-tab-hint1');
+    await press(action(t.tabHint2)!);
+    expect(tabOf('rail', 'hint2').attributes['aria-selected']).toBe('true');
+    expect(action(t.tabHint2)).toBeUndefined();
+    reply = right;
+    await press(button(t.check));
+    expect(action(t.tryAgain)).toBeUndefined();
   });
 });
 
@@ -956,6 +983,11 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     const python = page();
     expect(python).toContain('class="pc-console');
     expect(python).not.toContain('pc-run-row');
+  });
+  it('card 6 M3b: a block step\'s wrong Check keeps its fixed row (no Python Not yet footer)', async () => {
+    await mount({ engine: await engine(), onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) });
+    await press(button(t.check));
+    expect(dom.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.tryAgain)).toBe(false);
   });
   it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; Python\'s replay stays in its action row', async () => {
     calm();

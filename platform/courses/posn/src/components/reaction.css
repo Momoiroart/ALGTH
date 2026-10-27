@@ -20,6 +20,22 @@
   html:not([data-motion=calm]):not([data-lite]) .trace-crack-found{display:inline-block;transform-origin:0 50%;animation:fb-pop var(--fb-pop) var(--fb-spring)}
   html:not([data-motion=calm]):not([data-lite]) .trace-pattern-new{animation:fb-pop var(--fb-pop) var(--fb-spring)}
   html:not([data-motion=calm]):not([data-lite]) .trace-pattern svg{animation:fb-fade var(--fb-step) var(--fb-ease)}
+  /* Card 6 M3b: Wun acts each beat out. The pose stays on her wrapper (flatCast.css); the move rides on her picture: a
+     squash-and-hop on a cheer, a nod as she watches or leans in, a bob as she speaks, a tilt when puzzled. The line's slime
+     springs up with its tag; a new round's slime pops. Every other step (data-alt) plays a twin, so a beat twice still moves. */
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=cheer] .flat-wun img,html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=glow] .flat-wun img{animation:fb-wun-hop var(--fb-pop) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=watch] .flat-wun img,html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=lean] .flat-wun img{animation:fb-wun-nod var(--fb-pop) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=speak] .flat-wun img{animation:fb-wun-bob var(--fb-step) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-pose=puzzled] .flat-wun img{animation:fb-wun-tilt var(--fb-pop) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .flat-slime[data-lifted] img{animation:fb-slime-lift var(--fb-pop) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .flat-slime[data-grown] img{animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-alt] .flat-wun img{animation-name:fb-wun-hop2}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-alt]:is([data-pose=watch],[data-pose=lean]) .flat-wun img{animation-name:fb-wun-nod2}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-alt][data-pose=speak] .flat-wun img{animation-name:fb-wun-bob2}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-alt][data-pose=puzzled] .flat-wun img{animation-name:fb-wun-tilt2}
+  html:not([data-motion=calm]):not([data-lite]) .flat-cast[data-alt] .flat-slime[data-lifted] img{animation-name:fb-slime-lift2}
+  /* The line runner: Wun drops into the box she fills, lands with a squash and settles (CodeTask remounts her each step). */
+  html:not([data-motion=calm]):not([data-lite]) .py-box-carry{animation:fb-box-carry var(--fb-pop) var(--fb-ease)}
 }
 @keyframes fb-fade{from{opacity:0}to{opacity:1}}
 @keyframes fb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -27,3 +43,15 @@
 @keyframes fb-settle{from{transform:scale(.85)}to{transform:none}}
 @keyframes fb-hop{0%,100%{transform:none}45%{transform:translateY(-8px)}}
 @keyframes fb-tilt{0%,100%{transform:none}40%{transform:rotate(-10deg)}}
+/* Card 6 M3b: the flat cast's moves (each twin is the same move under a second name, so it plays again). */
+@keyframes fb-wun-hop{0%,100%{transform:none}18%{transform:scale(1.1,.88)}50%{transform:translateY(-18%) scale(.94,1.08)}80%{transform:scale(1.05,.95)}}
+@keyframes fb-wun-hop2{0%,100%{transform:none}18%{transform:scale(1.1,.88)}50%{transform:translateY(-18%) scale(.94,1.08)}80%{transform:scale(1.05,.95)}}
+@keyframes fb-wun-nod{0%,100%{transform:none}40%{transform:translateY(4%) rotate(6deg)}}
+@keyframes fb-wun-nod2{0%,100%{transform:none}40%{transform:translateY(4%) rotate(6deg)}}
+@keyframes fb-wun-bob{0%,100%{transform:none}40%{transform:translateY(-7%) scale(1.03,.97)}}
+@keyframes fb-wun-bob2{0%,100%{transform:none}40%{transform:translateY(-7%) scale(1.03,.97)}}
+@keyframes fb-wun-tilt{0%,100%{transform:none}45%{transform:rotate(-9deg)}}
+@keyframes fb-wun-tilt2{0%,100%{transform:none}45%{transform:rotate(-9deg)}}
+@keyframes fb-slime-lift{0%{transform:scale(1.2,.78)}50%{transform:scale(.9,1.14)}100%{transform:none}}
+@keyframes fb-slime-lift2{0%{transform:scale(1.2,.78)}50%{transform:scale(.9,1.14)}100%{transform:none}}
+@keyframes fb-box-carry{0%{opacity:0;transform:translateY(-120%) scale(.8)}60%{opacity:1;transform:translateY(8%) scale(1.1,.88)}100%{transform:none}}

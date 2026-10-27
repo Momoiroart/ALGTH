@@ -754,3 +754,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 }
 @keyframes pc-rib-pop{from{transform:scale(.5)}to{transform:none}}
 @keyframes pc-rib-tilt{from{transform:rotate(-14deg)}to{transform:none}}
+
+/* Card 6 M3b: Next sits at the row's far end in every Python step, as Next task does in a block lesson's nav. */
+.py-actions>.py-next{margin-inline-start:auto}

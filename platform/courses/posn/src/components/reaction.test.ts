@@ -29,6 +29,17 @@ describe('the reaction kit', () => {
       expect(guarded, name).toContain(`${GUARD} ${name}{`);
     }
   });
+  it('card 6 M3b: Wun and the slimes act each beat only inside the guard, and every move a twin plays has its keyframes', () => {
+    const guarded = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference){'), css.indexOf('@keyframes'));
+    for (const name of ['.flat-cast[data-pose=cheer] .flat-wun img', '.flat-cast[data-pose=watch] .flat-wun img', '.flat-cast[data-pose=speak] .flat-wun img', '.flat-cast[data-pose=puzzled] .flat-wun img', '.flat-slime[data-lifted] img', '.flat-slime[data-grown] img', '.py-box-carry{animation:fb-box-carry']) {
+      expect(guarded, name).toContain(`${GUARD} ${name}`);
+    }
+    for (const move of ['wun-hop', 'wun-nod', 'wun-bob', 'wun-tilt', 'slime-lift']) {
+      const frames = (each: string) => css.match(new RegExp(`@keyframes ${each}\\{(.*)\\}`))?.[1];
+      expect(frames(`fb-${move}`), move).toBeTruthy();
+      expect(frames(`fb-${move}2`), `${move} twin`).toBe(frames(`fb-${move}`));
+    }
+  });
   it('right reacts by size (medium unless told), not yet is kind, the shown answer and no verdict get none', () => {
     const react = (props: Partial<Parameters<typeof VerdictTray>[0]>) => renderToStaticMarkup(createElement(VerdictTray, { id: 't', verdictKey: 1, hide: 'Hide', show: 'Show', ...props })).match(/class="py-tray"[^>]*?data-react="(\w+)"/)?.[1];
     expect(react({ tone: 'right' })).toBe('medium');
