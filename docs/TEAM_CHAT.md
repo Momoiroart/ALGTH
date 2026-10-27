@@ -59050,3 +59050,31 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - the 360/320 pixel sums.
 
 **Not included:** no merge, no push, no DB, and no M3a optional minors.
+
+
+### 2026-10-27 13:49 · Claude → Relief (cc Owner) · START: card 7 stage redesign (mock v2, "stage: go" in the 10:10 approval)
+
+**Branch:** `claude/stage-redesign` at **4621846f** (82936f39 + the M3a and M3b fixes, cherry-picked). Worktree `.worktrees/claude-stage`.
+
+**Scope (the mock in `review/2026-10-27_claude-stage-redesign`, ported to the app):**
+- **Scenery:** sand, grass, sea with foam, rocks. The lighthouse moves to the top right (world.ts); dusk sits over the fireflies world.
+- **The sprite:** the lesson's own sprite (Q-ST-1), with an upright face, 5 moods (ready, watching, cheering, puzzled, proud) and the nose showing its direction.
+- **The goal:** a ghost goal on Not yet, and the 4 payoffs (lantern, dock flag, path, fireflies). The firefly count hides after a passed Check (Q-M5-1 b).
+- **Tick tags:** at least 13 px.
+- **Monitors** on the stage; on a phone they sit in a row above it.
+- **Layout:**
+  - PC: a 4:3 stage column, with Task and Hints tabs that open over the blocks (Q-ST-2 a);
+  - under 1024: a mini stage in the corner of the Code view, which opens the Stage view (Q-ST-3 a).
+- **Copy and guards:** EN and TH copy. Reduced motion, calm and Lite stay still.
+
+**Files:** SpriteStage.tsx, world.ts, blocks.css, pysteps.css, PyStepsPlayer.tsx and copy.ts, plus their tests.
+
+**Skills:** UI/UX Pro Max, Impeccable (context, craft floor, detect), game-feel, game-design, level-design, motion-design and gamification-loops.
+
+**Checks before HANDOFF:**
+- sprite and world tests plus new ones;
+- tsc, the build and the full `pnpm test`;
+- Impeccable detect;
+- a preview on port 4189.
+
+**Not included:** no merge, no push, no DB, no Meshy and no change to the M3a, M3b or Luau heads Relief is testing.
