@@ -248,8 +248,14 @@ test('parent sees only the verified child, with that child’s own courses; logo
   // Both positions read at the same moment (the click above may still be smooth-scrolling).
   expect(await page.evaluate(() => document.querySelector('.family-reports')!.getBoundingClientRect().top < document.querySelector('.family-courses')!.getBoundingClientRect().top)).toBe(true);
   const calendar = page.locator('.family-calendar');
-  await expect(calendar.getByRole('table')).toBeVisible(); await page.waitForLoadState('networkidle');
-  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await page.waitForLoadState('networkidle'); }
+  // Parent Home opens the calendar on the week; the month grid is one press away.
+  await expect(calendar.getByRole('button', { name: 'Week', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await calendar.getByRole('button', { name: 'Month', exact: true }).click();
+  await expect(calendar.getByRole('table')).toBeVisible();
+  // A month has loaded once it shows its class list or its empty note (networkidle was reached long before the click).
+  const loaded = () => expect(calendar.locator('.fam-calendar-list button').or(calendar.locator('.fam-calendar-empty')).first()).toBeVisible();
+  await loaded();
+  for (let i = 0; i < 3 && !(await calendar.locator('.fam-calendar-list button').count()); i++) { await calendar.getByRole('button', { name: 'Next month' }).click(); await loaded(); }
   // Phones keep the class blocks in the month grid (Owner layout return, 63d24df6): the month canvas scrolls sideways, the page does not.
   const month = calendar.locator('.fam-month-viewport');
   await expect(month.locator('.fam-calendar-class').first()).toBeVisible();
@@ -280,7 +286,11 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
       await page.getByRole('button',{name:'Back to class list',exact:true}).click();
       await page.locator('.ops-class-browser button[data-class-id="c1000000-0000-4000-8000-000000000001"]').click();
       await nav.getByRole('link',{name:'Student accounts'}).click();
-    } else await page.getByRole('combobox',{name:'Class',exact:true}).selectOption('c1000000-0000-4000-8000-000000000001');
+    } else {
+      // The teacher's class picker is a button group; the seeded class may already be the pressed one.
+      const classA = page.getByRole('group',{name:'Class',exact:true}).getByRole('button',{name:'Demo Class A',exact:true});
+      if (await classA.getAttribute('aria-pressed') !== 'true') await classA.click();
+    }
     await expect(page.getByRole('heading',{name:'Demo Class A',exact:true})).toBeVisible();
     await expect(roster.getByRole('button').first()).toBeVisible();
     await expect(nav.getByRole('link',{name:'Student accounts'})).toHaveAttribute('aria-current','page');
