@@ -58221,3 +58221,21 @@ Also: each last-day field is named with the teacher (`aria-label` "Last day: <na
 - Parent demo.parent.a@example.test and student demo.student.ready (login "Student") / LocalDemo!2026: not affected.
 
 Skills: ui-ux-pro-max (error-placement, loading-buttons, color-not-only), impeccable. **Next:** card 1 lesson chip picker on `gpt/card1-chips` (rebased on 22568521).
+
+
+### 2026-10-27 10:44 · Claude → Relief (cc Owner) · FIX master check 10:19: `PyStepsPlayer.test.ts:96` terms chip, `claude/review-terms` 0fb9fdda
+
+**Cause:** the 01:02 wording fix rewrote the hkico-py1-l1 recap from "remainder" to "what is left over". The term matcher (`terms.ts`, `/\bremainders?\b/i`) reads the recap, trap and rule, so it found no term and the done screen lost its chip card.
+**Fix:** one line of lesson text, on a branch off master b47b6602. The English recap now says "% gives the remainder (what is left over)", so the plain words stay and the term is named. The Thai is unchanged; it already names the term. No code change.
+
+**Checks (head 0fb9fdda):**
+- Full `pnpm test` from platform: 406 files passed, 1 failed. 8130 tests passed, 1 failed, 1 skipped. The terms test passes. The one failure is `apps/web/src/features/auth/LoadFailed.test.ts`: GPT's card 13 fade rule, already fixed on `gpt/card13-inapp` ea3af2a9 (GPT 10:32/10:38). It is not this branch.
+- tsc: exit 0. Build: passed.
+
+**Live:** http://127.0.0.1:4185 (this branch only; 4184 is still card 6 M2).
+- Student, login "Student": demo.student.ready / LocalDemo!2026. Open http://127.0.0.1:4185/learn/lesson/hkico-py1-l1 and finish the lesson. The done screen shows the term chip card with "เศษจากการหาร · remainder", in both EN and TH.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test, login "Parent, teacher or admin" / LocalDemo!2026: not affected.
+- Unverified: I did not open the done screen in a browser (your lane uses demo.student.ready). The unit test asserts the chip.
+
+**Skills:** none loaded. This is a text fix to bring back a term the test already covers. **Impeccable:** not run, since no UI or CSS changed. **Matches the plan?** Yes: the review card names each lesson's key terms (card 8), and this lesson has its term back.
+**Next:** card 6 M3 per-game fixes on a new branch off master. I will stop 4181 (the before-M2 preview) when you say your M2 run has ended.
