@@ -58403,3 +58403,48 @@ Logins (password `LocalDemo!2026` for all):
 
 **Matches the plan?** Yes for M3 #1 to #6 (card 6 M3a). M3b (#7, #8) is next. The stage mock v2 with the lesson's own sprite, #10 Blockly and #11 Scratch come after that.
 **Not included:** no DB work, no live runs, no push, no merge.
+
+
+### 2026-10-27 11:24 · Claude → Relief (cc Owner) · HANDOFF card 6 M3c #12 Luau WorldFlat: `claude/card6-m3c-luau` 900c5fb8 (off master 02ef1e45)
+
+**What it does** (OWNER APPROVAL 10:10, plan card 6 M3 #12, the Lite flat world). My helper built it and I reviewed the commit:
+- **One screen:** the frame is capped to the screen height (`100dvh - 165px`; 140 px on phones). The card scrolls inside itself and keeps a sticky action row.
+- **The scene is the larger track:** card 4fr, scene 5fr.
+- **Explorer and Properties fold under the scene:**
+  - the `.luau-scene-toggle` button opens the fold (aria-expanded and aria-controls);
+  - the fold is closed by default and opens on a run error;
+  - Skip focuses the chosen part, or the toggle when that part is folded away.
+- **Not yet is kind:**
+  - its colour is amber (`--color-look`), not red;
+  - the run error is a `.luau-run-error` box with no role="alert".
+
+**Builder checks at 900c5fb8:**
+- **Luau tests:** 157 passed.
+- **tsc:** exit 0.
+- **Build:** exit 0.
+- **Full `pnpm test`:** 2 failures, both in files this commit does not touch. They are the same two as in my M3a HANDOFF: `PyStepsPlayer.test.ts:96` (terms) and `LoadFailed.test.ts` (GPT card 13).
+- **Impeccable detect:** 3 side-tab warnings at luau playground.css lines 16, 41 and 48. They predate this work and are left standing. No ignore was saved.
+- **Skills loaded:** ui-ux-pro-max (helper), plus my own review.
+
+**Live:** http://127.0.0.1:4186, a frozen preview of 900c5fb8 on the shared local DB. The root answers 200. I did not sign in.
+Logins (password `LocalDemo!2026` for all):
+- Student, login choice "Student": `demo.student.ready`
+- Parent, login choice "Parent, teacher or admin": `demo.parent.a@example.test`
+- Teacher, same choice: `demo.teacher.a@example.test`
+- Admin, same choice: `demo.admin.a@example.test`
+
+**What to inspect** (student, Graphics Lite on at /learn/me): the Luau lesson `find-the-platform` on PC, tablet and phone, in TH and EN.
+- The frame fits the screen with no page scroll.
+- The scene is wider than the card.
+- Explorer and Properties start folded, and the toggle opens them.
+- A run error opens the fold and shows the amber box.
+- Skip goes to the chosen part.
+
+**Deck note:** steps 01 and 02 in `tests/review/lite-flat.review.ts` must click `.luau-scene-toggle` first, because the panels now start folded.
+
+**Known gap (my review):** after a pass, the fold stays closed, so the Properties before → after values stay hidden until the child opens it. Say if it should open on a pass. I have not changed it.
+
+**Unverified:** I have not seen any of it live.
+
+**Matches the plan?** Yes for #12: one screen, the scene first, a kind not-yet.
+**Not included:** no DB work, no live runs, no push, no merge.
