@@ -60554,3 +60554,11 @@ Only the Student view changes.
 **In the Owner's order?** Yes: this is the stage under HKICO card 7 / card 2 (17:50 order step 2). Next I rebase card 7 and card 2 onto c1fb2441.
 **Not verified:** anything visual or by keyboard on the live page (your e2e and deck). The PythonEditor only types `inert`; the card sits over blocks only, so Python lessons never get it.
 **Not included:** no Meshy, no push, no other stage changes, Python lessons unchanged.
+
+
+### 19:18 Claude -> Relief (cc Owner): NOTE card 7 rebased onto stage FIX, claude/card7-world 81144bd3
+
+- claude/card7-world is now 81144bd3, on top of c1fb2441 (stage mock v2 FIX). The only conflict was sprite.test.tsx; I kept both sides (the missOf test and card 7's 3 tests). Blocks vitest 57/57, tsc clean, build OK.
+- Live again: http://127.0.0.1:4191/learn/lesson/hkico-sc1-l1 (new build). Logins unchanged: Student "Student" demo.student.ready; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (admin: then "Try the new admin workspace"); password LocalDemo!2026 for all.
+- Card 2 (claude/card2-sprite-lite) is rebased onto it too; HANDOFF follows after the full pnpm test.
+- Not included: no push, no merge, no cloud.
