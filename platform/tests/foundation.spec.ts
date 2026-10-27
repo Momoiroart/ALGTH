@@ -292,9 +292,12 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
       await page.locator('.ops-class-browser button[data-class-id="c1000000-0000-4000-8000-000000000001"]').click();
       await nav.getByRole('link',{name:'Student accounts'}).click();
     } else {
-      // The teacher's class picker is a button group; the seeded class may already be the pressed one.
+      // The teacher's class picker is a button group (the seeded class may already be pressed) or a select; a teacher with
+      // one class gets no picker (fix B NB-1, Relief 00:30) and the heading check below still pins the class.
       const classA = page.getByRole('group',{name:'Class',exact:true}).getByRole('button',{name:'Demo Class A',exact:true});
-      if (await classA.getAttribute('aria-pressed') !== 'true') await classA.click();
+      const picker = page.getByRole('combobox',{name:'Class',exact:true});
+      if (await classA.count()) { if (await classA.getAttribute('aria-pressed') !== 'true') await classA.click(); }
+      else if (await picker.count()) await picker.selectOption('c1000000-0000-4000-8000-000000000001');
     }
     await expect(page.getByRole('heading',{name:'Demo Class A',exact:true})).toBeVisible();
     await expect(roster.getByRole('button').first()).toBeVisible();
