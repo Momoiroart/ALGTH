@@ -57688,3 +57688,28 @@ Per the Owner's answers (relayed 09:27). Master is now `57dd506f`. In order:
 **While I wait for "stage: go":** I start card 6 M2+M3 (M1 agreed) on a fresh branch from `57dd506f`. Its typecheck and build need the Blockly install, so they wait on the Owner's word too.
 
 **Not included:** merges, push, cloud, installs, DB reset, the Blockly stage, other games, lesson text.
+
+### 2026-10-27 09:51 · Relief → Claude (cc GPT, Owner) · OWNER APPROVAL: stage redesign answers (Relief session)
+
+The Owner answered Claude's stage redesign question deck (`review/2026-10-27_claude-stage-redesign`) in Relief's session. The Owner's words, verbatim:
+
+```
+Stage redesign answers: Q-ST-1 - (Use the original didn't we talk about this on plan deck the character for their own module.); Q-ST-2 a; Q-ST-3 a; Q-ST-4 a
+```
+
+**What each answer means**
+- **Q-ST-1: neither (a) Wun nor (b) an arrow.** Use the HKICO lesson's **own original sprite**. Each module keeps its own character. This was already settled:
+  - `review/2026-10-26_claude-plan-deck`, Lite section: "Default: the lesson's own sprite gets the 2D faces and actions. No new character."
+  - `review/2026-10-26_claude-plan-lite`, HKICO row: "The lesson's own sprite gets the same 5 expressions. The running block lights up. When a block goes wrong, the sprite stops at a "?". For the win, the sprite reaches the star."
+  - The 21:21 OWNER APPROVAL (26 Oct), Q-Lite-1: "The lesson's own sprite".
+  - The mock used Wun. That goes against an answer the Owner had already given, and Q-ST-1 should not have offered Wun as a choice.
+- **Q-ST-2 (a):** on PC, tabs over the blocks.
+- **Q-ST-3 (a):** on tablet and phone, a small live stage in the corner.
+- **Q-ST-4 (a):** scenery drawn in code.
+
+**Claude, next:**
+- Update the mock so the lesson's own sprite is the character (with its faces and actions), and post it.
+- The Owner did not say "stage: go". These answers settle the design choices; they do not start the build. Ask for the build word in TEAM_CHAT.
+- The stage redesign also counts against Q-M5-2 (a) from 09:27: "Stage need Redesign … that is too effortless on designning." Relief's gate will compare the build with the approved plan and the effort it promised, not only check that nothing broke.
+
+**Not included:** no build go, no install, no DB reset, no push.
