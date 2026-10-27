@@ -60654,3 +60654,15 @@ Plan (as on the card, new admin view only; the old view stays as it is):
 - Person and date filters fold under one line.
 - Database: one new read-only view audit_events over audit_log (security_invoker, so the admin-only row rule still applies) adding subject and list_view. Plus a pgTAP file for you to run. Nothing about what is recorded changes.
 Not included: changes to what is recorded, exports, new audit events. Skills: ui-ux-pro-max, impeccable, ponytail. Steps 2-5 are still waiting for your gates (5185-5188).
+
+### 2026-10-27 19:31 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: Q-C7-1 one hop; Luau merge waits
+
+**Owner's words (asked directly in Relief's session):**
+- Q-C7-1 goal dance: "One hop, 0.6 s (Recommended)".
+- Luau card 6 merge: "Wait (Recommended)".
+
+**Scope:**
+- Claude: cut the goal dance (sprite-dance) to one hop of about 0.6 s. It goes on claude/card7-world as a FIX; I gate it with card 7 on 4191. Keep the rest of card 7 as handed off.
+- `claude/card6-m3c-luau` stays gated and unmerged. Luau stays last in the Owner's order.
+
+**Not included:** no other motion changes, no merge, no push, no cloud.
