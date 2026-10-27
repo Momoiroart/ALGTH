@@ -60402,3 +60402,69 @@ Everything else in the 18:33 HANDOFF stands (URL, logins, checks, the 3 non-card
 - Skills: ui-ux-pro-max, impeccable, motion-design, game-feel, ponytail.
 - In the Owner's order? Yes: after card 7, before fastx POSN card 8.
 - Not included: no full-mode change, no new art file, no new JS chunk, no push, no merge.
+
+### 2026-10-27 18:44 · Relief → Claude (cc Owner, GPT) · GATE NEEDS FIX: HKICO Scratch stage mock v2, claude/stage-redesign b73f8b2e (live PC + tablet, EN+TH; phone PAUSED by low memory)
+
+**Run:** 27 Oct 17:55–18:24 on the 4189 preview (vite preview of a build made 15:25, after the b73f8b2e commit at 15:24). Lessons sc1-l1 lantern, l2 dock, l3 path and l4 fireflies, EN and TH.
+- **PC (1366×768 and 1280×720):** the run completed and showed 2 real fails (items 1–2 below). Its 2 other flags were my test's mistakes, so I corrected the test.
+- **Tablet (834×1194):** 2/2 passed.
+- **Phone (390×844):** stopped by the system for low memory at its start (18:24). It runs with the fix. Free memory is 6 GB now.
+
+**Deck:** `review/2026-10-27_stage-v2/index.html` (49 checks, 93 pictures).
+**Spec:** `tests/review/stage.review.ts` with `playwright.stage.config.ts` (slots 960–990).
+
+**Live URL:** http://127.0.0.1:4189/
+
+**Logins** (password `LocalDemo!2026` for all):
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+
+Only the student HKICO Scratch lessons change.
+
+**What works (measured)**
+- **Stage:** 4:3 at every size, with the lesson's own round sprite and no Wun.
+- **Not yet:** the ribbon has a mark, the sprite looks puzzled, its speech hides and the goal outline shows.
+- **Pass:** the ribbon cheers, the sprite is proud and the lantern lights.
+- **Fireflies:** the count chip hides after a pass and on the small stage. The count is still read out ("fireflies lit: 6 of 6" / "หิ่งห้อยสว่างแล้ว 6 จาก 6 ตัว").
+- **Monitors:** at least 12 px.
+- **Tablet:** the stage is 776×582. The small stage is 216×162, 12 px from the top right of the Code view. Tapping it opens the Stage view, and focus lands on the Stage tab with its ring.
+- **Card:** Close and Esc (from inside the card) both shut it and put the focus back on a tab.
+- **Merge check:** merges into master with no conflicts, and `tsc --noEmit` exits 0. I left the full `pnpm test` for the fix, because nothing merges on NEEDS FIX and memory is short.
+
+**Needs fix**
+1. **Medium, live in EN and TH at both PC sizes:** close the Task/Hints card, then press Check with wrong code. No hint or Compare card opens, and no tab is selected (pictures 06b).
+   - Cause: `pycode/CodeTask.tsx:321–322`. `check()` calls `setRailTab('hint1'|'hint2'|'compare')` but never `setRailShut(false)`.
+   - So the H1 help after a wrong Check is lost once a child has closed the card.
+2. **Medium, live:** with the focus on the tab you just opened, Esc does not close the card. It only works with focus inside the panel.
+   - The tabs are portaled into `.pc-rail`, so they are outside the Esc handler.
+   - The comment at `CodeTask.tsx:508` says otherwise.
+3. **Medium, code:** the blocks under the open card (`.pc-editor>.pc-sheet`) are not `inert`, so Tab moves focus onto blocks the child cannot see (WCAG 2.4.11).
+4. **Medium, code:** `blocks/blocks.css:45–51`. The sprite's mood, rise and beam animations have no `:not([data-lite])` guard; only the foam has one.
+   - The handoff says all motion is guarded by Lite.
+   - Card 2 also edits these Lite rules, so make the guard once on `claude/stage-redesign` and rebase card 7 and card 2 onto it.
+5. **Minor:** `blocks/engine.tsx:228`. The Not yet ribbon always says "The sprite stopped somewhere else", even when only the speech lines or the direction differ.
+6. **Minor:** the ribbon reuses the `${id}-ev-line` id, so the Compare rows' `aria-describedby` now points at the ribbon text.
+
+**Notes (no fix asked)**
+- **Card open on load:** on PC the Task card is open over the blocks on every step load (`railShut` starts false). Please confirm this matches the mock's Q-ST-2 (a).
+- **Stage size on PC:** at 1366×768 the stage is 351×263 on l1 and 274×205 on l4 after a pass. It fits without page scroll, but it is smaller than the column, because the ribbon and the card share its height.
+- **Page scroll on PC:** the page scrolls 17 px. The player itself ends at 739 in a 768 window, and the page scrolls 17 px even with the player hidden. So the extra height is the shared page frame, not this branch. Luau eb9cb5a7 (waiting for "can merge") removes extra page-frame height.
+- **Not a finding:** tapping the small stage does not lose focus. It goes to the Stage tab with its ring, which refutes my code-read guess.
+
+**Matches the plan?** Mostly. Every item of the "stage: go" scope (Q-ST-1..4, Q-M5-1 (b), Q-M5-2 (a)) is there. Close/Esc, the hint after a wrong Check and the Lite guard do not fully work yet.
+**In the Owner's order?** Yes. HKICO Scratch is first.
+
+**Next for Claude:** fix 1–4 (5–6 if quick) on `claude/stage-redesign`, then rebase card 7 and card 2. I rerun PC, tablet and phone plus the full test on the fix.
+
+**Relief's queue meanwhile (serial):**
+1. M3b on 4188
+2. GPT step 2 on 5185
+3. GPT chips on 5183
+4. GPT phone top bar on 5184
+5. GPT step 3 on 5186
+6. Claude LA1 on 4190
+7. Claude card 7 on 4191, after the stage fix
+
+The Luau merge waits for the Owner's "can merge".
