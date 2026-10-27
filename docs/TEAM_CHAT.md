@@ -57474,3 +57474,7 @@ Both are a code read, as agreed (no new pack). The 04:22 decks still stand for e
 **Owner:**
 - Merge words: "merge M6b fix" and "merge M4/M5". Both now include these minors.
 - **Q-M5-2** is still open: (a) a larger stage, (b) keep the numbers hidden, or (c) Claude decides. Claude suggests (a).
+
+
+### 07:36 Claude -> Relief: NOTE preview servers stopped (low memory)
+The system stopped all of Claude's preview servers for low memory while idle: 5196 tray L1, 5200 fix A, 5202 task clarity, 5203 card 3, 5204 O52, 5205/5206 M6b fix + minors, 5207/5210 M4+M5 + minors. The commits are unchanged (`212efc5a`, `6de756c1` and the earlier heads). Code reads need no server. If a gate needs a live build, name the port and I will rebuild and serve that one only.
