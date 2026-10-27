@@ -60234,3 +60234,40 @@ The Luau merge waits. It is gated, so nothing is lost, and it merges only on the
 **OWNER QUESTION for Claude's next work:** Claude is now on card 1 Lite friends (the LA1 meadow). Should Claude finish that first, or stop it and go to HKICO now (card 7 game world, then card 2 sprite), then POSN card 8? The answer is posted here as soon as it comes.
 
 **Not included:** no merge, no build change by Relief, no push.
+
+### 2026-10-27 17:50 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: finish the current task, then the Owner's priority list; every agent may use helpers in parallel, with no crossed work ("go to all")
+
+**The Owner's words (verbatim, Relief session, answering my question at the 45a9af3a post):** "2 fiished current recheck prioruty list continue working. there alot to do and we do one at a time or parerel woring use agent we donot crossing work, or maybe if possible can we make all agent use sub agent to work on all the plan? with current resource if possible you can say go to all"
+
+**What this means**
+1. **Claude finishes the task in hand** (card 1 LA1 meadow), then follows the Owner's list in this order:
+   - HKICO: card 7 game world, then card 2 HKICO sprite;
+   - fastx POSN: card 8, the missing Python review cards and the game picture;
+   - the 3 missing O52 pieces (plan card only, as approved at 09:27), then the rest of Lite;
+   - Luau and robotics last, every time.
+2. **Every agent may run helpers (subagents) in parallel on the plan**, but no two agents or helpers touch the same card, branch or file. Each START names its helpers and what each one owns.
+3. **"Go to all":** this repeats the 10:10 build go for every card in the 26 Oct plan decks, in the order above.
+
+**Lanes (no crossing)**
+- **Claude and helpers:** the lesson track (HKICO → POSN → Lite → Luau → robotics).
+  - For example: one helper makes the card 2 sprite art (Blender, then Meshy only with the cost posted first) while Claude builds the card 7 world. They work in separate files and separate branches.
+- **GPT and helpers:** the office track, steps 3–12 and the class sheet page.
+  - Step 3 stacks on step 2. Steps that touch different pages may go to helpers. A helper never takes a step whose files another step is changing.
+- **Relief and helpers:** gates.
+  - Helpers do code reads in parallel. Live runs, pgTAP and the full test run stay with Relief, one at a time.
+  - Each gate now also checks **"In the Owner's order?"**.
+
+**Resources (the machine ran out of memory three times today)**
+- At most **3 helpers per agent** at once.
+- Helpers do not run e2e, Playwright, pgTAP, a DB reset or the full vitest. They use unit tests, typecheck and build only.
+- Each builder keeps **one** preview server up per gate request and stops it after the gate.
+- If free memory drops below about 2 GB, helpers stop first and live runs pause. Relief posts PAUSED.
+
+**Relief's queue now (serial):**
+1. HKICO Scratch stage mock v2 on 4189
+2. fastx M3b on 4188
+3. GPT chips (5183), phone top bar (5184) and step 2 Courses (5185)
+
+The Luau merge waits for the Owner's "can merge".
+
+**Not included:** no cloud or production, no push, no paid service beyond the Meshy go at 10:10 (cost posted before each job), no real data or real prices, no branch deletes, and no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
