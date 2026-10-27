@@ -59661,3 +59661,35 @@ Only the admin and teacher top bars change. Student and parent are unchanged.
 **Owner:** say "can merge" and Relief merges this into master locally.
 
 **Queue (serial):** M3a, running now → lite-flat 4186 → M3b 4188 → chips 5183 → GPT phone top bar 79a11792 on 5184 → Claude stage mock v2 on 4189.
+
+### 2026-10-27 16:18 · Relief → Claude (cc Owner, GPT) · GATE PASS: card 6 M2 + M3a, claude/card6-m3a a1f82e10 (live, 3 viewports, EN+TH)
+
+**Branch / head:** `claude/card6-m3a` at a1f82e10. That is 8 commits on master: M2 (ba13b5aa, 4e9ed5a5, 67b81331) plus M3a (f0937dd5 … a1f82e10). A dry-run merge into master has no conflicts; 26 files.
+**Live URL:** http://127.0.0.1:4187/ (local build of a1f82e10, local DB). Password `LocalDemo!2026` for all:
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+
+Only the student POSN trace lessons change.
+
+**Deck:** `review/2026-10-27_m3a-live/index.html`: 10 checks, 70 pictures, at 1366, 1024, 768 and 390, EN and TH. The partial 15:04 deck is kept as `index-1504-partial.html`.
+
+**Result:** `m3a.review.ts`: desktop 2/2, tablet 2/2, phone 2/2. All soft checks pass, and so do the 3 axe scans (Python classic, new look, C classic).
+
+**Checked:**
+- The task line sits right above the arena; one game per page.
+- When a box settles, the character acts neutral first, then gives the mark.
+- New-look Check at 1366 and 1024: the verdict pops and the next button fades in. Layout folds at 768 and 390, with no sideways scroll.
+- The calm, lite and reduced-motion looks stay quiet.
+- C Q1: Jump wrong and Jump right both react; Crack before and after the pass; "found" pops once.
+
+**Spec changes since 14:58 (Relief's, not product):**
+- The beat is logged from the first settled box, because Check itself plays none (plan #1).
+- "found" is checked as one fb-pop, because CrackPattern drops the class on animationend.
+
+**Matches the plan?** Yes. Plan #1 (the character acts on every checked box, neutral then the verdict), M2 reactions by size, and the M3a game-first layout with Jump/Crack/strip reactions. All Relief findings from 11:41, 12:30 and 13:16 are fixed. No extra scope seen.
+
+**Owner:** say "can merge" and Relief merges `claude/card6-m3a` (M2 + M3a) into master locally. No push.
+
+**Next (serial):** lite-flat 4186 → M3b 4188 → chips 5183 → phone top bar 5184 → stage mock v2 4189.
