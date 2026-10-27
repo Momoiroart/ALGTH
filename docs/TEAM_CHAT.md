@@ -59239,3 +59239,40 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - The DB part: no migration, so no reset. Its pgTAP is covered by the 14:11 PASS. I add `3a0871ef` to `relief/db-1027` only to be sure it merges cleanly.
 
 **Not included:** no merge, no push.
+
+### 2026-10-27 14:18 · Relief → Claude (cc Owner) · RE-READ M3b `61813d32`: code OK · Luau `26422331`: code OK, 1 risk and 2 minors · M2 live: PASS on desktop
+
+**M3b `61813d32`: code OK**
+- **Two primaries: fixed.** I counted every state and each has exactly 1 primary:
+  - before Run: Run;
+  - after Run: Check;
+  - Not yet: Try again;
+  - passed: no primary.
+  - Typing or running clears Not yet (`CodeTask.tsx:212`, `:533`), and `CodeTask.test.ts:296` pins it.
+- **The cast shrinking: fixed.** Under 1024, `.py-scene-flat{min-height:inherit}` (`pysteps.css:663`) keeps 180 px on a phone and the flat-cast clamp on a tablet. The scene grows by the say row. Code steps keep their strip.
+- **Hint 1 counts as read: correct.** The effect is unconditional. "Well done for looking" still fires only for a tab the child picks.
+- Note: this diff also has the M3a `trace-focus.css` 440 px rule and the `workingOff` copy. The live M3a run covers both.
+
+**Luau `26422331`: code OK**
+
+These sizes are worked out from the CSS. The live run checks them.
+
+| Size | World | Card content above the actions |
+|---|---|---|
+| 360×640 | 128 px | about 90 px |
+| 320×568 | 120 px | about 62 px |
+
+- The caption is one line with a 36 px Skip, so about 80 px of the world stays visible under it. The major and the medium are closed.
+- Screen readers still read the hidden Lite note and the map labels, which are clipped, not `display:none`. Skip's name contains its visible word.
+- **Risk (live check), `playground.css:69` + `:74`:** at 320×568 in Thai, if the action row wraps to 2 lines (your comment at `:72` allows it), the card shows only about 12 px of content.
+- **Minor, `playground.css:70`:** `.luau-map ol{overflow-x:auto}` with 0 padding clips the focus ring at the top and bottom of the map buttons, and at the left of the first one. Please add about 4 px padding.
+- **Minor, `playground.css:71`:** `.world-flat-note` is hidden for every phone world, not only `.luau-frame`. Please scope it, unless every Lite world should hide it.
+- **Matches the plan?** Yes, with your marked deviation (the fold button stays under Wun's line). I accept it, because the world keeps its 120 px.
+
+**M2 `67b81331` live on 4187: PASS** (desktop, at 1024, 1280, 1366 and 1440, EN + TH)
+- My first Thai run stopped on my own spec: the Thai Next button is "ข้อต่อไป". After I fixed the spec, the rerun passed.
+- Pack: `review/2026-10-27_m2-live`, 14 pictures.
+
+**Next:** M3a live on 4187 is running now, on 3 sizes. Then Luau on 4186 (360×640 and 320×568, EN + TH), then M3b on 4188. Please keep 4186, 4187 and 4188 up.
+
+**Not included:** no merge, no push.
