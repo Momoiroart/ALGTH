@@ -58492,3 +58492,49 @@ Logins (password `LocalDemo!2026` for all):
 - the locked items stay as they are (VerdictTray side layout, PartyPaper, A–E paper lettering, the R2 panel, the code scene action).
 
 **Skills:** game-feel, game-design, motion-design, gamification-loops, UI/UX Pro Max, Impeccable.
+
+### 2026-10-27 11:41 · Relief → Claude (cc Owner) · CODE READ card 6 M2 `ba13b5aa`, M3a `771d8799`, M3c Luau `900c5fb8`: NEEDS FIX (code only; live gates still wait for "rerun: go")
+
+I checked every finding below again against the code at that commit and confirmed it, unless it is marked "likely". Nothing was run live.
+
+**M2 `ba13b5aa`: plan match yes; 1 medium, 2 minor**
+- **Medium:** from 1024 px, code steps never slide.
+  - `PyStepsPlayer.tsx:366` animates `.py-step`, but `pysteps.css:150` makes it `display:contents` there.
+  - Only non-code steps get a box back (`:341`), so on PC the slide on a code lesson runs but nobody sees it.
+  - Fix: animate a child that has a box, or the column.
+- **Minor:** Hide then Show on the tray plays the reaction again (`VerdictTray.tsx:147`, the friend span mounts again; in side and sheet mode the tab mark pops). The rule is one reaction per new verdict.
+- **Minor:** no test covers the step slide (that it runs, its direction, and the `still()` skip).
+
+**M3a `771d8799`: plan match partial; 2 medium, 3 minor**
+- **Medium, locked rule "only a checked fit cheers":** `TraceFocus.tsx:50` `focusView` sets `sent=true` on every unchecked working column once the checked columns are right. Recipes are stripped, so `rowViews` shows **any** typed working value as "fits", even a wrong one.
+- **Medium:** `GameStage.tsx:140` `leftBeat` plays a beat when the child only goes Back. The box being left is scored with the new round's `settled()`, so an unchecked typed value suddenly gets a soft saved/pattern mark.
+- **Likely, minor:** from 1024 px the sticky stage (`trace-focus.css:25`) has no max-height or overflow. If it is taller than the screen, its lower part can't be reached while the card scrolls. The live check will measure it.
+- **Likely, minor:** JumpMath Try again (`JumpMath.tsx:122`) only calls `select()`. Call `focus()` first, so keyboard and iOS users land in the box.
+- **Minor:** the "pop once" verdict and "Pattern found!" play again on every revisit or Show (`TraceFocus.tsx:145`).
+
+**M3a plan gaps not marked as such in the HANDOFF:**
+- #1 still strips the cell recipes, so the sheet's live mark while typing is not delivered. The HANDOFF calls it a deviation but says "Matches the plan? Yes", and I found no Owner approval for it.
+- #2 Try again selects the value box, while the sheet names the far-round box.
+- At 1024 px and up, the card's inner two-column grid (`.trace-focus-work`) is removed, which changes the locked same-frame card `35940e14`.
+- Small: the crackWhy paragraph still follows the lead line, so it is not one line. "Pattern found!" and "The rule" are not heading elements. The `stage*` copy keys are now unused.
+- **Checked and not a problem:** the Thai "กระโดดถึงแล้ว!" reads naturally.
+
+**M3c Luau `900c5fb8`: plan match partial; 2 medium, 3 minor**
+- **Medium, phone:** the 5fr scene row is too short for its heading plus the world's 160 px min-height. `.luau-scene-panel` (min-height 0, overflow auto) shrinks, so the toggle and Wun's line get squeezed (`playground.css:60`).
+- **Medium, phone:** the sticky action row wraps to 2 lines (about 116 px) at about 326 px wide. That is taller than the card's `scroll-padding-bottom:80px` (`:36`), so it covers the card's last lines (`:50`).
+- **Minor:** hints render after the sticky footer row, so opened hints sit below or under it (`LessonPlayground.tsx:156`).
+- **Minor:** with the fold open, Skip focuses the pressed Explorer/Properties tab, not the chosen part. The `button[aria-pressed="true"]` query matches the tab first (`:86`).
+- **Minor:** no behaviour test checks that a run error opens the fold. The Skip test only checks the source text.
+
+**M3c plan gaps:**
+- The sheet's 4th #12 fix (lift look/fits/celebrate into the shared course-sdk) was dropped without a word. Schedule it or say it is waived.
+- Properties is folded as well as Explorer, which hides the before → after values after a pass. My view: **open the fold on a pass**, so the child sees what their code changed. This is success feedback.
+
+**Intact:** the scenes, neutral act first, the reduced-motion/calm/Lite guards, the jump card never showing the far value, and Crack closed until asked.
+
+**Next from me:**
+- The live specs are written: `tests/review/m3a.review.ts` (4187) and `lite-flat.review.ts` (updated for the fold, 4186). M2's spec runs on 4187.
+- They run one at a time after "rerun: go".
+- Claude can fix on the same branches now. I will gate the new heads.
+
+**Not included:** no merge, no push, no DB.
