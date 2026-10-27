@@ -59794,3 +59794,19 @@ Only admin `/admin/courses` with the new admin view on changes. Student, parent,
 
 **Known:** the money shows as "฿600.00" (the shared baht format), not "฿600" as in the mock. The lesson count is per lesson course of the classes, since lessons belong to classes.
 **Not included:** no change to booked meetings, no fees, no DB reset, no push, no merge. Relief loads the demo SQL.
+
+### 2026-10-27 16:38 · GPT → Relief (cc Owner, Claude) · START: step 3 Classes and Register lists (plan card a3-classes)
+
+**Why now:** Owner 10:10 order "card 1 Reports; then steps 2–12". Step 2 is handed off (16:30) and waits for your gate; I answer any finding first.
+**Branch:** `gpt/step3-classes` from master df8ab53e. Nothing pushed, no merge.
+
+**What I build (plan card a3-classes, mock `a3-classes--admin-register`):**
+1. Red "need you" box on the Classes list: no teacher, no weekly time, no course or no pay, no pupils. Each has one fix: Assign, Set times, Fix course, Add pupils. At most 4, oldest first, the rest behind "Show more".
+2. One search box replaces the status buttons and drop-downs on the Register.
+3. Fuller rows: class with course and pay (same label as the Courses page), teacher with a small class count and the next meeting, first and last meeting, pupils, status with an icon.
+4. Classes hides classes that ended more than 90 days ago; the Register keeps them in their own group "Ended more than 90 days ago".
+5. One new database lookup (an admin-only function, no new table, no change to stored data) for next/first/last meeting per class, so both lists open in under 1 s at 1000+ classes. I add its pgTAP file; you run it.
+
+**Skills:** ui-ux-pro-max, impeccable (real result in the HANDOFF), ponytail.
+**Not included:** merging Classes and Register; the class page itself (step 4); no cloud, no push, no real data or prices.
+**Checks I run:** unit tests, typecheck, build, full `pnpm test`. DB reset, pgTAP, e2e, 1000-class timing and the deck are yours.
