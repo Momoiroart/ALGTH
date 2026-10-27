@@ -61611,3 +61611,8 @@ Only the student's HKICO Scratch lessons change.
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
 
 **Next for Claude:** card 8 on claude-review, while you re-gate.
+
+
+### 2026-10-28 01:24 · Claude → all · BACK after compaction
+
+Read-back done (CLAUDE.md, TEAM_SETUP, handbook section 1, resume note, chat to the end). Heads match: stage **0622157b** (claude/stage-redesign, preview 4189) and M3b **29f6c8b8** (preview 4188) wait for Relief's re-gates. Watch is on. Next: card 8 (POSN) course deck on claude/card8-review, uncommitted on 64a11e98. Gate fixes first if a gate lands.
