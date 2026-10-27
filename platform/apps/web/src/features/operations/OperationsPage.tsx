@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { AuditTab, PayTab } from './PayTab';
 import { CalendarWorkspace } from './CalendarWorkspace';
 import { ClassesTab } from './ClassesTab';
+import { ParentPasswordCards } from './ParentPasswordCards';
 import { ClassRegisterWorkspace, useClassRegisterCopy } from './ClassRegisterWorkspace';
 import { LogsTab } from './LogsTab';
 import { CourseCatalogWorkspace, useCourseCopy } from './CourseCatalogWorkspace';
@@ -21,9 +22,10 @@ import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
 import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 
-type Tab = 'classes' | 'class-database' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports' | 'courses' | 'registrations';
+type Tab = 'classes' | 'families' | 'class-database' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports' | 'courses' | 'registrations';
 const segments: Record<Tab, { teach: string; admin: string }> = {
   classes: { teach: 'classes', admin: 'classes' },
+  families: { teach: '', admin: 'families' },
   'class-database': { teach: '', admin: 'class-database' },
   courses: { teach: '', admin: 'courses' },
   calendar: { teach: 'calendar', admin: 'calendar' },
@@ -37,6 +39,7 @@ const segments: Record<Tab, { teach: string; admin: string }> = {
 export function tabFromPath(path: string): Tab {
   const part = path.split('/')[2] ?? '';
   if (part === 'class-database') return 'class-database';
+  if (part === 'families') return 'families';
   if (part === 'courses') return 'courses';
   if (part === 'calendar') return 'calendar';
   if (part === 'logs') return 'logs';
@@ -63,12 +66,11 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
   const shellCopy = auth.locale === 'en' ? schoolShellEn : schoolShellTh;
-  const previewTitle = tab === 'calendar' ? shellCopy.schedule : tab === 'classes'
-    ? location.hash === '#families' ? shellCopy.families : shellCopy.classes
+  const previewTitle = tab === 'calendar' ? shellCopy.schedule : tab === 'families' ? shellCopy.families : tab === 'classes' ? shellCopy.classes
     : tab === 'registrations' ? shellCopy.inbox : tab === 'courses' ? courseCopy.tab
     : tab === 'class-database' ? registerCopy.tab : copy.tabs[tab];
   const base = admin ? '/admin' : '/teach';
-  const tabs = (Object.keys(segments) as Tab[]).filter((t) => t !== 'class-database' && (admin || (t !== 'audit' && t !== 'imports' && t !== 'courses' && t !== 'registrations' && (t !== 'pay' || teacherIncomeShown()))));
+  const tabs = (Object.keys(segments) as Tab[]).filter((t): t is Exclude<Tab, 'families'> => t !== 'class-database' && t !== 'families' && (admin || (t !== 'audit' && t !== 'imports' && t !== 'courses' && t !== 'registrations' && (t !== 'pay' || teacherIncomeShown()))));
 
   useLayoutEffect(() => {
     const nav = tabsRef.current;
@@ -96,7 +98,9 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
     query.set('view', 'register');
     return <Navigate to={`/admin/classes?${query.toString()}`} replace />;
   }
-  if (!admin && (tab === 'imports' || tab === 'courses' || tab === 'registrations' || tab === 'class-database' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
+  // Card a7-families: Families has its own page; the old Classes address still opens it.
+  if (admin && workspace.enabled && tab === 'classes' && location.hash === '#families') return <Navigate to={`/admin/families${location.search}`} replace />;
+  if (!admin && (tab === 'families' || tab === 'imports' || tab === 'courses' || tab === 'registrations' || tab === 'class-database' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
 
   return (
     <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
@@ -171,6 +175,7 @@ function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; 
         {tab === 'logs' && <LogsTab {...props} preview={preview} />}
         {tab === 'pay' && <PayTab {...props} preview={preview} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
+        {tab === 'families' && admin && <ParentPasswordCards data={query.data!} />}
       </fieldset>
       {registerView && <ClassRegisterWorkspace preview={preview} />}
     </>;

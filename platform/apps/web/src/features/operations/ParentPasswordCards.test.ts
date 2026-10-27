@@ -29,11 +29,14 @@ describe('admin Families page (M6)', () => {
     expect(html).toContain(parentPasswordEn.title);
     expect(html).not.toContain('admin-families');
     expect(html).not.toContain(familyRecordEn.open);
+    expect(html).not.toContain(familyRecordEn.bandLoading);
   });
   it('opens as a page with a count, a labelled find field and both row actions in the workspace', () => {
     const html = render(true);
-    expect(html).toMatch(/^<section id="families" tabindex="-1" class="admin-v2 admin-families"/);
-    expect(html).toContain(`>${familyRecordEn.pageTitle}</h2>`);
+    expect(html).toMatch(new RegExp(`^<section id="families" tabindex="-1" class="admin-v2 admin-families" aria-label="${familyRecordEn.pageTitle}"`));
+    // Card a7-families: the page title is the shell's heading; the "families need you" box loads first.
+    expect(html).not.toContain('<h2>' + familyRecordEn.pageTitle);
+    expect(html).toContain(familyRecordEn.bandLoading);
     expect(html).toContain(familyRecordEn.count(2));
     expect(html).toMatch(new RegExp(`<label class="ops-field">${familyRecordEn.find}<input[^>]*type="search"`));
     expect(html.match(/<li>/g)).toHaveLength(2);

@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 export const FAMILY_PAGE_SIZE = 20;
 export type FamilyPerson = { id: string; display_name: string; status: string; created_at: string };
-export type FamilyChild = { id: string; name: string | null; username: string | null; verified: boolean };
+export type FamilyChild = { id: string; name: string | null; username: string | null; verified: boolean; checked: string | null };
 export type FamilyClass = { id: string; name: string | null; status: string | null; teacher: string | null; joined: string; left: string | null };
 type Result<T> = { data: T | null; error: { code?: string } | null };
 function required<T>(result: Result<T>): T {
@@ -33,6 +33,7 @@ export async function loadFamily(client: SupabaseClient, org: string, parent: st
   return { person, mayHaveMore: linkPage.length > FAMILY_PAGE_SIZE, children: links.map(link => ({
     id: String(link.student_id), name: profiles.find(row => row.id === link.student_id)?.display_name ?? null,
     username: students.find(row => row.user_id === link.student_id)?.username ?? null, verified: !!link.verified_at,
+    checked: link.verified_at ? String(link.verified_at) : null,
   })) as FamilyChild[] };
 }
 

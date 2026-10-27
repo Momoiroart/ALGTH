@@ -9,12 +9,13 @@ import { authEn } from '../../../i18n/auth.en';
 import { authTh } from '../../../i18n/auth.th';
 import { schoolShellEn, schoolShellTh } from './school-shell.i18n';
 import { preferenceKey } from './preference';
+import { tabFromPath } from '../OperationsPage';
 
 const site = vi.hoisted(() => ({ hosted: false }));
 vi.mock('../classFacts', async (importOriginal) => ({ ...(await importOriginal<typeof import('../classFacts')>()), teacherIncomeShown: () => !site.hosted }));
 
-function render({ preview = true, role = 'admin', locale = 'en', hash = '', saving = false, forced = false }: {
-  preview?: boolean; role?: 'admin' | 'teacher'; locale?: 'en' | 'th'; hash?: string; saving?: boolean; forced?: boolean;
+function render({ preview = true, role = 'admin', locale = 'en', hash = '', saving = false, forced = false, page = 'classes' }: {
+  preview?: boolean; role?: 'admin' | 'teacher'; locale?: 'en' | 'th'; hash?: string; saving?: boolean; forced?: boolean; page?: string;
 } = {}) {
   const storage = { getItem: (key: string) => key === 'algorithmics.language' ? locale : key === preferenceKey('synthetic-admin') ? (preview ? 'on' : 'off') : null };
   vi.stubGlobal('localStorage', storage);
@@ -28,31 +29,44 @@ function render({ preview = true, role = 'admin', locale = 'en', hash = '', savi
   } as unknown as ReturnType<typeof auth.useAuth>);
   vi.spyOn(auth, 'useAuthCopy').mockReturnValue((locale === 'en' ? authEn : authTh) as ReturnType<typeof auth.useAuthCopy>);
   return renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
-    createElement(MemoryRouter, { initialEntries: [`/${role === 'admin' ? 'admin' : 'teach'}/classes${hash}`] }, createElement(PlatformApp))));
+    createElement(MemoryRouter, { initialEntries: [`/${role === 'admin' ? 'admin' : 'teach'}/${page}${hash}`] }, createElement(PlatformApp))));
 }
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); site.hosted = false; });
 
 it('opens More tools for its current destinations including account anchors', () => {
-  for (const path of ['/admin', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports', '/admin/fees']) expect(adminSecondaryRoute(path, '')).toBe(true);
+  for (const path of ['/admin', '/admin/courses', '/admin/audit', '/admin/imports', '/admin/fees']) expect(adminSecondaryRoute(path, '')).toBe(true);
   expect(adminSecondaryRoute('/admin/classes', '#accounts')).toBe(true);
-  for (const path of ['/admin/calendar', '/admin/classes', '/admin/queue', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
-  expect(adminSecondaryRoute('/admin/classes', '#families')).toBe(false);
+  for (const path of ['/admin/calendar', '/admin/classes', '/admin/families', '/admin/logs', '/admin/pay', '/admin/queue', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
+  expect(adminSecondaryRoute('/admin/classes', '#staff-accounts')).toBe(false);
   expect(render({ hash: '#accounts' })).toContain('aria-expanded="true" aria-controls="admin-v2-links"');
 });
 
-for (const locale of ['en', 'th'] as const) it(`${locale}: preview has five primary destinations, Today first and retains operations in More tools`, () => {
-  const html = render({ locale, hash: '#families' });
+// Card a7-families: Families gets its own page; Teachers, Reports and Pay move up; the rest stay in More tools.
+for (const locale of ['en', 'th'] as const) it(`${locale}: preview has eight primary destinations in the plan's order and the rest in More tools`, () => {
+  const html = render({ locale, page: 'families' });
   const copy = locale === 'en' ? schoolShellEn : schoolShellTh;
   const primary = html.match(/<div class="admin-v2-primary-links">(.*?)<\/div>/s)?.[1] ?? '';
-  expect(primary.match(/<a /g)).toHaveLength(5);
-  expect(primary.indexOf('href="/admin/today"')).toBe(primary.indexOf('href='));
-  for (const label of [copy.today, copy.schedule, copy.classes, copy.families, copy.queue]) expect(primary).toContain(label);
-  expect(primary).toMatch(/aria-current="page"[^>]*href="\/admin\/classes#families"/);
+  expect([...primary.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(['/admin/today', '/admin/calendar', '/admin/classes', '/admin/families',
+    '/admin/classes#staff-accounts', '/admin/logs', '/admin/pay', '/admin/queue']);
+  for (const label of [copy.today, copy.schedule, copy.classes, copy.families, copy.teachers, copy.reports, copy.pay, copy.queue]) expect(primary).toContain(`<span>${label}</span>`);
+  expect(primary).toMatch(/aria-current="page"[^>]*href="\/admin\/families"/);
   expect(primary.match(/aria-current="page"/g)).toHaveLength(1);
   expect(html).toContain('aria-expanded="false" aria-controls="admin-v2-links"');
   expect(html).toContain('id="admin-v2-links" class="admin-v2-nav-links" hidden=""');
   expect(html).not.toContain('>' + copy.overview + '<');
-  for (const path of ['/admin/classes#accounts', '/admin/courses', '/admin/logs', '/admin/pay', '/admin/audit', '/admin/imports']) expect(html).toContain(`href="${path}"`);
+  const more = html.match(/<div id="admin-v2-links"[^>]*>(.*?)<\/div>/s)?.[1] ?? '';
+  expect([...more.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(['/admin/courses', '/admin/audit', '/admin/imports', '/admin/classes#accounts']);
+});
+
+it('routes the Families page as its own admin tab', () => {
+  expect(tabFromPath('/admin/families')).toBe('families');
+  expect(tabFromPath('/admin/classes')).toBe('classes');
+});
+
+it('marks Teachers, not Classes, on the teacher accounts view', () => {
+  const primary = render({ hash: '#staff-accounts' }).match(/<div class="admin-v2-primary-links">(.*?)<\/div>/s)?.[1] ?? '';
+  expect(primary).toMatch(/aria-current="page"[^>]*href="\/admin\/classes#staff-accounts"/);
+  expect(primary.match(/aria-current="page"/g)).toHaveLength(1);
 });
 
 it('keeps the legacy shell when preview is off', () => {
@@ -81,7 +95,7 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: teachers always have 
 it('holds every preview destination while a password is saving and hides navigation during a forced change', () => {
   const html = render({ saving: true });
   const nav = html.match(/<nav class="app-navigation admin-v2-navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
-  expect(nav.match(/<a /g)?.length).toBe(11);
-  expect(nav.match(/aria-disabled="true"/g)?.length).toBe(11);
+  expect(nav.match(/<a /g)?.length).toBe(12);
+  expect(nav.match(/aria-disabled="true"/g)?.length).toBe(12);
   expect(render({ saving: true, forced: true })).not.toContain('class="app-navigation');
 });

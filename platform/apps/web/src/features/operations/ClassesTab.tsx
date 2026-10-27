@@ -360,16 +360,16 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}<ParentPasswordCards data={data} /></Fragment> : null;
   // Browse, empty and detail paths keep the same keyed browser/create/accounts order.
   // Filtering preserves the search field and one-time teacher cards; opening/back keeps browser state.
-  // The new admin view (M1): one job per view. The list leads; New class, Teacher accounts and Families open from
-  // their existing anchors as views of their own, kept mounted (hidden) so one-time cards and drafts survive.
+  // The new admin view (M1): one job per view. The list leads; New class and Teacher accounts open from their existing
+  // anchors as views of their own, kept mounted (hidden) so one-time cards and drafts survive. Families has its own page.
   const v2 = admin && preview;
-  const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : location.hash === '#families' ? 'families' : 'list';
+  const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : 'list';
   const attention = v2 ? classAttention(visibleClasses, data, today, meetings) : [];
   const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
   const jumps: [typeof Users, string, string, string][] = [
     [FileClock, (locale === 'en' ? classRegisterEn : classRegisterTh).tab, pc.tiles.register, `${base}/classes?view=register`],
     [KeyRound, t.areaAccounts, pc.tiles.accounts, `${base}/classes#staff-accounts`],
-    [Heart, (locale === 'en' ? schoolShellEn : schoolShellTh).families, pc.tiles.families, `${base}/classes#families`],
+    [Heart, (locale === 'en' ? schoolShellEn : schoolShellTh).families, pc.tiles.families, `${base}/families`],
   ];
   const v2Areas = (hidden: boolean) => <div key="areas" className="ops-class-areas admin-classes" hidden={hidden}>
     <div className="admin-classes-list" data-area="classes" hidden={view !== 'list'}>
@@ -389,7 +389,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     <section id="staff-accounts" className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`} hidden={view !== 'accounts'}>
       {backToList}<h2 id={`${ids}-area-accounts`}><KeyRound size={20} aria-hidden="true" />{t.areaAccounts}</h2><p className="ops-muted">{t.areaAccountsHelp}</p>
       <TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</section>
-    <div className="ops-class-area" data-area="families" hidden={view !== 'families'}>{backToList}<ParentPasswordCards data={data} /></div>
   </div>;
   const areas = (hidden: boolean) => v2 ? v2Areas(hidden) : admin ? <div key="areas" className="ops-class-areas" hidden={hidden}>
     <section className="ops-class-area" data-area="classes" aria-labelledby={`${ids}-area-classes`}>
