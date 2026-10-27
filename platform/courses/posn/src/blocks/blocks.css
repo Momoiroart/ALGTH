@@ -81,7 +81,7 @@ html[data-lite] .sprite-stage-winstar{display:inline}
   html[data-lite]:not([data-reduced]) .sprite-stage-cheering{animation:sprite-lite-hop .84s cubic-bezier(.33,1,.68,1)!important}
   html[data-lite]:not([data-reduced]) .sprite-stage-puzzled{animation:sprite-lite-tilt .84s cubic-bezier(.33,1,.68,1)!important}
   html[data-lite]:not([data-reduced]) .sprite-stage-proud{animation:sprite-lite-proud .84s cubic-bezier(.33,1,.68,1)!important}
-  html[data-lite]:not([data-reduced]) .sprite-stage-winstar{animation:sprite-lite-pop .24s cubic-bezier(.34,1.56,.64,1) .6s both!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-winstar{animation:sprite-lite-pop .24s cubic-bezier(.16,1,.3,1) .6s both!important}
 }
 @keyframes sprite-lite-nod{14%{transform:scale(1.04,.94)}45%{transform:scale(.97,1.05)}71%{transform:scale(1.02,.98)}}
 @keyframes sprite-lite-lean{20%{transform:scale(1.03,.96)}to{transform:translateX(-4px) rotate(-6deg)}}
