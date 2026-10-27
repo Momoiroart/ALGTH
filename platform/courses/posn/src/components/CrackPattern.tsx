@@ -83,6 +83,8 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
   useEffect(() => { if (focusColumn !== null) setPicked(focusColumn); }, [focusColumn]);
   // Closed until asked for (the Owner 12:40: too much to look at); the header's link and this button open it.
   const [open, setOpen] = useState(false); const [twice, setTwice] = useState(false);
+  // Pattern found pops once: opening the card again (display none to shown restarts a CSS animation) keeps it still.
+  const [landed, setLanded] = useState(false);
   useEffect(() => { if (openSignal) setOpen(true); }, [openSignal]);
   const strips = useMemo(() => paperStrips(lesson, trace, mine), [lesson, trace, mine]);
   const names = useMemo(() => stripNames(t, table.columns), [t, table]);
@@ -129,7 +131,8 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
         <button type="button" className="trace-btn" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open)}>{open ? t.crackHide : t.crackShow}</button>
       </header>
       <div id={bodyId} className="trace-crack-body" hidden={!open}>
-        <p className="trace-help"><Prose text={t.crackWhy}/></p>
+        {/* Card 6 M3: one lead line says the card's game; a passed lesson's whole run says the pattern is found, once. */}
+        {whole ? <h4 className={landed ? 'trace-crack-lead' : 'trace-crack-lead trace-crack-found'} onAnimationEnd={() => setLanded(true)}>{t.crackFound}</h4> : <p className="trace-crack-lead">{t.crackLead}</p>}
         {written < 2 && <EmptyState vignette="lens" text={t.crackEmptyState} action={t.crackGoTable} onAction={onTable}/>}
         {strips.length > 1 && (
           <div className="trace-crack-pick" role="group" aria-labelledby={`${id}-crack-pick`}>
@@ -182,6 +185,10 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
           {blocked ? <p id={`${id}-crack-full`} className="trace-help"><Prose text={t.crackPaperFull}/></p>
             : <p className="trace-help" aria-hidden="true"><Prose text={fill(inTable ? t.crackNextTable : t.crackNextHint, { round: R(next) })}/></p>}
         </figure>
+        {/* Card 6 M3: the bars and the "?" are the card; the extra lenses wait behind "More" so the game reads first. */}
+        <details className="trace-crack-more">
+        <summary>{t.crackMore}</summary>
+        <p className="trace-help"><Prose text={t.crackWhy}/></p>
         {/* The label says what a press does next, so it follows the state (Relief's P3). */}
         <button type="button" className="trace-btn" onClick={() => setTwice(!twice)}>{twice ? t.crackChanges2Hide : t.crackChanges2}</button>
         <h4>{t.crackAskTitle}</h4>
@@ -202,6 +209,7 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
           ))}
           <p className="trace-help"><Prose text={checks.say}/></p>
         </div>
+        </details>
         {whole && <PatternStrips ctx={ctx} at={trace.steps.length} named heading="h4" title={t.crackComputer} help={t.crackComputerHelp}/>}
       </div>
     </section>

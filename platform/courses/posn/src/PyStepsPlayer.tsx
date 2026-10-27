@@ -45,6 +45,7 @@ import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type S
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
 import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
 import type { Locale, TraceResult } from './types.ts';
+import { still } from './components/scenes/beat.ts';
 import './trace.css';
 import './pysteps.css';
 import './pysteps-paper.css';
@@ -357,6 +358,18 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const frame = requestAnimationFrame(() => { const gap = top.getBoundingClientRect().top - 8; if (Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior: 'auto' }); });
     return () => cancelAnimationFrame(frame);
   }, [pane]);
+  // Card 6 M2: a new step slides in from the side it comes from (on, from the right; back, from the left); still devices
+  // (Lite, calm, reduced motion) show it at once. From 1024 a code step has no box of its own (display:contents, its
+  // columns sit in the player's grid), so its columns slide instead (Relief 27 Oct 11:41).
+  const stepRef = useRef<HTMLElement>(null); const lastView = useRef(view);
+  useEffect(() => {
+    const from = lastView.current; lastView.current = view;
+    const step = stepRef.current;
+    if (from === view || still() || !step || typeof step.animate !== 'function') return;
+    const boxless = typeof getComputedStyle === 'function' && getComputedStyle(step).display === 'contents';
+    const movers = boxless ? [...step.children].filter((each): each is HTMLElement => typeof (each as HTMLElement).animate === 'function') : [step];
+    for (const mover of movers) mover.animate([{ opacity: 0, transform: `translateX(${view > from ? 16 : -16}px)` }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.16,1,.3,1)' });
+  }, [view]);
   const remind = step?.ask.kind === 'console' && !seen.has('R') && !introFull && !past;
   const markSeen = (...ids: (string | false | undefined)[]) => {
     const fresh = ids.filter((each): each is string => !!each && !seen.has(each));
@@ -623,6 +636,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const hintInPanel = !!verdict && !verdict.correct && !stuck && !past && !!step?.hint && step.ask.kind !== 'code';
   // The challenge's paid Hint 1 / Hint 2 ladder follows the same rule (Relief 23 Oct 12:51), also once stuck: it has no rescue copy.
   const ladderInPanel = !!verdict && !verdict.correct && !past && !isCode && step?.phase === 'challenge';
+  // Card 6 M2: a challenge pass gets the large reaction, a step done before the small one.
+  const reactSize = past ? 'small' : step?.phase === 'challenge' ? 'large' : undefined;
   // Looking back shows the hints already opened, never opens one (hint 2 would halve the round's points). A code challenge (M4)
   // has CodeTask's own hint and plan instead.
   const ladder = step?.phase === 'challenge' && !isCode && (!past || (review && hints > 0)) && (
@@ -687,7 +702,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
 
         {!done && step && (
-          <section className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
+          <section ref={stepRef} className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
             <div className="py-top">
               <div className="py-heading">
                 <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.phase[step.phase]}</h2>
@@ -729,7 +744,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -743,7 +758,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               <InSlot to={stepBar}><div className="py-actions">
                 {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
-                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} words={{ left: t.trayLeft, right: t.trayRight, bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} words={{ left: t.trayLeft, right: t.trayRight, bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>

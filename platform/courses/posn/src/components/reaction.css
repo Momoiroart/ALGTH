@@ -1,0 +1,29 @@
+/* Card 6 M2 (the Owner 27 Oct 09:27, "M1 agreed, M2 and M3 go"): one reaction kit for the lesson player. One set of motion
+   tokens; the verdict tray reacts by size (VerdictTray `react`): small pops the mark, medium adds one hop of the friend,
+   large (a challenge pass) two hops, kind (not yet) a head tilt and back, never a shake or a red flash. The flat cast moves
+   from pose to pose on a short spring. Every move sits behind reduced motion, calm and Lite, which keep the end states. */
+:root{--fb-quick:180ms;--fb-step:220ms;--fb-pop:320ms;--fb-ease:cubic-bezier(.16,1,.3,1);--fb-spring:cubic-bezier(.3,1.4,.5,1)}
+.py-verdict-friend{transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react] .py-verdict-mark{animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=kind] .py-verdict-mark{animation:fb-settle var(--fb-step) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=medium] .py-verdict-friend{animation:fb-hop var(--fb-step) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=large] .py-verdict-friend{animation:fb-hop var(--fb-step) var(--fb-spring) 2}
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=kind] .py-verdict-friend{animation:fb-tilt var(--fb-pop) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .flat-wun,html:not([data-motion=calm]):not([data-lite]) .flat-slime{transition:transform var(--fb-step) var(--fb-spring)}
+  /* Card 6 M3: a new round slides in; a right round's verdict pops once. */
+  html:not([data-motion=calm]):not([data-lite]) .trace-focus-round{animation:fb-in var(--fb-step) var(--fb-ease)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-focus-verdict[data-result=right] strong[data-pop]{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-jump-landed{display:inline-block;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  /* Pattern found (a passed lesson's whole run): the line pops once; a strip's named rule pops once as it unlocks (the class
+     goes at the pop's end, so opening the card again keeps both still); bars fade in. */
+  html:not([data-motion=calm]):not([data-lite]) .trace-crack-found{display:inline-block;transform-origin:0 50%;animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-pattern-new{animation:fb-pop var(--fb-pop) var(--fb-spring)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-pattern svg{animation:fb-fade var(--fb-step) var(--fb-ease)}
+}
+@keyframes fb-fade{from{opacity:0}to{opacity:1}}
+@keyframes fb-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes fb-pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes fb-settle{from{transform:scale(.85)}to{transform:none}}
+@keyframes fb-hop{0%,100%{transform:none}45%{transform:translateY(-8px)}}
+@keyframes fb-tilt{0%,100%{transform:none}40%{transform:rotate(-10deg)}}

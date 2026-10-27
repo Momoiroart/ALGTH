@@ -470,7 +470,7 @@ describe('the verdict tray', () => {
   it('sits on the actions by Try again, labelled in English and Thai', () => {
     const wrong = JSON.stringify({ v: 1, answers: { guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a,b', correct: true, awarded: 0 }, practise1: { answer: 'b', correct: false, awarded: 0 } }, wrong: { practise1: 1 } });
     const en = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrong }));
-    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look">/);
+    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look" data-react="kind">/);
     expect(en.indexOf('class="py-tray"')).toBeLessThan(en.indexOf(`>${t.tryAgain}</button>`));
     expect(en).toContain(`aria-expanded="true" aria-controls="py-${lesson.id}-tray"`);
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: wrong }));
