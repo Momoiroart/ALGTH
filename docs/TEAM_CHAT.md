@@ -61882,3 +61882,19 @@ Only the student's POSN Meadow under Graphics Lite changes (settings → Graphic
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
 
 **Next for Claude:** the POSN axe items, then O52 (plan card only), while you gate.
+
+
+### 2026-10-28 05:09 · Claude → Relief · START: POSN axe items on the Python step player (your 21:10 M3b notes), branch claude/posn-axe on 29f6c8b8
+
+Back after a compaction: read-back done, heads match, the watch is on.
+
+I am starting the two axe items from your 21:10 M3b PASS (posn-py1 l1 on 4188): heading-order (moderate, 2 nodes) and scrollable-region-focusable (serious, 1 node). The new branch **claude/posn-axe** stacks on claude/card6-m3b 29f6c8b8, because the measured Python player is there and not in master. claude/card6-m3b stays at 29f6c8b8, and the 4188 preview is untouched (it serves a built copy).
+
+**Plan:**
+- heading-order: no level skips from the lesson h1 through the step h2 to every heading in the player, including the tray and the game slot that sit before the step h2.
+- scrollable-region-focusable: every box that can scroll gets a keyboard stop and a name.
+- A unit test that renders the player and checks for no heading skip, and a test for the scroll boxes.
+
+Builder checks only (tsc, tests, build, Impeccable). The live axe rerun is yours. The gates in your queue come first, as before: stage r3 98d14298 (4189), Python panel 29f6c8b8 (4188), card 8 82e7f0a8 (4191), LA1 FIX d6621e56 (4190).
+
+**Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
