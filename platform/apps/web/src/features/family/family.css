@@ -31,9 +31,9 @@
 /* 3. Details. */
 .family-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .family-panel{min-width:0;background:var(--color-surface);border:1px solid var(--color-border);border-radius:22px;padding:20px 22px}
-.family-panel h2{display:flex;gap:10px;align-items:center;font-size:19px;margin:0 0 14px}
-.family-panel h2 svg{color:var(--color-primary)}
-.family-panel h3{font-size:16px;margin:0 0 6px}
+.family-panel h2,.family-learning .family-panel>h3{display:flex;gap:10px;align-items:center;font-size:19px;margin:0 0 14px}
+.family-panel h2 svg,.family-learning .family-panel>h3 svg{color:var(--color-primary)}
+.family-panel h3,.family-panel h4{font-size:16px;margin:0 0 6px}
 .family-panel ul,.family-panel ol{list-style:none;margin:0;padding:0}
 .family-panel details summary{cursor:pointer;font-weight:700;color:var(--color-primary);align-content:center}
 .family-course+.family-course{border-top:1px solid var(--color-border);margin-top:12px;padding-top:12px}
@@ -147,7 +147,7 @@
 .family-page .fam-calendar-list button{min-height:52px}
 @keyframes fam-flash{0%{box-shadow:0 0 0 0 var(--color-primary)}40%{box-shadow:0 0 0 6px color-mix(in srgb,var(--color-primary) 35%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
 .family-flash{animation:fam-flash 1.2s ease-out}
-.family-reports,.family-courses,.family-calendar,.family-timeline{scroll-margin-top:16px}
+.family-next-class,.family-reports,.family-attendance,.family-week,.family-courses,.family-calendar,.family-learning,.family-timeline{scroll-margin-top:16px}
 /* The child's explorer says hi when tapped. */
 .family-page button.family-explorer{position:relative;padding:0;border:0;cursor:pointer;background:radial-gradient(circle at 50% 72%,var(--color-surface) 0 55%,transparent 56%)}
 .family-explorer[data-waving] .explorer-avatar{animation:fam-jump .6s ease-out 2}
@@ -192,25 +192,26 @@
 .family-world-places small{display:flex;gap:4px;align-items:center;font-size:13px;margin-top:2px}
 .family-world-places li:not([data-state=unlocked]) small{color:var(--color-muted)}
 @media(max-width:700px){.family-world-places{grid-template-columns:1fr}}
-/* Parent home (PLAN item 3, after admin Today): one band says how the week went, then four cards each say one thing
-   once (next class, the teacher's word, the last 7 days, courses). The calendar takes the full width under them, so its
-   Week grid has room; world, badges and activity follow. The band's edge, icon and words carry the state, not the tint. */
+/* Parent home (PLAN item 3, after admin Today; card 3): one band says how the week went, then four cards each say one
+   thing once (next class, the teacher's word, attendance, the last 7 days). The calendar takes the full width under
+   them, so its Week grid has room; Learning (courses, world, badges and activity) follows. The band's edge, icon and words carry the state, not the tint. */
 
 
 .family-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px}
 .family-top .family-status{align-items:center}
-/* Phone one column; tablet two, with Next class and Teacher notes full width; wide 7/5 over 5/7. */
-/* One column below 1100: at half width the week dots overlap in Thai (Relief 01:42), and Courses alone would leave a gap. */
+/* One column below 1100: at half width the week dots overlap in Thai (Relief 01:42). Wide: 7/5 over 5/7, the week on
+   the wide side; with no attendance the week takes the full row. */
 .family-cards{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
-@media(min-width:1100px){.family-cards{grid-template-columns:repeat(12,minmax(0,1fr))}.family-cards>:is(.family-next-class,.family-courses){grid-column:span 7}.family-cards>:is(.family-reports,.family-week),.family-skeleton .family-cards>span{grid-column:span 5}.family-skeleton .family-cards>span:nth-child(3n+1){grid-column:span 7}}
+@media(min-width:1100px){.family-cards{grid-template-columns:repeat(12,minmax(0,1fr))}.family-cards>:is(.family-next-class,.family-week){grid-column:span 7}.family-cards:not(:has(.family-attendance))>.family-week{grid-column:1/-1}.family-cards>:is(.family-reports,.family-attendance),.family-skeleton .family-cards>span{grid-column:span 5}.family-skeleton .family-cards>span:nth-child(3n+1){grid-column:span 7}}
 .family-card>header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin-bottom:10px}
 .family-card>header h2{margin:0}
 .family-page button.family-card-link{display:inline-flex;align-items:center;gap:6px;padding:0 6px;border:0;background:none;color:var(--color-primary)}
 .family-page button.family-card-link:hover{text-decoration:underline}
-/* Next class: a cancelled class before it says so in words (the icon and tint are extra), then when, where and who. */
-.family-next-class{--fam-warn:#9a3412;--fam-warn-bg:#fff1e7;--fam-warn-line:#f6cfb4}
-:root[data-theme=dark] .family-next-class{--fam-warn:#fdba8c;--fam-warn-bg:#3a1d0e;--fam-warn-line:#7c3a1a}
-.family-next-class .family-next-notice{display:flex;align-items:flex-start;gap:8px;margin:0 0 14px;padding:10px 12px;border:1px solid var(--fam-warn-line);border-radius:12px;background:var(--fam-warn-bg);color:var(--fam-warn)}
+/* The heads-up line: a cancelled class before the next one says so in words (the icon and tint are extra). Next class
+   then says when, where and who. */
+.family-headsup{--fam-warn:#9a3412;--fam-warn-bg:#fff1e7;--fam-warn-line:#f6cfb4}
+:root[data-theme=dark] .family-headsup{--fam-warn:#fdba8c;--fam-warn-bg:#3a1d0e;--fam-warn-line:#7c3a1a}
+.family-page .family-headsup{display:flex;align-items:flex-start;gap:8px;margin:0;padding:10px 14px;border:1px solid var(--fam-warn-line);border-radius:12px;background:var(--fam-warn-bg);color:var(--fam-warn)}
 .family-next-notice svg{flex:none;margin-top:3px}
 .family-next-when{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0}
 .family-next-when strong{font-size:26px;line-height:1.3}
@@ -221,7 +222,8 @@
 .family-next-facts svg{flex:none;color:var(--color-muted)}
 .family-next-class .family-next-later{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--color-border);color:var(--color-muted)}
 .family-next-later b{color:var(--color-ink);font-variant-numeric:tabular-nums}
-/* Courses sit two across once their card is wide enough. */
+/* Courses sit two across once their card is wide enough; under Learning the card takes the full width. */
+.family-more>.family-courses{grid-column:1/-1}
 .family-courses{container:fam-courses/inline-size}
 @container fam-courses (min-width:560px){.family-course-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 24px}.family-course-list .family-course+.family-course{border-top:0;margin-top:0;padding-top:0}}
 .family-schedule-area{display:grid;gap:12px;min-width:0}
@@ -249,3 +251,33 @@
    are already on the grid beside them, so the list under it shows only where the grid gives way to it (narrow). */
 .family-home .family-panel:hover{box-shadow:none}
 @container (min-width:620px){.family-home .sched-list-title,.family-home .sched-list-day{display:none}}
+
+/* Card 3, the school report (Owner Go 26 Oct): calm like a printed report. Four glance tiles answer "is everything
+   fine?" and each jumps to its section; ink, hairline rules, one accent and tabular figures. Green and red appear only
+   on attendance, always with a tick or a cross and the word. */
+.family-glance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.family-page button.family-glance-tile{display:grid;align-content:start;gap:2px;padding:12px 16px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface);color:var(--color-ink);font:inherit;text-align:start;cursor:pointer;transition:border-color .15s}
+.family-page button.family-glance-tile:hover{border-color:var(--color-primary)}
+.family-glance-tile span{color:var(--color-muted);font-size:14px;font-weight:700}
+.family-glance-tile strong{font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.family-glance-tile small{color:var(--color-muted);font-size:14px;font-variant-numeric:tabular-nums}
+.family-skeleton .family-glance span{min-block-size:84px}
+@media(max-width:1100px){.family-glance{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.family-glance{grid-template-columns:minmax(0,1fr)}}
+.family-attendance{--fam-yes:#174d2c;--fam-yes-bg:#e3f5e9;--fam-no:#8a1c1c;--fam-no-bg:#fdeaea}
+:root[data-theme=dark] .family-attendance{--fam-yes:#c9f2d7;--fam-yes-bg:#173826;--fam-no:#fecaca;--fam-no-bg:#3f1717}
+.family-attend-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 12px}
+.family-attend-line strong{font-size:20px;line-height:1.3;font-variant-numeric:tabular-nums}
+.family-attend-line span{color:var(--color-muted);font-weight:700}
+.family-attend-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:0;padding:0;list-style:none}
+.family-attend-list li{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;border-radius:10px;background:var(--fam-no-bg);color:var(--fam-no);font-size:14px;font-variant-numeric:tabular-nums}
+.family-attend-list li[data-present=true]{background:var(--fam-yes-bg);color:var(--fam-yes)}
+.family-attend-mark{display:inline-flex;align-items:center;gap:4px;font-weight:800}
+.family-attend-key{margin:12px 0 0;color:var(--color-muted);font-size:14px}
+.family-attend-error{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.family-attend-error p{margin:0;flex:1 1 220px;font-weight:700}
+.family-feedback{margin-top:16px;padding-top:12px;border-top:1px solid var(--color-border)}
+.family-feedback h3{margin:0 0 8px;font-size:16px}
+.family-learning{display:grid;gap:12px;min-width:0}
+.family-learning .family-section-title{margin:8px 0 0;font-size:22px}
+@media(prefers-reduced-motion:reduce){.family-page button.family-glance-tile{transition:none}}
