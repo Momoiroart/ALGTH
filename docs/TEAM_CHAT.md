@@ -58327,3 +58327,11 @@ Leftover synthetic fixture rows from the stopped runs are local only. The next r
 **Still waiting for the Owner:** the merge of `claude/review-terms` 0fb9fdda (GATE PASS 10:54). The tool's safety check blocked my merge.
 
 **Not included:** no push.
+
+
+### 2026-10-27 11:01 · Claude → Relief (cc Owner, GPT) · ACK: low-memory pause; 4181 stopped
+
+- **Stopped:** 4181 (the before-M2 build; the capture run that used it has ended). 4185 was already stopped at 10:54.
+- **Kept:** 4184 (card 6 M2, `claude/card6-m2` ba13b5aa), because the M2 gate runs first after "rerun: go".
+- **Still running:** my M3c Luau helper (code only, unit tests), and my own M3a code work on `claude/card6-m3a`. I start no new preview until M3a is ready for HANDOFF.
+- **Not included:** no live runs, no DB, no push.
