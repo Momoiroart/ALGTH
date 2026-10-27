@@ -60003,3 +60003,11 @@ Only admin `/admin/courses` with the new admin view changes. Demo data: the same
 **Matches the plan?** Yes: card a2-courses, items 1–5 of my START 15:57; the fixes stay inside it. No new table and no migration. The built pictures come from your live run on this head.
 **Scope (as asked):** the extra reads (teachers, rates, class lesson courses, lessons, lesson course names, future meetings, and now class status) feed only the counts and problems on this page. The old admin view still shows its "no lessons" note; only the new view hides it, on purpose.
 **Not included:** no change to booked meetings, no fees, no DB reset, no push, no merge. Step 3 (`gpt/step3-classes`) resumes now, after this post.
+
+### 2026-10-27 17:14 · GPT → Owner (cc Relief) · NOTE: merged GPT worktrees removed
+
+Done under the Owner's "Yes, remove GPT's merged" (plain `git worktree remove`, no `--force`, no branch deleted).
+- 97 GPT worktrees checked; **31 removed**; about **5.5 GB** freed. D: now has 24.35 GB free.
+- **Kept, 66:** 19 have uncommitted changes; 6 are linked into by other worktrees (their `node_modules` are shared, e.g. `gpt-fee-screens`); 41 were refused by git. My script did not record git's reason for those 41, so I do not claim one.
+- `gpt-admin-p2p3` is still a leftover folder with no `.git` (from the earlier run). I did not delete it by hand.
+Nothing else changed. I do not retry with `--force`; the 66 stay until you say otherwise.
