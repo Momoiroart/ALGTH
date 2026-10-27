@@ -39,7 +39,7 @@
 .luau-task,.luau-hints{display:grid;gap:8px;padding:12px;border-radius:12px;background:var(--color-primary-soft,#f3eff9)}.luau-task small{font-size:12px;overflow-wrap:anywhere}.luau-task .luau-notebook textarea{min-height:100px}.luau-hints pre{margin:0;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--color-surface,#fff);padding:10px;border-radius:9px}
 .luau-guess{margin:0;padding:12px;border:1px solid var(--line,#dce0ea);border-radius:12px}.luau-guess legend{font-weight:800;padding:0 4px}.luau-guess>div{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.luau-guess small{font-size:12px}
 .luau-mission{padding:12px;border:1px solid var(--line,#dce0ea);border-left:4px solid var(--color-primary,#663bc4);border-radius:12px}.luau-mission ul{display:grid;gap:6px;margin:0;padding:0;list-style:none}.luau-mission li{display:flex;gap:8px;font-size:14px;line-height:1.6}.luau-mission li>span:first-child{flex:0 0 1.2em;font-weight:800}.luau-mission li[data-goal=pass]>span:first-child,.luau-mission li[data-goal=pass] b{color:#1f6b3a}.luau-mission li[data-goal=fail]>span:first-child,.luau-mission li[data-goal=fail] b{color:var(--color-look,#9a3412)}
-.luau-frame .luau-code-pane{display:flex;flex-direction:column;border-radius:12px;overflow:hidden}.luau-frame .luau-code-pane .editor-host{flex:none;min-height:170px;max-height:42dvh}
+.luau-frame .luau-code-pane{display:flex;flex:none;flex-direction:column;border-radius:12px;overflow:hidden}.luau-frame .luau-code-pane .editor-host{flex:none;min-height:170px;max-height:42dvh}
 .luau-frame .luau-output{flex:none;min-height:0;max-height:140px;padding:10px 12px;border:1px solid var(--line,#dce0ea);border-radius:12px}.luau-frame .luau-output pre{margin:0}
 .luau-verdict{display:grid;gap:6px}.luau-verdict:not([data-verdict]){display:contents}.luau-verdict[data-verdict]{padding:10px 12px;border-radius:12px}.luau-verdict[data-verdict=pass]{background:#e8f6ec;color:#173f26}.luau-verdict[data-verdict=fail]{background:#fff4e5;color:#5c2a0b}.luau-error{color:#b42318}
 /* Not yet is kind amber, never red (M3c #12); a save that failed stays .luau-error. */
@@ -101,3 +101,8 @@ html:not([data-reduced]) .world-flat .flat-hop[data-hop=look]{--hop:.12;animatio
 @keyframes flat-thunk{from{transform:scale(1.12)}}
 @keyframes flat-hop{50%{transform:translateY(calc(var(--hop) * -1px))}}
 @keyframes flat-look{50%{transform:translateY(calc(var(--hop) * -1px)) rotate(-6deg)}}
+/* Relief 16:44 #1: the pane hides its overflow, so as a flex child of the scrolling card it could shrink to 0 px and hide
+ * the editor (tablet and phone); flex:none keeps it whole and the card scrolls instead.
+ * #3: on a short phone (<= 600 px tall, 320x568) the scene gives up some height so more of the step shows above the actions;
+ * the scene still scrolls inside itself. */
+@media(max-width:639px) and (max-height:600px){.luau-scene{max-height:calc((100dvh - 196px)*.5)}.luau-frame .luau-scene .world-shell,.luau-frame .luau-scene .world-canvas{min-height:96px}.luau-actions{padding-block:6px calc(6px + env(safe-area-inset-bottom))}}
