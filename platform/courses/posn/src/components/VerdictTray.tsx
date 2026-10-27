@@ -14,6 +14,8 @@ import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronU
 import './reaction.css';
 
 const SIDE_KEY = 'posn.tray-side';
+/** The open sheet's head over its panel, the taller (plain) one: 2px border + 14px padding + the 44px toggle row. */
+export const SHEET_HEAD = 60;
 const savedSide = (): 'left' | 'right' => { try { return window.localStorage.getItem(SIDE_KEY) === 'left' ? 'left' : 'right'; } catch { return 'right'; } };
 
 /** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay and,
@@ -109,11 +111,14 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const folds = box.hasAttribute('data-folded');
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
       // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
-      const tight = panes ? lowest + 16 + 120 + 16 > floor : (!!latched.current && latched.current.key === current.current) || lowest + 16 + 120 + 16 > floor;
+      // Stage round 3 (Relief 01:47): the sheet's head (border, padding, the 44px toggle row; 60px on the plain sheet) sits
+      // over the panel, so 120px of panel need the head's height too; the panel itself is held to the rest (pysteps.css).
+      const tooShort = lowest + 8 + SHEET_HEAD + 120 + 8 > floor;
+      const tight = panes ? tooShort : (!!latched.current && latched.current.key === current.current) || tooShort;
       if (tight && !panes) latched.current = { key: current.current };
       setCramped(tight);
       setFoot(Math.round(floor));
-      setTop(Math.max(12, Math.round(Math.max(nav + 8, bigNow.current || folds ? 0 : Math.min(lowest + 8, floor - Math.min(tall, 120) - 8)))));
+      setTop(Math.max(12, Math.round(Math.max(nav + 8, bigNow.current || folds ? 0 : Math.min(lowest + 8, floor - SHEET_HEAD - Math.min(tall, 120))))));
     };
     place();
     window.addEventListener('scroll', place, { capture: true, passive: true });

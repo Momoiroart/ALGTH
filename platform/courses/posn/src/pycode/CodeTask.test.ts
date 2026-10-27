@@ -1163,13 +1163,13 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(box.attributes['data-dock']).toBeUndefined();
     expect(marks).toEqual({}); // the player gives no side room to a sheet
   });
-  it('a tall panel rises only until 120px of it end 8px above the screen\'s foot (R3.1), never over the task nav; it is placed again on a resize', async () => {
-    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 640 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
+  it('a tall panel leaves room for its head and 120px of content, never over the task nav; it is placed again on a resize', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 600 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
-    expect(top()).toBe('648px'); // under the replay: 120px of it still end 8px above the foot (800)
+    expect(top()).toBe('608px'); // 800 - 608 - 60px head leaves 132px for content
     expect(watched).toHaveLength(4); // the player, the panel, the tray and (R2.1) the game slot
     tall = 750; await act(async () => { resize(); });
-    expect(top()).toBe('648px'); // the rest scrolls inside the panel
+    expect(top()).toBe('608px'); // the rest scrolls inside the panel
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(top()).toBe('308px');
   });
@@ -1181,7 +1181,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('88px'); // the one-line strip on the foot, under the replay, not a panel over it
     await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
     expect(box().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('672px'); // the child opened it: 800 - 120 - 8
+    expect(top()).toBe('620px'); // the child opened it: 800 - 60px head - 120px content
     // A low task nav: never over it.
     shown = { '.py-tasknav': [{ bottom: 700 }], '.py-panes': [{ bottom: 750 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; await act(async () => { resize(); });
     expect(top()).toBe('708px');
@@ -1189,6 +1189,15 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 130 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(box().attributes['data-folded']).toBeUndefined();
     expect(top()).toBe('308px');
+  });
+  it('stage round 3: 172px below the small stage is not enough for the head and 120px of content', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 150 }], '.pc-mini': [{ bottom: 597 }], '.pc-run-row': [{ bottom: 809 }] }; tall = 400;
+    const top = await tray(TRAY_ANCHOR);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box().attributes['data-folded']).toBe('true');
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('589px'); // Run starts at 769: 60px head + 120px scrollable panel
   });
   it('R3.3 (Relief R3.2 P2-A): on the panes the Run row under the anchors is the foot; the open sheet stands on it', async () => {
     const foot = () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>)['--tray-foot'];
@@ -1390,13 +1399,13 @@ describe('HKICO R2.1: a block step\'s side tray is placed again as its stage cha
     bottoms = { 'py-tasknav': 80 }; await resized(slot);
     expect(top()).toBe('88px');
     // R3.2 (Relief R3.1 P2-3): a sentence low on the screen (a phone's Screen pane) leaves no room for 120px of panel, so the
-    // verdict is the strip on the foot; opened by the child, the sheet (100px) may grow until it ends 8px above the foot.
+    // verdict is the strip on the foot; opened by the child, the 100px panel rises with the 60px sheet head above it.
     bottoms = { ...bottoms, 'py-panes': 120, 'pc-ev-line': 760 }; await resized(slot);
     expect(tray().attributes['data-folded']).toBe('true');
     expect(top()).toBe('88px');
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('692px');
+    expect(top()).toBe('640px'); // 800 - 60 - 100
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBe('true');
     await resized(tray());
