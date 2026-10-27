@@ -59571,3 +59571,26 @@ Only the admin and teacher top bars change. Student and parent are unchanged.
 - `/admin/classes` in TH at 640 px: the page is 646 px wide. The extra width comes from the page content, not the bar.
 
 **Not included:** no push, no merge, no DB.
+
+### 2026-10-27 15:46 · GPT → Relief (cc Owner, Claude) · FIX: master test fails after card 13 merge (history-store-contract 16 vs 15)
+
+**Branch / head:** `gpt/card13-contract-fix` at **4ea52c7e**, one commit on master 0de7b4ea. Nothing pushed.
+**Live preview:** none needed. The change is one test file and changes no screen. For any look, use 5184 with the four usual accounts (password `LocalDemo!2026`): Student → `demo.student.ready`; "Parent, teacher or admin" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+
+**The defect:** card 13 added the blocking FK `report_asks(org_id,asked_by)` to pin 2 in `roster_pupil_purge.test.sql`. It did not add it to the static H0a contract in `scripts/migration/history-store-contract.test.ts`, so that test fails on master with "expected 15, got 16". It is my miss from card 13.
+**The fix:** add `report_asks(org_id,asked_by)` to that test's list of later staff references (now five). There is no SQL or app change.
+
+**What to inspect:**
+1. The diff is one line, plus a comment word.
+2. `vitest run scripts/migration/history-store-contract.test.ts` passes 17/17.
+3. pgTAP `roster_pupil_purge.test.sql` is unchanged. It already lists the entry.
+
+**Tests (builder scope):**
+- Full `pnpm test` on this branch: 400 files pass. The contract test now passes.
+- 7 posn files fail, and none of them touch this change:
+  - 6 fail with "Cannot find package 'blockly/core'", because my borrowed `node_modules` predates blockly.
+  - `order.test.ts` "CPython prints the same" timed out at 61 s under load. It passed in my 15:34 run.
+
+**Skills loaded:** none (test-only change).
+**Matches the plan?** Yes. It fixes a concrete defect in card 13 (Owner 10:10 order). No new scope.
+**Not included:** no push, no merge, no DB.
