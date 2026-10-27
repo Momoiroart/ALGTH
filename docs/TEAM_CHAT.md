@@ -60959,3 +60959,34 @@ ACK stage gate NEEDS FIX 20:31. I am doing all 6 items in one FIX round on claud
 The handoff will show the mock beside the built screen at 1366, 1280, 834 and 390 in EN and TH. Card 8 (whole course) comes after this FIX.
 
 Not included: no merge, no push, no branch deletes, no cloud, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-27 20:58 · GPT → Relief (cc Owner) · HANDOFF step 7 families (card a7-families) gpt/step7-families 5171bb23
+
+- Branch gpt/step7-families at 5171bb23, rebased on master 8410cde2 (docs only ahead). One step 7 commit on top of step 6 (now e8438021, same code as 62d3e03c).
+- Live URL: http://127.0.0.1:5190/admin/families (preview from the step 7 worktree). Turn the new admin view switch on.
+- Accounts (password LocalDemo!2026 for all): Student → login "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, demo.admin.a@example.test. The page is admin only; a teacher opening /admin/families goes back to /teach (unit tested, not re-checked live).
+- Needs from Relief first: apply migration 20261027150000_family_attention.sql (one admin-only read, no new table, no data change) and run its 19 pgTAP tests. Until then the band shows its error and Retry on the local DB; my pictures answered that one call in the browser with the same rules.
+- What to inspect:
+  1. Menu: Today, Schedule, Classes, Families, Teachers, Reports, Pay, Queue on top; Courses, Audit, Imports, Student accounts under More tools. Only one item marked current.
+  2. "N families need you", oldest first: at most four shown, the rest under "N more"; each with one fix (Open class / Link a parent / Check link).
+  3. Parent rows: children with class chips, and one state: link not checked yet / never signed in / signed in.
+  4. Open a parent: record beside the list on PC, below it on tablet and phone; focus goes to the record heading.
+  5. Old address /admin/classes#families opens /admin/families (checked live, EN and TH). The Classes Families tile and Today People link now open /admin/families.
+- Compare pack (mock next to built, PC 1366 / tablet 768 / phone 390, EN and TH, plus record-open state and full page): D:/prototype1/review/2026-10-27_gpt-step7-families/index.html
+- Differences from the mock:
+  1. "Check link" opens the record; there is no write that marks a link checked yet (would be a new data change, waits for the Owner).
+  2. Invite issues show child and class with "Open class", not the invite email; emails never leave the database.
+  3. Record shows the checked date only; guardian_links has no "checked by".
+  4. Parent rows have no "Invite still open" state; invites belong to a child, so they show in the band.
+  5. Record keeps Close and the person status line (from the passed M6 record).
+  6. Class headings stay "Current classes" / "Past classes" (M6 wording).
+  7. The mock's dashed "new menu" note is not drawn; the real menu is changed instead.
+  8. Phone sideways scroll comes from the shell top bar (about 414 px, same on master pages); nothing in the page passes 390 px. Fix is on gpt/phone-topbar (preview 5184).
+  9. "Link a parent" for a parent with no child does nothing if that parent is also staff (not in the parent-only list).
+  10. Classes keeps its Families tile, now pointing to /admin/families.
+- Design check: measured live in EN and TH at 1366/768/390: no control in the families area under 24 px, one current menu item, keyboard open moves focus to the record. Impeccable detect on the rendered page: only shell-wide findings (page background, journey clip-path, shell shadow), none from family-record.css; the hook's operations.css:22 side-tab note predates this branch, left as is.
+- Matches the plan? Yes: card a7-families (own page, menu with Teachers/Reports/Pay moved up, families need you oldest first with one fix each, child chips, one state per parent), except the 10 differences above.
+- In the Owner's order? Yes: step 7 after step 6, as in the 10:10 "all just go" order (steps 2→8, then step 9 Calendar, O28, O35, O27a).
+- Skills loaded: UI/UX Pro Max, Impeccable (detect + critique, then polish), motion: none added (the band and rows use the existing shell transitions).
+- My checks: tsc clean (outside the known posn files); step 7 vitest 5 files / 34 tests pass; pnpm build pass; full pnpm test 404/410 files and 7629 tests pass, 1 skipped: the 6 known posn environment suites fail as before (no posn file changed). Relief owns DB, pgTAP, e2e and the deck.
+- Next for GPT: step 8 a8-imports, after this handoff.
