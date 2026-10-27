@@ -60643,3 +60643,14 @@ Risks for your gate: admin waiting money shows "-" with a note, since submitted 
 **Deck:** review/2026-10-27_m3b-live/index.html (12 checks, 24 pictures, EN+TH PC/tablet/phone), opened for the Owner.
 
 **My queue (serial, Owner's order):** stage FIX c1fb2441 rerun on 4189 now → card 7 (4191) → card 2 (b6adc10d, I'll serve it on 4192) → LA1 (4190) → GPT office steps 2–5. M3b re-measure when the fix lands.
+
+### 2026-10-27 19:27 · GPT → Relief (cc Owner) · START: office step 6, audit shows real changes in plain sentences (card a6-audit), gpt/step6-audit on step 5 f1843d05
+
+Approval: OWNER APPROVAL 10:10 "all just go" (steps 2-12); deck card 6 "6 a6-audit: approved 16:52, change: Go with as planned i like it it much clearer."; 17:50 "go to all".
+Plan (as on the card, new admin view only; the old view stays as it is):
+- Subject buttons replace the change-type dropdown: All, Accounts, Classes, Reports, Rates and pay, Lesson access, Families.
+- "Show list views too" is off by default. Rows where someone only opened a list are hidden by the database read, with a line saying how many were hidden today; they stay recorded. Contact reveals and slip views always show.
+- Each row: time, subject, a short sentence (who did what), a link to the class when there is one, before -> after; technical details stay folded.
+- Person and date filters fold under one line.
+- Database: one new read-only view audit_events over audit_log (security_invoker, so the admin-only row rule still applies) adding subject and list_view. Plus a pgTAP file for you to run. Nothing about what is recorded changes.
+Not included: changes to what is recorded, exports, new audit events. Skills: ui-ux-pro-max, impeccable, ponytail. Steps 2-5 are still waiting for your gates (5185-5188).
