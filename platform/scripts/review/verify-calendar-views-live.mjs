@@ -36,6 +36,8 @@ try {
   for (const [device, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
     for (const actor of roles) {
       const context = await browser.newContext({ viewport, isMobile: device === 'phone', hasTouch: device === 'phone', reducedMotion: 'reduce' });
+      // The old admin look on purpose (Y3 made the new look the default). Key from apps/web/src/features/operations/admin-v2/preference.ts:2.
+      if (actor.role === 'admin') await context.addInitScript(() => localStorage.setItem('algorithmics:admin-workspace:v3:00000000-0000-4000-8000-000000000001', 'off'));
       const page = await context.newPage(), blocked = [], failedReads = [], inspected = [];
       try {
         await context.route('**/*', async route => {
@@ -71,6 +73,8 @@ try {
         await page.locator('#login-password').fill(password);
         await page.locator('form .auth-primary').click();
         await page.waitForURL(url => url.pathname === actor.path, { timeout: 20_000 });
+        // The pin check: only the old home draws .admin-hub (AdminHub.tsx); the new Today redirects /admin to /admin/today.
+        if (actor.role === 'admin') await page.locator('.admin-hub').waitFor({ timeout: 20_000 });
         if (actor.role === 'admin' || actor.role === 'teacher') {
           await page.goto(`${app.origin}${actor.path}/calendar`);
           await expect(page.locator('.session-calendar .calendar-legend li')).toHaveCount(6);

@@ -1,6 +1,9 @@
 import { openSignIn, revealSignIn } from './support/sign-in';
 import {test,expect} from '@playwright/test';
 import {runLocalSql,seedPassword} from './support/local-db';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 test('admin creates a teacher and the new login works',async({page},info)=>{
   test.setTimeout(90000);

@@ -28,11 +28,11 @@ const data = () => ({
   rooms: [], class_members: [], attendance: [], profiles: [], payouts: [], pay_periods: [], pay_rates: [], audit_log: [], ops_settings: [],
 }) as unknown as OpsData;
 let root: Root | undefined, client: QueryClient;
-const mount = async (tab: typeof LogsTab | typeof PayTab, path: string) => {
+const mount = async (tab: typeof LogsTab | typeof PayTab, path: string, value = data()) => {
   mock.rpc.mockImplementation(async () => ({ data: { start: '2000-01-01', end: '2000-01-15', payday: '2000-01-16', estimated: 0, confirmed: 300, taught: 1, scheduled: 0 }, error: null }));
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [path] }, createElement(tab, { data: data(), run: async () => true, admin: false })))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [path] }, createElement(tab, { data: value, run: async () => true, admin: false })))); await settle(); });
   await act(async () => { await settle(); });
 };
 const all = () => elementsIn(dom.document.body);
@@ -58,6 +58,19 @@ describe('teacher Class log in the school look', () => {
     await act(async () => { reactProps(segment(reportsEn.cancelledHistory)).onClick(); await settle(); });
     expect(rows().map(e => e.getAttribute('data-status'))).toEqual(['cancelled-history']);
     expect(reactProps(segment(reportsEn.cancelledHistory))['aria-pressed']).toBe(true);
+  });
+
+  it('lists sent-back reports first, then meetings with no report oldest first (step 1)', async () => {
+    const value = data();
+    // Two more past meetings with no report, the newer one listed first in the data.
+    value.sessions.push(...['2000-01-08', '2000-01-06'].map(day => ({ ...value.sessions[0], id: `none-${day}`, starts_at: `${day}T09:00:00+07:00`, ends_at: `${day}T10:00:00+07:00` })));
+    await mount(LogsTab, '/teach/logs', value);
+    const band = byClass('school-today-band')!;
+    expect(elementsIn(band).find(e => e.tagName === 'H2')!.textContent).toBe(teacherTodayEn.listLine(2, 1));
+    const rows = elementsIn(band).filter(e => e.tagName === 'LI');
+    expect(rows.map(e => e.getAttribute('data-kind'))).toEqual(['sent-back', 'write', 'write']);
+    expect(rows[1].textContent).toContain('6 Jan'); expect(rows[2].textContent).toContain('8 Jan');
+    expect(elementsIn(rows[1]).find(e => e.tagName === 'BUTTON')!.textContent).toBe(teacherTodayEn.open);
   });
 });
 

@@ -3,6 +3,9 @@ import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
 import { customReportButton } from '../support/report-buttons';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner feedback 28 Sep (one-time build in GPT's area): visual income/pay tops and the new class-log
 // workflow (open calendar, busy-day pop-up, several days at once, class not on the calendar).

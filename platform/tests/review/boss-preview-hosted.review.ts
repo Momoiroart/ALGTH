@@ -20,6 +20,7 @@ import { studentEn } from '../../apps/web/src/i18n/student.en';
 import { studentTh } from '../../apps/web/src/i18n/student.th';
 import { workflowEn } from '../../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
+import { preferenceKey } from '../../apps/web/src/features/operations/admin-v2/preference';
 import {
   DEVICES, DEVICE_SIZES, HOSTED_ACCOUNTS, HOSTED_FIXTURE, LOCAL_ACCOUNTS, LOCAL_PASSWORD, LOGIN_CHOICES, ROLES, ROLE_NAMES,
   backendRequestAllowed, checkText, classifyHost, hostedTarget, isPosnTitle, isPrivateIdentifier, redact, sha256,
@@ -226,6 +227,17 @@ async function settle(page: Page) {
 async function openPage(page: Page, path: string) {
   await page.goto(path);
   await routeSettled(page);
+}
+/** Y3 made the new admin look the default; the admin checks here are old-look checks. The hosted admin's id is known only
+ * after sign-in, so the choice is stored from the signed-in session (supabase-js default key name), then /admin reloads. */
+async function pinOldAdminLook(page: Page) {
+  const userId = await page.evaluate(() => {
+    const key = Object.keys(localStorage).find(name => /^sb-.+-auth-token$/.test(name));
+    return key ? (JSON.parse(localStorage.getItem(key) ?? 'null')?.user?.id as string | undefined) ?? null : null;
+  });
+  expect(userId, 'the signed-in admin session').toBeTruthy();
+  await page.evaluate(key => localStorage.setItem(key, 'off'), preferenceKey(userId!));
+  await openPage(page, '/admin');
 }
 async function routeSettled(page: Page) {
   await expect(page.locator('#main-content')).toBeVisible();
@@ -563,13 +575,16 @@ async function signIn(run: RoleRun, role: Role) {
       return false;
     }
     // An account with several roles lands in its first role's space; the role's own home must still open.
-    const home = landed === account.home || await recorder.check(`${role}: ${account.home} opens for this account (landed on ${landed})`, async () => {
+    // The new admin look replaces /admin with /admin/today.
+    const home = landed === account.home || (role === 'admin' && landed === '/admin/today') || await recorder.check(`${role}: ${account.home} opens for this account (landed on ${landed})`, async () => {
       const outcome = await routeOutcome(page, account.home);
       expect(outcome.refusal, 'the role home is refused: another account is signed in').toBeNull();
-      expect(outcome.ended).toBe(account.home);
+      // Before pinOldAdminLook the admin still has the new look, whose /admin opens /admin/today.
+      expect(role === 'admin' ? [account.home, '/admin/today'] : [account.home]).toContain(outcome.ended);
       return outcome;
     });
     if (home) {
+      if (role === 'admin') await pinOldAdminLook(page);
       recorder.note(`${role}: signed in`, { account: account.identifier, landed,
         by: target.dryRun ? 'harness, typing the public local demo account while the review-only banner was up (rehearsal of the Owner path)' : 'Owner, typed by hand' });
       return true;

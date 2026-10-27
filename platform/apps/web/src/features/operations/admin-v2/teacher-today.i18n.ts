@@ -12,6 +12,7 @@ export const teacherTodayEn = {
   reports: 'My reports', openReports: 'Open reports',
   toWriteKpi: 'To write', waitingKpi: 'Waiting for admin', sentBackKpi: 'Sent back',
   myClasses: 'My classes', goTo: 'Go to', filters: 'Filters',
+  listLine: (write: number, back: number) => `${write} to write · ${back} sent back`, open: 'Open',
 };
 export const teacherTodayTh: typeof teacherTodayEn = {
   needYou: (n) => `มี ${n} เรื่องที่รอคุณ`,
@@ -26,4 +27,5 @@ export const teacherTodayTh: typeof teacherTodayEn = {
   reports: 'รายงานของฉัน', openReports: 'เปิดรายงาน',
   toWriteKpi: 'ต้องเขียน', waitingKpi: 'รอผู้ดูแลตรวจ', sentBackKpi: 'ถูกส่งกลับ',
   myClasses: 'ชั้นเรียนของฉัน', goTo: 'ไปที่', filters: 'ตัวกรอง',
+  listLine: (write, back) => `ต้องเขียน ${write} · ส่งกลับมาแก้ ${back}`, open: 'เปิด',
 };

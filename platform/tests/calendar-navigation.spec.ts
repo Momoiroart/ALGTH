@@ -4,6 +4,9 @@ import { expect, test } from '@playwright/test';
 import { seedPassword } from './support/local-db';
 import { routeKeyset } from './support/keyset-mock';
 import { opaqueCode } from '../apps/web/src/features/operations/dayLanesModel';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Response-only fixture: no DB rows are created, so the month never depends
 // on the seed's current Saturday schedule or local clock.

@@ -1,5 +1,6 @@
 import { test, expect, type Page, type TestInfo, type Locator } from '@playwright/test';
 import { openSignIn } from '../support/sign-in';
+import { pinAdminLook } from '../support/admin-look';
 import { capture } from './support';
 import { seedPassword } from '../support/local-db';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -10,7 +11,6 @@ type Locale = 'en' | 'th';
 const adminUser = 'demo.admin.a@example.test';
 const teacherUser = 'demo.teacher.a@example.test';
 const teacherAId = '00000000-0000-4000-8000-000000000002';
-const adminAId = '00000000-0000-4000-8000-000000000001';
 const orgId = '11111111-1111-4111-8111-111111111111';
 
 const lang = (l: Locale) => (l === 'en' ? 'English' : 'ไทย');
@@ -242,10 +242,8 @@ for (const locale of ['en', 'th'] as const) {
       writeReviewArtifacts(process.env.REVIEW_DIR, base);
     }
 
-    // Enable Admin V2 workspace in localStorage for adminA
-    await page.addInitScript(({ userId }) => {
-      localStorage.setItem(`algorithmics:admin-workspace:v2:${userId}`, 'on');
-    }, { userId: adminAId });
+    // Y3: the new look is the default; pin it so the deck does not depend on a stored choice.
+    await pinAdminLook(page, 'on');
 
     await setupMockBranchSessions(page, selectedDate);
 

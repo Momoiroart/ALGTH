@@ -8,6 +8,9 @@ import { denseCalendarEn } from '../apps/web/src/i18n/denseCalendar.en';
 import { denseCalendarTh } from '../apps/web/src/i18n/denseCalendar.th';
 import { opaqueCode } from '../apps/web/src/features/operations/dayLanesModel';
 import { demoOrg, fixtureId, readLocalSql, runLocalSql, seedPassword } from './support/local-db';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 const branches = ['Samyan', 'Pinklao', 'Ekkamai'] as const;
 // Only the 18 catalog rooms may be active (rooms_active_catalog, 14 Oct), so every variant borrows the same

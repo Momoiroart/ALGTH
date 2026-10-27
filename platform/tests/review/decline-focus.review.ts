@@ -6,6 +6,9 @@ import { workflowEn } from '../../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
 import { routeKeyset } from '../support/keyset-mock';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner review pack for GPT's decline-retry focus (gpt/decline-retry-focus, Relief's 2 Oct 22:29 P3 1): an admin declines
 // a class, the decline is saved but the refresh fails, and a warning offers Retry. Pressing Retry with the keyboard, now

@@ -4,6 +4,7 @@ import { LockKeyhole, LogOut, ShieldCheck } from 'lucide-react';
 import { TWO_STEP_PATH } from '../auth/totp';
 import { STAFF_PASSWORD_PATH, heldWhileSaving, canChangeOwnPassword, locationPath, staffPasswordStep, useAuth, useAuthCopy } from '../auth/AuthProvider';
 import { RoleSwitcher } from './RoleSwitcher';
+import { AdminLookSwitch } from './AdminLookSwitch';
 import '../auth/auth.css';
 
 export function AccountControls() {
@@ -25,5 +26,5 @@ export function AccountControls() {
   const twoStepLink = auth.roles.includes('admin') && auth.profile?.status === 'active' && !flagged;
   const twoStepState = location.pathname === TWO_STEP_PATH ? location.state : { from: locationPath(location), back: true };
   const saving = auth.passwordSaving === true;
-  return <div className="account-controls">{!flagged && <RoleSwitcher/>}{passwordLink && <NavLink className="account-password" to={STAFF_PASSWORD_PATH} state={linkState} title={t.changePassword} {...heldWhileSaving(saving)}><LockKeyhole size={18} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}{twoStepLink && <NavLink className="account-password account-two-step" to={TWO_STEP_PATH} state={twoStepState} title={t.twoStep.link} {...heldWhileSaving(saving)}><ShieldCheck size={18} aria-hidden="true"/><span>{t.twoStep.link}</span></NavLink>}<button className="account-signout" disabled={busy} aria-disabled={saving || undefined} onClick={async () => { if (saving) return; setBusy(true); setError(false); try { await auth.signOut(); } catch { setError(true); } finally { setBusy(false); } }}><LogOut size={18} aria-hidden="true" />{t.signOut}</button>{error && <p role="alert">{t.signOutRetry}</p>}</div>;
+  return <div className="account-controls">{!flagged && <RoleSwitcher/>}{passwordLink && <NavLink className="account-password" to={STAFF_PASSWORD_PATH} state={linkState} title={t.changePassword} {...heldWhileSaving(saving)}><LockKeyhole size={18} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}{twoStepLink && <NavLink className="account-password account-two-step" to={TWO_STEP_PATH} state={twoStepState} title={t.twoStep.link} {...heldWhileSaving(saving)}><ShieldCheck size={18} aria-hidden="true"/><span>{t.twoStep.link}</span></NavLink>}{!flagged && <AdminLookSwitch saving={saving}/>}<button className="account-signout" disabled={busy} aria-disabled={saving || undefined} onClick={async () => { if (saving) return; setBusy(true); setError(false); try { await auth.signOut(); } catch { setError(true); } finally { setBusy(false); } }}><LogOut size={18} aria-hidden="true" />{t.signOut}</button>{error && <p role="alert">{t.signOutRetry}</p>}</div>;
 }

@@ -7,6 +7,9 @@ import { classBrowserTh } from '../../apps/web/src/i18n/class-browser.th';
 import { largeClassFixture } from '../support/class-browser';
 import { seedPassword } from '../support/local-db';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Run only this pack: REVIEW_TOPIC=class-browser pnpm review class-browser.review.ts.
 // Six cases (TH/EN × desktop/tablet/phone) capture the actual candidate's list and detail.

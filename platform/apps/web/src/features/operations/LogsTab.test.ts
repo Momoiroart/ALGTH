@@ -8,6 +8,7 @@ import { LogForm } from './LogsTab';
 import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+import { reportsEn } from '../../i18n/reports.en';
 
 // Exercise the actual form's initial render with persisted server records, not a replica model.
 describe('saved teaching log form', () => {
@@ -80,5 +81,35 @@ describe('R10: per-pupil comments (MIGRATION_PLAN 7.6)', () => {
     const html = render();
     expect(html).toContain('<details class="ops-panel report-comments">');
     expect(html).toContain('name="comment-p1"');
+  });
+});
+
+describe('step 1: attendance starts unticked and warns about an unpaid meeting', () => {
+  const data = {
+    classes: [{ id: 'class', needs_admin_review: false }],
+    class_members: [{ class_id: 'class', student_id: 'p1', joined_at: '1999-01-01T00:00:00Z' }],
+    attendance: [{ log_id: 'log', student_id: 'p1', present: true }],
+    profiles: [{ id: 'p1', display_name: 'Demo One' }],
+  } as unknown as OpsData;
+  const render = (existing?: Record<string, unknown>) => renderToStaticMarkup(createElement(AuthProvider, { locale: 'en', children:
+    createElement(LogForm, { session: { id: 'session', class_id: 'class', ends_at: '1999-01-02T04:00:00Z' }, data, existing, title: 'Synthetic class', run: async () => true }) }));
+  it('ticks nobody for a new report and says a meeting with nobody present is not paid', () => {
+    const html = render();
+    expect(html).not.toMatch(/name="present"[^>]*checked/);
+    expect(html).toContain(reportsEn.nobodyPresent);
+    expect(html).toContain(reportsEn.presentCount.replace('{n}', '0').replace('{total}', '1'));
+    expect(html).toContain(`>${reportsEn.allPresent}</button>`);
+  });
+  it('drops the warning once a saved report has someone present', () => {
+    const html = render({ id: 'log', updated_at: 'saved', status: 'draft', guests: 0, lessons: [], note: '' });
+    expect(html).toMatch(/name="present"[^>]*checked/);
+    expect(html).not.toContain(reportsEn.nobodyPresent);
+  });
+  it('keeps the staff note and the parent feedback in two separately labelled boxes', () => {
+    const html = render({ id: 'log', updated_at: 'saved', status: 'draft', guests: 0, lessons: [], note: 'Synthetic staff note', parent_feedback: 'Synthetic class feedback' });
+    expect(html).toMatch(/<textarea name="note"[^>]*>Synthetic staff note<\/textarea>/);
+    expect(html).toMatch(/<textarea name="parent_feedback"[^>]*>Synthetic class feedback<\/textarea>/);
+    expect(html).toContain(opsEn.note);
+    expect(html).toContain(reportsEn.parentFeedback);
   });
 });

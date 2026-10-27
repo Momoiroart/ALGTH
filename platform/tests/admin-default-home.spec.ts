@@ -1,0 +1,72 @@
+import { test, expect, type Page } from '@playwright/test';
+import { openSignIn } from './support/sign-in';
+import { seedPassword } from './support/local-db';
+
+// Y3: the new admin look is the default, and the one Old look / New look switch sits in the top bar. No look is pinned
+// here: these tests press the switch. Synthetic seeded admin only.
+
+async function signInAdmin(page: Page, language: 'en' | 'th') {
+  await openSignIn(page);
+  await page.locator('.language-switch select').selectOption(language);
+  await page.locator('.auth-kind button').nth(1).click();
+  await page.locator('#login-identifier').fill('demo.admin.a@example.test');
+  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('form .auth-primary').click();
+}
+
+test('an admin with no stored choice lands on the new look, and the top-bar switch goes old and back', async ({ page }) => {
+  await signInAdmin(page, 'en');
+  await page.waitForURL(/\/admin\/today$/);
+  await expect(page.locator('.admin-v2.school-today')).toBeVisible();
+
+  await page.getByRole('button', { name: /^Old look: return/ }).click();
+  await expect(page.getByRole('status').filter({ hasText: 'Now showing the old admin workspace' })).toHaveCount(1);
+  await expect(page.locator('.admin-hub')).toBeVisible();
+
+  // The choice is kept for this admin in this browser.
+  await page.reload();
+  await expect(page.locator('.admin-hub')).toBeVisible();
+
+  await page.getByRole('button', { name: /^New look: go back/ }).click();
+  await page.waitForURL(/\/admin\/today$/);
+  await expect(page.locator('.admin-v2.school-today')).toBeVisible();
+});
+
+test('the switch has Thai names', async ({ page }) => {
+  await signInAdmin(page, 'th');
+  await page.waitForURL(/\/admin\/today$/);
+  await page.getByRole('button', { name: /^แบบเดิม:/ }).click();
+  await expect(page.locator('.admin-hub')).toBeVisible();
+  await expect(page.getByRole('button', { name: /^แบบใหม่:/ })).toBeVisible();
+});
+
+// Relief's 17:57 P2 #1: on phones every top-bar control stays inside the bar, on one row, in both looks and both languages.
+test('the phone top bar keeps every control inside one row', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 780 });
+  await signInAdmin(page, 'en');
+  await page.waitForURL(/\/admin\/today$/);
+  for (const look of ['new', 'old'] as const) {
+    if (look === 'old') {
+      await page.locator('.admin-look-switch').click();
+      await expect(page.locator('.admin-hub')).toBeVisible();
+    }
+    for (const language of ['en', 'th'] as const) {
+      await page.locator('.language-switch select').selectOption(language);
+      for (const width of [360, 375, 390]) {
+        await page.setViewportSize({ width, height: 780 });
+        const where = `${look} look, ${language}, ${width} px`;
+        const bar = (await page.locator('.app-topbar').boundingBox())!;
+        expect(bar.height, where).toBeLessThanOrEqual(67);
+        const controls = page.locator('.app-topbar :is(a, button, select)');
+        for (let i = 0; i < await controls.count(); i++) {
+          const box = await controls.nth(i).boundingBox();
+          if (!box || !await controls.nth(i).isVisible()) continue;
+          expect(box.y, where).toBeGreaterThanOrEqual(bar.y - 0.5);
+          expect(box.y + box.height, where).toBeLessThanOrEqual(bar.y + bar.height + 0.5);
+          expect(box.x, where).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width, where).toBeLessThanOrEqual(width);
+        }
+      }
+    }
+  }
+});

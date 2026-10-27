@@ -329,7 +329,7 @@ describe('Try again’s colours', () => {
     expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
     // And nothing wraps them: the body follows the top bar, and only the menu, closed again, comes between the body and
     // the main (Relief's 3 Oct 13:38 P3 #2: a wrapper added to the shell).
-    expect(shell).toContain('</header><div className="app-body">');
+    expect(shell).toContain('</header><AdminLookHint/><div className="app-body">');
     expect(shell.slice(opens[1] + '<div className="app-body">'.length, opens[2]).replace(/^\{showNavigation && <nav [\s\S]*<\/nav>\}$/, '')).toBe('');
     // all: unset or the like resets the ring too (Relief's 3 Oct 13:38 P3 #2).
     const ring = (body: string) => names(body).some(name => /^(?:outline(?:-style|-width|-offset|-color)?|all)$/.test(name));

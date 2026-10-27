@@ -16,7 +16,7 @@ vi.mock('../classFacts', async (importOriginal) => ({ ...(await importOriginal<t
 function render({ preview = true, role = 'admin', locale = 'en', hash = '', saving = false, forced = false }: {
   preview?: boolean; role?: 'admin' | 'teacher'; locale?: 'en' | 'th'; hash?: string; saving?: boolean; forced?: boolean;
 } = {}) {
-  const storage = { getItem: (key: string) => key === 'algorithmics.language' ? locale : key === preferenceKey('synthetic-admin') && preview ? 'on' : null };
+  const storage = { getItem: (key: string) => key === 'algorithmics.language' ? locale : key === preferenceKey('synthetic-admin') ? (preview ? 'on' : 'off') : null };
   vi.stubGlobal('localStorage', storage);
   vi.stubGlobal('window', { localStorage: storage });
   vi.spyOn(auth, 'useAuth').mockReturnValue({

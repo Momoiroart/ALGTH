@@ -2,6 +2,9 @@ import { openSignIn } from './support/sign-in';
 import { randomUUID } from 'node:crypto';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { readLocalSql, runLocalSql, runner, seedPassword } from './support/local-db';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // W4 C4 live slot (Claude 30 Sep 23:50): the teacher is made through the actual admin UI, never by resetting a
 // shared demo account. Card passwords stay in memory; neither automatic screenshots nor traces may retain them.

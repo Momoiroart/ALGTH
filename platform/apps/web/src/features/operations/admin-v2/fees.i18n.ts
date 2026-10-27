@@ -12,7 +12,7 @@ export const feesEn = {
   noAfterNo: 'No fee rows are kept after a no. Slips are still checked as usual.',
   recordChoice: 'Record guardian\'s choice', guardianLabel: 'Guardian', noGuardian: 'No verified guardian is linked to this pupil.',
   answerLegend: 'Their answer', yes: 'Yes', no: 'No', noticeLabel: 'Notice version', save: 'Save', cancel: 'Cancel', choiceSaved: 'Choice recorded.',
-  withdraw: 'Withdraw choice', withdrawConfirm: (name: string) => `Withdraw ${name}'s fee choice? This deletes their charges and money received.`,
+  withdraw: 'Withdraw choice', withdrawConfirm: (name: string) => `Withdraw ${name}'s fee choice? This deletes their charges and money received in all their classes.`,
   withdrawn: 'Choice withdrawn.',
   roundCharge: 'Round charge', meetingCharge: 'Meeting charge', noCharge: 'No round charge yet.',
   discountLabel: 'Discount', noDiscount: 'None', raise: 'Raise round charge', raised: 'Charge raised.',

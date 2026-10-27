@@ -8,6 +8,9 @@ import { adminPayEn } from '../apps/web/src/i18n/adminPay.en';
 import { adminPayTh } from '../apps/web/src/i18n/adminPay.th';
 import { assertPayrollGeometry, installPayrollReadMocks, loginPayroll, payrollDemo, payrollFixture,
   readPayrollDownload, setPayrollDates, type PayrollLocale } from './support/payroll-export';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Real synthetic demo sign-in, locally mocked read-only operation rows. These checks prove
 // date/CSV/UI behavior, not live RLS, real reconciliation, payment acceptance or capacity.

@@ -4,6 +4,7 @@ import { opsEn } from '../../apps/web/src/i18n/ops.en';
 import { loginPayroll } from '../support/payroll-export';
 import { APP_ORIGIN, assertLocalDemo, emptyMeasurementDiagnostics, installMeasurement, measurementIdentity, measurementTools,
   type FixtureClasses, type MeasureProject, type MeasureRole, type MeasurementDiagnostics, type Report, type Sample } from '../support/ops-measurement';
+import { pinAdminLook } from '../support/admin-look';
 
 // Actual local reads are never mocked. Fixture rows exercise the real loadOpsData/UI client only, not RLS/capacity.
 // Cold = fresh document/query cache after sign-in; static assets and local backend caches can already be warm.
@@ -150,6 +151,7 @@ test('sequential read-only local operations measurements', async ({ browser }) =
   for (const view of viewports) for (const item of cases) {
     const context = await browser.newContext({ baseURL: APP_ORIGIN, viewport: view.viewport, isMobile: view.isMobile,
       hasTouch: view.hasTouch, serviceWorkers: 'block', acceptDownloads: false });
+    await pinAdminLook(context, 'off'); // the old admin look on purpose (Y3 made the new look the default)
     let step: FailureStep = 'login';
     let checkpoint: UiCheckpoint = 'none', language: Language = 'unavailable';
     let workspaceCount = 0, measurePage: Page | null = null;

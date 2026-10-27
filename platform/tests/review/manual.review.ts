@@ -7,6 +7,9 @@ import { freshFirstLoginStudent } from '../support/first-login-student';
 import { freshLearner, pinPosn, posnLesson } from '../support/learner';
 import { demoOrg, fixtureId, readLocalSql, removeFixtureSql, runLocalSql, runner, seedPassword, studentAccountSql } from '../support/local-db';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Current-build pack (Relief, for the Owner's request of 30 Sep 21:54): every function of the build after W4, on a PC
 // (1440×900) and a phone (390×844), in Thai and English. The review site lists it as <date>_<time>_current-build, and

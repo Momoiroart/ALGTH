@@ -4,6 +4,9 @@ import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { routeKeyset } from './support/keyset-mock';
 import { customReportButton } from './support/report-buttons';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 const historicalClass = 'ed140000-0000-4000-8000-000000000001';
 const currentClass = 'ed140000-0000-4000-8000-000000000002';

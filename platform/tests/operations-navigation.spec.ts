@@ -2,6 +2,9 @@ import { openSignIn } from './support/sign-in';
 import { expect, test, type Page } from '@playwright/test';
 import { join } from 'node:path';
 import { routeKeyset } from './support/keyset-mock';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Teachers have the school look: their pages sit in the side menu; admins keep the tab strip until they turn the new view on.
 const menu = (role: 'teacher' | 'admin') => role === 'teacher' ? '.app-navigation' : '.ops-tabs';

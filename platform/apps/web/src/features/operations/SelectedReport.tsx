@@ -29,7 +29,7 @@ export function SelectedReport({ reportId, data, review }: { reportId: string; d
       {s && s.status !== 'scheduled' && <p>{t.history}</p>}
       {status === 'draft' && <p>{t.draft}</p>}{status === 'rejected' && <p>{t.returned}</p>}
       <p className="ops-muted">{t.private}</p>
-      {!reviewable && <><p>{t.author}: {name(log.author_id)}</p><p>{(log.lessons ?? []).join(', ')}</p>{log.note && <p>{log.note}</p>}{log.review_reason && <p>{log.review_reason}</p>}</>}
+      {!reviewable && <><p>{t.author}: {name(log.author_id)}</p><p>{(log.lessons ?? []).join(', ')}</p>{log.note && <p>{t.note}: {log.note}</p>}{log.parent_feedback && <p>{t.parentFeedback}: {log.parent_feedback}</p>}{log.review_reason && <p>{log.review_reason}</p>}</>}
       {rows.length ? <table><thead><tr><th scope="col">{t.pupil}</th><th scope="col">{t.title}</th></tr></thead><tbody>
         {rows.map(a => <tr key={a.student_id}><th scope="row">{name(a.student_id)}</th><td>{status === 'draft' || status === 'imported' ? t.unknown : a.present === true ? t.present : a.present === false ? t.absent : t.unknown}{!reviewable && a.comment && <p>{a.comment}</p>}</td></tr>)}
       </tbody></table> : <p>{t.unknown}</p>}

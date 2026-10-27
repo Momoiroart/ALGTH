@@ -5,6 +5,9 @@ import { freshFirstLoginStudent, seedPassword } from './support/first-login-stud
 import { freshFirstLoginTeacher } from './support/first-login-staff';
 import { freshLearner } from './support/learner';
 import { readLocalSql, runLocalSql } from './support/local-db';
+import { pinAdminLook } from './support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Teacher/admin home headings: accept GPT's redesigned workflow titles too (gpt/teacher-admin-workflow).
 // Fixture accounts are removed after every test, pass or fail, so the seeded demo school

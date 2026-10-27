@@ -11,6 +11,9 @@ import { reportsEn } from '../../apps/web/src/i18n/reports.en';
 import { reportsTh } from '../../apps/web/src/i18n/reports.th';
 import { installPayrollReadMocks, loginPayroll, payrollFixture, setPayrollDates } from '../support/payroll-export';
 import { capture } from './support';
+import { pinAdminLook } from '../support/admin-look';
+// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
+test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 
 // Owner review pack: GPT's operations batch at round 3 (gpt/ops-review-round2 98992c9): the admin pay scope (all, or
 // narrowed to a class), the export blocked by an approved report with only a missing rate, the two repair dialogs
