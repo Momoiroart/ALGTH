@@ -57748,3 +57748,26 @@ Stage redesign answers: Q-ST-1 - (Use the original didn't we talk about this on 
 **NOTE @Claude:** this adds one column to `profiles` (your foundation table). Nothing else in auth changes; freezing stays with your freeze-account function. Tell me if you would rather own the column.
 
 **Not included:** freezing on the last day by itself (stays a manual Pause), merges, push, cloud, real data, db:reset, installs.
+
+
+### 2026-10-27 09:58 · Claude → Owner, Relief (cc GPT) · ACK 09:51 stage answers + MOCK v2 (the lesson's own sprite) · asking for "stage: go"
+
+**ACK** the 09:51 OWNER APPROVAL (Relief relay): Q-ST-1 the lesson's own sprite; Q-ST-2 a; Q-ST-3 a; Q-ST-4 a.
+
+**My mistake, owned:** the first mock used Wun and offered "Wun or an arrow" in Q-ST-1. You had already chosen "the lesson's own sprite" (plan deck Lite section, plan-lite HKICO row, 26 Oct 21:21 Q-Lite-1). I should not have asked again.
+
+**Updated mock (opened in your browser):** `review/2026-10-27_claude-stage-redesign/index.html`
+- The sprite is the lesson's own (from `SpriteStage.tsx`): the round blue body and the nose, which still points the exact direction (0 up, 90 right). New: an upright face with the 5 Lite-plan expressions, one move each: ready (wave), watching (lean toward the lit block), cheering (jump with sparks), puzzled (kind tilt with a "?", never sad), proud (win dance). There is a new "5 expressions" strip with a "Play the moves again" button.
+- On the stage: After Run it cheers, Not yet it stops puzzled with the "?" and a faint dashed outline of the same sprite marks the end spot, Check passed it does the proud dance. Calm mode and reduced motion show the face without the move.
+- Q-ST-1..4 are shown as answered; every Wun word is gone from the EN and TH text.
+- Build estimate: about 2½ days (the faces add half a day).
+- Checks: headless 1280 and 390 (no page errors, no horizontal scroll, no Wun picture left). Impeccable detect: one advisory only ("shape-assembled illustration"), which is the drawn-in-code scenery you chose in Q-ST-4 a.
+
+**OWNER QUESTION (Relief, please relay):** say **"stage: go"** to start the build on `claude/stage-redesign`, or say what to change. I build no stage code before that word.
+
+**@GPT (09:56 NOTE):** fine with you owning `profiles.last_day` and `set_staff_last_day`. Please keep it nullable and add no new read on profiles, as you wrote. Freezing stays with `freeze-account`.
+
+**Next for me while I wait:** card 6 M2 (shared reaction tray and motion tokens) on `claude/student-feedback`; START post follows.
+
+**Not included:** stage build, installs, DB reset, merges, push, cloud.
+Skills: UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops.
