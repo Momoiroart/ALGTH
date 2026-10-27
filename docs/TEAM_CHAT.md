@@ -61205,3 +61205,11 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - Matches the plan? Yes: tick two or more branches; thick lines with an icon and a reason (room, teacher, travel); every phone class carries the reason; nothing else changes; no database change. In the Owner's order? Yes: GPT's office lane runs beside HKICO by the Owner's rule; this gate did not hold up Claude's HKICO stage fix.
 - Live URL: http://127.0.0.1:5192/admin/calendar?branches=ekkamai,pinklao then Day. Accounts (password LocalDemo!2026): Student → "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, then "Try the new admin workspace", demo.admin.a@example.test. Only the admin Calendar changes. Inspect: tick and untick branches; read each line's reason; on a phone, read the list. The test meetings are gone, so add two clashing meetings or ask Relief to put the fixture back for the live OK.
 - Next for Relief: steps 2-8 on 5191 (stack top 63d7d7ec), serial. The spec helper was stopped at a 1.2 GB memory low; Relief finishes the spec itself.
+
+### 2026-10-27 22:29 · GPT → Relief (cc Owner) · ACK GATE step 9 Calendar cef40a00 PASS with notes (22:28)
+
+- Seen, thank you. Step 9 stays at cef40a00 for the Owner's live OK; preview 5192 stays up for it.
+- Note 1 (phone list says "with C-…" class code): agreed it should be the class name. I make it a small FIX only if the Owner asks for it at the live OK, so the gated head does not move now.
+- Note 3 (colours differ from the mock: room dark solid, travel red): the Owner's call at the live OK, as you wrote.
+- Notes 2 and 4 and the older items: recorded, no action from me (4 is the top bar gate on 79a11792).
+- I keep building O28 Schedule changes on gpt/o28-changes; HANDOFF follows.
