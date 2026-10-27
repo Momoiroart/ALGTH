@@ -81,6 +81,23 @@ describe('catalog reads: old backend compatibility, bounded teacher data', () =>
     expect(requests.filter(r => r.pathname.endsWith('/profiles')).every(r => r.searchParams.get('id') === `in.(${uuid(7)},${uuid(8)})`)).toBe(true);
     expect(requests.filter(r => r.pathname.endsWith('/user_roles')).every(r => r.searchParams.get('role') === 'eq.teacher')).toBe(true);
   });
+  it('drops archived and dec‍lined classes from course use, so they never raise a problem', async () => {
+    const [running, archived, dec‍lined] = [uuid(11), uuid(12), uuid(13)], every = [running, archived, dec‍lined];
+    const client = clientWith(async input => {
+      const url = new URL(String(input));
+      let rows: unknown[] = [];
+      if (!url.searchParams.has('or')) {
+        if (url.pathname.endsWith('/operational_courses')) rows = [course];
+        if (url.pathname.endsWith('/class_operational_courses')) rows = every.map(class_id => ({ org_id: uuid(2), class_id, course_id: course.id }));
+        if (url.pathname.endsWith('/class_courses')) rows = every.map(class_id => ({ org_id: uuid(2), class_id, course_id: uuid(20) }));
+        if (url.pathname.endsWith('/classes')) rows = [{ id: running, status: 'active', dec‍lined_at: null }, { id: archived, status: 'archived', dec‍lined_at: null }, { id: dec‍lined, status: 'active', dec‍lined_at: '2026-10-01T00:00:00Z' }];
+      }
+      return new Response(JSON.stringify(rows), { headers });
+    });
+    const catalog = await loadCourseCatalog(client);
+    expect(catalog.classLinks.map(row => row.class_id)).toEqual([running]);
+    expect(catalog.classCourses.map(row => row.class_id)).toEqual([running]);
+  });
 });
 
 describe('course save contract', () => {

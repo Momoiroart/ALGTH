@@ -8,7 +8,7 @@ const attention = (courses: OperationalCourse[], links: unknown[], day = '2026-1
   courseAttention(courses, links as never, [rate], day, courseUsage(courses, classLinks as never, classCourses as never, lessons as never, []), classLinks as never, classCourses as never, id => `Lessons ${id}`);
 
 describe('courseAttention', () => {
-  it('flags restricted courses without teachers and mapped pay without a confirmed rate', () => {
+  it('flags restricted courses without teachers, never pay on a course no class uses', () => {
     const courses = [
       course('open'),
       course('locked', { restrict_teachers: true }),
@@ -19,19 +19,21 @@ describe('courseAttention', () => {
       course('old', { status: 'archived', restrict_teachers: true }),
     ];
     const found = attention(courses, [{ course_id: 'linked', teacher_id: 't' }]);
-    expect(found.map(item => [item.key, item.problems])).toEqual([['locked', ['teachers']], ['unpaid', ['pay']]]);
+    expect(found.map(item => [item.key, item.problems])).toEqual([['locked', ['teachers']]]);
   });
   it('treats a rate that starts later as missing', () => {
-    expect(attention([course('paid', { default_pay_kind: 'IL', default_course_levels: [] })], [], '2025-12-31')).toHaveLength(1);
+    const paid = course('paid', { default_pay_kind: 'IL', default_course_levels: [] });
+    expect(attention([paid], [], '2025-12-31', [{ class_id: 'c1', course_id: 'paid' }], [{ class_id: 'c1', course_id: 'luau' }], [{ id: 'l1', course_id: 'luau' }])
+      .map(item => item.problems)).toEqual([['pay']]);
   });
-  it('flags classes outside the catalog, unpriced courses in use and courses whose classes reach no lessons', () => {
+  it('flags classes outside the catalog, missing pay type or rate on courses in use and courses whose classes reach no lessons', () => {
     const courses = [course('used', { default_pay_kind: null, default_course_levels: [] }), course('empty', { default_pay_kind: 'IL', default_course_levels: [] }),
-      course('ready', { default_pay_kind: 'IL', default_course_levels: [] })];
-    const classLinks = [{ class_id: 'c1', course_id: 'used' }, { class_id: 'c2', course_id: 'empty' }, { class_id: 'c3', course_id: 'ready' }];
-    const classCourses = [{ class_id: 'c1', course_id: 'luau' }, { class_id: 'c3', course_id: 'luau' }, { class_id: 'c4', course_id: 'luau' }, { class_id: 'c5', course_id: 'luau' }];
+      course('ready', { default_pay_kind: 'IL', default_course_levels: [] }), course('cud', { default_pay_kind: 'CUD', default_course_levels: [] })];
+    const classLinks = [{ class_id: 'c1', course_id: 'used' }, { class_id: 'c2', course_id: 'empty' }, { class_id: 'c3', course_id: 'ready' }, { class_id: 'c6', course_id: 'cud' }];
+    const classCourses = [{ class_id: 'c1', course_id: 'luau' }, { class_id: 'c3', course_id: 'luau' }, { class_id: 'c4', course_id: 'luau' }, { class_id: 'c5', course_id: 'luau' }, { class_id: 'c6', course_id: 'luau' }];
     const found = attention(courses, [], '2026-10-25', classLinks, classCourses, [{ id: 'l1', course_id: 'luau' }]);
     expect(found.map(item => [item.key, item.name, item.problems, item.classIds])).toEqual([
-      ['catalog:luau', 'Lessons luau', ['catalog'], ['c4', 'c5']], ['used', 'used', ['pay'], ['c1']], ['empty', 'empty', ['lessons'], ['c2']]]);
+      ['catalog:luau', 'Lessons luau', ['catalog'], ['c4', 'c5']], ['used', 'used', ['payType'], ['c1']], ['empty', 'empty', ['lessons'], ['c2']], ['cud', 'cud', ['pay'], ['c6']]]);
   });
 });
 

@@ -2,7 +2,7 @@ import { confirmedCourseRate, coursePayDraft, hasCoursePay } from '../coursePayD
 import type { OperationalCourse } from '../operationalCourses';
 import type { Row } from '../useOps';
 
-export type CourseProblem = 'catalog' | 'teachers' | 'pay' | 'lessons';
+export type CourseProblem = 'catalog' | 'teachers' | 'payType' | 'pay' | 'lessons';
 export interface CourseUsage { classIds: string[]; lessons: number; payDiffers: number }
 export interface CourseIssue { key: string; name: string; problems: CourseProblem[]; course?: OperationalCourse; classIds: string[] }
 
@@ -22,7 +22,8 @@ export function courseUsage(courses: OperationalCourse[], classLinks: Row[], cla
 }
 
 /** Problems first: lesson courses taught in classes with no catalog course, then active catalog courses that cannot be
- * booked, paid or learned. A course no class uses may stay unpriced; each booking then chooses its pay. Archived courses never need attention. */
+ * booked, paid or learned. A course no class uses may stay unpriced; each booking then chooses its pay. Archived courses never need attention.
+ * Callers pass only running classes' links (see loadCourseCatalog), so archived or dec‍lined classes never raise a problem. */
 export function courseAttention(courses: OperationalCourse[], links: Row[], rates: Row[], day: string,
   usage: Map<string, CourseUsage>, classLinks: Row[], classCourses: Row[], lessonCourseName: (id: string) => string): CourseIssue[] {
   const cataloged = new Set(classLinks.map(link => link.class_id)), missing = new Map<string, string[]>();
@@ -31,7 +32,10 @@ export function courseAttention(courses: OperationalCourse[], links: Row[], rate
   return [...uncataloged, ...courses.filter(course => course.status === 'active').flatMap(course => {
     const problems: CourseProblem[] = [], use = usage.get(course.id) ?? { classIds: [], lessons: 0, payDiffers: 0 };
     if (course.restrict_teachers && !links.some(link => link.course_id === course.id)) problems.push('teachers');
-    if (hasCoursePay(course) && (course.default_pay_kind ? !confirmedCourseRate(coursePayDraft(course), rates, day) : use.classIds.length > 0)) problems.push('pay');
+    if (hasCoursePay(course) && use.classIds.length) {
+      if (!course.default_pay_kind) problems.push('payType');
+      else if (!confirmedCourseRate(coursePayDraft(course), rates, day)) problems.push('pay');
+    }
     if (use.classIds.length && !use.lessons) problems.push('lessons');
     return problems.length ? [{ key: course.id, name: course.name, problems, course, classIds: use.classIds }] : [];
   })];

@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -12,7 +12,6 @@ import { CoursePayEditor, CourseRateSummary, CoursePayLabel, useCoursePayCopy } 
 import { confirmedCourseRate, coursePayDraft, hasCoursePay } from './coursePayDefaults';
 import { bangkokDay } from './calendarModel';
 import { bahtFormatter } from './domain';
-import { useOpsCopy } from './useOps';
 import { Link } from 'react-router';
 import { AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 import { coursePageEn, coursePageTh } from './admin-v2/catalog-pages.i18n';
@@ -31,7 +30,7 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
   const labels = await loadOperationalLabels(client);
   const none = [] as Row[];
   if (labels.operational_courses === null) return { courses: null, links: none, teachers: none, rates: none, classLinks: none, classCourses: none, lessons: none, lessonCourses: none, sessions: none };
-  const [links, roles, rates, classCourses, lessons, lessonCourses, sessions] = await Promise.all([
+  const [links, roles, rates, allClassCourses, lessons, lessonCourses, allSessions, classes] = await Promise.all([
     readAllRows<Row>(() => client.from('operational_course_teachers').select('*'), uuidKeys('org_id', 'course_id', 'teacher_id')),
     readAllRows<Row>(() => client.from('user_roles').select('user_id,org_id,role').eq('role', 'teacher'), uuidKeys('org_id', 'user_id')),
     readAllRows<Row>(() => client.from('pay_rates').select('*'), uuidKeys('id')),
@@ -40,7 +39,12 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
     readAllRows<Row>(() => client.from('lessons').select('id,course_id'), uuidKeys('id')),
     readAllRows<Row>(() => client.from('courses').select('id,title,slug'), uuidKeys('id')),
     readAllRows<Row>(() => client.from('sessions').select('id,class_id,pay_kind,course_levels').eq('status', 'scheduled').gte('starts_at', new Date().toISOString()), uuidKeys('id')),
+    readAllRows<Row>(() => client.from('classes').select('id,status,dec‍lined_at'), uuidKeys('id')),
   ]);
+  // Archived and dec‍lined classes never count as using a course or raise a problem.
+  const running = new Set(classes.filter(row => row.status !== 'archived' && !row.dec‍lined_at).map(row => row.id));
+  const live = (rows: Row[] = []) => rows.filter(row => running.has(row.class_id));
+  const classCourses = live(allClassCourses), sessions = live(allSessions);
   // Only teachers and retained selections, never pupil or parent profiles.
   const ids = [...new Set([...roles.map(r => r.user_id), ...links.map(link => link.teacher_id)])];
   const profiles: Row[] = [];
@@ -51,12 +55,12 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
   // does not silently remove them. They still cannot make new bookings inactive.
   const teachers: Row[] = profiles.filter(p => roles.some(r => r.user_id === p.id) || links.some(link => link.teacher_id === p.id))
     .map(p => ({ ...p, available: p.status === 'active' && roles.some(r => r.user_id === p.id) }));
-  return { courses: labels.operational_courses ?? [], links, teachers, rates, classLinks: labels.class_operational_courses, classCourses, lessons, lessonCourses, sessions };
+  return { courses: labels.operational_courses ?? [], links, teachers, rates, classLinks: live(labels.class_operational_courses), classCourses, lessons, lessonCourses, sessions };
 }
 
 /** `preview` = the admin's new workspace: attention band, status segments and a course table. */
 export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean }) {
-  const auth = useAuth(), copy = useCourseCopy(), payCopy = useCoursePayCopy(), ops = useOpsCopy(), client = useQueryClient();
+  const auth = useAuth(), copy = useCourseCopy(), payCopy = useCoursePayCopy(), client = useQueryClient();
   const cp = auth.locale === 'en' ? coursePageEn : coursePageTh;
   const key = ['operational-course-catalog', auth.session?.user.id, auth.profile?.org_id];
   const query = useQuery({ queryKey: key, enabled: !!auth.profile && auth.roles.includes('admin'),
@@ -67,7 +71,9 @@ export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean 
   const [search, setSearch] = useState(''), [status, setStatus] = useState('active'), [page, setPage] = useState(1);
   const [focusId, setFocusId] = useState('');
   const [recoverAfterRefresh, setRecoverAfterRefresh] = useState(false);
-  const closing = useRef(false), conflictPending = useRef(false);
+  const [linking, setLinking] = useState(false), [linkError, setLinkError] = useState('');
+  // Classes a new catalog course was added for; linked once the save confirms.
+  const closing = useRef(false), conflictPending = useRef(false), linkTo = useRef<string[]>([]);
   const list = useRef<HTMLElement>(null), add = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null), pageStatus = useRef<HTMLSpanElement>(null);
   const id = useId();
   const restoreFocus = (onlyIfLost = false) => requestAnimationFrame(() => {
@@ -81,7 +87,16 @@ export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean 
       void client.invalidateQueries({ queryKey: key }).then(() => setRecoverAfterRefresh(true));
     }
   };
-  const close = () => { closing.current = true; setDraft(null); refreshAfterConflict(); };
+  const close = () => { closing.current = true; linkTo.current = []; setDraft(null); refreshAfterConflict(); };
+  const linkClasses = async (courseId: string, classIds: string[]) => {
+    setLinking(true); setLinkError('');
+    const supabase = await getSupabaseClient();
+    const results = await Promise.all(classIds.map(p_class => supabase.rpc('set_class_operational_course', { p_class, p_course: courseId, p_expected_course: null }).then(r => r, () => null)));
+    const failed = results.filter(r => !r || r.error).length;
+    setLinking(false); setLinkError(failed ? cp.linkFailed(failed) : '');
+    void client.invalidateQueries({ queryKey: key });
+    void client.invalidateQueries({ queryKey: ['operations'] });
+  };
   const closePay = () => { closing.current = true; setPayDraft(null); refreshAfterConflict(); };
   useEffect(() => { if (!draft && !payDraft && closing.current) { closing.current = false; restoreFocus(); } }, [draft, payDraft]);
   useEffect(() => {
@@ -110,25 +125,29 @@ export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean 
   const usage = courseUsage(courses, classLinks, classCourses, data?.lessons ?? [], data?.sessions ?? []);
   const lessonCourseName = (courseId: string) => {
     const match = data?.lessonCourses?.find(c => c.id === courseId);
-    return String(match?.title?.[auth.locale] ?? match?.title?.en ?? match?.slug ?? '');
+    return String(match?.title?.[auth.locale] || match?.title?.en || match?.slug || cp.unnamed);
   };
   const attention = preview && data ? courseAttention(courses, data.links, data.rates ?? [], day, usage, classLinks, classCourses, lessonCourseName) : [];
   const problemsOf = new Map(attention.map(item => [item.key, item.problems]));
-  const warn = (text: string) => <span className="admin-course-warn"><AlertTriangle size={16} aria-hidden="true" />{text}</span>;
-  const addNamed = (name: string) => { setFocusId(''); setSaved(false); setPaySaved(null); setDraft({ ...courseDraft(undefined, [], crypto.randomUUID()), name }); };
+  const warn = (text: ReactNode) => <span className="admin-course-warn"><AlertTriangle size={16} aria-hidden="true" />{text}</span>;
+  const addNamed = (name: string, classIds: string[]) => { setFocusId(''); setSaved(false); setPaySaved(null); setDraft({ ...courseDraft(undefined, [], crypto.randomUUID()), name }); linkTo.current = classIds; };
   const issue = ({ key, name, course, problems, classIds }: (typeof attention)[number]) => {
-    const fix = cp.fix[problems[0]], label = cp.fixNamed(fix, name);
+    // A catalog course with this lesson course's name already exists: link the classes instead of adding a duplicate.
+    const same = course ? undefined : courses.find(c => c.status === 'active' && c.name.trim().toLocaleLowerCase(auth.locale) === name.trim().toLocaleLowerCase(auth.locale));
+    const fix = same ? cp.linkClasses(classIds.length) : cp.fix[problems[0]], label = cp.fixNamed(fix, name);
     return <li key={key} className="school-today-issue" data-kind={problems[0]}>
-      <strong>{name}</strong><span>{problems.map(p => cp.problems[p]).join(' · ')}{problems[0] === 'catalog' || problems[0] === 'pay' ? ` · ${cp.usedBy(classIds.length)}` : ''}</span>
-      {problems[0] === 'lessons' ? <Link to={`/admin/classes?class=${encodeURIComponent(classIds[0])}#lesson-access`} aria-label={label}>{fix}</Link>
-        : <button type="button" aria-label={label} disabled={query.isError} onClick={() => !course ? addNamed(name) : problems[0] === 'pay' ? editPay(course) : editCourse(course)}>{fix}</button>}
+      <strong>{name}</strong><span>{problems.map(p => cp.problems[p]).join(' · ')}{['catalog', 'payType', 'pay'].includes(problems[0]) ? ` · ${cp.usedBy(classIds.length)}` : ''}</span>
+      {problems[0] === 'lessons' && !query.isError ? <Link to={`/admin/classes?class=${encodeURIComponent(classIds[0])}#lesson-access`} aria-label={label}>{fix}</Link>
+        : <button type="button" aria-label={label} disabled={query.isError || (!!same && linking)} onClick={() => same ? void linkClasses(same.id, classIds)
+          : !course ? addNamed(name, classIds) : problems[0] === 'pay' || problems[0] === 'payType' ? editPay(course) : editCourse(course)}>{fix}</button>}
     </li>;
   };
   const payCell = (course: OperationalCourse) => {
     if (!hasCoursePay(course)) return <span className="ops-muted">{cp.noPay}</span>;
-    const pay = coursePayDraft(course), kind = pay.kind, rate = kind ? confirmedCourseRate(pay, data?.rates ?? [], day) : null, differs = usage.get(course.id)?.payDiffers ?? 0;
-    return <>{kind && rate ? <span className="admin-course-chip">{cp.payLine(ops.payKinds[kind], bahtFormatter(auth.locale).format(Number(rate.amount)), Number(rate.per_minutes))}</span>
-      : problemsOf.get(course.id)?.includes('pay') ? warn(kind ? `${ops.payKinds[kind]} · ${cp.noRate}` : cp.noRate) : <span className="ops-muted">{cp.noRate}</span>}
+    const pay = coursePayDraft(course), rate = pay.kind ? confirmedCourseRate(pay, data?.rates ?? [], day) : null, differs = usage.get(course.id)?.payDiffers ?? 0, problems = problemsOf.get(course.id);
+    return <>{rate ? <span className="admin-course-chip"><CoursePayLabel draft={pay} />{cp.payRate(bahtFormatter(auth.locale).format(Number(rate.amount)), Number(rate.per_minutes))}</span>
+      : problems?.includes('payType') ? warn(cp.problems.payType)
+      : problems?.includes('pay') ? warn(<><CoursePayLabel draft={pay} /> · {cp.noRate}</>) : <span className="ops-muted">{cp.noRate}</span>}
       {differs > 0 && <small className="admin-course-differs">{cp.payDiffers(differs)}</small>}</>;
   };
   const statusCount = (value: string) => courses.filter(c => !value || c.status === value).length;
@@ -138,6 +157,7 @@ export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean 
         setFocusId(''); setSaved(false); setPaySaved(null); setDraft(courseDraft(undefined, [], crypto.randomUUID()));
       }}>{preview && <Plus size={18} aria-hidden="true" />}{copy.add}</button></header>
     {(saved || paySaved) && <p role="status" className="ops-message">{paySaved ? <>{payCopy.saved} <strong>{paySaved.name}: <CoursePayLabel draft={coursePayDraft(paySaved)} /></strong></> : copy.saved}</p>}
+    {linkError && <p role="alert" className="course-form-error">{linkError}</p>}
     {query.isError && <div role="alert" className="ops-refresh-error"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={() => void query.refetch().then(r => { if (!r.isError) requestAnimationFrame(() => add.current?.focus()); })}>{copy.retry}</button></div>}
     {query.data?.courses === null ? <p role="status">{copy.unavailable}</p> : query.data && <>
       {preview && <div className="school-today">{attention.length ? <section className="school-today-band" data-state="issues" aria-labelledby={`${id}-band`}>
@@ -193,6 +213,8 @@ export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean 
         ...old, courses: [...(old.courses ?? []).filter(c => c.id !== course.id), course],
         links: [...old.links.filter(link => link.course_id !== course.id), ...(value.restricted ? value.teachers : []).map(teacher_id => ({ course_id: course.id, teacher_id, org_id: course.org_id }))],
       } : old);
+      const toLink = linkTo.current;
+      if (toLink.length) await linkClasses(course.id, toLink);
       setSaved(true); close();
       void client.invalidateQueries({ queryKey: key });
       void client.invalidateQueries({ queryKey: ['operations'] });
