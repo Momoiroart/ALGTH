@@ -118,6 +118,7 @@ export const dom = (() => {
       if (takesFocus && this.isConnected) this.page.activeElement = this;
     }
     blur() { if (this.page.activeElement === this) this.page.activeElement = this.page.body; }
+    scrollIntoView() {}
   }
 
   class FakeDocument extends FakeNode {
@@ -132,6 +133,10 @@ export const dom = (() => {
       this.head = this.documentElement.appendChild(new FakeElement('HEAD', this)) as FakeElement;
       this.body = this.documentElement.appendChild(new FakeElement('BODY', this)) as FakeElement;
       this.activeElement = this.body;
+    }
+    getElementById(id: string) {
+      const walk = (node: FakeNode): FakeElement[] => node.childNodes.flatMap(child => child instanceof FakeElement ? [child, ...walk(child)] : []);
+      return walk(this.body).find(e => e.getAttribute('id') === id) ?? null;
     }
     createElement(tag: string) { return new FakeElement(tag.toUpperCase(), this); }
     createElementNS(namespace: string, tag: string) { const element = new FakeElement(tag, this); element.namespaceURI = namespace; return element; }

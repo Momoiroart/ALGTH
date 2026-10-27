@@ -7,6 +7,7 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { opsEn } from '../../i18n/ops.en';
 import { reportsEn } from '../../i18n/reports.en';
 import { teacherTodayEn } from './admin-v2/teacher-today.i18n';
+import { payPageEn } from './admin-v2/pay-imports.i18n';
 import type { OpsData } from './useOps';
 
 const mock = vi.hoisted(() => ({ rpc: vi.fn() }));
@@ -75,15 +76,29 @@ describe('teacher Class log in the school look', () => {
 });
 
 describe('teacher income in the school look', () => {
-  it('keeps the pay summary first, puts the amount on each card and filters by counted segments', async () => {
-    await mount(PayTab, '/teach/income');
+  it('picks the period with buttons and shows it in meetings: counts with a Write it link, my meetings, my rates (step 5)', async () => {
+    await mount(PayTab, '/teach/income?from=2000-01-01&to=2000-01-15');
     const order = (e: unknown) => all().indexOf(e as never);
-    expect(order(byClass('pay-visual'))).toBeLessThan(order(byClass('admin-segments')));
-    const header = elementsIn(find(e => e.getAttribute('id') === 'pay-report-done')!).find(e => e.tagName === 'HEADER')!;
-    expect(elementsIn(header).find(e => e.getAttribute('class') === 'admin-pay-amount')!.textContent).toContain('300.00');
-    const articles = () => all().filter(e => e.tagName === 'ARTICLE' && e.getAttribute('class') === 'report-item');
-    expect(articles()).toHaveLength(4);
-    await act(async () => { reactProps(segment(opsEn.logStatus.approved)).onClick(); await settle(); });
-    expect(articles()).toHaveLength(1);
+    expect(mock.rpc).toHaveBeenLastCalledWith('my_pay_summary', { p_date: '2000-01-01' });
+    const periods = byClass('pay-periods')!;
+    expect(elementsIn(periods).filter(e => e.getAttribute('aria-pressed') === 'true').map(e => e.textContent)).toEqual(['1–15 Jan']);
+    expect(order(periods)).toBeLessThan(order(byClass('pay-visual')));
+    expect(order(byClass('pay-visual'))).toBeLessThan(order(byClass('pay-meetings')));
+    const counts = elementsIn(byClass('pay-counts')!).filter(e => e.tagName === 'LI');
+    expect(counts.map(e => e.getAttribute('data-state'))).toEqual(['confirmed', 'waiting', 'unwritten']);
+    for (const row of counts) expect(row.textContent).toContain(payPageEn.meetings(1));
+    expect(counts[0].textContent).toContain('300.00');
+    expect(elementsIn(counts[2]).find(e => e.tagName === 'A')!.getAttribute('href')).toBe('/teach/logs');
+    // The cancelled meeting's sent-back report is not a meeting to pay; the sent-back one still needs a report.
+    const meetings = () => elementsIn(byClass('pay-meetings')!).filter(e => e.tagName === 'LI');
+    expect(meetings().map(e => e.getAttribute('data-state'))).toEqual(['unwritten', 'waiting', 'confirmed']);
+    expect(meetings()[2].textContent).toContain('300.00');
+    expect(byClass('admin-segments')).toBeNull();
+    expect(all().some(e => e.tagName === 'H2' && e.textContent === payPageEn.myRates)).toBe(true);
+    await act(async () => { reactProps(elementsIn(periods).find(e => e.getAttribute('aria-label') === payPageEn.earlier)!).onClick(); await settle(); });
+    await act(async () => { await settle(); });
+    expect(mock.rpc).toHaveBeenLastCalledWith('my_pay_summary', { p_date: '1999-12-16' });
+    expect(byClass('pay-meetings')).toBeNull();
+    expect(all().some(e => e.textContent === payPageEn.noMeetings)).toBe(true);
   });
 });

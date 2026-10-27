@@ -142,9 +142,11 @@ it('hides the lock section and anchor when pay locking is switched off', () => {
   expect(html).toContain('id="pay-download"');
 });
 
-it('keeps the teacher report list author-scoped even with admin filter parameters in the URL', () => {
+it('keeps the teacher meeting list author-scoped even with admin filter parameters in the URL', () => {
   auth.roles = ['teacher']; auth.session.user.id = 'a';
   const html = render('?teacher=b&branch=Pinklao', false);
-  expect(html).toContain('report-a-marker'); expect(html).toContain('report-c-marker');
-  expect(html).not.toContain('report-b-marker'); expect(html).not.toContain('payroll-download');
+  const list = html.match(/<ul class="pay-meetings">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+  expect(list.match(/<li /g)).toHaveLength(3);
+  expect(list).toContain('100.00'); expect(list).toContain('300.00');
+  expect(list).not.toContain('200.00'); expect(html).not.toContain('payroll-download');
 });

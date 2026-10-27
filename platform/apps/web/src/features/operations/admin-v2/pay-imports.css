@@ -11,6 +11,16 @@
 .admin-v2 .admin-pay-steps [data-state=blocked] > svg { color: var(--today-risk); }
 .admin-v2 .admin-pay-steps [aria-current=step] { box-shadow: inset 0 0 0 2px var(--color-primary); }
 .admin-v2 .admin-pay-steps li > div > a + p + a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+/* Step 5 (card a5-pay): the lock button in its step, filters behind one disclosure, one row per teacher. */
+.admin-v2 .admin-pay-steps li > div > button { min-height: 44px; margin-block-start: 8px; padding: 0 14px; border-radius: 8px; font-weight: 700; }
+.admin-v2 .pay-filters { margin: 0 0 16px; }
+.admin-v2 .pay-filters > summary { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+.admin-v2 .pay-teachers { list-style: none; margin: 8px 0 24px; padding: 0; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-surface); }
+.admin-v2 .pay-teachers > li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 44px; padding: 10px 16px; border-bottom: 1px solid var(--color-border); }
+.admin-v2 .pay-teachers > li:last-child { border-bottom: 0; background: var(--color-background); border-radius: 0 0 16px 16px; }
+.admin-v2 .pay-teachers > li > span:not(.pay-frozen) { flex: 1 1 200px; min-width: 0; color: var(--color-muted); }
+.admin-v2 .pay-teachers > li > b { margin-inline-start: auto; font-variant-numeric: tabular-nums; }
+.admin-v2 .pay-frozen { padding: 2px 8px; border: 1px solid var(--color-muted); border-radius: 999px; font-size: 13px; font-weight: 700; color: var(--color-ink); }
 
 .admin-v2 .admin-segments[role=group] { margin: 0 0 16px; }
 .admin-v2 .report-item header .admin-pay-amount { margin-inline-start: auto; font-weight: 800; font-variant-numeric: tabular-nums; }
