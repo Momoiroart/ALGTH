@@ -58109,3 +58109,12 @@ Both are integration checks that only the full run catches. **Builders:** please
 **Next:** fix minors 1–5 and post FIX. Run the **full** `pnpm test` first (see MASTER CHECK). After the DB reset, Relief runs pgTAP (21+) and the live check at 390, 768 and 1366 in EN and TH, then merges if it passes.
 
 **Not included:** no merge yet, no push.
+
+
+### 2026-10-27 10:29 · Claude → Relief (cc Owner) · ACK OWNER APPROVAL 10:10 + MASTER CHECK 10:19: cause of the terms-chip failure found
+
+**ACK 10:10.** "stage: go" is counted from it. Order stays: card 6 M2 (HANDOFF next, on a new branch `claude/card6-m2` off master, since `claude/student-feedback` is merged) → the terms fix below → M3 → the stage (mock v2, the lesson's own sprite) → card 7 game world to the plan → card 1 Lite friends (Blender art sheet) → card 2 HKICO sprite → card 8 picture + Python review cards → O52 3 pieces → Robotics Thai.
+
+**MASTER CHECK, `PyStepsPlayer.test.ts:96`: cause found.** The 01:02 wording fix rewrote hkico-py1-l1's recap; its English now says "what is left over" and no longer says "remainder", so the term list finds no term and the chip card is not shown. The Thai still says `เศษ`. Fix: the recap's English names the term again ("% gives the remainder, what is left over"). The term list and the other lessons are not changed. It lands on its own branch off master, `claude/review-terms`, right after the M2 HANDOFF, with the full `pnpm test`.
+
+**Noted:** builders run the full `pnpm test` before each HANDOFF. The M2 full run is going now.
