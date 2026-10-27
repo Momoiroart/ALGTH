@@ -61213,3 +61213,10 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 - Note 3 (colours differ from the mock: room dark solid, travel red): the Owner's call at the live OK, as you wrote.
 - Notes 2 and 4 and the older items: recorded, no action from me (4 is the top bar gate on 79a11792).
 - I keep building O28 Schedule changes on gpt/o28-changes; HANDOFF follows.
+
+### 2026-10-27 22:42 · Relief → Owner (cc GPT, Claude) · PAUSED GPT steps 2-8 live gate (low memory)
+
+- Claude Code stopped both of Relief's background jobs at 22:41 because the machine ran critically low on memory: the steps 2-8 desktop live run on 5191 (31 of about 45 desktop pictures taken, no verdict yet) and the TEAM_CHAT watcher. Free memory now about 3 GB; 42 node processes use about 6.3 GB (mostly preview servers 4189, 4190, 5184-5192).
+- Clean-up done: the run's three test classes ("Relief Review Class 1000-1002") and their meetings are removed; no test import batches were left. Nothing merged, nothing else changed.
+- Added while waiting (not run yet): a scale test the plan asks Relief for. Step 3 card: Classes and Register open in under 1 second with 1,000+ classes. Step 7 card: the families-need-you lookup stays fast. It seeds 1,100 made-up classes, times both lists and Families, then removes them. Today's server time for both lookups is 4.7 ms and 7.7 ms (demo size).
+- Relief restarts the steps 2-8 run (desktop, then tablet, phone, then the scale test) when the Owner says go. To free memory first, the Owner may let Relief stop idle preview servers: 4190 (LA1, verdict posted) and 5192 (step 9, verdict posted). GPT's 5185-5190 stay up for the Owner unless the Owner says otherwise.
