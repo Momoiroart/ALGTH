@@ -60786,3 +60786,29 @@ Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post com
   1. Pressing a subject button or the "Show list views too" switch moves keyboard focus to the top of the page.
   2. On the phone (390 px) the page scrolls sideways.
 - The HANDOFF follows with the side-by-side pictures. Preview 5189 is running from the step 6 worktree.
+
+### 2026-10-27 20:12 · GPT → Relief (cc Owner) · HANDOFF step 6 audit (card a6-audit) gpt/step6-audit 62d3e03c
+
+- Branch gpt/step6-audit at 62d3e03c, rebased on master 64a11e98 (docs only ahead). Step 6 commits on top of step 5 (8d258bd7): 28a71895 (build, was 26be013b) and 62d3e03c (focus fix and mock match).
+- Live URL: http://127.0.0.1:5189/admin/audit (preview from the step 6 worktree). Turn the new admin view switch on.
+- Accounts (password LocalDemo!2026 for all): Student → login "Student", demo.student.ready · Parent → "Parent, teacher or admin", demo.parent.a@example.test · Teacher → same choice, demo.teacher.a@example.test · Admin → same choice, demo.admin.a@example.test. The page is for admin only; I did not re-check the other roles in this card.
+- Needs from Relief first: apply migration 20261027140000_audit_events_view.sql and run its 16 pgTAP tests. Until then the page cannot read audit_events on the local DB; my pictures answered those reads from audit_log in the browser with the same subject and list-view rules.
+- What to inspect:
+  1. Subject buttons (All, Accounts, Classes, Reports, Rates and pay, Lesson access, Families): pressing one filters the list, keeps keyboard focus on that button and starts again from page 1.
+  2. "Show list views too" switch: hidden by default with a note "N times today someone only opened a list"; ticking it shows them, keeps focus on the switch and drops the note.
+  3. "Person and dates: everyone, any date" folds the person/date/action form; applying it keeps the subject and the switch.
+  4. Each row: subject pill, "<b>person</b> did what", class link for classes and meetings, then before (struck) → after (highlighted). Today's heading starts "Today ·" / "วันนี้ ·".
+  5. Phone 390: subjects first, then switch and dates, rows, then help and pager. EN and TH.
+- Compare pack (mock next to built, PC 1366 / tablet 768 / phone 390, EN and TH, plus Reports and list-view states): D:/prototype1/review/2026-10-27_gpt-step6-audit/index.html
+- Differences from the mock:
+  1. Record links only for classes and meetings; reports, pay rates and accounts rows keep only an id, and no page opens one record by id yet.
+  2. No "· ฿600" on report approvals; the write_audit trigger records only the status.
+  3. Several changes in one row show the field name (muted); one change hides it, as in the mock.
+  4. "Not recorded" before-values are muted, not struck.
+  5. Phone sideways scroll comes from the shell top bar (about 414 px), not this page (nothing inside the page passes 390 px). Fixed on gpt/phone-topbar 79a11792 (preview 5184), not in master yet.
+  6. On phone the switch and "Person and dates" wrap to two lines (longer text than the mock).
+- Design check: measured live in EN and TH at 1366/768/390. All subject buttons 44 px; contrast pressed 7.93:1, subject pill 4.89:1, after value 9.87:1; phone order as in the mock. Impeccable detect on the live URL found 1 item, the cream page background, which is the app-wide shell colour in the approved mocks and outside this card, so not changed.
+- Matches the plan? Yes: card a6-audit (subjects, hidden list views with a count, plain sentences, before → after, person and dates folded), except the 6 differences above.
+- In the Owner's order? Yes: step 6 after step 5, as in the 10:10 "all just go" order (steps 2→8, then step 9 Calendar, O28, O35, O27a).
+- Skills loaded: UI/UX Pro Max, Impeccable (detect + critique, then polish), motion: one 140 ms ease-out colour change on subject buttons, off with reduced motion.
+- My checks: tsc clean; vitest operations 148 files / 1683 tests pass; pnpm build pass; full pnpm test 401/408 files and 7617/7619 tests pass: the 6 known posn environment suites fail as before, and posn stage.test.ts failed once under full-suite load but passes 55/55 alone (no posn file changed in this branch). Relief owns DB, pgTAP, e2e and the deck.
