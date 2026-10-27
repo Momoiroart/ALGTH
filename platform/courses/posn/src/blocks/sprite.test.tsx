@@ -226,6 +226,38 @@ it('card 7 Q-C7-1 (Owner 27 Oct 19:31): the goal dance is one hop of 0.6 s, play
   expect(frames.match(/translateY\(-/g)).toHaveLength(1);
 });
 
+it('card 2: in Lite each of the 5 moods has its own move, guarded, transform and opacity only, once and under 900 ms', () => {
+  const css = readFileSync(new URL('./blocks.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const lite = css.split('\n').filter(line => line.includes('animation:sprite-lite-'));
+  expect(lite).toHaveLength(6);
+  for (const mood of ['ready', 'watching', 'cheering', 'puzzled', 'proud', 'winstar']) expect(lite.some(rule => rule.includes(`.sprite-stage-${mood}{`)), mood).toBe(true);
+  for (const rule of lite) {
+    // Inside the no-preference block, Lite only, ended by data-reduced; !important outranks the app's calm rule.
+    expect(rule).toMatch(/^ {2}html\[data-lite\]:not\(\[data-reduced\]\) \.sprite-stage-[a-z]+\{animation:sprite-lite-[a-z]+ ([\d.]+)s [^}]*!important\}$/);
+    expect(Number(rule.match(/ ([\d.]+)s /)![1]), rule).toBeLessThan(0.9);
+    expect(rule).not.toMatch(/infinite|\d+!important\}$/);
+  }
+  expect(css.lastIndexOf('@media (prefers-reduced-motion:no-preference){', css.indexOf(lite[0]!))).toBeGreaterThan(css.indexOf('Card 2 (Lite plan'));
+  for (const [, frames] of css.matchAll(/@keyframes sprite-lite-[a-z]+\{(.*)\}$/gm)) {
+    for (const [, prop] of frames!.matchAll(/([a-z-]+):/g)) expect(['transform', 'opacity']).toContain(prop);
+    // No side-to-side shake (Fix 11): a tilt goes one way only.
+    expect(frames).not.toMatch(/rotate\(\d/);
+  }
+  expect(css).toContain('.sprite-stage-winstar{display:none;');
+  expect(css).toContain('html[data-lite] .sprite-stage-winstar{display:inline}');
+});
+
+it('card 2: the star shows only once the sprite stands on its goal on a pass', () => {
+  const run = runSprite(spriteSamples[0]!.program);
+  const stage = (extra: Partial<Parameters<typeof SpriteStage>[0]> = {}) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="path" {...extra}/>);
+  const goal = { x: 0, y: 0, direction: 90 };
+  expect(stage({ goal, cheer: true }).match(/class="sprite-stage-winstar"/g)).toHaveLength(1);
+  expect(stage({ goal, done: true })).toContain('sprite-stage-winstar');
+  expect(stage({ goal })).not.toContain('sprite-stage-winstar');
+  expect(stage({ goal: { x: 50, y: 0, direction: 90 }, cheer: true })).not.toContain('sprite-stage-winstar');
+  expect(stage({ cheer: true })).not.toContain('sprite-stage-winstar');
+});
+
 it('stage mock v2: the firefly count hides once the step is done and on the small live stage', () => {
   const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[-40, -20], [60, -20]]] as [number, number][][] };
   const flies = (extra: Partial<Parameters<typeof SpriteStage>[0]> = {}) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="fireflies" step="challenge" {...extra}/>);

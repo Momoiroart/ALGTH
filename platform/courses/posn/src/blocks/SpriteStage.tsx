@@ -197,6 +197,8 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
             {face === 'puzzled' && <g transform="translate(26 -34)"><circle r="12" fill="#fff" stroke="#1f5fbf" strokeWidth="2.5"/>
               <text className="sprite-stage-ask" y="6" textAnchor="middle">?</text></g>}
           </g>
+          {/* Card 2: Lite's finish, the star the sprite reached (blocks.css shows it in Lite only). */}
+          {pass && onGoal && <path className="sprite-stage-winstar" d={spark(0, -58, 12)} fill="#ffd23f" stroke="#a86a00" strokeWidth="1.5" strokeLinejoin="round"/>}
         </g>
         {bubble && <g className="sprite-stage-bubble">
           <path d={`M${bx} ${by}h${bw}a12 12 0 0 1 12 12v10a12 12 0 0 1 -12 12h${-bw + 20}l-14 12l2 -12h-8a12 12 0 0 1 -12 -12v-10a12 12 0 0 1 12 -12Z`}/>

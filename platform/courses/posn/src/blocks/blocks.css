@@ -69,6 +69,26 @@
 @keyframes sprite-pop{from{transform:scale(0);opacity:0}}
 .sprite-stage-rock{transform-box:fill-box;transform-origin:50% 100%}
 .sprite-stage-bumpmark,.sprite-stage-sparkle{transform-box:fill-box;transform-origin:center}
+/* Card 2 (Lite plan, HKICO): under Graphics Lite the sprite acts each moment out, as the flat cast does (liteMotion.css): a
+   120 ms crouch, the action in 480 ms, 240 ms to settle, squash and stretch on the hops, never side to side (Fix 11). Lite
+   alone gets these, so they outrank the calm rule; reduced motion or Motion off (html[data-reduced]) ends them. On a pass
+   at the goal the sprite has reached its star (Lite's finish; full mode keeps its own). */
+.sprite-stage-winstar{display:none;transform-box:fill-box;transform-origin:center}
+html[data-lite] .sprite-stage-winstar{display:inline}
+@media (prefers-reduced-motion:no-preference){
+  html[data-lite]:not([data-reduced]) .sprite-stage-ready{animation:sprite-lite-nod .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-watching{animation:sprite-lite-lean .6s cubic-bezier(.33,1,.68,1) both!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-cheering{animation:sprite-lite-hop .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-puzzled{animation:sprite-lite-tilt .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-proud{animation:sprite-lite-proud .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-winstar{animation:sprite-lite-pop .24s cubic-bezier(.34,1.56,.64,1) .6s both!important}
+}
+@keyframes sprite-lite-nod{14%{transform:scale(1.04,.94)}45%{transform:scale(.97,1.05)}71%{transform:scale(1.02,.98)}}
+@keyframes sprite-lite-lean{20%{transform:scale(1.03,.96)}to{transform:translateX(-4px) rotate(-6deg)}}
+@keyframes sprite-lite-hop{14%{transform:scale(1.1,.88)}45%{transform:translateY(-14px) scale(.92,1.1)}71%{transform:scale(1.08,.92)}}
+@keyframes sprite-lite-tilt{14%{transform:scale(1.03,.95)}40%,71%{transform:rotate(-10deg)}}
+@keyframes sprite-lite-proud{14%{transform:scale(1.1,.88)}45%{transform:translateY(-16px) scale(.92,1.1) rotate(-6deg)}71%{transform:scale(1.06,.94)}}
+@keyframes sprite-lite-pop{from{transform:scale(0);opacity:0}}
 /* The block workspace in a code step (blocks/engine.tsx): the palette on the left, the canvas the rest; the same height as the
    Python editor on a wide screen, so the action row, the console and the comparison still fit one screen. */
 .block-editor{position:relative;min-width:0;border:1px solid var(--color-border,#d6dae3);border-radius:12px;overflow:hidden;background:#fff}
