@@ -35,15 +35,24 @@ function withWorkspace<T>(program: BlockProgram, use: (workspace: BlocklyCore.Wo
   }
 }
 
-/** `at` collects each statement block's blockText line, from the same workspace (loaded blocks get fresh ids). */
-function generate(program: BlockProgram, trap: string, prefix = '', at?: Map<string, number>) {
+/** `at` collects each statement block's blockText line, from the same workspace (loaded blocks get fresh ids); `shown` maps
+ * each variable's name in the JavaScript to the name the blocks show ("my score" is my_score in the code). */
+function generate(program: BlockProgram, trap: string, prefix = '', at?: Map<string, number>, shown?: Map<string, string>) {
   const before = [javascriptGenerator.INFINITE_LOOP_TRAP, javascriptGenerator.STATEMENT_PREFIX] as const;
   javascriptGenerator.INFINITE_LOOP_TRAP = trap;
   javascriptGenerator.STATEMENT_PREFIX = prefix || null;
   try {
     return withWorkspace(program, workspace => {
       if (at) workspaceLines(workspace, at);
-      return javascriptGenerator.workspaceToCode(workspace);
+      const js = javascriptGenerator.workspaceToCode(workspace);
+      // The generator's own name table, refilled as its init fills it, so each name matches the code it just wrote.
+      const names = javascriptGenerator.nameDB_;
+      if (shown && names) {
+        names.setVariableMap(workspace.getVariableMap()); names.populateVariables(workspace);
+        for (const variable of workspace.getVariableMap().getAllVariables()) shown.set(names.getName(variable.getId(), Blockly.Names.NameType.VARIABLE), variable.getName());
+        names.reset();
+      }
+      return js;
     });
   } finally {
     [javascriptGenerator.INFINITE_LOOP_TRAP, javascriptGenerator.STATEMENT_PREFIX] = before;
@@ -85,16 +94,20 @@ function execute(js: string, input: readonly string[], extra: Record<string, unk
  * position, direction) and the list its say block writes to (`printed`, the output shown). */
 export function traceBlocks(program: BlockProgram, input: readonly string[] = [],
   { extra = {}, watch = () => ({}), printed = [] }: { extra?: Record<string, unknown>; watch?: () => Record<string, unknown>; printed?: string[] } = {}): BlockStep[] {
-  const at = new Map<string, number>();
-  const js = generate(program, TRAP, 'window.step(%1, __vars__);\n', at);
+  const at = new Map<string, number>(); const shown = new Map<string, string>();
+  const js = generate(program, TRAP, 'window.step(%1, __vars__);\n', at, shown);
   const names = /^var ([\w$, ]+);/m.exec(js)?.[1]!.split(', ') ?? [];
   const steps: BlockStep[] = [];
   const show = (value: unknown) => (typeof value === 'string' ? JSON.stringify(value) : String(value));
-  const state = (line: number, values: Record<string, unknown>) => ({
-    line,
-    vars: Object.fromEntries(Object.entries({ ...values, ...watch() }).filter(([, value]) => value !== undefined).map(([name, value]) => [name, show(value)])),
-    out: printed.map(each => `${each}\n`).join(''),
-  });
+  const shownVars = (values: Record<string, unknown>, name = (key: string) => shown.get(key) ?? key) =>
+    Object.entries(values).filter(([, value]) => value !== undefined).map(([key, value]) => [name(key), show(value)] as const);
+  // A box the child named "direction" or "x position" keeps its own value; the stage still shows the sprite's (Relief M5
+  // fix minor 2). watch() runs once per state: the stage takes a frame on each call.
+  const state = (line: number, values: Record<string, unknown>) => {
+    const vars = Object.fromEntries(shownVars(values));
+    for (const [name, value] of shownVars(watch(), key => key)) if (!(name in vars)) vars[name] = value;
+    return { line, vars, out: printed.map(each => `${each}\n`).join('') };
+  };
   let last: () => Record<string, unknown> = () => ({});
   const step = (id: string, values: () => Record<string, unknown>) => { last = values; steps.push(state(at.get(id)!, values())); };
   execute(js.replaceAll('__vars__', `() => ({${names.join(', ')}})`), input, { ...extra, step }, printed);

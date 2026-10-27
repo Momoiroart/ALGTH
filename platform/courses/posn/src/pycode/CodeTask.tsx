@@ -48,7 +48,9 @@ export interface CodeEngine {
   runCases: (code: string, inputs: readonly string[]) => Promise<RunResult[]>;
   lines?: (code: string) => string;
   Program?: ComponentType<{ code: string; label: string }>;
-  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean }>;
+  Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; code?: string; locale?: Locale; lesson?: string; step?: string }>;
+  /** M4: after a Not yet, the block that showed the screen's first wrong line (or the if that stayed false), named. */
+  notYet?: (code: string, steps: readonly PyRunnerStep[], first: number, locale: Locale) => { line: number; sentence: string } | null;
   /** A free workspace beside Run and Check (the block lessons' Try it freely): nothing in it is marked. */
   Sandbox?: ComponentType<{ code: string; locale: Locale }>;
   copy?: Record<Locale, Partial<PyCopy>>;
@@ -118,6 +120,27 @@ export interface CodeTaskProps {
 const stdin = (input: readonly string[]) => input.join('\n');
 type ConsoleKey = Extract<ToolKey, 'screen' | 'error' | 'steps'>;
 type RailKey = Extract<ToolKey, 'task' | 'hint1' | 'hint2' | 'compare'>;
+
+const NUMBER = /^-?\d+(\.\d+)?$/;
+/** M4: a block lesson's jar counts from its old number up (or down) to the new one in 0.4 s; with reduced or calm motion,
+ * or without a browser, it shows the new number at once. */
+const counts = (from: number, to: string) => from !== Number(to) && typeof requestAnimationFrame === 'function'
+  && document.documentElement.dataset.motion !== 'calm' && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function CountUp({ from, to }: { from: number; to: string }) {
+  const [shown, setShown] = useState(() => (counts(from, to) ? String(from) : to));
+  useEffect(() => {
+    if (!counts(from, to)) { setShown(to); return; }
+    const end = Number(to); const whole = Number.isInteger(from) && Number.isInteger(end); const start = performance.now(); let frame = 0;
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / 400); const at = from + (end - from) * k;
+      setShown(k < 1 ? (whole ? String(Math.round(at)) : at.toFixed(1)) : to);
+      if (k < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [from, to]);
+  return <>{shown}</>;
+}
 
 /** The two columns, the first different line marked in words and pointing at the sentence under the console. */
 function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
@@ -225,6 +248,8 @@ export function CodeTask(props: CodeTaskProps) {
   const steps = run?.kind !== 'unavailable' && run?.steps?.length ? run.steps : null;
   const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, startAtEnd: !!steps && (run!.kind === 'stepCap' || steps.length >= TRACE_MAX_STEPS), key: run?.id ?? -1 });
   const shownCode = useMemo(() => (run ? textOf(run.code) : ''), [run, textOf]);
+  // The stage reads the Run's program, or the one on screen before a Run, while it runs and after an edit (the gate keeps its place).
+  const stageCode = useMemo(() => (run && !running ? shownCode : engine.Stage ? textOf(code) : ''), [run, running, shownCode, engine.Stage, textOf, code]);
   const rows = useMemo(() => (steps && run ? runLog(steps, shownCode, failed ? {
     // Python's own message only for the program's own error (the step cap's RuntimeError is ours, not the child's)
     line: run.line, text: errorText, detail: run.kind === 'error' ? run.error ?? undefined : undefined, out: run.out,
@@ -283,6 +308,8 @@ export function CodeTask(props: CodeTaskProps) {
   };
 
   const stuck = !!verdict && !verdict.correct && wrong >= 2;
+  // M4: a Not yet with this Run on screen names the block to look at (an edit clears the Run, and so the name).
+  const blame = verdict && !verdict.correct && steps && !failed && !running && runEv?.first && engine.notYet ? engine.notYet(shownCode, steps, runEv.first, locale) : null;
   const visibleIndex = new Map(ask.visibleCases.map((each, i) => [each.id, i + 1]));
   let hiddenCount = 0;
   const modelTitle = ask.showHow === 'partial' ? t.modelPlanTitle : t.modelTitle;
@@ -326,6 +353,7 @@ export function CodeTask(props: CodeTaskProps) {
       detail={(verdict || stuck) && (
         <>
           {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
+          {blame && <p className="pc-blame">{blame.sentence}</p>}
           {casesList}
           {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
         </>
@@ -380,10 +408,12 @@ export function CodeTask(props: CodeTaskProps) {
   // HKICO R3: a block lesson's sentence is Wun's line, a strip over the foot of the stage (last in the game, a tray anchor).
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
-      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct}/>}
+      {engine.Stage && <engine.Stage run={running ? null : run} at={runner.at} label={t.stage} goal={firstExpected} cheer={!!verdict?.correct} code={stageCode} locale={locale}
+        lesson={id.slice('py-'.length, -stepId.length - 1)} step={stepId} done={passed || !!verdict?.correct}/>}
       <h4 id={`${id}-boxes`}>{t.boxes}</h4>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
-        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">{shownValue(value)}</span></li>
+        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">
+          {blocks && before && NUMBER.test(before[name] ?? '') && NUMBER.test(value) ? <CountUp from={Number(before[name])} to={value}/> : shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
       {blocks && evLine}
     </section>
@@ -471,7 +501,7 @@ export function CodeTask(props: CodeTaskProps) {
       </p>}
       <div className="pc-editor">
         <Editor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
-          errorLine={crashShown ? run.line : null} debug={debug}
+          errorLine={crashShown ? run.line : null} debug={debug} notYetLine={blame?.line}
           // Any edit clears the last Run: its screen, replay and evidence belong to the program as it was (D2 review).
           onChange={value => { props.onCode(value); setRun(null); }}
           onRun={() => void doRun()}/>

@@ -20,8 +20,8 @@ export const programLines = (code: string) => {
   try { return blockText(program).join('\n'); } catch { return ''; }
 };
 
-/** A stage frame: the sprite and its pen strokes as one block is about to run (the last frame is the end). */
-export interface StageFrame { sprite: Sprite; strokes: Point[][] }
+/** A stage frame: the sprite, its pen strokes and its walks as one block is about to run (the last frame is the end). */
+export interface StageFrame { sprite: Sprite; strokes: Point[][]; walks: Point[][] }
 export type BlockRunResult = RunResult & { frames?: StageFrame[] };
 
 const LOOP = 'The loop ran more than';
@@ -48,10 +48,10 @@ export function runProgram(code: string, input: string, look: BlockLook, trace =
       output = [...run.said, spriteEnd(run.sprite)]; error = run.error;
       if (trace) {
         // the replay: a stage frame with each step (watch runs once per step, the end included)
-        const { api, sprite, said, strokes } = stage();
+        const { api, sprite, said, strokes, walks } = stage();
         const shots: StageFrame[] = [];
         steps = traceBlocks(program, answers, { extra: { sprite: api }, printed: said, watch: () => {
-          shots.push({ sprite: { ...sprite, x: api.x(), y: api.y() }, strokes: strokes.map(stroke => [...stroke]) });
+          shots.push({ sprite: { ...sprite, x: api.x(), y: api.y() }, strokes: strokes.map(stroke => [...stroke]), walks: walks.map(walk => [...walk]) });
           return { 'x position': api.x(), 'y position': api.y(), direction: api.direction() };
         } });
         frames = shots;

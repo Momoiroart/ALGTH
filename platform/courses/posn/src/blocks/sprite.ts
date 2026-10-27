@@ -45,8 +45,9 @@ for (const [type, call] of [['sprite_x', 'x'], ['sprite_y', 'y'], ['sprite_direc
 
 export type Point = [x: number, y: number];
 export interface Sprite { x: number; y: number; direction: number; saying: string }
-/** The run, the sprite where it stopped, everything it said, and each pen stroke (pen down to pen up) as points. */
-export interface SpriteRun extends BlockRun { sprite: Sprite; said: string[]; strokes: Point[][] }
+/** The run, the sprite where it stopped, everything it said, each pen stroke (pen down to pen up) as points, and its walks
+ * (the places it went, pen or not; a go to jumps and starts a new walk). */
+export interface SpriteRun extends BlockRun { sprite: Sprite; said: string[]; strokes: Point[][]; walks: Point[][] }
 
 // Scratch's limitPrecision: a coordinate within 1e-9 of a whole number is that number (move 10 at 90 is x 10, not 9.99…).
 const tidy = (value: number) => Math.abs(value - Math.round(value)) < 1e-9 ? Math.round(value) : value;
@@ -59,13 +60,10 @@ const number = (value: unknown) => Number(value) || 0;
  * shortcut: no stage fence (Scratch keeps a costume partly on stage), so lessons keep their sprites inside ±240/±180;
  * add a fence if a question ever sends the sprite off the stage. */
 export function runSprite(program: BlockProgram, input: readonly string[] = []): SpriteRun {
-  const { api, sprite, said, strokes } = stage();
+  const { api, sprite, said, strokes, walks } = stage();
   const run = runBlocks(program, input, { sprite: api });
-  return {
-    ...run, said,
-    sprite: { ...sprite, x: tidy(sprite.x), y: tidy(sprite.y) },
-    strokes: strokes.map(stroke => stroke.map(([x, y]): Point => [tidy(x), tidy(y)])),
-  };
+  const tidied = (lines: Point[][]) => lines.map(line => line.map(([x, y]): Point => [tidy(x), tidy(y)]));
+  return { ...run, said, sprite: { ...sprite, x: tidy(sprite.x), y: tidy(sprite.y) }, strokes: tidied(strokes), walks: tidied(walks) };
 }
 
 /** The block runner's states for a sprite program: each shows x position, y position and direction, and the output is
@@ -78,8 +76,11 @@ export function traceSprite(program: BlockProgram, input: readonly string[] = []
 /** A fresh stage: the sprite at (0, 0) pointing right, what it said, its pen strokes, and the api its blocks call. */
 export function stage() {
   const sprite: Sprite = { x: 0, y: 0, direction: 90, saying: '' };
-  const said: string[] = []; const strokes: Point[][] = []; let pen = false;
-  const moveTo = (x: number, y: number) => { sprite.x = x; sprite.y = y; if (pen) strokes.at(-1)!.push([x, y]); };
+  const said: string[] = []; const strokes: Point[][] = []; const walks: Point[][] = [[[0, 0]]]; let pen = false;
+  const moveTo = (x: number, y: number, jump = false) => {
+    sprite.x = x; sprite.y = y; if (pen) strokes.at(-1)!.push([x, y]);
+    if (jump) walks.push([[x, y]]); else walks.at(-1)!.push([x, y]);
+  };
   const api = {
     move: (steps: unknown) => {
       const radians = (90 - sprite.direction) * Math.PI / 180;
@@ -88,7 +89,7 @@ export function stage() {
     turn: (degrees: unknown) => { sprite.direction = wrap(sprite.direction + number(degrees)); },
     turnLeft: (degrees: unknown) => { sprite.direction = wrap(sprite.direction - number(degrees)); },
     point: (direction: unknown) => { sprite.direction = wrap(number(direction)); },
-    goTo: (x: unknown, y: unknown) => moveTo(number(x), number(y)),
+    goTo: (x: unknown, y: unknown) => moveTo(number(x), number(y), true),
     changeX: (dx: unknown) => moveTo(sprite.x + number(dx), sprite.y),
     changeY: (dy: unknown) => moveTo(sprite.x, sprite.y + number(dy)),
     say: (message: unknown) => { sprite.saying = String(message); said.push(sprite.saying); },
@@ -96,5 +97,5 @@ export function stage() {
     penUp: () => { pen = false; },
     x: () => tidy(sprite.x), y: () => tidy(sprite.y), direction: () => sprite.direction,
   };
-  return { api, sprite, said, strokes };
+  return { api, sprite, said, strokes, walks };
 }

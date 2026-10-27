@@ -417,6 +417,10 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code][data-blocks=blockly] .pc-game{grid-template-rows:minmax(40px,auto) auto}
 .py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{grid-row:1}
 .py-player[data-kind=code][data-blocks=blockly] .pc-game>h4,.py-player[data-kind=code][data-blocks=blockly] .pc-game>ul,.py-player[data-kind=code][data-blocks=blockly] .pc-game>.trace-help{grid-row:2}
+/* M4: Blockly's gate (blocks/engine.tsx BlockGate) stands after the jars; on a phone it takes its own line under them. */
+.py-player[data-kind=code][data-blocks=blockly] .pc-game-slot>.pc-game{grid-template-columns:auto minmax(0,1fr) auto}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>.block-gate{grid-row:2;grid-column:3}
+@media (max-width:599px){.py-player[data-kind=code][data-blocks=blockly] .pc-game>.block-gate{grid-row:3;grid-column:1/-1}}
 .py-player[data-kind=code][data-blocks=blockly] .py-scene{height:calc(var(--stage-h) - 120px)}
 .py-player[data-kind=code][data-blocks=scratch] .pc-game{height:var(--stage-h);grid-template-rows:minmax(0,1fr) minmax(40px,auto) auto}
 .py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0}
@@ -444,6 +448,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 }
 @media (min-width:1024px){
   .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,40vw,574px)}
+  /* M4 (card 7): Blockly's game takes at least 45% of a PC's width; Scratch keeps its R3 columns. */
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,760px)}
   /* The tools card is 12.25rem (a panel of at least 120 px under its tab bar, Thai's too: R3.2) to 14rem from about 820 px
      tall; the art takes the rest. */
   .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(12.25rem,100dvh - 37rem,14rem)}
@@ -470,6 +476,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    tools card gives way (8rem to 12rem), so Wun and the sprite keep their room and a Run moves neither. */
 @media (min-width:1024px) and (max-height:719px){
   .py-player[data-kind=code][data-blocks],.py-player[data-kind=code][data-blocks=scratch]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}
+  .py-player[data-kind=code][data-blocks=blockly]{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,760px)}
   .py-player[data-kind=code][data-blocks=blockly]{grid-template-rows:auto auto minmax(0,1fr) auto clamp(8rem,100dvh - 33rem,12rem)}
   .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto 0 minmax(0,1fr) clamp(8rem,100dvh - 33rem,12rem)}
   .py-player[data-kind=code][data-blocks] .pc-game-slot{margin-top:-8px}
