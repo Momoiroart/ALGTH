@@ -18,6 +18,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { lessonOpenAt, bangkokInput } from './calendarModel';
 import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData } from './useOps';
+import { classLessons } from './lessonChipsModel';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
@@ -413,13 +414,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const hasCourses = data.class_courses.some((c) => c.class_id === current);
   const refOf = (id: string) => shortRef(data.person_refs?.find((r) => r.person_id === id)?.source_ref);
   // An Algonova class keeps its lessons and progress on learn.algonova.id (7.6): none are shown here.
-  const lessons = algonova ? [] : data.lessons
-    .filter((l) => data.class_courses.some((c) => c.class_id === current && c.course_id === l.course_id))
-    .sort((a, b) => {
-      const course = (l: typeof a) => data.courses.find((c) => c.id === l.course_id)?.slug ?? '';
-      const module = (l: typeof a) => data.modules.find((m) => m.id === l.module_id)?.sort_order ?? 0;
-      return course(a).localeCompare(course(b)) || module(a) - module(b) || a.sort_order - b.sort_order;
-    });
+  const lessons = algonova ? [] : classLessons(data, current);
 
   const resetPassword = (studentId: string, username: string) => {
     if (!canManageAccounts) return;

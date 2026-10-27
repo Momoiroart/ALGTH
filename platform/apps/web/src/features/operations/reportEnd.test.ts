@@ -62,6 +62,7 @@ const data = (endsAt: unknown, missingSession = false): OpsData => ({
   classes: [{ id: 'synthetic-class', name: 'Synthetic class', needs_admin_review: false }],
   sessions: missingSession ? [] : [session(endsAt)],
   class_members: [], attendance: [], profiles: [{ id: 'synthetic-teacher', display_name: 'Synthetic teacher' }],
+  lessons: [], class_courses: [], courses: [], modules: [],
 } as unknown as OpsData);
 
 function render(node: ReactNode, locale: 'en' | 'th') {

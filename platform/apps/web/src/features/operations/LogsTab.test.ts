@@ -10,10 +10,14 @@ import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import { reportsEn } from '../../i18n/reports.en';
 
+// Tables the form reads beyond the roster; useOps always loads them, empty or not.
+const tables = Object.fromEntries(['lessons', 'class_courses', 'courses', 'modules', 'sessions', 'teaching_logs'].map((t) => [t, []]));
+
 // Exercise the actual form's initial render with persisted server records, not a replica model.
 describe('saved teaching log form', () => {
   const existing = { id: 'log', updated_at: 'saved', status: 'draft', guests: 2, lessons: ['find-the-platform'], note: 'Synthetic note' };
   const data = {
+    ...tables,
     classes: [{ id: 'class', needs_admin_review: false }],
     class_members: [{ class_id: 'class', student_id: 'present', joined_at: '1999-01-01T00:00:00Z' }, { class_id: 'class', student_id: 'absent', joined_at: '1999-01-01T00:00:00Z' }],
     attendance: [{ log_id: 'log', student_id: 'present', present: true }, { log_id: 'log', student_id: 'absent', present: false }],
@@ -44,6 +48,7 @@ describe('saved teaching log form', () => {
 
 describe('R10: per-pupil comments (MIGRATION_PLAN 7.6)', () => {
   const data = {
+    ...tables,
     classes: [{ id: 'class', needs_admin_review: false }],
     class_members: [{ class_id: 'class', student_id: 'p1', joined_at: '1999-01-01T00:00:00Z' }, { class_id: 'class', student_id: 'p2', joined_at: '1999-01-01T00:00:00Z' }],
     attendance: [{ log_id: 'log', student_id: 'p1', present: true, comment: 'Synthetic comment one' }, { log_id: 'log', student_id: 'p2', present: true, comment: '' }],
@@ -86,6 +91,7 @@ describe('R10: per-pupil comments (MIGRATION_PLAN 7.6)', () => {
 
 describe('step 1: attendance starts unticked and warns about an unpaid meeting', () => {
   const data = {
+    ...tables,
     classes: [{ id: 'class', needs_admin_review: false }],
     class_members: [{ class_id: 'class', student_id: 'p1', joined_at: '1999-01-01T00:00:00Z' }],
     attendance: [{ log_id: 'log', student_id: 'p1', present: true }],
@@ -111,5 +117,34 @@ describe('step 1: attendance starts unticked and warns about an unpaid meeting',
     expect(html).toMatch(/<textarea name="parent_feedback"[^>]*>Synthetic class feedback<\/textarea>/);
     expect(html).toContain(opsEn.note);
     expect(html).toContain(reportsEn.parentFeedback);
+  });
+});
+
+describe('card 1: lessons taught as chips', () => {
+  const lesson = (n: number) => ({ id: `id-${n}`, course_id: 'course', module_id: 'module', slug: `m1l${n}`, sort_order: n, title: { en: `Synthetic topic ${n}`, th: `หัวข้อสมมุติ ${n}` } });
+  const data = {
+    ...tables,
+    classes: [{ id: 'class', needs_admin_review: false }], class_members: [], attendance: [], profiles: [],
+    lessons: [lesson(1), lesson(2), lesson(3)], courses: [{ id: 'course', slug: 'course', title: { en: 'Synthetic course' } }], modules: [{ id: 'module', sort_order: 1 }],
+    class_courses: [{ class_id: 'class', course_id: 'course' }],
+    sessions: [{ id: 'before', class_id: 'class', starts_at: '1999-01-01T03:00:00Z' }, { id: 'session', class_id: 'class', starts_at: '1999-01-02T03:00:00Z' }],
+    teaching_logs: [{ id: 'old', session_id: 'before', lessons: ['m1l1'] }],
+  } as unknown as OpsData;
+  const render = (existing?: Record<string, unknown>) => renderToStaticMarkup(createElement(AuthProvider, { locale: 'en', children:
+    createElement(LogForm, { session: { id: 'session', class_id: 'class', starts_at: '1999-01-02T03:00:00Z', ends_at: '1999-01-02T04:00:00Z' }, data, existing, title: 'Synthetic class', run: async () => true }) }));
+  it('ticks the next lesson for a new report and keeps a free-text box for others', () => {
+    const html = render();
+    expect(html).toContain(`<legend>${reportsEn.lessonsLegend}</legend>`);
+    expect(html).toMatch(/name="lessons"[^>]*value="m1l2"[^>]*checked=""|name="lessons"[^>]*checked=""[^>]*value="m1l2"/);
+    expect(html.match(/name="lessons"[^>]*checked/g)).toHaveLength(1);
+    expect(html).toContain('Lesson 2</strong> Synthetic topic 2');
+    expect(html).toMatch(/name="lessons-other"[^>]*value=""/);
+  });
+  it('restores a saved report: its chips ticked, unknown tokens in Other lessons', () => {
+    const html = render({ id: 'log', updated_at: 'saved', status: 'draft', guests: 0, lessons: ['m1l3', 'M9L9'], note: '' });
+    const box = (slug: string) => html.match(new RegExp(`<input[^>]*value="${slug}"[^>]*>`))?.[0] ?? '';
+    expect(box('m1l3')).toContain('checked');
+    expect(box('m1l2')).not.toContain('checked');
+    expect(html).toMatch(/name="lessons-other"[^>]*value="M9L9"/);
   });
 });

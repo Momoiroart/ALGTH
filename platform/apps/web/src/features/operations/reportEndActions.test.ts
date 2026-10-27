@@ -35,7 +35,8 @@ async function mount(kind: 'teacher' | 'admin', patch: Row = {}, language: 'en' 
   vi.spyOn(Date, 'now').mockReturnValue(Date.parse(session.ends_at) - 3_600_000);
   vi.stubGlobal('FormData', class { get(name: string) { return name === 'guests' ? '1' : ''; } getAll() { return []; } });
   const current = { ...session, ...patch };
-  const data = { classes: [{ id: 'class', name: 'Synthetic class', needs_admin_review: false }], sessions: [current], class_members: [], attendance: [], profiles: [] } as unknown as OpsData;
+  const data = { classes: [{ id: 'class', name: 'Synthetic class', needs_admin_review: false }], sessions: [current], class_members: [], attendance: [], profiles: [],
+    lessons: [], class_courses: [], courses: [], modules: [], teaching_logs: [] } as unknown as OpsData;
   const run = vi.fn(async (fn: () => PromiseLike<{ error: unknown }>) => !(await fn()).error);
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(['evidence', log.id, log.updated_at], { matches: true, flags: [] });
