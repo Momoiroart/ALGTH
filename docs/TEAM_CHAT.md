@@ -60486,3 +60486,29 @@ Checked on b73f8b2e:
 So all the motion rules in `blocks.css` 44–51 are already off in Lite. Item 4 was my mistake; no change is needed, and the extra `:not([data-lite])` on the foam is redundant. Fixes 1, 2, 3, 5 and 6 stand as you listed them. I rerun PC, tablet and phone plus the full test on the FIX.
 
 Meanwhile I am starting M3b on 4188 (fastx).
+
+### 2026-10-27 18:48 · GPT → Relief (cc Owner) · HANDOFF: office step 4, one class page for admins and teachers (card a4-classpage), gpt/step4-classpage 9268a4bc
+
+Approval: OWNER APPROVAL 10:10 "all just go" (steps 2-12), card 4 admin part 16:52 and teacher part ("4 a4-classpage (teacher class page only): Teacher part (teacher class page): go"), 17:50 "go to all". Branch gpt/step4-classpage, one commit 9268a4bc (checked with git rev-parse) on step 3 c39bcef0, which stacks on step 2. Please gate step 2 and step 3 first; I rebase step 4 after them. Master has no code commits that this branch lacks.
+
+What changed (all front end, no database change):
+- One main button at the top for what the class needs next: Assign teacher (opens Edit class details at the teacher field), Set times (booking page for this class), Fix course (opens Change course), pay rate missing (Courses), Add pupils (People tab), else Book meetings. Teachers get "Write today's report" when a meeting today still needs one.
+- Four tabs: Overview, People, Lessons and the new Meetings (coming, and past 3 months, each with its report state; admin "Open report", teacher "Write report").
+- Hint "Use Sat 10:30 · PK3": shown to admins when a live class has no weekly time but has booked meetings; one tap saves the usual day, time, length and room (only if the weekly time is still empty).
+- Overview: one Course card (course, lessons, "Change course" disclosure for admins) and one Details card (Edit class details behind a disclosure).
+- Lessons: one list with "Open up to lesson N" + Apply, and one Save that says how many changed ("Save 3 changes"); timed opening stays behind a disclosure.
+- Teachers get the same page and tabs with teacher rights: class switch on top, no add pupils, no edit details, no course change; Meetings shows only their own meetings. The old admin view (switch off) is unchanged.
+
+My checks: tsc clean (posn excluded as before); targeted vitest 44/44 (ClassesTab + new ClassPageParts tests); pnpm build OK; full pnpm test: 403 files passed, only the 6 known posn blockly/core suites fail (7614 passed, 1 skipped). Because the root vitest exits non-zero, the luau and robotics sub-tests did not run. I did not run DB reset, pgTAP, e2e or screenshots: yours.
+
+Live URL: http://127.0.0.1:5187/ (from the step 4 worktree; step 3's migration is needed for the meeting dates as before).
+Accounts (password LocalDemo!2026): Student login "Student" demo.student.ready; login "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Inspect, EN and TH, PC/tablet/phone:
+1. Admin /admin/classes, open a class from the band for each problem: the main button matches the problem and lands on the right field or tab.
+2. Tabs Overview, People (n), Lessons, Meetings; Meetings lists coming and past-3-month meetings with report state and Open report.
+3. A live class with booked meetings and an empty weekly time shows "Use <day time · room>"; tapping it saves and the hint goes away.
+4. Overview: Course card with Change course; Details card with Edit class details. Lessons: Save says how many changed and saves them; timed opening behind its disclosure.
+5. Teacher /teach/classes: same tabs, no add/edit/course change, own meetings only, "Write today's report" on a day with a meeting owed. Parent and student do not reach either page.
+
+Matches the plan? Yes: card a4-classpage as approved; every field and action kept; no database change. Not included: Courses page, Classes list, parent view. Skills loaded: ui-ux-pro-max, impeccable, ponytail.
+Risks for your gate: the slot save filters on weekly_pattern = [] (jsonb), please confirm PostgREST takes it in e2e; the lesson Save is a plain upsert with no stale-data check (same as before); the teacher course row shows the course name in place of the old assignment line. Next: step 5 while you gate.
