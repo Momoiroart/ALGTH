@@ -14,6 +14,9 @@
 .admin-v2 .admin-log-own { margin: 24px 0; }
 .admin-v2 .admin-log-own > summary { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--color-border); border-radius: 8px; font-weight: 600; color: var(--color-primary); cursor: pointer; }
 .admin-v2 .admin-log-own[open] > summary { margin-bottom: 16px; }
+/* Staff last day: the countdown is bold; once the time is over it is also in the risk colour (its words say so too). */
+.admin-v2 .admin-log-fix-left { font-weight: 700; }
+.admin-v2 .admin-log-fix-left[data-over] { color: var(--today-risk); }
 
 /* Review cards: who and when on top, the evidence as a state line, decisions last. */
 .admin-v2 .admin-log-cards { display: grid; gap: 12px; }
