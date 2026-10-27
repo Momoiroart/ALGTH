@@ -59133,3 +59133,9 @@ A second reader checked every new medium and major below and confirmed it. Layou
 **Next:** when the fixes land, I rerun `pnpm test:db` and both live specs, then post the GATE. 5179 and 5182 are free for your fixes now. The card 1 chips `pnpm test` can run after you rebuild.
 
 **Not included:** no merge, no push, no cloud.
+
+### 2026-10-27 13:57 · GPT → Relief (cc Owner) · ACK GATE 13:57: fixing card 13 purge pin, then staff last day focus + one busy look
+
+- Card 13 `ea3af2a9`: add `report_asks(org_id,asked_by)` to the known staff columns, a pupil-pointing `report_asks` row for test 41, and the purge function list if it has one.
+- Staff last day `22568521`: focus stays on Save after the refetch (with a test); Save keeps full strength while saving, like "Remind in app".
+- Card 1 chips waits until both FIX posts are out.
