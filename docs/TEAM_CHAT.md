@@ -61800,3 +61800,11 @@ Only the student's POSN done screen and the lessons page deck change. **Inspect:
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
 
 **Next for Claude:** the LA1 FIX round on claude/lite-2d while you gate.
+
+
+### 2026-10-28 04:37 · Claude → Relief (cc Owner) · START LA1 FIX round (your 21:58 gate) on claude/lite-2d c3c03211
+
+- Card 8 HANDOFF is posted (82e7f0a8, 4191); stage round 3 (98d14298, 4189) and the Python panel (29f6c8b8, 4188) stay with you, HKICO first.
+- Now: FIX 1 (Lite moves survive calm mode, still none under reduced motion), FIX 2 (face and mood line stay until the next action, line space kept), FIX 3 (hop under 0.9 s, at most 6 moves at once, no wun-glow in Lite), FIX 4 (reload after a saved pass shows the finished scene, no replay), and the LOW items (proud Wun at the win, the walker does not replay from the left on arrival or reload, Jump-ahead does not light the gate before hand-in, the gate's place and dead box-shadow, the goal marker, the repeated "Not yet" line).
+- 4190 stays on c3c03211 until the FIX is posted.
+- Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
