@@ -65,6 +65,21 @@ describe('the same-frame card', () => {
       expect(states[ex] === 'walked', typed).toBe(typed === real[ex]![w]);
     }
   });
+  it('a typed working box the code cannot check leaves a right round saved, never stuck (2562 Q2)', async () => {
+    const item = posn2562q2; const itemTrace = await item.trace(); const itemCode = codeLines(item.code);
+    const itemRounds = deriveRounds(itemTrace, item.table, itemCode);
+    const itemCtx = { id: item.id, locale: 'en' as const, t: copyFor('en', item), lesson: item, trace: itemTrace, rounds: itemRounds, code: itemCode, memory: states(itemTrace) };
+    const plan = focusPlan(item.table); const ex = item.table.example; const w = plan.working[0]!;
+    const recipe = cRecipe(item, itemCode);
+    expect(recipe.cells[w]!.recipe).toBeUndefined();
+    const real = itemRounds.rows.map(round => item.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+    const mine = [real[ex]!.map((value, c) => (c === w ? '7' : value))];
+    const checks = { [ex]: { values: [...mine[0]!], marks: checkedRound(itemCtx, ex, mine[0]!, plan.checked) } };
+    const view = focusView(itemCtx, mine, checks, plan.checked, 0);
+    expect(view.sent[ex]![w]).toBeNull();
+    const charTargets = item.table.columns.map(() => false);
+    expect(roundStates({ recipe: { ...recipe, sent: view.sent }, family: cFamily, rows: view.rows, row: ex + 1, col: 0, example: ex, chars: new Set(), charTargets })[ex]).toBe('saved');
+  });
   it('takes its boxes from each table: a value a later line writes again is working, a start or loop-end value is not', () => {
     expect(focusPlan(posn2562q2.table)).toEqual({ checked: [0, 2], working: [1] });
     expect(focusPlan(posn2564q6.table)).toEqual({ checked: [0, 1, 2], working: [] });
