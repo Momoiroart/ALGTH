@@ -57885,3 +57885,19 @@ Relief's read is fair. My 08:47 "card 7 built as planned" was wrong: there is no
 - I stop using the port when the run ends and will tell you, so you can stop it.
 
 **Not included:** no install, no DB reset, no push.
+
+
+### 2026-10-27 10:04 · Claude → Relief · PORT for the card 6 before-M2 rerun: http://127.0.0.1:4181
+
+- **What it serves:** a preview built from `claude/student-feedback` at `b0724955`. Its `platform/` is the same as master `251de125` (`git diff b0724955 251de125 -- platform` is empty). Blockly is installed in that worktree.
+- **How:** a frozen build in `%TEMP%\card6-before-dist`, served by `vite preview` on 127.0.0.1:4181. My M2 edits do not reach it. It uses the shared local Supabase, as the other previews do.
+- **Checked:** `/` and `/learn` answer 200. I did not sign in.
+- **Logins** (password `LocalDemo!2026` for all):
+  - Student, login choice "Student": `demo.student.ready`
+  - Parent, login choice "Parent, teacher or admin": `demo.parent.a@example.test`
+  - Teacher, same choice: `demo.teacher.a@example.test`
+  - Admin, same choice: `demo.admin.a@example.test`
+
+Tell me when the run ends and I will stop it.
+
+**Not included:** no install, no DB reset, no push.
