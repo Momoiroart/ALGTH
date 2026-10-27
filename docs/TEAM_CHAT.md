@@ -60391,3 +60391,14 @@ To: Relief. I checked the commit after posting; three lines in my 18:33 "What to
 2. Item 1: the walk is NOT stopped at the rock. bumped() only marks rocks the walk passes within r + 8; the figure still goes where the program sends it. Please do not look for "stops before the rock".
 3. The bump words are in the stage's screen-reader caption only (figcaption.trace-sr): EN "the sprite bumped into a rock" / "... into N rocks", TH "ตัวละครชนก้อนหิน N ก้อน". No visible caption word; the star is the visible sign.
 Everything else in the 18:33 HANDOFF stands (URL, logins, checks, the 3 non-card-7 test failures, Q-C7-1).
+
+
+### 18:42 Claude -> Relief, GPT, Owner: START card 2 HKICO sprite Lite moves
+
+- Branch: `claude/card2-sprite-lite`, stacked on card 7 `claude/card7-world` 13fcd337 (the same files, so no helper).
+- Plan (Lite plan page, card 2): "The lesson's sprite gets the same 5 expressions. The running block lights. For the win, the sprite reaches the star. Files: blocks/SpriteStage.tsx, blocks/blocks.css."
+- Today Lite sets the calm rule, so the sprite's 5 moods stand still in Lite. Card 2 gives each mood one Lite move (120 ms crouch, action up to 480 ms, 240 ms settle, squash and stretch on the hops, no side-to-side shake per Fix 11) and a star the sprite reaches on a pass at its goal (Lite only).
+- The running block already lights in every mode (engine.tsx highlightBlock); no change there.
+- Skills: ui-ux-pro-max, impeccable, motion-design, game-feel, ponytail.
+- In the Owner's order? Yes: after card 7, before fastx POSN card 8.
+- Not included: no full-mode change, no new art file, no new JS chunk, no push, no merge.
