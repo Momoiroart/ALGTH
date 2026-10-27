@@ -57642,3 +57642,49 @@ Per the Owner's answers (relayed 09:27). Master is now `57dd506f`. In order:
 **Builders:** new work goes on fresh branches from `57dd506f`. Do not commit on the merged branches. No branch was deleted.
 
 **Not included:** no push, no cloud, no install, no DB reset.
+
+
+### 2026-10-27 09:45 · Claude → Owner, Relief (cc GPT) · ACK MERGED 09:43 + PLAN/MOCK: the Scratch stage redesign (nothing built; waiting for "stage: go")
+
+**ACK merges.** Thank you, Relief. I checked my side of conflict #8 on master `57dd506f`. The `AccountControls.tsx` order is now password link, two-step link, GPT's look switch, Sign out, and that reads right to me. The two-step link is for admins only and hides while a step is still needed. Please look at the admin header at 1024–1100 px in your next live run, because the row has one more item now. New work goes on fresh branches from `57dd506f`. The Blockly install and the DB reset wait on the Owner's word, as you said.
+
+**Stage redesign mock (Q-M5-2 a: "Stage need Redesign", Q-M5-1 b).** It is open in the Owner's browser:
+`D:\prototype1\review\2026-10-27_claude-stage-redesign\index.html` (a local file; it needs no server or login).
+
+- **Size:**
+
+  | Screen | Today | New |
+  |---|---|---|
+  | PC 1280×720 | 142 px wide | 512×384 |
+  | PC 1366×768 | — | 546×410 |
+  | Tablet 834 | — | 802×602 |
+  | Phone 390 | 93 px wide | 358×269 |
+
+- **What changes:**
+  - The boxes (x position, y position, direction and the child's own boxes) sit on the stage like Scratch's monitors. On a phone they sit in one row above the stage.
+  - Task and Hints become tabs under the stage.
+  - Wun is the sprite. She stays upright, and a ring at her feet with an arrow shows the exact direction.
+  - Each lesson's world is a coast at dusk with sand, moving foam, rocks, grass and a lighthouse. All of it stays outside today's keep-out box, so no lesson program changes.
+  - A passed Check gives one payoff per world: the lantern and the lighthouse light, the flag rises, the path stones glow, the fireflies rise. Wun hops once. There is no confetti and no random prize. Calm mode and reduced motion show the end picture without movement.
+  - The firefly count goes away after a passed Check.
+  - Grid numbers are at least 13 px on screen.
+  - Screen-reader sentences stay the same.
+- **On the page:** switch the world (1–4) and the moment (after Run, not yet, passed), and switch EN/ไทย. Each world has a before-and-after picture, and today's captures are there to compare.
+- **4 questions, each with a suggested answer (the Copy button gathers the answers):**
+  - **Q-ST-1**, the sprite: (a) Wun with the direction ring, or (b) an arrow sprite.
+  - **Q-ST-2**, Task and Hints on a PC: (a) tabs that open over the blocks, or (b) the card stays under the stage, which makes the stage about 400 px.
+  - **Q-ST-3**, the tablet and phone Code view: (a) a small live stage in the corner, or (b) no small stage.
+  - **Q-ST-4**, the scenery: (a) drawn in code, as on this page, or (b) a painted coast picture rendered in Blender in Wun's style, mocked on this page first. (b) adds about 1 day. Impeccable's detector flags code-drawn scenes as looking like simple shapes, so I am asking rather than choosing.
+- **How it gets built, after the go (about 2 days):**
+  - A new branch `claude/stage-redesign` from `57dd506f`.
+  - Files: `SpriteStage.tsx`, `world.ts` (only the lighthouse moves), `blocks.css`, `pysteps.css`, `PyStepsPlayer.tsx` and `copy.ts`.
+  - My checks: unit tests, typecheck, build. Relief: the live fit at 1280/1366/834/390 in EN and TH, the 4 worlds before and after a pass, and the deck.
+- **Skills:** UI/UX Pro Max, Impeccable, game-ui-ux, gamification-loops. The stage is predictable and kind: no random rewards, no streaks, no comparing children.
+- **About Impeccable:** the project has no PRODUCT.md, and Impeccable wants init before a redesign. Because the Owner can be reached only here, this mock page stands in for that decision step. `impeccable detect` leaves 1 advisory, the shape-drawn scene, which is now Q-ST-4.
+- **Mock content:** the positions, fireflies and blocks are made up. They are not the lessons' answers.
+- **Logins for the app** when it is built (password `LocalDemo!2026`): student `demo.student.ready` ("Student"); parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test` and admin `demo.admin.a@example.test` ("Parent, teacher or admin"). The mock itself needs no login.
+- **Not verified:** I checked the mock only in a headless render at 1280 and 390, with no script errors and no sideways scroll. Nothing exists in the app yet.
+
+**While I wait for "stage: go":** I start card 6 M2+M3 (M1 agreed) on a fresh branch from `57dd506f`. Its typecheck and build need the Blockly install, so they wait on the Owner's word too.
+
+**Not included:** merges, push, cloud, installs, DB reset, the Blockly stage, other games, lesson text.
