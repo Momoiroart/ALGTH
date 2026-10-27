@@ -1,15 +1,18 @@
-import { document as page } from '../scratch-dom.test-helper.ts';
-import { createElement } from 'react';
+import { document as page, find, reactProps, resetDom, settle } from '../scratch-dom.test-helper.ts';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
 import { posn2560q1 as lesson, posn2560q4 } from '../lessons/theory2560.ts';
 import { posn2562q2 } from '../lessons/theory2562.ts';
 import { posn2564q6 } from '../lessons/theory2564.ts';
 import { traceLessons } from '../lessons.ts';
-import { codeLines, deriveRounds, states, serializeWorksheet, parseWorksheet } from '../trace-core.ts';
+import { codeLines, deriveRounds, fill, states, serializeWorksheet, parseWorksheet } from '../trace-core.ts';
+import { focusText } from '../focus-copy.ts';
 import { TracePlayground } from '../TracePlayground.tsx';
-import { checkedRound, focusPlan, focusView, roundExplanation, sameCheckedRow, TraceFocus } from './TraceFocus.tsx';
+import { checkedRound, focusPlan, focusView, roundExplanation, sameCheckedRow, TraceFocus, type FocusView } from './TraceFocus.tsx';
 import { cFamily, cRecipe } from '../stage/c.ts';
+import { rowViews } from '../stage/run.ts';
 import { roundStates } from '../stage/scene.ts';
 import { copyFor } from './shared.ts';
 const trace = await lesson.trace();
@@ -79,6 +82,23 @@ describe('the same-frame card', () => {
     expect(view.sent[ex]![w]).toBeNull();
     const charTargets = item.table.columns.map(() => false);
     expect(roundStates({ recipe: { ...recipe, sent: view.sent }, family: cFamily, rows: view.rows, row: ex + 1, col: 0, example: ex, chars: new Set(), charTargets })[ex]).toBe('saved');
+  });
+  it('Relief 27 Oct 12:30 (2560 Q1): a right round the path waits on names the working box; a right or blank one fits', async () => {
+    const plan = focusPlan(lesson.table); const ex = lesson.table.example; const columns = lesson.table.columns; const w = plan.working[0]!;
+    const t = focusText('en', lesson.table); const recipe = cRecipe(lesson, code);
+    const looks = (row: number, view: FocusView) => rowViews({ ...recipe, sent: view.sent }, cFamily, view.rows, row, new Set(), columns.map(() => false)).flatMap((cell, c) => (cell?.mark === 'look' ? [c] : []));
+    const real = rounds.rows.map(round => columns.map(column => round.cells[column.id]?.value ?? ''));
+    const root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    try {
+      for (const [typed, said] of [['99', fill(t.workingOff, { vars: columns[w]!.var })], [real[ex]![w]!, t.fit], ['', t.fit]] as const) {
+        const mine = [real[ex]!.map((value, c) => (c === w ? typed : value))];
+        await act(async () => { root.render(createElement(TraceFocus, { key: typed, ctx, rows: mine, onEdit() {}, onAdd() {}, predicted: true, submitted: false, prediction: null, answer: null, tools: null, toolsLabel: 'Tools', result: null, stage: () => null, looks })); await settle(); });
+        await act(async () => { reactProps(find(each => each.tagName === 'BUTTON' && each.textContent === t.check)).onClick(); await settle(); });
+        expect(find(each => (each.getAttribute('class') ?? '') === 'trace-focus-verdict')!.textContent, typed).toBe(`${t.right}${said}`);
+      }
+    } finally {
+      await act(async () => root.unmount()); resetDom();
+    }
   });
   it('takes its boxes from each table: a value a later line writes again is working, a start or loop-end value is not', () => {
     expect(focusPlan(posn2562q2.table)).toEqual({ checked: [0, 2], working: [1] });

@@ -56,12 +56,14 @@ export function focusView(ctx: Ctx, rows: string[][], checks: Record<number, { v
     col,
   };
 }
-export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, answer, tools, toolsLabel, stage, result, submitted, focusRequest, onFocusColumn, topLink, toolsOpen, predictionRequest }: {
+export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, answer, tools, toolsLabel, stage, result, submitted, focusRequest, onFocusColumn, topLink, toolsOpen, predictionRequest, looks }: {
   ctx: Ctx; rows: string[][]; onEdit: (row: number, col: number, value: string) => void; onAdd: () => void;
   prediction: ReactNode; predicted: boolean; submitted: boolean; answer: ReactNode; tools: ReactNode; toolsLabel: string; result: ReactNode;
   stage: (row: number, checked: boolean, explanation: string, view: FocusView) => ReactNode;
   focusRequest?: { row: number; col: number } | null;
   onFocusColumn?: (column: number | null) => void; topLink?: ReactNode; toolsOpen?: boolean; predictionRequest?: number;
+  /** The boxes of a round the stage marks look again (rowViews), for the same view the stage reads. */
+  looks?: (row: number, view: FocusView) => number[];
 }) {
   const { id, locale, lesson, rounds, code, trace } = ctx; const table = lesson.table; const columns = table.columns;
   const t = focusText(locale, table);
@@ -115,6 +117,9 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
   const pick = (next: number) => { setPhase(next); setWhy(null); };
   const selectRow = (next: number) => { setRow(next); setWhy(null); setLastBox(null); };
   const view = focusView(ctx, rows, checks, plan.checked, lastBox !== null && plan.checked.includes(lastBox) ? lastBox : plan.checked.at(-1)!);
+  // Relief 27 Oct 12:30 (2560 Q1): a right round whose typed working the stage marks look again keeps the path waiting, so
+  // the verdict names those boxes.
+  const off = correct && looks ? looks(row, view).filter(c => plan.working.includes(c)) : [];
   const edit = (col: number, value: string) => { setChecks(old => { const next = { ...old }; delete next[row]; return next; }); setWhy(null); onEdit(row - table.example, col, value); };
   const nextRound = () => { if (row + 1 >= rounds.rows.length) { pick(2); return; } if (row + 1 >= rows.length + table.example) onAdd(); selectRow(row + 1); };
   const leave = (e: { relatedTarget?: unknown } | undefined) => { if (!(e?.relatedTarget as HTMLElement | null)?.closest?.('.trace-focus-work')) onFocusColumn?.(null); };
@@ -148,7 +153,7 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
               </div>
             </div>
           </div>
-          <div role="status" className="trace-focus-verdict" data-result={checked ? correct ? 'right' : 'wrong' : undefined}>{checked && <><strong data-pop={!popped.current.has(checked) || undefined} onAnimationEnd={() => popped.current.add(checked)}>{correct ? t.right : t.notYet}</strong><p>{correct ? t.fit : t.reason}</p></>}</div>
+          <div role="status" className="trace-focus-verdict" data-result={checked ? correct ? 'right' : 'wrong' : undefined}>{checked && <><strong data-pop={!popped.current.has(checked) || undefined} onAnimationEnd={() => popped.current.add(checked)}>{correct ? t.right : t.notYet}</strong><p>{!correct ? t.reason : off.length ? fill(t.workingOff, { vars: off.map(c => columns[c]!.var).join(t.and) }) : t.fit}</p></>}</div>
           <div className="trace-focus-actions">
             {explanation ? <><button className="trace-btn primary" disabled={why === events.length - 1} onClick={() => setWhy(n => (n ?? 0) + 1)}>{t.nextLine}</button><button className="trace-btn" onClick={() => setWhy(null)}>{t.back}</button></> : <>
               {!checked ? <button className="trace-btn primary" disabled={!ready} onClick={() => setChecks(old => ({ ...old, [row]: { values: [...values], marks: checkedRound(ctx, row, values, plan.checked) } }))}>{t.check}</button>

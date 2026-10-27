@@ -669,6 +669,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           answer={<AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
             onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }} onHandIn={skip => void handIn(skip)} onChoosePrediction={() => { setPredictionRequest(n => n + 1); requestAnimationFrame(() => predictRef.current?.focus()); }}/>}
           onFocusColumn={column => { setFocusColumn(column); setTyping(null); }} toolsOpen={!!tool} predictionRequest={predictionRequest}
+          looks={(row, view) => rowViews({ ...recipe, sent: view.sent }, family, view.rows, row, charNames, charColumns).flatMap((cell, c) => (cell?.mark === 'look' ? [c] : []))}
           topLink={<a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>}
           result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>} toolsLabel={tools.filter(item => item.key !== 'result').map(item => item.label).join(' · ')}
           stage={(row, _checked, explanation, view) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
