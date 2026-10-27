@@ -86,7 +86,7 @@ export const auditPageEn = {
   subjects: { all: 'All', accounts: 'Accounts', classes: 'Classes', reports: 'Reports', pay: 'Rates and pay', lessons: 'Lesson access', families: 'Families', other: 'Other' } as Record<string, string>,
   showLists: 'Show list views too',
   hidden: (n: number) => `Off: ${n === 1 ? '1 time' : `${n} times`} someone only opened a list ${n === 1 ? 'is' : 'are'} hidden today. They are still recorded. Contact reveals and slip views always show.`,
-  personDates: 'Person and dates', anyDate: 'any date',
+  personDates: (person: string, dates: string) => `Person and dates: ${person}, ${dates}`, everyone: 'everyone', anyDate: 'any date', today: 'Today',
   fromDay: (day: string) => `from ${day}`, toDay: (day: string) => `until ${day}`,
   // Who did what: the person's name comes first. Actions not listed fall back to "name · change".
   did: {
@@ -110,7 +110,7 @@ export const auditPageTh: typeof auditPageEn = {
   subjects: { all: 'ทั้งหมด', accounts: 'บัญชี', classes: 'ชั้นเรียน', reports: 'รายงาน', pay: 'อัตราและค่าสอน', lessons: 'สิทธิ์บทเรียน', families: 'ครอบครัว', other: 'อื่น ๆ' },
   showLists: 'แสดงการเปิดดูรายการด้วย',
   hidden: (n) => `ปิดอยู่: ซ่อนการเปิดดูรายการ ${n} ครั้งของวันนี้ แต่ยังบันทึกไว้ครบ การเปิดดูข้อมูลติดต่อและการดูสลิปจะแสดงเสมอ`,
-  personDates: 'ผู้เปลี่ยนแปลงและวันที่', anyDate: 'ทุกวัน',
+  personDates: (person, dates) => `ผู้เปลี่ยนแปลงและวันที่: ${person} ${dates}`, everyone: 'ทุกคน', anyDate: 'ทุกวัน', today: 'วันนี้',
   fromDay: day => `ตั้งแต่ ${day}`, toDay: day => `ถึง ${day}`,
   did: {
     'session.edited': 'แก้ไขนัดเรียน', 'session.rescheduled': 'เลื่อนนัดเรียน', 'session.moved': 'เลื่อนนัดเรียน',
