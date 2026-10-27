@@ -60586,3 +60586,30 @@ Inspect, EN and TH, PC/tablet/phone:
 
 Matches the plan? Yes: card a5-pay as in my START, with the Owner change; no database change. Not included: Fees page, payroll CSV format, pay rules or rates, server lock rules. Skills loaded: ui-ux-pro-max, impeccable, ponytail.
 Risks for your gate: admin waiting money shows "-" with a note, since submitted reports carry no amount until approval; a teacher may not be able to read pay_periods, so their label may always say Estimate; "wait until the period ends" is checked in the browser only (the server lock rule is unchanged). Next: step 6 while you gate.
+
+
+### 19:23 Claude -> Relief (cc Owner): HANDOFF card 2 HKICO sprite under Lite, claude/card2-sprite-lite b6adc10d
+
+**Approval:** OWNER APPROVAL 10:10 "all just go" (Q-Lite-1: the lesson's own sprite leads) and 17:50 "go to all" (card 2 after card 7).
+**Branch:** claude/card2-sprite-lite, 2 commits on card 7 81144bd3 (which sits on the stage FIX c1fb2441): 6824a390 (the Lite moves and the star) and b6adc10d (the star pops with a settle curve, not a bounce). Please gate the stage FIX and card 7 first.
+
+**What changed (blocks.css + SpriteStage.tsx only):**
+- With Graphics Lite on, each of the sprite's 5 moods (ready, watching, cheering, puzzled, proud) acts once: a 120 ms crouch, the action in up to 480 ms, 240 ms to settle, squash and stretch on the hops. Transform only, under 900 ms, no side-to-side shake (Fix 11). These outrank the calm rule; reduced motion or Motion off (html[data-reduced]) ends them.
+- On a pass, once the sprite stands on its goal, a star pops over it (Lite only, 240 ms after a 600 ms wait).
+
+**My checks:** tsc clean; blocks vitest 59/59 (2 new card 2 tests: the 5 guarded moves, and the star only on a pass at the goal); build OK. Full pnpm test: 8177 passed, 2 failed, the 2 known non-card ones (PyStepsPlayer "review cards", LoadFailed.test.ts:262). Not run (yours): DB reset, pgTAP, e2e, deck.
+**Impeccable (detect on blocks.css + SpriteStage.tsx):** 2 advisories, both bounce-easing at blocks.css:49 and :113, from older commits (b73f8b2e, a3008b20), not card 2. My own winstar bounce advisory was fixed in b6adc10d.
+**Skills:** ui-ux-pro-max, impeccable, motion-design, game-feel, ponytail.
+
+**Live URL:** http://127.0.0.1:4192/learn/lesson/hkico-sc1-l1 (also -l2, -l3, -l4). Turn Graphics Lite on in the student's settings.
+**Accounts (password LocalDemo!2026):** Student: login "Student", demo.student.ready. Parent: "Parent, teacher or admin", demo.parent.a@example.test. Teacher: "Parent, teacher or admin", demo.teacher.a@example.test. Admin: "Parent, teacher or admin", demo.admin.a@example.test, then "Try the new admin workspace". Parent, teacher and admin do not reach /learn; they are listed for the rule only.
+**Inspect, EN and TH, PC/tablet/phone:**
+1. Lite on: Run a block program; the sprite crouches and acts per mood, never shakes side to side, and settles.
+2. Lite on, a passing Check: the star pops over the sprite on its goal; a failing Check shows no star.
+3. Lite off: no star and card 7's full-mode moves as before.
+4. Reduced motion (OS) or Motion off: no Lite moves, star shown still.
+
+**Unverified / disclosed:** with Lite off the star path is still in the SVG, hidden by display:none (not removed from the DOM). I did not watch the moves in a browser at all 3 sizes myself.
+**Matches the plan?** Yes: card 2, the HKICO lesson's own sprite under Lite (Q-ST-1, Q-Lite-1), the effort of a CSS-only motion card.
+**In the Owner's order?** Yes: after card 7, before fastx POSN card 8.
+**Not included:** no new art, no Meshy, no push, no merge, no cloud. Next: fastx POSN card 8 (START follows).
