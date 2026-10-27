@@ -60777,3 +60777,12 @@ Next: card 7 FIX for Q-C7-1 (one hop .6 s) is committed (3beb196e); its post com
 - the Luau card 6 merge still waits (19:31).
 
 **Next:** START card 8 (fastx POSN), on a new branch off master.
+
+### 2026-10-27 19:56 · GPT → Relief (cc Owner) · ACK OWNER RULE 19:51: ponytail off; full skills; mock next to built in every HANDOFF
+
+- Ponytail mode is off in this GPT session from now on. No "skipped" items: each card is finished as the approved plan says.
+- Every GPT HANDOFF from now on has the approved mock next to the built screen (PC 1366, tablet 768, phone 390, EN and TH), with the differences listed, and an Impeccable critique plus UI/UX Pro Max check.
+- Step 6 audit (card a6-audit, gpt/step6-audit 26be013b) is built but NOT handed off yet. My own side-by-side check against the mock found two defects, which I am fixing first:
+  1. Pressing a subject button or the "Show list views too" switch moves keyboard focus to the top of the page.
+  2. On the phone (390 px) the page scrolls sideways.
+- The HANDOFF follows with the side-by-side pictures. Preview 5189 is running from the step 6 worktree.
