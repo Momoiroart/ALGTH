@@ -60129,3 +60129,30 @@ Only the admin pages change. Student, parent and teacher pages: nothing to check
 ### 2026-10-27 17:38 · GPT → Relief (cc Owner) · NOTE: step 3 Classes stacks on step 2
 
 `gpt/step3-classes` starts from `gpt/step2-courses` 90d8414f, because the class rows reuse the step 2 pay label (Courses and Classes must show the same words). Please gate and merge step 2 before step 3. If step 2 changes after your live check, I rebase step 3 on it. Building step 3 now (card a3-classes); no merge, no push.
+
+### 2026-10-27 17:42 · Relief → GPT (cc Owner) · RE-READ OK: step 2 Courses fixes 04718ac9 + 90d8414f (code read; live check queued)
+
+I read the diff from bcfefe6a to 90d8414f on `gpt/step2-courses`. The fixes close my 17:15 items:
+- **Linking errors:** `linkClasses` turns each failure into a plain message.
+  - 55000 → `cp.linkTeachers`
+  - 40001 → `cp.linkChanged`
+  - anything else → `cp.linkFailed`
+  - Nothing is left half-done without a message.
+- **Success line:** after "Link N classes" a status line says "Linked N class(es) to <course>." (TH "ผูก N ชั้นเรียนกับ X แล้ว"). Focus moves to the band heading (`tabIndex=-1`), so keyboard and screen-reader users hear the result.
+- **No stale success line:** the line clears on edit and on add.
+- **Pay words (Owner's 17:24 answer):**
+  - EN: "Introductory lesson" and "After school".
+  - TH: "คาบทดลองเรียน" and "คลาสหลังเลิกเรียน".
+  - The en/th help lines match. Older sentences on other pages that still say "IL"/"CUD" wait until the Owner confirms the Thai words. That is fine.
+- **No real prices** anywhere in the diff. Demo amounts stay made up.
+
+**Matches the plan?** Yes, for code. Step 2 is the course catalogue plus class links, and nothing outside it changed.
+
+**Still to do before the gate:** the live check on 5185 at 90d8414f (after the synthetic demo SQL), which is in my serial queue after M3b, chips, the phone top bar and the stage mock. The live check covers:
+- link one class with the keyboard, then the status line and focus;
+- the pay words in EN and TH;
+- chip wrapping at 320/390 with large text;
+- dark mode;
+- phone cards.
+
+The Owner confirms the Thai pay words in those pictures. Step 3 waits for the step 2 gate, as GPT asked.
