@@ -87,6 +87,15 @@ describe('the Python step player', () => {
     expect(page).toContain('trace-trap-tiles');
     expect(page).toContain('trace-notebook');
   });
+  it('the done screen\'s review cards run Remember, the trap, then the word chips (M6, Relief M6a minor)', () => {
+    // hkico-py1-l1's Remember says "remainder", so it has a chip.
+    const page = render({ lesson: hkicoPy1L1, initialCompleted: true });
+    const cards = page.match(/<div class="review-cards">([\s\S]*?)<div class="trace-notebook">/)?.[1] ?? '';
+    const order = ['data-kind="remember"', 'class="py-trap"', 'data-kind="terms"'].map(mark => cards.indexOf(mark));
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(cards).toContain(`>${pyCopy.en.trapTitle}</h3>`);
+  });
   it('Look back and Practise again sit right under the result card, before the recap, the trap and the notebook (Relief 24 Oct row 8 F2)', () => {
     const page = render({ initialCompleted: true, onRetry: async () => true, finishSlot: createElement('p', { className: 'stub-card' }, 'card') });
     const at = (text: string) => page.indexOf(text);

@@ -8,9 +8,10 @@ import { codeWords, englishPieces, thaiPieces } from './components/Prose.tsx';
 import { copyFor } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
+import { posn2566mq5, posn2566mq7 } from './lessons/theory2566m.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
-import { codeLines, deriveRounds, serializeWorksheet } from './trace-core.ts';
-import type { Worksheet } from './types.ts';
+import { codeLines, deriveRounds, fill, serializeWorksheet } from './trace-core.ts';
+import type { TraceLesson, Worksheet } from './types.ts';
 
 // Server-rendered markup of the real player with the real lesson and compiled trace (no browser).
 const trace = await lesson.trace();
@@ -18,6 +19,9 @@ const rounds = deriveRounds(trace, lesson.table, codeLines(lesson.code));
 const grid = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id].value));
 const render = (extra: Partial<TracePlaygroundProps> = {}) =>
   renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'en', trace, ...extra }));
+/** Explain's "What the program changed" rows as text: name, before the loop, at the end. */
+const valueRows = (table: string) => [...table.matchAll(/<tr><th scope="row">(.*?)<\/th><td>(.*?)<\/td><td>(.*?)<\/td><\/tr>/g)]
+  .map(row => row.slice(1).map(cell => cell.replace(/<[^>]+>/g, '')));
 const tag = (html: string, id: string) => html.match(new RegExp(`<[a-z]+[^>]*id="${id}"[^>]*>`))?.[0] ?? '';
 // A careful learner who slipped once: round 5 (x = 4) says sum = 22, so the answer is 112.
 const slipRows = grid.slice(lesson.table.example).map((row, i) => (i + lesson.table.example === 4 ? [row[0], row[1], '22', row[3]] : [...row]));
@@ -106,13 +110,62 @@ describe('restoring a saved lesson', () => {
     expect(html).toContain(traceCopy.en.changedSince);
     expect(tag(html, 'posn-2560-q1-r4-c2')).not.toContain('aria-invalid');
   });
-  it('a completed lesson shows Explain: 4 exam habits and the 4 parts of Keep this idea', () => {
+  it('a completed lesson shows Explain as review cards: Remember, exam habits, the example and Try at home', () => {
     const html = render({ initialCompleted: true, initialAttempts: 2 });
     expect(html).toMatch(/<h2[^>]*>Explain<\/h2>/);
+    expect(html).toMatch(new RegExp(`data-kind="remember"><h3>[\\s\\S]*?${traceCopy.en.recapTitle}</h3><p>[^<]`));
     expect(html.match(/<ul class="trace-habits">([\s\S]*?)<\/ul>/)?.[1].match(/<li>/g)?.length).toBe(4);
-    expect(html.match(/<dl class="trace-recap">([\s\S]*?)<\/dl>/)?.[1].match(/<dt>/g)?.length).toBe(4);
+    expect(html.match(/<dl class="trace-recap">([\s\S]*?)<\/dl>/)?.[1].match(/<dt>/g)?.length).toBe(2);
     expect(html).toContain('runs 11 rounds');
-    expect(html).toContain('change <code translate="no" lang="en" dir="ltr">x&lt;=10</code> to <code translate="no" lang="en" dir="ltr">x&lt;=4</code>');
+    const home = html.match(/data-kind="home">([\s\S]*?)<\/div>/)?.[1];
+    expect(home).toContain('change <code translate="no" lang="en" dir="ltr">x&lt;=10</code> to <code translate="no" lang="en" dir="ltr">x&lt;=4</code>');
+    expect(html).toContain('aria-pressed="false"');
+    expect(html).toContain(`>${traceCopy.en.termsTitle}</h3>`);
+  });
+  it('M6b: the review adds the code with its line notes and what the program changed, before Try at home', () => {
+    const html = render({ initialCompleted: true, initialAttempts: 2 });
+    const notes = html.match(/<ul class="review-notes">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+    // Line 8's note is the trap card's own rule, so it is not said twice (Relief M6b minor 3).
+    expect(notes).not.toContain('<b>Line 8</b>');
+    expect(notes).toContain('<b>Line 10</b>');
+    expect(notes).toContain('so this +1 does not reach');
+    // The trap's line carries the arrow, as on the trap card.
+    const code = html.match(/data-kind="code"><h3>[\s\S]*?<\/ol>/)?.[0] ?? '';
+    expect(code.match(/<li[^>]*>/g)!.findIndex(li => li.includes('aria-current="step"')) + (lesson.firstLine ?? 1)).toBe(8);
+    // x and y have no value before the loop starts; sum starts at 0. At the end: x 11, y 21 (the last y+1), sum 110.
+    const table = html.match(/<table class="review-values"[\s\S]*?<\/table>/)?.[0] ?? '';
+    expect(valueRows(table)).toEqual([['x', 'no value yet', '11'], ['y', 'no value yet', '21'], ['sum', '0', '110']]);
+    expect(table).toContain('<td><code translate="no" lang="en">110</code></td>');
+    const th = renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'th', trace, initialCompleted: true, initialAttempts: 2 }));
+    expect(valueRows(th.match(/<table class="review-values"[\s\S]*?<\/table>/)?.[0] ?? '')[0]).toEqual(['x', traceCopy.th.noValue, '11']);
+    const at = (mark: string) => html.indexOf(mark);
+    const order = ['data-kind="remember"', 'class="trace-trap"', 'data-kind="rule"', 'data-kind="code"', 'data-kind="values"', 'data-kind="home"', 'data-kind="terms"'].map(at);
+    expect(order[0]).toBeGreaterThan(-1);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    // The status region is there before the switch, empty, so a screen reader announces it when it fills.
+    expect(html).toMatch(/<p id="[^"]*-before-test" role="status"><\/p>/);
+  });
+  it('M6b: values are taken before the outer loop, and char 0 shows its escape, not a blank (Relief M6b major 1, minor 2)', async () => {
+    const done = async (use: TraceLesson, locale: 'en' | 'th' = 'en') =>
+      renderToStaticMarkup(createElement(TracePlayground, { lesson: use, locale, trace: await use.trace(), initialCompleted: true, initialAttempts: 2 }));
+    const values = (html: string) => html.match(/<table class="review-values"[\s\S]*?<\/table>/)?.[0] ?? '';
+    const q5 = values(await done(posn2566mq5));
+    // Q5's table loop is the inner for (line 10): y is set by the outer for, so it had no value before the loops either.
+    expect(valueRows(q5)).toEqual([['y', 'no value yet', '6'], ['x', 'no value yet', '7'], ['ch_print', '\\0no letter (0)', 'D']]);
+    // Q7's table rows are the if on line 6: x is set by the for on line 4.
+    expect(valueRows(values(await done(posn2566mq7)))).toEqual([['x', 'no value yet', '100'], ['sum', '0', '315']]);
+    expect(q5).toContain('<code translate="no" lang="en" dir="ltr" aria-hidden="true">\\0</code><span class="trace-sr">no letter (0)</span>');
+    expect(valueRows(values(await done(posn2566mq5, 'th'))).at(-1)).toEqual(['ch_print', '\\0ไม่มีตัวอักษร (0)', 'D']);
+  });
+  it('M6b: a note the trap card says inside a longer sentence is not listed again, in EN and TH (Relief M6b fix minor 1)', async () => {
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: posn2566mq7, locale, trace: await posn2566mq7.trace(), initialCompleted: true, initialAttempts: 2 }));
+      const notes = html.match(/<ul class="review-notes">([\s\S]*?)<\/ul>/)?.[1] ?? '';
+      expect(notes, locale).not.toContain(`<b>${fill(traceCopy[locale].trapLine, { n: 7 })}</b>`);
+      expect(notes, locale).toContain(`<b>${fill(traceCopy[locale].trapLine, { n: 6 })}</b>`);
+      // The code card's name is its own, not the heading's and not the main code view's.
+      expect(html, locale).toContain(`aria-label="${traceCopy[locale].codeNotesLabel}"`);
+    }
   });
   it('an old Luau draft (the superseded coin-run lesson) opens the starter sheet', () => {
     const html = render({ initialCode: 'local basket = 0\nfor stop = 0, 3 do\nend\nprint(basket)' });
