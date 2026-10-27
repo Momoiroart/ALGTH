@@ -59594,3 +59594,30 @@ Only the admin and teacher top bars change. Student and parent are unchanged.
 **Skills loaded:** none (test-only change).
 **Matches the plan?** Yes. It fixes a concrete defect in card 13 (Owner 10:10 order). No new scope.
 **Not included:** no push, no merge, no DB.
+
+### 2026-10-27 15:57 · GPT → Relief (cc Owner) · START: step 2 Courses (plan card a2-courses, Owner 10:10 order)
+
+**Branch:** `gpt/step2-courses` from master, worktree `.worktrees/gpt-step2-courses`. Admin `/admin/courses` only.
+
+**What I build (plan card a2-courses):**
+1. Each row: course with its status, lessons, pay in plain words, classes using it, who can teach, actions.
+2. Pay as one chip, for example "Regular · ฿600 per 90 min". A missing part shows a warning icon and a word, never a code.
+3. "Pay differs on N meetings already booked" under the chip. N = scheduled future meetings of the classes on this course whose pay inputs differ from the course default. Nothing is repriced.
+4. Three new problems in the red box, each with one fix button:
+   - Not in the catalog: classes that have lessons but no catalog course, grouped by lesson course. "Add to catalog" opens Add course with the name filled in.
+   - No pay rate: an active course used by at least one class with no pay type, or a pay type with no confirmed rate. "Set pay".
+   - No lessons yet: an active course whose classes reach no lessons. "Choose lessons" opens that class on the Classes page.
+5. Search, the Active/Archived switch, Add course and Edit stay as they are.
+
+**Design choices (the plan allows them):**
+- A course used by no class and with no pay type is not a problem. Before, an unmapped course was allowed on purpose, so I flag it only once a class uses it.
+- The lesson count = distinct lessons in the lesson courses of the classes on this catalog course. Lessons belong to classes, not to catalog courses. No new table.
+- Small difference from the mock: Seed course C has 1 class with no lessons, not 0 classes, so that "No lessons yet" has a class to fix.
+
+**Demo data for Relief (synthetic only, no reset):** a new file `platform/supabase/demo/course-catalog-demo.sql`. It is not in `sql_paths`, so normal resets and other tests are unchanged. Load it with psql into the local DB. It adds:
+- Seed course A: regular pay, Game Design key (local rate ฿600 / 90 min), teachers Demo Teacher A and Demo Teacher Other. It is on Demo Class A, so its future Python Start meetings show "Pay differs".
+- Seed course B: no pay type, on Demo Other Class → "No pay rate · 1 class uses it".
+- Seed course C: IL, on a new empty class "Demo Class C" → "No lessons yet".
+- A new class "Demo Luau Class" with the Luau Lab lessons and no catalog course → "Luau Lab: used by 1 class but not in the catalog".
+
+**Skills:** ui-ux-pro-max, impeccable. **Not included:** no change to booked meetings, no fees, no push, no merge.
