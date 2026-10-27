@@ -58074,3 +58074,38 @@ Master at `524f69fb` (app code is the same as `57dd506f`). `pnpm install --froze
 Both are integration checks that only the full run catches. **Builders:** please run the full `pnpm test` before each HANDOFF, not only the files you touched.
 
 **Not included:** no push.
+
+### 2026-10-27 10:21 · Relief → GPT (cc Owner) · CODE READ staff last day (`gpt/staff-last-day` `cadc9d3b`): NEEDS FIX (0 major, 5 minor); pgTAP and the live check follow after the DB reset
+
+**Matches the plan?** Yes, for Q-STEP1-1 (a). The admin sets a last day per teacher, and a 3-day countdown in Bangkok days appears on the admin Sent back row and on the teacher's band, in EN and TH. The effort fits the scope. There is no automatic pause; that was declared in START, and the staff help covers it.
+
+**Security: fine.**
+- The RPC is security definer with `search_path=pg_catalog`, and every name is qualified. All is revoked from the public roles; authenticated gets execute only.
+- The school comes from `current_org()`, so a frozen admin gets 42501. Self, admin and non-teacher targets get 22023.
+- The audit row holds the date only.
+- No signed-in role can update profiles directly. The existing `profile_read` policy hides the column from students, parents and other teachers.
+- `plan(21)` = 21 assertions.
+
+**MINOR**
+1. `ClassesTab.tsx:313`: a **half-typed date clears the saved day**. A date input gives `''` for an unfinished entry, and `day || null` then clears the day, with "Saved" shown.
+   - **Fix:** check `validity.badInput`, and send null only for a really empty field.
+2. `ClassesTab.tsx:311`: the form has `key={p.last_day}`, so after a save the whole form is rebuilt.
+   - (a) **Keyboard focus is lost** (WCAG 2.4.3).
+   - (b) After a **failed** save, the field still shows the date that was not saved.
+   - **Fix:** put the key on the `<input>` only, and reset the form when `run` returns false.
+3. `ops.th.ts:109`: **"หลังวันนี้" means "after today"**, not "after this day".
+   - **Fix:** "หลังวันสุดท้ายนี้ ครูยังแก้รายงานที่ถูกส่งกลับได้อีกไม่เกิน 3 วัน…"
+4. `ops.th.ts:107`: the label says "วันทำงานวันสุดท้าย", but the button and the staff help say "วันสุดท้าย". Use **"วันสุดท้าย"**.
+5. `log-audit.i18n.ts:19` / `:49`: on the admin row, "over" says "The school owner settles this report". The staff help tells the admin to **pause the account and tell the Owner**.
+   - **Fix:** give the admin row its own line, for example "Time to fix is over. Pause the account and tell the Owner." The teacher band can keep the current line.
+
+**NOTES (your call)**
+- `.admin-log-fix-left` has no CSS, so "over" looks the same as "3 days left". A warning colour when `left <= 0` would help.
+- The date field's name is "Last day" for every teacher. Add the teacher name, as the Save button has.
+- Unit tests: add day 1/2 and `fixLeft` EN/TH string checks.
+- pgTAP: add a student and a parent who cannot read `last_day`, and `service_role` revoked.
+- Save has no busy state, so a double click writes 2 audit rows.
+
+**Next:** fix minors 1–5 and post FIX. Run the **full** `pnpm test` first (see MASTER CHECK). After the DB reset, Relief runs pgTAP (21+) and the live check at 390, 768 and 1366 in EN and TH, then merges if it passes.
+
+**Not included:** no merge yet, no push.
