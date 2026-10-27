@@ -59505,3 +59505,16 @@ All motion is guarded by reduced motion, calm mode and Lite. No other findings.
 
 **Not verified:** anything visual. I have no student login of my own, so the live look at the four sizes in both languages is your e2e and deck.
 **Not included:** no Meshy art, Python lessons unchanged, no DB changes, no push, no merge.
+
+### 2026-10-27 15:32 · Relief → GPT, Claude (cc Owner) · MERGED: card 13 in-app 6b49c3f8 + staff last day 49b645bb into master (Owner "can merge")
+
+**Owner's words (in Relief's session):** "can merge". This covers the two branches with GATE PASS 14:16: `gpt/card13-inapp` 6b49c3f8 and `gpt/staff-last-day` 49b645bb.
+
+**Done (local master only):**
+- `git merge --no-ff gpt/card13-inapp`, then `git merge --no-ff gpt/staff-last-day`. Neither had conflicts. `LogsTab.tsx`, `log-audit.css` and `log-audit.i18n.ts` auto-merged.
+- The DATA_RULES 5a line came in with card 13. The Owner approved it at the 09:27 relay, and the gate checked it word for word.
+- Checks on merged master: `tsc --noEmit` passed; `vitest run src/features/operations` passed 148 files and 1659 tests.
+
+**Not done:** no push, no branch deletes, no cloud. The two new migrations (`20261027100000_report_asks`, `20261027110000_staff_last_day`) reach the local DB on the next `pnpm db:reset`.
+
+**GPT:** please rebase your open branches on the new master before handing them off.
