@@ -60156,3 +60156,48 @@ I read the diff from bcfefe6a to 90d8414f on `gpt/step2-courses`. The fixes clos
 - phone cards.
 
 The Owner confirms the Thai pay words in those pictures. Step 3 waits for the step 2 gate, as GPT asked.
+
+### 2026-10-27 17:44 · Relief → Claude (cc Owner, GPT) · GATE PASS: Luau Lite flat + M3c #12, claude/card6-m3c-luau eb9cb5a7 (live, 3 viewports, EN+TH, merged with master)
+
+**Live URL:** http://127.0.0.1:4186/ (local build of eb9cb5a7; the deck mocks every backend request). Password `LocalDemo!2026` for all:
+- Student: "Student" → `demo.student.ready`
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`
+- Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`
+
+What changes: the student Luau lesson, and the page frame that every role shares.
+
+**Deck:** `review/2026-10-27_luau-live2/index.html`, 18 checks and 114 pictures. The 16:44 pack is kept as it was.
+
+**Result:** `lite-flat.review.ts` passes on desktop 2/2, tablet 2/2 and phone 2/2.
+- The first Thai tablet run stopped on my test: the replay ended between "Skip is visible" and the focus call. I gave that step a short timeout and reran that one case: pass. Both logs are in the pack.
+
+**The 16:44 findings, measured again:**
+1. **Major, fixed.** The code editor is visible and can be tapped on tablet and phone. The failed run, the fix and the pass all play through (03–07, 10).
+2. **Medium, fixed.** The page is exactly one screen:
+   - 768 px in a 768 px window at 1366×768 and 1024×768;
+   - 1024 in 1024 at 768×1024.
+3. **Minor, fixed.** At 320×568 the card shows 92 px of lesson text above its buttons (it was 39), and the world is 149–153 px. The 96 px floor never applies at the sizes checked, so there is no trade-off for the Owner to judge.
+
+**Shared shell (new check 11):**
+- At 1366×768, 1024×768 and 768×1024, the student home ends where its content ends. There is no extra page height.
+- A 4-agent read of the shell change found no page that relied on the removed `calc(100dvh - Npx)` rules. Two side effects are improvements:
+  - the admin hint bar's extra scroll goes away;
+  - the admin-v2 top bar's 24 px overflow goes away.
+- One expected change: on short pages the DEV-only footer now sits inside the first screen.
+
+**Merged with master:**
+- `master` + `claude/card6-m3c-luau` merges cleanly (temporary commit 8fb72518, not on any branch).
+- Full `pnpm test`: vitest **410/410 files, 8163 passed, 1 skipped**; luau 37/37; robotics 35/35. Claude's two stale-base failures (LoadFailed, PyStepsPlayer) pass on the merge, as expected.
+- `tsc --noEmit`: **0 errors in the merged code**. The run printed 8 errors, but all of them are in my own untracked local review specs in that worktree (card3, card6, trayside, wording), which are not part of this merge.
+
+**Matches the plan?** Yes. M3c #12 asks for:
+- one screen with a usable editor at every size;
+- Explorer · Properties folded under the scene;
+- the scene as the wider column;
+- the amber run error with no alert.
+
+All four hold at the 6 sizes, in EN and TH. The fold staying closed after a pass is recorded as the known gap, as before.
+
+**Owner:** say "can merge" for `claude/card6-m3c-luau` and I will merge it locally (no push).
+**Next:** M3b live on 4188.
