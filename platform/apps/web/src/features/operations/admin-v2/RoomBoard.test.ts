@@ -69,6 +69,35 @@ describe('room board presentation', () => {
     expect(html).toContain('Creative Python Explorers');
     expect(html).not.toContain('Synthetic pupil');
   });
+  it('ticks the chosen branch chips and tells phones more than one can be picked', () => {
+    const rooms = [...input.rooms, { id: 'pk', name: 'PK1', branch: 'Pinklao', colour: '#16A34A' }];
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, rooms }, branch: ['branch:samyan'], onSelect: () => {} }));
+    expect(html).toContain('school-board-branch-hint');
+    expect(html).toContain('Pick one or more:');
+    expect(html).toMatch(/aria-pressed="true" data-branch="branch:samyan"|data-branch="branch:samyan" aria-pressed="true"/);
+    expect(html.match(/lucide-check\b/g)).toHaveLength(1);
+    const all = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, rooms, locale: 'th' as const }, onSelect: () => {} }));
+    expect(all).toContain('เลือกได้มากกว่าหนึ่งสาขา:');
+    expect(all.match(/lucide-check\b/g)).toHaveLength(1);
+  });
+  it('gives each phone list class the reason its board line shows, in English and Thai', () => {
+    const rooms = [...input.rooms, { ...input.rooms[0], id: 'other-room', name: 'SY2' }];
+    const sessions = [input.sessions[0], { ...input.sessions[0], id: 'clash', room_id: 'other-room' },
+      { ...input.sessions[0], id: 'shared', teacher_id: 'cover-teacher', starts_at: '2026-10-24T10:30:00+07:00' }];
+    const props = { input: { ...input, rooms, profiles: [...input.profiles, { id: 'cover-teacher', display_name: 'Demo Tutor B' }], sessions }, onSelect: () => {} };
+    const html = renderToStaticMarkup(createElement(RoomBoard, props));
+    const reasons = [...html.matchAll(/class="admin-room-reason" data-reason="(\w+)"[^>]*>(?:<svg.*?<\/svg>)?([^<]*)/g)].map(m => [m[1], m[2]]);
+    expect(reasons.filter(([reason]) => reason === 'teacher')).toHaveLength(2);
+    expect(reasons.filter(([reason]) => reason === 'room')).toHaveLength(2);
+    expect(reasons.every(([, words]) => / · with /.test(words))).toBe(true);
+    expect(reasons.find(([reason]) => reason === 'teacher')?.[1]).toMatch(/^Same teacher · with /);
+    expect(reasons.find(([reason]) => reason === 'room')?.[1]).toMatch(/^Same room · with /);
+    expect(html).toContain('lucide-door-open');
+    expect(html).toContain('lucide-user-round');
+    const th = renderToStaticMarkup(createElement(RoomBoard, { ...props, input: { ...props.input, locale: 'th' as const } }));
+    expect(th).toContain('ครูคนเดียวกัน · กับ ');
+    expect(th).toContain('ห้องเดียวกัน · กับ ');
+  });
   it('names permitted kinds and their room without presenting them as warnings', () => {
     const sessions = [input.sessions[0], {...input.sessions[0], id:'second'}].map(s=>({...s, room_shared:true, teacher_overlap_ok:true}));
     const html = renderToStaticMarkup(createElement(RoomBoard, {input:{...input,sessions}, onSelect:()=>{}}));

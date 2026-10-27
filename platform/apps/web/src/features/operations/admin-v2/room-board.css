@@ -299,20 +299,36 @@
 /* Cross-branch compare: connectors + panel (Admin V2 slice 2) */
 .admin-room-sheet { position:relative; }
 .school-board-links { position:absolute; inset:0; pointer-events:none; }
-.school-board-link { position:absolute; width:3.5px; border-left:3.5px solid var(--board-muted); filter:drop-shadow(0 0 2px var(--board-paper)); }
-.school-board-link::before, .school-board-link::after { content:''; position:absolute; left:-4.75px; width:10px; height:10px; border-radius:50%; background:var(--board-muted); }
-.school-board-link::before { top:-5px; }
-.school-board-link::after { bottom:-5px; }
-.school-board-link[data-kind="overlap"] { border-left-style:dashed; border-left-color:var(--board-danger); }
-.school-board-link[data-kind="overlap"]::before, .school-board-link[data-kind="overlap"]::after { background:var(--board-danger); }
-.school-board-link[data-kind="overlap"][data-approved="true"] { border-left-color:var(--board-muted); }
-.school-board-link[data-kind="overlap"][data-approved="true"]::before, .school-board-link[data-kind="overlap"][data-approved="true"]::after { background:var(--board-muted); }
-.school-board-link[data-kind="travel"] { border-left-style:dotted; border-left-color:var(--board-cover); }
-.school-board-link[data-kind="travel"]::before, .school-board-link[data-kind="travel"]::after { background:var(--board-cover); }
-.school-board-link[data-kind="backToBack"] { border-left-style:dotted; }
-.school-board-link em { position:absolute; top:-10px; left:12px; padding:2px 6px; background:var(--board-paper); border:1px solid var(--board-ink); border-radius:12px; font-style:normal; font-size:13px; line-height:1.4; white-space:nowrap; color:var(--board-ink); font-weight:600; }
-.school-board-link[data-kind="overlap"] em { border-color:var(--board-danger); color:var(--board-danger); }
-.school-board-link[data-kind="travel"] em { border-color:var(--board-cover); color:var(--board-cover); }
+/* Card a9-calendar: one thick line per overlap; the style and the label say why (room, teacher, travel). */
+.school-board-link { --link:var(--board-ink); position:absolute; width:6px; border-left:6px solid var(--link); filter:drop-shadow(0 0 2px var(--board-paper)); transform-origin:top; animation:school-link-draw 240ms cubic-bezier(.22,1,.36,1) both; }
+.school-board-link::before, .school-board-link::after { content:''; position:absolute; left:-10px; width:14px; height:14px; border-radius:50%; background:var(--link); border:2px solid var(--board-paper); }
+.school-board-link::before { top:-7px; }
+.school-board-link::after { bottom:-7px; }
+.school-board-link[data-reason="teacher"] { --link:var(--board-danger); border-left-style:dashed; }
+.school-board-link[data-reason="teacher"][data-approved="true"] { --link:var(--board-muted); }
+.school-board-link[data-reason="travel"] { --link:var(--board-cover); border-left-style:dotted; }
+.school-board-link em { position:absolute; top:-14px; left:14px; display:inline-flex; align-items:center; gap:4px; padding:2px 8px 2px 6px; background:var(--board-paper); border:1.5px solid var(--link); border-radius:14px; font-style:normal; font-size:14px; line-height:1.5; white-space:nowrap; color:var(--link); font-weight:600; animation:school-link-label 160ms 120ms ease-out both; }
+.school-board-link em svg { flex-shrink:0; }
+.school-board-link[data-reason="room"] em, .school-board-link[data-approved="true"] em { color:var(--board-ink); }
+@keyframes school-link-draw { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+@keyframes school-link-label { from { opacity:0; transform:translateX(-4px); } to { opacity:1; transform:none; } }
+/* Tick buttons: the tick appears on the chips that are on; "Pick one or more" shows on phones. */
+.school-board-branch-hint { display:none; }
+.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-branch button { display:inline-flex; align-items:center; gap:4px; }
+.school-board-branch button svg { flex-shrink:0; animation:school-tick-in 140ms ease-out both; }
+@keyframes school-tick-in { from { transform:scale(.4); opacity:0; } to { transform:none; opacity:1; } }
+/* Phone list: each class carries the same reason as the line it would have on the board. */
+.admin-room-reason { --link:var(--board-ink); display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:2px 8px 2px 6px; border:1.5px solid var(--link); border-radius:14px; color:var(--link); font-size:14px; font-weight:600; line-height:1.5; overflow-wrap:anywhere; }
+.admin-room-reason svg { flex-shrink:0; }
+.admin-room-reason[data-reason="teacher"], .admin-room-reason[data-reason="cover"] { --link:var(--board-danger); border-style:dashed; }
+.admin-room-reason[data-reason="teacher"][data-approved="true"] { --link:var(--board-muted); color:var(--board-ink); }
+.admin-room-reason[data-reason="travel"] { --link:var(--board-cover); border-style:dotted; }
+@media(max-width:700px) {
+ .school-board-branch-hint { display:block; flex-basis:100%; color:var(--board-muted); font-size:14px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .school-board-link, .school-board-link em, .school-board-branch button svg { animation:none; }
+}
 .admin-room-meeting[data-travel="true"] { border-color:var(--board-cover); }
 .school-board-cross { margin-bottom:16px; padding:12px; border:1px solid var(--board-line); border-radius:8px; background:var(--board-soft); font-size:13px; }
 .school-board-cross h3 { margin:0 0 8px; font-size:14px; }
@@ -328,8 +344,9 @@
 .school-board-cross-link button { min-height:44px; text-decoration:underline; font-size:13px; }
 .school-board-cross-legend { display:flex; gap:16px; flex-wrap:wrap; list-style:none; padding:0; margin:8px 0 0; font-size:13px; color:var(--board-muted); }
 .school-board-cross-legend li { position:relative; padding-left:16px; }
-.school-board-cross-legend li::before { content:''; position:absolute; left:0; top:6px; width:12px; border-top:2px solid var(--board-muted); }
+.school-board-cross-legend li::before { content:''; position:absolute; left:0; top:7px; width:12px; border-top:4px solid var(--board-muted); }
+.school-board-cross-legend li[data-kind="room"]::before { border-top-color:var(--board-ink); }
 .school-board-cross-legend li[data-kind="overlap"]::before { border-top-style:dashed; border-top-color:var(--board-danger); }
 .school-board-cross-legend li[data-kind="travel"]::before { border-top-style:dotted; border-top-color:var(--board-cover); }
-.school-board-cross-legend li[data-kind="backToBack"]::before { border-top-style:dotted; }
+.school-board-cross-legend li[data-kind="backToBack"]::before { border-top-style:dashed; }
 @media(max-width:700px) { .school-board-links { display:none; } }

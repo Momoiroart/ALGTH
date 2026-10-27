@@ -1,11 +1,39 @@
 import { denseBranchIdentity, type DenseDayInput, type DenseDayEntry } from '../denseDayModel';
 
 import { buildSafeDay } from '../dayLanesModel';
-import { inBranchScope, toBranchKeys, type BranchKeys } from './branchCompareModel';
+import { inBranchScope, toBranchKeys, type BranchCompare, type BranchKeys } from './branchCompareModel';
 
 export interface BoardMeeting { entry: DenseDayEntry; start: number; end: number; lane: number }
 export interface BoardIssue { id: string; kind: 'room' | 'teacher' | 'cover' | 'shared' | 'permitted' | 'mixed'; entries: DenseDayEntry[]; start: number; end: number }
 export const isActionableIssue = (issue: BoardIssue) => issue.kind === 'teacher' || issue.kind === 'cover';
+
+/** A line joining two classes, with the reason it is drawn (card a9-calendar). */
+export interface OverlapLink {
+  id: string; reason: 'room' | 'teacher' | 'travel'; entries: [DenseDayEntry, DenseDayEntry];
+  /** Minutes after midnight where the line sits. */
+  at: number;
+  /** Overlap length, or the gap for travel and back-to-back. */
+  minutes: number;
+  /** Allowed by the school, or not a problem (a shared room, a permitted overlap, back-to-back with Online). */
+  approved: boolean; backToBack: boolean;
+}
+/** Same room and same teacher come from the board issues; travel and back-to-back from the branch compare. */
+export function overlapLinks(issues: BoardIssue[], compare: BranchCompare | null): OverlapLink[] {
+  const pair = (entries: DenseDayEntry[]) => entries.map(entry => String(entry.session.id)).sort().join(':');
+  const links: OverlapLink[] = issues.filter(issue => issue.kind !== 'cover' && issue.entries.length === 2).map(issue => ({
+    id: issue.id, reason: issue.kind === 'teacher' || issue.kind === 'permitted' ? 'teacher' : 'room',
+    entries: issue.entries as [DenseDayEntry, DenseDayEntry], at: (issue.start + issue.end) / 2, minutes: issue.end - issue.start,
+    approved: !isActionableIssue(issue), backToBack: false,
+  }));
+  const drawn = new Set(links.map(link => pair(link.entries)));
+  for (const link of compare?.links ?? []) {
+    // A cross-branch overlap is already a teacher issue; keep it only if the issue could not be built (a class without a room).
+    if (drawn.has(pair(link.entries))) continue;
+    links.push({ id: link.id, reason: link.kind === 'travel' ? 'travel' : 'teacher', entries: link.entries, at: link.at, minutes: link.minutes,
+      approved: link.kind === 'backToBack' || link.approved, backToBack: link.kind === 'backToBack' });
+  }
+  return links;
+}
 export function buildRoomBoard(input: DenseDayInput, lens: 'rooms' | 'teachers' = 'rooms', branchKey: string | BranchKeys = '') {
   const scope = toBranchKeys(branchKey);
   const midnight = new Date(`${input.selectedDate}T00:00:00+07:00`).getTime();
