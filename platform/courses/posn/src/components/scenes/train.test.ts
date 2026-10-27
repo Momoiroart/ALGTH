@@ -187,7 +187,7 @@ describe('the celebration when a round is right (A9, the fifth moment)', () => {
     expect(css).toContain('html:not([data-motion="calm"]):not([data-lite]) .trace-confetti i{animation');
     // Lite A (PLAN item 4): Lite plays the cheer and the confetti one-shots, but still no garden breathing on a slow machine.
     const lite = readFileSync(new URL('../liteMotion.css', import.meta.url), 'utf8');
-    expect(lite).toContain('html[data-lite]:not([data-reduced]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]){animation:trace-cheer-hop');
+    expect(lite).toContain('html[data-lite]:not([data-reduced]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]):not(.lite2d>img){animation:trace-cheer-hop');
     expect(lite).toContain('html[data-lite]:not([data-reduced]) .trace-confetti i{animation:trace-confetti');
     expect(css).not.toMatch(/html:not\(\[data-motion=calm\]\) [^{]*\.garden-breathe\{animation/);
   });

@@ -41,6 +41,16 @@ describe('Lite A (PLAN item 4): Graphics Lite moves its flat 2D scenes; reduced 
     expect(css).not.toMatch(/trace-glow|trace-flash|transition:left|party-paper|var\(--k\) \* 40ms/);
     expect(css).toContain('.trace-confetti i:nth-child(n+5){display:none}');
     for (const frames of css.match(/@keyframes (?:lite-tag|lite-ring)[^{]*\{.*\}\}/g) ?? []) expect(frames).not.toMatch(/box-shadow|background|color/);
+    // Relief 21:58 FIX 3: each move plays once; no halo glow (Wun's win is her dance); the Meadow's 2D slimes do their own
+    // move, not a second hop; the walker crosses and the gate rings only when fresh; a still face holds without a move.
+    expect(css).not.toMatch(/trace-wun-glow| 2!important/);
+    expect(css).toContain('.revised-friend-art:not([data-friend=mok]):not(.lite2d>img){animation:trace-cheer-hop');
+    expect(css).toContain('.trace-game-scene:not(.trace-slimes) .trace-game-slot[data-mood=fits] .trace-game-body{animation:trace-hop');
+    expect(css).toContain('.trace-game-scene[data-ended]:not(.trace-slimes) .trace-game-body{animation:trace-hop');
+    expect(css).not.toMatch(/\.meadow-walker\{animation|\.trace-journey-gate\[data-lit\]::after\{animation/);
+    expect(css).toContain('.meadow-walker[data-cross]{animation:meadow-cross');
+    expect(css).toContain('.trace-journey-gate[data-lit][data-fresh]::after{animation:lite-ring');
+    for (const holder of ['.meadow-lite', '.trace-wun']) expect(css).toContain(`html[data-lite]:not([data-reduced]) ${holder}[data-still] .lite2d{animation:none!important}`);
     // The island scenes' 3D stays off in Lite (the flat scene is the one that moves).
     expect(readFileSync(new URL('./scenes/islandGate.ts', import.meta.url), 'utf8')).toContain("still() || document.documentElement.hasAttribute('data-lite') || liteCeiling()");
   });

@@ -24,10 +24,11 @@
   html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i{animation:lite-spark .44s ease-out both!important}
   html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i:nth-child(2){animation-delay:60ms!important}
   html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i:nth-child(3){animation-delay:120ms!important}
-  /* The header Wun: full mode's hop and glow (trace.css), here for Lite too. */
+  /* The header Wun: full mode's hop (trace.css), here for Lite too; Lite's win is Wun's proud dance (lite2d.css), so the
+     halo's glow stays off (Relief 21:58 FIX 3). A still Wun (the finished sheet on a reload) shows its face without a move. */
   html[data-lite]:not([data-reduced]) .trace-wun-body{transition:transform .2s ease-out!important}
   html[data-lite]:not([data-reduced]) .trace-wun-body[data-hop]{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1)!important}
-  html[data-lite]:not([data-reduced]) .trace-wun[data-mood=glow] .trace-wun-halo{animation:trace-wun-glow .32s ease-out!important}
+  html[data-lite]:not([data-reduced]) .trace-wun[data-still] .lite2d{animation:none!important}
   /* The scene's beat chips pop in as in full mode (sceneBeat.css). */
   html[data-lite]:not([data-reduced]) .beat-var,html[data-lite]:not([data-reduced]) .beat-round{animation:beat-pop .26s cubic-bezier(.34,1.56,.64,1) both!important}
   html[data-lite]:not([data-reduced]) .beat-test{animation:beat-stamp .22s cubic-bezier(.34,1.56,.64,1) both!important}
@@ -59,11 +60,12 @@
    (breathing, fireflies, the bob) stay off in Lite, which stays light on old devices. */
 @media (prefers-reduced-motion:no-preference){
   /* Slime games (trace.css 612-626) and the train (892); the tap hint's breathing stays off, as trace.css 764 has it. */
-  html[data-lite]:not([data-reduced]) .trace-game-slot[data-mood=fits] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)!important}
+  /* The Meadow's 2D slimes do their own mood's move (lite2d.css), so its bodies skip the fit and end hops (no double move). */
+  html[data-lite]:not([data-reduced]) .trace-game-scene:not(.trace-slimes) .trace-game-slot[data-mood=fits] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)!important}
   html[data-lite]:not([data-reduced]) .trace-game-scene .trace-game-slot{animation:trace-drop .45s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(var(--i) * 60ms)!important}
   /* Card 1 LA1 (rev 2 budget): the tag's change and the goal's win ring move by transform and opacity only, once. */
   html[data-lite]:not([data-reduced]) .trace-game-tag[data-changed]{animation:lite-tag .35s ease-out!important}
-  html[data-lite]:not([data-reduced]) .trace-game-scene[data-ended] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(150ms + var(--i) * 90ms)!important}
+  html[data-lite]:not([data-reduced]) .trace-game-scene[data-ended]:not(.trace-slimes) .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(150ms + var(--i) * 90ms)!important}
   html[data-lite]:not([data-reduced]) .trace-game-goal[data-won]::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:3px solid #ffd36e;pointer-events:none;animation:lite-ring .6s ease-out .15s both!important}
   html[data-lite]:not([data-reduced]) .trace-game-slot[data-mood=look] .trace-game-body{animation:trace-wobble .5s ease-in-out!important}
   html[data-lite]:not([data-reduced]) .trace-game-throw{animation:trace-throw .6s cubic-bezier(.3,.7,.4,1)!important}
@@ -92,11 +94,14 @@
   /* Celebrations: four pieces of confetti at once (trace.css 871) and the friends' cheer (1276); party paper stays still. */
   html[data-lite]:not([data-reduced]) .trace-confetti i{animation:trace-confetti 1.4s ease-in both!important}
   html[data-lite]:not([data-reduced]) .trace-confetti i:nth-child(n+5){display:none}
-  html[data-lite]:not([data-reduced]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]){animation:trace-cheer-hop .52s cubic-bezier(.3,1.4,.5,1) 2!important}
-  /* The Meadow (card 1 LA1): the walker crosses onto a newly chosen stone, a "?" stake pops up, the gate's ring lights once. */
-  html[data-lite]:not([data-reduced]) .meadow-walker{animation:meadow-cross .42s cubic-bezier(.16,1,.3,1) both!important}
+  /* Once: a 2D friend's cheer is its own hop (lite2d.css), so only other art hops here. */
+  html[data-lite]:not([data-reduced]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]):not(.lite2d>img){animation:trace-cheer-hop .52s cubic-bezier(.3,1.4,.5,1)!important}
+  /* The Meadow (card 1 LA1): the walker crosses onto a newly chosen stone, a "?" stake pops up, the gate's ring lights once
+     on this visit's pass; a still slime (the team at the win, a finished sheet) holds its face without a move. */
+  html[data-lite]:not([data-reduced]) .meadow-walker[data-cross]{animation:meadow-cross .42s cubic-bezier(.16,1,.3,1) both!important}
   html[data-lite]:not([data-reduced]) .meadow-stake{animation:lite-pop-a .24s cubic-bezier(.16,1,.3,1) both!important}
-  html[data-lite]:not([data-reduced]) .trace-journey-gate[data-lit]::after{animation:lite-ring .6s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .trace-journey-gate[data-lit][data-fresh]::after{animation:lite-ring .6s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .meadow-lite[data-still] .lite2d{animation:none!important}
   /* The code step's box pop (pycode.css 81). */
   html[data-lite]:not([data-reduced]) .py-player[data-kind=code] .pc-game li[data-changed] .py-box-value{animation:pc-box-pop .45s cubic-bezier(.3,1.4,.5,1)!important}
 }

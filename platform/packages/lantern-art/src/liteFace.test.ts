@@ -49,12 +49,17 @@ describe('the Lite 2D friends (card 1 A0)', () => {
       expect(LITE_FACE[friend][pose]).toEqual({ eyes, mouth, tilt });
     }
   });
-  it('moves only under Lite with motion allowed, twice per mood, never on a loop, transform and opacity only', () => {
+  it('moves only under Lite with motion allowed, once per mood within 0.9 s over calm mode, never on a loop, transform and opacity only', () => {
     const css = readFileSync(new URL('./lite2d.css', import.meta.url), 'utf8');
     expect(css).not.toMatch(/infinite/);
     const animated = css.split('\n').filter(line => /animation:/.test(line));
-    expect(animated.length).toBeGreaterThan(0);
-    for (const line of animated) expect(line).toMatch(/^ {2}html\[data-lite\]:not\(\[data-reduced\]\) /);
+    expect(animated).toHaveLength(8);
+    for (const line of animated) {
+      expect(line).toMatch(/^ {2}html\[data-lite\]:not\(\[data-reduced\]\) /);
+      // Lite turns calm motion on, whose !important rule would cut every move to 0.01 ms (Relief 27 Oct 21:58 FIX 1).
+      expect(line).toMatch(/ both!important\}$/);
+      expect(Number(line.match(/ (\d*\.?\d+)s /)![1])).toBeLessThanOrEqual(0.9);
+    }
     expect(css).toContain('@media (prefers-reduced-motion:no-preference){');
     for (const frames of css.match(/@keyframes[^{]+\{.*\}\}/g) ?? []) expect(frames.replace(/@keyframes [\w-]+/, '')).not.toMatch(/(?:^|[{;])(?!transform|opacity)[a-z-]+:/);
     // The still device holds the leaning and the kind tilt as poses.

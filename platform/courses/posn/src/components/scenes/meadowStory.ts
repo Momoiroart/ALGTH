@@ -11,9 +11,10 @@ export const meadowCopy = {
     copy: (name: string, from: string) => `Carry a copy of ${from}’s value to ${name}’s tag.`,
     remember: (name: string) => `Record ${name}’s value at this point in the round.`,
     output: 'Record what this code line prints on Wun’s message tag.',
-    // Lite's mood lines (card 1 LA1): proposals until Relief's wording check (Owner 16:22).
+    // Lite's mood lines (card 1 LA1): proposals until Relief's wording check (Owner 16:22). The look line is the slime's
+    // own feeling; what to do next stays in the Look again box (Relief 21:58: no repeat).
     fits: 'That tag fits. Well done!',
-    look: 'Not yet. Read this line again, then fix the tag.',
+    look: 'Hmm, this slime’s tag is not right yet.',
     win: 'Every round is done. The gate lights up and the slimes cross!',
   },
   th: {
@@ -24,7 +25,7 @@ export const meadowCopy = {
     remember: (name: string) => `บันทึกค่าของ ${name} ณ จุดนี้ของรอบ`,
     output: 'บันทึกสิ่งที่โค้ดบรรทัดนี้พิมพ์ลงบนป้ายข้อความของวุ้น',
     fits: 'ป้ายนี้ถูกแล้ว เก่งมาก!',
-    look: 'ยังไม่ใช่นะ ลองอ่านบรรทัดนี้อีกครั้ง แล้วแก้ป้ายใหม่',
+    look: 'อืม ป้ายของน้องสไลม์ตัวนี้ยังไม่ถูกนะ',
     win: 'ครบทุกรอบแล้ว ประตูสว่างขึ้น น้องสไลม์เดินข้ามไปได้แล้ว!',
   },
 } as const;
