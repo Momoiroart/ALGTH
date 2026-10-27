@@ -38,7 +38,7 @@ export type ImportApi = {
   inspectFile(file: File, args?: { signal?: AbortSignal }): Promise<ImportFileInspection>;
   listBatches(args: { cursor?: string; signal?: AbortSignal }): Promise<ImportPage<ImportBatch>>;
   loadBatch(id: string, args?: { signal?: AbortSignal }): Promise<ImportBatch>;
-  listRows(batchId: string, args: { filter: ImportRowFilter; cursor?: string; signal?: AbortSignal }): Promise<ImportPage<ImportRowSummary>>;
+  listRows(batchId: string, args: { filter: ImportRowFilter; cursor?: string; problemCode?: string; limit?: number; signal?: AbortSignal }): Promise<ImportPage<ImportRowSummary>>;
   readRow(batchId: string, record: number, args?: { signal?: AbortSignal }): Promise<ImportRowDetail>;
   upload(args: { file: File; mapping: ImportColumnMapping; historyRange: ImportHistoryRange; resumeBatchId?: string; signal?: AbortSignal }, onProgress: (progress: ImportProgress) => void): Promise<ImportBatch>;
   review(args: { batchId: string; record: number; action: 'skip' | 'reset'; reason?: string; revision: number }): Promise<ImportRowDetail>;

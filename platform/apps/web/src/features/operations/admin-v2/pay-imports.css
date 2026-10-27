@@ -44,6 +44,30 @@
 .admin-v2 .import-counts > div[data-issue] { background: var(--today-risk-soft); border-color: var(--today-risk); }
 .admin-v2 .import-counts > div[data-issue] dd { color: var(--today-risk); }
 .admin-v2 .import-counts dd { font-variant-numeric: tabular-nums; }
+/* Step 8 (card a8-imports): the marker fills as a step finishes; the plain note under the steps; ready rows, then problem groups. */
+.admin-v2 .import-steps li span { transition: background-color 200ms ease-out, color 200ms ease-out, box-shadow 200ms ease-out; }
+.admin-v2 .import-steps li[aria-current=step] span { animation: import-step-in 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes import-step-in { from { transform: scale(0.85); } to { transform: scale(1); } }
+.admin-v2 .import-stage-note span { display: block; margin-block-start: 4px; }
+.admin-v2 .import-review > .import-section-heading > span:not(.ops-badge) { font-size: 14px; color: var(--color-muted); }
+.admin-v2 .import-ready { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; font-weight: 700; color: var(--color-fits); }
+.admin-v2 .import-ready svg { flex-shrink: 0; }
+.admin-v2 .import-group-list { list-style: none; margin: 12px 0 0; padding: 0; border-top: 1px solid var(--color-border); }
+.admin-v2 .import-group-list > li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding: 14px 0; border-bottom: 1px solid var(--color-border); }
+.admin-v2 .import-group-text { display: grid; gap: 4px; flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.admin-v2 .import-group-text strong { display: flex; align-items: flex-start; gap: 8px; }
+.admin-v2 .import-group-text strong svg { flex-shrink: 0; margin-block-start: 3px; color: var(--color-look); }
+.admin-v2 .import-group-text span { font-size: 14px; color: var(--color-muted); }
+.admin-v2 .import-group-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-v2 .import-group-actions button { min-height: 44px; }
+.admin-v2 .import-group-ask { flex: 1 1 100%; display: grid; gap: 8px; padding: 12px 14px; border-radius: 10px; background: var(--color-look-bg); }
+.admin-v2 .import-group-ask p { margin: 0; font-weight: 700; }
+.admin-v2 .import-groups > .ops-muted { margin-block: 8px 0; }
+.admin-v2 .import-groups { margin-block-end: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .admin-v2 .import-steps li span { transition: none; }
+  .admin-v2 .import-steps li[aria-current=step] span { animation: none; }
+}
 
 @media (max-width: 540px) {
   .admin-v2 .admin-pay-close { grid-template-columns: minmax(0, 1fr); }
