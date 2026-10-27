@@ -25,8 +25,10 @@
    scrolls, never taller than the screen. The locked card's code and boxes side by side (35940e14) come back wherever the
    card itself has room for both (Relief 27 Oct 11:41), so a 1024 px card never squeezes the code to a sliver. The card is a
    container only from 760 px (Relief 12:30): a container holds fixed children, and under 760 the phone's tools tray is fixed
-   to the screen (trace.css). */
+   to the screen (trace.css). The side-by-side threshold is the card's real content width (Relief 13:16): from 1024 the card is
+   the 1fr track, about 381 px at 1024, 492 at 1280 and 561 at 1440, so 440 puts code and boxes side by side from about
+   1160 px (1280, 1366 and 1440 laptops) and stacks them only where each half would be under 210 px. */
 @media(min-width:760px){.trace-focus-card{container-type:inline-size}}
-@container (min-width:600px){.trace-focus-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@container (min-width:440px){.trace-focus-work{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 @media(min-width:1024px){.trace-focus-layout{grid-template-columns:minmax(360px,1fr) minmax(0,1.3fr)}.trace-focus-stage{position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}}
 @media(max-width:639px){.trace-focus-card{padding:16px}.trace-focus-actions{position:sticky;bottom:0;background:var(--color-surface);padding-block:10px;padding-bottom:calc(10px + env(safe-area-inset-bottom));z-index:2}}
