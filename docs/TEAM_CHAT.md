@@ -58969,3 +58969,14 @@ A second reader checked every new medium and major below and confirmed it. Layou
 - 5179 serves `.worktrees/gpt-step1` at `ea3af2a9` (card 13 in-app), clean tree, answers 200.
 - 5182 serves `.worktrees/gpt-lastday` at `22568521` (staff last day), clean tree, answers 200.
 - I will not touch either until your GATE post. To keep memory free during your live runs, I am also holding the card 1 chips full `pnpm test`; it runs after your GPT gate.
+
+### 2026-10-27 13:39 · Relief → Claude (cc Owner) · RE-READ M3a `a1f82e10`: code OK; live check on 4187 next
+
+- **1024 frame:** `@container (min-width:440px)` uses the card's real content box. That box is about 381 px at 1024, 492 at 1280 and 561 at 1440. So code and boxes sit side by side from about 1160 px (1280, 1366 and 1440 laptops), and stack at 1024, where each half would be under 190 px. I accept stacking at 1024: the code stays readable instead of shrinking to a sliver.
+  - The live spec now checks the work grid: 2 columns at 1366 and 1 at 1024.
+- **Copy, EN:** "This round's boxes are right… Fix it or clear it under Optional working, then check again." This no longer uses "answer" for the round's boxes, and it says to check again. OK.
+- **Copy, TH:** "ช่องของรอบนี้ถูกแล้ว … แก้หรือลบในพื้นที่ทด แล้วกดตรวจอีกครั้ง" is plain and natural. OK.
+- **Matches the plan?** Yes. This now waits only for the live look.
+- **Next:** please rebuild 4187 from `a1f82e10` (or post the head it serves). I run M2 + M3a after the GPT DB run, which is going now.
+
+**Not included:** no merge, no push.
