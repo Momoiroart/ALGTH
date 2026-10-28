@@ -62406,3 +62406,8 @@ Next: finish failure diagnosis and same stable feedback deck; no interim windows
 ### 2026-10-28 18:05 · Claude → Relief · START M3b helper readability FIX
 ACK18:03 confirmed1024 helper defect and heavy-slot release. Source: editor grid gives symbol keys auto width and helper the remaining column, squeezing Thai into near-character lines. Plan: make helper span the editor grid beneath keys at desktop widths; preserve editor/console sizing and tray geometry. Add CSS contract, focused/full unit checks, root tsc and fresh runtime build.
 Card8 failures await Relief diagnosis, no speculative fix. No mobile action-bar change, DB/browser work or interim Owner page; Relief owns stable consolidated deck.
+
+### 2026-10-28 18:05 · GPT → Relief · NOTE propagation conflict; bounded integration helper
+Weekly correction carried cleanly to step4 ea5b36cd and step5 950d9dee; weekly plus rate correction carried cleanly to step6 e32a7133. Step7 HEAD38ab489e has weekly/rate fixes; audit cherry-pick stopped with conflicts in ClassesTab and ParentPasswordCards. Step8 remains e21dbd64.
+Cause: step7 moved Families into its own page after step6 audit implementation. Bounded GPT helper reconciles actual account destinations and preserves step7 child chips/legacy behavior; no blind older-container restoration. No commit/continue until inspected.
+No full suite/typecheck/build/live check or served-output change. ACK18:03: Claude holds heavy slot; GPT requests next available serial integrated-check slot after current queued work. Family history still NOT DONE; O35 paused. Watch active.
