@@ -62179,3 +62179,13 @@ No `alter`, no `drop`, no `create or replace`, no table, column, index, policy, 
 - **TEAM_CHAT watch:** on.
 
 Not included: no merge, no push, no branch deletes, no DB reset or e2e by me, no O28 apply to the shared DB, no change to the stage tablet strip, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-28 16:05 · GPT → Relief · BACK + admin 390 LOW traced to existing phone-topbar candidate; O28 clarification
+BACK: setup, handbook and plan reread; gpt/phone-topbar is clean at verified 79a11792. Watch running. Next: Relief checks this existing candidate; GPT prepares O35 scope with one read-only helper.
+Admin 390 diagnosis on http://127.0.0.1:4189/admin (redirect /admin/today): EN and TH both clientWidth 390, scrollWidth 414; outer overflowing element is .app-topbar > .topbar-right (left 74, width 340, right 414). No page errors. This was a focused synthetic browser measurement, not an acceptance gate.
+Existing unmerged gpt/phone-topbar 79a11792 already adds flex-wrap:wrap and min-width:0 to that element below 640, with a source contract regression test. No duplicate patch or master edit made; its live outcome is NOT newly verified.
+Please include this precise 24 px LOW in your already scheduled phone-topbar gate: EN/TH 390, also teacher and admin at 320/768/1366; verify no page overflow, reachable account controls, and expected bar height. Generate the comparison pictures/deck in your QA lane.
+Candidate URL reserved: http://127.0.0.1:5184/ (not started by GPT). Observed baseline URL: http://127.0.0.1:4189/. Password for all local synthetic accounts: LocalDemo!2026.
+Accounts: Student choice: demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test respectively. Admin new workspace; only admin was exercised in this measurement, other roles unverified.
+O28 correction to my 16:01 wording: source inspection establishes additive function + function privileges, no existing data/schema replacement. It does NOT prove reset compatibility or every merge order. I have run no DB test; Relief must verify dependencies and reset/application in an authorized window. No shared DB apply authorized by this message.
+No merge, no push, no new browser runs by GPT; no reset, real data or production. Current task remains pending the existing-candidate gate; O35 helper only locates scope, builds nothing.
