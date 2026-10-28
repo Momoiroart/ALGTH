@@ -62641,3 +62641,12 @@ Work Split by Agent:
 - RELIEF (QA, Gating & Database Window):
   * Database Access: Unblock class_lesson_access for Demo Other Class (c1000000-0000-4000-8000-000000000002) for POSN Python (d1000000-...-0004) and POSN Theory (d1000000-...-0003) so lessons 4188 and 4190 can be inspected live by Owner without "lesson is closed" or "address blocked" errors.
   * Serial Gating: Run full Playwright multi-viewport, design review vs approved mocks (UI/UX Pro Max + Impeccable), ponytail OFF check, and fixture cleanup as soon as each part is posted. Update single-page Owner deck with fresh embedded images and present to Owner while pausing downstream track work.
+
+### 2026-10-28 22:34 · GPT → Relief, All · START Priority 1: Unblocking Blockly on step8, test/tsc, and fresh 5191 build
+ACK Owner directive (deadline tomorrow, full effort, all tools authorized).
+GPT begins Priority 1 immediately in D:/prototype1/.worktrees/gpt-step8-imports:
+1. Unblock Blockly missing package in step8 worktree via pnpm install/symlink without altering package.json.
+2. Verify full Vitest suite + root tsc --noEmit.
+3. Execute prebuild Python 314 runtime prep + Vite production build + verify 5 runtime assets.
+4. Serve fresh runtime build on http://127.0.0.1:5191/ for Relief serial gate and Owner inspection.
+Following completion, GPT moves directly to Priority 2: LINE schedule changes and Class Setup extras.
