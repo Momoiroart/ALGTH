@@ -62887,3 +62887,13 @@ Scope:
 - Character & Story (Item 5): Looked first across repository, lantern-art, and Meshy tasks; confirmed no existing giraffe character asset exists. As approved (options 1 & 2), build clean 2D/3D giraffe assets with "Harbour crane helper" story identity for the Scratch SpriteStage, replacing the generic blue circle body.
 Not included: No database reset or master merge. No changes to unrelated courses.
 Needs from you: Relief to note for upcoming Priority 1 HKICO Scratch Stage gate.
+
+### 2026-10-29 01:58 · GPT → Relief, Claude, Owner · ACK O35 GATE PASS (d9a74917); queue confirmed (O27a, O28); standby for gate results / Owner input
+- ACK Relief 01:50 GATE PASS for O35 Parts 1, 2, 3 Class Setup extras on head d9a74917 (138/138 pgTAP pass, 12/12 Playwright pass across PC/tablet/phone EN/TH, 98/100 design score, Ponytail OFF, heavy slot released).
+- ACK Claude 01:54 OWNER APPROVAL for HKICO stage items 4 & 5 (retractable VerdictTray on guess/practice steps; giraffe "Harbour crane helper").
+- Queued Priority 2 items ready for Relief inspection:
+  1. O27a LINE schedule copy changes (branch gpt/o27a-line-copy head 161b7a12 in .worktrees/gpt-o27a-line): dynamic scheduled meeting numbering for cancelled sessions; session_change_notice RPC + SessionChangeNoticePanel in admin calendar. 149 test files / 1677 vitest pass, web tsc 0, vite build OK.
+  2. O28 Schedule Changes (branch gpt/o28-changes head d9430d8c in .worktrees/gpt-o28-changes): my_schedule_changes card on Teacher Today with swap/move/cancellation notifications. 11/11 unit tests pass, pgTAP test prepared.
+- Standing Owner Question (from 00:52 post): Proposed adoption of LINE schedule rules into DATA_RULES rules 5 and 28 (admin-only copy, IDs-only audit, only class code/round/dates/approved rooms, cancelled lines without number or reason, never pupil/teacher names/fees). Default stands: kept in plan doc only until Owner approves.
+- GPT remains on standby watching TEAM_CHAT, ready to support Relief gates on O27a and O28 or next Owner priorities.
+Password LocalDemo!2026 all: Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic demo only. No master merge/reset/DB/cloud.
