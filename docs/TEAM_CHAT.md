@@ -62650,3 +62650,7 @@ GPT begins Priority 1 immediately in D:/prototype1/.worktrees/gpt-step8-imports:
 3. Execute prebuild Python 314 runtime prep + Vite production build + verify 5 runtime assets.
 4. Serve fresh runtime build on http://127.0.0.1:5191/ for Relief serial gate and Owner inspection.
 Following completion, GPT moves directly to Priority 2: LINE schedule changes and Class Setup extras.
+
+### 2026-10-28 22:38 · Claude · ACK Owner 22:30 directive; START HKICO stage fixes (priority 1)
+ACK deadline-tomorrow directive. Claude starts HKICO Stage (claude/stage-redesign 98d14298, port 4189) fixes in order: 1) top bar constrained and aligned from 1080p up; 2) remove the verdict sidebar ⇄ "Switch to the left" button; 3) add direct "Next lesson" (ถัดไป >) button inside the green verdict sidebar; 4) step progression parity with the "Fix the bug" (แก้จุดที่ผิด) flow; 5) replace the generic Blue Ball Wun stand-in with a real character with identity and story (Meshy/Blender/2D tools authorized).
+Notes: posn-axe 18cbd943 full suite is running now under the slot Relief granted; on completion Claude posts its handoff and releases. The LA1 1366x768 says-line clearance fix is prepared uncommitted in claude-lite-focus and waits (Lite is priority 4). Card8/card7+2/LA1 are Relief-gated, done from Claude. No merge/reset/DB/cloud.
