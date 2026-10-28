@@ -1080,6 +1080,17 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(others.length).toBeGreaterThanOrEqual(4);
     for (const each of others) expect(weight(open.slice(0, open.indexOf('{')))).toBeGreaterThan(weight(each.trim()));
   });
+  it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, the same with the panel open, after the older rules', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
+    const block = css.slice(css.indexOf('@media (min-width:1440px){'));
+    const wide = block.slice(0, block.indexOf('\n}') + 2);
+    expect(wide).toContain('.py-player[data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(50vw,calc((100dvh - 22rem) * 4 / 3)),1280px);grid-template-columns:minmax(0,1fr) var(--st-col)}');
+    expect(wide).toContain('.py-player[data-kind=code][data-blocks=scratch][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,var(--st-col))}');
+    // Later than the R3 columns and card 5 L1's open rule, so it wins at the same weight; 1280 and 1366 keep their sizes.
+    const at = css.indexOf('@media (min-width:1440px){');
+    expect(at).toBeGreaterThan(css.indexOf('.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns'));
+    expect(at).toBeGreaterThan(css.lastIndexOf('grid-template-columns:minmax(0,1fr) clamp(340px'));
+  });
   it('R3.2 (Relief R3.1 P1-1): off the Screen pane the game slot is hidden by a rule that outranks its grid', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
     const grid = '.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid';

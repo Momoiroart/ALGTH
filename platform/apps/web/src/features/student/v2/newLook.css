@@ -166,6 +166,14 @@ html[data-look=v2] .lesson-header-v2 h1 {
 html[data-look=v2] .lesson-header-v2 .save-notice { display: inline-flex; align-items: center; min-height: var(--target-size); }
 html[data-look=v2] .lesson-header-v2 .save-notice[data-state=saving] svg { opacity: .45; }
 html[data-look=v2] .lesson-header-v2 .save-notice[data-state=error] { color: var(--color-ink); font-size: 14px; font-weight: 700; }
+/* HKICO stage item 1 (the Owner 28 Oct 22:00 #1): on a wide screen the lesson's own row keeps the player's width
+   (pysteps.css, 2000 px from 1600 and 2400 px from 2200), so back and More line up with the work under them. */
+@media (min-width: 1600px) {
+  html[data-look=v2] .lesson-page:has(.py-player) > .lesson-header-v2 { box-sizing: border-box; width: 100%; max-width: 2000px; margin-inline: auto; }
+}
+@media (min-width: 2200px) {
+  html[data-look=v2] .lesson-page:has(.py-player) > .lesson-header-v2 { max-width: 2400px; }
+}
 html[data-look=v2] .lesson-more { position: relative; }
 html[data-look=v2] .lesson-more > summary {
   display: grid;

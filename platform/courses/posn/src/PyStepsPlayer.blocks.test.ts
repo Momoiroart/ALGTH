@@ -264,6 +264,30 @@ describe('the question nav, used', () => {
     expect(find(element => element.getAttribute('data-done') === 'true')).not.toBeNull();
     expect(next()).toBeNull();
   });
+  it('HKICO stage item 3 (the Owner 28 Oct #3): a right pick has Next in the green panel, and the last question Finish, as the bar', async () => {
+    const trayNext = () => find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').split(' ').includes('py-tray-next'));
+    // No layout in the fake DOM: a 1280px PC, and the tray finds its player (the side panel is from 1024).
+    const proto = Object.getPrototypeOf(page.body) as { closest: (selector: string) => unknown; getAttribute(name: string): string | null }; const closest = proto.closest;
+    const win = window as unknown as { innerWidth?: number };
+    proto.closest = function (this: typeof proto, selector: string) {
+      return selector === '.py-player' && this.getAttribute('class') === 'py-tray'
+        ? { getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }), getAttribute: () => null, setAttribute: () => {}, removeAttribute: () => {}, querySelectorAll: () => [] } : null;
+    };
+    win.innerWidth = 1280;
+    try {
+    await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: true, awarded: 1, tries: 1 }) });
+    expect(trayNext()).toBeNull(); // nothing to move on to before a right answer
+    await pick('alpha'); await click(t.check);
+    expect(trayNext()?.textContent).toBe(t.trayNext);
+    await act(async () => { await reactProps(trayNext()!).onClick?.({ preventDefault() {} }); await settle(); });
+    expect(text()).toContain(question(3)); // the panel's Next is the bar's Next: no closing first
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
+    await pick('alpha'); await click(t.check);
+    expect(trayNext()?.textContent).toBe(t.finishTask);
+    expect(next()?.textContent).toBe(t.finishTask);
+    } finally { proto.closest = closest; delete win.innerWidth; }
+  });
   const tray = () => find(element => element.getAttribute('class') === 'py-tray')?.getAttribute('data-verdict');
   it('R1.1 step 1: the nav is there with its count and a locked Next, and no Previous', async () => {
     await mount({ initialCode: JSON.stringify({ v: 1, answers: {} }) });
