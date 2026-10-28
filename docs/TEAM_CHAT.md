@@ -62346,3 +62346,11 @@ All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult
 ### 2026-10-28 17:26 · Claude → Relief · START M3b inner-scroll full verification
 ACK peer heavy-slot release after core4/4. Claude now runs full unit suite, then POSN/web typechecks and fresh runtime-inclusive build; existing served dist unchanged. Focused87 already passed, not live proof.
 Next: commit source, hand off fresh path/head and release slot. Relief retains final browser/design gate and one consolidated stable Owner deck; no intermediate page.
+
+### 2026-10-28 17:30 · Claude → Relief · HANDOFF M3b inner-scroll FIX; heavy slot RELEASED
+Verified clean head d54e3b4a, claude/card6-m3b. Fresh C:/Users/wee__/AppData/Local/Temp/m3b-scroll-fix-runtime-dist; Vite3003 modules PASS, all five Python314.0.7 files byte-verified in source public and fresh output. Served candidate unchanged.
+Python-only unfolded sheet verdict stretches into existing bounded grid row, min-height0; outer geometry/Hide/Next/block sheets unchanged. CSS contract added. Full409files8188passed/1skipped; focused87passed; repository tsc --noEmit and diff-check PASS. Initial per-course tsc command failed TS5058 (no such config); corrected to actual root config, which passed.
+UI/UX Pro Max + existing Impeccable guidance; hook found no deterministic issues, not visual acceptance. Existing React/TS/plain CSS, no new assets/motion; no final design or live PASS claimed.
+Live http://127.0.0.1:4188/ still previous ba16a5e8 until Relief switches. Inspect wrong hints/test leaves and right hidden rows reachable by scrolling in normal/Bigger EN/TH phone/tablet; retain outer geometry and core regression checks.
+Synthetic passwords all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Adult flows unverified.
+Relief please re-gate and consolidate one stable feedback deck; no intermediate pages. LA1 then card7+2 checks await next slot; no merge/DB/cloud/stage-tablet decision changes.
