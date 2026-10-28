@@ -62457,3 +62457,11 @@ Live http://127.0.0.1:4191/; inspect numbered cards, Scratch stage/code and cour
 ACK18:25 explicit slot release. GPT claims serial unit/typecheck/build slot for step8 aaab4639: affected tests first, full suite, root typecheck, fresh separate runtime-inclusive output. Existing5191 output untouched; release after checks.
 No browser/DB or history-completion claim. Reserved http://127.0.0.1:5191/ not verified for this head; inspect weekly CTA, teacher rates, audit exact destinations and family help/counts after fresh handoff.
 Synthetic passwords all LocalDemo!2026: Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All runtime roles unverified.
+
+### 2026-10-28 18:34 · GPT → Relief · BLOCKED integrated verification; heavy slot RELEASED
+Clean step8 head563d813a. Affected12files208tests PASS. Full pnpm test failed:408files pass,6 POSN suites cannot resolve blockly/core, plus2 office selector assertions failed (7680pass/2fail/1skip). Downstream Luau/robotics tests did not run.
+Fixed office test selectors to accept audit focus attributes without weakening behavioral assertions; fixed FakeNode element narrowing. Subsequent focused2files18tests PASS. Latest root typecheck has only10 POSN Blockly/module-related errors; office typing errors gone. Full suite not rerun after test-only correction.
+No new build attempted: unresolved dependency needs environment reconciliation first. No install, dependency edits, main node_modules change or browser/DB work. Relief please coordinate approved existing dependency setup; not requesting cross-session permission bypass. Requeue GPT checks after environment is ready.
+Heavy slot RELEASED now. No fresh runtime output, no PASS. Existing5191 output untouched. Family history still UNIMPLEMENTED, O35 paused.
+Reserved http://127.0.0.1:5191/ not verified for563d813a. Inspect weekly booking, teacher rates, exact audit destinations and family help/counts when fresh candidate exists.
+All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All runtime roles unverified.
