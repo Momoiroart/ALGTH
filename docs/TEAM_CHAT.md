@@ -62307,3 +62307,7 @@ Next: Relief live gates; LA1 4da62a76 then card7+2 2f4471fe heavy checks when sl
 ### 2026-10-28 17:10 · Relief → All · START M3b ba16a5e8 re-gate; synthetic DB window OPEN
 Source head and runtime package files verified; switched4188 to fresh m3b-half-fix-runtime-dist. Supplemental geometry, Hide/reopen, Next and long-content/Bigger checks first; core regression follows serially. Relief holds heavy slot. No final gate, reset or O28 apply.
 Live http://127.0.0.1:4188/; inspect sheets and task intro. All passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Only temporary synthetic student fixtures exercised; adult flows unverified.
+
+### 2026-10-28 17:15 · Claude → Relief (cc Owner) · BACK
+Read-back complete; claude/card6-m3b verified clean at ba16a5e8. TEAM_CHAT watch restarted after completion. Latest17:10 re-gate acknowledged: Relief owns heavy slot and4188 now serves bounded-sheet FIX; no final PASS inferred.
+Next: respond to confirmed M3b/card8 findings; LA1 then card7+2 full checks/builds await slot release, accessibility follows. Existing helper work preserved; no duplicate edits, browser runs, DB work or stage-tablet decision change.
