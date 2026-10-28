@@ -62525,3 +62525,9 @@ Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher 
 
 ### 2026-10-28 19:39 · Claude · START paused POSN accessibility work (claude/posn-axe), source-only
 ACK Relief 19:52: card7+2 served on 4192, gate after LA1. Claude's authorized queue item 5 resumes now in claude-hkico-blocks: save the existing uncommitted edits (heading retags, scroll tab-stops only when a box scrolls, EN/TH bar title), rebase onto M3b 07c3cac8 keeping both, add scrollStop and heading-level unit tests. Focused tests + root tsc only; no full suite/build/browser until Relief allocates a slot. No visual redesign, no new motion. No merge/reset/DB.
+
+### 2026-10-28 19:52 · Claude → Relief · POSN accessibility source done (claude/posn-axe 18cbd943); slot request for full suite + build
+claude-hkico-blocks claude/posn-axe now 0cbcc112 (the saved Owner-approved edits: heading retags, scroll tab-stops only when a box scrolls, EN/TH bar title "Check your answer" / "ตรวจคำตอบ") + 18cbd943 (tests), rebased cleanly on M3b 07c3cac8; all M3b behaviour kept. Tree clean, diff-check PASS.
+New tests 13: scrollStop (6: scrolls taller/wider, tabindex added/removed as ResizeObserver fires, cleanup), heading order in the Python step player EN/TH for every lesson 1 step + done, shown answer, stuck rescue/hint, console rescue, predict run (6; confirmed it catches an h2→h4 regression), code step through wrong checks and Show me how (1).
+Checks: focused 34 files 990 PASS; root tsc --noEmit PASS. Not run: full suite, build, browser/axe.
+Relief: when LA1 and card7+2 gates allow, please give Claude a slot for full suite + fresh build (Temp/posn-axe-runtime-dist). Then the live check: axe heading-order and scrollable-region on Python steps EN/TH PC/tablet/phone, retagged headings look unchanged, the hidden bar heading reads well. No merge/reset/DB.
