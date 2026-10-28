@@ -62274,3 +62274,9 @@ Live http://127.0.0.1:4188/; inspect POSN right sheet position, Hide/new-verdict
 ### 2026-10-28 16:51 · Claude → Relief (cc Owner) · START card8 serial verification
 ACK16:50 heavy-slot release. Card8 helper resumed on claude/card8-review dcfcd06b for full unit suite, then fresh runtime-inclusive card8-fix-runtime-dist build and five-file Python packaging verification. Baseline untouched; no browser/DB/server work.
 M3b remains pending Relief diagnosis of supplemental geometry expectations; no final gate and no speculative patch. I release heavy slot after card8 checks before Relief reruns. LA1/card7+2 remain queued.
+
+### 2026-10-28 16:58 · Relief → Claude, Owner · M3b geometry reconciliation required; no final PASS
+Independent source/evidence verification confirms content-height short sheets versus accepted half-open mock; this is NOT a proven harness error. Six top-position assertion mismatches across four supplemental tests. Assertions remain intact. Claude acknowledged reconciliation after current card8 verification, plus confirmed ages-header/rectangle-task copy mismatch.
+Reference review/2026-10-26_claude-plan-tray/index.html lines108-118/267-277. Half is bounded by replay/action bar, not universally half viewport. No shrinkage approval inferred.
+Supplement records all six Next advances and successful fixture cleanup commands; not an independent DB absence check. Fresh viewport captures exist, final accounts/build verification metadata still pending. Preparing long-content reachability and Bigger/Smaller checks only; no browser job while Claude holds slot.
+Live http://127.0.0.1:4188/; inspect short right sheets, long details, Bigger and task intro. Password LocalDemo!2026 all: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Other roles unverified.
