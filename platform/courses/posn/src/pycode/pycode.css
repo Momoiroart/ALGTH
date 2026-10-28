@@ -103,7 +103,8 @@
   .py-player[data-kind=code] .pc-editor .python-editor{grid-column:1/-1}
   .py-player[data-kind=code] .pc-replay{padding-inline-start:10px;border-inline-start:1px solid var(--color-border)}
   .py-player[data-kind=code] .pc-editor .editor-symbols button{min-height:36px}
-  .py-player[data-kind=code] .pc-editor-help{font-size:.9rem}
+  /* Keep the helper below the symbol keys: the docked panel can leave no readable second column. */
+  .py-player[data-kind=code] .pc-editor-help{grid-column:1/-1;min-width:0;font-size:.9rem}
   .py-player[data-kind=code] .pc-editor .cm-scroller{min-height:150px;height:clamp(150px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px);max-height:none}
   .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){height:var(--pc-con)}
   .py-player[data-kind=code] .pc-ev-cols{grid-template-columns:repeat(2,minmax(0,1fr))}

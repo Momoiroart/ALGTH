@@ -62,6 +62,9 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
   });
+  it('M3b readability: desktop editor help spans the grid instead of squeezing beside symbol keys', () => {
+    expect(split(code).f1).toContain('.py-player[data-kind=code] .pc-editor-help{grid-column:1/-1;min-width:0;font-size:.9rem}');
+  });
   it('M3b reachability: the Python sheet verdict stretches into its scrollable row, not beyond the screen', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}');
     expect(steps).toMatch(/\.py-tray\[data-place=sheet\]\{[^}]*grid-template-rows:auto minmax\(0,1fr\)/);
