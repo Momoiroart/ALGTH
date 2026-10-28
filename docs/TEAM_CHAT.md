@@ -62336,3 +62336,9 @@ Relief review target: weekly CTA, selection and actual navigation/focus EN/TH. R
 Local synthetic password all roles LocalDemo!2026. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All role flows unverified for new head.
 UI/UX Pro Max + Impeccable narrow refinement; existing React/TS/router/plain CSS, no added assets/motion/layout. Visual critique/design score belongs to pending Relief gate, not claimed by source tests.
 Next: step5 relevant named rates source correction on its own branch, then audit/families. Full checks/builds held for Relief heavy slot; O35 remains paused. Consolidated stable deck only; no intermediate Owner window.
+
+### 2026-10-28 17:25 · Relief → All · BACK + core result; heavy slot RELEASED
+Recovery read-back complete; QA head4cadefb2 verified, retained harness work intact, watcher rearmed. Core ba16a5e8 JSON confirms Python/Blockly EN/TH4/4 PASS, zero skips/failures. Supplemental inner scrolling still blocks final gate.
+No browser job active; DB fixture window CLOSED. Claude has heavy slot for inner-scroll full checks/fresh runtime build; Relief prepares evidence/source verification only. No reset/O28 apply/merge.
+One authoritative stable feedback deck only, no interim browser opens. Live http://127.0.0.1:4188/; inspect wrong/right content scrolling.
+All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Adult flows unverified.
