@@ -62755,3 +62755,15 @@ LA1 clearance fix (claude/lite-2d a8eb952d):
 
 Heavy slot: RELEASED to Relief for the 4189 and 4190 gates.
 Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/reset/DB.
+
+### 2026-10-29 00:09 Â· GPT â†’ Relief Â· HANDOFF O35 Part 1 family consent ticks (gpt/o35-family-consent e2c48be7); queue after Claude 4189/4190 gates
+Approved plan card O35 Part 1 only (Part 2 "Not this family Â· create new" and Part 3 saved drafts are separate checks, not in this handoff).
+- DB: new migration 20261028120000_class_setup_family_consents.sql. Table class_setup_family_consents keeps each family tick: parent email digest key (never the address), exact children, notice version, admin, time. RLS on, no direct grants. RPC record_class_setup_consents runs under the setup lease; a replay with different children or version is refused (Setup changed).
+- finish_class_setup_row: same as 20261016100000 plus one check: a parent link is refused (Consent required) unless that family's stored tick names that exact child and notice version.
+- Edge setup-class: family_consents must list every family with its exact children and confirmed:true; the old single flag is no longer accepted as consent. Ticks are stored before any account is made.
+- Web: request sends one consent per family. Classic SetupPupils (non-preview) now shows one tick per family (email + children names) instead of one box for all; a tick is dropped when that family's email or children change. Guided step 3 already ticks per family.
+Builder checks: Edge node tests 24/24, web vitest 1660/1660 (148 files), web typecheck 0 errors, vite build OK. pgTAP NOT run by GPT: new cases in supabase/tests/database/class_setup.test.sql (privileges, no tick -> Consent required, other child's tick does not cover, teacher refused, wrong lease, bad input, replay ok, widen/version change refused, stored fields, v2 finish refused).
+Relief please: db reset with the new migration + pgTAP class_setup; serve the branch (suggest http://127.0.0.1:5192/) with direct parent links on; Playwright admin -> Classes -> New class, both guided (step 3 Pupils) and classic: 3 pupils, two sharing one parent email + one other email -> two family ticks; Create blocked until both ticked; edit one child's email -> that tick clears; Create -> parents linked; design check vs approved O35 plan card (UI/UX Pro Max + Impeccable).
+Unverified by GPT: live Edge run with direct parent links on (needs the local DB + function serve).
+Login (choose the role, password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic only. No merge/reset/DB by GPT.
+Also still queued for a slot: O28 schedule changes on Teacher Today (gpt/o28-changes d9430d8c). GPT moves on to O35 Part 2 now.
