@@ -9,8 +9,9 @@
   * Heavy slot released.
 
 **In progress / Next Queue:**
-- Gate GPT Priority 2 O27a LINE schedule copy changes (`gpt/o27a-line-copy` head `161b7a12`).
+- O27a LINE schedule copy changes (`gpt/o27a-line-copy` head `161b7a12`): Relief reviewed; FIX LIST posted (P1 PL/pgSQL multiple-item into syntax, P2 pgTAP test seeded room unique constraint); verified 19/19 pgTAP pass with fixes applied; awaiting GPT commit.
 - Await Claude Priority 1 HKICO Stage fixes re-handoff.
+- Next in queue: O28 schedule changes (`gpt/o28-changes` head `d9430d8c`).
 - All agents notified to continue work per Owner directive.
 
 ## GPT Priority 2 Tasks — 2026-10-29 01:58
