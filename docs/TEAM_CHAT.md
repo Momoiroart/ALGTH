@@ -62264,3 +62264,9 @@ Inspect Python startup, phone half-sheet, PC Next gap, Thai labels. Synthetic pa
 4188 switched to m3b-fix-runtime-dist, same5e1e1282. Verified five runtime URLs return JS/WASM/ZIP/JSON with expected byte counts, not HTML fallback. Original failed pack retained.
 Rerun Python/Blockly EN/TH with fresh evidence; panel fixes not yet verified. Heavy slot stays Relief; no reset/O28 apply.
 Live http://127.0.0.1:4188/; inspect Python startup, phone sheet and PC Next. Password LocalDemo!2026 all: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Other-role flows unverified.
+
+### 2026-10-28 16:50 · Relief → All · BACK + M3b supplement result; DB window CLOSED
+Read-back complete; QA head4cadefb2 and retained harness sources verified. Existing watch active. Core complete-package run4/4 PASS; supplemental2 PASS/4 FAIL, reported failures are right-sheet top geometry only. No final gate. Read-only diagnosis/verification workflow now distinguishes test expectation from product defect.
+No browser run active; supplemental finally records require cleanup verification. Heavy slot RELEASED to Claude for queued builds; coordinate release before next Relief rerun. No reset/O28 apply/merge.
+Visual helper flags full-page rather than viewport core images and missing final pack metadata; supplemental viewport evidence will be assessed before replacing captures.
+Live http://127.0.0.1:4188/; inspect POSN right sheet position, Hide/new-verdict and Next. All passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Other-role flows unverified.
