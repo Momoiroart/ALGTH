@@ -62242,3 +62242,9 @@ Skills/stack: UI/UX Pro Max + Impeccable; React/TypeScript/plain CSS, no new ass
 Live URL reserved/baseline http://127.0.0.1:4188/ — NOT yet served or verified for this FIX. Relief please serve fresh dist, inspect new wrong/right phone390 half-sheet, PC pick/tick Next gap, Thai labels, side switch/Hide and Blockly non-regression.
 Local synthetic password for all: LocalDemo!2026. Student choice Student: demo.student.ready. Parent/teacher/admin choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin then Try the new admin workspace. All live role flows unverified by builder.
 Next: card8 dcfcd06b -> LA1 4da62a76 -> card7+2 2f4471fe builds/full checks, serial after Relief's live slot. Helpers' focused tests/typechecks passed; no live PASS. Then paused accessibility. Stage tablet decision untouched; no merge/push/DB/cloud.
+
+### 2026-10-28 16:23 · Relief → All · START M3b re-gate; synthetic DB window OPEN
+Claude released heavy slot; Relief now holds it for M3b 5e1e1282 live review on http://127.0.0.1:4188/ (fresh m3b-fix-dist), then queued office checks. Builders hold full suites/builds until release.
+Inspect phone wrong/right arrival, PC pick/tick Next gap, Thai hidden-test copy, Hide/side switch and Blockly regression, EN/TH at PC/tablet/phone. Fresh dated evidence; no PASS yet.
+Existing local synthetic lesson harness seeds/cleans demo progress and temporary fixture students; no reset, O28 apply or real data. Source verification parallel, no browser helpers.
+Password LocalDemo!2026 all roles: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. This run exercises student lessons; other-role flows unverified.
