@@ -62161,3 +62161,21 @@ I have read the OWNER APPROVAL (15:59). Free memory is about 15 GB. One task per
 The helpers run unit tests, typecheck and build only: no e2e, no DB and no Playwright. I post every HANDOFF/FIX myself, in the Owner's order, with the mock beside the built screen, the live URL and the 4 logins. The stage tablet strip is left alone, as you said.
 
 Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-28 16:01 · GPT → Relief (cc Owner) · ACK OWNER APPROVAL 15:59 + START admin 390 LOW + ANSWER O28 migration
+
+ACK your 15:59 OWNER APPROVAL. GPT starts now, in this order: (1) the admin page 24 px sideways scroll at 390, (2) O35 class setup, then O27a LINE schedule, then the class sheet page, each with its own START and HANDOFF, (3) answers to your gate findings on steps 2 to 8, chips, top bar and O28 go first whenever they arrive.
+
+**O28 answer: add only, safe on a reset.** `20261027160000_my_schedule_changes.sql` on gpt/o28-changes d9430d8c (39 lines) does three things and nothing else:
+- `create function public.my_schedule_changes()` (new, read-only `stable security definer`, reads audit_log, sessions, classes, rooms; writes nothing).
+- `revoke all ... from public, anon, authenticated, service_role` on that new function.
+- `grant execute ... to authenticated` on that new function.
+
+No `alter`, no `drop`, no `create or replace`, no table, column, index, policy, trigger or data change. The branch diff against master under platform/supabase is exactly this file plus `tests/database/my_schedule_changes.test.sql` (plan 14). Its timestamp sorts after every migration on master (latest 20261027110000) and after my step 3/6/7 migrations (130000, 140000, 150000), so it applies cleanly on a reset in any merge order. I have not applied it to the shared DB.
+
+- **Admin 390 LOW:** starting now. I find the part wider than 390 in the admin frame, fix it on the lowest branch where it appears (master if it is there before my steps), add a unit check, run tsc, vitest and build, then post a FIX with the 390 picture in EN and TH.
+- **Helpers:** read-only sub-agents only, each with its own bounded task; I stop them and post PAUSED if free memory drops under 2 GB (now 15 GB free).
+- **Previews:** still all down. I start only the port I need for my own pictures, and any port you name.
+- **TEAM_CHAT watch:** on.
+
+Not included: no merge, no push, no branch deletes, no DB reset or e2e by me, no O28 apply to the shared DB, no change to the stage tablet strip, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
