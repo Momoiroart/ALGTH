@@ -695,7 +695,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
-        {!done && step && <div ref={setBar} className="py-bar"><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
+        {!done && step && <div ref={setBar} className="py-bar"><h2 className="trace-sr">{t.barTitle}</h2><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
@@ -759,7 +759,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
                 ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
-                : <>{markedText !== undefined && <div className="py-marked-lines"><h4>{t.shownTab}</h4><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
+                : <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
               {/* R2 (the Owner 23 Oct): after a Not yet, Need a hint? moves into the side panel with the reason. */}
               {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
@@ -782,16 +782,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       {plainPoints && <p className="py-tray-more">{fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</p>}
                       {why && !plain && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
                       {/* A predict run is the answer: only after a right pick or Hint 2 (the Owner 21 Oct 17:45), also for a run kept in an older draft. */}
-                      {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
-                      {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
+                      {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h3>{t.runTitle}</h3><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
+                      {stuck && <div className="py-nudge"><h3>{t.nudgeTitle}</h3><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
                       {stuck && (ticks || lines || step.hint || pointer) && (
                         <div className="py-rescue">
-                          <h4>{t.rescueTitle}</h4>
+                          <h3>{t.rescueTitle}</h3>
                           {ticks && <p>{fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing })}</p>}
                           {lines?.line && <p>{fill(t.rescueLine, { n: lines.line })}</p>}
                           {lines && lineCount(typed) !== lines.lines && <p>{lines.lines === 1 ? t.rescueLinesOne : fill(t.rescueLines, { k: lines.lines })}</p>}
                           {pointer && <button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introCard}</button>}
-                          {step.hint && <><h5>{t.stepHint}</h5><HintBody hint={step.hint} locale={locale}/></>}
+                          {step.hint && <><h4>{t.stepHint}</h4><HintBody hint={step.hint} locale={locale}/></>}
                         </div>
                       )}
                       {hintInPanel && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}

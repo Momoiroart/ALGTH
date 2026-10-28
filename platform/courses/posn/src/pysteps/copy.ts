@@ -41,7 +41,7 @@ export const pyCopy = {
     // The clarity pass (Relief 16 Oct §3-§4): intro cards, the console reminder and the stuck rescue.
     checkWhyPick: 'Pick an answer first', checkWhyType: 'Type your answer first', runFirst: "Press 'Next line' to the end first.",
     rescueTitle: 'A little help', rescueTicks: '{x} ticks are right, {y} need another look', rescueLine: 'Line {n} is not right yet', rescueLines: 'The screen shows {k} lines', rescueLinesOne: 'The screen shows 1 line',
-    stepHint: 'Hint', introAgain: 'Show the intro again', introCard: 'See the intro card again', introOpen: 'Open', introNext: 'Next', introDone: 'Got it', introPanel: '{n} of {total}',
+    stepHint: 'Hint', barTitle: 'Check your answer', introAgain: 'Show the intro again', introCard: 'See the intro card again', introOpen: 'Open', introNext: 'Next', introDone: 'Got it', introPanel: '{n} of {total}',
     introNothing: 'nothing', remind: 'Type what the screen shows, not the code', picked: 'picked', differs: 'different line', order: 'Order of calculation', orderLine: 'Line {n}',
     // A code step (CP-B, pycode/CodeTask.tsx): the editor, Run, Check on every case, Show me how.
     fixTask: 'This program has a bug. Run it to see what goes wrong, then fix it.', writeTask: 'Write the program in the editor, run it, then check it.',
@@ -136,7 +136,7 @@ export const pyCopy = {
     again: 'ฝึกอีกครั้ง', saving: 'กำลังบันทึก…', saveError: 'คำตอบถูกแล้ว แต่บันทึกไม่ได้ ลองอีกครั้งนะ', retrySave: 'บันทึกอีกครั้ง', showMe: 'ดูเฉลยพร้อมวิธีคิด', shownLine: 'นี่คือเฉลยพร้อมเหตุผล ข้อนี้ยังได้คะแนนฝึกครึ่งหนึ่ง (ปัดขึ้น)', shownPoints: '+{n} คะแนนฝึก (ครึ่งหนึ่ง ปัดขึ้น)', savePending: 'คำตอบโจทย์ท้าทายถูกแล้ว แต่บทเรียนยังไม่ได้บันทึก',
     checkWhyPick: 'เลือกคำตอบก่อน', checkWhyType: 'พิมพ์คำตอบลงช่องก่อน', runFirst: "กด 'บรรทัดถัดไป' จนจบก่อนนะ",
     rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด', rescueLinesOne: 'จอขึ้น 1 บรรทัด',
-    stepHint: 'คำใบ้', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
+    stepHint: 'คำใบ้', barTitle: 'ตรวจคำตอบ', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
     introNothing: 'จอไม่ขึ้นอะไร', remind: 'พิมพ์สิ่งที่ขึ้นบนจอ ไม่ใช่ลอกโค้ด', picked: 'เลือกแล้ว', differs: 'บรรทัดที่ต่างกัน', order: 'ลำดับการคำนวณ', orderLine: 'บรรทัดที่ {n}',
     fixTask: 'โปรแกรมนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้ให้ถูก', writeTask: 'เขียนโปรแกรมลงในช่องเขียนโค้ด กดรัน แล้วกดตรวจคำตอบ',
     editorHelp: 'เขียน Python ตรงนี้ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน', exampleInput: 'เมื่อกดรัน เราป้อนสิ่งนี้ให้โปรแกรม', noInput: 'เมื่อกดรัน ไม่มีสิ่งที่ป้อน',

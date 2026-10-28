@@ -5,6 +5,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { fill, shownValue } from '../trace-core.ts';
 import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
+import { useScrollStop } from './scrollStop.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -22,8 +23,9 @@ export function CodeBlock({ code, current, errorLine, label }: { code: string; c
     if (top < el.scrollTop) el.scrollTop = top;
     else if (top + row.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = top + row.offsetHeight - el.clientHeight;
   }, [current]);
+  const scrolls = useScrollStop(box, code);
   return (
-    <figure ref={box} className="py-code" aria-label={label}>
+    <figure ref={box} className="py-code" aria-label={label} tabIndex={scrolls ? 0 : undefined}>
       <ol translate="no" lang="en" dir="ltr">
         {lines.map((text, i) => <li key={i} aria-current={current === i + 1 ? 'step' : undefined} data-error={errorLine === i + 1 || undefined}><code>{text || ' '}</code></li>)}
       </ol>
@@ -137,18 +139,18 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
     <section className="py-runner" aria-label={t.code} onKeyDown={onKeyDown}>
       <CodeBlock code={code} current={state.line || undefined} errorLine={crashed ? (crashed.line ?? state.line) || undefined : undefined} label={t.code}/>
       <div className="py-runner-side">
-        {input.length > 0 && <div className="py-tape"><h4>{t.input}</h4><ol translate="no" lang="en">{input.map((value, i) => <li key={i}><kbd>{value}</kbd></li>)}</ol></div>}
-        <div className="py-boxes"><h4>{t.boxes}</h4>
+        {input.length > 0 && <div className="py-tape"><h3>{t.input}</h3><ol translate="no" lang="en">{input.map((value, i) => <li key={i}><kbd>{value}</kbd></li>)}</ol></div>}
+        <div className="py-boxes"><h3>{t.boxes}</h3>
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{shownValue(value)}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
         <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>
-        <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
+        <div className="py-output"><h3>{t.output}</h3><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
           {crashed && (
             <div className="py-run-error">
               <strong>{crashed.text}</strong>
               {crashed.detail && <>
-                <h5 id={detailId}>{t.pyDetail}</h5>
+                <h4 id={detailId}>{t.pyDetail}</h4>
                 <pre className="py-error-detail" tabIndex={0} aria-labelledby={detailId} translate="no" lang="en" dir="ltr">{crashed.detail}</pre>
               </>}
             </div>

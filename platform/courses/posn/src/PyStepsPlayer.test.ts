@@ -151,7 +151,7 @@ describe('O14 Show me how on a Python typed step', () => {
     initialCode: JSON.stringify({ v: 2, at: 'practise1', answers: { guess: yes, learn1: yes, practise1 }, seen: ['R', 'AT-1'], code: {}, wrong: { practise1: 3 }, last: {} }) }));
   it('the right lines sit above the empty box with the line to type them; no verdict, no Next, no second Show me how', () => {
     const page = at({ answer: '', correct: false, awarded: 1, shown: true, marked: 'Hi\nthere' });
-    expect(page).toContain(`<div class="py-marked-lines"><h4>${t.shownTab}</h4><pre translate="no" lang="en" dir="ltr">Hi\nthere</pre></div>`);
+    expect(page).toContain(`<div class="py-marked-lines"><h3>${t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">Hi\nthere</pre></div>`);
     expect(page.split('Hi\nthere').length).toBe(2);
     expect(page).toContain(t.typeMarked);
     expect(page).not.toContain('data-verdict=');

@@ -405,7 +405,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(text()).toContain(error.text);
     // E3: Python's error message is open (no fold) under the plain words, with its own heading
     expect(dom.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
-    const head = node('H5');
+    const head = node('H4');
     expect(head.textContent).toBe(t.pyDetail);
     const detail = dom.all().find(each => each.attributes.class === 'py-error-detail')!;
     expect(detail.textContent).toContain('TypeError: x');
@@ -641,7 +641,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(detail.textContent.split('\n')).toHaveLength(4);
     const box = dom.all().find(each => each.attributes.class === 'py-run-error')!;
     expect(box.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
-    const head = box.all().find(each => each.nodeName === 'H5')!;
+    const head = box.all().find(each => each.nodeName === 'H3')!; // under the console's step heading (h2)
     expect(head.textContent).toBe(t.pyDetail);
     expect(head.attributes.id).toBe('py-demo-fix-sum-pydetail');
     expect(detail.attributes['aria-labelledby']).toBe('py-demo-fix-sum-pydetail');
@@ -658,7 +658,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     const log = dom.all().find(each => each.nodeName === 'OL' && each.parentNode?.attributes.class === 'py-log')!;
     expect(log.attributes.role).toBeUndefined();
     expect(log.attributes['aria-live']).toBeUndefined();
-    const heading = dom.all().find(each => each.nodeName === 'H4' && each.attributes.id === log.attributes['aria-labelledby'])!;
+    const heading = dom.all().find(each => each.nodeName === 'H3' && each.attributes.id === log.attributes['aria-labelledby'])!;
     expect(heading.textContent).toBe(t.logTitle);
     const rows = () => log.all().filter(each => each.nodeName === 'BUTTON');
     expect(rows().map(each => each.textContent)).toEqual([
@@ -1153,7 +1153,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(media(columns)).toBe('(min-width:1024px)');
     expect(media('.py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:column}')).toBe('(min-width:1024px)');
     expect(media('minmax(0,1fr) minmax(5.125rem,auto)}')).toBe('(min-width:2200px)');
-    for (const rule of ['minmax(0,1fr) minmax(4.125rem,auto)}', '.py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{position:absolute;', '.py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}'])
+    for (const rule of ['minmax(0,1fr) minmax(4.125rem,auto)}', '.py-player[data-kind=code][data-blocks=scratch] .pc-game>h3{position:absolute;', '.py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}'])
       expect(media(rule)).toBe('(min-width:1024px) and (max-height:800px)');
     expect(media('{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}')).toBe('(min-width:1024px) and (max-height:719px)');
     expect(media('.py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px')).toBeNull();
@@ -1209,7 +1209,8 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 640 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
     expect(top()).toBe('648px'); // under the replay: 120px of it still end 8px above the foot (800)
-    expect(watched).toHaveLength(4); // the player, the panel, the tray and (R2.1) the game slot
+    // the player, the panel, the tray and (R2.1) the game slot; and the panel again (scrollStop.ts: does it scroll, a tab stop?)
+    expect(watched).toHaveLength(5);
     tall = 750; await act(async () => { resize(); });
     expect(top()).toBe('648px'); // the rest scrolls inside the panel
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
@@ -1376,7 +1377,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     const top = await tray();
     expect(asked).toEqual(['.py-bar']);
     expect(top()).toBe('96px');
-    expect(watched).toHaveLength(1);
+    expect(watched).toHaveLength(2); // the bar; and the verdict box (scrollStop.ts: does it scroll, a tab stop?)
   });
 });
 

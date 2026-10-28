@@ -10,8 +10,9 @@
 // the Owner 27 Oct 21:15.
 // Card 6 M2 (the Owner 27 Oct 09:27): each new verdict gets one reaction by size (reaction.css): right is small, medium or
 // large, not yet is kind, the shown answer none.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, X } from 'lucide-react';
+import { useScrollStop } from './scrollStop.ts';
 import './reaction.css';
 
 const SIDE_KEY = 'posn.tray-side';
@@ -142,6 +143,13 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     return () => { host.removeAttribute('data-dock'); host.removeAttribute('data-dock-folded'); };
   }, [box, mode, tone, dock, open]);
   const side = top !== null;
+  // The verdict scrolls past its cap (a long reason or rescue): then Tab reaches it, as a status box named by its words.
+  const [verdictEl, setVerdictEl] = useState<HTMLDivElement | null>(null);
+  const verdictRef = useCallback((el: HTMLDivElement | null) => {
+    setVerdictEl(el);
+    if (typeof statusRef === 'function') statusRef(el); else if (statusRef) (statusRef as { current: HTMLDivElement | null }).current = el;
+  }, [statusRef]);
+  const verdictScrolls = useScrollStop(verdictEl, verdictKey);
   const leftSide = mode === 'side' && dock === 'left';
   const mark = tone && <span key={beat.current.n} className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   // Outside the live region, so moving or growing it is not read as news; the button keeps focus and names the way back.
@@ -159,7 +167,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   </button>;
   return (
     <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
-      <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
+      <div ref={verdictRef} tabIndex={verdictScrolls ? 0 : -1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && !reason && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}
         {tone && <p className="py-verdict-line">{mark}{label}</p>}

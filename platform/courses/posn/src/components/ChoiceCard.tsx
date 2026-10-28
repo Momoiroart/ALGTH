@@ -1,8 +1,10 @@
 // The choice card (fastx phase 1): pick the output, tick every true sentence, pick the program, or fill one tile. It
 // knows the options, never which is right: the answer goes to the server, and each judged option then shows its note.
+import { useRef, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import { Prose } from './Prose.tsx';
 import { OrderLines } from './OrderLines.tsx';
+import { useScrollStop } from './scrollStop.ts';
 import { fill } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
@@ -24,6 +26,13 @@ export const outcomeCard = (text?: { en: string; th: string }) => !!text && text
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
 
 const codeLines = (code: string) => code.replace(/\n$/, '').split('\n');
+/** An option's code keeps its lines (white-space: pre) and scrolls sideways when they are wider than the card; then it is a
+ * tab stop, so a keyboard can scroll it (axe scrollable-region-focusable). A click on it still picks the option: the label
+ * only skips interactive content, and a tab stop is not. */
+function OptionCode({ text, children }: { text: string; children: ReactNode }) {
+  const box = useRef<HTMLElement>(null); const scrolls = useScrollStop(box, text);
+  return <code ref={box} tabIndex={scrolls ? 0 : undefined} translate="no" lang="en" dir="ltr">{children}</code>;
+}
 /** For a pick-the-program step: the 0-based lines that are not the same in every option (highlighted in each, so the
  * child compares only those, clarity list §2 L5 step 6). */
 export const differingLines = (codes: readonly string[]) => {
@@ -64,9 +73,9 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
                 <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
-                  <code translate="no" lang="en" dir="ltr">{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</code>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
+                  <OptionCode text={option.code}>{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</OptionCode>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
                   : letters && (plainCard(option.text?.en ?? '') || (ask.mode === 'output' && outcomeCard(option.text))) ? <span className="py-option-plain">{option.text?.[locale]}</span>
-                  : ask.mode === 'tile' || (ask.mode === 'output' && !outcomeCard(option.text)) ? <code translate="no" lang="en" dir="ltr">{option.text?.[locale]}</code>
+                  : ask.mode === 'tile' || (ask.mode === 'output' && !outcomeCard(option.text)) ? <OptionCode text={option.text?.[locale] ?? ''}>{option.text?.[locale]}</OptionCode>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
               </label>
               {mark && <span className="trace-sr">{mark === 'right' ? t.judgedRight : t.judgedWrong}</span>}
