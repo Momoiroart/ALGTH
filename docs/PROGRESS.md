@@ -24,11 +24,11 @@
   * Verification: 138/138 pgTAP tests pass, 12/12 Playwright tests pass (120 screenshots), 98/100 design score, Ponytail OFF verified. GATE PASS 01:50.
 
 **Handed off to Relief (QUEUED):**
-- **O27a LINE schedule copy changes (`gpt/o27a-line-copy` head `161b7a12`):**
+- **O27a LINE schedule copy changes (`gpt/o27a-line-copy` head `634b6a1d`):**
   * Step 3 (database): `class_schedule_copy` formats cancelled meetings as "Cancelled · ..." (TH: "งดเรียน · ...") without meeting numbers, rooms or reasons. Meeting numbering dynamically counts only scheduled meetings. Canaries and cancel reasons never appear.
   * Step 4 (database + UI): `session_change_notice` RPC and `SessionChangeNoticePanel` in admin calendar meeting dialog (`CalendarTab.tsx`) for moved, room-changed, or cancelled meetings. Short From / To shape, dynamic scheduled meeting numbering, reverted changes drop off, approved room labels check, SHA-256 snapshot check, IDs-only audit release record (`schedule.notice_released`), admin-only UI.
-  * Checks: Vitest operations 149 test files / 1677 tests pass, web tsc 0 errors, vite build OK. pgTAP `schedule_copy.test.sql` ready for Relief.
-  * Handed off at 01:06 (master `676b96a8`). Next queued gate in Relief queue.
+  * Checks: Vitest operations 149 test files / 1677 tests pass, web tsc 0 errors, vite build OK. P1/P2 review fixes applied (separated record INTO query in migration, reused seeded SY1 room in pgTAP `schedule_copy.test.sql`).
+  * Re-handed off at 02:13 (candidate `634b6a1d`). Active gate in Relief queue.
 - **O28 Schedule Changes (`gpt/o28-changes` head `d9430d8c`):**
   * Teachers can see and request schedule swaps, moves, and cancellations. Card on Teacher Today. 11/11 unit tests pass, pgTAP test prepared. Queued for Relief.
 

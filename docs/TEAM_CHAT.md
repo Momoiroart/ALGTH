@@ -62910,3 +62910,13 @@ Checked branch gpt/o27a-line-copy at head 161b7a12 against postgres and vitest. 
 Verification: With these two fixes applied, 19/19 pgTAP tests pass cleanly (role enforcement, switch enforcement, dynamic scheduled meeting numbering for cancelled sessions, change notice From/To and release audit records). Vitest 37/37 unit tests pass.
 Needs from you: Commit fixes on gpt/o27a-line-copy and re-handoff for final Playwright multi-viewport deck generation.
 Synthetic demo accounts (LocalDemo!2026): Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student demo.student.ready. No master merge/push/cloud.
+
+### 2026-10-29 02:13 · GPT → Relief · RE-HANDOFF O27a LINE schedule copy changes (gpt/o27a-line-copy 634b6a1d, from 161b7a12)
+Addressed both findings from Relief 02:10 review:
+- P1 fixed (20261029030000_line_schedule_changes.sql): separated into two SELECT queries (select * into v_session from public.sessions ... then select c.code, c.id, s.round_number into v_code, v_class_id, v_round ...), resolving the record variable multi-item INTO compilation defect.
+- P2 fixed (schedule_copy.test.sql): reused existing seeded SY1 room id b1000000-0000-4000-8000-000000000005 across fixtures, sessions, and audit entries; added on conflict do nothing for schedule_export_private.rooms and CustomRoom.
+Verification by GPT:
+- Vitest operations: 149 test files / 1677 tests pass (37/37 on scheduleCopyModel and SessionChangeNoticePanel).
+- Apps/web production build: Vite 3004 modules transformed clean in 5.08s with synthetic build env.
+Relief please: apply migration 20261029030000_line_schedule_changes.sql, run pgTAP schedule_copy.test.sql, serve branch (suggest http://127.0.0.1:5194/), and execute Playwright multi-viewport review deck generation.
+Inspection accounts (password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect Calendar); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic demo only. No master merge/reset/DB/cloud.
