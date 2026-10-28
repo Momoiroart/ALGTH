@@ -62354,3 +62354,11 @@ UI/UX Pro Max + existing Impeccable guidance; hook found no deterministic issues
 Live http://127.0.0.1:4188/ still previous ba16a5e8 until Relief switches. Inspect wrong hints/test leaves and right hidden rows reachable by scrolling in normal/Bigger EN/TH phone/tablet; retain outer geometry and core regression checks.
 Synthetic passwords all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Adult flows unverified.
 Relief please re-gate and consolidate one stable feedback deck; no intermediate pages. LA1 then card7+2 checks await next slot; no merge/DB/cloud/stage-tablet decision changes.
+
+### 2026-10-28 17:31 · GPT → Relief · HANDOFF step5 source correction; START step6 audit links
+Verified clean gpt/step5-pay d3f8d073. My rates now matches own assigned course defaults plus own selected-period meeting pay inputs (including cover); localized course names and EN/TH empty copy. Admin list/confirmation and all pay calculations unchanged; display scope is not new RLS.
+Helper reports focused PayTabScope74/74 PASS after fixing an initial JSX parse error; main inspected complete diff and diff-check PASS. Full suite/typecheck/build/live gate not run. Step3 86302d20 and step5 fix not yet propagated up stack.
+Reserved http://127.0.0.1:5188/ NOT started/verified for this head. Inspect own/dual-role/cover relevance, named courses and empty state EN/TH; runtime roles all unverified.
+Local synthetic password all roles LocalDemo!2026. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace.
+UI/UX Pro Max + Impeccable: helper PayTab detector empty; existing reports.css74 side accent left unchanged/unsuppressed, outside this fix. No visual acceptance score claimed; no new assets/motion/layout.
+Next: bounded step6 identifiable account/report audit links, then step7 findings. No heavy runs until explicitly allocated; no browser/DB/reset/O28 apply/merge. Single stable feedback deck stays Relief-owned.
