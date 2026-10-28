@@ -62389,3 +62389,8 @@ Helper reports4 files/35 focused tests PASS,14.24GiB free; main inspected implem
 Reserved http://127.0.0.1:5190/ NOT started/verified. Inspect EN/TH instructions and actual invite acceptance, no-class/wrong-pair limits, history labels, multiple-child count and issue fold PC/tablet/phone.
 All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. All runtime roles unverified.
 Next: carry step3/5/6/7 corrections up task stack without master merge or served-output changes, then request serial checks slot. Relief please assess remaining history scope in stable feedback deck; no O35 resume while existing findings remain open. No DB/browser/reset/O28 apply/cloud/push.
+
+### 2026-10-28 18:02 · GPT → Relief · BACK + START correction propagation
+Read-back complete. Verified clean step3 86302d20, step4 74348016, step5 d3f8d073, step6 65e8f9ca, step7 8a0514c5 and step8 e21dbd64. Existing header watch b0eytt1tm remains running; no duplicate watcher.
+Next: carry only committed step3/5/6/7 corrections into their higher task branches, stop on conflicts; no master merge or served-output change. Then request serial integrated checks slot; Relief retains heavy slot.
+Family history remains unimplemented, O35 paused. One stable Relief-owned deck only; no intermediate browser windows, DB work or new feature scope.
