@@ -1,4 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { ClassAttentionBand } from './ClassAttentionBand';
 import type { OpsData } from '../useOps';
 import { classAttention, longEnded } from './classAttention';
 
@@ -20,6 +24,15 @@ const data = (catalog: boolean) => ({
 }) as unknown as OpsData;
 
 describe('classAttention', () => {
+  it('opens weekly scheduling for Set times in both languages, not chosen dates', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(ClassAttentionBand, {
+        items: classAttention([classes[0]], data(true), today, new Map()), today, locale, id: 'attention', onOpen: () => {},
+      })));
+      expect(html).toContain('/admin/calendar?class=ok&amp;booking=weekly#weekly-booking');
+      expect(html).not.toContain('booking=chosen-dates');
+    }
+  });
   it('puts review first, then start date, and skips declined, archived, ended and complete classes', () => {
     expect(classAttention(classes, data(true), today).map(a => [a.row.id, a.problems]))
       .toEqual([['review', ['review']], ['early', ['pupils']], ['late', ['teacher', 'course', 'pupils']]]);

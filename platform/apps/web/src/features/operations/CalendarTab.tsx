@@ -507,7 +507,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
         </>}
       </dialog>
       {admin && (
-        <details className="ops-panel">
+        <details className="ops-panel" id="weekly-booking" open={new URLSearchParams(location.search).get('booking') === 'weekly' || undefined}>
           <summary>{copy.schedule}</summary>
           <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
           <form

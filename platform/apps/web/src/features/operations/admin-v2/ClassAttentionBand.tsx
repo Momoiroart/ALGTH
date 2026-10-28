@@ -1,6 +1,5 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { chosenDateBookingUrl } from '../chosenDateBooking';
 import type { ClassAttention } from './classAttention';
 import { classPageEn, classPageTh } from './class-page.i18n';
 import './school-today.css';
@@ -19,7 +18,7 @@ export function ClassAttentionBand({ items, today, locale, id, onOpen }: {
     const name = String(row.code || row.name), first = problems[0];
     const text = problems.map(p => pc.problems[p]).join(' · ') + (typeof row.starts_on === 'string' && row.starts_on > today ? ` · ${pc.starts(dayText(row.starts_on, locale))}` : '');
     const label = first === 'review' ? pc.review : first === 'teacher' ? pc.assign : first === 'times' ? pc.setTimes : first === 'course' || first === 'pay' ? pc.fixCourse : pc.addPupils;
-    const fix = first === 'times' ? <Link to={chosenDateBookingUrl(row.id)} aria-label={pc.openNamed(label, name)}>{label}</Link>
+    const fix = first === 'times' ? <Link to={`/admin/calendar?class=${encodeURIComponent(row.id)}&booking=weekly#weekly-booking`} aria-label={pc.openNamed(label, name)}>{label}</Link>
       : first === 'pay' ? <Link to="/admin/courses" aria-label={pc.openNamed(label, name)}>{label}</Link>
       // The teacher and course pickers have no anchor of their own yet (the class page is step 4), so these open the class.
       : <button type="button" aria-label={pc.openNamed(label, name)} onClick={() => onOpen(row.id, first === 'pupils' ? '#accounts' : '')}>{label}</button>;
