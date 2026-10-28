@@ -67,6 +67,35 @@ describe('the Lite Meadow holds a verdict (card 1 LA1 FIX 2)', () => {
     expect(line()).toBe(meadowCopy.en.fits);
   });
 
+  it.each(['en', 'th'] as const)('clears a fit on the current stone or stone 1 even while its saved mark still fits (%s)', async locale => {
+    const view = { column: 1, mark: 'fits' as const, filled: '' };
+    await show({ locale, view, phase: 'react', verdict: 'fits', commit: { row: 1, col: 1, cellId: 'c' } });
+    await show({ locale, view });
+    expect(line()).toBe(meadowCopy[locale].fits);
+    const stone = find(element => element.getAttribute('class') === 'scene-stone' && element.getAttribute('data-stop') === '1');
+    await act(async () => { reactProps(stone).onClick(); });
+    expect(line()).toBe('');
+    expect(slot()?.getAttribute('data-mood')).toBe('idle');
+    await show({ locale, view, phase: 'react', verdict: 'fits', commit: { row: 1, col: 1, cellId: 'again' } });
+    await show({ locale, view, example: 0, model: sceneModel({ recipe, family: cFamily, rows, row: 1, col: 1, example: 0, chars: new Set(), charTargets: [] }) });
+    expect(line()).toBe(meadowCopy[locale].fits);
+    const firstStone = find(element => element.getAttribute('class') === 'scene-stone' && element.getAttribute('data-stop') === '0');
+    await act(async () => { reactProps(firstStone).onClick(); });
+    await show({ locale, view, row: 0 });
+    expect(line()).toBe('');
+    // The next check restores feedback; focus-only changes did not dismiss it in the first test.
+    await show({ locale, view, phase: 'highlight' });
+    await show({ locale, view, phase: 'react', verdict: 'fits', commit: { row: 1, col: 1, cellId: 'new' } });
+    expect(line()).toBe(meadowCopy[locale].fits);
+  });
+
+  it('keeps an unwritten later round at the last available stone, not at an invented round', async () => {
+    await show({ row: 3 });
+    const stone = find(element => element.getAttribute('class') === 'scene-stone' && element.getAttribute('data-now') === 'true');
+    expect(stone?.getAttribute('data-stop')).toBe('2');
+    expect(find(element => element.getAttribute('class') === 'scene-stone' && element.getAttribute('data-stop') === '3')).toBeNull();
+  });
+
   it('crosses the walker only onto a newly chosen stone, from the side it came from, once', async () => {
     const walker = () => classed('meadow-walker');
     await show();

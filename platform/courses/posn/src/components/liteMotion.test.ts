@@ -26,6 +26,29 @@ describe('Lite A (PLAN item 4): Graphics Lite moves its flat 2D scenes; reduced 
     expect(still()).toBe(true);
   });
 
+  it('keeps the LA1 three-slime arrival within six concurrent moves, with the original wave length', () => {
+    const css = readFileSync(new URL('./liteMotion.css', import.meta.url), 'utf8');
+    const faces = readFileSync(new URL('../../../../packages/lantern-art/src/lite2d.css', import.meta.url), 'utf8');
+    // Use the actual CSS delays/durations, not a second hard-coded choreography. Include Wun and the walker.
+    const wave = Number(faces.match(/animation:lite2d-wave ([.\d]+)s/)![1]);
+    const drop = Number(css.match(/animation:trace-drop ([.\d]+)s/)![1]);
+    const tag = Number(css.match(/animation:lite-tag ([.\d]+)s/)![1]);
+    const landing = css.match(/\.trace-slimes \.trace-game-slot\{animation-delay:calc\(([.\d]+)s \+ var\(--i\) \* (\d+)ms\)/)!;
+    const greeting = css.match(/\.trace-journey-team \.lite2d\[data-mood=ready\]\{animation-delay:calc\(([.\d]+)s \+ var\(--trace-slots\) \* (\d+)ms\)/)!;
+    const moves = [
+      ...Array.from({ length: 2 }, () => ({ start: 0, duration: wave })),
+      ...Array.from({ length: 2 }, () => ({ start: 0, duration: tag })),
+      ...Array.from({ length: 3 }, (_, i) => ({ start: Number(landing[1]) + i * Number(landing[2]) / 1000, duration: drop })),
+      ...Array.from({ length: 3 }, () => ({ start: Number(greeting[1]) + 3 * Number(greeting[2]) / 1000, duration: wave })),
+    ];
+    const peak = Math.max(...moves.map(({ start }) => moves.filter(move => move.start <= start && start < move.start + move.duration - 1e-9).length));
+    expect(moves).toHaveLength(10);
+    expect(wave).toBe(.9);
+    expect(peak).toBe(5);
+    expect(peak).toBeLessThanOrEqual(6);
+    expect(Number(greeting[1]) + 3 * Number(greeting[2]) / 1000).toBeGreaterThanOrEqual(Number(landing[1]) + 2 * Number(landing[2]) / 1000 + drop);
+  });
+
   it('the Lite rules match only Lite without reduced motion, inside the no-preference query, and skip the idle loops', () => {
     const css = readFileSync(new URL('./liteMotion.css', import.meta.url), 'utf8');
     const rules = css.split(/\r?\n/).filter(line => /^\s+html\[/.test(line));

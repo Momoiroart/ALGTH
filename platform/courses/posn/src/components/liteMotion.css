@@ -63,6 +63,11 @@
   /* The Meadow's 2D slimes do their own mood's move (lite2d.css), so its bodies skip the fit and end hops (no double move). */
   html[data-lite]:not([data-reduced]) .trace-game-scene:not(.trace-slimes) .trace-game-slot[data-mood=fits] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)!important}
   html[data-lite]:not([data-reduced]) .trace-game-scene .trace-game-slot{animation:trace-drop .45s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(var(--i) * 60ms)!important}
+  /* LA1 arrival (six moves max): tags settle (.35s) before the team lands (.45s + 60ms stagger), then waves.
+     Wun and the walker greet meanwhile: peak five moves for the three-slime lesson, not ten together. A new mood
+     interrupts a waiting ready wave; checks keep immediate feedback and every mood keeps its own duration. */
+  html[data-lite]:not([data-reduced]) .trace-slimes .trace-game-slot{animation-delay:calc(.35s + var(--i) * 60ms)!important}
+  html[data-lite]:not([data-reduced]) .trace-slimes .trace-journey-team .lite2d[data-mood=ready]{animation-delay:calc(.8s + var(--trace-slots) * 60ms)!important}
   /* Card 1 LA1 (rev 2 budget): the tag's change and the goal's win ring move by transform and opacity only, once. */
   html[data-lite]:not([data-reduced]) .trace-game-tag[data-changed]{animation:lite-tag .35s ease-out!important}
   html[data-lite]:not([data-reduced]) .trace-game-scene[data-ended]:not(.trace-slimes) .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(150ms + var(--i) * 90ms)!important}

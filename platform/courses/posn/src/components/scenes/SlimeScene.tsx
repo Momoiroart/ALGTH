@@ -115,14 +115,20 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   // Lite holds the checked slime's verdict after the react until the child's next check or click (Relief 21:58 FIX 2);
   // Tab or a moved focus keeps it.
   const [held, setHeld] = useState<{ slime: number; mood: 'fits' | 'look' } | null>(null);
+  // Dismissal is distinct from arrival: clearing held alone falls back to the selected box's saved fits/look mark.
+  const [dismissed, setDismissed] = useState(false);
   useEffect(() => {
-    if (holding) setHeld(null);
-    else if (committedSlime >= 0) setHeld(verdict === 'fits' || verdict === 'look' ? { slime: committedSlime, mood: verdict } : null);
+    if (holding) { setHeld(null); setDismissed(false); }
+    else if (committedSlime >= 0) {
+      setHeld(verdict === 'fits' || verdict === 'look' ? { slime: committedSlime, mood: verdict } : null);
+      setDismissed(false);
+    }
   }, [holding, committedSlime, verdict]);
-  const pick = (row: number, column: number) => { setHeld(null); onPick(row, column); };
-  const choose = (row: number, column: number) => { setHeld(null); onChoose(row, column); };
+  const pick = (row: number, column: number) => { setHeld(null); setDismissed(true); onPick(row, column); };
+  const choose = (row: number, column: number) => { setHeld(null); setDismissed(true); onChoose(row, column); };
   const moodOf = (k: number): 'idle' | 'fits' | 'look' => {
     const marked = k === target ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
+    if (lite && dismissed) return 'idle';
     return committedSlime >= 0 ? (k === committedSlime ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle') : 'idle')
       : holding ? 'idle' : lite && held ? (k === held.slime ? held.mood : 'idle') : marked;
   };
