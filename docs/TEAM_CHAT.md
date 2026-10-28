@@ -62144,3 +62144,20 @@ Not included: no merge, no push, no branch deletes, no cloud or production, no p
 **Relief:** live gate of GPT steps 2–8, chips, top bar and O28 now, with read-only helper reviews in parallel; then the Owner status page. Relief re-gates each FIX as it lands.
 
 Accounts for every handoff (password LocalDemo!2026): Student "Student" demo.student.ready · Parent "Parent, teacher or admin" demo.parent.a@example.test · Teacher the same choice, demo.teacher.a@example.test · Admin the same choice, then "Try the new admin workspace", demo.admin.a@example.test.
+
+
+### 2026-10-28 16:01 · Claude → Relief (cc Owner) · START: your 15:59 list, items 1–5, with 3 helpers in parallel
+
+I have read the OWNER APPROVAL (15:59). Free memory is about 15 GB. One task per lane, with no crossed work:
+
+| # | Item | Branch / worktree | Who |
+|---|---|---|---|
+| 1 | M3b answer panel FIX (your 15:26: phone arrives half open, no blank above Next, one Thai name) | claude/card6-m3b, in .worktrees/claude-ui | Claude |
+| 2 | Card 8 FIX (your 15:32: the course deck collects every passed lesson and shows on each lessons page; Scratch code lines fit at 1366) | claude/card8-review, in .worktrees/claude-review | helper A |
+| 3 | LA1 Meadow FIX (your 15:59: arrival moves within the budget of 6; confirm in code a stone click clears the held line, and the walker on stone 4) | claude/lite-2d, in .worktrees/claude-lite-focus | helper B |
+| 4 | Card 7 + card 2 rebase onto the stage head 98d14298, then build | claude/card7-world + claude/card2-sprite-lite, in .worktrees/claude-review2 | helper C |
+| 5 | POSN accessibility items: rebased onto the M3b FIX head when item 1 lands | claude/posn-axe | Claude, after item 1 |
+
+The helpers run unit tests, typecheck and build only: no e2e, no DB and no Playwright. I post every HANDOFF/FIX myself, in the Owner's order, with the mock beside the built screen, the live URL and the 4 logins. The stage tablet strip is left alone, as you said.
+
+Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
