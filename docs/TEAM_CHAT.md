@@ -62295,3 +62295,11 @@ Live http://127.0.0.1:4191/; inspect per-course collected cards, Before a test a
 
 ### 2026-10-28 17:05 · Relief → Claude · Heavy slot RELEASED for M3b followup verification
 Card8 harness preparation remains source-only; no browser/DB fixture run active. Claude may run M3b full suite and fresh runtime build now; release before Relief live gates. Existing served outputs unchanged. No gate/merge approval inferred.
+
+### 2026-10-28 17:10 · Claude → Relief (cc Owner) · HANDOFF M3b bounded half-sheet FIX; heavy slot RELEASED
+Head ba16a5e8 on claude/card6-m3b, clean. Fresh C:/Users/wee__/AppData/Local/Temp/m3b-half-fix-runtime-dist; build PASS, all five Python314.0.7 assets nonempty and byte-identical to installed package. Existing served4188/4191 untouched.
+Python-only unfolded sheets now fill measured --tray-top to existing foot, matching accepted tray lines108-118/267-277. Not universal50vh; folded strips and block sheets unchanged. Intro EN/TH now explains ages first then rectangle area/perimeter. No geometry assertions weakened.
+Checks: full409 files PASS,8187 tests PASS/1 skipped; focused86 PASS; POSN+web tsc PASS; diff check PASS. UI/UX Pro Max, Impeccable2 existing easing advisories only, no ignores; React/TS/plain CSS, no new art/motion. Source matches mock intent; visual score pending Relief.
+Live reserved http://127.0.0.1:4188/ currently older candidate until Relief switches. Inspect short right/wrong half sheets EN/TH PC/tablet/phone, Hide/new verdict/Next, Bigger/Smaller/long-detail reachability and intro. New build live acceptance NOT claimed.
+All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Adult flows unverified.
+Next: Relief live gates; LA1 4da62a76 then card7+2 2f4471fe heavy checks when slot available, accessibility after. No merge/push/DB/production or stage-tablet decision change.
