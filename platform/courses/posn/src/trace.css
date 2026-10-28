@@ -1410,6 +1410,8 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-slimes[data-three]>.trace-journey-team{min-height:0;height:calc(100% - 64px)}
 .trace-player .trace-game>.trace-slimes[data-three]>.scene-track{position:absolute;left:8px;right:8px;bottom:6px;height:auto;padding:0;background:transparent;box-shadow:none}
 .trace-player .trace-game>.trace-slimes[data-three]>.scene-track>.scene-fog{opacity:.55}
+/* LA1 gate note (Relief 28 Oct 20:30): at 1366 x 768 the stage line touched the slimes' feet; it gets its own clear strip. */
+.trace-game>.trace-slimes[data-three]+.trace-game-says{margin-top:8px}
 /* Its story sits on one light line above the field (title, then the step), opening below when asked. */
 .trace-game:has(>.trace-slimes[data-three])>.meadow-story{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:0 10px;background:transparent}
 .trace-game:has(>.trace-slimes[data-three])>.meadow-story>details[open]{flex-basis:100%}

@@ -685,6 +685,10 @@ describe('stage contract, phase 0 (plan 5.6; the Owner 10 Oct 21:32)', () => {
     expect(css).toContain('.trace-table tr[data-running]>th{position:relative}.trace-table tr[data-running]>th::before{content:"▸";position:absolute;');
     expect(css).toContain('.trace-run-label{display:inline-grid}.trace-run-label>span{grid-area:1/1}.trace-run-label>span:not([data-on]){visibility:hidden}');
   });
+  it('LA1 gate note (Relief 28 Oct 20:30): the stage line keeps a clear strip under the 3D meadow', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-game>.trace-slimes[data-three]+.trace-game-says{margin-top:8px}');
+  });
 });
 
 describe('no computed end (Relief 21:57, plan 1.3)', () => {
