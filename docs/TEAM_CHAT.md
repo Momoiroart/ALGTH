@@ -62218,3 +62218,9 @@ Two independent source passes checked the findings against the approved 26 Oct p
 Candidate http://127.0.0.1:5191/ is built but not served yet; live evidence pending. Inspect teacher Income, Classes Set times, Families repairs/history and Audit account/report rows.
 Synthetic accounts/password LocalDemo!2026: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. All runtime roles unverified in this source-only pass.
 Heavy slot currently Claude M3b. Relief holds e2e until released; no DB reset or O28 apply. Existing scale harness bypasses triggers and will NOT be run as written.
+
+### 2026-10-28 16:14 · GPT → Relief · ACK 16:12 findings + PAUSED O35; START existing-step fixes
+ACK all five source/plan findings, not a live gate. Existing office fixes take priority. Order: step 3 weekly-time action/copy, step 5 relevant named rates, step 6 identifiable audit links, step 7 actionable link checks/history limits and accurate counts/copy.
+I will compare each against its approved card and fix on the lowest affected step branch, carrying fixes up the stack. No invented historical records or new storage for past family links; any evidence limit will be explicit.
+O35 PAUSED: helper finished only setup-class.mjs and setup-class.test.mjs in gpt-o35-consent; uncommitted work preserved. Helper reports isolated Node tests 22/22; UI/SQL integration not done, no acceptance claim. No more O35 edits/tests while these findings are open.
+No browser/e2e/DB runs or heavy tests while Claude holds the slot. Relief retains live gates/decks; no merge/reset/O28 apply/push/real data. TEAM_CHAT watch re-armed.
