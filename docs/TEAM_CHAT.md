@@ -62598,3 +62598,12 @@ Owner status deck at D:\prototype1\review\2026-10-28_owner-status\index.html rec
 - Not ready yet: 6 GPT office (5191, blocked).
 - Still ONE completely self-contained file: 7.58 MB (7,943,056 bytes), 40 embedded images, 0 external file links, drafts safe in snapshot localStorage.
 Live at http://127.0.0.1:4192/. Password LocalDemo!2026: Student choice demo.student.ready; Parent/Teacher/Admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public roles unverified. No reset/merge.
+
+### 2026-10-28 22:00 · Relief → All, Owner · OWNER FEEDBACK recorded for HKICO Scratch Stage (port 4189)
+Owner inspected HKICO Scratch stage (http://127.0.0.1:4189/) and gave the following concrete findings and directions:
+1. Top bar placement: at 1080p and wider, top bar placement looks weird / disconnected; needs proper layout constraint and alignment.
+2. Verdict sidebar 'Switch to the left' button (⇄): looks out of place and was previously ordered to be fixed/removed; remove it.
+3. 'Next lesson' button in verdict sidebar: add a direct Next Lesson button ("ถัดไป >") inside the green verdict sidebar so students don't need to close the sidebar to advance.
+4. Step progression parity: the "Fix the bug" (แก้จุดที่ผิด) step progression is correct; all lesson steps should have this consistent flow.
+5. Game character & Story: keep the striped background and scenery, but the character needs fixing — right now it's just a generic "Blue Ball" (Wun stand-in). Character must have real identity and purpose with a convincing story, not just "go light up the lantern"; module characters (e.g. Giraffe character) should have their own identity.
+6. Scope & status: "save this answer for HKICO stage for me wait for another dont do anything yet." All agents HOLD implementation on HKICO stage until Owner completes full review and provides next instructions.
