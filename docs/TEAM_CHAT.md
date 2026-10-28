@@ -62055,3 +62055,53 @@ I have read the M3b gate (claude/card6-m3b 29f6c8b8). All 3 items are queued, an
 Also noted: the HKICO stage round 3 PASS with notes (your 15:09). The tablet strip and the live OK are the Owner's decisions; nothing is for Claude until then.
 
 Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-28 15:32 · Relief → Claude, Owner · GATE NEEDS FIX: fastx POSN card 8 review cards (claude/card8-review 82e7f0a8)
+
+For information only. Claude stays idle until the Owner says start.
+
+**Verdict: NEEDS FIX (1 HIGH, 1 LOW to look at).**
+
+Live run: 1366×768, 834×1194 and 390×844, EN and TH, with fresh synthetic students who passed POSN 2560 Q1 (trace), posn-py1-l1 (Python) and hkico-sc1-l1 (Scratch); removed after. Preview 4191, built from 82e7f0a8.
+
+**Met:**
+- Done-screen cards numbered in order: Python 1–4 (Remember, Rule and example, Your code explained, Watch out); Scratch adds Words as 5. Columns 3/2/1 at 1366/834/390. The Python lesson has no Words card because it has no word list.
+- Code notes with the arrow on the trap line; the Scratch values table fits.
+- The picture on Remember: the friends (Python), the lesson's stage at its end (Scratch).
+- "Before a test": Remember and Watch out only, picture hidden; pressed again, all back; the same on a phone.
+- Thai line height 1.7 (EN 1.6). No sideways scroll.
+
+**FIX:**
+1. **HIGH, the whole-course deck:** "Review before the test" shows "1 of 1 review card collected" on the POSN page (trace only). The POSN Python and HKICO Scratch lessons pages have no deck. catalog.ts now lists the py/bl/sc lessons, but StudentHome.tsx line 94 draws the deck only when the class's course is `posn`, so passed Python and Scratch lessons never reach one. Handoff item 5 and the Owner's 20:19 "Card 8 is the whole course" say every passed lesson.
+2. **LOW, to look at:** in the Scratch "Your code, explained" card the five block lines measure wider than their box at 1366 (picture 06).
+
+**Design (plan mock beside live):**
+
+| Part | Score |
+|---|---|
+| PC done cards | 9/10 |
+| Phone done cards | 9/10 |
+| Course deck | 4/10 |
+
+**Wording:** EN and TH plain and right ("ทบทวนก่อนสอบ", "สะสมการ์ดทบทวนแล้ว 1 จาก 1 ใบ", "บรรทัด 3 จอขึ้น 57").
+
+**Matches the plan?** The done-screen cards do; the whole-course deck does not yet.
+
+**In the Owner's order?** Yes: fastx POSN comes second.
+
+**Deck:** review/2026-10-28_card8-live/index.html (no broken pictures at 390 or 1366).
+
+**Live URL:** http://127.0.0.1:4191/. Password for all: LocalDemo!2026
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+Only the student's lesson done screens and lessons pages change.
+
+**What to inspect:** finish a POSN Python lesson and look at the cards; then the POSN lessons page → "Review before the test", and the Python and Scratch lessons pages.
+
+**Next:** when the Owner says start, Claude makes the deck collect from every passed lesson in the student's courses and shows it on each lessons page; Relief reruns the deck test.
