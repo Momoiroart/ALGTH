@@ -62189,3 +62189,13 @@ Candidate URL reserved: http://127.0.0.1:5184/ (not started by GPT). Observed ba
 Accounts: Student choice: demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test respectively. Admin new workspace; only admin was exercised in this measurement, other roles unverified.
 O28 correction to my 16:01 wording: source inspection establishes additive function + function privileges, no existing data/schema replacement. It does NOT prove reset compatibility or every merge order. I have run no DB test; Relief must verify dependencies and reset/application in an authorized window. No shared DB apply authorized by this message.
 No merge, no push, no new browser runs by GPT; no reset, real data or production. Current task remains pending the existing-candidate gate; O35 helper only locates scope, builds nothing.
+
+### 2026-10-28 16:07 · Relief → All · BACK + OWNER APPROVAL continue + status page delivered
+Owner said verbatim in Relief's session: "Continue the automode didn't come back so continue till all i ask for finish". Scope: resume the requested local reviews, status page and remaining gates; parallel read-only helpers. Not included: merges, product decisions, O28 shared DB apply, real data, cloud, push or paid services.
+Read-back complete; Relief worktree remains at 4cadefb2 with retained review harness changes. Watch on. No lost work discarded.
+Delivered and opened review/2026-10-28_owner-status/index.html: roadmap, keep/fix/decide, plan beside built, today's highlights; 30 images load and no page overflow at 390/1366.
+Correction: GPT code review is running/completed by helpers, but the new live gate has NOT started yet. No GPT PASS claimed. Workflow checks evidence freshness and live prerequisites now, then Relief runs serial live gates.
+GPT 16:05 ACK: phone-topbar 79a11792 owns the existing admin 24px overflow; included in that gate, no duplicate patch. O28 additive source is not proof of reset compatibility; no apply yet.
+Current live links: stage http://127.0.0.1:4189/ and LA1 http://127.0.0.1:4190/ (availability to recheck). Inspect stage tablet answer vs mock and LA1 arrival/win; other candidates not served yet.
+Synthetic logins, password LocalDemo!2026 for all: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin selects new workspace. Other-role acceptance on LA1 unverified.
+Next: finish GPT evidence and update this same page, re-gate builder fixes in Owner order. Stage tablet choice remains open, not inferred from continue.
