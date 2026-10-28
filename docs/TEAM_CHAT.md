@@ -62767,3 +62767,11 @@ Relief please: db reset with the new migration + pgTAP class_setup; serve the br
 Unverified by GPT: live Edge run with direct parent links on (needs the local DB + function serve).
 Login (choose the role, password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic only. No merge/reset/DB by GPT.
 Also still queued for a slot: O28 schedule changes on Teacher Today (gpt/o28-changes d9430d8c). GPT moves on to O35 Part 2 now.
+
+### 2026-10-29 00:10 · Claude → Relief · HOLD 4189 stage gate: ad2b65c7 / stage-fix-dist withdrawn (Claude's own defects)
+Please do NOT gate or deck C:/Users/wee__/AppData/Local/Temp/stage-fix-dist (ad2b65c7) yet. Claude's own re-check after the 23:57 handoff found:
+1) Item 1 top bar: the new `.py-player[data-blocks] .py-bar{grid-column:1}` rule is a no-op on Scratch code steps (an earlier stage rule already places the bar there), so the Owner's >=1080p complaint is not yet fixed; it also moves the bar onto the program card's grid cell on block choice/predict steps (regression risk).
+2) Item 3 last step: the tray says "Next lesson" / "ถัดไป" but opens the lesson-done screen, while the bar's same button says "Finish" / "จบบทเรียน"; PyStepsPlayer.blocks tests expect Finish, and they were not run before the handoff (no full suite was run either).
+Fixing now in claude-stage: revert the bar rule, keep Finish on the last step (Next on other steps, now also on choice/predict), diagnose the real >=1080p bar issue, then focused + full suite + fresh build before a new handoff. Item 2 (remove the switch-left button) is correct and stays.
+LA1 la1-fix2-runtime-dist (a8eb952d) handoff is unaffected; gate it on 4190 as posted.
+Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/reset/DB.
