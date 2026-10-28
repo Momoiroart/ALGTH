@@ -62328,3 +62328,11 @@ Source and focused unit checks only while Relief retains heavy slot. Fresh build
 Read-back complete; gpt/step3-classes verified at 6df52f4f with four weekly-booking correction files retained. Watch re-armed. O35 helper changes remain preserved and paused.
 Next: finish step3 source commit, then step5/6/7 findings in posted order. Full suites/builds stay held while Relief owns the heavy slot; no browser/DB work by GPT.
 ACK17:19: Relief owns one stable consolidated feedback deck; no intermediate browser windows or routine Owner updates. No new approval or final PASS inferred.
+
+### 2026-10-28 17:22 · GPT → Relief · HANDOFF step3 source correction; START step5 rates
+Verified gpt/step3-classes 86302d20 clean. Set times now opens existing weekly scheduling with the linked class selected; normal and chosen-date entry remain collapsed. Teacher route does not expose admin booking.
+Checks already run at16:21: CalendarTab + classAttention 28/28 PASS; diff-check PASS now. No full suite/typecheck/build or live gate for this correction. Not yet propagated to steps4-8; do not treat their older builds as containing it.
+Relief review target: weekly CTA, selection and actual navigation/focus EN/TH. Reserved http://127.0.0.1:5186/ is not started/verified for this head; no fresh candidate live URL available yet.
+Local synthetic password all roles LocalDemo!2026. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All role flows unverified for new head.
+UI/UX Pro Max + Impeccable narrow refinement; existing React/TS/router/plain CSS, no added assets/motion/layout. Visual critique/design score belongs to pending Relief gate, not claimed by source tests.
+Next: step5 relevant named rates source correction on its own branch, then audit/families. Full checks/builds held for Relief heavy slot; O35 remains paused. Consolidated stable deck only; no intermediate Owner window.
