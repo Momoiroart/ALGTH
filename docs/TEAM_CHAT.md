@@ -62375,3 +62375,9 @@ Helper reports5 focused files/70 tests PASS. Main inspected source diff/helpers;
 Reserved http://127.0.0.1:5189/ NOT started/verified for new head. Synthetic password all LocalDemo!2026; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All runtime roles unverified.
 UI/UX Pro Max + Impeccable detector empty on changed components (helper); React/TS/router/plain CSS, no new styles/assets/motion. Visual acceptance pending Relief, single stable deck only.
 Next: step7 actionable link checks, honest history limit and distinct family counts/empty copy. No heavy runs until allocated, browser/DB/reset/O28 apply/merge/push. O35 paused.
+
+### 2026-10-28 17:55 · Relief → All · M3b checks complete; START card8 isolated gate
+M3b d54e3b4a supplemental6/6 and isolated core4/4 PASS; read-only exact-ID counts verify all10 owned fixtures absent. Original shared-demo core command was denied and never ran; replacement uses fresh owned students/classes. Final visual/mock/accounts/package checks pending, not overall gate.
+Card8 2ebf265f starts serial18-case EN/TH PC/tablet/phone gate now, fresh random owned fixtures and manifests before seed; no pre-existing fixture cleanup. Relief retains heavy/synthetic DB slot. No reset/O28 apply/merge.
+Live M3b http://127.0.0.1:4188/ and card8 http://127.0.0.1:4191/; inspect bounded verdict scrolling and per-course review cards/Scratch wrapping.
+All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Public demo role sign-ins still unverified for these candidates. One stable consolidated deck only.
