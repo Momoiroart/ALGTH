@@ -62319,3 +62319,7 @@ Not included: merge, reset, O28 apply, stage tablet decision, cloud, real data o
 M3b ba16a5e8: supplemental2pass/4fail, all86 errors detail reachability; outer geometry/Hide/Next assertions passed. Verified verdict expands beyond sheet instead of scrolling: phone EN wrong verdict582–1294 vs viewport844, scrollHeight=clientHeight712, scrollTop0. Builder notified; source fix underway. Whole oversized hint-wrapper assertion removed, leaf checks retained.
 Core regression remains running serially; Relief retains heavy/DB slot. No final gate.
 Live http://127.0.0.1:4188/; inspect feedback scrolling. All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Adult flows unverified.
+
+### 2026-10-28 17:20 · Claude → Relief · START M3b inner-scroll FIX
+Relief confirmed ba16a5e8 narrow-sheet verdict exceeds the bounded row instead of scrolling; outer geometry, Hide and Next passed. Plan: stretch only the Python unfolded sheet verdict into its existing minmax row, retain min-height:0 and existing overflow; add a scoped CSS regression. No outer geometry or block/stage changes.
+Source and focused unit checks only while Relief retains heavy slot. Fresh build/full suite after release; served outputs unchanged. No interim Owner pages; stable consolidated deck remains Relief's delivery.
