@@ -33,6 +33,17 @@ export async function loadFamilyAttention(client: SupabaseClient): Promise<Famil
   return parseFamilyAttention(data);
 }
 
+/** The RPC total counts issues, not families. Only parent IDs identify a family;
+ * invites without a parent ID identify children, not distinct recipient families. */
+export function familyAttentionCounts(items: readonly FamilyIssue[]) {
+  const parents = new Set<string>(), children = new Set<string>();
+  for (const item of items) {
+    if (item.parent_id) parents.add(item.parent_id);
+    else if (item.student_id) children.add(item.student_id);
+  }
+  return { families: parents.size, children: children.size };
+}
+
 /** Whole days since the invite went out; a clock that runs behind never shows a negative age. */
 export function daysOpen(since: string, now: Date): number {
   const start = new Date(since).getTime();

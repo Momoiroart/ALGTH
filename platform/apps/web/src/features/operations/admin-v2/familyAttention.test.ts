@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
 import type { OpsData } from '../useOps';
-import { daysOpen, FAMILY_ATTENTION_LIMIT, familyFix, loadFamilyAttention, parentKids, parentState, parseFamilyAttention, type FamilyIssue } from './familyAttention';
+import { daysOpen, familyAttentionCounts, FAMILY_ATTENTION_LIMIT, familyFix, loadFamilyAttention, parentKids, parentState, parseFamilyAttention, type FamilyIssue } from './familyAttention';
 
 // Synthetic values only.
 const issue = (kind: FamilyIssue['kind'], extra: Partial<FamilyIssue> = {}): FamilyIssue => ({ kind, since: '2026-10-20T03:00:00Z',
@@ -25,6 +25,17 @@ describe('families need you (a7-families)', () => {
     expect(calls[0]).toEqual(['family_attention', { p_limit: FAMILY_ATTENTION_LIMIT }]);
     await expect(loadFamilyAttention(client({ code: '42501' }))).rejects.toThrow('permission');
     await expect(loadFamilyAttention(client({ code: 'XX000' }))).rejects.toThrow('load');
+  });
+  it('deduplicates parent identities without treating unnamed invite recipients as families', () => {
+    expect(familyAttentionCounts([issue('unchecked'), issue('unchecked', { student_id: 'child-2' })]))
+      .toEqual({ families: 1, children: 0 });
+    expect(familyAttentionCounts([
+      issue('invite', { parent_id: null }), issue('invite', { parent_id: null }),
+      issue('invite', { parent_id: null, student_id: 'child-2' }),
+      issue('unchecked'), issue('unchecked', { parent_id: 'parent-2' }),
+    ])).toEqual({ families: 2, children: 2 });
+    expect(familyAttentionCounts([issue('invite', { parent_id: null, student_id: null })]))
+      .toEqual({ families: 0, children: 0 });
   });
   it('counts whole days and never a negative age', () => {
     const now = new Date('2026-10-27T02:00:00Z');

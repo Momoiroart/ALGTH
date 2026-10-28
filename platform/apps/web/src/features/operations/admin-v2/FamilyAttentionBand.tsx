@@ -1,6 +1,6 @@
 import { AlertTriangle, CheckCircle2 } from 'lucide-react';
 import { Link } from 'react-router';
-import { daysOpen, familyFix, type FamilyAttention, type FamilyIssue } from './familyAttention';
+import { daysOpen, familyAttentionCounts, familyFix, type FamilyAttention, type FamilyIssue } from './familyAttention';
 import { familyRecordEn, familyRecordTh } from './family-record.i18n';
 import './school-today.css';
 
@@ -33,9 +33,13 @@ export function FamilyAttentionBand({ attention, failed, locale, id, now, onPare
     </li>;
   };
   const { items, total } = attention;
+  const counts = familyAttentionCounts(items);
+  const allIdentified = total === items.length && items.every(item => item.parent_id);
   return <div className="school-today">
     {total ? <section className="school-today-band" data-state="issues" aria-labelledby={`${id}-band`}>
-      <h2 id={`${id}-band`}>{copy.needYou(total)}</h2><p>{copy.oldestFirst}{total > items.length ? ` · ${copy.showingOldest(items.length)}` : ''}</p>
+      <h2 id={`${id}-band`}>{allIdentified ? copy.needYou(counts.families) : copy.issuesNeedYou(total)}</h2>
+      <p>{copy.oldestFirst}{total > items.length ? ` · ${copy.showingOldest(items.length)}` : ''}</p>
+      {!allIdentified && <p>{copy.identifiedScope(counts.families, counts.children)}</p>}
       <ul className="school-today-issues">{items.slice(0, 4).map(issue)}</ul>
       {items.length > 4 && <details><summary>{copy.moreIssues(items.length - 4)}</summary><ul className="school-today-issues">{items.slice(4).map((item, index) => issue(item, index + 4))}</ul></details>}
     </section> : <section className="school-today-band" data-state="clear" aria-labelledby={`${id}-band`}>

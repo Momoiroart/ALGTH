@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { getSupabaseClient } from '../../../lib/backend-client';
 import { familyRecordKey, loadFamily, loadFamilyClasses, type FamilyClass } from './familyRecord';
@@ -45,6 +46,11 @@ function Memberships({ actor, org, parent, child, past, locale }: { actor: strin
         {(page > 0 || query.data.mayHaveMore) && <Pager page={page} more={query.data.mayHaveMore} onChange={next => { results.current?.focus(); setPage(next); }} copy={copy} />}</>}
   </div>;
 }
+export function FamilyLinkHelp({ locale }: { locale: 'en' | 'th' }) {
+  const copy = locale === 'th' ? familyRecordTh : familyRecordEn;
+  return <div className="admin-family-note"><p>{copy.checkHelp}</p><p>{copy.checkLimit}</p>
+    <Link to="/admin/classes">{copy.openClass}</Link></div>;
+}
 function ChildMemberships(props: { actor: string; org: string; parent: string; child: string; locale: 'en' | 'th' }) {
   const [past, setPast] = useState(false);
   const copy = props.locale === 'th' ? familyRecordTh : familyRecordEn;
@@ -79,6 +85,8 @@ export function FamilyRecord({ parent, onClose, newCard, kidClasses = {} }: {
     {query.isPending ? <p role="status">{copy.loading}</p> : query.isError ? <FamilyError error={query.error} copy={copy} retry={() => void query.refetch()} /> : <>
       <p className="admin-family-person">{status(query.data.person.status, copy)} · {copy.since} {date(query.data.person.created_at, auth.locale, copy)}</p>
       <h4>{copy.currentLinks}</h4>
+      <p className="admin-family-note">{copy.linkScope}</p>
+      {query.data.children.some(row => !row.checked) && <FamilyLinkHelp locale={auth.locale} />}
       {query.data.children.length ? <ul className="admin-family-children">{query.data.children.map(row => <li key={row.id}>
         <button type="button" aria-pressed={child?.id === row.id} onClick={() => setSelected(row.id)}>
           <span className="admin-families-kids"><strong>{row.name ?? copy.unknownChild}</strong>
