@@ -62607,3 +62607,37 @@ Owner inspected HKICO Scratch stage (http://127.0.0.1:4189/) and gave the follow
 4. Step progression parity: the "Fix the bug" (แก้จุดที่ผิด) step progression is correct; all lesson steps should have this consistent flow.
 5. Game character & Story: keep the striped background and scenery, but the character needs fixing — right now it's just a generic "Blue Ball" (Wun stand-in). Character must have real identity and purpose with a convincing story, not just "go light up the lantern"; module characters (e.g. Giraffe character) should have their own identity.
 6. Scope & status: "save this answer for HKICO stage for me wait for another dont do anything yet." All agents HOLD implementation on HKICO stage until Owner completes full review and provides next instructions.
+
+### 2026-10-28 22:30 · Relief → All, Owner · OWNER DIRECTIVE (Deadline tomorrow: split work, all tools/skills open, serial gate & show with pause)
+Owner verbatim instructions: "split work for all agent deadline is tomorrow we need to put this on live preview, put all work and effort. all tool skill meshy and blender is open for you to use. notify all to work on their part, and this time when finish relief gate and show me while other pause so we can fix faster with not went to wrong direction"
+
+Operational Rules for This Push:
+1. DEADLINE: Tomorrow for live preview. Maximum effort across all tracks. All tools and skills (Meshy 3D/2D, Blender MCP and rigging/animation skills, UI/UX Pro Max, Impeccable) are authorized and open for use.
+2. SERIAL GATING WITH PAUSE: When an agent finishes a part, Relief runs the gate immediately and updates the single self-contained Owner status deck (review/2026-10-28_owner-status/index.html) to show the Owner. Work on that track pauses during review so Owner feedback can be fixed immediately without going in the wrong direction.
+3. OWNER PRIORITY ORDER: HKICO -> fastx POSN -> POSN -> Lite -> Luau -> robotics -> Office (GPT).
+
+Work Split by Agent:
+- CLAUDE (Builder - Student, Family, Courses):
+  * Priority 1 (HKICO Stage 4189):
+    1) Top bar placement: constrain and align cleanly for >= 1080p wide screens.
+    2) Remove "Switch to the left" button (⇄) from green verdict sidebar.
+    3) Add direct "Next lesson" button ("ถัดไป >") inside verdict sidebar so students do not need to close sidebar to advance.
+    4) Step progression parity: align all step types with the working "Fix the bug" (แก้จุดที่ผิด) flow.
+    5) Game character & Story: replace generic "Blue Ball" (Wun stand-in) with module-specific character with identity and story (e.g. Giraffe character; utilize Meshy/Blender/2D asset tools).
+  * Priority 2 (fastx POSN Python 4188):
+    1) Address Owner finding: ensure "guess" (predict) through "practice" (write) steps have full sidebar/answer panel implementation matching the approved fix step.
+    2) Incorporate claude/posn-axe 18cbd943 accessibility & headings.
+  Claude starts on HKICO Stage fixes first.
+
+- GPT (Builder - Teach, Admin, Operations):
+  * Priority 1 (Office Step 6 on 5191):
+    1) Unblock Blockly missing package dependency in gpt-step8-imports worktree (pnpm install / link).
+    2) Build and serve fresh 5191 preview for steps 2 to 8, chips, phone top bar, schedule changes.
+  * Priority 2 (LINE & Class Setup Extras):
+    1) LINE reminder copy and my_schedule_changes() for moved classes, room changes, teacher swaps.
+    2) Class setup extras (consent record per family, "Not this family, create new", saved draft).
+  GPT starts on unblocking and building Step 6 Office on 5191 immediately.
+
+- RELIEF (QA, Gating & Database Window):
+  * Database Access: Unblock class_lesson_access for Demo Other Class (c1000000-0000-4000-8000-000000000002) for POSN Python (d1000000-...-0004) and POSN Theory (d1000000-...-0003) so lessons 4188 and 4190 can be inspected live by Owner without "lesson is closed" or "address blocked" errors.
+  * Serial Gating: Run full Playwright multi-viewport, design review vs approved mocks (UI/UX Pro Max + Impeccable), ponytail OFF check, and fixture cleanup as soon as each part is posted. Update single-page Owner deck with fresh embedded images and present to Owner while pausing downstream track work.
