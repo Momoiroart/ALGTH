@@ -10,13 +10,11 @@
 // Card 6 M2 (the Owner 27 Oct 09:27): each new verdict gets one reaction by size (reaction.css): right is small, medium or
 // large, not yet is kind, the shown answer none.
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
-import { ArrowLeftRight, Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, X } from 'lucide-react';
 import './reaction.css';
 
-const SIDE_KEY = 'posn.tray-side';
 /** The open sheet's head over its panel, the taller (plain) one: 2px border + 14px padding + the 44px toggle row. */
 export const SHEET_HEAD = 60;
-const savedSide = (): 'left' | 'right' => { try { return window.localStorage.getItem(SIDE_KEY) === 'left' ? 'left' : 'right'; } catch { return 'right'; } };
 
 /** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay and,
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
@@ -42,8 +40,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   show: string;
   /** HKICO R2 (block lessons, TRAY_ANCHOR): the side panel is placed under these, wherever the tray sits in the player. */
   anchor?: string;
-  /** Card 5 (with an anchor): the switch's and the sheet's words. */
-  words?: { left: string; right: string; bigger: string; smaller: string };
+  /** Card 5 (with an anchor): the sheet's words. */
+  words?: { bigger: string; smaller: string };
   /** Card 6 M2: how big a right answer's reaction is (large: a challenge pass, small: a step done before). */
   react?: 'small' | 'medium' | 'large';
   /** Stage FIX (Relief 27 Oct 20:31 #8, the card 5 mock): the plain reason in a bubble beside the friend, under the one-word line. */
@@ -68,10 +66,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
   const [foot, setFoot] = useState<number | null>(null);
-  // Card 5: 'side' from 1024 px, 'sheet' under it (block lessons only); the side kept on the device; the sheet made bigger
+  // Card 5: 'side' from 1024 px, 'sheet' under it (block lessons only); the sheet made bigger
   // for this verdict only (a new one arrives at half).
   const [mode, setMode] = useState<'side' | 'sheet' | null>(null);
-  const [dock, setDock] = useState(savedSide);
   const [grown, setGrown] = useState<{ key: unknown } | null>(null);
   // Relief card 5 M-1: Bigger holds only while the sheet is open; folded, it is the strip on the Run row again.
   const big = open && grown?.key === verdictKey;
@@ -141,35 +138,32 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // Folding or opening changes what is measured (the tab or the panel), so the tray is placed again at once. So does a new
   // verdict (the Owner 26 Oct 17:38, "sometime misplace"): a second one with the same tone kept the first one's tab latch
   // and top until the next scroll or resize.
-  useEffect(() => { placed.current?.(); }, [open, verdictKey, big, dock]);
+  useEffect(() => { placed.current?.(); }, [open, verdictKey, big]);
   // Card 5: while the side panel (or its full-height tab) is up, the player gives the work room on that side.
   useEffect(() => {
     const host = mode === 'side' && tone ? box?.closest?.('.py-player') : null;
     // Stage FIX (Relief 20:31 #1, the stage mock): a Scratch lesson's panel lies over the stage like the mock, so the
     // stage keeps its size after a pass; the HKICO Blockly lessons keep the room made for it.
     if (!host || host.getAttribute?.('data-blocks') === 'scratch') return;
-    host.setAttribute('data-dock', dock);
+    host.setAttribute('data-dock', 'right');
     if (open) host.removeAttribute('data-dock-folded'); else host.setAttribute('data-dock-folded', '');
     return () => { host.removeAttribute('data-dock'); host.removeAttribute('data-dock-folded'); };
-  }, [box, mode, tone, dock, open]);
+  }, [box, mode, tone, open]);
   const side = top !== null;
-  const leftSide = mode === 'side' && dock === 'left';
   const mark = tone && <span key={beat.current.n} className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
-  // Outside the live region, so moving or growing it is not read as news; the button keeps focus and names the way back.
-  const tools = tone && open && words && (mode === 'side'
-    ? <button type="button" className="trace-btn py-tray-move" onClick={() => { const next = dock === 'right' ? 'left' : 'right'; setDock(next); try { window.localStorage.setItem(SIDE_KEY, next); } catch { /* blocked storage: this visit only */ } }}>
-        <ArrowLeftRight size={18} aria-hidden="true"/>{dock === 'right' ? words.left : words.right}</button>
-    : mode === 'sheet' ? <button type="button" className="trace-btn py-tray-grow" onClick={() => setGrown(big ? null : { key: verdictKey })}>
+  // Outside the live region, so growing it is not read as news; the button keeps focus and names the way back.
+  const tools = tone && open && words && (mode === 'sheet'
+    ? <button type="button" className="trace-btn py-tray-grow" onClick={() => setGrown(big ? null : { key: verdictKey })}>
         {big ? <ChevronDown size={18} aria-hidden="true"/> : <ChevronUp size={18} aria-hidden="true"/>}{big ? words.smaller : words.bigger}</button>
     : null);
   const toggle = tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => { if (open) setHandled({ key: verdictKey }); setFolded(open ? { key: verdictKey } : null); setOpened(open ? null : { key: verdictKey }); }}>
     {!side ? <><ChevronDown size={18} aria-hidden="true"/>{open ? hide : show}</>
       : mode === 'sheet' ? (open ? <><ChevronDown size={20} aria-hidden="true"/>{hide}</> : <>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span><ChevronUp size={20} aria-hidden="true"/></>)
-      : open ? <>{leftSide ? <ChevronLeft size={20} aria-hidden="true"/> : <ChevronRight size={20} aria-hidden="true"/>}{hide}</>
-      : <>{leftSide ? <ChevronRight size={20} aria-hidden="true"/> : <ChevronLeft size={20} aria-hidden="true"/>}{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
+      : open ? <><ChevronRight size={20} aria-hidden="true"/>{hide}</>
+      : <><ChevronLeft size={20} aria-hidden="true"/>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
   </button>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? dock : undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? 'right' : undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
       <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && !reason && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}

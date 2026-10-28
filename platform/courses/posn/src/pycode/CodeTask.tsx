@@ -385,7 +385,7 @@ export function CodeTask(props: CodeTaskProps) {
       anchor={blocks ? TRAY_ANCHOR : undefined}
       hide={t.trayHide}
       show={t.trayShow}
-      words={{ left: t.trayLeft, right: t.trayRight, bigger: t.trayBigger, smaller: t.traySmaller }}
+      words={{ bigger: t.trayBigger, smaller: t.traySmaller }}
       tab={verdict ? (verdict.correct ? t.rightPlain : t.notYet) : undefined}
       problem={problem && <p role="alert">{problem}</p>}
       friend={verdict && <WunHelper step={wrong} mood={props.friend ?? (verdict.correct ? 'glow' : 'lean')}/>}

@@ -1216,13 +1216,11 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('88px');
     expect(foot()).toBe('523px');
   });
-  it('Card 5: from 1024 (a PC) each verdict opens as the whole right side from the player\'s top, no foot; Move switches the side and keeps it', async () => {
+  it('Card 5: from 1024 (a PC) each verdict opens as the whole right side from the player\'s top, no foot; always docks right', async () => {
     (window as { innerWidth?: number }).innerWidth = 1024; // R3.5 (Relief R3.4 P3-3): the boundary, a PC
-    const store: Record<string, string> = {};
-    (window as { localStorage?: unknown }).localStorage = { getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } };
     try {
       shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-run-row': [{ bottom: 760 }] }; tall = 200;
-      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
       const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
       const style = () => reactProps(box()).style as unknown as Record<string, string>;
       expect(box().attributes['data-folded']).toBeUndefined();
@@ -1231,17 +1229,13 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect([box().attributes['data-place'], box().attributes['data-dock']]).toEqual(['side', 'right']);
       expect(marks).toEqual({ 'data-dock': 'right' }); // the work moves over for it
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-grow'))).toBe(false);
-      const move = () => dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-move'))!;
-      // Relief card 5 m-1: Hide right after the verdict in the DOM (Tab after a Check); CSS shows Move on top.
-      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle', 'trace-btn py-tray-move']);
-      await press(move());
-      expect(box().attributes['data-dock']).toBe('left');
-      expect(marks['data-dock']).toBe('left');
-      expect(store['posn.tray-side']).toBe('left');
-      await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
-      expect(marks).toEqual({ 'data-dock': 'left', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
+      // py-tray-move removed; always docks right; toggle folds it
+      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle']);
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-move'))).toBe(false);
-    } finally { delete (window as { localStorage?: unknown }).localStorage; }
+      await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+      expect(marks).toEqual({ 'data-dock': 'right', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
+      expect(box().attributes['data-dock']).toBe('right');
+    } finally { /* clean */ }
   });
   it('Stage FIX round 2 (Relief 28 Oct 01:00 #2): from 1024 a Scratch lesson\'s side panel stops 8px over the tab bar and Run under it', async () => {
     (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
@@ -1260,7 +1254,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
   it('Card 5: under 1024 Bigger lets the sheet grow to the task nav for this verdict only', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023;
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 200;
-    const render = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+    const render = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
     await render(1);
     const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
     const top = () => (reactProps(box()).style as unknown as Record<string, string>)['--tray-top'];
