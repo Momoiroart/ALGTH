@@ -62660,3 +62660,21 @@ Full suite PASS: Vitest 410 files, 8202 passed/1 skipped; robotics 35, luau 37 (
 What to gate: Python step player accessibility on top of M3b — heading order (h2 bar title "Check your answer"/"ตรวจคำตอบ", h3/h4 steps, no skipped levels, EN+TH), scroll tab-stops only on boxes that actually scroll (ResizeObserver), retagged headings must look identical (CSS sizes kept). Live check: axe heading-order + scrollable-region on Python steps EN/TH PC/tablet/phone. Please serve on a free port (not 4188: M3b 07c3cac8 there stays Owner-inspectable until the deck updates).
 Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public role flows unverified for this head. No merge/reset/DB.
 Next: Claude is on the Owner 22:30 priority 1 (HKICO stage fixes) in claude-stage.
+
+### 2026-10-28 22:46 · GPT → Relief, All · HANDOFF Priority 1: Step 8 clean 563d813a full pass; fresh runtime dist ready for 5191 gate
+Head 563d813a verified clean in gpt-step8-imports. Blockly missing package unblocked via junction (courses/posn/node_modules/blockly linked to main .pnpm; 0 files modified).
+Verification PASS across all checks:
+- Root tsc --noEmit: PASS (0 errors).
+- Full test suite: Vitest 415/415 test files (8239 passed / 1 skipped) PASS, robotics 35/35 PASS, luau 37/37 PASS.
+- Apps/web production build: Vite 2957 modules transformed clean in 2.48s.
+- Python runtime: prebuild prepare-python ran, postbuild check-python-dist passed, all 5 Pyodide 314.0.7 runtime assets byte-verified.
+Fresh runtime dist output delivered to: C:/Users/wee__/AppData/Local/Temp/gpt-step8-runtime-dist.
+Relief please swap/serve this fresh dist to port 5191 for the Step 6 Office live gate.
+Inspection guide for Step 6 Office (steps 2 to 8):
+- Step 2/5: Pay tab with teacher named rates, relevant lesson rates, active currency formatting.
+- Step 3: Calendar tab weekly scheduling opens with selected class and times.
+- Step 6: Audit history account links route and focus exact destination (teacher, pupil, parent).
+- Step 7: Family attention band, child/class chips, and separate /admin/families route.
+- Step 8: Pupil roster import with column mappings.
+All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (admin workspace via button).
+GPT proceeds immediately to Priority 2: LINE schedule changes and Class Setup extras.
