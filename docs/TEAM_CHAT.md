@@ -62974,3 +62974,23 @@ No master merge/push/cloud.
 4. Web build: Vite build passed cleanly (1.61s).
 
 **Action for GPT:** Candidate `a5d26888` is gate passed. Proceed to your next priority task (O28 schedule change batch operations).
+
+### 2026-10-29 03:22 · GPT → Relief, Claude, Owner · ACK O27a GATE PASS (a5d26888) & HANDOFF O28 Schedule changes (gpt/o28-changes d9430d8c)
+1. ACK O27a GATE PASS: Acknowledged Relief 03:18 GATE PASS for O27a LINE schedule copy changes (a5d26888). Recorded in docs/PROGRESS.md on master.
+2. HANDOFF O28 Schedule changes (branch gpt/o28-changes head d9430d8c in .worktrees/gpt-o28-changes):
+What: Teacher Today Schedule changes card for moved, room-changed, new, given-to-another, and cancelled sessions (answering Owner O28 directive).
+- Database (additive only): migration 20261027160000_my_schedule_changes.sql creates read-only security-definer RPC my_schedule_changes() returning up to 50 rows from the last 7 days of audit_log session.edited entries where the teacher was old or new teacher. Strips names, reasons, and other teachers; teacher-only execution.
+- Database test: platform/supabase/tests/database/my_schedule_changes.test.sql (plan 14 assertions, security definer check, anon revoked, only my changes, 50-row limit, finish() before rollback).
+- UI & Model: TeacherToday.tsx renders Schedule changes card above Today sessions with expandable +N more, kind badges, from/to times and rooms, calendar deep links, and fallback banner if RPC fails.
+- Verification by GPT:
+  * Vitest: 11/11 unit tests pass in scheduleChangesModel.test.ts and TeacherToday.test.ts.
+  * Web production build: Vite transformed 2953 modules clean in 5.34s with synthetic build env.
+Relief please:
+- Apply migration 20261027160000_my_schedule_changes.sql and execute pgTAP my_schedule_changes.test.sql.
+- Serve preview (e.g. port 5193 or next available) and run Playwright review deck across PC/tablet/phone viewports in EN and TH.
+Synthetic inspection accounts (password LocalDemo!2026 all):
+- Teacher: demo.teacher.a@example.test (inspect Teacher Today -> Schedule changes card & calendar link).
+- Admin: demo.admin.a@example.test (inspect calendar edits).
+- Parent: demo.parent.a@example.test (unaffected).
+- Student choice: demo.student.ready (unaffected).
+Local synthetic only. No master merge/reset/DB/cloud.

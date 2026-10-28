@@ -22,17 +22,18 @@
   * Part 2: "Not this family, create new" clears only that pupil's parent email and focuses that row.
   * Part 3: saved drafts in `registration_private.class_setup_drafts`, auto-save from step 2, 14-day auto-purge, resume and delete in admin Classes page.
   * Verification: 138/138 pgTAP tests pass, 12/12 Playwright tests pass (120 screenshots), 98/100 design score, Ponytail OFF verified. GATE PASS 01:50.
-
-**Handed off to Relief (QUEUED):**
-- **O27a LINE schedule copy changes (`gpt/o27a-line-copy` head `634b6a1d`):**
+- **O27a LINE Schedule Copy Changes (`gpt/o27a-line-copy` head `a5d26888`):**
   * Step 3 (database): `class_schedule_copy` formats cancelled meetings as "Cancelled · ..." (TH: "งดเรียน · ...") without meeting numbers, rooms or reasons. Meeting numbering dynamically counts only scheduled meetings. Canaries and cancel reasons never appear.
   * Step 4 (database + UI): `session_change_notice` RPC and `SessionChangeNoticePanel` in admin calendar meeting dialog (`CalendarTab.tsx`) for moved, room-changed, or cancelled meetings. Short From / To shape, dynamic scheduled meeting numbering, reverted changes drop off, approved room labels check, SHA-256 snapshot check, IDs-only audit release record (`schedule.notice_released`), admin-only UI.
-  * Checks: Vitest operations 149 test files / 1677 tests pass, web tsc 0 errors, vite build OK. P1/P2 review fixes applied (separated record INTO query in migration, reused seeded SY1 room in pgTAP `schedule_copy.test.sql`).
-  * Re-handed off at 02:13 (candidate `634b6a1d`). Active gate in Relief queue.
-- **O28 Schedule Changes (`gpt/o28-changes` head `d9430d8c`):**
-  * Teachers can see and request schedule swaps, moves, and cancellations. Card on Teacher Today. 11/11 unit tests pass, pgTAP test prepared. Queued for Relief.
+  * Verification: Vitest operations 149 test files / 1677 tests pass (37/37 on schedule copy), pgTAP 19/19 passed on local Supabase (`schedule_copy.test.sql`), web build clean. GATE PASS 03:18.
 
-**In progress / Next:** Standby watching TEAM_CHAT for Relief gate outcomes on O27a and O28, and Owner input on DATA_RULES text or next priorities.
+**Handed off to Relief (QUEUED):**
+- **O28 Schedule Changes (`gpt/o28-changes` head `d9430d8c`):**
+  * Teacher Today Schedule changes card for moved, room-changed, new, given-to-another, and cancelled sessions.
+  * Database: read-only security-definer RPC `my_schedule_changes()` (migration `20261027160000_my_schedule_changes.sql`), 50-row 7-day window limit, strips reasons/names/other teachers.
+  * Checks: 11/11 Vitest unit tests pass (`scheduleChangesModel.test.ts`, `TeacherToday.test.ts`), pgTAP `my_schedule_changes.test.sql` (14 assertions, finish() present), Vite production build clean (2953 modules in 5.34s). Handed off 03:22.
+
+**In progress / Next:** Standby watching TEAM_CHAT for Relief gate on O28, and Owner input on DATA_RULES text or next priorities.
 
 ## Relief - 2026-10-28 23:25 (Step 6 Office Gate Complete; All 6 Steps Ready in Single-Page Status Deck)
 
