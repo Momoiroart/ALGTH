@@ -73,6 +73,7 @@ class FakeElement extends FakeNode {
   close() { if (!this.open) return; this.removeAttribute('open'); queueMicrotask(() => reactProps(this).onClose?.()); }
   // What the player asks of the page around it (scrolling a box into view, its sticky strip): nothing to measure here.
   querySelector() { return null; }
+  querySelectorAll() { return []; }
   closest() { return null; }
   scrollIntoView() {}
   getBoundingClientRect() { return { top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }; }

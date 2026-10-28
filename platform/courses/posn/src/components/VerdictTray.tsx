@@ -86,9 +86,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       if (window.innerWidth >= 1024) {
         setMode('side'); setCramped(false);
         const hostTop = host.getBoundingClientRect().top; const own = box.getBoundingClientRect();
-        // Stage FIX round 2 (Relief 00:26 #1): a Scratch lesson's panel lies over the stage, but it stops 8px over the hint
-        // and Compare tabs (and the Run row) under it, so they stay free to tap.
-        const under = host.getAttribute?.('data-blocks') === 'scratch' ? [...host.querySelectorAll('.py-top, .pc-run-row')].map(each => each.getBoundingClientRect())
+        // Stage FIX round 2 (Relief 00:26 #1): a Scratch code step's panel lies over the stage, but it stops 8px over the hint
+        // and Compare tabs (and the Run row) under it, so they stay free to tap. Non-code steps keep the whole side.
+        const under = host.getAttribute?.('data-blocks') === 'scratch' && host.getAttribute?.('data-kind') !== 'choice' && host.getAttribute?.('data-kind') !== 'console' ? [...host.querySelectorAll('.py-top, .pc-run-row')].map(each => each.getBoundingClientRect())
           .filter(rect => rect.width > 0 && rect.height > 0 && rect.top > hostTop && rect.left < own.right && rect.right > own.left) : [];
         setFoot(under.length ? Math.round(Math.min(...under.map(rect => rect.top)) - 8) : null);
         setTop(Math.max(0, Math.round(hostTop))); return;
@@ -142,9 +142,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // Card 5: while the side panel (or its full-height tab) is up, the player gives the work room on that side.
   useEffect(() => {
     const host = mode === 'side' && tone ? box?.closest?.('.py-player') : null;
-    // Stage FIX (Relief 20:31 #1, the stage mock): a Scratch lesson's panel lies over the stage like the mock, so the
-    // stage keeps its size after a pass; the HKICO Blockly lessons keep the room made for it.
-    if (!host || host.getAttribute?.('data-blocks') === 'scratch') return;
+    // Stage FIX (Relief 20:31 #1, the stage mock): a Scratch lesson's panel lies over the stage like the mock on code steps,
+    // so the stage keeps its size after a pass; non-code steps and HKICO Blockly lessons keep the room made for it.
+    if (!host || (host.getAttribute?.('data-blocks') === 'scratch' && host.getAttribute?.('data-kind') !== 'choice' && host.getAttribute?.('data-kind') !== 'console')) return;
     host.setAttribute('data-dock', 'right');
     if (open) host.removeAttribute('data-dock-folded'); else host.setAttribute('data-dock-folded', '');
     return () => { host.removeAttribute('data-dock'); host.removeAttribute('data-dock-folded'); };

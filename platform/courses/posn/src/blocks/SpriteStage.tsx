@@ -34,7 +34,7 @@ const FACE: Record<Mood, ReactElement> = {
 };
 const spark = (x: number, y: number, r: number) =>
   `M${x} ${y - r}L${x + 0.3 * r} ${y - 0.3 * r}L${x + r} ${y}L${x + 0.3 * r} ${y + 0.3 * r}L${x} ${y + r}L${x - 0.3 * r} ${y + 0.3 * r}L${x - r} ${y}L${x - 0.3 * r} ${y - 0.3 * r}Z`;
-const NOSE = 'M12 -14L40 0L12 14Z';
+const NOSE = 'M10 -8L38 -3L42 0L38 3L10 8Z';
 
 /** The grid numbers' size in stage units for a stage drawn `width` px wide: about 13 px on screen at any width (Relief M5
  *  minor 1: 6 px on a phone, 25 px on a tablet), at most 32 units so -200 stays inside; 0 hides them on a stage under 150 px. */
@@ -181,12 +181,49 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
         <g transform={`translate(${sx} ${sy})`}>
           <ellipse cx="2" cy="27" rx="20" ry="5" fill="#000" opacity=".2"/>
           <g className={`sprite-stage-me sprite-stage-${face}`}>
-            <path className="sprite-stage-nose" d={NOSE} transform={`rotate(${sprite.direction - 90})`}/>
-            <circle className="sprite-stage-body" r="24"/><ellipse cx="-8" cy="-13" rx="8" ry="4.5" fill="#fff" opacity=".35"/>
+            {/* Harbour crane boom pointer in sprite direction */}
+            <g transform={`rotate(${sprite.direction - 90})`} className="sprite-stage-crane-arm">
+              <path className="sprite-stage-nose" d={NOSE}/>
+              <circle cx="38" cy="0" r="2.5" fill="#f8fafc" stroke="#b45309" strokeWidth="1.2"/>
+              <path d="M18 -5L22 5M26 -3L30 3" stroke="#b45309" strokeWidth="1.2" strokeLinecap="round"/>
+            </g>
+            {/* Giraffe ossicones (horns) on top */}
+            <g className="sprite-stage-horns">
+              <path d="M-7 -18L-8 -30M7 -18L8 -30" className="sprite-stage-horn"/>
+              <circle cx="-8" cy="-31" r="3.2" className="sprite-stage-horn-knob"/>
+              <circle cx="8" cy="-31" r="3.2" className="sprite-stage-horn-knob"/>
+            </g>
+            {/* Giraffe perked ears */}
+            <g className="sprite-stage-ears">
+              <path d="M-17 -14C-27 -25 -25 -29 -17 -24C-13 -20 -13 -16 -15 -14Z" className="sprite-stage-ear"/>
+              <path d="M-17 -16C-23 -23 -22 -26 -17 -22" stroke="#fed7aa" strokeWidth="2" strokeLinecap="round" fill="none"/>
+              <path d="M17 -14C27 -25 25 -29 17 -24C13 -20 13 -16 15 -14Z" className="sprite-stage-ear"/>
+              <path d="M17 -16C23 -23 22 -26 17 -22" stroke="#fed7aa" strokeWidth="2" strokeLinecap="round" fill="none"/>
+            </g>
+            {/* Giraffe head/body */}
+            <circle className="sprite-stage-body" r="24"/>
+            {/* Giraffe spots */}
+            <g className="sprite-stage-spots">
+              <path d="M-5 -13C-2 -16 2 -15 3 -12C4 -9 -1 -8 -4 -10Z" fill="#b45309" opacity=".85"/>
+              <path d="M-18 -5C-16 -10 -11 -9 -12 -4C-13 0 -17 0 -18 -5Z" fill="#b45309" opacity=".85"/>
+              <path d="M17 -7C18 -11 13 -11 12 -6C11 -2 16 -3 17 -7Z" fill="#b45309" opacity=".85"/>
+              <path d="M-14 11C-13 7 -8 7 -9 12C-10 16 -15 15 -14 11Z" fill="#b45309" opacity=".85"/>
+            </g>
+            {/* Harbour crane helper bandana / safety collar */}
+            <g className="sprite-stage-bandana">
+              <path d="M-18 15C-10 23 10 23 18 15L16 22C8 28 -8 28 -16 22Z" fill="#0284c7" stroke="#0369a1" strokeWidth="1.5"/>
+              <path d="M-14 18C-7 24 7 24 14 18" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none"/>
+              <circle cx="0" cy="22" r="2.8" fill="#f59e0b" stroke="#b45309" strokeWidth="1"/>
+            </g>
+            {/* Giraffe muzzle */}
+            <ellipse cx="0" cy="6" rx="13" ry="9" fill="#fef3c7" stroke="#f59e0b" strokeWidth="1.4"/>
+            <ellipse cx="-4" cy="4.5" rx="1.4" ry="1" fill="#78350f"/>
+            <ellipse cx="4" cy="4.5" rx="1.4" ry="1" fill="#78350f"/>
+            <ellipse cx="-7" cy="-12" rx="7" ry="4" fill="#fff" opacity=".35"/>
             <g className="sprite-stage-face">{FACE[face]}</g>
-            {face === 'proud' && <g fill="#ff9db0"><ellipse cx="-15" cy="4" rx="3.5" ry="2"/><ellipse cx="15" cy="4" rx="3.5" ry="2"/></g>}
+            {face === 'proud' && <g fill="#ff9db0"><ellipse cx="-14" cy="4" rx="3.5" ry="2"/><ellipse cx="14" cy="4" rx="3.5" ry="2"/></g>}
             {face === 'cheering' && <path d={spark(-34, -26, 7) + spark(34, -30, 6) + spark(-38, 6, 5)} fill="#ffd23f" stroke="#a86a00" strokeWidth="1.2" strokeLinejoin="round"/>}
-            {face === 'puzzled' && <g transform="translate(26 -34)"><circle r="12" fill="#fff" stroke="#1f5fbf" strokeWidth="2.5"/>
+            {face === 'puzzled' && <g transform="translate(26 -34)"><circle r="12" fill="#fff" stroke="#d97706" strokeWidth="2.5"/>
               <text className="sprite-stage-ask" y="6" textAnchor="middle">?</text></g>}
           </g>
         </g>
