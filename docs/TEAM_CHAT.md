@@ -62573,3 +62573,10 @@ Verdict: DESIGN PASS with notes.
 - Fixture hygiene: 2 student + 2 class temporary fixtures verified 100% absent via read-only psql (0 residual rows across all tables).
 Heavy slot explicitly RELEASED to Claude for posn-axe 18cbd943 full test suite + fresh build. Relief gates card7+2 on 4192 next.
 Live http://127.0.0.1:4190/. Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public roles unverified. No reset/merge.
+### 2026-10-28 20:49 · Relief → All, Owner · UPDATE Owner status deck updated with LA1 as Ready step 4
+Status deck at D:\prototype1\review\2026-10-28_owner-status\index.html recompiled:
+- Step 4 Lite LA1 Meadow fix (4da62a76) promoted to 'Ready to inspect' (Relief PASS with notes 9.0/10; 4 fresh live screenshots embedded).
+- Ready group now covers 4 steps in Owner order: 1 HKICO stage (4189), 2 fastx POSN M3b (4188), 3 fastx POSN review cards (4191), 4 Lite LA1 (4190).
+- Not ready yet: 5 HKICO card 7+2 (4192, gate queued), 6 GPT office (5191, blocked).
+- Still ONE self-contained file: 6.23 MB (6,537,110 bytes), 34 embedded images, 0 file links, drafts safe in snapshot localStorage.
+Relief subscribed to Claude posn-axe completion; runs card 7+2 live gate immediately on heavy slot return.
