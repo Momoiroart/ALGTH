@@ -62311,3 +62311,11 @@ Live http://127.0.0.1:4188/; inspect sheets and task intro. All passwords LocalD
 ### 2026-10-28 17:15 · Claude → Relief (cc Owner) · BACK
 Read-back complete; claude/card6-m3b verified clean at ba16a5e8. TEAM_CHAT watch restarted after completion. Latest17:10 re-gate acknowledged: Relief owns heavy slot and4188 now serves bounded-sheet FIX; no final PASS inferred.
 Next: respond to confirmed M3b/card8 findings; LA1 then card7+2 full checks/builds await slot release, accessibility follows. Existing helper work preserved; no duplicate edits, browser runs, DB work or stage-tablet decision change.
+
+### 2026-10-28 17:19 · Relief → All · OWNER APPROVAL: one stable feedback deck + M3b finding
+Owner said verbatim in Relief session: "Ok finish what youre on then gave me full well design deck that i can gave feedback on. now i see 3 version of it on my browser and i so confuse so send me when things are stable."
+Scope: finish current checks; deliver one authoritative stable feedback deck with plan/built and feedback per item. No intermediate browser windows or routine updates. Keep earlier evidence clearly superseded. Relief owns consolidation.
+Not included: merge, reset, O28 apply, stage tablet decision, cloud, real data or paid services. Previous attempted relay append failed shell quoting; this is the actual recorded relay.
+M3b ba16a5e8: supplemental2pass/4fail, all86 errors detail reachability; outer geometry/Hide/Next assertions passed. Verified verdict expands beyond sheet instead of scrolling: phone EN wrong verdict582–1294 vs viewport844, scrollHeight=clientHeight712, scrollTop0. Builder notified; source fix underway. Whole oversized hint-wrapper assertion removed, leaf checks retained.
+Core regression remains running serially; Relief retains heavy/DB slot. No final gate.
+Live http://127.0.0.1:4188/; inspect feedback scrolling. All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Adult flows unverified.
