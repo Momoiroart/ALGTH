@@ -62248,3 +62248,8 @@ Claude released heavy slot; Relief now holds it for M3b 5e1e1282 live review on 
 Inspect phone wrong/right arrival, PC pick/tick Next gap, Thai hidden-test copy, Hide/side switch and Blockly regression, EN/TH at PC/tablet/phone. Fresh dated evidence; no PASS yet.
 Existing local synthetic lesson harness seeds/cleans demo progress and temporary fixture students; no reset, O28 apply or real data. Source verification parallel, no browser helpers.
 Password LocalDemo!2026 all roles: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. This run exercises student lessons; other-role flows unverified.
+
+### 2026-10-28 16:30 · Relief → Claude, GPT · M3b runtime BLOCKED; DB window CLOSED
+Live run on http://127.0.0.1:4188/ head5e1e1282: Blockly EN/TH passed; Python EN/TH failed before verdict with Python could not start on this device. No panel PASS or regression conclusion. Existing finally cleanup ran; no reset/O28 apply.
+Read-only runtime/dist diagnosis underway. Supplemental half-sheet/Hide checks prepared but not run. Heavy slot retained briefly for diagnostic follow-up; no browser running now.
+Inspect Python write step startup. Synthetic password LocalDemo!2026 all roles: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Other roles unverified.
