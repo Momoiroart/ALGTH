@@ -20,6 +20,7 @@ import { GuidedSetupPupils } from './admin-v2/GuidedSetupPupils';
 import { GuidedSetupReview, type SetupReviewDetails } from './admin-v2/GuidedSetupReview';
 import { guidedSetupReviewEn, guidedSetupReviewTh } from '../../i18n/guided-setup-review';
 import { GuidedSetupSchedule, defaultGuidedSetupSchedule, generateSetupDates } from './admin-v2/GuidedSetupSchedule';
+import type { FamilyMatchSummary } from './admin-v2/useFamilyMatches';
 
 export function QuickClassCreate({ teachers, data, onCreated, preview = false }: { teachers: Row[]; data: OpsData; onCreated: (id: string, chosenDates?: boolean, plan?: MeetingDraft[]) => void; preview?: boolean }) {
   const auth = useAuth(), copy = useOpsCopy(), t = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
@@ -39,6 +40,7 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
   const setupCopy = auth.locale === 'en' ? classSetupEn : classSetupTh;
   const [pupils, setPupils] = useState<SetupPupil[]>([]), [platform, setPlatform] = useState('ours'), [consent, setConsent] = useState(false);
   const [issues, setIssues] = useState<SetupPupilIssue[]>([]);
+  const [familyMatch, setFamilyMatch] = useState<FamilyMatchSummary>({ open: [], joined: [], checking: false });
   const [setupResult, setSetupResult] = useState<SetupResult | null>(null);
   const setupRequest = useRef<SetupRequest | null>(null);
   const actorKey = `${auth.profile?.org_id ?? ''}:${auth.session?.user.id ?? ''}`, actor = useRef(actorKey), mounted = useRef(true);
@@ -89,6 +91,8 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
       }
       if (!pending.current && !validSetupPupils(pupils, platform)) { setIssues(setupPupilIssues(pupils,platform));setError(setupCopy.pupilsInvalid); return; }
       if (!pending.current && pupils.some(row => row.parent_email.trim()) && !consent) { setError(setupCopy.consentRequired); return; }
+      if (!pending.current && familyMatch.checking) { setError(setupCopy.matchChecking); return; }
+      if (!pending.current && familyMatch.open.length) { setError(setupCopy.matchRequired); return; }
       if (!pending.current) {
         const name = String(values.get('name') ?? '').trim(), start = preview ? planned[0] ?? '' : String(values.get('starts_on') ?? ''), end = preview ? planned.at(-1) ?? '' : String(values.get('ends_on') ?? '');
         if (!name) { setError(copy.nameRequired); return; }
@@ -174,11 +178,11 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
         {preview && chosenDates && <GuidedSetupSchedule data={data} teacherId={teacherId} value={schedule} onChange={setSchedule} onReadyChange={setScheduleReady} disabled={busy || uncertain} />}
         </div>
         <div ref={node => { stepFields.current[2] = node; }} hidden={preview && step !== 2}>
-        {preview ? <GuidedSetupPupils key={actorKey} rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} issues={issues}/>
-          : <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} issues={issues}/>}
+        {preview ? <GuidedSetupPupils key={actorKey} rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} onFamilyMatches={setFamilyMatch} issues={issues}/>
+          : <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} onFamilyMatches={setFamilyMatch} issues={issues}/>}
         </div>
       </fieldset>
-      {preview && review && <GuidedSetupReview details={review} pupils={pupils} chosenDates={chosenDates} disabled={busy || uncertain} onEdit={target => { setReview(null); setStep(target); }}/>}
+      {preview && review && <GuidedSetupReview details={review} pupils={pupils} joined={familyMatch.joined} chosenDates={chosenDates} disabled={busy || uncertain} onEdit={target => { setReview(null); setStep(target); }}/>}
       {error && <p ref={failure} tabIndex={-1} role="alert" className="ops-flag">{error}</p>}
       {!!issues.length && <ul>{issues.map((issue,index) => <li key={`${issue.row_id}-${index}`}>{pupils.find(row => row.row_id === issue.row_id)?.display_name ?? setupCopy.pupils}: {Object.hasOwn(setupCopy.errors,issue.code) ? setupCopy.errors[issue.code as keyof typeof setupCopy.errors] : setupCopy.errors.conflict}</li>)}</ul>}
       <div className={preview ? 'guided-step-actions' : undefined}>

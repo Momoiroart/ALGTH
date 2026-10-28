@@ -32,6 +32,12 @@ export const classSetupEn = {
   setupUncertain: 'The reply could not be confirmed. Keep this page open and retry; the same setup request will be reused.',
   parentDisabled: 'Direct parent linking is not enabled. This setup cannot link parents yet.',
   consentRequired: 'Confirm the parent–child relationships and recorded notice/consent before continuing.',
+  matchNotice: (email: string, n: number) => `${email} is already a family here (${n} ${n === 1 ? 'child' : 'children'}).`,
+  matchJoined: (email: string) => `${email} joins the existing family.`,
+  useFamily: 'Use this family', notThisFamily: 'Not this family · create new',
+  newFamilyHelp: 'Email cleared. Enter the new parent’s own email for these children.',
+  matchRequired: 'Some parent emails are already a family here. Choose “Use this family” or “Not this family · create new” for each.',
+  matchChecking: 'Still checking parent emails. Try again in a moment.',
   errors: {
     name_invalid:'Enter a nickname or first name, up to 100 characters.',
     username_invalid:'Use 3–40 lowercase letters, numbers, dots, underscores or hyphens; start with a letter or number.',

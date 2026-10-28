@@ -147,5 +147,16 @@ select throws_ok($$select public.own_password_lock(pg_temp.k(6))$$,'42501','Adul
 select throws_ok($$select public.own_password_refused(pg_temp.k(6))$$,'42501','Adult account required','refusal gate uses adult contract');
 select lives_ok($$select public.own_password_lock(pg_temp.k(5))$$,'active parent passes adult password lock');
 select lives_ok($$select public.own_password_refused(pg_temp.k(5))$$,'wrong parent password is counted by the adult refusal path');
+-- O35 part 2: the admin sees which parent emails are already a family here, with the children count only.
+select ok(has_function_privilege('authenticated','public.class_setup_family_matches(text[])','execute'),'admin browser can look up family matches');
+select ok(not has_function_privilege('anon','public.class_setup_family_matches(text[])','execute'),'anonymous family lookup forbidden');
+select is(public.class_setup_family_matches(array[' SETUP-5@example.test ','setup-7@example.test','setup-8@example.test','setup-4@example.test','setup-6@example.test','nobody@example.test','']),
+ jsonb_build_array(jsonb_build_object('email','setup-5@example.test','children',1)),'only an eligible parent of this school matches; frozen, other-school, staff, pupil and unknown read as no match');
+select is(public.class_setup_family_matches(array['setup.new.parent@example.test']),jsonb_build_array(jsonb_build_object('email','setup.new.parent@example.test','children',0)),'a family without linked children reads 0');
+select is(public.class_setup_family_matches('{}'),'[]'::jsonb,'no emails, no matches');
+select throws_ok($$select public.class_setup_family_matches(null)$$,'22023','Invalid emails','null list refused');
+select throws_ok($$select public.class_setup_family_matches(array_fill('a@example.test'::text,array[26]))$$,'22023','Invalid emails','more than 25 emails refused');
+select set_config('request.jwt.claim.sub',pg_temp.k(4)::text,true);
+select throws_ok($$select public.class_setup_family_matches(array['setup-5@example.test'])$$,'42501','Admin required','teacher cannot look up families');
 select * from finish();
 rollback;

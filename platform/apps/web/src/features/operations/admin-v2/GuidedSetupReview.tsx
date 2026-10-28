@@ -10,8 +10,8 @@ export type SetupReviewDetails = {
 };
 
 /** A confirmation of this request only; later course/booking stages are never implied saved. */
-export function GuidedSetupReview({ details, pupils, chosenDates, onEdit, disabled }: {
-  details: SetupReviewDetails; pupils: SetupPupil[]; chosenDates: boolean;
+export function GuidedSetupReview({ details, pupils, joined = [], chosenDates, onEdit, disabled }: {
+  details: SetupReviewDetails; pupils: SetupPupil[]; joined?: string[]; chosenDates: boolean;
   onEdit: (step: number) => void; disabled: boolean;
 }) {
   const { locale } = useAuth();
@@ -41,6 +41,7 @@ export function GuidedSetupReview({ details, pupils, chosenDates, onEdit, disabl
       <strong>{pupil.display_name}</strong>{pupil.username && <span>{pupil.username}</span>}
       {pupil.parent_email && <span>{pupil.parent_email}</span>}
     </li>)}</ul> : <p>{t.noPupils}</p>}
+    {joined.map(email => <p key={email}>{t.joinedFamily(email)}</p>)}
     <h4>{t.stages}</h4><ol><li>{t.saveClass}</li>{!!pupils.length && <li>{t.savePupils}</li>}{booking && <li>{t.bookDates(details.meetings)}</li>}</ol>
   </section>;
 }
