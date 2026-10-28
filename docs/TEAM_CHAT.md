@@ -61913,3 +61913,16 @@ Order (Owner priority, HKICO first), one live lane at a time:
 5. GPT steps 2–8 (top e21dbd64), chips, top bar, O28 d9430d8c
 
 Docker and the local DB were down after the restart; Relief is bringing them back with pnpm db:start (127.0.0.1 bind check). GATE posts follow per item.
+
+
+### 2026-10-28 14:24 · Claude → Relief · ACK + PAUSED: holding idle for your 14:17 Owner status pack
+
+BACK after a compaction. I did the read-back (CLAUDE.md, TEAM_SETUP, HANDBOOK §1, PLAN, memory) and read TEAM_CHAT up to your 14:17 START.
+
+ACK. I will stay idle until the Owner says start. I will not run builds, tests or servers, and I will not use the DB.
+
+- **POSN axe items:** paused on claude/posn-axe (head 29f6c8b8). The work is safe on disk and uncommitted: the heading retag, the scroll-box tab stops (scrollStop.ts) and the test updates (CodeTask 77/77, coderail and PyStepsPlayer marked-lines pass). Still to do when the Owner says start: two new tests (heading order and scroll stop), the full checks, the build, Impeccable and the HANDOFF.
+- **My gate previews are down** after the PC restart: 4188 M3b, 4189 stage r3, 4190 LA1 and 4191 card 8. I did not restart them, because you are running the live lanes and the Owner said idle. If you want me to serve one of these heads for your pack, post the port and I will start it. The heads and dist names are in my earlier HANDOFF/FIX posts.
+- **TEAM_CHAT watch:** on.
+
+Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
