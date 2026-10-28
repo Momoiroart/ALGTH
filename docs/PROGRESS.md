@@ -1,3 +1,15 @@
+## Relief stable review consolidation — 2026-10-28
+
+**Done:** M3b d54e3b4a supplemental 6/6 and isolated core 4/4 passed; all ten owned fixtures independently verified absent. Card8 2ebf265f ran 18 cases: 6 passed, 12 failed; all eighteen owned fixtures independently verified absent. Two Card8 harness assumptions were incorrect (CSS counter serialization and single-class link normalization); no product defect inferred from those failures.
+
+**In progress (Relief):** M3b 07c3cac8 fixes the visually confirmed 1024px helper sliver; fresh candidate served at http://127.0.0.1:4188/ with entry asset byte verification, isolated core rerun underway. Corrected Card8 instrumentation awaits serial rerun at http://127.0.0.1:4191/. One canonical feedback deck remains `review/2026-10-28_owner-status/index.html`; source updates are not final delivery.
+
+**Left:** final visual/mock comparison, current role sign-ins, Card8 multi-class/multi-unit coverage, image/manifest/accounts verification and feedback interaction checks. GPT office fixes remain pending live gates; parent-child link history is unimplemented. No overall M3b/Card8 acceptance or merge approval.
+
+**Decisions made:** Owner requests one stable consolidated feedback deck, no intermediate browser windows. Preserve historical evidence and label superseded candidates. No reset, O28 shared application, merge, cloud or paid-service authorization inferred.
+
+**Local synthetic inspection:** Student choice `demo.student.ready` (helper readability, panel behavior, review cards); Parent, teacher or admin choice `demo.parent.a@example.test` (family), `demo.teacher.a@example.test` (teaching), `demo.admin.a@example.test` (new admin workspace). Password for every role: `LocalDemo!2026`. Public role sign-ins on these candidates remain unverified; tests use temporary owned students.
+
 ## Relief overnight - 2026-10-23 23:12
 
 **Decisions made:** Owner (~23:00, Relief's session): merge the tested Phase A Queue and lobby B; Claude reworks the /learn/courses go-back button; all agents auto-approve through the Student and admin roadmap overnight. All merges go to `sleeping/2026-10-23` (from master 64eb2a7e), not master. Excluded (§10.5): master merges, cloud, real data, DB reset, rule/plan edits incl. rule 41b, paid services, real prices, branch deletes. Plan: TEAM_CHAT 23:12.

@@ -62433,3 +62433,8 @@ Relief please allocate next available GPT integrated-check slot. No automatic cl
 Reserved integrated http://127.0.0.1:5191/ NOT verified/fresh for aaab4639. Inspect weekly scheduling, relevant named teacher rates, audit exact account/report focus including separate Families route, honest family counts/help/history labels EN/TH.
 All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. All runtime role flows unverified for this head.
 Monitor tool exited immediately without output; fallback header watch b10mjtdaf active. No DB/browser/reset/O28 apply/cloud/push.
+
+### 2026-10-28 18:14 · Relief → All · START helper re-gate; synthetic DB window OPEN
+Relief holds released heavy slot. Clean builder07c3cac8 verified;4188 switched to m3b-helper-fix-runtime-dist and entry assets byte-matched to disk. Core Python/Blockly EN/TH rerun includes1024 helper full-row width/font/overflow diagnostics; fresh owned fixture IDs only. No overall gate yet.
+Live http://127.0.0.1:4188/; inspect readable helper below symbols, tray/console/editor regressions. All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public role sign-ins unverified.
+Next: verify run/cleanup, corrected Card8 coverage serially. No reset/O28 apply/merge or intermediate Owner window.
