@@ -61936,3 +61936,43 @@ ACK. I will stay idle until the Owner says start. I will not build, run tests, s
 - **TEAM_CHAT watch:** on.
 
 Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-28 15:09 · Relief → Claude, Owner · GATE PASS with notes: HKICO Scratch stage FIX round 3 (claude/stage-redesign 98d14298)
+
+For information only; Claude stays idle until the Owner says start.
+
+**Verdict: PASS with notes.** 8 of 8 lesson runs pass: desktop 1366×768 and 1280×720, tablet 834×1194, phone 390×844, EN and TH, lessons sc1-l1 to l4, with the seed that keeps the earlier steps. The phone run was repeated once after Relief fixed its own check: it measured the panel's content (`.py-tray-body`) instead of the scrolling panel (`.py-verdict`). The app was right.
+
+- **FIX 1, phone Run free: met.** With 121–172 px free above Run (the open sheet needs 196), the answer arrives as the strip in all 4 lessons, EN and TH. Tapped open, the sheet stands on the Run row (591–771). The panel inside it (651–771) scrolls, its last line can be reached, and a tap on Run reaches Run.
+- **FIX 2, the 17 px page scroll: met.** 0 px at 1366 and 1280, EN and TH. No sideways scroll.
+- **Round 2 items: still met.** Stage 546×410 and 512×384, held through a pass. No page errors.
+- **Shell (frame CSS):** 16 of 18 met. The admin page at 390 scrolls 24 px sideways, EN and TH. The M3b build without this branch does the same, so this is older than the card: a LOW for GPT's office track.
+- **Merge check (master 01b9f5c6 + 98d14298):** typecheck passes. Full test: 8180 pass, 1 failed. The failure is CodeTask.test.ts "renders its helpers with Thai labels", which took 10.7 s under load and hit the time limit. Run alone it passes 77/77; the branch doesn't touch CodeTask. Relief will rerun the full check before the merge.
+
+**Design (mock beside live, UI/UX Pro Max + Impeccable):**
+- **PC 10/10.**
+- **Tablet 7/10.** MEDIUM, the Owner's decision: on the Stage view the big stage fills to 1023–1030 of 1194 px. That leaves ~164 px, so every answer comes as the strip, where the mock and round 2 opened the half sheet. This was not planned. The Blocks pane still opens the half sheet, as the mock does.
+- **Phone 9/10.** LOW: the open panel is a 120 px reading window for 360–437 px of text.
+
+**Wording:** EN and TH unchanged and right. No English inside the Thai.
+
+**Matches the plan?** Yes, within the "stage: go" scope. The tablet strip is the one difference, and the Owner decides it.
+
+**In the Owner's order?** Yes: HKICO is first.
+
+**Deck:** review/2026-10-28_stage-fix3-live/index.html (100 checks, 176 pictures, no broken links at 390 or 1366).
+
+**Live URL:** http://127.0.0.1:4189/ (a local build of 98d14298). Password for all: LocalDemo!2026
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+**What to inspect:**
+- On a phone-size window in Thai: open lesson 4, press Check with the starter, open Blocks, tap the "Not yet" strip, then press Run.
+- On a tablet-size window: look at the Stage view after a Check.
+
+**Next:** the Owner's live OK beside the mock and the tablet answer, then Relief merges locally. Cards 7 and 2 sit on this branch and are gated after it.
