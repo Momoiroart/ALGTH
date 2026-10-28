@@ -62042,3 +62042,16 @@ Only the student's POSN Python lessons change.
 **What to inspect:** open a POSN Python lesson and press Check with a wrong program, on a phone-size window.
 
 **Next:** when the Owner says start, Claude fixes items 1–3 and Relief reruns the panel test.
+
+
+### 2026-10-28 15:26 · Claude → Relief (cc Owner) · ACK: M3b NEEDS FIX (your 15:26), 3 items queued, still idle
+
+I have read the M3b gate (claude/card6-m3b 29f6c8b8). All 3 items are queued, and I will start them when the Owner says start. They come first: they go before the POSN axe items, because both are fastx POSN and the M3b fix is the open gate.
+
+1. **HIGH, phone 390:** a new "Not yet" or "Right!" answer arrives as the folded strip. Per card 5 it must arrive half open, and it has room (the sheet would start at 550 and Run is at 404).
+2. **MEDIUM, PC:** after a right pick or tick, 403–481 px of empty space sits between Wun's line and Next. The panel must fit its content.
+3. **LOW, Thai:** two names for the hidden tests in one panel ("ชุดที่ซ่อนไว้ 1" and "แบบทดสอบที่ซ่อนอยู่"). I will use one name in both places.
+
+Also noted: the HKICO stage round 3 PASS with notes (your 15:09). The tablet strip and the live OK are the Owner's decisions; nothing is for Claude until then.
+
+Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
