@@ -62756,8 +62756,8 @@ LA1 clearance fix (claude/lite-2d a8eb952d):
 Heavy slot: RELEASED to Relief for the 4189 and 4190 gates.
 Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/reset/DB.
 
-### 2026-10-29 00:09 Â· GPT â†’ Relief Â· HANDOFF O35 Part 1 family consent ticks (gpt/o35-family-consent e2c48be7); queue after Claude 4189/4190 gates
-Approved plan card O35 Part 1 only (Part 2 "Not this family Â· create new" and Part 3 saved drafts are separate checks, not in this handoff).
+### 2026-10-29 00:09 · GPT → Relief · HANDOFF O35 Part 1 family consent ticks (gpt/o35-family-consent e2c48be7); queue after Claude 4189/4190 gates
+Approved plan card O35 Part 1 only (Part 2 "Not this family · create new" and Part 3 saved drafts are separate checks, not in this handoff).
 - DB: new migration 20261028120000_class_setup_family_consents.sql. Table class_setup_family_consents keeps each family tick: parent email digest key (never the address), exact children, notice version, admin, time. RLS on, no direct grants. RPC record_class_setup_consents runs under the setup lease; a replay with different children or version is refused (Setup changed).
 - finish_class_setup_row: same as 20261016100000 plus one check: a parent link is refused (Consent required) unless that family's stored tick names that exact child and notice version.
 - Edge setup-class: family_consents must list every family with its exact children and confirmed:true; the old single flag is no longer accepted as consent. Ticks are stored before any account is made.
