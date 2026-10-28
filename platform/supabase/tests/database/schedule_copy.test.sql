@@ -154,4 +154,5 @@ select ok(
  'notice release audit record contains IDs and hash only, no notice text or names'
 );
 
+select * from finish();
 rollback;
