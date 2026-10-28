@@ -110,15 +110,19 @@ describe('the Trap deck section', () => {
     expect([studentEn.trapDeckCount(1, 1), studentEn.trapDeckCount(0, 93)]).toEqual(['1 of 1 review card collected', '0 of 93 review cards collected']);
     expect(studentTh.trapDeckCount(1, 1)).toBe('สะสมการ์ดทบทวนแล้ว 1 จาก 1 ใบ');
   });
-  it('a Python step lesson passed brings its own card: its step title, Remember and Watch out (card 8, whole course)', async () => {
-    const py = await loadDeck(['posn-py1-l1']);
-    expect(py.entries.map(entry => entry.slug)).toEqual(['posn-py1-l1']);
-    const html = view([lesson('posn-py1-l1', 'completed')], 'ready', py);
-    expect(html).toContain('<li><article class="review-deck-card"');
-    expect(html).toContain('<h4>Remember</h4><p>');
-    expect(html).toContain('<h4>Watch out</h4><div class="trace-trap-tiles">');
-    expect(html).toContain('<p class="trap-deck-count">1 of 1 review card collected</p>');
-  });
+  for (const slug of ['posn-py1-l1', 'hkico-bl1-l1', 'hkico-sc1-l1']) {
+    it(`${slug} passed loads its own Remember and Watch out card in both languages`, async () => {
+      const deck = await loadDeck([slug]);
+      expect(deck.entries.map(entry => entry.slug)).toEqual([slug]);
+      for (const [t, locale, remember, watchOut] of [[studentEn, 'en', 'Remember', 'Watch out'], [studentTh, 'th', 'จำไว้', 'ระวัง']] as const) {
+        const html = view([lesson(slug, 'completed')], 'ready', deck, t, locale);
+        expect(html).toContain('<li><article class="review-deck-card"');
+        expect(html).toContain(`<h4>${remember}</h4><p>`);
+        expect(html).toContain(`<h4>${watchOut}</h4><div class="trace-trap-tiles">`);
+        expect(html).toContain(`<p class="trap-deck-count">${t.trapDeckCount(1, 1)}</p>`);
+      }
+    });
+  }
 });
 
 describe('TrapDeck keeps the phase', () => {
@@ -240,12 +244,41 @@ describe('the learner’s lessons page', () => {
     classes: [{ id: 'class-a', name: 'Synthetic class A', courseIds: ['posn'] }], elsewhere: [], courses: [{ id: 'posn', slug: 'posn', title: { en: 'POSN' } }],
     modules: [{ id: 'posn-loops', courseId: 'posn', title: { en: 'Loops' }, sortOrder: 1 }], lessons, byClass: new Map(),
   });
-  const page = (lessons: MapLesson[], url = '/learn/courses') => {
-    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en', status: 'ready', session: { user: { id: 'synthetic-student' } }, profile: { display_name: null }, student: null, roles: ['student'] } as unknown as ReturnType<typeof auth.useAuth>);
-    vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ isPending: false, isError: false, data: map(lessons) } as unknown as ReturnType<typeof courseMap.useCourseMap>);
+  const page = (lessons: MapLesson[], url = '/learn/courses', locale: 'en' | 'th' = 'en', data = map(lessons)) => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale, status: 'ready', session: { user: { id: 'synthetic-student' } }, profile: { display_name: null }, student: null, roles: ['student'] } as unknown as ReturnType<typeof auth.useAuth>);
+    vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ isPending: false, isError: false, data } as unknown as ReturnType<typeof courseMap.useCourseMap>);
     vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as unknown as ReturnType<typeof highlights.useHighlights>);
     return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] }, createElement(StudentHome, { courseList: true })));
   };
+  for (const [courseId, prefix] of [['python', 'posn-py1'], ['scratch', 'hkico-sc1'], ['blocks', 'hkico-bl1']] as const) {
+    for (const [locale, t] of [['en', studentEn], ['th', studentTh]] as const) {
+      it(`${courseId}-only student gets the whole course deck in ${locale}, including passes outside the selected unit`, () => {
+        const lessons = ['mastered', 'completed', 'ready'].map((state, i) => ({
+          ...lesson(`${prefix}-l${i + 1}`, state as LessonState), courseId, moduleId: i === 0 ? 'unit-a' : 'unit-b',
+        }));
+        const data: CourseMap = {
+          classes: [{ id: 'class-a', name: 'Synthetic class A', courseIds: [courseId] }], elsewhere: [],
+          courses: [{ id: courseId, slug: courseId, title: { en: courseId } }],
+          modules: ['unit-a', 'unit-b'].map(id => ({ id, courseId, title: { en: id }, sortOrder: 1 })),
+          lessons, byClass: new Map(),
+        };
+        for (const suffix of ['', '&unit=unit-a']) {
+          const html = page(lessons, `/learn/courses?course=${courseId}${suffix}`, locale, data);
+          expect(html).toContain(`<summary>${t.trapDeckTitle}</summary>`);
+          expect(html).toContain(`<p class="trap-deck-count">${t.trapDeckCount(2, 3)}</p>`);
+          expect(html).not.toContain('<section class="practice-papers"');
+        }
+      });
+    }
+  }
+  it('counts only the selected course, not cards passed in another course', () => {
+    const lessons = [lesson('posn-2560-q1', 'mastered'), { ...lesson('hkico-sc1-l1', 'completed'), courseId: 'scratch', moduleId: 'scratch-unit' }];
+    const data = map(lessons);
+    data.courses.push({ id: 'scratch', slug: 'scratch', title: { en: 'Scratch' } });
+    data.modules.push({ id: 'scratch-unit', courseId: 'scratch', title: { en: 'Scratch' }, sortOrder: 1 });
+    data.classes[0].courseIds.push('scratch');
+    expect(page(lessons, '/learn/courses?course=scratch', 'en', data)).toContain('1 of 1 review card collected');
+  });
   it('the deck sits under the practice scorecard, outside the unit’s region, closed, with no lesson text on the page', () => {
     const html = page([lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')], '/learn/courses?unit=posn-loops');
     expect(html.indexOf('<section class="practice-papers"')).toBeGreaterThan(0);

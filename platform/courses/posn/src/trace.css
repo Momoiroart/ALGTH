@@ -331,6 +331,9 @@
 .review-notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 /* The Python review's rule is the lesson's first hint: inside the card it drops the hint's own box. */
 .review-card .py-hint{padding:0;border:0;background:none}
+/* Review columns are narrower than the player: preserve code indentation, but wrap instead of scrolling or clipping. */
+.review-card .py-code{min-width:0;max-width:100%;overflow-x:visible}
+.review-card .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 .review-values{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .review-values :is(th,td){padding:6px 8px;border-bottom:1px solid var(--color-border);text-align:start;overflow-wrap:anywhere}
 .review-values thead th{color:var(--color-muted);font-weight:600}

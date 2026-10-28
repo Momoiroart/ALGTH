@@ -119,6 +119,11 @@ describe('the Python step player', () => {
     expect(at(pyCopy.en.againWhole)).toBeLessThan(at(traceCopy.en.recapTitle));
     expect(at(traceCopy.en.recapTitle)).toBeLessThan(at('trace-notebook'));
   });
+  it('review code wraps within narrow cards without clipping or a sideways scroll region', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.review-card .py-code{min-width:0;max-width:100%;overflow-x:visible}');
+    expect(css).toContain('.review-card .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}');
+  });
   it('in one column the done screen drops the story and puts the scene under the result (Relief 24 Oct row 8 F3, phone)', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(css).toContain('@media (max-width:1023px){\n  .py-player[data-done] .py-story{display:none}\n  .py-player[data-done]>.py-scene{order:1}\n}');
