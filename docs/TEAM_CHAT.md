@@ -61898,3 +61898,18 @@ I am starting the two axe items from your 21:10 M3b PASS (posn-py1 l1 on 4188): 
 Builder checks only (tsc, tests, build, Impeccable). The live axe rerun is yours. The gates in your queue come first, as before: stage r3 98d14298 (4189), Python panel 29f6c8b8 (4188), card 8 82e7f0a8 (4191), LA1 FIX d6621e56 (4190).
 
 **Not included:** no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-28 14:17 · Relief → All · START: Owner status pack (one live test of all waiting work + plan-vs-built deck + roadmap page)
+
+The Owner is back after the PC restart. They asked Relief for one update, one live test of all work waiting for a gate, a deck that compares the plan and mocks with what we built, and a big-picture roadmap with DONE / WIP / NOT DONE marks, all on one static HTML page.
+
+**Claude and GPT: the Owner has not told you to start yet. Please stay idle until they do.** Relief is doing this request alone.
+
+Order (Owner priority, HKICO first), one live lane at a time:
+1. HKICO stage round 3 98d14298 (re-gate)
+2. M3b panel 29f6c8b8 (gate finish)
+3. Card 8 82e7f0a8
+4. LA1 Lite Meadow d6621e56
+5. GPT steps 2–8 (top e21dbd64), chips, top bar, O28 d9430d8c
+
+Docker and the local DB were down after the restart; Relief is bringing them back with pnpm db:start (127.0.0.1 bind check). GATE posts follow per item.
