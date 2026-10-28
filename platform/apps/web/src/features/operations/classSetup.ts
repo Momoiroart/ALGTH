@@ -1,7 +1,8 @@
 import type { QuickClassPayload } from './classDetails';
 
 export type SetupPupil = { row_id: string; display_name: string; username: string; parent_email: string };
-export type SetupRequest = { request_id: string; parent_consent_confirmed: boolean; class: Omit<QuickClassPayload, 'org_id'>; pupils: (SetupPupil & { temporary_password?: string; parent_password?: string })[] };
+export type FamilyConsent = { parent_email: string; row_ids: string[]; confirmed: true };
+export type SetupRequest = { request_id: string; parent_consent_confirmed: boolean; family_consents: FamilyConsent[]; class: Omit<QuickClassPayload, 'org_id'>; pupils: (SetupPupil & { temporary_password?: string; parent_password?: string })[] };
 export type SetupResult = { ok: boolean; class_id: string; rows: { row_id: string; student_id?: string; status: 'complete' | 'failed'; code?: string; parent_status: 'created' | 'existing' | 'none' | 'failed' }[] };
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function newPassword() {
@@ -31,17 +32,21 @@ export function validSetupPupils(rows: SetupPupil[], platform: string) {
     (!row.parent_email.trim() || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.parent_email.trim()))) &&
     (platform !== 'ours' || usernames.every(name => /^[a-z0-9][a-z0-9._-]{2,39}$/.test(name)) && new Set(usernames).size === rows.length);
 }
-/** Held in component memory only: retries reuse identities and credentials, never regenerate them. */
+/** Held in component memory only: retries reuse identities and credentials, never regenerate them.
+ * `consent` is true only after every family was ticked on screen; each family is then sent with its exact children. */
 export function makeSetupRequest(payload: QuickClassPayload, pupils: SetupPupil[], consent = false): SetupRequest {
   const { org_id: _org, ...classInput } = payload;
-  const parents = new Map<string, string>();
-  return { request_id: crypto.randomUUID(), parent_consent_confirmed: consent, class: classInput, pupils: pupils.map(row => {
+  const parents = new Map<string, string>(), families = new Map<string, string[]>();
+  const rows = pupils.map(row => {
     const parent_email = row.parent_email.trim().toLowerCase();
     if (parent_email && !parents.has(parent_email)) parents.set(parent_email, newPassword());
+    if (parent_email) families.set(parent_email, [...(families.get(parent_email) ?? []), row.row_id]);
     return { ...row, display_name: row.display_name.trim(), username: payload.learning_platform === 'ours' ? row.username.trim().toLowerCase() : '', parent_email,
       ...(payload.learning_platform === 'ours' ? { temporary_password: newPassword() } : {}),
       ...(parent_email ? { parent_password: parents.get(parent_email)! } : {}) };
-  }) };
+  });
+  const family_consents = consent ? [...families].map(([parent_email, row_ids]): FamilyConsent => ({ parent_email, row_ids, confirmed: true })) : [];
+  return { request_id: crypto.randomUUID(), parent_consent_confirmed: family_consents.length > 0, family_consents, class: classInput, pupils: rows };
 }
 export function isSetupResult(value: unknown, request: SetupRequest): value is SetupResult {
   if (!value || typeof value !== 'object') return false;

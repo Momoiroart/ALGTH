@@ -33,7 +33,6 @@ export function normalizeSetup(body, settings) {
   const address = row.parent_email ? email(row.parent_email) : '';
   if (address) {
    requireValue(settings.directParentLinks === true && typeof settings.parentConsentVersion === 'string' && settings.parentConsentVersion.length > 0 && settings.parentConsentVersion.length <= 100,409,'direct_parent_link_disabled');
-   requireValue(body.parent_consent_confirmed === true,400,'parent_consent_required');
    requireValue(!inEmailDomain(address,settings.studentDomain) && !inEmailDomain(address,NOLOGIN_EMAIL_DOMAIN),400,'adult_email_required');
   }
   const parentPassword = address ? card(row.parent_password) : undefined;
@@ -45,8 +44,37 @@ export function normalizeSetup(body, settings) {
  });
  requireValue(new Set(pupils.map(row=>row.row_id)).size === pupils.length);
  requireValue(platform !== 'ours' || new Set(pupils.map(row=>row.username)).size === pupils.length);
- return {request_id:id(body.request_id),class:cls,pupils,parent_consent_confirmed:parents.size > 0,
-  consent_version:parents.size ? settings.parentConsentVersion : null};
+ // Consent names each family and its exact children; the legacy aggregate flag is not evidence.
+ const expectedFamilies = new Map();
+ for (const row of pupils) {
+  if (!row.parent_email) continue;
+  if (!expectedFamilies.has(row.parent_email)) expectedFamilies.set(row.parent_email,new Set());
+  expectedFamilies.get(row.parent_email).add(row.row_id);
+ }
+ const consents = body.family_consents === undefined ? [] : body.family_consents;
+ const consentRequired = condition => requireValue(condition,400,'parent_consent_required');
+ consentRequired(Array.isArray(consents) && consents.length === expectedFamilies.size);
+ const seenFamilies = new Set();
+ const family_consents = consents.map(consent => {
+  consentRequired(consent && typeof consent === 'object' && !Array.isArray(consent)
+   && typeof consent.parent_email === 'string' && consent.confirmed === true && Array.isArray(consent.row_ids));
+  const address = consent.parent_email.trim().toLowerCase();
+  const expectedRows = expectedFamilies.get(address);
+  consentRequired(expectedRows && !seenFamilies.has(address));
+  seenFamilies.add(address);
+  consentRequired(consent.row_ids.length === expectedRows.size);
+  const seenRows = new Set();
+  const row_ids = consent.row_ids.map(rowId => {
+   consentRequired(typeof rowId === 'string');
+   const canonicalId = rowId.toLowerCase();
+   consentRequired(expectedRows.has(canonicalId) && !seenRows.has(canonicalId));
+   seenRows.add(canonicalId);
+   return canonicalId;
+  }).sort();
+  return {parent_email:address,row_ids,confirmed:true};
+ }).sort((a,b) => a.parent_email < b.parent_email ? -1 : a.parent_email > b.parent_email ? 1 : 0);
+ return {request_id:id(body.request_id),class:cls,pupils,family_consents,parent_consent_confirmed:family_consents.length > 0,
+  consent_version:family_consents.length ? settings.parentConsentVersion : null};
 }
 export async function setupClass(client, actor, body, settings) {
  if (body.mode === 'release') {
@@ -100,6 +128,9 @@ export async function setupClass(client, actor, body, settings) {
   return found;
  }
  try {
+  // Each family's tick is stored before any account exists; the database refuses a parent link without it.
+  if (input.family_consents.length) checked(await client.rpc('record_class_setup_consents',{...base,p_version:input.consent_version,
+   p_consents:await Promise.all(input.family_consents.map(async consent=>({parent_key:'parent:'+await hash(consent.parent_email),row_ids:consent.row_ids})))}));
   for (const row of input.pupils) {
    if (completed.has(row.row_id)) {rows.push(completed.get(row.row_id));continue;}
    try {

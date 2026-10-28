@@ -1,20 +1,27 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { classSetupEn } from '../../i18n/class-setup.en';
 import { classSetupTh } from '../../i18n/class-setup.th';
 import { newSetupPupil, type SetupPupil, type SetupRequest, type SetupResult, type SetupPupilIssue } from './classSetup';
+import { allFamiliesConfirmed, pupilFamilies, retainFamilyConfirmations } from './admin-v2/guidedSetupPupilsModel';
 import './setup-results.css';
 
 export const useClassSetupCopy = () => useAuth().locale === 'en' ? classSetupEn : classSetupTh;
 const target = { minHeight: 44 };
 const cards = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16 };
 
-export function SetupPupils({ rows, onChange, platform, disabled, consent, onConsent, issues = [] }: {
+export function SetupPupils({ rows, onChange, platform, disabled, onConsent, issues = [] }: {
   rows: SetupPupil[]; onChange: (rows: SetupPupil[]) => void; platform: string; disabled: boolean;
-  consent: boolean; onConsent: (value: boolean) => void;
+  onConsent: (value: boolean) => void;
   issues?: SetupPupilIssue[];
 }) {
   const copy = useClassSetupCopy(), id = useId();
+  // One tick per family; a tick is dropped as soon as that family's email or children change.
+  const [confirmed, setConfirmed] = useState<string[]>([]);
+  const families = useMemo(() => pupilFamilies(rows, platform), [rows, platform]);
+  const allConfirmed = allFamiliesConfirmed(families, confirmed);
+  useEffect(() => { setConfirmed(previous => { const next = retainFamilyConfirmations(previous, families); return next.length === previous.length ? previous : next; }); }, [families]);
+  useEffect(() => { onConsent(allConfirmed); }, [allConfirmed, onConsent]);
   const invalid=(rowId:string,field:SetupPupilIssue['field'])=>issues.some(issue=>issue.row_id===rowId&&(issue.field===field||(!issue.field&&(issue.code.startsWith('username')?field==='username':issue.code.startsWith('parent')?field==='parent_email':true))));
   const update = (rowId: string, field: keyof SetupPupil, value: string) => onChange(rows.map(row => row.row_id === rowId ? { ...row, [field]: value } : row));
   return <section aria-labelledby={`${id}-heading`}><h3 id={`${id}-heading`}>{copy.pupils}</h3><p>{copy.optional}</p>
@@ -30,7 +37,8 @@ export function SetupPupils({ rows, onChange, platform, disabled, consent, onCon
     </fieldset>)}</div>
     <button type="button" style={target} disabled={disabled || rows.length >= 25} onClick={() => onChange([...rows,newSetupPupil()])}>{copy.add}</button>
     {rows.length >= 25 && <p role="status">{copy.limit}</p>}
-    {rows.some(row => row.parent_email.trim()) && <label style={{ display: 'flex', gap: 12, alignItems: 'center', minHeight: 44, marginTop: 12 }}><input type="checkbox" disabled={disabled} checked={consent} onChange={event => onConsent(event.target.checked)}/><span>{copy.consent}</span></label>}
+    {families.map(family => <label key={family.key} style={{ display: 'flex', gap: 12, alignItems: 'center', minHeight: 44, marginTop: 12 }}><input type="checkbox" disabled={disabled} checked={confirmed.includes(family.key)} onChange={event => setConfirmed(event.target.checked ? [...confirmed, family.key] : confirmed.filter(key => key !== family.key))}/>
+      <span><strong>{family.email}</strong> · {family.children.map(child => child.display_name || copy.pupil(rows.indexOf(child) + 1)).join(', ')}<br/>{copy.consent}</span></label>)}
   </section>;
 }
 

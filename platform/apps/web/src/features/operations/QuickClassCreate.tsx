@@ -175,7 +175,7 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
         </div>
         <div ref={node => { stepFields.current[2] = node; }} hidden={preview && step !== 2}>
         {preview ? <GuidedSetupPupils key={actorKey} rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} issues={issues}/>
-          : <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} consent={consent} onConsent={setConsent} issues={issues}/>}
+          : <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} issues={issues}/>}
         </div>
       </fieldset>
       {preview && review && <GuidedSetupReview details={review} pupils={pupils} chosenDates={chosenDates} disabled={busy || uncertain} onEdit={target => { setReview(null); setStep(target); }}/>}
