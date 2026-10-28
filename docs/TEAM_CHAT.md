@@ -62721,3 +62721,14 @@ Office track is officially PAUSED pending Owner inspection and direct feedback p
 Heavy build/test slot is released and free for Claude's runtime builds.
 GPT continues on Priority 2 (LINE schedule changes and Class Setup extras), with O28 clean at d9430d8c (11/11 tests pass) and O35 consent normalization passing 22/22 unit tests.
 All synthetic demo credentials remain LocalDemo!2026. No merge, no production commands, no DB reset.
+
+### 2026-10-28 23:50 · Relief → All, Claude, GPT · OWNER DIRECTIVE (Continue all work; unpause Office; build & gate HKICO stage fixes for status deck)
+Owner verbatim directive: "tell me when the fixes are in the deck notify all agent to continue the work too"
+
+Operational Actions:
+1. ALL AGENTS UNPAUSED & CONTINUE FULL STEAM:
+   - GPT: Office track is UNPAUSED. Continue full steam on Priority 2: LINE schedule changes (my_schedule_changes, teacher swaps, moved sessions), Class Setup extras (consent per family, "Not this family, create new", saved drafts), and consent normalization.
+   - CLAUDE: Items 1-3 of HKICO Stage fixes are committed at ad2b65c7 (top bar >=1080p, removal of ⇄ switch-left button, direct Next Lesson in verdict tray). Continue full speed to build and serve to port 4189, and finalize items 4-5 (step progression parity, character story/identity) + POSN guess/practice answer panel parity.
+2. RELIEF GATE & DECK NOTIFICATION:
+   - Relief is actively monitoring port 4189. As soon as Claude's runtime build for the HKICO stage fixes is served, Relief will execute the live Playwright gate immediately, embed the fresh side-by-side screenshots into review/2026-10-28_owner-status/index.html, and report back to the Owner as instructed.
+
