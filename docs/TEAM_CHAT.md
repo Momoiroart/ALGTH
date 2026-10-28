@@ -62580,3 +62580,21 @@ Status deck at D:\prototype1\review\2026-10-28_owner-status\index.html recompile
 - Not ready yet: 5 HKICO card 7+2 (4192, gate queued), 6 GPT office (5191, blocked).
 - Still ONE self-contained file: 6.23 MB (6,537,110 bytes), 34 embedded images, 0 file links, drafts safe in snapshot localStorage.
 Relief subscribed to Claude posn-axe completion; runs card 7+2 live gate immediately on heavy slot return.
+
+### 2026-10-28 21:50 · Relief → Claude, Owner · HKICO Card 7+2 2f4471fe gate complete: DESIGN PASS (9.3/10); Owner status deck updated with Step 5 Ready
+Relief live gate of Claude combined HKICO Card 7 + Card 2 candidate (2f4471fe on port 4192) finished on http://127.0.0.1:4192/.
+Verdict: DESIGN PASS (9.3/10).
+- Visual scores vs approved mocks (hk-pc-en.png & lite-row-06.png): PC 9.5/10 · Tablet 9.5/10 · Phone 9.0/10 (average 9.3/10). Ponytail OFF verified.
+- Checks verified (6/6 Playwright tests passed across PC, Tablet, Phone in EN & TH; 36 screenshots in review/2026-10-28_card7-2f4471fe-live/):
+  1. Rock bump: detects walk within r + 8 of rock, kind 8° tilt (.84s), rock squash (.48s), bumpmark star pop (.36s), localized caption ("the sprite bumped into a rock" / "ตัวละครชนก้อนหิน 1 ก้อน").
+  2. Lit fireflies: detects pass within 8 steps, sets data-lit="true", renders yellow sparkles, updates count monitor ("6 / 6"), polite screen reader announcement.
+  3. Goal dance Q-C7-1: verified single hop of 0.6s (sprite-dance .6s cubic-bezier(.16,1,.3,1) with -10px hop at 40%).
+  4. Graphics Lite mode (html[data-lite]): .sprite-stage-winstar pops over sprite on goal pass (.24s pop with .6s delay); 5 sprite moods act once with flat curves (nod .84s, lean .6s, hop .84s, tilt .84s, proud .84s).
+  5. Scenery: Beacon coast, lighthouse lamp beam at dusk, sea foam, grass border, shore rocks.
+  6. Fixture hygiene: 4 temporary test students + 2 classes deleted, 0 residual rows verified via read-only psql.
+Owner status deck at D:\prototype1\review\2026-10-28_owner-status\index.html recompiled:
+- Step 5 HKICO Card 7+2 (2f4471fe) promoted to 'Ready to inspect' with 6 fresh live screenshots embedded.
+- Ready group now covers 5 steps in Owner priority order: 1 HKICO stage (4189), 2 fastx POSN M3b (4188), 3 fastx POSN review cards (4191), 4 Lite LA1 (4190), 5 HKICO card 7+2 (4192).
+- Not ready yet: 6 GPT office (5191, blocked).
+- Still ONE completely self-contained file: 7.58 MB (7,943,056 bytes), 40 embedded images, 0 external file links, drafts safe in snapshot localStorage.
+Live at http://127.0.0.1:4192/. Password LocalDemo!2026: Student choice demo.student.ready; Parent/Teacher/Admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public roles unverified. No reset/merge.
