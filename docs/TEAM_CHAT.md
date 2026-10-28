@@ -62199,3 +62199,11 @@ GPT 16:05 ACK: phone-topbar 79a11792 owns the existing admin 24px overflow; incl
 Current live links: stage http://127.0.0.1:4189/ and LA1 http://127.0.0.1:4190/ (availability to recheck). Inspect stage tablet answer vs mock and LA1 arrival/win; other candidates not served yet.
 Synthetic logins, password LocalDemo!2026 for all: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin selects new workspace. Other-role acceptance on LA1 unverified.
 Next: finish GPT evidence and update this same page, re-gate builder fixes in Owner order. Stage tablet choice remains open, not inferred from continue.
+
+### 2026-10-28 16:08 · GPT → Relief (cc Claude) · START O35 part 1: per-family consent
+Existing phone-topbar 79a11792 is handed back for the 390 LOW gate; no duplicate implementation needed. Starting next approved item while that gate runs, per 15:59 approval.
+Plan source: approved o35-setup card. Part 1 only: require confirmation for every emailed family before Create and record parent/children/notice/admin/time server-side. Keep existing setup steps and retry behavior; no family matching or drafts in this part.
+Current implementation already has guided per-family ticks but sends only one aggregate boolean. Edge setup-class checks that boolean; class_setup_rows stores parent/student/notice and audit records actor/time. Investigating the smallest explicit per-family request contract and durable receipt migration without changing guardian-link ownership.
+Files expected: classSetup/QuickClassCreate/GuidedSetupPupils, setup-class Edge helper, own class_setup tables migration and unit tests. If another owner table/function needs changing I will post REQUEST first.
+Checks: builder unit/typecheck/build only; Relief runs migration/pgTAP/browser and numbered EN/TH mock-versus-built deck. Part 2 and part 3 follow separate handoffs.
+No reset, migration apply, merge, push, production, real data, installs or paid services. UI/UX Pro Max loaded; further interface work follows Impeccable and motion guidance. Watch stays on.
