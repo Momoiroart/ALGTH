@@ -59,6 +59,9 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
     expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
+  it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
+    expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
+  });
   it('M3b FIX: short right verdicts keep Next beside the content inside the full-height Python panel', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}');
     expect(steps).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}');

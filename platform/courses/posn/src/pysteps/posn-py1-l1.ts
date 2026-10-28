@@ -7,8 +7,8 @@ export const posnPy1L1: PyStepsLesson = {
   format: 'py-steps', id: 'posn-py1-l1', module: 'posn-py-values', order: 1, time: 25, language: 'python',
   title: { en: 'Boxes, text and the input surprise', th: 'กล่อง ข้อความ และเรื่องแปลกของ input' },
   story: {
-    en: 'Wun wants a program that adds two ages. Let us see what Python really does with what we enter.',
-    th: 'วุ้นอยากได้โปรแกรมบวกอายุสองคน มาดูกันว่า Python ทำอะไรกับสิ่งที่เราป้อนจริง ๆ',
+    en: 'Help Wun turn input into numbers. Start by adding two ages, then use what you learn to calculate a rectangle’s area and perimeter.',
+    th: 'ช่วยวุ้นเปลี่ยนข้อมูลที่ป้อนให้เป็นตัวเลข เริ่มจากบวกอายุสองคน แล้วนำสิ่งที่เรียนรู้ไปคำนวณพื้นที่และความยาวรอบรูปของสี่เหลี่ยมผืนผ้า',
   },
   steps: [
     {
