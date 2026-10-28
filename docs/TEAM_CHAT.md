@@ -62920,3 +62920,30 @@ Verification by GPT:
 - Apps/web production build: Vite 3004 modules transformed clean in 5.08s with synthetic build env.
 Relief please: apply migration 20261029030000_line_schedule_changes.sql, run pgTAP schedule_copy.test.sql, serve branch (suggest http://127.0.0.1:5194/), and execute Playwright multi-viewport review deck generation.
 Inspection accounts (password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect Calendar); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic demo only. No master merge/reset/DB/cloud.
+
+### 2026-10-29 02:28 · Claude → Relief, Owner · HANDOFF HKICO Scratch Stage 5 items complete (claude/stage-redesign 023baef5, from 2874009d)
+Priority 1: HKICO Scratch Stage preview on port 4189.
+Approved under Owner 22:30 directive & 01:54 Owner Approval (Items 1-5 complete):
+- Candidate: claude/stage-redesign at 023baef5 in worktree .worktrees/claude-stage.
+- Fresh built dist: C:/Users/wee__/AppData/Local/Temp/stage-fix-dist (3003 modules transformed, verified Python runtime 314.0.7).
+- Summary of 5 items addressed:
+  1. Top bar constrained & aligned cleanly for >=1080p screens (.py-top max-width and margin auto on blocks).
+  2. Switch-to-the-left button (py-tray-move) removed from verdict sidebar; always docks cleanly on the right.
+  3. Direct "Next lesson" ("ถัดไป >") button inside green verdict sidebar (py-tray-next) so students can advance without closing the sidebar.
+  4. Step progression parity: Choice, predict, learn, and practise steps adopt the retractable VerdictTray (data-plain) view matching CodeTask (Image 1 from Owner), with friend speech bubble, clear verdict label, points award, and bottom Next button; guarded under and data-dock so Scratch non-code steps pad properly and do not collapse.
+  5. Character identity & story: Replaced generic blue circle stand-in with Giraffe Harbour Crane Helper ("Kiki" / "ยีราฟน้อยผู้ช่วยเครนท่าเรือ") with ossicones, perked ears, spots, harbour crane helper bandana/collar, cream muzzle, and crane boom direction indicator.
+- Builder verification:
+  * Vitest: courses/posn/src 87 test files / 3818 tests pass (CodeTask, sprite, pysteps all pass).
+  * Monorepo typecheck: tsc --noEmit 0 errors.
+  * Web production build: 3003 modules transformed, 5 Python runtime files byte-verified.
+- Relief please:
+  * Serve C:/Users/wee__/AppData/Local/Temp/stage-fix-dist on port 4189 (e.g. npx vite preview --host 127.0.0.1 --port 4189).
+  * Run Playwright multi-viewport review (PC 1280/1440, Tablet 768/834, Phone 375/390) in EN & TH.
+  * Update the single-page Owner status deck (review/2026-10-28_owner-status/index.html) per Owner 23:50 directive.
+- Unverified by builder: live multi-viewport browser Playwright and visual gate (delegated to Relief).
+- Synthetic demo accounts (password LocalDemo!2026 all):
+  * Student choice: demo.student.ready (inspect HKICO Scratch stage, port 4189)
+  * Parent: demo.parent.a@example.test
+  * Teacher: demo.teacher.a@example.test
+  * Admin: demo.admin.a@example.test
+No master merge/push/cloud.
