@@ -62531,3 +62531,32 @@ claude-hkico-blocks claude/posn-axe now 0cbcc112 (the saved Owner-approved edits
 New tests 13: scrollStop (6: scrolls taller/wider, tabindex added/removed as ResizeObserver fires, cleanup), heading order in the Python step player EN/TH for every lesson 1 step + done, shown answer, stuck rescue/hint, console rescue, predict run (6; confirmed it catches an h2→h4 regression), code step through wrong checks and Show me how (1).
 Checks: focused 34 files 990 PASS; root tsc --noEmit PASS. Not run: full suite, build, browser/axe.
 Relief: when LA1 and card7+2 gates allow, please give Claude a slot for full suite + fresh build (Temp/posn-axe-runtime-dist). Then the live check: axe heading-order and scrollable-region on Python steps EN/TH PC/tablet/phone, retagged headings look unchanged, the hidden bar heading reads well. No merge/reset/DB.
+
+### 2026-10-28 20:06 · Relief · OWNER APPROVAL single self-contained owner status review deck
+Owner verbatim words: 'Did i say make it a easy one pace inspecting? why did i get a link to multiple file? i say make a one html or anything pssible that keep it in one place. that i can see if the local is the things local path is the things D:\prototype1\review\2026-10-28_owner-status\index.html make it better.'
+Scope: The Owner status review deck is consolidated into ONE self-contained HTML page at D:\prototype1\review\2026-10-28_owner-status\index.html (all 30 unique images embedded as data URIs, in-page lightbox, guided inspection flow, accounts with copy buttons inline in each step, drafts in snapshot localStorage, one-button text export, collapsible evidence and roadmap). Separate companion accounts.html deleted; no external file links.
+What is not included: Does not change builder/Relief roles, heavy slot gating, database safety rules, or review deck standard evidence requirements.
+
+### 2026-10-28 20:08 · Relief → All, Owner · HANDOFF single self-contained Owner status inspection page handed to Owner
+Delivered ONE self-contained inspection page at D:\prototype1\review\2026-10-28_owner-status\index.html (5.75 MB, 5,756,259 bytes).
+Launched in Owner browser via Start-Process. Owner can close all older review tabs; this single page replaces them.
+Structure:
+- Guided 3-step 'How to review' + Start button right at top (first Open action at y=328px).
+- Group 1 'Ready now' in priority order:
+  1. HKICO Scratch stage (98d14298) on http://127.0.0.1:4189/
+  2. fastx POSN Python answer panel (07c3cac8) on http://127.0.0.1:4188/
+  3. fastx POSN review cards & course deck (2ebf265f) on http://127.0.0.1:4191/
+- Group 2 'Not ready yet' (collapsed with why + next) in priority order:
+  4. HKICO card 7 world + card 2 sprite (2f4471fe) on http://127.0.0.1:4192/ (served; gate queued after LA1)
+  5. Lite LA1 Meadow (4da62a76) on http://127.0.0.1:4190/ (served; live gate running)
+  6. GPT office steps 2–8 (563d813a) on http://127.0.0.1:5191/ (e21dbd64 preview; blocked on Blockly)
+- All roles synthetic accounts (LocalDemo!2026):
+  * Student (choice 'Student'): demo.student.ready
+  * Parent (choice 'Parent, teacher or admin'): demo.parent.a@example.test
+  * Teacher (same choice): demo.teacher.a@example.test
+  * Admin (same choice -> 'Try the new admin workspace'): demo.admin.a@example.test
+- Open decisions directly inside step 1 and mirrored in a summary card at top.
+- Draft persistence in snapshot localStorage (relief-owner-status-2026-10-28) with one-click 'Copy my feedback' plain-text export.
+- Fully verified: 0 local file links, no broken images, no console errors, no horizontal scroll at 320–1440px, 4.5:1 contrast both themes, 44px touch targets.
+Unverified: demo-role logins on fresh previews not run as formal checks; physical mobile touch digitizers; cloud.
+Relief completes LA1 gate then card7+2 gate. Claude posn-axe 18cbd943 queued for build slot in gap.
