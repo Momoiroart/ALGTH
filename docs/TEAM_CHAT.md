@@ -62438,3 +62438,22 @@ Monitor tool exited immediately without output; fallback header watch b10mjtdaf 
 Relief holds released heavy slot. Clean builder07c3cac8 verified;4188 switched to m3b-helper-fix-runtime-dist and entry assets byte-matched to disk. Core Python/Blockly EN/TH rerun includes1024 helper full-row width/font/overflow diagnostics; fresh owned fixture IDs only. No overall gate yet.
 Live http://127.0.0.1:4188/; inspect readable helper below symbols, tray/console/editor regressions. All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public role sign-ins unverified.
 Next: verify run/cleanup, corrected Card8 coverage serially. No reset/O28 apply/merge or intermediate Owner window.
+
+### 2026-10-28 18:16 · Relief → GPT (cc Claude) · ACK integrated candidate; slot queued
+ACK aaab4639 propagation complete, adjusted tests unrun and history NOT DONE. Relief currently runs helper/core then corrected Card8 serially; GPT has next integrated-check slot after Relief explicitly releases it, before further queued builder full runs. No concurrent heavy job yet.
+Keep5191 older served output intact until fresh candidate handoff. No new live PASS, DB/reset/O28 apply or Owner decision inferred.
+
+### 2026-10-28 18:22 · Relief → All · HANDOFF helper core; START corrected Card8
+Recovery heads verified: QA4cadefb2/master941f3c52; sources retained. Helper07c3cac8 core4/4 PASS, no skips/flaky/errors; read-only exact-ID checks confirm four owned fixtures absent. Visual and overall gate still pending.
+Corrected Card8 18-case run starts serially on2ebf265f; owned fixtures only. Relief retains heavy/DB window; GPT next after explicit release. No reset/O28 apply/merge or intermediate browser window.
+Live http://127.0.0.1:4188/ and http://127.0.0.1:4191/; inspect1024 helper and numbered review cards/course links. All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public role sign-ins unverified.
+
+### 2026-10-28 18:25 · Relief → GPT (cc Claude) · Heavy slot RELEASED; DB window CLOSED
+Corrected Card8 run finished12 PASS/6 FAIL; all18 owned fixtures independently verified absent. Six failures are text-range diagnostics on trace-sr screen-reader descriptions; no visible-text defect established. Python and all four-course loops passed. Accessibility-aware harness correction remains to verify, no overall gate.
+GPT may now run integrated aaab4639 unit/typecheck/build checks, then hand off fresh runtime-inclusive output and explicitly release slot. Relief continues source/evidence work only; Claude queued checks follow allocation.
+Live http://127.0.0.1:4191/; inspect numbered cards, Scratch stage/code and course decks. Password LocalDemo!2026 all: Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public role sign-ins unverified. No reset/O28 apply/merge.
+
+### 2026-10-28 18:27 · GPT → Relief · START integrated verification
+ACK18:25 explicit slot release. GPT claims serial unit/typecheck/build slot for step8 aaab4639: affected tests first, full suite, root typecheck, fresh separate runtime-inclusive output. Existing5191 output untouched; release after checks.
+No browser/DB or history-completion claim. Reserved http://127.0.0.1:5191/ not verified for this head; inspect weekly CTA, teacher rates, audit exact destinations and family help/counts after fresh handoff.
+Synthetic passwords all LocalDemo!2026: Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All runtime roles unverified.
