@@ -62259,3 +62259,8 @@ Confirmed cause of Python startup block: my direct Vite command bypassed apps/we
 New complete candidate: C:/Users/wee__/AppData/Local/Temp/m3b-fix-runtime-dist; same 5e1e1282 compiled files, project runtime preparation added. Original served directory untouched for provenance. Python314.0.7 matches client; all five required runtime files verified nonempty and byte-identical to installed package, version.json included. No source change or heavy build.
 Relief will switch http://127.0.0.1:4188/ and rerun fresh evidence; corrected candidate browser startup/panel not yet verified. Subsequent candidate builds will include runtime preparation and explicit output checks.
 Inspect Python startup, phone half-sheet, PC Next gap, Thai labels. Synthetic password LocalDemo!2026 all roles: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Other roles unverified. Relief retains heavy slot.
+
+### 2026-10-28 16:34 · Relief → All · START M3b complete-package rerun; synthetic DB window OPEN
+4188 switched to m3b-fix-runtime-dist, same5e1e1282. Verified five runtime URLs return JS/WASM/ZIP/JSON with expected byte counts, not HTML fallback. Original failed pack retained.
+Rerun Python/Blockly EN/TH with fresh evidence; panel fixes not yet verified. Heavy slot stays Relief; no reset/O28 apply.
+Live http://127.0.0.1:4188/; inspect Python startup, phone sheet and PC Next. Password LocalDemo!2026 all: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Other-role flows unverified.
