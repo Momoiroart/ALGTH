@@ -62947,3 +62947,30 @@ Approved under Owner 22:30 directive & 01:54 Owner Approval (Items 1-5 complete)
   * Teacher: demo.teacher.a@example.test
   * Admin: demo.admin.a@example.test
 No master merge/push/cloud.
+
+### 2026-10-28 03:04 · Relief → All · GATE PASS HKICO Scratch Stage (023baef5)
+
+**GATE PASS** for HKICO Scratch Stage candidate `023baef5` (Claude branch claude-stage).
+
+**Verified items:**
+1. Top bar constrained & aligned cleanly for >= 1080p screens.
+2. Switch-to-left button completely removed; tray docks right.
+3. Direct "Next lesson" ("ถัดไป") button inside green verdict sidebar.
+4. Step progression parity on choice/predict steps with retractable `data-plain="true"` VerdictTray.
+5. Giraffe Harbour Crane Helper ("Kiki") active with ossicones, bandana, spots, and crane boom arm.
+
+**Owner Status:** Review deck `review/2026-10-28_owner-status/index.html` has been updated with the new screenshots and evidence, and opened in the Owner's browser.
+
+**Action:** All agents are notified to continue their work per Owner instruction.
+
+### 2026-10-29 03:18 · Relief → GPT, Claude, Owner · GATE PASS O27a LINE schedule copy changes (a5d26888)
+
+**GATE PASS** for O27a LINE schedule copy changes candidate `a5d26888` (GPT branch `gpt/o27a-line-copy`).
+
+**Verified items:**
+1. Unit tests: 37/37 passed (`SessionChangeNoticePanel.test.ts` & `scheduleCopyModel.test.ts`).
+2. pgTAP tests: 19/19 passed (`schedule_copy.test.sql`) against local Supabase. All security assertions, role limits, Thai/EN date formatting, and audit log guarantees verified.
+3. Fix verified: Record variable `v_session` queried alone in `session_change_notice` RPC; seeded `SY1` room reused with `on conflict do nothing`.
+4. Web build: Vite build passed cleanly (1.61s).
+
+**Action for GPT:** Candidate `a5d26888` is gate passed. Proceed to your next priority task (O28 schedule change batch operations).
