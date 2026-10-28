@@ -29,6 +29,8 @@ import { payCourseEn } from '../../i18n/payCourse.en';
 import { payCourseTh } from '../../i18n/payCourse.th';
 import './reports.css';
 import { payPageEn, payPageTh } from './admin-v2/pay-imports.i18n';
+import { useCoursePayCopy } from './CoursePayEditor';
+import { operationalCourseFor } from './operationalCourses';
 import './admin-v2/school-today.css';
 import './admin-v2/catalog-pages.css';
 import './admin-v2/pay-imports.css';
@@ -42,6 +44,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
   const v2 = admin && preview;
   const v = auth.locale === 'en' ? payPageEn : payPageTh;
   const copy = useOpsCopy();
+  const rateCopy = useCoursePayCopy();
   const refinement = auth.locale === 'en' ? adminRefinementEn : adminRefinementTh;
   const [confirmLock, setConfirmLock] = useState(false);
   const [locking, setLocking] = useState(false);
@@ -230,15 +233,34 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
         locale={auth.locale} run={run} onClose={() => setAssigningCourse(null)} />}
     </>;
 
+  // Rate relevance is a presentation scope, not a new pay calculation. Never
+  // trust the loaded catalog alone: dual-role teachers can read the whole school.
+  const rateKeys = new Set<string>();
+  const addRateKeys = (kind: unknown, levels: unknown) => {
+    if (kind === 'regular' && Array.isArray(levels)) {
+      for (const level of levels) rateKeys.add(`regular:${level}`);
+    } else if (kind === 'IL' || kind === 'CUD') rateKeys.add(`${kind}:`);
+  };
+  if (!admin && teacher && auth.session?.user.id) {
+    for (const cls of data.classes.filter(c => c.teacher_id === auth.session!.user.id)) {
+      const course = operationalCourseFor(data, cls.id);
+      addRateKeys(course?.default_pay_kind, course?.default_course_levels);
+    }
+    // Booked meeting inputs survive a later course-default change, including
+    // cover teaching in somebody else's class. Reuse the own-period scope above.
+    for (const { session } of meetings) addRateKeys(session.pay_kind, session.course_levels);
+  }
+  const visibleRates = admin ? data.pay_rates : data.pay_rates.filter(r => rateKeys.has(`${r.pay_kind}:${r.course_level ?? ''}`));
   const rates = <>
       <h2 id="pay-rates">{admin ? copy.rates : v.myRates}</h2>
+      {!admin && visibleRates.length === 0 && <p className="ops-muted">{v.noRates}</p>}
       <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.rates}>
         <table className="ops-grid">
           <thead><tr><th scope="col">{copy.payKind}</th><th scope="col">{copy.rateCourse}</th><th scope="col">{copy.rateAmount}</th><th scope="col">{copy.ratePer}</th><th scope="col">{copy.validFrom}</th><th scope="col">{copy.rateConfirmed}</th></tr></thead>
           <tbody>
-            {[...data.pay_rates].sort((a, b) => (a.pay_kind + a.course_level).localeCompare(b.pay_kind + b.course_level)).map((r) => (
+            {[...visibleRates].sort((a, b) => (a.pay_kind + a.course_level).localeCompare(b.pay_kind + b.course_level)).map((r) => (
               <tr key={r.id}>
-                <td>{copy.payKinds[r.pay_kind as keyof typeof copy.payKinds]}</td><td>{r.course_level || '—'}</td><td>{r.amount}</td><td>{r.per_minutes}</td><td>{r.valid_from}</td>
+                <td>{copy.payKinds[r.pay_kind as keyof typeof copy.payKinds]}</td><td>{admin ? r.course_level || '—' : r.course_level ? rateCopy.keyNames[r.course_level as keyof typeof rateCopy.keyNames] ?? courseCopy.none : '—'}</td><td>{r.amount}</td><td>{r.per_minutes}</td><td>{r.valid_from}</td>
                 <td>{r.confirmed_at ? '✓' : admin ? <button type="button" onClick={() => void run(() => rpc('confirm_pay_rate', { p_rate: r.id }))}>{copy.confirmRate}</button> : '—'}</td>
               </tr>
             ))}

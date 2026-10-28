@@ -26,6 +26,7 @@ export const payPageEn = {
   estimateNote: 'The total is an estimate until the school locks the period. The school confirms the final amount.',
   waitingUnknown: 'Waiting reports get their amount when you approve them.',
   myMeetings: (period: string) => `My meetings, ${period}`, myRates: 'My rates', noMeetings: 'No meetings in this period.',
+  noRates: 'No rates set for your courses yet.',
 };
 export const payPageTh: typeof payPageEn = {
   state: { done: 'เสร็จแล้ว', blocked: 'ต้องดำเนินการ', todo: 'ขั้นต่อไป' },
@@ -53,4 +54,5 @@ export const payPageTh: typeof payPageEn = {
   estimateNote: 'ยอดรวมเป็นประมาณการจนกว่าโรงเรียนจะปิดรอบ โรงเรียนเป็นผู้ยืนยันยอดสุดท้าย',
   waitingUnknown: 'รายงานที่รอตรวจจะมียอดเงินเมื่อคุณอนุมัติ',
   myMeetings: (period) => `คาบของฉัน · ${period}`, myRates: 'อัตราค่าสอนของฉัน', noMeetings: 'ไม่มีคาบในรอบนี้',
+  noRates: 'ยังไม่มีอัตราค่าสอนสำหรับหลักสูตรของคุณ',
 };

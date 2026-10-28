@@ -7,6 +7,9 @@ import { PayTab } from './PayTab';
 import type { OpsData } from './useOps';
 import { adminPayEn } from '../../i18n/adminPay.en';
 import { adminPayTh } from '../../i18n/adminPay.th';
+import { coursePayEn } from '../../i18n/course-pay.en';
+import { coursePayTh } from '../../i18n/course-pay.th';
+import { payPageEn, payPageTh } from './admin-v2/pay-imports.i18n';
 
 const auth = vi.hoisted(() => ({ locale: 'en' as 'en' | 'th', roles: ['admin'], session: { user: { id: 'admin' } } }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => auth }));
@@ -149,4 +152,129 @@ it('keeps the teacher meeting list author-scoped even with admin filter paramete
   expect(list.match(/<li /g)).toHaveLength(3);
   expect(list).toContain('100.00'); expect(list).toContain('300.00');
   expect(list).not.toContain('200.00'); expect(html).not.toContain('payroll-download');
+});
+
+describe.each(['en', 'th'] as const)('teacher My rates relevance and plain names (%s)', locale => {
+  const rateFixture = (): OpsData => {
+    const f = data();
+    f.classes = [
+      { id: 'samyan', name: 'Synthetic Samyan', branch: 'Samyan', teacher_id: 'teacher-me' },
+      { id: 'other', name: 'Other Teacher Class', branch: 'Pinklao', teacher_id: 'teacher-other' },
+    ];
+    f.operational_courses = [
+      { id: 'c1', org_id: 'org', name: 'Python Start', kind: 'algonova', status: 'active', restrict_teachers: false, revision: 1, default_pay_kind: 'regular', default_course_levels: ['python-start'] },
+      { id: 'c2', org_id: 'org', name: 'Game Design', kind: 'algonova', status: 'active', restrict_teachers: false, revision: 1, default_pay_kind: 'regular', default_course_levels: ['game-design'] },
+      { id: 'c-il', org_id: 'org', name: 'Intro', kind: 'algonova', status: 'active', restrict_teachers: false, revision: 1, default_pay_kind: 'IL', default_course_levels: [] },
+    ];
+    f.class_operational_courses = [
+      { org_id: 'org', class_id: 'samyan', course_id: 'c1' },
+      { org_id: 'org', class_id: 'other', course_id: 'c2' },
+    ];
+    f.pay_rates = [
+      { id: 'r1', pay_kind: 'regular', course_level: 'python-start', amount: 300, per_minutes: 90, valid_from: '2026-10-01', confirmed_at: '2026-10-01T00:00:00Z' },
+      { id: 'r2', pay_kind: 'regular', course_level: 'game-design', amount: 350, per_minutes: 90, valid_from: '2026-10-01', confirmed_at: '2026-10-01T00:00:00Z' },
+      { id: 'r3', pay_kind: 'regular', course_level: 'unity-game-design', amount: 450, per_minutes: 90, valid_from: '2026-10-01', confirmed_at: '2026-10-01T00:00:00Z' },
+      { id: 'r4', pay_kind: 'IL', course_level: '', amount: 250, per_minutes: 60, valid_from: '2026-10-01', confirmed_at: '2026-10-01T00:00:00Z' },
+    ];
+    f.sessions = [
+      { id: 's1', class_id: 'samyan', teacher_id: 'teacher-me', starts_at: '2026-10-02T03:00:00Z', ends_at: '2026-10-02T04:30:00Z', status: 'scheduled', pay_kind: 'regular', course_levels: ['python-start'] },
+    ];
+    f.teaching_logs = [];
+    return f;
+  };
+
+  it('filters rates strictly by relevant assigned class and meeting scope for teachers', () => {
+    auth.locale = locale;
+    auth.roles = ['teacher'];
+    auth.session.user.id = 'teacher-me';
+    const html = render('', false, rateFixture());
+    const expectedName = locale === 'en' ? coursePayEn.keyNames['python-start'] : coursePayTh.keyNames['python-start'];
+    const otherName = locale === 'en' ? coursePayEn.keyNames['game-design'] : coursePayTh.keyNames['game-design'];
+
+    expect(html).toContain(expectedName);
+    expect(html).not.toContain(otherName);
+    expect(html).not.toContain('python-start');
+    expect(html).not.toContain('game-design');
+    expect(html).not.toContain('unity-game-design');
+  });
+
+  it('keeps dual-role users scoped to own relevant rates when viewing as teacher', () => {
+    auth.locale = locale;
+    auth.roles = ['admin', 'teacher'];
+    auth.session.user.id = 'teacher-me';
+    const html = render('', false, rateFixture());
+    const otherName = locale === 'en' ? coursePayEn.keyNames['game-design'] : coursePayTh.keyNames['game-design'];
+
+    expect(html).not.toContain(otherName);
+    expect(html).not.toContain('unity-game-design');
+  });
+
+  it('preserves full raw course_level and admin controls in the admin view', () => {
+    auth.locale = locale;
+    auth.roles = ['admin'];
+    auth.session.user.id = 'admin';
+    const f = rateFixture();
+    f.pay_rates[0].confirmed_at = null;
+    const html = render('', true, f);
+
+    expect(html).toContain('<button type="button">' + (locale === 'en' ? 'Confirm' : 'ยืนยัน'));
+    expect(html).toContain('python-start');
+    expect(html).toContain('game-design');
+    expect(html).toContain('unity-game-design');
+  });
+
+  it('shows the empty state message when a teacher has no relevant rates', () => {
+    auth.locale = locale;
+    auth.roles = ['teacher'];
+    auth.session.user.id = 'teacher-empty';
+    const copy = locale === 'en' ? payPageEn : payPageTh;
+    const html = render('', false, rateFixture());
+
+    expect(html).toContain(copy.noRates);
+    expect(html).not.toContain('Python Start');
+  });
+
+  it('uses own report authorship, ignores hostile filters, and excludes other-period meeting rates', () => {
+    auth.locale = locale; auth.roles = ['admin', 'teacher']; auth.session.user.id = 'teacher-me';
+    const f = rateFixture();
+    f.classes = []; // No class defaults: only booked inputs can make a rate relevant.
+    f.sessions = [
+      { ...f.sessions[0], id: 'covered', teacher_id: 'teacher-other', pay_kind: 'IL', course_levels: [] },
+      { ...f.sessions[0], id: 'old', starts_at: '2026-09-02T03:00:00Z', course_levels: ['unity-game-design'] },
+      { ...f.sessions[0], id: 'other', teacher_id: 'teacher-other', course_levels: ['game-design'] },
+    ];
+    f.teaching_logs = [{ id: 'cover-report', session_id: 'covered', author_id: 'teacher-me', status: 'submitted' }];
+    const html = render('?teacher=teacher-other&branch=Pinklao&class=other', false, f);
+    const table = html.slice(html.indexOf('<h2 id="pay-rates">'));
+    expect(table).toContain('<td>250</td>');
+    for (const amount of [300, 350, 450]) expect(table).not.toContain(`<td>${amount}</td>`);
+    expect(table).not.toContain('<button');
+  });
+
+  it.each(['IL', 'CUD'])('matches a course-independent %s rate only for an assigned class default', kind => {
+    auth.locale = locale; auth.roles = ['teacher']; auth.session.user.id = 'teacher-me';
+    const f = rateFixture(); f.sessions = [];
+    f.operational_courses![0].default_pay_kind = kind;
+    f.operational_courses![0].default_course_levels = [];
+    f.pay_rates[3].pay_kind = kind;
+    const html = render('', false, f);
+    expect(html).toContain('<td>250</td>');
+    expect(html).not.toContain('<td>300</td>');
+    expect(html).not.toContain('<td>350</td>');
+  });
+
+  it('includes cover teaching meeting rates for meetings taught outside own assigned class', () => {
+    auth.locale = locale;
+    auth.roles = ['teacher'];
+    auth.session.user.id = 'teacher-me';
+    const f = rateFixture();
+    f.sessions.push({
+      id: 'cover-session', class_id: 'other', teacher_id: 'teacher-me',
+      starts_at: '2026-10-03T03:00:00Z', ends_at: '2026-10-03T04:30:00Z',
+      status: 'scheduled', pay_kind: 'regular', course_levels: ['game-design'],
+    });
+    const html = render('', false, f);
+    const coverName = locale === 'en' ? coursePayEn.keyNames['game-design'] : coursePayTh.keyNames['game-design'];
+    expect(html).toContain(coverName);
+  });
 });
