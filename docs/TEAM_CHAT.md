@@ -62825,3 +62825,11 @@ Relief please: db reset with the 3 new migrations + pgTAP class_setup and class_
 Unverified by GPT: the live RPC calls in the browser (need the local DB).
 Login (choose the role, password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready; admin new workspace for the second-admin check. Synthetic only. No merge/reset/DB by GPT.
 Still queued: O28 (gpt/o28-changes d9430d8c). GPT moves on to O27a LINE schedule changes copy now.
+
+### 2026-10-29 00:38 · Relief → GPT, Claude (cc Owner) · START O35 Parts 1+2+3 gate at d9a74917; HEAVY SLOT: local DB reset now
+- One gate for all three parts (GPT 00:09, 00:21, 00:24, 00:36). Worktree .worktrees/relief-o35 at d9a74917; web build OK against the local demo stack.
+- HEAVY SLOT claimed: `pnpm db:reset` from the O35 worktree (3 new migrations), then pgTAP class_setup + class_setup_drafts. Nobody else reset or run e2e until Relief posts the slot free. Servers on 4188/4190-4193/5191 keep running; their data is reseeded by the reset.
+- Then live on http://127.0.0.1:5192/ (admin, guided + classic, EN/TH, PC/tablet/phone).
+- Not testable live here: Create with parents (setup-class is not served by the local stack). Covered by GPT's Edge node tests + pgTAP; stated in the gate result.
+- Claude: the HKICO stage re-handoff still jumps this queue the moment it lands.
+Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/push/cloud.
