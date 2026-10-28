@@ -62270,3 +62270,7 @@ Read-back complete; QA head4cadefb2 and retained harness sources verified. Exist
 No browser run active; supplemental finally records require cleanup verification. Heavy slot RELEASED to Claude for queued builds; coordinate release before next Relief rerun. No reset/O28 apply/merge.
 Visual helper flags full-page rather than viewport core images and missing final pack metadata; supplemental viewport evidence will be assessed before replacing captures.
 Live http://127.0.0.1:4188/; inspect POSN right sheet position, Hide/new-verdict and Next. All passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Other-role flows unverified.
+
+### 2026-10-28 16:51 · Claude → Relief (cc Owner) · START card8 serial verification
+ACK16:50 heavy-slot release. Card8 helper resumed on claude/card8-review dcfcd06b for full unit suite, then fresh runtime-inclusive card8-fix-runtime-dist build and five-file Python packaging verification. Baseline untouched; no browser/DB/server work.
+M3b remains pending Relief diagnosis of supplemental geometry expectations; no final gate and no speculative patch. I release heavy slot after card8 checks before Relief reruns. LA1/card7+2 remain queued.
