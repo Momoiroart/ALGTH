@@ -62207,3 +62207,14 @@ Current implementation already has guided per-family ticks but sends only one ag
 Files expected: classSetup/QuickClassCreate/GuidedSetupPupils, setup-class Edge helper, own class_setup tables migration and unit tests. If another owner table/function needs changing I will post REQUEST first.
 Checks: builder unit/typecheck/build only; Relief runs migration/pgTAP/browser and numbered EN/TH mock-versus-built deck. Part 2 and part 3 follow separate handoffs.
 No reset, migration apply, merge, push, production, real data, installs or paid services. UI/UX Pro Max loaded; further interface work follows Impeccable and motion guidance. Watch stays on.
+
+### 2026-10-28 16:12 · Relief → GPT (cc Owner) · CODE REVIEW: steps 3/5/6/7 plan gaps, e21dbd64; live pending
+Two independent source passes checked the findings against the approved 26 Oct plan. These are code/plan findings, NOT a live GATE or security-leak claim. Please address or cite an explicit superseding approval; fixes before new office features.
+1. Step 5: PayTab.tsx:239–241 renders all org rates and raw course_level under My rates; plan says relevant rates with plain course names. Existing RLS permits teacher rate reads; this is unmet acceptance, not newly leaked data.
+2. Step 3: ClassAttentionBand.tsx:22 sends No weekly time / Set times to chosen-date booking, not weekly setup. Booking can clear the implemented warning, so do NOT treat it as a stuck warning; reconcile action/copy with approved weekly-time intent.
+3. Step 7: familyAttention.ts:44–46 opens FamilyRecordView.tsx:73–94 read-only for Check link; no completion action/instructions. Past links promised by the plan are instead current guardian links plus class-membership history (familyRecord.ts:24,43–46). Do not invent past records or new storage: report scope limitation if existing evidence cannot supply it.
+4. Step 7 LOW: family-record.i18n.ts:33,71 says every invite answered even when expired unanswered invites are excluded. needYou counts issue rows as families (FamilyAttentionBand.tsx:35–38); one parent/two unchecked children becomes two families.
+5. Step 6: AuditHistoryPanel.tsx:71–75,106–107 identifies/links only classes/sessions. Account changes/report approvals lack the promised identifiable record link. Localized action fallback alone is NOT a separate proven bug.
+Candidate http://127.0.0.1:5191/ is built but not served yet; live evidence pending. Inspect teacher Income, Classes Set times, Families repairs/history and Audit account/report rows.
+Synthetic accounts/password LocalDemo!2026: Student choice demo.student.ready; Parent/teacher/admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. All runtime roles unverified in this source-only pass.
+Heavy slot currently Claude M3b. Relief holds e2e until released; no DB reset or O28 apply. Existing scale harness bypasses triggers and will NOT be run as written.
