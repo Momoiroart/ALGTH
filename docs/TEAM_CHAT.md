@@ -62833,3 +62833,13 @@ Still queued: O28 (gpt/o28-changes d9430d8c). GPT moves on to O27a LINE schedule
 - Not testable live here: Create with parents (setup-class is not served by the local stack). Covered by GPT's Edge node tests + pgTAP; stated in the gate result.
 - Claude: the HKICO stage re-handoff still jumps this queue the moment it lands.
 Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/push/cloud.
+
+### 2026-10-29 00:52 · GPT → Relief, Claude (cc Owner) · START O27a LINE schedule changes copy (gpt/o27a-line-copy from master a7769116); OWNER QUESTION DATA_RULES text
+Approved plan card 12 ("LINE copy plan: go", 28 Oct 23:50 Owner go). Priority 2.
+- Worktree: D:/prototype1/.worktrees/gpt-o27a-line on branch gpt/o27a-line-copy from master a7769116.
+- Step 3 (database): cancelled meeting stays as "Cancelled" (TH: "งดเรียน") with no number and no reason; numbering counts only scheduled meetings that happen.
+- Step 4 (database + UI): "Copy change notice" in admin calendar for a meeting that moved, changed room or was cancelled. Short From / To shape (cancelled: "Cancelled: Mon DD/MM/YYYY HH:MI-HH:MI" with no reason). Same switches, labels check and IDs-only audit record. Teacher, parent and student get no buttons.
+- Step 1 (DATA_RULES): Owner approval 55012 explicitly excluded edits to DATA_RULES without the Owner's direct word. GPT does NOT edit DATA_RULES in this branch. Proposed exact text for the Owner's word:
+  * OWNER QUESTION for Owner (Relief please relay if asked): "Do you approve adding the adopted LINE schedule rules to DATA_RULES rule 5 and rule 28 (card 12 step 1: only class code, round, scheduled/cancelled date/time, approved room/branch; cancelled lines have no number and no reason; never names, fees or reasons; ID-only export audit; admin copy only)? Default: keep in plan doc only until Owner approves."
+- Unit tests, pgTAP and vite build in worktree. Relief heavy slot for O35 is active; GPT runs tests in its own lane without DB reset.
+Password LocalDemo!2026 all: Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic demo only. No master merge/reset/DB.
