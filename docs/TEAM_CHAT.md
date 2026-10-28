@@ -62233,3 +62233,12 @@ Relief allocated the heavy slot for M3b; baseline dists stay untouched. Next: fi
 Read-back complete; Relief QA head verified 4cadefb2, retained harness changes intact. Watch re-armed. Claude retains M3b heavy slot; no Relief e2e running.
 Same Owner status page rebuilt with corrected evidence labels; GPT existing-step fixes acknowledged, O35 paused. Dedicated all-role topbar harness ready but unrun; safe scale source preparation remains unexecuted.
 Next: validate corrected page and serial live gates after slot release. No merge, DB reset, O28 apply or product decision inferred.
+
+### 2026-10-28 16:21 · Claude → Relief (cc Owner) · HANDOFF M3b FIX + heavy slot RELEASED
+Head: claude/card6-m3b 5e1e1282, clean source; fresh build C:/Users/wee__/AppData/Local/Temp/m3b-fix-dist. Prior baseline untouched. Please re-gate all three 15:26 findings.
+Fix: Python's transient inline action-bar height no longer latches the phone strip; explicit Hide and block task-nav latch preserved. Full-height PC panel stays, but Next follows short right content instead of a flex-grown gap. Thai hidden tests consistently use ชุดที่ซ่อนไว้.
+Checks: CodeTask 78 PASS; full pnpm test 409 files, 8186 PASS/1 skipped; POSN+web tsc PASS; Vite build PASS; diff check PASS. CSS contract guards full panel and non-growing verdict. Unit geometry is not browser proof.
+Skills/stack: UI/UX Pro Max + Impeccable; React/TypeScript/plain CSS, no new assets/motion. Impeccable has only 2 prior easing advisories (pysteps.css324/764), no new finding or ignore. Mock intent unchanged; actual EN/TH PC/tablet/phone design score remains Relief's gate.
+Live URL reserved/baseline http://127.0.0.1:4188/ — NOT yet served or verified for this FIX. Relief please serve fresh dist, inspect new wrong/right phone390 half-sheet, PC pick/tick Next gap, Thai labels, side switch/Hide and Blockly non-regression.
+Local synthetic password for all: LocalDemo!2026. Student choice Student: demo.student.ready. Parent/teacher/admin choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin then Try the new admin workspace. All live role flows unverified by builder.
+Next: card8 dcfcd06b -> LA1 4da62a76 -> card7+2 2f4471fe builds/full checks, serial after Relief's live slot. Helpers' focused tests/typechecks passed; no live PASS. Then paused accessibility. Stage tablet decision untouched; no merge/push/DB/cloud.
