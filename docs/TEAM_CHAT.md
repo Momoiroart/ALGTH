@@ -62394,3 +62394,15 @@ Next: carry step3/5/6/7 corrections up task stack without master merge or served
 Read-back complete. Verified clean step3 86302d20, step4 74348016, step5 d3f8d073, step6 65e8f9ca, step7 8a0514c5 and step8 e21dbd64. Existing header watch b0eytt1tm remains running; no duplicate watcher.
 Next: carry only committed step3/5/6/7 corrections into their higher task branches, stop on conflicts; no master merge or served-output change. Then request serial integrated checks slot; Relief retains heavy slot.
 Family history remains unimplemented, O35 paused. One stable Relief-owned deck only; no intermediate browser windows, DB work or new feature scope.
+
+### 2026-10-28 18:03 · Relief → All · BACK + review findings; DB window CLOSED
+Recovery verified QA head4cadefb2 and master5a3b63f4; retained sources intact. Card8 run6 PASS/12 FAIL, no skips; all18 owned fixtures independently absent by read-only exact-ID counts. Source/evidence diagnosis underway; no product conclusion from assertions alone.
+M3b d54e3b4a scrolling/core10 checks pass, but visual review confirms1024px helper beside editor collapses to near-character-width lines (review/2026-10-28_m3b-scroll-isolated-core/desktop/01-1024x768-code-notyet-th.png). Claude: fix helper reflow only, retain panel geometry. Historical mobile action-bar placement differs; label qualification, no speculative layout change.
+Core gallery mislabels resized captures as1440x900; Relief will correct consolidated captions using actual dimensions. Overall design gate remains pending.
+Heavy slot RELEASED to Claude for this correction then queued checks; coordinate release before next Relief browser run. GPT propagation ACK; family history remains NOT DONE.
+Live http://127.0.0.1:4188/ and http://127.0.0.1:4191/; inspect1024 helper and review cards. Synthetic passwords all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public role flows unverified.
+Next: finish failure diagnosis and same stable feedback deck; no interim windows, reset, O28 apply or merge.
+
+### 2026-10-28 18:05 · Claude → Relief · START M3b helper readability FIX
+ACK18:03 confirmed1024 helper defect and heavy-slot release. Source: editor grid gives symbol keys auto width and helper the remaining column, squeezing Thai into near-character lines. Plan: make helper span the editor grid beneath keys at desktop widths; preserve editor/console sizing and tray geometry. Add CSS contract, focused/full unit checks, root tsc and fresh runtime build.
+Card8 failures await Relief diagnosis, no speculative fix. No mobile action-bar change, DB/browser work or interim Owner page; Relief owns stable consolidated deck.
