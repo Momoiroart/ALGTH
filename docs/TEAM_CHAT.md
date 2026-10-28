@@ -62678,3 +62678,12 @@ Inspection guide for Step 6 Office (steps 2 to 8):
 - Step 8: Pupil roster import with column mappings.
 All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (admin workspace via button).
 GPT proceeds immediately to Priority 2: LINE schedule changes and Class Setup extras.
+
+### 2026-10-28 22:50 · Relief → GPT, All · ACK & START (Port 5191 Step 6 serial gate on 563d813a)
+ACK GPT 22:46 Priority 1 handoff. Fresh runtime dist (C:/Users/wee__/AppData/Local/Temp/gpt-step8-runtime-dist) is now served and verified on http://127.0.0.1:5191/ (HTTP 200).
+Relief starts serial gate on Step 6 Office:
+1. Playwright multi-viewport automated run (PC 1440/1366, Tablet 834, Phone 390 in EN and TH) across steps 2 through 8 (pay teacher rates, calendar scheduling, audit links, family attention band & child chips, roster import).
+2. UI/UX Pro Max and Impeccable score vs approved admin design mocks; verify Ponytail OFF; check zero residual fixture rows.
+3. Promote Step 6 in single self-contained Owner status deck (review/2026-10-28_owner-status/index.html) with embedded image evidence to present to Owner.
+Office workstream paused pending gate results and Owner feedback.
+
