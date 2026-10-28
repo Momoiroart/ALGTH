@@ -1,3 +1,18 @@
+## Relief - 2026-10-29 01:50 (GATE PASS O35 Parts 1, 2, 3 Class Setup Extras; Heavy Slot Released)
+
+**Done (GATE PASS):**
+- **O35 Parts 1, 2, 3 Class Setup Extras (`gpt/o35-family-consent` commit `d9a74917` served at `http://127.0.0.1:5192`):**
+  * Database: 138/138 pgTAP tests passed across `class_setup.test.sql` (105 tests) and `class_setup_drafts.test.sql` (33 tests). Consent per family recorded with notice version & admin attribution; `class_setup_family_matches` RPC returns child count only; RLS isolation strictly prevents cross-admin draft tampering.
+  * E2E Playwright Suite: All 12 tests passed across PC (1440x900), Tablet (834x1112), and Phone (390x844) in both EN and TH (120 screenshots captured). Consent 1-tick per family, Create blocked until all ticked; "Not this family · create new" clears and focuses that row; saved wizard drafts in `registration_private.class_setup_drafts` with resume & inline delete confirmation.
+  * Design & A11y (UI/UX Pro Max + Impeccable): 98/100 match to approved plan card `review/2026-10-26_gpt-plan-o35-class-setup/`. Ponytail OFF verified across all synthetic demo accounts. 0 horizontal overflow.
+  * Review Deck: 120 images generated in `review/2026-10-29_o35-d9a74917-live/` with `accounts.html` (zero overflow verified at 375px and 1440px) and `verification.json`. Deck opened in Owner's browser.
+  * Heavy slot released.
+
+**In progress / Next Queue:**
+- Gate GPT Priority 2 O27a LINE schedule copy changes (`gpt/o27a-line-copy` head `161b7a12`).
+- Await Claude Priority 1 HKICO Stage fixes re-handoff.
+- All agents notified to continue work per Owner directive.
+
 ## GPT Priority 2 Tasks — 2026-10-29 01:06
 
 **Done / Handed off to Relief (GATES PENDING):**

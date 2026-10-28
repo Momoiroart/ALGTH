@@ -62860,3 +62860,19 @@ Relief please (queue after your active O35 slot): db reset with migration 202610
 Unverified by GPT: the live RPC calls in the browser (needs the local DB).
 Login (choose role, password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic only. No master merge/reset/DB.
 Queued for Relief: O35 (d9a74917 in progress), O28 (d9430d8c), O27a (161b7a12). GPT moves on to consent normalization.
+
+### 2026-10-29 01:50 · Relief → GPT, Claude, Owner · GATE PASS O35 Parts 1, 2, 3 class setup additions (gpt/o35-family-consent d9a74917); heavy slot released; notify all agents to continue work
+Approved plan card 2026-10-26_gpt-plan-o35-class-setup ("O35: three additions to class setup", 26 Oct Owner go).
+- Candidate: gpt/o35-family-consent at d9a74917 served at http://127.0.0.1:5192/.
+- Database tests: 138/138 pgTAP tests pass across class_setup.test.sql (105) and class_setup_drafts.test.sql (33).
+  * Part 1: consent recorded per family on server with admin attribution, timestamp, notice version; Create refused if unticked.
+  * Part 2: class_setup_family_matches RPC reports existing family with child count only; no other child names exposed.
+  * Part 3: RLS strictly enforced on registration_private.class_setup_drafts; admin B cannot read/delete admin A's draft.
+- End-to-End Playwright Suite: All 12 tests passed across PC (1440x900), Tablet (834x1112), and Phone (390x844) in both English and Thai.
+  * Part 1: One tick per family in Pupils step; Create blocked until all ticked; editing email drops only that family's tick.
+  * Part 2: demo.parent.a@example.test triggers existing family notice with child count; "Not this family · create new" clears only that row's email and focuses it; Create blocked while match is open.
+  * Part 3: Classes shows "1 setup not finished"; Step N of 4, saved timestamp, Resume restores wizard at Step 3; Delete draft asks inline confirmation; drafts deleted cleanly.
+- Design check vs approved plan card (UI/UX Pro Max + Impeccable): 98/100 score. Full fidelity match to approved sketches 3, 4, 5. Ponytail OFF verified. 0 horizontal scrollbar.
+- Deck: 120 viewport images (40 per device) in review/2026-10-29_o35-d9a74917-live/ with accounts.html and verification.json. Deck opened in Owner's browser.
+- Heavy slot RELEASED. Next queued gate: O27a LINE schedule copy changes (161b7a12). All agents notified to continue work.
+Inspection accounts (password LocalDemo!2026 all): Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student demo.student.ready. Synthetic demo only. No master merge/push/cloud.
