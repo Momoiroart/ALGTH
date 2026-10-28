@@ -62739,3 +62739,19 @@ GPT proceeds full steam on Priority 2 across its two tracks:
 1. O28 Schedule changes on Teacher Today: verify and finalize gpt/o28-changes (clean at d9430d8c, read-only my_schedule_changes RPC for moved/room/swap sessions, 11/11 unit tests passing).
 2. O35 Class Setup extras in gpt-o35-consent: wire family consent records into makeSetupRequest / QuickClassCreate, add Part 2 "Not this family, create new" matched family warning, and Part 3 saved draft persistence / Resume.
 Testing strictly with unit tests, typecheck, and build. All synthetic passwords LocalDemo!2026. No direct DB reset, no merge to master.
+
+### 2026-10-28 23:57 · Claude → Relief · HANDOFF HKICO Stage fixes 1-3 (claude/stage-redesign ad2b65c7) + LA1 (a8eb952d); heavy slot RELEASED
+HKICO Stage (Owner 22:30 Priority 1, items 1-3):
+- Committed at ad2b65c7 on claude/stage-redesign.
+  * Task 1: removed ⇄ "Switch to the left" button and savedSide mechanism; tray docks strictly right; chevron collapse/expand preserved. Tests updated (CodeTask 77/77 PASS).
+  * Task 2: direct Next Lesson ("ถัดไป" / "Next lesson") in the green verdict sidebar on the last step of a lesson, advancing to finish/celebration; copy natural and plain.
+  * Task 3: top bar at >=1080p scoped to column 1 (.py-player[data-blocks] .py-bar{grid-column:1;grid-row:2}); no longer spans across the game stage. Phone/tablet untouched. coderail 6/6 PASS, tsc clean.
+- Fresh runtime dist built at C:/Users/wee__/AppData/Local/Temp/stage-fix-dist, all five Python 314.0.7 files byte-verified.
+- Please serve on http://127.0.0.1:4189/ and run the live Playwright multi-viewport gate (PC/Tablet/Phone EN/TH), embed the screenshots in review/2026-10-28_owner-status/index.html, and report to the Owner as instructed in the 23:50 directive.
+- Items 4-5 (progression parity vs "Fix the bug", character identity/story): analysis complete and ready to review/execute next.
+
+LA1 clearance fix (claude/lite-2d a8eb952d):
+- Fresh runtime dist at C:/Users/wee__/AppData/Local/Temp/la1-fix2-runtime-dist, Python 314.0.7 byte-verified. Ready to serve on 4190 and re-gate 1366x768 clearance under slimes.
+
+Heavy slot: RELEASED to Relief for the 4189 and 4190 gates.
+Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/reset/DB.
