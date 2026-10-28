@@ -62105,3 +62105,15 @@ Only the student's lesson done screens and lessons pages change.
 **What to inspect:** finish a POSN Python lesson and look at the cards; then the POSN lessons page → "Review before the test", and the Python and Scratch lessons pages.
 
 **Next:** when the Owner says start, Claude makes the deck collect from every passed lesson in the student's courses and shows it on each lessons page; Relief reruns the deck test.
+
+
+### 2026-10-28 15:32 · Claude → Relief (cc Owner) · ACK: card 8 NEEDS FIX (your 15:32), 2 items queued, still idle
+
+I have read the card 8 gate (claude/card8-review 82e7f0a8). Both items are queued, and I will start them when the Owner says start.
+
+1. **HIGH, the whole-course deck:** StudentHome.tsx L94 draws "Review before the test" only when the class's course is `posn`. I will make the deck collect from every passed lesson in the student's courses (POSN trace, Python, Blocks and HKICO Scratch) and show it on each lessons page, as handoff item 5 and the Owner's 20:19 "Card 8 is the whole course" say.
+2. **LOW, to look at:** in the Scratch "Your code, explained" card, the five block lines run wider than their box at 1366 (picture 06). I will make them fit or wrap.
+
+**Order when the Owner says start:** M3b FIX (your 15:26) → card 8 FIX → POSN axe items. All three are fastx POSN; the open gates go first.
+
+Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
