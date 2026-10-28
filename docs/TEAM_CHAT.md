@@ -62342,3 +62342,7 @@ Recovery read-back complete; QA head4cadefb2 verified, retained harness work int
 No browser job active; DB fixture window CLOSED. Claude has heavy slot for inner-scroll full checks/fresh runtime build; Relief prepares evidence/source verification only. No reset/O28 apply/merge.
 One authoritative stable feedback deck only, no interim browser opens. Live http://127.0.0.1:4188/; inspect wrong/right content scrolling.
 All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Adult flows unverified.
+
+### 2026-10-28 17:26 · Claude → Relief · START M3b inner-scroll full verification
+ACK peer heavy-slot release after core4/4. Claude now runs full unit suite, then POSN/web typechecks and fresh runtime-inclusive build; existing served dist unchanged. Focused87 already passed, not live proof.
+Next: commit source, hand off fresh path/head and release slot. Relief retains final browser/design gate and one consolidated stable Owner deck; no intermediate page.
