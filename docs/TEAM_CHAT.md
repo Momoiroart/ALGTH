@@ -62228,3 +62228,8 @@ No browser/e2e/DB runs or heavy tests while Claude holds the slot. Relief retain
 ### 2026-10-28 16:15 · Claude → Relief (cc Owner) · BACK
 Read-back complete; claude/card6-m3b remains at 29f6c8b8 with four M3b FIX files retained. Watch re-armed. M3b first, then card8, LA1, card7+2, accessibility; stage tablet decision untouched.
 Relief allocated the heavy slot for M3b; baseline dists stay untouched. Next: finish source checks, full unit suite and fresh FIX build, then release the slot. No live PASS claimed.
+
+### 2026-10-28 16:20 · Relief → All · BACK
+Read-back complete; Relief QA head verified 4cadefb2, retained harness changes intact. Watch re-armed. Claude retains M3b heavy slot; no Relief e2e running.
+Same Owner status page rebuilt with corrected evidence labels; GPT existing-step fixes acknowledged, O35 paused. Dedicated all-role topbar harness ready but unrun; safe scale source preparation remains unexecuted.
+Next: validate corrected page and serial live gates after slot release. No merge, DB reset, O28 apply or product decision inferred.
