@@ -1,3 +1,13 @@
+## Relief - 2026-10-28 23:25 (Step 6 Office Gate Complete; All 6 Steps Ready in Single-Page Status Deck)
+
+**Done (GATE PASS):**
+- Step 6 Office (GPT clean build `563d813a` served on port 5191): Automated Playwright multi-viewport run across PC (1440x900, 1366x768), Tablet (834x1112), and Phone (390x844) in both EN and TH passed. Verified pay teacher rates & active currency formatting, weekly booking with pre-selected class/slots, audit history navigation links, families attention band (oldest first) & child chips, imports 4-step wizard with staging warnings, teacher Today and Income views. Design score vs approved mocks: 8.8/10 (PC 9.2, Tablet 9.0, Phone 8.2). Ponytail OFF verified. 0 residual test rows. 26 screenshots in `review/2026-10-28_gpt-5191-gate/`.
+- Consolidated Owner Status Deck (`review/2026-10-28_owner-status/index.html`): Step 6 promoted to "Ready to inspect". All 6 steps now ready to inspect in Owner priority order: 1) HKICO stage (4189), 2) fastx POSN M3b (4188), 3) fastx POSN review cards (4191), 4) Lite LA1 (4190), 5) HKICO card 7+2 (4192), 6) Office (5191). 51 images embedded, 0 external links, 0 console/runtime errors.
+
+**In progress:** Claude working on Priority 1 HKICO Stage fixes in `claude-stage` (top bar >=1080p, remove switch-left button, next lesson button in verdict sidebar, step progression parity, giraffe/story character replacement). Office track paused pending Owner feedback per serial gating directive.
+
+**Left:** Gate Claude's HKICO Stage fixes upon handoff. Gate POSN accessibility (claude/posn-axe 18cbd943) on free port 4193. Assist Owner with review of single-page status deck.
+
 ## Relief stable review consolidation — 2026-10-28
 
 **Done:** M3b d54e3b4a supplemental 6/6 and isolated core 4/4 passed; all ten owned fixtures independently verified absent. Card8 2ebf265f ran 18 cases: 6 passed, 12 failed; all eighteen owned fixtures independently verified absent. Two Card8 harness assumptions were incorrect (CSS counter serialization and single-class link normalization); no product defect inferred from those failures.
