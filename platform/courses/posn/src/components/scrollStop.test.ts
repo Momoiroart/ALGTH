@@ -1,0 +1,96 @@
+import { document as page, find, removeDom, resetDom, settle } from '../scratch-dom.test-helper.ts';
+import { act, createElement, useRef, useState, type ReactElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { boxScrolls, useScrollStop } from './scrollStop.ts';
+
+// axe scrollable-region-focusable (28 Oct): a capped box is a tab stop only while its content is bigger than it shows.
+const size = (scrollWidth: number, clientWidth: number, scrollHeight: number, clientHeight: number) => ({ scrollWidth, clientWidth, scrollHeight, clientHeight });
+
+describe('boxScrolls', () => {
+  it('is false when the content fits, true when it is taller or wider than the box', () => {
+    expect(boxScrolls(size(100, 100, 50, 50))).toBe(false);
+    expect(boxScrolls(size(80, 100, 40, 50))).toBe(false);
+    expect(boxScrolls(size(100, 100, 51, 50))).toBe(true);
+    expect(boxScrolls(size(101, 100, 50, 50))).toBe(true);
+  });
+});
+
+// The hook on the course's fake DOM: no layout, so each test sets the box's sizes and fires the ResizeObserver itself.
+let root: Root | null = null;
+let observers: { fire: () => void; nodes: unknown[]; off: boolean }[] = [];
+beforeEach(() => {
+  observers = [];
+  vi.stubGlobal('ResizeObserver', class {
+    readonly me = { fire: () => {}, nodes: [] as unknown[], off: false };
+    constructor(fire: () => void) { this.me.fire = fire; observers.push(this.me); }
+    observe(node: unknown) { this.me.nodes.push(node); }
+    disconnect() { this.me.off = true; }
+  });
+});
+afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); vi.unstubAllGlobals(); });
+afterAll(removeDom);
+
+function RefBox({ content }: { content: string }) {
+  const box = useRef<HTMLDivElement>(null); const scrolls = useScrollStop(box, content);
+  return createElement('div', { ref: box, id: 'box', tabIndex: scrolls ? 0 : undefined }, content);
+}
+/** The other way in: the element itself, kept in state by a callback ref (VerdictTray's verdict box). */
+function SlotBox({ content }: { content: string }) {
+  const [el, setEl] = useState<HTMLDivElement | null>(null); const scrolls = useScrollStop(el, content);
+  return createElement('div', { ref: setEl, id: 'box', tabIndex: scrolls ? 0 : undefined }, content);
+}
+const mount = async (box: (props: { content: string }) => ReactElement, content: string) => {
+  root ??= createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+  await act(async () => { root!.render(createElement(box, { content })); await settle(); });
+};
+const el = () => find(node => node.getAttribute('id') === 'box')!;
+const resize = async (sizes: ReturnType<typeof size>) => {
+  Object.assign(el(), sizes);
+  await act(async () => { for (const each of observers.filter(one => !one.off)) each.fire(); await settle(); });
+};
+
+describe('useScrollStop', () => {
+  for (const [name, box] of [['a ref', RefBox], ['an element kept in state', SlotBox]] as const) {
+    it(`(${name}) adds the tab stop when the content outgrows the box and drops it when it fits again`, async () => {
+      await mount(box, 'short');
+      expect(el().getAttribute('tabindex')).toBeNull();
+      const live = observers.filter(one => !one.off);
+      expect(live).toHaveLength(1);
+      expect(live[0]!.nodes).toEqual([el()]);
+      await resize(size(100, 100, 300, 100));
+      expect(el().getAttribute('tabindex')).toBe('0');
+      await resize(size(100, 100, 100, 100));
+      expect(el().getAttribute('tabindex')).toBeNull();
+      await resize(size(400, 100, 100, 100)); // a long code line: it scrolls sideways
+      expect(el().getAttribute('tabindex')).toBe('0');
+    });
+  }
+
+  it('watches each child once, so a body opening inside the box measures it again', async () => {
+    await mount(RefBox, 'short');
+    const child = page.createElement('p');
+    Object.defineProperty(el(), 'children', { value: [child], configurable: true });
+    await resize(size(100, 100, 100, 100));
+    await resize(size(100, 100, 100, 100));
+    expect(observers.find(one => !one.off)!.nodes.filter(node => node === child)).toHaveLength(1);
+  });
+
+  it('measures again when its content changes, and stops watching when the box goes', async () => {
+    await mount(RefBox, 'short');
+    Object.assign(el(), size(100, 100, 300, 100));
+    await mount(RefBox, 'a much longer reason');
+    expect(el().getAttribute('tabindex')).toBe('0');
+    await act(async () => root?.unmount()); root = null;
+    expect(observers.every(one => one.off)).toBe(true);
+  });
+
+  it('without ResizeObserver it still measures once per content', async () => {
+    vi.stubGlobal('ResizeObserver', undefined);
+    await mount(RefBox, 'short');
+    expect(el().getAttribute('tabindex')).toBeNull();
+    Object.assign(el(), size(100, 100, 300, 100));
+    await mount(RefBox, 'longer');
+    expect(el().getAttribute('tabindex')).toBe('0');
+  });
+});

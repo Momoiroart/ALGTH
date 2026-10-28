@@ -710,3 +710,70 @@ describe('the cast acts every stepped line (the Owner 20 Oct P1)', () => {
     expect(scene().getAttribute('data-actor-beat')).toBe(seen[1]!.split(' ')[0]);
   });
 });
+
+// axe heading-order (28 Oct): the page's h1 is above the player, so its headings start at h2 and never jump a level going
+// down (h2 to h4 with no h3 between). Each pair that jumps is listed, so a failure names it.
+const jumps = (levels: readonly number[]) => levels.flatMap((level, k) => {
+  const before = k ? levels[k - 1]! : 1;
+  return level > before + 1 ? [`h${before} then h${level}`] : [];
+});
+const markupLevels = (html: string) => [...html.matchAll(/<h([1-6])[\s>]/g)].map(match => Number(match[1]));
+const pageLevels = () => page.all().filter(node => /^H[1-6]$/.test(node.nodeName)).map(node => Number(node.nodeName[1]));
+
+describe('axe heading-order in the Python step player', () => {
+  const ids = posnPy1L1.steps.map(each => each.id);
+  const at = (k: number) => JSON.stringify({ v: 2, at: ids[k], answers: Object.fromEntries(ids.slice(0, k).map(id => [id, { answer: 'a', correct: true, awarded: 0 }])), seen: [], code: {}, wrong: {}, last: {} });
+  it('every step of posn-py1-l1 (choice, line runner, console, code) and the done screen, in English and Thai', () => {
+    const kinds = new Set<string>(); const seen = new Set<number>();
+    for (const locale of ['en', 'th'] as const) {
+      for (let k = 0; k < ids.length; k++) {
+        const levels = markupLevels(render({ initialCode: at(k), locale }));
+        kinds.add(posnPy1L1.steps[k]!.ask.kind);
+        expect(levels[0], `${ids[k]} ${locale}`).toBe(2);
+        for (const level of levels) seen.add(level);
+        expect(jumps(levels), `${ids[k]} ${locale}`).toEqual([]);
+      }
+      expect(jumps(markupLevels(render({ initialCompleted: true, locale })))).toEqual([]);
+    }
+    expect([...kinds].sort()).toEqual(['choice', 'code', 'console']);
+    expect([...seen].sort()).toEqual([2, 3, 4]); // not vacuous: the steps' h2s, their parts' h3s and the h4s under those
+  });
+  it('the step bar names its region with an h2 (Check your answer, ตรวจคำตอบ), so the tray\'s h3s sit under it', () => {
+    expect([pyCopy.en.barTitle, pyCopy.th.barTitle]).toEqual(['Check your answer', 'ตรวจคำตอบ']);
+    expect(render({ initialCode: at(1) })).toContain(`<div class="py-bar"><h2 class="trace-sr">${t.barTitle}</h2>`);
+  });
+  it('a shown answer\'s lines on a typed step (h3 under the step\'s h2)', () => {
+    const typed: PyStepsLesson = { ...lesson, steps: lesson.steps.map(each => (each.id === 'practise1' ? { ...each, ask: { kind: 'console' as const } } : each)) };
+    const yes = { answer: 'a', correct: true, awarded: 0 };
+    const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: typed, locale: 'en',
+      initialCode: JSON.stringify({ v: 2, at: 'practise1', answers: { guess: yes, learn1: yes, practise1: { answer: '', correct: false, awarded: 1, shown: true, marked: 'Hi' } }, seen: ['R', 'AT-1'], code: {}, wrong: { practise1: 3 }, last: {} }) }));
+    expect(html).toContain('<div class="py-marked-lines"><h3>');
+    expect(jumps(markupLevels(html))).toEqual([]);
+  });
+  it('a stuck tick-many step: the nudge and the rescue (h3) and its hint (h4)', async () => {
+    const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { right: 1, wrongIds: ['b'], missing: 1 } }];
+    await mount({ initialCode: right('guess'), onCheckStep: async () => replies.shift()! });
+    await tick('a'); await tick('b');
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
+    const levels = pageLevels();
+    expect(levels).toEqual(expect.arrayContaining([3, 4]));
+    expect(jumps(levels)).toEqual([]);
+  });
+  it('a stuck console step with its rescue lines', async () => {
+    const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 3 } }];
+    await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
+    const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
+    await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
+    expect(text()).toContain(t.rescueTitle);
+    expect(jumps(pageLevels())).toEqual([]);
+  });
+  it('a right predict pick with its run (h3)', async () => {
+    await mount({ initialCode: JSON.stringify({ v: 2, answers: {}, seen: ['AT-1'] }), onCheckStep: async () => ({ correct: true, awarded: 0, tries: 1, run: { out: 'printed', error: null } }) });
+    const pick = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent === 'guess-a')!;
+    await act(async () => { reactProps(pick).onChange?.(); });
+    await press(button(t.check));
+    expect(text()).toContain(t.runTitle);
+    expect(jumps(pageLevels())).toEqual([]);
+  });
+});

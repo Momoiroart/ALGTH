@@ -319,6 +319,25 @@ describe('a code step, used', () => {
     await press(button(t.check));
     expect(action(t.tryAgain)).toBeUndefined();
   });
+  it('axe heading-order (28 Oct): under the player\'s step heading (h2) no heading jumps a level, through the run, the evidence, the stuck verdict and the model', async () => {
+    const levels = () => [2, ...dom.all().filter(node => /^H[1-6]$/.test(node.nodeName)).map(node => Number(node.nodeName[1]))];
+    const jumps = () => levels().flatMap((level, k, all) => (k && level > all[k - 1]! + 1 ? [`h${all[k - 1]} then h${level}`] : []));
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }, { id: 'case-2', passed: true, visible: false }] };
+    await mount({
+      onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }, { id: 'case-2', input: ['10', '5'] }],
+      onCheckCases: async () => wrong,
+      onRevealStep: async () => ({ awarded: 2, answer: ['a = int(input())', 'b = int(input())', 'print(a + b)'] }),
+    });
+    expect(text()).toContain(t.wrongFirst);
+    expect(jumps()).toEqual([]);
+    await press(button(t.check)); await press(button(t.check));
+    expect(text()).toContain(t.casesTitle); expect(text()).toContain(t.nudgeTitle);
+    expect(jumps()).toEqual([]);
+    await press(button(t.check)); await press(button(t.showMe));
+    expect(text()).toContain(t.modelTitle);
+    expect(levels()).toEqual(expect.arrayContaining([3, 4]));
+    expect(jumps()).toEqual([]);
+  });
 });
 
 describe('the real editor', () => {
