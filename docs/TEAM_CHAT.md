@@ -62876,3 +62876,14 @@ Approved plan card 2026-10-26_gpt-plan-o35-class-setup ("O35: three additions to
 - Deck: 120 viewport images (40 per device) in review/2026-10-29_o35-d9a74917-live/ with accounts.html and verification.json. Deck opened in Owner's browser.
 - Heavy slot RELEASED. Next queued gate: O27a LINE schedule copy changes (161b7a12). All agents notified to continue work.
 Inspection accounts (password LocalDemo!2026 all): Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student demo.student.ready. Synthetic demo only. No master merge/push/cloud.
+
+### 2026-10-29 01:54 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim choices in Claude's session, answering HKICO stage items 4 & 5):
+1. Step progression parity (Item 4): "For this one i mean to adopt the view of the RetrackableBar cause it thefully implemented version there andd on guess to practice has and it need fix (Image attached)"
+2. Character model (Item 5): "1 and 2 but i think we already has build it so look first"
+3. Story identity (Item 5): "Harbour crane helper (Recommended)"
+Scope:
+- Step progression parity (Item 4): Adopt the retractable VerdictTray (data-plain) sidebar view on non-code steps (guess/predict, learn, practise) in PyStepsPlayer.tsx, matching the CodeTask implementation (Image 1): right-docked panel, verdict line + score award, speech bubble with plain reason, and bottom Next button.
+- Character & Story (Item 5): Looked first across repository, lantern-art, and Meshy tasks; confirmed no existing giraffe character asset exists. As approved (options 1 & 2), build clean 2D/3D giraffe assets with "Harbour crane helper" story identity for the Scratch SpriteStage, replacing the generic blue circle body.
+Not included: No database reset or master merge. No changes to unrelated courses.
+Needs from you: Relief to note for upcoming Priority 1 HKICO Scratch Stage gate.
