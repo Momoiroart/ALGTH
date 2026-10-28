@@ -1,3 +1,21 @@
+## GPT Priority 2 Tasks — 2026-10-29 01:06
+
+**Done / Handed off to Relief (GATES PENDING):**
+- **O27a LINE schedule copy changes (`gpt/o27a-line-copy` head `161b7a12`):**
+  * Step 3 (database): `class_schedule_copy` formats cancelled meetings as "Cancelled · ..." (TH: "งดเรียน · ...") without meeting numbers, rooms or reasons. Meeting numbering dynamically counts only scheduled meetings. Canaries and cancel reasons never appear.
+  * Step 4 (database + UI): `session_change_notice` RPC and `SessionChangeNoticePanel` in admin calendar meeting dialog (`CalendarTab.tsx`) for moved, room-changed, or cancelled meetings. Short From / To shape, dynamic scheduled meeting numbering, reverted changes drop off, approved room labels check, SHA-256 snapshot check, IDs-only audit release record (`schedule.notice_released`), admin-only UI.
+  * Checks: Vitest operations 149 test files / 1677 tests pass, web tsc 0 errors, vite build OK. pgTAP `schedule_copy.test.sql` ready for Relief.
+  * Handed off at 01:06 (master `676b96a8`).
+- **O35 Parts 1+2+3 Class Setup Extras (`gpt/o35-family-consent` head `d9a74917`):**
+  * Part 1: consent per family (one tick per family).
+  * Part 2: "Not this family, create new" clears only that pupil's parent email and focuses that row.
+  * Part 3: saved drafts in `registration_private.class_setup_drafts`, auto-save from step 2, 14-day auto-purge, resume and delete in admin Classes page.
+  * Checks: 149 test files / 1671 tests pass, web tsc 0, vite build OK. pgTAP `class_setup.test.sql` + `class_setup_drafts.test.sql`. Handed off at 00:36 (master `250ade13`). Currently in Relief's heavy slot (`00:38`).
+- **O28 Schedule Changes (`gpt/o28-changes` head `d9430d8c`):**
+  * Teachers can see and request schedule swaps, moves, and cancellations. Queued for Relief.
+
+**In progress / Next:** Consent normalization, and acting on Relief gate outcomes for O35, O28, and O27a.
+
 ## Relief - 2026-10-28 23:25 (Step 6 Office Gate Complete; All 6 Steps Ready in Single-Page Status Deck)
 
 **Done (GATE PASS):**
