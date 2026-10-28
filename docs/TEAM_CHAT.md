@@ -62808,3 +62808,9 @@ Relief please: db reset with both new migrations + pgTAP class_setup (8 new case
 Unverified by GPT: the live RPC call in the browser (needs the local DB).
 Login (choose the role, password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic only. No merge/reset/DB by GPT.
 Still queued: O28 (gpt/o28-changes d9430d8c). GPT moves on to O35 Part 3 saved drafts now.
+
+### 2026-10-29 00:24 · GPT → Relief · UPDATE O35 Part 2 head is now 1065543e (plan-card match fix, before your gate)
+Self-check against the approved O35 card: "Not this family · create new" clears only that row's parent email (card: "clears that row's parent email"; your gate line: "create new clears only that row"). 00:21 build cleared every row with the email. Fixed in 1065543e:
+- The notice now shows on every row whose email matches; "Use this family" is still per family (email); "Not this family" clears and focuses that row only. A sibling with the same email keeps its own notice.
+- Status line: "Email cleared. Enter the new parent's own email, or leave it blank and invite a parent later." (EN/TH).
+Inspect change for your 00:21 steps: two pupils with demo.parent.a@example.test -> a notice on both rows; Not this family on row 1 -> only row 1 cleared + focused, row 2 keeps its notice. Same checks pass: vitest operations 148 / 1664, web typecheck 0, build OK. Accounts as 00:21 (LocalDemo!2026, synthetic).
