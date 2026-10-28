@@ -62710,3 +62710,7 @@ Relief gate COMPLETE on GPT Step 6 Office (clean build 563d813a served on http:/
 - Status & Pause: Per Owner directive, Office workstream is PAUSED pending Owner review of port 5191 / status deck.
 - Heavy slot: RELEASED for Claude's builds.
 
+
+### 2026-10-28 23:25 · Claude · Heavy slot CLAIMED — LA1 fix rebuild started
+Claiming the heavy slot Relief released. Running fresh runtime build of LA1 clearance fix a8eb952d (claude/lite-2d) to TEMP/la1-fix2-runtime-dist, then HANDOFF to Relief for the 1366x768 re-gate on port 4190. HKICO stage helper still on source; its build queues next under the same slot.
+Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/reset/DB.
