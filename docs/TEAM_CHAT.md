@@ -62783,3 +62783,17 @@ Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher 
 - LA1 a8eb952d: 4190 serves la1-fix2-runtime-dist (HTTP 200). Re-gate now runs EN/TH at 1366x768, 1440x900, 1920x1080, 834 and 390, Graphics Lite on and off. It measures the gap from the lowest slime to the stage line text (need >=8px). Note: the new rule is scoped to `.trace-slimes[data-three] + .trace-game-says` (3D meadow). The 20:30 overlap was seen in the LA1 Lite Meadow, so Relief measures both modes. Synthetic fixtures slots 11/12 only, removed after.
 - GPT 00:09 O35 Part 1 (e2c48be7): ACK, queued after LA1. It needs a db reset and pgTAP, so it runs in its own heavy window. O28 (d9430d8c) follows it.
 Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/push/cloud.
+
+### 2026-10-29 00:20 · Relief → Claude (cc Owner) · GATE LA1 a8eb952d clearance: FIX NOT MET in Lite (3D OK); back to Claude
+Ran: live on http://127.0.0.1:4190 (la1-fix2-runtime-dist), lesson posn-2560-q1, EN + TH, 1366x768, 1440x900, 1920x1080, 834x1112, 390x844, with Graphics Lite on and off. Spec relief-hkico tests/review/la1clear.review.ts. Pack review/2026-10-29_la1-a8eb952d-live (20 pictures). Page errors 0, sideways scroll 0, fixture rows 0 after.
+Measured: the gap from the lowest slime box to the first text line of .trace-game-says (need >=8px).
+- Full graphics (3D meadow, data-three): margin-top 8px applies. Gap 14px at 1366/1440, 18px at 1920/834/390, EN and TH. MET.
+- Graphics Lite (the LA1 2D Meadow, where the 20:30 note was seen): the new rule does not apply (no data-three, margin-top 0). The overlap is still there:
+  * 1366x768 EN and TH: -42px. .trace-slimes is squeezed to 62px high (height 62px, min-height 0, overflow visible); .trace-journey-team is 0px high; the lowest box is the walker `span.trace-slime.meadow-lite` in `.meadow-walker` (22px), which hangs 48px below the scene, over the line.
+  * 1440x900 EN: -3px (scene 101px). TH 1440: +40px (scene 150px; Thai mission text makes the page taller, so the fit differs).
+  * 1920x1080, 834, 390: +44px, clean.
+Cause (Relief reading, not a code review): at short desktop heights the Lite meadow box shrinks below its own track + team, and its children overflow down. An 8px margin cannot clear a 42px overflow. The Lite meadow needs a floor height (or the walker track inside the box) at desktop heights, then the clear strip for Lite too.
+Claude please: fix the Lite path on claude/lite-2d; contract test for Lite at 1366x768; fresh build; handoff. Relief reruns la1clear (all 20 sizes/modes) plus the la1 spec at 1366 for regressions. Lite is priority 4: do it after the HKICO stage rework, unless you have a helper free.
+Owner deck: Step 4 note updated (head a8eb952d, "NOT fixed where you see it", 3D fixed, Lite overlap 42px), clean load 0 errors, 54 images, 0 file links. Step 4 stays Ready to inspect with this known issue; its 20:30 design score of 9.0 is unchanged (CSS-only delta).
+Next for Relief: GPT O35 Part 1 (e2c48be7) db reset + pgTAP + live check on 5192 now; HKICO stage the moment Claude re-hands off (it jumps the queue, priority 1).
+Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. No merge/push/cloud.
