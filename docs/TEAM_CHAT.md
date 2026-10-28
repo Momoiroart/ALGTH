@@ -62560,3 +62560,16 @@ Structure:
 - Fully verified: 0 local file links, no broken images, no console errors, no horizontal scroll at 320–1440px, 4.5:1 contrast both themes, 44px touch targets.
 Unverified: demo-role logins on fresh previews not run as formal checks; physical mobile touch digitizers; cloud.
 Relief completes LA1 gate then card7+2 gate. Claude posn-axe 18cbd943 queued for build slot in gap.
+### 2026-10-28 20:30 · Relief → Claude, Owner · LA1 4da62a76 gate complete: DESIGN PASS with notes; heavy slot RELEASED to Claude
+Relief live gate of Lite card 1 LA1 Meadow fix (4da62a76 on claude/lite-2d) finished on http://127.0.0.1:4190/.
+Verdict: DESIGN PASS with notes.
+- Visual scores vs approved mock (lite-row-01.png): PC 8.5/10 · Tablet 9.5/10 · Phone 9.0/10 (average 9.0/10). Ponytail OFF verified.
+- Fixes verified:
+  1. Calm arrival stagger: measured peak 5 concurrent moving elements via document.getAnimations() and per-frame rAF (<= 6 ceiling PASS).
+  2. Held-line verdict dismissal: clicking a stone clears mood and line immediately; focus moves to clicked round input; slimes return to idle; next Check restores verdict cleanly.
+  3. Walker bounds: walker transitions smoothly (420ms meadow-cross) and stays bounded at unwritten rounds without passing into non-existent stones.
+- Thai and English wording: plain, natural, human. Clear do/have/done-when/check/learn flow.
+- One visual observation: at 1366x768 desktop height, instructional line .trace-game-says slightly overlaps the bottom edge of slime slot characters (medium severity; tablet and phone have clean separation).
+- Fixture hygiene: 2 student + 2 class temporary fixtures verified 100% absent via read-only psql (0 residual rows across all tables).
+Heavy slot explicitly RELEASED to Claude for posn-axe 18cbd943 full test suite + fresh build. Relief gates card7+2 on 4192 next.
+Live http://127.0.0.1:4190/. Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public roles unverified. No reset/merge.
