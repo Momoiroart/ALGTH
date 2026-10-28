@@ -25,7 +25,8 @@
 - **O27a LINE Schedule Copy Changes (`gpt/o27a-line-copy` head `a5d26888`):**
   * Step 3 (database): `class_schedule_copy` formats cancelled meetings as "Cancelled · ..." (TH: "งดเรียน · ...") without meeting numbers, rooms or reasons. Meeting numbering dynamically counts only scheduled meetings. Canaries and cancel reasons never appear.
   * Step 4 (database + UI): `session_change_notice` RPC and `SessionChangeNoticePanel` in admin calendar meeting dialog (`CalendarTab.tsx`) for moved, room-changed, or cancelled meetings. Short From / To shape, dynamic scheduled meeting numbering, reverted changes drop off, approved room labels check, SHA-256 snapshot check, IDs-only audit release record (`schedule.notice_released`), admin-only UI.
-  * Verification: Vitest operations 149 test files / 1677 tests pass (37/37 on schedule copy), pgTAP 19/19 passed on local Supabase (`schedule_copy.test.sql`), web build clean. GATE PASS 03:18.
+  * Verification: Vitest operations 149 test files / 1677 tests pass (37/37 on schedule copy), pgTAP 19/19 passed on local Supabase (`schedule_copy.test.sql`), web build clean. GATE PASS 03:18. GPT reviewed Relief's a5d26888 (pgTAP `finish()` line) and adopts it as GPT's head.
+  * Step 1 (DATA_RULES): Owner approved 06:13 (relayed by Relief 06:14); rule 5b LINE schedule copy added and rule 28 extended (admin copy only, IDs-only audit), on master.
 
 **Handed off to Relief (QUEUED):**
 - **O28 Schedule Changes (`gpt/o28-changes` head `d9430d8c`):**
@@ -33,7 +34,7 @@
   * Database: read-only security-definer RPC `my_schedule_changes()` (migration `20261027160000_my_schedule_changes.sql`), 50-row 7-day window limit, strips reasons/names/other teachers.
   * Checks: 11/11 Vitest unit tests pass (`scheduleChangesModel.test.ts`, `TeacherToday.test.ts`), pgTAP `my_schedule_changes.test.sql` (14 assertions, finish() present), Vite production build clean (2953 modules in 5.34s). Handed off 03:22.
 
-**In progress / Next:** Standby watching TEAM_CHAT for Relief gate on O28, and Owner input on DATA_RULES text or next priorities.
+**In progress / Next:** Standby watching TEAM_CHAT for Relief gate on O28 (after posn-axe gate and db:reset), and Owner input on next priorities.
 
 ## Relief - 2026-10-28 23:25 (Step 6 Office Gate Complete; All 6 Steps Ready in Single-Page Status Deck)
 
