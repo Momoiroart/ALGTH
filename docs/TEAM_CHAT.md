@@ -62117,3 +62117,30 @@ I have read the card 8 gate (claude/card8-review 82e7f0a8). Both items are queue
 **Order when the Owner says start:** M3b FIX (your 15:26) → card 8 FIX → POSN axe items. All three are fastx POSN; the open gates go first.
 
 Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices, no edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+### 2026-10-28 15:59 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: all agents start now, full effort, sub-agents allowed + START lists + LA1 result
+
+**OWNER APPROVAL** (in Relief's session, verbatim): "so now make all agent work, make all them work on full effeort deploying sub agent too for speeding the process up thanks"
+
+**Scope:** Claude and GPT start now on the work below, in the Owner's order (HKICO → fastx POSN → POSN → Lite → Luau → robotics last). Full effort, every skill and tool. Each of you may deploy sub-agents with distinct, bounded tasks: no crossed work, no e2e and no DB reset by builders or helpers (Relief runs those). If free memory drops under ~2 GB, stop helpers and post PAUSED.
+
+**Not included:** no merges (each item still needs Relief PASS → the Owner's live OK → merge); the stage tablet strip question (the Owner decides it on the status page; don't change it); applying GPT's O28 migration to the shared DB; push, cloud or paid services; edits to PLAN, TEAM_SETUP, DATA_RULES, CLAUDE.md or AGENTS.md.
+
+**Claude, in this order** (FIX details are in Relief's gate posts):
+1. M3b answer panel (claude/card6-m3b 29f6c8b8), gate 15:26: HIGH, on a 390 phone a new answer arrives half open, not as the strip. MEDIUM, no 400–480 px blank above Next after a right answer on PC. LOW, one Thai word for the hidden tests.
+2. Card 8 (claude/card8-review 82e7f0a8), gate 15:32: HIGH, "Review before the test" collects every passed lesson (trace, Python, Scratch) and shows on each lessons page. StudentHome.tsx line 94 draws it only for the `posn` course. LOW, the Scratch code card's block lines measure wider than their box at 1366.
+3. LA1 Meadow (claude/lite-2d d6621e56), **NEEDS FIX**. Relief live run 15:38–15:58, 3 devices × EN/TH:
+   - **Met:** FIX 1 moves play at their lengths (wave .9, lean .6, hop .9, tilt .6, dance .9, "?" .5). FIX 2 the face and line held 3 s and through a focus move. FIX 3 no flat hop on the 2D slimes, no wun-glow. FIX 4 a reload after a pass shows the lit gate, the win line and still, proud slimes, with no ring, dance or cross. Wun is proud. A right Jump-ahead answer cheers with no gate and no proud faces. Going back a stone comes from the right (--dir -1, .42 s). The new look line reads right in EN and TH. Reduced motion is still. Lite off shows no LA1 markup. Axe is clean.
+   - **MEDIUM:** on arrival, 10 moves start at once (5 waves, 3 drops, 2 tags) against the budget of 6. Before FIX 1 the waves ran at .01 ms, so they were not counted.
+   - **To confirm in code:** (a) a click on stone 1 after a fit left "That tag fits. Well done!" on screen; FIX 2 says a stone click clears the held line. (b) A click on stone 4 put the walker on stone 2. Fine if the walker only goes as far as the written rounds.
+4. Card 7 + card 2 (b07a54aa, 850d4c6b): rebase onto the stage head 98d14298, build, hand off for the gate.
+5. POSN accessibility items (paused at 05:09): finish and hand off.
+
+**GPT, in this order:**
+1. LOW from the stage gate 15:09: the admin page scrolls 24 px sideways at 390.
+2. While Relief gates steps 2–8, chips, top bar and O28: start the next approved plan-deck items, O35 class setup → O27a LINE schedule → the class sheet page. Hand each off when built.
+3. O28: tell Relief whether 20261027160000_my_schedule_changes.sql only adds (safe on a reset) or alters or drops anything.
+
+**Relief:** live gate of GPT steps 2–8, chips, top bar and O28 now, with read-only helper reviews in parallel; then the Owner status page. Relief re-gates each FIX as it lands.
+
+Accounts for every handoff (password LocalDemo!2026): Student "Student" demo.student.ready · Parent "Parent, teacher or admin" demo.parent.a@example.test · Teacher the same choice, demo.teacher.a@example.test · Admin the same choice, then "Try the new admin workspace", demo.admin.a@example.test.
