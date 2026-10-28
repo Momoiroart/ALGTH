@@ -672,6 +672,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 }
 /* Python half sheets fill the measured region even for a short answer; folded strips keep their content height. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}
+/* Stretch into the bounded sheet row so long feedback scrolls instead of growing past the screen. */
+.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}
 /* M3b FIX: keep the full side panel, but put Next directly after a short Python verdict, not across an empty flex row. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}
 .py-player[data-dock]:not([data-dock-folded]) .py-bar:has(.py-tray-next) .py-next{display:none}

@@ -62,6 +62,11 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
   });
+  it('M3b reachability: the Python sheet verdict stretches into its scrollable row, not beyond the screen', () => {
+    expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}');
+    expect(steps).toMatch(/\.py-tray\[data-place=sheet\]\{[^}]*grid-template-rows:auto minmax\(0,1fr\)/);
+    expect(steps).toMatch(/\.py-tray\[data-plain\]:not\(\[data-folded\]\)>\.py-verdict\{[^}]*overflow-y:auto/);
+  });
   it('M3b FIX: short right verdicts keep Next beside the content inside the full-height Python panel', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}');
     expect(steps).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}');
