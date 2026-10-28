@@ -4,7 +4,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useClassSetupCopy } from '../SetupPupils';
 import { newSetupPupil, setupPupilIssues, type SetupPupil, type SetupPupilIssue } from '../classSetup';
 import { guidedSetupPupilsEn, guidedSetupPupilsTh } from '../../../i18n/guided-setup-pupils';
-import { allFamiliesConfirmed, clearFamilyEmail, MAX_SETUP_PUPILS, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
+import { allFamiliesConfirmed, clearRowEmail, MAX_SETUP_PUPILS, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
 import { FamilyMatchNotice } from './FamilyMatchNotice';
 import { useFamilyMatches, type FamilyMatchSummary } from './useFamilyMatches';
 import './guided-setup-pupils.css';
@@ -59,10 +59,9 @@ export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsen
   const update = (rowId: string, field: keyof SetupPupil, value: string) =>
     changeRows(rows.map(row => row.row_id === rowId ? { ...row, [field]: value } : row));
   const familyEmail = (row: SetupPupil) => row.parent_email.trim().toLowerCase();
-  const matchedHere = (row: SetupPupil) => match.matches.has(familyEmail(row)) && rows.find(item => familyEmail(item) === familyEmail(row)) === row;
-  const notThisFamily = (email: string) => {
-    focusEmail.current = rows.find(row => familyEmail(row) === email)?.row_id ?? null;
-    changeRows(clearFamilyEmail(rows, email));
+  const notThisFamily = (rowId: string) => {
+    focusEmail.current = rowId;
+    changeRows(clearRowEmail(rows, rowId));
     setCleared(true);
   };
   return <section className="guided-pupils" aria-labelledby={`${id}-heading`}>
@@ -103,8 +102,8 @@ export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsen
           <Trash2 size={18} aria-hidden="true"/>
         </button>
         <p className="guided-pupils-errors" id={`${id}-${row.row_id}-errors`}>{[...new Set(errors.map(issue => Object.hasOwn(copy.errors, issue.code) ? copy.errors[issue.code as keyof typeof copy.errors] : copy.errors.conflict))].join(' ')}</p>
-        {matchedHere(row) && <FamilyMatchNotice email={familyEmail(row)} count={match.matches.get(familyEmail(row)) ?? 0}
-          joined={match.joined.includes(familyEmail(row))} onUse={() => match.accept(familyEmail(row))} onNew={() => notThisFamily(familyEmail(row))}/>}
+        {match.matches.has(familyEmail(row)) && <FamilyMatchNotice email={familyEmail(row)} count={match.matches.get(familyEmail(row)) ?? 0}
+          joined={match.joined.includes(familyEmail(row))} onUse={() => match.accept(familyEmail(row))} onNew={() => notThisFamily(row.row_id)}/>}
       </fieldset>;
     })}</div>
     {cleared && <p role="status">{copy.newFamilyHelp}</p>}

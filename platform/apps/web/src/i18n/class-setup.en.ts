@@ -35,7 +35,7 @@ export const classSetupEn = {
   matchNotice: (email: string, n: number) => `${email} is already a family here (${n} ${n === 1 ? 'child' : 'children'}).`,
   matchJoined: (email: string) => `${email} joins the existing family.`,
   useFamily: 'Use this family', notThisFamily: 'Not this family · create new',
-  newFamilyHelp: 'Email cleared. Enter the new parent’s own email for these children.',
+  newFamilyHelp: 'Email cleared. Enter the new parent’s own email, or leave it blank and invite a parent later.',
   matchRequired: 'Some parent emails are already a family here. Choose “Use this family” or “Not this family · create new” for each.',
   matchChecking: 'Still checking parent emails. Try again in a moment.',
   errors: {

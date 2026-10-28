@@ -58,9 +58,9 @@ export function familyMatchState(families: ReturnType<typeof pupilFamilies>, mat
     joined: matched.filter(family => accepted.includes(family.email)).map(family => family.email) };
 }
 
-/** "Not this family · create new": that email cannot be a second family, so its rows go back to an empty parent email. */
-export function clearFamilyEmail(rows: SetupPupil[], email: string) {
-  return rows.map(row => row.parent_email.trim().toLowerCase() === email ? { ...row, parent_email: '' } : row);
+/** "Not this family · create new": only that row's parent email is cleared; a blank email means invite a parent later. */
+export function clearRowEmail(rows: SetupPupil[], rowId: string) {
+  return rows.map(row => row.row_id === rowId ? { ...row, parent_email: '' } : row);
 }
 
 export function allFamiliesConfirmed(families: ReturnType<typeof pupilFamilies>, keys: string[]) {

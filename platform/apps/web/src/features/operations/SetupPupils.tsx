@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { classSetupEn } from '../../i18n/class-setup.en';
 import { classSetupTh } from '../../i18n/class-setup.th';
 import { newSetupPupil, type SetupPupil, type SetupRequest, type SetupResult, type SetupPupilIssue } from './classSetup';
-import { allFamiliesConfirmed, clearFamilyEmail, pupilFamilies, retainFamilyConfirmations } from './admin-v2/guidedSetupPupilsModel';
+import { allFamiliesConfirmed, clearRowEmail, pupilFamilies, retainFamilyConfirmations } from './admin-v2/guidedSetupPupilsModel';
 import { FamilyMatchNotice } from './admin-v2/FamilyMatchNotice';
 import { useFamilyMatches, type FamilyMatchSummary } from './admin-v2/useFamilyMatches';
 import './setup-results.css';
@@ -32,10 +32,9 @@ export function SetupPupils({ rows, onChange, platform, disabled, onConsent, onF
   const change = (next: SetupPupil[]) => { setCleared(false); onChange(next); };
   const update = (rowId: string, field: keyof SetupPupil, value: string) => change(rows.map(row => row.row_id === rowId ? { ...row, [field]: value } : row));
   const familyEmail = (row: SetupPupil) => row.parent_email.trim().toLowerCase();
-  const matchedHere = (row: SetupPupil) => match.matches.has(familyEmail(row)) && rows.find(item => familyEmail(item) === familyEmail(row)) === row;
-  const notThisFamily = (email: string) => {
-    focusEmail.current = rows.find(row => familyEmail(row) === email)?.row_id ?? null;
-    change(clearFamilyEmail(rows, email));
+  const notThisFamily = (rowId: string) => {
+    focusEmail.current = rowId;
+    change(clearRowEmail(rows, rowId));
     setCleared(true);
   };
   return <section aria-labelledby={`${id}-heading`}><h3 id={`${id}-heading`}>{copy.pupils}</h3><p>{copy.optional}</p>
@@ -47,8 +46,8 @@ export function SetupPupils({ rows, onChange, platform, disabled, onConsent, onF
       <label className="ops-field">{copy.name}<input style={target} autoComplete="off" value={row.display_name} aria-invalid={invalid(row.row_id,'display_name')} maxLength={100} required aria-describedby={`${id}-${row.row_id}-name-help ${id}-${row.row_id}-errors`} onChange={event => update(row.row_id,'display_name',event.target.value)}/><small id={`${id}-${row.row_id}-name-help`}>{copy.nameHelp}</small></label>
       {platform === 'ours' && <label className="ops-field">{copy.username}<input style={target} autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.username} aria-invalid={invalid(row.row_id,'username')} pattern="[a-z0-9][a-z0-9._\-]{2,39}" minLength={3} maxLength={40} required aria-describedby={`${id}-${row.row_id}-username ${id}-${row.row_id}-errors`} onChange={event => update(row.row_id,'username',event.target.value)}/><small id={`${id}-${row.row_id}-username`}>{copy.usernameHelp}</small></label>}
       <label className="ops-field">{copy.parentEmail}<input ref={node => { if (node) emails.current.set(row.row_id, node); else emails.current.delete(row.row_id); }} style={target} type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.parent_email} aria-invalid={invalid(row.row_id,'parent_email')} maxLength={254} aria-describedby={`${id}-parent-help ${id}-${row.row_id}-errors`} onChange={event => update(row.row_id,'parent_email',event.target.value)}/></label>
-      {matchedHere(row) && <FamilyMatchNotice email={familyEmail(row)} count={match.matches.get(familyEmail(row)) ?? 0}
-        joined={match.joined.includes(familyEmail(row))} onUse={() => match.accept(familyEmail(row))} onNew={() => notThisFamily(familyEmail(row))}/>}
+      {match.matches.has(familyEmail(row)) && <FamilyMatchNotice email={familyEmail(row)} count={match.matches.get(familyEmail(row)) ?? 0}
+        joined={match.joined.includes(familyEmail(row))} onUse={() => match.accept(familyEmail(row))} onNew={() => notThisFamily(row.row_id)}/>}
       <button type="button" style={target} aria-label={`${copy.remove} · ${copy.pupil(index+1)}${row.display_name ? ` · ${row.display_name}` : ''}`} onClick={() => change(rows.filter(item => item.row_id !== row.row_id))}>{copy.remove}</button>
     </fieldset>)}</div>
     {cleared && <p role="status">{copy.newFamilyHelp}</p>}

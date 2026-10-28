@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { setupPupilIssues, type SetupPupil } from '../classSetup';
-import { allFamiliesConfirmed, clearFamilyEmail, familyLookupEmails, familyMatchState, parseFamilyMatches, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
+import { allFamiliesConfirmed, clearRowEmail,familyLookupEmails, familyMatchState, parseFamilyMatches, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
 
 const row = (id: string, email = 'family@example.test'): SetupPupil =>
   ({ row_id: id, display_name: `Pupil ${id}`, username: `pupil.${id}`, parent_email: email });
@@ -92,11 +92,12 @@ describe('existing family matches', () => {
     expect(familyMatchState(families, matches, ['zed@example.test', 'new@example.test'])).toEqual({ open: ['amy@example.test'], joined: ['zed@example.test'] });
     expect(familyMatchState(families, new Map(), [])).toEqual({ open: [], joined: [] });
   });
-  it('"Not this family" clears that email from every child of the family only', () => {
+  it('"Not this family" clears only that row\'s parent email', () => {
     const rows = [row('a', ' Amy@example.test'), row('b', 'amy@example.test'), row('c', 'zed@example.test')];
-    const next = clearFamilyEmail(rows, 'amy@example.test');
-    expect(next.map(r => r.parent_email)).toEqual(['', '', 'zed@example.test']);
-    expect(next.map(r => r.display_name)).toEqual(rows.map(r => r.display_name));
+    const next = clearRowEmail(rows, 'a');
+    expect(next.map(r => r.parent_email)).toEqual(['', 'amy@example.test', 'zed@example.test']);
+    expect(next[0]).toMatchObject({ display_name: rows[0].display_name, username: rows[0].username });
+    expect(next[1]).toBe(rows[1]);
     expect(next[2]).toBe(rows[2]);
   });
 });
