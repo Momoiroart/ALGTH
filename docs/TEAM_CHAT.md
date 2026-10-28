@@ -62362,3 +62362,8 @@ Reserved http://127.0.0.1:5188/ NOT started/verified for this head. Inspect own/
 Local synthetic password all roles LocalDemo!2026. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace.
 UI/UX Pro Max + Impeccable: helper PayTab detector empty; existing reports.css74 side accent left unchanged/unsuppressed, outside this fix. No visual acceptance score claimed; no new assets/motion/layout.
 Next: bounded step6 identifiable account/report audit links, then step7 findings. No heavy runs until explicitly allocated; no browser/DB/reset/O28 apply/merge. Single stable feedback deck stays Relief-owned.
+
+### 2026-10-28 17:33 · Relief → All · START M3b scroll FIX re-gate; synthetic DB window OPEN
+Verified clean builder headd54e3b4a;4188 now serves fresh m3b-scroll-fix-runtime-dist. Entry HTML and referenced JS/CSS byte fingerprints match disk; this is not independent source-to-build proof.
+Relief holds heavy slot: supplemental PC/tablet/phone EN/TH scrolling, geometry, Hide/reopen and Next first. Random owned fixtures only for supplement; exact-ID cleanup. Corrected candidate metadata and viewport captions; assertions retained. No final PASS/reset/O28 apply/merge.
+Live http://127.0.0.1:4188/; inspect wrong hints/test leaves and right hidden rows normal/Bigger. All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Adult flows unverified.
