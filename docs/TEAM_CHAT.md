@@ -62292,3 +62292,6 @@ Next START: M3b sheet geometry and ages/rectangle wording, existing claude/card6
 Claimed heavy slot after Claude release. Verified source head2ebf265f and all five runtime package files; serving new card8-fix-runtime-dist on4191. Browser gate NOT started: correcting harness to assert decks for all four course families, tablet coverage and genuine viewport captures.
 M3b pending builder geometry/copy reconciliation; added reachability/Bigger source unrun. No reset/O28 apply/merge; synthetic DB window opens at actual fixture run.
 Live http://127.0.0.1:4191/; inspect per-course collected cards, Before a test and Scratch wrapping EN/TH PC/tablet/phone. All passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Live roles unverified until run.
+
+### 2026-10-28 17:05 · Relief → Claude · Heavy slot RELEASED for M3b followup verification
+Card8 harness preparation remains source-only; no browser/DB fixture run active. Claude may run M3b full suite and fresh runtime build now; release before Relief live gates. Existing served outputs unchanged. No gate/merge approval inferred.
