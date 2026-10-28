@@ -1305,6 +1305,23 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(box().attributes['data-big']).toBeUndefined();
     expect(top()).toBe('308px');
   });
+  it('M3b FIX: Python opens after the inline verdict leaves the bar, but an explicit Hide stays folded', async () => {
+    (window as { innerWidth?: number }).innerWidth = 390;
+    shown = { '.py-bar': [{ bottom: 740 }] }; tall = 300;
+    const top = await tray(TRAY_ANCHOR);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box().attributes['data-folded']).toBe('true');
+    // The fixed sheet no longer contributes to the bar's height. Run and Check now end at 444.
+    shown = { '.py-bar': [{ bottom: 444 }] };
+    await act(async () => { resize(); });
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('452px');
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    await act(async () => { resize(); });
+    expect(box().attributes['data-folded']).toBe('true');
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'right', verdictKey: 2, label: 'Right!', tab: 'Right!', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+    expect(box().attributes['data-folded']).toBeUndefined();
+  });
   it('R3.4 (Relief R3.3 P3): a block step with no panes under 1024 (predict, choice) still gets the tab on arrival', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023; // R3.5 (Relief R3.4 P3-3): one under the boundary
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;

@@ -670,6 +670,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (min-width:1024px){
   .py-player[data-kind=code]:not([data-blocks])[data-dock]:not([data-dock-folded]){grid-template-columns:minmax(22rem,1fr) minmax(0,clamp(260px,26vw,360px))}
 }
+/* M3b FIX: keep the full side panel, but put Next directly after a short Python verdict, not across an empty flex row. */
+.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}
 .py-player[data-dock]:not([data-dock-folded]) .py-bar:has(.py-tray-next) .py-next{display:none}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] :is(.py-tray-more,.pc-cases,.pc-cases h4,.pc-cases li,.py-nudge h4,.py-nudge p){font-size:1.125rem;line-height:1.5}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] .pc-cases ul{max-height:none;overflow:visible}

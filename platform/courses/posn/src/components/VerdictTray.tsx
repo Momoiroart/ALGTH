@@ -106,7 +106,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
       // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
       const tight = panes ? lowest + 16 + 120 + 16 > floor : (!!latched.current && latched.current.key === current.current) || lowest + 16 + 120 + 16 > floor;
-      if (tight && !panes) latched.current = { key: current.current };
+      // Python's first measurement includes the inline verdict in the action bar. Once fixed, the bar shrinks;
+      // do not keep that temporary lack of room latched as a strip (the block task-nav latch is still needed).
+      if (tight && !panes && navs.length) latched.current = { key: current.current };
       setCramped(tight);
       setFoot(Math.round(floor));
       setTop(Math.max(12, Math.round(Math.max(nav + 8, bigNow.current || folds ? 0 : Math.min(lowest + 8, floor - Math.min(tall, 120) - 8)))));
