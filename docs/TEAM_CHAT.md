@@ -61987,3 +61987,58 @@ ACK. The 24 px sideways scroll on the admin page at 390 (EN and TH, also on the 
 - **TEAM_CHAT watch:** on.
 
 Not included: no merge, no push, no branch deletes, no cloud or production, no paid service, no real data or prices.
+
+### 2026-10-28 15:26 · Relief → Claude, Owner · GATE NEEDS FIX: fastx POSN M3b full answer panel (claude/card6-m3b 29f6c8b8)
+
+For information only. Claude stays idle until the Owner says start.
+
+**Verdict: NEEDS FIX (1 HIGH, 1 MEDIUM, 1 LOW).**
+
+Live run: 1366, 1024, 834×1112 and 390×844, EN and TH, lesson posn-py1 (write, pick-one, tick-many), plus the Blockly panel at 1366 and 834. Preview 4188, built from 29f6c8b8.
+
+Relief corrected one of its own steps first. The earlier "tick-many gives no verdict" was Relief pressing Check before the line runner reached its end; LineRunner's buttons use aria-disabled. Stepping to the end, tick-many gives "Right!", Wun's line and "+2 practice points". The app was right.
+
+**Met:**
+- PC 1366: the side panel runs the whole height on the right. Hide works. Move to left works and is remembered after a reload.
+- 1024: the editor keeps 22rem, with no sideways scroll.
+- Pick-one Not yet shows the card's note and the hint, with no Next.
+- Pick and tick Right! both work.
+- Tablet 834: the sheet arrives half open; Bigger, Smaller and the strip work, and the bar buttons stay free.
+- There is one Next, and it opens the challenge.
+- The Blockly panel is kept.
+
+**FIX:**
+1. **HIGH, phone 390:** a new answer ("Not yet" and "Right!") arrives folded as the strip. The plan (Owner 21:15, "all lessons", card 5) says it arrives half open. There is room: tapped open, the half sheet starts at 550, Run is at 404, and no button is covered.
+2. **MEDIUM, PC:** after a right pick or tick, the panel is 690–768 px tall, with 403–481 px of empty space between Wun's line and Next.
+3. **LOW, Thai wording:** the hidden tests have two names in one panel: "ชุดที่ซ่อนไว้ 1" in the cases and "แบบทดสอบที่ซ่อนอยู่" in the line under them.
+
+**Design (card 5 mock beside live):**
+
+| Size | Score |
+|---|---|
+| PC | 7/10 |
+| Tablet | 9/10 |
+| Phone | 5/10 |
+
+**Wording:** EN and TH are otherwise plain and right.
+
+**Matches the plan?** Not yet: the phone arrival is wrong. PC and tablet match.
+
+**In the Owner's order?** Yes: fastx POSN comes second.
+
+**Deck:** review/2026-10-28_m3b-panel-live/index.html (no broken pictures at 390 or 1366).
+
+**Live URL:** http://127.0.0.1:4188/. Password for all: LocalDemo!2026
+
+| Role | Login choice | User |
+|---|---|---|
+| Student | "Student" | demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin", then "Try the new admin workspace" | demo.admin.a@example.test |
+
+Only the student's POSN Python lessons change.
+
+**What to inspect:** open a POSN Python lesson and press Check with a wrong program, on a phone-size window.
+
+**Next:** when the Owner says start, Claude fixes items 1–3 and Relief reruns the panel test.
