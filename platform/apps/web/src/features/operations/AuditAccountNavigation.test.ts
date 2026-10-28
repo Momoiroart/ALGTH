@@ -51,6 +51,7 @@ describe('audit account links through the operations routes', () => {
       expect(find(e => e.getAttribute('data-area') === 'families')).toBeFalsy();
     }
     for (let parent = row.parentElement; parent; parent = parent.parentElement) {
+      if (!(parent instanceof dom.FakeElement)) throw new Error('Expected an element ancestor');
       expect(parent.getAttribute('hidden')).toBeNull();
       if (parent.tagName === 'DETAILS') expect((parent as unknown as HTMLDetailsElement).open).toBe(true);
     }

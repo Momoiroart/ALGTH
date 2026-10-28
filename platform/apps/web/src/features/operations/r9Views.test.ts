@@ -171,7 +171,7 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
     let html = '';
     try { html = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true })); } finally { identity.mockRestore(); }
     const list = /<ul class="ops-staff-list">(.*?)<\/ul>/s.exec(html)?.[1] ?? '';
-    const row = (name: string) => [...list.matchAll(/<li>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
+    const row = (name: string) => [...list.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
     expect(row('Synthetic Self')).not.toContain('role="group"');
     expect(row('Synthetic Active')).toContain(`>${opsEn.freeze}</button>`);
     expect(row('Synthetic Active')).not.toContain(opsEn.pauseAgain);
@@ -190,7 +190,7 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
       user_roles: [...staff.map((row) => ({ user_id: row.id, role: 'teacher' })), { user_id: 't4', role: 'admin' }] };
     const rowsOf = (html: string) => {
       const list = /<ul class="ops-staff-list">(.*?)<\/ul>/s.exec(html)?.[1] ?? '';
-      return (name: string) => [...list.matchAll(/<li>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
+      return (name: string) => [...list.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
     };
     const identity = as(['admin', 'teacher']);
     try {
