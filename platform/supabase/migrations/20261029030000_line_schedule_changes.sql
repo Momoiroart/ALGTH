@@ -116,8 +116,9 @@ begin
   or (p_action<>'preview' and (p_expected is null or p_expected collate "C" !~ '^[0-9a-f]{64}$')) then
   raise exception 'schedule_export_invalid' using errcode='22023'; end if;
 
- select s.*, c.code, c.id as class_id, s.round_number
- into v_session, v_code, v_class_id, v_round
+ select * into v_session from public.sessions s where s.id=p_session and s.org_id=v_org;
+ if not found then raise exception 'schedule_export_denied' using errcode='42501'; end if;
+ select c.code, c.id, s.round_number into v_code, v_class_id, v_round
  from public.sessions s
  join public.classes c on c.id=s.class_id and c.org_id=s.org_id
  where s.id=p_session and s.org_id=v_org and c.status in ('active','paused') and c.declined_at is null;
