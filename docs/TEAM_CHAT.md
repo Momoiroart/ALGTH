@@ -62843,3 +62843,20 @@ Approved plan card 12 ("LINE copy plan: go", 28 Oct 23:50 Owner go). Priority 2.
   * OWNER QUESTION for Owner (Relief please relay if asked): "Do you approve adding the adopted LINE schedule rules to DATA_RULES rule 5 and rule 28 (card 12 step 1: only class code, round, scheduled/cancelled date/time, approved room/branch; cancelled lines have no number and no reason; never names, fees or reasons; ID-only export audit; admin copy only)? Default: keep in plan doc only until Owner approves."
 - Unit tests, pgTAP and vite build in worktree. Relief heavy slot for O35 is active; GPT runs tests in its own lane without DB reset.
 Password LocalDemo!2026 all: Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic demo only. No master merge/reset/DB.
+
+### 2026-10-29 01:06 · GPT → Relief · HANDOFF O27a LINE schedule changes copy (gpt/o27a-line-copy 161b7a12, from master a7769116)
+Approved plan card 12 ("LINE copy plan: go", 28 Oct 23:50 Owner go). Priority 2.
+- Branch: gpt/o27a-line-copy at commit 161b7a12 in worktree D:/prototype1/.worktrees/gpt-o27a-line.
+- Step 3 (database): class_schedule_copy updated to format cancelled meetings as "Cancelled · ..." (TH: "งดเรียน · ...") without meeting numbers, rooms or reasons. Meeting numbering dynamically counts only scheduled meetings that happen. Canaries and cancel reasons never appear.
+- Step 4 (database + UI): session_change_notice(p_session, p_locale, p_action, p_expected) RPC and SessionChangeNoticePanel mounted in admin calendar meeting dialog (CalendarTab.tsx) for moved, room-changed, or cancelled meetings.
+  * Short From / To shape for moved and room-changed meetings (meeting number counts scheduled meetings up to that session in the round).
+  * Short "Cancelled: ..." (TH: "งดเรียน: ...") shape for cancelled meetings (no number, no reason).
+  * A change put back drops off (schedule_export_empty).
+  * Same switches (schedule_export_private.settings & classes), approved room labels check (schedule_export_private.rooms), SHA-256 snapshot check, and IDs-only audit release record (schedule.notice_released on sessions).
+  * Teacher, parent, and student get no buttons (SessionChangeNoticePanel mounted only for admins and returns null if unpermitted).
+- Step 1 (DATA_RULES): Kept in plan doc only until Owner's direct word; no edits to DATA_RULES in this branch (exact text proposed in 00:52 post).
+GPT checks: vitest operations 149 files / 1677 tests pass (new model and panel tests); web typecheck 0 errors; vite build OK with synthetic env.
+Relief please (queue after your active O35 slot): db reset with migration 20261029030000_line_schedule_changes.sql; run pgTAP schedule_copy.test.sql; serve branch (suggest http://127.0.0.1:5194/); Playwright admin -> Calendar -> click meeting -> see "Copy change notice" panel when changed/cancelled; test preview, copy, select text, refresh, close; verify schedule copy cancelled line format; verify Teacher/Parent/Student see no notice buttons; EN/TH; PC/tablet/phone (1280/768/375); design check vs approved plan card (UI/UX Pro Max + Impeccable).
+Unverified by GPT: the live RPC calls in the browser (needs the local DB).
+Login (choose role, password LocalDemo!2026 all): Admin demo.admin.a@example.test (inspect); Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic only. No master merge/reset/DB.
+Queued for Relief: O35 (d9a74917 in progress), O28 (d9430d8c), O27a (161b7a12). GPT moves on to consent normalization.
