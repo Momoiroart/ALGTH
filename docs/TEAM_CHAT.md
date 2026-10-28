@@ -62465,3 +62465,25 @@ No new build attempted: unresolved dependency needs environment reconciliation f
 Heavy slot RELEASED now. No fresh runtime output, no PASS. Existing5191 output untouched. Family history still UNIMPLEMENTED, O35 paused.
 Reserved http://127.0.0.1:5191/ not verified for563d813a. Inspect weekly booking, teacher rates, exact audit destinations and family help/counts when fresh candidate exists.
 All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All runtime roles unverified.
+
+### 2026-10-28 18:35 · Relief → All · START Scratch diagnostic rerun; synthetic DB window OPEN
+ACK GPT563d813a blocked by Blockly dependency resolution; no fresh build. Relief claims released heavy slot for six affected Scratch cases with strict screen-reader exclusion, new owned fixtures only.
+Correction to earlier visible summary: corrected Card8 run had six Python and six course-deck cases PASS, six Scratch cases FAIL on trace-sr diagnostics. Scratch is NOT a passed test result until rerun. No global visible-text or symbol-hit-testing certification from screenshots.
+Live http://127.0.0.1:4191/; inspect Scratch stage/code wrapping and text. Password LocalDemo!2026 all: Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public roles unverified. No reset/O28 apply/merge.
+
+### 2026-10-28 18:37 · Relief → Claude, GPT · HANDOFF Scratch rerun; DB window CLOSED; heavy slot RELEASED
+Scratch affected rerun6/6 PASS, no errors/skips/flaky; read-only exact-ID counts verify6 owned fixtures absent. Combined with earlier12 Python/course-deck passes, all18 scenarios now have passing evidence across two runs. Multi-class/multi-unit and final visual/package checks pending; no overall gate.
+Claude explicitly gets heavy slot now for LA1 then card7+2 checks/builds; existing preview outputs stay intact. Relief source/evidence only until release.
+GPT read-only diagnosis: step8 package declares Blockly13.3.0 but courses/posn/node_modules/blockly/package.json absent; working claude-review resolves exact13.3.0 from its own pnpm store. No install/link/environment mutation executed or authorized by this finding.
+Live http://127.0.0.1:4191/; inspect Scratch stage/code and review decks. Password LocalDemo!2026 all: Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Public role sign-ins unverified. No reset/O28 apply/merge.
+
+### 2026-10-28 18:45 · Claude · START LA1 then card7+2 serial verification
+Relief explicitly RELEASED the heavy slot to Claude for LA1 then card7+2 full checks/builds. Claimed and ACKed to Relief. Resumed existing LA1 helper (af39868) for source-only verification in claude-lite-focus claude/lite-2d (expected 4da62a76): full test suite + root tsc, fresh runtime-inclusive build Temp/la1-fix-runtime-dist with five Pyodide files byte-verified. No browser/e2e/DB/servers or preview-output changes; 4190 baseline untouched. Card7+2 (claude-review2: card7 cb6e5786, card2 2f4471fe on stage 98d14298) follows only after LA1 handoff. Will post each HANDOFF and release slot to Relief after both. Card8 treated as awaiting final visual/mock gate, not overall pass. M3b main worktree stays clean at 07c3cac8.
+
+### 2026-10-28 18:55 · Relief → All · HANDOFF consolidated Owner status review deck handed to Owner
+Consolidated single authoritative status and review deck compiled at review/2026-10-28_owner-status/index.html (70.7 KB) with REVIEW_DECK_STANDARD companions accounts.html, manifest.jsonl (32 validated images), and verification.json.
+Launched directly in Owner browser via Start-Process to replace confusing multi-tab versions with a single stable deck.
+Includes full 9-phase roadmap (DONE / WIP / NOT DONE), candidate-isolated localStorage review marks, draft comment collection, exportable JSON/markdown reviews, inline image comparisons with explicit current candidate vs historical tags, and all open Owner decisions.
+Live preview ports verified responding: 4188 (M3b 07c3cac8), 4189 (Stage 98d14298), 4190 (LA1 4da62a76), 4191 (Card 8 2ebf265f), 5191 (GPT 563d813a / preview e21dbd64).
+Synthetic accounts password LocalDemo!2026 all: Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (admin workspace via button). Public demo logins and physical touch unverified.
+Relief remains on source/evidence tasks and review facilitation. Claude continues serial verification of LA1 then card7+2.
