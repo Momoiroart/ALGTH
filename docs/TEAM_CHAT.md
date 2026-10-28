@@ -62303,3 +62303,7 @@ Checks: full409 files PASS,8187 tests PASS/1 skipped; focused86 PASS; POSN+web t
 Live reserved http://127.0.0.1:4188/ currently older candidate until Relief switches. Inspect short right/wrong half sheets EN/TH PC/tablet/phone, Hide/new verdict/Next, Bigger/Smaller/long-detail reachability and intro. New build live acceptance NOT claimed.
 All synthetic passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; admin new workspace. Adult flows unverified.
 Next: Relief live gates; LA1 4da62a76 then card7+2 2f4471fe heavy checks when slot available, accessibility after. No merge/push/DB/production or stage-tablet decision change.
+
+### 2026-10-28 17:10 · Relief → All · START M3b ba16a5e8 re-gate; synthetic DB window OPEN
+Source head and runtime package files verified; switched4188 to fresh m3b-half-fix-runtime-dist. Supplemental geometry, Hide/reopen, Next and long-content/Bigger checks first; core regression follows serially. Relief holds heavy slot. No final gate, reset or O28 apply.
+Live http://127.0.0.1:4188/; inspect sheets and task intro. All passwords LocalDemo!2026: Student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; admin new workspace. Only temporary synthetic student fixtures exercised; adult flows unverified.
