@@ -7,6 +7,7 @@ import type { OpsData, Row } from './useOps';
 import { auditActionLabel, auditActionLabels, auditEntityLabel, auditMeetingTitle, auditSubjects, historyCopy, loadAuditPage, readableAuditEvent, validAuditFilters, type AuditFilters, type HistoryData } from './auditHistory';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 import { bangkokDay } from './calendarModel';
+import { auditRecord } from './auditRecord';
 import { auditPageEn, auditPageTh } from './admin-v2/log-audit.i18n';
 import './admin-v2/school-today.css';
 import './admin-v2/catalog-pages.css';
@@ -68,10 +69,9 @@ function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: Au
     return <><b>{actor(event)}</b> {did ?? `· ${event.entity ? `${auditEntityLabel(event.entity,auth.locale)} · ` : ''}${auditActionLabel(event.action,auth.locale)}`}</>;
   };
   const today = bangkokDay(new Date());
-  const classLink = (event: Row) => {
-    const id = event.entity === 'classes' ? event.entity_id : event.entity === 'sessions' ? data.sessions.find(s => s.id === event.entity_id)?.class_id : undefined;
-    const cls = id ? data.classes.find(c => c.id === id) : undefined;
-    return cls && <> · <Link to={`/admin/classes?class=${encodeURIComponent(cls.id)}`}>{cls.name}</Link></>;
+  const recordLink = (event: Row) => {
+    const record = auditRecord(event, data, auth.locale, auth.session?.user.id, auth.profile?.org_id, preview);
+    return record && <> · {record.href ? <Link to={record.href}>{record.label}</Link> : <span>{record.label}</span>}</>;
   };
   // New view: one heading per Bangkok day; rows keep the server's newest-first order.
   const days = (query.data?.rows ?? []).reduce<[string, Row[]][]>((groups, event) => {
@@ -103,7 +103,7 @@ function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: Au
       {!query.data?.rows.length ? <p>{copy.empty}</p> : preview ? <ol className="admin-audit-days" aria-busy={query.isFetching}>{days.map(([day, rows]) => <li key={day}>
         <h3>{day === today ? `${ap.today} · ` : ''}{dayTitle.format(new Date(rows[0].created_at))}</h3>
         <ol className="admin-audit-events">{rows.map(event => <li key={event.id}><time dateTime={event.created_at}>{clock.format(new Date(event.created_at))}</time>
-          <div><span className="admin-audit-subject">{ap.subjects[event.subject] ?? ap.subjects.other}</span><p className="admin-audit-line">{sentence(event)}{classLink(event)}</p>
+          <div><span className="admin-audit-subject">{ap.subjects[event.subject] ?? ap.subjects.other}</span><p className="admin-audit-line">{sentence(event)}{recordLink(event)}</p>
             <AuditEventDetails event={event} data={data} locale={auth.locale} preview /></div></li>)}</ol>
       </li>)}</ol> : <ol className="ops-sessions" aria-busy={query.isFetching}>{query.data.rows.map(event => <li key={event.id} style={{ display: 'block', overflowWrap: 'anywhere' }}><p><time dateTime={event.created_at}>{date(event.created_at)}</time> · {event.actor_id ? data.profiles.find(p => p.id === event.actor_id)?.display_name ?? event.actor_id : copy.system}</p><AuditEventDetails event={event} data={data} locale={auth.locale} preview={preview}/></li>)}</ol>}
     </>}

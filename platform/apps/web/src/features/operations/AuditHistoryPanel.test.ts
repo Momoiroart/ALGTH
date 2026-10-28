@@ -145,7 +145,7 @@ describe('step 6 audit: subjects, hidden list views and plain sentences',()=>{
   it('writes who did what with the subject, a class link and before → after, and folds person and dates under one line',async()=>{
     await mount('/admin/audit?actor=11111111-1111-4111-8111-111111111111',0);
     const lines=all().filter(e=>e.getAttribute('class')==='admin-audit-line').map(e=>e.textContent);
-    expect(lines).toEqual(['Demo Admin A approved a report','System · Meeting · Updated · Demo Class A']);
+    expect(lines).toEqual(['Demo Admin A approved a report · Teaching report · r1 · Record unavailable','System · Meeting · Updated · Demo Class A']);
     expect(all().filter(e=>e.getAttribute('class')==='admin-audit-subject').map(e=>e.textContent)).toEqual(['Reports','Classes']);
     expect(all().filter(e=>e.tagName==='B').map(e=>e.textContent)).toEqual(['Demo Admin A','System']);
     expect(all().find(e=>e.tagName==='S')!.textContent).toBe('Submitted');expect(all().find(e=>e.tagName==='INS')!.textContent).toBe('Approved');

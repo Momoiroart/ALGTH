@@ -78,6 +78,7 @@ export const logPageTh: typeof logPageEn = {
 };
 
 export const auditPageEn = {
+  recordUnavailable: (name: string) => `${name} · Record unavailable`,
   filters: 'Filter changes',
   filtersOn: (n: number) => n === 1 ? '1 filter on' : `${n} filters on`,
   // Step 6 (card a6-audit): subject buttons, hidden list views, plain sentences.
@@ -103,6 +104,7 @@ export const auditPageEn = {
   } as Record<string, string>,
 };
 export const auditPageTh: typeof auditPageEn = {
+  recordUnavailable: name => `${name} · ไม่สามารถเปิดรายการนี้ได้`,
   filters: 'กรองการเปลี่ยนแปลง',
   filtersOn: (n) => `ใช้ตัวกรอง ${n} รายการ`,
   help: 'การเปลี่ยนแปลงที่ผู้ใช้ทำ ล่าสุดอยู่บน แสดงเวลาประเทศไทย (UTC+7)',

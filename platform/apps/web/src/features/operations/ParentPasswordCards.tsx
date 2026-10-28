@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { focusAuditAccount } from './auditAccountFocus';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { readAllRows, uuidKeys } from './pagedRead';
 import { parentPasswordRows, parentPasswordIdentity, type ParentLink } from './parentPasswordRows';
@@ -13,7 +14,7 @@ import { FamilyRecord } from './admin-v2/FamilyRecordView';
 import { familyRecordEn, familyRecordTh } from './admin-v2/family-record.i18n';
 import { FamilyAttentionBand } from './admin-v2/FamilyAttentionBand';
 import { loadFamilyAttention, parentKids, parentState } from './admin-v2/familyAttention';
-export function ParentPasswordCards({ data }: { data: OpsData }) {
+export function ParentPasswordCards({ data, accountTarget }: { data: OpsData; accountTarget?: string | null }) {
   const auth = useAuth(), copy = useOpsCopy();
   const text = auth.locale === 'th' ? parentPasswordTh : parentPasswordEn;
   const [state, dispatch] = useReducer(newCardReducer, NO_NEW_CARD);
@@ -33,6 +34,15 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
     else if (back.current) { document.getElementById(back.current)?.focus(); back.current = null; }
   }, [confirming]);
   const parents = parentPasswordRows(data, actor.current, auth.profile?.org_id);
+  const targetVisible = !!accountTarget && parents.some(person => person.id === accountTarget);
+  useEffect(() => {
+    if (targetVisible) setQuery('');
+  }, [accountTarget, targetVisible]);
+  const focusedTarget = useRef<string | null>(null);
+  useEffect(() => {
+    if (!targetVisible) { focusedTarget.current = null; return; }
+    if (!query && focusedTarget.current !== accountTarget && focusAuditAccount(accountTarget!)) focusedTarget.current = accountTarget!;
+  });
   const org = auth.profile?.org_id;
   const links = useQuery({ queryKey: ['parent-card-links', actor.current, org], enabled: !!org && parents.length > 0,
     staleTime: 0, retry: false,
@@ -91,7 +101,7 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
           {shown.length ? <ul>{shown.map(person => {
             const identity = identityOf(person.id), label = labelOf(person, identity), open = !!record && family!.parent === person.id;
             const kids = kidsOf(person.id), sign = attention.isSuccess && linksReady ? parentState(kids, signedIn.has(person.id)) : null;
-            return <li key={person.id} data-open={open ? 'true' : undefined}>
+            return <li key={person.id} id={accountTarget === person.id ? `account-${person.id}` : undefined} tabIndex={accountTarget === person.id ? -1 : undefined} data-open={open ? 'true' : undefined}>
               <div><strong>{person.display_name}</strong>
                 {!linksReady ? <span>{text.unidentified}</span> : kids.length ? <span className="admin-families-kids">{kids.map(kid => <span key={kid.id}>{kid.name}
                   {kid.classes.map(cls => <span key={cls} className="admin-families-chip">{cls}</span>)}</span>)}</span> : <span className="ops-muted">{familyCopy.noKids}</span>}
@@ -123,7 +133,7 @@ export function ParentPasswordCards({ data }: { data: OpsData }) {
     <ul className="ops-staff-list">{parents.map(person => {
       const identity = identityOf(person.id);
       const label = labelOf(person, identity);
-      return <li key={person.id}>
+      return <li key={person.id} id={accountTarget === person.id ? `account-${person.id}` : undefined} tabIndex={-1}>
       <span><strong>{person.display_name}</strong><small>{identity ? label : text.unidentified}</small></span>
       <button type="button" disabled={state.busy !== null || !identity} onClick={() => issue(person, label, message => window.confirm(message))}>{state.busy === person.id ? copy.newCardBusy : copy.newCard}</button>
     </li>; })}</ul>

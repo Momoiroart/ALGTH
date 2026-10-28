@@ -175,7 +175,7 @@ function OperationsFields({ tab, admin, preview = false }: { preview?: boolean; 
         {tab === 'logs' && <LogsTab {...props} preview={preview} />}
         {tab === 'pay' && <PayTab {...props} preview={preview} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
-        {tab === 'families' && admin && <ParentPasswordCards data={query.data!} />}
+        {tab === 'families' && admin && <ParentPasswordCards data={query.data!} accountTarget={new URLSearchParams(location.search).get('account')} />}
       </fieldset>
       {registerView && <ClassRegisterWorkspace preview={preview} />}
     </>;

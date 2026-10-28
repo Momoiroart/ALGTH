@@ -6,6 +6,7 @@ import { holdInView } from './holdInView';
 import { hasClassTeacherAccess, classTeacherEdit } from './classTeacherAccess';
 import { Fragment, type KeyboardEvent, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { focusAuditAccount } from './auditAccountFocus';
 import { QuickClassCreate } from './QuickClassCreate';
 import { BulkLessonAccessSection } from './BulkLessonAccessSection';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
@@ -89,8 +90,15 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const locale = auth.locale;
   const detailCopy = locale === 'en' ? classDetailsEn : classDetailsTh;
   const [params] = useSearchParams();
-  const navigate = useNavigate();
   const location = useLocation();
+  const accountTarget = admin ? params.get('account') : null;
+  const focusedAccount = useRef('');
+  useEffect(() => {
+    const key = `${location.key}:${accountTarget}`;
+    if (!accountTarget) { focusedAccount.current = ''; return; }
+    if (focusedAccount.current !== key && focusAuditAccount(accountTarget)) focusedAccount.current = key;
+  });
+  const navigate = useNavigate();
   const [classId, setClassId] = useState(params.get('class') ?? '');
   const t = locale === 'en' ? workflowEn : workflowTh;
   const base = admin ? '/admin' : '/teach';
@@ -108,7 +116,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const [picked, setPicked] = useState<{ classId: string; hash: string; section: string } | null>(null);
   const [addMode, setAddMode] = useState<AddMode>('existing');
   const [perLesson, setPerLesson] = useState(false);
-  useEffect(() => { if (admin) focusAdminDestination(location.hash); }, [admin, location.hash, classId, browsing]);
+  useEffect(() => { if (admin && !accountTarget) focusAdminDestination(location.hash); }, [admin, accountTarget, location.hash, classId, browsing]);
   // The "Add pupil (no login)" attempt in progress: its new: ref belongs to one name in one class (P3 #9).
   const [pendingPupil, setPendingPupil] = useState<PendingPupil | null>(null);
   const [note, setNote] = useState<FormNote | null>(null);
@@ -310,7 +318,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           const paused = p.status === 'frozen', self = p.id === auth.session?.user.id;
           const isAdmin = data.user_roles.some((r) => r.user_id === p.id && r.role === 'admin');
           return (
-            <li key={p.id}>
+            <li key={p.id} id={`account-${p.id}`} tabIndex={-1}>
               <span><strong>{p.display_name}</strong> <span className="ops-badge" data-status={paused ? 'paused' : 'active'}>{paused ? copy.frozen : copy.accountActive}</span>
                 {isAdmin && <> <span className="ops-badge" data-status="admin">{copy.adminBadge}</span></>}</span>
               {!self && !isAdmin && <div className="ops-student-actions" role="group" aria-label={`${copy.actions}: ${p.display_name}`}>
@@ -357,7 +365,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     </details>
   ) : null;
   // Keyed, like the finder and the new-class form, so React keeps each by identity in both paths (Claude 04:25 #5).
-  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}<ParentPasswordCards data={data} /></Fragment> : null;
+  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}<ParentPasswordCards data={data} accountTarget={!preview ? accountTarget : null} /></Fragment> : null;
   // Browse, empty and detail paths keep the same keyed browser/create/accounts order.
   // Filtering preserves the search field and one-time teacher cards; opening/back keeps browser state.
   // The new admin view (M1): one job per view. The list leads; New class and Teacher accounts open from their existing
@@ -629,7 +637,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           const done = progress.filter((p) => p?.status === 'completed').length;
           const stuckCount = progress.filter((p) => p && p.status !== 'completed' && (p.attempts >= 3 || p.hints_used >= 2)).length;
           return (
-            <tr key={m.student_id}>
+            <tr key={m.student_id} id={`account-${m.student_id}`} tabIndex={-1}>
               <th scope="row">{name(m.student_id)}<small>{noLogin ? refOf(m.student_id) : s?.username}</small>
                 {group && (v2 ? <details className="admin-row-menu"><summary>{pc.manage}<span className="school-today-sr-only">: {name(m.student_id)}</span></summary>{group}</details> : group)}
                 {askView(m.student_id)}
