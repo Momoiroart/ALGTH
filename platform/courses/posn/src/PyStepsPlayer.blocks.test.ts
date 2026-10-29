@@ -22,7 +22,7 @@ vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   return { ...(await importOriginal<object>()), Meadow3DView: () => react.createElement('i') };
 });
 
-const { PyStepsPlayer, pyFit } = await import('./PyStepsPlayer.tsx');
+const { PyStepsPlayer, pyFit, pyBelow } = await import('./PyStepsPlayer.tsx');
 const { pyCopy } = await import('./pysteps/copy.ts');
 const { pyCodeIntros } = await import('./pycode/intros.ts');
 const { posnPy1L1 } = await import('./pysteps/posn-py1-l1.ts');
@@ -142,6 +142,15 @@ describe('the question nav, rendered', () => {
     expect(pyFit(900, 303, 12)).toBe(585);
     expect(pyFit(900, 359.4, 12)).toBe(529);
   });
+  it('Stage FIX round 2 (Relief 28 Oct 01:00, scrollY 17) pyBelow: margins, the parents\' foot padding and what flows below, never a side column or a fixed layer', () => {
+    type Box = { parentElement: Box | null; nextElementSibling: Box | null; style: Record<string, string>; rect: { top: number; bottom: number; height: number }; getBoundingClientRect: () => Box['rect'] };
+    const box = (style: Record<string, string>, top: number, height: number): Box => { const made: Box = { parentElement: null, nextElementSibling: null, style, rect: { top, bottom: top + height, height }, getBoundingClientRect: () => made.rect }; return made; };
+    const root = box({}, 0, 1000); const page = box({ paddingBottom: '16px', borderBottomWidth: '1px' }, 0, 1000); const player = box({ marginBottom: '4px' }, 100, 700);
+    const side = box({}, 100, 300); const foot = box({}, 801, 12); const toast = box({ position: 'fixed' }, 900, 60); const gone = box({ display: 'none' }, 820, 40);
+    page.parentElement = root; player.parentElement = page; player.nextElementSibling = side; side.nextElementSibling = foot; foot.nextElementSibling = toast; toast.nextElementSibling = gone;
+    const kept = (globalThis as { getComputedStyle?: unknown }).getComputedStyle; (globalThis as { getComputedStyle?: unknown }).getComputedStyle = (node: Box) => node.style;
+    try { expect(pyBelow(player as unknown as Element)).toBe(4 + 12 + 16 + 1); } finally { (globalThis as { getComputedStyle?: unknown }).getComputedStyle = kept; }
+  });
 });
 
 describe('the question nav, used', () => {
@@ -254,6 +263,30 @@ describe('the question nav, used', () => {
     await click(t.finishTask);
     expect(find(element => element.getAttribute('data-done') === 'true')).not.toBeNull();
     expect(next()).toBeNull();
+  });
+  it('HKICO stage item 3 (the Owner 28 Oct #3): a right pick has Next in the green panel, and the last question Finish, as the bar', async () => {
+    const trayNext = () => find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').split(' ').includes('py-tray-next'));
+    // No layout in the fake DOM: a 1280px PC, and the tray finds its player (the side panel is from 1024).
+    const proto = Object.getPrototypeOf(page.body) as { closest: (selector: string) => unknown; getAttribute(name: string): string | null }; const closest = proto.closest;
+    const win = window as unknown as { innerWidth?: number };
+    proto.closest = function (this: typeof proto, selector: string) {
+      return selector === '.py-player' && this.getAttribute('class') === 'py-tray'
+        ? { getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }), getAttribute: () => null, setAttribute: () => {}, removeAttribute: () => {}, querySelectorAll: () => [] } : null;
+    };
+    win.innerWidth = 1280;
+    try {
+    await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: true, awarded: 1, tries: 1 }) });
+    expect(trayNext()).toBeNull(); // nothing to move on to before a right answer
+    await pick('alpha'); await click(t.check);
+    expect(trayNext()?.textContent).toBe(t.trayNext);
+    await act(async () => { await reactProps(trayNext()!).onClick?.({ preventDefault() {} }); await settle(); });
+    expect(text()).toContain(question(3)); // the panel's Next is the bar's Next: no closing first
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
+    await pick('alpha'); await click(t.check);
+    expect(trayNext()?.textContent).toBe(t.finishTask);
+    expect(next()?.textContent).toBe(t.finishTask);
+    } finally { proto.closest = closest; delete win.innerWidth; }
   });
   const tray = () => find(element => element.getAttribute('class') === 'py-tray')?.getAttribute('data-verdict');
   it('R1.1 step 1: the nav is there with its count and a locked Next, and no Previous', async () => {

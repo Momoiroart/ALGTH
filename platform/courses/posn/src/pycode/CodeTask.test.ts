@@ -1143,6 +1143,17 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(others.length).toBeGreaterThanOrEqual(4);
     for (const each of others) expect(weight(open.slice(0, open.indexOf('{')))).toBeGreaterThan(weight(each.trim()));
   });
+  it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, the same with the panel open, after the older rules', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
+    const block = css.slice(css.indexOf('@media (min-width:1440px){'));
+    const wide = block.slice(0, block.indexOf('\n}') + 2);
+    expect(wide).toContain('.py-player[data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(50vw,calc((100dvh - 22rem) * 4 / 3)),1280px);grid-template-columns:minmax(0,1fr) var(--st-col)}');
+    expect(wide).toContain('.py-player[data-kind=code][data-blocks=scratch][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,var(--st-col))}');
+    // Later than the R3 columns and card 5 L1's open rule, so it wins at the same weight; 1280 and 1366 keep their sizes.
+    const at = css.indexOf('@media (min-width:1440px){');
+    expect(at).toBeGreaterThan(css.indexOf('.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns'));
+    expect(at).toBeGreaterThan(css.lastIndexOf('grid-template-columns:minmax(0,1fr) clamp(340px'));
+  });
   it('R3.2 (Relief R3.1 P1-1): off the Screen pane the game slot is hidden by a rule that outranks its grid', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
     const grid = '.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid';
@@ -1196,8 +1207,10 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
   const host = {
     getBoundingClientRect: () => ({ top: 40, bottom: 80 }),
     setAttribute: (name: string, value: string) => { marks[name] = value; }, removeAttribute: (name: string) => { delete marks[name]; },
-    querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - 40, bottom: each.bottom, width: each.width ?? 100, height: 40 }) })),
+    querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - 40, bottom: each.bottom, left: 0, right: 2000, width: each.width ?? 100, height: 40 }) })),
+    getAttribute: (name: string) => name === 'data-blocks' ? blocksLook : null,
   };
+  let blocksLook: string | null = null;
   beforeEach(() => {
     asked = []; watched = []; marks = {};
     proto.closest = (selector: string) => { asked.push(selector); return host; };
@@ -1206,7 +1219,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     Object.defineProperty(Node.prototype, 'clientHeight', { configurable: true, get: () => 0 });
     vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resize = callback; } observe(node: unknown) { watched.push(node); } disconnect() {} });
   });
-  afterEach(() => { proto.closest = () => null; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; });
+  afterEach(() => { proto.closest = () => null; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; blocksLook = null; });
   const tray = async (anchor?: string) => {
     await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor })); });
     return () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string> | undefined)?.['--tray-top'];
@@ -1224,14 +1237,14 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(box.attributes['data-dock']).toBeUndefined();
     expect(marks).toEqual({}); // the player gives no side room to a sheet
   });
-  it('a tall panel rises only until 120px of it end 8px above the screen\'s foot (R3.1), never over the task nav; it is placed again on a resize', async () => {
-    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 640 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
+  it('a tall panel leaves room for its head and 120px of content, never over the task nav; it is placed again on a resize', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 600 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
-    expect(top()).toBe('648px'); // under the replay: 120px of it still end 8px above the foot (800)
+    expect(top()).toBe('608px'); // 800 - 608 - 60px head leaves 132px for content
     // the player, the panel, the tray and (R2.1) the game slot; and the panel again (scrollStop.ts: does it scroll, a tab stop?)
     expect(watched).toHaveLength(5);
     tall = 750; await act(async () => { resize(); });
-    expect(top()).toBe('648px'); // the rest scrolls inside the panel
+    expect(top()).toBe('608px'); // the rest scrolls inside the panel
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(top()).toBe('308px');
   });
@@ -1243,7 +1256,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('88px'); // the one-line strip on the foot, under the replay, not a panel over it
     await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
     expect(box().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('672px'); // the child opened it: 800 - 120 - 8
+    expect(top()).toBe('620px'); // the child opened it: 800 - 60px head - 120px content
     // A low task nav: never over it.
     shown = { '.py-tasknav': [{ bottom: 700 }], '.py-panes': [{ bottom: 750 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; await act(async () => { resize(); });
     expect(top()).toBe('708px');
@@ -1251,6 +1264,15 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 130 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(box().attributes['data-folded']).toBeUndefined();
     expect(top()).toBe('308px');
+  });
+  it('stage round 3: 172px below the small stage is not enough for the head and 120px of content', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 150 }], '.pc-mini': [{ bottom: 597 }], '.pc-run-row': [{ bottom: 809 }] }; tall = 400;
+    const top = await tray(TRAY_ANCHOR);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box().attributes['data-folded']).toBe('true');
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('589px'); // Run starts at 769: 60px head + 120px scrollable panel
   });
   it('R3.3 (Relief R3.2 P2-A): on the panes the Run row under the anchors is the foot; the open sheet stands on it', async () => {
     const foot = () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>)['--tray-foot'];
@@ -1269,13 +1291,11 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('88px');
     expect(foot()).toBe('523px');
   });
-  it('Card 5: from 1024 (a PC) each verdict opens as the whole right side from the player\'s top, no foot; Move switches the side and keeps it', async () => {
+  it('Card 5: from 1024 (a PC) each verdict opens as the whole right side from the player\'s top, no foot; always docks right', async () => {
     (window as { innerWidth?: number }).innerWidth = 1024; // R3.5 (Relief R3.4 P3-3): the boundary, a PC
-    const store: Record<string, string> = {};
-    (window as { localStorage?: unknown }).localStorage = { getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } };
     try {
       shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-run-row': [{ bottom: 760 }] }; tall = 200;
-      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
       const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
       const style = () => reactProps(box()).style as unknown as Record<string, string>;
       expect(box().attributes['data-folded']).toBeUndefined();
@@ -1284,22 +1304,32 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect([box().attributes['data-place'], box().attributes['data-dock']]).toEqual(['side', 'right']);
       expect(marks).toEqual({ 'data-dock': 'right' }); // the work moves over for it
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-grow'))).toBe(false);
-      const move = () => dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-move'))!;
-      // Relief card 5 m-1: Hide right after the verdict in the DOM (Tab after a Check); CSS shows Move on top.
-      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle', 'trace-btn py-tray-move']);
-      await press(move());
-      expect(box().attributes['data-dock']).toBe('left');
-      expect(marks['data-dock']).toBe('left');
-      expect(store['posn.tray-side']).toBe('left');
-      await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
-      expect(marks).toEqual({ 'data-dock': 'left', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
+      // py-tray-move removed; always docks right; toggle folds it
+      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle']);
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-move'))).toBe(false);
-    } finally { delete (window as { localStorage?: unknown }).localStorage; }
+      await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+      expect(marks).toEqual({ 'data-dock': 'right', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
+      expect(box().attributes['data-dock']).toBe('right');
+    } finally { /* clean */ }
+  });
+  it('Stage FIX round 2 (Relief 28 Oct 01:00 #2): from 1024 a Scratch lesson\'s side panel stops 8px over the tab bar and Run under it', async () => {
+    (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
+    proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });
+    try {
+      shown = { '.py-tasknav': [{ bottom: 80 }], '.py-top, .pc-run-row': [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
+      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+      const style = () => reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>;
+      expect(style()['--tray-top']).toBe('40px');
+      expect(style()['--tray-foot']).toBe('664px'); // the tab bar's top (672), less 8; the hidden row does not count
+      expect(marks).toEqual({}); // and the stage keeps its size: no room is made
+      blocksLook = 'blockly'; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBeUndefined(); // the HKICO Blockly panel keeps the whole side
+    } finally { delete proto.getBoundingClientRect; }
   });
   it('Card 5: under 1024 Bigger lets the sheet grow to the task nav for this verdict only', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023;
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 200;
-    const render = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+    const render = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
     await render(1);
     const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
     const top = () => (reactProps(box()).style as unknown as Record<string, string>)['--tray-top'];
@@ -1455,13 +1485,13 @@ describe('HKICO R2.1: a block step\'s side tray is placed again as its stage cha
     bottoms = { 'py-tasknav': 80 }; await resized(slot);
     expect(top()).toBe('88px');
     // R3.2 (Relief R3.1 P2-3): a sentence low on the screen (a phone's Screen pane) leaves no room for 120px of panel, so the
-    // verdict is the strip on the foot; opened by the child, the sheet (100px) may grow until it ends 8px above the foot.
+    // verdict is the strip on the foot; opened by the child, the 100px panel rises with the 60px sheet head above it.
     bottoms = { ...bottoms, 'py-panes': 120, 'pc-ev-line': 760 }; await resized(slot);
     expect(tray().attributes['data-folded']).toBe('true');
     expect(top()).toBe('88px');
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('692px');
+    expect(top()).toBe('640px'); // 800 - 60 - 100
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBe('true');
     await resized(tray());

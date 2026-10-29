@@ -28,6 +28,10 @@ describe('the new look stylesheet', () => {
     expect(css).toMatch(/\.lesson-page \.py-actions \{[^}]*position: sticky;[^}]*bottom: 0;/);
     expect(css).toMatch(/\.py-actions \.trace-btn\.primary, \.trace-btn\.trace-run\) \{[^}]*min-height: 56px;/);
   });
+  it('HKICO stage item 1: on a wide screen the lesson row keeps the player\'s width (2000 px from 1600, 2400 px from 2200)', () => {
+    expect(css).toMatch(/@media \(min-width: 1600px\) \{\s*html\[data-look=v2\] \.lesson-page:has\(\.py-player\) > \.lesson-header-v2 \{[^}]*max-width: 2000px; margin-inline: auto;/);
+    expect(css).toMatch(/@media \(min-width: 2200px\) \{\s*html\[data-look=v2\] \.lesson-page:has\(\.py-player\) > \.lesson-header-v2 \{ max-width: 2400px; \}/);
+  });
 });
 
 describe('Me in the new look', () => {

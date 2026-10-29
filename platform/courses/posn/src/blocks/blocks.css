@@ -6,12 +6,17 @@
 .sprite-stage-floor{fill:#fff}
 .sprite-stage-axis{stroke:#d6dae3;stroke-width:1;fill:none}
 .sprite-stage-pen{stroke:#0b7a5c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-/* Stage mock v2 (Owner "stage: go", Q-ST-1): the lesson's own sprite, a round body with its nose (still the exact
-   direction) and an upright face for each moment; the speech bubble with its tail. */
-.sprite-stage-body{fill:#4c97ff;stroke:#1f5fbf;stroke-width:3}
-.sprite-stage-nose{fill:#1f5fbf;stroke:#fff;stroke-width:2.5;stroke-linejoin:round}
-.sprite-stage-face{fill:#10325f;stroke:#10325f;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.sprite-stage-ask{font:800 18px system-ui,sans-serif;fill:#1f5fbf}
+/* Stage mock v2: Giraffe Harbour Crane Helper ("Kiki"), with warm amber body, ossicones, perked ears,
+   safety bandana collar, and crane boom direction arm. */
+.sprite-stage-body{fill:#fbbf24;stroke:#d97706;stroke-width:2.5}
+.sprite-stage-ear{fill:#fbbf24;stroke:#d97706;stroke-width:2}
+.sprite-stage-horn{stroke:#92400e;stroke-width:2.5;stroke-linecap:round}
+.sprite-stage-horn-knob{fill:#78350f}
+.sprite-stage-crane-arm{transform-origin:0 0}
+.sprite-stage-crane-boom{fill:#f59e0b;stroke:#b45309;stroke-width:2;stroke-linejoin:round}
+.sprite-stage-nose{fill:#f59e0b;stroke:#b45309;stroke-width:2;stroke-linejoin:round}
+.sprite-stage-face{fill:#451a03;stroke:#451a03;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sprite-stage-ask{font:800 18px system-ui,sans-serif;fill:#d97706}
 .sprite-stage-bubble path{fill:#fff;stroke:#c7c9d3;stroke-width:2}
 .sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#3a3d4a}
 /* The goal is a dashed outline of the sprite (under a flag where the world has no marker). */

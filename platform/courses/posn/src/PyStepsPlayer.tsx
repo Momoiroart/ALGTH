@@ -135,6 +135,26 @@ export interface PyStepsPlayerProps {
 
 /** HKICO R2.1: a block step's height (px): the window under the player's top on the page, less the page's room below it. */
 export const pyFit = (innerHeight: number, top: number, below: number) => Math.round(innerHeight - top - below);
+/** Stage FIX round 2 (Relief 28 Oct 01:00, scrollY 17): the page's room under the player (px): each box's bottom margin, its
+ *  parents' bottom padding and border, and what flows below it (the lesson page's foot), so the step ends at the window's foot. */
+export const pyBelow = (player: Element) => {
+  let below = 0;
+  if (typeof getComputedStyle !== 'function') return below; // a test page without styles
+  // Up to the page's root (the one box with no parent), not past it.
+  for (let node: Element | null = player; node?.parentElement; node = node.parentElement) {
+    const own = getComputedStyle(node);
+    below += parseFloat(own.marginBottom) || 0;
+    if (node !== player) below += (parseFloat(own.paddingBottom) || 0) + (parseFloat(own.borderBottomWidth) || 0);
+    const bottom = node.getBoundingClientRect().bottom;
+    for (let next = node.nextElementSibling; next; next = next.nextElementSibling) {
+      const style = getComputedStyle(next);
+      if (style.position === 'absolute' || style.position === 'fixed' || style.display === 'none') continue;
+      const rect = next.getBoundingClientRect();
+      if (rect.top >= bottom - 1) below += rect.height;
+    }
+  }
+  return below;
+};
 
 export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const { lesson, locale } = props; const t = pyCopy[locale];
@@ -303,7 +323,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => {
     const player = playerRef.current;
     if (!blocks || !player) return;
-    const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, 12)}px`);
+    const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     const header = player.closest?.('.lesson-page')?.querySelector('.lesson-header');
@@ -667,6 +687,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // A Python lesson's right or not yet is the plain panel (the card 5 mock); its points go on the line under the reason.
   const plain = !blocks && !!verdict && !shownTone;
   const plainPoints = plain && verdict.correct && verdict.awarded > 0;
+  // HKICO stage (the Owner 28 Oct 22:00 #4): step progression parity with CodeTask.
+  // On non-code steps (choice/predict/learn/practise), provide a clear reason to VerdictTray so it renders
+  // the data-plain retractable sidebar view (white card, friend avatar in speech bubble, next at foot).
+  const stepReason = blocks && verdict
+    ? (why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : ticks ? fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing }) : t.sayWrong))
+    : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
   const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
     : `${guess === undefined ? '' : `${guess ? t.sayGuessRight : t.sayGuessWrong} `}${step.ask.kind === 'console' ? t.sayType : t.sayPick}`;
@@ -768,19 +794,22 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               <InSlot to={stepBar}><div className="py-actions">
                 {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
-                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={TRAY_ANCHOR} hide={t.trayHide} show={t.trayShow} words={{ left: t.trayLeft, right: t.trayRight, bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={TRAY_ANCHOR} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   // The Owner 27 Oct 21:15 (the card 5 mock on Python): one word on the line, the reason in Wun's bubble, Next at the foot.
-                  reason={plain ? (why ? <Prose text={why[locale]}/> : verdict.correct ? t.sayRight : t.sayWrong) : undefined}
-                  next={plain && verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
+                  reason={plain ? (why ? <Prose text={why[locale]}/> : verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
+                  /* HKICO stage (the Owner 28 Oct 22:00 #3): a block lesson's Next in the green panel on every step, so a pass never means closing it first. */
+                  next={plain ? (verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined)
+                    : blocks && verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
                   label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
                     : plain ? (verdict.correct ? t.rightPlain : t.notYet)
+                    : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
                     : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
                     {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
-                  detail={(why || plainPoints || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
+                  detail={((!blocks && why) || plainPoints || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
                       {plainPoints && <p className="py-tray-more">{fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</p>}
-                      {why && !plain && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
+                      {!blocks && why && !plain && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
                       {/* A predict run is the answer: only after a right pick or Hint 2 (the Owner 21 Oct 17:45), also for a run kept in an older draft. */}
                       {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h3>{t.runTitle}</h3><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
                       {stuck && <div className="py-nudge"><h3>{t.nudgeTitle}</h3><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
