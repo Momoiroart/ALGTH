@@ -30,15 +30,16 @@ describe('family record bounded reads', () => {
   });
   it('scopes every read and only hydrates linked children on the selected page', async () => {
     const db = database([{ data: [{ user_id: 'parent' }] }, { data: person },
-      { data: [{ student_id: 'child', verified_at: null }] },
-      { data: [{ id: 'child', display_name: 'Demo Child' }] }, { data: [{ user_id: 'child', username: 'demo.child' }] }]);
+      { data: [{ student_id: 'child', verified_at: null }, { student_id: 'child-b', verified_at: '2026-10-01T03:00:00Z' }] },
+      { data: [{ id: 'child', display_name: 'Demo Child' }, { id: 'child-b', display_name: 'Demo Child B' }] }, { data: [{ user_id: 'child', username: 'demo.child' }] }]);
     const result = await loadFamily(db.client, 'org', 'parent', 1);
-    expect(result.children).toEqual([{ id: 'child', name: 'Demo Child', username: 'demo.child', verified: false }]);
+    expect(result.children).toEqual([{ id: 'child', name: 'Demo Child', username: 'demo.child', verified: false, checked: null },
+      { id: 'child-b', name: 'Demo Child B', username: null, verified: true, checked: '2026-10-01T03:00:00Z' }]);
     expect(result.mayHaveMore).toBe(false);
     for (const call of db.calls) expect(call.operations).toContainEqual(['eq', 'org_id', 'org']);
     expect(db.calls[2].operations).toContainEqual(['eq', 'guardian_id', 'parent']);
     expect(db.calls[2].operations).toContainEqual(['range', 20, 40]);
-    expect(db.calls[3].operations).toContainEqual(['in', 'id', ['child']]);
+    expect(db.calls[3].operations).toContainEqual(['in', 'id', ['child', 'child-b']]);
     expect(db.calls[4].operations).toContainEqual(['limit', FAMILY_PAGE_SIZE]);
   });
   it('rejects a non-parent before querying links', async () => {

@@ -108,5 +108,29 @@ describe('server-paged audit history',() => {
     expect(calls).toContainEqual(['eq','org_id','org']);expect(calls).toContainEqual(['eq','entity_id',session]);
     expect(calls).toContainEqual(['gte','created_at','2026-10-16T00:00:00+07:00']);expect(calls).toContainEqual(['lt','created_at','2026-10-16T17:00:00.000Z']);
     expect(calls).toContainEqual(['range',225,250]);expect(result.rows).toHaveLength(25);expect(result.hasNext).toBe(true);
+    expect(calls).toContainEqual(['from','audit_log']);expect(calls).not.toContainEqual(['from','audit_events']);expect(result.hiddenToday).toBe(0);
+  });
+  it('step 6: the new view reads audit_events by subject, hides list views on the server and counts today\'s hidden ones',async () => {
+    const calls: unknown[][]=[];
+    const query: any = {};
+    for(const method of ['eq','gte','lt','order']) query[method]=(...args:unknown[]) => {calls.push([method,...args]);return query;};
+    query.select=(...args:unknown[])=>{calls.push(['select',...args]);return args[1] ? {...query,eq:(...a:unknown[])=>{calls.push(['count-eq',...a]);return {eq:(...b:unknown[])=>{calls.push(['count-eq',...b]);return {gte:(...c:unknown[])=>{calls.push(['count-gte',...c]);return Promise.resolve({count:3,error:null});}};}};}} : query;};
+    query.range=()=>Promise.resolve({data:[{id:1,action:'teaching_log.approved',subject:'reports'}],error:null});
+    const client:any={from:(table:string)=>{calls.push(['from',table]);return query;}};
+    const result=await loadAuditPage(client,'org',{...filters,subject:'reports'},0,true);
+    expect(calls).toContainEqual(['from','audit_events']);expect(calls).not.toContainEqual(['from','audit_log']);
+    expect(calls).toContainEqual(['select','id,org_id,created_at,actor_id,action,entity,entity_id,detail,subject']);
+    expect(calls).toContainEqual(['eq','subject','reports']);expect(calls).toContainEqual(['eq','list_view',false]);
+    expect(calls).toContainEqual(['count-eq','list_view',true]);
+    expect(calls.find(call=>call[0]==='count-gte')?.[2]).toMatch(/^\d{4}-\d{2}-\d{2}T00:00:00\+07:00$/);
+    expect(result).toMatchObject({rows:[{id:1}],hiddenToday:3});
+    calls.length=0;
+    expect((await loadAuditPage(client,'org',{...filters,lists:'1'},0,true)).hiddenToday).toBe(0);
+    expect(calls.some(call=>call[1]==='list_view')).toBe(false);expect(calls.some(call=>call[1]==='subject')).toBe(false);
+  });
+  it('step 6: rejects an unknown subject or list switch value',() => {
+    expect(validAuditFilters({...filters,subject:'other'})).toBe(false);
+    expect(validAuditFilters({...filters,subject:'pay',lists:'yes'})).toBe(false);
+    expect(validAuditFilters({...filters,subject:'families',lists:'1'})).toBe(true);
   });
 });

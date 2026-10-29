@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
+import { AlertTriangle, CircleCheck } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { TEACHING_FEEDBACK_51_MAPPING } from '../../../../../../scripts/import/normalize';
-import { MAX_IMPORT_COLUMNS } from './clientModel';
 import { importEn, type ImportCopy } from './copy.en';
 import { importTh } from './copy.th';
+import { code, errorText, groupText, issueText, loadProblemGroups, rowsText } from './reviewModel';
+import type { ProblemGroup, ProblemSummary } from './reviewModel';
 import { IMPORT_CORE_FIELDS, IMPORT_FIELDS, IMPORT_STUDENT_FIELDS } from './types';
 import { ImportSourceError } from './types';
 import type { ImportApi, ImportBatch, ImportColumnMapping, ImportFileInspection, ImportHistoryRange, ImportPage, ImportProgress, ImportRowDetail, ImportRowFilter, ImportRowSummary } from './types';
@@ -22,19 +24,12 @@ function validHistoryDay(day: string): boolean {
   return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === day;
 }
 const emptyPage = <T,>(): ImportPage<T> => ({ items: [], nextCursor: null, totalCount: 0 });
-function code(error: unknown): string { return error instanceof Error ? error.message : 'request_failed'; }
-function errorText(error: string, c: ImportCopy): string { return (c.errors[error as keyof typeof c.errors] ?? c.errors.request_failed).replace('{columns}', String(MAX_IMPORT_COLUMNS)); }
 function batchName(batch: ImportBatch, c: ImportCopy, locale: 'th' | 'en'): string {
   if (batch.state !== 'purged') return batch.name;
   const created = new Date(batch.createdAt ?? '');
   return c.purgedName.replace('{date}', Number.isNaN(created.getTime()) ? c.noValue : new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' }).format(created));
 }
 const FILE_ERRORS = new Set(['file_limits', 'invalid_file', 'invalid_csv', 'empty_file', 'row_too_large', 'wrong_file']);
-function issueText(problem: string, c: ImportCopy): string {
-  const pupil = /^student_([1-8])_(orphan_details|comment_too_long)$/.exec(problem);
-  if (pupil) return `${c.student} ${pupil[1]}: ${c.issueText[`student_${pupil[2]}` as 'student_orphan_details' | 'student_comment_too_long']}`;
-  return c.issueText[problem as keyof typeof c.issueText] ?? c.issueFallback;
-}
 
 function ReadError({ error, retry, c }: { error: string; retry: () => void; c: ImportCopy }) {
   const retryRef = useRef<HTMLButtonElement>(null);
@@ -57,6 +52,7 @@ export function ImportWorkspace({ api, preview = false }: { api: ImportApi; prev
   const [fileOpen, setFileOpen] = useState(true);
   const [resume, setResume] = useState<ImportBatch | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [inspected, setInspected] = useState(false);
   const cursor = cursors.at(-1);
   useEffect(() => {
     const controller = new AbortController();
@@ -68,15 +64,15 @@ export function ImportWorkspace({ api, preview = false }: { api: ImportApi; prev
     return () => controller.abort();
   }, [api, cursor, refresh]);
   const select = (batch: ImportBatch) => { setSelected(batch); setFileOpen(false); setResume(null); };
-  // New admin view (M4) only: where you are in choose, stage, review.
-  const currentStep = !preview ? -1 : uploading ? 1 : selected ? 2 : 0;
+  // New admin view (M4) only: where you are in upload, match columns, stage, review.
+  const currentStep = !preview ? -1 : uploading ? 2 : fileOpen && inspected ? 1 : selected ? 3 : 0;
   const pickerDisabled = loading || uploading || Boolean(error);
   const listed = selected && !page.items.some(item => item.id === selected.id) ? [selected, ...page.items] : page.items;
   return <section className="import-workspace" aria-labelledby="import-title">
-    <div className="import-heading"><div><h2 id="import-title">{c.title}</h2><p>{c.scope}</p></div><button type="button" disabled={uploading} onClick={() => { setResume(null); setFileOpen(v => !v); }}>{fileOpen ? c.hideFile : c.newFile}</button></div>
-    <p className="import-stage-note"><strong>{c.stageOnly}</strong></p>
+    <div className="import-heading"><div><h2 id="import-title">{c.title}</h2>{!preview && <p>{c.scope}</p>}</div><button type="button" disabled={uploading} onClick={() => { setResume(null); setFileOpen(v => !v); }}>{fileOpen ? c.hideFile : c.newFile}</button></div>
     <ol className="import-steps" aria-label={c.title}>{c.steps.map((step, i) => <li key={i} aria-current={i === currentStep ? 'step' : undefined} data-done={preview && i < currentStep || undefined}><span>{i + 1}</span>{step}</li>)}</ol>
-    <div hidden={!fileOpen}><UploadForm api={api} c={c} resume={resume} unavailable={Boolean(error)} onUploading={setUploading} onReceipt={setSelected} onComplete={batch => { setSelected(batch); setRefresh(v => v + 1); }} /></div>
+    <p className="import-stage-note"><strong>{c.stageOnly}</strong>{preview && <span>{c.stageDetail}</span>}</p>
+    <div hidden={!fileOpen}><UploadForm api={api} c={c} resume={resume} unavailable={Boolean(error)} onInspected={setInspected} onUploading={setUploading} onReceipt={setSelected} onComplete={batch => { setSelected(batch); setRefresh(v => v + 1); }} /></div>
     <section className="import-batches" aria-labelledby="import-batches-title">
       <div className="import-section-heading"><h3 id="import-batches-title">{c.batches}</h3><span>{page.totalCount}</span></div>
       {error && <ReadError error={error} retry={() => setRefresh(v => v + 1)} c={c} />}
@@ -100,7 +96,7 @@ export function ImportWorkspace({ api, preview = false }: { api: ImportApi; prev
   </section>;
 }
 
-function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onComplete }: { api: ImportApi; c: ImportCopy; resume: ImportBatch | null; unavailable: boolean; onUploading: (busy: boolean) => void; onReceipt: (batch: ImportBatch) => void; onComplete: (batch: ImportBatch) => void }) {
+function UploadForm({ api, c, resume, unavailable, onInspected, onUploading, onReceipt, onComplete }: { api: ImportApi; c: ImportCopy; resume: ImportBatch | null; unavailable: boolean; onInspected: (ready: boolean) => void; onUploading: (busy: boolean) => void; onReceipt: (batch: ImportBatch) => void; onComplete: (batch: ImportBatch) => void }) {
   const [file, setFile] = useState<File | null>(null);
   const [inspection, setInspection] = useState<ImportFileInspection | null>(null);
   const [mapping, setMapping] = useState<ImportColumnMapping>({});
@@ -127,6 +123,8 @@ function UploadForm({ api, c, resume, unavailable, onUploading, onReceipt, onCom
   const heldFile = useRef(''); // Name, size and modified time of `file`, read when it was chosen.
   const submitLock = useRef(false);
   useEffect(() => () => controller.current?.abort(), []);
+  // A read file with its columns still to match is step 2; once staged it is done.
+  useEffect(() => { onInspected(Boolean(inspection) && !done); }, [inspection, done, onInspected]);
   useEffect(() => {
     // Leaving a list Resume forgets the held file, so picking it again starts over.
     setResumeRetired(false); if (!resume) { heldFile.current = ''; return; }
@@ -314,6 +312,7 @@ function BatchReview({ api, c, locale, preview, initial, onResume, onOriginal }:
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
   const [saved, setSaved] = useState(false);
+  const [skipBusy, setSkipBusy] = useState(false);
   const saveLock = useRef(false);
   const alive = useRef(true);
   const detailHeading = useRef<HTMLHeadingElement>(null);
@@ -348,7 +347,7 @@ function BatchReview({ api, c, locale, preview, initial, onResume, onOriginal }:
     else saveErrorRef.current?.focus();
   }, [saveError, batch.state]);
   async function review(action: 'skip' | 'reset') {
-    if (!detail || ['discarded', 'purged'].includes(batch.state) || saveLock.current || error || detailError || loading || detailLoading || saveError === 'conflict' || saveError === 'retired') return;
+    if (!detail || ['discarded', 'purged'].includes(batch.state) || saveLock.current || skipBusy || error || detailError || loading || detailLoading || saveError === 'conflict' || saveError === 'retired') return;
     const reason = drafts[detail.record] ?? detail.skipReason ?? '';
     if (action === 'skip' && (!reason.trim() || Array.from(reason.trim()).length > 500)) { setSaveError('reason'); return; }
     saveLock.current = true; setSaving(true); setSaveError(''); setSaved(false);
@@ -365,21 +364,25 @@ function BatchReview({ api, c, locale, preview, initial, onResume, onOriginal }:
     finally { saveLock.current = false; if (alive.current) setSaving(false); }
   }
   const terminal = batch.state === 'discarded' || batch.state === 'purged';
-  const blocked = terminal || saving || loading || detailLoading || Boolean(error || detailError) || saveError === 'conflict' || saveError === 'retired';
+  // A running "Skip all like this" holds every other review control until it stops.
+  const busy = saving || skipBusy;
+  const blocked = terminal || busy || loading || detailLoading || Boolean(error || detailError) || saveError === 'conflict' || saveError === 'retired';
   const current = detail?.record === selected ? detail : null;
-  return <section className="import-review" aria-label={c.steps[2]}>
-    <div className="import-section-heading"><h3>{batchName(batch, c, locale)}</h3><span className="ops-badge">{c.state[batch.state]}</span>{batch.canResume && !terminal && <button type="button" onClick={() => onResume(batch)} disabled={loading || Boolean(error)}>{c.resume}</button>}</div>
+  const open = (record: number) => { setSelected(record); focusDetail.current = true; setSaved(false); setSaveError(''); if (selected === record) detailHeading.current?.focus(); };
+  return <section className="import-review" aria-label={c.steps[3]}>
+    <div className="import-section-heading"><h3>{preview ? c.reviewOf.replace('{name}', batchName(batch, c, locale)) : batchName(batch, c, locale)}</h3>{preview && batch.state === 'staged' && <span>{c.stagedNothing.replace('{rows}', rowsText(batch.stagedRecords, c))}</span>}<span className="ops-badge">{c.state[batch.state]}</span>{batch.canResume && !terminal && <button type="button" onClick={() => onResume(batch)} disabled={loading || Boolean(error)}>{c.resume}</button>}</div>
     {terminal && <p className="import-resume-note" ref={terminalNoteRef} tabIndex={-1} role="status">{batch.state === 'discarded' ? c.discardedHelp : c.purgedHelp}</p>}
     {batch.state === 'duplicate' && <p>{c.duplicate} {batch.duplicateOf && <button type="button" onClick={() => onOriginal(batch.duplicateOf!)}>{c.openOriginal}</button>}</p>}
     {error && <ReadError error={error} retry={() => { focusDetail.current = true; setRefresh(v => v + 1); }} c={c} />}
+    {preview && batch.state === 'staged' && <ProblemGroups api={api} c={c} batch={batch} refresh={refresh} disabled={saving || loading || Boolean(error)} onFix={open} onBusy={setSkipBusy} onSkipped={() => { setDetailRefresh(v => v + 1); setRefresh(v => v + 1); }} />}
     <dl className={preview ? 'import-counts school-today' : 'import-counts'} aria-busy={loading}>{[[c.total, batch.totalRecords], [c.prepared, batch.stagedRecords], [c.problems, batch.problemRecords], [c.skipped, batch.skippedRecords]].map(([label, value]) => <div key={label} data-issue={preview && label === c.problems && !error && Number(value) > 0 || undefined}><dt>{label}</dt><dd>{error ? c.noValue : value}</dd></div>)}</dl><p className="ops-muted import-count-note">{c.countsHelp}</p>
     {!terminal && <div className="import-review-grid"><div className="import-row-list">
       <div className="import-section-heading">{preview
-        ? <div className="admin-segments" role="group" aria-label={c.filter}>{(Object.keys(c.filters) as ImportRowFilter[]).map(item => <button type="button" key={item} aria-pressed={filter === item} disabled={saving} onClick={() => { setFilter(item); setCursors([]); }}>{c.filters[item]}</button>)}</div>
+        ? <div className="admin-segments" role="group" aria-label={c.filter}>{(Object.keys(c.filters) as ImportRowFilter[]).map(item => <button type="button" key={item} aria-pressed={filter === item} disabled={busy} onClick={() => { setFilter(item); setCursors([]); }}>{c.filters[item]}</button>)}</div>
         : <label className="ops-field">{c.filter}<select value={filter} disabled={saving} onChange={e => { setFilter(e.target.value as ImportRowFilter); setCursors([]); }}>{(Object.keys(c.filters) as ImportRowFilter[]).map(item => <option key={item} value={item}>{c.filters[item]}</option>)}</select></label>}<span>{error ? c.noValue : rows.totalCount} {c.records}</span></div>
-      <div className="import-table-wrap" aria-busy={loading}><table className="import-table"><thead><tr><th>{c.row}</th><th>{c.issues}</th><th><span className="import-sr-only">{c.view}</span></th></tr></thead><tbody>{rows.items.map(row => <tr key={row.record} data-selected={selected === row.record}><th scope="row">#{row.record}</th><td><span className="import-row-state" data-issue={row.disposition !== 'skip' && row.problems.length > 0}>{row.disposition === 'skip' ? c.skipped : row.problems.length ? `${c.needsReview} · ${row.problems.length}` : c.pending}</span></td><td><button type="button" disabled={saving || loading || Boolean(error)} aria-label={`${selected === row.record ? c.selected : c.view} ${c.row} ${row.record}`} aria-pressed={selected === row.record} onClick={() => { setSelected(row.record); focusDetail.current = true; setSaved(false); setSaveError(''); if (selected === row.record) detailHeading.current?.focus(); }}>{selected === row.record ? c.selected : c.view}</button></td></tr>)}</tbody></table></div>
+      <div className="import-table-wrap" aria-busy={loading}><table className="import-table"><thead><tr><th>{c.row}</th><th>{c.issues}</th><th><span className="import-sr-only">{c.view}</span></th></tr></thead><tbody>{rows.items.map(row => <tr key={row.record} data-selected={selected === row.record}><th scope="row">#{row.record}</th><td><span className="import-row-state" data-issue={row.disposition !== 'skip' && row.problems.length > 0}>{row.disposition === 'skip' ? c.skipped : row.problems.length ? `${c.needsReview} · ${row.problems.length}` : c.pending}</span></td><td><button type="button" disabled={busy || loading || Boolean(error)} aria-label={`${selected === row.record ? c.selected : c.view} ${c.row} ${row.record}`} aria-pressed={selected === row.record} onClick={() => open(row.record)}>{selected === row.record ? c.selected : c.view}</button></td></tr>)}</tbody></table></div>
       {!loading && !error && rows.items.length === 0 && <p className="ops-muted">{c.noRows}</p>}
-      <Pages c={c} disabled={loading || saving || Boolean(error)} previous={cursors.length ? () => setCursors(v => v.slice(0, -1)) : undefined} next={rows.nextCursor ? () => setCursors(v => [...v, rows.nextCursor!]) : undefined} />
+      <Pages c={c} disabled={loading || busy || Boolean(error)} previous={cursors.length ? () => setCursors(v => v.slice(0, -1)) : undefined} next={rows.nextCursor ? () => setCursors(v => [...v, rows.nextCursor!]) : undefined} />
     </div><aside className="import-detail" aria-busy={detailLoading}>
       {selected === null && <p className="ops-muted">{c.selectRow}</p>}
       {detailError && <ReadError error={detailError} retry={() => { focusDetail.current = true; setDetailRefresh(v => v + 1); }} c={c} />}
@@ -389,7 +392,7 @@ function BatchReview({ api, c, locale, preview, initial, onResume, onOriginal }:
         <h4>{c.preview}</h4><p className="ops-muted">{c.previewHelp}</p><Preview proposal={current.proposal} c={c} />
         <details className="import-raw"><summary>{c.source}</summary><p>{c.sourceHelp}</p><dl>{current.rawCells.map((value, i) => <div key={i}><dt>{i + 1}. {current.headers[i] || c.column}</dt><dd>{value || c.noValue}</dd></div>)}</dl></details>
         <form onSubmit={e => { e.preventDefault(); void review(current.disposition === 'skip' ? 'reset' : 'skip'); }}>
-          {current.disposition === 'skip' ? <p><strong>{c.reason}:</strong> {current.skipReason}</p> : <label className="ops-field" htmlFor="import-skip-reason">{c.reason}<textarea id="import-skip-reason" rows={3} value={drafts[current.record] ?? ''} disabled={saving} onChange={e => { setDrafts(v => ({ ...v, [current.record]: e.target.value })); if (saveError === 'reason') setSaveError(''); }} aria-describedby="import-reason-help" aria-invalid={saveError === 'reason' || undefined} /><small id="import-reason-help">{c.reasonHelp}</small></label>}
+          {current.disposition === 'skip' ? <p><strong>{c.reason}:</strong> {current.skipReason}</p> : <label className="ops-field" htmlFor="import-skip-reason">{c.reason}<textarea id="import-skip-reason" rows={3} value={drafts[current.record] ?? ''} disabled={busy} onChange={e => { setDrafts(v => ({ ...v, [current.record]: e.target.value })); if (saveError === 'reason') setSaveError(''); }} aria-describedby="import-reason-help" aria-invalid={saveError === 'reason' || undefined} /><small id="import-reason-help">{c.reasonHelp}</small></label>}
           <button type="submit" disabled={blocked}>{saving ? c.saveBusy : current.disposition === 'skip' ? c.reset : c.skip}</button>
         </form>
         {saved && <p className="import-success" role="status">{c.saved}</p>}
@@ -397,6 +400,92 @@ function BatchReview({ api, c, locale, preview, initial, onResume, onOriginal }:
       </>}
     </aside></div>}
   </section>;
+}
+
+type SkipRun = { code: string; done: number; total: number; state: 'busy' | 'done' | 'stopped'; error?: string };
+/** Ready rows, then the rows that need review grouped by problem, each with one example row. */
+function ProblemGroups({ api, c, batch, refresh, disabled, onFix, onBusy, onSkipped }: { api: ImportApi; c: ImportCopy; batch: ImportBatch; refresh: number; disabled: boolean; onFix: (record: number) => void; onBusy: (busy: boolean) => void; onSkipped: () => void }) {
+  const [summary, setSummary] = useState<ProblemSummary | null>(null);
+  const [error, setError] = useState('');
+  const [reload, setReload] = useState(0);
+  const [asking, setAsking] = useState<string | null>(null);
+  const [reason, setReason] = useState('');
+  const [reasonError, setReasonError] = useState(false);
+  const [run, setRun] = useState<SkipRun | null>(null);
+  const latest = useRef(batch); latest.current = batch;
+  const alive = useRef(true);
+  const askButtons = useRef<Record<string, HTMLButtonElement | null>>({});
+  const reasonRef = useRef<HTMLTextAreaElement>(null);
+  const runRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  useEffect(() => {
+    const controller = new AbortController(); setError('');
+    loadProblemGroups(api, latest.current, controller.signal).then(result => { if (!controller.signal.aborted) setSummary(result); })
+      .catch(e => { if (!controller.signal.aborted) setError(code(e)); });
+    return () => controller.abort();
+  }, [api, batch.id, refresh, reload]);
+  useEffect(() => { if (asking) reasonRef.current?.focus(); }, [asking]);
+  useEffect(() => { if (run && run.state !== 'busy') runRef.current?.focus(); }, [run?.state]);
+  const running = run?.state === 'busy';
+  async function skipAll(group: ProblemGroup) {
+    const text = reason.trim();
+    if (!text || Array.from(text).length > 500) { setReasonError(true); return; }
+    setAsking(null); onBusy(true);
+    let done = 0, total = group.count, cursor: string | undefined;
+    setRun({ code: group.code, done, total, state: 'busy' });
+    try {
+      // The cursor is a record number, so rows skipped on this page do not shift the next one.
+      for (let first = true; ; first = false) {
+        const page = await api.listRows(batch.id, { filter: 'needs_review', problemCode: group.code, cursor, limit: 100 });
+        if (first) total = page.totalCount;
+        for (const row of page.items) {
+          if (!alive.current) return;
+          await api.review({ batchId: batch.id, record: row.record, action: 'skip', reason: text, revision: row.revision });
+          done++; if (alive.current) setRun({ code: group.code, done, total: Math.max(total, done), state: 'busy' });
+        }
+        if (!page.nextCursor) break;
+        cursor = page.nextCursor;
+      }
+      if (alive.current) setRun({ code: group.code, done, total: Math.max(total, done), state: 'done' });
+    } catch (e) {
+      if (alive.current) setRun({ code: group.code, done, total: Math.max(total, done), state: 'stopped', error: code(e) });
+    } finally {
+      if (alive.current) { onBusy(false); onSkipped(); }
+    }
+  }
+  if (error) return <ReadError error={error} retry={() => setReload(v => v + 1)} c={c} />;
+  if (!summary) return <p className="ops-muted import-groups-loading" role="status">{c.loading}</p>;
+  const ready = rowsText(summary.ready, c);
+  const runText = !run ? '' : run.state === 'busy' ? c.skipAllBusy.replace('{done}', String(run.done)).replace('{total}', String(run.total))
+    : run.state === 'done' ? c.skipAllDone.replace('{rows}', rowsText(run.done, c))
+    : `${c.skipAllStopped.replace('{done}', String(run.done)).replace('{total}', String(run.total))} ${errorText(run.error ?? 'request_failed', c)}`;
+  return <div className="import-groups">
+    <p className="import-ready"><CircleCheck aria-hidden="true" size={18} />{summary.problems ? (summary.problems === 1 ? c.readySummaryOne : c.readySummary).replace('{ready}', ready).replace('{problems}', rowsText(summary.problems, c)) : c.noProblems.replace('{ready}', ready)}</p>
+    {summary.groups.length > 0 && <ul className="import-group-list">{summary.groups.map(group => {
+      const id = `import-skip-all-${group.code}`;
+      const rows = rowsText(group.count, c);
+      return <li key={group.code}>
+        <div className="import-group-text"><strong><AlertTriangle aria-hidden="true" size={18} />{rows}: {groupText(group.code, c)}</strong>
+          <span>{group.example ? c.example.replace('{record}', String(group.first)).replace('{value}', group.example) : c.exampleRow.replace('{record}', String(group.first))}</span></div>
+        <div className="import-group-actions">
+          <button type="button" aria-label={c.fixLabel.replace('{record}', String(group.first))} disabled={disabled || running} onClick={() => onFix(group.first)}>{c.fix}</button>
+          <button type="button" ref={element => { askButtons.current[group.code] = element; }} aria-expanded={asking === group.code} aria-controls={asking === group.code ? id : undefined} disabled={disabled || running}
+            aria-label={c.skipAllLabel.replace('{rows}', rows).replace('{problem}', groupText(group.code, c))}
+            onClick={() => { setAsking(asking === group.code ? null : group.code); setReason(issueText(group.code, c)); setReasonError(false); }}>{c.skipAll}</button>
+        </div>
+        {asking === group.code && <form id={id} className="import-group-ask" onSubmit={e => { e.preventDefault(); void skipAll(group); }}>
+          <p>{c.skipAllAsk.replace('{rows}', rows)}</p>
+          <label className="ops-field" htmlFor={`${id}-reason`}>{c.reason}<textarea ref={reasonRef} id={`${id}-reason`} rows={2} value={reason} aria-describedby={`${id}-help`} aria-invalid={reasonError || undefined}
+            onChange={e => { setReason(e.target.value); setReasonError(false); }} /><small id={`${id}-help`} className={reasonError ? 'import-field-error' : undefined}>{reasonError ? c.reasonInvalid : c.reasonHelp}</small></label>
+          <div className="import-group-actions"><button type="submit" className="primary">{c.skipAllConfirm.replace('{rows}', rows)}</button>
+            <button type="button" onClick={() => { setAsking(null); askButtons.current[group.code]?.focus(); }}>{c.cancel}</button></div>
+        </form>}
+      </li>;
+    })}</ul>}
+    {summary.groups.length > 0 && <p className="ops-muted">{c.fixHelp}</p>}
+    {/* Remounted per state so the finished or stopped line is announced as its own message. */}
+    {run && <p key={run.state} ref={runRef} tabIndex={-1} className={run.state === 'stopped' ? 'import-error' : run.state === 'done' ? 'import-success' : 'ops-muted'} role={run.state === 'stopped' ? 'alert' : 'status'}>{runText}</p>}
+  </div>;
 }
 
 function Preview({ proposal, c }: { proposal: Record<string, unknown> | null; c: ImportCopy }) {

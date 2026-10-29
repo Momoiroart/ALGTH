@@ -38,6 +38,60 @@ export function initialPayDates(data: OpsData, classId: string | undefined, toda
   return { start: period.start, end: period.end };
 }
 
+const shiftDay = (day: string, by: number) => new Date(Date.parse(`${day}T00:00:00Z`) + by * 86400_000).toISOString().slice(0, 10);
+/** The period buttons around the period holding `day` (today when `day` is not a date): the month's two halves and the periods either side. */
+export function payPeriodChoices(day: string, today: string) {
+  let shown: ReturnType<typeof payPeriodFor>;
+  try { shown = payPeriodFor(day); } catch { shown = payPeriodFor(today); }
+  const month = shown.start.slice(0, 7);
+  return { earlier: payPeriodFor(shiftDay(shown.start, -1)), halves: [payPeriodFor(`${month}-01`), payPeriodFor(`${month}-16`)], later: payPeriodFor(shown.payday) };
+}
+
+export type MeetingState = 'confirmed' | 'waiting' | 'unwritten' | 'coming';
+export type PeriodMeeting = { session: Row; log?: Row; teacherId: string; state: MeetingState; amount: number | null };
+export type MeetingCounts = Record<MeetingState, number> & { total: number; confirmedAmount: number };
+
+/**
+ * The meetings of a pay period in meetings, not reports: approved, waiting, not yet written (started, no sent report)
+ * and not yet due. Amounts are only the approved ones; a waiting report's pay is never recomputed here.
+ */
+export function periodMeetings(data: Pick<OpsData, 'sessions' | 'teaching_logs' | 'classes'>, start: string, end: string, now = Date.now(),
+  filters: { branch?: string; teacherId?: string; classId?: string } = {}): PeriodMeeting[] {
+  const classes = new Map(data.classes.map(row => [row.id, row]));
+  const meetings: PeriodMeeting[] = [];
+  for (const session of data.sessions) {
+    const day = teachingDay(session.starts_at);
+    if (!day || day < start || day > end) continue;
+    const logs = data.teaching_logs.filter(l => l.session_id === session.id);
+    // Imported history is not payroll; a cancelled meeting only counts when a report was sent for it.
+    if (logs.some(l => l.status === 'imported')) continue;
+    const log = logs.find(l => l.status === 'approved') ?? logs.find(l => l.status === 'submitted');
+    if (session.status !== 'scheduled' && !log) continue;
+    const teacherId = String(log?.author_id ?? session.teacher_id ?? '');
+    if (filters.teacherId && teacherId !== filters.teacherId) continue;
+    if (filters.classId && session.class_id !== filters.classId) continue;
+    if (filters.branch && branchKey(classes.get(session.class_id)?.branch) !== filters.branch) continue;
+    const state: MeetingState = log?.status === 'approved' ? 'confirmed' : log ? 'waiting' : instant(session.starts_at) <= now ? 'unwritten' : 'coming';
+    meetings.push({ session, log, teacherId, state, amount: state === 'confirmed' ? (log!.payable ? Number(log!.pay_amount || 0) : 0) : null });
+  }
+  return meetings.sort((a, b) => instant(a.session.starts_at) - instant(b.session.starts_at));
+}
+
+export function countMeetings(meetings: readonly PeriodMeeting[]): MeetingCounts {
+  const counts: MeetingCounts = { confirmed: 0, waiting: 0, unwritten: 0, coming: 0, total: meetings.length, confirmedAmount: 0 };
+  for (const m of meetings) { counts[m.state] += 1; counts.confirmedAmount += m.amount ?? 0; }
+  return counts;
+}
+
+/** One row per teacher with meetings in the period, by name. */
+export function teacherPeriodRows(meetings: readonly PeriodMeeting[], profiles: readonly Row[]) {
+  const ids = [...new Set(meetings.map(m => m.teacherId))];
+  return ids.map(id => {
+    const profile = profiles.find(p => p.id === id);
+    return { id, name: String(profile?.display_name || id), frozen: profile?.status === 'frozen', counts: countMeetings(meetings.filter(m => m.teacherId === id)) };
+  }).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+}
+
 /** One read-only scope for reports, their counts, approved totals and CSV. No pay is recomputed. */
 export function scopeAdminPay(data: OpsData, filters: AdminPayFilters): AdminPayScope {
   const options = payScopeOptions(data);

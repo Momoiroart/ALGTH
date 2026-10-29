@@ -11,14 +11,15 @@ import { rpc, useOpsCopy, type OpsData, type Row, type ActionOptions } from './u
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { groupReports, reportDisplayStatus } from './reportModel';
-import { TeacherPayVisual } from './PayVisuals';
+import { PayPeriodButtons, PeriodMeetingList, PeriodPayVisual, meetingLine, periodText, shortDate } from './PayVisuals';
+import { isCalendarDate } from './weekCalendarModel';
 import { payLocksShown } from './classFacts';
 import { PayrollExport } from './PayrollExport';
 import { PayRecalculationDialog, PayComparison } from './PayRecalculationDialog';
 import { payCorrectionEn } from '../../i18n/payCorrection.en';
 import { payCorrectionTh } from '../../i18n/payCorrection.th';
 import { AdminPayScopeControls } from './AdminPayScopeControls';
-import { scopeAdminPay, payScopeOptions, initialPayDates, UNASSIGNED_BRANCH } from './adminPayScope';
+import { scopeAdminPay, payScopeOptions, initialPayDates, UNASSIGNED_BRANCH, periodMeetings, countMeetings, teacherPeriodRows } from './adminPayScope';
 import { adminPayEn } from '../../i18n/adminPay.en';
 import { adminPayTh } from '../../i18n/adminPay.th';
 import { payrollFilename } from './payrollExportModel';
@@ -28,6 +29,8 @@ import { payCourseEn } from '../../i18n/payCourse.en';
 import { payCourseTh } from '../../i18n/payCourse.th';
 import './reports.css';
 import { payPageEn, payPageTh } from './admin-v2/pay-imports.i18n';
+import { useCoursePayCopy } from './CoursePayEditor';
+import { operationalCourseFor } from './operationalCourses';
 import './admin-v2/school-today.css';
 import './admin-v2/catalog-pages.css';
 import './admin-v2/pay-imports.css';
@@ -41,6 +44,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
   const v2 = admin && preview;
   const v = auth.locale === 'en' ? payPageEn : payPageTh;
   const copy = useOpsCopy();
+  const rateCopy = useCoursePayCopy();
   const refinement = auth.locale === 'en' ? adminRefinementEn : adminRefinementTh;
   const [confirmLock, setConfirmLock] = useState(false);
   const [locking, setLocking] = useState(false);
@@ -106,10 +110,10 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
   }, [admin, focusedReport, invalidScope]);
   const scopeSuffix = [filters.branch, filters.teacherId, filters.classId].filter(Boolean).join('_').replace(/[^\p{L}\p{N}_-]/gu, '-').slice(0, 130);
   const summary = useQuery({
-    queryKey: ['pay-summary', auth.session?.user.id, data.teaching_logs.length, data.teaching_logs.map((l) => `${l.id}:${l.status}:${l.updated_at}`).join()],
+    queryKey: ['pay-summary', auth.session?.user.id, filters.start, data.teaching_logs.length, data.teaching_logs.map((l) => `${l.id}:${l.status}:${l.updated_at}`).join()],
     enabled: teacher && !admin,
     queryFn: async () => {
-      const r = await rpc('my_pay_summary', {});
+      const r = await rpc('my_pay_summary', { p_date: filters.start });
       if (r.error) throw r.error;
       return r.data as Summary;
     },
@@ -119,10 +123,20 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
   const awaiting = scope?.awaitingCount ?? 0;
   const amountText = (log: Row, session: Row | undefined) => reportDisplayStatus(log, session) === 'cancelled-history' ? reportCopy.cancelledAmount : log.status === 'draft' ? reportCopy.pendingAmount : log.status === 'submitted' ? reportCopy.waiting : log.status === 'rejected' ? reportCopy.changes : log.status === 'imported' ? reportCopy.historyAmount : log.payable ? money.format(Number(log.pay_amount || 0)) : `${copy.notPayable}: ${(log.pay_detail?.reasons ?? []).map((r: string) => copy.reasons[r] ?? r).join(', ')}`;
 
-  const adminControls = admin && scope && <>
-        <AdminPayScopeControls filters={filters} branches={scopeOptions.branches} teachers={scopeOptions.teachers}
+  // Step 5 (card a5-pay): the chosen period counted in meetings, for the admin's scope or the teacher's own.
+  const today = bangkokToday();
+  const pickPeriod = (p: { start: string; end: string }) => setScope({ start: p.start, end: p.end });
+  const meetings = invalidScope ? [] : periodMeetings(data, filters.start, filters.end, Date.now(), admin
+    ? { branch: filters.branch, teacherId: filters.teacherId, classId: filters.classId } : { teacherId: auth.session?.user.id });
+  const counts = countMeetings(meetings);
+  const ended = !!period && today > period.end;
+  const periodLabel = isCalendarDate(filters.start) && isCalendarDate(filters.end) ? periodText(filters.start, filters.end, auth.locale) : `${filters.start} – ${filters.end}`;
+  const periodButtons = <PayPeriodButtons start={filters.start} end={filters.end} today={today} locale={auth.locale} v={v} onPick={pickPeriod} />;
+
+  const scopeControls = admin && scope && <AdminPayScopeControls filters={filters} branches={scopeOptions.branches} teachers={scopeOptions.teachers}
           classes={data.classes.map(c => ({ id: String(c.id), name: String(c.name) }))} locale={auth.locale} invalidFilter={scope.invalidFilter} invalidDates={scope.result.invalidRange && !scope.invalidFilter}
-          onChange={setScope} onReset={() => { const dates = initialPayDates(data, '', bangkokToday()); setScope({ ...dates, branch: '', teacherId: '', classId: '' }); }} />
+          onChange={setScope} onReset={() => { const dates = initialPayDates(data, '', bangkokToday()); setScope({ ...dates, branch: '', teacherId: '', classId: '' }); }} />;
+  const adminControls = admin && scope && <>
         {!invalidScope && <><dl className="admin-pay-summary" aria-live="polite">
           <div><dt>{adminCopy.approvedPayable}</dt><dd>{money.format(scope.result.payableAmount)}</dd></div>
           <div><dt>{adminCopy.awaiting}</dt><dd>{scope.awaitingCount}</dd></div>
@@ -133,12 +147,15 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
       </>;
 
   type Step = { id: string; label: string; state: 'done' | 'blocked' | 'todo'; note: string };
-  const lockStep: Step = { id: 'pay-lock', label: refinement.lock, state: periodLocked ? 'done' : canLock && !awaiting ? 'todo' : 'blocked',
-    note: periodLocked ? refinement.locked : unpricedPeriod ? v.lockUnpriced : !canShowPayouts ? v.lockScope : awaiting ? v.lockAwaiting : v.lockReady };
+  // Lock opens only once the period has ended (client side; the server's lock rules are unchanged).
+  const lockOpen = canLock && ended && !awaiting && !periodLocked;
+  const lockStep: Step = { id: 'pay-lock', label: refinement.lock, state: periodLocked ? 'done' : canLock && (!awaiting || !ended) ? 'todo' : 'blocked',
+    note: periodLocked ? refinement.locked : unpricedPeriod ? v.lockUnpriced : !canShowPayouts ? v.lockScope : !ended ? v.lockOpens(shortDate(period!.payday, auth.locale)) : awaiting ? v.lockAwaiting : v.lockReady };
   const steps: Step[] = [
-    { id: 'pay-reports', label: refinement.review, state: invalidScope || awaiting ? 'blocked' : 'done', note: invalidScope ? adminCopy.unavailableTotal : awaiting ? v.waiting(awaiting) : v.reviewed },
+    { id: 'pay-reports', label: reportCopy.reports, state: invalidScope || awaiting || counts.unwritten ? 'blocked' : 'done', note: invalidScope ? adminCopy.unavailableTotal : v.reportCounts(counts.unwritten, counts.coming, awaiting) },
+    { id: 'pay-rates', label: v.stepRates, state: unpricedPeriod ? 'blocked' : 'done', note: unpricedPeriod ? v.lockUnpriced : v.ratesDone },
     ...(locksShown ? [lockStep] : []),
-    { id: 'pay-download', label: locksShown ? refinement.download : refinement.downloadUnlocked, state: 'todo', note: locksShown && !periodLocked ? v.downloadDraft : v.downloadReady },
+    { id: 'pay-download', label: locksShown ? refinement.download : refinement.downloadUnlocked, state: 'todo', note: `${v.downloadFor(periodLabel)}${locksShown && !periodLocked ? ` ${v.finalOnceLocked}` : ''}` },
   ];
   const currentStep = steps.findIndex(step => step.state !== 'done');
   const StepIcon = { done: CircleCheck, blocked: CircleAlert, todo: Circle };
@@ -147,9 +164,11 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
         {steps.map((step, index) => { const Icon = StepIcon[step.state]; return <li key={step.id} data-state={step.state} aria-current={index === currentStep ? 'step' : undefined}>
           <Icon aria-hidden="true" size={22} />
           <div>
-            <a href={`#${step.id}`}>{step.label}</a>
+            <a href={`#${step.id}`}>{`${index + 1}. ${step.label}`}</a>
             <p><span className="school-today-sr-only">{v.state[step.state]}: </span>{step.note}</p>
-            {step.id === 'pay-reports' && awaiting > 0 && <Link to="/admin/logs">{v.openQueue}</Link>}
+            {step.id === 'pay-reports' && (awaiting > 0 || counts.unwritten > 0) && <Link to="/admin/logs">{v.openReports}</Link>}
+            {step.id === 'pay-lock' && !periodLocked && <button type="button" disabled={!lockOpen}
+              onClick={() => { setConfirmLock(true); document.getElementById('pay-lock')?.scrollIntoView({ block: 'nearest' }); }}>{v.lockButton(periodLabel)}</button>}
           </div>
         </li>; })}
       </ol>
@@ -214,15 +233,34 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
         locale={auth.locale} run={run} onClose={() => setAssigningCourse(null)} />}
     </>;
 
+  // Rate relevance is a presentation scope, not a new pay calculation. Never
+  // trust the loaded catalog alone: dual-role teachers can read the whole school.
+  const rateKeys = new Set<string>();
+  const addRateKeys = (kind: unknown, levels: unknown) => {
+    if (kind === 'regular' && Array.isArray(levels)) {
+      for (const level of levels) rateKeys.add(`regular:${level}`);
+    } else if (kind === 'IL' || kind === 'CUD') rateKeys.add(`${kind}:`);
+  };
+  if (!admin && teacher && auth.session?.user.id) {
+    for (const cls of data.classes.filter(c => c.teacher_id === auth.session!.user.id)) {
+      const course = operationalCourseFor(data, cls.id);
+      addRateKeys(course?.default_pay_kind, course?.default_course_levels);
+    }
+    // Booked meeting inputs survive a later course-default change, including
+    // cover teaching in somebody else's class. Reuse the own-period scope above.
+    for (const { session } of meetings) addRateKeys(session.pay_kind, session.course_levels);
+  }
+  const visibleRates = admin ? data.pay_rates : data.pay_rates.filter(r => rateKeys.has(`${r.pay_kind}:${r.course_level ?? ''}`));
   const rates = <>
-      <h2>{copy.rates}</h2>
+      <h2 id="pay-rates">{admin ? copy.rates : v.myRates}</h2>
+      {!admin && visibleRates.length === 0 && <p className="ops-muted">{v.noRates}</p>}
       <div className="ops-scroll" tabIndex={0} role="region" aria-label={copy.rates}>
         <table className="ops-grid">
           <thead><tr><th scope="col">{copy.payKind}</th><th scope="col">{copy.rateCourse}</th><th scope="col">{copy.rateAmount}</th><th scope="col">{copy.ratePer}</th><th scope="col">{copy.validFrom}</th><th scope="col">{copy.rateConfirmed}</th></tr></thead>
           <tbody>
-            {[...data.pay_rates].sort((a, b) => (a.pay_kind + a.course_level).localeCompare(b.pay_kind + b.course_level)).map((r) => (
+            {[...visibleRates].sort((a, b) => (a.pay_kind + a.course_level).localeCompare(b.pay_kind + b.course_level)).map((r) => (
               <tr key={r.id}>
-                <td>{copy.payKinds[r.pay_kind as keyof typeof copy.payKinds]}</td><td>{r.course_level || '—'}</td><td>{r.amount}</td><td>{r.per_minutes}</td><td>{r.valid_from}</td>
+                <td>{copy.payKinds[r.pay_kind as keyof typeof copy.payKinds]}</td><td>{admin ? r.course_level || '—' : r.course_level ? rateCopy.keyNames[r.course_level as keyof typeof rateCopy.keyNames] ?? courseCopy.none : '—'}</td><td>{r.amount}</td><td>{r.per_minutes}</td><td>{r.valid_from}</td>
                 <td>{r.confirmed_at ? '✓' : admin ? <button type="button" onClick={() => void run(() => rpc('confirm_pay_rate', { p_rate: r.id }))}>{copy.confirmRate}</button> : '—'}</td>
               </tr>
             ))}
@@ -237,9 +275,9 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
             <h2>{refinement.lock}</h2><p>{refinement.reviewHelp}</p>
             {v2 && !periodLocked && lockNote}
             {periodLocked ? <p role="status">{refinement.locked}</p> : payLocksShown(data.ops_settings) && canLock && period && <>
-              <label>{copy.lockDate}<input type="date" name="date" value={filters.start} readOnly /></label>
+              {!v2 && <label>{copy.lockDate}<input type="date" name="date" value={filters.start} readOnly /></label>}
               {!!scope?.awaitingCount && <p className="ops-flag">{refinement.awaiting}</p>}
-              {!confirmLock ? <button type="button" disabled={!!scope?.awaitingCount} onClick={() => setConfirmLock(true)}>{copy.lockPeriod}</button> :
+              {!confirmLock ? <button type="button" disabled={!!scope?.awaitingCount || (v2 && !ended)} onClick={() => setConfirmLock(true)}>{copy.lockPeriod}</button> :
               <form className="pay-lock-confirm" aria-label={refinement.confirm} onSubmit={async e => {
                 e.preventDefault();
                 if (lockGuard.current || !canLock || periodLocked || scope?.awaitingCount) return;
@@ -269,8 +307,27 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
 
   if (v2) return (
     <>
+      {periodButtons}
+      <details className="pay-filters" open={invalidScope || !!(filters.branch || filters.teacherId || filters.classId) || undefined}>
+        <summary>{v.filters}</summary>{scopeControls}
+      </details>
+      {!invalidScope && period && <>
+        <PeriodPayVisual period={period} counts={counts} confirmed={scope!.result.payableAmount} waiting={null} locked={periodLocked} admin
+          locale={auth.locale} copy={reportCopy} v={v} money={money} />
+        <p className="ops-muted">{v.waitingUnknown}</p>
+      </>}
       {adminControls}
       {workflow}
+      {!invalidScope && <section aria-labelledby="pay-teachers-title">
+        <h2 id="pay-teachers-title">{v.teachersTitle(periodLabel)}</h2>
+        <ul className="pay-teachers">
+          {teacherPeriodRows(meetings, data.profiles).map(row => <li key={row.id}>
+            <strong>{row.name}</strong>{row.frozen && <span className="pay-frozen">{v.frozen}</span>}
+            <span>{meetingLine(row.counts, v)}</span><b>{money.format(row.counts.confirmedAmount)}</b>
+          </li>)}
+          <li data-total><strong>{v.allTeachers}</strong><span>{meetingLine(counts, v)}</span><b>{money.format(counts.confirmedAmount)}</b></li>
+        </ul>
+      </section>}
       {reports}
       <div className="admin-pay-close">{lock}{download}</div>
       {payouts}
@@ -278,16 +335,29 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
     </>
   );
 
+  if (!admin) return (
+    <>
+      {teacher && <>
+        {periodButtons}
+        {summary.data
+          ? <PeriodPayVisual period={summary.data} counts={counts} confirmed={summary.data.confirmed} waiting={summary.data.estimated}
+              locked={!!data.pay_periods?.some(p => p.start_date === summary.data.start && p.locked_at)} writeHref="/teach/logs"
+              locale={auth.locale} copy={reportCopy} v={v} money={money} />
+          : <p role="status">{summary.isError ? copy.loadError : copy.loading}</p>}
+        <p className="ops-muted">{v.estimateNote}</p>
+        <h2>{v.myMeetings(periodLabel)}</h2>
+        <PeriodMeetingList meetings={meetings} classes={data.classes} locale={auth.locale} v={v} money={money} />
+      </>}
+      {rates}
+    </>
+  );
+
   return (
     <>
-      {teacher && !admin && (summary.data
-        ? <TeacherPayVisual summary={summary.data} locale={auth.locale} copy={reportCopy} money={money} />
-        : <p role="status">{summary.isError ? copy.loadError : copy.loading}</p>)}
-      {teacher && !admin && <p className="ops-muted">{copy.estimateNote}</p>}
-
+      {scopeControls}
       {adminControls}
       {workflow}
-      {admin ? reports : <div className="admin-v2">{reports}</div>}
+      {reports}
       {rates}
 
       {admin && (

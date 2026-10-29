@@ -39,6 +39,24 @@
 .admin-families-confirm { padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
 .admin-families-confirm p { flex-basis: 100%; max-width: 65ch; }
 .admin-families .admin-family-record { margin-block: 0; padding: 20px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
+/* Card a7-families: children with class chips, one sign-in state per parent, the fix buttons in the box, the record header. */
+.admin-families-kids { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.admin-families-kids > span { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.admin-families-chip { font-size: 14px; padding: 2px 10px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-weight: 600; }
+.admin-families-state { justify-self: start; font-size: 14px; padding: 2px 10px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-fits); font-weight: 600; }
+.admin-families-state[data-tone=warn] { background: var(--color-look-bg); color: var(--color-look); }
+.admin-families .school-today { margin: 0; }
+.admin-families .school-today-band { margin: 0; }
+.admin-families .school-today-band[data-state=error] { background: var(--today-risk-soft); display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
+.admin-families .school-today-band[data-state=error]::before { background: var(--today-risk); }
+.admin-families .school-today-band[data-state=error] button { min-height: 44px; }
+.admin-families .school-today-issue button { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.admin-families .school-today-issue button:hover { filter: brightness(1.08); }
+.admin-family-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-family-person { margin-block: 4px 0; color: var(--color-muted); font-size: 14px; }
+.admin-family-children small { font-size: 14px; color: var(--color-muted); }
+.admin-family-children small[data-tone=warn] { color: var(--color-look); font-weight: 600; }
+@media (max-width: 639px) { .admin-families .school-today-issues > li:first-child button { justify-self: stretch; justify-content: center; } }
 /* No sticky scroll box: the record takes focus on open, so the page scrolls to it without a nested scroll region. */
 @media (min-width: 1024px) { .admin-families-layout[data-record] { grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr); } }
 @media (max-width: 640px) { .admin-family-classes li { grid-template-columns: minmax(0, 1fr); gap: 12px; } .admin-family-children li { max-width: none; } }

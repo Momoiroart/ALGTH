@@ -65,7 +65,7 @@ function TodayBody({ summary, signups, classes, parents, now, copy, locale }: { 
   const jumps: [LucideIcon, string, string, string, boolean][] = [
     [Users, copy.classes, copy.classesLine(classes), '/admin/classes', false],
     [CalendarDays, copy.calendar, copy.calendarLine(summary.classes, summary.issues.length), '/admin/calendar', summary.issues.length > 0],
-    [Heart, copy.people, copy.peopleLine(parents), '/admin/classes#families', false],
+    [Heart, copy.people, copy.peopleLine(parents), '/admin/families', false],
     [Receipt, copy.money, copy.moneyLine, '/admin/pay', false],
     [FileClock, copy.records, copy.recordsLine, '/admin/audit', false],
     [Settings, copy.setup, copy.setupLine, '/admin/classes#class-setup', false],

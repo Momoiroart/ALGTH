@@ -165,7 +165,7 @@ export const opsEn = {
   sessionType: 'Session type',
   kinds: { private: 'Private', group: 'Group', weekly: 'Weekly', intensive: 'Intensive', intro: 'Intro lesson', makeup: 'Make-up', catchup: 'Catch-up' },
   payKind: 'Pay type',
-  payKinds: { regular: 'Regular', IL: 'IL', CUD: 'CUD' },
+  payKinds: { regular: 'Regular', IL: 'Introductory lesson', CUD: 'After school' },
   courseLevel: 'Course for pay',
   addSessions: 'Add sessions',
   rooms: 'Rooms',

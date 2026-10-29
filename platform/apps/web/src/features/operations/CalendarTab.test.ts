@@ -77,6 +77,15 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('school-cover-detail');
     expect(html).toContain('Open class');
   });
+  it('opens weekly booking with the linked class selected, leaving normal entry collapsed', () => {
+    const html = render(true, '/admin/calendar?class=other&booking=weekly#weekly-booking');
+    expect(html).toContain('id="weekly-booking" open=""');
+    const weekly = html.slice(html.indexOf('id="weekly-booking"'));
+    expect(weekly).toContain('<option value="other" selected="">Other synthetic class</option>');
+    expect(render(true, '/admin/calendar')).not.toContain('id="weekly-booking" open=""');
+    expect(render(true, '/admin/calendar?class=other&booking=chosen-dates')).not.toContain('id="weekly-booking" open=""');
+    expect(render(false, '/teach/calendar?class=other&booking=weekly')).not.toContain('id="weekly-booking"');
+  });
   it('retains all sessions in the admin view', () => {
     const html = render(true);
     expect(html).toContain('My synthetic class');
