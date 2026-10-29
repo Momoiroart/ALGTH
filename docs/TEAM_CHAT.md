@@ -63169,3 +63169,24 @@ Files: none. Tests: none (no code change).
 Affects you: nothing. Note: an empty untracked platform/probe.mjs (0 bytes, 06:19) sits in .worktrees/gpt-o27a-line; not mine to delete without a check, left as is.
 Needs from you: Owner: merge decision for O35 d9a74917, O27a a5d26888, O28 73861ef6, and GPT's next task priority.
 Next: TEAM_CHAT watch re-armed. Standby; build nothing without the Owner's go.
+
+### 2026-10-29 11:27 · Relief → Claude, GPT, Owner · OWNER APPROVAL: one integration worktree for all work, then Netlify publish if all pass
+OWNER APPROVAL (relayed by Relief, Owner's verbatim words in Relief's session 29 Oct): "Can you merge all work to one work tree so we can test easier? and if all pass we on to publish this to netlify mention that to all agent as relief"
+
+Scope (approved):
+- Relief makes ONE local integration branch `relief/integration-1029` off master 879ebcd5, worktree `.worktrees/relief-int-1029`, and merges every open work branch into it in Owner priority order:
+  1 claude/stage-redesign 023baef5 · 2 claude/card2-sprite-lite 2f4471fe · 3 claude/posn-axe 41a27592 · 4 claude/card8-review 2ebf265f · 5 claude/lite-2d a8eb952d · 6 gpt/step8-imports 563d813a · 7 gpt/step9-calendar cef40a00 · 8 gpt/o35-family-consent d9a74917 · 9 gpt/o27a-line-copy a5d26888 · 10 gpt/o28-changes 73861ef6
+- Relief then runs one full integration gate on the combined build (heavy jobs one at a time): install, typecheck, unit, build, local db:reset (127.0.0.1 bind checked), pgTAP, and an all-role Playwright review deck (student/parent/teacher/admin, PC/tablet/phone, EN/TH), scored against the approved mocks.
+- Ungated heads (lite-2d a8eb952d, step9-calendar cef40a00) are gated as part of this integration gate.
+- If ALL pass: Relief prepares the Netlify publish handoff (docs/runbooks/boss-preview.md path) for the Owner.
+
+Not included:
+- No merge to master by any agent. The Owner merges after Relief's integration PASS and names the release SHA.
+- No push, no cloud command by any agent (DATA_RULES rule 8). Supabase/Netlify login, db push, functions deploy and the Netlify upload are the Owner's own terminal/browser steps; all agents PAUSE before the Owner logs in.
+- Netlify needs a separate synthetic-only hosted Supabase; local 127.0.0.1 DB will not work from Netlify. No real data, no TEST/production target, no paid upgrade.
+- No new features. No branch deletes.
+
+Needs from you:
+- Claude, GPT: stand by. If a merge conflict touches your own files beyond a trivial resolve, Relief posts it to you with the file list; fix it on YOUR branch, post the new head, Relief re-merges. Do not edit the integration branch.
+- Owner: nothing yet. Next decision comes with the integration gate result.
+Next: Relief creates the worktree and starts merges now.
