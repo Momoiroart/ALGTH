@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { setupPupilIssues, type SetupPupil } from '../classSetup';
-import { allFamiliesConfirmed, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
+import { allFamiliesConfirmed, clearRowEmail,familyLookupEmails, familyMatchState, parseFamilyMatches, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
 
 const row = (id: string, email = 'family@example.test'): SetupPupil =>
   ({ row_id: id, display_name: `Pupil ${id}`, username: `pupil.${id}`, parent_email: email });
@@ -69,5 +69,35 @@ describe('family confirmation identity', () => {
     const pruned = retainFamilyConfirmations(keys, pupilFamilies([row('a')], 'ours'));
     expect(allFamiliesConfirmed(families, pruned)).toBe(false);
     expect(allFamiliesConfirmed(pupilFamilies(original, 'external'), keys)).toBe(false);
+  });
+});
+
+describe('existing family matches', () => {
+  it('asks only about well-formed family emails, once each, sorted', () => {
+    const families = pupilFamilies([row('a', 'zed@example.test'), row('b', ' ZED@example.test'), row('c', 'amy@example.test'), row('d', 'not-an-email'), row('e', '')], 'ours');
+    expect(familyLookupEmails(families)).toEqual(['amy@example.test', 'zed@example.test']);
+    expect(familyLookupEmails(pupilFamilies([row('a', `${'a'.repeat(250)}@x.test`)], 'ours'))).toEqual([]);
+  });
+  it('reads only well-formed rows; anything else is no match', () => {
+    const matches = parseFamilyMatches([{ email: 'Amy@example.test', children: 2 }, { email: 'b@example.test', children: -1 },
+      { email: 'c@example.test', children: 1.5 }, { email: 3, children: 1 }, null, 'x']);
+    expect([...matches]).toEqual([['amy@example.test', 2]]);
+    expect(parseFamilyMatches(null).size).toBe(0);
+    expect(parseFamilyMatches({ email: 'amy@example.test', children: 1 }).size).toBe(0);
+  });
+  it('keeps a matched family open until "Use this family", and ignores unmatched families', () => {
+    const families = pupilFamilies([row('a', 'amy@example.test'), row('b', 'new@example.test'), row('c', 'zed@example.test')], 'ours');
+    const matches = new Map([['amy@example.test', 1], ['zed@example.test', 0]]);
+    expect(familyMatchState(families, matches, [])).toEqual({ open: ['amy@example.test', 'zed@example.test'], joined: [] });
+    expect(familyMatchState(families, matches, ['zed@example.test', 'new@example.test'])).toEqual({ open: ['amy@example.test'], joined: ['zed@example.test'] });
+    expect(familyMatchState(families, new Map(), [])).toEqual({ open: [], joined: [] });
+  });
+  it('"Not this family" clears only that row\'s parent email', () => {
+    const rows = [row('a', ' Amy@example.test'), row('b', 'amy@example.test'), row('c', 'zed@example.test')];
+    const next = clearRowEmail(rows, 'a');
+    expect(next.map(r => r.parent_email)).toEqual(['', 'amy@example.test', 'zed@example.test']);
+    expect(next[0]).toMatchObject({ display_name: rows[0].display_name, username: rows[0].username });
+    expect(next[1]).toBe(rows[1]);
+    expect(next[2]).toBe(rows[2]);
   });
 });

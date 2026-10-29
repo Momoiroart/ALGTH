@@ -1,0 +1,8 @@
+.family-match{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;min-width:0;margin:4px 0 0;padding:10px 12px;border-radius:8px;background:var(--color-primary-soft);color:var(--color-ink)}
+.family-match p{margin:0;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.family-match-actions{display:flex;flex-wrap:wrap;gap:8px}
+.family-match-actions button{min-height:44px;font:inherit;font-weight:600;color:var(--color-ink);background:var(--color-surface);border:1px solid var(--color-border);border-radius:7px;padding:8px 14px;cursor:pointer}
+.family-match-actions .family-match-use{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-on-primary,#fff)}
+.family-match-actions button:hover:not(:disabled){border-color:var(--color-primary)}
+.family-match-actions button:disabled{opacity:.65;cursor:default}
+@media(max-width:640px){.family-match-actions{width:100%}.family-match-actions button{flex:1 1 0}}

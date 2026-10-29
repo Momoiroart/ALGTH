@@ -20,6 +20,11 @@ import { GuidedSetupPupils } from './admin-v2/GuidedSetupPupils';
 import { GuidedSetupReview, type SetupReviewDetails } from './admin-v2/GuidedSetupReview';
 import { guidedSetupReviewEn, guidedSetupReviewTh } from '../../i18n/guided-setup-review';
 import { GuidedSetupSchedule, defaultGuidedSetupSchedule, generateSetupDates } from './admin-v2/GuidedSetupSchedule';
+import type { FamilyMatchSummary } from './admin-v2/useFamilyMatches';
+import { useSetupDrafts } from './admin-v2/useSetupDrafts';
+import { SetupDraftsCard } from './admin-v2/SetupDraftsCard';
+import { setupDraftPayload, setupDraftSavedAt, type SetupDraft } from './admin-v2/setupDraftModel';
+import { setupDraftsEn, setupDraftsTh } from '../../i18n/setup-drafts';
 
 export function QuickClassCreate({ teachers, data, onCreated, preview = false }: { teachers: Row[]; data: OpsData; onCreated: (id: string, chosenDates?: boolean, plan?: MeetingDraft[]) => void; preview?: boolean }) {
   const auth = useAuth(), copy = useOpsCopy(), t = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
@@ -39,6 +44,7 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
   const setupCopy = auth.locale === 'en' ? classSetupEn : classSetupTh;
   const [pupils, setPupils] = useState<SetupPupil[]>([]), [platform, setPlatform] = useState('ours'), [consent, setConsent] = useState(false);
   const [issues, setIssues] = useState<SetupPupilIssue[]>([]);
+  const [familyMatch, setFamilyMatch] = useState<FamilyMatchSummary>({ open: [], joined: [], checking: false });
   const [setupResult, setSetupResult] = useState<SetupResult | null>(null);
   const setupRequest = useRef<SetupRequest | null>(null);
   const actorKey = `${auth.profile?.org_id ?? ''}:${auth.session?.user.id ?? ''}`, actor = useRef(actorKey), mounted = useRef(true);
@@ -63,9 +69,48 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
     window.addEventListener('beforeunload',unload);document.addEventListener('click',leave,true);
     return()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',leave,true);};
   },[uncertain,busy,setupCopy]);
-  useEffect(() => { setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setIssues([]); setError(''); setUncertain(false); setReview(null); setStep(0); }, [actorKey]);
+  // O35 part 3: the guided setup saves a server draft once past the first step and after each change; Create deletes it.
+  const drafts = useSetupDrafts(preview), draftCopy = auth.locale === 'en' ? setupDraftsEn : setupDraftsTh;
+  const [draftId, setDraftId] = useState<string | null>(null), [draftNote, setDraftNote] = useState(''), [edits, setEdits] = useState(0), [resumes, setResumes] = useState(0);
+  const activeDraft = useRef<string | null>(null), panel = useRef<HTMLDetailsElement>(null), resumeFocus = useRef(false);
+  activeDraft.current = draftId;
+  const [resumed, setResumed] = useState(false);
+  const discardDraft = () => { const id = activeDraft.current; activeDraft.current = null; setDraftId(null); setDraftNote(''); setResumed(false); if (id) void drafts.remove(id); };
+  const draftState = JSON.stringify([step, !!review, chosenDates, schedule, pupils, platform, teacherId, edits]);
+  useEffect(() => {
+    if (!preview || !draftId || busy || uncertain || setupResult || pending.current || !form.current) return;
+    const timer = setTimeout(async () => {
+      if (!form.current || activeDraft.current !== draftId) return;
+      const values = new FormData(form.current), field = (name: string) => String(values.get(name) ?? '').trim();
+      const payload = setupDraftPayload({ name: field('name'), teacher: field('teacher'), platform, code: field('code'), branch: field('branch'), chosenDates }, schedule, pupils);
+      if (!payload.name) return;
+      // Review is saved as the Pupils step: family ticks are not kept, so a resumed setup gives them again there.
+      const saved = await drafts.save(draftId, review ? 2 : step, payload);
+      if (!mounted.current || activeDraft.current !== draftId) return;
+      setDraftNote(saved.ok ? draftCopy.draftSaved(setupDraftSavedAt(saved.savedAt, auth.locale === 'en' ? 'en' : 'th')) : saved.tooMany ? draftCopy.tooMany : draftCopy.draftFailed);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, [draftId, draftState, busy, uncertain, setupResult]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (resumeFocus.current) { resumeFocus.current = false; stepFields.current[step]?.querySelector?.<HTMLElement>('input, select, button')?.focus(); } });
+  const resumeDraft = (draft: SetupDraft) => {
+    const fields = form.current?.elements;
+    if (!fields || busy || uncertain || setupResult || pending.current) return;
+    const p = draft.payload, teacher = teachers.some(row => row.id === p.teacher) ? p.teacher : '';
+    for (const [name, value] of [['name', p.name], ['code', p.code], ['branch', p.branch], ['teacher', teacher]]) {
+      const field = fields.namedItem(name);
+      if (field instanceof HTMLInputElement || field instanceof HTMLSelectElement) field.value = value;
+    }
+    setTeacherId(teacher); setPlatform(p.platform === 'algonova' ? 'algonova' : 'ours'); setChosenDates(p.chosenDates); setSchedule(p.schedule);
+    setPupils(p.pupils); setConsent(false); setIssues([]); setReview(null); setError(''); setStep(Math.min(draft.step, 2));
+    setDraftId(draft.id); setDraftNote(''); setResumed(true); setResumes(n => n + 1);
+    if (panel.current) panel.current.open = true;
+    resumeFocus.current = true;
+  };
+  useEffect(() => { setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setIssues([]); setError(''); setUncertain(false); setReview(null); setStep(0); setDraftId(null); setDraftNote(''); setResumed(false); }, [actorKey]);
   useEffect(() => { if (error && !busy) failure.current?.focus(); }, [error, busy]);
-  return <details className="ops-panel"><summary>{copy.newClass}</summary>
+  return <>{preview && <SetupDraftsCard drafts={drafts.list.filter(draft => draft.id !== draftId)} locale={auth.locale === 'en' ? 'en' : 'th'} steps={reviewCopy.steps.length}
+    disabled={busy || uncertain || !!setupResult} loadFailed={drafts.loadFailed} onResume={resumeDraft} onDelete={drafts.remove} />}
+  <details ref={panel} className="ops-panel"><summary>{copy.newClass}</summary>
     {recoveryId&&!setupRequest.current&&<section className="ops-panel"><h3>{setupCopy.recovery}</h3><p>{setupCopy.recoveryHelp}</p><p>{setupCopy.requestId}: <code>{recoveryId}</code></p><button type="button" disabled={busy} style={{minHeight:44}} onClick={async()=>{
       if(guard.current)return;const requestedActor=actorKey;guard.current=true;setBusy(true);setError('');
       try{const client=await getSupabaseClient();const response=await client.functions.invoke('setup-class',{body:{mode:'release',request_id:recoveryId}});
@@ -77,7 +122,7 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
     }}>{setupCopy.release}</button></section>}
     {!recoveryId&&!setupRequest.current&&!!recoveryHistory.length&&<details><summary>{setupCopy.recovery}</summary><p>{setupCopy.recheckHelp}</p>{recoveryHistory.map(requestId=><button key={requestId} type="button" style={{minHeight:44}} onClick={()=>remember(requestId)}>{setupCopy.recheck}: {requestId}</button>)}</details>}
     {releasedClass&&<a style={{display:'inline-flex',alignItems:'center',minHeight:44}} href={`/admin/classes?class=${encodeURIComponent(releasedClass)}`}>{setupCopy.continuePartial}</a>}
-    <form ref={form} className="quick-class-form" noValidate={preview} onInvalid={()=>setIssues(setupPupilIssues(pupils,platform))} onSubmit={async e => {
+    <form ref={form} className="quick-class-form" noValidate={preview} onChange={() => { if (activeDraft.current) setEdits(n => n + 1); }} onInvalid={()=>setIssues(setupPupilIssues(pupils,platform))} onSubmit={async e => {
       e.preventDefault(); if (guard.current || !auth.profile?.org_id || (pupils.length&&recoveryId&&!setupRequest.current)) return;
       const values = new FormData(e.currentTarget);
       const requestedActor = actorKey;
@@ -85,10 +130,13 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
         if (step === 0 && !String(values.get('name') ?? '').trim()) { setError(copy.nameRequired); return; }
         if (!['input', 'select'].flatMap(tag => Array.from(stepFields.current[step]?.querySelectorAll?.<HTMLInputElement>(tag) ?? [])).every(field => field.reportValidity?.() ?? true)) return;
         if (step === 1 && chosenDates && !scheduleReady) { setError(reviewCopy.scheduleNotReady); return; }
+        if (!activeDraft.current) setDraftId(crypto.randomUUID());
         setError(''); setStep(step + 1); return;
       }
       if (!pending.current && !validSetupPupils(pupils, platform)) { setIssues(setupPupilIssues(pupils,platform));setError(setupCopy.pupilsInvalid); return; }
       if (!pending.current && pupils.some(row => row.parent_email.trim()) && !consent) { setError(setupCopy.consentRequired); return; }
+      if (!pending.current && familyMatch.checking) { setError(setupCopy.matchChecking); return; }
+      if (!pending.current && familyMatch.open.length) { setError(setupCopy.matchRequired); return; }
       if (!pending.current) {
         const name = String(values.get('name') ?? '').trim(), start = preview ? planned[0] ?? '' : String(values.get('starts_on') ?? ''), end = preview ? planned.at(-1) ?? '' : String(values.get('ends_on') ?? '');
         if (!name) { setError(copy.nameRequired); return; }
@@ -126,7 +174,7 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
             } else { setUncertain(true); setError(setupCopy.setupUncertain); }
             return;
           }
-          setSetupResult(result.data); setUncertain(true);
+          setSetupResult(result.data); setUncertain(true); discardDraft();
           if(result.data.ok)remember(null);
           if (!result.data.ok) setError(setupCopy.setupRetry);
           return;
@@ -139,7 +187,7 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
           setError(result.uncertain ? t.createUncertain : code === '23505' ? t.codeTaken : code === '23502' && !pending.current.teacher_id ? t.nullablePending : t.createFailed);
           if (!result.uncertain) { pending.current = null; setReview(null); }
         } else {
-          const id = pending.current.id; pending.current = null; setUncertain(false); setReview(null); form.current?.reset(); resetGuide(); continueCreated(id);
+          const id = pending.current.id; pending.current = null; setUncertain(false); setReview(null); discardDraft(); form.current?.reset(); resetGuide(); continueCreated(id);
         }
       } catch { if (mounted.current && actor.current === requestedActor) { setUncertain(true); setError(setupRequest.current ? setupCopy.setupUncertain : t.createUncertain); } }
       finally { guard.current = false; setBusy(false); }
@@ -151,6 +199,9 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
           ? <button type="button" onClick={() => { setReview(null); setStep(index); setError(''); }}><Check size={16} aria-hidden="true" />{label}</button>
           : <span aria-current={index === current ? 'step' : undefined}>{label}</span>}</li>;
       })}</ol>}
+      {preview && resumed && <p className="guided-draft-note" role="status">{draftCopy.resumed}</p>}
+      {/* Autosave stays quiet for screen readers; only a failed save is announced. */}
+      {preview && draftNote && <p className="ops-muted guided-draft-note" role={draftNote === draftCopy.draftFailed || draftNote === draftCopy.tooMany ? 'alert' : undefined}>{draftNote}</p>}
       <fieldset disabled={busy || uncertain} hidden={preview && !!review}>
         <div ref={node => { stepFields.current[0] = node; }} hidden={preview && step !== 0}>
         <label className="ops-field">{copy.className}<input name="name" required maxLength={120} aria-describedby={`${id}-name-help`} /><small id={`${id}-name-help`}>{copy.classNameHelp}</small></label>
@@ -174,11 +225,11 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
         {preview && chosenDates && <GuidedSetupSchedule data={data} teacherId={teacherId} value={schedule} onChange={setSchedule} onReadyChange={setScheduleReady} disabled={busy || uncertain} />}
         </div>
         <div ref={node => { stepFields.current[2] = node; }} hidden={preview && step !== 2}>
-        {preview ? <GuidedSetupPupils key={actorKey} rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} issues={issues}/>
-          : <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} consent={consent} onConsent={setConsent} issues={issues}/>}
+        {preview ? <GuidedSetupPupils key={`${actorKey}:${resumes}`}rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} onFamilyMatches={setFamilyMatch} issues={issues}/>
+          : <SetupPupils rows={pupils} onChange={setPupils} platform={platform} disabled={busy || uncertain} onConsent={setConsent} onFamilyMatches={setFamilyMatch} issues={issues}/>}
         </div>
       </fieldset>
-      {preview && review && <GuidedSetupReview details={review} pupils={pupils} chosenDates={chosenDates} disabled={busy || uncertain} onEdit={target => { setReview(null); setStep(target); }}/>}
+      {preview && review && <GuidedSetupReview details={review} pupils={pupils} joined={familyMatch.joined} chosenDates={chosenDates} disabled={busy || uncertain} onEdit={target => { setReview(null); setStep(target); }}/>}
       {error && <p ref={failure} tabIndex={-1} role="alert" className="ops-flag">{error}</p>}
       {!!issues.length && <ul>{issues.map((issue,index) => <li key={`${issue.row_id}-${index}`}>{pupils.find(row => row.row_id === issue.row_id)?.display_name ?? setupCopy.pupils}: {Object.hasOwn(setupCopy.errors,issue.code) ? setupCopy.errors[issue.code as keyof typeof setupCopy.errors] : setupCopy.errors.conflict}</li>)}</ul>}
       <div className={preview ? 'guided-step-actions' : undefined}>
@@ -187,5 +238,5 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
       </div>
       {setupResult && setupRequest.current && <SetupResults request={setupRequest.current} result={setupResult} onClear={()=>{if(setupRequest.current)setupRequest.current={...setupRequest.current,pupils:setupRequest.current.pupils.map(({temporary_password:_s,parent_password:_p,...row})=>row)};remember(null);}} onContinue={() => { const classId = setupResult.class_id; remember(null);setupRequest.current = null; pending.current = null; setSetupResult(null); setPupils([]); setConsent(false); setUncertain(false); form.current?.reset(); resetGuide(); continueCreated(classId); }} />}
     </form>
-  </details>;
+  </details></>;
 }

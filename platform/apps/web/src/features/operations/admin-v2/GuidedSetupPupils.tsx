@@ -4,17 +4,20 @@ import { useAuth } from '../../auth/AuthProvider';
 import { useClassSetupCopy } from '../SetupPupils';
 import { newSetupPupil, setupPupilIssues, type SetupPupil, type SetupPupilIssue } from '../classSetup';
 import { guidedSetupPupilsEn, guidedSetupPupilsTh } from '../../../i18n/guided-setup-pupils';
-import { allFamiliesConfirmed, MAX_SETUP_PUPILS, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
+import { allFamiliesConfirmed, clearRowEmail, MAX_SETUP_PUPILS, parsePupilPaste, pupilFamilies, retainFamilyConfirmations } from './guidedSetupPupilsModel';
+import { FamilyMatchNotice } from './FamilyMatchNotice';
+import { useFamilyMatches, type FamilyMatchSummary } from './useFamilyMatches';
 import './guided-setup-pupils.css';
 
-export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsent, issues = [] }: {
+export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsent, onFamilyMatches, issues = [] }: {
   rows: SetupPupil[]; onChange: (rows: SetupPupil[]) => void; platform: string; disabled: boolean;
-  onConsent: (confirmed: boolean) => void; issues?: SetupPupilIssue[];
+  onConsent: (confirmed: boolean) => void; onFamilyMatches?: (summary: FamilyMatchSummary) => void; issues?: SetupPupilIssue[];
 }) {
   const copy = useClassSetupCopy(), locale = useAuth().locale;
   const text = locale === 'en' ? guidedSetupPupilsEn : guidedSetupPupilsTh;
-  const id = useId(), inputs = useRef(new Map<string, HTMLInputElement>());
-  const focusRow = useRef<string | null>(null);
+  const id = useId(), inputs = useRef(new Map<string, HTMLInputElement>()), emails = useRef(new Map<string, HTMLInputElement>());
+  const focusRow = useRef<string | null>(null), focusEmail = useRef<string | null>(null);
+  const [cleared, setCleared] = useState(false);
   const [paste, setPaste] = useState('');
   const [pasteResult, setPasteResult] = useState<ReturnType<typeof parsePupilPaste> | null>(null);
   const [confirmed, setConfirmed] = useState<string[]>([]);
@@ -22,6 +25,7 @@ export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsen
   consentCallback.current = onConsent;
   useEffect(() => () => consentCallback.current(false), []);
   const families = useMemo(() => pupilFamilies(rows, platform), [rows, platform]);
+  const match = useFamilyMatches(families, onFamilyMatches);
   const rowIssues = [...setupPupilIssues(rows, platform), ...issues];
   const allConfirmed = allFamiliesConfirmed(families, confirmed);
   useEffect(() => {
@@ -36,8 +40,10 @@ export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsen
       inputs.current.get(focusRow.current)?.focus();
       focusRow.current = null;
     }
+    if (focusEmail.current) { emails.current.get(focusEmail.current)?.focus(); focusEmail.current = null; }
   }, [rows]);
   const changeRows = (next: SetupPupil[]) => {
+    setCleared(false);
     const nextFamilies = pupilFamilies(next, platform);
     const retained = retainFamilyConfirmations(confirmed, nextFamilies);
     setConfirmed(retained);
@@ -52,6 +58,12 @@ export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsen
   };
   const update = (rowId: string, field: keyof SetupPupil, value: string) =>
     changeRows(rows.map(row => row.row_id === rowId ? { ...row, [field]: value } : row));
+  const familyEmail = (row: SetupPupil) => row.parent_email.trim().toLowerCase();
+  const notThisFamily = (rowId: string) => {
+    focusEmail.current = rowId;
+    changeRows(clearRowEmail(rows, rowId));
+    setCleared(true);
+  };
   return <section className="guided-pupils" aria-labelledby={`${id}-heading`}>
     <h3 id={`${id}-heading`}>{copy.pupils}</h3><p>{copy.optional}</p>
     {platform !== 'ours' && <p>{copy.noLogin}</p>}
@@ -76,7 +88,8 @@ export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsen
         <legend>{copy.pupil(index + 1)}</legend>
         {fields.map(field => <label key={field} className="ops-field">
           {field === 'display_name' ? copy.name : field === 'username' ? copy.username : copy.parentEmail}
-          <input ref={field === 'display_name' ? node => { if (node) inputs.current.set(row.row_id, node); else inputs.current.delete(row.row_id); } : undefined}
+          <input ref={field === 'display_name' ? node => { if (node) inputs.current.set(row.row_id, node); else inputs.current.delete(row.row_id); }
+            : field === 'parent_email' ? node => { if (node) emails.current.set(row.row_id, node); else emails.current.delete(row.row_id); } : undefined}
             type={field === 'parent_email' ? 'email' : 'text'} value={row[field]} autoComplete="off"
             autoCapitalize={field === 'display_name' ? 'words' : 'none'} spellCheck={false}
             aria-invalid={errors.some(issue => !issue.field || issue.field === field)}
@@ -89,8 +102,11 @@ export function GuidedSetupPupils({ rows, onChange, platform, disabled, onConsen
           <Trash2 size={18} aria-hidden="true"/>
         </button>
         <p className="guided-pupils-errors" id={`${id}-${row.row_id}-errors`}>{[...new Set(errors.map(issue => Object.hasOwn(copy.errors, issue.code) ? copy.errors[issue.code as keyof typeof copy.errors] : copy.errors.conflict))].join(' ')}</p>
+        {match.matches.has(familyEmail(row)) && <FamilyMatchNotice email={familyEmail(row)} count={match.matches.get(familyEmail(row)) ?? 0}
+          joined={match.joined.includes(familyEmail(row))} onUse={() => match.accept(familyEmail(row))} onNew={() => notThisFamily(row.row_id)}/>}
       </fieldset>;
     })}</div>
+    {cleared && <p role="status">{copy.newFamilyHelp}</p>}
     {platform === 'ours' && <p id={`${id}-username`}>{copy.usernameHelp}</p>}
     <button type="button" disabled={disabled || rows.length >= MAX_SETUP_PUPILS} onClick={add}>{copy.add}</button>
     {rows.length >= MAX_SETUP_PUPILS && <p role="status">{copy.limit}</p>}
