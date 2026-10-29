@@ -102,6 +102,9 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/trace.css: .trace-game .trace-garden-tag:focus-visible → #1b2440',
       // "Try it freely" (HKICO M3): the sandbox dialog, focused when it opens (tabindex -1), not a control.
       'courses/posn/src/blocks/blocks.css: .block-sandbox:focus → none',
+      // The Scratch look's category column (Stage FIX, Relief 27 Oct 20:41 #7): Blockly focuses the container, and the primary
+      // ring is drawn on the row inside it instead (the column clips a ring outside).
+      'courses/posn/src/blocks/blocks.css: .block-editor[data-look=scratch] .blocklyToolboxCategoryContainer → none',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a

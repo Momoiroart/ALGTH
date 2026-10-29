@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { blockCode, blockText } from './run.ts';
 import { runSprite, traceSprite } from './sprite.ts';
 import { SpriteStage, stageText, tickSize } from './SpriteStage.tsx';
-import { spriteEnd, spriteGoal } from './program.ts';
+import { missOf, spriteEnd, spriteGoal } from './program.ts';
 import { chain, get, num, program, set, spriteSamples, text } from './samples.ts';
 
 const block = (type: string, inputs: Record<string, unknown> = {}) => ({ type, inputs });
@@ -99,7 +100,7 @@ it('M5: a lesson\'s world draws its scenery; the lantern lights on a pass and th
   expect(lantern(true)).toContain('<g class="sprite-stage-lantern" data-lit="true">');
   expect(renderToStaticMarkup(<SpriteStage run={run} label="Stage" goal={{ x: -60, y: 20, direction: 90 }} done world="lantern"/>)).toContain('data-lit="true"');
   const flies = (step: string, locale: 'en' | 'th' = 'en') => renderToStaticMarkup(<SpriteStage run={{ ...run, walks: [[[-40, -20], [60, -20]]] }} label="Stage" world="fireflies" step={step} locale={locale}/>);
-  expect(flies('challenge').match(/class="sprite-stage-fly" data-lit="true"/g)).toHaveLength(5);
+  expect(flies('challenge').match(/class="sprite-stage-fly" data-lit="true"/g)).toHaveLength(4);
   expect(flies('challenge')).toContain('4 / 6');
   expect(flies('challenge')).toContain('aria-live="polite">fireflies lit: 4 of 6');
   expect(flies('challenge', 'th')).toContain('หิ่งห้อยสว่างแล้ว 4 จาก 6 ตัว');
@@ -120,5 +121,64 @@ it('M5: the grid numbers keep about 13 px on screen at any stage width, and hide
   expect([110, 185, 277, 461].map(width => tickSize(width))).toEqual([0, 32, 23, 14]);
   expect([185, 277, 461].map(width => Math.round(tickSize(width) * width / 480))).toEqual([12, 13, 13]);
   const html = renderToStaticMarkup(<SpriteStage run={runSprite(spriteSamples[0]!.program)} label="Stage" world="path"/>);
-  expect(html).toContain('<text class="sprite-stage-tick" style="font-size:26px" x="100" y="28" text-anchor="middle">100</text>');
+  expect(html).toContain('<text class="sprite-stage-tick" style="font-size:26px" x="100" y="37.8" text-anchor="middle">100</text>');
+});
+
+it('stage mock v2: the sprite\'s mood is its face, proud on a pass; Not yet hides its line and shows the goal outline', () => {
+  const run = runSprite(spriteSamples[0]!.program);
+  const stage = (extra: Partial<Parameters<typeof SpriteStage>[0]> = {}) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="path" {...extra}/>);
+  expect(stage()).toContain('data-mood="ready"');
+  expect(stage({ cheer: true })).toContain('data-mood="proud"');
+  expect(stage({ cheer: true })).toContain('data-pass="true"');
+  expect(stage({ mood: 'puzzled' })).toContain('class="sprite-stage-me sprite-stage-puzzled"');
+  expect(stage({ mood: 'cheering' })).toContain('class="sprite-stage-me sprite-stage-cheering"');
+  // The sample ends at (0, 0) saying "done": on its goal the outline hides, until a Check says Not yet.
+  const goal = { x: 0, y: 0, direction: 90 };
+  expect(stage({ goal })).not.toContain('sprite-stage-goal');
+  expect(stage({ goal })).toContain('sprite-stage-bubble');
+  expect(stage({ goal, notYet: true })).toContain('class="sprite-stage-goal"');
+  expect(stage({ goal, notYet: true })).not.toContain('sprite-stage-bubble');
+});
+
+// The block editor cannot load outside a browser, so the ribbon and the over-blocks card are read from the source; what
+// they do on screen is Relief's e2e on the live page.
+it('stage mock v2 by source: a Scratch ribbon after a Check, the tabs\' card over the blocks, the small live stage', () => {
+  const engine = readFileSync(new URL('./engine.tsx', import.meta.url), 'utf8');
+  const task = readFileSync(new URL('../pycode/CodeTask.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  expect(engine).toContain("stageSays: look === 'scratch' ? stageSays : undefined,");
+  expect(engine).toContain("ribbonCopy[locale][verdict === 'pass' ? 'pass' : worldOf(lesson) === 'fireflies' && FIREFLIES[step] ? 'flies' : missOf(miss)]");
+  // Every Not yet ribbon is in both languages (Relief 27 Oct 18:44 #5).
+  for (const key of ['place', 'turn', 'say', 'notyet']) expect(engine.match(new RegExp(`^    ${key}: '`, 'gm'))).toHaveLength(2);
+  // The blocks under the open card take no Tab or tap (#3); Esc on the open tab shuts it (#2).
+  expect(engine).toContain('aria-describedby={describedBy} inert={inert || undefined}');
+  expect(task).toContain("const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : ran && runEv?.first === null ? 'run' : undefined) : undefined;");
+  expect(task).toContain('const overBlocks = !!props.rail && !!engine.stageSays;');
+  expect(task).toContain('{overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}');
+  expect(task).toContain('<div aria-hidden="true"><engine.Stage {...stageProps} compact/></div>');
+  // Each ribbon is a mark as well as a colour, and the card covers only the workspace's grid area.
+  for (const m of ['run', 'notyet', 'pass']) expect(css).toContain(`.pc-ev-line[data-m=${m}]{background:`);
+  expect(css).toContain('.py-player[data-kind=code] .pc-editor>.pc-sheet{position:absolute;grid-row:2;grid-column:1/-1;inset:0;');
+  expect(css).toContain('.py-player[data-kind=code] .pc-mini{display:none}');
+});
+
+it('stage mock v2 (Relief 27 Oct 18:44 #5): a Not yet names the first part of the end that differs', () => {
+  const end = (x: number, y: number, direction: number) => spriteEnd({ x, y, direction });
+  const want = ['hi', end(50, 0, 90)];
+  expect(missOf({ got: `hi\n${end(40, 0, 90)}\n`, want })).toBe('place');
+  expect(missOf({ got: `hi\n${end(50, 0, 0)}\n`, want })).toBe('turn');
+  expect(missOf({ got: `hello\n${end(50, 0, 90)}\n`, want })).toBe('say');
+  expect(missOf({ got: `hi\n${end(40, 0, 0)}\n`, want })).toBe('place');
+  expect(missOf({ got: '', want })).toBe('notyet');
+  expect(missOf({ got: `hi\n${end(40, 0, 90)}\n`, want: ['hi'] })).toBe('notyet');
+  expect(missOf(undefined)).toBe('notyet');
+});
+
+it('stage mock v2: the firefly count hides once the step is done and on the small live stage', () => {
+  const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[-40, -20], [60, -20]]] as [number, number][][] };
+  const flies = (extra: Partial<Parameters<typeof SpriteStage>[0]> = {}) => renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="fireflies" step="challenge" {...extra}/>);
+  expect(flies()).toContain('class="sprite-stage-count"');
+  expect(flies({ done: true })).not.toContain('class="sprite-stage-count"');
+  expect(flies({ compact: true })).not.toContain('class="sprite-stage-count"');
+  expect(flies({ compact: true })).toContain('data-compact="true"');
 });

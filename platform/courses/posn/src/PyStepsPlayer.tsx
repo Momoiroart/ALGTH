@@ -135,6 +135,26 @@ export interface PyStepsPlayerProps {
 
 /** HKICO R2.1: a block step's height (px): the window under the player's top on the page, less the page's room below it. */
 export const pyFit = (innerHeight: number, top: number, below: number) => Math.round(innerHeight - top - below);
+/** Stage FIX round 2 (Relief 28 Oct 01:00, scrollY 17): the page's room under the player (px): each box's bottom margin, its
+ *  parents' bottom padding and border, and what flows below it (the lesson page's foot), so the step ends at the window's foot. */
+export const pyBelow = (player: Element) => {
+  let below = 0;
+  if (typeof getComputedStyle !== 'function') return below; // a test page without styles
+  // Up to the page's root (the one box with no parent), not past it.
+  for (let node: Element | null = player; node?.parentElement; node = node.parentElement) {
+    const own = getComputedStyle(node);
+    below += parseFloat(own.marginBottom) || 0;
+    if (node !== player) below += (parseFloat(own.paddingBottom) || 0) + (parseFloat(own.borderBottomWidth) || 0);
+    const bottom = node.getBoundingClientRect().bottom;
+    for (let next = node.nextElementSibling; next; next = next.nextElementSibling) {
+      const style = getComputedStyle(next);
+      if (style.position === 'absolute' || style.position === 'fixed' || style.display === 'none') continue;
+      const rect = next.getBoundingClientRect();
+      if (rect.top >= bottom - 1) below += rect.height;
+    }
+  }
+  return below;
+};
 
 export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const { lesson, locale } = props; const t = pyCopy[locale];
@@ -303,7 +323,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => {
     const player = playerRef.current;
     if (!blocks || !player) return;
-    const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, 12)}px`);
+    const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
     const header = player.closest?.('.lesson-page')?.querySelector('.lesson-header');
@@ -660,6 +680,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const notes = !verdict ? NO_NOTES : verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []);
   // Round 2: on a one-pick step the judged card's note is the verdict's reason, in the strip, not under the card.
   const why = verdict && step?.ask.kind === 'choice' && !many ? step.ask.options.find(option => picked.has(option.id))?.note : undefined;
+  // HKICO stage (the Owner 28 Oct 22:00 #4): step progression parity with CodeTask.
+  // On non-code steps (choice/predict/learn/practise), provide a clear reason to VerdictTray so it renders
+  // the data-plain retractable sidebar view (white card, friend avatar in speech bubble, next at foot).
+  const stepReason = blocks && verdict
+    ? (why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : ticks ? fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing }) : t.sayWrong))
+    : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
   const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard : step.ask.kind === 'console' ? t.sayType : t.sayPick;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
@@ -744,7 +770,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown}/>
+                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -758,14 +784,18 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               <InSlot to={stepBar}><div className="py-actions">
                 {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
                     The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
-                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} words={{ left: t.trayLeft, right: t.trayRight, bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={blocks ? TRAY_ANCHOR : undefined} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
+                    : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
                     : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
                     {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
-                  detail={(why || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
-                      {why && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
+                  reason={stepReason}
+                  /* HKICO stage (the Owner 28 Oct 22:00 #3): Next in the green panel on every step, so a pass never means closing it first. */
+                  next={verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
+                  detail={((!blocks && why) || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
+                      {!blocks && why && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
                       {/* A predict run is the answer: only after a right pick or Hint 2 (the Owner 21 Oct 17:45), also for a run kept in an older draft. */}
                       {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
                       {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}

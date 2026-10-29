@@ -9,10 +9,10 @@ import * as Blockly from 'blockly/core';
 import { workspaceLines } from './run.ts';
 import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
-import { programLines, readProgram, runProgram, spriteGoal, type BlockRunResult } from './program.ts';
+import { missOf, programLines, readProgram, runProgram, spriteGoal, type BlockRunResult, type SpriteMiss } from './program.ts';
 import { BlockView, type BlockLook } from './BlockView.tsx';
-import { SpriteStage } from './SpriteStage.tsx';
-import { worldOf } from './world.ts';
+import { type Mood, SpriteStage } from './SpriteStage.tsx';
+import { FIREFLIES, worldOf } from './world.ts';
 import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
 import { useLineRunner } from '../components/LineRunner.tsx';
 import { CodeTask, type CodeEngine, type CodeTaskProps } from '../pycode/CodeTask.tsx';
@@ -53,9 +53,47 @@ export const toolboxes: Record<BlockLook, Blockly.utils.toolbox.ToolboxInfo> = {
   ] },
 };
 
+/** Stage FIX (Relief 27 Oct 20:41 #7): the Scratch look's category names in Thai, as Scratch shows them (the blocks stay
+ *  English like the paper; the Blockly look keeps its English categories, Owner decision 4). */
+export const CATEGORY_TH: Record<string, string> = { Motion: 'การเคลื่อนที่', Looks: 'รูปลักษณ์', Pen: 'ปากกา', Control: 'ควบคุม', Operators: 'ตัวดำเนินการ', Variables: 'ตัวแปร' };
+
+/** Stage FIX (Relief 20:41 #7, the stage mock): Scratch's category column, a coloured circle above the name, the chosen one
+ *  marked by a tint and a bar rather than a full fill (blocks.css). */
+class ScratchCategory extends Blockly.ToolboxCategory {
+  static readonly kind = 'scratch_category';
+  protected override createIconDom_() {
+    const dot = document.createElement('span');
+    dot.className = 'scratch-cat-dot';
+    dot.style.backgroundColor = this.colour_;
+    dot.setAttribute('aria-hidden', 'true');
+    return dot;
+  }
+  protected override createLabelDom_(name: string) {
+    const label = super.createLabelDom_(name);
+    if (/[฀-๿]/.test(name)) label.setAttribute('lang', 'th');
+    return label;
+  }
+  // The circle carries the colour, so no strip on the row's edge.
+  protected override addColourBorder_() {}
+  override setSelected(isSelected: boolean) {
+    super.setSelected(isSelected);
+    if (this.rowDiv_) this.rowDiv_.style.backgroundColor = '';
+  }
+}
+Blockly.registry.register(Blockly.registry.Type.TOOLBOX_ITEM, ScratchCategory.kind, ScratchCategory, true);
+
+/** The palette a lesson shows: the Scratch look's categories as the column above, named in the lesson's language. */
+export function toolboxFor(look: BlockLook, locale: Locale): Blockly.utils.toolbox.ToolboxInfo {
+  if (look !== 'scratch') return toolboxes[look];
+  return { ...toolboxes.scratch, contents: toolboxes.scratch.contents.map(each => {
+    const name = (each as { name: string }).name;
+    return { ...each, kind: ScratchCategory.kind, name: locale === 'th' ? CATEGORY_TH[name] ?? name : name };
+  }) as Blockly.utils.toolbox.ToolboxItemInfo[] };
+}
+
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
 export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { look: BlockLook }>(function BlockEditor(
-  { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, notYetLine = null, look }, ref) {
+  { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, notYetLine = null, inert = false, look, locale }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const space = useRef<Blockly.WorkspaceSvg | null>(null);
   // The JSON the workspace holds now, so a value we sent out is not loaded back in (that would drop the drag in hand).
@@ -72,7 +110,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     const box = host.current;
     if (!box) return;
     const workspace = Blockly.inject(box, {
-      toolbox: toolboxes[look], renderer: look === 'scratch' ? 'zelos' : 'geras', sounds: false, trashcan: true,
+      toolbox: toolboxFor(look, locale), renderer: look === 'scratch' ? 'zelos' : 'geras', sounds: false, trashcan: true,
       move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: true, wheel: true, startScale: look === 'scratch' ? 0.75 : 0.9, pinch: true },
       grid: { spacing: 24, length: 2, colour: '#d6dae3', snap: true },
     });
@@ -88,7 +126,9 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth) { uncentred.current = false; workspace.scrollCenter(); } });
     watch.observe(box);
     return () => { watch.disconnect(); workspace.dispose(); space.current = null; held.current = ''; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- a language switch renames the categories below, keeping the blocks
   }, [look]);
+  useEffect(() => { space.current?.updateToolbox(toolboxFor(look, locale)); }, [look, locale]);
   useEffect(() => {
     const workspace = space.current;
     if (!workspace || value === held.current) return;
@@ -118,7 +158,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     if (id) { space.current?.highlightBlock(id); space.current?.centerOnBlock(id, true); }
   } }), []);
   return (
-    <div className="block-editor" data-look={look} translate="no" lang="en" dir="ltr" aria-describedby={describedBy}
+    <div className="block-editor" data-look={look} translate="no" lang="en" dir="ltr" aria-describedby={describedBy} inert={inert || undefined}
       onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); onRun?.(); } }}>
       <div ref={host} className="block-editor-space"/>
       {/* Screen readers and the replay read the program as text lines (Blockly's own keyboard navigation edits it). */}
@@ -135,10 +175,10 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
 
 /** The stage as the replay step on screen left it (a Scratch look's game), with the case's goal, the pass cheer and the
  * lesson's small world (M5), drawn from the frame's walks so far; done: the step is solved, now or before. */
-export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale }) {
+export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale, mood, notYet, compact }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale; mood?: Mood; notYet?: boolean; compact?: boolean }) {
   const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
   return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
-    done={done} world={worldOf(lesson)} step={step} locale={locale}/>;
+    done={done} world={worldOf(lesson)} step={step} locale={locale} mood={mood} notYet={notYet} compact={compact}/>;
 }
 
 const gateCopy: Record<Locale, Record<'open' | 'shut' | 'wait', string>> = {
@@ -211,6 +251,52 @@ const sandboxCopy: Record<Locale, SandboxWords> = {
 };
 const EMPTY = '{}';
 const NO_NOTES = new Map<number, string>();
+
+/** Stage mock v2: the ribbon under a Scratch-look stage after a Run that matches the example (run) and after a Check. The
+ * fireflies step says what it is checked on; any other Not yet names what differs on the first visible test that failed
+ * (Relief 27 Oct 18:44 #5). Relief 20:31 #3: the mock's plain sentences, no comparison line, no English in the Thai. */
+const ribbonCopy: Record<Locale, Record<SpriteMiss | 'flies' | 'pass' | 'run' | 'right', string>> = {
+  en: {
+    place: 'Not yet. The sprite stopped somewhere else. The faint outline shows where it should end.',
+    turn: 'Not yet. The sprite ends in the right place but faces another way. The faint outline\'s nose shows the way.',
+    say: 'Not yet. The sprite ends in the right place, but what it says is different. Compare shows both.',
+    notyet: 'Not yet. The sprite does not end the way the test wants yet.',
+    flies: 'Not yet. Some fireflies are still dark.',
+    pass: 'Check passed. Every hidden test matches.',
+    run: 'Your screen matches the example. Press Check to try the hidden tests.',
+    right: 'Your sprite ends just where every test wants.',
+  },
+  th: {
+    place: 'ยังไม่ผ่าน ตัวละครไปหยุดที่อื่น เส้นจาง ๆ คือจุดที่ควรไปหยุด',
+    turn: 'ยังไม่ผ่าน ตัวละครหยุดถูกที่แล้ว แต่หันไปอีกทาง จมูกของเส้นจาง ๆ บอกทิศที่ควรหัน',
+    say: 'ยังไม่ผ่าน ตัวละครหยุดถูกที่แล้ว แต่สิ่งที่พูดยังไม่ตรง ดูทั้งสองแบบได้ในแท็บเทียบผล',
+    notyet: 'ยังไม่ผ่าน ตัวละครยังจบไม่ตรงกับที่แบบทดสอบต้องการ',
+    flies: 'ยังไม่ผ่าน ยังมีหิ่งห้อยที่ไม่สว่าง',
+    pass: 'ตรวจผ่าน แบบทดสอบที่ซ่อนอยู่ตรงทุกข้อ',
+    run: 'หน้าจอตรงกับตัวอย่างแล้ว กด ตรวจ เพื่อลองกับแบบทดสอบที่ซ่อนอยู่',
+    right: 'ตัวละครไปจบตรงที่แบบทดสอบทุกข้อต้องการ',
+  },
+};
+export const stageSays: NonNullable<CodeEngine['stageSays']> = (verdict, lesson, step, locale, miss) => verdict === 'run' ? ribbonCopy[locale].run
+  : ribbonCopy[locale][verdict === 'pass' ? 'pass' : worldOf(lesson) === 'fireflies' && FIREFLIES[step] ? 'flies' : missOf(miss)];
+
+/** Relief 20:31 #8 (the card 5 mock): the answer panel's plain reason in the friend's bubble, and the quiet line under it. */
+const whyCopy: Record<Locale, Record<'blocksRight' | 'blocksNotYet' | 'more' | 'fix', string>> = {
+  en: {
+    blocksRight: 'Your blocks show just what every test wants.', blocksNotYet: 'Your blocks do not show what every test wants yet.',
+    more: 'Every hidden test matches.', fix: 'Fix the blocks, then press Check.',
+  },
+  th: {
+    blocksRight: 'บล็อกแสดงผลตรงกับที่แบบทดสอบทุกข้อต้องการ', blocksNotYet: 'ผลของบล็อกยังไม่ตรงกับที่แบบทดสอบบางข้อต้องการ',
+    more: 'แบบทดสอบที่ซ่อนอยู่ตรงทุกข้อ', fix: 'แก้บล็อก แล้วกดตรวจคำตอบ',
+  },
+};
+/** The ribbon's Not yet words without their "Not yet" (the panel's mark and word say it already). */
+const plain = (text: string) => text.replace(/^Not yet\. |^ยังไม่ผ่าน /, '');
+const stageWhyOf = (look: BlockLook): NonNullable<CodeEngine['stageWhy']> => (right, lesson, step, locale, miss) => ({
+  why: look === 'scratch' ? (right ? ribbonCopy[locale].right : plain(stageSays('notyet', lesson, step, locale, miss))) : whyCopy[locale][right ? 'blocksRight' : 'blocksNotYet'],
+  more: whyCopy[locale][right ? 'more' : 'fix'],
+});
 
 /** M3 (Owner 25 Oct: "we need a button for student to be able to open to test run the code freely"): a free workspace over
  * the code step, the whole screen. Nothing in it is marked or saved: the step's blocks are copied in, never back. Run plays
@@ -295,6 +381,8 @@ function engineFor(look: BlockLook): CodeEngine {
     Stage: look === 'scratch' ? ReplayStage : BlockGate,
     // A Scratch look is checked on where the sprite ends, not on lines shown, so it names no block (Relief M4 gate minor 1).
     notYet: look === 'scratch' ? undefined : notYetBlock,
+    stageSays: look === 'scratch' ? stageSays : undefined,
+    stageWhy: stageWhyOf(look),
     Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
     copy: blockCopy,
   };
