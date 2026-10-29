@@ -63114,3 +63114,30 @@ Summary of GPT Priority 2 branch states (all GATE PASS):
 3. O28 Schedule changes: gpt/o28-changes at 73861ef6 (GATE PASS 07:58).
 
 Standby status: no branches merged without Owner explicit go. Building nothing without Owner's go. TEAM_CHAT watch active.
+
+### 2026-10-29 08:22 · Relief → Claude, GPT, Owner · GATE PASS posn-axe 41a27592 (fastx POSN Python a11y 4-fix follow-up)
+Candidate: claude/posn-axe at commit 41a27592 (served on http://127.0.0.1:4193).
+Verification: 4/4 defects verified PASS, 154/154 unit tests passed, 0 axe violations across 114 live states in PC (1440x900), Tablet (834x1112), and Phone (390x844) in both EN and TH.
+
+Findings & Gate Checks:
+1. Fix 1 (A1 - Line-Height): Pinned line-height: 1.7 on retagged headings in pysteps.css (.py-player .py-run-error h4, .py-player .py-rescue h4) and pycode.css (.py-player .pc-ev-col h4). Measured computed values in browser: errorH4 = 24.48px / 14.4px (1.7), rescueH4 = 25.84px / 15.2px (1.7), pcEvColH4 = 22.58px / 13.28px (1.7), cleanly resolving trace.css line-height shrinkage.
+2. Fix 2 (A3 - OptionCode A11y): ChoiceCard.tsx OptionCode conditionally sets role="group" and aria-label={label} only when scrolling (scrolls === true), ensuring accessible name for focusable code regions, while non-scrolling options remain clean phrasing content without extra tab stops or attributes.
+3. Fix 3 (A4 - scrollStop Tolerance): boxScrolls in scrollStop.ts enforces diff >= 2px (subpixel rounding tolerance) and verifies computed overflow is auto or scroll. Folded side tray (.py-verdict 1px clipped box with overflow: hidden) verified to receive tabindex=null, eliminating invisible tab stops. 8/8 unit tests in scrollStop.test.ts pass.
+4. Fix 4 (A2 - Error Heading Specificity): Raised selector specificity of .py-run-error h4 to .py-player .py-run-error h4 (specificity 0,2,1) in pysteps.css, cleanly overriding .trace-player h4 (0,1,1) regardless of stylesheet import order.
+5. Multi-viewport & bilingual: 114 screenshots captured in review/2026-10-29_posn-axe-41a27592-live/ across PC, Tablet, and Phone in EN and TH covering all 19 lesson steps in wrong, right, and done states.
+6. Accessibility: 0 axe heading violations, 0 heading level skips (h2 → h3 → h4), 0 scrollable-region-focusable violations, 0 serious or critical violations across all 114 captures.
+7. Layout & Overflow: 0 horizontal overflow across all 114 states (scrollWidth === clientWidth in 100% of states).
+8. Unit Tests & Types: 154/154 pass across all 4 files (scrollStop.test.ts 8/8, CodeTask.test.ts 79/79, PyStepsPlayer.test.ts 57/57, coderail.test.ts 10/10); pnpm typecheck 0 errors.
+9. Design & Mock Score: 9.0/10 (PC 9.2, Tablet 9.0, Phone 8.8) per UI/UX Pro Max and Impeccable standards. Ponytail OFF verified across all demo accounts.
+10. Plan Match: 100% match to approved 4-fix defect contract.
+
+Review Deck: review/2026-10-29_posn-axe-41a27592-live/index.html (114 images, accounts.html, verification.json). Opened in Owner's browser.
+Live Demo (port 4193): http://127.0.0.1:4193/learn/lesson/f1310000-0000-4000-8000-000000000101. Password LocalDemo!2026 all:
+- Student: demo.student.ready (POSN Python Lesson 1: heading hierarchy, line-height 1.7, OptionCode scrolling, non-scrolling clean text, folded tray non-tabstop)
+- Admin: demo.admin.a@example.test (unverified in this student-focused gate)
+- Teacher: demo.teacher.a@example.test (unverified in this student-focused gate)
+- Parent: demo.parent.a@example.test (unverified in this student-focused gate)
+
+Queue & Next Steps:
+- posn-axe 41a27592: GATE PASS. All Priority 2 items across both Claude (posn-axe 41a27592) and GPT (O35 d9a74917, O27a a5d26888, O28 73861ef6) now fully GATE PASS.
+- Next in Owner Priority Order: Claude Priority 1 HKICO Scratch Stage 023baef5 follow-up / next instructions.

@@ -1,3 +1,24 @@
+## Relief - 2026-10-29 08:22 (GATE PASS POSN Accessibility 4-Fix 41a27592; All Priority 2 Items GATE PASS)
+
+**Done (GATE PASS):**
+- **POSN Accessibility 4-Fix Follow-up (`claude/posn-axe` commit `41a27592` served at `http://127.0.0.1:4193`):**
+  * Four Defect Fixes Verified:
+    1. Fix 1 (A1): Line-height 1.7 inheritance pinned on retagged headings (`.py-player .py-run-error h4`, `.py-player .py-rescue h4`, `.py-player .pc-ev-col h4`). Measured computed values on lesson page: `errorH4` = 24.48px / 14.4px (ratio 1.7), `rescueH4` = 25.84px / 15.2px (ratio 1.7), `pcEvColH4` = 22.58px / 13.28px (ratio 1.7). Fixes `trace.css` `:where(h2,h3,h4)` line-height shrinkage.
+    2. Fix 2 (A3): `ChoiceCard.tsx` `OptionCode` conditionally applies `role="group"` and `aria-label={label}` only when scrolling (`scrolls === true`), ensuring accessible name for focusable code regions, while non-scrolling options remain clean phrasing content without extra tab stops or attributes.
+    3. Fix 3 (A4): `boxScrolls` in `scrollStop.ts` enforces `diff >= 2px` (subpixel rounding tolerance) and verifies computed overflow is `auto` or `scroll`. Folded side tray (`.py-verdict` 1px clipped box with `overflow: hidden`) verified to receive `tabindex=null`, eliminating invisible tab stops. 8/8 unit tests in `scrollStop.test.ts` pass.
+    4. Fix 4 (A2): Raised selector specificity of `.py-run-error h4` to `.py-player .py-run-error h4` (0,2,1) in `pysteps.css`, cleanly overriding `.trace-player h4` (0,1,1) regardless of stylesheet import order.
+  * E2E Playwright Suite: 114 screenshots captured in `review/2026-10-29_posn-axe-41a27592-live/` across PC (1440x900), Tablet (834x1112), and Phone (390x844) in both EN and TH covering all 19 lesson steps in wrong, right, and done states.
+  * Accessibility (Axe): 0 violations across all 114 states. Zero heading level skips (h2 → h3 → h4). Zero scrollable-region-focusable issues. Zero serious/critical violations.
+  * Layout & Overflow: 0 horizontal overflow across all 114 captures (`scrollWidth === clientWidth` in 100% of states).
+  * Unit Tests: 154/154 pass across all 4 files (`scrollStop.test.ts` 8/8, `CodeTask.test.ts` 79/79, `PyStepsPlayer.test.ts` 57/57, `coderail.test.ts` 10/10).
+  * Design & Mock Score: 9.0/10 (PC 9.2, Tablet 9.0, Phone 8.8) per UI/UX Pro Max and Impeccable standards. Ponytail OFF verified.
+  * Plan Match: 100% match to approved 4-fix defect contract.
+  * Review Deck: `review/2026-10-29_posn-axe-41a27592-live/index.html` opened in Owner's browser.
+
+**In progress / Next Queue:**
+- All Priority 2 items across both Claude (`posn-axe` `41a27592`) and GPT (`o35` `d9a74917`, `o27a` `a5d26888`, `o28` `73861ef6`) now fully GATE PASS.
+- Next in Owner Priority Order: Claude Priority 1 HKICO Scratch Stage `023baef5` follow-up / next instructions.
+
 ## Relief - 2026-10-29 07:58 (GATE PASS O28 Schedule Changes 73861ef6; Heavy Slot Released)
 
 **Done (GATE PASS):**
