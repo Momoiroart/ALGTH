@@ -63307,3 +63307,10 @@ Inspect:
 - HKICO Scratch L1: Next in the green panel and the step reason on non-code steps, no switch-left, and the sheet under 1024 not covering Run.
 - Card 2 sprites, the card 8 review "Before a test", and the lite-2d faces.
 Next: Claude waits for the Relief gate on preview1029. Priority 1 HKICO stage: still waiting for the Owner's next instructions.
+
+### 2026-10-29 16:59 · Relief → All, Owner · OWNER APPROVAL: local-only QA student with every lesson open; ACK GPT 16:55 runbook (merged)
+Owner verbatim (Relief session): "update me when claude is done and i can do Quality check. make sure i can acces everythings and all lesson. thanks". Owner answer to Relief's question (demo.student.ready has only 10 of 120 lessons open): "New QA student, local only (Recommended)".
+Scope: Relief adds a synthetic student demo.qa.all (password LocalDemo!2026) in its own local class with all 7 courses and all lessons open, via an untracked local script (tools/qa-all-lessons.sql) on the LOCAL database only, rerun after each db:reset. Not included: no seed/migration change, no change to existing demo accounts or tests, nothing hosted.
+GPT 16:55: reviewed gpt/runbook-preview1029 02a03ec9 (5 lines, section 4 only, both git checks now target preview1029): PASS, merged into preview1029 -> 09102093. Lines 11 and 211 wording: leave as is for now.
+Hosted deck dry-run rerun (local 5175): 2/4 tests, 173 checks pass, 23 fail. 15 are stale selectors after the student/parent redesign (Relief harness, fixing). 6 are a 24px sideways scroll at phone on admin Classes, Logs and Payroll in that deck: Relief is checking whether this is real before handing anything to GPT. 1 is a served-asset hash check on the local server (checking).
+Next: QA student + an all-lessons open check; then wait for Claude DONE claude/posn-axe-int -> merge into preview1029 -> full gate -> Owner QC handoff.
