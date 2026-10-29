@@ -22,7 +22,7 @@ import { workflowEn } from '../../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
 import { preferenceKey } from '../../apps/web/src/features/operations/admin-v2/preference';
 import {
-  DEVICES, DEVICE_SIZES, HOSTED_ACCOUNTS, HOSTED_FIXTURE, LOCAL_ACCOUNTS, LOCAL_PASSWORD, LOGIN_CHOICES, ROLES, ROLE_NAMES,
+  DEVICES, DEVICE_SIZES, HOSTED_ACCOUNTS, HOSTED_FIXTURE, KNOWN_LOAD_WRITES, LOCAL_ACCOUNTS, LOCAL_PASSWORD, LOGIN_CHOICES, ROLES, ROLE_NAMES,
   backendRequestAllowed, checkText, classifyHost, hostedTarget, isPosnTitle, isPrivateIdentifier, redact, sha256,
   type Account, type Device, type HostedTarget, type Role,
 } from '../../scripts/review/hosted-deck';
@@ -208,8 +208,9 @@ async function networkChecks(recorder: Recorder, obs: Observer, target: HostedTa
     return { site: target.host, backend: target.dryRun ? hosts.find(host => classifyHost(host, target) === 'backend') ?? null : '<project>.supabase.co' };
   });
   await recorder.check(`${scope}: the app attempted no blocked write`, async () => {
-    expect(obs.blocked, 'backend writes answered by the harness').toEqual([]);
-    return { blocked: 0 };
+    const known = (entry: string) => KNOWN_LOAD_WRITES.some(rpc => entry === `POST /rest/v1/rpc/${rpc}`);
+    expect(obs.blocked.filter(entry => !known(entry)), 'backend writes answered by the harness').toEqual([]);
+    return { blocked: 0, knownLoadWritesBlocked: obs.blocked.filter(known) };
   });
   recorder.data.network = networkSummary(obs, target);
 }
@@ -391,14 +392,16 @@ test('hosted public pages', { tag: '@hosted-public' }, async ({ page, context, r
       await page.goto('/invite');
       await expect(page.getByRole('heading', { level: 1, name: c.family.acceptTitle })).toBeVisible();
       await expect(page.getByText(c.family.signInFirst)).toBeVisible();
-      await expect(page.locator('.family-accept a[href="/login"]')).toHaveText(c.family.signIn);
+      // Since the invite code hint (25 Oct) the link returns to /invite after sign-in, and the code box is shown first.
+      await expect(page.locator('.family-accept a.family-accept-signin')).toHaveText(c.family.signIn);
+      await expect(page.locator('.family-accept a.family-accept-signin')).toHaveAttribute('href', '/login?next=%2Finvite');
       await expect(page.locator('.family-accept form')).toHaveCount(0);
       await expect(page.locator('.family-accept h1')).toBeInViewport();
     });
     await capture(page, info, { id: `03-public-invite-${locale}`, fullPage: false, title: label(locale, 'Parent invitation page, signed out', 'หน้ารับคำเชิญผู้ปกครอง ยังไม่ได้เข้าสู่ระบบ'),
       check: checkText({ location: `Signed out › /invite › ${label(locale, familyEn.acceptTitle, familyTh.acceptTitle)}.`,
-        inspect: 'The heading, the sign-in-first text and its Sign in link. No code box is offered before signing in.',
-        expected: `“${c.family.acceptTitle}”, “${c.family.signInFirst}” and a “${c.family.signIn}” link to /login.`, scope }) });
+        inspect: 'The heading, the sign-in-first text, the invite code box and its Sign in link. Nothing is sent before signing in (no form).',
+        expected: `“${c.family.acceptTitle}”, “${c.family.signInFirst}”, the code box and a “${c.family.signIn}” link to /login that returns to /invite.`, scope }) });
   }
 
   if (info.project.name === 'desktop') {
@@ -520,7 +523,8 @@ async function signOut(run: RoleRun, role: Role) {
       .then(response => response.status(), () => null);
     await button.click();
     await page.waitForURL(url => url.pathname === '/login', { timeout: 30_000 });
-    await expect(page.locator('.auth-card h1')).toBeVisible();
+    // The sign-in page opens on the journey scene; its form is in the page but shown only when the sheet opens.
+    await expect(page.locator('#login-identifier')).toBeAttached();
     const stored = await page.evaluate(() => Object.keys(localStorage).filter(key => /^sb-.+-auth-token$/.test(key)).length);
     expect(stored, 'stored Auth sessions after Sign out').toBe(0);
     return { ended: '/login', storedSessions: stored };
@@ -745,7 +749,7 @@ async function teacherChecks(run: RoleRun) {
   const picker = page.locator('.teacher-class-switch').first(); // M5b: class buttons, or the drop-down past 12 classes
   const roster = page.locator('#accounts table.ops-grid');
   await recorder.check('teacher: Classes shows the preview class and its pupil', async () => {
-    await expect(page.locator('.ops-workspace')).toBeVisible();
+    await expect(page.locator('.ops-workspace').first()).toBeVisible();
     const options = (await picker.count()) ? await picker.locator('option, button').allInnerTexts() : [];
     const incomeTab = await page.locator('.app-navigation a[href="/teach/income"]').count();
     const pupils = (await roster.count()) ? await roster.locator('tbody th[scope="row"]').evaluateAll(cells => cells.map(cell => cell.firstChild?.textContent?.trim() ?? '')) : [];

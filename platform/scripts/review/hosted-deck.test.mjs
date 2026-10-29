@@ -65,6 +65,10 @@ describe('hosted deck network rules', () => {
     expect(backendRequestAllowed('POST', url('/rest/v1/rpc/get_my_course_map'), false)).toBe(true);
     // The admin Import page lists its batches on load (blocked on 2 Oct).
     expect(backendRequestAllowed('POST', url('/rest/v1/rpc/list_import_batches'), false)).toBe(true);
+    // Read-only (STABLE) RPCs the role pages call on load (29 Oct); the registrations list writes an audit row and stays blocked.
+    for (const rpc of ['my_fee_access', 'my_report_ask', 'my_schedule_changes', 'child_attendance', 'family_report_feedback'])
+      expect(backendRequestAllowed('POST', url(`/rest/v1/rpc/${rpc}`), false), rpc).toBe(true);
+    expect(backendRequestAllowed('POST', url('/rest/v1/rpc/list_parent_registrations'), false)).toBe(false);
     for (const [method, path] of [['POST', '/rest/v1/classes'], ['PATCH', '/rest/v1/classes?id=eq.1'], ['DELETE', '/rest/v1/class_members'],
       ['POST', '/rest/v1/rpc/review_teaching_log'], ['POST', '/rest/v1/rpc/complete_lesson'], ['POST', '/rest/v1/rpc/save_lesson_draft'],
       ['POST', '/functions/v1/invite-parent'], ['POST', '/auth/v1/signup'], ['PUT', '/auth/v1/user'], ['POST', '/auth/v1/token?grant_type=pkce'],
