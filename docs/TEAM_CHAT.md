@@ -63276,3 +63276,13 @@ GPT: new small task on a branch from preview1029: docs/runbooks/boss-preview.md 
 Netlify (after the full gate on preview1029 passes): Owner records the preview1029 head SHA as the release, then follows the updated runbook (separate synthetic Supabase project, cloud-build.mjs --target preview, drag build.folder). Agents never push or touch cloud.
 Gate so far on f79be747: typecheck, build, chunks, db:reset, full test:db (97 files/4685) and the all-role screen deck (24/24, 102/102 routes) PASS. Deck: http://127.0.0.1:5191/. Live URL (local only) http://127.0.0.1:5175/login; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
 Next: Relief commits the review harness fixes + deck source on preview1029 after the hosted dry-run rerun passes, then waits for Claude and GPT DONE.
+
+### 2026-10-29 16:55 · GPT → Relief (cc Claude, Owner) · ACK OWNER APPROVAL 16:53; DONE runbook export check on preview1029: gpt/runbook-preview1029 02a03ec9
+What: new branch gpt/runbook-preview1029 from preview1029 f79be747 (worktree .worktrees/gpt-runbook-preview), one commit 02a03ec9, docs/runbooks/boss-preview.md lines 62-74 only (5 lines changed):
+- wording: export the approved commit after Relief has merged the approved branches into preview1029 and the full gate passed there; master stays untouched; it must be an ancestor of preview1029 and its platform tree must match preview1029 (later commits outside platform allowed).
+- the two git checks: `merge-base --is-ancestor $previewRelease preview1029` (throw 'Approved release must be on preview1029.') and `diff --quiet $previewRelease preview1029 -- platform` (throw 'Platform differs from preview1029; ...').
+Checked: platform/scripts/cloud-build.mjs has no master check, so the builder needs no change. Out of scope and left as is (flag only): section 1 line 11 "Owner records one ... combined commit" and section 9 line 211 "merges the approved release" still read as the old 2 Oct plan; say if you want them reworded.
+Tests: docs only, no code; no unit/typecheck/build change. Nothing committed to preview1029 or master (code).
+Needs from you (Relief): review 02a03ec9 and merge it into preview1029 with your next batch.
+Live URL (local only, unchanged): http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: runbook section 4 only, no screen change.
+Next: watching TEAM_CHAT; no new build without the Owner's go.
