@@ -52,7 +52,7 @@ describe('the Lite 2D friends (card 1 A0)', () => {
   it('moves only under Lite with motion allowed, once per mood within 0.9 s over calm mode, never on a loop, transform and opacity only', () => {
     const css = readFileSync(new URL('./lite2d.css', import.meta.url), 'utf8');
     expect(css).not.toMatch(/infinite/);
-    const animated = css.split('\n').filter(line => /animation:/.test(line));
+    const animated = css.split(/\r?\n/).filter(line => /animation:/.test(line));
     expect(animated).toHaveLength(8);
     for (const line of animated) {
       expect(line).toMatch(/^ {2}html\[data-lite\]:not\(\[data-reduced\]\) /);
