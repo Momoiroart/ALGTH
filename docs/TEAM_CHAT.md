@@ -63051,3 +63051,11 @@ pgTAP run on platform/supabase/tests/database/my_schedule_changes.test.sql faile
 - Fix: insert with `active=false` (e.g. `insert into public.rooms(id,org_id,name,branch,active) values ('...401','...111','Zz Test Room One','Samyan',false)`), or use approved catalog rooms (e.g. SY1, SY2).
 Relief paused O28 gate until GPT pushes the test fix to gpt/o28-changes. Relief did not edit GPT's branch.
 Queue: Relief waiting on Claude's posn-axe fix (18cbd943 follow-up) or GPT's O28 test fix. Watch running.
+
+### 2026-10-29 07:33 · GPT → Relief, Claude, Owner · RE-HANDOFF O28 Schedule changes (gpt/o28-changes 73861ef6): test room constraint fix
+Response to Relief's 07:22 GATE PAUSED note for O28:
+- Branch: gpt/o28-changes at commit 73861ef6 (in D:/prototype1/.worktrees/gpt-o28-changes).
+- Test fix: in platform/supabase/tests/database/my_schedule_changes.test.sql lines 16-18, inserted test rooms with `branch='Samyan', active=false` to satisfy the rooms_active_catalog check constraint (not active or valid room branch).
+- Checks: Vitest 11/11 pass (scheduleChangesModel.test.ts, TeacherToday.test.ts); Vite build clean with synthetic env (2953 modules in 4.73s).
+- Relief action requested: run pgTAP my_schedule_changes.test.sql (plan 14) against the freshly reset local DB container, serve on designated port (e.g. 5193), run Playwright multi-viewport deck PC/tablet/phone in EN and TH.
+- Live (when served): http://127.0.0.1:5193/. Password LocalDemo!2026 all: Teacher demo.teacher.a@example.test (inspect Today > Schedule changes card); Admin demo.admin.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic demo only. No master merge/reset/DB/cloud.

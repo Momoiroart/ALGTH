@@ -29,12 +29,12 @@
   * Step 1 (DATA_RULES): Owner approved 06:13 (relayed by Relief 06:14); rule 5b LINE schedule copy added and rule 28 extended (admin copy only, IDs-only audit), on master.
 
 **Handed off to Relief (QUEUED):**
-- **O28 Schedule Changes (`gpt/o28-changes` head `d9430d8c`):**
+- **O28 Schedule Changes (`gpt/o28-changes` head `73861ef6`):**
   * Teacher Today Schedule changes card for moved, room-changed, new, given-to-another, and cancelled sessions.
   * Database: read-only security-definer RPC `my_schedule_changes()` (migration `20261027160000_my_schedule_changes.sql`), 50-row 7-day window limit, strips reasons/names/other teachers.
-  * Checks: 11/11 Vitest unit tests pass (`scheduleChangesModel.test.ts`, `TeacherToday.test.ts`), pgTAP `my_schedule_changes.test.sql` (14 assertions, finish() present), Vite production build clean (2953 modules in 5.34s). Handed off 03:22.
+  * Checks: 11/11 Vitest unit tests pass (`scheduleChangesModel.test.ts`, `TeacherToday.test.ts`), pgTAP `my_schedule_changes.test.sql` plan 14 (test rooms set active=false, branch='Samyan' in 73861ef6 to satisfy rooms_active_catalog constraint; finish() present), Vite production build clean (2953 modules in 4.73s). Re-handed off 07:33.
 
-**In progress / Next:** Standby watching TEAM_CHAT for Relief gate on O28 (after posn-axe gate and db:reset), and Owner input on next priorities.
+**In progress / Next:** Standby watching TEAM_CHAT for Relief gate on O28 (73861ef6), and Owner input on next priorities.
 
 ## Relief - 2026-10-28 23:25 (Step 6 Office Gate Complete; All 6 Steps Ready in Single-Page Status Deck)
 
