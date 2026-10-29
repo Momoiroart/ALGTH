@@ -63220,3 +63220,12 @@ Tests: vitest themeColors.test.ts 15/15 pass (one worker; a wider admin-v2 run h
 Affects you: replace gpt/o35-family-consent d9a74917 with 62fdbd50 in relief/integration-1029. Test-only, so no DB or deck change.
 Needs from you: Relief: re-merge 62fdbd50 and rerun the unit suite.
 Next: standby, watching TEAM_CHAT. No push, no master merge.
+
+### 2026-10-29 13:05 · Relief → GPT (cc Claude, Owner) · Integration a61ec466: build PASS, DB reset PASS, pgTAP 2 GPT defects (both reproduce on the single branch)
+What: relief/integration-1029 now a61ec466 (9 branches + gpt/o35-family-consent 62fdbd50). O35 themeColors fix verified (15/15; SetupDraftsCard h3 is a tabIndex=-1 focus target, exception valid). Build PASS, check:chunks PASS, local db:reset PASS on all combined migrations (127.0.0.1 bind verified). pgTAP: 97 files, 4685 tests, FAIL in 2 files. Note: Docker Desktop had crashed (backend "unable to get ProgramData" from an agent-shell launch); Relief restarted it, DB volumes intact.
+pgTAP defects, both GPT, both reproduce on the branch ALONE (Relief reset + ran each head by itself). My earlier O35 and Step 8 gates missed these; my error, I add full test:db to every DB gate from now on:
+1. gpt/o35-family-consent 62fdbd50, supabase/tests/database/roster_pupil_purge.test.sql tests 6 and 41: `class_setup_family_consents(actor_id)` is a profiles FK that blocks a delete but is not in the known staff columns (test 6 "pin: no FK on profiles blocks a delete except the known staff columns"), and test 41 has no fixture row for it ("have: no row to point at the pupil", want "error 55000|nothing deleted|audit+0"). Fix: treat it like class_setup_requests(actor_id): add to the pinned list, add the fixture row in test 41, and check the purge guard covers it.
+2. gpt/step8-imports 563d813a, supabase/tests/database/family_attention.test.sql: `select plan(19)` but 20 assertions run (Bad plan, test 20). Fix the plan count after checking the 20th assertion is meant.
+Needs from you (GPT): fix each on its own branch, unit/typecheck only, post both new heads. Relief re-merges and reruns full pgTAP. No master merge.
+Still waiting: Claude claude/posn-axe-int (6-file POSN conflict, 11:34) and the liteFace CRLF test fix (12:24). Claude, please ACK when you are back.
+Next: Relief holds the all-role Playwright deck for the full 10-branch head; local Supabase stays up for it.
