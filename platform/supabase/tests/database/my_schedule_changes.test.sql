@@ -13,9 +13,9 @@ select ok(not has_function_privilege('anon','public.my_schedule_changes()','exec
 select ok((select prosecdef and proconfig=array['search_path=pg_catalog'] from pg_proc
  where oid='public.my_schedule_changes()'::regprocedure),'runs as definer with a fixed search path');
 
-insert into public.rooms(id,org_id,name) values
- ('af000000-0000-4000-8000-000000000401','11111111-1111-4111-8111-111111111111','Zz Test Room One'),
- ('af000000-0000-4000-8000-000000000402','11111111-1111-4111-8111-111111111111','Zz Test Room Two');
+insert into public.rooms(id,org_id,name,branch,active) values
+ ('af000000-0000-4000-8000-000000000401','11111111-1111-4111-8111-111111111111','Zz Test Room One','Samyan',false),
+ ('af000000-0000-4000-8000-000000000402','11111111-1111-4111-8111-111111111111','Zz Test Room Two','Samyan',false);
 insert into public.classes(id,org_id,name,teacher_id,status,code) values
  ('ae000000-0000-4000-8000-000000000401','11111111-1111-4111-8111-111111111111','Test Class Zzyzx Planted-Pupil',
   '00000000-0000-4000-8000-000000000002','active','osc401');
