@@ -2,8 +2,8 @@ import { denseCalendarEn } from '../../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../../i18n/denseCalendar.th';
 import { RoomColour } from '../RoomColour';
 import { type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, CircleCheck, CircleSlash, ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { buildRoomBoard, isActionableIssue } from './roomBoardModel';
+import { AlertTriangle, CircleCheck, CircleSlash, ChevronLeft, ChevronRight, DoorOpen, Route, UserRound, X } from 'lucide-react';
+import { buildRoomBoard, isActionableIssue, overlapLinks, type OverlapLink } from './roomBoardModel';
 import type { DenseDayInput, DenseDayEntry } from '../denseDayModel';
 import { CalendarMixedStatus } from '../CalendarAppearance';
 import { adminBoardEn, adminBoardTh } from '../../../i18n/admin-v2';
@@ -14,6 +14,8 @@ import { CoverDetail } from './CoverDetail';
 import { safeCourseName } from '../dayLanesModel';
 import { SchoolBoardHeader } from './SchoolBoardHeader';
 import { buildBranchCompare, toBranchKeys, type BranchLink } from './branchCompareModel';
+const reasonIcons = { room: DoorOpen, teacher: UserRound, travel: Route };
+const noLinks: OverlapLink[] = [];
 import { branchCompareEn, branchCompareTh } from './branch-compare.i18n';
 import './room-board.css';
 
@@ -60,8 +62,11 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
   const board = useMemo(() => buildRoomBoard(input, lens, selectedBranch), [all, lens, selectedBranch]);
   const { rows } = board;
   const issueBoard = useMemo(() => allSessions ? buildRoomBoard({ ...input, sessions: allSessions }, lens, selectedBranch) : board, [allSessions, board, input.classes, input.rooms, input.profiles, input.selectedDate, input.locale, lens, selectedBranch]);
-  const visibleIds = new Set(rows.flatMap(row => row.meetings.map(meeting => meeting.entry.session.id)));
-  const issues = issueBoard.issues.filter(issue => issue.entries.some(entry => visibleIds.has(entry.session.id)));
+  // Memoised so the overlap lines below are measured once per change, not on every render.
+  const issues = useMemo(() => {
+    const visibleIds = new Set(rows.flatMap(row => row.meetings.map(meeting => meeting.entry.session.id)));
+    return issueBoard.issues.filter(issue => issue.entries.some(entry => visibleIds.has(entry.session.id)));
+  }, [issueBoard, rows]);
   const actionable = issues.filter(isActionableIssue);
   const approved = issues.filter(issue => !isActionableIssue(issue));
   useEffect(() => {
@@ -93,7 +98,9 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
   const agenda = rows.flatMap(row => row.meetings).sort((a, b) => a.start - b.start);
   const cancelled = agenda.filter(meeting => meeting.entry.session.status === 'cancelled');
   const comparing = selectedBranch.length > 1;
-  const crossBranch = useMemo(() => comparing ? buildBranchCompare(board.rows.flatMap(row => row.meetings.map(meeting => meeting.entry)), input.selectedDate) : null, [comparing, board, input.selectedDate]);
+  // Travel lines need two branches on screen, which All branches also gives; the teacher panel stays a compare-only view.
+  const branchLinks = useMemo(() => buildBranchCompare(board.rows.flatMap(row => row.meetings.map(meeting => meeting.entry)), input.selectedDate), [board, input.selectedDate]);
+  const crossBranch = comparing ? branchLinks : null;
   const teacherBranchCounts = useMemo(() => {
     const map = new Map<string, number>();
     if (crossBranch) {
@@ -103,12 +110,18 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
     }
     return map;
   }, [crossBranch]);
-  const shownLinks = useMemo(() => lens === 'rooms' && crossBranch ? crossBranch.links : [], [lens, crossBranch]);
-  const travelIds = new Set(crossBranch?.links.filter(link => link.kind === 'travel').flatMap(link => link.entries.map(entry => entry.session.id)));
+  const links = useMemo(() => overlapLinks(issues, branchLinks), [issues, branchLinks]);
+  const shownLinks = lens === 'rooms' ? links : noLinks;
+  const travelIds = new Set(branchLinks.links.filter(link => link.kind === 'travel').flatMap(link => link.entries.map(entry => entry.session.id)));
   const linkLabel = (link: BranchLink) => link.kind === 'overlap' ? (link.approved ? branchCopy.approved : branchCopy.overlap(link.minutes)) : link.kind === 'backToBack' ? branchCopy.backToBack : branchCopy.travel(link.minutes);
+  // Every line and phone card says why in words: Same room, Same teacher or Branch travel (card a9-calendar).
+  const reasonWord = (link: OverlapLink) => link.reason === 'room' ? branchCopy.reasonRoom : link.reason === 'teacher' ? branchCopy.reasonTeacher : branchCopy.reasonTravel;
+  const reasonNote = (link: OverlapLink) => link.reason === 'travel' ? branchCopy.gap(link.minutes) : link.backToBack ? branchCopy.onlineNext : link.approved && link.reason === 'teacher' ? branchCopy.allowed : '';
+  const lineLabel = (link: OverlapLink) => [reasonWord(link), link.reason === 'room' ? link.entries[0].roomName || copy.unassignedRoom : link.reason === 'teacher' ? link.entries[0].teacherName || copy.unassignedTeacher : '', reasonNote(link)].filter(Boolean).join(' · ');
+  const reasonIcon = (link: OverlapLink) => { const Icon = reasonIcons[link.reason]; return <Icon size={16} aria-hidden="true" />; };
   const teacherIssue = (link: BranchLink) => link.kind === 'overlap' ? actionable.find(issue => issue.kind === 'teacher' && link.entries.every(entry => issue.entries.some(value => value.session.id === entry.session.id))) : undefined;
   const sheet = useRef<HTMLDivElement | null>(null);
-  const [lines, setLines] = useState<{ link: BranchLink; x: number; top: number; height: number }[]>([]);
+  const [lines, setLines] = useState<{ link: OverlapLink; x: number; top: number; height: number }[]>([]);
   // Rows grow with lanes and density, so the connectors are measured from the rendered classes.
   useLayoutEffect(() => {
     const node = sheet.current;
@@ -178,7 +191,7 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
           </p>; }) : <p className="school-board-cross-link"><CircleCheck size={15} aria-hidden="true" /><span>{branchCopy.noLinks}</span></p>}
         </li>)}</ul>}
         {lens === 'rooms' && <details><summary>{branchCopy.legend}</summary><ul className="school-board-cross-legend">
-          <li data-kind="overlap">{branchCopy.legendOverlap}</li><li data-kind="backToBack">{branchCopy.legendFine}</li><li data-kind="travel">{branchCopy.legendTravel}</li>
+          <li data-kind="room">{branchCopy.legendRoom}</li><li data-kind="overlap">{branchCopy.legendOverlap}</li><li data-kind="backToBack">{branchCopy.legendFine}</li><li data-kind="travel">{branchCopy.legendTravel}</li>
         </ul></details>}
       </section>}
       <div className="school-board-layout" data-has-panel={actionable.length > 0 || !!selected}>
@@ -222,12 +235,18 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
               </div></div>
           </div>)}
           {lines.length > 0 && <div className="school-board-links" aria-hidden="true">{lines.map(({ link, x, top, height }) =>
-            <span key={link.id} className="school-board-link" data-kind={link.kind} data-approved={link.approved} style={{ left: x, top, height }}><em>{link.teacherName || copy.unassignedTeacher} · {linkLabel(link)}</em></span>)}</div>}
+            <span key={link.id} className="school-board-link" data-reason={link.reason} data-approved={link.approved} style={{ left: x, top, height }}><em>{reasonIcon(link)}{lineLabel(link)}</em></span>)}</div>}
         </div>
       </div>
 
       </div>
-      <ol className="admin-room-mobile">{agenda.map(meeting => <li key={meeting.entry.session.id} data-cancelled={meeting.entry.session.status === 'cancelled'}><button type="button" onClick={() => onSelect(meeting.entry.session)}><span>{branchName({ key: meeting.entry.branchKey, name: meeting.entry.branchName }) || denseCopy.unassigned}</span>{label(meeting.entry)}{affected.has(meeting.entry.session.id) && <span>{clashes.has(meeting.entry.session.id) || coverIds.has(meeting.entry.session.id) ? <AlertTriangle size={15} aria-hidden="true" /> : <CircleCheck size={15} aria-hidden="true" />} {reviewLabel(meeting.entry)}</span>}</button></li>)}</ol>
+      <ol className="admin-room-mobile">{agenda.map(meeting => <li key={meeting.entry.session.id} data-cancelled={meeting.entry.session.status === 'cancelled'}><button type="button" onClick={() => onSelect(meeting.entry.session)}><span>{branchName({ key: meeting.entry.branchKey, name: meeting.entry.branchName }) || denseCopy.unassigned}</span>{label(meeting.entry)}
+        {/* Phones have no timeline, so each class carries the reason its line would show. */}
+        {links.filter(link => link.entries.some(entry => entry.session.id === meeting.entry.session.id)).map(link => {
+          const other = link.entries.find(entry => entry.session.id !== meeting.entry.session.id) ?? link.entries[1];
+          return <span key={link.id} className="admin-room-reason" data-reason={link.reason} data-approved={link.approved}>{reasonIcon(link)}{[reasonWord(link), reasonNote(link), branchCopy.withClass(name(other))].filter(Boolean).join(' · ')}</span>;
+        })}
+        {coverIds.has(meeting.entry.session.id) && <span className="admin-room-reason" data-reason="cover"><AlertTriangle size={16} aria-hidden="true" />{text.cover}</span>}</button></li>)}</ol>
       {!agenda.length && <p>{copy.noMeetings}</p>}
     </>}
   </section>;

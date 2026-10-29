@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Check } from 'lucide-react';
 import { adminBoardEn, adminBoardTh } from '../../../i18n/admin-v2';
 import { schoolBoardEn, schoolBoardTh } from './school-board.i18n';
 import { branchCompareEn, branchCompareTh } from './branch-compare.i18n';
@@ -20,8 +21,10 @@ export function SchoolBoardHeader({ id, locale, toolbar, branches, branch, onBra
   return <header className="school-board-header">
     <h2 className="school-board-title" id={id}>{copy.title}</h2>{toolbar}
     <div className="school-board-branch" role="group" aria-label={compare.branches}>
-      <button type="button" aria-pressed={!branch.length} onClick={() => onBranchChange([])}>{copy.allBranches}</button>
-      {branches.map(value => <button type="button" key={value.key} data-branch={value.key} aria-pressed={branch.includes(value.key)} onClick={() => toggle(value.key)}>{value.name || copy.unassignedRoom}</button>)}
+      <span className="school-board-branch-hint" aria-hidden="true">{compare.pickMany}</span>
+      <button type="button" aria-pressed={!branch.length} onClick={() => onBranchChange([])}>{!branch.length && <Check size={16} aria-hidden="true" />}{copy.allBranches}</button>
+      {/* The tick shows these are tick buttons, not one-of-many (card a9-calendar). */}
+      {branches.map(value => <button type="button" key={value.key} data-branch={value.key} aria-pressed={branch.includes(value.key)} onClick={() => toggle(value.key)}>{branch.includes(value.key) && <Check size={16} aria-hidden="true" />}{value.name || copy.unassignedRoom}</button>)}
       {branch.length === 1 && branches.length > 1 && <small>{compare.addToCompare}</small>}
     </div>
     <div className="school-board-tools">
