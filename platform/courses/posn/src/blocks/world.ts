@@ -24,5 +24,11 @@ const near = ([px, py]: Point, [ax, ay]: Point, [bx, by]: Point, r: number) => {
 /** Which fireflies the sprite has passed: within 8 steps of one of its walks (sprite.ts: a go to jumps, so it starts a new
  * walk and lights nothing on the way). */
 export function collected(flies: readonly Point[], walks: readonly (readonly Point[])[]): boolean[] {
-  return flies.map(fly => walks.some(walk => walk.some((point, k) => near(fly, walk[Math.max(0, k - 1)]!, point, 8))));
+  return flies.map(fly => passes(fly, walks, 8));
 }
+const passes = (p: Point, walks: readonly (readonly Point[])[], r: number) =>
+  walks.some(walk => walk.some((point, k) => near(p, walk[Math.max(0, k - 1)]!, point, r)));
+/** Card 7: the indexes of the ROCKS a walk runs into, within 8 steps of the rock's edge. Only a wrong program does: no
+ * lesson program comes within 12 (world.test.ts). */
+export const bumped = (walks: readonly (readonly Point[])[]): number[] =>
+  ROCKS.flatMap(([x, y, r], i) => (passes([x, y], walks, r + 8) ? [i] : []));
