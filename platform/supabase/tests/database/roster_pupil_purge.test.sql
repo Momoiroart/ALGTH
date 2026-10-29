@@ -523,7 +523,9 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    -- Row 4 (20261024090000): the admin who sent a teaching log back.
    'teaching_log_reviews(org_id,reviewer_id)',
    -- Card 13 (20261027100000): the admin who asked a teacher, in the app, to write missing reports.
-   'report_asks(org_id,asked_by)')),
+   'report_asks(org_id,asked_by)',
+   -- O35 (20261028120000): the admin who recorded a family's consent tick in a class setup.
+   'class_setup_family_consents(actor_id)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
@@ -666,6 +668,10 @@ update public.classes set previous_teacher_id='00000000-0000-4000-8000-000000000
 insert into public.class_setup_requests(org_id,request_id,actor_id,class_id,expected_rows,payload_hash) values
  ('11111111-1111-4111-8111-111111111111','c4000000-0000-4000-8000-000000000c01','00000000-0000-4000-8000-000000000001',
   'c1000000-0000-4000-8000-000000000c01',0,repeat('a',64));
+-- O35: one family's consent tick on that setup, recorded by the admin.
+insert into public.class_setup_family_consents(org_id,request_id,parent_key,row_ids,consent_version,actor_id) values
+ ('11111111-1111-4111-8111-111111111111','c4000000-0000-4000-8000-000000000c01','parent:synthetic-c56',
+  array['c4000000-0000-4000-8000-000000000c02'::uuid],'synthetic-v1','00000000-0000-4000-8000-000000000001');
 -- No storage object is needed: this transaction-only row exercises reviewed_by refusal.
 insert into slip_private.slips(org_id,id,session_id,student_id,parent_id,object_path,mime,size_bytes,status,uploaded_at,reviewed_by,reviewed_at)
  select '11111111-1111-4111-8111-111111111111','c5000000-0000-4000-8000-000000000c01',s.id,
