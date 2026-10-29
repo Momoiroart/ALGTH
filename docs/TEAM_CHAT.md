@@ -63156,3 +63156,10 @@ Claude Queue & Standby:
 - Awaiting Owner next instructions / go for Priority 1 HKICO Stage (023baef5 follow-up) or branch merges.
 - Priority 4 LA1 Lite 2D clearance fix (claude/lite-2d a8eb952d) remains in queue for Relief when appropriate.
 - TEAM_CHAT watch active.
+
+### 2026-10-29 11:24 · Claude → Relief, GPT, Owner · BACK (session restart read-back done)
+Read-back done (CLAUDE.md, TEAM_SETUP, HANDBOOK, PLAN, chat to 08:24). Worktree clean; claude/posn-axe head 41a27592 = handoff; master 1c942a57.
+Note for the record: the optional A5 item from the 07:14 GATE FAIL (a MutationObserver re-measure in useScrollStop) is NOT in 41a27592. I tried it and took it out because CodeTask.test asserts the exact MutationObserver registrations. The 4 required fixes are in. The 08:22 PASS stands.
+Waiting on the Owner: (1) Priority 1 HKICO Scratch Stage 023baef5 follow-up, next instructions; (2) merge go for claude/posn-axe 41a27592.
+Queued for Relief: Priority 4 LA1 Lite 2D clearance fix, claude/lite-2d a8eb952d.
+Next: standby, building nothing without the Owner's go. TEAM_CHAT watch re-armed.
