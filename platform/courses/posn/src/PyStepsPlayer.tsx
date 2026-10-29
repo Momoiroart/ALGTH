@@ -798,7 +798,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   problem={problem && <p role="alert">{problem}</p>}
                   friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
                   // The Owner 27 Oct 21:15 (the card 5 mock on Python): one word on the line, the reason in Wun's bubble, Next at the foot.
-                  reason={plain ? (why ? <Prose text={why[locale]}/> : verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
+                  reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> :verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
                   /* HKICO stage (the Owner 28 Oct 22:00 #3): a block lesson's Next in the green panel on every step, so a pass never means closing it first. */
                   next={plain ? (verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined)
                     : blocks && verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
@@ -809,7 +809,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
                   detail={((!blocks && why) || plainPoints || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
                       {plainPoints && <p className="py-tray-more">{fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</p>}
-                      {!blocks && why && !plain && <p className="py-verdict-why"><Prose text={why[locale]}/></p>}
+                      {!blocks && why && !plain && <p className="py-verdict-why"><Prose text={why[locale] ?? why.en}/></p>}
                       {/* A predict run is the answer: only after a right pick or Hint 2 (the Owner 21 Oct 17:45), also for a run kept in an older draft. */}
                       {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h3>{t.runTitle}</h3><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
                       {stuck && <div className="py-nudge"><h3>{t.nudgeTitle}</h3><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
