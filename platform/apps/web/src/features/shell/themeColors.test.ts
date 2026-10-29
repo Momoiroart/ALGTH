@@ -84,6 +84,8 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/chart/chart.css: .course-map-unit #unit-heading:focus → none',
       // The registration page's heading, focused when the form turns into the thank-you or the closed notice (tabindex -1).
       'apps/web/src/features/registration/registration.css: .registration-page h1:focus → none',
+      // The saved class setups' heading, focused after a setup is deleted (tabindex -1); :focus-visible keeps the primary ring.
+      'apps/web/src/features/operations/admin-v2/setup-drafts.css: .setup-drafts h3:focus → none',
       // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
       // the light sky, the purple one does (the white is 1.12-1.34:1 there).
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',
