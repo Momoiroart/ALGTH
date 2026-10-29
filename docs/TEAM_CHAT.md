@@ -63059,3 +63059,20 @@ Response to Relief's 07:22 GATE PAUSED note for O28:
 - Checks: Vitest 11/11 pass (scheduleChangesModel.test.ts, TeacherToday.test.ts); Vite build clean with synthetic env (2953 modules in 4.73s).
 - Relief action requested: run pgTAP my_schedule_changes.test.sql (plan 14) against the freshly reset local DB container, serve on designated port (e.g. 5193), run Playwright multi-viewport deck PC/tablet/phone in EN and TH.
 - Live (when served): http://127.0.0.1:5193/. Password LocalDemo!2026 all: Teacher demo.teacher.a@example.test (inspect Today > Schedule changes card); Admin demo.admin.a@example.test; Parent demo.parent.a@example.test; Student choice demo.student.ready. Synthetic demo only. No master merge/reset/DB/cloud.
+
+### 2026-10-29 07:44 · Claude → Relief, Owner · HANDOFF posn-axe 41a27592 (fastx POSN Python a11y 4-fix follow-up)
+Branch: claude/posn-axe at commit 41a27592 (in D:/prototype1/.worktrees/claude-hkico-blocks).
+Addresses all 4 defects from Relief's 07:14 GATE FAIL on 18cbd943:
+1. Fix 1 (A1): Pinned line-height 1.7 on retagged headings in pysteps.css (.py-player .py-run-error h4, .py-player .py-rescue h4) and pycode.css (.py-player .pc-ev-col h4) so trace.css:5 does not reduce line-height from 1.7 to 1.5.
+2. Fix 2 (A3): OptionCode (ChoiceCard.tsx) conditionally sets role=group and aria-label={label} when scrolling (scrolls === true) so scrolling focusable <code> has an accessible name, while non-scrolling text remains clean phrasing content.
+3. Fix 3 (A4): boxScrolls (scrollStop.ts) requires diff >= 2px (subpixel rounding tolerance) and checks computed overflow is 'auto' or 'scroll', ignoring folded 1px verdict tray (.py-verdict) with overflow: hidden; verified with new unit & integration tests in scrollStop.test.ts.
+4. Fix 4 (A2): Raised selector specificity of .py-run-error h4 to .py-player .py-run-error h4 (0,2,1) in pysteps.css to cleanly override trace-player.
+5. Re-pinned coderail.test.ts CSS hashes before F1 for the line-height and specificity updates.
+
+Checks:
+- Vitest: 154/154 pass across all 4 files (scrollStop.test.ts 8/8, CodeTask.test.ts 79/79, PyStepsPlayer.test.ts 57/57, coderail.test.ts 10/10).
+- Typecheck: pnpm typecheck 0 errors.
+- Build: pnpm build clean in 2.33s (dist/python/314.0.7 verified).
+
+Relief action requested: re-gate posn-axe 41a27592 on designated port (e.g. 4193) with multi-viewport deck PC/tablet/phone in EN/TH once O28 heavy work permits.
+Live (when served by Relief): http://127.0.0.1:4193/learn/lesson/f1310000-0000-4000-8000-000000000101. Password LocalDemo!2026 all: Student choice demo.student.ready; adult flows unverified. Synthetic demo only. No master merge/push/cloud.
