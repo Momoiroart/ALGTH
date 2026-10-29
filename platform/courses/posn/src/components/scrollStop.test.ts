@@ -8,11 +8,21 @@ import { boxScrolls, useScrollStop } from './scrollStop.ts';
 const size = (scrollWidth: number, clientWidth: number, scrollHeight: number, clientHeight: number) => ({ scrollWidth, clientWidth, scrollHeight, clientHeight });
 
 describe('boxScrolls', () => {
-  it('is false when the content fits, true when it is taller or wider than the box', () => {
+  it('is false when the content fits or is within 2px tolerance, true when it outgrows by >= 2px', () => {
     expect(boxScrolls(size(100, 100, 50, 50))).toBe(false);
     expect(boxScrolls(size(80, 100, 40, 50))).toBe(false);
-    expect(boxScrolls(size(100, 100, 51, 50))).toBe(true);
-    expect(boxScrolls(size(101, 100, 50, 50))).toBe(true);
+    expect(boxScrolls(size(100, 100, 51, 50))).toBe(false); // 1px: within tolerance
+    expect(boxScrolls(size(100, 100, 52, 50))).toBe(true);  // 2px: scrolls
+    expect(boxScrolls(size(101, 100, 50, 50))).toBe(false); // 1px: within tolerance
+    expect(boxScrolls(size(102, 100, 50, 50))).toBe(true);  // 2px: scrolls
+  });
+
+  it('ignores a folded tray (.py-verdict 1px clipped box with overflow:hidden)', () => {
+    const folded = {
+      scrollWidth: 200, clientWidth: 1, scrollHeight: 1, clientHeight: 1,
+      style: { overflow: 'hidden' },
+    };
+    expect(boxScrolls(folded)).toBe(false);
   });
 });
 
@@ -66,6 +76,13 @@ describe('useScrollStop', () => {
       expect(el().getAttribute('tabindex')).toBe('0');
     });
   }
+
+  it('does not give a folded tray (overflow: hidden, 1px box) a tab stop', async () => {
+    await mount(SlotBox, 'a long verdict reason text');
+    el().style.overflow = 'hidden';
+    await resize(size(300, 1, 1, 1));
+    expect(el().getAttribute('tabindex')).toBeNull();
+  });
 
   it('watches each child once, so a body opening inside the box measures it again', async () => {
     await mount(RefBox, 'short');

@@ -2,8 +2,34 @@
 // height or width is capped) is a tab stop only while its content is bigger than it shows, so a short list adds no stop.
 import { useLayoutEffect, useState, type RefObject } from 'react';
 
-export const boxScrolls = (box: { scrollWidth: number; clientWidth: number; scrollHeight: number; clientHeight: number }) =>
-  box.scrollWidth > box.clientWidth || box.scrollHeight > box.clientHeight;
+const SCROLL_OVERFLOW = new Set(['auto', 'scroll']);
+
+/**
+ * A box scrolls only when its computed overflow allows scrolling (auto or scroll) and its content outgrows it by at
+ * least 2 px (subpixel rounding tolerance). A folded tray (.py-verdict, 1px box with overflow:hidden, pysteps.css:593)
+ * or a clipped box never adds an invisible tab stop.
+ */
+export const boxScrolls = (box: { scrollWidth: number; clientWidth: number; scrollHeight: number; clientHeight: number; style?: CSSStyleDeclaration | Record<string, unknown> }) => {
+  const diffX = box.scrollWidth - box.clientWidth;
+  const diffY = box.scrollHeight - box.clientHeight;
+  if (diffX < 2 && diffY < 2) return false;
+
+  let ox = 'auto';
+  let oy = 'auto';
+  if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function' && 'nodeType' in box) {
+    const cs = window.getComputedStyle(box as unknown as Element);
+    ox = cs.overflowX || cs.overflow || 'auto';
+    oy = cs.overflowY || cs.overflow || 'auto';
+  } else if ('style' in box && box.style && typeof box.style === 'object') {
+    const s = box.style as Record<string, string>;
+    ox = s.overflowX || s.overflow || 'auto';
+    oy = s.overflowY || s.overflow || 'auto';
+  }
+
+  const scrollsX = diffX >= 2 && SCROLL_OVERFLOW.has(ox);
+  const scrollsY = diffY >= 2 && SCROLL_OVERFLOW.has(oy);
+  return scrollsX || scrollsY;
+};
 
 /**
  * Measured after each change of `content` and whenever the box or one of its children changes size (a resize, a turned

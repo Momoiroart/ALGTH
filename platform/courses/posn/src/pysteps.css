@@ -54,7 +54,7 @@
 /* D1: the line a Run stopped on, the end of a replay for screen readers. E3: Python's error message open under the plain
    words (keeps its line breaks; a long traceback scrolls inside its own box). */
 .py-code li[data-error]{background:color-mix(in srgb,var(--color-danger,#b4233c) 14%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-danger,#b4233c)}
-.py-run-error h4,.py-player[data-kind=code] .pc-console .py-run-error h3{margin:8px 0 2px;font-size:.9rem;font-weight:600;color:var(--color-ink)}
+.py-player .py-run-error h4,.py-player[data-kind=code] .pc-console .py-run-error h3{margin:8px 0 2px;font-size:.9rem;font-weight:600;line-height:1.7;color:var(--color-ink)}
 .py-run-error .py-error-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:20em;overflow:auto}
 /* E3: the run log, one button per line that ran, its own scroll; the current step marked like the code's current line. */
 .py-log ol{position:relative;display:grid;gap:2px;margin:0;padding:6px;max-height:15rem;overflow-y:auto;list-style:none;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary-soft) 35%,var(--color-surface))}
@@ -129,6 +129,7 @@
 .py-intro-line .trace-btn,.py-remind .trace-btn{min-height:36px;padding:4px 12px}
 .py-rescue{grid-column:2;display:grid;gap:6px;padding:8px 12px;border:1px solid #e6b98a;background:color-mix(in srgb,#d9822b 9%,var(--color-surface));border-radius:8px}
 .py-rescue h3,.py-rescue h4{margin:0;font-size:.95rem}.py-rescue p{margin:0}
+.py-player .py-rescue h4{line-height:1.7}
 .py-rescue .trace-btn{justify-self:start}
 .py-option-program{display:grid;gap:4px;min-width:0}
 .py-option-caption{font-weight:700}

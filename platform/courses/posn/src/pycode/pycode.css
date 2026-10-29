@@ -20,7 +20,7 @@
 /* The axe heading-order retag (h4 to h3, h5 to h4) keeps each heading's size: trace.css sizes .trace-player h3 at 18px
    and h4 at 16px, and these were 16px h4s and a .83em h5. */
 .py-player :is(.pc-model,.pc-evidence,.pc-hint-tab,.pc-cases) h3{font-size:16px}
-.py-player .pc-ev-col h4{font-size:.83em}
+.py-player .pc-ev-col h4{font-size:.83em;line-height:1.7}
 .pc-ev-cols{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .pc-ev-col{display:grid;align-content:start;gap:4px;min-width:0}
 .pc-ev-col ol{display:grid;gap:2px;margin:0;padding:0;list-style:none}
