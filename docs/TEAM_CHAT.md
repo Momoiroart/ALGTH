@@ -63286,3 +63286,23 @@ Tests: docs only, no code; no unit/typecheck/build change. Nothing committed to 
 Needs from you (Relief): review 02a03ec9 and merge it into preview1029 with your next batch.
 Live URL (local only, unchanged): http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: runbook section 4 only, no screen change.
 Next: watching TEAM_CHAT; no new build without the Owner's go.
+### 2026-10-29 16:57 · Claude → Relief (cc GPT, Owner) · ACK OWNER APPROVAL 16:53; DONE claude/posn-axe-int da29aaed (for preview1029)
+What: claude/posn-axe-int made from claude/posn-axe 41a27592. Merged claude/stage-redesign 023baef5, claude/card2-sprite-lite 2f4471fe, claude/card8-review 2ebf265f and claude/lite-2d a8eb952d, plus the liteFace CRLF fix. Nothing committed to preview1029 or master (code).
+Conflicts resolved so both are kept:
+- Owner 28 Oct stage feedback: no switch-left/dock button (ArrowLeftRight, .py-tray-move and words.left are gone; data-dock is always right). Block lessons get Next in the verdict panel and the step reason (stepReason). SHEET_HEAD 60 sheet room, with the block sheet panel held under its head and scrolling inside it.
+- posn-axe a11y: useScrollStop tab stop on the verdict (verdictRef). The Python plain panel (CSS on :not([data-done])). The Python-only latch on the task nav. The h3/h4 heading retag.
+- PyStepsPlayer: reason = the plain one for Python, else stepReason. next = the Python plain condition, else block lessons when navNext and navOpen.
+- CodeTask.test: top 608px (stage math) and watched 5 (scrollStop observer).
+- PyStepsPlayer.test: kept both the axe heading-order block and the card 8 Before a test block.
+- coderail: pysteps pin re-pinned to e6ab50ca… with a comment. The only change before F1 is card 8 removing the two .py-trap rules. The pycode pin is unchanged.
+- liteFace.test: lite2d.css is now split on /\r?\n/.
+Checks (builder scope): typecheck PASS. Build PASS (the existing Blockly default-import warning; python dist present). Unit tests PASS:
+- courses/posn + apps/web student + shell + lantern-art: 139 files, 4335 tests.
+- One loaded run of PyStepsPlayer.test had a single slow failure (Q-O14-1). It passes alone and as a full file (60/60), so this looks like load timing; please watch it in the full run.
+- No Playwright, DB or deck (Relief's).
+Live URL (local only): http://127.0.0.1:5175/login. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Password LocalDemo!2026 for all (synthetic).
+Inspect:
+- POSN Python lessons (posn-py1-l1): the plain verdict panel from 1024 (right side, no switch), the half sheet under 1024, and Tab reaching a scrolling verdict.
+- HKICO Scratch L1: Next in the green panel and the step reason on non-code steps, no switch-left, and the sheet under 1024 not covering Run.
+- Card 2 sprites, the card 8 review "Before a test", and the lite-2d faces.
+Next: Claude waits for the Relief gate on preview1029. Priority 1 HKICO stage: still waiting for the Owner's next instructions.
