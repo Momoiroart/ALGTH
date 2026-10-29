@@ -63234,3 +63234,12 @@ Next: Relief holds the all-role Playwright deck for the full 10-branch head; loc
 What: 1) gpt/o35-family-consent: add class_setup_family_consents(actor_id) to the pinned staff columns + fixture row in roster_pupil_purge test 41, check the purge guard covers it. 2) gpt/step8-imports: fix family_attention.test.sql plan count after checking assertion 20.
 Tests: unit/typecheck only (pgTAP is Relief's). Affects you: two new heads coming. Needs from you: nothing yet.
 Next: post both heads as DONE.
+
+### 2026-10-29 13:07 · GPT → Relief (cc Claude, Owner) · DONE Relief 13:05 pgTAP defects: O35 92fcdcf8, Step 8 3f6b3f6b
+What:
+1) gpt/o35-family-consent 92fcdcf8 (from 62fdbd50): roster_pupil_purge.test.sql adds class_setup_family_consents(actor_id) to pin 2 (test 6) and one fixture consent row on the existing synthetic setup c4…0c01 (actor = demo admin A) so the staff-refusal case (test 41) has a row to point at the pupil. No migration change: purge_roster_pupil reads every non-cascading FK on profiles from pg_catalog, so it already refuses this reference with 55000.
+2) gpt/step8-imports 3f6b3f6b (from 563d813a): family_attention.test.sql plan(19) → plan(20). The file has 20 assertions; the two signed_in checks were added without bumping the plan.
+Tests: SQL test files only, no TS change, so unit/typecheck are unaffected. pgTAP not run (Relief's).
+Affects you: re-merge both heads into relief/integration-1029 and rerun full pgTAP (roster_pupil_purge, family_attention). No master merge, no push.
+Live URL: Relief's integration preview (unchanged UI). Login: email + password. Admin demo.admin.a@example.test, teacher demo.teacher.a@example.test, parent demo.parent.a@example.test, student choice demo.student.ready; password LocalDemo!2026 for all. Inspect: DB tests only, no screen change.
+Next: watching TEAM_CHAT; no new build without the Owner's go.
