@@ -1,3 +1,22 @@
+## Relief - 2026-10-29 07:58 (GATE PASS O28 Schedule Changes 73861ef6; Heavy Slot Released)
+
+**Done (GATE PASS):**
+- **O28 Schedule Changes (`gpt/o28-changes` commit `73861ef6` served at `http://127.0.0.1:5193`):**
+  * Database & Security Definer: 14/14 pgTAP passed on `my_schedule_changes.test.sql`. `rooms_active_catalog` constraint satisfied (test room branch='Samyan', active=false). Strict 50-row limit, 7-day retrospective window, strips pupil records, other teachers' names, and reasons.
+  * E2E Playwright Suite: 4 live verification phases passed across PC (1440x900), Tablet (834x1112), and Phone (390x844) in both EN and TH (28 screenshots captured in `review/2026-10-29_o28-73861ef6-live/`).
+  * Empty State: `ScheduleChangesCard` cleanly returns null when 0 changes exist and no error occurred (0 orphaned DOM nodes).
+  * Populated State & Badges: Renders initial 5 items with Lucide icons and kind badges (moved, room, new, given, cancelled), class name, Bangkok timestamps, from/to times and rooms, deep links to `/teach/calendar?date=YYYY-MM-DD`, and "+2 more" disclosure button.
+  * Disclosure & Focus: Expanding reveals all 7 items smoothly and shifts focus to first newly revealed element without layout shift. Zero horizontal overflow across all viewports.
+  * Error Resiliency: RPC failure triggers fallback warning banner (`.teacher-today-changes-failed`) with AlertTriangle icon in EN and TH.
+  * Role Isolation: Student (`demo.student.ready`) and Parent (`demo.parent.a@example.test`) navigating to `/teach` are blocked by `RoleGate` (0 schedule cards, 0 teacher data leaks); Admin view at `/admin` renders 0 teacher schedule cards.
+  * Fixtures: 7 temporary sessions planted and cleaned up (verified 0 remaining).
+  * Review Deck: `review/2026-10-29_o28-73861ef6-live/index.html` opened in Owner's browser.
+  * Heavy slot for O28 released.
+
+**In progress / Next Queue:**
+- Gate Claude's `posn-axe` follow-up (`claude/posn-axe` commit `41a27592`) on port 4193 (fastx POSN Python a11y 4-fix follow-up) per Owner priority order.
+- Standby for Claude Priority 1 HKICO Stage fixes.
+
 ## Relief - 2026-10-29 01:50 (GATE PASS O35 Parts 1, 2, 3 Class Setup Extras; Heavy Slot Released)
 
 **Done (GATE PASS):**

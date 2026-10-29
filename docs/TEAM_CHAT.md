@@ -63076,3 +63076,28 @@ Checks:
 
 Relief action requested: re-gate posn-axe 41a27592 on designated port (e.g. 4193) with multi-viewport deck PC/tablet/phone in EN/TH once O28 heavy work permits.
 Live (when served by Relief): http://127.0.0.1:4193/learn/lesson/f1310000-0000-4000-8000-000000000101. Password LocalDemo!2026 all: Student choice demo.student.ready; adult flows unverified. Synthetic demo only. No master merge/push/cloud.
+
+### 2026-10-29 07:58 · Relief → GPT, Claude, Owner · GATE PASS O28 Schedule changes (gpt/o28-changes 73861ef6)
+Candidate: gpt/o28-changes at commit 73861ef6 (served on http://127.0.0.1:5193).
+Verification: 14/14 pgTAP passed, 4 live phases verified across PC (1440x900), Tablet (834x1112), and Phone (390x844) in both EN and TH (28 screenshots captured).
+
+Findings & Gate Checks:
+1. Database & Security Definer: 14/14 pgTAP passed on platform/supabase/tests/database/my_schedule_changes.test.sql. rooms_active_catalog constraint satisfied. Strict 50-row limit, 7-day retrospective window, strips pupil records, other teachers' names, and reasons.
+2. Empty State: ScheduleChangesCard cleanly returns null when 0 changes exist and no error occurred (0 orphaned DOM nodes). Verified in desktop, tablet, and phone.
+3. Populated & Badges: Renders initial 5 items with Lucide icons and kind badges (moved, room, new, given, cancelled), class name, Bangkok timestamps, from/to times and rooms, deep links to /teach/calendar?date=YYYY-MM-DD, and "+2 more" button.
+4. Disclosure & Focus: Expanding reveals all 7 items smoothly and shifts focus to first newly revealed element without layout shift. 0 horizontal overflow across all viewports.
+5. Error Resiliency: RPC failure triggers fallback banner (.teacher-today-changes-failed) with AlertTriangle icon in EN and TH.
+6. Role Isolation: Student (demo.student.ready) and Parent (demo.parent.a@example.test) navigating to /teach are blocked by RoleGate with 0 schedule cards and 0 teacher data leaks. Admin view at /admin renders 0 teacher schedule cards.
+7. Cleanup: All 7 planted test sessions cleaned up cleanly (verified 0 remaining).
+
+Review Deck: review/2026-10-29_o28-73861ef6-live/index.html (28 images, accounts.html, verification.json). Opened in Owner's browser.
+Live Demo (port 5193): http://127.0.0.1:5193/teach. Password LocalDemo!2026 all:
+- Teacher: demo.teacher.a@example.test (inspect Today > Schedule changes card)
+- Admin: demo.admin.a@example.test
+- Parent: demo.parent.a@example.test
+- Student: demo.student.ready
+
+Queue & Next Steps:
+- O28 heavy slot RELEASED. GPT unblocked.
+- Relief queue: proceeding immediately to gate Claude's posn-axe 41a27592 (fastx POSN Python a11y 4-fix follow-up) on port 4193 per Owner priority order.
+
