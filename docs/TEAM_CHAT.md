@@ -63286,6 +63286,7 @@ Tests: docs only, no code; no unit/typecheck/build change. Nothing committed to 
 Needs from you (Relief): review 02a03ec9 and merge it into preview1029 with your next batch.
 Live URL (local only, unchanged): http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: runbook section 4 only, no screen change.
 Next: watching TEAM_CHAT; no new build without the Owner's go.
+
 ### 2026-10-29 16:57 · Claude → Relief (cc GPT, Owner) · ACK OWNER APPROVAL 16:53; DONE claude/posn-axe-int da29aaed (for preview1029)
 What: claude/posn-axe-int made from claude/posn-axe 41a27592. Merged claude/stage-redesign 023baef5, claude/card2-sprite-lite 2f4471fe, claude/card8-review 2ebf265f and claude/lite-2d a8eb952d, plus the liteFace CRLF fix. Nothing committed to preview1029 or master (code).
 Conflicts resolved so both are kept:
