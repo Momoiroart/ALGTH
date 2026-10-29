@@ -289,23 +289,51 @@
 .trace-trap-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.trace-trap-line span{font-weight:800;color:var(--color-muted)}
 .trace-trap code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.95em}
 .trace-trap-tile p code{background:var(--color-surface);border:1px solid var(--color-border);border-radius:6px;padding:0 4px;color:var(--color-ink)}
-/* M6 (§9): the review as cards, shared by Explain and the step player's done screen. Remember leads with a heavier edge;
-   the habits and this question's example sit side by side where two fit. Thai runs at line height 1.7 and wraps only
-   between words (line-break:strict; no overflow-wrap:anywhere inside the cards' prose). */
-.review-cards{display:grid;gap:12px;min-width:0}
-.review-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
-.review-card{display:grid;gap:8px;align-content:start;min-width:0;padding:14px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background);color:var(--color-ink)}
-.review-card h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.5}
-.review-card h3 svg{flex:none;color:var(--color-primary)}
+/* M6 (§9) as the card 8 mock: the review as numbered cards, shared by Explain and the step player's done screen. 3 columns
+   on PC, 2 on a tablet, 1 on a phone. Each card has its colour bar on top and its number in a circle of that colour (a CSS
+   counter, so "before a test" numbers what it keeps); Try at home has no number. Each card is named by its heading, never
+   by its colour. Thai runs at line height 1.7 and wraps only between words (line-break:strict; no overflow-wrap:anywhere
+   inside the cards' prose). */
+.review-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;min-width:0;counter-reset:review}
+@media (max-width:1023px){.review-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:599px){.review-cards{grid-template-columns:minmax(0,1fr);gap:10px}}
+.review-card{--c:var(--color-border);--on:#fff;display:grid;gap:8px;align-content:start;min-width:0;padding:14px 16px;border:1px solid var(--color-border);border-top:6px solid var(--c);border-radius:16px;background:var(--color-background);color:var(--color-ink)}
+@media (max-width:599px){.review-card{padding:10px 12px}}
+.review-card h3,.review-deck-card .review-card>h4:first-child{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.5}
+.review-card h4{margin:4px 0 0;font-size:16px;line-height:1.5;font-weight:800}
+.review-card:not([data-kind=home]){counter-increment:review}
+/* Card 8's review deck on the lessons page: each passed lesson's heading, then its Remember and Watch out stacked, numbered
+   as in the lesson (their titles are h4 under the lesson's h3). */
+.review-deck-card{display:grid;gap:10px;min-width:0}.review-deck-card>h3{margin:0;font-size:18px;line-height:1.5}
+.review-deck-card .review-cards{grid-template-columns:minmax(0,1fr);gap:10px}
+.review-card:not([data-kind=home])>h3::before,.review-deck-card .review-card>h4:first-child::before{content:counter(review);content:counter(review) / "";display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--on);font-size:15px;font-weight:800;line-height:1}
 .review-card p,.review-card li,.review-card dd{margin:0;line-height:1.6;overflow-wrap:break-word}
-.review-card[data-kind=remember]{border:2px solid #d97706;background:#fff7e6}
-.review-card[data-kind=remember] h3 svg{color:#b45309}
-[data-theme=dark] .review-card[data-kind=remember]{border-color:#fbbf24;background:color-mix(in srgb,#f59e0b 14%,var(--color-surface))}
-[data-theme=dark] .review-card[data-kind=remember] h3 svg{color:#fbbf24}
+.review-card[data-kind=remember]{--c:#3b5bdb}
+.review-card[data-kind=rule]{--c:#1f7a4d}
+.review-card[data-kind=code]{--c:#ff8c1a;--on:#1b1b1f}
+.review-card[data-kind=trap]{--c:#a8490c}
+.review-card[data-kind=terms]{--c:#9966ff;--on:#1b1b1f}
+[data-theme=dark] .review-card{--on:#111827}
+[data-theme=dark] .review-card[data-kind=remember]{--c:#8da2fb}
+[data-theme=dark] .review-card[data-kind=rule]{--c:#5cc28f}
+[data-theme=dark] .review-card[data-kind=code]{--c:#ffa94d}
+[data-theme=dark] .review-card[data-kind=trap]{--c:#f0915a}
+[data-theme=dark] .review-card[data-kind=terms]{--c:#b794ff}
 .review-card[data-kind=remember] p{font-size:18px;font-weight:600}
+/* Card 8 (Q-M6B-1 a): the lesson's own game as a still under Remember: the friends' end pose on the scene's tint, or a
+   Scratch lesson's stage as its run ends, the card's full width. */
+.review-picture{position:relative;height:132px;border-radius:12px;overflow:hidden;background:var(--color-primary-soft)}
+.review-picture[data-kind=stage]{height:auto;background:none}
+.review-picture .sprite-stage{max-width:none}
+/* Watch out: the trap tile on the mock's warm tint; the rule tile keeps its own. */
+.review-card[data-kind=trap] .trace-trap-tile[data-kind=trap]{background:#fdf0e6}
+[data-theme=dark] .review-card[data-kind=trap] .trace-trap-tile[data-kind=trap]{background:color-mix(in srgb,#a8490c 22%,var(--color-surface))}
 .review-notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-/* Code lines need the full width below a laptop, so the code card stacks over the values (Relief M6b minor 1). */
-@media (max-width:1023px){.review-pair[data-kind="code"]{grid-template-columns:1fr}}
+/* The Python review's rule is the lesson's first hint: inside the card it drops the hint's own box. */
+.review-card .py-hint{padding:0;border:0;background:none}
+/* Review columns are narrower than the player: preserve code indentation, but wrap instead of scrolling or clipping. */
+.review-card .py-code{min-width:0;max-width:100%;overflow-x:visible}
+.review-card .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 .review-values{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .review-values :is(th,td){padding:6px 8px;border-bottom:1px solid var(--color-border);text-align:start;overflow-wrap:anywhere}
 .review-values thead th{color:var(--color-muted);font-weight:600}

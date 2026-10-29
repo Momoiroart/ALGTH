@@ -20,5 +20,5 @@ export const player: PlayerModule = { find: slug => traceLessons.find(lesson => 
 
 // The Trap deck on the lessons page (idea 6) loads its cards through this same lazy chunk, which already holds the lesson
 // content: the lessons page itself never carries lesson text, and the deck adds no chunk of its own.
-export const trapDeck = { load: (slugs: readonly string[]) => loadTrapDeck(slugs, traceLessons), Card: TrapDeckCard };
+export const trapDeck = { load: (slugs: readonly string[]) => loadTrapDeck(slugs, traceLessons, pyStepLessons), Card: TrapDeckCard };
 export type TrapDeckModule = typeof trapDeck;

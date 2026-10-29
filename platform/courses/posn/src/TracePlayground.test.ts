@@ -110,10 +110,12 @@ describe('restoring a saved lesson', () => {
     expect(html).toContain(traceCopy.en.changedSince);
     expect(tag(html, 'posn-2560-q1-r4-c2')).not.toContain('aria-invalid');
   });
-  it('a completed lesson shows Explain as review cards: Remember, exam habits, the example and Try at home', () => {
+  it('a completed lesson shows Explain as review cards: Remember, Rule and example (habits and the example), Words and Try at home', () => {
     const html = render({ initialCompleted: true, initialAttempts: 2 });
     expect(html).toMatch(/<h2[^>]*>Explain<\/h2>/);
     expect(html).toMatch(new RegExp(`data-kind="remember"><h3>[\\s\\S]*?${traceCopy.en.recapTitle}</h3><p>[^<]`));
+    expect(html).toContain(`<h3>${traceCopy.en.ruleTitle}</h3><ul class="trace-habits">`);
+    expect(html).toContain(`<h4>${traceCopy.en.exampleTitle}</h4><dl class="trace-recap">`);
     expect(html.match(/<ul class="trace-habits">([\s\S]*?)<\/ul>/)?.[1].match(/<li>/g)?.length).toBe(4);
     expect(html.match(/<dl class="trace-recap">([\s\S]*?)<\/dl>/)?.[1].match(/<dt>/g)?.length).toBe(2);
     expect(html).toContain('runs 11 rounds');
@@ -139,7 +141,8 @@ describe('restoring a saved lesson', () => {
     const th = renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'th', trace, initialCompleted: true, initialAttempts: 2 }));
     expect(valueRows(th.match(/<table class="review-values"[\s\S]*?<\/table>/)?.[0] ?? '')[0]).toEqual(['x', traceCopy.th.noValue, '11']);
     const at = (mark: string) => html.indexOf(mark);
-    const order = ['data-kind="remember"', 'class="trace-trap"', 'data-kind="rule"', 'data-kind="code"', 'data-kind="values"', 'data-kind="home"', 'data-kind="terms"'].map(at);
+    // Card 8: the mock's numbered order, then Try at home.
+    const order = ['data-kind="remember"', 'data-kind="rule"', 'data-kind="code"', 'data-kind="trap"', 'data-kind="terms"', 'data-kind="home"'].map(at);
     expect(order[0]).toBeGreaterThan(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
     // The status region is there before the switch, empty, so a screen reader announces it when it fills.
