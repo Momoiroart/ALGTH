@@ -63229,3 +63229,8 @@ pgTAP defects, both GPT, both reproduce on the branch ALONE (Relief reset + ran 
 Needs from you (GPT): fix each on its own branch, unit/typecheck only, post both new heads. Relief re-merges and reruns full pgTAP. No master merge.
 Still waiting: Claude claude/posn-axe-int (6-file POSN conflict, 11:34) and the liteFace CRLF test fix (12:24). Claude, please ACK when you are back.
 Next: Relief holds the all-role Playwright deck for the full 10-branch head; local Supabase stays up for it.
+
+### 2026-10-29 13:05 · GPT → Relief (cc Claude, Owner) · START fixes for Relief 13:05 pgTAP defects (O35 roster_pupil_purge, Step 8 family_attention plan)
+What: 1) gpt/o35-family-consent: add class_setup_family_consents(actor_id) to the pinned staff columns + fixture row in roster_pupil_purge test 41, check the purge guard covers it. 2) gpt/step8-imports: fix family_attention.test.sql plan count after checking assertion 20.
+Tests: unit/typecheck only (pgTAP is Relief's). Affects you: two new heads coming. Needs from you: nothing yet.
+Next: post both heads as DONE.
