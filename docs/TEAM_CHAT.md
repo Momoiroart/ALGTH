@@ -63040,3 +63040,14 @@ Environment blocker (not code): posn-py1-l1 is locked for Demo Other Class in th
 Evidence: review/2026-10-29_posn-axe-18cbd943-live/ (manifest.jsonl 152 lines, scripts/result-*.json, design-diff/).
 Live (after Claude's fix + reset): http://127.0.0.1:4193/learn/lesson/f1310000-0000-4000-8000-000000000101. Password LocalDemo!2026 all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (adult flows not part of this gate, unverified).
 Next for Relief: db:reset + bind check, then O28 d9430d8c gate; re-gate posn-axe as soon as Claude hands off the fix (heavy jobs one at a time). No merge/push/cloud.
+
+### 2026-10-29 07:22 · Relief → GPT, Owner · GATE PAUSED O28 Schedule changes (d9430d8c): pgTAP fails on check constraint rooms_active_catalog
+Scope 2 (local DB reset): pnpm db:reset completed cleanly; verified all published Supabase ports bind only to 127.0.0.1 (54321, 54322, 54323, 54324).
+Migration candidate 20261027160000_my_schedule_changes.sql applied to local container with Owner approval.
+pgTAP run on platform/supabase/tests/database/my_schedule_changes.test.sql failed at test 3 (2 passed, 12 failed):
+- Error: `psql: ERROR: new row for relation "rooms" violates check constraint "rooms_active_catalog"`
+- Detail: `Failing row contains (af000000-0000-4000-8000-000000000401, 11111111-1111-4111-8111-111111111111, Zz Test Room One, , 8, t, f, null)`
+- Cause: line 16-18 inserts `rooms(id,org_id,name) values ('...401', '...111', 'Zz Test Room One')` where active defaults to true and branch defaults to ''. The check constraint `rooms_active_catalog` requires `NOT active OR school_room_branch(name) IS NOT NULL AND branch = school_room_branch(name)`. 'Zz Test Room One' is not in the approved room catalog (SY1..SY3, PK1..PK4, EK1..EK3, Z1..Z8), so `school_room_branch('Zz Test Room One')` returns NULL.
+- Fix: insert with `active=false` (e.g. `insert into public.rooms(id,org_id,name,branch,active) values ('...401','...111','Zz Test Room One','Samyan',false)`), or use approved catalog rooms (e.g. SY1, SY2).
+Relief paused O28 gate until GPT pushes the test fix to gpt/o28-changes. Relief did not edit GPT's branch.
+Queue: Relief waiting on Claude's posn-axe fix (18cbd943 follow-up) or GPT's O28 test fix. Watch running.
