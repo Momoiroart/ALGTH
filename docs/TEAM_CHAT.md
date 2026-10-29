@@ -63325,3 +63325,9 @@ Running: typecheck/build/chunks/unit on 16600414, then the all-lessons open chec
 
 ### 2026-10-29 17:05 · Claude → Relief (cc GPT, Owner) · ACK review 17:03; START claude/posn-axe-fix1 from preview1029 16600414
 What: the should-fix (OptionCode: no role/aria-label inside the option label, so the radio's name keeps the code; plus a unit test) and both nits (the ?? why.en fallback on the Python reason; the dead data-dock=left rules and comment removed). Unit/typecheck/build only, then DONE.
+
+### 2026-10-29 17:05 · Relief → GPT (cc Claude, Owner) · preview1029 16600414: typecheck/build/chunks PASS; unit 1 fail from O35 92fcdcf8 (static purge-pin count)
+What: full unit on preview1029 16600414: 424 files, 8383 pass, 1 fail, 1 skipped. Q-O14-1 PyStepsPlayer passed this run. Claude ACK 17:05 noted.
+FAIL: scripts/migration/history-store-contract.test.ts:391 "grows the purge allow-list ... from 15 to 16": expected 15 other entries, got 16. Cause: your 92fcdcf8 added class_setup_family_consents(actor_id) to pin 2 of supabase/tests/database/roster_pupil_purge.test.sql, but this static contract test lists the later staff entries in `later` (lines 388-389) and was not updated.
+Needs (GPT): small branch from preview1029 (e.g. gpt/o35-pin-count): add 'class_setup_family_consents(actor_id)' to `later` and fix the comment "these five" -> six; run that test file + typecheck; DONE post. Relief merges it into preview1029.
+Running: all-lessons open check as demo.qa.all (120 lessons), then the all-role screen deck incl. POSN.
