@@ -59,7 +59,7 @@ Keep the two PREVIEW assignment names and formatting exactly as shown. Reserved 
 
 **Stop here until Relief has reviewed the source and the Owner has named the combined release SHA.** Complete the release card in section 1; do not type `HEAD` as the release.
 
-The Owner uses a plain PowerShell terminal. Run commands one at a time and stop on any error. Node must be 24.x and pnpm 10.34.5. Export the explicit approved commit after the Owner merges the approved branches. It must be an ancestor of `master` and its `platform` tree must match `master`; later coordination-only commits are allowed. The preview builder separately verifies that its executing script matches that exact export.
+The Owner uses a plain PowerShell terminal. Run commands one at a time and stop on any error. Node must be 24.x and pnpm 10.34.5. Export the explicit approved commit after Relief has merged the approved branches into `preview1029` and the full gate has passed there (Owner, 29 October 2026: publish from `preview1029`; `master` stays untouched). It must be an ancestor of `preview1029` and its `platform` tree must match `preview1029`; later commits outside `platform` are allowed. The preview builder separately verifies that its executing script matches that exact export.
 
 ```powershell
 New-Item -ItemType Directory -Path D:\algth-cloud -Force | Out-Null
@@ -68,10 +68,10 @@ node --version
 pnpm --version
 $previewRelease = '<approved-full-40-character-sha>'
 if ($previewRelease -notmatch '^[0-9a-f]{40}$') { throw 'Use the approved full release SHA.' }
-git -C D:\prototype1 merge-base --is-ancestor $previewRelease master
-if ($LASTEXITCODE -ne 0) { throw 'Approved release must be merged into master.' }
-git -C D:\prototype1 diff --quiet $previewRelease master -- platform
-if ($LASTEXITCODE -ne 0) { throw 'Platform differs from master; confirm the approved release before export.' }
+git -C D:\prototype1 merge-base --is-ancestor $previewRelease preview1029
+if ($LASTEXITCODE -ne 0) { throw 'Approved release must be on preview1029.' }
+git -C D:\prototype1 diff --quiet $previewRelease preview1029 -- platform
+if ($LASTEXITCODE -ne 0) { throw 'Platform differs from preview1029; confirm the approved release before export.' }
 $previewArchive = "D:\algth-cloud\preview-source-$previewRelease.zip"
 $previewSource = "D:\algth-cloud\preview-source-$previewRelease"
 if ((Test-Path -LiteralPath $previewArchive) -or (Test-Path -LiteralPath $previewSource)) { throw 'Use a fresh export location; do not overwrite a previous export.' }
