@@ -524,7 +524,7 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    'teaching_log_reviews(org_id,reviewer_id)',
    -- Card 13 (20261027100000): the admin who asked a teacher, in the app, to write missing reports.
    'report_asks(org_id,asked_by)',
-   -- O35 (20261028120000): the admin who recorded a family's consent tick in a class setup.
+   -- O35 (20261028120000): the admin who recorded a family consent tick in a class setup.
    'class_setup_family_consents(actor_id)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
