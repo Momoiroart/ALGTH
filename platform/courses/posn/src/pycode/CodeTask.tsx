@@ -13,8 +13,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
+import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { fill, shownValue } from '../trace-core.ts';
 import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
+import { useScrollStop } from '../components/scrollStop.ts';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
 import { SceneBeat } from '../components/SceneBeat.tsx';
 import { Prose } from '../components/Prose.tsx';
@@ -162,11 +164,13 @@ function CountUp({ from, to }: { from: number; to: string }) {
 }
 
 /** The two columns, the first different line marked in words and pointing at the sentence under the console. */
-function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
-  const column = (heading: string, lines: readonly string[], key: string) => (
-    <div className="pc-ev-col" role="group" aria-labelledby={`${id}-${key}`}>
-      <h5 id={`${id}-${key}`}>{heading}</h5>
-      {lines.length ? <ol>{lines.map((line, i) => {
+function EvColumn({ ev, id, t, heading, lines, part }: { ev: Evidence; id: string; t: PyCopy; heading: string; lines: readonly string[]; part: string }) {
+  // The column's list scrolls past 12rem: then it is a tab stop named by its heading.
+  const list = useRef<HTMLOListElement>(null); const scrolls = useScrollStop(list, lines);
+  return (
+    <div className="pc-ev-col" role="group" aria-labelledby={`${id}-${part}`}>
+      <h4 id={`${id}-${part}`}>{heading}</h4>
+      {lines.length ? <ol ref={list} tabIndex={scrolls ? 0 : undefined} aria-labelledby={scrolls ? `${id}-${part}` : undefined}>{lines.map((line, i) => {
         const marked = ev.first === i + 1;
         return <li key={i} data-diff={marked || undefined} aria-describedby={marked ? `${id}-ev-why` : undefined}>
           <span className="pc-ev-n" aria-hidden="true">{i + 1}</span><code translate="no" lang="en" dir="ltr">{line || ' '}</code>{marked && <span className="pc-ev-mark">{t.differs}</span>}
@@ -174,9 +178,13 @@ function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
       })}</ol> : <p className="pc-ev-none">{t.noOutput}</p>}
     </div>
   );
+}
+
+function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
+  const column = (heading: string, lines: readonly string[], key: string) => <EvColumn ev={ev} id={id} t={t} heading={heading} lines={lines} part={key}/>;
   return (
     <div className="pc-evidence" data-match={ev.first === null || undefined}>
-      <h4>{t.ev.title}</h4>
+      <h3>{t.ev.title}</h3>
       {/* The marked line's own sentence: a block lesson's line under the stage may say the Check's ribbon instead. */}
       <span id={`${id}-ev-why`} hidden>{ev.sentence}</span>
       <div className="pc-ev-cols">{column(t.ev.want, ev.want, 'ev-want')}{column(t.ev.got, ev.got, 'ev-got')}</div>
@@ -198,7 +206,8 @@ export function CodeTask(props: CodeTaskProps) {
   // Relief 20:31 #3-4: the child's own Run (not the fix step's run on open): the sprite waves until then, and no ribbon shows.
   const [ran, setRan] = useState(() => !!props.last && !props.last.starter);
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
-  // Stage mock v2: the ribbon says Not yet after a Check until the child edits or Runs again.
+  // Stage mock v2 and Relief 27 Oct 12:42: after a Check, until the child edits or Runs again, the ribbon says Not yet and
+  // Not yet's Try again holds, so one button is ever the filled one.
   const [lastCheck, setLastCheck] = useState(false);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
   const [problem, setProblem] = useState('');
@@ -207,6 +216,8 @@ export function CodeTask(props: CodeTaskProps) {
   const modelHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (model) modelHeading.current?.focus(); }, [model]);
   const editorRef = useRef<PythonEditorHandle>(null); const verdictRef = useRef<HTMLDivElement>(null);
+  // The case list scrolls past 120px: then it is a tab stop named by its heading.
+  const casesBox = useRef<HTMLUListElement>(null); const casesScroll = useScrollStop(casesBox, verdict);
   const [conTab, setConTab] = useState<ConsoleKey>('screen');
   // null: the first tab (Task when there is one) until the child or a wrong Check picks one
   const [railTab, setRailTab] = useState<RailKey | null>(null);
@@ -215,7 +226,13 @@ export function CodeTask(props: CodeTaskProps) {
   const [railShut, setRailShut] = useState(false);
   // A Hint tab opened is a hint for the player's friend (Student v2 P2: encouraging).
   const onHintOpen = useRef(props.onHintOpen); onHintOpen.current = props.onHintOpen;
-  useEffect(() => { if (railTab === 'hint1' || railTab === 'hint2') onHintOpen.current?.(); }, [railTab]);
+  // The hints seen this step, so Not yet's hint button offers one the child has not read (Relief 27 Oct 12:42).
+  const [hintsSeen, setHintsSeen] = useState<readonly RailKey[]>([]);
+  useEffect(() => {
+    if (railTab !== 'hint1' && railTab !== 'hint2') return;
+    onHintOpen.current?.();
+    setHintsSeen(seen => seen.includes(railTab) ? seen : [...seen, railTab]);
+  }, [railTab]);
   const railId = `${id}-rail`;
   // F1 review: crossing 1024 moves the tabs between the rail and the task (a remount); the open tab lives here, and a
   // focus inside the tabs comes back on the open tab after the move.
@@ -345,7 +362,12 @@ export function CodeTask(props: CodeTaskProps) {
   const blame = verdict && !verdict.correct && steps && !failed && !running && runEv?.first && engine.notYet ? engine.notYet(shownCode, steps, runEv.first, locale) : null;
   // Relief 20:31 #8 (the card 5 mock): a block lesson's panel says the result in one word and the reason in plain words in
   // the friend's bubble (the named block when there is one); the per-test detail goes under it.
-  const plainWhy = verdict && blocks && engine.stageWhy ? engine.stageWhy(verdict.correct, lessonId, stepId, locale, missFor(missed)) : undefined;
+  // The Owner 27 Oct 21:15: a Python lesson's panel is the same, its reason the first failing visible test's sentence.
+  const missRun = missed && localRuns[missed.id]; const missWant = missed && expectedOf.get(missed.id);
+  const plainWhy = !verdict ? undefined : blocks ? engine.stageWhy?.(verdict.correct, lessonId, stepId, locale, missFor(missed)) : {
+    why: verdict.correct ? t.pyRight : missRun && missWant ? evidence(missWant, missRun.out, missRun.timedOut ? { timeout: true } : missRun.error ? { crash: true, line: null } : null, t).sentence : t.pyNotYet,
+    more: verdict.correct ? t.pyMore : t.pyFix,
+  };
   const reason = plainWhy && (blame?.sentence ?? plainWhy.why);
   const visibleIndex = new Map(ask.visibleCases.map((each, i) => [each.id, i + 1]));
   let hiddenCount = 0;
@@ -354,7 +376,7 @@ export function CodeTask(props: CodeTaskProps) {
   // The verdict, case list and nudge: wrapped in the retractable VerdictTray (Owner 21 Oct).
   // The details fold to a compact chip; focus stays on the verdict so screen readers hear it first.
   const casesList = verdict && (
-    <div className="pc-cases"><h4>{t.casesTitle}</h4><ul>{verdict.cases.map(each => {
+    <div className="pc-cases"><h3 id={`${id}-cases`}>{t.casesTitle}</h3><ul ref={casesBox} tabIndex={casesScroll ? 0 : undefined} aria-labelledby={casesScroll ? `${id}-cases` : undefined}>{verdict.cases.map(each => {
       const name = each.visible && visibleIndex.has(each.id) ? fill(t.caseVisible, { n: visibleIndex.get(each.id)! }) : fill(t.caseHidden, { n: ++hiddenCount });
       const local = localRuns[each.id];
       // A visible case with its expected lines says what differs in the evidence sentence (D2).
@@ -382,7 +404,7 @@ export function CodeTask(props: CodeTaskProps) {
       verdictKey={verdict}
       react={props.react}
       statusRef={verdictRef}
-      anchor={blocks ? TRAY_ANCHOR : undefined}
+      anchor={TRAY_ANCHOR}
       hide={t.trayHide}
       show={t.trayShow}
       words={{ bigger: t.trayBigger, smaller: t.traySmaller }}
@@ -400,7 +422,7 @@ export function CodeTask(props: CodeTaskProps) {
           {verdict?.correct && props.passNote && <p className="py-pass-note"><Prose text={props.passNote[locale]}/></p>}
           {blame && !plainWhy && <p className="pc-blame">{blame.sentence}</p>}
           {casesList}
-          {stuck && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
+          {stuck && <div className="py-nudge"><h3>{t.nudgeTitle}</h3><p><Prose text={props.nudge?.[locale] ?? t.nudgeCode}/></p></div>}
         </>
       )}
     />
@@ -417,7 +439,7 @@ export function CodeTask(props: CodeTaskProps) {
         : run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
         : <>
           {/* the tab says Screen; the fix step's first run says it is the buggy program's */}
-          {run.starter && <h4>{t.wrongFirst}</h4>}
+          {run.starter && <h3>{t.wrongFirst}</h3>}
           <pre translate="no" lang="en" dir="ltr">{screenOut || t.noOutput}</pre>
           {run.truncated && <p className="trace-help">{t.cut}</p>}
           {/* a cut replay says so once, as the Steps tab's last row */}
@@ -430,7 +452,7 @@ export function CodeTask(props: CodeTaskProps) {
         <strong>{errorTitle}</strong>
         {why && why !== errorTitle && <p>{why}</p>}
         {run.kind === 'error' && run.error && <>
-          <h5 id={`${id}-pydetail`}>{t.pyDetail}</h5>
+          <h3 id={`${id}-pydetail`}>{t.pyDetail}</h3>
           {/* no tab stop of its own: the console panel (a tab panel, focusable) is the one scroll box at every width */}
           <pre className="py-error-detail" aria-labelledby={`${id}-pydetail`} translate="no" lang="en" dir="ltr">{run.error}</pre>
         </>}
@@ -441,9 +463,12 @@ export function CodeTask(props: CodeTaskProps) {
   const conOpen = consoleTools.some(tool => tool.key === conTab && !tool.disabled) ? conTab : 'screen';
 
   // The game: the boxes as the replay step on screen holds them; a box whose value just changed is marked (and pops,
-  // without prefers-reduced-motion), its value remounted so the pop plays again.
+  // without prefers-reduced-motion), its value remounted so the pop plays again. Card 6 M3b: in a Python lesson Wun
+  // carries the new value into its box (she drops in, remounted each step) and stays by it, a mark that is not colour.
   const before = steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;
   const names = now ? Object.entries(now.vars) : [];
+  // One Wun: a line that fills two boxes (a, b = b, a) has her drop into the first; both still mark as changed (Relief 12:42).
+  const carried = before ? names.find(([name, value]) => before[name] !== value)?.[0] : undefined;
   // The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: the sentence
   // is spoken from a status that stays on the page; one inserted already holding its text is often not read. H1 review: it is
   // about the whole Run, so mid-replay it keeps its place hidden (data-wait) and shows at the end. R2.1 (Relief 03:59 P2 4):
@@ -467,9 +492,10 @@ export function CodeTask(props: CodeTaskProps) {
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       {engine.Stage && <engine.Stage {...stageProps}/>}
-      <h4 id={`${id}-boxes`}>{t.boxes}</h4>
+      <h3 id={`${id}-boxes`}>{t.boxes}</h3>
       {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => (
-        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}</span><span key={value} className="py-box-value">
+        <li key={name} data-changed={(!!before && before[name] !== value) || undefined}><span className="py-box-name">{name}
+          {!blocks && name === carried && <span key={runner.at} className="py-box-carry" aria-hidden="true"><RevisedFriendArt friend="wun"/></span>}</span><span key={value} className="py-box-value">
           {blocks && before && NUMBER.test(before[name] ?? '') && NUMBER.test(value) ? <CountUp from={Number(before[name])} to={value}/> : shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
       {blocks && evLine}
@@ -482,7 +508,7 @@ export function CodeTask(props: CodeTaskProps) {
     {offerShow && <button type="button" className="trace-btn pc-show" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
     {model && (
       <div className="pc-model">
-        <h4 ref={modelHeading} tabIndex={-1}>{modelTitle}</h4>
+        <h3 ref={modelHeading} tabIndex={-1}>{modelTitle}</h3>
         <Program code={model.lines.join('\n')} label={modelTitle}/>
         <p className="py-shown">{t.modelPoints}{model.awarded > 0 && <> · {fill(t.shownPoints, { n: model.awarded })}</>}</p>
       </div>
@@ -492,12 +518,12 @@ export function CodeTask(props: CodeTaskProps) {
   const railTools: Tool[] = [
     ...(railTask ? [{ key: 'task' as const, label: t.tabTask, content: <div className="pc-tab-task">{props.taskTop}<p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>{railTask}</div> }] : []),
     ...(props.hint || (!plan && helpExtra) ? [{ key: 'hint1' as const, label: t.tabHint1, content: <div className="pc-hint-tab">
-      <h4>{t.hint1}</h4><p className="trace-help">{t.hintsFree}</p>
+      <h3>{t.hint1}</h3><p className="trace-help">{t.hintsFree}</p>
       {props.hint && <HintBody hint={props.hint} locale={locale}/>}
       {!plan && helpExtra}
     </div> }] : []),
     ...(plan ? [{ key: 'hint2' as const, label: t.tabHint2, content: <div className="pc-hint-tab">
-      <h4>{t.hintSkeleton}</h4><p className="trace-help">{t.hintsFree} {t.skeletonHow}</p>
+      <h3>{t.hintSkeleton}</h3><p className="trace-help">{t.hintsFree} {t.skeletonHow}</p>
       {/* Show me how (and the model) above the skeleton, so it is in view at 1280x720 when the 3rd wrong Check opens this tab */}
       {helpExtra}
       <Program code={plan} label={t.hintSkeleton}/>
@@ -507,6 +533,8 @@ export function CodeTask(props: CodeTaskProps) {
   const overBlocks = !!props.rail && !!engine.stageSays;
   const railPick = railTab && railTools.some(tool => tool.key === railTab) ? railTab : railTools[0]?.key ?? null;
   const railOpen = overBlocks && railShut ? null : railPick;
+  // A hint open by default was read too (Relief 27 Oct 13:16), so Not yet's hint button skips it; onHintOpen stays for a chosen tab.
+  useEffect(() => { if (railOpen === 'hint1' || railOpen === 'hint2') setHintsSeen(seen => seen.includes(railOpen) ? seen : [...seen, railOpen]); }, [railOpen]);
   if (shownRail.current !== props.rail) {
     shownRail.current = props.rail;
     const active = typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null;
@@ -541,12 +569,21 @@ export function CodeTask(props: CodeTaskProps) {
     </span>
     <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
   </>;
+  // Card 6 M3b: a Python Not yet ends like every other step, Try again (back into the editor, the caret where it was; the
+  // verdict keeps focus first so it is heard) and the next free hint. Block lessons keep their fixed one-screen row.
+  const hintKeys = railTools.map(tool => tool.key).filter((key): key is 'hint1' | 'hint2' => key === 'hint1' || key === 'hint2');
+  const nextHint = hintKeys.find(key => key !== railOpen && !hintsSeen.includes(key));
+  const notYet = !blocks && !passed && lastCheck && !!verdict && !verdict.correct && <>
+    <button type="button" className="trace-btn primary" onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
+    {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
+  </>;
   // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
   // its replay under the stage.
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
-      <button type="button" className={run || passed ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
-      {!passed && <button type="button" className={run ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+      <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
+      {!passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+      {notYet}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
       {!blocks && replay}
     </div>

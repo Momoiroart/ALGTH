@@ -5,12 +5,14 @@
 // bar, with a Hide grip on its edge; pulled back it is a slim tab (mark and word) that opens it again. Back, Next and Try
 // again stay in the bar. Outside a bar (no `.py-bar` above it) it stays the inline tray.
 // Card 5 (the Owner 26 Oct, "more space ... cover the whole side ... it can switch"): a block lesson's tray is, from 1024 px,
-// a full-height side panel the work moves over for (data-dock on the player), on the right or the left (kept on the device);
-// under 1024 it is a sheet on the Run row (or the screen's foot): half, Bigger, or a one-line strip.
+// a full-height side panel the work moves over for (data-dock on the player), on the right (the Owner 28 Oct: no switch);
+// under 1024 it is a sheet on the Run row (or the screen's foot): half, Bigger, or a one-line strip. Python lessons too since
+// the Owner 27 Oct 21:15.
 // Card 6 M2 (the Owner 27 Oct 09:27): each new verdict gets one reaction by size (reaction.css): right is small, medium or
 // large, not yet is kind, the shown answer none.
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import { Check, ChevronDown, ChevronLeft, ChevronRight, ChevronUp, Eye, X } from 'lucide-react';
+import { useScrollStop } from './scrollStop.ts';
 import './reaction.css';
 
 /** The open sheet's head over its panel, the taller (plain) one: 2px border + 14px padding + the 44px toggle row. */
@@ -66,7 +68,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
   const [foot, setFoot] = useState<number | null>(null);
-  // Card 5: 'side' from 1024 px, 'sheet' under it (block lessons only); the sheet made bigger
+  // Card 5: 'side' from 1024 px, 'sheet' under it (with an anchor); the sheet made bigger
   // for this verdict only (a new one arrives at half).
   const [mode, setMode] = useState<'side' | 'sheet' | null>(null);
   const [grown, setGrown] = useState<{ key: unknown } | null>(null);
@@ -102,7 +104,11 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
       const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
       // Stage FIX (Relief 20:31 #2): the Code view's small stage counts too, so the sheet leaves it free to tap.
-      const nav = Math.max(...shown('.py-tasknav')); const lowest = Math.max(nav, ...shown(anchor), ...shown('.pc-mini'));
+      // The Owner 27 Oct 21:15: a Python lesson has no task nav, so the sheet stays under the sticky action bar, and at half
+      // it opens as the half sheet from the screen's middle.
+      const navs = shown('.py-tasknav');
+      const nav = navs.length ? Math.max(...navs) : Math.max(0, ...shown('.py-bar'));
+      const lowest = navs.length ? Math.max(nav, ...shown(anchor), ...shown('.pc-mini')) : Math.max(nav, Math.round(window.innerHeight / 2) - 8);
       const panes = rects('.py-panes').length > 0;
       const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
       const folds = box.hasAttribute('data-folded');
@@ -112,7 +118,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       // over the panel, so 120px of panel need the head's height too; the panel itself is held to the rest (pysteps.css).
       const tooShort = lowest + 8 + SHEET_HEAD + 120 + 8 > floor;
       const tight = panes ? tooShort : (!!latched.current && latched.current.key === current.current) || tooShort;
-      if (tight && !panes) latched.current = { key: current.current };
+      // Python's first measurement includes the inline verdict in the action bar. Once fixed, the bar shrinks;
+      // do not keep that temporary lack of room latched as a strip (the block task-nav latch is still needed).
+      if (tight && !panes && navs.length) latched.current = { key: current.current };
       setCramped(tight);
       setFoot(Math.round(floor));
       setTop(Math.max(12, Math.round(Math.max(nav + 8, bigNow.current || folds ? 0 : Math.min(lowest + 8, floor - SHEET_HEAD - Math.min(tall, 120))))));
@@ -150,6 +158,13 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     return () => { host.removeAttribute('data-dock'); host.removeAttribute('data-dock-folded'); };
   }, [box, mode, tone, open]);
   const side = top !== null;
+  // The verdict scrolls past its cap (a long reason or rescue): then Tab reaches it, as a status box named by its words.
+  const [verdictEl, setVerdictEl] = useState<HTMLDivElement | null>(null);
+  const verdictRef = useCallback((el: HTMLDivElement | null) => {
+    setVerdictEl(el);
+    if (typeof statusRef === 'function') statusRef(el); else if (statusRef) (statusRef as { current: HTMLDivElement | null }).current = el;
+  }, [statusRef]);
+  const verdictScrolls = useScrollStop(verdictEl, verdictKey);
   const mark = tone && <span key={beat.current.n} className="py-verdict-mark" aria-hidden="true">{tone === 'right' ? <Check size={18} strokeWidth={3}/> : tone === 'shown' ? <Eye size={18} strokeWidth={3}/> : <X size={18} strokeWidth={3}/>}</span>;
   // Outside the live region, so growing it is not read as news; the button keeps focus and names the way back.
   const tools = tone && open && words && (mode === 'sheet'
@@ -164,7 +179,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   </button>;
   return (
     <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? 'right' : undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
-      <div ref={statusRef} tabIndex={-1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
+      <div ref={verdictRef} tabIndex={verdictScrolls ? 0 : -1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && !reason && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}
         {tone && <p className="py-verdict-line">{mark}{label}</p>}

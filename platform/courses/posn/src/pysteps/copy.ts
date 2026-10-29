@@ -20,6 +20,8 @@ export const pyCopy = {
     // Wun's line in the scene (round 2): what to do now, in a friend's words.
     sayPick: 'Pick the answer you think is right.', sayType: 'Type what you think shows on the screen.', sayPicked: 'Got your answer? Press Check.',
     sayRight: 'Well done! On we go.', sayWrong: 'No problem. Let\'s look at it again together.',
+    // Card 6 M3b: Wun remembers the Predict guess on the next step (no points either way).
+    sayGuessRight: 'You guessed it! Now let\'s see why.', sayGuessWrong: 'Nice guess! Now let\'s see what really happens.',
     stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
     // A card's finished run that printed nothing (the Owner 19 Oct, M3 decision 17): no "yet".
     noOutputDone: '(nothing on the screen)',
@@ -27,7 +29,10 @@ export const pyCopy = {
     check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences', pickCountProgram: 'Tick the {n} right programs',
     typeLines: 'Type only what shows on the screen, not the code (one line per print). Example: print("hi" * 2) shows hihi, so you type hihi.', answerPlaceholder: 'line 1\nline 2',
     nudgeTitle: 'Stuck? Try this', nudge: { output: 'Run the program in your head, one line at a time, and write down what each box holds.', true: "Exactly {n} sentences are true. Press 'Next line' through the program again and check each sentence against the boxes.", tile: "When you press 'Check', the computer runs your card. Compare what shows on the screen with what the step asks for. Then try another card.", program: "When you press 'Check', the computer runs your pick. Compare what shows on the screen with what the step asks for.", console: 'Type only what shows on the screen, not the code. Work line by line: what does each print show?' },
-    spaces: 'Show my spaces as ·', right: 'Right, {learner}!', rightPlain: 'Right!', look: 'Look again', run: 'Run your pick', runTitle: 'What your pick really does',
+    spaces: 'Show my spaces as ·', right: 'Right, {learner}!', rightPlain: 'Right!', look: 'Look again', run: 'Run your pick',
+    // The Owner 27 Oct 21:15 (the card 5 mock on Python): the plain reason in Wun's bubble, and the line under it.
+    pyRight: 'Your program shows just what every test wants.', pyNotYet: 'Your program does not show what every test wants yet.',
+    pyMore: 'Every hidden test matches.', pyFix: 'Fix your program, then press Check.', runTitle: 'What your pick really does',
     runError: 'It stops with an error', next: 'Next step', points: '+{n} practice points', pointsLater: '+{n} practice points (not saved yet)',
     unavailable: 'The check cannot be reached right now. Try again in a moment.', hints: 'Hints', hint1: 'Hint 1: the idea', hint2: 'Hint 2: the full working',
     hint2Warn: 'Hint 2 shows the answer, so this lesson then gives half points (a clean Practise again brings them back).',
@@ -36,7 +41,7 @@ export const pyCopy = {
     // The clarity pass (Relief 16 Oct §3-§4): intro cards, the console reminder and the stuck rescue.
     checkWhyPick: 'Pick an answer first', checkWhyType: 'Type your answer first', runFirst: "Press 'Next line' to the end first.",
     rescueTitle: 'A little help', rescueTicks: '{x} ticks are right, {y} need another look', rescueLine: 'Line {n} is not right yet', rescueLines: 'The screen shows {k} lines', rescueLinesOne: 'The screen shows 1 line',
-    stepHint: 'Hint', introAgain: 'Show the intro again', introCard: 'See the intro card again', introOpen: 'Open', introNext: 'Next', introDone: 'Got it', introPanel: '{n} of {total}',
+    stepHint: 'Hint', barTitle: 'Check your answer', introAgain: 'Show the intro again', introCard: 'See the intro card again', introOpen: 'Open', introNext: 'Next', introDone: 'Got it', introPanel: '{n} of {total}',
     introNothing: 'nothing', remind: 'Type what the screen shows, not the code', picked: 'picked', differs: 'different line', order: 'Order of calculation', orderLine: 'Line {n}',
     // A code step (CP-B, pycode/CodeTask.tsx): the editor, Run, Check on every case, Show me how.
     fixTask: 'This program has a bug. Run it to see what goes wrong, then fix it.', writeTask: 'Write the program in the editor, run it, then check it.',
@@ -115,12 +120,15 @@ export const pyCopy = {
     goalEnter: 'ป้อน', goalWant: 'ควรขึ้น', goalGot: 'ได้', goalNotRun: '(ยังไม่รัน)', goalLabel: 'เป้าหมายของตัวอย่างแรก',
     sayPick: 'เลือกข้อที่คิดว่าใช่ได้เลย', sayType: 'พิมพ์สิ่งที่คิดว่าจะขึ้นบนจอได้เลย', sayPicked: 'ได้คำตอบแล้ว กดตรวจได้เลย',
     sayRight: 'เก่งมาก ไปต่อกันเลย', sayWrong: 'ไม่เป็นไร มาดูด้วยกันอีกทีนะ',
+    sayGuessRight: 'ทายถูกด้วย! มาดูกันว่าทำไม', sayGuessWrong: 'ลองทายแล้ว เก่งมาก มาดูกันว่าจริง ๆ เป็นยังไง',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)', noOutputDone: '(ไม่มีอะไรขึ้นบนจอ)',
     boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', runAll: 'รันจนจบ', seeItRun: 'ดูโปรแกรมทำงาน', stage: 'เวทีตอนจบ', round: 'รอบที่ {n}', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
     check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก', pickCountProgram: 'ติ๊ก {n} โปรแกรมที่ถูก',
     typeLines: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด (print 1 ครั้ง = 1 บรรทัด) ตัวอย่าง: print("hi" * 2) จอขึ้น hihi จึงพิมพ์ลงช่องว่า hihi', answerPlaceholder: 'บรรทัดที่ 1\nบรรทัดที่ 2',
     nudgeTitle: 'ติดอยู่ใช่ไหม ลองแบบนี้', nudge: { output: 'ลองรันโปรแกรมในใจทีละบรรทัด แล้วจดว่าแต่ละกล่องเก็บค่าอะไร', true: "มีข้อที่ถูก {n} ข้อพอดี กด 'บรรทัดถัดไป' ดูโปรแกรมอีกครั้ง แล้วเทียบแต่ละข้อกับค่าในกล่อง", tile: "พอกด 'ตรวจคำตอบ' คอมพิวเตอร์จะรันการ์ดที่เลือกให้ดู ลองเทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ แล้วลองการ์ดอื่นดูนะ", program: "พอกด 'ตรวจคำตอบ' คอมพิวเตอร์จะรันโปรแกรมที่เลือกให้ดู ลองเทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการ", console: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด ทำทีละบรรทัด: print แต่ละครั้งทำให้จอขึ้นอะไร' },
-    spaces: 'แสดงช่องว่างที่พิมพ์เป็น ·', right: 'ถูกต้อง {learner}!', rightPlain: 'ถูกต้อง!', look: 'ลองดูอีกครั้ง', run: 'รันคำตอบที่เลือก', runTitle: 'สิ่งที่คำตอบที่เลือกทำจริง ๆ',
+    spaces: 'แสดงช่องว่างที่พิมพ์เป็น ·', right: 'ถูกต้อง {learner}!', rightPlain: 'ถูกต้อง!', look: 'ลองดูอีกครั้ง', run: 'รันคำตอบที่เลือก',
+    pyRight: 'โปรแกรมแสดงผลตรงกับที่แบบทดสอบทุกข้อต้องการ', pyNotYet: 'ผลของโปรแกรมยังไม่ตรงกับที่แบบทดสอบบางข้อต้องการ',
+    pyMore: 'ผลตรงกับชุดที่ซ่อนไว้ทุกชุด', pyFix: 'แก้โปรแกรม แล้วกดตรวจคำตอบ', runTitle: 'สิ่งที่คำตอบที่เลือกทำจริง ๆ',
     runError: 'โปรแกรมหยุดเพราะเกิดข้อผิดพลาด', next: 'ข้อต่อไป', points: '+{n} คะแนนฝึก', pointsLater: '+{n} คะแนนฝึก (ยังไม่ได้บันทึก)',
     unavailable: 'ตอนนี้ตรวจคำตอบไม่ได้ ลองใหม่อีกครั้งนะ', hints: 'คำใบ้', hint1: 'คำใบ้ 1: แนวคิด', hint2: 'คำใบ้ 2: วิธีทำเต็ม',
     hint2Warn: 'คำใบ้ 2 แสดงคำตอบ บทเรียนนี้จึงได้คะแนนครึ่งหนึ่ง (ถ้าฝึกอีกครั้งโดยไม่ดูคำตอบ จะได้คะแนนเต็มคืน)',
@@ -128,7 +136,7 @@ export const pyCopy = {
     again: 'ฝึกอีกครั้ง', saving: 'กำลังบันทึก…', saveError: 'คำตอบถูกแล้ว แต่บันทึกไม่ได้ ลองอีกครั้งนะ', retrySave: 'บันทึกอีกครั้ง', showMe: 'ดูเฉลยพร้อมวิธีคิด', shownLine: 'นี่คือเฉลยพร้อมเหตุผล ข้อนี้ยังได้คะแนนฝึกครึ่งหนึ่ง (ปัดขึ้น)', shownPoints: '+{n} คะแนนฝึก (ครึ่งหนึ่ง ปัดขึ้น)', savePending: 'คำตอบโจทย์ท้าทายถูกแล้ว แต่บทเรียนยังไม่ได้บันทึก',
     checkWhyPick: 'เลือกคำตอบก่อน', checkWhyType: 'พิมพ์คำตอบลงช่องก่อน', runFirst: "กด 'บรรทัดถัดไป' จนจบก่อนนะ",
     rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด', rescueLinesOne: 'จอขึ้น 1 บรรทัด',
-    stepHint: 'คำใบ้', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
+    stepHint: 'คำใบ้', barTitle: 'ตรวจคำตอบ', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
     introNothing: 'จอไม่ขึ้นอะไร', remind: 'พิมพ์สิ่งที่ขึ้นบนจอ ไม่ใช่ลอกโค้ด', picked: 'เลือกแล้ว', differs: 'บรรทัดที่ต่างกัน', order: 'ลำดับการคำนวณ', orderLine: 'บรรทัดที่ {n}',
     fixTask: 'โปรแกรมนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้ให้ถูก', writeTask: 'เขียนโปรแกรมลงในช่องเขียนโค้ด กดรัน แล้วกดตรวจคำตอบ',
     editorHelp: 'เขียน Python ตรงนี้ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน', exampleInput: 'เมื่อกดรัน เราป้อนสิ่งนี้ให้โปรแกรม', noInput: 'เมื่อกดรัน ไม่มีสิ่งที่ป้อน',

@@ -58,3 +58,12 @@
    (signLabel, 14 characters), so the tag shows it whole. */
 .flat-slime:last-child .flat-tag{left:auto;right:-4px;transform:none}
 .flat-tag{max-width:none;text-overflow:clip}
+/* Card 6 M3b: the beat moves (reaction.css) squash from the feet, so the cast stays on the ground. */
+.flat-wun img,.flat-slime img{transform-origin:50% 100%}
+/* On a tablet the scene is the game, not a strip: taller, and the cast grows with it. The height holds when the 3D scene
+   loads (Relief 27 Oct 12:42), so the tablet scene never shrinks back to the 180px strip. */
+@media (min-width:600px) and (max-width:1023px){
+  .py-player:not([data-kind=code]) .py-scene{min-height:clamp(240px,30vh,340px)}
+  .py-player:not([data-kind=code]) .flat-wun{height:min(176px,60%)}
+  .py-player:not([data-kind=code]) .flat-slimes{height:min(88px,30%)}
+}

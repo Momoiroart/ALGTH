@@ -10,13 +10,17 @@
 .pc-cases li{padding:6px 10px;border:1px solid var(--color-border);border-radius:8px;background:color-mix(in srgb,var(--color-danger,#b4233c) 8%,var(--color-surface))}
 .pc-cases li[data-passed]{background:color-mix(in srgb,var(--color-success,#1f7a4d) 10%,var(--color-surface))}
 .pc-model{display:grid;gap:8px}
-.pc-model h4{margin:0}
+.pc-model h3{margin:0}
 /* Hint 2 lists the program one line each (typed as written, it runs): in a lesson with a code step. */
 .py-player:has(.pc-task-body) .py-hint>p{white-space:pre-line}
 .pc-task-body{display:grid;gap:12px;min-width:0}
 /* D2: the evidence after Run, two columns side by side when there is room (stacked on a phone), and the free hints. */
 .pc-evidence{display:grid;gap:8px;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary,#7652c8) 5%,var(--color-surface))}
-.pc-evidence h4,.pc-ev-col h5{margin:0}
+.pc-evidence h3,.pc-ev-col h4{margin:0}
+/* The axe heading-order retag (h4 to h3, h5 to h4) keeps each heading's size: trace.css sizes .trace-player h3 at 18px
+   and h4 at 16px, and these were 16px h4s and a .83em h5. */
+.py-player :is(.pc-model,.pc-evidence,.pc-hint-tab,.pc-cases) h3{font-size:16px}
+.py-player .pc-ev-col h4{font-size:.83em;line-height:1.7}
 .pc-ev-cols{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
 .pc-ev-col{display:grid;align-content:start;gap:4px;min-width:0}
 .pc-ev-col ol{display:grid;gap:2px;margin:0;padding:0;list-style:none}
@@ -30,7 +34,7 @@
 .pc-ev-line{margin:0;font-weight:600}
 .pc-evidence[data-match] .pc-ev-line::before{content:"\2713\00a0"}
 .pc-hints{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary,#7652c8) 4%,var(--color-surface))}
-.pc-hints h4{margin:0}
+.pc-hints h3{margin:0}
 .pc-hints,.pc-hints>details,.pc-evidence{min-width:0}
 .pc-hints .py-hints{grid-template-columns:minmax(0,1fr)}
 .pc-hints details[open]{padding-bottom:4px}
@@ -55,7 +59,7 @@
 .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:10px 12px;height:10rem;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
 /* the screen fills the panel like a terminal, so a short output never leaves a white gap under it */
 .py-player[data-kind=code] .pc-console .trace-tool-panel>pre{flex:1 0 auto}
-.py-player[data-kind=code] .pc-console h4{margin:0;font-size:.9rem;color:var(--color-muted)}
+.py-player[data-kind=code] .pc-console h3{margin:0;font-size:.9rem;color:var(--color-muted)}
 .py-player[data-kind=code] .pc-console pre{margin:0;padding:8px 10px;border-radius:10px;background:#1b2440;color:#f5f1e8;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .py-player[data-kind=code] .pc-enter{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.95rem;color:var(--color-muted)}
 .py-player[data-kind=code] .pc-console .pc-run-wait{margin:0}
@@ -73,10 +77,14 @@
 .py-player[data-kind=code] .pc-ev-line[data-wait]{visibility:hidden}
 /* The game panel under Wun: the boxes of the replay step on screen; a box that just changed is marked and pops. */
 .py-player[data-kind=code] .pc-game{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--color-border);border-top:0;border-radius:0 0 var(--radius-control) var(--radius-control);background:color-mix(in srgb,var(--color-primary-soft) 45%,var(--color-surface))}
-.py-player[data-kind=code] .pc-game h4{margin:0;font-size:.9rem;color:var(--color-muted)}
+.py-player[data-kind=code] .pc-game h3{margin:0;font-size:.9rem;color:var(--color-muted)}
 .py-player[data-kind=code] .pc-game p{margin:0}
 .py-player[data-kind=code] .pc-game li{background:var(--color-surface)}
 .py-player[data-kind=code] .pc-game li[data-changed]{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-primary-soft)}
+/* Card 6 M3b: Wun by the box she just filled (her drop-in is in reaction.css, behind the motion guards). */
+.py-player[data-kind=code] .pc-game .py-box-name:has(.py-box-carry){display:flex;align-items:center;justify-content:space-between;gap:4px}
+.py-player[data-kind=code] .py-box-carry{flex:none;width:1.6em;height:1.6em;margin-block:-4px -2px;transform-origin:50% 100%}
+.py-player[data-kind=code] .py-box-carry img{display:block;width:100%;height:100%;object-fit:contain}
 @media (prefers-reduced-motion:no-preference){
   .py-player[data-kind=code]:not(:is([data-motion=calm] *)) .pc-game li[data-changed] .py-box-value{animation:pc-box-pop .45s cubic-bezier(.3,1.4,.5,1)}
 }
@@ -84,7 +92,7 @@
 /* The side tabs (Task, Hint 1, Hint 2, Compare). */
 .py-player[data-kind=code] .pc-tabs .trace-tool-panel:not([hidden]){display:grid;align-content:start;gap:8px;padding:4px 2px}
 .py-player[data-kind=code] .pc-tab-task,.py-player[data-kind=code] .pc-hint-tab{display:grid;gap:8px;min-width:0}
-.py-player[data-kind=code] .pc-hint-tab h4,.py-player[data-kind=code] .pc-hint-tab p{margin:0}
+.py-player[data-kind=code] .pc-hint-tab h3,.py-player[data-kind=code] .pc-hint-tab p{margin:0}
 .py-player[data-kind=code] .pc-hint-tab .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 .py-player[data-kind=code] .pc-hint-tab .pc-show{justify-self:start}
 .py-player[data-kind=code] .pc-tab-task .py-intro-again{justify-self:start;margin-inline-start:0}
@@ -99,11 +107,18 @@
   .py-player[data-kind=code] .pc-editor .python-editor{grid-column:1/-1}
   .py-player[data-kind=code] .pc-replay{padding-inline-start:10px;border-inline-start:1px solid var(--color-border)}
   .py-player[data-kind=code] .pc-editor .editor-symbols button{min-height:36px}
-  .py-player[data-kind=code] .pc-editor-help{font-size:.9rem}
+  /* Keep the helper below the symbol keys: the docked panel can leave no readable second column. */
+  .py-player[data-kind=code] .pc-editor-help{grid-column:1/-1;min-width:0;font-size:.9rem}
   .py-player[data-kind=code] .pc-editor .cm-scroller{min-height:150px;height:clamp(150px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px);max-height:none}
   .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){height:var(--pc-con)}
   .py-player[data-kind=code] .pc-ev-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
   .py-player[data-kind=code] .pc-ev-col ol{max-height:12rem;overflow-y:auto;overscroll-behavior:contain}
+  /* Card 6 M3b: a Python lesson's boxes are the game beside the rail, so they get real tiles, not chips. */
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-name{font-size:1.05rem}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-value{padding:8px 10px;font-size:1.3rem;font-variant-numeric:tabular-nums}
+  /* A long name or value wraps inside its tile instead of being cut by the tile's rounded edge (Relief 27 Oct 12:42). */
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-name,.py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-value{min-width:0;overflow-wrap:anywhere}
 }
 /* Short screens (1280x720, 1366x768): tighter gaps, console tabs and lines, so the editor still gets about 60%+. */
 @media (min-width:1024px) and (max-height:800px){
@@ -135,6 +150,8 @@
   .py-player[data-kind=code] .pc-console .py-log code{font-size:1.2rem}
   .py-player[data-kind=code] .pc-game .py-box-name{font-size:1.15rem}
   .py-player[data-kind=code] .pc-game .py-box-value{font-size:1.35rem}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-name{font-size:1.15rem}
+  .py-player[data-kind=code]:not([data-blocks]) .pc-game .py-box-value{font-size:1.45rem}
 }
 
 /* HKICO round 2, Fix/Write (Owner call 3: the Screen under the editor): the goal line pinned over the editor. */

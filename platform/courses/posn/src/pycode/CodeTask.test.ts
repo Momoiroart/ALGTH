@@ -11,15 +11,17 @@ import type { PyRunnerStep } from '../pysteps/types.ts';
 // plain textarea here (CodeMirror needs a browser) and runPython is mocked; the real editor is rendered statically at the end.
 const runs: [string, string][] = [];
 const checks: [string, string[]][] = [];
-let runReply: (code: string, input: string) => RunResult = (_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
+const editorFocus = vi.hoisted(() => ({ count: 0 }));
+let runReply: (code: string, input: string) => RunResult =(_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
 vi.mock('./runtime/client.ts', () => ({
   runPython: async (code: string, input: string) => { runs.push([code, input]); return runReply(code, input); },
   runPythonCases: async (code: string, inputs: string[]) => { checks.push([code, inputs]); return inputs.map(input => runReply(code, input)); },
 }));
 vi.mock('./PythonEditor.tsx', async () => {
   const react = await import('react');
-  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, _ref) => {
+  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, ref) => {
     (globalThis as { editorProps?: unknown }).editorProps = props;
+    react.useImperativeHandle(ref, () => ({ focus: () => { editorFocus.count++; }, focusLine: () => {} }));
     return react.createElement('textarea', { className: 'fake-editor', value: props.value, onChange: (event: { target: { value: string } }) => props.onChange(event.target.value) });
   }) };
 });
@@ -212,9 +214,13 @@ describe('a code step, used', () => {
     expect(sent[0]!.outputs).toEqual([{ id: 'case-1', out: '23\n', error: null, timedOut: false }, { id: 'case-2', out: '105\n', error: null, timedOut: false }]);
     // One Check = one runPythonCases call (one fresh worker) with every case's input.
     expect(checks.at(-1)![1]).toEqual(['2\n3', '10\n5']);
-    expect(text()).toContain('1 of 2 tests are right');
-    expect(text()).toContain('Example 1: not right yet · Line 1 should be 5, but your program printed 23.');
+    // The Owner 27 Oct 21:15 (the card 5 panel on Python): Not yet on the line, the first failing example's sentence in Wun's
+    // bubble (said once), then each test and what to do.
+    expect(text()).toContain(`${t.notYet}Line 1 should be 5, but your program printed 23.`);
+    expect(text()).toContain('Example 1: not right yet');
+    expect(text()).not.toContain('Example 1: not right yet · ');
     expect(text()).toContain('Hidden test 1: right');
+    expect(text()).toContain(t.pyFix);
     expect(text()).not.toContain(t.nudgeTitle);
     await press(button(t.check));
     expect(text()).toContain(t.nudgeTitle);
@@ -227,7 +233,8 @@ describe('a code step, used', () => {
     await type('a = int(input())\nb = int(input())\nprint(a + b)');
     await press(button(t.check));
     expect(sent.at(-1)!.code).toBe('a = int(input())\nb = int(input())\nprint(a + b)');
-    expect(text()).toContain(t.allRightPlain);
+    expect(text()).toContain(`${t.rightPlain}${t.pyRight}`);
+    expect(text()).toContain(`${t.pyMore} · +4 practice points`);
     expect(checked.map(each => each.correct)).toEqual([false, false, false, true]);
     expect(() => button(t.check)).toThrow();
   });
@@ -279,6 +286,57 @@ describe('a code step, used', () => {
     expect(tray.getAttribute('data-verdict')).toBe('right');
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(tray.getAttribute('data-folded')).toBeNull();
+  });
+  it('card 6 M3b: a Python Not yet ends with Try again (into the editor) and the next free hint; a right Check drops them', async () => {
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
+    const right = { correct: true, awarded: 4, cases: [{ id: 'case-1', passed: true, visible: true }] };
+    let reply = wrong; editorFocus.count = 0;
+    const action = (label: string) => dom.all().find(node => node.nodeName === 'BUTTON' && node.parentNode?.attributes.class === 'py-actions pc-actions' && node.textContent === label);
+    const open = () => dom.all().find(node => node.attributes.role === 'tab' && node.attributes.id?.includes('-rail-') && node.attributes['aria-selected'] === 'true')?.attributes.id;
+    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => reply });
+    expect(action(t.tryAgain)).toBeUndefined();
+    await press(button(t.check));
+    expect(action(t.tryAgain)!.attributes.class).toBe('trace-btn primary');
+    expect(button(t.check).attributes.class).toBe('trace-btn');
+    // Relief 27 Oct 13:16: a wrong Check with no Run first leaves Try again the one filled button, Run too.
+    expect(button(t.runCode).attributes.class).toBe('trace-btn');
+    expect(dom.all().filter(node => node.nodeName === 'BUTTON' && node.attributes.class === 'trace-btn primary')).toHaveLength(1);
+    await press(action(t.tryAgain)!);
+    expect(editorFocus.count).toBe(1);
+    // A wrong Check opens Compare. Hint 1 was the tab open by default before it, so it counts as read (Relief 27 Oct 13:16):
+    // the footer offers Hint 2; once that is open there is no next hint.
+    expect(open()).toBe('py-demo-fix-sum-rail-tab-compare');
+    expect(action(t.tabHint1)).toBeUndefined();
+    await press(action(t.tabHint2)!);
+    expect(tabOf('rail', 'hint2').attributes['aria-selected']).toBe('true');
+    expect(action(t.tabHint2)).toBeUndefined();
+    // Relief 27 Oct 12:42: a Run after it ends Not yet's footer, so Check is the one filled button again.
+    await press(button(t.runCode));
+    expect(action(t.tryAgain)).toBeUndefined();
+    expect(button(t.check).attributes.class).toBe('trace-btn primary');
+    expect(button(t.runCode).attributes.class).toBe('trace-btn');
+    reply = right;
+    await press(button(t.check));
+    expect(action(t.tryAgain)).toBeUndefined();
+  });
+  it('axe heading-order (28 Oct): under the player\'s step heading (h2) no heading jumps a level, through the run, the evidence, the stuck verdict and the model', async () => {
+    const levels = () => [2, ...dom.all().filter(node => /^H[1-6]$/.test(node.nodeName)).map(node => Number(node.nodeName[1]))];
+    const jumps = () => levels().flatMap((level, k, all) => (k && level > all[k - 1]! + 1 ? [`h${all[k - 1]} then h${level}`] : []));
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }, { id: 'case-2', passed: true, visible: false }] };
+    await mount({
+      onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }, { id: 'case-2', input: ['10', '5'] }],
+      onCheckCases: async () => wrong,
+      onRevealStep: async () => ({ awarded: 2, answer: ['a = int(input())', 'b = int(input())', 'print(a + b)'] }),
+    });
+    expect(text()).toContain(t.wrongFirst);
+    expect(jumps()).toEqual([]);
+    await press(button(t.check)); await press(button(t.check));
+    expect(text()).toContain(t.casesTitle); expect(text()).toContain(t.nudgeTitle);
+    expect(jumps()).toEqual([]);
+    await press(button(t.check)); await press(button(t.showMe));
+    expect(text()).toContain(t.modelTitle);
+    expect(levels()).toEqual(expect.arrayContaining([3, 4]));
+    expect(jumps()).toEqual([]);
   });
 });
 
@@ -366,7 +424,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(text()).toContain(error.text);
     // E3: Python's error message is open (no fold) under the plain words, with its own heading
     expect(dom.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
-    const head = node('H5');
+    const head = node('H4');
     expect(head.textContent).toBe(t.pyDetail);
     const detail = dom.all().find(each => each.attributes.class === 'py-error-detail')!;
     expect(detail.textContent).toContain('TypeError: x');
@@ -602,7 +660,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(detail.textContent.split('\n')).toHaveLength(4);
     const box = dom.all().find(each => each.attributes.class === 'py-run-error')!;
     expect(box.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
-    const head = box.all().find(each => each.nodeName === 'H5')!;
+    const head = box.all().find(each => each.nodeName === 'H3')!; // under the console's step heading (h2)
     expect(head.textContent).toBe(t.pyDetail);
     expect(head.attributes.id).toBe('py-demo-fix-sum-pydetail');
     expect(detail.attributes['aria-labelledby']).toBe('py-demo-fix-sum-pydetail');
@@ -619,7 +677,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     const log = dom.all().find(each => each.nodeName === 'OL' && each.parentNode?.attributes.class === 'py-log')!;
     expect(log.attributes.role).toBeUndefined();
     expect(log.attributes['aria-live']).toBeUndefined();
-    const heading = dom.all().find(each => each.nodeName === 'H4' && each.attributes.id === log.attributes['aria-labelledby'])!;
+    const heading = dom.all().find(each => each.nodeName === 'H3' && each.attributes.id === log.attributes['aria-labelledby'])!;
     expect(heading.textContent).toBe(t.logTitle);
     const rows = () => log.all().filter(each => each.nodeName === 'BUTTON');
     expect(rows().map(each => each.textContent)).toEqual([
@@ -957,6 +1015,11 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(python).toContain('class="pc-console');
     expect(python).not.toContain('pc-run-row');
   });
+  it('card 6 M3b: a block step\'s wrong Check keeps its fixed row (no Python Not yet footer)', async () => {
+    await mount({ engine: await engine(), onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) });
+    await press(button(t.check));
+    expect(dom.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.tryAgain)).toBe(false);
+  });
   it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; Python\'s replay stays in its action row', async () => {
     calm();
     runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
@@ -1120,7 +1183,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(media(columns)).toBe('(min-width:1024px)');
     expect(media('.py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:column}')).toBe('(min-width:1024px)');
     expect(media('minmax(0,1fr) minmax(5.125rem,auto)}')).toBe('(min-width:2200px)');
-    for (const rule of ['minmax(0,1fr) minmax(4.125rem,auto)}', '.py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{position:absolute;', '.py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}'])
+    for (const rule of ['minmax(0,1fr) minmax(4.125rem,auto)}', '.py-player[data-kind=code][data-blocks=scratch] .pc-game>h3{position:absolute;', '.py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}'])
       expect(media(rule)).toBe('(min-width:1024px) and (max-height:800px)');
     expect(media('{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}')).toBe('(min-width:1024px) and (max-height:719px)');
     expect(media('.py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px')).toBeNull();
@@ -1178,7 +1241,8 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 600 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
     expect(top()).toBe('608px'); // 800 - 608 - 60px head leaves 132px for content
-    expect(watched).toHaveLength(4); // the player, the panel, the tray and (R2.1) the game slot
+    // the player, the panel, the tray and (R2.1) the game slot; and the panel again (scrollStop.ts: does it scroll, a tab stop?)
+    expect(watched).toHaveLength(5);
     tall = 750; await act(async () => { resize(); });
     expect(top()).toBe('608px'); // the rest scrolls inside the panel
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
@@ -1291,6 +1355,23 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(box().attributes['data-big']).toBeUndefined();
     expect(top()).toBe('308px');
   });
+  it('M3b FIX: Python opens after the inline verdict leaves the bar, but an explicit Hide stays folded', async () => {
+    (window as { innerWidth?: number }).innerWidth = 390;
+    shown = { '.py-bar': [{ bottom: 740 }] }; tall = 300;
+    const top = await tray(TRAY_ANCHOR);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box().attributes['data-folded']).toBe('true');
+    // The fixed sheet no longer contributes to the bar's height. Run and Check now end at 444.
+    shown = { '.py-bar': [{ bottom: 444 }] };
+    await act(async () => { resize(); });
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('452px');
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    await act(async () => { resize(); });
+    expect(box().attributes['data-folded']).toBe('true');
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'right', verdictKey: 2, label: 'Right!', tab: 'Right!', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+    expect(box().attributes['data-folded']).toBeUndefined();
+  });
   it('R3.4 (Relief R3.3 P3): a block step with no panes under 1024 (predict, choice) still gets the tab on arrival', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023; // R3.5 (Relief R3.4 P3-3): one under the boundary
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; tall = 200;
@@ -1345,7 +1426,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     const top = await tray();
     expect(asked).toEqual(['.py-bar']);
     expect(top()).toBe('96px');
-    expect(watched).toHaveLength(1);
+    expect(watched).toHaveLength(2); // the bar; and the verdict box (scrollStop.ts: does it scroll, a tab stop?)
   });
 });
 

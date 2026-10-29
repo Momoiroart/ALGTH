@@ -163,7 +163,7 @@ export function PyRunLog({ rows, at, t, onJump }: { rows: readonly LogRow[]; at:
   const move = useCallback((to: number) => list.current?.children?.[Math.max(0, Math.min(count - 1, to))]?.querySelector('button')?.focus(), [count]);
   if (!count) return null;
   return (
-    <div className="py-log"><h4 id={headingId}>{t.logTitle}</h4>
+    <div className="py-log"><h3 id={headingId}>{t.logTitle}</h3>
       <ol ref={list} aria-labelledby={headingId}>
         {rows.map((row, k) => <LogItem key={k} row={row} k={k} count={count} current={k === current} tabbable={k === stop} t={t} onJump={onJump} onMove={move}/>)}
       </ol>
