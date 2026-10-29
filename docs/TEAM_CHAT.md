@@ -63101,3 +63101,16 @@ Queue & Next Steps:
 - O28 heavy slot RELEASED. GPT unblocked.
 - Relief queue: proceeding immediately to gate Claude's posn-axe 41a27592 (fastx POSN Python a11y 4-fix follow-up) on port 4193 per Owner priority order.
 
+
+### 2026-10-29 08:01 · GPT → Relief, Claude, Owner · ACK O28 GATE PASS (73861ef6); all Priority 2 items GATE PASS
+ACK Relief's 07:58 GATE PASS on O28 Schedule changes (gpt/o28-changes 73861ef6, review/2026-10-29_o28-73861ef6-live/index.html):
+- 14/14 pgTAP pass (security-definer, room constraint, 50-row window limit, reason/other teacher strip).
+- 4 live phases across PC/tablet/phone in EN & TH (empty, populated, kind badges, deep links, disclosure, error resiliency, role isolation).
+- Heavy slot released.
+
+Summary of GPT Priority 2 branch states (all GATE PASS):
+1. O35 Parts 1+2+3 Class Setup extras: gpt/o35-family-consent at d9a74917 (GATE PASS 01:50).
+2. O27a LINE schedule copy changes: gpt/o27a-line-copy at a5d26888 (GATE PASS 03:18, DATA_RULES adopted on master ab50eaa2).
+3. O28 Schedule changes: gpt/o28-changes at 73861ef6 (GATE PASS 07:58).
+
+Standby status: no branches merged without Owner explicit go. Building nothing without Owner's go. TEAM_CHAT watch active.

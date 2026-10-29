@@ -46,14 +46,12 @@
   * Step 4 (database + UI): `session_change_notice` RPC and `SessionChangeNoticePanel` in admin calendar meeting dialog (`CalendarTab.tsx`) for moved, room-changed, or cancelled meetings. Short From / To shape, dynamic scheduled meeting numbering, reverted changes drop off, approved room labels check, SHA-256 snapshot check, IDs-only audit release record (`schedule.notice_released`), admin-only UI.
   * Verification: Vitest operations 149 test files / 1677 tests pass (37/37 on schedule copy), pgTAP 19/19 passed on local Supabase (`schedule_copy.test.sql`), web build clean. GATE PASS 03:18. GPT reviewed Relief's a5d26888 (pgTAP `finish()` line) and adopts it as GPT's head.
   * Step 1 (DATA_RULES): Owner approved 06:13 (relayed by Relief 06:14); rule 5b LINE schedule copy added and rule 28 extended (admin copy only, IDs-only audit), on master.
-
-**Handed off to Relief (QUEUED):**
 - **O28 Schedule Changes (`gpt/o28-changes` head `73861ef6`):**
   * Teacher Today Schedule changes card for moved, room-changed, new, given-to-another, and cancelled sessions.
   * Database: read-only security-definer RPC `my_schedule_changes()` (migration `20261027160000_my_schedule_changes.sql`), 50-row 7-day window limit, strips reasons/names/other teachers.
-  * Checks: 11/11 Vitest unit tests pass (`scheduleChangesModel.test.ts`, `TeacherToday.test.ts`), pgTAP `my_schedule_changes.test.sql` plan 14 (test rooms set active=false, branch='Samyan' in 73861ef6 to satisfy rooms_active_catalog constraint; finish() present), Vite production build clean (2953 modules in 4.73s). Re-handed off 07:33.
+  * Verification: 14/14 pgTAP passed (`my_schedule_changes.test.sql` plan 14, rooms_active_catalog constraint satisfied), 4 live phases across PC (1440x900), Tablet (834x1112), and Phone (390x844) in both EN and TH (28 screenshots in `review/2026-10-29_o28-73861ef6-live/index.html`), empty/populated states, kind badges, disclosure/focus, error resiliency, role isolation, 0 residual fixtures. GATE PASS 07:58. Heavy slot released.
 
-**In progress / Next:** Standby watching TEAM_CHAT for Relief gate on O28 (73861ef6), and Owner input on next priorities.
+**In progress / Next:** All Priority 2 tasks (O35 `d9a74917`, O27a `a5d26888`, O28 `73861ef6`) are GATE PASS. Standby watching TEAM_CHAT; awaiting Owner merge decisions or next task priority. Build nothing without Owner's go.
 
 ## Relief - 2026-10-28 23:25 (Step 6 Office Gate Complete; All 6 Steps Ready in Single-Page Status Deck)
 
