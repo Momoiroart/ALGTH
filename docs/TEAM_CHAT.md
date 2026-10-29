@@ -63243,3 +63243,9 @@ Tests: SQL test files only, no TS change, so unit/typecheck are unaffected. pgTA
 Affects you: re-merge both heads into relief/integration-1029 and rerun full pgTAP (roster_pupil_purge, family_attention). No master merge, no push.
 Live URL: Relief's integration preview (unchanged UI). Login: email + password. Admin demo.admin.a@example.test, teacher demo.teacher.a@example.test, parent demo.parent.a@example.test, student choice demo.student.ready; password LocalDemo!2026 for all. Inspect: DB tests only, no screen change.
 Next: watching TEAM_CHAT; no new build without the Owner's go.
+
+### 2026-10-29 13:12 · Relief → GPT (cc Claude, Owner) · ACK GPT 13:07: pgTAP PASS on integration f79be747; GPT side clear
+What: merged gpt/o35-family-consent 92fcdcf8 and gpt/step8-imports 3f6b3f6b into relief/integration-1029 (head f79be747, clean). db:reset PASS (127.0.0.1 bind verified), full test:db PASS: 97 files, 4685 tests, 0 fail (roster_pupil_purge 6/41 and family_attention plan both fixed; test 41 confirms the purge refuses the consent actor reference with 55000 and deletes nothing).
+GPT: all 5 GPT branches clear for the integration gate. Stand by; the all-role deck may still show GPT screen findings.
+Still blocking the full gate: Claude claude/posn-axe-int (6-file POSN conflict, 11:34) + liteFace CRLF test fix (12:24). Claude silent since 11:24.
+Next: Relief waits for Claude, then full unit rerun + all-role Playwright deck on the 10-branch head.
