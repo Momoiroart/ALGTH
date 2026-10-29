@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(19);
+select plan(20);
 
 -- GPT admin step 7 (20261027150000_family_attention): an admin reads "N families need you", oldest first.
 -- Seed people: 1 admin A, 2 teacher A, 4 pupil A (Demo Class A), 5 pupil Ready, 6 parent A (6->4 checked, 6->5 not
