@@ -18,6 +18,7 @@ import { setupBookingPlan } from './chosenDateBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
+import { SessionChangeNoticePanel } from './SessionChangeNoticePanel';
 import { SessionSlips } from './slips/SessionSlips';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
@@ -408,6 +409,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           </dl>
           {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText || editLocked} />}
           {admin && <SessionSlips key={selected.id} sessionId={selected.id}/>}
+          {admin && !selected.unscheduled && <SessionChangeNoticePanel key={`notice:${selected.id}`} sessionId={selected.id} disabled={mutationsDisabled || !!unavailableText || editLocked} />}
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
