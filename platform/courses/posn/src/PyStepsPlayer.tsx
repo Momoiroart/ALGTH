@@ -46,6 +46,7 @@ import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
 import type { Locale, TraceResult } from './types.ts';
 import { still } from './components/scenes/beat.ts';
 import './trace.css';
+import './components/liteMotion.css';
 import './pysteps.css';
 import './pysteps-paper.css';
 export { mathPieces } from './components/HintBody.tsx';

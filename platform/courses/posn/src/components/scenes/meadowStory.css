@@ -12,4 +12,19 @@
   html:not([data-motion=calm]):not([data-lite]) .trace-slimes[data-beat=act] [data-actor] .trace-game-body{animation:trace-hop .34s cubic-bezier(.16,1,.3,1)}
 }
 @keyframes meadow-deliver{from{transform:translateY(-18px) rotate(-12deg)}to{transform:translateY(0) rotate(0)}}
-@media(max-width:600px){.meadow-story{font-size:13px}}
+/* Graphics Lite (card 1 LA1): the 2D slime keeps the flat slime's box, standing on its variable's colour; the moves are
+   liteMotion.css's. */
+/* The line keeps its space while empty, so a verdict never pushes the scene down (Relief 21:58 FIX 2). */
+.meadow-story .meadow-mood{font-weight:700;color:#3d5a2c;min-height:1.6em}
+.trace-slime.meadow-lite{position:relative;width:52px;height:42px;aspect-ratio:52/42}
+.trace-slime.meadow-lite::before{content:"";position:absolute;left:14%;right:14%;bottom:0;height:20%;border-radius:50%;background:var(--slime);border:2px solid #141a2b}
+.meadow-walker{display:block;line-height:0}
+.meadow-stake{position:absolute;top:-14px;right:-6px;line-height:0;pointer-events:none}
+/* (0,3,0) beats trace.css's .scene-goal .trace-journey-gate{position:static}, so the ring sits on the gate. Lite strips
+   every shadow (lantern.css) and outlines are the focus ring's, so the lit gate is its thicker amber border and gold fill
+   (Relief 21:58: the shadow never showed); the padding gives back the extra border, so the gate keeps its size. */
+.scene-goal .trace-journey-gate[data-lit]{position:relative;padding:1px 7px;border-width:4px;border-color:#b45309;background:#ffe39a}
+.trace-journey-gate[data-lit]::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:3px solid #f6c35b;opacity:0;pointer-events:none}
+/* --dir is -1 when the child goes back a round, so the walker comes from the stone it left. */
+@keyframes meadow-cross{0%{transform:translateX(calc(var(--dir,1) * -70%))}55%{transform:translate(calc(var(--dir,1) * -25%),-8px)}100%{transform:none}}
+@media(max-width:600px){.meadow-story{font-size:13px}.meadow-story .meadow-mood{min-height:3.2em}}

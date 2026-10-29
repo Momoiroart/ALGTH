@@ -2,6 +2,8 @@
 import type { HTMLAttributes, ReactNode } from 'react';
 import type { Friend as FriendId, Pose } from './index.tsx';
 import type { FriendState } from './friendState.ts';
+import { LiteFriend2D, useLite } from './liteFace.tsx';
+export { LiteFriend2D, useLite };
 import wun from '../assets/revised-stills/wun.webp';
 import tumtum from '../assets/revised-stills/tumtum.webp';
 import tao from '../assets/revised-stills/tao.webp';
@@ -21,17 +23,21 @@ export function RevisedFriendArt({ friend, className = '', label, pose, src }: {
 /** Per-state cutouts (GPT's stills drop in here and in approved-masters.json); empty until they are approved. */
 export const stateStill: Partial<Record<FriendId, Partial<Record<FriendState, string>>>> = {};
 
-type FriendProps = { id: FriendId; state: FriendState; pose?: Pose; children?: ReactNode } & Omit<HTMLAttributes<HTMLSpanElement>, 'id'>;
+type FriendProps = { id: FriendId; state: FriendState; pose?: Pose; win?: boolean; fx?: boolean; children?: ReactNode } & Omit<HTMLAttributes<HTMLSpanElement>, 'id'>;
 /**
  * A friend in one of the five states (friendState.ts): the still in a decorative wrapper that friend.css poses by
  * data-state. No text of its own (children carry any mark a player adds). A per-state cutout, when there is one, replaces
- * the base still and the CSS pose (data-cutout).
+ * the base still and the CSS pose (data-cutout). Under Graphics Lite the friend is the 2D look (liteFace.tsx, card 1 A0):
+ * a blank body with the mood's face and move; win turns a cheer proud, fx adds the mood's own marks.
  */
-export function Friend({ id, state, pose, className, children, ...rest }: FriendProps) {
-  const cutout = stateStill[id]?.[state];
+export function Friend({ id, state, pose, win, fx, className, children, ...rest }: FriendProps) {
+  const lite = useLite();
+  const cutout = lite ? undefined : stateStill[id]?.[state];
   return (
     <span {...rest} className={className ? `friend ${className}` : 'friend'} data-state={state} data-cutout={cutout ? '' : undefined} aria-hidden="true">
-      <RevisedFriendArt friend={id} pose={pose ?? (state === 'puzzled' ? 'look' : 'idle')} src={cutout}/>
+      {lite
+        ? <LiteFriend2D friend={id} state={state} win={win} fx={fx}/>
+        : <RevisedFriendArt friend={id} pose={pose ?? (state === 'puzzled' ? 'look' : 'idle')} src={cutout}/>}
       {children}
     </span>
   );

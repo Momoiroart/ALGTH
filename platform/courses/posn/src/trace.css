@@ -1355,7 +1355,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-wun{position:relative;display:inline-block;flex:none;width:36px;height:36px;vertical-align:middle;margin-inline-end:6px;pointer-events:none}
 .trace-wun-body{position:absolute;inset:0;display:block;transform-origin:50% 90%}
 /* The revised still is an img (Relief 21 Oct P2: on the C pages only the lantern showed): sized like the old svg. */
-.trace-wun-body>svg,.trace-wun-body>img{display:block;width:100%;height:100%;object-fit:contain}
+.trace-wun-body>svg,.trace-wun-body>img,.trace-wun-body>.lite2d{display:block;width:100%;height:100%;object-fit:contain}
 .trace-wun-lantern{position:absolute;right:-6px;bottom:2px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 6px 2px rgb(255 190 90/.45)}
 .trace-wun[data-mood=lean] .trace-wun-body{transform:rotate(12deg) translateY(2px)}
 .trace-wun[data-mood=lean] .trace-wun-lantern,.trace-wun[data-mood=glow] .trace-wun-lantern{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}
@@ -1438,6 +1438,8 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-slimes[data-three]>.trace-journey-team{min-height:0;height:calc(100% - 64px)}
 .trace-player .trace-game>.trace-slimes[data-three]>.scene-track{position:absolute;left:8px;right:8px;bottom:6px;height:auto;padding:0;background:transparent;box-shadow:none}
 .trace-player .trace-game>.trace-slimes[data-three]>.scene-track>.scene-fog{opacity:.55}
+/* LA1 gate note (Relief 28 Oct 20:30): at 1366 x 768 the stage line touched the slimes' feet; it gets its own clear strip. */
+.trace-game>.trace-slimes[data-three]+.trace-game-says{margin-top:8px}
 /* Its story sits on one light line above the field (title, then the step), opening below when asked. */
 .trace-game:has(>.trace-slimes[data-three])>.meadow-story{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:0 10px;background:transparent}
 .trace-game:has(>.trace-slimes[data-three])>.meadow-story>details[open]{flex-basis:100%}
