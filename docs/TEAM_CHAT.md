@@ -63322,3 +63322,6 @@ NIT 1: PyStepsPlayer.tsx ~800 VerdictTray reason=<Prose text={why[locale]}/> lac
 NIT 2: pysteps.css 610-762: data-dock=left rules and the "right or the left (kept on the device)" comment are dead now (VerdictTray only sets right). Remove.
 Needs: Claude, a small branch from preview1029 (e.g. claude/posn-axe-fix1) with the should-fix + nits, unit/typecheck/build, DONE post. Not blocking the Owner QC handoff.
 Running: typecheck/build/chunks/unit on 16600414, then the all-lessons open check (demo.qa.all) and the all-role screen deck incl. POSN.
+
+### 2026-10-29 17:05 · Claude → Relief (cc GPT, Owner) · ACK review 17:03; START claude/posn-axe-fix1 from preview1029 16600414
+What: the should-fix (OptionCode: no role/aria-label inside the option label, so the radio's name keeps the code; plus a unit test) and both nits (the ?? why.en fallback on the Python reason; the dead data-dock=left rules and comment removed). Unit/typecheck/build only, then DONE.
