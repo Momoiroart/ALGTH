@@ -1,0 +1,13 @@
+{
+ "_note": "320-space anchors read by eye from cut/annot (subagent check 27 Oct), eyes viewer-left first: [cx, cy, w, h]; mouth [cx, cy, w, h]; tilt in degrees, clockwise positive. blank_mouth/eye_pad: wider paint-out from the 3x seam check.",
+ "wun":    {"standing": {"eyes": [[129,196,12,17],[171,197,12,18]], "mouth": [149,217,22,8],  "tilt": 0},
+            "action":   {"eyes": [[127,120,11,20],[166,121,12,21]], "mouth": [144,143,23,8],  "tilt": 0}},
+ "young":  {"standing": {"eyes": [[121,214,19,28],[183,215,18,28]], "mouth": [150,249,48,8],  "tilt": 0, "eye_pad": 6, "blank_mouth": [150,252,60,22]},
+            "action":   {"eyes": [[121,165,19,30],[182,166,19,30]], "mouth": [151,202,46,8],  "tilt": 0, "eye_pad": 6, "blank_mouth": [151,205,58,22]}},
+ "tumtum": {"standing": {"eyes": [[111,119,13,22],[157,130,16,21]], "mouth": [121,165,27,8],  "tilt": 13},
+            "action":   {"eyes": [[118,110,13,22],[166,119,17,24]], "mouth": [132,155,28,8],  "tilt": 11}},
+ "tao":    {"standing": {"eyes": [[128,119,15,26],[187,120,17,26]], "mouth": [151,150,27,8],  "tilt": 0, "eye_pad": 5, "blank_mouth": [154,152,36,14]},
+            "action":   {"eyes": [[130,107,19,27],[189,108,20,27]], "mouth": [150,139,31,8],  "tilt": 0, "eye_pad": 5, "blank_mouth": [153,141,38,14]}},
+ "mok":    {"standing": {"eyes": [[125,204,14,22],[177,196,16,23]], "mouth": [160,244,22,20], "tilt": -9, "blank_mouth": [160,248,38,46]},
+            "action":   {"eyes": [[128,156,13,26],[176,148,15,26]], "mouth": [160,204,23,22], "tilt": -9, "blank_mouth": [160,208,38,46]}}
+}

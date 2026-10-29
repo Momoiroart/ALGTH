@@ -3,7 +3,7 @@
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ChartColumnIncreasing, Play, Square, Star } from 'lucide-react';
-import { cue, isCalm, type LearningEvidence } from '@algorithmics/course-sdk';
+import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { runLog, runPlan, type RunStep } from './stage/scene.ts';
 import { RunLog } from './components/RunLog.tsx';
 import { AnswerBox } from './components/AnswerBox.tsx';
@@ -30,6 +30,7 @@ import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
 import { WunHelper } from './components/WunHelper.tsx';
 import { newLook, traceFriendState } from './components/friendStates.ts';
+import { calmNow } from './components/scenes/beat.ts';
 import { colourMap } from './components/scenes/colours.ts';
 import { PHONE, useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
@@ -46,6 +47,7 @@ import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet }
 import { stageFor } from './stage/py.ts';
 import { rowViews } from './stage/run.ts';
 import './trace.css';
+import './components/liteMotion.css';
 import { focusPlan, TraceFocus } from './components/TraceFocus.tsx';
 import { focusText } from './focus-copy.ts';
 
@@ -292,6 +294,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
 
   const lastMarks = sheet.last ? checks.map(check => check.test(sheet.last!.answer)) : null;
   const passed = passedOnce || (!!lastMarks && lastMarks.every(Boolean));
+  // A saved pass with its right hand-in on the sheet: Lite's scene shows it finished, also on a reload (Relief 21:58 FIX 4).
+  const finished = savedPass && !!lastMarks && lastMarks.every(Boolean);
   // A retry of a lesson at half points shows the run round by round, like the first try (the Owner, 9 Oct 19:14 #5): its
   // replay, box values and the computer's whole run open with the retry's own right hand-in, not the earlier pass. The
   // steps, Explain and the app's finish keep the saved pass.
@@ -513,7 +517,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setTool('run'); setSheetOpen(true);
     const plan = runPlan({ recipe, family, rows: mine, example: table.example, chars: charNames, charTargets: charColumns });
     const last = plan.steps.at(-1);
-    if (!last || isCalm()) {
+    if (!last || calmNow()) {
       if (last) { setStageCell({ row: last.row, col: last.col }); runCue(last.mark); }
       setRun({ ...plan, at: Math.max(0, plan.steps.length - 1), done: true });
       return;
@@ -650,7 +654,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // The open tab: the one chosen, else the result once there is one, else the hints.
   const deckOpen: ToolKey = tool && tools.some(each => each.key === tool) ? tool : resultCard ? 'result' : 'hints';
   // Wun leans in while the child has Hints open (never on her own: the deck's default tab does not count).
-  const wun = <WunHelper step={done.filter(Boolean).length} mood={traceFriendState({ glow: wunGlow, hintsOpen: tool === 'hints' && (!phone || sheetOpen), failedSend: afterFail && handInFeedback?.cue === 'fail', revealed, look: newLook() })}/>;
+  const wun = <WunHelper step={done.filter(Boolean).length} won={finished} mood={traceFriendState({ glow: wunGlow, hintsOpen: tool === 'hints' && (!phone || sheetOpen), failedSend: afterFail && handInFeedback?.cue === 'fail', revealed, look: newLook() })}/>;
   const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1} helper={wun}/>;
   const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
     boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
@@ -672,7 +676,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           looks={(row, view) => rowViews({ ...recipe, sent: view.sent }, family, view.rows, row, charNames, charColumns).flatMap((cell, c) => (cell?.mark === 'look' ? [c] : []))}
           topLink={<a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>}
           result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>} toolsLabel={tools.filter(item => item.key !== 'result').map(item => item.label).join(' · ')}
-          stage={(row, _checked, explanation, view) => <><GameStage id={id} locale={locale} t={ctx.t} example={table.example}
+          stage={(row, _checked, explanation, view) => <><GameStage id={id} finished={finished} locale={locale} t={ctx.t} example={table.example}
             recipe={{ ...recipe, sent: view.sent }} family={family}
             rows={view.rows} row={row} col={view.col} chars={charNames} charTargets={charColumns} settled={column => !(typing && typing.row === row && typing.col === column)} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
             module={lesson.module} code={code} explorer={props.explorer} run={runButton} say={run ? runSay : explanation || focusText(locale, table).watch}/>
@@ -721,14 +725,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
-              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} finished={finished} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
                 col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             {wide && <p className="trace-instruction trace-arena-task">{t.instruction}</p>}
             <div className="trace-arena" data-tour="game">
-            <GameStage id={id} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+            <GameStage id={id} replay={runRound} finale={finale} finished={finished} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
               run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
