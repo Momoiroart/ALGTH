@@ -3,7 +3,7 @@
 // Screen readers get the same facts as a caption.
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import type { Point, Sprite, SpriteRun } from './sprite.ts';
-import { collected, FIREFLIES, ROCKS, type World } from './world.ts';
+import { bumped, collected, FIREFLIES, ROCKS, type World } from './world.ts';
 import type { Locale } from '../types.ts';
 import './blocks.css';
 
@@ -18,8 +18,10 @@ const stageTextTh = ({ sprite, strokes }: Pick<SpriteRun, 'sprite' | 'strokes'>)
   `ตัวละครอยู่ที่ x ${sprite.x}, y ${sprite.y} หันไปทาง direction ${sprite.direction}` +
   (sprite.saying ? ` พูดว่า "${sprite.saying}"` : '') + (strokes.length ? ` ลากเส้นปากกาแล้ว ${strokes.length} เส้น` : '');
 const copy = {
-  en: { text: stageText, goal: 'goal', flies: (got: number, all: number) => `fireflies lit: ${got} of ${all}`, chip: 'fireflies lit' },
-  th: { text: stageTextTh, goal: 'จุดหมายคือ', flies: (got: number, all: number) => `หิ่งห้อยสว่างแล้ว ${got} จาก ${all} ตัว`, chip: 'หิ่งห้อยที่สว่าง' },
+  en: { text: stageText, goal: 'goal', flies: (got: number, all: number) => `fireflies lit: ${got} of ${all}`, chip: 'fireflies lit',
+    bump: (n: number) => (n > 1 ? `the sprite bumped into ${n} rocks` : 'the sprite bumped into a rock') },
+  th: { text: stageTextTh, goal: 'จุดหมายคือ', flies: (got: number, all: number) => `หิ่งห้อยสว่างแล้ว ${got} จาก ${all} ตัว`, chip: 'หิ่งห้อยที่สว่าง',
+    bump: (n: number) => `ตัวละครชนก้อนหิน ${n} ก้อน` },
 } satisfies Record<Locale, unknown>;
 
 /** The sprite's moment (stage mock v2): ready before a run, watching while it plays, cheering when the screen matches the
@@ -47,7 +49,7 @@ const BLADES = Array.from({ length: 20 }, (_, i) => -228 + 23 * i)
 
 /** A lesson's small world (world.ts): the Beacon's sandy coast, grass along the top, the sea with its foam along the
  *  bottom, the rocks and the lighthouse in the top right corner, whose lamp and beam light with the lantern. */
-function Scenery({ id, beam }: { id: string; beam: boolean }) {
+function Scenery({ id, beam, bumps }: { id: string; beam: boolean; bumps: readonly number[] }) {
   return <g aria-hidden="true">
     <rect x={-W} y={-H} width={2 * W} height={2 * H} fill={`url(#${id}s)`}/>
     {RIPPLES.map(([x, y, rx, o]) => <ellipse key={x} cx={x} cy={y} rx={rx} ry={rx / 4} fill="#fff6dd" opacity={o}/>)}
@@ -57,10 +59,14 @@ function Scenery({ id, beam }: { id: string; beam: boolean }) {
     <path className="sprite-stage-sea" d={`M-240 180V156${SHORE}V180Z`} fill={`url(#${id}w)`}/>
     <path className="sprite-stage-foam" d={`M-240 156${SHORE}`} stroke="#fff" strokeWidth="3" strokeLinecap="round" fill="none" opacity=".85"/>
     <path d="M-200 170c12-4 24-4 36 0M60 168c12-4 24-4 36 0" stroke="#bfe6ef" strokeWidth="2" strokeLinecap="round" fill="none"/>
-    {ROCKS.map(([x, y, r]) => <g key={`${x} ${y}`} className="sprite-stage-rock">
-      <ellipse cx={x + 2} cy={-y + r * 0.6} rx={r * 1.2} ry={r * 0.45} fill="#000" opacity=".14"/>
-      <ellipse cx={x} cy={-y} rx={r * 1.15} ry={r * 0.88} fill="#8b909a"/>
-      <ellipse cx={x - r * 0.3} cy={-y - r * 0.3} rx={r * 0.5} ry={r * 0.32} fill="#b9bec8"/>
+    {ROCKS.map(([x, y, r], i) => <g key={`${x} ${y}`}>
+      <g className="sprite-stage-rock" data-bump={bumps.includes(i) || undefined}>
+        <ellipse cx={x + 2} cy={-y + r * 0.6} rx={r * 1.2} ry={r * 0.45} fill="#000" opacity=".14"/>
+        <ellipse cx={x} cy={-y} rx={r * 1.15} ry={r * 0.88} fill="#8b909a"/>
+        <ellipse cx={x - r * 0.3} cy={-y - r * 0.3} rx={r * 0.5} ry={r * 0.32} fill="#b9bec8"/>
+      </g>
+      {/* Card 7: a bumped rock gets a small star (the caption says it in words). */}
+      {bumps.includes(i) && <path className="sprite-stage-bumpmark" d={spark(x + r, -y - r, 8)} fill="#fff" stroke="#5b4a3a" strokeWidth="1.5" strokeLinejoin="round"/>}
     </g>)}
     <g className="sprite-stage-beacon" stroke="#5b4a3a" strokeWidth="1.5">
       {beam && <path className="sprite-stage-beam" d="M201 -166L60 -120L80 -96Z" fill={`url(#${id}b)`} stroke="none"/>}
@@ -120,6 +126,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
   const flies = world === 'fireflies' ? FIREFLIES[step ?? ''] ?? [] : [];
   const lit = collected(flies, walks);
   const got = lit.filter(Boolean).length;
+  const bumps = world ? bumped(walks) : [];
   const marker = world === 'lantern' || world === 'dock';
   // The coast at dusk where the lesson's light matters: the fireflies' night, the lantern's until it lights.
   const dusk = world === 'fireflies' ? 0.5 : world === 'lantern' ? (pass ? 0.1 : 0.42) : 0;
@@ -135,7 +142,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
   const lw = r1(cf * 0.56 * t.chip.length), cw = r1(cf * 0.62 * count.length + cf * 0.8), ch = r1(cf * 1.6);
   return (
     <figure className="sprite-stage" translate="no" dir="ltr" data-cheer={cheer || undefined} data-world={world}
-      data-dusk={dusk > 0.3 || undefined} data-mood={face} data-pass={pass || undefined} data-compact={compact || undefined}>
+      data-dusk={dusk > 0.3 || undefined} data-mood={face} data-pass={pass || undefined} data-compact={compact || undefined} data-bump={bumps.length > 0 || undefined}>
       <svg ref={svg} viewBox={`${-W} ${-H} ${2 * W} ${2 * H}`} aria-hidden="true" lang="en">
         <defs>
           <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4e2bb"/><stop offset="1" stopColor="#ecd29e"/></linearGradient>
@@ -144,7 +151,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
           <linearGradient id={`${id}b`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3b0" stopOpacity=".75"/><stop offset="1" stopColor="#fff3b0" stopOpacity="0"/></linearGradient>
         </defs>
         <rect className="sprite-stage-floor" x={-W} y={-H} width={2 * W} height={2 * H}/>
-        {world && <Scenery id={id} beam={world === 'lantern' && pass}/>}
+        {world && <Scenery id={id} beam={world === 'lantern' && pass} bumps={bumps}/>}
         {dusk > 0 && <rect className="sprite-stage-dusk" x={-W} y={-H} width={2 * W} height={2 * H} fill="#1b2350" opacity={dusk}/>}
         {world ? <Grid fs={tick} compact={compact}/> : <path className="sprite-stage-axis" d={`M${-W} 0H${W}M0 ${-H}V${H}`}/>}
         {world && <path className="sprite-stage-axis" d="M-200 0H200M0 -150V150"/>}
@@ -154,7 +161,8 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
         {flies.map(([x, y], i) => <g key={i} className="sprite-stage-fly" data-lit={lit[i] || undefined} transform={`translate(${x} ${-y})`}>
           {lit[i]
             ? <g className="sprite-stage-rise"><circle r="20" fill={`url(#${id}g)`}/><ellipse cx="-4" cy="-4" rx="4" ry="2.5" fill="#fff" opacity=".7"/>
-              <ellipse cx="4" cy="-4" rx="4" ry="2.5" fill="#fff" opacity=".7"/><circle r="5" fill="#fff4a8"/></g>
+              <ellipse cx="4" cy="-4" rx="4" ry="2.5" fill="#fff" opacity=".7"/><circle r="5" fill="#fff4a8"/>
+              <path className="sprite-stage-sparkle" d={spark(12, -13, 6)} fill="#ffd23f" stroke="#a86a00" strokeWidth="1.2" strokeLinejoin="round"/></g>
             : <><circle r="9" fill="none" stroke="#efe6b4" strokeWidth="1.5" strokeDasharray="2 3" opacity=".75"/><circle r="4" fill="#77744f"/></>}
         </g>)}
         {goal && world === 'lantern' && <g transform={`translate(${goal.x + 40} ${-goal.y})`}>
@@ -226,6 +234,8 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
             {face === 'puzzled' && <g transform="translate(26 -34)"><circle r="12" fill="#fff" stroke="#d97706" strokeWidth="2.5"/>
               <text className="sprite-stage-ask" y="6" textAnchor="middle">?</text></g>}
           </g>
+          {/* Card 2: Lite's finish, the star the sprite reached (blocks.css shows it in Lite only). */}
+          {pass && onGoal && <path className="sprite-stage-winstar" d={spark(0, -58, 12)} fill="#ffd23f" stroke="#a86a00" strokeWidth="1.5" strokeLinejoin="round"/>}
         </g>
         {bubble && <g className="sprite-stage-bubble">
           <path d={`M${bx} ${by}h${bw}a12 12 0 0 1 12 12v10a12 12 0 0 1 -12 12h${-bw + 20}l-14 12l2 -12h-8a12 12 0 0 1 -12 -12v-10a12 12 0 0 1 12 -12Z`}/>
@@ -238,7 +248,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
           <text className="sprite-stage-count-value" x={r1(cf * 0.6 + lw + cw / 2)} y={r1(ch * 0.68)} style={{ fontSize: cf }} textAnchor="middle">{count}</text>
         </g>}
       </svg>
-      <figcaption className="trace-sr" lang={locale}>{label}: {t.text(run)}{goal && `; ${t.goal} x ${goal.x}, y ${goal.y}, direction ${goal.direction}`}</figcaption>
+      <figcaption className="trace-sr" lang={locale}>{label}: {t.text(run)}{bumps.length > 0 && `; ${t.bump(bumps.length)}`}{goal && `; ${t.goal} x ${goal.x}, y ${goal.y}, direction ${goal.direction}`}</figcaption>
       {flies.length > 0 && <p className="trace-sr" lang={locale} aria-live="polite">{t.flies(got, flies.length)}</p>}
     </figure>
   );

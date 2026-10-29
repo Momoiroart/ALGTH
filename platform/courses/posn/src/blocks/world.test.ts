@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { runProgram, type BlockRunResult } from './program.ts';
 import { num, program } from './samples.ts';
-import { collected, FIREFLIES, OPEN, ROCKS, worldOf } from './world.ts';
+import { bumped, collected, FIREFLIES, OPEN, ROCKS, worldOf } from './world.ts';
 import type { Point } from './sprite.ts';
 import type { Keys } from '../../scripts/py-steps-build.ts';
 import { pyStepLessons } from '../pysteps/lessons.ts';
@@ -39,6 +39,8 @@ describe('the Scratch lessons\' small worlds (M5)', () => {
         expect(Math.abs(x) <= OPEN.x && Math.abs(y) <= OPEN.y, `${x}, ${y}`).toBe(true);
         for (const [rx, ry, r] of ROCKS) expect(Math.hypot(x - rx, y - ry), `rock ${rx}, ${ry}`).toBeGreaterThan(r + 12);
       }
+      // Card 7: and no walk between those points runs into a rock either.
+      expect(bumped(run.frames?.at(-1)?.walks ?? []), `${code} | ${input}`).toEqual([]);
     }
   });
   it('sc1-l4: the challenge\'s right answer lights every firefly, its starter none; the fix and write steps have none (Relief M5 major)', () => {
@@ -56,6 +58,15 @@ describe('the Scratch lessons\' small worlds (M5)', () => {
     expect(collected(flies, [[[0, 0], [35, 0]]])).toEqual([true, true, false]);
     expect(collected(flies, [[[0, 0]], [[60, 0]]])).toEqual([true, false, true]);
     expect(collected(flies, [[[0, 10], [60, 10]]])).toEqual([false, false, false]);
+  });
+  it('card 7: a walk bumps the rocks its segments pass within 8 steps of, not one 20 steps clear', () => {
+    const [x, y, r] = ROCKS[4]!;
+    expect(bumped([[[x - 40, y], [x + 40, y]]])).toEqual([4]);
+    // Both ends are far from the rock; the segment between them is not.
+    expect(bumped([[[x, y - 40], [x, y + 40]]])).toEqual([4]);
+    expect(bumped([[[x - 40, y + r + 20], [x + 40, y + r + 20]]])).toEqual([]);
+    expect(bumped([[[x, y - 40]], [[x, y + 40]]])).toEqual([]);
+    expect(bumped([])).toEqual([]);
   });
   it('a real go to block in a run jumps: the fireflies on both walks light, the one on the jump does not (Relief M5 minor 3)', () => {
     const code = JSON.stringify(program([], { type: 'sprite_move', inputs: { STEPS: num(30) } },
