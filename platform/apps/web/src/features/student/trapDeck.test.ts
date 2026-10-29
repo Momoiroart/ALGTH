@@ -16,10 +16,11 @@ import { StudentHome } from './StudentHome';
 import { loadDeck, TrapDeck, TrapDeckView, type DeckLoader, type DeckPhase, type LoadedDeck } from './TrapDeck';
 import { collects, trapDeck } from './trapDeckModel';
 
-// The POSN Trap deck (the Owner's idea 6, 5 Oct): one trap card per POSN lesson passed (mastered or completed), counted
-// from the light catalog, its cards loaded only when the learner opens the deck. The slugs are the real shipped lessons
-// (their cards come from the real lesson content and traces, checked in courses/posn trap-card.test.ts); every learner,
-// class and state is synthetic.
+// The POSN Trap deck (the Owner's idea 6, 5 Oct; card 8, 27 Oct: the whole course's review before a test): one review
+// card per POSN lesson passed (mastered or completed; trace, Python or block), its Remember and Watch out, counted from
+// the light catalog, its cards loaded only when the learner opens the deck. The slugs are the real shipped lessons (their
+// cards come from the real lesson content and traces, checked in courses/posn trap-card.test.ts); every learner, class
+// and state is synthetic.
 const lesson = (slug: string, state: LessonState): MapLesson => ({ id: `id-${slug}`, slug, title: { en: `Title ${slug}`, th: `ชื่อ ${slug}` }, courseId: 'posn', moduleId: 'posn-loops', sortOrder: 1, state });
 const slugs = (lessons: MapLesson[]) => trapDeck(lessons).collected.map(item => item.slug);
 
@@ -42,9 +43,9 @@ describe('the deck: the passed POSN lessons with a card', () => {
   it('keeps the map’s order (the teaching order), whatever the slugs’ order elsewhere', () => {
     expect(slugs([lesson('posn-2564-q2', 'mastered'), lesson('posn-2560-q1', 'mastered')])).toEqual(['posn-2564-q2', 'posn-2560-q1']);
   });
-  it('every shipped lesson with a card passed: 33 cards of 33', () => {
+  it('every shipped lesson with a card passed: 93 cards of 93 (34 traced, 59 Python and block step lessons)', () => {
     const all = trapDeck([...trapCardSlugs].map(slug => lesson(slug, 'mastered')));
-    expect([all.collected.length, all.total]).toEqual([34, 34]);
+    expect([all.collected.length, all.total]).toEqual([93, 93]);
   });
 });
 
@@ -61,24 +62,25 @@ describe('the Trap deck section', () => {
   });
   it('closed: the title, the note, the count, and a button that opens the cards (not loaded yet)', () => {
     const html = view(sample, 'closed');
-    expect(html).toMatch(/^<section class="trap-deck" aria-labelledby="trap-deck-title"><header><h2 id="trap-deck-title"><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Trap deck<\/h2>/);
-    expect(html).toContain(`<p class="trap-deck-note">${studentEn.trapDeckNote}</p><p class="trap-deck-count">2 of 3 trap cards collected</p></header>`);
-    expect(html).toMatch(/<button type="button" class="primary-button trap-deck-toggle" aria-expanded="false" aria-controls="trap-deck-cards"><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Show my trap cards<\/button>/);
+    expect(html).toMatch(/^<section class="trap-deck" aria-labelledby="trap-deck-title"><header><h2 id="trap-deck-title"><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Review before the test<\/h2>/);
+    expect(html).toContain(`<p class="trap-deck-note">${studentEn.trapDeckNote}</p><p class="trap-deck-count">2 of 3 review cards collected</p></header>`);
+    expect(html).toMatch(/<button type="button" class="primary-button trap-deck-toggle" aria-expanded="false" aria-controls="trap-deck-cards"><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Show my review cards<\/button>/);
     expect(html).toContain('<div id="trap-deck-cards" class="trap-deck-cards" hidden=""></div>');
     expect(html).not.toContain('trace-trap');
   });
   it('loading: a status in the open region; failed: an alert with a retry', () => {
     const loading = view(sample, 'loading');
     expect(loading).toContain('aria-expanded="true"');
-    expect(loading).toContain('Hide my trap cards</button>');
+    expect(loading).toContain('Hide my review cards</button>');
     expect(loading).toContain(`<div id="trap-deck-cards" class="trap-deck-cards"><div class="data-state" role="status"><p>${studentEn.trapDeckLoading}</p></div></div>`);
     expect(view(sample, 'error')).toContain(`<div class="data-state" role="alert"><p>${studentEn.trapDeckError}</p><button type="button">${studentEn.tryAgain}</button></div>`);
   });
-  it('ready: one card per collected lesson, each headed by a link to its lesson (in the class picked), the two tiles under it', () => {
+  it('ready: one card per collected lesson, each headed by a link to its lesson (in the class picked), its Remember and Watch out under it', () => {
     const html = view(sample, 'ready', loaded, studentEn, 'en', 'class-b');
-    const items = html.match(/<li><article class="trace-trap"[\s\S]*?<\/article><\/li>/g) ?? [];
+    const items = html.match(/<li><article class="review-deck-card"[\s\S]*?<\/article><\/li>/g) ?? [];
     expect(items).toHaveLength(2);
     expect(items[0]).toContain('<h3 id="trap-deck-posn-2560-q1"><a data-cue="select" href="/learn/lesson/id-posn-2560-q1?class=class-b&amp;course=posn&amp;unit=posn-loops" data-discover="true">Title posn-2560-q1</a></h3>');
+    expect(items[0]).toMatch(/<div class="review-card" data-kind="remember"><h4>Remember<\/h4><p>[\s\S]+?<\/p><\/div><div class="review-card trace-trap" data-kind="trap"><h4>Watch out<\/h4>/);
     expect(items[0]).toContain('<span>Line 8</span><code translate="no" lang="en" dir="ltr">y = x*2;</code>');
     expect(items[1]).toContain('href="/learn/lesson/id-posn-2564-q2?class=class-b&amp;course=posn&amp;unit=posn-loops"');
     expect(html).toContain('<ul class="trap-deck-list">');
@@ -86,9 +88,9 @@ describe('the Trap deck section', () => {
   });
   it('in Thai: the Thai words, the Thai card and the map’s Thai title', () => {
     const html = view(sample, 'ready', loaded, studentTh, 'th');
-    expect(html).toContain('</svg>สำรับการ์ดกับดัก</h2>');
-    expect(html).toContain('<p class="trap-deck-count">สะสมการ์ดกับดักแล้ว 2 จาก 3 ใบ</p>');
-    expect(html).toContain('ซ่อนการ์ดกับดัก</button>');
+    expect(html).toContain('</svg>ทบทวนก่อนสอบ</h2>');
+    expect(html).toContain('<p class="trap-deck-count">สะสมการ์ดทบทวนแล้ว 2 จาก 3 ใบ</p>');
+    expect(html).toContain('ซ่อนการ์ดทบทวน</button>');
     expect(html).toContain('>ชื่อ posn-2560-q1</a></h3>');
     expect(html).toContain('<span>บรรทัด 8</span>');
     expect(html).toContain('lang="th"');
@@ -105,9 +107,22 @@ describe('the Trap deck section', () => {
     expect(view([], 'closed')).toBe('');
   });
   it('the counts read in both languages, one card or many', () => {
-    expect([studentEn.trapDeckCount(1, 1), studentEn.trapDeckCount(0, 33)]).toEqual(['1 of 1 trap card collected', '0 of 33 trap cards collected']);
-    expect(studentTh.trapDeckCount(1, 1)).toBe('สะสมการ์ดกับดักแล้ว 1 จาก 1 ใบ');
+    expect([studentEn.trapDeckCount(1, 1), studentEn.trapDeckCount(0, 93)]).toEqual(['1 of 1 review card collected', '0 of 93 review cards collected']);
+    expect(studentTh.trapDeckCount(1, 1)).toBe('สะสมการ์ดทบทวนแล้ว 1 จาก 1 ใบ');
   });
+  for (const slug of ['posn-py1-l1', 'hkico-bl1-l1', 'hkico-sc1-l1']) {
+    it(`${slug} passed loads its own Remember and Watch out card in both languages`, async () => {
+      const deck = await loadDeck([slug]);
+      expect(deck.entries.map(entry => entry.slug)).toEqual([slug]);
+      for (const [t, locale, remember, watchOut] of [[studentEn, 'en', 'Remember', 'Watch out'], [studentTh, 'th', 'จำไว้', 'ระวัง']] as const) {
+        const html = view([lesson(slug, 'completed')], 'ready', deck, t, locale);
+        expect(html).toContain('<li><article class="review-deck-card"');
+        expect(html).toContain(`<h4>${remember}</h4><p>`);
+        expect(html).toContain(`<h4>${watchOut}</h4><div class="trace-trap-tiles">`);
+        expect(html).toContain(`<p class="trap-deck-count">${t.trapDeckCount(1, 1)}</p>`);
+      }
+    });
+  }
 });
 
 describe('TrapDeck keeps the phase', () => {
@@ -229,17 +244,46 @@ describe('the learner’s lessons page', () => {
     classes: [{ id: 'class-a', name: 'Synthetic class A', courseIds: ['posn'] }], elsewhere: [], courses: [{ id: 'posn', slug: 'posn', title: { en: 'POSN' } }],
     modules: [{ id: 'posn-loops', courseId: 'posn', title: { en: 'Loops' }, sortOrder: 1 }], lessons, byClass: new Map(),
   });
-  const page = (lessons: MapLesson[], url = '/learn/courses') => {
-    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en', status: 'ready', session: { user: { id: 'synthetic-student' } }, profile: { display_name: null }, student: null, roles: ['student'] } as unknown as ReturnType<typeof auth.useAuth>);
-    vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ isPending: false, isError: false, data: map(lessons) } as unknown as ReturnType<typeof courseMap.useCourseMap>);
+  const page = (lessons: MapLesson[], url = '/learn/courses', locale: 'en' | 'th' = 'en', data = map(lessons)) => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale, status: 'ready', session: { user: { id: 'synthetic-student' } }, profile: { display_name: null }, student: null, roles: ['student'] } as unknown as ReturnType<typeof auth.useAuth>);
+    vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ isPending: false, isError: false, data } as unknown as ReturnType<typeof courseMap.useCourseMap>);
     vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as unknown as ReturnType<typeof highlights.useHighlights>);
     return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] }, createElement(StudentHome, { courseList: true })));
   };
+  for (const [courseId, prefix] of [['python', 'posn-py1'], ['scratch', 'hkico-sc1'], ['blocks', 'hkico-bl1']] as const) {
+    for (const [locale, t] of [['en', studentEn], ['th', studentTh]] as const) {
+      it(`${courseId}-only student gets the whole course deck in ${locale}, including passes outside the selected unit`, () => {
+        const lessons = ['mastered', 'completed', 'ready'].map((state, i) => ({
+          ...lesson(`${prefix}-l${i + 1}`, state as LessonState), courseId, moduleId: i === 0 ? 'unit-a' : 'unit-b',
+        }));
+        const data: CourseMap = {
+          classes: [{ id: 'class-a', name: 'Synthetic class A', courseIds: [courseId] }], elsewhere: [],
+          courses: [{ id: courseId, slug: courseId, title: { en: courseId } }],
+          modules: ['unit-a', 'unit-b'].map(id => ({ id, courseId, title: { en: id }, sortOrder: 1 })),
+          lessons, byClass: new Map(),
+        };
+        for (const suffix of ['', '&unit=unit-a']) {
+          const html = page(lessons, `/learn/courses?course=${courseId}${suffix}`, locale, data);
+          expect(html).toContain(`<summary>${t.trapDeckTitle}</summary>`);
+          expect(html).toContain(`<p class="trap-deck-count">${t.trapDeckCount(2, 3)}</p>`);
+          expect(html).not.toContain('<section class="practice-papers"');
+        }
+      });
+    }
+  }
+  it('counts only the selected course, not cards passed in another course', () => {
+    const lessons = [lesson('posn-2560-q1', 'mastered'), { ...lesson('hkico-sc1-l1', 'completed'), courseId: 'scratch', moduleId: 'scratch-unit' }];
+    const data = map(lessons);
+    data.courses.push({ id: 'scratch', slug: 'scratch', title: { en: 'Scratch' } });
+    data.modules.push({ id: 'scratch-unit', courseId: 'scratch', title: { en: 'Scratch' }, sortOrder: 1 });
+    data.classes[0].courseIds.push('scratch');
+    expect(page(lessons, '/learn/courses?course=scratch', 'en', data)).toContain('1 of 1 review card collected');
+  });
   it('the deck sits under the practice scorecard, outside the unit’s region, closed, with no lesson text on the page', () => {
     const html = page([lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')], '/learn/courses?unit=posn-loops');
     expect(html.indexOf('<section class="practice-papers"')).toBeGreaterThan(0);
     expect(html.indexOf('<section class="trap-deck"')).toBeGreaterThan(html.indexOf('<section class="practice-papers"'));
-    expect(html).toContain('<p class="trap-deck-count">1 of 2 trap cards collected</p>');
+    expect(html).toContain('<p class="trap-deck-count">1 of 2 review cards collected</p>');
     expect(html).toContain('aria-expanded="false"');
     expect(html).not.toContain('trace-trap');
     expect(html).not.toContain('brand-new value');
@@ -257,7 +301,7 @@ describe('the deck stays light and in the theme', () => {
     expect(source('./TrapDeck.tsx')).toContain("import('./players/trace').then(");
     expect(source('./TrapDeck.tsx')).toMatch(/^import type \{ TrapDeckModule \} from '\.\/players\/trace';\r?$/m);
     // The player's chunk carries the deck (no chunk of its own), and the player's own export is unchanged.
-    expect(source('./players/trace.tsx')).toContain('export const trapDeck = { load: (slugs: readonly string[]) => loadTrapDeck(slugs, traceLessons), Card: TrapDeckCard };');
+    expect(source('./players/trace.tsx')).toContain('export const trapDeck = { load: (slugs: readonly string[]) => loadTrapDeck(slugs, traceLessons, pyStepLessons), Card: TrapDeckCard };');
     expect(source('./players/trace.tsx')).toContain('Player: TracePlayer, finishInResult: true };');
   });
   const css = source('./student.css').replace(/\r\n/g, '\n');

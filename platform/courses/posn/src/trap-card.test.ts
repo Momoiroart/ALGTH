@@ -11,8 +11,10 @@ import { trapCardSlugs } from './catalog.ts';
 import { loadTrapDeck, TrapDeckCard } from './components/TrapCard.tsx';
 import { traceCopy } from './copy.ts';
 import { traceLessons } from './lessons.ts';
+import { pyStepLessons } from './pysteps/lessons.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
-import { lessonLines, serializeWorksheet, show, states } from './trace-core.ts';
+import { answerFacts } from './sets.ts';
+import { fill, lessonLines, serializeWorksheet, show, states } from './trace-core.ts';
 import { TRAP_LINES, TRAP_RULES, trapCard, type TrapCard } from './trapCard.ts';
 import type { CompiledTrace, Copy, TraceLesson } from './types.ts';
 
@@ -51,7 +53,10 @@ describe('which lessons have a trap card', () => {
     }
   });
   it('the light catalog lists the same lessons, so the lessons page counts the deck without lesson text', () => {
-    expect([...trapCardSlugs].sort()).toEqual([...cards].filter(([, card]) => card).map(([id]) => id).sort());
+    // Card 8 (the Owner 27 Oct: the whole course): the trace lessons with a card, and every Python and block step lesson.
+    const traced = [...cards].filter(([, card]) => card).map(([id]) => id);
+    expect([...trapCardSlugs].sort()).toEqual([...traced, ...pyStepLessons.map(lesson => lesson.id)].sort());
+    expect(pyStepLessons).toHaveLength(59);
     expect(readFileSync(new URL('./catalog.ts', import.meta.url), 'utf8')).not.toMatch(/^\s*import /m);
   });
   it('no card without a quiz stop, a rule entry or a rule the lesson has', () => {
@@ -125,7 +130,7 @@ describe('the rule picked for each trap (TRAP_RULES), as it reads', () => {
     'posn-py2568-q33': 'continue skips the rest of the round and goes straight back to the while check.',
   };
   it('every card’s rule starts as listed', () => {
-    expect(Object.keys(starts).sort()).toEqual([...trapCardSlugs].sort());
+    expect(Object.keys(starts).sort()).toEqual([...cards].filter(([, card]) => card).map(([id]) => id).sort());
     for (const [id, start] of Object.entries(starts)) expect(cards.get(id)!.rule.en.startsWith(start), `${id}: ${cards.get(id)!.rule.en}`).toBe(true);
   });
   it('2560 Q1 in full: line 8, its code, the trap filled from the run (y was 1), and the line’s note', () => {
@@ -162,7 +167,7 @@ describe('the rule picked for each trap (TRAP_RULES), as it reads', () => {
 // ---- The player: nothing before a pass, the card in Explain after it ----------------------------------------------------
 const render = (lesson: TraceLesson, trace: CompiledTrace, extra: Partial<TracePlaygroundProps> = {}) =>
   renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'en', trace, ...extra }));
-const tile = (html: string) => html.match(/<div class="trace-trap" role="group"[\s\S]*?<\/div><\/div><\/div>/)?.[0] ?? '';
+const tile = (html: string) => html.match(/<div class="review-card trace-trap" data-kind="trap" role="group"[\s\S]*?<\/div><\/div><\/div>/)?.[0] ?? '';
 
 describe('the player shows the trap card only after a pass', () => {
   const wrong = serializeWorksheet({ v: 1, answer: '0', rows: [], last: { answer: '0', rows: [] }, trap: '', watched: false });
@@ -170,19 +175,19 @@ describe('the player shows the trap card only after a pass', () => {
     for (const { lesson, trace } of all) for (const extra of [{}, { initialHints: 2 }, { initialAttempts: 1, initialCode: wrong }, { initialHints: 2, initialAnswerRevealed: true, initialAttempts: 1, initialCode: wrong }]) {
       const html = render(lesson, trace, extra);
       expect(html, lesson.id).not.toContain('trace-trap');
-      expect(html, lesson.id).not.toContain(traceCopy.en.trapTitle);
+      expect(html, lesson.id).not.toContain(`${lesson.id}-trap-title`);
     }
   }, 60_000);
-  it('after a pass: in Explain, after the paper-vs-computer line and before the exam habits, for every lesson with a card', () => {
+  it('after a pass: in Explain, as Watch out after Rule and example and before Try at home (card 8), for every lesson with a card', () => {
     for (const { lesson, trace } of all) {
       const html = render(lesson, trace, { initialCompleted: true, initialAttempts: 1 });
       const card = cards.get(lesson.id);
       if (!card) { expect(html, lesson.id).not.toContain('trace-trap'); continue; }
       const explain = html.slice(html.indexOf(`id="${lesson.id}-explain"`));
-      expect(explain.indexOf('trace-trap'), lesson.id).toBeGreaterThan(explain.indexOf('</p>'));
-      expect(explain.indexOf('trace-trap'), lesson.id).toBeLessThan(explain.indexOf(`<h3>${traceCopy.en.habitsTitle}</h3>`));
+      expect(explain.indexOf('trace-trap'), lesson.id).toBeGreaterThan(explain.indexOf(`<h3>${traceCopy.en.ruleTitle}</h3>`));
+      expect(explain.indexOf('trace-trap'), lesson.id).toBeLessThan(explain.indexOf(`<h3>${traceCopy.en.tryAtHome}</h3>`));
       const text = decode(tile(html));
-      expect(text, lesson.id).toContain(`${traceCopy.en.trapTitle}${traceCopy.en.trapLabel}Line ${card.line}`);
+      expect(text, lesson.id).toContain(`${traceCopy.en.watchOutTitle}${traceCopy.en.trapLabel}Line ${card.line}`);
       expect(text, lesson.id).toContain(card.trap.en);
       expect(text, lesson.id).toContain(`${traceCopy.en.trapRuleLabel}${card.rule.en}`);
     }
@@ -204,7 +209,7 @@ describe('the trap card’s markup, in English and Thai', () => {
   const passed = (locale: 'en' | 'th') => tile(render(lesson, trace, { locale, initialCompleted: true, initialAttempts: 1 }));
   it('a group named by its heading, two tiles each named by an icon and a word, the line’s code never translated', () => {
     const html = passed('en');
-    expect(html.startsWith('<div class="trace-trap" role="group" aria-labelledby="posn-2560-q1-trap-title"><h3 id="posn-2560-q1-trap-title">Trap card</h3><div class="trace-trap-tiles">')).toBe(true);
+    expect(html.startsWith('<div class="review-card trace-trap" data-kind="trap" role="group" aria-labelledby="posn-2560-q1-trap-title"><h3 id="posn-2560-q1-trap-title">Watch out</h3><div class="trace-trap-tiles">')).toBe(true);
     expect(html).toMatch(/<div class="trace-trap-tile" data-kind="trap"><h4><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>The trap<\/h4><p class="trace-trap-line"><span>Line 8<\/span><code translate="no" lang="en" dir="ltr">y = x\*2;<\/code><\/p><p>/);
     expect(html).toMatch(/<div class="trace-trap-tile" data-kind="rule"><h4><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>The rule<\/h4><p>Whatever was in <code translate="no" lang="en" dir="ltr">y<\/code> before is replaced.<\/p><\/div>/);
     // The trap tile comes first (the bug first, then the rule), and the card has no button of its own.
@@ -213,11 +218,11 @@ describe('the trap card’s markup, in English and Thai', () => {
   });
   it('in Thai: the Thai words, the code still Latin and untranslated', () => {
     const html = passed('th');
-    expect(html).toContain('<h3 id="posn-2560-q1-trap-title">การ์ดกับดัก</h3>');
+    expect(html).toContain('<h3 id="posn-2560-q1-trap-title">ระวัง</h3>');
     expect(html).toMatch(/<\/svg>กับดัก<\/h4><p class="trace-trap-line"><span>บรรทัด 8<\/span><code translate="no" lang="en" dir="ltr">y = x\*2;<\/code><\/p>/);
     expect(html).toContain('</svg>กฎที่ต้องจำ</h4>');
     expect(decode(html)).toContain('ค่าเดิมใน y ถูกแทนที่');
-    expect([traceCopy.th.trapTitle, traceCopy.th.trapLabel, traceCopy.th.trapRuleLabel, traceCopy.th.trapLine]).toEqual(['การ์ดกับดัก', 'กับดัก', 'กฎที่ต้องจำ', 'บรรทัด {n}']);
+    expect([traceCopy.th.watchOutTitle, traceCopy.th.trapLabel, traceCopy.th.trapRuleLabel, traceCopy.th.trapLine]).toEqual(['ระวัง', 'กับดัก', 'กฎที่ต้องจำ', 'บรรทัด {n}']);
   });
   it('the box is drawn as the paper’s box, with its name for a screen reader (2566m Q3)', () => {
     const q3 = all.find(item => item.lesson.id === 'posn-2566m-q3')!;
@@ -241,10 +246,31 @@ describe('the Trap deck’s cards', () => {
     const broken = traceLessons.map(lesson => (lesson.id === 'posn-2560-q1' ? { ...lesson, trace: () => Promise.reject(new Error('offline')) } : lesson));
     await expect(loadTrapDeck(['posn-2560-q1'], broken)).rejects.toThrow('offline');
   });
-  it('a deck card: its heading (the app’s link) and the two tiles, the lesson’s code words marked in English', async () => {
+  it('card 8 (the Owner 27 Oct, the whole course): a Python or block step lesson gives its own Remember and trap, with no line', async () => {
+    const step = pyStepLessons.find(lesson => lesson.id === 'hkico-bl1-l1')!;
+    const entries = await loadTrapDeck(['posn-py1-l1', 'hkico-bl1-l1', 'posn-2560-q1'], traceLessons, pyStepLessons);
+    expect(entries.map(entry => entry.slug)).toEqual(['posn-py1-l1', 'hkico-bl1-l1', 'posn-2560-q1']);
+    expect(entries[1]).toEqual({ slug: 'hkico-bl1-l1', title: step.title, recap: step.recap, card: step.trap, words: null });
+    // Without the step lessons, a step slug has no lesson and is left out.
+    expect((await loadTrapDeck(['posn-py1-l1'], traceLessons)).length).toBe(0);
+  });
+  it('every card of the whole deck has its Remember filled in both languages: no {slot} left but the learner’s name', async () => {
+    const entries = await loadTrapDeck([...trapCardSlugs], traceLessons, pyStepLessons);
+    expect(entries.map(entry => entry.slug).sort()).toEqual([...trapCardSlugs].sort());
+    for (const { slug, recap } of entries) for (const locale of ['en', 'th'] as const) {
+      expect(recap[locale].replace(/\{learner\}/g, ''), `${slug} ${locale}`).not.toMatch(/\{\w+\}/);
+      expect(recap[locale].trim().length, `${slug} ${locale}`).toBeGreaterThan(0);
+    }
+  });
+  it('a deck card: its heading (the app’s link), then the numbered Remember and Watch out cards, the lesson’s code words marked in English', async () => {
     const [entry] = await loadTrapDeck(['posn-2560-q1'], traceLessons);
+    const { lesson, trace } = all.find(item => item.lesson.id === 'posn-2560-q1')!;
+    // Remember is the lesson's big idea as its review shows it, filled with the run's answer facts.
+    const facts = answerFacts(lesson, trace);
+    expect(entry.recap).toEqual({ en: fill(lesson.recap.bigIdea.en, facts), th: fill(lesson.recap.bigIdea.th, facts) });
     const html = renderToStaticMarkup(createElement(TrapDeckCard, { entry, locale: 'en', heading: createElement('a', { href: '/learn/lesson/x' }, 'POSN 2560 · Question 1'), headingId: 'trap-deck-posn-2560-q1' }));
-    expect(html.startsWith('<article class="trace-trap" aria-labelledby="trap-deck-posn-2560-q1" lang="en"><h3 id="trap-deck-posn-2560-q1"><a href="/learn/lesson/x">POSN 2560 · Question 1</a></h3><div class="trace-trap-tiles">')).toBe(true);
+    expect(html.startsWith('<article class="review-deck-card" aria-labelledby="trap-deck-posn-2560-q1" lang="en"><h3 id="trap-deck-posn-2560-q1"><a href="/learn/lesson/x">POSN 2560 · Question 1</a></h3><div class="review-cards"><div class="review-card" data-kind="remember"><h4>Remember</h4><p>')).toBe(true);
+    expect(html).toContain('</p></div><div class="review-card trace-trap" data-kind="trap"><h4>Watch out</h4><div class="trace-trap-tiles">');
     expect(html).toContain('<p>Whatever was in <code translate="no" lang="en" dir="ltr">y</code> before is replaced.</p>');
     const th = renderToStaticMarkup(createElement(TrapDeckCard, { entry, locale: 'th', learner: 'น้องมิว', heading: 'สอวน. 2560 ข้อ 1', headingId: 'trap-deck-posn-2560-q1' }));
     expect(th).toContain('lang="th"');

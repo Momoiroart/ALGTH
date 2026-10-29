@@ -22,7 +22,8 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // and for the trap heading (M6b, 27 Oct: .py-trap h3 to 18px only; was 7e8fc1cb4e36…)
     // and, both files, for the axe heading-order retag (28 Oct: h4 to h3 and h5 to h4 in the selectors, with size and font
     // pins so nothing looks different; pysteps was 51ed4f796ac6…, pycode a570455e3cca…; 29 Oct line-height and specificity pins)
-    expect(sha(split(steps).before)).toBe('da5f32420f4bc4105a48743b54dec9fb4d708f19de00487beebddc1b5ad05c80');
+    // and for card 8 (28 Oct: the two .py-trap rules removed, the trap is a numbered review card; with the retag was da5f32420f4b…)
+    expect(sha(split(steps).before)).toBe('e6ab50ca696569a3ef9d8a0effc9cc75cacbd30e6cff4563d30fa82805ec2535');
     expect(sha(split(code).before)).toBe('92de4d889374b2d2eb6862f0e7dcd3ab236c8c3c325ffe9ab5defcd76e4f4862');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {

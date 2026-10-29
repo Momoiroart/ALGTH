@@ -16,6 +16,7 @@ import { Avatar } from './Avatar';
 import { Onboarding } from './Onboarding';
 import { PracticePapers } from './PracticePapers';
 import { TrapDeck } from './TrapDeck';
+import { trapDeck } from './trapDeckModel';
 import { WorldPlaces } from './WorldPlaces';
 import { countLessons, learnsElsewhere, mapLink, nextLesson, useCourseMap, withClass } from './courseMap';
 import { courseSelection } from './courseMapModel';
@@ -56,6 +57,8 @@ function CourseMapView() {
   if (learnsElsewhere(map)) return <LearnsElsewhere t={t}/>;
   const { classId, courses, course, modules, activeModule, source } = courseSelection(map, params);
   const pickClass = (id: string) => setParams(current => withClass(current, id), { replace: true });
+  const hasPractice = course?.slug === 'posn';
+  const hasReview = trapDeck(source).total > 0;
   const lessons = source.filter(lesson => lesson.moduleId === activeModule);
   const counts = countLessons(lessons);
   const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? module.title[auth.locale] || module.title.en : ''; };
@@ -91,10 +94,10 @@ function CourseMapView() {
       {!modules.length && <DataState empty={t.noLessons}/>}
       {/* The POSN practice scorecard (idea 5): every paper's questions in the class picked, whatever the unit, so it sits
           after the unit's region, not in it (Relief's P3). */}
-      {map.courses.some(course => course.slug === 'posn' && source.some(lesson => lesson.courseId === course.id)) && <details className="course-map-practice">
-      <summary>{t.practiceTitle} · {t.trapDeckTitle}</summary>
-      <PracticePapers lessons={source} t={t} locale={auth.locale}/>
-      {/* The POSN Trap deck (idea 6): the cards of the passed lessons in the class picked, every unit, like the scorecard. */}
+      {(hasPractice || hasReview) && <details className="course-map-practice">
+      <summary>{hasPractice ? `${t.practiceTitle} · ${t.trapDeckTitle}` : t.trapDeckTitle}</summary>
+      {hasPractice && <PracticePapers lessons={source} t={t} locale={auth.locale}/>}
+      {/* Every supported course collects its passed lessons across all units; the catalog decides support, not a course ID. */}
       <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
       </details>}
       </>}

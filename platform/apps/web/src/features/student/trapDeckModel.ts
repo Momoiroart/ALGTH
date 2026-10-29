@@ -1,4 +1,5 @@
-// The POSN Trap deck (the Owner's idea 6, 5 Oct): each POSN lesson the learner has passed gives its trap card. Passed
+// The POSN Trap deck (the Owner's idea 6, 5 Oct; card 8, 27 Oct: the whole course before a test): each POSN lesson the
+// learner has passed (trace, Python or block) gives its review card, its Remember and Watch out. Passed
 // is the map's 'mastered' or 'completed' (with or without "Show one answer": the card only ever shows after a pass). The
 // lessons with a card come from the POSN package's light catalog (no lesson text), so the lessons page stays light; the
 // cards themselves load only when the learner opens the deck (TrapDeck.tsx).

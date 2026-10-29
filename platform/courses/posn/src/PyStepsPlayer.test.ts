@@ -8,12 +8,14 @@ import { choiceAnswer, differingLines, outcomeCard, plainCard } from './componen
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import type { PlayerCopy } from './components/shared.ts';
+import { traceCopy } from './copy.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { posnPy1L1 } from './pysteps/posn-py1-l1.ts';
 import { posnPy1L3 } from './pysteps/posn-py1-l3.ts';
 import { posnPy1L5 } from './pysteps/posn-py1-l5.ts';
 import { hkicoPy1L1 } from './pysteps/hkico-py1-l1.ts';
+import { hkicoSc1L1 } from './pysteps/hkico-sc1-l1.ts';
 import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
 
 // fastx phase 1: the step player opens on the predict step, shows the program and the options with no right answer
@@ -87,14 +89,26 @@ describe('the Python step player', () => {
     expect(page).toContain('trace-trap-tiles');
     expect(page).toContain('trace-notebook');
   });
-  it('the done screen\'s review cards run Remember, the trap, then the word chips (M6, Relief M6a minor)', () => {
+  it('card 8: the done screen\'s review is the 5 numbered cards, Remember to Words, with the first hint only', () => {
     // hkico-py1-l1's Remember says "remainder", so it has a chip.
     const page = render({ lesson: hkicoPy1L1, initialCompleted: true });
     const cards = page.match(/<div class="review-cards">([\s\S]*?)<div class="trace-notebook">/)?.[1] ?? '';
-    const order = ['data-kind="remember"', 'class="py-trap"', 'data-kind="terms"'].map(mark => cards.indexOf(mark));
-    expect(order[0]).toBeGreaterThan(-1);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(cards).toContain(`>${pyCopy.en.trapTitle}</h3>`);
+    const kinds = [...cards.matchAll(/class="review-card[^"]*" data-kind="(\w+)"|data-kind="(terms)"/g)].map(match => match[1] ?? match[2]);
+    expect(kinds).toEqual(['remember', 'rule', 'code', 'trap', 'terms']);
+    for (const title of [traceCopy.en.recapTitle, traceCopy.en.ruleTitle, traceCopy.en.codeNotesTitle, traceCopy.en.watchOutTitle]) expect(cards).toContain(`>${title}</h3>`);
+    // The rule is the lesson's first hint; the second walks the answer, so it stays out.
+    expect(cards).toContain('If one side is a float');
+    expect(cards).not.toContain('Part by part');
+    expect(page).toContain(`>${traceCopy.en.beforeTest}</button>`);
+    // Q-M6B-1 (a): Remember carries the game's still, here the friends' end pose (a Python lesson has no stage).
+    const remember = cards.match(/data-kind="remember">([\s\S]*?)<div class="review-card" data-kind="rule">/)?.[1] ?? '';
+    expect(remember).toContain('<div class="review-picture" data-kind="cast">');
+  });
+  it('card 8: a Scratch lesson\'s Remember carries its stage (the still loads lazily, so the server sends the frame)', () => {
+    const cards = render({ lesson: hkicoSc1L1, initialCompleted: true }).match(/<div class="review-cards">([\s\S]*?)<div class="trace-notebook">/)?.[1] ?? '';
+    const remember = cards.match(/data-kind="remember">([\s\S]*?)<div class="review-card" data-kind="rule">/)?.[1] ?? '';
+    expect(remember).toContain('<div class="review-picture" data-kind="stage">');
+    expect(remember).not.toContain('data-kind="cast"');
   });
   it('Look back and Practise again sit right under the result card, before the recap, the trap and the notebook (Relief 24 Oct row 8 F2)', () => {
     const page = render({ initialCompleted: true, onRetry: async () => true, finishSlot: createElement('p', { className: 'stub-card' }, 'card') });
@@ -102,8 +116,13 @@ describe('the Python step player', () => {
     expect(at('stub-card')).toBeGreaterThan(-1);
     expect(at(pyCopy.en.lookBack)).toBeGreaterThan(at('stub-card'));
     expect(at(pyCopy.en.againWhole)).toBeGreaterThan(at(pyCopy.en.lookBack));
-    expect(at(pyCopy.en.againWhole)).toBeLessThan(at(pyCopy.en.recap));
-    expect(at(pyCopy.en.recap)).toBeLessThan(at('trace-notebook'));
+    expect(at(pyCopy.en.againWhole)).toBeLessThan(at(traceCopy.en.recapTitle));
+    expect(at(traceCopy.en.recapTitle)).toBeLessThan(at('trace-notebook'));
+  });
+  it('review code wraps within narrow cards without clipping or a sideways scroll region', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.review-card .py-code{min-width:0;max-width:100%;overflow-x:visible}');
+    expect(css).toContain('.review-card .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}');
   });
   it('in one column the done screen drops the story and puts the scene under the result (Relief 24 Oct row 8 F3, phone)', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -775,5 +794,20 @@ describe('axe heading-order in the Python step player', () => {
     await press(button(t.check));
     expect(text()).toContain(t.runTitle);
     expect(jumps(pageLevels())).toEqual([]);
+  });
+});
+
+// Card 8 item 4 (the Owner 20:19): "Before a test" keeps Remember and Watch out, so the game's still goes with the rest,
+// and a second press brings every card and the still back.
+describe('card 8: Before a test on the Python review', () => {
+  const kinds = () => page.all().flatMap(node => (/^review-card\b/.test(node.attributes.class ?? '') ? [node.attributes['data-kind']] : []));
+  const picture = () => page.all().find(node => node.attributes.class === 'review-picture');
+  it('hides the still with Rule, Your code explained and Words, then shows them again', async () => {
+    await mount({ lesson: hkicoPy1L1, initialCompleted: true });
+    expect([kinds(), picture()?.attributes['data-kind']]).toEqual([['remember', 'rule', 'code', 'trap', 'terms'], 'cast']);
+    await press(button(traceCopy.en.beforeTest));
+    expect([kinds(), picture()]).toEqual([['remember', 'trap'], undefined]);
+    await press(button(traceCopy.en.beforeTest));
+    expect([kinds(), picture()?.attributes['data-kind']]).toEqual([['remember', 'rule', 'code', 'trap', 'terms'], 'cast']);
   });
 });

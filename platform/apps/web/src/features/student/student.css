@@ -155,15 +155,16 @@
 .practice-paper-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--progress))}
 .practice-paper[data-complete]{border:2px solid var(--color-primary)}
 .practice-paper-stamp{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:4px 12px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-weight:800}
-/* The POSN Trap deck (idea 6): the count and a note, then (on request) the cards in a grid, one column on a phone. Each
-   card is the POSN player's trap card (trace.css, loaded with the cards); its heading links to the lesson, underlined. */
+/* The POSN Trap deck (idea 6; card 8: the whole course's review before a test): the count and a note, then (on request)
+   each passed lesson's heading, its Remember and its Watch out (trace.css, loaded with the cards), one column on a phone.
+   The lesson heading links to the lesson, underlined; the li adds no box, so the two cards are not nested in a third. */
 .trap-deck{display:grid;gap:14px;margin-top:28px;justify-items:start}.trap-deck header{display:grid;gap:6px;justify-self:stretch}
 .trap-deck h2{display:flex;align-items:center;gap:8px;margin:0;font-size:22px}.trap-deck h2 svg{flex:none;color:var(--color-primary)}
 .trap-deck-note{margin:0;max-width:75ch;color:var(--color-muted);font-weight:600}.trap-deck-count{margin:0;font-weight:800;color:var(--color-ink)}
 .trap-deck-empty{margin:0;max-width:75ch;padding:16px 18px;border:1px dashed var(--color-border);border-radius:22px;color:var(--color-muted)}
 .trap-deck-cards{justify-self:stretch;min-width:0}
 .trap-deck-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
-.trap-deck-list>li{min-width:0;padding:16px 18px;border-radius:22px;border:1px solid var(--color-border);background:var(--color-surface)}
+.trap-deck-list>li{min-width:0}
 .trap-deck-list h3 a{display:inline-flex;align-items:center;min-height:44px;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 /* Owner 28 Sep: more fun, less static. One-time entrance motion, colour per unit, a living explorer.
    Everything that moves is switched off for reduced motion at the end of this block. */

@@ -481,11 +481,11 @@ for (const locale of ['en', 'th'] as const) {
       `Location: the same panel after “${fill(tc.revealHint, { n: 2 })}”, then “${tc.showAnswer}”. Inspect: the help panel and the worked answer. Expected: the “${tc.workedTitle}” section opens directly, with no confirm dialog (“${tc.confirmYes}” / “${tc.confirmNo}” never shows); the server keeps the lesson mastered (checked: answer_revealed stays false).`);
 
     const trap = page.locator('.trace-explain .trace-trap');
-    await expect(trap.locator('h3')).toHaveText(tc.trapTitle);
+    await expect(trap.locator('h3')).toHaveText(tc.watchOutTitle);
     await expect(trap.locator('.trace-trap-tile')).toHaveCount(2);
     await trap.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '15-posn-trap-card', 'The trap card after the pass',
-      `Location: POSN 2560 Q1 after the pass → the section under the sheet. Inspect: the explanation section under the result. Expected: “${tc.trapTitle}” with two tiles: “${tc.trapLabel}” (a warning icon, “${fill(tc.trapLine, { n: '…' })}”, the printed line in code and what happens there) and “${tc.trapRuleLabel}” (a shield icon and the rule); the habit used as the rule is not listed again below it.`);
+      `Location: POSN 2560 Q1 after the pass → the section under the sheet. Inspect: the explanation section under the result. Expected: “${tc.watchOutTitle}” with two tiles: “${tc.trapLabel}” (a warning icon, “${fill(tc.trapLine, { n: '…' })}”, the printed line in code and what happens there) and “${tc.trapRuleLabel}” (a shield icon and the rule); the habit used as the rule is not listed again below it.`);
 
     const spoken = page.locator('.lesson-sr-only[role=status]');
     const said = await spoken.textContent();
