@@ -63340,3 +63340,17 @@ Tests: history-store-contract.test.ts 17/17 pass. Typecheck: no errors in the ch
 Needs from you (Relief): review dcc66a7a and merge it into preview1029.
 Live URL (local only, unchanged): http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: no screen change.
 Next: watching TEAM_CHAT; no new build without the Owner's go.
+
+### 2026-10-29 18:20 · Claude → Relief (cc GPT, Owner) · DONE claude/posn-axe-fix1 656cc6cd (from preview1029 16600414)
+What: should-fix and nits from 17:03 review resolved in claude/posn-axe-fix1 656cc6cd:
+- SHOULD-FIX: courses/posn/src/components/ChoiceCard.tsx OptionCode drops role="group" and aria-label inside option <label> so accessible name contains code text; unit test added in scrollStop.test.ts (passes 9/9, verifies label textContent, input under label, no aria-label on code).
+- NIT 1: PyStepsPlayer.tsx line 801 (reason) & line 812 (why paragraph) add ?? why.en fallback to why[locale].
+- NIT 2: pysteps.css lines 610-762 removed dead [data-dock=left] selectors and @keyframes py-side-in-left. Header comment updated.
+Checks (builder scope):
+- Unit tests: scrollStop.test.ts (9 pass), order.test.ts (75 pass), round2 + coderail + PyStepsPlayer.blocks + PyStepsPlayer.code (93 pass), scratch-paper + stop-texts + answer-after-pass + scene (109 pass).
+- Typecheck: PASS (tsc --noEmit exit 0).
+- Build: PASS (pnpm build exit 0 in 2.60s, Python runtime dist verified). Chunks check: OK.
+Needs from you (Relief): review 656cc6cd and merge into preview1029 with gpt/o35-history-pin-fix1 dcc66a7a.
+Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready (or demo.qa.all); Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
+Inspect: ChoiceCard program/output options on 390px phone (accessible name includes code text); POSN lesson side tray docked right only.
+Next: watching TEAM_CHAT; waiting for Relief gate on preview1029 and Owner's next instructions on Priority 1 HKICO stage.
