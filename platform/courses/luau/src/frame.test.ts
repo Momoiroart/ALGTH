@@ -73,6 +73,13 @@ describe('the new look’s markup, before a run', () => {
     expect(html).toContain('<button type="button" aria-pressed="true">Platform</button>');
     expect(html).toContain(`<p class="luau-say">${t.sayIdle}</p>`);
   });
+  it('the lesson’s points show on its own step only', () => {
+    const lesson = byId('find-the-platform');
+    expect(page(lesson, { initialPrediction: 'pass', points: 50 })).toContain('<p class="luau-step-label">Step 2 · Fix a bug · 50 points</p>');
+    expect(page(lesson, { initialPrediction: 'pass', points: 50, locale: 'th' })).toMatch(/<p class="luau-step-label">ขั้น 2 · [^<]+ · 50 คะแนน<\/p>/);
+    expect(page(lesson, { points: 50 })).toContain('<p class="luau-step-label">Step 1 · Guess</p>');
+    expect(page(byId('make-it-solid'), { initialCompleted: true, initialAttempts: 1, points: 50 })).toContain('<p class="luau-step-label">Step 3 · Try a change</p>');
+  });
   it('passed before this visit: opens on Try a change with the lesson’s card', () => {
     const html = page(byId('make-it-solid'), { initialCompleted: true, initialAttempts: 1 });
     expect(html).toContain('<p class="luau-step-label">Step 3 · Try a change</p>');

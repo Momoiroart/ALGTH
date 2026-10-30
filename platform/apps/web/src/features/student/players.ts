@@ -11,6 +11,8 @@ export interface PlayerProps {
   initialAttempts?: number; initialCompleted?: boolean; initialPrediction?: Prediction | null;
   /** profiles.display_name, trimmed by the player; used only where a lesson addresses the learner. */
   learnerName?: string | null;
+  /** lessons.xp_reward, the points a pass gives; a player that shows no points ignores it. */
+  points?: number;
   note: string; onNoteChange: (value: string) => void;
   onProgress: (value: { code: string; attempts: number }) => void;
   onPredict: (choice: Prediction) => void;
