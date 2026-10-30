@@ -20,8 +20,9 @@ const LESSON = 'f1700000-0000-4000-8000-000000000101'; // HKICO Scratch L1; step
 const USER = 'demo.qa.all';
 const SIZES = [[1920, 1080], [1366, 768], [834, 1112], [390, 844]] as const;
 
-// C0 selectors: to be aligned with Claude's DONE post for claude/desert-c0 (the branch did not exist when this was written,
-// so the 3D names follow the plan; SPRITE_2D and the player/verdict selectors are the real ones from SpriteStage.tsx).
+// C0 selectors, aligned with Claude's DONE (22:21, claude/desert-c0 0200e377): Stage3D.tsx sets data-stage3d, data-view,
+// data-footprints (only when prints > 0), data-actor/data-oasis/data-gap spans with data-box, data-stage-bubble, and the
+// data-stage-view toggle buttons with aria-pressed.
 const STAGE3D_HOST = '[data-stage3d]';
 const STAGE3D = '[data-stage3d] canvas';
 const TOGGLE = '[data-stage-view]'; // the 3D / bird's-eye button(s); data-stage-view="3d" | "top", aria-pressed on the shown one
@@ -34,7 +35,7 @@ const BUBBLE = '[data-stage-bubble]';
 const FOOTPRINTS = '[data-footprints]';
 const GAP = '[data-gap]';
 const GLB = { nana: /nana[^/]*\.glb$/i, pong: /pong[^/]*\.glb$/i };
-const SPRITE_2D = '.sprite-stage svg';
+const SPRITE_2D = '.sprite-stage:not(.stage3d) svg'; // the 3D figure also carries .sprite-stage (Stage3D.tsx)
 const OASIS_BEFORE = { guess: ['hidden', 'mirage'], code: ['mirage'] };
 const HEAP_GROWTH_MAX = 8 * 1024 * 1024;
 const ROUND_TRIPS = 5;
@@ -98,7 +99,9 @@ const stageFacts = (page: Page) => page.evaluate(sel => {
     oasis: oasis ? { state: oasis.getAttribute('data-oasis') || oasis.getAttribute('data-state') || '', box: boxOf(sel.OASIS) } : null,
     pong: boxOf(sel.PONG), nana: boxOf(sel.NANA),
     bubble: seen(bubble) ? (bubble.textContent ?? '').trim().replace(/\s+/g, ' ').slice(0, 60) : null,
-    footprints: !!document.querySelector(sel.FOOTPRINTS), gap: !!document.querySelector(sel.GAP), sprite2d: seen(document.querySelector(sel.SPRITE_2D)),
+    footprints: !!document.querySelector(sel.FOOTPRINTS), gap: !!document.querySelector(sel.GAP),
+    // The full 2D stage, not the small preview (.pc-mini) a narrow screen shows beside the editor.
+    sprite2d: [...document.querySelectorAll(sel.SPRITE_2D)].some(el => !el.closest('.pc-mini') && seen(el)),
     player: player ? { kind: player.getAttribute('data-kind'), blocks: player.getAttribute('data-blocks'), done: player.hasAttribute('data-done') } : null,
     solved: !!document.querySelector('.py-map-pick[aria-current="step"][data-done]'),
     verdict: document.querySelector('.py-tray .py-verdict[data-verdict]')?.getAttribute('data-verdict') ?? null,
@@ -169,7 +172,13 @@ async function open(page: Page, query = '') {
 }
 /** Waits (bounded, never failing) for the stage: the 3D canvas, or the 2D one. */
 async function stageReady(page: Page, three: boolean) {
-  await page.locator(three ? STAGE3D : SPRITE_2D).first().waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
+  // Below 1024 the stage is a small 2D preview (.pc-mini) until the learner taps it open, as a learner would.
+  const target = page.locator(three ? STAGE3D : `${SPRITE_2D}:not(.pc-mini *)`).locator('visible=true').first();
+  if (!await target.isVisible().catch(() => false)) {
+    const tap = page.locator('.pc-mini button').first();
+    if (await tap.isVisible().catch(() => false)) await tap.click({ timeout: 5_000 }).catch(() => undefined);
+  }
+  await target.waitFor({ state: 'visible', timeout: 15_000 }).catch(() => undefined);
   await guard(settle(page), 20_000, 'settle').catch(() => undefined);
   await page.waitForTimeout(600);
 }
@@ -312,9 +321,53 @@ async function codeStates(run: Run, bubbles: string[]) {
   if (v === 'right') { await record(run, 'found', [...late, 'wrong stop not reached: the code in the editor passes']); return; }
   const w = await record(run, 'wrong', late);
   if (w?.bubble) bubbles.push(w.bubble);
-  // 4. A pass on the goal: a step this account has solved.
+  // 4. A pass on the goal: type the goal from Nana's line into the block's number fields and Check, then put the starter
+  // values back so the next locale and size still get a wrong stop. A step this account has solved is the fallback.
+  if (await solveInPlace(run, c?.bubble ?? '')) return;
   if (await toStep(page, isCode, true)) { await stageReady(page, true); await page.waitForTimeout(WALK_MS); await record(run, 'found'); }
   else run.log({ gate: 'c0', locale, state: 'found', size: `${width}x${height}`, ok: null, unverified: `no solved block code step for ${USER}: found state not shown` });
+}
+
+// The step's blocks: "go to x: (100) y: (0)" then "change x by (-30)"; the number fields are Blockly number fields.
+const NUMBER = (block: string) => `.block-editor-space g.${block} g.blocklyNumberField`;
+const fieldText = async (page: Page, sel: string, i: number) => ((await page.locator(sel).nth(i).textContent().catch(() => '')) ?? '').trim();
+/** Types `value` into the i-th field of `sel` (the field's own HTML input). A hint sheet a Not yet opened over the blocks is closed first. */
+async function setField(page: Page, sel: string, i: number, value: string) {
+  const close = page.locator('.pc-sheet').getByRole('button', { name: /^(Close|ปิด)/ }).first();
+  if (await close.isVisible().catch(() => false)) { await close.click({ timeout: 5_000 }).catch(() => undefined); await page.waitForTimeout(300); }
+  await page.locator(sel).nth(i).click({ timeout: 5_000 }).catch(() => undefined);
+  const input = page.locator('.blocklyHtmlInput').first();
+  if (!await input.isVisible({ timeout: 3_000 }).catch(() => false)) return false;
+  await input.fill(value);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  return true;
+}
+/** Makes the starter code end on the goal (from Nana's "Go to x: 50"): the change-x by goal minus the start, or the go-to itself. */
+async function solveInPlace(run: Run, line: string) {
+  const { page } = run;
+  const m = line.match(/x:\s*(-?\d+)(?:,\s*y:\s*(-?\d+))?/);
+  if (!m) return false;
+  const [gx, gy] = [Number(m[1]), Number(m[2] ?? 0)];
+  const again = page.getByRole('button', { name: AGAIN });
+  if (await again.count()) { await again.first().click({ timeout: 10_000 }).catch(() => undefined); await page.waitForTimeout(400); }
+  const goTo = NUMBER('sprite_go_to'), change = NUMBER('sprite_change_x');
+  const x0 = Number(await fieldText(page, goTo, 0));
+  const edits: [string, number, string][] = await page.locator(change).count()
+    ? [[change, 0, String(gx - x0)]] : [[goTo, 0, String(gx)], [goTo, 1, String(gy)]];
+  const was: [string, number, string][] = [];
+  for (const [sel, i, value] of edits) {
+    was.push([sel, i, await fieldText(page, sel, i)]);
+    if (!await setField(page, sel, i, value)) return false;
+  }
+  const checked = await pressCheck(page);
+  await page.waitForTimeout(WALK_MS);
+  await record(run, 'found', [...(checked ? [checked] : []), ...(Number.isFinite(x0) ? [] : ['could not read the go-to x'])]);
+  if (await again.count()) { await again.first().click({ timeout: 10_000 }).catch(() => undefined); await page.waitForTimeout(400); }
+  for (const [sel, i, value] of was) await setField(page, sel, i, value);
+  await pressCheck(page); // saves the starter code again, so the next size opens on a wrong stop
+  await page.waitForTimeout(WALK_MS);
+  return true;
 }
 
 /** Frame time at one size: idle, while the camera turns to bird's-eye and back, and while Pong walks after Check. */
