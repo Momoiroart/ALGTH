@@ -270,7 +270,7 @@ ${clip(C('desert-walk-pc.webm'), C('desert-walk-pc-end.png'), 'Clip 1 · PC · P
 ${clip(C('desert-found-pc.webm'), C('desert-found-pc-end.png'), 'Clip 2 · PC · right answer', 'Pong stops on x 50: the water fills and sparkles; Nana: “Water! Well done!”.')}
 ${clip(C('desert-walk-phone-th.webm'), C('desert-walk-phone-th-end.png'), 'Clip 3 · phone 390 · Thai', 'Thai labels แคมป์ and โอเอซิส x: 50; Nana’s “เลยไปแล้ว ป๋อง!”.', true)}
 </div>
-<h3 class="sub-h">Your note (part 1): “you step on to it a little” · oasis made clearer (21:10)</h3>
+<h3 class="sub-h">Your note (part 1): “you step on to it a little” · oasis made clearer (20:59)</h3>
 <p class="changed"><b>Fixed in the mock:</b> the oasis is now small. Its water is 5 units across and its grass 9 units, where the grass was 38 before. The palms stand behind the pond, on the side away from Pong. A <b>stake with a red flag</b> marks the exact goal x. When Pong stops in the wrong place, a <b>dashed gap line with its size (“20”)</b> runs from the stake to Pong, and a <b>red cross</b> marks his spot on dry sand. <b>The rule for C0:</b> the oasis is drawn smaller than half the smallest gap between a right and a wrong answer.</p>
 ${where(['<b>Under Pong’s feet at x 70:</b> before, the grass reached him. Now he stands on bare sand with the red cross.', '<b>The stake and the “20” label</b> between the oasis and Pong.', '<b>Bird’s-eye and phone:</b> the gap still reads at a glance.'])}
 ${swipe({ before: P('desert-walk-pc.png'), after: C('oasis2-walk-pc-end.png'), bl: 'Before: big oasis', al: 'After: small oasis + stake + gap', cap: 'The same wrong stop (Pong at x 70, oasis at x 50). Drag the line, or use the buttons.' })}
