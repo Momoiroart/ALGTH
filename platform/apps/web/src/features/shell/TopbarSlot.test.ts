@@ -15,7 +15,12 @@ describe('A4: the lesson header in the app bar', () => {
     const page = read('../student/LessonPage.tsx');
     expect(page).toContain("{topbar && wide && saved.kind === 'trace' ? createPortal(header, topbar) : header}");
     expect(page.match(/<div className="lesson-steps" ref=\{setSteps\}\/>/g)).toHaveLength(2);
-    expect(page).toContain('topSlot={steps}/>');
+    // Relief 30 Oct 20:20 #1: only from 1024 px; under it the stepper stays in the player, so a phone never scrolls sideways.
+    expect(page).toContain('topSlot={wide ? steps : null}/>');
+    const map = read('../../../../../courses/posn/src/components/lesson-map.css');
+    expect(map).toMatch(/@media \(min-width:1024px\)\{\r?\n\.lesson-steps \.py-map ol\{flex-wrap:nowrap;gap:4px\}/);
+    expect(map).toContain('@media (max-width:1023px){.py-map li:has(.py-map-dots){flex:1 1 auto}}');
+    expect(read('../student/student.css')).toContain('@media (min-width:1024px){.lesson-steps{flex:none;min-width:0}}');
   });
   it('hides the brand and the account while a page header is in the bar, and shows an empty place as nothing', () => {
     const css = read('../student/student.css');

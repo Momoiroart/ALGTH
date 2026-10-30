@@ -259,4 +259,4 @@
 .app-topbar:has(>.topbar-page:not(:empty))>.topbar-right{flex:none}
 .app-topbar>.topbar-page>.lesson-header{position:static;flex-wrap:nowrap;gap:10px;margin:0;padding:0;background:none}
 .app-topbar>.topbar-page>.lesson-header h1{flex:1 1 8rem;min-width:0;margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lesson-steps{flex:none;min-width:0}
+@media (min-width:1024px){.lesson-steps{flex:none;min-width:0}}
