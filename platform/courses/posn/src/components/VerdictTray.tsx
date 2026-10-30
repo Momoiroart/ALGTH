@@ -41,7 +41,7 @@ export function stageColumn(host: Element): { left: number; right: number; width
   return width > 0 ? { left, right: left + width, width } : null;
 }
 
-export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium', reason, next }: {
+export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium', reason, next, lesson }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
@@ -69,6 +69,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   reason?: ReactNode;
   /** With a right verdict on the side panel: Next at its foot. */
   next?: { label: string; onClick: () => void };
+  /** With a right verdict on the side panel once the lesson is finished: the link to the next lesson, under Next. */
+  lesson?: ReactNode;
 }) {
   // Each new verdict remounts the mark and the friend, so a second one with the same tone reacts again.
   const beat = useRef({ key: verdictKey, n: 0 });
@@ -211,6 +213,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       {toggle}{tools}
       {/* The Owner 30 Oct 20:23/20:27: the side card and the sheet both have Next, outlined; the bar's Next on top is the solid one. */}
       {tone === 'right' && open && mode && next && <button type="button" className="trace-btn py-tray-next" onClick={next.onClick}>{next.label}<ChevronRight size={20} aria-hidden="true"/></button>}
+      {/* The Owner 30 Oct 20:23 (Relief 31 Oct 00:38 a): once the lesson is finished, the tray goes on to the next lesson too. */}
+      {tone === 'right' && open && mode && lesson}
     </div>
   );
 }

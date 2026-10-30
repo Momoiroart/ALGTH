@@ -138,6 +138,8 @@ export interface CodeTaskProps {
   engine?: CodeEngine;
   /** Relief 20:31 #8: Next (or Finish) at the foot of a right answer's panel, when the player's own Next would go on. */
   onNext?: () => void; nextLabel?: string;
+  /** The link to the next lesson, for the open tray once the lesson is finished. */
+  nextLesson?: ReactNode;
   /** A5 (the 30 Oct lesson plan): the goal card's topic chip (the step's kind) and its goal line (absent: the fix / write line). */
   chip?: string; goal?: string;
   /** B1: the step's task card, in place of the goal card's goal line (its Done when stays the goal strip). */
@@ -426,6 +428,7 @@ export function CodeTask(props: CodeTaskProps) {
         {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</>)}
       reason={reason}
       next={props.onNext && verdict?.correct ? { label: props.nextLabel ?? t.trayNext, onClick: props.onNext } : undefined}
+      lesson={props.nextLesson}
       detail={(verdict || stuck) && (
         <>
           {plainWhy && !verdict?.correct && props.hint && <div className="py-tray-hint"><strong>{t.tabHint1} <span aria-hidden="true">▸</span></strong><HintBody hint={props.hint} locale={locale}/></div>}
