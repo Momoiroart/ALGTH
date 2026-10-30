@@ -8,8 +8,6 @@ export const pyCopy = {
     stepsLabel: 'Lesson steps', stepOf: 'Step {n} of {total} · {name}', notNeeded: 'not needed',
     // The lesson map and the verdict on the card (HKICO round 2).
     mapLabel: 'Lesson map', mapQuestions: '{n} questions', hardest: 'Hardest', mapLine: 'Step {n}/{total} · {name} · question {q} of {k}',
-    // A4: one dot per question under its phase; a done or reachable dot opens that question.
-    mapDot: 'Question {n} of {total}', mapDotDone: 'Question {n} of {total}, done', storyChip: 'The story',
     notYet: 'Not yet', tryAgain: 'Try again', judgedRight: 'this one is right', judgedWrong: 'not this one',
     // The verdict tray's fold button (the Owner 21 Oct): it folds the reason and the help to a chip, and opens them again.
     // R2 (the Owner 23 Oct): Hide is the grip on the side panel's edge (one short word); Show details is read with the tab.
@@ -119,7 +117,6 @@ export const pyCopy = {
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
     stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
     mapLabel: 'แผนที่บทเรียน', mapQuestions: '{n} ข้อ', hardest: 'ยากสุด', mapLine: 'ขั้น {n}/{total} · {name} · ข้อ {q} จาก {k}',
-    mapDot: 'ข้อ {n} จาก {total}', mapDotDone: 'ข้อ {n} จาก {total} · ทำเสร็จแล้ว', storyChip: 'เรื่องราว',
     notYet: 'ยังไม่ใช่', tryAgain: 'ลองอีกครั้ง', judgedRight: 'ข้อนี้ถูก', judgedWrong: 'ไม่ใช่ข้อนี้',
     trayHide: 'ซ่อน', trayShow: 'ดูรายละเอียด',
     trayBigger: 'ขยาย', traySmaller: 'ย่อ', trayNext: 'ถัดไป',

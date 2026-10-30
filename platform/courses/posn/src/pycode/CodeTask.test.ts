@@ -1020,7 +1020,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     await press(button(t.check));
     expect(dom.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.tryAgain)).toBe(false);
   });
-  it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; A4: Python\'s replay is on its stage too, not in the action row', async () => {
+  it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; Python\'s replay stays in its action row', async () => {
     calm();
     runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
     await mount({ initialCode: 'a = 1', engine: await engine() });
@@ -1034,8 +1034,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
     await mount({ initialCode: 'a = 1' });
     await press(button(t.runCode));
-    expect(dom.all()[at('pc-replay')]!.parentNode!.attributes.class).not.toBe('py-actions pc-actions');
-    expect(at('pc-replay')).toBeLessThan(at('pc-editor'));
+    expect(dom.all()[at('pc-replay')]!.parentNode!.attributes.class).toBe('py-actions pc-actions');
     await act(async () => { reactProps(dom.all()[at('pc-replay')]!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
     expect(now()).toBe('Line 2 runs next');
   });
