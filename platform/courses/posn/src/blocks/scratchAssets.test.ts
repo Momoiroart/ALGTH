@@ -130,7 +130,11 @@ describe('the Low stage with the real Low art', () => {
     // The palms keep their pivots (README.md), on the side away from a Pong left of the goal.
     run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]] });
     const pivots = SCENERY_NODES.oasis.palms.map(name => desert.oasis.getObjectByName(name)!.position.toArray().map(n => +n.toFixed(3)));
-    expect(pivots).toEqual([[0.084, 0, -0.108], [0.008, 0, -0.137], [0.13, 0, -0.042]]);
+    expect(pivots).toEqual([[0.045, 0, -0.125], [-0.062, 0, -0.118], [0.112, 0, -0.078]]);
+    // ... and mirrored (x only) when he stands right of it.
+    run({ sprite: { x: 100, y: 0, direction: -90 }, walks: [[[0, 0], [100, 0]]], notYet: true });
+    const mirrored = SCENERY_NODES.oasis.palms.map(name => desert.oasis.getObjectByName(name)!.position.toArray().map(n => +n.toFixed(3) || 0));
+    expect(mirrored).toEqual([[-0.045, 0, -0.125], [0.062, 0, -0.118], [-0.112, 0, -0.078]]);
   });
 
   it('keeps the whole Low stage within 60k triangles and 60 draw calls in every state', () => {

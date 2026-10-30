@@ -1,7 +1,7 @@
 // Desert C0: the one place the 3D desert stage gets its models, all byte copies in desert-assets/ (scratchAssets.test.ts
 // checks them against their delivery manifests): the full model on High and Medium, the Low model on Low. The cast is the
 // safari delivery (platform/art/safari-delivery); the scenery is GPT's C0 desert delivery (platform/art/desert-oasis,
-// cc0f3437, README.md is its contract). desert3d.ts draws simple stand-ins only until these have loaded.
+// gpt/desert-art 7fbaf5a0, README.md is its contract). desert3d.ts draws simple stand-ins only until these have loaded.
 import type { Tier } from '@algorithmics/stage3d';
 
 export interface ModelUrls { full: string; low: string }

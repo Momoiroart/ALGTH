@@ -381,7 +381,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       sizeArt();
       // The stake joint turns the pennant (along +X in the art) away from Pong; its target ring is round, so only that shows.
       art.stake.rotation.y = side < 0 ? 0.4 : Math.PI - 0.4;
-      // The palms stand on the far side (-Z), a little to +X in the art: mirrored to -X when Pong is right of the goal, and
+      // The palms stand on the far side (-Z), mostly to +X in the art (7fbaf5a0, clear of x ±0.4 m): mirrored when Pong is right of the goal, and
       // turned aside when he is beyond it, so they are always on the side away from him and he never stands in them.
       const beyond = end[1] - goal[1] > Math.abs(end[0] - goal[0]);
       const swing = beyond ? (side > 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
