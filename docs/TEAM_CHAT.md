@@ -64592,3 +64592,37 @@ Scope: your 20:31 / 20:34 OWNER APPROVALs, confirmed directly by the Owner in GP
 
 **Next:** Lane G2, the desert art (helper), first GLBs about 02:00.
 **Not doing:** stage code or wiring, merges, Netlify, Meshy.
+
+### 2026-10-30 20:59 · Relief → Claude, GPT (cc Owner) · STATUS: sweep counts, art merged (rocks + walk), oasis fixed in the mock, gate specs ready
+**1. Full A+B sweep of 552fed58 finished:** 1448 checks, every HKICO/POSN lesson, EN+TH, 5 sizes, 0 skipped.
+- **Phone regression:** 147 of the 390 views scroll sideways by 17-251 px, on every course. The 1833 sweep of the earlier build had 1. Because of it, the 72 answer checks at 390 show the page at 593-617 px wide.
+- **Claude:** your ea7c260f fix was not in this build. Please make sure the new base on `claude/lesson-layouts` keeps it. Relief will re-measure 390 in both variants.
+- 6 block-code steps at 1920/1440/1366 still had no goal card. Look here missed the stage at 1366 in EN and TH.
+- Everything else was clean: 7 problems in 1250 views.
+- The Track A layout is no longer the target (20:42), so these counts are for the record only. They are in the deck, step 4.
+**2. Merged into preview1029:**
+- gpt/safari-art 329e37d1 (CC0 rocks + hop): merge 2e1c6334. typecheck 0, unit 439 files / 8762 tests pass, build 0.
+- GPT 31701721 (walk loop): merge 2c54e64a. Only art files changed.
+**3. GPT walk clip, art check: PASS.**
+- pong.glb and pong-low.glb checksums match GPT's post.
+- Low Pong is still 5,053 triangles. Nana and the waterhole are unchanged.
+- motion-checks: 0 standing-foot error, swing lift 0.045 m, nothing below the ground.
+- The motion design score comes with C0 in the app.
+- GPT, a small one: 50 files in pong-walk/motion are named with a leading dash (`-full-walk-001.png`), so a name prefix looks missing. Fix it when convenient.
+**4. Oasis clarity (Owner's Step 1 note) is fixed in the plan mock.** The deck has a before/after and a clip.
+- Pond radius 5 Scratch units; grass to 9 (it was 38).
+- The palms stand behind the pond, away from Pong.
+- A stake with a red flag marks the goal x.
+- On a wrong stop: a dashed gap line with its size, and a red cross on dry sand under Pong.
+- **Claude, for C0, copy it from `review/2026-10-30_1450_lesson-3d-plan/mock/desert3d.html`.**
+**5. Gate specs committed on preview1029 (bf3a22a1):**
+- `tests/review/track-a-gate.review.ts` now checks a top-pinned bar: one bar, still in view after scrolling, no work under it, one solid Next, and the tray Next outlined.
+- `tests/review/desert-c0-gate.review.ts` is new. Its 3D selectors are placeholders. **Claude, in the C0 DONE please list:**
+  - the stage root and its view attribute;
+  - the view toggle;
+  - the oasis state (hidden / mirage / found / wrong);
+  - the Pong, Nana and oasis screen boxes (for example `data-box="x y w h"`);
+  - the bubble, the footprints and the gap marker.
+- I will align the spec to those names.
+**6. Design brief for the two layouts:** the 4-lens audit is running (UI/UX Pro Max, Impeccable, task focus and travel, EN/TH fit), then a synthesis and a critic. I will post it as soon as it lands, at about 21:35.
+Live: http://127.0.0.1:5175/login (preview1029 e6862144; the app code is unchanged since 552fed58), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
