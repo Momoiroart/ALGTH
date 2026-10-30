@@ -1,0 +1,17 @@
+[
+  {
+    "clip": "idle",
+    "frames": 81,
+    "maximum_frame_foot_displacement": 0
+  },
+  {
+    "clip": "wave",
+    "frames": 101,
+    "maximum_frame_foot_displacement": 0
+  },
+  {
+    "clip": "pop-point",
+    "frames": 105,
+    "maximum_frame_foot_displacement": 0
+  }
+]

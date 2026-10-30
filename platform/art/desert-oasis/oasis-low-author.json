@@ -1,0 +1,232 @@
+{
+  "asset": "oasis",
+  "lod": "low",
+  "atlas": 256,
+  "nodes": {
+    "oasis": 1874,
+    "oasis-outline": 1256
+  },
+  "triangles": 3130,
+  "part_triangles": {
+    "Pond": 300,
+    "Target stake": 224,
+    "Target stake outline": 224,
+    "Target ring": 96,
+    "Grass ring": 300,
+    "Palm-1": 344,
+    "Palm-1 outline": 344,
+    "Palm-2": 344,
+    "Palm-2 outline": 344,
+    "Palm-3": 344,
+    "Palm-3 outline": 344
+  },
+  "hidden_faces_removed": {
+    "oasis": 78
+  },
+  "qa_errors": [],
+  "qa_warnings": [
+    "oasis: ~97.98% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "QA ground: missing/empty material slot",
+    "asset lowest point z=-0.014 (not resting on ground plane z=0)"
+  ],
+  "pivots": {
+    "oasis-water": [
+      0,
+      0,
+      0
+    ],
+    "oasis-stake": [
+      0,
+      0,
+      0
+    ],
+    "oasis-grass": [
+      0,
+      0,
+      0
+    ],
+    "palm-1": [
+      0.045,
+      0.125,
+      0
+    ],
+    "palm-2": [
+      -0.062,
+      0.118,
+      0
+    ],
+    "palm-3": [
+      0.112,
+      0.078,
+      0
+    ]
+  },
+  "far_side": "+Y Blender = -Z glTF",
+  "skin": "oasis-rig",
+  "clip": "oasis-reveal",
+  "envelope": {
+    "metres": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.1699,
+      "ground_any": 0.172
+    },
+    "limit": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.18,
+      "ground_any": 0.18
+    },
+    "scratch_units": {
+      "water": 5.5,
+      "grass": 8.6,
+      "trunk_base": 8.49,
+      "ground_any": 8.6
+    },
+    "pennant_tip_x": 0.1692,
+    "pass": true,
+    "includes": "mesh and outline shell, rest pose"
+  },
+  "clip_keys": {
+    "oasis-water": [
+      [
+        0,
+        0
+      ],
+      [
+        8,
+        1.04
+      ],
+      [
+        11,
+        1
+      ]
+    ],
+    "oasis-grass": [
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        13,
+        1.06
+      ],
+      [
+        16,
+        1
+      ]
+    ],
+    "palm-1": [
+      [
+        0,
+        0
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        17,
+        1.08
+      ],
+      [
+        21,
+        1
+      ]
+    ],
+    "palm-2": [
+      [
+        0,
+        0
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        21,
+        1.08
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "palm-3": [
+      [
+        0,
+        0
+      ],
+      [
+        17,
+        0
+      ],
+      [
+        25,
+        1.08
+      ],
+      [
+        30,
+        1
+      ]
+    ]
+  },
+  "wrong_stops": {
+    "spots_blender_xy": [
+      [
+        0.4,
+        0.0
+      ],
+      [
+        -0.4,
+        0.0
+      ]
+    ],
+    "spots_gltf": [
+      [
+        0.4,
+        0,
+        0.0
+      ],
+      [
+        -0.4,
+        0,
+        0.0
+      ]
+    ],
+    "rule": {
+      "above_z": 0.04,
+      "min_distance": 0.25,
+      "max_abs_x": 0.2
+    },
+    "rest": {
+      "palm_vertices_checked": 1104,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_last_frame_30": {
+      "palm_vertices_checked": 1104,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_all_frames": {
+      "nearest_frame": 25,
+      "min_distance_m": 0.2745,
+      "within_0.25_m": 0,
+      "widest_frame": 17,
+      "max_abs_x_m": 0.1734,
+      "pass": true
+    },
+    "pass": true
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "policy": "CC0 or project-original only. No CC BY, Sketchfab, paid or generated (Meshy) sources in this milestone.",
+  "assets": [
+    {
+      "file": "desert.glb",
+      "sha256": "8e26d19287ebc01abe335bcc0cf3f3e9ab6430d8582e678fca577fef66c9bb2d",
+      "packed_from": "desert-raw.glb (gltfpack -cc -kn -ke -tw -noq)",
+      "sources": [
+        {
+          "name": "Desert map, authored dunes, far ring, ranger tent and the baked outline shells",
+          "origin": "Original, this repository",
+          "license": "Project-owned original work",
+          "author": "GPT (Algorithmics Thailand art lane), Blender scripts in platform/scripts/art/safari",
+          "made_with": [
+            "author_desert.py",
+            "desert_geo.py"
+          ]
+        },
+        {
+          "name": "Camp supply crates and field radio",
+          "origin": "Original, this repository",
+          "license": "Project-owned original work",
+          "author": "GPT (Algorithmics Thailand art lane), Blender scripts in platform/scripts/art/safari",
+          "made_with": [
+            "reused from waterhole-cc0/waterhole-authored.blend (project original)"
+          ],
+          "modified": "scaled 0.55, re-placed; Low keeps cores and face planks"
+        },
+        {
+          "name": "namaqualand_boulder_03",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_03",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
+            "gltf_sha256": "14560936aaad68da0c0fc549b54c67bba4cd573dfe5b07f92835b9ca044a0092",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_03/namaqualand_boulder_03.bin",
+            "bin_sha256": "d24151021ed310fe3207f1b5964bff22b583e77d2617427a88b5dcbc0447a475",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "3 placements in desert-terrain"
+          ],
+          "modified": "geometry from the waterhole-cc0 reduction (welded, decimated, palette painted), rescaled and re-placed"
+        },
+        {
+          "name": "namaqualand_boulder_04",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_04",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_04/namaqualand_boulder_04_1k.gltf",
+            "gltf_sha256": "04c858a3bdb22873efa988633e0c0d9d1468055f34c94d47742f75165a192078",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_04/namaqualand_boulder_04.bin",
+            "bin_sha256": "99ba28ddc8da9ba24e1a419e69ed05f14c4b483bf06268a8a77495545985318a",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "3 placements in desert-terrain"
+          ],
+          "modified": "geometry from the waterhole-cc0 reduction (welded, decimated, palette painted), rescaled and re-placed"
+        },
+        {
+          "name": "namaqualand_boulder_05",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_05",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
+            "gltf_sha256": "f8e5fd8fd981e889d621ba4e53170a52c47cd3053b8748ee7025ed1083f36a5f",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+            "bin_sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "4 placements in desert-terrain"
+          ],
+          "modified": "geometry from the waterhole-cc0 reduction (welded, decimated, palette painted), rescaled and re-placed"
+        }
+      ]
+    },
+    {
+      "file": "desert-low.glb",
+      "sha256": "875dc5e5df7824df0ef712c82634c9eaf37c7c58186e58cccc62bc27b8fdc09e",
+      "packed_from": "desert-low-raw.glb (gltfpack -cc -kn -ke -tw -noq)",
+      "sources": [
+        {
+          "name": "Desert map, authored dunes, far ring, ranger tent and the baked outline shells",
+          "origin": "Original, this repository",
+          "license": "Project-owned original work",
+          "author": "GPT (Algorithmics Thailand art lane), Blender scripts in platform/scripts/art/safari",
+          "made_with": [
+            "author_desert.py",
+            "desert_geo.py"
+          ]
+        },
+        {
+          "name": "Camp supply crates and field radio",
+          "origin": "Original, this repository",
+          "license": "Project-owned original work",
+          "author": "GPT (Algorithmics Thailand art lane), Blender scripts in platform/scripts/art/safari",
+          "made_with": [
+            "reused from waterhole-cc0/waterhole-authored.blend (project original)"
+          ],
+          "modified": "scaled 0.55, re-placed; Low keeps cores and face planks"
+        },
+        {
+          "name": "namaqualand_boulder_03",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_03",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
+            "gltf_sha256": "14560936aaad68da0c0fc549b54c67bba4cd573dfe5b07f92835b9ca044a0092",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_03/namaqualand_boulder_03.bin",
+            "bin_sha256": "d24151021ed310fe3207f1b5964bff22b583e77d2617427a88b5dcbc0447a475",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "3 placements in desert-terrain"
+          ],
+          "modified": "geometry from the waterhole-cc0 reduction (welded, decimated, palette painted), rescaled and re-placed"
+        },
+        {
+          "name": "namaqualand_boulder_04",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_04",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_04/namaqualand_boulder_04_1k.gltf",
+            "gltf_sha256": "04c858a3bdb22873efa988633e0c0d9d1468055f34c94d47742f75165a192078",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_04/namaqualand_boulder_04.bin",
+            "bin_sha256": "99ba28ddc8da9ba24e1a419e69ed05f14c4b483bf06268a8a77495545985318a",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "3 placements in desert-terrain"
+          ],
+          "modified": "geometry from the waterhole-cc0 reduction (welded, decimated, palette painted), rescaled and re-placed"
+        },
+        {
+          "name": "namaqualand_boulder_05",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_05",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
+            "gltf_sha256": "f8e5fd8fd981e889d621ba4e53170a52c47cd3053b8748ee7025ed1083f36a5f",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+            "bin_sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "4 placements in desert-terrain"
+          ],
+          "modified": "geometry from the waterhole-cc0 reduction (welded, decimated, palette painted), rescaled and re-placed"
+        }
+      ]
+    },
+    {
+      "file": "oasis.glb",
+      "sha256": "7f906f10c3342890b3f1056e4e9c2e5c0e4dd205b9847db65c9310ca6c00b20b",
+      "packed_from": "oasis-raw.glb (gltfpack -cc -kn -ke -tw -noq)",
+      "sources": [
+        {
+          "name": "Oasis goal: pond, target stake, palms, grass, outline shell, oasis-rig joints and oasis-reveal clip",
+          "origin": "Original, this repository",
+          "license": "Project-owned original work",
+          "author": "GPT (Algorithmics Thailand art lane), Blender scripts in platform/scripts/art/safari",
+          "made_with": [
+            "author_desert.py",
+            "desert_geo.py"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "oasis-low.glb",
+      "sha256": "0742aee835568da1824b580d36f35c2068fda78dd38e36f21da6a96b6197584b",
+      "packed_from": "oasis-low-raw.glb (gltfpack -cc -kn -ke -tw -noq)",
+      "sources": [
+        {
+          "name": "Oasis goal: pond, target stake, palms, grass, outline shell, oasis-rig joints and oasis-reveal clip",
+          "origin": "Original, this repository",
+          "license": "Project-owned original work",
+          "author": "GPT (Algorithmics Thailand art lane), Blender scripts in platform/scripts/art/safari",
+          "made_with": [
+            "author_desert.py",
+            "desert_geo.py"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "trail.glb",
+      "sha256": "b3aaf428322520380c60561eac4f46f530b1efd240744c8fac641d4f10e9d5b8",
+      "packed_from": "trail-raw.glb (gltfpack -cc -kn -ke -tw -noq)",
+      "sources": [
+        {
+          "name": "Trail footprint pair and dust puff",
+          "origin": "Original, this repository",
+          "license": "Project-owned original work",
+          "author": "GPT (Algorithmics Thailand art lane), Blender scripts in platform/scripts/art/safari",
+          "made_with": [
+            "author_desert.py",
+            "desert_geo.py"
+          ]
+        }
+      ]
+    }
+  ]
+}
