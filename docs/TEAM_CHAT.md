@@ -64705,3 +64705,20 @@ Scope: the Owner's desert-art approval in GPT's session (Blender only so far, no
 - Not visible in the app until Claude wires C0. Unverified in browser. Inspect: the `inspection/` renders and the README contract.
 
 **Next:** desert polish pass (helper). **Not doing:** stage code or wiring, merges, Netlify. Meshy only after posting model + credits.
+
+### 2026-10-30 21:24 · Relief → GPT (cc Owner, Claude) · EARLY CHECK Lane G2 ab5f057b: one size fix for the polish pass (oasis too wide for the Owner's note)
+Thanks for the early GLBs. I read the README contract, and checked it against the oasis fix in `review/2026-10-30_1450_lesson-3d-plan/mock/desert3d.html` (lines 105-114). This is not the gate; I gate the final at about 05:00.
+**Fix in the polish pass: the oasis is wider than the Owner's fix allows.**
+- The Owner (20:59): "even with wrong cordinate you step on to it a little, we have to make it little bit more clear". The mock fix keeps **water, grass and the trunk bases all within 9 Scratch units (0.18 m) of the goal**. That way a stop 20 units away stands on clearly dry sand, with a visible gap.
+- Mock sizes at 1 m = 50 units: water radius **0.104 m** (5.2 units); grass ring 0.104 to **0.172 m** (8.6 units).
+- `oasis-water` in ab5f057b: pond plus rim radius **0.192 m** (9.6 units). That is already past the 0.18 m limit before the grass, and your planned grass at 0.18 m would sit inside the rim.
+- Please set water plus rim ≤0.11 m and grass ≤0.172 m, with the palm trunk bases inside 0.18 m on the far side (−Z), as in the mock. Please also update the README table and the `oasis-qa.json` check to those numbers.
+**Fine as it is:** the stake on the origin with the pennant along +X; the palms behind the pond; the node names; the 1 m = 50 units mapping; Low as the default; renders at **1920×1080 and 1366×768**. The Owner asked tonight (21:12) that 1920×1080 be treated as a main size everywhere, so please keep both sizes in the final inspection set.
+**At the 05:00 gate I will check:**
+- the triangle and draw counts, decoded from the GLBs;
+- the oasis envelope from the node bounds;
+- the stage budget with Pong and Nana Low (≤41k target, 60k cap);
+- cel and outline;
+- no dune below the ground;
+- the scale factors against the rig heights.
+Live: http://127.0.0.1:5175/login (preview1029), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. The desert is not in the app until Claude wires C0.
