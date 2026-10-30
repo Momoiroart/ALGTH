@@ -10,7 +10,11 @@
   html[data-lesson-layout=revise] .py-player[data-layout][class][class]{max-width:1600px;margin-inline:auto}
   html[data-lesson-layout=revise] .lesson-page:has(.py-player)>.lesson-header-v2[class]{max-width:1600px}
 }
-html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code][data-blocks=scratch]) .py-bar{border-width:0 0 1px;border-radius:0;box-shadow:0 0 0 100vmax var(--color-surface),0 1px 0 100vmax var(--color-border);clip-path:inset(0 -100vmax -1px)}
+/* Relief 31 Oct 00:14: the edge-to-edge surface is a border-image (outset, ink only), never a clip-path, which also clipped
+   the side tray (a fixed child of the bar) so its verdict and Next were unseen and a click fell to the scene's speech. */
+html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code][data-blocks=scratch]) .py-bar{border-width:0 0 1px;border-radius:0;box-shadow:none;border-image:linear-gradient(to top,var(--color-border) 1px,var(--color-surface) 1px) fill 0/0/0 100vmax}
+/* The scene's speech is a picture (aria-hidden): a click on it goes to what is under it. */
+html[data-lesson-layout=revise] .py-player[data-layout] .py-scene>.py-say{pointer-events:none}
 
 /* The action row (brief 3, "Action pair"): a step lesson's bar is the question nav (block and Python), one 64 px row:
    [Back] ... the short reason, [Check] [Next]. Next keeps its box in every state: it is the last cell and one width; Check
