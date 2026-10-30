@@ -96,6 +96,17 @@ html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why>p{posi
 @media (min-width:1440px){
   html[data-lesson-layout=revise] .py-player[data-layout][data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(46vw,calc((100dvh - 22rem) * 4 / 3)),800px)}
 }
+/* A pick or typed step on one screen from 1024 (brief checks 5 and 18; Relief 22:17 #3: Blockly L1 and Python 4 L2 were
+   1.27 and 1.44 screens at 1366): the player is the window under its top (--py-fit, PyStepsPlayer), the step card and the
+   scene share its last row to the same foot, and inside the card the task card stays put over the program and the answers,
+   each of which scrolls in its own box if it is longer than the room left. The pad keeps their focus rings and an answer's
+   Marked tag (11 px over its card) in view. */
+@media (min-width:1024px){
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]){min-height:28rem;height:var(--py-fit);grid-template-rows:auto auto minmax(0,1fr);row-gap:12px}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-step{align-self:stretch;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:stretch;padding:16px 20px;overflow:hidden}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-step>.py-program,html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-step>.py-task{min-height:0;margin:-12px -4px -4px;padding:12px 4px 4px;overflow-y:auto;overscroll-behavior:contain}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-scene[class]{align-self:stretch;height:auto;min-height:0;max-height:none}
+}
 /* Under 1024 a code step's Blocks pane keeps its card above the blocks (Relief 21:35 #5: the pane showed only the goal line). */
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind=code][data-pane=code] .pc-task-body>.py-task-card[class][class][class]{display:grid}
 /* A phone keeps the chip, Look here, the goal and Done when (brief: card at most 120 px, the goal in 2 lines); the steps

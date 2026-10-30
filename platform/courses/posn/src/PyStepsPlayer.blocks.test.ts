@@ -465,6 +465,21 @@ describe('the question nav, used', () => {
       expect(set['--py-fit']).toBeNull();
     } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
   });
+  it('REVISE (the Owner 30 Oct 20:42): a Python pick step sets --py-fit too, so the step fits the window (lesson-revise.css)', async () => {
+    const seen: { fire: () => void; nodes: unknown[] }[] = []; const set: Record<string, string | null> = {};
+    vi.stubGlobal('ResizeObserver', class { nodes: unknown[] = []; constructor(readonly fire: () => void) { seen.push(this); } observe(node: unknown) { this.nodes.push(node); } disconnect() {} });
+    const view = window as unknown as { innerHeight: number; scrollY?: number }; const kept = view.innerHeight;
+    try {
+      await mount({ lesson: { ...lesson, language: 'python', steps: [choice('guess', 'predict'), choice('learn1', 'learn')] } });
+      const box = find(element => element.getAttribute('data-layout') === 'revise')!;
+      expect(box.hasAttribute('data-blocks')).toBe(false);
+      Object.assign(box.style, { setProperty: (name: string, value: string) => { set[name] = value; }, removeProperty: (name: string) => { set[name] = null; } });
+      box.getBoundingClientRect = () => ({ top: 73, bottom: 768, left: 0, right: 1366, width: 1366, height: 695 });
+      view.innerHeight = 768; view.scrollY = 0;
+      await act(async () => { seen.filter(each => each.nodes.includes(box)).forEach(each => each.fire()); });
+      expect(set['--py-fit']).toBe('683px');
+    } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
+  });
   it('R2.1 (Relief 04:06 N3): Python keeps "Answer shown" on a shown question after Answer again', async () => {
     const steps = [choice('guess', 'predict'), choice('learn1', 'learn'), choice('learn2', 'learn')];
     await mount({ lesson: { ...lesson, language: 'python', steps }, initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }) });

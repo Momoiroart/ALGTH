@@ -347,10 +347,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   }, [bar]);
   // HKICO R2.1 (R3's --py-fit, Relief 03:59 P2 1): a block lesson is the window's height under its own top, so Run and Check
   // are on screen at load with no scroll (pysteps.css, 28rem at least). Placed again on a resize and when the lesson header
-  // changes (the save note comes and goes); with no lesson page around it, on the player and the window only.
+  // changes (the save note comes and goes); with no lesson page around it, on the player and the window only. REVISE (the
+  // Owner 30 Oct 20:42, "fit in ... not much movement") fits a pick or typed step of every lesson the same way (lesson-revise.css).
   useEffect(() => {
     const player = playerRef.current;
-    if (!blocks || !player) return;
+    if (!(blocks || (layout === 'revise' && !isCode)) || !player) return;
     const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
@@ -360,7 +361,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     watch?.observe(player);
     window.addEventListener('resize', place);
     return () => { watch?.disconnect(); window.removeEventListener('resize', place); player.style.removeProperty('--py-fit'); };
-  }, [blocks, props.topSlot]);
+  }, [blocks, layout, isCode, props.topSlot]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
