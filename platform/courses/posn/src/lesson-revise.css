@@ -1,0 +1,3 @@
+/* REVISE (the Owner 30 Oct 20:42, "old design has good part in it ... improve it"): the lesson page as it was at bf0a8ec1,
+   improved in place. Every rule here is scoped to html[data-lesson-layout=revise] (lessonLayout.ts, the default), so the
+   REWORK layout and the base never see it. */

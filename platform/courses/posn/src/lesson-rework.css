@@ -1,0 +1,3 @@
+/* REWORK (the Owner 30 Oct 20:42, "another rework on it"): a fresh, balanced lesson page: everything fits one view, the task
+   and its action sit together, little travel between them. Every rule here is scoped to html[data-lesson-layout=rework]
+   (lessonLayout.ts, ?layout=rework), so the REVISE layout and the base never see it. */

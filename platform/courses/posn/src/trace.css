@@ -1497,3 +1497,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 /* Phones: the five stops do not fit on the field's edge in one row, so they keep their own row under it. */
 @container (max-width:420px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}
 @media (max-width:600px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}
+/* Relief 30 Oct 20:20 #6 (TH POSN 2565 Q3 at 834): in the side panel the tab row wraps, so long Thai tab names never push
+   it past the screen. */
+.trace-player .trace-panel .trace-tools-bar{flex-wrap:wrap}
+.trace-player .trace-panel .trace-tools-bar .trace-tool{flex:1 1 auto}

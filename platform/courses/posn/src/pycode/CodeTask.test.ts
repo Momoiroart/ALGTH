@@ -1142,8 +1142,9 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(css).toMatch(/\.py-tray\[data-place=side\]:not\(\[data-folded\]\) \.py-tray-toggle\{left:-24px;right:auto;top:16px;z-index:1;width:48px;height:48px;min-height:48px;[^}]*border-radius:50%/);
     expect(css).toContain('.py-tray[data-place=side][data-folded]{bottom:auto;width:48px}');
     expect(css).toMatch(/\.py-tray\[data-plain\]\[data-place=side\]:not\(\[data-folded\]\)\{[^}]*border:2px solid var\(--tray-tone\);border-radius:16px;/);
-    // Next lives in the open panel, so the bar's Next steps aside on every lesson
-    expect(css).toContain('.py-player .py-bar:has(.py-tray-next) .py-next{display:none}');
+    // The Owner 30 Oct 20:23/20:27: Next is on top in the bar (solid) and in the open panel (outlined), so the bar's Next stays
+    expect(css).not.toContain('.py-bar:has(.py-tray-next)');
+    expect(css).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;');
   });
   it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, after the older rules', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');

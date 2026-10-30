@@ -50,6 +50,10 @@ import './trace.css';
 import './components/liteMotion.css';
 import './pysteps.css';
 import './pysteps-paper.css';
+// The Owner 30 Oct 20:42: the two layouts, each scoped to html[data-lesson-layout] (lessonLayout.ts); after the base sheets.
+import './lesson-revise.css';
+import './lesson-rework.css';
+import { useLessonLayout } from './lessonLayout.ts';
 export { mathPieces } from './components/HintBody.tsx';
 
 /** The server's rescue on a 2nd or later wrong try (check_lesson_step): a tick-many step counts the child's own ticks,
@@ -287,6 +291,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // A fix/write step opened on a wide screen brings the lesson header to the window top once, so the console fits
   // under it (the site header scrolls away). The editor loads lazily, so the page may first be too short: the header is
   // placed again while the player grows (up to 3 s), until the learner scrolls, types or clicks.
+  const layout = useLessonLayout();
   const playerRef = useRef<HTMLDivElement>(null); const lessonTopRef = useRef<HTMLElement>(null);
   // HKICO M5: a block code step (the challenge too) is one screen at every width (pysteps.css [data-blocks]), so the
   // header is placed on narrow screens as well.
@@ -740,7 +745,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   return (
     <ProseContext.Provider value={prose}>
-      <div ref={playerRef} className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes ? pane : undefined}>
+      <div ref={playerRef} className="py-player trace-player" data-layout={layout} data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes ? pane : undefined}>
         <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
           <LessonMap items={mapItems} current={final ? at : phaseAt} viewed={done ? -1 : final ? view : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={final ? (i => show(i, false)) : pickBar}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>

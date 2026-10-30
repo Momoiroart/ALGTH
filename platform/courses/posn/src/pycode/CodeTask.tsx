@@ -610,8 +610,12 @@ export function CodeTask(props: CodeTaskProps) {
   useEffect(() => () => props.game?.removeAttribute('data-look-ring'), [props.game]);
   const editorBox = useRef<HTMLDivElement>(null);
   const more = <button type="button" className="trace-btn pc-task-more" onClick={() => { setRailShut(false); setRailTab('task'); document.getElementById(`${railId}-tab-task`)?.focus(); }}>{t.taskMore}</button>;
-  const goalCard = overBlocks && railTask && (props.card ? <TaskCard task={props.card} locale={locale} t={t} folded={ran || lastCheck || wrong > 0 || passed} done={goalLine}
-    find={look => (look === 'stage' || look === 'say' ? props.game ?? null : editorBox.current)} more={more}/> : (
+  // Relief 30 Oct 20:20 #3: under 1024 (no rail, so no Task sheet) the card is there too, without Read the whole task; on a
+  // phone its Look here at the stage opens the Stage pane first.
+  const cardHere = !!props.card && (overBlocks ? !!railTask : !props.rail);
+  const goalCard = cardHere ? <TaskCard task={props.card!} locale={locale} t={t} folded={ran || lastCheck || wrong > 0 || passed} done={goalLine}
+    find={look => (look === 'stage' || look === 'say' ? props.game ?? null : editorBox.current)} reveal={look => { if ((look === 'stage' || look === 'say') && props.onStage) props.onStage(); }}
+    more={overBlocks ? more : undefined}/> : overBlocks && railTask && (
     <section className="pc-goal-card" aria-label={t.goalCard}>
       <div className="pc-goal-card-top">
         {props.chip && <span className="pc-chip">{props.chip}</span>}
@@ -623,14 +627,14 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="pc-goal-card-goal">{props.goal ?? (ask.mode === 'fix' ? t.fixTask : t.writeTask)}</p>
       {goalLine && <div className="pc-goal-card-done"><span>{t.doneWhen}</span>{goalLine}</div>}
     </section>
-  ));
+  );
 
   const bar = props.bar ?? null;
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
       {!props.game && stage}
-      {!railTask && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
+      {!railTask && !cardHere && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
       {goalCard || goalLine}
       <div className="pc-editor" ref={editorBox}>
         {overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}

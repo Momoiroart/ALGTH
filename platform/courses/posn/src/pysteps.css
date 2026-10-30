@@ -670,7 +670,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}
 /* M3b FIX: keep the full side panel, but put Next directly after a short Python verdict, not across an empty flex row. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}
-.py-player .py-bar:has(.py-tray-next) .py-next{display:none}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] :is(.py-tray-more,.pc-cases,.pc-cases h3,.pc-cases li,.py-nudge h3,.py-nudge p){font-size:1.125rem;line-height:1.5}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] .pc-cases ul{max-height:none;overflow:visible}
 @media (prefers-reduced-motion:no-preference){
@@ -842,3 +841,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Look here's ring round what the card points at (the blocks, the cards, the Next line button or the stage). Its own
    attribute: data-look is the blocks' look (scratch or python), so a ring on [data-look] would ring every block view. */
 .py-player [data-look-ring]{outline:4px solid #ea580c;outline-offset:4px}
+/* The Owner 30 Oct 20:23/20:27: Next on top in the bar (solid) and in the open verdict, outlined: the sheet's Next is its
+   last row, at the end, under the reason. */
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;grid-column:1/-1;justify-self:end;margin:4px 4px 8px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded]):has(>.py-tray-next){grid-template-rows:auto minmax(0,1fr) auto}
+.py-tray-next>svg{flex:none}
