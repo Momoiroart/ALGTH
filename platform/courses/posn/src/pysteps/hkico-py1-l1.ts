@@ -27,6 +27,18 @@ export const hkicoPy1L1: PyStepsLesson = {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about division, remainder and power.',
         th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องการหาร เศษ และการยกกำลังมากแค่ไหนแล้ว',
       },
+      task: {
+        chip: { en: 'Guess · /, // and %', th: 'ลองทาย · /, // และ %' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about /, // and %.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่อง /, // และ % แค่ไหนแล้ว' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -65,6 +77,18 @@ export const hkicoPy1L1: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with division, remainder and power one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องการหาร เศษ และการยกกำลังทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · // and %', th: 'เรียนรู้ · // และ %' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch q and r in the boxes.', th: 'ดูค่า q และ r ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll follow // and % one line at a time.', th: 'จะได้ไล่ดู // และ % ทีละบรรทัด' },
+      },
       hint: {
         en: 'Write 17 as 5 × something + something smaller than 5.',
         th: 'เขียน 17 ให้อยู่ในรูป 5 × บางจำนวน + จำนวนที่น้อยกว่า 5',
@@ -99,6 +123,18 @@ export const hkicoPy1L1: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses division, remainder and power.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การหาร เศษ และการยกกำลัง',
+      },
+      task: {
+        chip: { en: 'Practise · which sign goes first', th: 'ฝึก · เครื่องหมายไหนทำก่อน' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Work it out one sign at a time.', th: 'คิดทีละเครื่องหมาย' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see which sign Python works out first.', th: 'จะได้รู้ว่า Python คิดเครื่องหมายไหนก่อน' },
       },
       hint: {
         en: 'Do ** first, then * and // from left to right, then +.',
@@ -143,6 +179,18 @@ export const hkicoPy1L1: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints. Careful with the minus signs.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses division, remainder and power.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวังเครื่องหมายลบ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การหาร เศษ และการยกกำลัง',
+      },
+      task: {
+        chip: { en: 'Practise · minus signs', th: 'ฝึก · เลขติดลบ' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Watch out for the minus signs.', th: 'ระวังเครื่องหมายลบ' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see how //, % and ** work with negative numbers.', th: 'จะได้เห็นว่า //, % และ ** ทำงานกับเลขติดลบยังไง' },
       },
       hint: {
         en: '// rounds down, towards the smaller number. ** is done before the minus in front of 2.',
@@ -191,6 +239,18 @@ export const hkicoPy1L1: PyStepsLesson = {
         en: 'Fix the program. It should do this: The Beacon clock counts minutes. Read m (a whole number, 0 or more). Print the hours and the minutes left over, as two whole numbers.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 135 and the screen shows 2 15.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses division, remainder and power.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: นาฬิกาประภาคารนับเป็นนาที รับค่า m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมง และนาทีที่เหลือ เป็นจำนวนเต็ม 2 ค่า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 135 แล้วจอขึ้น 2 15\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้การหาร เศษ และการยกกำลัง',
       },
+      task: {
+        chip: { en: 'Fix · hours and minutes', th: 'แก้บั๊ก · ชั่วโมงกับนาที' },
+        look: 'blocks',
+        goal: { en: 'Print the hours and the minutes left in m minutes.', th: 'พิมพ์ชั่วโมง และนาทีที่เหลือจาก m นาที' },
+        steps: [
+          { en: 'Press [Run] and enter 135.', th: 'กด [รัน] แล้วป้อน 135' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 135: it shows 2 15.', th: 'ป้อน 135 แล้วจอขึ้น 2 15' },
+        why: { en: 'You\'ll find and fix bugs in code with // and %.', th: 'จะได้หาและแก้บั๊กในโค้ดที่ใช้ // และ %' },
+      },
       hint: {
         en: 'Press \'Run\' with 135: the screen shows 2.25 2. Which sign gives whole hours, and which gives what is left?',
         th: 'กด \'รัน\' ด้วย 135 จอขึ้น 2.25 2 เครื่องหมายไหนให้ชั่วโมงเต็ม และเครื่องหมายไหนให้ส่วนที่เหลือ',
@@ -212,6 +272,18 @@ export const hkicoPy1L1: PyStepsLesson = {
       prompt: {
         en: 'Write a program. Read a whole number from 0 to 999. Print the sum of its digits.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 472 and the screen shows 13.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses division, remainder and power.',
         th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็มตั้งแต่ 0 ถึง 999 แล้วพิมพ์ผลบวกของเลขโดดทุกหลัก\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 472 แล้วจอขึ้น 13\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้การหาร เศษ และการยกกำลัง',
+      },
+      task: {
+        chip: { en: 'Write · add the digits', th: 'เขียนเอง · บวกเลขโดด' },
+        look: 'blocks',
+        goal: { en: 'Print the digit sum of a number from 0 to 999.', th: 'พิมพ์ผลบวกเลขโดดของจำนวน 0 ถึง 999' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter 472.', th: 'กด [รัน] แล้วป้อน 472' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 472: it shows 13.', th: 'ป้อน 472 แล้วจอขึ้น 13' },
+        why: { en: 'You\'ll pull the digits out of a number with // and %.', th: 'จะได้แยกเลขโดดออกจากจำนวนด้วย // และ %' },
       },
       hint: {
         en: '// 100 gives the hundreds digit, % 10 the units digit. For the tens: drop the units first, then keep the last digit.',
@@ -239,6 +311,18 @@ export const hkicoPy1L1: PyStepsLesson = {
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Two numbers are printed as a pair in brackets.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on division, remainder and power.',
         th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ โปรแกรมพิมพ์ตัวเลข 2 ค่าเป็นคู่ในวงเล็บ\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องการหาร เศษ และการยกกำลัง',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'A real HKICO question: what does the code print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Work out each value in the pair.', th: 'คิดทีละค่าในวงเล็บ' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll solve a real exam question on floats and powers.', th: 'จะได้แก้ข้อสอบจริงเรื่องทศนิยมและการยกกำลัง' },
       },
       ask: {
         kind: 'choice',

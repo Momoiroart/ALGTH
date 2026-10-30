@@ -23,7 +23,7 @@ describe('B1: the task cards', () => {
     expect(l1?.steps.filter(step => step.task?.done).length).toBe(8);
   });
   // The Owner 30 Oct 20:42 accepted the pilot: the next HKICO lessons get a card, with Done when, on every step.
-  const covered = ['hkico-sc1-l2', 'hkico-sc1-l3', 'hkico-sc1-l4', 'hkico-bl1-l1', 'hkico-bl1-l2', 'hkico-bl1-l3', 'hkico-bl1-l4'];
+  const covered = ['hkico-sc1-l2', 'hkico-sc1-l3', 'hkico-sc1-l4', 'hkico-bl1-l1', 'hkico-bl1-l2', 'hkico-bl1-l3', 'hkico-bl1-l4', 'hkico-py1-l1'];
   it.each(covered)('%s has a card with Done when on every step', id => {
     const lesson = pyStepLessons.find(each => each.id === id);
     expect(lesson?.steps.length).toBeGreaterThan(0);
