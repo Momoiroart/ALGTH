@@ -15,6 +15,7 @@ const data = {
   classes: ['a', 'b', 'c'].map(id => ({ id, name: `Synthetic ${id}`, code: `DEMO-${id}`, teacher_id: 'teacher', status: 'active' })),
   sessions: [meeting('january', 'a', '2000-01-01'), meeting('february', 'b', '2000-02-05'), meeting('same-day', 'c', '2000-02-05')],
   rooms: [{ id: 'room', name: 'Demo room', active: true }], teaching_logs: [], class_members: [], profiles: [], attendance: [],
+  lessons: [], class_courses: [], courses: [], modules: [],
 } as unknown as OpsData;
 let root: Root | undefined, client: QueryClient;
 const mount = async (value = data) => {
