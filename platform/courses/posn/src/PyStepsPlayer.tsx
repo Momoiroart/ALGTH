@@ -137,9 +137,6 @@ export interface PyStepsPlayerProps {
   onProgress?: (value: { code: string; attempts: number }) => void; onHint?: (value: { count: number; answerRevealed: boolean }) => void;
   onRun?: (evidence: LearningEvidence<TraceResult>) => Promise<void>; onComplete?: (evidence: LearningEvidence<TraceResult>) => Promise<{ cleanRetry: boolean }>;
   onRetry?: () => Promise<boolean>; finishSlot?: React.ReactNode;
-  /** A4 (Relief 30 Oct 18:45 #2): the lesson header's place for the stepper and the story chip (LessonPage, from 1024 px),
-   * so the app bar, the title and the stepper are one row. Absent: they stay at the top of the player. */
-  topSlot?: HTMLElement | null;
   /** The server's step check (LessonPage: check_lesson_step). Absent: the step cannot be checked, and says so. */
   onCheckStep?: (step: string, answer: string) => Promise<StepVerdict>;
   /** "Show me how" after 3 wrong tries on a Learn/Practise step (LessonPage: reveal_lesson_step): the right answer, half points. */
@@ -353,13 +350,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-    // The lesson header is in the app bar when it holds the stepper (topSlot), so the bar is watched then.
-    const header = props.topSlot?.closest('header') ?? player.closest?.('.lesson-page')?.querySelector('.lesson-header');
+    const header = player.closest?.('.lesson-page')?.querySelector('.lesson-header');
     if (header) watch?.observe(header);
     watch?.observe(player);
     window.addEventListener('resize', place);
     return () => { watch?.disconnect(); window.removeEventListener('resize', place); player.style.removeProperty('--py-fit'); };
-  }, [blocks, props.topSlot]);
+  }, [blocks]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -755,7 +751,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   return (
     <ProseContext.Provider value={prose}>
       <div ref={playerRef} className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes ? pane : undefined}>
-        <InSlot to={props.topSlot ?? null}><header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} data-done={done || undefined} data-pane={panes ? pane : undefined} style={{ ['--py-steps' as string]: doneBar.length }}>
+        <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
           <LessonMap items={mapItems} current={final ? at : phaseAt} viewed={done ? -1 : final ? view : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={final ? (i => show(i, false)) : pickBar}
             dots={mapDots} dotLabel={dot => fill(dot.done ? t.mapDotDone : t.mapDot, { n: dot.n + 1, total: lesson.steps.length })} onDot={n => { if (!busy && n !== view) show(n); }}/>
           {/* A4 (the 30 Oct lesson plan, "story → a chip"): one small chip in the header; the story opens under it on a tap. */}
@@ -764,7 +760,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             <p><Prose text={keepMai(lesson.story[locale])}/></p>
           </details>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
-        </header></InSlot>
+        </header>
         {!done && step && <div ref={setBar} className="py-bar"><h2 className="trace-sr">{t.barTitle}</h2><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">

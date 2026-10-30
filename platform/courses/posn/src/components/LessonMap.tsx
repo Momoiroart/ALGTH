@@ -38,7 +38,7 @@ export function LessonMap({ items, current, viewed, q, label, hardest, questions
                 : <span aria-current={now ? 'step' : undefined}>{body}</span>}
               {dotsOf(i).length > 0 && <span className="py-map-dots">{dotsOf(i).map(dot => {
                 const name = dotLabel?.(dot) ?? String(dot.n + 1);
-                return dot.now ? <span key={dot.n} className="py-map-dot" data-now role="img" aria-label={name} aria-current="step"/>
+                return dot.now ? <span key={dot.n} className="py-map-dot" data-now role="img" aria-label={name}/>
                   : dot.done || dot.reach ? <button key={dot.n} type="button" className="py-map-dot" data-done={dot.done || undefined} aria-label={name} onClick={() => onDot?.(dot.n)}/>
                   : <span key={dot.n} className="py-map-dot" role="img" aria-label={name}/>;
               })}</span>}

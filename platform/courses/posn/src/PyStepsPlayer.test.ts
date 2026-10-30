@@ -678,8 +678,7 @@ describe('E2: looking back, used', () => {
     const spy = vi.spyOn(Node.prototype, 'focus').mockImplementation(function (this: Node) { focused.push(`${this.nodeName}:${this.textContent}`); });
     const prev = { finishedAt: 1, answers: { guess: { answer: 'b', correct: true, awarded: 0 }, learn1: { answer: 'b,d', correct: true, awarded: 2 } }, code: {} };
     await mount({ initialCode: answered({ guess: 'a' }, { prev }) });
-    // The phase chip on screen (the question's dot is aria-current too, a NIT of Relief 30 Oct 18:45).
-    const current = () => page.all().filter(node => node.attributes['aria-current'] === 'step' && node.attributes.role !== 'img').map(node => node.textContent);
+    const current = () => page.all().filter(node => node.attributes['aria-current'] === 'step').map(node => node.textContent);
     await press(button(t.seePrev));
     // The same step (learn1): focus still goes to its heading, not to the last round's verdict.
     expect(focused.at(-1)).toBe('H2:Learn');

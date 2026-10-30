@@ -31,9 +31,6 @@ export interface PlayerProps {
    * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the
    * page, which its one-screen layout keeps in view (15:03 P3 #2). */
   finishSlot?: ReactNode;
-  /** A4 (Relief 30 Oct 18:45 #2): the lesson header's place for the step player's stepper, so from 1024 px the app bar,
-   * the lesson title and the stepper are one row. Null or absent: the stepper stays at the top of the player. */
-  topSlot?: HTMLElement | null;
   /** A Python step lesson's server check (check_lesson_step): right or look again, its practice points, and the
    * recorded run of the child's own pick. LessonPage supplies it; the step player alone uses it. */
   /** "Show me how" (reveal_lesson_step): the step's right answer after 3 wrong tries, half its practice points. */
