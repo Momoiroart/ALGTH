@@ -23,14 +23,14 @@ describe('POSN topic modules', () => {
     expect(new Set(posnModules.map(module => module.slug)).size).toBe(posnModules.length);
     for (const module of posnModules) {
       const py = module.language === 'python';
-      expect(module.id).toBe(`${py ? 'e1400000' : 'e1310000'}-0000-4000-8000-00000000000${module.topic}`);
-      const ownSort: Partial<Record<Topic, number>> = { 8: 245 }; // loop patterns sit right after while loops (M4 checkpoint)
+      expect(module.id).toBe(`${py ? 'e1400000' : 'e1310000'}-0000-4000-8000-${String(module.topic).padStart(12, '0')}`);
+      const ownSort: Partial<Record<Topic | 10, number>> = { 8: 245 }; // loop patterns sit right after while loops (M4 checkpoint)
       expect(module.sortOrder).toBe((py && ownSort[module.topic]) || (py ? 200 : 100) + 10 * module.topic);
       expect(module.slug).toMatch(py ? /^posn-py-[a-z-]+$/ : /^posn-[a-z-]+$/);
       // POSN Python module 1 holds topics 1 and 2 since CP-C (the Owner's pick A: module 2 merged into it); topic 3 is
       // named Decisions for the learner (the M2 content checkpoint, 18 Oct), topic 4 while loops (M3, 19 Oct) and topic 8
-      // Loop patterns (M4, 19 Oct; topics[7] is the C ledger's 'Reusable code and modules').
-      const pyTitle: Partial<Record<Topic, string>> = { 1: 'Variables, input/output and operators', 3: 'Decisions', 4: 'while loops', 8: 'Loop patterns' };
+      // Loop patterns (M4, 19 Oct; topics[7] is the C ledger's 'Reusable code and modules') and topics 5 Nested loops, 6 Lists, 7 Strings, 9 Functions and toolkit and 10 Think like an algorithm (M5 to M9 and PY-R, 24 Oct; 10 has no C ledger topic).
+      const pyTitle: Partial<Record<Topic | 10, string>> = { 1: 'Variables, input/output and operators', 3: 'Decisions', 4: 'while loops', 5: 'Nested loops', 6: 'Lists', 7: 'Strings', 8: 'Loop patterns', 9: 'Functions and toolkit', 10: 'Think like an algorithm' };
       expect(module.title.en).toBe(`POSN${py ? ' Python' : ''} · ${(py && pyTitle[module.topic]) || topics[module.topic - 1]}`);
       expect(module.title.th).toMatch(py ? /^สอวน\. Python · / : /^สอวน\. · /);
       expect(module.title.th).toMatch(THAI);

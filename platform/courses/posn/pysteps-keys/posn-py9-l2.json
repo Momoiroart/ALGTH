@@ -1,0 +1,122 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000902",
+ "gate": "challenge",
+ "answers": {
+  "predict": "a",
+  "half": "b,d",
+  "field": "c",
+  "tile": "return",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "return": "tile-return",
+   "print": "tile-print",
+   "str": "tile-str"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "def cost(price, qty):\n    total = price * qty\n    return total\na = int(input())\nb = int(input())\nprint(cost(a, b) + 20)\n",
+   "how": "def cost(price, qty):\n    total = price * qty\n    # Give the answer back to the line that called cost\n    return total\na = int(input())\n# input() gives text: int() makes it a number\nb = int(input())\nprint(cost(a, b) + 20)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "12",
+      "3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "0",
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "30",
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8",
+      "8"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "def biggest(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\na = int(input())\nb = int(input())\nc = int(input())\nprint(biggest(a, b, c))\n",
+   "how": "# 1. Keep the biggest so far in m, then give it back\ndef biggest(a, b, c):\n    m = a\n    if b > m:\n        m = b\n    if c > m:\n        m = c\n    return m\n# 2. Read three numbers\na = int(input())\nb = int(input())\nc = int(input())\n# 3. Print what biggest gives back\nprint(biggest(a, b, c))\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4",
+      "9",
+      "2"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "7",
+      "7",
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "-3",
+      "-8",
+      "-1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "5",
+      "2",
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "0",
+      "0",
+      "0"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "9f340af25e989732d381fabbd0724efc369d94bfadc4ccbfb49ee6818d16ed3d",
+  "out": "CGE\n",
+  "error": null
+ }
+}

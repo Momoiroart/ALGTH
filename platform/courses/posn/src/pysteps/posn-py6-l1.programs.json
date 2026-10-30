@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"a = [4, 7, 1, 9]\nprint(a[2])\n"},
+ "cells": {"code":"a = [5, 8, 4]\ni = 0\ns = 0\nwhile i < len(a):\n    s = s + a[i]\n    i = i + 1\nprint(s)\n","trace":true},
+ "field": {"code":"a = [3, 6, 9, 12]\ni = 1\ns = 0\nwhile i < len(a):\n    s = s + a[i]\n    i = i + 2\nprint(s)\n"},
+ "tile": {"code":"a = [2, 4, 6, 8]\ns = 0\ni = 0\nwhile i ____ len(a):\n    s = s + a[i]\n    i = i + 1\nprint(s)\n","show":true},
+ "tile-lt": {"code":"a = [2, 4, 6, 8]\ns = 0\ni = 0\nwhile i < len(a):\n    s = s + a[i]\n    i = i + 1\nprint(s)\n"},
+ "tile-le": {"code":"a = [2, 4, 6, 8]\ns = 0\ni = 0\nwhile i <= len(a):\n    s = s + a[i]\n    i = i + 1\nprint(s)\n"},
+ "tile-gt": {"code":"a = [2, 4, 6, 8]\ns = 0\ni = 0\nwhile i > len(a):\n    s = s + a[i]\n    i = i + 1\nprint(s)\n"},
+ "challenge": {"code":"a = [1, 3, 5, 7, 9]\ni = 0\ns = 0\nwhile i < 5:\n    j = 0\n    while j <= i:\n        s = s + (a[j] % 4)\n        j = j + 1\n    i = i + 2\nprint(s)\n"}
+}

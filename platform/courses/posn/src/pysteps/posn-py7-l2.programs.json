@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"w = \"Tea\"\nprint(w.upper(), w.lower())\n"},
+ "build": {"code":"s = \"cat\"\nout = \"\"\ni = 0\nwhile i < len(s):\n    out = out + s[i].upper() + \"-\"\n    i = i + 1\nprint(out)\n","trace":true},
+ "field": {"code":"s = \"banana\"\nout = \"\"\ni = 0\nwhile i < len(s):\n    if i % 2 == 0:\n        out = out + s[i].upper()\n    else:\n        out = out + s[i]\n    i = i + 1\nprint(out)\n"},
+ "tile": {"code":"s = \"Hello\"\nout = \"\"\ni = 0\nwhile i < len(s):\n    out = out + s[i].____()\n    i = i + 1\nprint(out)\n","show":true},
+ "tile-upper": {"code":"s = \"Hello\"\nout = \"\"\ni = 0\nwhile i < len(s):\n    out = out + s[i].upper()\n    i = i + 1\nprint(out)\n"},
+ "tile-lower": {"code":"s = \"Hello\"\nout = \"\"\ni = 0\nwhile i < len(s):\n    out = out + s[i].lower()\n    i = i + 1\nprint(out)\n"},
+ "tile-swapcase": {"code":"s = \"Hello\"\nout = \"\"\ni = 0\nwhile i < len(s):\n    out = out + s[i].swapcase()\n    i = i + 1\nprint(out)\n"},
+ "challenge": {"code":"s = \"POSNTEST\"\noutput = \"\"\ni = 0\nwhile i < len(s):\n    if i % 2 == 0:\n       output = output + s[i].lower()\n    else:\n       output = output + s[i].upper()\n    i = i + 1\n    if i == 3:\n       i = i + 1\nprint(output)\n"}
+}

@@ -1,0 +1,126 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "f2299534ba9903b2b5887b1bc60e055d1c5349841c5a7827d36284d8c26403d8",
+  "out": "[2, 5, 8] [5, 2, 8]\n",
+  "error": null
+ },
+ "tools": {
+  "hash": "e474f250263afef296709ca7ad6eaf35491ffc7a98acffc729132d21c08c9f75",
+  "out": "10 30 75\n[10, 10, 25, 30]\n18.75\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "p": "[30, 10, 25, 10]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "p": "[30, 10, 25, 10]"
+    },
+    "out": "10 30 75\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "p": "[10, 10, 25, 30]"
+    },
+    "out": "10 30 75\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "p": "[10, 10, 25, 30]"
+    },
+    "out": "10 30 75\n[10, 10, 25, 30]\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "p": "[10, 10, 25, 30]"
+    },
+    "out": "10 30 75\n[10, 10, 25, 30]\n18.75\n"
+   }
+  ]
+ },
+ "field": {
+  "hash": "8772f0bfae624356dad5740c700793b22da134cab8028ac673def8c214a32334",
+  "out": "10 4\n",
+  "error": null
+ },
+ "tile-k1": {
+  "hash": "88493ae819148a8fb9d8cc1c3d051ec7b3d6e1a44f491e75125c850641f3326c",
+  "out": "20\n",
+  "error": null
+ },
+ "tile-k2": {
+  "hash": "d7c91e1bc35394e796cb61811c3b5e85b11dd819f5364dfca7154d70f6a80932",
+  "out": "30\n",
+  "error": null
+ },
+ "tile-km1": {
+  "hash": "ba5f44d47c4e0d8f1c09cc300e2d709138764b50e78ff1a9d3964c6bb291f212",
+  "out": "40\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "7c8d1f878bfadc18898fa2e5f00d6dd43d34d482f12f9c2bb669145fca2ca489",
+  "out": "6 7\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "9\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "5\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "7\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "2\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "12\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "15\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "5\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "15\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "6\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "150\n",
+    "error": null
+   }
+  }
+ }
+}

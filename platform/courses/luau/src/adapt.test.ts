@@ -10,6 +10,7 @@ import { adaptNewlyDone, adaptNote, adaptOpen, adaptPassed, adaptScroll } from '
 import { REPLAY_STEP_MS } from './lib/replay.ts';
 import { LessonPlayground, type LessonPlaygroundProps } from './LessonPlayground.tsx';
 import { lessons } from './lessons.ts';
+import { Doc, reactProps, type Node } from './test-dom.ts';
 import type { Lesson, RunResult, SceneState } from './types.ts';
 
 // Lesson idea 7, "Try a change" (Owner 5 Oct 06:07): the lesson's own adapt challenge after a pass. The real engine proves
@@ -135,49 +136,6 @@ describe('in the player: never before a pass', () => {
     expect(html).toContain('</aside></div><p class="luau-replay-status" role="status"></p><p class="luau-adapt-status" role="status"></p><button class="luau-mobile-run"');
   });
 });
-
-// The real player, mounted in a few fake DOM nodes; a button is pressed by calling the onClick React gave it.
-class Node {
-  childNodes: Node[] = []; parentNode: Node | null = null; nodeValue: string | null = null;
-  attributes: Record<string, string> = {}; style = { setProperty() {}, removeProperty() {} } as Record<string, unknown>;
-  readonly namespaceURI = 'http://www.w3.org/1999/xhtml';
-  constructor(readonly nodeType: number, readonly nodeName: string, readonly ownerDocument: Doc | null) {}
-  get tagName() { return this.nodeName; }
-  get firstChild() { return this.childNodes[0] ?? null; }
-  get lastChild() { return this.childNodes[this.childNodes.length - 1] ?? null; }
-  get nextSibling() { const siblings = this.parentNode?.childNodes; return siblings ? siblings[siblings.indexOf(this) + 1] ?? null : null; }
-  appendChild(child: Node) { return this.insertBefore(child, null); }
-  insertBefore(child: Node, before: Node | null) {
-    child.parentNode?.removeChild(child);
-    const at = before ? this.childNodes.indexOf(before) : -1;
-    if (at < 0) this.childNodes.push(child); else this.childNodes.splice(at, 0, child);
-    child.parentNode = this; return child;
-  }
-  removeChild(child: Node) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child; }
-  setAttribute(name: string, value: unknown) { this.attributes[name] = String(value); }
-  removeAttribute(name: string) { delete this.attributes[name]; }
-  getAttribute(name: string) { return this.attributes[name] ?? null; }
-  addEventListener() {} removeEventListener() {} focus() {} blur() {}
-  querySelector() { return null; }
-  get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
-  set textContent(text: string) {
-    for (const child of [...this.childNodes]) this.removeChild(child);
-    if (text) { const node = new Node(3, '#text', this.ownerDocument); node.nodeValue = String(text); this.appendChild(node); }
-  }
-  /** Every node under this one, depth first. */
-  all(): Node[] { return this.childNodes.flatMap(child => [child, ...child.all()]); }
-}
-class Doc extends Node {
-  constructor() { super(9, '#document', null); }
-  createElement(tag: string) { return new Node(1, tag.toUpperCase(), this); }
-  createElementNS(_ns: string, tag: string) { return this.createElement(tag); }
-  createTextNode(text: string) { const node = new Node(3, '#text', this); node.nodeValue = text; return node; }
-}
-const reactProps = (node: Node) => {
-  const key = Object.keys(node).find(name => name.startsWith('__reactProps$'));
-  if (!key) throw new Error('React has not rendered props on this node');
-  return (node as unknown as Record<string, Record<string, (...args: unknown[]) => unknown>>)[key]!;
-};
 
 let root: Root | undefined; let view: Node;
 beforeEach(() => {

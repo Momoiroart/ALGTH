@@ -1,0 +1,12 @@
+{
+ "predict": {"code":"i = 1\nwhile i <= 2:\n    j = 1\n    while j <= 3:\n        print(i, j)\n        j = j + 1\n    i = i + 1\n"},
+ "where": {"code":"i = 1\nwhile i <= 2:\n    j = 1\n    while j <= 2:\n        print(i * j)\n        j = j + 1\n    print(\"end\", i)\n    i = i + 1\n","trace":true},
+ "pairs": {"code":"i = 1\nwhile i <= 3:\n    j = 1\n    while j <= 3:\n        if i + j == 5:\n            print(i * j)\n        j = j + 1\n    i = i + 1\n"},
+ "rowsum": {"code":"i = 1\nwhile i <= 3:\n    s = 0\n    j = 1\n    while j <= i:\n        s = s + j\n        j = j + 1\n    print(s)\n    i = i + 1\n","trace":true},
+ "tile": {"code":"i = 1\nwhile i <= 3:\n    j = 1\n    while j <= 3:\n        if i ____ j:\n            print(i, j)\n        j = j + 1\n    i = i + 1\n","show":true},
+ "tile-lt": {"code":"i = 1\nwhile i <= 3:\n    j = 1\n    while j <= 3:\n        if i < j:\n            print(i, j)\n        j = j + 1\n    i = i + 1\n"},
+ "tile-le": {"code":"i = 1\nwhile i <= 3:\n    j = 1\n    while j <= 3:\n        if i <= j:\n            print(i, j)\n        j = j + 1\n    i = i + 1\n"},
+ "tile-gt": {"code":"i = 1\nwhile i <= 3:\n    j = 1\n    while j <= 3:\n        if i > j:\n            print(i, j)\n        j = j + 1\n    i = i + 1\n"},
+ "console": {"code":"i = 1\nwhile i <= 2:\n    j = i\n    while j <= 3:\n        print(i, j)\n        j = j + 1\n    i = i + 1\n"},
+ "challenge": {"code":"i = 1\nwhile i <= 4:\n    j = 1\n    while j <= 3:\n         if (i + j) % 2 == 0 and i * j > 3:\n             print(i * j)\n         j = j + 1\n    i = i + 1\n"}
+}

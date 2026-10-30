@@ -1,0 +1,11 @@
+{
+ "predict": {"code":"a = []\na.append(4)\na.append(7)\nprint(a, len(a))\n"},
+ "build": {"code":"a = []\ni = 1\nwhile i <= 4:\n    a.append(i * i)\n    i = i + 1\nprint(a)\n","trace":true},
+ "field": {"code":"a = []\nn = 6\nwhile n > 0:\n    a.append(n)\n    n = n - 2\nprint(a)\n"},
+ "tile": {"code":"a = []\ni = 1\nwhile i <= 3:\n    a.append(____)\n    i = i + 1\nprint(a)\n","show":true},
+ "tile-sq": {"code":"a = []\ni = 1\nwhile i <= 3:\n    a.append(i * i)\n    i = i + 1\nprint(a)\n"},
+ "tile-i": {"code":"a = []\ni = 1\nwhile i <= 3:\n    a.append(i)\n    i = i + 1\nprint(a)\n"},
+ "tile-dbl": {"code":"a = []\ni = 1\nwhile i <= 3:\n    a.append(i + i)\n    i = i + 1\nprint(a)\n"},
+ "q64": {"code":"n = int(input())\nseq = []\nwhile n != 1:\n    seq.append(n)\n    if n % 2 == 0:\n        n = n // 2\n    elif n % 3 == 0:\n        n = n // 3 + 1\n    else:\n        n = n * 5 + 1\nseq.append(1)\nprint(seq)\n","input":["8"]},
+ "challenge": {"code":"n = int(input())\nseq = []\nwhile n != 1:\n    seq.append(n)\n    if n % 2 == 0:\n        n = n // 2\n    elif n % 3 == 0:\n        n = n // 3 + 1\n    else:\n        n = n * 5 + 1\nseq.append(1)\nprint(len(seq))\n","input":["5"]}
+}

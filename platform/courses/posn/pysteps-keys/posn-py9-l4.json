@@ -1,0 +1,112 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000904",
+ "gate": "challenge",
+ "answers": {
+  "predict": "d",
+  "best": "b,c",
+  "field": "c",
+  "tile": "plus",
+  "challenge": "b"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "plus": "tile-plus",
+   "times": "tile-times",
+   "minus": "tile-minus"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "t = input().split()\nrun = 0\ni = 0\nwhile i < len(t):\n    run = run + int(t[i])\n    print(run)\n    i = i + 1\n",
+   "how": "t = input().split()\n# Start the total once, before the loop, so it keeps adding\nrun = 0\ni = 0\n# The last place in t is len(t) - 1, so stop before len(t)\nwhile i < len(t):\n    run = run + int(t[i])\n    print(run)\n    i = i + 1\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3 1 4"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "10"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1 1 1 1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "5 0 7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "2 4 6 8 10"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "goal = int(input())\nt = input().split()\nrun = 0\nday = -1\ni = 0\nwhile i < len(t):\n    run = run + int(t[i])\n    if run >= goal and day == -1:\n        day = i + 1\n    i = i + 1\nprint(day)\n",
+   "how": "# 1. Read goal and the sales\ngoal = int(input())\nt = input().split()\nrun = 0\n# -1 means \"not reached yet\"\nday = -1\ni = 0\n# 2. Keep a running total, day by day\nwhile i < len(t):\n    run = run + int(t[i])\n    # 3. Only the first time it reaches goal; days count from 1\n    if run >= goal and day == -1:\n        day = i + 1\n    i = i + 1\nprint(day)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "10",
+      "3 4 5 2"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1",
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "100",
+      "20 30"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "7",
+      "7 1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "9",
+      "2 2 2 2 2"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

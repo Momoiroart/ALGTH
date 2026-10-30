@@ -1,0 +1,286 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "1bc35d6c2cdd4b7e08b345a0c2b53e73ead45534a0c7a40205c810227f5f2798",
+  "out": "[3, 4, 8]\n",
+  "error": null
+ },
+ "best": {
+  "hash": "5bfe07b3188ed46966c712ce2685f5ef0f7c02b75781e48de59423a36e639423",
+  "out": "5\n8\n8\n9\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 8,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5",
+     "i": "1"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5",
+     "i": "2"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5",
+     "i": "2"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 6,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "5",
+     "i": "2"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 7,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "2"
+    },
+    "out": "5\n"
+   },
+   {
+    "line": 8,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "2"
+    },
+    "out": "5\n8\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "3"
+    },
+    "out": "5\n8\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "3"
+    },
+    "out": "5\n8\n"
+   },
+   {
+    "line": 7,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "3"
+    },
+    "out": "5\n8\n"
+   },
+   {
+    "line": 8,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "3"
+    },
+    "out": "5\n8\n8\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "4"
+    },
+    "out": "5\n8\n8\n"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "4"
+    },
+    "out": "5\n8\n8\n"
+   },
+   {
+    "line": 6,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "8",
+     "i": "4"
+    },
+    "out": "5\n8\n8\n"
+   },
+   {
+    "line": 7,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "9",
+     "i": "4"
+    },
+    "out": "5\n8\n8\n"
+   },
+   {
+    "line": 8,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "9",
+     "i": "4"
+    },
+    "out": "5\n8\n8\n9\n"
+   },
+   {
+    "line": 4,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "9",
+     "i": "5"
+    },
+    "out": "5\n8\n8\n9\n"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "t": "[5, 3, 8, 6, 9]",
+     "best": "9",
+     "i": "5"
+    },
+    "out": "5\n8\n8\n9\n"
+   }
+  ]
+ },
+ "field": {
+  "hash": "3358df8960cb1d3b14419b4d4decd87c98973d2fca544ca0c2ee085bdd2e18f5",
+  "out": "6\n",
+  "error": null
+ },
+ "tile-plus": {
+  "hash": "97474b0076b46450ac321ce61d211e55d8b1933753767b92329a4084ce698ff4",
+  "out": "10\n",
+  "error": null
+ },
+ "tile-times": {
+  "hash": "7de38c47ce56464170d9169e990b21ce6ba96ff1f1ac9f3ffb7646e30eed73b2",
+  "out": "0\n",
+  "error": null
+ },
+ "tile-minus": {
+  "hash": "27087fcf9f9e5f4563313a9268f6e82944db0c3bdcc854109f288f1d10a4e268",
+  "out": "-10\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "1e8660a5cda21693b2695933d4cf4cfe9888db231d45cc315a37045aaf911b12",
+  "out": "4 7\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "3\n4\n8\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "10\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "1\n2\n3\n4\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "5\n5\n12\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "2\n6\n12\n20\n30\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "3\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "1\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "-1\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "1\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "5\n",
+    "error": null
+   }
+  }
+ }
+}

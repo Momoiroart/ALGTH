@@ -11,6 +11,8 @@ export interface PlayerProps {
   initialAttempts?: number; initialCompleted?: boolean; initialPrediction?: Prediction | null;
   /** profiles.display_name, trimmed by the player; used only where a lesson addresses the learner. */
   learnerName?: string | null;
+  /** lessons.xp_reward, the points a pass gives; a player that shows no points ignores it. */
+  points?: number;
   note: string; onNoteChange: (value: string) => void;
   onProgress: (value: { code: string; attempts: number }) => void;
   onPredict: (choice: Prediction) => void;
@@ -53,4 +55,6 @@ export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   // POSN written tests and Python step lessons; a Python code step loads CodeMirror and Pyodide lazily from inside it (CP-B).
   // No 'pycode' player: CP-C removed the old kind 'pycode' lessons (their tasks are code steps in the step lessons).
   trace: () => import('./players/trace').then(module => module.player),
+  // Robotics in v2 (RB1): the robot frame, the CodeMirror editor and its own Pyodide worker (the web simulator).
+  robotics: () => import('./players/robotics').then(module => module.player),
 };

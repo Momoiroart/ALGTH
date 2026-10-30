@@ -102,10 +102,11 @@ function useChildDetails(childId: string | undefined) {
     const courseIds = [...new Set(classCourses.data.map(row => row.course_id as string))];
     const [courses, lessons] = courseIds.length ? await Promise.all([
       client.from('courses').select('id,title,slug').in('id', courseIds),
-      client.from('lessons').select('id,course_id,title,sort_order').in('course_id', courseIds),
+      client.from('lessons').select('id,course_id,title,sort_order,module:modules(sort_order)').in('course_id', courseIds),
     ]) : [none, none];
     if (courses.error || lessons.error) throw new Error('courses');
-    const lessonRows = lessons.data as { id: string; course_id: string; title: Label; sort_order: number }[];
+    // Course order is module by module (POSN Python M5 at 250 has lessons 5xx after M4 at 245 with 8xx), as on the course map.
+    const lessonRows = (lessons.data as { id: string; course_id: string; title: Label; sort_order: number; module: { sort_order: number } | null }[]).map(({ module, ...lesson }) => ({ ...lesson, module_sort: module?.sort_order ?? 0 }));
     return {
       progress: progress.data, xp: xp.data.reduce((sum, row) => sum + row.amount, 0), xpRows: xp.data, events: events.data, runTimes: weekRuns.data.map(row => row.created_at as string),
       awards: awards.data, notes: notes.data ?? [], notesUnavailable: !!notes.error,

@@ -1,0 +1,15 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000001001",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "learn": "a,d",
+  "practise": "b",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  }
+ }
+}

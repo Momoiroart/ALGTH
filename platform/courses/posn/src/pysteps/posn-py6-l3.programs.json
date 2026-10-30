@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"a = [1, 2, 3]\ni = 0\nwhile i < len(a):\n    j = i + 1\n    while j < len(a):\n        print(a[i], a[j])\n        j = j + 1\n    i = i + 1\n"},
+ "pairs": {"code":"a = [3, 1, 4, 2]\nc = 0\ni = 0\nwhile i < len(a):\n    j = i + 1\n    while j < len(a):\n        if a[i] + a[j] == 5:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n","trace":true},
+ "field": {"code":"a = [2, 7, 2, 7, 2]\nc = 0\ni = 0\nwhile i < len(a):\n    j = i + 1\n    while j < len(a):\n        if a[i] == a[j]:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "tile": {"code":"a = [1, 2, 3, 4]\nc = 0\ni = 0\nwhile i < len(a):\n    j = ____\n    while j < len(a):\n        if a[i] + a[j] == 4:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n","show":true},
+ "tile-same": {"code":"a = [1, 2, 3, 4]\nc = 0\ni = 0\nwhile i < len(a):\n    j = i\n    while j < len(a):\n        if a[i] + a[j] == 4:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "tile-next": {"code":"a = [1, 2, 3, 4]\nc = 0\ni = 0\nwhile i < len(a):\n    j = i + 1\n    while j < len(a):\n        if a[i] + a[j] == 4:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "tile-zero": {"code":"a = [1, 2, 3, 4]\nc = 0\ni = 0\nwhile i < len(a):\n    j = 0\n    while j < len(a):\n        if a[i] + a[j] == 4:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "challenge": {"code":"numbers = [5, 2, 1, 4, 3, 6, 4]\ntarget_sum = 7\nn = len(numbers)\ncount = 0\ni = 0\nwhile  i<n:\n    j = i  +  1\n    while j<n:\n        if numbers[i] + numbers[j] == target_sum:\n             count = count + 1\n        j = j + 1\n    i = i + 1\nprint(count)\n"}
+}

@@ -1,0 +1,153 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "59eb6253f327fcdbfddc04fff9f6ac0ced9be610827a0bc17f6ef3110aff48f1",
+  "out": "50\n",
+  "error": null
+ },
+ "half": {
+  "hash": "a56fd68ff9c6d9c94d5a52a654fbf08b25c3ed44aca66d62f168ba112d1c642d",
+  "out": "10 5\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": "",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "out": "",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 5,
+    "vars": {
+     "n": "10"
+    },
+    "out": "",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "n": "10"
+    },
+    "out": "",
+    "frame": 2,
+    "depth": 2,
+    "name": "half"
+   },
+   {
+    "line": 3,
+    "vars": {
+     "n": "5"
+    },
+    "out": "",
+    "frame": 2,
+    "depth": 2,
+    "name": "half"
+   },
+   {
+    "line": 6,
+    "vars": {
+     "n": "10",
+     "k": "5"
+    },
+    "out": "",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 0,
+    "vars": {
+     "n": "10",
+     "k": "5"
+    },
+    "out": "10 5\n",
+    "frame": 1,
+    "depth": 1
+   }
+  ]
+ },
+ "field": {
+  "hash": "3548ad32fd9872d0baef97db53dcbac8c89ce35c9d8099ad0ca0d553804bd03e",
+  "out": "9 7\n",
+  "error": null
+ },
+ "tile-return": {
+  "hash": "0dfd5e23cc4505803fbf88624091407528c7560242a6a35354d86c55dafe6afb",
+  "out": "17\n",
+  "error": null
+ },
+ "tile-print": {
+  "hash": "22d8483a22ea3e9d3e4b9192db310734ace8113e7aac782f7bc2b3205c3e5b81",
+  "out": "16\n",
+  "error": "TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'"
+ },
+ "tile-str": {
+  "hash": "9754b643cfabf7555913bff1d8053af4e4e39e5010807176f99e932d2d4330ac",
+  "out": "",
+  "error": "TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'"
+ },
+ "challenge": {
+  "hash": "4a7cc97962578580440110a3a246f0ac6874f3f5b4142a3a70c5a89949a92688",
+  "out": "4 14\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "56\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "25\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "20\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "140\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "84\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "9\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "7\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "-1\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "5\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "0\n",
+    "error": null
+   }
+  }
+ }
+}

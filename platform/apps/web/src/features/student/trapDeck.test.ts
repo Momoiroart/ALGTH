@@ -43,9 +43,9 @@ describe('the deck: the passed POSN lessons with a card', () => {
   it('keeps the map’s order (the teaching order), whatever the slugs’ order elsewhere', () => {
     expect(slugs([lesson('posn-2564-q2', 'mastered'), lesson('posn-2560-q1', 'mastered')])).toEqual(['posn-2564-q2', 'posn-2560-q1']);
   });
-  it('every shipped lesson with a card passed: 93 cards of 93 (34 traced, 59 Python and block step lessons)', () => {
+  it('every shipped lesson with a card passed: 121 cards of 121 (34 traced, 87 Python and block step lessons)', () => {
     const all = trapDeck([...trapCardSlugs].map(slug => lesson(slug, 'mastered')));
-    expect([all.collected.length, all.total]).toEqual([93, 93]);
+    expect([all.collected.length, all.total]).toEqual([121, 121]);
   });
 });
 

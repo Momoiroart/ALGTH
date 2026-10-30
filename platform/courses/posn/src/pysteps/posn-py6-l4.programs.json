@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"a = [7, 8, 9]\na[0] = a[2]\nprint(a)\n"},
+ "shift": {"code":"a = [1, 2, 3, 4]\ntemp = a[3]\nj = 3\nwhile j > 0:\n    a[j] = a[j - 1]\n    j = j - 1\na[0] = temp\nprint(a)\n","trace":true},
+ "field": {"code":"a = [5, 6, 7, 8]\ntemp = a[0]\nj = 0\nwhile j < 3:\n    a[j] = a[j + 1]\n    j = j + 1\na[3] = temp\nprint(a)\n"},
+ "tile": {"code":"a = [1, 2, 3, 4]\ntemp = a[3]\nj = 3\nwhile j > 0:\n    a[j] = a[____]\n    j = j - 1\na[0] = temp\nprint(a)\n","show":true},
+ "tile-right": {"code":"a = [1, 2, 3, 4]\ntemp = a[3]\nj = 3\nwhile j > 0:\n    a[j] = a[j + 1]\n    j = j - 1\na[0] = temp\nprint(a)\n"},
+ "tile-left": {"code":"a = [1, 2, 3, 4]\ntemp = a[3]\nj = 3\nwhile j > 0:\n    a[j] = a[j - 1]\n    j = j - 1\na[0] = temp\nprint(a)\n"},
+ "tile-same": {"code":"a = [1, 2, 3, 4]\ntemp = a[3]\nj = 3\nwhile j > 0:\n    a[j] = a[j]\n    j = j - 1\na[0] = temp\nprint(a)\n"},
+ "challenge": {"code":"data = [10, 20, 30, 40, 50, 60]\nk = 2\nn = len(data)\ni = 0\nwhile i<k:\n   temp = data[n-1]\n   j = n - 1\n   while j>0:\n       data[j] = data[j-1]\n       j = j - 1\n   data[0] = temp\n   i = i + 1\nprint(data)\n"}
+}

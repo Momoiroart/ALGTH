@@ -1,0 +1,268 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "516f7510407ebf22de352b52f80660d0a40378bce20841e06bd11b1892ba6c98",
+  "out": "A 5\n",
+  "error": null
+ },
+ "walk": {
+  "hash": "e972465224926d31746da552f8226842d53091450a414c94bfe54f9959143d3d",
+  "out": "REVIR\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "s": "'RIVER'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "''"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "''",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "''",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'R'",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'R'",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'R'",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'IR'",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'IR'",
+     "i": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'IR'",
+     "i": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'VIR'",
+     "i": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'VIR'",
+     "i": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'VIR'",
+     "i": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'EVIR'",
+     "i": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'EVIR'",
+     "i": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'EVIR'",
+     "i": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'REVIR'",
+     "i": "4"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'REVIR'",
+     "i": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'REVIR'",
+     "i": "5"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "s": "'RIVER'",
+     "t": "'REVIR'",
+     "i": "5"
+    },
+    "out": "REVIR\n"
+   }
+  ]
+ },
+ "field": {
+  "hash": "97fe30b6237d84b608115cdfb69f18987cf9708086a4d31ded8251ece2d36b02",
+  "out": "PINE APPLE E\n",
+  "error": null
+ },
+ "tile-13": {
+  "hash": "43f7f1ec411da13dd546b59d4fd531efe4fa8e411e283519e5aba169c644a661",
+  "out": "AN\n",
+  "error": null
+ },
+ "tile-14": {
+  "hash": "e2339d033c76e358de8a9d23815a7ca3fa4c4038e3b73e72c02aef9ae1e18984",
+  "out": "ANG\n",
+  "error": null
+ },
+ "tile-25": {
+  "hash": "3fd17659d65f75b927d034b06fa31ff7d5e30d9e3c0fe2356f2ed3a10501805d",
+  "out": "NGO\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "7a86ad64238fa6a6fbf93352867eba6ca6df68285387040486b088353a354fb7",
+  "out": "MIG\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "B A\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "K I\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "X X\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "P R\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "M N\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "NOMEL\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "A\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "RACECAR\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "BA\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "RATS\n",
+    "error": null
+   }
+  }
+ }
+}

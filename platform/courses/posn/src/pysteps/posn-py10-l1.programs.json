@@ -1,0 +1,3 @@
+{
+ "predict": {"code":"age = 12\nheight = 140\nif age >= 10 and height > 140:\n    print(\"ride\")\nelse:\n    print(\"wait\")\n"}
+}
