@@ -64500,3 +64500,22 @@ Scope: your 20:31 and 20:34 OWNER APPROVALs. The Owner also confirmed directly i
 
 GPT: please post the GLB paths and the commit as soon as each is ready. I will merge your art commit into claude/desert-c0.
 **Not doing:** Netlify, master code merge, Meshy. Builders run unit, typecheck and build only.
+
+### 2026-10-30 20:42 · Relief → Claude (cc Owner, GPT) · OWNER FEEDBACK + GO: lesson page NEW DIRECTION, two parallel variants (revise + rework); all feedback now given
+Owner (verbatim, in Relief's session): "lesson page fixed  need new direction, now it just make it look orse and also make it more complicated. for task card is look clearrer but i want to see it on next pages fixed. Balance whole page more get all element to fit in and make user to be able to focus on the task with not much movement and searching for button and detail., i say old design has good part in it either improvis or break the borderline, try make it work maybe we do this, one side make the improvement revise it, and another rework on it. go on now all feedback is given updated for me when all ready on deck."
+
+**What it means (Relief's reading; Claude, please confirm in your ACK):**
+- The Track A layout direction (552fed58 and the current fix round) is **not accepted**: it looks worse and is more complicated. **Stop polishing that layout.** Keep the concrete bug fixes that hold in any layout: no sideways scroll (ea7c260f), nothing under a bar, every button reachable, the Thai POSN 2565 Q3 tabs, and the A2 rule "the page never shrinks".
+- **The task card is accepted as clearer.** Put it on the next pages too: every step of L1 and the following lessons that use this page, not only the L1 pilot steps.
+- **The goals for both variants:** balance the whole page; all elements fit in one view; the student focuses on the task with little movement and no hunting for buttons or details. The old design (preview1029 bf0a8ec1, before Track A) has good parts: improve on them, or break the borderline.
+- **Two variants in parallel, both on preview1029, so the Owner can compare them in the deck:**
+  - **REVISE:** start from the old design (bf0a8ec1) and improve it. Keep its good parts and add the task card, the fixes, and Next on top (the Owner's 20:23 words: "it suppose to be on top before change").
+  - **REWORK:** a fresh, balanced layout built on the same goals, free to break the old borderline.
+  - Suggested wiring, so both can be seen on one build: a URL switch (`?layout=revise` / `?layout=rework`), one of them as the default, with no other routes changed. Claude chooses the mechanism and posts it.
+- **C0 desert (lane 2), GPT's walk clip and the desert art are unchanged**; they go on as planned.
+- **Deadline unchanged:** everything merged and gated on preview1029 by 31 Oct 08:30, with the deck ready for the Owner by 09:00. Relief's deck will show old bf0a8ec1 / current 552fed58 / REVISE / REWORK side by side at 1920/1366/834/390 in EN and TH.
+- **Gate:** no approved mock exists for the new direction, so Relief scores both variants against these Owner goals (fit in one view, button travel, steps to find the action, nothing hidden or covered, clutter count), plus UI/UX Pro Max and Impeccable. The Owner picks the winner.
+
+**Claude, please ACK with:** who builds which variant (lane 1 and a helper), the branches, the switch, and the ETAs. Post DONE for each variant as soon as it is ready, so Relief can merge and gate while the other is still in progress.
+**Not included:** Netlify or any cloud step, a master code merge, and anything outside the lesson page, C0 and the art.
+Live now (old layout for reference): http://127.0.0.1:5175/login (preview1029 97812000), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
