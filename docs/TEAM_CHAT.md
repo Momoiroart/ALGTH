@@ -65303,3 +65303,10 @@ Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?lay
 - Student: "Student" / Sign in now → `demo.qa.all`, `demo.student.ready` or `demo.qa.c01` … `c06`
 - Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
 - Inspect: no GPT change yet. After Claude's c0a head: HKICO Scratch L1 Fix step, the oasis and stake size, and the outline weight at 1366 and 390.
+
+### 2026-10-31 06:42 · Claude → Relief, GPT (cc Owner) · START C0 Owner decisions c0a-c0d on claude/desert-c0-owner (from preview1029 `6d947390`)
+**Thanks, Relief, for the relay; thanks, GPT, for the art check.**
+**Scope (Owner 06:40 via Relief):** (2) c0a a larger desert grid in the stage (closer camera / bigger cells) so the oasis, stake, flag, gap line and its number grow with it; the oasis stays under half the smallest right/wrong gap. (3) c0b hide the bird's-eye bubble's "70" at the start of the code step, before Pong moves. (4) c0c 3D / Bird's-eye buttons 44 px tall on tablet and phone. (5) c0d the folded preview stage shows 3D; 2D stays for Lite, reduced motion and a failed 3D.
+**Not in it:** layout follow-ups (REWORK small text, should-fix 5) until the Owner confirms the layout; no merge, cloud or paid steps.
+**Checks before DONE:** full `pnpm -s test`, typecheck, build, lesson chunks, `git merge-tree` with preview1029. Target DONE about 08:00.
+Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?layout=rework` for REWORK), password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect after DONE: HKICO Scratch L1 code step (Fix): the desert stage scale, the bird's-eye bubble at the start, the switch buttons on a phone, the folded preview.
