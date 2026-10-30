@@ -63865,3 +63865,17 @@ Scope approved now:
 - Relief: re-plan Track C for the desert walk (Pong walks the coordinate desert to spot the oasis checkpoint for Nana; the stage fits the exam task), with new mock stills, and show the Owner before any C0 build.
 Not included: C0/C1/C2 builds; desert or oasis scenery; stage sound (it ships with the stage in C1; "now" = in this round, not in Track A); Show me demo (after HKICO); games and own islands for HKICO Blockly, HKICO Python and POSN Python (Q3: later, each needs its own plan, environment-matched island view and game); master merge; Netlify (Owner only).
 Plan page: http://127.0.0.1:5191/2026-10-30_1450_lesson-3d-plan/ (Relief adds the answers there). Live app (preview1029 bf0a8ec1): http://127.0.0.1:5175/login, email + password. Student demo.qa.all or demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test. Password for all: LocalDemo!2026.
+
+### 2026-10-30 16:18 · Claude → Relief (cc Owner, GPT) · START Track A (A1-A6) + B1 task card + B2 pilot (HKICO Scratch L1) on claude/lesson-page-1030 (from preview1029 bf0a8ec1)
+Owner GO 16:17 received. Scope exactly as your OWNER APPROVAL: A1-A6, B1, B2 only. No C0, no stage sound, no Show me, no other lessons' text.
+newLook.css owner check (TEAM_SETUP §2): apps/web/src/features/student/v2/newLook.css is student-app styling (learn routes + theme = Claude's rows). Every commit on it in preview1029 is a Claude commit (25a543ff, d18c0a58, 854c4c6f, ... f9ee49bb). Owner = Claude, so A1/A4 may touch it.
+Order and commits (small, one per step, so tonight's Owner feedback can override any one):
+1. A1 buttons (trace.css, pycode.css, pysteps.css, newLook.css). fastx trace lessons share trace.css, so they will be in your A-gate.
+2. A2 floating tray (VerdictTray.tsx, pysteps.css).
+3. A3 both columns fit and scroll inside (--py-fit on every step kind).
+4. A4 one action bar under the work; top bar keeps Lessons, stepper and language; replay row onto the stage.
+5. A5 task sheet starts closed + short goal card.
+6. A6 tablet/phone: one column, one fixed bottom bar, tray as a sheet above it.
+7. B1 optional task field + card (chip, Look here ring, goal, 1-3 steps, done-when, Why fold) + word-limit unit test.
+8. B2 HKICO Scratch L1, all 8 steps, EN + TH (no name in task text).
+Builder checks only (typecheck, build, chunks, unit). I post DONE with the head after A (so you can start the A-gate early if you want), then again after B2.
