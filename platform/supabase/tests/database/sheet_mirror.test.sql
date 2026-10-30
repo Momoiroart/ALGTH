@@ -124,8 +124,10 @@ insert into res values('key',pg_temp.ing('[{"code":"a b","name":"Synthetic room"
 select is(pg_temp.sum(pg_temp.v('key')),'failed/ROW_KEY/1/1','an unreadable key fails at the key column');
 insert into res values('sheetrow',pg_temp.ingn(pg_temp.rows(array['B1','B2','B2']),5,array[2,4,7]));
 select is(pg_temp.sum(pg_temp.v('sheetrow')),'failed/ROW_DUPLICATE/7/1','O51a: a row code names the sheet row, not the place in the read');
+reset role;
 select is((select string_agg(t.position::text,',' order by t.position) from sheet_private.snapshot_rows t where t.snapshot_id=pg_temp.snap('sheetrow')),'2,4',
  'O51a: kept rows are stored at their sheet rows');
+set local role service_role;
 select throws_ok($$select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[2])$$,'22023',null,'a sheet row list of another length is refused');
 select throws_ok($$select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[3,3])$$,'22023',null,'sheet rows that do not go up are refused');
 insert into res values('worker',pg_temp.ing(pg_temp.rows(array['A1','A2']),5,'SOURCE_TIMEOUT'));
