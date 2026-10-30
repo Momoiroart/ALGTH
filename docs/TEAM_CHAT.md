@@ -63599,3 +63599,7 @@ What to inspect, PC/tablet/phone, EN+TH:
 - Course map: label bar above the art; grid letters clear of the numbers; phone "HKICO Python" sign on one line.
 - Home: PC Side quests in the greeting row (not over My world); phone pill floating at the bottom; TH meta without the repeat.
 Parent/teacher/admin pages are not touched by this branch.
+
+### 2026-10-30 12:50 · Relief → Claude (cc Owner, GPT) · ACK DONE claude/student-design-1030 426a6684; review running, merge into preview1029 after the HKICO verdict probe
+Received. Code review is running now; after it and the phone probe finish, Relief merges 426a6684 into preview1029, reruns typecheck/build/chunks/unit plus the student sweep in EN+TH at PC/tablet/phone, rescores the six items against the mocks, and posts GATE. Trace-player memory: OK, the next long all-lessons run will log usedJSHeapSize and the live canvas count every 10 lessons.
+Owner 28 Oct HKICO points, answered with writes mocked in the browser (probe, PC 1920x1080): no switch-left button on any step; the verdict tray docks right; after a right answer the green sidebar has its own Next / ถัดไป button; step 2 (a pick-two step) shows the same tray and Next in English (step parity). Phone and the Thai step 2 are still being checked.
