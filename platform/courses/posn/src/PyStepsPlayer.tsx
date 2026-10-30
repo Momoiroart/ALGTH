@@ -333,9 +333,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // HKICO R2.1 (R3's --py-fit, Relief 03:59 P2 1): a block lesson is the window's height under its own top, so Run and Check
   // are on screen at load with no scroll (pysteps.css, 28rem at least). Placed again on a resize and when the lesson header
   // changes (the save note comes and goes); with no lesson page around it, on the player and the window only.
+  // A3 (the 30 Oct lesson plan): every lesson kind, so from 1024 px a Python or choice step fits the screen too (pysteps.css).
   useEffect(() => {
     const player = playerRef.current;
-    if (!blocks || !player) return;
+    if (!player) return;
     const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);

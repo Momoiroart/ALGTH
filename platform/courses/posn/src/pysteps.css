@@ -345,6 +345,17 @@
   .py-player:not([data-kind=code])[data-program] .py-step>.py-top{grid-column:1/-1}
   .py-player:not([data-kind=code]) .py-scene,.py-player:not([data-kind=code]):not([data-program]) .py-scene{grid-column:2;grid-row:3;position:sticky;top:calc(var(--py-bar-foot,0px) + 12px);aspect-ratio:auto;height:min(70vh,560px);max-height:none}
 }
+/* A3 (the 30 Oct lesson plan, "both sides fit the screen on PC"): from 1024 a lesson step is the window's height under its
+   top (--py-fit, PyStepsPlayer), the page does not scroll; each side scrolls inside itself and the stage fills its side. The
+   .trace-player class lifts these over the paper steps' rows (pysteps-paper.css loads later). Block steps fit since R2.1. */
+@media (min-width:1024px){
+  .py-player.trace-player:not([data-kind=code]):not([data-done]){height:max(28rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto minmax(0,1fr)}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-step{align-self:stretch;align-content:start;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-scene{grid-row:3;position:relative;top:auto;align-self:stretch;height:auto;min-height:0}
+  .py-player.trace-player[data-kind=code]:not([data-blocks]){height:max(28rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr)}
+  .py-player.trace-player[data-kind=code]:not([data-blocks]) .py-task{grid-row:3/span 3;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .py-player.trace-player[data-kind=code]:not([data-blocks]) .py-top{position:static;align-self:stretch;max-height:none;min-height:0}
+}
 /* Phone and tablet: the actions stay in reach at the bottom of the screen (one filled button). */
 @media (max-width:1023px){
   .py-player:not([data-kind=code]) .py-step .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
