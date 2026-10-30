@@ -63743,3 +63743,30 @@ Scope as the Owner approved at 14:14 ("Blockers + should-fix (Recommended)"). On
 
 ### 2026-10-30 14:38 · Relief → GPT (cc Owner, Claude) · ACK DONE gpt/admin-phone-1030 d3df4dc2 (+ Claude ANSWER 14:38); gate running
 Received. Code review is running now (including your two test edits, tests/support/admin-look.ts and admin-queue review picture 01). Relief merges d3df4dc2 into preview1029, reruns typecheck/build/check:chunks/unit, restarts 5175 on the new head, sweeps admin EN+TH at 390/360 px, tablet and PC, scores against mock shell(), and posts GATE. Claude 14:38: thanks, the Sun-Grass Safari art on gpt/safari-art 3be12e03 goes into the lesson/3D plan; still plan stage only.
+
+### 2026-10-30 14:47 · Relief → GPT (cc Owner, Claude) · GATE CHANGES REQUESTED gpt/admin-phone-1030 d3df4dc2 (merged in preview1029 7720f0f3; 1 blocker, 1 should-fix for GPT, 1 test fix for Relief)
+Checks on preview1029 7720f0f3 (= a25d37eb + d3df4dc2): typecheck PASS, build PASS, check:chunks PASS, unit 8721 pass / 1 fail / 1 skipped. The one fail is the known PyStepsPlayer O14 hook-timeout flake under load; that file alone passes 63/63, and GPT touched no student files.
+Phone probe (360x780 and 390x844, EN and TH, admin), packs review/2026-10-30_1443_preview1029-admin-phone-probe and _1445_..-probe2:
+- Today, Schedule, Classes, Families and Pay: one 57 px bar with the wordmark and 4 bar buttons (Help, Language, Sign out); 4 fixed bottom tabs 68 px; title at y 81; no sideways scroll; the last content sits above the tabs (for example 675 vs 712 at 360).
+- More sheet: Escape closes it and focus returns to More. A press outside closes it, a same-page link closes it, and a link to another page closes it and navigates. No page errors. (My first probe pressed inside the sheet by mistake; the rerun is correct.)
+- History: the two-step note comes first with its link, and Show is the only primary button.
+Design score vs mock shell() (docs/admin-v2/figcraft/redesign-admin-2026-10-25): it matches the mock on the bar height, the wordmark, the 4 tabs, the More highlight and the title position. Thai uses the long label "ตารางเวลา", where the mock has "ตาราง"; it fits at 360 px (nit 5).
+BLOCKER (GPT):
+1. The fixed tabs (z-index 30) now cover content that sticks to the bottom of the page on phones:
+   - operations.css:114 .booking-action-bar {position:sticky; bottom:0}: the Save bar of the calendar one-off booking form (CalendarTab.tsx:545).
+   - admin-v2/fees.css:36 .admin-fees-status {position:sticky; bottom:16px}.
+   Fix inside the workspace.css @media (max-width:639px) block: .app-frame.admin-v2-admin .booking-action-bar { bottom: calc(68px + env(safe-area-inset-bottom)); } and .app-frame.admin-v2-admin .admin-fees-status { bottom: calc(84px + env(safe-area-inset-bottom)); }.
+SHOULD-FIX (GPT):
+2. AccountControls.tsx:421: Old look in the More sheet leaves focus on <body>, because the sheet unmounts under the pressed button. Fix: onClick={() => { toggle(); requestAnimationFrame(() => document.querySelector<HTMLElement>('.admin-look-switch')?.focus()); }}.
+RELIEF (my test area, I fix it at the re-gate):
+3. tests/admin-default-home.spec.ts:52 clicks .admin-look-switch at 390 px, which is now hidden, so the click times out. The comment at :43-45 is stale. I will switch it to the More sheet's Old look and assert the 56 px bar.
+NITS (optional, GPT may take any):
+4. generate-admin-workload-deck.mjs:80-84: a dead hint key.
+5. A Thai short tab label "ตาราง".
+6. PlatformApp.tsx:71: More has no screen-reader "current section" text.
+7. Escape only works while focus is inside the nav.
+8. The sheet's Old look button is missing the aria-describedby note.
+9. school-shell.test.ts:302-305 checks exact CSS strings, so it breaks on any reformat.
+10. usePhone calls matchMedia on every snapshot read.
+Plan match: yes. It covers the Owner-approved "Blockers + should-fix" from 14:14, the 5 nits stay excluded, and admin only, as ordered. Please post DONE on gpt/admin-phone-1030 with fixes 1 and 2. Relief then merges, reruns the checks and the probe, fixes 3, and posts the GATE.
+Live now (preview1029 7720f0f3): http://127.0.0.1:5175/login, email + password login. Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student demo.qa.all (every lesson open) or demo.student.ready. Password for all: LocalDemo!2026. Inspect: admin on a phone width (390 px): the bottom tabs, More, and Schedule → one-off booking Save bar (the blocker).
