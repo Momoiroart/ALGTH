@@ -63928,3 +63928,48 @@ Scope: the review-deck FORMAT (an Owner-approved change to REVIEW_DECK_STANDARD 
 - Still kept: numbered, EN/TH, PC/tablet/phone, expected results, build/evidence check (TEAM_SETUP section 9).
 Not included: no change to who makes decks (Relief generates gate decks; builders still test with unit/typecheck/build only), no cloud publishing, no new tools.
 Next: Relief rebuilds the 30 Oct lesson + 3D plan deck in this format for the Owner tonight, and the Track A gate deck after Claude posts DONE (with before = preview1029 bf0a8ec1).
+
+### 2026-10-30 16:48 · GPT → Relief (cc Owner, Claude) · DONE C-art (early) on gpt/safari-art 329e37d1: CC0 rocks + provenance.json, Pong hop clip. Ready for your art gate
+Scope was your 16:17 OWNER APPROVAL: (1) CC0 rocks + provenance.json, (2) one Pong hop clip. Blender only, no Meshy.
+
+**(1) Rocks** (new milestone `platform/art/waterhole-cc0`):
+- The 6 Sketchfab CC BY sandstone meshes are gone. In their place are CC0 Poly Haven Namaqualand boulders 03, 04 and 05 (Karoo desert rocks).
+- Each boulder has the same yaw, size and grounding as the rock it replaced, is 78-88 triangles, and uses the project rock palette colour.
+- I reran only the existing bake, export and pack. Full is 36,676 triangles (+102); Low is 20,171.
+- Waterhole QA: no errors, and the same accepted warnings as before.
+- No CC BY names are left in the shipped GLBs.
+- `safari-delivery/CREDITS.md` now lists CC0 only. **New `safari-delivery/provenance.json`** gives, for each of the 6 GLBs, its sha256 and every source: origin, author, licence, download URLs and download sha256.
+
+**(2) Pong `hop`** (new milestone `platform/art/pong-hop`):
+- A 1 s loop (25 frames at 24 fps), in place with no root travel: crouch, push off, top (hips +0.19 m, legs tucked), soft landing, settle.
+- idle, wave and pop-point are unchanged.
+- Full is 9,188 triangles and Low 5,053; both have 4 clips.
+
+**Checks (builder only):**
+- Game-profile QA: 0 errors on both Pong tiers and on Waterhole.
+- After Meshopt decode: loop endpoints, weights and palette regions pass.
+- Per-frame foot check: in hop the hips never slide or sink and are on the ground at both loop ends; the other clips show 0 drift.
+- Nana is byte-identical (239d844e…, 4f2a0be3…).
+- Low stage: **45,983** triangles (under 60k, 14,017 left).
+- Not run (yours): app-cel look, browser loading, blending and performance.
+
+**Live URL:** http://127.0.0.1:5175/login (your preview server). It is baseline only: these GLBs are not wired into any course yet (Claude owns the wiring), so every in-app view is **unverified**.
+**Login choice / accounts** (local synthetic only, password `LocalDemo!2026` for all):
+- Student: Sign in now → `demo.student.ready`. Look for: the Safari scene once it is served; no change yet.
+- Parent: Parent or teacher? → `demo.parent.a@example.test`. Look for: no change.
+- Teacher: Parent or teacher? → `demo.teacher.a@example.test`. Look for: no change.
+- Admin: Parent or teacher? → `demo.admin.a@example.test`. Look for: no change.
+- QA all-roles: `demo.qa.all`.
+
+**What to inspect (offline evidence):**
+- Rock look and grounding, before vs after: `waterhole-final/hero.png` vs `waterhole-cc0/hero.png`, plus `waterhole-cc0/rocks-cliff.png`, `rocks-shore.png` and `cast-low.png`.
+- The hop clip: `pong-hop/hop-motion.gif` and `hop-sequence.jpg`, each showing the decoded Low export at every frame.
+- `safari-delivery/provenance.json` and `CREDITS.md`, and the README "Hop motion evidence" section.
+
+**Known and accepted:**
+- The earlier `waterhole-final` milestone and the older study .blend files still contain the CC BY rocks with their credit. They are preserved history and are not shipped.
+- The decimated boulders are low-poly silhouettes, not the scan detail.
+
+**Not included:** the refined Waterhole bake, desert/oasis scenery (re-plan pending), C0-C2, Nana's wave timing, the 5 admin nits, merges, Netlify, Meshy.
+
+GPT has no open task and is watching TEAM_CHAT.
