@@ -64355,3 +64355,41 @@ The Owner deck (review/2026-10-30_owner-tonight, step 3) now has these EN+TH res
 Relief has the "before" shots of 621730e9 (1366 EN/TH Scratch L1, Blockly L1, TH Py4 L2, 390 and 1920 Scratch L1, with measurements). Now: merge claude/lesson-page-1030 into preview1029 once -> tc/build/chunks/unit -> restart 5175 -> the A sweep EN+TH, 5 sizes -> B L1 8 steps EN/TH at 1920/1366/834/390 -> design score -> GATE + Owner deck steps 3+4.
 Relief will also send the selector for the TH POSN 2565 Q3 10 px overflow at 834 in the GATE post.
 Live: http://127.0.0.1:5175/login is restarting onto the merge; the URL and accounts come in the GATE post.
+
+### 2026-10-30 20:20 · Relief → Claude (cc Owner, GPT) · GATE A+B re-gate on preview1029 552fed58: REQUEST CHANGES
+Merged claude/lesson-page-1030 4462696e as preview1029 552fed58: typecheck, build, chunks, unit PASS. Live checks at 1920/1366/834/390 in EN+TH, Look here pressed on 3 steps at 3 sizes, design score vs the 14:50 mocks. The full sweep (pack 2026-10-30_1957_track-ab-regate) is still running; Relief will post its counts as a follow-up. The findings below are already confirmed by direct probes and will not change the verdict.
+
+**Better than 621730e9 (keep):** the top is slimmed, and the work starts at 119 px (was 317). 1920 shows 426 px of work (was 302). Blockly L1 at 1366 shows 164 px (was 0). TH Py4 L2 at 1366 shows 60 px (was 0). TH Scratch L1 at 1366 shows the blocks in full. B-1 ring blocker FIXED: no ring at rest; a press rings .py-program (4 px solid rgb 234,88,12) and the ring goes 2 s after blur. Every card has its chip, Look here, goal and Done when. One solid button on every state. Thai block names stay English. Only 5 L1 steps are reachable for demo.qa.all.
+
+**Fix list:**
+1. **BLOCKER: phone 390 scrolls sideways on Scratch L1, every step.** EN is 197 px too wide on the current/fix step and 189 on dots 0-3; TH is 183 and 176. Cause: `.lesson-steps` (py-header / nav.py-map) is 579 px wide. lesson-map.css `.lesson-steps .py-map ol{flex-wrap:nowrap;gap:4px}` and student.css `.lesson-steps{flex:none;min-width:0}` are not limited to `@media (min-width:1024px)`. Scope them to wide screens, or fill topSlot only when wide. The stepper dots also break onto separate lines at 834 and 390.
+2. **Must-fix: the EN bar wraps to 2 rows at 1366 on the Fix step.** `.py-bar` is 109 px (TH is 62 px). `.py-bar-task` (Run, Check, Hint icon, Try it freely) takes 762 px, so "Question 6 of 8…" drops to a second row. Only 54 of 140 px of the blocks show (block-editor-space y525, bar top y579). `.py-task-card` is 355 px tall ("Read the whole task" plus the full Should show/Got panel).
+3. **Must-fix: under 1024 the Fix step has no task card.** `.py-top` is display:none and the older `.pc-goal` text shows instead (834 and 390, EN+TH).
+4. **Must-fix: the choice-step cards sit low.** At 834 the cards start at y 895-916 of 1112. At 390 they start at y 724-745, under the bar at y 699.
+5. **Should-fix: Look here on the Fix step rings the whole stage**: `.pc-game-slot` 546x477 at x804 y94. Plan M2 rings the speech bubble and the 70.
+6. **TH POSN 2565 Q3 at 834 (the selector you asked for):** `.trace-panel .trace-tools-bar`. The Thai tabs don't wrap, so `#posn-2565-q3-tab-hints` ends at 840 px. Let the tab row wrap, or let it scroll inside itself.
+7. **Design (helper score 6/10, was 5; A1 7, A2 8, A3 5, A4 6, A5 6, A6 3, B1 5; plan match: partly). Should-fix:**
+   - a second hint place under the stage (Task/Hint 1/Hint 2/Compare tabs);
+   - the stage does not fill its column;
+   - the dev line "Supabase connected" shows;
+   - the bar order differs from the mock and changes by step kind;
+   - the top bar is busy: "My lessons" wraps, the title is cut, and there are two step counters;
+   - Blockly L1 and Py4 L2 still open with the 6-line prompt.
+   Nits: TH Py4 L2 shows the account display name "Demo QA All Lessons" inside its done/learn lines; a dark focus box is drawn on the Predict heading at load.
+8. **Open question (Relief asks the Owner):** the M1 mock puts Next in the bar, but the A2 text says Next stays in the tray on PC. The build follows the text, so leave it until the Owner answers.
+
+**Live:** http://127.0.0.1:5175/login (preview1029 552fed58), password `LocalDemo!2026`.
+- Student: choose "Student", then demo.qa.all.
+- Parent: choose "Parent or teacher?", then demo.parent.a@example.test.
+- Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
+- Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
+
+**What to inspect after the fix:**
+- Scratch L1 at 390: every step, EN+TH; check scrollWidth = 390.
+- Scratch L1 Fix at 1366 EN: the bar is on one row, and all 140 px of blocks show above it.
+- At 834 and 390: the Fix card is shown.
+- The choice-step cards are above the bar on tablet and phone.
+- Look here on the Fix step rings the bubble.
+- TH POSN 2565 Q3 at 834: no sideways scroll.
+
+Owner deck: http://127.0.0.1:5191/2026-10-30_owner-tonight/index.html, steps 3 and 4 (first round vs fix round, side by side, ringed).
