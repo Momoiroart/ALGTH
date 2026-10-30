@@ -1199,7 +1199,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
   });
 });
 
-const { TRAY_ANCHOR, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
+const { TRAY_ANCHOR, TRAY_FOOT, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
 describe('A2: the stage column under the floating panel', () => {
   const host = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1366, bottom: 768 }) } as unknown as Element;
   // Set and put back by hand: the file's own globals (vi.stubGlobal) stay as they are.
@@ -1338,7 +1338,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
     proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });
     try {
-      shown = { '.py-tasknav': [{ bottom: 80 }], '.py-top, .pc-run-row': [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
+      shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_FOOT]: [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
       await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
       const style = () => reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>;
       expect(style()['--tray-top']).toBe('40px');
@@ -1346,8 +1346,14 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(marks).toEqual({}); // and the stage keeps its size: no room is made
       blocksLook = 'blockly'; await act(async () => { resize(); });
       expect(style()['--tray-foot']).toBe('664px'); // A2: every lesson's panel stops there, the HKICO Blockly one too
-      // Less than 240px over the tab bar is too short a card: it keeps the whole column then.
-      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 300 }] }; await act(async () => { resize(); });
+      // Less than 240px over the nearest: the next one under it that leaves 240px (Relief 30 Oct 18:45 should-fix)...
+      shown = { ...shown, [TRAY_FOOT]: [{ bottom: 300 }, { bottom: 712 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('664px');
+      // ...else the lowest one, never the whole column over the Run row (the card scrolls inside).
+      shown = { ...shown, [TRAY_FOOT]: [{ bottom: 300 }, { bottom: 250 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('252px');
+      // None under the start: the whole column.
+      shown = { ...shown, [TRAY_FOOT]: [] }; await act(async () => { resize(); });
       expect(style()['--tray-foot']).toBeUndefined();
     } finally { delete proto.getBoundingClientRect; }
   });
@@ -1585,16 +1591,41 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
     const look = card.all().find(each => each.attributes.class === 'pc-look')!;
     expect(look.textContent).toBe(`${t.lookHere}: ${t.lookStage}`);
     await act(async () => { reactProps(look).onFocus?.(); });
-    expect(stage.attributes['data-look']).toBe('');
+    expect(stage.attributes['data-look-ring']).toBe('');
     await act(async () => { reactProps(look).onBlur?.(); });
-    expect(stage.attributes['data-look']).toBeUndefined();
+    expect(stage.attributes['data-look-ring']).toBeUndefined();
     await act(async () => { reactProps(look).onPointerEnter?.(); });
-    expect(stage.attributes['data-look']).toBe('');
+    expect(stage.attributes['data-look-ring']).toBe('');
     await act(async () => { reactProps(look).onPointerLeave?.(); });
-    expect(stage.attributes['data-look']).toBeUndefined();
+    expect(stage.attributes['data-look-ring']).toBeUndefined();
     await press(button(t.taskMore));
     expect(sheet().attributes['data-shut']).toBeUndefined();
     expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
+  });
+  it('B1: a step\'s task card takes the goal card\'s place, rings the stage and folds to the goal after Run', async () => {
+    const stage = dom.ownerDocument!.createElement('div');
+    const card = { chip: { en: 'Fix · sums', th: 'แก้บั๊ก · ผลบวก' }, look: 'say' as const, goal: { en: 'Make the sum right.', th: 'ทำให้ผลบวกถูก' },
+      steps: [{ en: 'Press [Run].', th: 'กด [รัน]' }, { en: 'Fix one number.', th: 'แก้ตัวเลข 1 ตัว' }], why: { en: 'Sums add up.', th: 'ผลบวกต้องถูก' } };
+    await over({ card, game: stage as unknown as HTMLElement });
+    expect(dom.all().some(each => each.attributes.class === 'pc-goal-card')).toBe(false);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-task-card')!;
+    expect(box().attributes['aria-label']).toBe(t.goalCard);
+    expect(box().textContent).toContain('Fix · sums');
+    expect(box().textContent).toContain('Make the sum right.');
+    expect(box().textContent).toContain('Fix one number.');
+    expect(box().all().find(each => each.attributes.class === 'py-key')!.textContent).toBe('Run');
+    const look = box().all().find(each => each.attributes.class === 'pc-look')!;
+    expect(look.textContent).toBe(`${t.lookHere}: ${t.lookAt.say}`);
+    await act(async () => { reactProps(look).onFocus?.(); });
+    expect(stage.attributes['data-look-ring']).toBe('');
+    await act(async () => { reactProps(look).onBlur?.(); });
+    expect(stage.attributes['data-look-ring']).toBeUndefined();
+    await press(button(t.runCode));
+    expect(box().attributes['data-folded']).toBe('true');
+    expect(box().textContent).not.toContain('Fix one number.');
+    expect(box().textContent).toContain(t.doneWhen);
+    await press(button(t.cardSteps));
+    expect(box().textContent).toContain('Fix one number.');
   });
   it('A5: no goal card without the sheet over the blocks; the goal falls back to the mode\'s task line', async () => {
     await mount();

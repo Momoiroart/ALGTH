@@ -28,6 +28,7 @@ import { newLook, pyFriendState } from './components/friendStates.ts';
 import { MOOD_STATE } from '@algorithmics/lantern-art/friendState';
 import { FlatCast } from './components/FlatCast.tsx';
 import { HintBody, keepMai } from './components/HintBody.tsx';
+import { TaskCard } from './components/TaskCard.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
 import { island3d } from './components/scenes/islandGate.ts';
 import { useMedia } from './components/useMedia.ts';
@@ -36,7 +37,7 @@ import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
-import type { PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
+import type { PyLook, PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
 import type { SpriteRun } from './blocks/sprite.ts';
 import { worldOf } from './blocks/world.ts';
 import type { BlockProgram } from './blocks/run.ts';
@@ -136,6 +137,9 @@ export interface PyStepsPlayerProps {
   onProgress?: (value: { code: string; attempts: number }) => void; onHint?: (value: { count: number; answerRevealed: boolean }) => void;
   onRun?: (evidence: LearningEvidence<TraceResult>) => Promise<void>; onComplete?: (evidence: LearningEvidence<TraceResult>) => Promise<{ cleanRetry: boolean }>;
   onRetry?: () => Promise<boolean>; finishSlot?: React.ReactNode;
+  /** A4 (Relief 30 Oct 18:45 #2): the lesson header's place for the stepper and the story chip (LessonPage, from 1024 px),
+   * so the app bar, the title and the stepper are one row. Absent: they stay at the top of the player. */
+  topSlot?: HTMLElement | null;
   /** The server's step check (LessonPage: check_lesson_step). Absent: the step cannot be checked, and says so. */
   onCheckStep?: (step: string, answer: string) => Promise<StepVerdict>;
   /** "Show me how" after 3 wrong tries on a Learn/Practise step (LessonPage: reveal_lesson_step): the right answer, half points. */
@@ -349,12 +353,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
-    const header = player.closest?.('.lesson-page')?.querySelector('.lesson-header');
+    // The lesson header is in the app bar when it holds the stepper (topSlot), so the bar is watched then.
+    const header = props.topSlot?.closest('header') ?? player.closest?.('.lesson-page')?.querySelector('.lesson-header');
     if (header) watch?.observe(header);
     watch?.observe(player);
     window.addEventListener('resize', place);
     return () => { watch?.disconnect(); window.removeEventListener('resize', place); player.style.removeProperty('--py-fit'); };
-  }, [blocks]);
+  }, [blocks, props.topSlot]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -385,6 +390,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [paneAt, setPaneAt] = useState<{ view: number; pane: 'task' | 'code' | 'stage' } | null>(null);
   const pane = paneAt?.view === view ? paneAt.pane : introFull ? 'task' : 'code';
   const toStage = () => { if (panes) setPaneAt({ view, pane: 'stage' }); };
+  // Relief 18:46 S-2: Look here on a phone shows the pane that holds what it rings first.
+  const revealLook = (look: PyLook) => { if (panes && look !== 'cards' && look !== 'next') setPaneAt({ view, pane: look === 'blocks' ? 'code' : 'stage' }); };
+  // S-3: the steps a Run was made on this visit (the card folds after the first Run, as after a Check).
+  const [ranIds, setRanIds] = useState<ReadonlySet<string>>(() => new Set());
   const onCodeRunning = (running: boolean, onOpen: boolean) => { setCodeRunning(running); if (running && !onOpen) toStage(); };
   // R2.1 (Relief 03:59 P2 3): Run or Check hides itself as it turns to the stage; focus goes to the pressed Screen tab, so
   // the next Tab reaches the replay. Focus on the tray (a Check's verdict) or elsewhere stays.
@@ -724,21 +733,29 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : new Map([...(verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []))].map(each => [each, verdict.correct ? 'right' as const : 'wrong' as const]));
 
   // The task text: in .py-top, or in the code step's Task tab when the rail is there (H1).
+  // B1 (the 30 Oct lesson plan): a step with a task card shows it in place of the prompt; with the rail, a code step's card is
+  // CodeTask's (over the blocks, its Done when the goal strip) and the Task tab keeps the whole prompt.
+  const findLook = (look: PyLook): HTMLElement | null => (look === 'cards' ? taskRef.current
+    : look === 'stage' || look === 'say' ? gameSlot ?? stepRef.current?.querySelector<HTMLElement>('.sprite-stage') ?? null
+      : look === 'next' ? stepRef.current?.querySelector<HTMLElement>('.py-runner-controls') ?? null
+        : ['.py-program', '.pc-editor', '.block-editor'].reduce<HTMLElement | null>((found, each) => found ?? stepRef.current?.querySelector<HTMLElement>(each) ?? null, null));
+  const card = step?.task && !railTask ? step.task : undefined;
   const taskText = step && <>
-    <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>
+    {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={past || !!verdict || (saved.wrong[step.id] ?? 0) > 0 || ranIds.has(step.id)} find={findLook} reveal={revealLook} goalId={`${id}-prompt`}/>
+      : <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>}
     {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.4} aria-hidden="true"/>{t.hardest}</span>}</p>}
   </>;
   // H1 P3 (Relief 16:50): on a wide code step the Welcome back line, the intro card and its reopen link open the Task tab,
   // so the rail reads Wun and the boxes, the step heading, the tab strip, then the open tab, all in view on a first visit.
   const welcomeBox = welcome && view === at && !prevView && step && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button>{goToSteps.map(goTo)}</p>;
-  const introCard = introFull && step && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>;
+  const introCard = introFull && step && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} navTo={wide ? null : stepBar} onDone={() => { markSeen(intro.id); setReopen(false); }}/>;
   const introAgain = intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}>{t.introAgain}</button>;
   const introLineBox = intro && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>;
 
   return (
     <ProseContext.Provider value={prose}>
       <div ref={playerRef} className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes ? pane : undefined}>
-        <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
+        <InSlot to={props.topSlot ?? null}><header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} data-done={done || undefined} data-pane={panes ? pane : undefined} style={{ ['--py-steps' as string]: doneBar.length }}>
           <LessonMap items={mapItems} current={final ? at : phaseAt} viewed={done ? -1 : final ? view : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={final ? (i => show(i, false)) : pickBar}
             dots={mapDots} dotLabel={dot => fill(dot.done ? t.mapDotDone : t.mapDot, { n: dot.n + 1, total: lesson.steps.length })} onDot={n => { if (!busy && n !== view) show(n); }}/>
           {/* A4 (the 30 Oct lesson plan, "story → a chip"): one small chip in the header; the story opens under it on a tap. */}
@@ -747,7 +764,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             <p><Prose text={keepMai(lesson.story[locale])}/></p>
           </details>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
-        </header>
+        </header></InSlot>
         {!done && step && <div ref={setBar} className="py-bar"><h2 className="trace-sr">{t.barTitle}</h2><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
@@ -805,9 +822,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was. Answering
                       // again edits a copy: the saved program and its last Run stay as they were.
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
-                      onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
+                      onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} barRun={!wide} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={t.phase[step.phase]}/>
+                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} barRun beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'

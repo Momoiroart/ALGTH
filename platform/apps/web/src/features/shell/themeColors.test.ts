@@ -92,7 +92,9 @@ describe('the focus ring in the theme’s primary', () => {
       // The Parent Home week's today marker: an ink ring round the day's dot, not a focus ring.
       'apps/web/src/features/family/family.css: .family-week-days li[data-today] .family-week-dot → var(--color-ink)',
       // A5 (30 Oct lesson plan): Look here's orange ring round the stage while Look here is pointed at, not a focus ring.
-      'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-game-slot[data-look] → #ea580c',
+      'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-game-slot[data-look-ring] → #ea580c',
+      // B1 (30 Oct lesson plan): the task card's Look here ring on any step kind, the same pointer marker.
+      'courses/posn/src/pysteps.css: .py-player [data-look-ring] → #ea580c',
       // Two staff views, which always show the light default theme.
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',
