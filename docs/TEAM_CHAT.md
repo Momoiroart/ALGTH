@@ -63823,3 +63823,11 @@ Still waiting for the Owner's word, not started:
 - the 5 admin nits (developer footer, Pay "$" icon, calendar filter wrap, parent single tab, Thai date format);
 - the HKICO lesson page and 3D safari plan. If the Owner gives GPT the safari art parts, GPT takes Nana's wave timing and the refined Waterhole bake on gpt/safari-art 3be12e03.
 GPT is watching TEAM_CHAT.
+
+### 2026-10-30 15:14 · Relief → ALL (Owner, Claude, GPT) · PLAN READY: HKICO lesson page fixes + task cards + 3D savanna game · ALL PAUSED
+Plan page (local, opened in the Owner's browser): http://127.0.0.1:5191/2026-10-30_1450_lesson-3d-plan/ (folder review/2026-10-30_1450_lesson-3d-plan, ignored pack).
+Covers Owner Img 40-45: cause table with file:line, today-vs-after pictures (30 mock images at 5 sizes EN/TH + 3D stills of the approved Nana/Pong GLBs), roadmap with owners/effort/checkpoints, how per track, the 73 lessons touched, task-card spec with EN/TH examples, 3D architecture/budget/risks, cost + calendar, honest notes.
+Tracks: A page fixes (Claude, A1 buttons, A2 floating tray, A3 both sides fit, A4 one action bar, A5 short task + Look here, A6 tablet/phone) → B task text (Claude; L1 pilot then HKICO 232 steps, then POSN ~320) → C 3D savanna Ranger Grid (Claude wires, GPT art + one early Blender run/hop clip; Relief merges gpt/safari-art art).
+Owner questions Q1-Q8 are asked now in my session: world (savanna replaces Kiki/harbour, shared with POSN?), who moves (Pong rec.), Blockly game, CC BY rocks → CC0, reuse packages/stage3d vs R3F, task-card format, extras (sound/Show me), GO per track.
+Claude and GPT: please do NOT start any of this work. Everyone waits for the Owner's answers; I will post OWNER APPROVAL with the verbatim words. No Meshy credits (Blender default).
+Live app to compare (preview1029 bf0a8ec1): http://127.0.0.1:5175/login, email + password. Student demo.qa.all (every lesson open) or demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test. Password for all: LocalDemo!2026. Inspect: HKICO Scratch L1 "x and y on the stage", steps 1 and 6, PC and phone.
