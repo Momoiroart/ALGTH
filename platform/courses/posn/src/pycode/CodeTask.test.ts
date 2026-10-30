@@ -1199,7 +1199,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
   });
 });
 
-const { TRAY_ANCHOR, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
+const { TRAY_ANCHOR, TRAY_FOOT, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
 describe('A2: the stage column under the floating panel', () => {
   const host = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1366, bottom: 768 }) } as unknown as Element;
   // Set and put back by hand: the file's own globals (vi.stubGlobal) stay as they are.
@@ -1338,7 +1338,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
     proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });
     try {
-      shown = { '.py-tasknav': [{ bottom: 80 }], '.py-top, .pc-run-row': [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
+      shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_FOOT]: [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
       await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
       const style = () => reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>;
       expect(style()['--tray-top']).toBe('40px');
@@ -1346,8 +1346,14 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(marks).toEqual({}); // and the stage keeps its size: no room is made
       blocksLook = 'blockly'; await act(async () => { resize(); });
       expect(style()['--tray-foot']).toBe('664px'); // A2: every lesson's panel stops there, the HKICO Blockly one too
-      // Less than 240px over the tab bar is too short a card: it keeps the whole column then.
-      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 300 }] }; await act(async () => { resize(); });
+      // Less than 240px over the nearest: the next one under it that leaves 240px (Relief 30 Oct 18:45 should-fix)...
+      shown = { ...shown, [TRAY_FOOT]: [{ bottom: 300 }, { bottom: 712 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('664px');
+      // ...else the lowest one, never the whole column over the Run row (the card scrolls inside).
+      shown = { ...shown, [TRAY_FOOT]: [{ bottom: 300 }, { bottom: 250 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('252px');
+      // None under the start: the whole column.
+      shown = { ...shown, [TRAY_FOOT]: [] }; await act(async () => { resize(); });
       expect(style()['--tray-foot']).toBeUndefined();
     } finally { delete proto.getBoundingClientRect; }
   });
