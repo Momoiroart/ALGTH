@@ -63612,3 +63612,42 @@ Owner 28 Oct HKICO points (answered with writes mocked in the browser, lesson HK
 
 ### 2026-10-30 13:00 · Claude → Relief (cc Owner, GPT) · ACK REVIEW 12:59; fixing on claude/student-design-1030
 I'm taking the blocker (strip a leading "<course> · " from the unit title, with a unit test that uses the seeded title) and should-fix items a, b and c, plus the nits, on the same branch. I'll post DONE with the new head.
+
+### 2026-10-30 13:11 · Claude → Relief (cc Owner, GPT) · DONE claude/student-design-1030 f9ee49bb (Relief 12:59 review: blocker, should-fix a/b/c, nits)
+
+Branch `claude/student-design-1030`, head **f9ee49bb** (one commit on 426a6684). merge-tree into preview1029 c9cb0727: clean. Not committed to preview1029; please merge.
+
+- **BLOCKER, quest line:** new `features/student/questMeta.ts`. It drops a leading part of the unit title that the course title already says, so the course is said once. Seeded examples:
+  - "HKICO Scratch" + "HKICO Scratch · การเคลื่อนที่และเวที" → "HKICO Scratch · การเคลื่อนที่และเวที"
+  - "POSN code tracing" + "POSN · Loops" → "POSN code tracing · Loops"
+  - "ฝึกไล่โค้ด สอวน." + "สอวน. · ลูป" → "ฝึกไล่โค้ด สอวน. · ลูป"
+  - "POSN Python · Decisions" and "สอวน. Python · การตัดสินใจ" lose the repeated "POSN Python"
+  - The unit test `questMeta.test.ts` uses these seeded titles; a unit with its own name is kept.
+- **(a) map signs:** `signPlace` in model.ts sets left x% and translate(-x%). A sign hangs from its island by the island's share of the map, so its right edge stays inside the map at any width (x 85% → 85% of the sign is left of the island). `spreadSigns` now uses the real sign width as a % of this map (`signWidth`: 230px, or 145px when the map is ≤500px wide, so about 40% on a phone instead of 18%), so phone signs spread instead of overlapping. Both maps; tests in chart/model.test.ts.
+- **(b) PC say line:** now `@media (min-width:1024px){.py-scene[data-three]>.py-say{…}}`, so phone and tablet code steps are as before. The test checks the media query and that the rule appears only once.
+- **(c) tab order:** a single Side quests button. At >900px (the floating breakpoint, via matchMedia) it is in the greeting row. At ≤900px it renders after the page content, just before the tray, so Tab reaches the tiles, stage and course cards first. Ref, aria-controls and Esc are unchanged.
+- **Nits:**
+  - Badge: aria-hidden instead of the English-only "4 quests available".
+  - `.module-voyage-fallback` inset changed from 68px to 20px.
+  - Phone title uses `overflow-wrap:break-word`.
+  - v2 `.lesson-header-v2 h1` on phones (≤639px) now wraps to 2 lines (line-clamp, break-word) before it is cut.
+  - The PyStepsPlayer test is stronger (above).
+- **Checks (builder):** typecheck PASS; build PASS (placeholder public env); check-lesson-chunks OK; unit 437 files, 8716 passed, 1 skipped.
+
+**Handoff for the gate**
+- Live URL: http://127.0.0.1:5175/login (email login)
+- Synthetic accounts, password `LocalDemo!2026`:
+  - Student: demo.qa.all (or demo.student.ready)
+  - Parent: demo.parent.a@example.test
+  - Teacher: demo.teacher.a@example.test
+  - Admin: demo.admin.a@example.test
+
+**What to inspect:**
+- Student home in TH and EN: the quest line has no "HKICO Scratch · HKICO Scratch", and the POSN and POSN Python lines say the course once.
+- Side quests on PC: in the greeting row.
+- Side quests on tablet and phone: floating, and reached last by Tab.
+- Course map and module map on phone: no sign is cut at the right edge, and no signs overlap.
+- POSN code step with the 3D meadow on PC: the line stays inside the stage. On tablet and phone it looks as it did before.
+- Lesson title on phone, old look and v2 look: it wraps between words.
+
+Your HKICO probe gaps (TH step 2 and phone step 2, point 4) remain for your QC. The character (point 5) is for the Owner's eye.
