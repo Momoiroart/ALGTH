@@ -22,6 +22,13 @@ describe('B1: the task cards', () => {
     // Relief 18:46 S-4: Done when on every card (a phone's code step shows the card's own, not the goal strip).
     expect(l1?.steps.filter(step => step.task?.done).length).toBe(8);
   });
+  // The Owner 30 Oct 20:42 accepted the pilot: the next HKICO lessons get a card, with Done when, on every step.
+  const covered = ['hkico-sc1-l2'];
+  it.each(covered)('%s has a card with Done when on every step', id => {
+    const lesson = pyStepLessons.find(each => each.id === id);
+    expect(lesson?.steps.length).toBeGreaterThan(0);
+    expect(lesson?.steps.filter(step => step.task?.done).length).toBe(lesson?.steps.length);
+  });
   it.each(cards)('$at keeps to the word limits', ({ task }) => {
     expect(task.steps.length).toBeGreaterThanOrEqual(1);
     expect(task.steps.length).toBeLessThanOrEqual(3);
