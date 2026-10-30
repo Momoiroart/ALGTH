@@ -40,8 +40,10 @@ test('the switch has Thai names', async ({ page }) => {
   await expect(page.getByRole('button', { name: /^แบบใหม่:/ })).toBeVisible();
 });
 
-// Relief's 17:57 P2 #1: on phones every top-bar control stays inside the bar, on one row, in both looks and both languages.
-test('the phone top bar keeps every control inside one row', async ({ page }) => {
+// Relief's 17:57 P2 #1: on phones every top-bar control stays inside the bar and the screen, in both looks and both
+// languages. Relief 27 Oct 14:16/14:41: help, language and four account buttons do not fit one row below 430 px, so the
+// account buttons wrap to a second row inside the bar (two 44 px rows).
+test('the phone top bar keeps every control inside the bar and the screen', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 780 });
   await signInAdmin(page, 'en');
   await page.waitForURL(/\/admin\/today$/);
@@ -56,7 +58,7 @@ test('the phone top bar keeps every control inside one row', async ({ page }) =>
         await page.setViewportSize({ width, height: 780 });
         const where = `${look} look, ${language}, ${width} px`;
         const bar = (await page.locator('.app-topbar').boundingBox())!;
-        expect(bar.height, where).toBeLessThanOrEqual(67);
+        expect(bar.height, where).toBeLessThanOrEqual(114);
         const controls = page.locator('.app-topbar :is(a, button, select)');
         for (let i = 0; i < await controls.count(); i++) {
           const box = await controls.nth(i).boundingBox();

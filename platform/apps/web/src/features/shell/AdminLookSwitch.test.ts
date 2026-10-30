@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { dom, resetDom, removeDom, elementsIn, reactProps } from '../operations/payDialogTestDom';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -55,6 +56,15 @@ describe('Y3: the Old look / New look switch in the top bar', () => {
       expect(html).toContain(`<span>${label.short}</span><span class="admin-look-rest">${label.rest}</span>`);
       expect(html).toContain(copy.adminLook.note);
     }
+  });
+  it('on a phone the top bar\'s right side wraps instead of spilling past the screen (Relief 14:16)', () => {
+    const css = readFileSync(new URL('./platform-shell.css', import.meta.url), 'utf8');
+    const phone = css.match(/@media\(max-width:639px\)\{\.app-topbar\{position:relative\}[^\n]*/)?.[0] ?? '';
+    expect(phone).toContain('.app-topbar .topbar-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}');
+    // The account buttons stay together on their own row.
+    expect(phone).toContain('.app-topbar .account-controls{flex-wrap:nowrap}');
+    // The teacher bar still fits one row at 390 px.
+    expect(css).toContain('@media(max-width:399px){.app-topbar:has(.account-password):not(:has(.admin-look-switch)){padding-inline:8px}}');
   });
   it('shows only for an admin on an admin page', () => {
     expect(renderToStaticMarkup(tree('/admin'))).toContain('admin-look-switch');

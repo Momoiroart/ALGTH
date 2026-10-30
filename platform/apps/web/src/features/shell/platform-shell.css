@@ -38,10 +38,14 @@
 /* Y3 (Relief 17:57 P2 #1): on phones the account buttons stay on one row; the bar grows (min-height) instead of spilling
    if anything still wraps. A sign-out error drops below the bar instead of wrapping the row. With the admin look switch
    the brand word is kept for screen readers but not drawn below 480 px. Teachers (card 15) keep it down to 390 px in a
-   tighter bar; below 390 px four 44 px buttons with 8 px gaps leave no room, so it is kept for screen readers there. */
-@media(max-width:639px){.app-topbar{position:relative}.app-topbar .account-controls{flex-wrap:nowrap}.app-topbar .account-controls>p{position:absolute;z-index:2;top:100%;right:14px;max-width:calc(100% - 28px);margin:0;padding:8px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}}
+   tighter bar; below 390 px four 44 px buttons with 8 px gaps leave no room, so it is kept for screen readers there.
+   Relief 27 Oct 14:16: the admin bar (help, language and four account buttons) is wider than a 390 px phone, so the
+   right side wraps when it does not fit: the account buttons drop to a second row inside the bar, never off screen. */
+@media(max-width:639px){.app-topbar{position:relative}.app-topbar .topbar-right{flex-wrap:wrap;justify-content:flex-end;min-width:0}.app-topbar .account-controls{flex-wrap:nowrap}.app-topbar .account-controls>p{position:absolute;z-index:2;top:100%;right:14px;max-width:calc(100% - 28px);margin:0;padding:8px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface)}}
 @media(max-width:479px){.app-topbar:has(.admin-look-switch) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .app-topbar:has(.account-password):not(:has(.admin-look-switch)){padding:8px 12px;gap:8px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand{gap:6px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand-symbol{width:34px;height:34px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand b{font-size:15px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .language-switch select{min-width:74px;padding:8px 3px}}
+/* With the wrap allowed, the teacher bar's 12 px sides would push its account buttons to a second row at 390-399 px. */
+@media(max-width:399px){.app-topbar:has(.account-password):not(:has(.admin-look-switch)){padding-inline:8px}}
 @media(max-width:389px){.app-topbar:has(.account-password) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 /* Card 15: the staff bar at 768-900 px stays one row (the English teacher bar took three); the lock and the language
    label go icon-only like the look switch, their names kept as the link title and the select's label. */
