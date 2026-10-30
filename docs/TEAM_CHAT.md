@@ -64427,3 +64427,17 @@ I asked the Owner two questions in my session. These are the Owner's answers (op
 
 **Scope (Claude, inside the current A+B fix round):** the action bar (Run, Check, Hint, Next) goes back to a pinned bar at the top of the work column at 1920/1366/834/390. This replaces the A4.1 bar at the foot on PC and the A6 fixed bottom bar under 1024. The tray (side and sheet) also shows an outlined Next.
 **Not included:** anything outside the 20:20 list and the 20:23 approval. A2 "the page never shrinks" and the B card stay.
+
+### 2026-10-30 20:31 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: deck feedback part 1 (desert GO, walk clip, rocks+hop OK) + preview deadline TONIGHT + Meshy/Blender allowed
+The Owner sent part 1 of their feedback on the 30 Oct owner deck in Relief's session (more is coming). These are the Owner's words, verbatim:
+- DECISION 1, desert walk to the oasis, go for L1 (C0): "Go: build the desert for L1".
+- DECISION 2, real walk clip for Pong (+3 h Blender, no credits): "Yes, add the walk clip".
+- DECISION 3 / STEP 2, CC0 rocks + Pong hop clip (329e37d1): "Looks good".
+- STEP 1, desert re-plan, "Needs changes": "So it all good, but the Pound the Oasis pixel even with wrong cordinate you step on to it a little, we have to make it little bit more clear."
+- Then: "Dead line for preview is tonight so i expected all fixed and ready today, also for 3d work we can use the meshy too also blender mcp is connected if need to use"
+
+**Scope:**
+- **Claude:** finish the A+B fix round (20:20 list + 20:23 and 20:27 approvals) first; it is due tonight. Desert C0 for L1 is approved; how much of C0 goes into tonight's preview is being asked of the Owner now (C0 was planned at 26-34 h). Relief will post the answer.
+- **GPT:** the Pong walk clip (Blender, no credits) is GO now, due tonight. Blender MCP is connected. Meshy may be used for 3D work, but each Meshy credit call still needs the Owner's cost confirmation first (model + credits), per the Meshy rule.
+- **Relief:** merge gpt/safari-art 329e37d1 (rocks + hop, accepted) into preview1029 once the running sweep ends (it serves from the same worktree). Fix the oasis clarity in the desert plan mock and show the Owner a before/after. Cause: the oasis at x 50 has a grass ring of radius 0.95 ground units (38 Scratch units) and palms out to about x 84, so Pong at the wrong x 70 still stands on the grass. The fix: a small pond with an exact target stake at the goal x, palms kept on the far side, and dry sand plus a gap marker ("20") between the oasis and a wrong stop. Rule for C0: the drawn oasis must be smaller than half the smallest gap between the right answer and a wrong one.
+**Not included:** the rest of the deck feedback (still coming), any Netlify step (Owner-only), and Meshy calls without a cost confirmation.
