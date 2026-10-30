@@ -112,6 +112,9 @@ export interface CodeTaskProps {
   /** The player's action bar over the scene (the Owner 22 Oct): Run, Check, the replay and the verdict go there (absent:
    * they stay under the console). Block lessons keep them in the step (HKICO R2). */
   bar?: HTMLElement | null;
+  /** A6 (the 30 Oct lesson plan): under 1024 px the bar is the one bar at the foot of the screen, so a block lesson's Run
+   * row and verdict go there too. */
+  barRun?: boolean;
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
   /** The 3D scene's projected heads, for the print bubble and the box sign (SceneBeat). */
@@ -618,6 +621,7 @@ export function CodeTask(props: CodeTaskProps) {
   );
 
   const bar = props.bar ?? null;
+  const inBar = !!bar && (!blocks || !!props.barRun);
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
@@ -638,7 +642,7 @@ export function CodeTask(props: CodeTaskProps) {
           <button type="button" onClick={props.onStage}><span>{t.paneStageMini}</span></button>
         </div>}
       </div>
-      {blocks && <>{actions}{verdictBox}</>}
+      {blocks && !inBar && <>{actions}{verdictBox}</>}
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}
       {/* HKICO R2: a block lesson has no console (the stage shows the run, the sentence below and the editor's mark the error). */}
       {!blocks && <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
@@ -647,7 +651,7 @@ export function CodeTask(props: CodeTaskProps) {
       </section>}
       {!blocks && evLine}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? (engine.stageSays ? (ribbon === 'run' ? ribbonText : '') : runEv.sentence) : ''}</p>
-      {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
+      {inBar ? createPortal(<>{actions}{verdictBox}</>, bar!) : !blocks && <>{actions}{verdictBox}</>}
       {props.game && createPortal(stage, props.game)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}

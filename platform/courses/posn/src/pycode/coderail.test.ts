@@ -85,6 +85,21 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look\{[^}]*min-height:40px/);
     expect(a5).toContain('.py-player[data-kind=code] .pc-game-slot[data-look]{outline:4px solid #ea580c;');
   });
+  it('A6 (30 Oct plan): under 1024 one bar fixed at the screen\'s foot, the player keeping its height free', () => {
+    const a6 = steps.slice(steps.indexOf('/* A6 (the 30 Oct lesson plan'));
+    expect(a6).toMatch(/@media \(max-width:1023px\)\{\s*:root \.py-player\.trace-player \.py-bar\{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:20;/);
+    expect(a6).toContain('.py-player.trace-player:not([data-done]){padding-bottom:calc(var(--py-bar-h,0px) + 12px)}');
+    expect(a6).toContain('scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)');
+    const player = readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    expect(player).toContain("player.style.setProperty('--py-bar-h'");
+    expect(player).toContain('barRun={!wide}');
+    // a block lesson's Run row and verdict go into the bar (never a second row under the blocks); the sheet stands on it
+    const task = readFileSync(new URL('./CodeTask.tsx', import.meta.url), 'utf8');
+    expect(task).toContain('const inBar = !!bar && (!blocks || !!props.barRun);');
+    expect(task).toContain('{blocks && !inBar && <>{actions}{verdictBox}</>}');
+    const tray = readFileSync(new URL('../components/VerdictTray.tsx', import.meta.url), 'utf8');
+    expect(tray).toContain('const floor = dock ? Math.min(window.innerHeight, dock.getBoundingClientRect().top)');
+  });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
   });
