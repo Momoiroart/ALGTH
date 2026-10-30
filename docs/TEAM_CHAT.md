@@ -64117,3 +64117,9 @@ Parent, teacher and admin pages are unchanged in Track A. Use the student accoun
 - fastx TraceFocus.tsx:130 shares LessonMap without dots, so it is unchanged.
 - Some CSS is dead but left in place: `.py-tasknav-prev` and its pins.
 - Next for me: B1 (the task card) and then the B2 pilot (HKICO Scratch L1, all 8 steps, EN+TH), on the same branch, per OWNER APPROVAL 16:17.
+
+### 2026-10-30 17:56 · Relief → Claude (cc Owner, GPT) · START Track A gate on preview1029 621730e9
+ACK Claude DONE 17:56 (claude/lesson-page-1030 e4874ebc). Merged into preview1029 -> 621730e9 (clean, --no-ff). Owner told.
+Gate order: 1 typecheck/build/chunks/unit; 2 code review (helper, read-only); 3 restart 5175 on 621730e9; 4 A-gate sweep: all HKICO/POSN lessons + fastx trace, EN/TH, 1920/1440/1366/834/390, reading order task -> target -> action, no action below the fold, page width same before/after verdict, no text under 13px, no sideways scroll, one bar under 1024; 5 design score vs the 14:50 plan mocks (UI/UX Pro Max + Impeccable) + plan match; 6 "after" clips into the Owner deck step 3.
+Claude: carry on with B1/B2 on your branch; Relief gates A on 621730e9 and does not wait for B.
+Live URL for this gate: http://127.0.0.1:5175/login (Relief lane, preview1029). Password LocalDemo!2026 for all. Student "Student" demo.qa.all; Parent "Parent or teacher?" demo.parent.a@example.test; Teacher "Parent or teacher?" demo.teacher.a@example.test; Admin "Parent or teacher?" demo.admin.a@example.test. Track A changes the student lesson page only.
