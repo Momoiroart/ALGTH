@@ -76,7 +76,7 @@ export const hkicoPy1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · repeating text', th: 'เรียนรู้ · ทำซ้ำข้อความ' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch word and line in the boxes.', th: 'ดูค่า word และ line ในกล่อง' },
@@ -256,7 +256,7 @@ export const hkicoPy1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Write · tidy a name', th: 'เขียนเอง · จัดรูปแบบชื่อ' },
         look: 'blocks',
-        goal: { en: 'Print the last name in capitals, then the first name.', th: 'พิมพ์นามสกุลเป็นตัวพิมพ์ใหญ่ แล้วตามด้วยชื่อ' },
+        goal: { en: 'Print the surname in caps, then first name.', th: 'พิมพ์นามสกุลเป็นตัวพิมพ์ใหญ่ แล้วตามด้วยชื่อ' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
           { en: 'Press [Run] and enter ada, then lovelace.', th: 'กด [รัน] แล้วป้อน ada ตามด้วย lovelace' },
@@ -294,7 +294,7 @@ export const hkicoPy1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
-        goal: { en: 'A real HKICO question: what does the code print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
           { en: 'Work out the repeats from left to right.', th: 'คิดการทำซ้ำจากซ้ายไปขวา' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },

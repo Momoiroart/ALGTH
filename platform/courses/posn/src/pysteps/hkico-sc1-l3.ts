@@ -98,7 +98,7 @@ export const hkicoSc1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · inside a repeat', th: 'เรียนรู้ · ข้างใน repeat' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch which blocks run each time round.', th: 'ดูว่าบล็อกไหนทำงานทุกรอบ' },
@@ -293,7 +293,7 @@ export const hkicoSc1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What does the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
+        goal: { en: '1 block changes. What will the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
         steps: [
           { en: 'Find \'repeat 4 times\'.', th: 'หา \'repeat 4 times\'' },
           { en: 'Imagine it is \'repeat 6 times\'.', th: 'นึกว่าบล็อกนั้นเป็น \'repeat 6 times\'' },
@@ -355,7 +355,7 @@ export const hkicoSc1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · repeat', th: 'แก้บั๊ก · repeat' },
         look: 'say',
-        goal: { en: 'Make the sprite say 0. Right now it says -20.', th: 'ทำให้ตัวละครพูดว่า 0 (ตอนนี้พูดว่า -20)' },
+        goal: { en: 'Make the sprite say 0. Now it says -20.', th: 'ทำให้ตัวละครพูดว่า 0 (ตอนนี้พูดว่า -20)' },
         steps: [
           { en: 'Press [Run] and watch the stage.', th: 'กด [รัน] แล้วดูเวที' },
           { en: 'Fix how many times the loop runs.', th: 'แก้จำนวนรอบของ repeat' },
@@ -387,7 +387,7 @@ export const hkicoSc1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Write · repeat', th: 'เขียนเอง · repeat' },
         look: 'blocks',
-        goal: { en: 'Build a 3-step staircase: each step is 20 right, 10 up.', th: 'สร้างบันได 3 ขั้น แต่ละขั้นไปขวา 20 ขึ้น 10' },
+        goal: { en: 'Build 3 stairs: each is 20 right, 10 up.', th: 'สร้างบันได 3 ขั้น แต่ละขั้นไปขวา 20 ขึ้น 10' },
         steps: [
           { en: 'Use \'repeat\' with \'move 20\'.', th: 'ใช้ \'repeat\' กับ \'move 20\'' },
           { en: 'Then say x position, then y position.', th: 'แล้วพูด x position ตามด้วย y position' },

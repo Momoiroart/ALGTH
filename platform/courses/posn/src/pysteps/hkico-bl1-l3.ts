@@ -30,7 +30,7 @@ export const hkicoBl1L3: PyStepsLesson = {
         th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อก \'create text with\' ต่อข้อความอย่างไร',
       },
       task: {
-        chip: { en: 'Guess · create text with', th: 'ลองทาย · create text with' },
+        chip: { en: 'Guess · \'create text with\'', th: 'ลองทาย · \'create text with\'' },
         look: 'blocks',
         goal: { en: 'What is the expected output? Have a guess.', th: 'ผลลัพธ์ที่ได้คืออะไร ลองทายดู' },
         steps: [
@@ -95,7 +95,7 @@ export const hkicoBl1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · letter #', th: 'เรียนรู้ · letter #' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch which letter each block prints.', th: 'ดูว่าแต่ละบล็อกพิมพ์ตัวอักษรตัวไหน' },
@@ -269,7 +269,7 @@ export const hkicoBl1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What is the expected output?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
+        goal: { en: '1 block changes. What will it print?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
         steps: [
           { en: 'Find the second \'to s append text\'.', th: 'หา \'to s append text\' อันที่ 2' },
           { en: 'Imagine it is \'set s to\'.', th: 'นึกว่าบล็อกนั้นเป็น \'set s to\'' },
@@ -325,7 +325,7 @@ export const hkicoBl1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · spaces in text', th: 'แก้บั๊ก · ช่องว่างในข้อความ' },
         look: 'blocks',
-        goal: { en: 'Print the word w three times, with spaces between.', th: 'พิมพ์คำ w 3 ครั้ง โดยมีช่องว่างคั่น' },
+        goal: { en: 'Print w three times, with spaces between.', th: 'พิมพ์คำ w 3 ครั้ง โดยมีช่องว่างคั่น' },
         steps: [
           { en: 'Press [Run] and enter HI.', th: 'กด [รัน] แล้วป้อน HI' },
           { en: 'Fix the \'create text with\' block.', th: 'แก้บล็อก \'create text with\'' },
@@ -357,7 +357,7 @@ export const hkicoBl1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Write · first letter and length', th: 'เขียนเอง · ตัวแรกกับความยาว' },
         look: 'blocks',
-        goal: { en: 'Print the first letter of w, then how many letters it has.', th: 'พิมพ์ตัวอักษรตัวแรกของ w แล้วพิมพ์ว่ามีกี่ตัว' },
+        goal: { en: 'Print w\'s first letter, then its length.', th: 'พิมพ์ตัวอักษรตัวแรกของ w แล้วพิมพ์ว่ามีกี่ตัว' },
         steps: [
           { en: 'Build on the block that reads w.', th: 'ต่อจากบล็อกที่รับค่า w' },
           { en: 'Press [Run] and enter PLANET.', th: 'กด [รัน] แล้วป้อน PLANET' },

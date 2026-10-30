@@ -98,7 +98,7 @@ export const hkicoSc1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · move', th: 'เรียนรู้ · move' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch direction, then x and y.', th: 'ดู direction แล้วดู x กับ y' },
@@ -302,7 +302,7 @@ export const hkicoSc1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What does the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
+        goal: { en: '1 block changes. What will the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
         steps: [
           { en: 'Find \'point in direction 90\'.', th: 'หา \'point in direction 90\'' },
           { en: 'Imagine it is \'point in direction -90\'.', th: 'นึกว่าบล็อกนั้นเป็น \'point in direction -90\'' },
@@ -364,7 +364,7 @@ export const hkicoSc1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · turn right', th: 'แก้บั๊ก · turn right' },
         look: 'say',
-        goal: { en: 'Make the sprite say 0. Right now it says -50.', th: 'ทำให้ตัวละครพูดว่า 0 (ตอนนี้พูดว่า -50)' },
+        goal: { en: 'Make the sprite say 0. Now it says -50.', th: 'ทำให้ตัวละครพูดว่า 0 (ตอนนี้พูดว่า -50)' },
         steps: [
           { en: 'Press [Run] and watch the stage.', th: 'กด [รัน] แล้วดูเวที' },
           { en: 'Fix the number in the turn block.', th: 'แก้ตัวเลขในบล็อกที่หมุน' },
@@ -396,7 +396,7 @@ export const hkicoSc1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Write · move and turn', th: 'เขียนเอง · move และ turn' },
         look: 'blocks',
-        goal: { en: 'Walk the sprite up 60, then turn right and walk 40.', th: 'ให้ตัวละครเดินขึ้น 60 แล้วหมุนขวาและเดิน 40' },
+        goal: { en: 'Walk the sprite up 60, turn right, walk 40.', th: 'ให้ตัวละครเดินขึ้น 60 แล้วหมุนขวาและเดิน 40' },
         steps: [
           { en: 'Build on the \'point in direction 0\' block.', th: 'ต่อจากบล็อก \'point in direction 0\'' },
           { en: 'Then say x position, then y position.', th: 'แล้วพูด x position ตามด้วย y position' },

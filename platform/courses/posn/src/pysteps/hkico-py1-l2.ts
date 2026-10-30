@@ -84,7 +84,7 @@ export const hkicoPy1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · and, or, not', th: 'เรียนรู้ · and, or, not' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch a and b in the boxes.', th: 'ดูค่า a และ b ในกล่อง' },
@@ -291,7 +291,7 @@ export const hkicoPy1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Write · leap year', th: 'เขียนเอง · ปีอธิกสุรทิน' },
         look: 'blocks',
-        goal: { en: 'Print True if the year y is a leap year, else False.', th: 'พิมพ์ True ถ้าปี y เป็นปีอธิกสุรทิน ถ้าไม่ใช่พิมพ์ False' },
+        goal: { en: 'Is y a leap year? Print True or False.', th: 'ปี y เป็นปีอธิกสุรทินไหม พิมพ์ True หรือ False' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
           { en: 'Press [Run] and enter 2024.', th: 'กด [รัน] แล้วป้อน 2024' },
@@ -331,7 +331,7 @@ export const hkicoPy1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
-        goal: { en: 'A real HKICO question: what does the code print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
           { en: 'Turn each value into True or False.', th: 'เปลี่ยนแต่ละค่าเป็น True หรือ False' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },

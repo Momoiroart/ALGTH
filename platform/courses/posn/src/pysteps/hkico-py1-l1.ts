@@ -80,7 +80,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · // and %', th: 'เรียนรู้ · // และ %' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch q and r in the boxes.', th: 'ดูค่า q และ r ในกล่อง' },
@@ -242,7 +242,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · hours and minutes', th: 'แก้บั๊ก · ชั่วโมงกับนาที' },
         look: 'blocks',
-        goal: { en: 'Print the hours and the minutes left in m minutes.', th: 'พิมพ์ชั่วโมง และนาทีที่เหลือจาก m นาที' },
+        goal: { en: 'Print m minutes as hours and minutes.', th: 'พิมพ์ชั่วโมง และนาทีที่เหลือจาก m นาที' },
         steps: [
           { en: 'Press [Run] and enter 135.', th: 'กด [รัน] แล้วป้อน 135' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
@@ -276,7 +276,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Write · add the digits', th: 'เขียนเอง · บวกเลขโดด' },
         look: 'blocks',
-        goal: { en: 'Print the digit sum of a number from 0 to 999.', th: 'พิมพ์ผลบวกเลขโดดของจำนวน 0 ถึง 999' },
+        goal: { en: 'Print the sum of a number\'s digits (0-999).', th: 'พิมพ์ผลบวกเลขโดดของจำนวน 0 ถึง 999' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
           { en: 'Press [Run] and enter 472.', th: 'กด [รัน] แล้วป้อน 472' },
@@ -315,7 +315,7 @@ export const hkicoPy1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
-        goal: { en: 'A real HKICO question: what does the code print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
           { en: 'Work out each value in the pair.', th: 'คิดทีละค่าในวงเล็บ' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },

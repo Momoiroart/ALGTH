@@ -95,7 +95,7 @@ export const hkicoSc1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · a growing variable', th: 'เรียนรู้ · ตัวแปรที่เพิ่มขึ้น' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch size and x position change.', th: 'ดู size กับ x position เปลี่ยนไป' },
@@ -156,7 +156,7 @@ export const hkicoSc1L4: PyStepsLesson = {
         th: 'อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'create text with\' ต่อข้อความกับตัวเลขอย่างไร',
       },
       task: {
-        chip: { en: 'Practise · create text with', th: 'ฝึก · create text with' },
+        chip: { en: 'Practise · \'create text with\'', th: 'ฝึก · \'create text with\'' },
         look: 'blocks',
         goal: { en: 'What does the sprite say?', th: 'ตัวละครพูดว่าอะไร' },
         steps: [
@@ -290,7 +290,7 @@ export const hkicoSc1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What does the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
+        goal: { en: '1 block changes. What will the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
         steps: [
           { en: 'Find \'set s to 10\'.', th: 'หา \'set s to 10\'' },
           { en: 'Imagine it is \'set s to -10\'.', th: 'นึกว่าบล็อกนั้นเป็น \'set s to -10\'' },

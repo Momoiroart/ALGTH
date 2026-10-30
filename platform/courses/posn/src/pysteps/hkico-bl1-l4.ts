@@ -88,7 +88,7 @@ export const hkicoBl1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · if … else', th: 'เรียนรู้ · if … else' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch which print blocks run.', th: 'ดูว่าบล็อก print อันไหนได้ทำงาน' },
@@ -267,7 +267,7 @@ export const hkicoBl1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · take out a block', th: 'ฝึก · เอาบล็อกออก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What is the expected output?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
+        goal: { en: '1 block changes. What will it print?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
         steps: [
           { en: 'Find the \'not\' block.', th: 'หาบล็อก \'not\'' },
           { en: 'Imagine only \'x = 4\' is left.', th: 'นึกว่าเอาออกแล้ว เหลือแค่ \'x = 4\'' },
@@ -355,7 +355,7 @@ export const hkicoBl1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Write · a range', th: 'เขียนเอง · ช่วงตัวเลข' },
         look: 'blocks',
-        goal: { en: 'Print junior if a is from 8 to 12, otherwise other.', th: 'ถ้า a อยู่ระหว่าง 8 ถึง 12 ให้พิมพ์ junior ถ้าไม่ใช่พิมพ์ other' },
+        goal: { en: 'Print junior if a is 8 to 12, else other.', th: 'ถ้า a อยู่ใน 8-12 พิมพ์ junior ไม่ใช่พิมพ์ other' },
         steps: [
           { en: 'Build on the block that reads a.', th: 'ต่อจากบล็อกที่รับค่า a' },
           { en: 'Press [Run] and enter 10.', th: 'กด [รัน] แล้วป้อน 10' },
@@ -391,7 +391,7 @@ export const hkicoBl1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · traffic light', th: 'ท้าทาย · ไฟจราจร' },
         look: 'blocks',
-        goal: { en: 'Print the right word for each traffic light colour.', th: 'พิมพ์คำให้ถูกตามสีไฟจราจรที่ป้อนเข้ามา' },
+        goal: { en: 'Print the right word for each light colour.', th: 'พิมพ์คำให้ถูกตามสีไฟจราจรที่ป้อนเข้ามา' },
         steps: [
           { en: 'Build on the block that reads colour.', th: 'ต่อจากบล็อกที่รับค่า colour' },
           { en: 'Press [Run] and enter red.', th: 'กด [รัน] แล้วป้อน red' },

@@ -92,7 +92,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · groups and a remainder', th: 'เรียนรู้ · กลุ่มเต็มกับเศษ' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch q and r in the boxes.', th: 'ดูค่า q และ r ในกล่อง' },
@@ -272,7 +272,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What is the expected output?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
+        goal: { en: '1 block changes. What will it print?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
         steps: [
           { en: 'Find \'remainder of 20 ÷ 6\'.', th: 'หา \'remainder of 20 ÷ 6\'' },
           { en: 'Imagine it is \'20 ÷ 6\'.', th: 'นึกว่าบล็อกนั้นเป็น \'20 ÷ 6\'' },
@@ -356,7 +356,7 @@ export const hkicoBl1L2: PyStepsLesson = {
       task: {
         chip: { en: 'Write · hours and minutes', th: 'เขียนเอง · ชั่วโมงกับนาที' },
         look: 'blocks',
-        goal: { en: 'Print the whole hours in m minutes, then the minutes left.', th: 'พิมพ์จำนวนชั่วโมงเต็มใน m นาที แล้วพิมพ์นาทีที่เหลือ' },
+        goal: { en: 'Print m minutes as hours and minutes.', th: 'พิมพ์จำนวนชั่วโมงเต็มใน m นาที แล้วพิมพ์นาทีที่เหลือ' },
         steps: [
           { en: 'Build on the block that reads m.', th: 'ต่อจากบล็อกที่รับค่า m' },
           { en: 'Press [Run] and enter 135.', th: 'กด [รัน] แล้วป้อน 135' },

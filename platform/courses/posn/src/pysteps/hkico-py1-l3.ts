@@ -76,7 +76,7 @@ export const hkicoPy1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · &, | and ^', th: 'เรียนรู้ · &, | และ ^' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Compare a and b bit by bit.', th: 'เทียบ a กับ b ทีละบิต' },
@@ -265,7 +265,7 @@ export const hkicoPy1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Write · flip the lamps', th: 'เขียนเอง · สลับหลอดไฟ' },
         look: 'blocks',
-        goal: { en: 'Flip a\'s lamps where b has a 1. Print with bin().', th: 'สลับหลอดไฟของ a ตรงที่ b เป็น 1 แล้วพิมพ์ด้วย bin()' },
+        goal: { en: 'Flip a\'s lamps where b has a 1; use bin().', th: 'สลับไฟของ a ตรงที่ b เป็น 1 แล้วใช้ bin()' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
           { en: 'Press [Run] and enter 10 and 6.', th: 'กด [รัน] แล้วป้อน 10 และ 6' },
@@ -305,7 +305,7 @@ export const hkicoPy1L3: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
-        goal: { en: 'A real HKICO question: what does ~~~~~~~6 give?', th: 'ข้อสอบ HKICO จริง: ~~~~~~~6 ได้ค่าเท่าไร' },
+        goal: { en: 'Real HKICO question: what is ~~~~~~~6?', th: 'ข้อสอบ HKICO จริง: ~~~~~~~6 ได้ค่าเท่าไร' },
         steps: [
           { en: 'Count the ~ signs first.', th: 'นับจำนวน ~ ก่อน' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },

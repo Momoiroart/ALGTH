@@ -76,7 +76,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · slices', th: 'เรียนรู้ · slice' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Number the letters of COMPUTER from 0.', th: 'เขียนเลขกำกับ COMPUTER เริ่มจาก 0' },
@@ -211,7 +211,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · first and last letters', th: 'แก้บั๊ก · ตัวหน้าและตัวท้าย' },
         look: 'blocks',
-        goal: { en: 'Print the first 3 letters, a space, then the last 3.', th: 'พิมพ์ 3 ตัวแรก เว้นวรรค แล้วพิมพ์ 3 ตัวท้าย' },
+        goal: { en: 'Print the first 3 and last 3 letters.', th: 'พิมพ์ 3 ตัวแรก เว้นวรรค แล้วพิมพ์ 3 ตัวท้าย' },
         steps: [
           { en: 'Press [Run] and enter elephant.', th: 'กด [รัน] แล้วป้อน elephant' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
@@ -246,7 +246,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       task: {
         chip: { en: 'Write · backwards', th: 'เขียนเอง · กลับหลัง' },
         look: 'blocks',
-        goal: { en: 'Print the word backwards, then True if it reads the same.', th: 'พิมพ์คำกลับหลัง แล้วพิมพ์ True ถ้าอ่านได้เหมือนกัน' },
+        goal: { en: 'Print the word reversed, then True if same.', th: 'พิมพ์คำกลับหลัง แล้วพิมพ์ True ถ้าอ่านได้เหมือนกัน' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
           { en: 'Press [Run] and enter level.', th: 'กด [รัน] แล้วป้อน level' },
@@ -282,7 +282,7 @@ export const hkicoPy1L5: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
-        goal: { en: 'A real HKICO question: what does the code print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
           { en: 'Number the letters from 0, space too.', th: 'เขียนเลขกำกับจาก 0 นับช่องว่างด้วย' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },

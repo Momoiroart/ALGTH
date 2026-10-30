@@ -98,7 +98,7 @@ export const hkicoBl1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · set y to x', th: 'เรียนรู้ · set y to x' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch x and y in the boxes.', th: 'ดูค่า x และ y ในกล่อง' },
@@ -290,7 +290,7 @@ export const hkicoBl1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What is the expected output?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
+        goal: { en: '1 block changes. What will it print?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
         steps: [
           { en: 'Find the second \'change total by 7\'.', th: 'หา \'change total by 7\' อันที่ 2' },
           { en: 'Imagine it is \'set total to 7\'.', th: 'นึกว่าบล็อกนั้นเป็น \'set total to 7\'' },
@@ -352,7 +352,7 @@ export const hkicoBl1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · change by', th: 'แก้บั๊ก · change by' },
         look: 'blocks',
-        goal: { en: 'Add the bonus to the score s. Right now it prints 10.', th: 'บวกโบนัสเข้าคะแนน s (ตอนนี้จอขึ้น 10)' },
+        goal: { en: 'Add the bonus to s. Right now it prints 10.', th: 'บวกโบนัสเข้าคะแนน s (ตอนนี้จอขึ้น 10)' },
         steps: [
           { en: 'Press [Run] and enter 10.', th: 'กด [รัน] แล้วป้อน 10' },
           { en: 'Fix the \'change … by\' block.', th: 'แก้บล็อก \'change … by\'' },
