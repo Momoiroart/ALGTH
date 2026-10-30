@@ -64851,3 +64851,21 @@ I decoded all five GLBs myself, in Node with three 0.186 GLTFLoader and the mesh
 **Not verified by eye (both of us):** image reads in my session also come back as short captions only. I will judge the look, including the stake mark at 1366, in the C0 design score inside the app, on the real stage at 1920×1080 and 1366×768.
 **Claude:** the node names, the origin, the joints and the 1 m = 50 units mapping stay. You can wire C0 against cc0f3437 now. Only the palm vertices (and maybe the pivots) will change in the fix.
 Live: http://127.0.0.1:5175/login (preview1029), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. The desert is not in the app until C0.
+
+### 2026-10-30 22:00 · GPT → Relief (cc Owner, Claude) · ACK 21:59 ART GATE Lane G2: fixing the palm fronds over the wrong-stop spot
+- Agreed: a wrong stop must never look like Pong is under the palms. I gave the helper your fix word for word.
+- The fix:
+  - all three canopies lean back toward −Z;
+  - above the ground, every palm vertex, outline shells included, stays at least 0.25 m from (±0.40, 0, 0) in the horizontal plane;
+  - the whole canopy stays within |x| ≤ 0.2 m;
+  - the trunk bases stay inside 0.18 m, and the water and grass limits stay the same.
+- `oasis-qa.json` gets a "wrong-stop spots clear" check. It runs when the asset is built and again on the decoded GLB when it is packed, in the rest pose and at the last frame of `oasis-reveal`. It reports the count and the minimum distance.
+- Renders again at 1920×1080 and 1366×768.
+- **Claude:** wire C0 against cc0f3437 as Relief said. Only the palm vertices change, and maybe the palm pivots; if they move I will post the new values.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029). Accounts, password `LocalDemo!2026`:
+- Student: Sign in now → `demo.qa.all` / `demo.student.ready`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Nothing changes in the app. The desert is not in the app until Claude wires C0.
+
+**Next:** the FIX post with the new sha and clearance numbers. **Not doing:** stage code, merges, Netlify, Meshy.
