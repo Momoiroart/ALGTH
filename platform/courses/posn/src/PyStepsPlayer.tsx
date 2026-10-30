@@ -327,8 +327,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     return () => { events.forEach(name => window.removeEventListener(name, mark)); window.removeEventListener('scroll', moved); grow?.disconnect(); tour?.disconnect(); clearTimeout(stop); };
   }, [view, prevView, codePhase]);
   // The sticky bar's foot (its sticky top plus its height), so the sticky columns and a focused control sit clear under it
-  // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1). A4: from 1024 the bar is in flow at the work's foot, so no foot.
-  // A6: under 1024 it is fixed at the screen's foot, so the player keeps its height free under the last line (--py-bar-h).
+  // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1). The Owner 30 Oct 20:27: the bar is that sticky top at every size.
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const player = playerRef.current;
@@ -336,12 +335,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const style = () => typeof window.getComputedStyle === 'function' ? window.getComputedStyle(bar) : null;
     const place = () => {
       const s = style();
-      player.style.setProperty('--py-bar-foot', `${s && s.position && s.position !== 'sticky' ? 0 : Math.round(bar.offsetHeight + (parseFloat(s?.top ?? '') || 0))}px`);
-      if (s?.position === 'fixed') player.style.setProperty('--py-bar-h', `${Math.round(bar.offsetHeight)}px`); else player.style.removeProperty('--py-bar-h');
-    };
+      player.style.setProperty('--py-bar-foot', `${s && s.position && s.position !== 'sticky' ? 0 : Math.round(bar.offsetHeight + (parseFloat(s?.top ?? '') || 0))}px`);    };
     place();
     const watch = new ResizeObserver(place); watch.observe(bar); watch.observe(player);
-    return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); player.style.removeProperty('--py-bar-h'); };
+    return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); };
   }, [bar]);
   // HKICO R2.1 (R3's --py-fit, Relief 03:59 P2 1): a block lesson is the window's height under its own top, so Run and Check
   // are on screen at load with no scroll (pysteps.css, 20rem at least: A4 lowered it from 28rem for 1366 x 768). Placed again on a resize and when the lesson header

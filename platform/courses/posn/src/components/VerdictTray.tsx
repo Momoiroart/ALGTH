@@ -217,7 +217,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       </div>
       {/* Relief card 5 m-1: one DOM order (verdict, Hide, the tool) so Tab after a Check reaches Hide; CSS places them. */}
       {toggle}{tools}
-      {tone === 'right' && open && mode === 'side' && next && <button type="button" className="trace-btn primary py-tray-next" onClick={next.onClick}>{next.label}<ChevronRight size={20} aria-hidden="true"/></button>}
+      {/* The Owner 30 Oct 20:23/20:27: the side card and the sheet both have Next, outlined; the bar's Next on top is the solid one. */}
+      {tone === 'right' && open && mode && next && <button type="button" className="trace-btn py-tray-next" onClick={next.onClick}>{next.label}<ChevronRight size={20} aria-hidden="true"/></button>}
     </div>
   );
 }

@@ -64,14 +64,15 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
     expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
-  it('A4 (30 Oct plan): from 1024 the bar is the foot of the work column on every step kind, in flow', () => {
+  it('A4 (30 Oct plan), the Owner 30 Oct 20:27: from 1024 the bar is the pinned top of the work column on every step kind', () => {
     const a4 = steps.slice(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
-    expect(a4).toContain('.py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}');
-    expect(a4).toContain('.py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}');
-    expect(a4).toContain('.py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}');
-    expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}');
-    // the last rules in the sheet, so the older row 2 placements (round 2, Scratch's stage FIX) never win
-    expect(steps.lastIndexOf(' .py-bar{grid-column:1;grid-row:2}')).toBeLessThan(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
+    // the base sticky bar (no position here), in the work column's second row, the work under it
+    expect(a4).toContain('.py-player.trace-player .py-bar{grid-column:1;grid-row:2;align-self:start;box-shadow:none}');
+    expect(a4).toContain('.py-player.trace-player:not([data-kind=code]):not([data-done]) .py-step{grid-row:3}');
+    expect(a4).toContain('.py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-task{grid-row:3/span 2}');
+    expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .py-task{grid-row:3/span 2}');
+    expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .pc-game-slot{grid-row:1/span 3}');
+    expect(steps).toContain('.py-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;min-width:0;padding:8px 12px;border:1px solid var(--color-border);border-radius:16px;background:var(--color-surface);position:sticky;top:0;');
     // the block minimum is 20rem (was 28rem), so 1366 x 768 fits; Python's replay sits in the game slot; the story is a chip
     expect(steps).not.toContain('max(28rem,');
     expect(steps.match(/height:max\(20rem,var\(--py-fit,calc\(100dvh - 16px\)\)\)/g)?.length).toBe(4);
@@ -85,13 +86,15 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look,\.py-player \.py-task-card \.pc-look\{[^}]*min-height:40px/);
     expect(a5).toContain('.py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;');
   });
-  it('A6 (30 Oct plan): under 1024 one bar fixed at the screen\'s foot, the player keeping its height free', () => {
+  it('A6 (30 Oct plan), the Owner 30 Oct 20:27: under 1024 one bar, the pinned top too, never fixed at the screen\'s foot', () => {
     const a6 = steps.slice(steps.indexOf('/* A6 (the 30 Oct lesson plan'));
-    expect(a6).toMatch(/@media \(max-width:1023px\)\{\s*:root \.py-player\.trace-player \.py-bar\{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:20;/);
-    expect(a6).toContain('.py-player.trace-player:not([data-done]){padding-bottom:calc(var(--py-bar-h,0px) + 12px)}');
-    expect(a6).toContain('scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)');
+    expect(steps).not.toMatch(/\.py-bar\{position:fixed/);
+    expect(steps).not.toContain('--py-bar-h');
+    expect(a6).toContain(':root .py-player.trace-player[data-blocks] .py-bar .pc-run-row{padding:8px 12px 0}');
+    // a focused control scrolls clear under the sticky bar
+    expect(steps).toContain('.py-player :is(a,button,input,textarea,select,summary,[tabindex]){scroll-margin-top:calc(var(--py-bar-foot,0px) + 8px)}');
     const player = readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8');
-    expect(player).toContain("player.style.setProperty('--py-bar-h'");
+    expect(player).not.toContain('--py-bar-h');
     // A4 (Relief 30 Oct 18:45 #3, #5): on a PC too, one action place: the bar.
     expect(player).toMatch(/ bar=\{taskBar\} barRun /);
     // a block lesson's Run row and verdict go into the bar (never a second row under the blocks); the sheet stands on it
@@ -114,8 +117,11 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(task).toMatch(/className="trace-btn pc-hint" aria-label=\{t\.needHint\}/);
     expect(fix).toContain('.py-player .pc-actions>.pc-hint{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0}');
     expect(fix).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-blocks\] \.py-bar \.py-tasknav\{flex:1 1 auto;min-height:0\}/);
-    // #6: while the tray shows Next, the nav's Next steps aside
-    expect(fix).toContain('.py-player .py-bar:has(.py-tray-next) .py-tasknav-next{display:none}');
+    // #6, the Owner 30 Oct 20:27: the bar's Next stays (the solid one); the tray's Next is outlined, in the side card and the sheet
+    expect(steps).not.toContain(':has(.py-tray-next) .py-tasknav-next{display:none}');
+    expect(steps).not.toContain(':has(.py-tray-next) .py-next{display:none}');
+    expect(readFileSync(new URL('../components/VerdictTray.tsx', import.meta.url), 'utf8')).toContain("{tone === 'right' && open && mode && next && <button type=\"button\" className=\"trace-btn py-tray-next\"");
+    expect(steps).toContain('.py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;grid-column:1/-1;justify-self:end;');
     // #1: a short PC keeps 140px of blocks and a tighter choice card
     expect(fix).toMatch(/@media \(min-width:1024px\) and \(max-height:800px\)\{[^@]*\.block-editor-space\{min-height:140px\}[^@]*\.py-step\{gap:8px 16px;padding:12px 16px\}/);
   });
