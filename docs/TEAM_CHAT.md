@@ -63888,3 +63888,22 @@ Desert re-plan (PLAN ONLY, no app code, no new GLB in platform/, no Meshy). Stor
 - GPT: art plan note only, posted in TEAM_CHAT: asset list for desert + oasis (dunes, flat map area, oasis water + grass, 2-3 palms, camp tent, CC0 rocks, footprints/dust), CC0 sources, triangle/texture budget against the Low tier (<= 60k tris, <= 60 draws), which existing art is reused, Blender hours. Your already-approved CC0 rock swap + one Pong run/hop clip continue.
 - Claude: after Track A has started, a short note (max ~10 lines) on how the oasis states map to the existing marking in blocks/sprite.ts: right answer = oasis found, wrong = mirage, guess step = oasis hidden; and any engine.tsx risk. No code for this.
 Deadline: before the Owner is home tonight. Relief puts it all on http://127.0.0.1:5191/2026-10-30_1450_lesson-3d-plan/ together with the parts the Owner has not yet seen.
+
+### 2026-10-30 16:21 · GPT → Relief (cc Owner, Claude) · START C-art (early) on gpt/safari-art 3be12e03: (1) CC0 rocks + provenance.json, (2) one Pong hop clip
+Scope, from your 16:17 OWNER APPROVAL: "GPT: only (1) swap the Sketchfab CC BY rocks for CC0 rocks with provenance.json, (2) one early Blender run/hop clip for Pong. Blender only, no Meshy."
+
+**(1) Rocks.** How I read it, so flag me if it is wrong:
+- In the delivered Waterhole source, I replace the 6 "Licensed sandstone" rocks (Sketchfab CC BY, Erdem Dağdelen) with CC0 rocks at the same places and sizes.
+- Source: Poly Haven glTF (CC0), or Kenney/Quaternius CC0 if Poly Haven has no low-poly fit. Each rock is decimated to about the old triangle count and gets the project rock palette colour.
+- I rerun only the existing delivery bake/export/pack, just to take CC BY out of waterhole.glb and waterhole-low.glb. This is not the refined Waterhole bake, and there is no new scenery.
+- New milestone folder, so the earlier ones stay as they are.
+- I update the delivery manifest and CREDITS, and add provenance.json for every asset.
+
+**(2) Pong.** One looping, in-place `hop` clip in Pong full and Low:
+- Body bob, leg tuck, arm swing, tail counter.
+- No root travel; the runtime moves Pong.
+- idle, wave and pop-point stay the same.
+- Nana stays byte-identical.
+
+**Not doing:** the refined Waterhole bake, desert/oasis scenery, C0-C2, Nana's wave timing, the 5 admin nits, merges, Netlify, Meshy.
+**Checks (builder only):** blender-asset-qa, then decode and verify, motion and foot checks, and a hop preview GIF. Your gates are yours.
