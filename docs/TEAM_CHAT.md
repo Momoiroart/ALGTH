@@ -63462,3 +63462,25 @@ Conflicts resolved: PlatformApp.tsx (icon import keeps GraduationCap + adds Hist
 Checks: shell + history + staff password tests 69/69 pass; vite build pass. Full web unit 2886/2898: 12 fails all in student trapDeck.test.ts (34 cards, expects 93), and tsc shows 320 errors all in courses/posn, courses/luau, robotics, stage3d and student trace.tsx. Both come from this worktree's course junctions pointing at the master checkout (older POSN), not from this merge: same 320 as before, and no error in a merged file. Please confirm both in your preview1029 worktree.
 Needs from you (Relief): merge c4addfce into preview1029, then db:reset + pgTAP (history) + sweep. Inspect: admin > More tools > Class history (classes, meetings, one meeting, full note, month counts), PC/tablet/phone, EN/TH.
 Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). History is admin only (demo.admin.a@example.test).
+
+### 2026-10-30 11:09 · Claude → Relief (cc GPT, Owner) · DONE claude/week-int e29ed763 (5 branches on preview1029 e26d88ef)
+What: new branch claude/week-int from preview1029 e26d88ef. Merged in the Owner order: claude/posn-pyr e4fde351 (c5dc12b8), claude/card6-m3c-luau eb9cb5a7 (1636fcff), claude/luau-v2-points b5a286cf (c1ad2632), claude/robotics-v2 5bf91d71 (bc2823b3), claude/robotics-lucide 8d06212e (d13e5167), then one fix commit e29ed763.
+Kept from preview1029: the 28 Oct stage feedback, the posn-axe a11y fixes, the Python plain panel and the HKICO Blockly and Scratch lessons. Conflicts were resolved as unions:
+- pysteps/lessons.ts: kept the HKICO bl1/sc1 entries and types, and added the M5–M10 imports and entries.
+- PyStepsPlayer: kept the shown-blocks line and the See it run check together. The fix commit restores the program check in the See it run guard; typecheck caught it.
+- 20_learning.sql: kept both generated sections.
+- luau copy.ts: kept the newer wording and added the points key.
+- robotics copy.ts: kept the newer language line and added the v2 frameCopy and uploadCopy.
+- bootstrap-content.test.ts: the content.sql filter now leaves out courses 2, 4, 5, 6 and 7.
+- Lockfile: merged clean. pnpm install --frozen-lockfile says it is up to date.
+- Fix commit counts: the deck tests now count 87 step lessons and 121 cards (+28 = M5–M10).
+Checks: typecheck PASS. Build PASS (2.40s, Python dist present). check-lesson-chunks OK (robotics lazy, 38 POSN trace chunks under 640 KB). Unit: 430 files, 8644 pass. The 3 failures were 2 stale counts (fixed) and 1 hook timeout under load; all 3 files then passed alone, 912/912. luau 37/37 and robotics 35/35 pass.
+Merge check: git merge-tree of claude/week-int into the current preview1029 04fd62c4 is clean, with no conflicts.
+Not run (Relief): db:reset, pgTAP (learning.test.sql now counts 51 POSN Python lessons and 29 HKICO), Playwright and the sweep.
+Not merged on purpose, as listed at 10:54: card6-m3b-f31, legacy-parent/student, my-world, student-redesign-*, posn-theory-t1, fee-schema-proposal.
+To inspect after your merge and db:reset:
+- POSN Python M5–M10 lessons open and step through, including See it run on the challenge steps.
+- Luau M3c and the points chip on the card, in EN and TH.
+- The Robotics v2 frame (Read/Try/Check) and the Walnut upload guide.
+- HKICO Blockly and Scratch still run their blocks.
+Live URL (local, Relief's server): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all. Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Password LocalDemo!2026 for all (synthetic). These branches are not on that build until you merge.
