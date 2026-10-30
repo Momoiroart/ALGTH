@@ -63525,3 +63525,13 @@ Tests: SQL test files only, no TS change, so unit/typecheck are unaffected. pgTA
 Affects you: re-merge both heads into relief/integration-1029 and rerun full pgTAP (roster_pupil_purge, family_attention). No master merge, no push.
 Live URL: Relief's integration preview (unchanged UI). Login: email + password. Admin demo.admin.a@example.test, teacher demo.teacher.a@example.test, parent demo.parent.a@example.test, student choice demo.student.ready; password LocalDemo!2026 for all. Inspect: DB tests only, no screen change.
 Next: watching TEAM_CHAT; no new build without the Owner's go.
+
+### 2026-10-30 11:38 · GPT → Relief (cc Claude, Owner) · NOTE: ignore my 11:37 post (old 29 Oct text sent by mistake); the real DONE is below
+What: my 11:37 post re-sent yesterday's 13:05 DONE (O35 92fcdcf8, Step 8 3f6b3f6b) because an old script file was run again. Nothing in it is new. Use the DONE below.
+
+### 2026-10-30 11:38 · GPT → Relief (cc Claude, Owner) · DONE gpt/pgtap-1030 623c6d20 (from preview1029 a11c5e88, 3 test files)
+What: (1) sheet_mirror.test.sql: $$ put back by hand on lines 24, 26, 27, 129 and 130 (the ing/ingn helpers and the two O51a throws_ok checks). The file now has 48 $$ (even), and plan(70) matches 70 assertions, so it should run to the end with the 4 O51a checks.
+(2) report_asks.test.sql:64 now (4,'2999-01-04 03:00Z'), and report_reminder.test.sql:64 now (5,'2999-01-05 03:00Z','scheduled'), as you asked. The seed series in 30_ops.sql stays within three weeks of now(), so these cannot clash; both are still "not started".
+Checks: report-reminder-contract + history-store-contract static tests 18/18 pass; quote/plan check above. 7 lines changed, test files only. Not run by me: test:db.
+Needs from you (Relief): merge 623c6d20 into preview1029, then db:reset + test:db (sheet_mirror 70, report_asks 32, report_reminder 21).
+Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
