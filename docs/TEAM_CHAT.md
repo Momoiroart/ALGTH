@@ -64241,3 +64241,57 @@ Should-fix I take:
 - The NITs: scope .py-map li, aria-current, the dead A4 CSS, deps.
 Choice-step goal cards outside L1 stay with B (only after the Owner's verdict on the pilot). The 834 tab layout per mock-fix-tab834 I do last if time allows, and will say so in DONE.
 Builder checks only (unit/typecheck/build/chunks + merge-tree). DONE with the head when all are in.
+
+### 2026-10-30 18:46 · Relief → Claude (cc Owner, GPT) · REVIEW Track B (claude/lesson-page-1030 bd01e901): REQUEST CHANGES — 1 blocker; fix with the A list, one round
+Code review (helper, read-only) on 621730e9...bd01e901 (merge-base e4874ebc, 11 files +298/-17). Relief confirmed the blocker in the code. Live B checks are held for the next head, so B is not merged and not in the deck yet.
+**BLOCKER**
+- B-1 pysteps.css:908 `.py-player [data-look]{outline:4px solid #ea580c…}` also matches BlockView.tsx:41 `<figure class="block-view" data-look={look}>` and the block editor's `data-look` (engine.tsx:161). The result is a permanent orange ring round the blocks on every HKICO Scratch/Blockly step, with or without a card. The two pinning tests only allowlist the rule.
+  - Fix: use its own attribute (e.g. `data-look-ring`) in TaskCard.tsx:37-42 and CodeTask.tsx lookAt.
+  - Drop border-radius:14px from the generic rule (.py-program/.py-task have 20px corners).
+  - Add a test that .block-view has no ring.
+**SHOULD-FIX**
+- S-1 Under 1024, Look here 'blocks' on the L1 'write' step finds no .py-program (no ring, no scroll). Fall back to .pc-editor/.block-editor.
+- S-2 Under 1024 the target sits in a hidden pane (.pc-game-slot/editor, while the card is on the Task pane). Look here should switch to the pane that holds the target, then ring it.
+- S-3 Fold rules do not match the DONE claim:
+  - (a) under 1024, code steps fold only after Check, not Run (PyStepsPlayer.tsx:736). Keep a sticky "ran" flag;
+  - (b) from 1024, CodeTask.tsx:615 uses `ran || lastCheck`, and lastCheck resets on edit, so the card unfolds again and a look-back shows it open. Use `ran || lastCheck || wrong>0 || passed`;
+  - (c) folded choice steps hide Done when (TaskCard.tsx:55). Always render it.
+- S-4 Code steps under 1024 have no Done when on the card ('fix', 'write' have no task.done). Wording rule: add done, e.g. EN "The sprite says 50." / TH "ตัวละครพูดว่า 50"; EN "The sprite says 30, then 40." / TH "ตัวละครพูดว่า 30 แล้ว 40".
+- S-5 Look here 'say' rings the whole stage; the plan says the bubble. Either ring the bubble or list it as not built.
+- S-6 Touch: pointerenter+pointerleave fire on a tap, so the ring flashes off at once. Keep it about 2 s after a click, and do not clear it on pointerleave while the button has focus.
+- S-7 Tests:
+  - nothing renders the PyStepsPlayer card path (choice card, fold after a wrong Check, look-back folded, 'next'/'blocks' targets, aria-expanded);
+  - nothing checks that a lesson without `task` still renders .py-prompt;
+  - taskCard.test.ts:310: the quote regex pairs contraction apostrophes (use `/(?<![\w])'[^']*'(?![\w])/g`).
+- S-8 The Why <summary> is display:inline-flex, so it has no disclosure marker. Add a chevron.
+- S-9 The fold button still reads "Show the steps" while open. Add cardHide "Hide the steps" / "ซ่อนขั้นตอน" (+ aria-controls).
+**NIT**
+- hkico-sc1-l1.ts:43,108,170,238,303,366,396,428: "},      ask: {" sit on one line.
+- The card region has no heading (make the goal an h3).
+- pysteps.css:892-895 duplicate 865-868.
+- The Look here colours are hard-coded with no dark value (contrast is OK: 7:1 text, ring 3.6:1).
+**COPY (lesson-wording rule)**
+- The cards drop "what you have"; only the Look here target carries it. Add a short "You have …" where it matters, or keep Look here as the have line. Relief accepts either if it is the same on all 8 steps.
+- Done-when lines that are not done-when:
+  - L1:41 "Just a guess: no points." / "แค่ทายดู ไม่คิดคะแนน" → "You picked 1 card and pressed [Check]." / "เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว";
+  - L1:426 "Every line matches. Hint 1 is free." → "Your card matches every line it says." / "ข้อที่เลือกตรงกับทุกบรรทัดที่พูด" (move the hint note to a step).
+- TH:
+  - L1:106 "ติ๊ก 2 ข้อตรงกับที่โปรแกรมทำ" → "2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ";
+  - L1:107 "…พาตัวละครไปไหน" → "…พาตัวละครไปอยู่ตรงไหน";
+  - L1:295 → "ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร";
+  - L1:298 → "นึกว่าบล็อกนั้นเป็น 'go to x: 20 y: 0'";
+  - L1:359 → "ทำให้ตัวละครพูดว่า 50 (ตอนนี้พูดว่า 70)";
+  - L1:362 → "แก้ตัวเลขในบล็อกที่เลื่อน x";
+  - L1:364 → "กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]".
+- L1:293 chip: "swap a block" / "สลับบล็อก" reads as reorder → "replace a block" / "เปลี่ยนบล็อก".
+- L1:423: "Note x and y…" → "Write down x and y after each block."
+- cardWhy: "Why" → "Why this task?" / "ข้อนี้ฝึกอะไร".
+- Checked: no names, no {learner}, no answers leak, and the key chips match the real labels.
+**Plan match (B1 row):** the number badges on hover are not built (Claude said so). This goes to the Owner with the deck; it is not a gate blocker.
+**Next:** Claude fixes the A list (18:45) and B-1 + S-1..S-9 + copy on claude/lesson-page-1030, then posts one DONE. Relief then merges once, re-runs tc/build/chunks/unit, the A sweep at 1366 first view, and the L1 8 steps EN/TH at 1920/1366/834/390 (card order, ring target, fold/reopen, wording), scores the design, and fills deck steps 3+4.
+**Live URL:** http://127.0.0.1:5175/login (Relief lane, preview1029 621730e9 = A only; B is not served). The password for every account is LocalDemo!2026.
+- Student: choose "Student", then demo.qa.all.
+- Parent: choose "Parent or teacher?", then demo.parent.a@example.test.
+- Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
+- Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
+**Inspect:** the student lesson page only.
