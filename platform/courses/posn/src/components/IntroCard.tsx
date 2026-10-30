@@ -2,6 +2,7 @@
 // screen / cards mock, with 'Next' and 'Got it'. Answer-type demos show once per learner, concept cards each time the
 // step opens (one line once seen); the player decides when. Keyboard: the buttons; a screen reader hears each panel.
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { fill, shownValue } from '../trace-core.ts';
 import { CodeBlock } from './LineRunner.tsx';
 import { OrderLines } from './OrderLines.tsx';
@@ -11,7 +12,8 @@ import type { Locale } from '../types.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyIntro } from '../pysteps/types.ts';
 
-export function IntroCard({ intro, locale, t, onDone, focus = false }: { intro: PyIntro; locale: Locale; t: PyCopy; onDone: () => void; focus?: boolean }) {
+// navTo (Relief 30 Oct 19:17): under 1024 px the card's Back and Next sit in the foot bar, so they are on the screen.
+export function IntroCard({ intro, locale, t, onDone, focus = false, navTo = null }: { intro: PyIntro; locale: Locale; t: PyCopy; onDone: () => void; focus?: boolean; navTo?: HTMLElement | null }) {
   const [at, setAt] = useState(0);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => { if (focus) heading.current?.focus(); }, [focus]);
@@ -19,6 +21,14 @@ export function IntroCard({ intro, locale, t, onDone, focus = false }: { intro: 
   const last = at >= intro.panels.length - 1;
   const titleId = `py-intro-${intro.id}`;
   const boxes = Object.entries(panel.boxes ?? {});
+  const nav = (
+    <div className="py-intro-nav" role="group" aria-labelledby={titleId}>
+      <span className="py-intro-count">{fill(t.introPanel, { n: at + 1, total: intro.panels.length })}</span>
+      {at > 0 && <button type="button" className="trace-btn" onClick={() => setAt(at - 1)}>{t.back}</button>}
+      {/* One button for Next and Got it, so keyboard focus stays on it between panels. */}
+      <button type="button" className="trace-btn primary" onClick={last ? onDone : () => setAt(at + 1)}>{last ? t.introDone : t.introNext}</button>
+    </div>
+  );
   return (
     <section className="py-intro" data-kind={intro.kind} aria-labelledby={titleId}>
       <h3 id={titleId} ref={heading} tabIndex={-1}>{intro.title[locale]}</h3>
@@ -31,12 +41,7 @@ export function IntroCard({ intro, locale, t, onDone, focus = false }: { intro: 
             {card === panel.pick && <span className="trace-sr"> ({t.picked})</span>}</li>))}</ul>}
         {panel.screen !== undefined && <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{panel.screen || t.noOutput}</pre></div>}
       </div>
-      <div className="py-intro-nav">
-        <span className="py-intro-count">{fill(t.introPanel, { n: at + 1, total: intro.panels.length })}</span>
-        {at > 0 && <button type="button" className="trace-btn" onClick={() => setAt(at - 1)}>{t.back}</button>}
-        {/* One button for Next and Got it, so keyboard focus stays on it between panels. */}
-        <button type="button" className="trace-btn primary" onClick={last ? onDone : () => setAt(at + 1)}>{last ? t.introDone : t.introNext}</button>
-      </div>
+      {navTo ? createPortal(nav, navTo) : nav}
     </section>
   );
 }

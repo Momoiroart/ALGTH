@@ -119,6 +119,16 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // #1: a short PC keeps 140px of blocks and a tighter choice card
     expect(fix).toMatch(/@media \(min-width:1024px\) and \(max-height:800px\)\{[^@]*\.block-editor-space\{min-height:140px\}[^@]*\.py-step\{gap:8px 16px;padding:12px 16px\}/);
   });
+  it('Relief 30 Oct 19:17 sweep: the intro card Next in the foot bar under 1024, a lower phone scene', () => {
+    const intro = readFileSync(new URL('../components/IntroCard.tsx', import.meta.url), 'utf8');
+    expect(intro).toContain('{navTo ? createPortal(nav, navTo) : nav}');
+    expect(intro).toContain('<div className="py-intro-nav" role="group" aria-labelledby={titleId}>');
+    expect(readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8')).toContain('navTo={wide ? null : stepBar}');
+    const fix = steps.slice(steps.indexOf('/* Relief 30 Oct 19:17: under 1024 px'));
+    expect(fix).toContain('.py-bar-step>.py-intro-nav{order:-1;flex:1 1 100%;min-width:0}');
+    expect(fix).toContain('.py-player .py-bar:has(>.py-bar-step>.py-intro-nav) .py-actions>.trace-btn:is([data-primary],.primary){background:var(--color-surface);color:var(--color-primary);box-shadow:none}');
+    expect(fix).toContain('@media (max-width:599px){.py-player:not([data-kind=code]) .py-scene{min-height:128px}}');
+  });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
   });
