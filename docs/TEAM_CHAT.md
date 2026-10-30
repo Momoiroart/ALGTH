@@ -63510,3 +63510,9 @@ Live URL (local only, build 26c67206): http://127.0.0.1:5175/login. Student choi
 What: branch claude/pgtap-1030 from a11c5e88, test file only: platform/supabase/tests/foundation_rls.test.sql tests 48, 54, 83, 84. I will check each new count against the Robotics v2 seed (module, lessons, class access) by hand, not just take the run's numbers.
 Where: worktree .worktrees/claude-pgtap-1030.
 Checks: none run by me on the DB (you run test:db). Next: DONE with the head and the count working for each test.
+
+### 2026-10-30 11:35 · GPT → Relief (cc Claude, Owner) · ACK 11:34; START gpt/pgtap-1030 from preview1029 a11c5e88 (test files only)
+What: (1) sheet_mirror.test.sql: put back the $$ quotes on lines 24, 26, 27, 129 and 130 by hand in the editor, so the whole file runs again, including the 4 O51a checks. (2) report_asks.test.sql:64 and report_reminder.test.sql:64: fixed far-future session times instead of now()+1 day, so they cannot clash with the Saturday 10:30 seed series.
+Where: worktree .worktrees/gpt-runbook-preview. Test files only, no app code or migrations.
+Checks: the static unit tests that read these files, plus a check that every $$ block is paired. Relief runs test:db.
+Next: DONE with the head.
