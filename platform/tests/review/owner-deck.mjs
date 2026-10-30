@@ -17,6 +17,12 @@ const FACTS = JSON.parse(readFileSync(join(CLIPS, 'before-facts.json'), 'utf8'))
 // The Track A build (owner-clips.mjs ... after) and Relief's gate summary (written by hand from checks.jsonl).
 const AFTER = JSON.parse(readFileSync(join(CLIPS, 'after-facts.json'), 'utf8'));
 const GATE = existsSync(join(CLIPS, 'a-gate.json')) ? JSON.parse(readFileSync(join(CLIPS, 'a-gate.json'), 'utf8')) : null;
+// The A+B fix round: the same screens on the first Track A build (pre) and the fix build (post), the Track B card per
+// step (probe-b-l1), what Look here rings when pressed (probe-look) and Relief's re-gate summary.
+const json = f => existsSync(join(CLIPS, f)) ? JSON.parse(readFileSync(join(CLIPS, f), 'utf8').replace(/^﻿/, '')) : null;
+const PRE = json('pre-facts.json'), POST = json('post-facts.json'), BL1 = json('b-l1-facts.json') || [], BLOOK = json('b-look-facts.json') || [];
+const AB = json('ab-gate.json');
+const OLD_HEAD = '621730e9', NEW_HEAD = '552fed58';
 const SNAP = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' (Bangkok)';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -69,6 +75,19 @@ deckPics.forEach(p => img(p));
 // Gate pictures: { file, cap, tag } in a-gate.json, ring boxes from gate-shots.json (same px as the picture).
 const GSHOT = existsSync(join(CLIPS, 'gate-shots.json')) ? JSON.parse(readFileSync(join(CLIPS, 'gate-shots.json'), 'utf8')) : {};
 (GATE?.pics || []).forEach(g => img(C(g.file)));
+(AB?.pics || []).forEach(g => img(C(g.file)));
+const PAIRS = [
+  ['scratch-l1-1366-en', 'PC 1366 · English · HKICO Scratch L1, fix-bug step'],
+  ['scratch-l1-1366-th', 'PC 1366 · Thai · HKICO Scratch L1, fix-bug step'],
+  ['blockly-l1-1366-en', 'PC 1366 · English · Blockly L1'],
+  ['py4-l2-1366-th', 'PC 1366 · Thai · Python 4 L2'],
+  ['scratch-l1-1920-en', 'PC 1920 · English · HKICO Scratch L1'],
+  ['scratch-l1-390-en', 'Phone 390 · English · HKICO Scratch L1'],
+].filter(([k]) => PRE?.[k] && POST?.[k]);
+PAIRS.forEach(([k]) => { img(C(`pre-${k}.png`), 1366); img(C(`post-${k}.png`), 1366); });
+const BSHOTS = [...['1920', '1366', '834', '390'].map(w => `${w}-current`), ...[0, 1, 2, 3, 4].flatMap(i => [`1366-dot${i}`, `390-dot${i}`])];
+for (const lc of ['en', 'th']) for (const s of BSHOTS) if (existsSync(C(`b-l1-${lc}-${s}.png`))) img(C(`b-l1-${lc}-${s}.png`), 1100);
+BLOOK.forEach(f => { if (f.held && existsSync(C(`b-l1-${f.lc}-${f.W}-look${f.dot}.png`))) img(C(`b-l1-${f.lc}-${f.W}-look${f.dot}.png`), 1100); });
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -112,7 +131,8 @@ function marked(key, rings = []) {
   const rs = rings.map(r => {
     const top = Math.max(0, r.y), bottom = Math.min(h, r.y + r.h);
     const below = top / h < 0.08;
-    return `<span class="ring${below ? ' below' : ''}" style="left:${(r.x / w * 100).toFixed(2)}%;top:${(top / h * 100).toFixed(2)}%;width:${(r.w / w * 100).toFixed(2)}%;height:${((bottom - top) / h * 100).toFixed(2)}%"><b>${esc(r.label)}</b></span>`;
+    const right = r.x / w > 0.45; // a label on a ring at the right hangs leftwards so it stays inside the picture
+    return `<span class="ring${below ? ' below' : ''}${right ? ' right' : ''}" style="left:${(r.x / w * 100).toFixed(2)}%;top:${(top / h * 100).toFixed(2)}%;width:${(r.w / w * 100).toFixed(2)}%;height:${((bottom - top) / h * 100).toFixed(2)}%"><b>${esc(r.label)}</b></span>`;
   }).join('');
   return `<span class="mk"><img data-img="${key}" alt="" width="${w}" height="${h}" decoding="async">${rs}</span>`;
 }
@@ -188,8 +208,11 @@ const STEPS = [
       { look: 'Watch the hop (it moves by itself).', expect: 'A 1-second hop in place: crouch, jump, land, settle. It loops cleanly.' },
       { look: 'Look at the Low quality picture.', expect: 'The scene still reads at Low quality (45,983 triangles, under 60k).' },
     ] },
-  { n: 3, id: 'tracka', title: 'Lesson page fixes (Track A)', track: 'HKICO', owner: 'Claude', head: '621730e9 (A1-A6, all six)', url: 'http://127.0.0.1:5175/', ready: true,
+  { n: 3, id: 'tracka', title: 'Lesson page fixes (Track A)', track: 'HKICO', owner: 'Claude', head: `${NEW_HEAD} (A1-A6 + the gate fixes)`, url: 'http://127.0.0.1:5175/', ready: true,
     look: [
+      { look: 'Fix round, first slider (PC 1366 English, fix-bug step: first round left, fix round right).', expect: 'The top is slimmer: the work starts at 119 px instead of 317 px. Check: the bar under the work is one row and the 4 blocks show in full.' },
+      { look: 'Fix round, Blockly and Python sliders.', expect: 'The work now shows at 1366 (it was hidden below the bar before).' },
+      { look: 'Fix round, phone pair.', expect: 'Nothing should stick out at the right. Relief found the page scrolls sideways here (to fix).' },
       { look: 'Drag the first slider (PC, after Check: older build left, new build right).', expect: `On the right the answer cards keep their full width (${AFTER['after-pc-en'].after.choice.w} px) and do not move down; on the left they shrink to ${fpc.after.choice.w} px.` },
       { look: 'Play the PC clips side by side (older, new).', expect: 'In the new clip the tray slides in over the stage side only; nothing on the left moves.' },
       { look: 'Phone pair (older, new).', expect: `Older: the page grows and the cards drop ${fph.after.choice.y - fph.before.choice.y} px. New: the cards stay put; the verdict is a sheet standing on the one bar at the bottom.` },
@@ -198,9 +221,13 @@ const STEPS = [
       { look: 'Thai pair.', expect: 'The same as English: cards keep their width; Thai reads right, nothing cut.' },
       { look: 'Read “What Relief’s gate found”.', expect: 'Every lesson, both languages, five sizes. Items to fix are listed with numbers.' },
     ] },
-  { n: 4, id: 'trackb', title: 'Task card + L1 pilot text (Track B)', track: 'HKICO', owner: 'Claude', head: 'not started (after A5)', url: '', ready: false,
+  { n: 4, id: 'trackb', title: 'Task card + L1 pilot text (Track B)', track: 'HKICO', owner: 'Claude', head: NEW_HEAD, url: 'http://127.0.0.1:5175/', ready: true,
     look: [
-      { look: 'L1 every step, EN and TH.', expect: 'Each task is a short card: chip, “Look here”, one-line goal, 1-3 steps, done-when, Why folded. No student name inside task text.' },
+      { look: 'Drag the slider (Thai PC 1366, fix-bug step: first round left, card right).', expect: 'The long task text is gone; a short card sits above the work: topic chip, “ดูตรงนี้” (Look here), one-line goal, Done when. The 4 blocks show in full.' },
+      { look: 'The five step pictures, English beside Thai.', expect: 'Every step has its own card: Guess, Practise 1-3, Fix. The goal is one short line; button names are small chips; no student name inside the task.' },
+      { look: 'The “Look here” pictures (button pressed).', expect: 'Pressing “Look here” rings the part of the page the task means (orange ring) and scrolls it into view; the ring goes away after 2 s.' },
+      { look: 'Thai wording in the table.', expect: 'Plain, local Thai. Block names stay in English (“change x by”) because the blocks themselves are in English.' },
+      { look: 'Tablet and phone pictures.', expect: 'The card should sit at the top of the step, and the fix-bug step should have one too. Relief found it low on the guess steps and missing on the fix step (to fix).' },
     ] },
 ];
 const READY = STEPS.filter(s => s.ready).length;
@@ -290,16 +317,43 @@ const bRing = ringOf(fpc.before.choice, `Cards ${fpc.before.choice.w} px wide`),
 const apc = AFTER['after-pc-en'], ath = AFTER['after-pc-th'], aph = AFTER['after-phone-en'];
 const dropOld = fph.after.choice.y - fph.before.choice.y, dropNew = aph.after.choice.y - aph.before.choice.y;
 const gateChip = GATE ? [GATE.verdict === 'PASS' ? 'c-ok' : 'c-warn', `Relief gate: ${GATE.verdict}`] : ['c-warn', 'Relief gate: sweep running (every lesson, EN/TH, 5 sizes)'];
-const gateBox = GATE ? `<div class="plan-frag"><div class="tablewrap"><table><tr><th>Check</th><th>Result</th></tr>${GATE.rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>
-${GATE.items.length ? `<ul>${GATE.items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
-${(GATE.pics || []).map(g => `<figure class="shot"><div class="tags"><span class="tag k-cur">NEW BUILD · 621730e9</span><span class="tag">${esc(g.tag)}</span></div>${marked(K(C(g.file)), GSHOT[g.file.replace(/\.png$/, '')] || [])}<figcaption>${g.cap}</figcaption></figure>`).join('\n')}</div>` : '<p class="small">The sweep over every lesson is still running. This box fills in when it ends; the clips and numbers above are already measured on the new build.</p>';
+const gateBoxOf = (G, build) => G ? `<div class="plan-frag">${G.ran ? `<p class="small" style="margin-top:0">${G.ran}</p>` : ''}<div class="tablewrap"><table><tr><th>Check</th><th>Result</th></tr>${G.rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>
+${G.items.length ? `<ul>${G.items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
+${(G.pics || []).map(g => `<figure class="shot"><div class="tags"><span class="tag k-cur">BUILD · ${build}</span><span class="tag">${esc(g.tag)}</span></div>${marked(K(C(g.file)), g.rings || GSHOT[g.file.replace(/\.png$/, '')] || [])}<figcaption>${g.cap}</figcaption></figure>`).join('\n')}</div>` : '<p class="small">The sweep over every lesson is still running. This box fills in when it ends; the pictures and numbers above are already measured on the build.</p>';
+const gateBox = gateBoxOf(GATE, OLD_HEAD);
+const abChip = AB ? [AB.verdict === 'PASS' ? 'c-ok' : 'c-warn', `Re-gate on ${NEW_HEAD}: ${AB.verdict}`] : ['c-warn', `Re-gate on ${NEW_HEAD}: sweep running`];
+
+// ---------- the fix round: first Track A build (pre) against the fix build (post) ----------
+const box = (o, label) => o && o.w ? { x: o.x, y: o.y, w: o.w, h: o.h ?? (o.b - o.y), label } : null;
+const postRings = f => [
+  f.work?.w && f.showsPx != null ? { x: f.work.x, y: f.work.y, w: f.work.w, h: Math.max(8, Math.min(f.work.b, f.bar ? f.bar.y : 1e9) - f.work.y), label: `${f.showsPx} px of the work shows` } : null,
+  box(f.bar, `Bar ${f.bar?.h} px`),
+].filter(Boolean);
+const yesNo = v => v ? 'yes' : 'no';
+const fixRows = PAIRS.map(([k, t]) => { const a = PRE[k], b = POST[k]; const d = (x, y, unit = ' px') => `${x}${unit} → <b>${y}${unit}</b>`;
+  return `<tr><td>${t}</td><td>${d(a.topPx, b.topPx)}</td><td>${d(a.showsPx, b.showsPx)}</td><td>${d(a.bar?.h, b.bar?.h)}</td><td>${yesNo(a.taskCard)} → <b>${yesNo(b.taskCard)}</b></td><td>${d(a.sideways, b.sideways)}</td></tr>`; }).join('');
+const fixPair = ([k, t]) => { const a = PRE[k], b = POST[k];
+  return swipe({ before: C(`pre-${k}.png`), after: C(`post-${k}.png`), bl: `First round ${OLD_HEAD}`, al: `Fix round ${NEW_HEAD}`, aRings: postRings(b),
+    cap: `${t}. Work starts at ${a.topPx} → ${b.topPx} px; ${a.showsPx} → ${b.showsPx} px of the work shows above the bar; bar ${a.bar?.h} → ${b.bar?.h} px tall${b.sideways ? `; <b>the page now scrolls ${b.sideways} px sideways</b>` : ''}.` }); };
+const fixRound = !PAIRS.length ? '' : `<div class="fixround">
+<h3 class="sub-h">Tonight’s fix round: ${OLD_HEAD} → ${NEW_HEAD}</h3>
+<p class="changed"><b>New since the 19:00 gate:</b> Claude fixed the gate’s items and added the Track B task card; Relief merged both into preview1029 (<code>${NEW_HEAD}</code>). The pictures below are the same screens on the first Track A build (left) and the fix build (right), same student, same sizes.</p>
+${where([`<b>The top of the page</b>: one slim row now; the work starts much higher (Scratch L1 1366: ${PRE['scratch-l1-1366-en'].topPx} → ${POST['scratch-l1-1366-en'].topPx} px).`, `<b>The orange ring on the work</b> (right side): how much of the blocks or cards shows above the bar.`, `<b>The bar under the work</b>: English 1366 is ${POST['scratch-l1-1366-en'].bar.h} px (two rows, to fix); Thai is ${POST['scratch-l1-1366-th'].bar.h} px (one row).`, `<b>The phone</b>: the right edge. The page scrolls ${POST['scratch-l1-390-en'].sideways} px sideways (to fix).`])}
+${PAIRS.map(fixPair).join('\n<div style="height:14px"></div>\n')}
+<h3 class="sub-h">Numbers, first round against fix round</h3>
+<div class="plan-frag"><div class="tablewrap"><table><tr><th>Screen</th><th>Work starts at</th><th>Work showing above the bar</th><th>Bar height</th><th>Task card</th><th>Sideways scroll</th></tr>${fixRows}</table></div></div>
+<h3 class="sub-h">What Relief’s re-gate found (${NEW_HEAD})</h3>
+${gateBoxOf(AB, NEW_HEAD)}
+<h3 class="sub-h">The first round (${OLD_HEAD}) against the older build</h3>
+<p class="small">Below is the 19:00 deck part: the first Track A build against the older build <code>bf0a8ec1</code>. It still holds; the fix round above starts from it.</p></div>`;
 const step3 = `<section class="step" id="step-tracka" data-step="tracka" aria-labelledby="h-tracka">
-${head(S3, [GATE && GATE.verdict !== 'PASS' ? ['c-warn', 'Built: A1-A6, A4 about half done'] : ['c-ok', 'Built: all six parts (A1-A6)'], gateChip, ['c-muted', 'Live on 127.0.0.1:5175']])}
-<p class="changed"><b>New since the last deck:</b> Claude finished all six parts at 17:56 and Relief merged them into preview1029 (<code>621730e9</code>). A1 buttons read as buttons; A2 the tray floats and the page never shrinks; A3 both sides fit the screen; A4 one action bar; A5 the task sheet starts closed; A6 tablet and phone.</p>
-<p class="result-text"><b>What is here:</b> the same moment recorded on the <b>older build</b> (<code>bf0a8ec1</code>) and on the <b>new build</b> (<code>621730e9</code>): HKICO Scratch L1 step 1, pick a card, press Check. Same student, same sizes, measured both times.</p>
-<div class="do-box"><h3 class="sub-h">1. Open it (optional)</h3><p class="small" style="margin-top:0">Everything below plays on this page. To try it yourself: open the new build, sign in as the Student, HKICO Scratch L1 “x and y on the stage”, step 1, “Answer again”, pick a card, Check.</p>
-<a class="btn-open" href="http://127.0.0.1:5175/" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175 (new build)</span></a>
+${head(S3, [['c-ok', `Built: A1-A6 + gate fixes (${NEW_HEAD})`], abChip, ['c-muted', `First gate ${OLD_HEAD}: ${GATE ? GATE.verdict : 'running'}`], ['c-muted', 'Live on 127.0.0.1:5175']])}
+<p class="changed"><b>Track A at 17:56:</b> Claude finished all six parts and Relief merged them into preview1029 (<code>621730e9</code>). A1 buttons read as buttons; A2 the tray floats and the page never shrinks; A3 both sides fit the screen; A4 one action bar; A5 the task sheet starts closed; A6 tablet and phone.</p>
+<div class="do-box"><h3 class="sub-h">1. Open it (optional)</h3><p class="small" style="margin-top:0">Everything below plays on this page. To try it yourself: open the build (it runs ${NEW_HEAD}), sign in as the Student, HKICO Scratch L1 “x and y on the stage”, step 1, “Answer again”, pick a card, Check.</p>
+<a class="btn-open" href="http://127.0.0.1:5175/" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175 (${NEW_HEAD})</span></a>
 <div class="accts">${ACCTS}</div></div>
+${fixRound}
+<p class="result-text"><b>What is here:</b> the same moment recorded on the <b>older build</b> (<code>bf0a8ec1</code>) and on the <b>first Track A build</b> (<code>621730e9</code>, “new build” below): HKICO Scratch L1 step 1, pick a card, press Check. Same student, same sizes, measured both times.</p>
 ${where([`<b>The answer cards on the left</b> after Check: older build ${fpc.before.choice.w} → ${fpc.after.choice.w} px; new build ${apc.before.choice.w} → ${apc.after.choice.w} px (no change).`, `<b>The tray</b>: new build, it floats over the stage side only (right column).`, `<b>The phone</b>: older build the cards drop ${dropOld} px; new build ${dropNew} px.`, '<b>The top of the work side</b>: the task now starts as one closed line, so the cards sit higher.'])}
 <h3 class="sub-h">Compare: PC 1440, right after Check</h3>
 ${swipe({ before: C('before-pc-en-end.png'), after: C('after-pc-en-end.png'), bl: 'Older build', al: 'New build', bRings: [aRing], aRings: [ringOf(apc.after.choice, `Cards ${apc.after.choice.w} px, unchanged`)], cap: `PC 1440x900, English, after Check. Orange ring = the answer cards. Older build: ${fpc.after.choice.w} px (squeezed by the tray). New build: ${apc.after.choice.w} px, the same as before Check.` })}
@@ -323,7 +377,7 @@ ${swipe({ before: C('before-pc-th-end.png'), after: C('after-pc-th-end.png'), bl
 <tr><td>PC 1440: top of the cards before Check</td><td>${fpc.before.choice.y} px</td><td><b>${apc.before.choice.y} px</b> (task sheet starts closed)</td></tr>
 <tr><td>Phone 390: cards move down at Check</td><td>${dropOld} px</td><td><b>${dropNew} px</b></td></tr>
 <tr><td>Page width (no sideways scroll)</td><td>${fpc.after.scrollW} / ${fph.after.scrollW} px</td><td>${apc.after.scrollW} / ${aph.after.scrollW} px</td></tr></table></div></div>
-<h3 class="sub-h">What Relief’s gate found</h3>
+<h3 class="sub-h">What Relief’s first gate found (${OLD_HEAD}, 18:33-19:00)</h3>
 ${gateBox}
 ${pics('Plan beside the new build (M1-M3 from the 14:50 plan)', `<p class="small"><b>PLAN</b> = the approved mock. <b>NEW</b> = the new build, same moment.</p>
 <div class="pair"><h4 class="pair-label">PC 1440, guess step with the tray open</h4><div class="pair-grid">${shot(C('after-pc-en-end.png'), 'New build: the tray floats over the stage side', [['k-cur', 'NEW · 621730e9'], ['', 'PC']])}${shot(P('mock-tray-pc1440-en.png'), 'M1 · plan: the tray floats over the stage only', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}</div></div>
@@ -331,19 +385,59 @@ ${pics('Plan beside the new build (M1-M3 from the 14:50 plan)', `<p class="small
 <div class="pair"><h4 class="pair-label">Older build (for the record)</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-30_1229_preview1029-hkico-verdict/desktop/51-step1-wrong-en.png'), 'T1 · older: the tray pushes the page narrower', [['k-old', 'OLDER BUILD'], ['', 'PC']])}${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'T2 · older: the task tab covers the blocks', [['k-old', 'OLDER BUILD'], ['', 'PC']])}</div></div>`, false)}
 <h3 class="sub-h">3. Look for <span class="sub-note" data-tickcount="tracka"></span></h3>
 ${checklist('tracka', S3.look)}
-${facts([`Older build bf0a8ec1 and new build 621730e9, same student, same lesson step, PC 1440x900 EN + TH and phone 390x844 EN (owner-clips.mjs).`, `New build: cards ${apc.before.choice.w} → ${apc.after.choice.w} px (EN), ${ath.before.choice.w} → ${ath.after.choice.w} px (TH); phone ${dropNew} px drop.`],
-  GATE ? GATE.notyet : ['The full sweep (every lesson, EN/TH, 5 sizes) is still running.'])}
+${facts([`Fix round: ${PAIRS.length} screens on ${OLD_HEAD} and ${NEW_HEAD}, same student (fix-shots.mjs); the full re-gate sweep over every lesson, EN/TH, 5 sizes.`, `Older build bf0a8ec1 and first build 621730e9, same student, same lesson step, PC 1440x900 EN + TH and phone 390x844 EN (owner-clips.mjs).`, `First build: cards ${apc.before.choice.w} → ${apc.after.choice.w} px (EN), ${ath.before.choice.w} → ${ath.after.choice.w} px (TH); phone ${dropNew} px drop.`],
+  AB ? AB.notyet : GATE ? GATE.notyet : ['The full sweep (every lesson, EN/TH, 5 sizes) is still running.'])}
 ${verdict(S3)}
 </section>`;
 
 const cardSec = planSections.find(s => s.id === 'card');
+// Track B: the card per step from probe-b-l1 (boxes in the picture's own px), Look here from probe-look.
+const bf = (lc, size, at) => BL1.find(f => f.lc === lc && f.size === size && f.at === at);
+const sizeOf = w => ({ 1920: '1920x1080', 1366: '1366x768', 834: '834x1112', 390: '390x844' })[w];
+const cardRing = (f, label) => f?.card ? [{ x: f.card.x, y: f.card.y, w: f.card.w, h: f.card.b - f.card.y, label }] : [];
+const bShot = (lc, w, at, cap, tag, label = 'Task card') => {
+  const p = C(`b-l1-${lc}-${w}-${at}.png`); if (!IMGS.has(resolve(p))) return '';
+  const f = bf(lc, sizeOf(w), at);
+  return `<figure class="shot"><div class="tags"><span class="tag k-cur">NEW · ${NEW_HEAD}</span><span class="tag">${esc(tag)}</span><span class="tag">${lc.toUpperCase()}</span></div>${marked(K(p), cardRing(f, f?.card ? `${label} at y ${f.card.y}` : ''))}<figcaption>${cap}${f && !f.card ? ' <b>No task card on this screen.</b>' : ''}${f?.sideways ? ` <b>Page scrolls ${f.sideways} px sideways.</b>` : ''}</figcaption></figure>`;
+};
+const STEPNAMES = ['Guess (predict)', 'Practise 1', 'Practise 2', 'Practise 3', 'Fix the bug'];
+const goalOf = f => f?.card ? esc(f.card.parts[0] || '') : '<i>no card</i>';
+const cardRows = STEPNAMES.map((n, i) => { const e = bf('en', '1366x768', 'dot' + i), t = bf('th', '1366x768', 'dot' + i);
+  const chip = f => esc(f?.card ? f.card.text.split(' Look here')[0].split(' ดูตรงนี้')[0] : '-');
+  return `<tr><td>${i + 1}. ${n}</td><td>${chip(e)}<br><span lang="th">${chip(t)}</span></td><td>${goalOf(e)}<br><span lang="th">${goalOf(t)}</span></td><td>${bf('en', '834x1112', 'dot' + i)?.card ? 'y ' + bf('en', '834x1112', 'dot' + i).card.y + ' of 1112' : '<b>no card</b>'}</td><td>${bf('en', '390x844', 'dot' + i)?.card ? 'y ' + bf('en', '390x844', 'dot' + i).card.y + ' of 844' : '<b>no card</b>'}</td></tr>`; }).join('');
+const lookShots = BLOOK.filter(f => f.held && IMGS.has(resolve(C(`b-l1-${f.lc}-${f.W}-look${f.dot}.png`)))).map(f => {
+  const p = C(`b-l1-${f.lc}-${f.W}-look${f.dot}.png`), h = f.held;
+  return `<figure class="shot"><div class="tags"><span class="tag k-cur">NEW · ${NEW_HEAD}</span><span class="tag">${f.W === 390 ? 'Phone' : f.W === 834 ? 'Tablet' : 'PC'} ${f.W}</span><span class="tag">${f.lc.toUpperCase()}</span><span class="tag k-mo">BUTTON PRESSED</span></div>${marked(K(p), h.inView ? [{ x: h.x, y: h.y, w: h.w, h: h.h, label: 'Ringed by Look here' }] : [])}<figcaption>Step ${f.dot + 1} (${STEPNAMES[f.dot] || 'last open step'}): pressed “${esc(f.label)}”. Ring on <code>${esc(h.el)}</code>${h.inView ? '' : ' <b>(off screen)</b>'}; ${f.after2s ? '<b>still on after 2 s</b>' : 'gone after 2 s'}.</figcaption></figure>`; });
+const lookNone = BLOOK.filter(f => !f.held).map(f => `${f.lc.toUpperCase()} ${f.W} step ${f.dot + 1}: ${esc(f.look || 'pressed, nothing ringed')}`);
+const preTh = POST?.['scratch-l1-1366-th'] && PRE?.['scratch-l1-1366-th'];
 const step4 = `<section class="step" id="step-trackb" data-step="trackb" aria-labelledby="h-trackb">
-${head(S4, [['c-muted', 'Not started: comes after A5'], ['c-muted', 'Plan approved (your Q6)']])}
-<p class="changed"><b>What it is:</b> every task becomes a short card (topic chip, “Look here” pointer, one-line goal, 1-3 steps, done-when, Why folded), first on HKICO Scratch L1, all 8 steps, EN and TH. No student name inside the task text (your Q6).</p>
-${where(['<b>Today vs plan:</b> about 110 words today on the fix-bug step, about 30 on the card.', '<b>The Thai card</b>: plain and local, button names as small chips.'])}
-<div class="pair-grid">${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'Today: ~110 words in the Task tab', [['k-old', 'OLDER BUILD']])}${shot(P('mock-fix-pc1440-en.png'), 'Plan: ~30 words on the card, “Look here” rings the bubble', [['k-plan', 'PLAN / MOCK']])}</div>
+${head(S4, [['c-ok', `Built: the card on HKICO Scratch L1 (${NEW_HEAD})`], abChip, ['c-muted', 'Plan approved (your Q6)'], ['c-muted', 'Live on 127.0.0.1:5175']])}
+<p class="changed"><b>New tonight:</b> the long task text on HKICO Scratch L1 is now a short <b>task card</b> on every step that is open for the student: topic chip, “Look here” button, one-line goal, 1-3 steps with button names as chips, Done when, Why folded. English and Thai. No student name inside the task text (your Q6). After the first Run or Check the card folds to the goal and Done when.</p>
+<div class="do-box"><h3 class="sub-h">1. Open it (optional)</h3><p class="small" style="margin-top:0">Everything below is on this page. To try it: sign in as the Student, open HKICO Scratch L1 “x and y on the stage”, click the step dots at the top (1 to 5), and press “Look here” on each card.</p>
+<a class="btn-open" href="http://127.0.0.1:5175/" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175 (${NEW_HEAD})</span></a>
+<div class="accts">${ACCTS}</div></div>
+${where(['<b>The card above the work</b> (orange ring): the chip at its top left, then “Look here”, then the goal in bold.', '<b>The goal line</b>: one short sentence, English and Thai.', '<b>Button names</b> inside the steps show as small chips (Run, Check).', '<b>The “Look here” pictures</b>: the orange ring shows what the button points at.', '<b>Tablet and phone</b>: where the card sits, and the fix-bug step (no card there yet).'])}
+<h3 class="sub-h">Compare: before the card and with the card (Thai, PC 1366, fix-bug step)</h3>
+${preTh ? swipe({ before: C('pre-scratch-l1-1366-th.png'), after: C('post-scratch-l1-1366-th.png'), bl: `First round ${OLD_HEAD}`, al: `With the card ${NEW_HEAD}`, aRings: cardRing(bf('th', '1366x768', 'current'), 'Task card'),
+  cap: `Thai, PC 1366x768, HKICO Scratch L1 fix-bug step. Left: the long task text, ${PRE['scratch-l1-1366-th'].showsPx} px of the blocks show. Right: the card (orange ring); ${POST['scratch-l1-1366-th'].showsPx} px of the blocks show, all of them.` }) : ''}
+<div class="pair-grid" style="margin-top:12px">${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'Older build (28 Oct): about 110 words in the Task tab, over the blocks', [['k-old', 'OLDER BUILD'], ['', 'PC']])}${shot(P('mock-fix-pc1440-en.png'), 'Plan (M2): about 30 words on the card; Look here rings the bubble', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${bShot('en', 1366, 'current', 'New: the card on the fix-bug step, English', 'PC 1366')}</div>
+<h3 class="sub-h">2. Every open step, English beside Thai (PC 1366)</h3>
+${STEPNAMES.map((n, i) => `<div class="pair"><h4 class="pair-label">Step ${i + 1} · ${n}</h4><div class="pair-grid">${bShot('en', 1366, 'dot' + i, `Step ${i + 1}, English`, 'PC 1366')}${bShot('th', 1366, 'dot' + i, `Step ${i + 1}, Thai`, 'PC 1366')}</div></div>`).join('\n')}
+<h3 class="sub-h">The card on each step (measured)</h3>
+<div class="plan-frag"><div class="tablewrap"><table><tr><th>Step</th><th>Chip (EN / TH)</th><th>Goal (EN / TH)</th><th>Tablet 834: card top</th><th>Phone 390: card top</th></tr>${cardRows}</table></div>
+<p class="small">Phone bar starts at y 699 of 844, so a card at y 724 begins under the bar; the student has to scroll to read it.</p></div>
+<h3 class="sub-h">“Look here”, pressed</h3>
+${lookShots.length ? `<div class="pair-grid">${lookShots.join('')}</div>` : '<p class="small">Relief’s press check is still running; this fills in when it ends.</p>'}
+${lookNone.length ? `<p class="small"><b>Nothing to press:</b> ${lookNone.join('; ')}.</p>` : ''}
+<h3 class="sub-h">Tablet and phone</h3>
+<div class="pair-grid">${bShot('en', 834, 'current', 'Tablet 834, fix-bug step: no card; the older goal text shows', 'Tablet 834')}${bShot('en', 390, 'dot0', 'Phone 390, guess step: the card starts under the bar', 'Phone 390')}${bShot('en', 390, 'current', 'Phone 390, fix-bug step: no card', 'Phone 390')}${bShot('th', 390, 'dot1', 'Phone 390, Thai, practise step', 'Phone 390')}</div>
+<div class="pair-grid" style="margin-top:12px">${shot(P('mock-fix-ph390-en.png'), 'Plan: phone fix-bug step with its card', [['k-plan', 'PLAN / MOCK'], ['', 'Phone']])}${shot(P('mock-guess-tab834-en.png'), 'Plan: tablet guess step, card at the top', [['k-plan', 'PLAN / MOCK'], ['', 'Tablet']])}</div>
 ${pics('The card rules and the EN/TH examples (plan section 6)', `<div class="plan-frag">${cardSec.body.replace(/ id="plan-[^"]+"/g, '')}</div>`, false)}
-<label class="fb" for="fb-trackb">Notes for step 4 (optional)</label><textarea id="fb-trackb" data-k="trackb" rows="3" placeholder="Anything about the card"></textarea>
+<h3 class="sub-h">3. Look for <span class="sub-note" data-tickcount="trackb"></span></h3>
+${checklist('trackb', S4.look)}
+${facts([`HKICO Scratch L1, Student demo.qa.all, EN and TH at 1920, 1366, 834 and 390 (probe-b-l1: ${BL1.length} screens).`, 'The card is on all 5 open steps on PC, English and Thai; chip, Look here, goal and Done when are there on each.', 'At rest nothing is ringed, and no ring sits on the blocks (the 18:46 blocker is fixed).', 'Block names stay in English in the Thai card, the same as the blocks.'],
+  ['Steps after the fix-bug step: this student has 5 open steps, so Relief could not reach the rest yet.', 'The other lessons: the card is on L1 only (the pilot), as planned.', ...(AB?.notyetB || [])], 'What Relief measured')}
+${verdict(S4)}
 </section>`;
 
 // ---------- the plan, section by section (fold-outs) ----------
@@ -376,7 +470,7 @@ const CSS1 = `
 .mk.gif img{max-height:360px;width:auto;max-width:100%;margin:0 auto;border-radius:10px}
 .ring{position:absolute;border:3px solid #f08c00;border-radius:10px;box-shadow:0 0 0 3px rgba(240,140,0,.3);pointer-events:none}
 .ring b{position:absolute;left:-3px;bottom:100%;margin-bottom:4px;background:#f08c00;color:#111;font:700 13px/1.25 system-ui,"Noto Sans Thai",sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap}
-.ring.below b{bottom:auto;top:100%;margin:4px 0 0}
+.ring.below b{bottom:auto;top:100%;margin:4px 0 0}.ring.right b{left:auto;right:-3px}
 @media (prefers-reduced-motion:no-preference){.ring{animation:ringpulse 1.8s ease-in-out infinite}}
 @keyframes ringpulse{50%{box-shadow:0 0 0 9px rgba(240,140,0,.12)}}
 .swipe-fig{margin:8px 0 0}
@@ -484,7 +578,7 @@ const html = `<!doctype html>
 <button type="button" class="rail-toggle" id="rail-toggle" aria-expanded="false" aria-controls="rail-list"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Steps</span></button></div>
 <div class="rail-list" id="rail-list"><ol><li><a href="#how"><span class="rn">·</span><span class="rt">How to review</span></a></li><li><a href="#new"><span class="rn">·</span><span class="rt">New since 16:17</span></a></li><li><a href="#decisions"><span class="rn">·</span><span class="rt">Your decisions</span></a></li></ol>
 <p class="rail-group" id="rg-ready">Ready now</p><ol aria-labelledby="rg-ready">${STEPS.filter(s => s.ready).map(railItem).join('')}</ol>
-<p class="rail-group" id="rg-nr">Not ready yet</p><ol aria-labelledby="rg-nr">${STEPS.filter(s => !s.ready).map(railItem).join('')}</ol>
+${READY < STEPS.length ? `<p class="rail-group" id="rg-nr">Not ready yet</p><ol aria-labelledby="rg-nr">${STEPS.filter(s => !s.ready).map(railItem).join('')}</ol>` : ''}
 <ol><li><a href="#send"><span class="rn">·</span><span class="rt">Send your feedback</span></a></li><li><a href="#plan-all"><span class="rn">·</span><span class="rt">The whole plan</span></a></li><li><a href="#evidence"><span class="rn">·</span><span class="rt">Evidence</span></a></li></ol></div></nav>
 <main id="main"><noscript><p class="noscript">Pictures, clips and saving need JavaScript. Please open this page in a normal browser window.</p></noscript>
 <h1>What to look at tonight</h1>
@@ -496,13 +590,14 @@ const html = `<!doctype html>
 <ol class="how-steps"><li><span class="hn">1</span><span><b>Watch and drag</b>Clips play by themselves when they are on screen (press to pause). Drag the orange line on a slider to compare before and after.</span></li>
 <li><span class="hn">2</span><span><b>Follow “Where to look”</b>Each step has an orange box that says exactly where the change is; rings mark it on the pictures.</span></li>
 <li><span class="hn">3</span><span><b>Tick and tell</b>Tick what you saw, pick a verdict, answer the decisions. At the end press “Copy my feedback”.</span></li></ol>
-<div class="progress"><div class="progress-row"><span id="progress-text">0 of ${READY} ready steps checked</span><span class="sub-note">${STEPS.length - READY} more steps are not ready yet</span></div>
+<div class="progress"><div class="progress-row"><span id="progress-text">0 of ${READY} ready steps checked</span><span class="sub-note">${READY < STEPS.length ? `${STEPS.length - READY} more steps are not ready yet` : 'All steps are ready to look at'}</span></div>
 <div class="meter" id="progress-meter" role="progressbar" aria-label="Ready steps checked" aria-valuemin="0" aria-valuemax="${READY}" aria-valuenow="0"><div id="progress-bar"></div></div></div>
 <div class="draft-note"><p><b>Your notes are not sent anywhere</b> until you copy them and paste them to Relief. Ticks and verdicts are drafts, not approvals.</p><p id="storage-status" role="status">Checking whether this browser can keep your notes...</p></div></section>
 <section class="card" id="new" aria-labelledby="new-h"><h2 id="new-h">New since your 16:17 answers</h2><ul class="new-list">
 <li><b>Desert re-plan</b> (your Q1): motion clips, the walk and the oasis, Claude’s answer-check note, GPT’s art plan. <a href="#step-desert">Step 1</a></li>
 <li><b>GPT’s early art</b> (your Q4 + Q8): CC0 rocks and Pong’s hop clip. Relief’s file and licence check passed. <a href="#step-art">Step 2</a></li>
-<li><b>Track A is done</b> (all six parts, merged as <code>621730e9</code>): the same moment on the older and the new build, in clips, sliders and numbers. ${GATE ? `Relief gate: ${GATE.verdict}.` : 'Relief’s full sweep is still running; its result fills in here.'} <a href="#step-tracka">Step 3</a></li>
+<li><b>Track A is done</b> (all six parts, merged as <code>621730e9</code>): the same moment on the older and the new build, in clips, sliders and numbers. ${GATE ? `First gate: ${GATE.verdict}.` : ''} <a href="#step-tracka">Step 3</a></li>
+<li><b>New at ${esc(SNAP.split(', ').pop())}: the fix round <code>${NEW_HEAD}</code></b> (Track A gate fixes + the Track B task card): first round against fix round, side by side, with numbers. ${AB ? `Relief re-gate: ${AB.verdict}${AB.short ? ` (${AB.short})` : ''}.` : 'Relief’s re-gate sweep is still running.'} <a href="#step-tracka">Step 3</a>, <a href="#step-trackb">Step 4</a></li>
 <li><b>This page</b> follows your 16:31 deck rule: all in one page, where to look, motion, before/after against the older build.</li></ul></section>
 <section class="card decisions" id="decisions" aria-labelledby="dec-h"><h2 id="dec-h">Your decisions (3)</h2><p class="small">Answer each one inside its step, after you look.</p>
 <ol class="dec-list">
@@ -511,8 +606,8 @@ const html = `<!doctype html>
 <li class="dec-row"><span class="dn">3</span><div class="dec-text"><b>${esc(DECISIONS[2].q)}</b><span class="dec-state" data-decision-mirror="art">No verdict yet.</span><span class="small">Your step 2 verdict. The live OK for Track A comes after its gate.</span></div><a class="btn-ghost" href="#verdict-art">Go to the step 2 verdict</a></li></ol></section>
 <div class="group-h-wrap" id="g-ready"><h2 class="group-h">Ready to look at now <span>(${READY} steps)</span></h2></div>
 ${[step1, step2, step3, step4Fixed].filter((h, i) => STEPS[i].ready).join('\n')}
-<div class="group-h-wrap" id="g-notready"><h2 class="group-h">Not ready yet <span>(${STEPS.length - READY} steps, still being built)</span></h2><p class="small">Their “before” is already recorded here, so you see the change as soon as each one is gated.</p></div>
-${[step1, step2, step3, step4Fixed].filter((h, i) => !STEPS[i].ready).join('\n')}
+${READY < STEPS.length ? `<div class="group-h-wrap" id="g-notready"><h2 class="group-h">Not ready yet <span>(${STEPS.length - READY} steps, still being built)</span></h2><p class="small">Their “before” is already recorded here, so you see the change as soon as each one is gated.</p></div>
+${[step1, step2, step3, step4Fixed].filter((h, i) => !STEPS[i].ready).join('\n')}` : ''}
 <section class="card send" id="send" aria-labelledby="send-h"><h2 id="send-h">Send your feedback</h2><p>Press the button. It puts all your verdicts, ticks, choices and comments into plain text and copies it. Then paste it to Relief in chat.</p>
 <label class="fb" for="fb-general">Anything else? (optional)</label><textarea id="fb-general" data-k="general" rows="3" placeholder="General comments"></textarea>
 <p><button type="button" class="btn-primary" id="copy-all">${SVG.copy}<span>Copy my feedback</span></button></p><p id="copy-msg" role="status"></p>
@@ -525,7 +620,9 @@ ${planHtml}
 ${GATE ? `<tr><td>Track A gate</td><td>preview1029 <code>621730e9</code></td><td><code>tests/review/track-a-gate.review.ts</code>: ${GATE.ran}</td><td>${GATE.verdict}: ${GATE.short}</td></tr>` : ''}
 <tr><td>Desert motion mock</td><td>plan mock <code>desert3d.html</code> (anim mode)</td><td><code>tests/review/owner-mock-clips.mjs</code>, 1280x720 and 390x844 Thai, software WebGL</td><td>3 clips recorded; no page errors</td></tr>
 <tr><td>GPT early art</td><td><code>gpt/safari-art</code> <code>329e37d1</code></td><td>Read <code>provenance.json</code>, compared checksums and triangle counts, compared Nana’s files with the parent commit</td><td>PASS: 3 boulders CC0; checksums match; Low stage 45,983 &lt; 60,000; Nana byte-identical. Not wired into the app, so no in-app design score</td></tr>
-<tr><td>Track A build</td><td><code>claude/lesson-page-1030</code> <code>70055701</code>, <code>fc525ef2</code>, <code>a97bef02</code></td><td>Not yet: Relief gates after Claude’s DONE</td><td>-</td></tr>
+<tr><td>Fix round, first against fix build</td><td><code>${OLD_HEAD}</code> and <code>${NEW_HEAD}</code></td><td><code>fix-shots.mjs</code> pre and post: ${PAIRS.length} screens (Scratch L1 1366 EN/TH, 1920, 390; Blockly L1; Python 4 L2)</td><td>See the numbers table in step 3</td></tr>
+<tr><td>Track B card</td><td><code>${NEW_HEAD}</code></td><td><code>probe-b-l1.mjs</code> (${BL1.length} screens: L1 every open step, EN/TH, 1920/1366/834/390) and <code>probe-look.mjs</code> (${BLOOK.length} Look here presses)</td><td>See the table in step 4</td></tr>
+${AB ? `<tr><td>A+B re-gate</td><td>preview1029 <code>${NEW_HEAD}</code></td><td><code>tests/review/track-a-gate.review.ts</code>: ${AB.ran}</td><td>${AB.verdict}: ${AB.short}</td></tr>` : ''}
 </tbody></table></div>
 <h3 class="sub-h">All accounts (local synthetic only)</h3><p class="small">Live app <code>http://127.0.0.1:5175/login</code>. Password for all: <code>LocalDemo!2026</code>. Student can also be <code>demo.student.ready</code>.</p><div class="accts">${ACCTS}</div>
 <h3 class="sub-h">Not verified</h3><ul><li>The desert and the art are not in the app; the clips are a mock and Blender renders.</li><li>Real phones and tablets (clips use a desktop browser at phone size).</li><li>Track A’s new build: not tested by Relief yet.</li><li>Relief could not judge the art pictures by eye in this run; the art verdict is yours, the design score comes at C0.</li></ul></div></details>
