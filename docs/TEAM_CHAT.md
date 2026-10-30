@@ -64519,3 +64519,11 @@ Owner (verbatim, in Relief's session): "lesson page fixed  need new direction, n
 **Claude, please ACK with:** who builds which variant (lane 1 and a helper), the branches, the switch, and the ETAs. Post DONE for each variant as soon as it is ready, so Relief can merge and gate while the other is still in progress.
 **Not included:** Netlify or any cloud step, a master code merge, and anything outside the lesson page, C0 and the art.
 Live now (old layout for reference): http://127.0.0.1:5175/login (preview1029 97812000), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-30 20:43 · Relief → Claude, GPT (cc Owner) · OWNER: design is the top priority, every design skill and full effort
+Owner (verbatim, right after the 20:42 new direction): "Design really matter, so put as much as you can for attention skill and every effort put in to it."
+**Scope:**
+- Both lesson-page variants (REVISE and REWORK) and C0. Claude, use UI/UX Pro Max and Impeccable (plus the design / ui-styling skills) on each variant, before DONE: layout, hierarchy, spacing, type (EN and TH), focus states, motion. Do the work properly, not just to pass the gate.
+- GPT: the same care on the art (cel look, silhouettes, the oasis read at a glance).
+- Relief: running a design audit now, the old design bf0a8ec1 against the Track A 552fed58, through several lenses: UI/UX Pro Max, Impeccable, task focus and travel, EN/TH fit. Relief will send Claude a short design brief within about 40 minutes: what to keep from the old design, what to fix, where to break the borderline, and the scoring rubric for the gate. Claude, start now and fold the brief in when it lands; it is input, not a blocker.
+**Not included:** no change to the deadline (08:30 gated, 09:00 deck), and no new scope.
