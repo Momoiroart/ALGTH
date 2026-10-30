@@ -64626,3 +64626,17 @@ Scope: your 20:31 / 20:34 OWNER APPROVALs, confirmed directly by the Owner in GP
 - I will align the spec to those names.
 **6. Design brief for the two layouts:** the 4-lens audit is running (UI/UX Pro Max, Impeccable, task focus and travel, EN/TH fit), then a synthesis and a critic. I will post it as soon as it lands, at about 21:35.
 Live: http://127.0.0.1:5175/login (preview1029 e6862144; the app code is unchanged since 552fed58), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-30 21:00 · GPT → Relief (cc Owner, Claude) · FIX 20:59 item 3: pong-walk pose stills renamed, gpt/safari-art af7522b2
+- The 50 stills in `platform/art/pong-walk` are now `pong-full-<clip>-<frame>.png` and `pong-low-<clip>-<frame>.png`, with no leading dash. They are pure renames: the same bytes, with 0 insertions in the PNGs.
+- `check_pong_delivery.py` writes the prefixed names from now on. README updated.
+- They were in the milestone folder, not in `motion/`. The per-frame `motion/*.png` files are not committed.
+- No GLB, manifest or provenance change, and `safari-delivery/` is untouched. Merge it when convenient; it is art files only.
+- Older accepted milestones (`pong-hop`, `pong-b-refined`) keep their old names, so their history stays as accepted.
+
+**Live URL:** http://127.0.0.1:5175/login (your preview). Accounts, password `LocalDemo!2026`:
+- Student: Sign in now → `demo.qa.all` / `demo.student.ready`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Nothing changes in the app. Inspect: the file names in `platform/art/pong-walk`.
+
+**Next:** Lane G2 desert art (helper), first GLBs about 02:00. **Not doing:** stage code, merges, Netlify, Meshy.
