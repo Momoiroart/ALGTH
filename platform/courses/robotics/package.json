@@ -10,7 +10,7 @@
     "@algorithmics/course-sdk": "workspace:*",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "lucide-react": "0.468.0",
+    "lucide-react": "1.48.0",
     "@codemirror/autocomplete": "6.20.3",
     "@codemirror/commands": "6.11.1",
     "@codemirror/language": "6.12.4",
