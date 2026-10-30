@@ -7,10 +7,10 @@ from pathlib import Path
 from pack_and_check import inspect,canonical_socket_names
 ROOT=Path(__file__).resolve().parents[3]/'art'
 OUT=ROOT/'safari-delivery';OUT.mkdir(exist_ok=True)
-WATERHOLE='waterhole-cc0';PONG='pong-hop'
+WATERHOLE='waterhole-cc0';PONG='pong-walk'
 shutil.copyfile(ROOT/WATERHOLE/'CREDITS.md',OUT/'CREDITS.md')
 reports=[]
-for name,folder,clips in [('nana','safari-first-look',['idle','wave','write-log']),('pong',PONG,['idle','wave','pop-point','hop']),('waterhole',WATERHOLE,[])]:
+for name,folder,clips in [('nana','safari-first-look',['idle','wave','write-log']),('pong',PONG,['idle','wave','pop-point','hop','walk']),('waterhole',WATERHOLE,[])]:
     for low in [False,True]:
         source=ROOT/folder/(name+('-low' if low else '-packed')+'.glb')
         if name=='waterhole':canonical_socket_names(source)
@@ -21,6 +21,8 @@ low=by_name['waterhole-low.glb']['triangles']+2*(by_name['nana-low.glb']['triang
 assert low<60000,low
 manifest={'assets':reports,'low_stage_with_two_character_outline_passes':low,'estimated_mesh_draws':5,
  'remaining_triangle_budget_for_rover_herd_fx':60000-low,
+ # The walk is in place: move Pong forward (Pong's -Y, glTF +Z) at this speed, times Pong's scale and the clip's time scale.
+ 'pong_walk':json.loads((ROOT/PONG/'pong-manifest.json').read_text())['walk'],
  'limits':'Offline asset structure only. Actual app cel lighting, draw calls, memory, frame rate, animation blending and role flows require Relief. No runtime wiring or deployment.'}
 (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n')
 
@@ -41,7 +43,7 @@ boulders=[{'name':asset,'origin':'Poly Haven','page':f'https://polyhaven.com/a/{
 mud={'name':'brown_mud_dry','origin':'Poly Haven','page':'https://polyhaven.com/a/brown_mud_dry','license':'CC0 1.0',
      'license_url':'https://polyhaven.com/license','authors':['Rob Tuytel'],'modified':'mixed at 16% into the ochre soil colour, baked into the atlas'}
 sources={'nana':[{'name':'Nana',**ORIGINAL,'milestone':'safari-first-look'}],
-         'pong':[{'name':'Pong',**ORIGINAL,'milestone':PONG,'clips':['idle','wave','pop-point','hop']}],
+         'pong':[{'name':'Pong',**ORIGINAL,'milestone':PONG,'clips':['idle','wave','pop-point','hop','walk']}],
          'waterhole':[{'name':'Waterhole landform, water, vegetation and props',**ORIGINAL,'milestone':WATERHOLE},*boulders,mud]}
 provenance={'policy':'CC0 first; provenance for every asset. No CC BY, paid or generated (Meshy) sources in this delivery.',
             'assets':[{'file':r['file'],'sha256':r['sha256'],'packed_from':r['source'],'sources':sources[r['file'].split('-')[0].split('.')[0]]} for r in reports],

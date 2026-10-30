@@ -32,7 +32,7 @@
     },
     {
       "file": "pong.glb",
-      "bytes": 185784,
+      "bytes": 189356,
       "triangles": 9188,
       "primitives": 1,
       "materials": 1,
@@ -41,14 +41,15 @@
         "hop",
         "idle",
         "pop-point",
+        "walk",
         "wave"
       ],
-      "sha256": "2786221513ed17443e8839b65129a497c68217262bc55240b994f9e968be5ab7",
-      "source": "pong-hop\\pong-packed.glb"
+      "sha256": "113a72bd335bffded0f7f8a3cb43634b783e672856270825b4b37532855174e8",
+      "source": "pong-walk\\pong-packed.glb"
     },
     {
       "file": "pong-low.glb",
-      "bytes": 124048,
+      "bytes": 127616,
       "triangles": 5053,
       "primitives": 1,
       "materials": 1,
@@ -57,10 +58,11 @@
         "hop",
         "idle",
         "pop-point",
+        "walk",
         "wave"
       ],
-      "sha256": "26d57bfd0dbc04364d2e14bd34b3a636778d555ba2691a1f765204b5c1d8459e",
-      "source": "pong-hop\\pong-low.glb"
+      "sha256": "7a180151521f8f4cc509238fad995323d137d5f473fb4f315d972b1771077ba3",
+      "source": "pong-walk\\pong-low.glb"
     },
     {
       "file": "waterhole.glb",
@@ -88,5 +90,14 @@
   "low_stage_with_two_character_outline_passes": 45983,
   "estimated_mesh_draws": 5,
   "remaining_triangle_budget_for_rover_herd_fx": 14017,
+  "pong_walk": {
+    "frames": 25,
+    "fps": 24,
+    "loop_seconds": 1.0,
+    "steps_per_loop": 2,
+    "stride_m": 0.17,
+    "speed_m_per_s": 0.34,
+    "speed_scratch_units_per_s_at_native_scale": 17.0
+  },
   "limits": "Offline asset structure only. Actual app cel lighting, draw calls, memory, frame rate, animation blending and role flows require Relief. No runtime wiring or deployment."
 }

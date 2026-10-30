@@ -31,40 +31,42 @@
     },
     {
       "file": "pong.glb",
-      "sha256": "2786221513ed17443e8839b65129a497c68217262bc55240b994f9e968be5ab7",
-      "packed_from": "pong-hop\\pong-packed.glb",
+      "sha256": "113a72bd335bffded0f7f8a3cb43634b783e672856270825b4b37532855174e8",
+      "packed_from": "pong-walk\\pong-packed.glb",
       "sources": [
         {
           "name": "Pong",
           "origin": "original project artwork",
           "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
           "license": "project-owned",
-          "milestone": "pong-hop",
+          "milestone": "pong-walk",
           "clips": [
             "idle",
             "wave",
             "pop-point",
-            "hop"
+            "hop",
+            "walk"
           ]
         }
       ]
     },
     {
       "file": "pong-low.glb",
-      "sha256": "26d57bfd0dbc04364d2e14bd34b3a636778d555ba2691a1f765204b5c1d8459e",
-      "packed_from": "pong-hop\\pong-low.glb",
+      "sha256": "7a180151521f8f4cc509238fad995323d137d5f473fb4f315d972b1771077ba3",
+      "packed_from": "pong-walk\\pong-low.glb",
       "sources": [
         {
           "name": "Pong",
           "origin": "original project artwork",
           "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
           "license": "project-owned",
-          "milestone": "pong-hop",
+          "milestone": "pong-walk",
           "clips": [
             "idle",
             "wave",
             "pop-point",
-            "hop"
+            "hop",
+            "walk"
           ]
         }
       ]
