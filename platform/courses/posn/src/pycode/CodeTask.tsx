@@ -608,11 +608,11 @@ export function CodeTask(props: CodeTaskProps) {
   // Look here (a ring round the stage while it has the pointer or focus; a press scrolls it into view), the goal and when it
   // is done. Read the whole task opens the sheet.
   // B1: with a task card, the card takes the goal card's place; its Look here rings the stage or the blocks.
-  const lookAt = (on: boolean) => { const target = props.game; if (!target) return; if (on) target.setAttribute('data-look', ''); else target.removeAttribute('data-look'); };
-  useEffect(() => () => props.game?.removeAttribute('data-look'), [props.game]);
+  const lookAt = (on: boolean) => { const target = props.game; if (!target) return; if (on) target.setAttribute('data-look-ring', ''); else target.removeAttribute('data-look-ring'); };
+  useEffect(() => () => props.game?.removeAttribute('data-look-ring'), [props.game]);
   const editorBox = useRef<HTMLDivElement>(null);
   const more = <button type="button" className="trace-btn pc-task-more" onClick={() => { setRailShut(false); setRailTab('task'); document.getElementById(`${railId}-tab-task`)?.focus(); }}>{t.taskMore}</button>;
-  const goalCard = overBlocks && railTask && (props.card ? <TaskCard task={props.card} locale={locale} t={t} folded={ran || lastCheck} done={goalLine}
+  const goalCard = overBlocks && railTask && (props.card ? <TaskCard task={props.card} locale={locale} t={t} folded={ran || lastCheck || wrong > 0 || passed} done={goalLine}
     find={look => (look === 'stage' || look === 'say' ? props.game ?? null : editorBox.current)} more={more}/> : (
     <section className="pc-goal-card" aria-label={t.goalCard}>
       <div className="pc-goal-card-top">

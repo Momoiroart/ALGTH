@@ -862,17 +862,17 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    Read the whole task, the goal in one bold line and Done when (the goal line: should show / got). */
 .py-player[data-kind=code] .pc-goal-card{display:grid;gap:8px;padding:12px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:14px;background:var(--color-surface)}
 .py-player[data-kind=code] .pc-goal-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.py-player[data-kind=code] .pc-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font-size:14px;font-weight:700}
-.py-player[data-kind=code] .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:#fff7ed;color:#9a3412;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.py-player[data-kind=code] .pc-look:hover{background:#ffedd5}
-.py-player[data-kind=code] .pc-look:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-player[data-kind=code] .pc-chip,.py-player .py-task-card .pc-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font-size:14px;font-weight:700}
+.py-player[data-kind=code] .pc-look,.py-player .py-task-card .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:color-mix(in srgb,#ea580c 10%,var(--color-surface));color:var(--color-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.py-player[data-kind=code] .pc-look:hover,.py-player .py-task-card .pc-look:hover{background:color-mix(in srgb,#ea580c 18%,var(--color-surface))}
+.py-player[data-kind=code] .pc-look:focus-visible,.py-player .py-task-card .pc-look:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .py-player[data-kind=code] .pc-task-more{margin-inline-start:auto}
 .py-player[data-kind=code] .pc-goal-card-goal{margin:0;max-width:65ch;color:var(--color-ink);font-size:1.0625rem;font-weight:700;line-height:1.4}
 .py-player[data-kind=code] .pc-goal-card-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .py-player[data-kind=code] .pc-goal-card-done>span{color:var(--color-muted);font-size:14px;font-weight:700}
 .py-player[data-kind=code] .pc-goal-card-done>.pc-goal{flex:1 1 auto}
 /* Look here's ring round the stage, while Look here has the pointer or the focus. */
-.py-player[data-kind=code] .pc-game-slot[data-look]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}
+.py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}
 /* A6 (the 30 Oct lesson plan): under 1024 px one column and one bar, fixed at the foot of the screen on every step kind
    (a block lesson's Run row is in it too: CodeTask barRun), so it is never doubled; a portrait tablet takes this layout.
    The player keeps the bar's height free under its last line (--py-bar-h, PyStepsPlayer), a focused control scrolls
@@ -889,10 +889,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    first Run or Check it folds to the goal; Show the steps opens it again. In the flow above the blocks, never over them. */
 .py-player .py-task-card{display:grid;gap:8px;padding:12px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:14px;background:var(--color-surface)}
 .py-player .py-task-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.py-player .py-task-card .pc-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font-size:14px;font-weight:700}
-.py-player .py-task-card .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:#fff7ed;color:#9a3412;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
-.py-player .py-task-card .pc-look:hover{background:#ffedd5}
-.py-player .py-task-card .pc-look:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .py-player .py-task-card .pc-task-more{margin-inline-start:auto}
 .py-player .py-task-card-goal{margin:0;max-width:65ch;color:var(--color-ink);font-size:1.0625rem;font-weight:700;line-height:1.4}
 .py-player .py-task-card-steps{display:grid;gap:6px;margin:0;padding-inline-start:1.75em;max-width:65ch;color:var(--color-ink);line-height:1.5}
@@ -901,8 +897,13 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player .py-task-card-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .py-player .py-task-card-done>span:first-child{color:var(--color-muted);font-size:14px;font-weight:700}
 .py-player .py-task-card-done>.pc-goal{flex:1 1 auto}
-.py-player .py-task-card-why>summary{display:inline-flex;align-items:center;min-height:40px;color:var(--color-muted);font-weight:700;cursor:pointer}
+.py-player .py-task-card-why>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;list-style:none;color:var(--color-muted);font-weight:700;cursor:pointer}
 .py-player .py-task-card-why>p{margin:0;max-width:65ch;color:var(--color-ink);line-height:1.5}
 .py-player .py-task-card-open{justify-self:start}
-/* Look here's ring round what the card points at (the blocks, the cards, the Next line button or the stage). */
-.py-player [data-look]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}
+.py-player .py-task-card-why>summary::-webkit-details-marker{display:none}
+.py-player .py-task-card-why>summary>svg{flex:none;transition:transform .15s}
+.py-player .py-task-card-why[open]>summary>svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.py-player .py-task-card-why>summary>svg{transition:none}}
+/* Look here's ring round what the card points at (the blocks, the cards, the Next line button or the stage). Its own
+   attribute: data-look is the blocks' look (scratch or python), so a ring on [data-look] would ring every block view. */
+.py-player [data-look-ring]{outline:4px solid #ea580c;outline-offset:4px}

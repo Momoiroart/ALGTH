@@ -386,6 +386,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [paneAt, setPaneAt] = useState<{ view: number; pane: 'task' | 'code' | 'stage' } | null>(null);
   const pane = paneAt?.view === view ? paneAt.pane : introFull ? 'task' : 'code';
   const toStage = () => { if (panes) setPaneAt({ view, pane: 'stage' }); };
+  // Relief 18:46 S-2: Look here on a phone shows the pane that holds what it rings first.
+  const revealLook = (look: PyLook) => { if (panes && look !== 'cards' && look !== 'next') setPaneAt({ view, pane: look === 'blocks' ? 'code' : 'stage' }); };
+  // S-3: the steps a Run was made on this visit (the card folds after the first Run, as after a Check).
+  const [ranIds, setRanIds] = useState<ReadonlySet<string>>(() => new Set());
   const onCodeRunning = (running: boolean, onOpen: boolean) => { setCodeRunning(running); if (running && !onOpen) toStage(); };
   // R2.1 (Relief 03:59 P2 3): Run or Check hides itself as it turns to the stage; focus goes to the pressed Screen tab, so
   // the next Tab reaches the replay. Focus on the tray (a Check's verdict) or elsewhere stays.
@@ -730,10 +734,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const findLook = (look: PyLook): HTMLElement | null => (look === 'cards' ? taskRef.current
     : look === 'stage' || look === 'say' ? gameSlot ?? stepRef.current?.querySelector<HTMLElement>('.sprite-stage') ?? null
       : look === 'next' ? stepRef.current?.querySelector<HTMLElement>('.py-runner-controls') ?? null
-        : stepRef.current?.querySelector<HTMLElement>('.py-program') ?? null);
+        : ['.py-program', '.pc-editor', '.block-editor'].reduce<HTMLElement | null>((found, each) => found ?? stepRef.current?.querySelector<HTMLElement>(each) ?? null, null));
   const card = step?.task && !railTask ? step.task : undefined;
   const taskText = step && <>
-    {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={past || !!verdict || (saved.wrong[step.id] ?? 0) > 0} find={findLook} goalId={`${id}-prompt`}/>
+    {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={past || !!verdict || (saved.wrong[step.id] ?? 0) > 0 || ranIds.has(step.id)} find={findLook} reveal={revealLook} goalId={`${id}-prompt`}/>
       : <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>}
     {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.4} aria-hidden="true"/>{t.hardest}</span>}</p>}
   </>;
@@ -814,7 +818,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was. Answering
                       // again edits a copy: the saved program and its last Run stay as they were.
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
-                      onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
+                      onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
                       rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} barRun={!wide} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task}/>
                   </Suspense>

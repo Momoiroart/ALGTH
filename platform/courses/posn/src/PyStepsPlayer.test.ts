@@ -17,7 +17,7 @@ import { posnPy1L3 } from './pysteps/posn-py1-l3.ts';
 import { posnPy1L5 } from './pysteps/posn-py1-l5.ts';
 import { hkicoPy1L1 } from './pysteps/hkico-py1-l1.ts';
 import { hkicoSc1L1 } from './pysteps/hkico-sc1-l1.ts';
-import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
+import type { PyLook, PyStep, PyStepsLesson, PyTask } from './pysteps/types.ts';
 
 // fastx phase 1: the step player opens on the predict step, shows the program and the options with no right answer
 // marked, and after a pass shows the recap, the trap card and the notebook.
@@ -850,5 +850,80 @@ describe("See it run (Relief 17:31 GATE FAIL)", () => {
     expect(css).toContain(`@media (min-width:1024px){${rule}}`);
     // Said once, inside that query: a phone or tablet code step keeps its own placing.
     expect(css.split(rule)).toHaveLength(2);
+  });
+});
+
+// B1 (Relief 18:46 S-7): the task card in the player: in place of the prompt, its fold after a Check and Look here's ring.
+describe('B1: the task card in the step player', () => {
+  const task = (look: PyLook): PyTask => ({ chip: { en: 'Practise · test', th: 'ฝึก · ทดสอบ' }, look, goal: { en: 'goal text', th: 'goal text' },
+    steps: [{ en: 'step one', th: 'step one' }, { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' }], done: { en: 'done text', th: 'done text' }, why: { en: 'why text', th: 'why text' } });
+  const carded = (look: PyLook): PyStepsLesson => ({ ...lesson, steps: lesson.steps.map(step => (step.id === 'practise1' ? { ...step, task: task(look) } : step)) });
+  const ringed = () => page.all().filter(node => node.attributes['data-look-ring'] !== undefined);
+  const look = () => page.all().find(node => node.nodeName === 'BUTTON' && node.attributes.class === 'pc-look')!;
+  it('a step with a task shows the card in place of the prompt; a step without one keeps the prompt', () => {
+    const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: carded('cards'), locale: 'en', initialCode: right('guess', 'learn1') }));
+    expect(html).toContain('class="py-task-card"');
+    expect(html).toContain(`<h3 class="py-task-card-goal" id="py-${lesson.id}-prompt">goal text</h3>`);
+    expect(html).toContain(`${t.lookHere}: ${t.lookAt.cards}`);
+    expect(html).toContain(`<span class="py-key">${t.check}</span>`);
+    expect(html).toContain(t.cardWhy);
+    expect(html).not.toContain('class="py-prompt"');
+    const plain = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess', 'learn1') }));
+    expect(plain).toContain(`<p class="py-prompt" id="py-${lesson.id}-prompt">`);
+    expect(plain).not.toContain('py-task-card');
+  });
+  it('folds to the goal and Done when after a wrong Check; Show the steps opens it with aria-expanded and aria-controls', async () => {
+    await mount({ lesson: carded('cards'), initialCode: right('guess', 'learn1'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
+    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(true);
+    expect(page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.cardSteps)).toBe(false);
+    const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent?.includes('practise1-b'))!;
+    await act(async () => { reactProps(box).onChange?.(); });
+    await press(button(t.check));
+    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(false);
+    expect(text()).toContain('done text');
+    const open = button(t.cardSteps);
+    expect(open.attributes['aria-expanded']).toBe('false');
+    await press(open);
+    const hide = button(t.cardHide);
+    expect(hide.attributes['aria-expanded']).toBe('true');
+    expect(hide.attributes['aria-controls']).toBe(`py-${lesson.id}-prompt-steps`);
+    expect(page.all().find(node => node.attributes.class === 'py-task-card-steps')?.attributes.id).toBe(`py-${lesson.id}-prompt-steps`);
+  });
+  it('Look here rings the answer cards while it has the pointer or the focus, and holds the ring after a press', async () => {
+    vi.stubGlobal('requestAnimationFrame', (go: () => void) => { go(); return 0; });
+    await mount({ lesson: carded('cards'), initialCode: right('guess', 'learn1') });
+    await act(async () => { reactProps(look()).onPointerEnter?.(); });
+    expect(ringed()).toHaveLength(1);
+    expect(ringed()[0]!.textContent).toContain('practise1-a');
+    await act(async () => { reactProps(look()).onPointerLeave?.(); });
+    expect(ringed()).toHaveLength(0);
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(ringed()).toHaveLength(1);
+    await act(async () => { reactProps(look()).onBlur?.(); });
+    expect(ringed()).toHaveLength(0);
+    // A tap: the pointer leaves at once, the ring stays for the hold.
+    await press(look());
+    await act(async () => { reactProps(look()).onPointerLeave?.(); });
+    expect(ringed()).toHaveLength(1);
+  });
+  it('the blocks ring the program, else the editor; Next line rings the replay controls', async () => {
+    const program = new Node(1, 'DIV', null); const editor = new Node(1, 'DIV', null); const controls = new Node(1, 'DIV', null);
+    let shown = ['.block-editor', '.py-runner-controls'];
+    const spy = vi.spyOn(Node.prototype, 'querySelector').mockImplementation(((selector: string) => (!shown.includes(selector) ? null
+      : selector === '.py-program' ? program : selector === '.block-editor' ? editor : controls)) as never);
+    await mount({ lesson: carded('blocks'), initialCode: right('guess', 'learn1') });
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(editor.attributes['data-look-ring']).toBe('');
+    await act(async () => { reactProps(look()).onBlur?.(); });
+    shown = ['.py-program', '.block-editor', '.py-runner-controls'];
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(program.attributes['data-look-ring']).toBe('');
+    expect(editor.attributes['data-look-ring']).toBeUndefined();
+    await act(async () => { reactProps(look()).onBlur?.(); });
+    await act(async () => { root!.unmount(); }); root = createRoot(page as unknown as HTMLElement);
+    await mount({ lesson: carded('next'), initialCode: right('guess', 'learn1') });
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(controls.attributes['data-look-ring']).toBe('');
+    spy.mockRestore();
   });
 });
