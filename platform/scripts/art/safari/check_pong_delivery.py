@@ -69,7 +69,7 @@ for tier in ['','-low']:
             check.update({'drift_axes':'x,y','maximum_foot_rise':round(max_rise,4),'grounded_at_loop_ends':True})
         checks.append(check)
         for frame in ([] if '--checks-only' in sys.argv else sorted({1,int(duration*.32),int(duration*.52),int(duration*.78),duration})):
-            scene.frame_set(frame);scene.render.filepath=str(OUT/(f'{tier or "-full"}-{clip}-{frame:03}.png'))
+            scene.frame_set(frame);scene.render.filepath=str(OUT/(f'pong{tier or "-full"}-{clip}-{frame:03}.png'))
             bpy.ops.render.render(write_still=True)
     (OUT/('motion-checks'+tier+'.json')).write_text(json.dumps(checks,indent=2))
     scene.frame_set(1)
