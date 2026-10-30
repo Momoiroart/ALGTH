@@ -1,0 +1,514 @@
+// Owner deck for 30 Oct evening (Relief): one self-contained page in the 28 Oct owner-status style.
+// Every picture and clip is embedded (no links out), each step says where to look, and changes are
+// shown against the older build (swipe sliders, orange rings, motion clips).
+// Run from platform/: node tests/review/owner-deck.mjs [reviewRoot]
+import { chromium } from '@playwright/test';
+import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
+import { join, resolve, dirname, extname, basename } from 'node:path';
+
+const REVIEW = process.argv[2] || 'D:/prototype1/review';
+const DECK = '2026-10-30_owner-tonight';
+const OUT = join(REVIEW, DECK);
+const PLAN = join(REVIEW, '2026-10-30_1450_lesson-3d-plan');
+const CLIPS = join(OUT, 'clips'), ART = join(OUT, 'art');
+const OS = readFileSync(join(REVIEW, '2026-10-28_owner-status/index.html'), 'utf8');
+const PLAN_HTML = readFileSync(join(PLAN, 'index.html'), 'utf8');
+const FACTS = JSON.parse(readFileSync(join(CLIPS, 'before-facts.json'), 'utf8'));
+const SNAP = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' (Bangkok)';
+
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const strip = s => s.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+
+// ---------- the plan page, cut into its sections ----------
+const fragStart = PLAN_HTML.indexOf('<h2 id="cause">');
+const fragEnd = PLAN_HTML.indexOf('</div>\n<script>');
+let frag = PLAN_HTML.slice(fragStart, fragEnd);
+{ // the 30-picture matrix is drawn by a script on the plan page; draw it statically here
+  const sizes = [['pc1920', 'PC 1920x1080'], ['pc1440', 'PC 1440x900'], ['pc1366', 'PC 1366x768'], ['tab834', 'Tablet 834x1112'], ['ph390', 'Phone 390x844']];
+  const states = [['guess', 'Guess step, before a pick'], ['tray', 'Guess step, tray open'], ['fix', 'Fix-bug step']];
+  let n = 8, html = '';
+  for (const [s, sl] of states) {
+    html += `<h3>${sl}</h3>`;
+    for (const group of [sizes.slice(0, 3), sizes.slice(3)]) {
+      html += `<div class="gallery${group[0][0].startsWith('pc') ? '' : ' phone'}">`;
+      for (const [k, kl] of group) for (const l of ['en', 'th']) html += `<figure class="after"><img loading="lazy" src="img/mock-${s}-${k}-${l}.png" alt=""><figcaption><span class="tagnum">M${n++}</span>${kl} · ${l.toUpperCase()}</figcaption></figure>`;
+      html += '</div><div style="height:12px"></div>';
+    }
+  }
+  frag = frag.replace('<div id="matrix"></div>', html);
+}
+frag = frag.replace(/ id="([^"]+)"/g, ' id="plan-$1"').replace(/href="#([^"]+)"/g, 'href="#plan-$1"');
+const planSections = frag.split('<h2 id="plan-').slice(1).map(chunk => {
+  const id = chunk.slice(0, chunk.indexOf('"'));
+  const title = strip(chunk.slice(chunk.indexOf('>') + 1, chunk.indexOf('</h2>')));
+  return { id, title, body: chunk.slice(chunk.indexOf('</h2>') + 5) };
+});
+
+// ---------- pictures: every file is listed first, then embedded once ----------
+const IMGS = new Map(); // abs path -> { key, maxW }
+function img(path, maxW = 1440) {
+  const abs = resolve(path);
+  if (!existsSync(abs)) throw new Error('missing picture ' + abs);
+  if (!IMGS.has(abs)) IMGS.set(abs, { key: 'i' + IMGS.size, maxW });
+  return IMGS.get(abs).key;
+}
+const P = f => join(PLAN, 'img', f), C = f => join(CLIPS, f), A = f => join(ART, f);
+for (const m of frag.matchAll(/<img loading="lazy" src="([^"]+)" alt="">/g)) img(join(PLAN, m[1]), m[1].includes('/mock-') ? 1200 : 1440);
+const VIDS = [];
+function vid(file) { VIDS.push(file); return 'v' + (VIDS.length - 1); }
+
+// Pre-register the deck's own pictures so their sizes are known before the markup is written.
+const deckPics = [C('before-pc-en-start.png'), C('before-pc-en-end.png'), C('before-pc-th-start.png'), C('before-pc-th-end.png'), C('before-phone-en-start.png'), C('before-phone-en-end.png'),
+  C('desert-walk-pc-end.png'), C('desert-found-pc-end.png'), C('desert-walk-phone-th-end.png'),
+  A('hero-before.png'), A('hero-after.png'), A('rocks-cliff.png'), A('rocks-shore.png'), A('cast-low.png'), A('hop-sequence.jpg'), A('hop-motion.gif')];
+deckPics.forEach(p => img(p));
+
+const browser = await chromium.launch();
+const page = await browser.newPage();
+const DATA = {}, DIM = {};
+for (const [abs, { key, maxW }] of IMGS) {
+  const buf = readFileSync(abs), ext = extname(abs).slice(1).toLowerCase();
+  const mime = ext === 'jpg' ? 'image/jpeg' : 'image/' + ext;
+  const raw = 'data:' + mime + ';base64,' + buf.toString('base64');
+  const r = await page.evaluate(async ({ raw, maxW, keep }) => {
+    const im = new Image(); im.src = raw; await im.decode();
+    if (keep) return { url: raw, w: im.naturalWidth, h: im.naturalHeight };
+    const s = Math.min(1, maxW / im.naturalWidth), c = document.createElement('canvas');
+    c.width = Math.round(im.naturalWidth * s); c.height = Math.round(im.naturalHeight * s);
+    c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    return { url: c.toDataURL('image/webp', 0.8), w: im.naturalWidth, h: im.naturalHeight };
+  }, { raw, maxW, keep: ext === 'gif' }); // a GIF stays as it is so it keeps moving
+  DATA[key] = r.url; DIM[key] = [r.w, r.h];
+}
+await browser.close();
+const K = p => IMGS.get(resolve(p)).key;
+
+// ---------- markup helpers ----------
+const SVG = {
+  open: '<svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5"/></svg>',
+  copy: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+  check: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  zoom: '<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5M11 8v6M8 11h6"/></svg>',
+  chev: '<svg aria-hidden="true" class="chev" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>',
+};
+function zoomBtn(key, cap) {
+  const [w, h] = DIM[key];
+  return `<button type="button" class="zoom" data-zoom="${key}" data-cap="${esc(cap)}" aria-label="Enlarge picture: ${esc(cap)}"><img data-img="${key}" alt="${esc(cap)}" width="${w}" height="${h}" decoding="async"><span class="zoom-hint">${SVG.zoom}Enlarge</span></button>`;
+}
+function shot(path, cap, tags = []) {
+  const key = K(path), [w, h] = DIM[key];
+  return `<figure class="shot"><div class="tags">${tags.map(([cls, t]) => `<span class="tag ${cls}">${esc(t)}</span>`).join('')}</div>${zoomBtn(key, cap)}<figcaption>${cap} <span class="dim">· ${w}×${h}px</span></figcaption></figure>`;
+}
+// Orange rings: boxes in px of the picture's own size, turned into % so they scale with it.
+function marked(key, rings = []) {
+  const [w, h] = DIM[key];
+  const rs = rings.map(r => {
+    const top = Math.max(0, r.y), bottom = Math.min(h, r.y + r.h);
+    const below = top / h < 0.08;
+    return `<span class="ring${below ? ' below' : ''}" style="left:${(r.x / w * 100).toFixed(2)}%;top:${(top / h * 100).toFixed(2)}%;width:${(r.w / w * 100).toFixed(2)}%;height:${((bottom - top) / h * 100).toFixed(2)}%"><b>${esc(r.label)}</b></span>`;
+  }).join('');
+  return `<span class="mk"><img data-img="${key}" alt="" width="${w}" height="${h}" decoding="async">${rs}</span>`;
+}
+// Before/after swipe. Left = before, right = after. Falls back to side by side if the sizes differ.
+function swipe({ before, after, bl, al, bRings = [], aRings = [], cap, label }) {
+  const kb = K(before), ka = K(after);
+  const same = DIM[kb][0] * DIM[ka][1] === DIM[ka][0] * DIM[kb][1];
+  const zooms = `<p class="sw-zoom"><button type="button" class="btn-copy" data-zoom="${kb}" data-cap="${esc(bl + ': ' + cap)}">${SVG.zoom}<span>Enlarge: ${esc(bl)}</span></button><button type="button" class="btn-copy" data-zoom="${ka}" data-cap="${esc(al + ': ' + cap)}">${SVG.zoom}<span>Enlarge: ${esc(al)}</span></button></p>`;
+  if (!same) return `<div class="pair-grid"><figure class="shot"><div class="tags"><span class="tag k-old">${esc(bl)}</span></div>${marked(kb, bRings)}</figure><figure class="shot"><div class="tags"><span class="tag k-cur">${esc(al)}</span></div>${marked(ka, aRings)}</figure></div><p class="small">${cap}</p>${zooms}`;
+  return `<figure class="swipe-fig"><div class="swipe" data-swipe>
+<div class="sw-a">${marked(ka, aRings)}</div>
+<div class="sw-b">${marked(kb, bRings)}</div>
+<span class="sw-line" aria-hidden="true"><span class="sw-knob">⇆</span></span>
+<span class="sw-lab l">${esc(bl)}</span><span class="sw-lab r">${esc(al)}</span>
+<input type="range" min="0" max="100" value="50" aria-label="${esc(label || 'Slide between ' + bl + ' and ' + al)}">
+</div>
+<div class="sw-btns" role="group" aria-label="Quick positions"><button type="button" class="btn-copy" data-sw="100">Show ${esc(bl)}</button><button type="button" class="btn-copy" data-sw="50">Half and half</button><button type="button" class="btn-copy" data-sw="0">Show ${esc(al)}</button><button type="button" class="btn-copy" data-sw="play">Play the wipe</button></div>
+<figcaption>${cap}</figcaption>${zooms}</figure>`;
+}
+function clip(file, posterPath, cap, where, phone = false) {
+  const k = vid(file), pk = K(posterPath);
+  return `<figure class="clip${phone ? ' phone' : ''}"><div class="tags"><span class="tag k-mo">MOTION</span></div><video data-vid="${k}" data-poster="${pk}" muted loop playsinline controls preload="none" aria-label="${esc(strip(cap))}"></video><figcaption><b>${cap}</b><span class="where-mini"><b>Where to look:</b> ${where}</span></figcaption></figure>`;
+}
+const where = items => `<div class="where"><p class="where-h">Where to look</p><ol>${items.map(i => `<li>${i}</li>`).join('')}</ol></div>`;
+function acct(role, choice, user) {
+  const copyBtn = (v, what) => `<button type="button" class="btn-copy" data-copy="${esc(v)}" aria-label="Copy ${role} ${what}">${SVG.copy}<span>Copy</span></button>`;
+  return `<div class="acct"><p class="acct-role">${role}</p><dl><dt>Login choice</dt><dd><span class="val-plain">“${esc(choice)}”</span></dd><dt>${user.includes('@') ? 'Email' : 'Username'}</dt><dd><code class="val">${esc(user)}</code>${copyBtn(user, 'username')}</dd><dt>Password</dt><dd><code class="val">LocalDemo!2026</code>${copyBtn('LocalDemo!2026', 'password')}</dd></dl></div>`;
+}
+const ACCTS = acct('Student', 'Student', 'demo.qa.all') + acct('Parent', 'Parent or teacher?', 'demo.parent.a@example.test') + acct('Teacher', 'Parent or teacher?', 'demo.teacher.a@example.test') + acct('Admin', 'Parent or teacher?', 'demo.admin.a@example.test');
+function checklist(id, look) {
+  return `<ol class="checklist">${look.map((l, i) => `<li><label class="tick"><input type="checkbox" data-tick="${id}:${i}"><span class="tick-body"><span class="look">${l.look}</span><span class="expect"><b>Expect:</b> ${l.expect}</span></span></label></li>`).join('')}</ol>`;
+}
+function verdict(s) {
+  return `<div class="verdict-wrap" id="verdict-${s.id}"><h3 class="sub-h">${s.ready ? 4 : 3}. Your verdict <span class="sub-note">(a draft, not an approval)</span></h3>
+<div class="verdict" role="group" aria-label="Your verdict for step ${s.n}" data-verdict-for="${s.id}"><button type="button" class="v v-good" data-v="good" aria-pressed="false">${SVG.check}<span>Looks good</span></button><button type="button" class="v v-changes" data-v="changes" aria-pressed="false"><span>Needs changes</span></button><button type="button" class="v v-question" data-v="question" aria-pressed="false"><span>Question</span></button></div>
+<label class="fb" for="fb-${s.id}">Your feedback on step ${s.n}</label><textarea id="fb-${s.id}" data-k="${s.id}" rows="4" placeholder="What did you see? What should change? (Thai or English is fine)"></textarea></div>`;
+}
+function decisionBox(d, n, extra = '') {
+  return `<div class="decision-box" id="decision-${d.id}"><h3 class="sub-h"><span class="dn">${n}</span>Decision ${n}: ${esc(d.q)} <span class="sub-note">(a draft, not an approval)</span></h3>${d.why}${extra}
+<div class="verdict" role="group" aria-label="Your choice for decision ${n}" data-decision="${d.id}">${d.options.map(o => `<button type="button" class="v v-choice" data-v="${esc(o)}" aria-pressed="false"><span>${esc(o)}</span></button>`).join('')}</div>
+<label class="fb" for="dec-${d.id}">Comment on decision ${n} (optional)</label><textarea id="dec-${d.id}" data-k="decision:${d.id}" rows="2" placeholder="Optional"></textarea></div>`;
+}
+const facts = (known, notyet, kh = 'What Relief measured') => `<div class="facts"><div class="known"><h3 class="sub-h">${kh}</h3><ul>${known.map(x => `<li>${x}</li>`).join('')}</ul></div><div class="notyet"><h3 class="sub-h">Not checked yet</h3><ul>${notyet.map(x => `<li>${x}</li>`).join('')}</ul></div></div>`;
+const pics = (title, inner, open = true) => `<details class="pics"${open ? ' open' : ''}><summary>${SVG.chev}<span>${title}</span></summary>${inner}</details>`;
+
+// ---------- measured numbers for Track A "before" ----------
+const fpc = FACTS['before-pc-en'], fth = FACTS['before-pc-th'], fph = FACTS['before-phone-en'];
+const ringOf = (r, label) => ({ ...r, label });
+const shrinkPct = Math.round((1 - fpc.after.choice.w / fpc.before.choice.w) * 100);
+
+// ---------- steps and decisions ----------
+const DECISIONS = [
+  { id: 'desert', q: 'Desert walk to the oasis: go for L1 (C0) on this plan?', options: ['Go: build the desert for L1', 'Needs changes first', 'Not sure yet'],
+    why: '<p>Pong walks Nana’s map on the sand from camp; the oasis sits on the answer’s (x, y). Right answer = water found. Wrong = Pong stops on dry sand, footprints show the walk, the oasis stays in view so the gap reads on the grid.</p><p class="rec">Relief recommends Go: it fits the exam task (where does the sprite end up) and needs no change to marking.</p>' },
+  { id: 'walk', q: 'Add a real walk clip for Pong (+3 h Blender, no credits)?', options: ['Yes, add the walk clip', 'No, the hop is enough for now', 'Not sure yet'],
+    why: '<p>Today Pong only has the 1-second hop (step 2 shows it). You wrote “Pong walking”. GPT can add a walk clip for about 3 more hours in Blender; no Meshy credits.</p><p class="rec">Relief recommends yes: the desert walk is the main motion of the lesson, and a hop-only walk looks like jumping.</p>' },
+  { id: 'art', q: 'Do the CC0 rocks and the hop clip look right?', options: [], link: 'art' },
+];
+const STEPS = [
+  { n: 1, id: 'desert', title: 'Desert walk to the oasis (Track C re-plan)', track: 'HKICO', owner: 'Relief (mock), Claude (answer-check note), GPT (art plan)', head: 'plan, 30 Oct', url: '', ready: true,
+    look: [
+      { look: 'Play clip 1 (PC, Pong goes too far).', expect: 'Pong leaves camp at x 0, passes the oasis at x 50 and stops at x 70 saying 70. Footprints show his walk. Nana says “Too far, Pong!”. The oasis stays in view, so the gap of 20 reads on the grid.' },
+      { look: 'Play clip 2 (PC, right answer).', expect: 'Pong stops on x 50. Water fills, sparkles, Nana says “Water! Well done!”.' },
+      { look: 'Play clip 3 (phone, Thai).', expect: 'Thai labels แคมป์ and โอเอซิส x: 50, and “เลยไปแล้ว ป๋อง!”. Nothing is cut off at 390 px.' },
+      { look: 'Drag the slider: old savanna plan against the new desert plan.', expect: 'The desert reads as a map on sand: camp, grid, oasis. Is this the world you meant?' },
+      { look: 'Read “How it plugs into the answer check” (Claude).', expect: 'Scenery never changes a Check; marking stays as today. The 2D stage stays as the fallback.' },
+      { look: 'Read “GPT’s art plan”.', expect: 'About 40.5k of the 60k triangle budget on Low, CC0 only, about 14.5 h of Blender. The walk clip is decision 2.' },
+    ] },
+  { n: 2, id: 'art', title: 'CC0 rocks + Pong hop clip (early art)', track: 'HKICO', owner: 'GPT', head: '329e37d1', url: '', ready: true,
+    look: [
+      { look: 'Drag the hero slider (left = old rocks, right = new CC0 rocks).', expect: 'Only the rocks change. They keep the soft cel look and sit on the ground with no floating or shiny patches.' },
+      { look: 'Look at the two close-ups (cliff, shore).', expect: 'The new boulders read as one family with the rest of the waterhole.' },
+      { look: 'Watch the hop (it moves by itself).', expect: 'A 1-second hop in place: crouch, jump, land, settle. It loops cleanly.' },
+      { look: 'Look at the Low quality picture.', expect: 'The scene still reads at Low quality (45,983 triangles, under 60k).' },
+    ] },
+  { n: 3, id: 'tracka', title: 'Lesson page fixes (Track A)', track: 'HKICO', owner: 'Claude', head: 'a97bef02 (A1-A3 of A1-A6)', url: 'http://127.0.0.1:5175/', ready: false,
+    look: [
+      { look: 'PC 1440: HKICO Scratch L1, step 1. Press “Answer again”, pick a card, press Check.', expect: `The tray floats over the stage side. The answer cards keep their width (today they shrink from ${fpc.before.choice.w} to ${fpc.after.choice.w} px).` },
+      { look: 'Look at Back, Hint and the tabs Task / Hint 1 / Hint 2 / Compare.', expect: 'Each looks like a button: one solid main button, the rest outlined; tabs are a clear switch.' },
+      { look: 'Scroll the work side, then the stage side.', expect: 'Both sides fit the screen and each scrolls inside itself.' },
+      { look: 'Step 6 (fix the bug).', expect: 'Run, Hint and Check sit in one bar right under the work; no page scroll needed.' },
+      { look: 'Phone 390 and tablet.', expect: 'One column, one bar at the bottom, the tray as a sheet above it.' },
+      { look: 'Switch to Thai.', expect: 'Thai reads right; nothing cut or overlapping.' },
+    ] },
+  { n: 4, id: 'trackb', title: 'Task card + L1 pilot text (Track B)', track: 'HKICO', owner: 'Claude', head: 'not started (after A5)', url: '', ready: false,
+    look: [
+      { look: 'L1 every step, EN and TH.', expect: 'Each task is a short card: chip, “Look here”, one-line goal, 1-3 steps, done-when, Why folded. No student name inside task text.' },
+    ] },
+];
+const READY = STEPS.filter(s => s.ready).length;
+
+// ---------- step bodies ----------
+const S1 = STEPS[0], S2 = STEPS[1], S3 = STEPS[2], S4 = STEPS[3];
+const head = (s, chips) => `<header class="step-head"><p class="kicker">Step ${s.n} · ${s.track} · ${esc(s.owner)}</p><h2 id="h-${s.id}">${esc(s.title)}</h2><div class="chips">${chips.map(([c, t]) => `<span class="chip ${c}">${esc(t)}</span>`).join('')}</div></header>`;
+const gptPlan = (() => { // GPT's 16:55 + 16:59 art plan, in short
+  return `<div class="plan-frag"><div class="tablewrap"><table>
+<tr><th>Asset</th><th>What</th><th>Low triangles</th></tr>
+<tr><td>Ground (<code>desert.glb</code>)</td><td>Flat map area (9.6 m x 7.2 m, 1 m = 50 Scratch units, 0,0 in the middle) + dunes and a far dune ring outside it</td><td>~7,000</td></tr>
+<tr><td>Camp</td><td>1 ranger tent + 2-3 props reused from the waterhole</td><td>~1,500</td></tr>
+<tr><td>CC0 rocks</td><td>The 3 Poly Haven boulders from step 2, 8-10 placements, outside the map</td><td>~900</td></tr>
+<tr><td>Oasis (<code>oasis.glb</code>)</td><td>Separate and movable: the game puts it on the lesson’s goal. Flat pool (under 2 cm), wet bank, grass, 3 palms that grow in when found</td><td>~5,200</td></tr>
+<tr><td>Trail (<code>trail.glb</code>)</td><td>1 footprint pair + 1 dust puff that the game repeats along Pong’s path</td><td>~50</td></tr>
+<tr><td><b>Set total</b></td><td>Stage on Low ≈ 40.5k of 60k triangles, ≈ 12 of 60 draws (lighter than today’s 45,983)</td><td><b>~14,700</b></td></tr>
+</table></div>
+<ul><li>CC0 only: Poly Haven boulders and textures already recorded in <code>provenance.json</code>; palms, tent, oasis and footprints modelled in Blender. No CC BY, no Sketchfab, no Meshy.</li>
+<li>Grid lines, numbers, the mirage shimmer and the dashed outline are drawn by the game, not baked into the art. Sand stays plain so the grid reads; positions are never rounded.</li>
+<li>Blender time ≈ 14.5 h (about 2 working days). A real walk clip for Pong is +3 h (decision 2).</li>
+<li>Waits for your go. Nothing is built.</li></ul></div>`;
+})();
+const claudeNote = `<div class="plan-frag"><div class="box"><b>How it plugs into today’s answer check (Claude, TEAM_CHAT 16:34 and 16:58; no code yet)</b><ul>
+<li>The stage already knows the goal point and whether Pong stands exactly on it. The oasis is drawn at that goal, like today’s lantern and dock worlds.</li>
+<li>Guess steps: a faint “oasis?” (mirage). Before Check on a code step: a faint dashed spot. Right: water and palms grow in. Wrong: Pong’s end spot shimmers and the dashed outline shows where the oasis should be.</li>
+<li><b>No marking risk:</b> scenery never changes a Check; marking stays the program’s output.</li>
+<li>Map size from today’s lessons: stage 480 x 360 Scratch units, grid every 50. Suggested: 1 grid cell = 1 m, so the play area is 9.6 m x 7.2 m and the grid 8 m x 6 m, kept flat and free of props.</li>
+<li>The 3D desert loads lazily beside the 2D stage; the 2D stage stays for Lite, reduced motion and failed 3D.</li></ul></div></div>`;
+
+const step1 = `<section class="step" id="step-desert" data-step="desert" aria-labelledby="h-desert">
+${head(S1, [['c-ok', 'Ready to look at (plan + motion mock)'], ['c-warn', 'Not built: needs your go']])}
+<p class="changed"><b>New since 16:17:</b> your Q1 answer turned the savanna “Ranger Grid” into a <b>desert walk to the oasis</b>. Pong walks Nana’s coordinate map on the sand, starting at camp; the oasis sits on the coordinate the task asks for. Reaching the right (x, y) = finding the water.</p>
+<p class="result-text"><b>What this is:</b> a motion mock (a browser render of the approved Nana and Pong models with simple shapes for dunes, palms, tent and water), Claude’s note on the answer check and GPT’s art plan. Nothing is in the app yet.</p>
+<div class="do-box"><h3 class="sub-h">1. Open it</h3><p class="small" style="margin-top:0">Nothing to open: the clips below are the mock, playing right on this page.</p></div>
+${where(['<b>The grid on the sand:</b> numbers along the edges; camp at 0, the oasis label shows its x.', '<b>Pong’s stop point</b> against the oasis: too far (x 70) or right on it (x 50).', '<b>Nana’s line</b> at the end of each clip and the footprints behind Pong.'])}
+<h3 class="sub-h">Watch: the three motion clips</h3>
+<div class="clips">
+${clip(C('desert-walk-pc.webm'), C('desert-walk-pc-end.png'), 'Clip 1 · PC · Pong goes too far', 'Pong walks past the oasis (x 50) and stops at x 70. Look at the footprints and Nana’s “Too far, Pong!”.')}
+${clip(C('desert-found-pc.webm'), C('desert-found-pc-end.png'), 'Clip 2 · PC · right answer', 'Pong stops on x 50: the water fills and sparkles; Nana: “Water! Well done!”.')}
+${clip(C('desert-walk-phone-th.webm'), C('desert-walk-phone-th-end.png'), 'Clip 3 · phone 390 · Thai', 'Thai labels แคมป์ and โอเอซิส x: 50; Nana’s “เลยไปแล้ว ป๋อง!”.', true)}
+</div>
+<h3 class="sub-h">Compare: older plan and today’s app against the new desert</h3>
+${swipe({ before: P('stage-ranger.png'), after: P('desert-walk-pc.png'), bl: 'Old plan: savanna', al: 'New plan: desert', cap: 'Same moment (Pong gave an answer). Left: the savanna “Ranger Grid” still from the 14:50 plan (M5). Right: the desert (D1). Drag the line, or use the buttons.' })}
+<div class="pair-grid" style="margin-top:12px">${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'Today’s app (older build): the flat 2D stage with Kiki', [['k-old', 'OLDER BUILD · today'], ['', 'PC'], ['', 'EN']])}${shot(P('desert-mirage-pc.png'), 'New plan, guess step: the oasis is a faded “oasis?” until a card is picked', [['k-plan', 'PLAN / MOCK'], ['', 'PC'], ['', 'EN']])}</div>
+<h3 class="sub-h">2. Read: how it works</h3>
+${claudeNote}
+<h3 class="sub-h">GPT’s art plan (16:55, 16:59)</h3>
+${gptPlan}
+<h3 class="sub-h">3. Look for <span class="sub-note" data-tickcount="desert"></span></h3>
+${checklist('desert', S1.look)}
+${facts(['Clips recorded from the mock page at 1280x720 (PC) and 390x844 (phone, Thai).', 'Mock scene ≈ 77k triangles / 118 draws including outlines: above the Low budget; GPT’s real art merges the scenery (≈ 40.5k / 12 draws).', 'Scenery stays outside the answer area (|x| ≤ 150, |y| ≤ 120) except the oasis itself, which sits on the goal.'],
+  ['Real art: none made yet.', 'Phone frame rate (measured at C0 on a real phone).', 'Pong walking: today the mock slides Pong with his hop (decision 2).'], 'What Relief made and measured')}
+${decisionBox(DECISIONS[0], 1)}
+${decisionBox(DECISIONS[1], 2)}
+${verdict(S1)}
+${pics('All six desert stills (D1-D6) and the older savanna stills (M5-M7)', `<p class="small">Click any picture to see it big. <b>PLAN</b> = mock pictures; <b>OLDER</b> = the earlier plan, only for comparison.</p>
+<div class="pair"><h4 class="pair-label">Desert (new)</h4><div class="pair-grid">${shot(P('desert-walk-pc.png'), 'D1 · fix step, too far (x 70)', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-found-pc.png'), 'D2 · right answer (x 50)', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-mirage-pc.png'), 'D3 · guess step, “oasis?”', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-bird-pc.png'), 'D4 · bird’s-eye of D1', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-walk-phone-th.png'), 'D5 · phone, Thai', [['k-plan', 'PLAN / MOCK'], ['', 'Phone'], ['', 'TH']])}${shot(P('desert-found-phone-en.png'), 'D6 · phone, English', [['k-plan', 'PLAN / MOCK'], ['', 'Phone'], ['', 'EN']])}</div></div>
+<div class="pair"><h4 class="pair-label">Savanna (older plan)</h4><div class="pair-grid">${shot(P('stage-ranger.png'), 'M5 · savanna ranger view', [['k-old', 'OLDER PLAN']])}${shot(P('stage-bird.png'), 'M6 · savanna bird’s-eye', [['k-old', 'OLDER PLAN']])}${shot(P('stage-ranger-phone.png'), 'M7 · savanna phone, Thai', [['k-old', 'OLDER PLAN'], ['', 'Phone']])}</div></div>`)}
+</section>`;
+
+const step2 = `<section class="step" id="step-art" data-step="art" aria-labelledby="h-art">
+${head(S2, [['c-ok', 'Ready to look at (pictures + motion)'], ['c-ok', 'Relief art check: PASS (licence, files, budget)'], ['c-muted', 'Not in the app yet']])}
+<p class="changed"><b>New since 16:17:</b> GPT swapped the 6 Sketchfab rocks (CC BY, needed a credit) for 3 free <b>CC0</b> Poly Haven boulders (your Q4), and made Pong’s first real motion clip: a 1-second <b>hop</b>.</p>
+<p class="result-text"><b>What Relief checked:</b> branch <code>gpt/safari-art</code> at <code>329e37d1</code>. Licence of each boulder is CC0 in <code>provenance.json</code>; file checksums match; triangle counts match the budget; Nana’s files are byte-identical to before. A design score comes with the in-app check (C0), because the art is not wired into a lesson yet.</p>
+<div class="do-box"><h3 class="sub-h">1. Open it</h3><p class="small" style="margin-top:0">Nothing to open: these are GPT’s Blender renders, embedded below.</p></div>
+${where(['<b>The rocks</b> on the cliff and the shore: shape, colour and how they sit on the ground.', '<b>Pong’s hop:</b> the crouch before the jump and the landing.'])}
+<h3 class="sub-h">Compare: old rocks against the new CC0 rocks</h3>
+${swipe({ before: A('hero-before.png'), after: A('hero-after.png'), bl: 'Before: CC BY rocks', al: 'After: CC0 rocks', cap: 'The same waterhole render. Only the rocks are different.' })}
+<div class="pair-grid" style="margin-top:12px">${shot(A('rocks-cliff.png'), 'Close-up: cliff rocks (new CC0)', [['k-cur', 'NEW · 329e37d1']])}${shot(A('rocks-shore.png'), 'Close-up: shore rocks (new CC0)', [['k-cur', 'NEW · 329e37d1']])}</div>
+<h3 class="sub-h">Motion: Pong’s hop</h3>
+<div class="pair-grid"><figure class="shot"><div class="tags"><span class="tag k-mo">MOTION</span><span class="tag">1 s loop</span></div><span class="mk gif"><img data-img="${K(A('hop-motion.gif'))}" alt="Pong hop clip, playing" width="${DIM[K(A('hop-motion.gif'))][0]}" height="${DIM[K(A('hop-motion.gif'))][1]}"></span><figcaption>Pong’s hop, playing on a loop (25 frames, 24 fps, in place).</figcaption></figure>${shot(A('hop-sequence.jpg'), 'The hop frame by frame', [['k-cur', 'NEW']])}</div>
+<div class="pair-grid" style="margin-top:12px">${shot(A('cast-low.png'), 'Low quality tier: the whole cast on the new set', [['k-cur', 'NEW'], ['', 'Low tier']])}</div>
+<h3 class="sub-h">2. Facts</h3>
+<div class="plan-frag"><div class="tablewrap"><table><tr><th>Item</th><th>Before</th><th>After</th></tr>
+<tr><td>Rocks</td><td>6 Sketchfab rocks, CC BY (credit needed)</td><td>3 Poly Haven boulders (Namaqualand 03, 04, 05), CC0, 78-88 triangles each</td></tr>
+<tr><td>Waterhole set, Full / Low</td><td>36,574 / about the same</td><td>36,676 (+102) / 20,171</td></tr>
+<tr><td>Whole stage on Low</td><td>-</td><td>45,983 triangles (limit 60,000)</td></tr>
+<tr><td>Pong</td><td>3 clips, no travel move</td><td>4 clips (+ hop, 1 s); 9,188 Full / 5,053 Low triangles</td></tr>
+<tr><td>Nana</td><td colspan="2">Unchanged (same files, byte for byte)</td></tr></table></div></div>
+<h3 class="sub-h">3. Look for <span class="sub-note" data-tickcount="art"></span></h3>
+${checklist('art', S2.look)}
+${facts(['Licence, checksums and triangle counts (see the table).', 'The art lives only on GPT’s branch; nothing is merged into the app.'], ['How it looks inside a lesson (C0, after your desert go).', 'Design score vs the approved 19 Oct look (given at C0).'], 'What Relief checked')}
+${verdict(S2)}
+</section>`;
+
+const bRing = ringOf(fpc.before.choice, `Cards ${fpc.before.choice.w} px wide`), aRing = ringOf(fpc.after.choice, `Cards ${fpc.after.choice.w} px wide (−${shrinkPct}%)`);
+const step3 = `<section class="step" id="step-tracka" data-step="tracka" aria-labelledby="h-tracka">
+${head(S3, [['c-warn', 'Being built: 3 of 6 parts committed'], ['c-muted', 'Relief gate not run yet']])}
+<p class="changed"><b>Status:</b> Claude has committed A1 (buttons read as buttons), A2 (the tray floats; the page never shrinks) and A3 (both sides fit the screen, each scrolls inside itself) on <code>claude/lesson-page-1030</code>. A4 (one action bar), A5 (task sheet starts closed) and A6 (tablet/phone) come next. Relief then merges and gates it, and this step gets the “after” clips. You will be told as soon as Claude says it is done.</p>
+<p class="result-text"><b>What is here now:</b> the <b>older build</b> (preview1029 <code>bf0a8ec1</code>) recorded and measured, so you can compare the moment the gate is done.</p>
+${where([`<b>The answer cards on the left</b> when Check is pressed: on PC they shrink from ${fpc.before.choice.w} to ${fpc.after.choice.w} px (−${shrinkPct}%) because the tray squeezes the page.`, `On the phone the cards keep their width (${fph.before.choice.w} px) but move down ${fph.after.choice.y - fph.before.choice.y} px.`])}
+<h3 class="sub-h">Older build: the moment the tray opens</h3>
+${swipe({ before: C('before-pc-en-start.png'), after: C('before-pc-en-end.png'), bl: 'Before Check', al: 'After Check', bRings: [bRing], aRings: [aRing], cap: `Older build, PC 1440x900, English, HKICO Scratch L1 step 1. Orange ring = the answer cards: ${fpc.before.choice.w} px wide before Check, ${fpc.after.choice.w} px after. This is the problem A2 fixes.` })}
+<div class="clips">
+${clip(C('before-pc-en.webm'), C('before-pc-en-start.png'), 'Older build · PC · English', 'At the end Check is pressed (orange pointer): watch the cards on the left get narrow as the tray opens.')}
+${clip(C('before-pc-th.webm'), C('before-pc-th-start.png'), 'Older build · PC · Thai', `The same in Thai: ${fth.before.choice.w} → ${fth.after.choice.w} px.`)}
+${clip(C('before-phone-en.webm'), C('before-phone-en-start.png'), 'Older build · phone 390 · English', 'On the phone the cards keep their width; the page grows and they move down.', true)}
+</div>
+<div class="pair-grid" style="margin-top:12px"><figure class="shot"><div class="tags"><span class="tag k-old">OLDER BUILD · bf0a8ec1</span><span class="tag">Phone</span></div>${marked(K(C('before-phone-en-start.png')), [ringOf(fph.before.choice, 'Before Check')])}</figure><figure class="shot"><div class="tags"><span class="tag k-old">OLDER BUILD · bf0a8ec1</span><span class="tag">Phone</span></div>${marked(K(C('before-phone-en-end.png')), [ringOf(fph.after.choice, `After: ${fph.after.choice.y - fph.before.choice.y} px lower`)])}</figure></div>
+<div class="where"><p class="where-h">The “after” goes here</p><p style="margin:0">After the gate: the same clips and rings on the new build, side by side with these, plus the page-width numbers. Until then the plan mock below shows what “after” should look like.</p></div>
+${pics('Plan beside today: what “after” should look like (T1-T3 vs M1-M4)', `<p class="small"><b>OLDER</b> = today’s app (the build above). <b>PLAN</b> = the approved mock from the 14:50 plan.</p>
+<div class="pair-head" aria-hidden="true"><span>Today (older build)</span><span>Plan / mock</span></div>
+<div class="pair"><h4 class="pair-label">PC 1440, guess step with the tray open</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-30_1229_preview1029-hkico-verdict/desktop/51-step1-wrong-en.png'), 'T1 · today: the tray pushes the page narrower', [['k-old', 'OLDER BUILD'], ['', 'PC']])}${shot(P('mock-tray-pc1440-en.png'), 'M1 · plan: the tray floats over the stage only', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}</div></div>
+<div class="pair"><h4 class="pair-label">PC 1440, fix-bug step</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'T2 · today: the task tab covers the blocks; Run/Check sit below', [['k-old', 'OLDER BUILD'], ['', 'PC']])}${shot(P('mock-fix-pc1440-en.png'), 'M2 · plan: short card, one action bar under the work', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}</div></div>
+<div class="pair"><h4 class="pair-label">Phone 390</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-30_1240_preview1029-hkico-verdict-phone/phone/51-step1-wrong-en.png'), 'T3 · today, phone', [['k-old', 'OLDER BUILD'], ['', 'Phone']])}${shot(P('mock-tray-ph390-en.png'), 'M3 · plan: the tray is a sheet above the fixed action bar', [['k-plan', 'PLAN / MOCK'], ['', 'Phone'], ['', 'EN']])}</div></div>`)}
+<div class="do-box"><h3 class="sub-h">If you want to see the older build live now</h3>
+<a class="btn-open" href="http://127.0.0.1:5175/" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175 (older build)</span></a>
+<p class="small">Sign in as the Student below, open HKICO Scratch L1 “x and y on the stage”, step 1, press “Answer again”, pick a card, press Check. Other roles are listed for completeness; nothing changed for them.</p>
+<div class="accts">${ACCTS}</div></div>
+<h3 class="sub-h">What you will check when it is ready</h3>
+<ul class="plain-look">${S3.look.map(l => `<li><b>${l.look}</b> ${l.expect}</li>`).join('')}</ul>
+${facts([`Older build bf0a8ec1, PC 1440x900: cards ${fpc.before.choice.w} → ${fpc.after.choice.w} px (EN), ${fth.before.choice.w} → ${fth.after.choice.w} px (TH). Page width stays ${fpc.after.scrollW} px (no sideways scroll); the column is squeezed instead.`, `Phone 390x844: cards ${fph.before.choice.w} px both times; they move down ${fph.after.choice.y - fph.before.choice.y} px.`], ['The new build (A1-A3 committed, A4-A6 to come).', 'The gate: all 73 lessons + fastx trace, EN/TH, 5 sizes; reading order; no action below the fold; page width before = after; design score; plan match.'])}
+<label class="fb" for="fb-tracka">Notes for step 3 (optional, before it is ready)</label><textarea id="fb-tracka" data-k="tracka" rows="3" placeholder="Anything you want checked in the gate"></textarea>
+</section>`;
+
+const cardSec = planSections.find(s => s.id === 'card');
+const step4 = `<section class="step" id="step-trackb" data-step="trackb" aria-labelledby="h-trackb">
+${head(S4, [['c-muted', 'Not started: comes after A5'], ['c-muted', 'Plan approved (your Q6)']])}
+<p class="changed"><b>What it is:</b> every task becomes a short card (topic chip, “Look here” pointer, one-line goal, 1-3 steps, done-when, Why folded), first on HKICO Scratch L1, all 8 steps, EN and TH. No student name inside the task text (your Q6).</p>
+${where(['<b>Today vs plan:</b> about 110 words today on the fix-bug step, about 30 on the card.', '<b>The Thai card</b>: plain and local, button names as small chips.'])}
+<div class="pair-grid">${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'Today: ~110 words in the Task tab', [['k-old', 'OLDER BUILD']])}${shot(P('mock-fix-pc1440-en.png'), 'Plan: ~30 words on the card, “Look here” rings the bubble', [['k-plan', 'PLAN / MOCK']])}</div>
+${pics('The card rules and the EN/TH examples (plan section 6)', `<div class="plan-frag">${cardSec.body.replace(/ id="plan-[^"]+"/g, '')}</div>`, false)}
+<label class="fb" for="fb-trackb">Notes for step 4 (optional)</label><textarea id="fb-trackb" data-k="trackb" rows="3" placeholder="Anything about the card"></textarea>
+</section>`;
+
+// ---------- the plan, section by section (fold-outs) ----------
+let planHtml = planSections.map(s => `<details class="more plan-sec" id="plan-${s.id}"><summary>${esc(s.title)}</summary><div class="plan-frag">${s.body}</div></details>`).join('\n');
+planHtml = planHtml.replace(/<figure([^>]*)><img loading="lazy" src="([^"]+)" alt=""><figcaption>([\s\S]*?)<\/figcaption><\/figure>/g, (m, attrs, src, cap) => {
+  const key = K(join(PLAN, src));
+  return `<figure${attrs}>${zoomBtn(key, strip(cap))}<figcaption>${cap}</figcaption></figure>`;
+});
+const step4Fixed = step4.replace(/<figure([^>]*)><img loading="lazy" src="([^"]+)" alt=""><figcaption>([\s\S]*?)<\/figcaption><\/figure>/g, (m, attrs, src, cap) => `<figure${attrs}>${zoomBtn(K(join(PLAN, src)), strip(cap))}<figcaption>${cap}</figcaption></figure>`);
+
+// ---------- page ----------
+const CFG = { checkedAt: new Date().toISOString(), deck: 'review/' + DECK, page: 'index.html (single self-contained page; pictures and clips embedded; no local file links)', snapshot: SNAP,
+  status: 'owner-one-page-inspection', approvals: 'None recorded on this page. Owner verdicts here are local drafts; approval counts only when the Owner says it in chat.',
+  ownerOrder: ['HKICO', 'fastx POSN', 'POSN', 'Luau', 'robotics'], accounts: { password: 'LocalDemo!2026', synthetic: true },
+  steps: STEPS, decisions: DECISIONS.map(({ why, ...d }) => d) };
+
+const CSS0 = OS.match(/<style>([\s\S]*?)<\/style>/)[1];
+const CSS1 = `
+.k-old{background:var(--warn-bg);color:var(--warn)}.k-mo{background:#f08c00;color:#111}
+.new-list{margin:0;padding-left:22px}.new-list li{margin:6px 0}
+.where{border-left:5px solid #f08c00;background:var(--warn-bg);color:var(--ink);padding:10px 16px;border-radius:10px;margin:14px 0}
+.where-h{margin:0 0 4px;font-weight:800;color:var(--warn);text-transform:uppercase;letter-spacing:.05em;font-size:14px}
+.where ol{margin:0;padding-left:22px}.where li{margin:4px 0}
+.clips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin:8px 0}
+.clip{margin:0;min-width:0}.clip video{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line);background:#111}
+.clip.phone video{max-height:520px;width:auto;max-width:100%;margin:0 auto}
+.clip figcaption{font-size:15px;margin-top:6px}.clip figcaption b{display:block}
+.where-mini{display:block;color:var(--mute);margin-top:2px}.where-mini b{display:inline;color:#b35f00}
+.mk{position:relative;display:block;line-height:0}.mk img{display:block;width:100%;height:auto;background:#fff}
+.mk.gif img{max-height:360px;width:auto;max-width:100%;margin:0 auto;border-radius:10px}
+.ring{position:absolute;border:3px solid #f08c00;border-radius:10px;box-shadow:0 0 0 3px rgba(240,140,0,.3);pointer-events:none}
+.ring b{position:absolute;left:-3px;bottom:100%;margin-bottom:4px;background:#f08c00;color:#111;font:700 13px/1.25 system-ui,"Noto Sans Thai",sans-serif;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.ring.below b{bottom:auto;top:100%;margin:4px 0 0}
+@media (prefers-reduced-motion:no-preference){.ring{animation:ringpulse 1.8s ease-in-out infinite}}
+@keyframes ringpulse{50%{box-shadow:0 0 0 9px rgba(240,140,0,.12)}}
+.swipe-fig{margin:8px 0 0}
+.swipe{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--thumb);--p:50%;touch-action:pan-y;user-select:none}
+.swipe:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.sw-b{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.sw-line{position:absolute;top:0;bottom:0;left:var(--p);width:3px;margin-left:-1.5px;background:#f08c00;pointer-events:none}
+.sw-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:#f08c00;color:#111;display:grid;place-items:center;font-weight:800;font-size:18px;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.sw-lab{position:absolute;top:8px;padding:4px 10px;border-radius:6px;font:700 14px/1.2 system-ui,"Noto Sans Thai",sans-serif;background:rgba(17,17,17,.78);color:#fff;pointer-events:none}
+.sw-lab.l{left:8px}.sw-lab.r{right:8px}
+.swipe input[type=range]{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.sw-btns,.sw-zoom{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.swipe-fig figcaption{font-size:15px;color:var(--mute)}
+.accts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.plain-look li{margin:6px 0}
+.plan-frag{--card:var(--panel);--muted:var(--mute);--soft:var(--panel2);--brand:var(--accent);--oksoft:var(--ok-bg);--warnsoft:var(--warn-bg)}
+.plan-frag h3{font-size:17px;margin:20px 0 8px}
+.plan-frag .tablewrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:10px 0}
+.plan-frag th{background:var(--panel2);font-size:14px}.plan-frag th,.plan-frag td{text-align:left;vertical-align:top;padding:8px 12px;border-bottom:1px solid var(--line)}
+.plan-frag tr:last-child td{border-bottom:0}
+.plan-frag .pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 18px;border:0;padding:0}
+.plan-frag figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.plan-frag figure .zoom{border:0;border-radius:0}
+.plan-frag figcaption{padding:8px 12px 10px;font-size:15px;color:var(--mute)}.plan-frag figcaption b{color:var(--ink)}
+.plan-frag .tagnum{display:inline-block;min-width:34px;padding:1px 7px;margin-right:6px;border-radius:7px;background:var(--ink);color:var(--bg);font-weight:800;font-size:13px;text-align:center}
+.plan-frag .today .tagnum{background:var(--warn);color:var(--bg)}.plan-frag .after .tagnum{background:var(--ok);color:var(--bg)}
+.plan-frag .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.plan-frag .gallery.phone{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+.plan-frag .box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:12px 0}
+.plan-frag .box.ok{border-color:var(--ok);background:var(--ok-bg)}.plan-frag .box.warn{border-color:var(--warn);background:var(--warn-bg)}
+.plan-frag .cardex{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.plan-frag .q{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:12px;padding:12px 16px;margin:10px 0}
+.plan-frag .q b.n{color:var(--accent)}.plan-frag .rec{color:var(--ok);font-weight:800}.plan-frag .muted{color:var(--mute)}
+.plan-frag .pill{display:inline-block;padding:1px 9px;border-radius:99px;font-size:13px;font-weight:800;background:var(--panel2);color:var(--accent)}
+.plan-frag code{font-size:14px}
+details.plan-sec{margin:10px 0}
+@media (max-width:760px){.plan-frag .pair,.plan-frag .cardex{grid-template-columns:1fr}.plan-frag th,.plan-frag td{padding:8px;font-size:14px}}
+`;
+
+let CLIENT = OS.slice(OS.indexOf('<script>(function client()'), OS.lastIndexOf('</script>') + 9);
+const swaps = [["const K = 'relief-owner-status-2026-10-28';", "const K = 'relief-owner-tonight-2026-10-30';"],
+  ["'Page: review/2026-10-28_owner-status/index.html'", "'Page: review/" + DECK + "/index.html'"],
+  ["m.textContent = v ? 'Your step 1 verdict: ' + v + ' (draft).' : 'No verdict yet.';", "m.textContent = v ? 'Your step ' + ((CFG.steps.find(s => s.id === m.dataset.decisionMirror) || {}).n) + ' verdict: ' + v + ' (draft).' : 'No verdict yet.';"]];
+for (const [a, b] of swaps) { if (!CLIENT.includes(a)) throw new Error('client script changed, missing: ' + a); CLIENT = CLIENT.replace(a, b); }
+
+const EXTRA = `<script>(function motion() {
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  let IMG = {}, VID = {};
+  try { IMG = JSON.parse(document.getElementById('img-data').textContent); } catch (e) { IMG = {}; }
+  try { VID = JSON.parse(document.getElementById('vid-data').textContent); } catch (e) { VID = {}; }
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Clips: decoded from this page the first time they come into view; they play while on screen.
+  function load(v) {
+    if (v.src || !VID[v.dataset.vid]) return;
+    const bin = atob(VID[v.dataset.vid]), u = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+    v.src = URL.createObjectURL(new Blob([u], { type: 'video/webm' }));
+  }
+  $$('video[data-vid]').forEach(v => { if (IMG[v.dataset.poster]) v.poster = IMG[v.dataset.poster]; v.addEventListener('play', () => load(v), { once: true }); });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      const v = e.target;
+      if (e.isIntersecting) { load(v); if (!still) v.play().catch(() => {}); } else if (!v.paused) v.pause();
+    }), { threshold: 0.5 });
+    $$('video[data-vid]').forEach(v => io.observe(v));
+  } else $$('video[data-vid]').forEach(load);
+  // Before/after swipe: drag, arrow keys (the slider), quick buttons, and one wipe the first time it is seen.
+  $$('[data-swipe]').forEach(sw => {
+    const r = sw.querySelector('input'), fig = sw.closest('figure');
+    const set = p => { sw.style.setProperty('--p', p + '%'); r.value = p; };
+    r.addEventListener('input', () => set(+r.value));
+    let anim = 0;
+    function play() {
+      cancelAnimationFrame(anim);
+      if (still) { set(0); return; }
+      const t0 = performance.now(), D = 2400;
+      // 50 -> all before -> 50 -> all after -> 50
+      const step = t => { const k = Math.min(1, (t - t0) / D); set(Math.round(50 + 50 * Math.sin(k * 2 * Math.PI))); if (k < 1) anim = requestAnimationFrame(step); else set(50); };
+      anim = requestAnimationFrame(step);
+    }
+    $$('[data-sw]', fig).forEach(b => b.addEventListener('click', () => { if (b.dataset.sw === 'play') play(); else { cancelAnimationFrame(anim); set(+b.dataset.sw); } }));
+    if ('IntersectionObserver' in window && !still) {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.disconnect(); play(); } }), { threshold: 0.6 });
+      io.observe(sw);
+    }
+  });
+  // Links into the plan fold-outs open them first.
+  function openTo(id) { const t = document.getElementById(id); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; let d = t.parentElement && t.parentElement.closest('details'); while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); } }
+  document.addEventListener('click', e => { const a = e.target.closest('a[href^="#"]'); if (a) openTo(a.getAttribute('href').slice(1)); });
+  if (location.hash) openTo(location.hash.slice(1));
+})();</script>`;
+
+const railItem = s => `<li><a href="#step-${s.id}" data-nav="${s.id}"${s.ready ? '' : ' class="nr"'}><span class="rn">${s.n}</span><span class="rt">${esc(s.title.replace(/ \(.*\)$/, ''))}<small data-navstate="${s.id}">${s.ready ? 'Not checked yet' : 'Not ready yet'}</small></span><span class="rs" aria-hidden="true">${SVG.check}</span></a></li>`;
+const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner Review Tonight</title>
+<meta name="description" content="One-page guided review for 30 Oct evening: desert re-plan with motion, early CC0 art, Track A before/after, Track B.">
+<script>try{var t=localStorage.getItem('relief-owner-status-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<style>${CSS0}${CSS1}</style></head><body>
+<a class="skip" href="#main">Skip to the review</a>
+<header class="topbar"><div class="topbar-in"><p class="brand"><span class="b-long">Algorithmics Thailand · </span><span class="b-short">Owner review, 30 Oct evening</span></p>
+<button type="button" class="btn-theme" id="theme" aria-label="Dark theme" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="theme-text">Dark theme: <span class="theme-state">Off</span></span></button></div></header>
+<div class="shell">
+<nav class="rail" id="rail" aria-label="Review steps"><div class="rail-top"><p class="rail-progress" id="rail-progress">0 of ${READY} ready steps checked</p>
+<button type="button" class="rail-toggle" id="rail-toggle" aria-expanded="false" aria-controls="rail-list"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Steps</span></button></div>
+<div class="rail-list" id="rail-list"><ol><li><a href="#how"><span class="rn">·</span><span class="rt">How to review</span></a></li><li><a href="#new"><span class="rn">·</span><span class="rt">New since 16:17</span></a></li><li><a href="#decisions"><span class="rn">·</span><span class="rt">Your decisions</span></a></li></ol>
+<p class="rail-group" id="rg-ready">Ready now</p><ol aria-labelledby="rg-ready">${STEPS.filter(s => s.ready).map(railItem).join('')}</ol>
+<p class="rail-group" id="rg-nr">Not ready yet</p><ol aria-labelledby="rg-nr">${STEPS.filter(s => !s.ready).map(railItem).join('')}</ol>
+<ol><li><a href="#send"><span class="rn">·</span><span class="rt">Send your feedback</span></a></li><li><a href="#plan-all"><span class="rn">·</span><span class="rt">The whole plan</span></a></li><li><a href="#evidence"><span class="rn">·</span><span class="rt">Evidence</span></a></li></ol></div></nav>
+<main id="main"><noscript><p class="noscript">Pictures, clips and saving need JavaScript. Please open this page in a normal browser window.</p></noscript>
+<h1>What to look at tonight</h1>
+<p class="lede">Everything is on this one page: motion clips, before/after sliders, orange rings on what changed, the whole plan, the accounts and a place for your notes. Nothing needs another link.</p>
+<p class="meta">Relief snapshot: ${esc(SNAP)}. Ready steps come first (HKICO is your first priority, and all four steps are HKICO). Steps still being built come after, with the older build already recorded so the change shows the moment they are ready.</p>
+<section class="card how" id="how" aria-labelledby="how-h"><h2 id="how-h">How to review</h2>
+<div class="start-row"><a class="btn-ghost" href="#step-desert">Start: step 1, the desert plan</a></div>
+<p class="start-acct">Steps 1 and 2 need no sign-in: the clips and pictures play on this page. Accounts for the live app are in step 3.</p>
+<ol class="how-steps"><li><span class="hn">1</span><span><b>Watch and drag</b>Clips play by themselves when they are on screen (press to pause). Drag the orange line on a slider to compare before and after.</span></li>
+<li><span class="hn">2</span><span><b>Follow “Where to look”</b>Each step has an orange box that says exactly where the change is; rings mark it on the pictures.</span></li>
+<li><span class="hn">3</span><span><b>Tick and tell</b>Tick what you saw, pick a verdict, answer the decisions. At the end press “Copy my feedback”.</span></li></ol>
+<div class="progress"><div class="progress-row"><span id="progress-text">0 of ${READY} ready steps checked</span><span class="sub-note">${STEPS.length - READY} more steps are not ready yet</span></div>
+<div class="meter" id="progress-meter" role="progressbar" aria-label="Ready steps checked" aria-valuemin="0" aria-valuemax="${READY}" aria-valuenow="0"><div id="progress-bar"></div></div></div>
+<div class="draft-note"><p><b>Your notes are not sent anywhere</b> until you copy them and paste them to Relief. Ticks and verdicts are drafts, not approvals.</p><p id="storage-status" role="status">Checking whether this browser can keep your notes...</p></div></section>
+<section class="card" id="new" aria-labelledby="new-h"><h2 id="new-h">New since your 16:17 answers</h2><ul class="new-list">
+<li><b>Desert re-plan</b> (your Q1): motion clips, the walk and the oasis, Claude’s answer-check note, GPT’s art plan. <a href="#step-desert">Step 1</a></li>
+<li><b>GPT’s early art</b> (your Q4 + Q8): CC0 rocks and Pong’s hop clip. Relief’s file and licence check passed. <a href="#step-art">Step 2</a></li>
+<li><b>Track A</b>: Claude has committed 3 of 6 parts; the older build is recorded for comparison. <a href="#step-tracka">Step 3</a></li>
+<li><b>This page</b> follows your 16:31 deck rule: all in one page, where to look, motion, before/after against the older build.</li></ul></section>
+<section class="card decisions" id="decisions" aria-labelledby="dec-h"><h2 id="dec-h">Your decisions (3)</h2><p class="small">Answer each one inside its step, after you look.</p>
+<ol class="dec-list">
+<li class="dec-row"><span class="dn">1</span><div class="dec-text"><b>${esc(DECISIONS[0].q)}</b><span class="dec-state" data-choice-mirror="desert">Not chosen yet.</span></div><a class="btn-ghost" href="#decision-desert">Go to decision 1 (in step 1)</a></li>
+<li class="dec-row"><span class="dn">2</span><div class="dec-text"><b>${esc(DECISIONS[1].q)}</b><span class="dec-state" data-choice-mirror="walk">Not chosen yet.</span></div><a class="btn-ghost" href="#decision-walk">Go to decision 2 (in step 1)</a></li>
+<li class="dec-row"><span class="dn">3</span><div class="dec-text"><b>${esc(DECISIONS[2].q)}</b><span class="dec-state" data-decision-mirror="art">No verdict yet.</span><span class="small">Your step 2 verdict. The live OK for Track A comes after its gate.</span></div><a class="btn-ghost" href="#verdict-art">Go to the step 2 verdict</a></li></ol></section>
+<div class="group-h-wrap" id="g-ready"><h2 class="group-h">Ready to look at now <span>(${READY} steps)</span></h2></div>
+${step1}
+${step2}
+<div class="group-h-wrap" id="g-notready"><h2 class="group-h">Not ready yet <span>(${STEPS.length - READY} steps, still being built)</span></h2><p class="small">Their “before” is already recorded here, so you see the change as soon as each one is gated.</p></div>
+${step3}
+${step4Fixed}
+<section class="card send" id="send" aria-labelledby="send-h"><h2 id="send-h">Send your feedback</h2><p>Press the button. It puts all your verdicts, ticks, choices and comments into plain text and copies it. Then paste it to Relief in chat.</p>
+<label class="fb" for="fb-general">Anything else? (optional)</label><textarea id="fb-general" data-k="general" rows="3" placeholder="General comments"></textarea>
+<p><button type="button" class="btn-primary" id="copy-all">${SVG.copy}<span>Copy my feedback</span></button></p><p id="copy-msg" role="status"></p>
+<div id="export-wrap" hidden><label class="fb" for="export">Your feedback as text (you can also select it and copy by hand)</label><textarea id="export" rows="14" readonly></textarea><button type="button" class="btn-secondary" id="select-export">Select all of it</button></div></section>
+<div class="group-h-wrap" id="plan-all"><h2 class="group-h">The whole plan (14:50), section by section <span>(open any one)</span></h2><p class="small">The same plan you answered at 16:17, with every picture inside. Section 7 now starts with the desert re-plan.</p></div>
+${planHtml}
+<details class="more" id="evidence"><summary>Evidence and checks (for the record)</summary><div><div class="table-wrap"><table><thead><tr><th scope="col">What</th><th scope="col">Version</th><th scope="col">What Relief ran</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>Track A, older build</td><td>preview1029 <code>bf0a8ec1</code>, port 5175</td><td><code>tests/review/owner-clips.mjs</code>: student signs in, HKICO Scratch L1 step 1, Answer again, pick, Check; PC 1440x900 EN + TH, phone 390x844 EN; card box measured before and after</td><td>PC cards ${fpc.before.choice.w} → ${fpc.after.choice.w} px (−${shrinkPct}%); page width ${fpc.after.scrollW} px both times; phone ${fph.before.choice.w} px both times, ${fph.after.choice.y - fph.before.choice.y} px lower</td></tr>
+<tr><td>Desert motion mock</td><td>plan mock <code>desert3d.html</code> (anim mode)</td><td><code>tests/review/owner-mock-clips.mjs</code>, 1280x720 and 390x844 Thai, software WebGL</td><td>3 clips recorded; no page errors</td></tr>
+<tr><td>GPT early art</td><td><code>gpt/safari-art</code> <code>329e37d1</code></td><td>Read <code>provenance.json</code>, compared checksums and triangle counts, compared Nana’s files with the parent commit</td><td>PASS: 3 boulders CC0; checksums match; Low stage 45,983 &lt; 60,000; Nana byte-identical. Not wired into the app, so no in-app design score</td></tr>
+<tr><td>Track A build</td><td><code>claude/lesson-page-1030</code> <code>70055701</code>, <code>fc525ef2</code>, <code>a97bef02</code></td><td>Not yet: Relief gates after Claude’s DONE</td><td>-</td></tr>
+</tbody></table></div>
+<h3 class="sub-h">All accounts (local synthetic only)</h3><p class="small">Live app <code>http://127.0.0.1:5175/login</code>. Password for all: <code>LocalDemo!2026</code>. Student can also be <code>demo.student.ready</code>.</p><div class="accts">${ACCTS}</div>
+<h3 class="sub-h">Not verified</h3><ul><li>The desert and the art are not in the app; the clips are a mock and Blender renders.</li><li>Real phones and tablets (clips use a desktop browser at phone size).</li><li>Track A’s new build: not tested by Relief yet.</li><li>Relief could not judge the art pictures by eye in this run; the art verdict is yours, the design score comes at C0.</li></ul></div></details>
+</main></div>
+<dialog id="lightbox" aria-labelledby="lb-cap" data-mode="fit"><div class="lb-bar"><p id="lb-cap"></p><button type="button" class="lb-btn" id="lb-fit">Show full width</button><button type="button" class="lb-btn" id="lb-close"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Close</span></button></div><div id="lb-body"><img id="lb-img" alt=""></div></dialog>
+<script type="application/json" id="page-data">${JSON.stringify(CFG).replace(/</g, '\\u003c')}</script>
+<script type="application/json" id="img-data">${JSON.stringify(DATA)}</script>
+<script type="application/json" id="vid-data">${JSON.stringify(Object.fromEntries(VIDS.map((f, i) => ['v' + i, readFileSync(f).toString('base64')])))}</script>
+${CLIENT}
+${EXTRA}
+</body></html>
+`;
+writeFileSync(join(OUT, 'index.html'), html);
+console.log('wrote', join(OUT, 'index.html'), (statSync(join(OUT, 'index.html')).size / 1048576).toFixed(2), 'MB,', IMGS.size, 'pictures,', VIDS.length, 'clips');
