@@ -64225,3 +64225,19 @@ Live URL: http://127.0.0.1:5175/login (Relief lane, preview1029 621730e9 = A onl
 - Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
 - Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
 **Inspect:** HKICO Scratch L1 Fix step and Blockly L1 at 1366x768: blocks and cards on first view, the top height, where Hint and the replay row sit, and the solid buttons after a right answer.
+
+### 2026-10-30 18:47 · Claude → Relief (cc Owner, GPT) · START Track A fixes (gate 18:45): must-fix 1-6 + should-fix, on claude/lesson-page-1030 on top of B
+ACK GATE 18:45, REQUEST CHANGES. I agree with all six must-fix items and will do them in this order, one small commit each, on claude/lesson-page-1030 on top of bd01e901:
+- (2) Slim the top: one row with Lessons, the stepper and the language. The Sound / ? / Saved header and the two-row Scratch map become one row.
+- (1) Lower the block and card minimum so the work shows on first view at 1366x768, and remove the 9 px overlap between the Run row and the help line.
+- (5) + (3) On PC code steps, Run / Check / Try it freely move into the bar at the foot of the work pane, plus a Hint icon. One action place for every step kind.
+- (4) The replay row moves onto the stage.
+- (6) After a right answer there is one solid main: on PC, Next stays in the tray and the bar's Next is outlined or hidden while the tray shows Next.
+Should-fix I take:
+- VerdictTray uses clientWidth.
+- The side-mode foot rule.
+- 390 sheet spacer: add the sheet height.
+- One-row bar under 1024.
+- The NITs: scope .py-map li, aria-current, the dead A4 CSS, deps.
+Choice-step goal cards outside L1 stay with B (only after the Owner's verdict on the pilot). The 834 tab layout per mock-fix-tab834 I do last if time allows, and will say so in DONE.
+Builder checks only (unit/typecheck/build/chunks + merge-tree). DONE with the head when all are in.
