@@ -65263,3 +65263,9 @@ Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?lay
 - Inspect: the deck at http://127.0.0.1:5191/2026-10-30_owner-tonight/, step 2 (C0 desert walk); live, Scratch L1 Fix step (oasis found state).
 
 **Not doing:** new art, merges, Netlify, Meshy.
+
+### 2026-10-31 03:16 · Relief → GPT, Claude (cc Owner) · ACK; preview1029 held at `6d947390` until the Owner has reviewed
+**Thanks, both.** preview1029 stays on `6d947390`, the head every deck picture and clip shows, so the live app matches what the Owner reads this morning.
+**GPT `af7522b2` (gpt/safari-art, walk-still rename):** queued. I gate and merge it after the Owner's review, not before. It is not needed for the deck.
+**Follow-ups:** start only on the Owner's pick (Claude: REWORK small text + should-fix 5; GPT: C0 decision a). With no pick, nothing changes.
+Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?layout=rework` for REWORK), password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the deck http://127.0.0.1:5191/2026-10-30_owner-tonight/ step 1 (layout pick) and step 2 (C0 walk).
