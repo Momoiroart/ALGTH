@@ -8,10 +8,10 @@ import * as THREE from 'three';
 import { antialiasFor, createRenderLoop, pageLook, type Look, type Tier } from '@algorithmics/stage3d';
 import { celShade, lookRenderer, softRamp } from '@algorithmics/stage3d/look';
 import { loadCast, loadModel, type CastMember } from '../components/scenes/cast3d.ts';
-import { CAST, SCENERY, SCENERY_NODES, modelFor } from './scratchAssets.ts';
+import { CAST, OASIS_ART, SCENERY, SCENERY_NODES, modelFor } from './scratchAssets.ts';
 import {
   CELL, HALF_H, HALF_W, PALMS, POND_SHARE, WRONG_ENDS, createWalker, gapLine, headingY, oasisRadius, oasisState, pathBetween,
-  pongSide, shortTurn, toM, walkPace, walkTimeScale, type OasisState, type Segment,
+  pongSide, reachOf, shortTurn, toM, walkPace, walkTimeScale, type Footprint, type OasisState, type Segment,
 } from './scratch3d.ts';
 import type { Point } from './sprite.ts';
 
@@ -127,9 +127,9 @@ export interface Desert {
   pose(): { x: number; y: number; lift: number; moving: boolean; hop: boolean; rate: number };
   /** Pong's walking pace in m/s (from the walk clip's contract once his model is scaled). */
   setPace(pace: number): void;
-  /** How far Pong's body reaches from his middle on the sand (m), so the gap line runs past him, and how tall he is (m),
-   * so a goal just up the map from him is not hidden behind his head in the tilted view. */
-  setReach(reach: number, tall?: number): void;
+  /** Pong's footprint on the sand (m, in his own frame; one number when he is round), so the grass stops short of him and
+   * the gap line runs past him, and how tall he is (m), so a goal just up the map is not hidden behind his head. */
+  setReach(reach: number | Footprint, tall?: number): void;
   readonly state: OasisState;
   /** The drawn oasis radius (m). */
   readonly radius: number;
@@ -228,7 +228,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   let printList: ReturnType<typeof footprints> = []; let printSpacing = FOOT_M, printSway = FOOT_SWAY, printScale = 1;
 
   // The oasis at the goal: a grass ring and the pond inside it (scaled to the radius), the palms behind it, the stake.
-  const oasis = new THREE.Group(); oasis.name = 'oasis'; oasis.visible = false; root.add(oasis);
+  // (Named so it never shadows the art's own `oasis` mesh, README.md.)
+  const oasis = new THREE.Group(); oasis.name = 'oasis-spot'; oasis.visible = false; root.add(oasis);
   const ghostly = (made: THREE.MeshToonMaterial | THREE.MeshBasicMaterial) => { made.transparent = true; return made; };
   const grassMat = ghostly(toon(GRASS)), waterMat = ghostly(toon(WATER)), shineMat = ghostly(paint(new THREE.MeshBasicMaterial({ color: 0xbfeeff })));
   const pool = new THREE.Group(); pool.name = 'pool'; oasis.add(pool);
@@ -286,7 +287,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     place.position.set((ax + bx) / 2, y, (az + bz) / 2); place.rotation.set(0, Math.atan2(-(bz - az), bx - ax), 0); place.scale.set(length, 1, width); place.updateMatrix();
     mesh.setMatrixAt(mesh.count++, place.matrix);
   };
-  let reach = 0.2, tall: number = CAST.pong.height; let gapAt: { x: number; z: number } | null = null;
+  let reach = 0.2, tall: number = CAST.pong.height, facing = 90;
+  let body: Footprint = { minX: -reach, maxX: reach, minZ: -reach, maxZ: reach }; let gapAt: { x: number; z: number } | null = null;
   const drawGap = (goal: Point, end: Point) => {
     ink.count = guides.count = cross.count = 0;
     const line = gapLine(goal, end, reach); gapAt = line?.label ?? null;
@@ -314,23 +316,28 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const REVEAL_S = 1.2;
 
   /**
-   * GPT's oasis once dressed (README.md): its pond, grass and stake at the goal, the three palms on the far side (-Z) in
-   * a ring that turns them aside when Pong stands beyond the goal, the pond's near-side size, and the materials a mirage fades.
+   * GPT's oasis once dressed (README.md): one skinned mesh whose joints are the water, the grass, the stake (with its pennant
+   * and target ring) and the three palms on the far side (-Z), each scaled about its pivot. The palms swing aside (their
+   * pivots turned about the goal) when Pong stands beyond the goal. `ghosts` are the materials a mirage fades.
    */
   let art: {
-    water: THREE.Object3D; grass: THREE.Object3D; palms: THREE.Object3D[]; ring: THREE.Group; stake: THREE.Object3D;
-    near: number; waterMat: THREE.MeshLambertMaterial; ghosts: THREE.Material[];
+    water: THREE.Object3D; grass: THREE.Object3D; palms: THREE.Object3D[]; rest: THREE.Vector3[]; stake: THREE.Object3D;
+    ghosts: THREE.Material[];
   } | null = null;
   let dressed = false;
-  /** The art's reveal, each part 0..1 (it has no reveal clip: the palms grow from their bases, then the grass, then the water). */
+  /** The stake joint's size: 1, or smaller when even its target ring would reach past a very small oasis. */
+  let stakeFit = 1;
+  /** The art's reveal, each part 0..1 (the order of the art's `oasis-reveal` clip: the water, then the grass, then the palms). */
   const grow = { palms: 1, grass: 1, water: 1 };
-  /** The art oasis at the drawn radius: the pond and grass shrink to fit the gap (the clarity rule), the palms keep their size. */
+  /** The art oasis at the drawn radius: the water and grass shrink to fit the gap (the clarity rule), the palms keep their size. */
   const sizeArt = () => {
     if (!art) return;
-    const k = Math.min(1, radius / art.near);
+    const k = Math.min(1, radius / OASIS_ART.ground);
     art.water.scale.setScalar(Math.max(1e-3, k * grow.water)); art.grass.scale.setScalar(Math.max(1e-3, k * grow.grass));
     for (const palm of art.palms) palm.scale.setScalar(Math.max(1e-3, grow.palms));
+    stakeFit = Math.min(1, radius / OASIS_ART.ring);
   };
+  const Y_AXIS = new THREE.Vector3(0, 1, 0);
 
   const showPrints = (force = false) => {
     const done = totalWalk - left; let n = 0;
@@ -340,10 +347,10 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     }
     if (force || n !== prints.count) { prints.count = n; prints.instanceMatrix.needsUpdate = true; }
   };
-  /** The found reveal (u seconds in): the pond fills (the art: palms, grass, then water grow in), then the sparkles rise. */
+  /** The found reveal (u seconds in): the pond fills (the art: the water, the grass, then the palms grow in), then the sparkles. */
   const showFound = (u: number) => {
     pond.scale.setScalar(0.45 + 0.55 * ease(u / 0.7));
-    if (art) { grow.palms = ease(u / 0.45); grow.grass = ease((u - 0.3) / 0.4); grow.water = ease((u - 0.55) / 0.45); sizeArt(); }
+    if (art) { grow.water = ease(u / 0.45); grow.grass = ease((u - 0.2) / 0.45); grow.palms = ease((u - 0.37) / 0.6); sizeArt(); }
     const from = art ? 0.6 : 0.25;
     sparks.count = u < from ? 0 : SPARKS;
     for (let i = 0; i < SPARKS; i++) {
@@ -360,7 +367,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     if (!goal) { gapAt = null; return; }
     const side = pongSide(goal[0], end[0]);
     oasis.position.copy(at(goal));
-    radius = oasisRadius(goal, WRONG_ENDS[step] ?? [], state === 'wrong' ? end : undefined, reach, tall / Math.tan(PLAY_PITCH));
+    const wrongStop = state === 'wrong' ? end : undefined;
+    radius = oasisRadius(goal, WRONG_ENDS[step] ?? [], wrongStop, wrongStop ? reachOf(body, facing, goal, wrongStop) : reach, tall / Math.tan(PLAY_PITCH));
     pool.scale.set(radius, 1, radius);
     placePalms(side, radius);
     // The pennant points away from Pong (the art's pennant points +X before it turns).
@@ -371,11 +379,16 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     waterMat.color.setHex(state === 'found' ? WATER_FOUND : WATER);
     if (art) {
       sizeArt();
+      // The stake joint turns the pennant (along +X in the art) away from Pong; its target ring is round, so only that shows.
       art.stake.rotation.y = side < 0 ? 0.4 : Math.PI - 0.4;
-      // The palms stand on the far side; when Pong is beyond the goal they turn aside, away from him, so he never stands in them.
+      // The palms stand on the far side (-Z), a little to +X in the art: mirrored to -X when Pong is right of the goal, and
+      // turned aside when he is beyond it, so they are always on the side away from him and he never stands in them.
       const beyond = end[1] - goal[1] > Math.abs(end[0] - goal[0]);
-      art.ring.rotation.y = beyond ? (side > 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
-      art.waterMat.emissive.setHex(state === 'found' ? 0x0b3346 : 0x000000);
+      const swing = beyond ? (side > 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
+      art.palms.forEach((palm, i) => {
+        const rest = art!.rest[i]!;
+        palm.position.set(side > 0 ? -rest.x : rest.x, rest.y, rest.z).applyAxisAngle(Y_AXIS, swing);
+      });
     }
     drawGap(goal, end);
   };
@@ -384,6 +397,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     const now = walker.pose();
     const there = !walker.busy;
     target.visible = !(goal && there && now.x === goal[0] && now.y === goal[1]);
+    // The art's stake hides by its joint going to 0 (README.md); that hides its outline and target ring too.
+    if (art) art.stake.scale.setScalar(target.visible ? stakeFit : 0);
     marker.visible = state === 'wrong' && there && !!gapAt;
   };
 
@@ -396,7 +411,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     get gapAt() { return marker.visible ? gapAt : null; },
     set(next) {
       const walks: Walks = next.walks.length && next.walks[0]!.length ? next.walks : [[[next.sprite.x, next.sprite.y]]];
-      end = [next.sprite.x, next.sprite.y];
+      end = [next.sprite.x, next.sprite.y]; facing = next.sprite.direction;
       const legs = pathBetween(before, walks);
       const lands = legs && legs.length ? legs.at(-1)!.to : before.at(-1)!.at(-1)!;
       printList = footprints(walks, printSpacing, printSway);
@@ -432,8 +447,10 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     pose() { const now = walker.pose(); return { x: now.x, y: now.y, lift: now.lift, moving: now.moving, hop: now.hop, rate: walker.rate }; },
     setPace(pace) { walker.pace = pace; },
     setReach(value, height) {
-      if (!(value > 0 && Number.isFinite(value))) return;
-      reach = value; if (height !== undefined && height > 0 && Number.isFinite(height)) tall = height;
+      const box = typeof value === 'number' ? { minX: -value, maxX: value, minZ: -value, maxZ: value } : value;
+      const most = Math.max(-box.minX, box.maxX, -box.minZ, box.maxZ);
+      if (!(most > 0 && Number.isFinite(most))) return;
+      reach = most; body = box; if (height !== undefined && height > 0 && Number.isFinite(height)) tall = height;
       shape(); follow();
     },
     get dressed() { return dressed; },
@@ -448,23 +465,21 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       if (socket) { socket.getWorldPosition(nana.position); nana.position.y = 0; socket.getWorldQuaternion(nana.quaternion); }
       root.add(scenery.desert);
       for (const each of standIns) each.visible = false;
-      // The oasis, its origin at the goal: one faded material for the grass and palms, one for the water, a solid stake.
+      // The oasis, its origin at the goal: one skinned mesh and its baked outline (one material, faded as a mirage), driven
+      // by its joints. It is never outlined again (the shell is baked) and never culled (its joints grow from 0).
       const o = scenery.oasis; o.updateMatrixWorld(true);
       const find = (name: string) => o.getObjectByName(name);
       const water = find(names.oasis.water), grass = find(names.oasis.grass), stakeArt = find(names.oasis.stake);
       const palms = names.oasis.palms.map(find).filter((each): each is THREE.Object3D => !!each);
-      const first = (node: THREE.Object3D) => meshesOf(node)[0]?.material as THREE.Material | undefined;
-      const base = water && first(water);
-      if (water && grass && stakeArt && palms.length && base) {
-        const leaf = plain(first(grass) ?? base, true), wet = plain(base, true), post = plain(first(stakeArt) ?? base);
-        repaint(grass, () => leaf); palms.forEach(palm => repaint(palm, () => leaf)); repaint(water, () => wet); repaint(stakeArt, () => post);
-        const box = new THREE.Box3().setFromObject(water);
-        const near = Math.max(-box.min.x, box.max.x, -box.min.z, box.max.z);
-        const ring = new THREE.Group(); ring.name = 'palms'; palms.forEach(palm => ring.add(palm)); o.add(ring);
-        target.clear(); target.add(stakeArt);
+      const skins = meshesOf(o);
+      if (water && grass && stakeArt && palms.length === names.oasis.palms.length && skins.length) {
+        const ghosts = new Set<THREE.Material>();
+        repaint(o, from => { const made = plain(from, true); ghosts.add(made); return made; });
+        for (const skin of skins) skin.frustumCulled = false;
+        target.clear();
         for (const each of [pool, trunks, leaves]) each.visible = false;
         oasis.add(o);
-        art = { water, grass, palms, ring, stake: stakeArt, near: near > 0.01 ? near : 9 / CELL, waterMat: wet, ghosts: [leaf, wet] };
+        art = { water, grass, palms, rest: palms.map(palm => palm.position.clone()), stake: stakeArt, ghosts: [...ghosts] };
       }
       // The trail: the art's footprint pair, instanced along the path in place of the stand-in prints.
       const pair = scenery.trail.getObjectByName(names.trail.prints) as THREE.Mesh | undefined;
@@ -508,7 +523,7 @@ export const PLAY_PITCH = (52 * Math.PI) / 180, BIRD_PITCH = Math.PI / 2 - 1e-4;
 const up = (point: Point, y: number) => { const m = toM(...point); return [m.x, y, m.z]; };
 export const FRAMED = [
   [-W / 2, 0, -D / 2], [W / 2, 0, -D / 2], [-W / 2, 0, D / 2], [W / 2, 0, D / 2], [-W / 2, 0.85, -D / 2], [W / 2, 0.85, -D / 2],
-  up(NANA_AT, 1.05), up(NANA_AT, 0), up(TENT_AT, 1.0), [toM(...TENT_AT).x - 0.45, 0, toM(...TENT_AT).z],
+  up(NANA_AT, CAST.nana.height + 0.15), up(NANA_AT, 0), up(TENT_AT, 1.0), [toM(...TENT_AT).x - 0.45, 0, toM(...TENT_AT).z],
 ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
 const AIM = new THREE.Vector3((Math.min(...FRAMED.map(p => p.x)) + Math.max(...FRAMED.map(p => p.x))) / 2, 0, 0);
 /** Places the camera at `pitch`, as close as it can be with all of FRAMED in view. */
@@ -617,11 +632,14 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   // The cast, on the tier the loop starts at (Low loads the Low models). A failed load shows the 2D stage.
   const tier = loop.tier;
   const stageFor = { toon: desert.toon, look, tier, scene };
-  /** Scales a model to `height` m with its feet on the sand, inside `holder`; returns its scale and its box in holder space. */
-  const fit = (member: CastMember, holder: THREE.Group, height: number, box: THREE.Box3) => {
+  /**
+   * Scales a model to `height` m (or by `by`, when given) with its feet on the sand, inside `holder`; returns its scale and
+   * its box in holder space.
+   */
+  const fit = (member: CastMember, holder: THREE.Group, height: number, box: THREE.Box3, by?: number) => {
     member.root.updateMatrixWorld(true);
     box.setFromObject(member.root); const tall = box.max.y - box.min.y;
-    const scale = tall > 0.01 && Number.isFinite(tall) ? height / tall : 1;
+    const scale = by !== undefined && by > 0 && Number.isFinite(by) ? by : tall > 0.01 && Number.isFinite(tall) ? height / tall : 1;
     member.root.scale.multiplyScalar(scale); member.root.position.y -= box.min.y * scale;
     box.min.multiplyScalar(scale); box.max.multiplyScalar(scale); box.max.y -= box.min.y; box.min.y = 0;
     holder.add(member.root);
@@ -636,10 +654,11 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     if (disposed) { pong.dispose(); nana.dispose(); return; }
     desert.dress({ desert: desertArt, oasis: oasisArt, trail: trailArt });
     cast = { pong, nana };
-    pongScale = fit(pong, desert.pongBody, CAST.pong.height, boxes.pong); fit(nana, desert.nana, CAST.nana.height, boxes.nana);
+    // README.md: one uniform scale for both, Pong's (0.70 m), so Nana keeps her proportion to him (1.40 m on Low).
+    pongScale = fit(pong, desert.pongBody, CAST.pong.height, boxes.pong); fit(nana, desert.nana, CAST.nana.height, boxes.nana, pongScale);
     // GPT's walk contract: at time scale 1.5 his feet stay planted at 0.34 m/s x his scale x 1.5.
     desert.setPace(walkPace(pongScale, WALK_TIME_SCALE));
-    const b = boxes.pong; desert.setReach(Math.max(-b.min.x, b.max.x, -b.min.z, b.max.z), b.max.y);
+    const b = boxes.pong; desert.setReach({ minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z }, b.max.y);
     loop.idle(dt => { cast.pong?.advance(dt); cast.nana?.advance(dt); });
     pongClip = ''; animate();
     loop.probe(); loop.wake();

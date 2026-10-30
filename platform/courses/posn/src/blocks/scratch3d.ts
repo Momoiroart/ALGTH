@@ -170,24 +170,54 @@ export const OASIS_FALLBACK_M = 9 / CELL;
 /** The pond's share of the oasis radius (5 of the 9 steps, the mock's water inside its grass). */
 export const POND_SHARE = 5 / 9;
 /**
+ * How far Pong's body reaches from his middle towards the goal, in metres: `toward` straight at it (on the sand), `across`
+ * along x and `deep` along y, each on the goal's side of him. His model is not round (cc0f3437's Pong has a tail on the
+ * sand behind him), so it depends on where he faces.
+ */
+export interface Reach { toward: number; across: number; deep: number }
+/** His footprint box in his own frame (m; +z is where he faces, as the models are built), as min and max x and z. */
+export interface Footprint { minX: number; maxX: number; minZ: number; maxZ: number }
+/** The Reach of a body with `box` standing at `at`, facing the Scratch `direction`, towards `goal`. */
+export function reachOf(box: Footprint, direction: number, goal: Point, at: Point): Reach {
+  const a = headingY(direction), c = Math.cos(a), s = Math.sin(a);
+  const gx = (goal[0] - at[0]) / CELL, gy = (goal[1] - at[1]) / CELL, length = Math.hypot(gx, gy) || 1;
+  let toward = 0, across = 0, deep = 0;
+  for (const x of [box.minX, box.maxX]) for (const z of [box.minZ, box.maxZ]) {
+    // Turned about Y (three's rotation), then back to Scratch axes (three -Z is Scratch +y).
+    const dx = x * c + z * s, dy = -(-x * s + z * c);
+    toward = Math.max(toward, (dx * gx + dy * gy) / length);
+    across = Math.max(across, gx ? dx * Math.sign(gx) : Math.abs(dx));
+    deep = Math.max(deep, gy ? dy * Math.sign(gy) : Math.abs(dy));
+  }
+  return { toward, across, deep };
+}
+/** The space kept between the grass and Pong on the sand, and on screen (where the boxes are only approximate). */
+const SAND_GAP_M = 0.03, SCREEN_GAP_M = 0.04;
+/** How much a sideways gap shrinks on screen per metre of depth between them (the tilted view's perspective, measured). */
+const SIDEWAYS_PER_DEEP = 0.1;
+/**
  * The drawn oasis' radius in metres: under half the smallest gap between the goal and any wrong stop (the 20:31 clarity
  * rule), and never over the fallback. `at` is where Pong stopped, when that is not the goal; `clear` is how far his body
- * reaches from his middle (m), so the grass also stops short of him on dry sand (never under OASIS_MIN_M). On screen he
- * must not cover it either (the gate compares the two screen boxes): `behind` is how far past him his head shows on the
- * sand in the tilted view (m), which counts when the goal is further up the map than he is, and a sideways gap shrinks a
- * little with the depth between them (the view's perspective).
+ * reaches (one number when he is round, else his Reach), so the grass also stops short of him on the sand (never under
+ * OASIS_MIN_M). On screen he must not cover it either (the gate compares the two screen boxes): `behind` is how far past
+ * him his head shows on the sand in the tilted view (m), which counts when the goal is further up the map than he is, and
+ * a sideways gap shrinks a little with the depth between them. The screen rule only shrinks the oasis when that clears
+ * him at OASIS_MIN_M or more; when nothing can (the goal right behind his head), the oasis keeps its size on the sand.
  */
 export const OASIS_MIN_M = 0.05;
-export function oasisRadius(goal: Point, wrong: readonly Point[] = [], at?: Point, clear = 0, behind = 0): number {
+export function oasisRadius(goal: Point, wrong: readonly Point[] = [], at?: Point, clear: number | Reach = 0, behind = 0): number {
   const gaps = [...wrong, ...(at ? [at] : [])].map(point => metres(goal, point)).filter(gap => gap > 0);
   const smallest = gaps.length ? Math.min(...gaps) : Infinity;
   const stop = at ? metres(goal, at) : 0;
+  const reach = typeof clear === 'number' ? { toward: clear, across: clear, deep: clear } : clear;
   let beside = Infinity;
-  if (at && stop > 0 && clear > 0) {
+  if (at && stop > 0 && reach.toward > 0) {
+    const sand = Math.max(OASIS_MIN_M, stop - reach.toward - SAND_GAP_M);
     const across = Math.abs(goal[0] - at[0]) / CELL, deep = Math.abs(goal[1] - at[1]) / CELL;
-    const sideways = across - clear - 0.03 - 0.2 * deep;
-    const depth = deep - clear - 0.03 - (goal[1] > at[1] ? behind : 0);
-    beside = Math.max(OASIS_MIN_M, sideways, depth);
+    const sideways = across - reach.across - SCREEN_GAP_M - SIDEWAYS_PER_DEEP * deep;
+    const depth = deep - reach.deep - SCREEN_GAP_M - (goal[1] > at[1] ? behind : 0);
+    const screen = Math.max(sideways, depth);
+    beside = screen >= OASIS_MIN_M ? Math.min(sand, screen) : sand;
   }
   return Math.min(OASIS_FALLBACK_M, 0.45 * smallest, beside);
 }
