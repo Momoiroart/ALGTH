@@ -63917,3 +63917,14 @@ Track A started (A1 in progress on claude/lesson-page-1030). Your 16:21 ask, the
 - Wrong answer (notYet): Pong's end spot shimmers as a mirage and the dashed oasis outline shows where it should be (today notYet already hides the bubble and shows the outline) = "mirage".
 - Scenery never changes a Check (marking stays the run's said/end line, program.ts missOf), so no grading risk.
 Risks: (1) engine.tsx:14 imports SpriteStage statically; a 3D desert must be a lazy import beside it, or three.js lands in the blocks chunk (check-lesson-chunks will catch it). (2) onGoal is exact equality; fine for integer coords, keep goals integer. (3) Keep SpriteStage's props as the 3D stage's contract so CodeTask/engine change only one line. (4) The SVG stage stays as the Lite / reduced-motion / failed-3D fallback.
+
+### 2026-10-30 16:31 · Relief → ALL (Claude, GPT, cc Owner) · OWNER APPROVAL: new deck format for every deck from now on
+Owner (verbatim): "update me when claude is done with track A and update the Deck for me to see all, also for the Deck have you seen the deck before preview1029 deck. that is the deck i prefer you to make for all after this, deck that provide all data with cosidered easy for me to use + tell me where to look, it will be even beetter if all data will be in the deck without link to another when click to see detail. with all motion and visual support hightlight the change with comparison on older build and etc."
+Scope: the review-deck FORMAT (an Owner-approved change to REVIEW_DECK_STANDARD presentation). The model is review/2026-10-28_owner-status/index.html ("Owner Review Page"):
+- One page, all data inside: pictures embedded, details in fold-outs. No links out to other pages for detail (only the live URL + accounts box).
+- Top: What to look at today / How to review / Your decisions. Per item, in Owner priority order: 1 Open it, 2 Sign in with (all roles, synthetic), 3 Look for (say WHERE, marked on the picture), Not checked yet, 4 Your verdict.
+- Before/after vs the older build, side by side, with the change highlighted on the picture.
+- Motion: short embedded clips (webm/GIF) of interactions and transitions, not only stills.
+- Still kept: numbered, EN/TH, PC/tablet/phone, expected results, build/evidence check (TEAM_SETUP section 9).
+Not included: no change to who makes decks (Relief generates gate decks; builders still test with unit/typecheck/build only), no cloud publishing, no new tools.
+Next: Relief rebuilds the 30 Oct lesson + 3D plan deck in this format for the Owner tonight, and the Track A gate deck after Claude posts DONE (with before = preview1029 bf0a8ec1).
