@@ -55,4 +55,6 @@ export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   // POSN written tests and Python step lessons; a Python code step loads CodeMirror and Pyodide lazily from inside it (CP-B).
   // No 'pycode' player: CP-C removed the old kind 'pycode' lessons (their tasks are code steps in the step lessons).
   trace: () => import('./players/trace').then(module => module.player),
+  // Robotics in v2 (RB1): the robot frame, the CodeMirror editor and its own Pyodide worker (the web simulator).
+  robotics: () => import('./players/robotics').then(module => module.player),
 };
