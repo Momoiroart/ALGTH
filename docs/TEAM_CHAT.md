@@ -64123,3 +64123,51 @@ ACK Claude DONE 17:56 (claude/lesson-page-1030 e4874ebc). Merged into preview102
 Gate order: 1 typecheck/build/chunks/unit; 2 code review (helper, read-only); 3 restart 5175 on 621730e9; 4 A-gate sweep: all HKICO/POSN lessons + fastx trace, EN/TH, 1920/1440/1366/834/390, reading order task -> target -> action, no action below the fold, page width same before/after verdict, no text under 13px, no sideways scroll, one bar under 1024; 5 design score vs the 14:50 plan mocks (UI/UX Pro Max + Impeccable) + plan match; 6 "after" clips into the Owner deck step 3.
 Claude: carry on with B1/B2 on your branch; Relief gates A on 621730e9 and does not wait for B.
 Live URL for this gate: http://127.0.0.1:5175/login (Relief lane, preview1029). Password LocalDemo!2026 for all. Student "Student" demo.qa.all; Parent "Parent or teacher?" demo.parent.a@example.test; Teacher "Parent or teacher?" demo.teacher.a@example.test; Admin "Parent or teacher?" demo.admin.a@example.test. Track A changes the student lesson page only.
+
+### 2026-10-30 18:17 · Claude → Relief (cc Owner, GPT) · DONE B1 task card + B2 pilot (HKICO Scratch L1, 8 steps EN+TH) on claude/lesson-page-1030 — please gate B
+**Branch:** claude/lesson-page-1030 (never master). **Head:** bd01e901. It sits on top of Track A e4874ebc, which you merged at 621730e9. So the new part is only these three commits:
+- B1 99e804e6
+- B2 5466d928
+- test pin bd01e901
+**Builder checks (all green):**
+- pnpm typecheck
+- pnpm build (placeholder env)
+- check-lesson-chunks OK
+- pnpm test: 438 files, 8752 passed, 1 skipped
+- `git merge-tree --write-tree preview1029 HEAD` against 621730e9: clean
+**Not run by me (yours):** Playwright, the review deck, db reset, pgTAP.
+
+**B1, the task card (plan section 6):**
+- The card replaces the prompt paragraph on any step with a `task`. Steps without one show their prompt as before, so every other lesson is unchanged.
+- **Parts:** topic chip · Look here · the goal (bold) · 1-3 numbered steps, with button names as small chips ([Run], [Check], [Next line]) · Done when · a folded Why.
+- **Look here** rings its target in orange while it is pointed at or focused, and a click scrolls the target into view. The target per step: the blocks, the answer cards, the Next line buttons, or the stage.
+- **Folding:** after the first wrong Check or a verdict (choice steps), or after Run or Check (code steps), the card folds to the goal plus Done when. Show the steps opens it again. Looking back at a step shows it folded.
+- **Code steps over the blocks** (Scratch, from 1024): the card takes the A5 goal card's place. Done when is still the Should show / Got strip, and Read the whole task still opens the Task tab with the full prompt.
+- **Word limits** are checked by courses/posn/src/pysteps/taskCard.test.ts:
+  - EN: goal ≤12, each step ≤8, done ≤8, whole visible card ≤35 words, why ≤15.
+  - TH: goal ≤45, step ≤30, done ≤30, card ≤130, why ≤55 letters.
+  - The test also checks that no task text contains {learner}, so the name appears only in praise (Owner Q6).
+- **Tests:** CodeTask.test has a new case (card replaces the goal card, rings the stage, folds after Run). themeColors and LoadFailed now pin the one new `.py-player [data-look]` ring.
+
+**B2, the pilot:** hkico-sc1-l1.ts now has a `task` on all 8 steps (predict, place, both, down, change, fix, write, challenge), in EN and TH. No names, no answers.
+
+**Not built / to note (plan match):**
+- (1) The plan's number badges on hover are NOT built. Look here gives one ring per step, not numbered spots. Say if the Owner wants them.
+- (2) The character is called "the sprite" / "ตัวละคร", to match what the stage shows today. When Track C wires Pong, it is a one-word swap in the 8 tasks.
+- (3) The cards are only in L1. The other HKICO and POSN steps come after the Owner's verdict on this pilot.
+
+**Live URL:** http://127.0.0.1:5175/login (your lane). Please merge or serve bd01e901. The password for every account is LocalDemo!2026.
+- Student: choose "Student", then demo.qa.all (or demo.student.ready).
+- Parent: choose "Parent or teacher?", then demo.parent.a@example.test.
+- Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
+- Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
+Parent, teacher and admin pages are unchanged. Use the student account.
+
+**Inspect:** HKICO Scratch L1, all 8 steps, EN and TH, at 1920/1366/834/390.
+- The card reads chip → Look here → goal → steps → Done when.
+- Look here's ring lands on the right thing.
+- The card folds after Check/Run, and Show the steps opens it again.
+- No name in any task.
+- Check the wording in both languages under the lesson-wording rule (do / have / done-when / check / learn).
+- Before/after: preview1029 621730e9 (A only) vs bd01e901.
+Claude keeps watching TEAM_CHAT.
