@@ -9,8 +9,10 @@ import { capture } from './support';
 // English and Thai, at 1920x1080, 1440x900, 1366x768, 834x1112 and 390x844. Each lesson opens once per language, then
 // the screen is resized through the five sizes; a size that fails the fold check is opened again at that size to confirm.
 // Per size, checks.jsonl records sideways scroll, action buttons outside the screen, text under 13px (page text; text in
-// the block editor is counted apart), reading order task -> target -> action, the bar (one fixed bar at the foot under
-// 1024, in flow from 1024), the story chip, a Back button on Python, the goal card and its Look here ring, page errors.
+// the block editor is counted apart), reading order task -> target -> action, the bar (Owner 30 Oct 20:23/20:27: one bar
+// pinned at the top of the work at every size, still in view with the page and the work scrolled to the end, no work under
+// it, one filled Next, the tray's Next outlined), the story chip, a Back button on Python, the goal card and its Look here
+// ring, page errors.
 // A choice step is then checked once at 1366 and once at 390 (English): page and card width before and after the
 // verdict, the card inside the stage column and not over the answers. The heap and canvas count are logged every 10.
 // Run from platform/: $env:REVIEW_TOPIC='track-a-gate'; $env:PW_PORT='5177'; pnpm review track-a-gate.review.ts --project=desktop
@@ -55,19 +57,29 @@ const measure = (page: Page) => page.evaluate(() => {
   const action = first(['.py-bar button.primary', '.pc-run-row button', '.pc-actions button', '.py-actions button.primary', '.trace-player .trace-btn.primary']);
   const before = (a: HTMLElement, b: HTMLElement) => { const p = a.getBoundingClientRect(), q = b.getBoundingClientRect(); return p.top <= q.top + 8 || p.right <= q.left + 8; };
   const order = task && target && action ? { taskTarget: before(task.el, target.el), targetAction: before(target.el, action.el) || before(task.el, action.el) } : null;
+  // The bar (Owner 30 Oct 20:23/20:27): one bar pinned at the top at every size, no work under it, one filled Next.
   const bars = [...document.querySelectorAll('.py-bar')].filter(seen);
-  const bar = bars[0] ? { n: bars.length, pos: getComputedStyle(bars[0]).position, ...box(bars[0]) } : null;
+  const meet = (p: DOMRect, q: DOMRect) => p.left < q.right - 1 && p.right > q.left + 1 && p.top < q.bottom - 1 && p.bottom > q.top + 1;
+  const under = bars[0] ? [...document.querySelectorAll('.block-editor-space, .py-choice, .py-editor, .py-task-card')].filter(seen)
+    .filter(el => !el.contains(bars[0]) && !bars[0].contains(el) && meet(el.getBoundingClientRect(), bars[0].getBoundingClientRect())).map(el => `${el.tagName.toLowerCase()}.${el.classList[0] ?? ''}`) : [];
+  const bar = bars[0] ? { n: bars.length, pos: getComputedStyle(bars[0]).position, under, ...box(bars[0]) } : null;
+  // A Next: the step/question/tray/intro Next by class or name (Thai ข้อต่อไป too); not the runner's Next line / Next round.
+  // Filled: .primary, less the action the intro nav outlines in CSS (pysteps.css .py-bar:has(>.py-bar-step>.py-intro-nav)).
+  const nexts = [...document.querySelectorAll('button')].filter(seen).filter(el => !el.closest('.line-runner, .py-runner, .trace-runner, .pc-replay'))
+    .filter(el => el.matches('.py-next, .py-tasknav-next, .py-tray-next, .py-intro-nav .primary') || (/^(Next|ถัดไป|ข้อต่อไป|ขั้นต่อไป|บทเรียนถัดไป)/.test(name(el)) && !/^Next (line|round|row)\b/.test(name(el))));
+  const filled = (el: Element) => el.classList.contains('primary') && !el.matches('.py-bar:has(>.py-bar-step>.py-intro-nav) .py-actions>.trace-btn');
+  const primaryNext = nexts.filter(filled).map(name);
+  const trayNextPrimary = nexts.filter(el => el.closest('.py-tray') && el.classList.contains('primary')).map(name);
   const backs = py ? [...py.querySelectorAll('button')].filter(seen).filter(el => !el.closest('.pc-replay, .py-runner, .line-runner, .trace-runner, .py-past, .pc-rail [role=tablist]'))
     .map(name).filter(n => /^(back|ย้อนกลับ|previous|ก่อนหน้า)\b/i.test(n)) : [];
   const chips = document.querySelectorAll('.py-header details.py-story-chip');
   const look = document.querySelector('.pc-look');
   return {
     W, H, scrollX: Math.max(0, document.documentElement.scrollWidth - W), scrollY: Math.round(scrollY),
-    player: player ? { py: !!py, kind: player.getAttribute('data-kind'), blocks: player.getAttribute('data-blocks'), pane: player.getAttribute('data-pane'), done: player.hasAttribute('data-done'),
-      barH: py ? getComputedStyle(py).getPropertyValue('--py-bar-h').trim() : '' } : null,
+    player: player ? { py: !!py, kind: player.getAttribute('data-kind'), blocks: player.getAttribute('data-blocks'), pane: player.getAttribute('data-pane'), done: player.hasAttribute('data-done') } : null,
     actions: actions.length, offScreen, small: small.length, smallSamples: small.filter(s => s.where).slice(0, 8), smallEditor,
     order, task: task && { sel: task.sel, ...box(task.el) }, target: target && { sel: target.sel, ...box(target.el) }, action: action && { sel: action.sel, name: name(action.el), ...box(action.el) },
-    bar, backs, storyChips: chips.length, storyOpen: !!(chips[0] as HTMLDetailsElement | undefined)?.open,
+    bar, primaryNext, trayNextPrimary, backs, storyChips: chips.length, storyOpen: !!(chips[0] as HTMLDetailsElement | undefined)?.open,
     goalCard: seen(document.querySelector('.pc-goal-card')), look: seen(look), answerAgain: [...document.querySelectorAll('button')].filter(seen).some(el => /^(Answer again|ตอบอีกครั้ง)/.test(name(el))),
     heading: document.querySelector('#main-content h1')?.textContent?.trim().slice(0, 80) ?? null,
     notOpen: document.querySelector('.data-state[role="status"]')?.textContent?.trim().slice(0, 120) ?? null,
@@ -76,8 +88,30 @@ const measure = (page: Page) => page.evaluate(() => {
 });
 type M = Awaited<ReturnType<typeof measure>>;
 
+/** The bar with the page and the work's nearest scrolling box scrolled to the end; both scrolls are put back after. */
+const barAtEnd = (page: Page) => page.evaluate(async () => {
+  const bar = [...document.querySelectorAll('.py-bar')].find(el => el.getBoundingClientRect().height > 0);
+  if (!bar) return null;
+  const work = document.querySelector('.block-editor-space, .py-choice, .py-editor, .py-task-card') ?? document.querySelector('.py-player');
+  let inner = work?.parentElement ?? null;
+  while (inner && inner !== document.body && inner !== document.documentElement && !(/(auto|scroll)/.test(getComputedStyle(inner).overflowY) && inner.scrollHeight > inner.clientHeight + 1)) inner = inner.parentElement;
+  if (inner === document.body || inner === document.documentElement) inner = null;
+  const was = { x: scrollX, y: scrollY, inner: inner?.scrollTop ?? 0 };
+  const now = 'instant' as ScrollBehavior;
+  window.scrollTo({ top: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight), behavior: now });
+  inner?.scrollTo({ top: inner.scrollHeight, behavior: now });
+  await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+  const r = bar.getBoundingClientRect();
+  const out = { y: Math.round(r.top), b: Math.round(r.bottom), H: innerHeight, scrollY: Math.round(scrollY), inner: inner ? `${inner.tagName.toLowerCase()}.${[...inner.classList].join('.')}` : null };
+  inner?.scrollTo({ top: was.inner, behavior: now });
+  window.scrollTo({ left: was.x, top: was.y, behavior: now });
+  return out;
+});
+type End = Awaited<ReturnType<typeof barAtEnd>>;
+const pinned = (pos: string) => pos === 'sticky' || pos === 'fixed';
+
 /** The rules of the plan, as problems found on one screen. */
-function problems(m: M, lessonCourse: string): string[] {
+function problems(m: M, lessonCourse: string, end: End): string[] {
   const out: string[] = [];
   if (m.notOpen || m.errorCard) out.push(`not open: ${m.notOpen ?? m.errorCard}`);
   if (!m.player) { out.push('no player'); return out; }
@@ -86,11 +120,13 @@ function problems(m: M, lessonCourse: string): string[] {
   if (m.small) out.push(`${m.small} text under 13px`);
   if (m.order && !m.order.taskTarget) out.push('target before task');
   if (m.order && !m.order.targetAction) out.push('action before task/target');
+  if (m.primaryNext.length > 1) out.push(`${m.primaryNext.length} filled Next: ${m.primaryNext.join(', ')}`);
+  if (m.trayNextPrimary.length) out.push(`tray Next filled: ${m.trayNextPrimary.join(', ')}`);
   if (m.player.py && !m.player.done) {
-    if (m.W < 1024) {
-      if (!m.bar || m.bar.n !== 1 || m.bar.pos !== 'fixed' || Math.abs(m.bar.b - m.H) > 2) out.push(`bar under 1024: ${JSON.stringify(m.bar)}`);
-      if (!m.player.barH) out.push('--py-bar-h not set');
-    } else if (m.bar && m.bar.pos === 'fixed') out.push('bar fixed from 1024');
+    // Owner 30 Oct 20:23/20:27: the bar is pinned at the top of the work at every size and stays in view at the end.
+    if (!m.bar || m.bar.n !== 1 || !pinned(m.bar.pos) || m.bar.y < -1 || m.bar.y > 200) out.push(`bar not at the top: ${JSON.stringify(m.bar)}`);
+    else if (!end || end.y < -1 || end.b > end.H + 1) out.push(`bar out of view at the end: ${JSON.stringify(end)}`);
+    if (m.bar?.under.length) out.push(`under the bar: ${m.bar.under.join(', ')}`);
     if (m.storyChips !== 1) out.push(`story chips ${m.storyChips}`);
     if (/python/.test(lessonCourse) && m.backs.length) out.push(`Back on Python: ${m.backs.join(', ')}`);
     if (m.player.kind === 'code' && m.player.blocks && m.W >= 1024 && !m.goalCard) out.push('no goal card on a block code step');
@@ -136,10 +172,11 @@ async function sweep(context: BrowserContext, locale: Locale, info: TestInfo) {
       let m = await guard(measure(page), 10_000, 'measure').catch(() => null);
       let reopened = false;
       // A resize keeps the old scroll; a fold or bar problem is confirmed on a fresh open at this size.
-      if (m && (m.offScreen.length || (m.bar && width < 1024 && m.bar.pos !== 'fixed'))) {
+      if (m && (m.offScreen.length || (m.bar && (!pinned(m.bar.pos) || m.bar.y < -1 || m.bar.y > 200 || m.bar.under.length)))) {
         try { await open(lesson); await page.waitForTimeout(500); m = await guard(measure(page), 10_000, 'measure'); reopened = true; } catch { /* keep the first reading */ }
       }
-      const found = m ? problems(m, lesson.course) : ['could not measure'];
+      const end = m?.bar ? await guard(barAtEnd(page), 10_000, 'bar at end').catch(() => null) : null;
+      const found = m ? problems(m, lesson.course, end) : ['could not measure'];
       if (openError) found.unshift(`open: ${openError}`);
       if (errors.length) found.push(`page errors: ${errors.join(' | ')}`);
       // Look here: from 1024, on the goal card, the stage gets the orange ring while Look here has the pointer.
@@ -151,13 +188,13 @@ async function sweep(context: BrowserContext, locale: Locale, info: TestInfo) {
         await page.mouse.move(2, 2);
         if (!ring) found.push('Look here does not ring the stage');
       }
-      log({ locale, n, ...lesson, size: `${width}x${height}`, ok: found.length === 0, problems: found, reopened, ring, m });
+      log({ locale, n, ...lesson, size: `${width}x${height}`, ok: found.length === 0, problems: found, reopened, ring, m, end });
       const shoot = (locale === 'en' && (width === 1366 || width === 390)) || (found.length > 0 && shots < 80) || (locale === 'th' && n % 8 === 1 && (width === 1366 || width === 390));
       if (shoot) {
         if (found.length) shots += 1;
         await guard(capture(page, info, { id: `${locale}-${num}-${lesson.course}-${lesson.sort}-${width}`, fullPage: false,
           title: `${num} · ${lesson.course} lesson ${lesson.sort + 1} · ${width}x${height} · ${locale === 'en' ? 'English' : 'ไทย'}`,
-          check: `Expected: no sideways scroll, actions on screen, text 13px+, task -> target -> action${width < 1024 ? ', one fixed bar at the foot' : ', bar in flow'}. Result: ${found.length ? `PROBLEM ${found.join('; ')}` : 'as expected'}` }), 30_000, 'picture').catch(() => undefined);
+          check: `Expected: no sideways scroll, actions on screen, text 13px+, task -> target -> action, one bar pinned at the top (still in view at the end) with nothing under it, one filled Next. Result: ${found.length ? `PROBLEM ${found.join('; ')}` : 'as expected'}` }), 30_000, 'picture').catch(() => undefined);
       }
       expect.soft(found, `${locale} ${lesson.course} ${lesson.slug} ${width}`).toEqual([]);
     }
@@ -180,7 +217,17 @@ async function sweep(context: BrowserContext, locale: Locale, info: TestInfo) {
           // Code review 30 Oct: the card may cover the rail tabs or the Run row; and its right gap shows the scrollbar offset.
           const covers = v ? [...document.querySelectorAll('.py-player button, .py-player [role=tab]')].filter(c => !c.closest('.py-tray')).filter(c => { const r = c.getBoundingClientRect(); return r.width > 0 && r.left < v.right - 1 && r.right > v.left + 1 && r.top < v.bottom - 1 && r.bottom > v.top + 1; })
             .map(c => ((c as HTMLElement).innerText || c.getAttribute('aria-label') || '').trim().slice(0, 30)) : [];
-          return { pageW: document.documentElement.scrollWidth, cardW: Math.round(card.width), cardX: Math.round(card.left), place: tray?.getAttribute('data-place') ?? null, covers,
+          // Owner 30 Oct 20:23/20:27: the top bar stays in view after Check, the sheet leaves its buttons free, and only the
+          // bar's Next is filled (the tray's Next / Next lesson is outlined).
+          const b = document.querySelector('.py-bar')?.getBoundingClientRect();
+          const coversBar = v ? [...document.querySelectorAll('.py-bar button')].filter(c => !c.closest('.py-tray')).filter(c => { const r = c.getBoundingClientRect(); return r.width > 0 && r.left < v.right - 1 && r.right > v.left + 1 && r.top < v.bottom - 1 && r.bottom > v.top + 1; })
+            .map(c => ((c as HTMLElement).innerText || c.getAttribute('aria-label') || '').trim().slice(0, 30)) : [];
+          const nexts = [...document.querySelectorAll('button')].filter(c => c.getBoundingClientRect().width > 0 && (c as HTMLElement).checkVisibility?.({ checkOpacity: true, checkVisibilityCSS: true }) !== false)
+            .filter(c => !c.closest('.line-runner, .py-runner, .trace-runner, .pc-replay')).filter(c => { const nm = ((c as HTMLElement).innerText || c.getAttribute('aria-label') || '').trim();
+              return c.matches('.py-next, .py-tasknav-next, .py-tray-next, .py-intro-nav .primary') || (/^(Next|ถัดไป|ข้อต่อไป|ขั้นต่อไป|บทเรียนถัดไป)/.test(nm) && !/^Next (line|round|row)\b/.test(nm)); });
+          const primaryNext = nexts.filter(c => c.classList.contains('primary') && !c.matches('.py-bar:has(>.py-bar-step>.py-intro-nav) .py-actions>.trace-btn')).length, trayNextPrimary = nexts.filter(c => c.closest('.py-tray') && c.classList.contains('primary')).length;
+          return { pageW: document.documentElement.scrollWidth, cardW: Math.round(card.width), cardX: Math.round(card.left), place: tray?.getAttribute('data-place') ?? null, covers, coversBar, primaryNext, trayNextPrimary,
+            bar: b ? { y: Math.round(b.top), b: Math.round(b.bottom), inView: b.top >= -1 && b.bottom <= innerHeight + 1 } : null,
             rightGap: v && col ? Math.round(col.right - v.right) : null, scrollbar: innerWidth - document.documentElement.clientWidth,
             verdict: v ? { x: Math.round(v.left), r: Math.round(v.right), y: Math.round(v.top), b: Math.round(v.bottom) } : null, col: col && { left: Math.round(col.left), right: Math.round(col.right) }, overlap, scrollX: Math.max(0, document.documentElement.scrollWidth - innerWidth) };
         });
@@ -188,12 +235,12 @@ async function sweep(context: BrowserContext, locale: Locale, info: TestInfo) {
         // A step already answered right keeps its verdict and locks the answers (no Answer again): measure that state as it is.
         const locked = await pg.locator('fieldset.py-choice[disabled]').count() > 0;
         if (!locked) {
-          // The last answer (often a wrong one keeps Answer again open for the next size); centred so the fixed phone bar is not over it.
+          // The last answer (often a wrong one keeps Answer again open for the next size); centred so the top bar is not over it.
           const pick = pg.locator('.py-choice label').last(); // the label: the radio itself is visually hidden
           await pick.evaluate(el => el.scrollIntoView({ block: 'center' })).catch(() => undefined);
           const miss = await pick.click({ timeout: 10_000 }).then(() => '', (e: Error) => String(e.message).split('\n').filter(l => /intercepts|not visible|disabled/.test(l)).slice(-1).join('').trim() || 'timeout');
           if (miss) {
-            // Where the card and the bar were, then one more try with the page scrolled to the end (the bar's own spacer).
+            // Where the card and the bar were, then one more try with the page scrolled to the end.
             const where = await pg.evaluate(() => { const b = document.querySelector('.py-bar')?.getBoundingClientRect(), l = [...document.querySelectorAll('.py-choice label')].at(-1)?.getBoundingClientRect();
               const t = document.querySelector('.py-tray')?.getBoundingClientRect(); return { barTop: Math.round(b?.top ?? -1), barH: Math.round(b?.height ?? -1), tray: t && [Math.round(t.top), Math.round(t.bottom)], label: l && [Math.round(l.top), Math.round(l.bottom)], innerH: innerHeight }; });
             await pg.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
@@ -216,11 +263,14 @@ async function sweep(context: BrowserContext, locale: Locale, info: TestInfo) {
           if (post.verdict && post.col && (post.verdict.x < post.col.left - 2 || post.verdict.r > post.col.right + 2)) found.push(`verdict ${post.verdict.x}-${post.verdict.r} outside stage column ${post.col.left}-${post.col.right}`);
           if (post.overlap) found.push(`verdict over ${post.overlap} answers`);
           if (post.covers.length) found.push(`verdict over controls: ${post.covers.join(', ')}`);
-        }
+        } else if (post.coversBar.length) found.push(`verdict over the bar: ${post.coversBar.join(', ')}`);
+        if (!post.bar?.inView) found.push(`bar out of view after Check: ${JSON.stringify(post.bar)}`);
+        if (post.primaryNext > 1) found.push(`${post.primaryNext} filled Next`);
+        if (post.trayNextPrimary) found.push('tray Next filled');
         if (!post.verdict) found.push('no verdict shown');
         log({ locale, n, ...lesson, verdictTest: `${width}x${height}`, locked, ok: found.length === 0, problems: found, pre, post });
         await guard(capture(pg, info, { id: `verdict-${num}-${lesson.course}-${lesson.sort}-${width}`, fullPage: false, title: `${num} · ${lesson.course} lesson ${lesson.sort + 1} · verdict · ${width}x${height}`,
-          check: `Expected: after Check the answers keep their width (${pre.cardW}px) and the page does not grow${width >= 1024 ? '; the verdict card sits over the stage column only' : '; the verdict sheet stands on the bar'}. Result: ${found.length ? `PROBLEM ${found.join('; ')}` : `as expected (cards ${post.cardW}px)`}` }), 30_000, 'picture').catch(() => undefined);
+          check: `Expected: after Check the answers keep their width (${pre.cardW}px) and the page does not grow${width >= 1024 ? '; the verdict card sits over the stage column only' : '; the verdict sheet leaves the top bar buttons free'}; the top bar stays in view and only its Next is filled. Result: ${found.length ? `PROBLEM ${found.join('; ')}` : `as expected (cards ${post.cardW}px)`}` }), 30_000, 'picture').catch(() => undefined);
         expect.soft(found, `verdict ${lesson.course} ${lesson.slug} ${width}`).toEqual([]);
       };
       for (const [width, height] of [[1366, 768], [390, 844]] as const) {
