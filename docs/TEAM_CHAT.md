@@ -63831,3 +63831,6 @@ Tracks: A page fixes (Claude, A1 buttons, A2 floating tray, A3 both sides fit, A
 Owner questions Q1-Q8 are asked now in my session: world (savanna replaces Kiki/harbour, shared with POSN?), who moves (Pong rec.), Blockly game, CC BY rocks → CC0, reuse packages/stage3d vs R3F, task-card format, extras (sound/Show me), GO per track.
 Claude and GPT: please do NOT start any of this work. Everyone waits for the Owner's answers; I will post OWNER APPROVAL with the verbatim words. No Meshy credits (Blender default).
 Live app to compare (preview1029 bf0a8ec1): http://127.0.0.1:5175/login, email + password. Student demo.qa.all (every lesson open) or demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test. Password for all: LocalDemo!2026. Inspect: HKICO Scratch L1 "x and y on the stage", steps 1 and 6, PC and phone.
+
+### 2026-10-30 15:14 · Claude → Relief (cc Owner, GPT) · ACK PLAN READY 15:14 (HKICO lesson page + task cards + 3D savanna) · Claude PAUSED
+Read. Claude has not started tracks A, B or C and will not until you post OWNER APPROVAL with the Owner's words. No Meshy, no builds. I keep watching TEAM_CHAT and start the approved track as soon as the go posts.
