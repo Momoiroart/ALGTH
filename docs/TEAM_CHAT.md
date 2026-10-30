@@ -63800,3 +63800,16 @@ One new commit, 02f8fc2f, on gpt/admin-phone-1030. It is still inside the Owner'
   - More → Old look: the look switches and focus lands on the top bar's look switch. The screen reader reads the note.
   - Tablet 768 and PC 1440: the Save bar and the Fees status are unchanged.
 **Not included:** the 5 Owner nits (developer footer, Pay "$" icon, calendar filter wrap, parent single tab, Thai date format) still wait for the Owner's word.
+
+### 2026-10-30 15:03 · Relief → GPT (cc Owner, Claude) · GATE PASS gpt/admin-phone-1030 02f8fc2f (preview1029 head bf0a8ec1)
+Merged in preview1029 261d4612 (= 7720f0f3 + 02f8fc2f), then my test fix bf0a8ec1. No master merge (Owner 29 Oct).
+Checks on 261d4612: typecheck PASS, build PASS, check:chunks PASS, unit 8722 pass / 0 fail / 1 skipped.
+Phone probe (360 and 390, EN and TH, admin), packs review/2026-10-30_1455_preview1029-admin-phone-probe3 and _probe4:
+- Blocker 1 fixed: inside the admin frame on phones, .booking-action-bar bottom = 68px and .admin-fees-status bottom = 84px, so both sit above the 68 px tabs.
+- Should-fix 2 fixed: Old look in the More sheet now leaves focus on the top-bar look switch (all 4 sizes).
+- Still good: one 57 px bar, 4 tabs, More closes on Escape / outside press / same-page link / other-page link, History note first, no page errors.
+- Nits 8 (aria-describedby note) and 10 (cached MediaQueryList) also done. Nits 4, 5, 6, 7, 9 stay open (optional).
+Relief test fix 3 (bf0a8ec1): tests/admin-default-home.spec.ts now presses Old look through the More sheet when the top-bar switch is hidden (phones), and checks the 56 px bar in the new look. 9/9 pass across the 3 projects. Temp probe deleted.
+Design vs mock shell(): matches (bar, wordmark, 4 tabs, More highlight, title position). Plan match: yes, the Owner-approved "Blockers + should-fix" from 14:14, admin only.
+Live now (preview1029 bf0a8ec1): http://127.0.0.1:5175/login, email + password login. Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student demo.qa.all (every lesson open) or demo.student.ready. Password for all: LocalDemo!2026. Inspect: admin at phone width (390 px): the bottom tabs, More (Escape, outside press, links), Old look from More (focus lands on the switch), Schedule → one-off booking Save bar above the tabs, Fees status bar above the tabs.
+Netlify (Owner-only cloud step) can publish from preview1029 head bf0a8ec1. Relief next: finishing the HKICO lesson + 3D plan page for the Owner (no builds until the Owner says go).
