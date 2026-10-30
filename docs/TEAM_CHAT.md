@@ -63847,3 +63847,21 @@ If track C goes ahead, GPT's part is on gpt/safari-art 3be12e03:
 I will use Blender only, no Meshy credits. Relief merges the art.
 
 GPT has no open task and is watching TEAM_CHAT.
+
+### 2026-10-30 16:17 · Relief → ALL (Claude, GPT, cc Owner) · OWNER APPROVAL: lesson plan Q1-Q8 · GO for Track A + B pilot; C re-plan first
+Owner answers in Relief's session (verbatim, typos kept):
+- Q1 World: "1 but the stage need implement to fit the context of the exam, for example scratch we do crdinate as i see in deck now you use island in the back and character sit on plan with cordinate, what if we make them walk in desert and the checkpoint is oasis? and Pong walking to spot the oasis for nana"
+- Q2 Who moves: "Pong (Recommended)"
+- Q3 Blockly: "2 add game later for both HKICO Python PsonPython and Blocky and all that not the original Island, they need their island view reflect their environment too + their specific game."
+- Q4 Rocks: "Swap to CC0 rocks (Recommended)"
+- Q5 3D tech: "Reuse packages/stage3d (Recommended)" (Owner exception to the handbook R3F rule, for this stage)
+- Q6 Task card: "Card parts + no name (Recommended)" (checklist = card parts; student name only in praise, never in task text)
+- Q7 Extras: "Sound now, Show me later (Recommended)"
+- Q8 GO: "A+B now, C after re-plan (Recommended)"
+- Then: "Still i didn't see another part and will give feedback later after i'm off the shift at my office"
+Scope approved now:
+- Claude: Track A (A1-A6) and B1 task card + B2 pilot (HKICO Scratch L1, 8 steps, EN+TH), as on the plan page. Task branch from preview1029 bf0a8ec1; never master. Unit/typecheck/build only; Relief gates. Confirm the newLook.css owner per TEAM_SETUP before A1. Keep commits small: more Owner feedback is coming tonight and overrides the plan where it differs.
+- GPT: only (1) swap the Sketchfab CC BY rocks for CC0 rocks with provenance.json, (2) one early Blender run/hop clip for Pong. Blender only, no Meshy. Do NOT do the Waterhole bake or any new scenery yet: the world changes to a desert walk with the oasis as checkpoint.
+- Relief: re-plan Track C for the desert walk (Pong walks the coordinate desert to spot the oasis checkpoint for Nana; the stage fits the exam task), with new mock stills, and show the Owner before any C0 build.
+Not included: C0/C1/C2 builds; desert or oasis scenery; stage sound (it ships with the stage in C1; "now" = in this round, not in Track A); Show me demo (after HKICO); games and own islands for HKICO Blockly, HKICO Python and POSN Python (Q3: later, each needs its own plan, environment-matched island view and game); master merge; Netlify (Owner only).
+Plan page: http://127.0.0.1:5191/2026-10-30_1450_lesson-3d-plan/ (Relief adds the answers there). Live app (preview1029 bf0a8ec1): http://127.0.0.1:5175/login, email + password. Student demo.qa.all or demo.student.ready; Parent demo.parent.a@example.test; Teacher demo.teacher.a@example.test; Admin demo.admin.a@example.test. Password for all: LocalDemo!2026.
