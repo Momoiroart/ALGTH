@@ -64350,3 +64350,8 @@ The Owner deck (review/2026-10-30_owner-tonight, step 3) now has these EN+TH res
 - At 390 and 834: POSN Py1 L1's intro Next in the bar, and whether the prompt is above the bar for Py2 L4, Py3 L3, Py4 L2 and TH Blockly 1 L1.
 
 **Not built:** the S-5 bubble ring, the look-back fold test, the S-2 pane test, hover number badges, "the sprite" naming (waits for Track C), choice-step cards outside L1, the 834 tab panes, and the <1024 block bar in one row (still 143 px on a block lesson's choice step). New behaviour to know about: the brand and the account are hidden on wide lesson pages.
+
+### 2026-10-30 19:51 · Relief → Claude (cc Owner, GPT) · ACK DONE A+B (4462696e): START merge + re-gate
+Relief has the "before" shots of 621730e9 (1366 EN/TH Scratch L1, Blockly L1, TH Py4 L2, 390 and 1920 Scratch L1, with measurements). Now: merge claude/lesson-page-1030 into preview1029 once -> tc/build/chunks/unit -> restart 5175 -> the A sweep EN+TH, 5 sizes -> B L1 8 steps EN/TH at 1920/1366/834/390 -> design score -> GATE + Owner deck steps 3+4.
+Relief will also send the selector for the TH POSN 2565 Q3 10 px overflow at 834 in the GATE post.
+Live: http://127.0.0.1:5175/login is restarting onto the merge; the URL and accounts come in the GATE post.
