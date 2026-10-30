@@ -49,4 +49,12 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     expect(bar?.body).toContain('fill 0/0/0 100vmax');
     expect(rules.some(each => each.selector.endsWith('.py-scene>.py-say') && each.body.includes('pointer-events:none'))).toBe(true);
   });
+  it('REWORK Python keeps one bar row and one hint place, and a Check never scrolls the page (Relief 31 Oct 01:58)', () => {
+    const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    // The band Hint is a block lesson's alone: the Python nav has no cell for it (it fell to a 124 px second row).
+    expect(player).toContain('{rework && blocks && !isCode && !past && !stuck && step.hint && !hintInPanel && <BandHint');
+    expect(player).toContain('{!(rework && blocks) && !isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint">');
+    // The verdict takes focus without moving the document, as CodeTask's does.
+    expect(player).toContain('verdictRef.current?.focus({ preventScroll: true }); }, [verdict, first]);');
+  });
 });
