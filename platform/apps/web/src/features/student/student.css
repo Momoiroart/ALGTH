@@ -249,3 +249,14 @@
   .locked-note{display:none}
   .course-map-unit>.lesson-journey{width:100%;margin-block:6px}
 }
+/* A4 (the 30 Oct lesson plan, "the top bar keeps only Lessons, the stepper and language"; Relief 30 Oct 18:45 #2): from
+   1024 px a step lesson's header sits in the app bar (TopbarSlot), so the top of the lesson is one row: back, the title,
+   the stepper and the story chip (the player's, in .lesson-steps), the save mark and More, then the language. The brand
+   and the account step aside for it while it is there. */
+.topbar-page{flex:1 1 auto;min-width:0}
+.topbar-page:empty,.lesson-steps:empty{display:none}
+.app-topbar:has(>.topbar-page:not(:empty))>.brand,.app-topbar:has(>.topbar-page:not(:empty)) .account-controls{display:none}
+.app-topbar:has(>.topbar-page:not(:empty))>.topbar-right{flex:none}
+.app-topbar>.topbar-page>.lesson-header{position:static;flex-wrap:nowrap;gap:10px;margin:0;padding:0;background:none}
+.app-topbar>.topbar-page>.lesson-header h1{flex:1 1 8rem;min-width:0;margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lesson-steps{flex:none;min-width:0}

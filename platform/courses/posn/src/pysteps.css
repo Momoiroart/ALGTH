@@ -907,3 +907,10 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Look here's ring round what the card points at (the blocks, the cards, the Next line button or the stage). Its own
    attribute: data-look is the blocks' look (scratch or python), so a ring on [data-look] would ring every block view. */
 .py-player [data-look-ring]{outline:4px solid #ea580c;outline-offset:4px}
+/* A4 (Relief 30 Oct 18:45 #2): the stepper and the story chip in the lesson header's row, in the app bar from 1024 px
+   (LessonPage topSlot), so the work starts under one row. The chip's story opens under it, to its left. */
+.lesson-steps>.py-header{display:flex;align-items:center;gap:8px;min-width:0}
+.lesson-steps>.py-header>details.py-story{position:relative;display:block;flex:none;max-width:none;margin:0;color:var(--color-ink)}
+.lesson-steps>.py-header[data-done]>details.py-story{display:none}
+.lesson-steps .py-story-chip>p{inset-inline:auto 0}
+.lesson-steps>.py-header>.py-round{flex:none}
