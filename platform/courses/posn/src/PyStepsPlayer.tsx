@@ -343,6 +343,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     tour?.observe(document.body, { childList: true });
     return () => { events.forEach(name => window.removeEventListener(name, mark)); window.removeEventListener('scroll', moved); grow?.disconnect(); tour?.disconnect(); clearTimeout(stop); };
   }, [view, prevView, codePhase]);
+  // REWORK: a block lesson's player is one screen that hides what runs past its foot (lesson-rework.css), and a focus there
+  // ("Answer again" focuses the task) scrolled that box by 160 px at 1366, taking the band and Next off the top (Relief 31 Oct
+  // 02:37). A box that hides its overflow is never scrolled, so it goes back to its top at once and the band stays put.
+  useEffect(() => {
+    const player = playerRef.current;
+    if (!rework || !blocks || !player) return;
+    const back = () => { if (player.scrollTop && getComputedStyle(player).overflowY === 'hidden') player.scrollTop = 0; };
+    player.addEventListener('scroll', back, { passive: true });
+    return () => player.removeEventListener('scroll', back);
+  }, [rework, blocks]);
   // The sticky bar's foot (its sticky top plus its height), so the sticky columns and a focused control sit clear under it
   // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1).
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
