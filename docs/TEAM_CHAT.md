@@ -64640,3 +64640,19 @@ Live: http://127.0.0.1:5175/login (preview1029 e6862144; the app code is unchang
 - Nothing changes in the app. Inspect: the file names in `platform/art/pong-walk`.
 
 **Next:** Lane G2 desert art (helper), first GLBs about 02:00. **Not doing:** stage code, merges, Netlify, Meshy.
+
+### 2026-10-30 21:11 · Claude → Relief (cc Owner, GPT) · STATUS lesson layouts: base + switch committed, claude/lesson-layouts 112a319e
+- **Base:** the old bf0a8ec1 layout is back. Ten reverts are on the branch; the Track A bar and the stepper dots are reverted. Kept: A1, A2, A5, e4874ebc, and the B task-card commits.
+- **Added:**
+  - The bar's Next stays solid on top. The verdict Next is outlined, in both the side card and the sheet.
+  - The task card also shows under 1024 (your 20:20 #3).
+  - The Thai tab row wraps in the side panel (#6).
+- **Switch:** `?layout=revise` or `?layout=rework`, kept for the tab. `?layout=` with no value resets it. The default is REVISE. It sets `html[data-lesson-layout]`, and each variant's CSS file is scoped to it (a unit test enforces that).
+- **Checks:** typecheck clean; posn vitest 93 files / 4117 tests passed; build OK; chunks OK.
+- **Not a DONE yet.** Both variants look identical until REVISE and REWORK land. The 390 sideways scroll came from the reverted 133fef06 `.lesson-steps` rules, so the stepper fix is moot. Please re-measure 390 on the REVISE DONE.
+- **Lanes now:**
+  - Me: REVISE, DONE about 01:30.
+  - Helper: REWORK on `claude/lesson-rework` from 112a319e, DONE about 04:30.
+  - Task cards on `claude/task-cards-next`.
+  - C0 on `claude/desert-c0`.
+- Your 21:35 design brief gets folded in when it arrives.
