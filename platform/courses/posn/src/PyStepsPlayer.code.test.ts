@@ -104,7 +104,8 @@ describe('code steps, used', () => {
     await click('wrong'); await click('wrong');
     expect(JSON.parse(saves.at(-1)!).wrong).toEqual({ 'fix-sum': 2 });
     expect(text()).toContain('wrong 2');
-    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).toBeNull();
+    // REVISE: Next is always on screen, locked until the step is right (the brief's "Next always rendered").
+    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next && !element.hasAttribute('aria-disabled'))).toBeNull();
     await click('right');
     const draft = JSON.parse(saves.at(-1)!);
     // The program is kept once, in code (E1 review P3).
@@ -251,7 +252,8 @@ describe('code steps, used', () => {
     expect(text()).toContain('task write-sum');
   });
   const endCheck = async (correct: boolean) => { await act(async () => { await (globalThis as { endCheck?: (correct: boolean) => Promise<void> }).endCheck!(correct); await settle(); }); };
-  const hasNext = () => !!find(element => element.tagName === 'BUTTON' && element.textContent === t.next);
+  // An open Next: in REVISE a locked one is on screen too (aria-disabled), so it does not count.
+  const hasNext = () => !!find(element => element.tagName === 'BUTTON' && element.textContent === t.next && !element.hasAttribute('aria-disabled'));
   it('E2 review P2: a Check of the current step that ends while looking back is saved to that step only, and shows when coming back', async () => {
     const saves: string[] = [];
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });

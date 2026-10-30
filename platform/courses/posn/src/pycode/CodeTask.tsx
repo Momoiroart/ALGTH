@@ -591,7 +591,7 @@ export function CodeTask(props: CodeTaskProps) {
   // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
   // its replay under the stage.
   const checkButton = !passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>;
-  const checkUp = !!blocks && !!props.checkSlot;
+  const checkUp = !!props.checkSlot;
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>

@@ -42,13 +42,14 @@ const yes = { answer: 'alpha', correct: true, awarded: 0 };
 const draft = (ids: string[], extra: object = {}) => JSON.stringify({ v: 1, answers: Object.fromEntries(ids.map(id => [id, yes])), ...extra });
 
 describe('the question nav, rendered', () => {
-  it('is on block lessons only; Python keeps its own Back and Next', () => {
+  it('is on every step lesson in REVISE (the Owner 30 Oct 20:42: Next on screen at rest); Python keeps its own words', () => {
     const blocks = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: draft(['guess']) }));
     expect(blocks).toContain('class="py-tasknav"');
     expect(blocks).toContain('data-testid="hkico-next-task"');
     const python = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...lesson, language: 'python' }, locale: 'en', initialCode: draft(['guess']) }));
-    expect(python).not.toContain('py-tasknav');
-    expect(python).toContain(`>${t.stepBack}</button>`);
+    expect(python).toContain('class="py-tasknav"');
+    expect(python).toContain(`<span>${t.stepBack}</span>`);
+    expect(python).toMatch(/data-testid="hkico-next-task" aria-disabled="true"[^>]*>.*?<span>Next step<\/span>/);
   });
   it('N1: a block Fix or Write step opens with no editor intro card; a Python one still has it', () => {
     const titles = pyCodeIntros.filter(each => each.id === 'AT-7' || each.id === 'AT-8').map(each => each.title.en);

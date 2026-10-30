@@ -303,9 +303,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // and whether the question on screen is solved (a challenge once its pass is saved).
   const frontier = blocks && !saved.prev ? lesson.steps.findIndex(each => !rightNow(each)) : -1;
   const solved = step?.phase === 'challenge' ? roundPassed && !!saved.answers[step.id]?.correct : !!verdict?.correct;
-  // REVISE (design brief 3): a block lesson's Check sits in the question nav, directly left of Next, so the pair never moves;
-  // CodeTask puts a code step's Check in the slot.
-  const reviseBar = layout === 'revise' && !!blocks;
+  // REVISE (design brief 3): every step lesson's Check sits in the question nav, directly left of Next, so the pair never
+  // moves (a Python lesson's too, Relief 21:35 #4: Next on screen at rest); CodeTask puts a code step's Check in the slot.
+  const reviseBar = layout === 'revise';
+  // The question nav (Back, the reason, Check, Next): a block lesson's always, any lesson's in REVISE.
+  const qnav = !!blocks || reviseBar;
   const [checkSlot, setCheckSlot] = useState<HTMLSpanElement | null>(null);
   const codePhase = !done && (step?.phase === 'fix' || step?.phase === 'write' || (!!blocks && step?.phase === 'challenge')) && isCode;
   useEffect(() => {
@@ -684,7 +686,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : saving ? t.saving : saveError ? t.saveErrorShort : pendingPass ? t.saveErrorShort : blocked ? t.gatesFirstShort
     : solved ? undefined : markedText !== undefined ? t.pickMarkedShort : t.nextLockedShort;
   const navWhy = !front ? (navNext && !navOpen ? t.nextLocked : undefined)
-    : saving ? t.saving : saveError ? t.saveError : pendingPass ? t.savePending : blocked ? t.gatesFirstBlocks
+    : saving ? t.saving : saveError ? t.saveError : pendingPass ? t.savePending : blocked ? (blocks ? t.gatesFirstBlocks : t.gatesFirst)
     : solved ? (lastStep ? t.finishOpen : shown ? t.nextShown : t.nextOpen) : markedText !== undefined ? markedLine : t.nextLocked;
 
   // The rescue (§4), from the 2nd wrong try on this step. Notes: the judged pick; on a tick-many step only the wrongly
@@ -832,7 +834,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'}/>
+                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -878,23 +880,23 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       {hintInPanel && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
                       {ladderInPanel && ladder}
                     </>}/>}
-                {/* HKICO R1: a block lesson's Back, Next and save lines live in the question nav below. */}
-                {!blocks && view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
+                {/* HKICO R1: a block lesson's Back, Next and save lines live in the question nav below (any lesson's in REVISE). */}
+                {!qnav && view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
-                {!blocks && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary py-next" disabled={busy} onClick={nextStep}>{t.next}</button>}
-                {pendingPass && <>{!blocks && <p>{t.savePending}</p>}<button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
+                {!qnav && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary py-next" disabled={busy} onClick={nextStep}>{t.next}</button>}
+                {pendingPass && <>{!qnav && <p>{t.savePending}</p>}<button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
                 {!reviseBar && checkControls}
                 {!verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
                 {/* Relief O14 review: the live region stays mounted on a step that can be shown; only its text changes. */}
                 {!isCode && !past && <p className={markedText !== undefined ? 'py-shown' : 'py-live'} role="status">{markedText !== undefined && <>{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</>}</p>}
                 {shown && !shownTone && markedText === undefined && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
-                {!blocks && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
-                {!blocks && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
-                {saveError && <>{!blocks && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
-                {!blocks && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
+                {!qnav && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
+                {!qnav && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
+                {saveError && <>{!qnav && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
+                {!qnav && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
               </div>
-              {blocks && <nav className="py-tasknav" aria-label={t.tasks}>
-                {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{reviseBar ? t.backShort : t.prevTask}</span></button>}
+              {qnav && <nav className="py-tasknav" aria-label={t.tasks}>
+                {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{!blocks ? t.stepBack : reviseBar ? t.backShort : t.prevTask}</span></button>}
                 <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
                 {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
                 {navReason && <span className="py-tasknav-reason" aria-hidden="true">{navReason}</span>}
@@ -902,7 +904,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   {checked ? <span className="py-checked"><CheckMark size={18} strokeWidth={2.6} aria-hidden="true"/>{t.checked}</span> : checkControls}
                   <span className="py-check-slot" ref={setCheckSlot}/>
                 </span>}
-                {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{lastStep ? t.finishTask : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
+                {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{!blocks ? t.next : lastStep ? t.finishTask : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
               </nav>}
               </InSlot>
               {!ladderInPanel && ladder}

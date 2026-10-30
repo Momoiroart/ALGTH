@@ -176,13 +176,14 @@ describe('O14 Show me how on a Python typed step', () => {
     expect(page.split('Hi\nthere').length).toBe(2);
     expect(page).toContain(t.typeMarked);
     expect(page).not.toContain('data-verdict=');
-    expect(page).not.toContain(`>${t.next}</button>`); expect(page).not.toContain(`>${t.showMe}</button>`);
+    // REVISE: Next stays on screen, locked.
+    expect(page).toMatch(/data-testid="hkico-next-task" aria-disabled="true"/); expect(page).not.toContain(`>${t.showMe}</button>`);
   });
   it('typed and checked: the neutral shown tray with the half points, and Next', () => {
     const page = at({ answer: 'Hi\nthere', correct: true, awarded: 1, shown: true, marked: 'Hi\nthere' });
     expect(page).toContain('data-verdict="shown"'); expect(page).not.toContain(t.rightPlain);
     expect(page).toContain(t.shownPoints.replace('{n}', '1'));
-    expect(page).not.toContain('py-marked-lines'); expect(page).toContain(`>${t.next}</button>`);
+    expect(page).not.toContain('py-marked-lines'); expect(page).toMatch(/data-testid="hkico-next-task"(?![^>]*aria-disabled)[^>]*><span>Next step<\/span>/);
   });
   it('Q-O14-1 (the Owner 26 Oct, b): a 1-point step pays 1 when shown (the server rounds half up), and the line says so in both languages', () => {
     const done = { answer: 'Hi\nthere', correct: true, awarded: 1, shown: true, marked: 'Hi\nthere' };
