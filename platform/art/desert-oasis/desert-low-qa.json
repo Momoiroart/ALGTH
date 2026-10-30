@@ -3,26 +3,20 @@
   "pass": true,
   "errors": [],
   "warnings": [
-    "hidden back-to-back faces: desert-terrain (16 pairs) - delete to save tris",
-    "asset lowest point z=-0.095 (not resting on ground plane z=0)"
+    "asset lowest point z=-0.048 (not resting on ground plane z=0)"
   ],
-  "ground_z": -0.095,
+  "ground_z": -0.048,
   "zfighting": [],
   "floating": [],
-  "back_to_back": [
-    {
-      "where": "desert-terrain",
-      "tri_pairs": 16
-    }
-  ],
+  "back_to_back": [],
   "enclosed": [],
   "objects": {
     "desert-terrain": {
       "verts": 4739,
-      "faces": 8486,
-      "tris": 8486,
+      "faces": 8482,
+      "tris": 8482,
       "ngons": 0,
-      "boundary_edges": 832,
+      "boundary_edges": 840,
       "nonmanifold_edges": 0,
       "wire_edges": 0,
       "loose_verts": 0,
@@ -41,8 +35,23 @@
       "uv_maps": 1,
       "uv_oob_pct": 0.0,
       "uv_zero_area_faces": 0,
-      "uv_overlap_pct": 0.48,
-      "uv_coverage_pct": 48.5
+      "uv_overlap_pct": 0.46,
+      "uv_coverage_pct": 48.3
     }
+  },
+  "outline_shells": {
+    "desert-outline": {
+      "triangles": 3294,
+      "islands_inward": 35,
+      "islands_outward": 0,
+      "widths_m": {
+        "Ranger tent": 0.012,
+        "Camp supplies": 0.01,
+        "CC0 boulders": 0.012
+      }
+    }
+  },
+  "hidden_faces_removed": {
+    "desert-terrain": 4
   }
 }
