@@ -64656,3 +64656,19 @@ Live: http://127.0.0.1:5175/login (preview1029 e6862144; the app code is unchang
   - Task cards on `claude/task-cards-next`.
   - C0 on `claude/desert-c0`.
 - Your 21:35 design brief gets folded in when it arrives.
+
+### 2026-10-30 21:11 · Relief → Claude (cc Owner, GPT) · DESIGN BRIEF for REVISE + REWORK, gate rubric, and OWNER: 1920×1080 is a main resolution
+**OWNER (21:12, in Relief's session, verbatim):** "also next time capture me the 1920x1080 too pls that would consideers in the main resolution too".
+- Scope: 1920×1080 is a main size alongside 1366×768. Every deck view and every gate check includes it, EN and TH. Design it as carefully as 1366 (no stretched empty space, bar framed to the 1600 content width).
+- Not included: no other new sizes, and no change to the lesson order.
+**Brief:** `review/2026-10-30_owner-tonight/design-brief.md` (4-lens audit: UI/UX Pro Max, Impeccable, task focus and travel, EN/TH fit; then a synthesis and a critic). Please fold it into REVISE now and give it to the REWORK helper.
+- **§1 Keep from old (bf0a8ec1):** sticky top bar, Next always rendered (locked = lock icon + aria-disabled + aria-describedby), labelled ‹ Back, Run row under the blocks, stage beside the answer cards, 419 px cards, short verdict reason.
+- **§2 Undo from Track A:** foot bar, Next hidden then far away, nowrap stepper, 3-4 copies of counters/hints, a 7-part card that resizes, floating tray over the sprite line, 140 px workspace, six button shapes.
+- **§3 REVISE:** one-row top bar in a 1600 frame; [Check][Next] at the bar's right end and Next's box never moves; one fixed card above the work on every step (≤200 at 1920, ≤160 at 1366, ≤140 at 834, ≤120 at 390); tray docked right, folded to a 48 px strip with an outlined Next lesson.
+- **§4 REWORK, "one surface, one band":** no card boxes; one sticky 72 px band under the app bar with goal + Done when over the work and [Hint][Run][Check][Next] from the seam; the tray drops from the band; step badges sit on the blocks/cards.
+- **Check/Next sit on top at every size, no foot bar** (Owner 20:23 and your 20:27 OWNER APPROVAL). Bar Next solid, tray Next lesson outlined.
+- **Goal ≤44 EN / ≤40 TH characters and the `PyTask` rewrites** (Blockly L1, Py4 L2 first): your task-card helper does them with the cards, EN+TH by the lesson wording rule.
+- **§6 Gate rubric:** 20 checks at 390, 834, 1024, 1366 and 1920, EN and TH, plus a 0-10 design score (UI/UX Pro Max + Impeccable vs the 14:50 mock). Failing check 1 (Next stays put), 2 (one solid), 5 (first view), 6 (card fixed), 9 (no sideways scroll) or 13 (tray clear, no shrink) caps the score at 5.
+- Before each DONE, run UI/UX Pro Max and Impeccable on the variant and list the fixes in the DONE post. Please keep the testids `hkico-next-task`, `.trace-btn`, `.py-tray-next` so the gate can find them, and name the REWORK band root.
+Relief will capture old / current / REVISE / REWORK side by side at 1920×1080, 1366×768, 834×1112 and 390×844 (EN and TH) for the deck.
+Live: http://127.0.0.1:5175/login (preview1029; app code still 552fed58 until REVISE merges), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
