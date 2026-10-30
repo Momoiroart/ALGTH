@@ -27,6 +27,18 @@ export const hkicoPy1L4: PyStepsLesson = {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about joining text, repeating it and input.',
         th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องการต่อข้อความ การทำซ้ำ และ input มากแค่ไหนแล้ว',
       },
+      task: {
+        chip: { en: 'Guess · + and * on text', th: 'ลองทาย · + และ * กับข้อความ' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about joining and repeating text.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องการต่อและทำซ้ำข้อความแค่ไหนแล้ว' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -60,6 +72,18 @@ export const hkicoPy1L4: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow joining text, repeating text and input(), one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องการต่อข้อความ การทำซ้ำ และ input ทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · repeating text', th: 'เรียนรู้ · ทำซ้ำข้อความ' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch word and line in the boxes.', th: 'ดูค่า word และ line ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll follow joining and repeating text one line at a time.', th: 'จะได้ไล่ดูการต่อและทำซ้ำข้อความทีละบรรทัด' },
       },
       hint: { en: '* comes before +, just as with numbers.', th: '* ทำก่อน + เหมือนกับตัวเลข' },
       ask: {
@@ -95,6 +119,18 @@ export const hkicoPy1L4: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses joining text, repeating it and input.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การต่อข้อความ การทำซ้ำ และ input',
+      },
+      task: {
+        chip: { en: 'Practise · text times a number', th: 'ฝึก · ข้อความคูณตัวเลข' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see how * repeats text, whichever side the number is on.', th: 'จะได้เห็นว่า * ทำซ้ำข้อความยังไง ไม่ว่าตัวเลขอยู่ข้างไหน' },
       },
       hint: {
         en: 'Work left to right: "ab" * 2 first, then * 2 again. The number may come before the text.',
@@ -134,6 +170,18 @@ export const hkicoPy1L4: PyStepsLesson = {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses joining text, repeating it and input.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้การต่อข้อความ การทำซ้ำ และ input',
       },
+      task: {
+        chip: { en: 'Practise · str()', th: 'ฝึก · str()' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see how str() turns a number into text.', th: 'จะได้เห็นว่า str() เปลี่ยนตัวเลขเป็นข้อความยังไง' },
+      },
       hint: { en: 'str() turns the number 6 into the text "6". "3" * 2 repeats the text.', th: 'str() เปลี่ยนเลข 6 เป็นข้อความ "6" และ "3" * 2 ทำซ้ำข้อความ' },
       ask: {
         kind: 'choice',
@@ -170,6 +218,18 @@ export const hkicoPy1L4: PyStepsLesson = {
         en: 'Fix the program. It should do this: Read a word w, then a whole number k (0 or more). Print w repeated k times, then the length of that repeated text.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter ha and 3, and the screen shows hahaha 6.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses joining text, repeating it and input.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับคำ w แล้วตามด้วยจำนวนเต็ม k (ตั้งแต่ 0 ขึ้นไป) พิมพ์ w ซ้ำ k ครั้ง แล้วตามด้วยความยาวของข้อความที่ซ้ำนั้น\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน ha และ 3 แล้วจอขึ้น hahaha 6\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้การต่อข้อความ การทำซ้ำ และ input',
       },
+      task: {
+        chip: { en: 'Fix · repeat a word', th: 'แก้บั๊ก · ทำซ้ำคำ' },
+        look: 'blocks',
+        goal: { en: 'Print w k times, then that text\'s length.', th: 'พิมพ์ w ซ้ำ k ครั้ง แล้วพิมพ์ความยาวของข้อความนั้น' },
+        steps: [
+          { en: 'Press [Run] and enter ha and 3.', th: 'กด [รัน] แล้วป้อน ha และ 3' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter ha and 3: it shows hahaha 6.', th: 'ป้อน ha และ 3 จอขึ้น hahaha 6' },
+        why: { en: 'You\'ll fix what input() gives and whose length is printed.', th: 'จะได้แก้ค่าที่ input() ให้มา และเลือกความยาวให้ถูกตัว' },
+      },
       hint: {
         en: 'Press \'Run\': it stops with a TypeError on line 3. What does input() hand over? And whose length should be printed?',
         th: 'กด \'รัน\' โปรแกรมหยุดพร้อม TypeError ที่บรรทัด 3 input() ให้ค่าอะไรออกมา และต้องพิมพ์ความยาวของอะไร',
@@ -192,6 +252,18 @@ export const hkicoPy1L4: PyStepsLesson = {
       prompt: {
         en: 'Write a program. Read a first name, then a last name. Print the last name in capitals, a comma and a space, then the first name with only its first letter in capitals.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter ada and lovelace, and the screen shows LOVELACE, Ada.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses joining text, repeating it and input.',
         th: '{learner} ช่วยเขียนโปรแกรม รับชื่อ แล้วตามด้วยนามสกุล พิมพ์นามสกุลเป็นตัวพิมพ์ใหญ่ทั้งหมด ตามด้วยจุลภาคและช่องว่าง แล้วตามด้วยชื่อที่มีแค่ตัวอักษรแรกเป็นตัวพิมพ์ใหญ่\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน ada และ lovelace แล้วจอขึ้น LOVELACE, Ada\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้การต่อข้อความ การทำซ้ำ และ input',
+      },
+      task: {
+        chip: { en: 'Write · tidy a name', th: 'เขียนเอง · จัดรูปแบบชื่อ' },
+        look: 'blocks',
+        goal: { en: 'Print the surname in caps, then first name.', th: 'พิมพ์นามสกุลเป็นตัวพิมพ์ใหญ่ แล้วตามด้วยชื่อ' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter ada, then lovelace.', th: 'กด [รัน] แล้วป้อน ada ตามด้วย lovelace' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'The screen shows LOVELACE, Ada.', th: 'จอขึ้น LOVELACE, Ada' },
+        why: { en: 'You\'ll use upper() and capitalize() to tidy a name.', th: 'จะได้ใช้ upper() และ capitalize() จัดรูปแบบชื่อ' },
       },
       hint: {
         en: 'upper() makes every letter a capital. capitalize() makes the first letter a capital and the rest small.',
@@ -218,6 +290,18 @@ export const hkicoPy1L4: PyStepsLesson = {
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. A name is repeated, and repeated again.\nWhat is the output of the following code?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on joining text, repeating it and input.',
         th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ โค้ดทำชื่อซ้ำ แล้วทำซ้ำอีกครั้ง\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องการต่อข้อความ การทำซ้ำ และ input',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Work out the repeats from left to right.', th: 'คิดการทำซ้ำจากซ้ายไปขวา' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll solve a real exam question on repeating text.', th: 'จะได้แก้ข้อสอบจริงเรื่องการทำซ้ำข้อความ' },
       },
       ask: {
         kind: 'choice',

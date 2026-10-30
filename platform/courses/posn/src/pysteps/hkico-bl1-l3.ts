@@ -29,6 +29,18 @@ export const hkicoBl1L3: PyStepsLesson = {
         en: 'Have a guess. This one has no points. Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how \'create text with\' joins pieces.',
         th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อก \'create text with\' ต่อข้อความอย่างไร',
       },
+      task: {
+        chip: { en: 'Guess · \'create text with\'', th: 'ลองทาย · \'create text with\'' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output? Have a guess.', th: 'ผลลัพธ์ที่ได้คืออะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll see how \'create text with\' joins pieces.', th: 'จะได้เห็นว่า \'create text with\' ต่อข้อความยังไง' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -80,6 +92,18 @@ export const hkicoBl1L3: PyStepsLesson = {
         en: '1) Press \'Next line\' until the program finishes.\n2) Tick the 2 true sentences.\nYou have the program\'s blocks and 4 sentences about it.\nYou\'re done when your 2 ticks match what the program did.\nThen press \'Check\'.\nYou\'ll learn: how Blockly counts the letters in a word.',
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ\n2) ติ๊ก 2 ข้อที่ถูก\nบนจอมีบล็อกของโปรแกรมและประโยค 4 ข้อ\nเสร็จเมื่อ 2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำจริง\nแล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: Blockly นับตัวอักษรในคำอย่างไร',
       },
+      task: {
+        chip: { en: 'Learn · letter #', th: 'เรียนรู้ · letter #' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch which letter each block prints.', th: 'ดูว่าแต่ละบล็อกพิมพ์ตัวอักษรตัวไหน' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see how Blockly counts the letters in a word.', th: 'จะได้รู้ว่า Blockly นับตัวอักษรในคำยังไง' },
+      },
       hint: { en: 'Give each letter of R O B O T a number, starting from 1.', th: 'ลองเขียนเลขกำกับตัวอักษร R O B O T ทีละตัว เริ่มจาก 1' },
       ask: {
         kind: 'choice',
@@ -118,6 +142,18 @@ export const hkicoBl1L3: PyStepsLesson = {
       prompt: {
         en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: what happens when a number joins text.',
         th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: เมื่อเอาตัวเลขไปต่อกับข้อความจะเกิดอะไรขึ้น',
+      },
+      task: {
+        chip: { en: 'Practise · a number in text', th: 'ฝึก · ตัวเลขในข้อความ' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output?', th: 'ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll see what happens when a number joins text.', th: 'จะได้เห็นว่าเมื่อเอาตัวเลขไปต่อกับข้อความจะเป็นยังไง' },
       },
       hint: {
         en: 'Work out the + block first. Then join its answer to the text \'4\'.',
@@ -170,6 +206,18 @@ export const hkicoBl1L3: PyStepsLesson = {
         en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: which letters a \'substring\' block keeps.',
         th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อก \'substring\' เก็บตัวอักษรตัวไหนไว้บ้าง',
       },
+      task: {
+        chip: { en: 'Practise · substring', th: 'ฝึก · substring' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output?', th: 'ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll see which letters a \'substring\' block keeps.', th: 'จะได้รู้ว่าบล็อก \'substring\' เก็บตัวอักษรตัวไหนไว้บ้าง' },
+      },
       hint: {
         en: 'Give each letter of B L O C K L Y a number, starting from 1. The first and the last letter you ask for are both kept.',
         th: 'ลองเขียนเลขกำกับ B L O C K L Y ทีละตัว เริ่มจาก 1 แล้วเอาทั้งตัวแรกและตัวสุดท้ายของช่วงมาด้วย',
@@ -218,6 +266,18 @@ export const hkicoBl1L3: PyStepsLesson = {
         en: 'Imagine one block is different (you don\'t edit the blocks): the second \'to s append text\' becomes \'set s to\'. What is the expected output?\nYou have the blocks before the change and the answer cards.\nYour card should match the whole screen after the change, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how \'append text\' and \'set\' differ.',
         th: 'ลองนึกว่ามีบล็อกเปลี่ยนไป 1 อัน (ไม่ต้องแก้บล็อกจริง): \'to s append text\' อันที่ 2 เปลี่ยนเป็น \'set s to\'\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกแบบก่อนเปลี่ยนและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอหลังเปลี่ยนบล็อก ทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'append text\' กับ \'set\' ต่างกันอย่างไร',
       },
+      task: {
+        chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
+        look: 'blocks',
+        goal: { en: '1 block changes. What will it print?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
+        steps: [
+          { en: 'Find the second \'to s append text\'.', th: 'หา \'to s append text\' อันที่ 2' },
+          { en: 'Imagine it is \'set s to\'.', th: 'นึกว่าบล็อกนั้นเป็น \'set s to\'' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the changed program.', th: 'ข้อที่เลือกตรงกับโปรแกรมที่เปลี่ยนแล้ว' },
+        why: { en: 'You\'ll see how \'append text\' and \'set\' are different.', th: 'จะได้รู้ว่า \'append text\' กับ \'set\' ต่างกันยังไง' },
+      },
       hint: { en: '\'set\' replaces the whole text.', th: '\'set\' แทนที่ข้อความทั้งหมด' },
       ask: {
         kind: 'choice',
@@ -262,6 +322,18 @@ export const hkicoBl1L3: PyStepsLesson = {
         en: 'Fix the blocks. They should read a word w and print it three times, with a space between each.\nYou have a block that reads w, and a print block that joins w three times.\nYou\'re done when the example works: we enter HI, so the screen should show HI HI HI.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to put spaces between joined words.',
         th: 'แก้บล็อกให้ถูก โปรแกรมควรรับค่าคำ w (ให้คนพิมพ์เข้ามา) แล้วพิมพ์ 3 ครั้ง มีช่องว่างคั่นระหว่างแต่ละคำ\nบนจอมีบล็อกรับค่า w และบล็อก print ที่เอา w มาต่อกัน 3 ครั้ง\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน HI จอควรขึ้น HI HI HI\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใส่ช่องว่างระหว่างคำที่ต่อกัน',
       },
+      task: {
+        chip: { en: 'Fix · spaces in text', th: 'แก้บั๊ก · ช่องว่างในข้อความ' },
+        look: 'blocks',
+        goal: { en: 'Print w three times, with spaces between.', th: 'พิมพ์คำ w 3 ครั้ง โดยมีช่องว่างคั่น' },
+        steps: [
+          { en: 'Press [Run] and enter HI.', th: 'กด [รัน] แล้วป้อน HI' },
+          { en: 'Fix the \'create text with\' block.', th: 'แก้บล็อก \'create text with\'' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter HI: it shows HI HI HI.', th: 'ป้อน HI แล้วจอขึ้น HI HI HI' },
+        why: { en: 'You\'ll put spaces between joined words.', th: 'จะได้ใส่ช่องว่างระหว่างคำที่ต่อกัน' },
+      },
       hint: {
         en: 'Press \'Run\'. The screen shows HIHIHI. \'create text with\' adds no spaces. Where can a \' \' piece go?',
         th: 'กด \'รัน\' จอขึ้น HIHIHI เพราะ \'create text with\' ไม่เติมช่องว่างให้ แล้วชิ้น \' \' (ช่องว่าง) ควรไปอยู่ตรงไหน',
@@ -281,6 +353,18 @@ export const hkicoBl1L3: PyStepsLesson = {
       prompt: {
         en: 'Read a word. Print its first letter, then how many letters it has.\nYou have one block that reads the word into w.\nYou\'re done when the example works: we enter PLANET, so the screen should show P, then 6.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to pick a letter from a word and count its letters.',
         th: 'รับค่าคำ 1 คำ แล้วพิมพ์ตัวอักษรตัวแรก ตามด้วยจำนวนตัวอักษรของคำนั้น\nบนจอมีบล็อกรับค่าคำมาเก็บใน w ให้แล้ว 1 อัน\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน PLANET จอควรขึ้น P แล้ว 6\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: หยิบตัวอักษรจากคำ และนับจำนวนตัวอักษร',
+      },
+      task: {
+        chip: { en: 'Write · first letter and length', th: 'เขียนเอง · ตัวแรกกับความยาว' },
+        look: 'blocks',
+        goal: { en: 'Print w\'s first letter, then its length.', th: 'พิมพ์ตัวอักษรตัวแรกของ w แล้วพิมพ์ว่ามีกี่ตัว' },
+        steps: [
+          { en: 'Build on the block that reads w.', th: 'ต่อจากบล็อกที่รับค่า w' },
+          { en: 'Press [Run] and enter PLANET.', th: 'กด [รัน] แล้วป้อน PLANET' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter PLANET: it shows P, then 6.', th: 'ป้อน PLANET จอขึ้น P แล้ว 6' },
+        why: { en: 'You\'ll pick a letter from a word and count its letters.', th: 'จะได้หยิบตัวอักษรจากคำ และนับจำนวนตัวอักษร' },
       },
       hint: {
         en: '\'letter # 1\' is the first letter, because Blockly counts from 1. \'length of\' counts the letters.',
@@ -302,6 +386,18 @@ export const hkicoBl1L3: PyStepsLesson = {
       prompt: {
         en: 'Challenge, in the HKICO style! Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.\nYou\'ll learn: to follow text blocks step by step.',
         th: 'โจทย์ท้าทายแบบ HKICO! อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ไล่บล็อกข้อความทีละขั้น',
+      },
+      task: {
+        chip: { en: 'Challenge · text blocks', th: 'ท้าทาย · บล็อกข้อความ' },
+        look: 'blocks',
+        goal: { en: 'HKICO style: what is the expected output?', th: 'แบบ HKICO: ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Number the letters of PLANET from 1.', th: 'เขียนเลขกำกับ PLANET ทีละตัว เริ่มจาก 1' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll follow text blocks step by step.', th: 'จะได้ไล่บล็อกข้อความทีละขั้น' },
       },
       ask: {
         kind: 'choice',

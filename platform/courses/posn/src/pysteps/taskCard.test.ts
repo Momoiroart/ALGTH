@@ -22,6 +22,13 @@ describe('B1: the task cards', () => {
     // Relief 18:46 S-4: Done when on every card (a phone's code step shows the card's own, not the goal strip).
     expect(l1?.steps.filter(step => step.task?.done).length).toBe(8);
   });
+  // The Owner 30 Oct 20:42 accepted the pilot: the next HKICO lessons get a card, with Done when, on every step.
+  const covered = ['hkico-sc1-l2', 'hkico-sc1-l3', 'hkico-sc1-l4', 'hkico-bl1-l1', 'hkico-bl1-l2', 'hkico-bl1-l3', 'hkico-bl1-l4', 'hkico-py1-l1', 'hkico-py1-l2', 'hkico-py1-l3', 'hkico-py1-l4', 'hkico-py1-l5', 'hkico-py4-l2'];
+  it.each(covered)('%s has a card with Done when on every step', id => {
+    const lesson = pyStepLessons.find(each => each.id === id);
+    expect(lesson?.steps.length).toBeGreaterThan(0);
+    expect(lesson?.steps.filter(step => step.task?.done).length).toBe(lesson?.steps.length);
+  });
   it.each(cards)('$at keeps to the word limits', ({ task }) => {
     expect(task.steps.length).toBeGreaterThanOrEqual(1);
     expect(task.steps.length).toBeLessThanOrEqual(3);
@@ -32,6 +39,21 @@ describe('B1: the task cards', () => {
     const shown = [task.goal, ...task.steps, ...(task.done ? [task.done] : [])];
     expect(shown.reduce((sum, each) => sum + words(each.en), 0)).toBeLessThanOrEqual(35);
     expect(shown.reduce((sum, each) => sum + letters(each.th), 0)).toBeLessThanOrEqual(130);
+  });
+  // Design brief 5 (Relief, 30 Oct night): the goal fits one line at 1024 and up (EN at most 44 characters, TH at most 40
+  // wide: marks over and under the letters take no width, spaces and code do), and the Thai has no English sentence; a block
+  // name in quotes is allowed.
+  const width = (text: string) => text.replace(/[ัิ-ฺ็-๎]/g, '').length;
+  const english = /[A-Za-z]{3,}(\s[A-Za-z]{3,}){2,}/;
+  const thaiOnly = (text: string) => !english.test(text.replace(code, ' '));
+  it('lets a quoted block name into the Thai, but not a bare English phrase', () => {
+    expect(thaiOnly('ฝึก · \'create text with\'')).toBe(true);
+    expect(thaiOnly('ฝึก · create text with')).toBe(false);
+  });
+  it.each(cards)('$at has a one-line goal and Thai with no English sentence', ({ task }) => {
+    expect(task.goal.en.length).toBeLessThanOrEqual(44);
+    expect(width(task.goal.th)).toBeLessThanOrEqual(40);
+    for (const each of [task.chip, task.goal, ...task.steps, ...(task.done ? [task.done] : []), task.why]) expect(thaiOnly(each.th)).toBe(true);
   });
   it.each(cards)('$at never names the learner and has text in both languages', ({ task }) => {
     for (const each of [task.chip, task.goal, ...task.steps, ...(task.done ? [task.done] : []), task.why]) {
