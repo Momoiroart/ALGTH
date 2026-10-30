@@ -20,7 +20,10 @@ import { practiceScorecard } from './practiceScorecard';
 import { trapDeck } from './trapDeckModel';
 import { LobbyParticles, type ParticleHandle } from './LobbyParticles';
 import type { StudentCopy } from '../../i18n/student.en';
+import { questMeta } from './questMeta';
 import './student-lobby.css';
+
+const WIDE = '(min-width: 901px)';
 
 interface StudentLobbyProps {
   map: CourseMap;
@@ -141,6 +144,33 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
 
   const friendLines = highlightLines(map, highlights, auth.locale, t);
 
+  // One Side quests button; where it sits in the page follows the floating breakpoint (student-lobby.css, 900px).
+  const [wide, setWide] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia(WIDE), update = () => setWide(media.matches);
+    update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update);
+  }, []);
+  const sideQuestToggle = (
+    <button
+      ref={toggleBtnRef}
+      type="button"
+      className="side-quest-toggle"
+      aria-expanded={trayOpen}
+      aria-controls={trayId}
+      aria-label={trayOpen ? t.hideSideQuests : t.openSideQuests}
+      onClick={handleToggleTray}
+    >
+      <span className="side-quest-toggle-icon">
+        <Sparkles size={20} aria-hidden="true" />
+      </span>
+      <span className="side-quest-toggle-label">{t.sideQuests}</span>
+      <span className="side-quest-toggle-badge" aria-hidden="true">
+        4
+      </span>
+    </button>
+  );
+
   return (
     <div className="student-lobby" data-tray-open={trayOpen || undefined}>
       <LobbyParticles ref={particlesRef} />
@@ -155,24 +185,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
             <LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity} />
           </h1>
           {/* Side quests sit in the greeting row on a wide screen (Relief 30 Oct 12:08: floating, it covered the My world
-              tile's corner); phones and tablets keep it floating at the bottom (student-lobby.css). */}
-          <button
-            ref={toggleBtnRef}
-            type="button"
-            className="side-quest-toggle"
-            aria-expanded={trayOpen}
-            aria-controls={trayId}
-            aria-label={trayOpen ? t.hideSideQuests : t.openSideQuests}
-            onClick={handleToggleTray}
-          >
-            <span className="side-quest-toggle-icon">
-              <Sparkles size={20} aria-hidden="true" />
-            </span>
-            <span className="side-quest-toggle-label">{t.sideQuests}</span>
-            <span className="side-quest-toggle-badge" aria-label="4 quests available">
-              4
-            </span>
-          </button>
+              tile's corner); phones and tablets keep it floating at the bottom, last in the tab order (below). */}
+          {wide && sideQuestToggle}
         </div>
 
         {/* Three labelled tiles (Owner pick B, 23 Oct 22:36): Level, this week's real lesson days, what My world opens next. */}
@@ -296,9 +310,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 {next.title[auth.locale] || next.slug}
               </h2>
               <p className="quest-meta">
-                {/* A unit named like its course is said once (Relief 30 Oct 12:08: "HKICO Scratch · HKICO Scratch"). */}
-                {[...new Set([course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || ''])]
-                  .filter(Boolean).join(' · ')} · {lessonStepTotal}{' '}
+                {/* The course is said once, also when the unit's title starts with it (Relief 30 Oct 12:59). */}
+                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || '')} · {lessonStepTotal}{' '}
                 {auth.locale === 'th' ? 'ขั้น' : 'steps'}, 8 {auth.locale === 'th' ? 'ข้อ' : 'questions'}
               </p>
 
@@ -387,6 +400,9 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
           })}
         </div>
       </section>
+
+      {/* Floating on phones and tablets, so it comes after the page in the tab order (WCAG 2.4.3, Relief 30 Oct 12:59). */}
+      {!wide && sideQuestToggle}
 
       {/* RETRACTABLE SIDE QUEST TRAY (CONCEPT B) */}
       {trayOpen && (

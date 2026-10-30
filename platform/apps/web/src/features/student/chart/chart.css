@@ -57,7 +57,7 @@
 .module-voyage-toolbar button{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #668481;border-radius:10px;background:#fffaf0;color:#244b50;font:inherit;font-size:.8rem;font-weight:750;cursor:pointer}
 .module-voyage-markers{position:absolute;inset:0;pointer-events:none}
 .module-voyage-markers button{position:absolute;transform:translate(-50%,0);pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-width:64px;min-height:44px;border:1px solid #315e60;border-radius:12px;background:#fffaf0;color:#244b50;font-weight:800;cursor:pointer}
-.module-voyage-fallback{position:absolute;inset:68px 20px 20px;display:flex;align-items:center;justify-content:center;gap:16px}
+.module-voyage-fallback{position:absolute;inset:20px;display:flex;align-items:center;justify-content:center;gap:16px}
 .module-voyage-fallback img{width:0;flex:1;min-width:0;max-height:100%;object-fit:contain;border-radius:12px}
 .module-introduction{padding:24px;background:#fffaf0;align-self:stretch;align-content:center;min-width:0}
 .module-introduction h3{font-size:1.2rem;line-height:1.45;margin:0 0 16px;text-wrap:balance}.module-introduction h4{font-size:1rem;line-height:1.5;margin:0 0 10px}
@@ -78,7 +78,7 @@
 
 /* R15: the archipelago is the navigation surface; signs live beside its shores. A sign is as wide as its words up to its
    cap (max-content): left at x% alone sized it to the room right of x, so a sign on the right of a phone wrapped "HKICO
-   Python" (Relief 30 Oct 12:08). */
+   Python" (Relief 30 Oct 12:08). It hangs by its island's share of the map (signPlace, model.ts), so it stays on the map. */
 .module-voyage-world{--voyage-height:clamp(540px,70svh,780px)}
 .module-voyage{background:#86b8c4;box-shadow:0 18px 42px #183d4520}
 .module-voyage-canvas{cursor:grab;touch-action:pan-y}.module-voyage-canvas:active{cursor:grabbing}

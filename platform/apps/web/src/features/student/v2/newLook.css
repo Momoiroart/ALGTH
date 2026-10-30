@@ -163,6 +163,10 @@ html[data-look=v2] .lesson-header-v2 h1 {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+/* A phone title takes two lines before it is cut, broken between words (Relief 30 Oct 12:59, as student.css). */
+@media (max-width: 639px) {
+  html[data-look=v2] .lesson-header-v2 h1 { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; white-space: normal; overflow-wrap: break-word; line-height: 1.35; }
+}
 html[data-look=v2] .lesson-header-v2 .save-notice { display: inline-flex; align-items: center; min-height: var(--target-size); }
 html[data-look=v2] .lesson-header-v2 .save-notice[data-state=saving] svg { opacity: .45; }
 html[data-look=v2] .lesson-header-v2 .save-notice[data-state=error] { color: var(--color-ink); font-size: 14px; font-weight: 700; }
