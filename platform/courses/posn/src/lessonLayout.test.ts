@@ -29,6 +29,13 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     expect(readLessonLayout('?layout=rework', blocked)).toBe('rework');
     expect(readLessonLayout('', blocked)).toBe('revise');
   });
+  it('REWORK never lets a focus scroll a block lesson\'s one-screen player, so the band stays at the top (Relief 31 Oct 02:37)', () => {
+    const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    expect(player).toContain("const back = () => { if (player.scrollTop && getComputedStyle(player).overflowY === 'hidden') player.scrollTop = 0; };");
+    expect(player).toContain("if (!rework || !blocks || !player) return;");
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.py-player\[data-blocks\]:not\(\[data-done\]\):not\(#rw\)\{[^}]*overflow:hidden/);
+  });
   it('each layout sheet is scoped to its own html[data-lesson-layout] and loads after the base sheets', () => {
     for (const name of ['revise', 'rework']) {
       const css = readFileSync(new URL(`./lesson-${name}.css`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
