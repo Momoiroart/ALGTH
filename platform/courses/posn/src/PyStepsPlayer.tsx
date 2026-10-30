@@ -324,15 +324,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     return () => { events.forEach(name => window.removeEventListener(name, mark)); window.removeEventListener('scroll', moved); grow?.disconnect(); tour?.disconnect(); clearTimeout(stop); };
   }, [view, prevView, codePhase]);
   // The sticky bar's foot (its sticky top plus its height), so the sticky columns and a focused control sit clear under it
-  // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1). A4: from 1024 the bar is in flow at the work's foot, so no foot.
+  // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1).
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const player = playerRef.current;
     if (!bar || !player || typeof ResizeObserver === 'undefined') return;
-    const style = () => typeof window.getComputedStyle === 'function' ? window.getComputedStyle(bar) : null;
-    const place = () => { const s = style(); player.style.setProperty('--py-bar-foot', `${s && s.position && s.position !== 'sticky' ? 0 : Math.round(bar.offsetHeight + (parseFloat(s?.top ?? '') || 0))}px`); };
+    const place = () => player.style.setProperty('--py-bar-foot', `${Math.round(bar.offsetHeight + (typeof window.getComputedStyle === 'function' ? parseFloat(window.getComputedStyle(bar).top) || 0 : 0))}px`);
     place();
-    const watch = new ResizeObserver(place); watch.observe(bar); watch.observe(player);
+    const watch = new ResizeObserver(place); watch.observe(bar);
     return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); };
   }, [bar]);
   // HKICO R2.1 (R3's --py-fit, Relief 03:59 P2 1): a block lesson is the window's height under its own top, so Run and Check

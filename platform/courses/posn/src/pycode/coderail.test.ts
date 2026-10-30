@@ -64,21 +64,6 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
     expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
-  it('A4 (30 Oct plan): from 1024 the bar is the foot of the work column on every step kind, in flow', () => {
-    const a4 = steps.slice(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
-    expect(a4).toContain('.py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}');
-    expect(a4).toContain('.py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}');
-    expect(a4).toContain('.py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}');
-    expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}');
-    // the last rules in the sheet, so the older row 2 placements (round 2, Scratch's stage FIX) never win
-    expect(steps.lastIndexOf(' .py-bar{grid-column:1;grid-row:2}')).toBeLessThan(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
-    // the block minimum is 20rem (was 28rem), so 1366 x 768 fits; Python's replay sits in the game slot; the story is a chip
-    expect(steps).not.toContain('max(28rem,');
-    expect(steps.match(/height:max\(20rem,var\(--py-fit,calc\(100dvh - 16px\)\)\)/g)?.length).toBe(4);
-    expect(a4).toContain('.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot>.pc-replay{');
-    expect(a4).toContain('.py-player.trace-player .py-header>details.py-story{position:relative;display:block;');
-    expect(a4).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\.trace-player \.py-header>details\.py-story\{grid-column:2;grid-row:1\}/);
-  });
   it('A5 (30 Oct plan): the goal card over the blocks and Look here\'s orange ring round the stage', () => {
     const a5 = steps.slice(steps.indexOf('/* A5 (the 30 Oct lesson plan'));
     expect(a5).toContain('.py-player[data-kind=code] .pc-goal-card{display:grid;');
