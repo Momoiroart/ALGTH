@@ -1,0 +1,3 @@
+# Its own pnpm root, so the install never touches the web app (root npm lockfile) or platform/.
+# Every package version, direct or transitive, must have been published at least 14 days before the install.
+minimumReleaseAge: 20160

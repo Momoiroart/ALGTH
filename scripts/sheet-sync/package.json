@@ -1,0 +1,15 @@
+{
+  "name": "@algorithmics/sheet-sync",
+  "private": true,
+  "type": "module",
+  "description": "Read-only sheet sync (rule 40). Its one dependency is Google's official auth library (Owner approval, TEAM_CHAT 26 Oct 15:44).",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "test": "node --test --test-isolation=none ./*.test.mjs"
+  },
+  "dependencies": {
+    "google-auth-library": "11.2.0"
+  }
+}

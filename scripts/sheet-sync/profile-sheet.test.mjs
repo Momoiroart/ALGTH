@@ -21,6 +21,7 @@ function withInput(contents, callback) {
     rmSync(directory, { recursive: true, force: true });
   }
 }
+const catchError = (callback) => { try { callback(); } catch (error) { return error; } return null; };
 const run = (args, nodeArgs = []) => spawnSync(process.execPath, [...nodeArgs, cli, ...args], { encoding: 'utf8' });
 test('CLI runs through a directory junction with the same redacted output', () => {
   withInput('id\nx', (path) => {
@@ -104,6 +105,31 @@ test('missing path and invalid arguments never expose their content', () => {
   assertSafeFailure(run(['--input', join(tmpdir(), canary, 'absent.csv')]), 'INPUT_READ');
   assertSafeFailure(run([canary]), 'ARGUMENTS');
   assertSafeFailure(run([]), 'ARGUMENTS');
+});
+
+test('keyCheck and over500 give only 0/>0 and yes/no, matching the reader\'s key and cell rules', () => {
+  const long = 'x'.repeat(501);
+  const result = profileCsv(`id,room\nK1,${long}\nK2,x\nK1,x\n K3 ,x\n,x\nK4,${'y'.repeat(500)}`, { keyColumn: 'A', longCells: true });
+  assert.deepEqual(result.keyCheck, { index: 1, duplicates: '>0', keyShaped: 'yes' });
+  assert.deepEqual(result.columns.map(column => column.over500), ['0', '>0']);
+  assert.ok(!JSON.stringify(result).includes('K1'));
+  assert.deepEqual(profileCsv('id\nA-1\nB/2\nC.3', { keyColumn: 'A' }).keyCheck, { index: 1, duplicates: '0', keyShaped: 'no' });
+  // over500 stays even where the fill count is suppressed; without the options nothing new appears.
+  assert.equal(profileCsv(`id\n${long}`, { longCells: true }).columns[0].over500, '>0');
+  assert.deepEqual(Object.keys(profileCsv('id\nx')), ['rows', 'columnCount', 'columns']);
+  for (const keyColumn of ['B', 'a', '1', ''])
+    assert.equal(safeError(catchError(() => profileCsv('id\nx', { keyColumn }))).code, 'ARGUMENTS', keyColumn);
+});
+
+test('the check CLI options are opt-in and strict', () => {
+  withInput(`id,room\n${canary},x\n${canary},y`, path => {
+    const result = run(['--input', path, '--key-column', 'A', '--long-cells']);
+    assert.equal(result.status, 0);
+    assert.ok(!result.stdout.includes(canary));
+    assert.deepEqual(JSON.parse(result.stdout).keyCheck, { index: 1, duplicates: '>0', keyShaped: 'no' });
+    for (const args of [['--key-column'], ['--key-column', 'a'], ['--key-column', 'C'], ['--long-cells', '--long-cells'], ['--key-column', 'A', '--key-column', 'B']])
+      assertSafeFailure(run(['--input', path, ...args]), 'ARGUMENTS');
+  });
 });
 
 test('invalid UTF-8 is rejected without decoder details', () => {

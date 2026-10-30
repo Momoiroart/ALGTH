@@ -7,7 +7,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(66);
+select plan(70);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('5e3e0000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
@@ -21,7 +21,10 @@ create function pg_temp.rows(p_keys text[]) returns jsonb language sql immutable
  from unnest(p_keys) with ordinality u(k,n) $$;
 -- One read of the synthetic source as the worker would send it (call as service_role).
 create function pg_temp.ing(p_rows jsonb, p_rev bigint, p_code text default null, p_map int default 1) returns jsonb language sql as $$
- select public.ingest_sheet_snapshot('synthetic-rooms','poll',now(),p_map,p_rev,jsonb_array_length(p_rows),p_rows,p_code,null,null) $$;
+ select public.ingest_sheet_snapshot('synthetic-rooms','poll',now(),p_map,p_rev,jsonb_array_length(p_rows),p_rows,p_code,null,null) $;
+-- The same read with the sheet row of each row (O51a): blank sheet rows are skipped, so these are not 1, 2, 3.
+create function pg_temp.ingn(p_rows jsonb, p_rev bigint, p_nums int[]) returns jsonb language sql as $
+ select public.ingest_sheet_snapshot('synthetic-rooms','poll',now(),1,p_rev,jsonb_array_length(p_rows),p_rows,null,null,null,p_nums) $;
 create function pg_temp.sum(x jsonb) returns text language sql immutable as $$
  select concat_ws('/',x->>'state',coalesce(x->>'code','-'),coalesce(x->>'row','-'),coalesce(x->>'column','-')) $$;
 create function pg_temp.keys(x jsonb) returns text language sql immutable as $$
@@ -53,8 +56,8 @@ insert into res values('fp',to_jsonb(pg_temp.fp()));
 select ok(not has_schema_privilege('authenticated','sheet_private','usage'),'authenticated cannot reach the mirror store');
 select ok(not has_schema_privilege('anon','sheet_private','usage'),'anon cannot reach the mirror store');
 select ok(not has_schema_privilege('service_role','sheet_private','usage'),'nor can the service role');
-select ok(not has_function_privilege('authenticated','public.ingest_sheet_snapshot(text,text,timestamptz,integer,bigint,integer,jsonb,text,integer,integer)','execute')
-  and not has_function_privilege('anon','public.ingest_sheet_snapshot(text,text,timestamptz,integer,bigint,integer,jsonb,text,integer,integer)','execute'),
+select ok(not has_function_privilege('authenticated','public.ingest_sheet_snapshot(text,text,timestamptz,integer,bigint,integer,jsonb,text,integer,integer,integer[])','execute')
+  and not has_function_privilege('anon','public.ingest_sheet_snapshot(text,text,timestamptz,integer,bigint,integer,jsonb,text,integer,integer,integer[])','execute'),
  'only the service role may ingest');
 select ok(not has_function_privilege('authenticated','public.purge_sheet_mirror()','execute'),'only the service role may purge');
 select ok(not has_function_privilege('anon','public.sheet_mirror_sources()','execute')
@@ -119,6 +122,12 @@ insert into res values('val',pg_temp.ing('[{"code":"A1","name":5,"campus":"Synth
 select is(pg_temp.sum(pg_temp.v('val')),'failed/ROW_VALUE/1/2','a value that is not text fails at its column');
 insert into res values('key',pg_temp.ing('[{"code":"a b","name":"Synthetic room","campus":"Synthetic campus"}]'::jsonb,5));
 select is(pg_temp.sum(pg_temp.v('key')),'failed/ROW_KEY/1/1','an unreadable key fails at the key column');
+insert into res values('sheetrow',pg_temp.ingn(pg_temp.rows(array['B1','B2','B2']),5,array[2,4,7]));
+select is(pg_temp.sum(pg_temp.v('sheetrow')),'failed/ROW_DUPLICATE/7/1','O51a: a row code names the sheet row, not the place in the read');
+select is((select string_agg(t.position::text,',' order by t.position) from sheet_private.snapshot_rows t where t.snapshot_id=pg_temp.snap('sheetrow')),'2,4',
+ 'O51a: kept rows are stored at their sheet rows');
+select throws_ok($select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[2])$,'22023',null,'a sheet row list of another length is refused');
+select throws_ok($select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[3,3])$,'22023',null,'sheet rows that do not go up are refused');
 insert into res values('worker',pg_temp.ing(pg_temp.rows(array['A1','A2']),5,'SOURCE_TIMEOUT'));
 select is(pg_temp.sum(pg_temp.v('worker')),'failed/SOURCE_TIMEOUT/-/-','the worker''s own code fails the run');
 insert into res values('fakehold',pg_temp.ing('[]'::jsonb,5,'EMPTY_REQUIRES_CONFIRMATION'));
@@ -208,7 +217,7 @@ select is(public.stop_sheet_sync('synthetic-rooms'),'{"stopped": "synthetic-room
 -- 40i run records: every read and action, no cell value.
 select is((select string_agg(distinct x->>'kind',',' order by x->>'kind') from jsonb_array_elements(public.sheet_mirror_runs('synthetic-rooms',200)) x),
  'accept-held,poll,rollback','reads, the accepted hold and the rollback each leave a run');
-select is((select count(*) from jsonb_array_elements(public.sheet_mirror_runs('synthetic-rooms',200)))::integer,21,'one run per kept read (19), the accepted hold and the rollback; refused calls leave none');
+select is((select count(*) from jsonb_array_elements(public.sheet_mirror_runs('synthetic-rooms',200)))::integer,22,'one run per kept read (20), the accepted hold and the rollback; refused calls leave none');
 select throws_ok($$select public.sheet_mirror_runs('synthetic-rooms',0)$$,'22023',null,'a run list limit outside 1-200 is refused');
 reset role;
 select ok(not exists(select 1 from sheet_private.runs r where to_jsonb(r)::text like '%Synthetic room%'),'no run row holds a cell value');

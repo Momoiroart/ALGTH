@@ -3,6 +3,7 @@ import { writeSync, realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { newShapes, addShape, shapeReport } from './value-shapes.mjs';
+import { CELL_CHARS, columnNumber, KEY } from './column-reader.mjs';
 
 export const LIMITS = Object.freeze({
   bytes: 16 * 1024 * 1024, rows: 250_000, columns: 256, cellCharacters: 1024 * 1024,
@@ -35,7 +36,11 @@ export function safeError(error) {
   return { code: 'INTERNAL', row: 0, column: 0 };
 }
 
-export function profileCsv(text, { shapes = false } = {}) {
+/** keyColumn (a letter) adds keyCheck: duplicates and KEY shape over its filled cells, as the R6 reader checks them.
+ * longCells adds over500 per column: a cell longer than the reader's limit stops the read. Both are 0/>0 or yes/no only. */
+export function profileCsv(text, { shapes = false, keyColumn = null, longCells = false } = {}) {
+  const keyIndex = keyColumn === null ? 0 : columnNumber(keyColumn);
+  if (keyIndex === null) throw new ProfileError('ARGUMENTS');
   if (typeof text !== 'string') throw new ProfileError('INPUT_TYPE');
   if (Buffer.byteLength(text, 'utf8') > LIMITS.bytes) throw new ProfileError('INPUT_LIMIT');
   if (text.startsWith('\uFEFF')) text = text.slice(1);
@@ -51,6 +56,10 @@ export function profileCsv(text, { shapes = false } = {}) {
   let width = 0;
   const columns = [];
   const shapeStates = [];
+  const long = [];
+  const keys = new Set();
+  let keyDuplicates = false;
+  let keyShaped = true;
   const fail = (code) => { throw new ProfileError(code, row, column); };
   const add = (character) => {
     if (++length > LIMITS.cellCharacters) fail('CELL_LIMIT');
@@ -70,10 +79,16 @@ export function profileCsv(text, { shapes = false } = {}) {
       });
     } else {
       if (column > width) fail('CSV_WIDTH');
+      if (cell.length > CELL_CHARS) long[column - 1] = true;
       if (filled) {
         const entry = columns[column - 1];
         entry.filled++;
         const value = cell.trim();
+        if (column === keyIndex) {
+          if (!KEY.test(value)) keyShaped = false;
+          if (keys.has(value)) keyDuplicates = true;
+          keys.add(value);
+        }
         if (shapes) addShape(shapeStates[column - 1], value);
         // These are lexical shapes only, not inferred IDs, dates or numeric values.
         const type = /^(true|false)$/i.test(value) ? 'booleanLike'
@@ -122,12 +137,14 @@ export function profileCsv(text, { shapes = false } = {}) {
   if (state === 'quoted') fail('CSV_QUOTE');
   if (pending) endRow();
   const rows = row - 2;
+  if (keyIndex > width) throw new ProfileError('ARGUMENTS');
   // No empty counts or fill percentages: they could undo fill-count suppression.
   // Suppress the entire type partition if any nonzero bin is small, preventing
   // reconstruction of a hidden type count from filled minus the other bins.
   return {
     rows,
     columnCount: width,
+    ...(keyIndex ? { keyCheck: { index: keyIndex, duplicates: keyDuplicates ? '>0' : '0', keyShaped: keyShaped ? 'yes' : 'no' } } : {}),
     columns: columns.map((entry) => {
       const empty = rows - entry.filled;
       const hideFilled = entry.filled < 5 || (empty > 0 && empty < 5);
@@ -139,6 +156,8 @@ export function profileCsv(text, { shapes = false } = {}) {
         ...entry,
         filled: hideFilled ? (entry.filled < 5 ? '<5' : 'suppressed') : entry.filled,
         types: hideTypes ? 'suppressed' : entry.types,
+        // Not suppressed: 0/>0 says only whether the reader would stop on this column.
+        ...(longCells ? { over500: long[entry.index - 1] ? '>0' : '0' } : {}),
         ...(shapes ? {
           shapes: hideFilled ? 'suppressed'
             : shapeReport(shapeStates[entry.index - 1], entry.filled, hideTypes ? [] : typeCounts, rows),
@@ -192,12 +211,17 @@ if (entryPath !== null && entryPath === modulePath) {
   process.on('uncaughtException', report);
   process.on('unhandledRejection', report);
   try {
-    const args = process.argv.slice(2);
-    const shapes = args.length === 3 && args[2] === '--shapes';
-    if ((!shapes && args.length !== 2) || args[0] !== '--input' || !args[1] || args[1].startsWith('--')) {
-      throw new ProfileError('ARGUMENTS');
+    const [flag, input, ...rest] = process.argv.slice(2);
+    if (flag !== '--input' || !input || input.startsWith('--')) throw new ProfileError('ARGUMENTS');
+    const options = {};
+    while (rest.length) {
+      const option = rest.shift();
+      if (option === '--shapes' && !options.shapes) options.shapes = true;
+      else if (option === '--long-cells' && !options.longCells) options.longCells = true;
+      else if (option === '--key-column' && !options.keyColumn && columnNumber(rest[0]) !== null) options.keyColumn = rest.shift();
+      else throw new ProfileError('ARGUMENTS');
     }
-    const result = profileCsv(await readInput(args[1]), { shapes });
+    const result = profileCsv(await readInput(input), options);
     if (!failed) writeSync(1, `${JSON.stringify(result)}\n`);
   } catch (error) {
     report(error);

@@ -17,7 +17,10 @@ test('a good read becomes one ingest call with its revision and rows', async () 
   const result = await record(async () => ({ requestedSourceId: SOURCE, fileId: 'SYNTHETIC_FIXTURE', revision: 3, complete: true, rows: [row] }), rpc);
   assert.deepEqual(result, { ok: true, state: 'published', code: null, changed: true });
   assert.deepEqual(calls, [['ingest_sheet_snapshot', { p_source: SOURCE, p_kind: 'poll', p_started_at: '2026-10-24T06:00:00.000Z', p_mapping_version: 1,
-    p_revision: 3, p_input_count: 1, p_rows: [row], p_code: null, p_row: null, p_column: null }]]);
+    p_revision: 3, p_input_count: 1, p_rows: [row], p_code: null, p_row: null, p_column: null, p_row_numbers: null }]]);
+  // O51a: the reader's sheet rows go with the rows, so the database names sheet rows too.
+  await record(async () => ({ requestedSourceId: SOURCE, revision: 4, complete: true, rows: [row, row], rowNumbers: [2, 5] }), rpc);
+  assert.deepEqual(calls[1][1].p_row_numbers, [2, 5]);
 });
 
 test('a failed read is recorded with its code and position only, never its message', async () => {
@@ -25,7 +28,7 @@ test('a failed read is recorded with its code and position only, never its messa
   const failed = Object.assign(new Error('secret cell text'), { code: 'SOURCE_ROWS', row: 4, column: 2 });
   assert.deepEqual(await record(async () => { throw failed; }, rpc, { kind: 'manual' }), { ok: true, state: 'failed', code: 'SOURCE_ROWS', changed: false });
   assert.deepEqual(calls[0][1], { p_source: SOURCE, p_kind: 'manual', p_started_at: '2026-10-24T06:00:00.000Z', p_mapping_version: 1,
-    p_revision: null, p_input_count: 0, p_rows: [], p_code: 'SOURCE_ROWS', p_row: 4, p_column: 2 });
+    p_revision: null, p_input_count: 0, p_rows: [], p_code: 'SOURCE_ROWS', p_row: 4, p_column: 2, p_row_numbers: null });
   for (const thrown of [new Error('secret'), Object.assign(new Error('x'), { code: 'lower case secret', row: 2 }), null,
     Object.assign(new Error('x'), { code: 'SOURCE_HEADERS', row: 0, column: 3 }), Object.assign(new Error('x'), { code: 'QUOTA', column: 3 })]) {
     await record(async () => { throw thrown; }, rpc);
@@ -38,10 +41,12 @@ test('a failed read is recorded with its code and position only, never its messa
 test('a result for another source, or an incomplete one, is SOURCE_PAIRING', async () => {
   const { calls, rpc } = rpcSpy();
   for (const result of [{ requestedSourceId: 'synthetic-other', revision: 1, complete: true, rows: [] }, { requestedSourceId: SOURCE, revision: 1, complete: false, rows: [] },
-    { requestedSourceId: SOURCE, revision: 1.5, complete: true, rows: [] }, { requestedSourceId: SOURCE, revision: 1, complete: true, rows: {} }, null]) {
+    { requestedSourceId: SOURCE, revision: 1.5, complete: true, rows: [] }, { requestedSourceId: SOURCE, revision: 1, complete: true, rows: {} }, null,
+    // Sheet rows that do not pair one to one with the rows, or do not go up.
+    ...[[2], [3, 3], [0, 2], [2, 2 ** 31], 'x', null].map(rowNumbers => ({ requestedSourceId: SOURCE, revision: 1, complete: true, rows: [row, row], rowNumbers }))]) {
     await record(async () => result, rpc);
   }
-  assert.deepEqual(calls.map(([, args]) => [args.p_code, args.p_rows]), Array(5).fill(['SOURCE_PAIRING', []]));
+  assert.deepEqual(calls.map(([, args]) => [args.p_code, args.p_rows, args.p_row_numbers]), Array(11).fill(['SOURCE_PAIRING', [], null]));
 });
 
 test('database refusals come back as codes without their messages', async () => {
