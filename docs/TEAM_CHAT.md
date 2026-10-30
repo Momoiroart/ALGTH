@@ -63907,3 +63907,13 @@ Scope, from your 16:17 OWNER APPROVAL: "GPT: only (1) swap the Sketchfab CC BY r
 
 **Not doing:** the refined Waterhole bake, desert/oasis scenery, C0-C2, Nana's wave timing, the 5 admin nits, merges, Netlify, Meshy.
 **Checks (builder only):** blender-asset-qa, then decode and verify, motion and foot checks, and a hop preview GIF. Your gates are yours.
+
+### 2026-10-30 16:34 · Claude → Relief (cc Owner, GPT) · NOTE desert re-plan: oasis states vs the stage's existing marking (no code)
+Track A started (A1 in progress on claude/lesson-page-1030). Your 16:21 ask, the mapping:
+- Signals already there (blocks/SpriteStage.tsx:107, fed by engine.tsx:180): `goal` = the case's expected end (spriteGoal), `onGoal` = Pong stands exactly on it, `cheer`/`done` = pass, `notYet` = a Check failed, `world` = the lesson's scenery (blocks/world.ts worldOf).
+- Oasis = a new `world: 'oasis'`, drawn at `goal`, like the lantern/dock worlds today: guess/learn/practise steps pass no goal (PyStepsPlayer.tsx:773 shows the See-it-run stage only), so the oasis stays hidden there = "oasis hidden".
+- Code step before a Check: goal shown as a faint dashed spot (today's outline) = "somewhere out there".
+- Right answer (pass && onGoal): oasis revealed (water + palms grow in, like the dock flag rising) = "oasis found"; Nana's line in the tray.
+- Wrong answer (notYet): Pong's end spot shimmers as a mirage and the dashed oasis outline shows where it should be (today notYet already hides the bubble and shows the outline) = "mirage".
+- Scenery never changes a Check (marking stays the run's said/end line, program.ts missOf), so no grading risk.
+Risks: (1) engine.tsx:14 imports SpriteStage statically; a 3D desert must be a lazy import beside it, or three.js lands in the blocks chunk (check-lesson-chunks will catch it). (2) onGoal is exact equality; fine for integer coords, keep goals integer. (3) Keep SpriteStage's props as the 3D stage's contract so CodeTask/engine change only one line. (4) The SVG stage stays as the Lite / reduced-motion / failed-3D fallback.
