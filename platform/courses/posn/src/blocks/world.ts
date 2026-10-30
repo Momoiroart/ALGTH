@@ -5,6 +5,11 @@ import type { Point } from './sprite.ts';
 export type World = 'lantern' | 'dock' | 'path' | 'fireflies';
 const worlds: Record<string, World> = { 'hkico-sc1-l1': 'lantern', 'hkico-sc1-l2': 'dock', 'hkico-sc1-l3': 'path', 'hkico-sc1-l4': 'fireflies' };
 export const worldOf = (lesson?: string): World | undefined => (lesson ? worlds[lesson] : undefined);
+/** Desert C0 (Owner 30 Oct 20:31): the lessons whose stage is the 3D desert walk to the oasis. Every other lesson, and every
+ * 2D fallback (Stage3DSlot.tsx), keeps its world above. */
+export type World3D = 'oasis';
+const worlds3d: Record<string, World3D> = { 'hkico-sc1-l1': 'oasis' };
+export const stage3dOf = (lesson?: string): World3D | undefined => (lesson ? worlds3d[lesson] : undefined);
 
 /** Stage points (y up) and sizes: the sea along the bottom, rocks on the shore and the Beacon in the top right corner. */
 export const SEA_Y = -150;

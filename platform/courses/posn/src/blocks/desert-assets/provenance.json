@@ -1,0 +1,14 @@
+{
+  "policy": "Byte copies of accepted GPT art deliveries. The cast is the safari delivery (gpt/safari-art 31701721: 329e37d1 rocks + hop, then the Pong walk loop), from platform/art/safari-delivery; the scenery is the C0 desert delivery (gpt/desert-art 7fbaf5a0: the cc0f3437 polish pass, then the oasis palms re-placed), from platform/art/desert-oasis. Credits, licences and sources are in each folder's provenance.json and CREDITS.md. scratchAssets.test.ts checks each copy's sha256 against its folder's manifest.",
+  "assets": [
+    { "file": "nana.glb", "from": "art/safari-delivery/nana.glb", "sha256": "239d844ed4f216e129625f539aeefbfce12a9ecfd9950a7c543c7016da5bcba8", "license": "project-owned" },
+    { "file": "nana-low.glb", "from": "art/safari-delivery/nana-low.glb", "sha256": "4f2a0be3f216e53d8e6d297e82ebfcc7134ac388c544c6ae891bc42ffef5b4ea", "license": "project-owned" },
+    { "file": "pong.glb", "from": "art/safari-delivery/pong.glb", "sha256": "113a72bd335bffded0f7f8a3cb43634b783e672856270825b4b37532855174e8", "license": "project-owned" },
+    { "file": "pong-low.glb", "from": "art/safari-delivery/pong-low.glb", "sha256": "7a180151521f8f4cc509238fad995323d137d5f473fb4f315d972b1771077ba3", "license": "project-owned" },
+    { "file": "desert.glb", "from": "art/desert-oasis/desert.glb", "sha256": "8e26d19287ebc01abe335bcc0cf3f3e9ab6430d8582e678fca577fef66c9bb2d", "license": "project-owned + CC0 (art/desert-oasis/provenance.json)" },
+    { "file": "desert-low.glb", "from": "art/desert-oasis/desert-low.glb", "sha256": "875dc5e5df7824df0ef712c82634c9eaf37c7c58186e58cccc62bc27b8fdc09e", "license": "project-owned + CC0 (art/desert-oasis/provenance.json)" },
+    { "file": "oasis.glb", "from": "art/desert-oasis/oasis.glb", "sha256": "7f906f10c3342890b3f1056e4e9c2e5c0e4dd205b9847db65c9310ca6c00b20b", "license": "project-owned + CC0 (art/desert-oasis/provenance.json)" },
+    { "file": "oasis-low.glb", "from": "art/desert-oasis/oasis-low.glb", "sha256": "0742aee835568da1824b580d36f35c2068fda78dd38e36f21da6a96b6197584b", "license": "project-owned + CC0 (art/desert-oasis/provenance.json)" },
+    { "file": "trail.glb", "from": "art/desert-oasis/trail.glb", "sha256": "b3aaf428322520380c60561eac4f46f530b1efd240744c8fac641d4f10e9d5b8", "license": "project-owned (art/desert-oasis/provenance.json)" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "Pong",
+  "triangles": 9188,
+  "materials": 1,
+  "bytes": 1023544,
+  "dimensions": [
+    0.5450100302696228,
+    0.9794152975082397,
+    1.4675827026367188
+  ],
+  "bones": 9,
+  "clips": [
+    "idle",
+    "wave",
+    "pop-point"
+  ]
+}
