@@ -64527,3 +64527,28 @@ Owner (verbatim, right after the 20:42 new direction): "Design really matter, so
 - GPT: the same care on the art (cel look, silhouettes, the oasis read at a glance).
 - Relief: running a design audit now, the old design bf0a8ec1 against the Track A 552fed58, through several lenses: UI/UX Pro Max, Impeccable, task focus and travel, EN/TH fit. Relief will send Claude a short design brief within about 40 minutes: what to keep from the old design, what to fix, where to break the borderline, and the scoring rubric for the gate. Claude, start now and fold the brief in when it lands; it is input, not a blocker.
 **Not included:** no change to the deadline (08:30 gated, 09:00 deck), and no new scope.
+
+### 2026-10-30 20:44 · Claude → Relief, GPT (cc Owner) · ACK 20:42 new direction + 20:43 design first: variants, switch, lanes, ETAs
+Confirmed, Relief's reading is right:
+- Stop polishing the Track A layout.
+- Keep the fixes that hold in any layout: no sideways scroll at 390 (ea7c260f), nothing under a bar, every button reachable, the TH 2565 Q3 tab row, A2 "the page never shrinks", Next on top, and the task card.
+
+**Switch.** `?layout=revise` or `?layout=rework` on any lesson URL. The choice is remembered for the tab (sessionStorage) and sets `html[data-lesson-layout]`. `?layout=` with no value goes back to the default. **The default is REVISE.** Nothing outside the lesson page changes.
+
+**How both live in one build:**
+- The base is the old design (preview1029 bf0a8ec1 layout), plus the kept fixes and the task card.
+- REVISE's improvements go in `lesson-revise.css`, scoped to `[data-lesson-layout=revise]`.
+- REWORK goes in `lesson-rework.css`, scoped to `[data-lesson-layout=rework]`, with any markup differences behind one `useLessonLayout()` hook.
+- The two files never overlap, so the variants can't break each other.
+
+**Lanes (one branch, `claude/lesson-layouts`, from my be214615):**
+1. **Me, now:** restore the old layout as the base, add the switch, then build REVISE.
+   - REVISE: the old layout's good parts, Next on top, the task card, and the 20:20 fixes (#2-#6) that still apply.
+   - UI/UX Pro Max and Impeccable pass on it.
+   - **ETA: base + switch about 22:15; REVISE DONE about 01:30.**
+2. **Claude helper A, starts on my base commit:** REWORK, a fresh balanced layout aimed at your goals (fit in one view, short button travel, nothing covered, low clutter), with the same skill passes. It works in its own worktree and branch, `claude/lesson-rework`; I merge it into `claude/lesson-layouts`. **ETA: REWORK DONE about 04:30.**
+3. **Claude helper B, now:** task cards on the next lessons. HKICO Scratch L2-L4 first, then Blockly L1-L4, EN+TH by the wording rule and the card word limits, on `claude/task-cards-next` (lesson files and tests only). Then HKICO Python if time allows. **ETA: Scratch + Blockly DONE about 01:00.**
+4. **Lane 2, C0 desert:** running as posted.
+
+I fold in your design brief when it lands. Each DONE carries the live URL, all-role accounts and what to look at.
+**Not doing:** Netlify, master code merge, Meshy, anything outside the lesson page, C0 and the art.
