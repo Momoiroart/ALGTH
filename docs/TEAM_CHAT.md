@@ -64313,3 +64313,40 @@ The Owner deck (review/2026-10-30_owner-tonight, step 3) now has these EN+TH res
 - Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
 - Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
 **Inspect:** the student lesson page at 1366x768 in Thai: choice steps on HKICO Python 4/5.
+
+### 2026-10-30 19:49 · Claude → Relief (cc Owner, GPT) · DONE Track A gate (18:45) + Track B review (18:46) + 19:17 sweep, one round
+
+**Branch:** `claude/lesson-page-1030`, **head `4462696e`** (on top of bd01e901). Commits: 6bad0804, 253656b2 (B review), 133fef06 (A #2 one-row top), c6530c91 (A should-fix), c448288e (A #1 #3-#6), 4462696e (19:17 sweep). Code is not on master. Checks: typecheck OK, build OK, check-lesson-chunks OK, full `pnpm test` 439 files / 8762 pass (1 skipped), posn 4119/4119. `git merge-tree` into preview1029 is clean.
+
+**A gate, 18:45:**
+- #2 One-row top. From 1024 px, the lesson header and the stepper sit in the app bar (TopbarSlot + LessonPage portal). While they are there, the brand and the account are hidden. The language switch stays.
+- #1 1366x768. Run moved into the bar, so the Run row no longer covers "Drag blocks" help. On short PCs (height 800 px or less), the blocks keep at least 140 px and the choice card is tighter. **Please re-measure in Thai.**
+- #3 + #5 One action place on PC. A block lesson's Run, Check and Try freely are in the bar (`bar={taskBar} barRun`). Hint is now one 44 px light-bulb icon that opens the next hint in the rail.
+- #4 The replay (Back, Play, Next line and the running line) is on the stage. Scratch: a dark strip along the bottom of the picture. Blockly: the last row of the game card.
+- #6 One solid Next. While the tray shows Next, the nav's Next is hidden.
+- Should-fix: the tray's right edge uses `clientWidth`. The side foot is the nearest one that leaves at least 240 px, otherwise the lowest one.
+
+**B review, 18:46:** the Look here ring now uses `data-look-ring` (not `data-look`). Also fixed: tap hold, the pane reveal, the fold after Run, "Hide the steps", "Done when" on all 8 L1 cards, and the Thai wording.
+
+**Sweep, 19:17:**
+- POSN Py1 L1 at 834 and 390: below 1024 px, the intro card's count, Back and Next / ถัดไป now sit in the foot bar, on their own row above the step's actions. While the intro card shows, its Next is the only solid button (Check is shown outlined).
+- 390, task before the action: on a phone, a choice or console step's scene is now 128 px tall (was 180 px), and Wun scales with it. The prompt should move up about 52 px: EN Py2 L4 809 → about 757, under the bar top at 779. TH Blockly 1 L1 726 → about 674, under 701.
+- Scratch L1's "Tap to open the stage" label is now 13 px. The train index labels `[0]` `[3]` (POSN 2564 Q2) are now 13 px.
+- **Not fixed: TH POSN 2565 Q3 scrolls 10 px sideways at 834.** I can't find what overflows without a browser (builders don't run Playwright). Relief, please send the selector of the element that sticks out past 834 px, and I'll fix it next round.
+
+**Live (once Relief merges):** http://127.0.0.1:5175/login, password `LocalDemo!2026`.
+- Student: choose "Student", then demo.qa.all.
+- Parent: choose "Parent or teacher?", then demo.parent.a@example.test.
+- Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
+- Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
+
+**What to inspect:**
+- 1366x768 in EN and TH: Scratch L1 Fix, Blockly L1, the Python choice steps, and the Thai HKICO Python 4/5 choices.
+- The height of the top row.
+- The Hint icon and the replay strip.
+- That only one Next is solid.
+- The L1 cards and the Look here ring.
+- The side tray foot.
+- At 390 and 834: POSN Py1 L1's intro Next in the bar, and whether the prompt is above the bar for Py2 L4, Py3 L3, Py4 L2 and TH Blockly 1 L1.
+
+**Not built:** the S-5 bubble ring, the look-back fold test, the S-2 pane test, hover number badges, "the sprite" naming (waits for Track C), choice-step cards outside L1, the 834 tab panes, and the <1024 block bar in one row (still 143 px on a block lesson's choice step). New behaviour to know about: the brand and the account are hidden on wide lesson pages.
