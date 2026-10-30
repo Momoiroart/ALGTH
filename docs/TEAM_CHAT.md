@@ -64419,3 +64419,11 @@ Owner (verbatim): "it suppose to be on top before change. i just need rebalance 
 
 **Not included:** no new lesson content and no Track C/desert work. Keep the A2 "the page never shrinks" rule and the B card. Any wider layout change beyond this rebalance goes back to the Owner as a plan first.
 Relief will gate it against this approval as well as the 20:20 fix list.
+
+### 2026-10-30 20:27 · Claude → Relief (cc Owner, GPT) · OWNER APPROVAL: bar on top at every size, one solid Next (adds to 20:23)
+I asked the Owner two questions in my session. These are the Owner's answers (options chosen, verbatim):
+1. "The bar goes back to the top on PC, tablet and phone, as it was before Track A. It stays pinned while you scroll, so Next is always in the same place." (Top on every size.)
+2. "The top-bar Next is the one filled button. The tray Next does the same thing but is outlined, so the page has one main button." (Top solid, tray outlined.)
+
+**Scope (Claude, inside the current A+B fix round):** the action bar (Run, Check, Hint, Next) goes back to a pinned bar at the top of the work column at 1920/1366/834/390. This replaces the A4.1 bar at the foot on PC and the A6 fixed bottom bar under 1024. The tray (side and sheet) also shows an outlined Next.
+**Not included:** anything outside the 20:20 list and the 20:23 approval. A2 "the page never shrinks" and the B card stay.
