@@ -251,7 +251,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const id = `py-${lesson.id}`;
   const verdictRef = useRef<HTMLDivElement>(null); const headingRef = useRef<HTMLHeadingElement>(null); const moved = useRef(false);
   // A verdict restored on opening is not news: focus stays put.
-  useEffect(() => { if (verdict && verdict !== first.view.verdict) verdictRef.current?.focus(); }, [verdict, first]);
+  useEffect(() => { if (verdict && verdict !== first.view.verdict) verdictRef.current?.focus({ preventScroll: true }); }, [verdict, first]);
   // A new step on screen (Next, Back, the bar, Back to where I was, Practise again) takes focus to its heading, so the
   // keyboard never falls back to the page (#9).
   // The last-round toggle also moves focus there, even on the same step (after the verdict effect, so it wins).
@@ -924,8 +924,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
                 {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
                 {navReason && <span className="py-tasknav-reason" aria-hidden="true">{navReason}</span>}
-                {/* REWORK: a choice step's hint is the band's Hint, left of Check; its text opens under the band. */}
-                {rework && !isCode && !past && !stuck && step.hint && !hintInPanel && <BandHint label={t.stepHint} id={`${id}-band-hint`}><HintBody hint={step.hint} locale={locale}/></BandHint>}
+                {/* REWORK: a block lesson's choice step's hint is the band's Hint, left of Check; its text opens under the band.
+                    A Python step keeps its own Need a hint? (Relief 31 Oct 01:58: in the Python nav it fell to a second row). */}
+                {rework && blocks && !isCode && !past && !stuck && step.hint && !hintInPanel && <BandHint label={t.stepHint} id={`${id}-band-hint`}><HintBody hint={step.hint} locale={locale}/></BandHint>}
                 {reviseBar && <span className="py-tasknav-check">
                   {checked ? <span className="py-checked"><CheckMark size={18} strokeWidth={2.6} aria-hidden="true"/>{t.checked}</span> : checkControls}
                   <span className="py-check-slot" ref={setCheckSlot}/>
