@@ -77,7 +77,7 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   });
   it('M3b FIX: short right verdicts keep Next beside the content inside the full-height Python panel', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}');
-    expect(steps).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}');
+    expect(steps).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:calc(var(--tray-top) + 12px);right:calc(var(--tray-right,0px) + 12px);bottom:calc(100dvh - var(--tray-foot,calc(100dvh - 12px)));width:var(--tray-w)}');
   });
   it('I1: the game panel has room for the 3D meadow from 1024 x 761 (taller from 1600 x 1000), a 56 px flat badge from 760 down', () => {
     const f1 = split(steps).f1;

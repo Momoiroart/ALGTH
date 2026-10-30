@@ -8,6 +8,8 @@
 // a full-height side panel the work moves over for (data-dock on the player), on the right (the Owner 28 Oct: no switch);
 // under 1024 it is a sheet on the Run row (or the screen's foot): half, Bigger, or a one-line strip. Python lessons too since
 // the Owner 27 Oct 21:15.
+// A2 (the 30 Oct lesson plan): from 1024 px no more docking: the panel is a card floating over the stage column only (never
+// the work column, its cards or Check), with a round fold grip on its left edge; the page keeps its size.
 // Card 6 M2 (the Owner 27 Oct 09:27): each new verdict gets one reaction by size (reaction.css): right is small, medium or
 // large, not yet is kind, the shown answer none.
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
@@ -21,6 +23,23 @@ export const SHEET_HEAD = 60;
 /** HKICO R2: a block lesson's tray hangs under the lowest of these on screen (the task nav, the pane tabs, the replay and,
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
 export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
+
+/** A2: the side card stops over the first of these under it in the stage column (the replay, the tabs, the Run row). */
+export const TRAY_FOOT = '.py-top, .pc-run-row';
+
+/** A2: the player's last grid column (the scene, the stage or the rail), from its computed tracks; null when it is not a
+ *  grid of two columns or more, so the card keeps the screen's right edge. */
+export function stageColumn(host: Element): { left: number; right: number; width: number } | null {
+  let style: CSSStyleDeclaration | undefined;
+  try { style = typeof getComputedStyle === 'function' ? getComputedStyle(host) : undefined; } catch { return null; }
+  if (!style) return null;
+  const tracks = (style?.gridTemplateColumns ?? '').split(' ').map(each => parseFloat(each)).filter(each => Number.isFinite(each));
+  if (tracks.length < 2) return null;
+  const gap = parseFloat(style.columnGap) || 0; const box = host.getBoundingClientRect();
+  const left = box.left + (parseFloat(style.borderLeftWidth) || 0) + (parseFloat(style.paddingLeft) || 0) + tracks.slice(0, -1).reduce((sum, each) => sum + each + gap, 0);
+  const width = tracks[tracks.length - 1]!;
+  return width > 0 ? { left, right: left + width, width } : null;
+}
 
 export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium', reason, next }: {
   /** The detail box's id (aria-controls). */
@@ -68,6 +87,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // The panel's top: 16px under the bar while the bar is on screen, 12px from the top once it scrolls away.
   const [top, setTop] = useState<number | null>(null);
   const [foot, setFoot] = useState<number | null>(null);
+  // A2: the side card's right inset (to the stage column's right edge) and width, measured; null keeps the CSS defaults.
+  const [col, setCol] = useState<{ right: number; width: number } | null>(null);
   // Card 5: 'side' from 1024 px, 'sheet' under it (with an anchor); the sheet made bigger
   // for this verdict only (a new one arrives at half).
   const [mode, setMode] = useState<'side' | 'sheet' | null>(null);
@@ -80,21 +101,28 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   const bigNow = useRef(big); bigNow.current = big;
   useEffect(() => {
     const host = tone ? box?.closest?.(anchor ? '.py-player' : '.py-bar') : null;
-    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); setMode(null); return; }
+    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); setMode(null); setCol(null); return; }
     const panel = box.querySelector?.('.py-verdict') as HTMLElement ?? box.firstChild as HTMLElement;
     const place = () => {
       if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
-      // Card 5, from 1024 px: the whole side, from the player's top (the lesson's own bar above it stays clear) to the foot.
+      // A2 (the 30 Oct lesson plan), from 1024 px: a card floating over the stage column only (the scene, the stage or the
+      // rail), never the work column, its cards or Check; the page never shrinks for it, on any step or lesson kind.
       if (window.innerWidth >= 1024) {
         setMode('side'); setCramped(false);
-        const hostTop = host.getBoundingClientRect().top; const own = box.getBoundingClientRect();
-        // Stage FIX round 2 (Relief 00:26 #1): a Scratch code step's panel lies over the stage, but it stops 8px over the hint
-        // and Compare tabs (and the Run row) under it, so they stay free to tap. Non-code steps keep the whole side.
-        const under = host.getAttribute?.('data-blocks') === 'scratch' && host.getAttribute?.('data-kind') !== 'choice' && host.getAttribute?.('data-kind') !== 'console' ? [...host.querySelectorAll('.py-top, .pc-run-row')].map(each => each.getBoundingClientRect())
-          .filter(rect => rect.width > 0 && rect.height > 0 && rect.top > hostTop && rect.left < own.right && rect.right > own.left) : [];
-        setFoot(under.length ? Math.round(Math.min(...under.map(rect => rect.top)) - 8) : null);
-        setTop(Math.max(0, Math.round(hostTop))); return;
+        const col = stageColumn(host); const span = col ?? box.getBoundingClientRect();
+        const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect())
+          .filter(rect => rect.width > 0 && rect.height > 0 && rect.left < span.right && rect.right > span.left);
+        // It starts under the lesson's header and bar where they reach over the column (choice steps), else at the player's top.
+        const start = Math.max(0, Math.round(Math.max(host.getBoundingClientRect().top, ...rects('.py-header, .py-bar').map(rect => rect.bottom))));
+        // Stage FIX round 2 (Relief 00:26 #1), now for every step: it stops 8px over the replay, the tabs and the Run row
+        // under it in the column, so they stay free to tap, unless that leaves it under 240px.
+        const under = rects(TRAY_FOOT).filter(rect => rect.top > start).map(rect => Math.round(rect.top) - 8);
+        const end = under.length ? Math.min(...under) : null;
+        setFoot(end !== null && end - start >= 240 ? end : null);
+        setCol(col ? { right: Math.max(0, Math.round(window.innerWidth - col.right)), width: Math.round(Math.min(380, Math.max(280, col.width / 2), col.width - 36)) } : null);
+        setTop(start); return;
       }
+      setCol(null);
       setMode('sheet');
       // Under 1024 the sheet stands on the foot (--tray-foot): the Run row under the anchors on the panes (R3.3, Relief R3.2
       // P2-A: it never covers Run), else the screen's. Its top (--tray-top) is how high it may grow: 8px under the lowest
@@ -147,16 +175,6 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // verdict (the Owner 26 Oct 17:38, "sometime misplace"): a second one with the same tone kept the first one's tab latch
   // and top until the next scroll or resize.
   useEffect(() => { placed.current?.(); }, [open, verdictKey, big]);
-  // Card 5: while the side panel (or its full-height tab) is up, the player gives the work room on that side.
-  useEffect(() => {
-    const host = mode === 'side' && tone ? box?.closest?.('.py-player') : null;
-    // Stage FIX (Relief 20:31 #1, the stage mock): a Scratch lesson's panel lies over the stage like the mock on code steps,
-    // so the stage keeps its size after a pass; non-code steps and HKICO Blockly lessons keep the room made for it.
-    if (!host || (host.getAttribute?.('data-blocks') === 'scratch' && host.getAttribute?.('data-kind') !== 'choice' && host.getAttribute?.('data-kind') !== 'console')) return;
-    host.setAttribute('data-dock', 'right');
-    if (open) host.removeAttribute('data-dock-folded'); else host.setAttribute('data-dock-folded', '');
-    return () => { host.removeAttribute('data-dock'); host.removeAttribute('data-dock-folded'); };
-  }, [box, mode, tone, open]);
   const side = top !== null;
   // The verdict scrolls past its cap (a long reason or rescue): then Tab reaches it, as a status box named by its words.
   const [verdictEl, setVerdictEl] = useState<HTMLDivElement | null>(null);
@@ -174,11 +192,11 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   const toggle = tone && <button type="button" className="trace-btn py-tray-toggle" aria-expanded={open} aria-controls={id} onClick={() => { if (open) setHandled({ key: verdictKey }); setFolded(open ? { key: verdictKey } : null); setOpened(open ? null : { key: verdictKey }); }}>
     {!side ? <><ChevronDown size={18} aria-hidden="true"/>{open ? hide : show}</>
       : mode === 'sheet' ? (open ? <><ChevronDown size={20} aria-hidden="true"/>{hide}</> : <>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span><ChevronUp size={20} aria-hidden="true"/></>)
-      : open ? <><ChevronRight size={20} aria-hidden="true"/>{hide}</>
+      : open ? <><ChevronRight size={20} aria-hidden="true"/>{mode === 'side' ? <span className="py-tray-sr">{hide}</span> : hide}</>
       : <><ChevronLeft size={20} aria-hidden="true"/>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
   </button>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-dock={mode === 'side' ? 'right' : undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }) } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }), ...(mode === 'side' && col ? { ['--tray-right' as string]: `${col.right}px`, ['--tray-w' as string]: `${col.width}px` } : {}) } as CSSProperties : undefined}>
       <div ref={verdictRef} tabIndex={verdictScrolls ? 0 : -1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && !reason && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}

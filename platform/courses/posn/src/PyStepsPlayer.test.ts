@@ -528,7 +528,7 @@ describe('the verdict tray', () => {
     const tray = () => page.all().find(node => node.attributes.class === 'py-tray')!;
     expect(tray().attributes['data-side']).toBe('true');
     expect(tray().attributes['data-place']).toBe('side');
-    expect(player.attributes['data-dock']).toBe('right');
+    expect(player.attributes['data-dock']).toBeUndefined(); // A2: it floats over the stage; the page never shrinks
     const panel = page.all().find(node => node.attributes.id === `py-${lesson.id}-tray`)!;
     expect(panel.textContent).toContain('Look at the quotes.');
     expect(text().split('Look at the quotes.')).toHaveLength(2); // once, inside the panel
