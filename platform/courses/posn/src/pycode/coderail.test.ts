@@ -64,6 +64,15 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
     expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
+  it('A4 (30 Oct plan): from 1024 the bar is the foot of the work column on every step kind, in flow', () => {
+    const a4 = steps.slice(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
+    expect(a4).toContain('.py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}');
+    expect(a4).toContain('.py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}');
+    expect(a4).toContain('.py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}');
+    expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}');
+    // the last rules in the sheet, so the older row 2 placements (round 2, Scratch's stage FIX) never win
+    expect(steps.lastIndexOf(' .py-bar{grid-column:1;grid-row:2}')).toBeLessThan(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
+  });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
   });

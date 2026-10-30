@@ -815,3 +815,24 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player:not([data-kind=code]) .py-scene[data-three]::before{content:"";flex:1 1 auto;min-height:inherit}
   .py-player:not([data-kind=code]) .py-scene[data-three]>.py-say{position:relative;inset:auto;flex:none;margin:0 8px 8px}
 }
+/* A4 (the 30 Oct lesson plan, "one place for actions"): from 1024 the action bar is the foot of the work column on every
+   step kind (choice, console, Python code, Blockly, Scratch), in the page's flow, not stuck over the top; so nothing sits
+   above the work and PyStepsPlayer measures no bar foot (--py-bar-foot 0). The scene or stage keeps the other column. */
+@media (min-width:1024px){
+  .py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]){grid-template-rows:auto minmax(0,1fr) auto}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-step{grid-row:2}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-scene{grid-row:2/span 2}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-scene{grid-row:2}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .pc-game-slot{grid-row:3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-top{grid-row:4/span 2}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-task{grid-row:2/span 3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto minmax(0,1fr) auto}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-task{grid-row:2}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .pc-game-slot{grid-row:1/span 2}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-top{grid-row:3}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}
+}
