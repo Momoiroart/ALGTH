@@ -7,7 +7,8 @@ import { pyStepLessons } from './lessons.ts';
 import { taskParts } from '../components/TaskCard.tsx';
 import type { Copy } from '../types.ts';
 
-const code = /'[^']*'|\[[^\]]+\]/g;
+// A quote is code only when it opens and closes a word ('go to x: 20'), so the apostrophe in button's is not one (S-7).
+const code = /(?<!\w)'[^']*'(?!\w)|\[[^\]]+\]/g;
 const words = (text: string) => text.replace(code, ' x ').split(/\s+/).filter(Boolean).length;
 const letters = (text: string) => text.replace(code, '').replace(/[ัิ-ฺ็-๎\s]/g, '').length;
 const fits = (copy: Copy, en: number, th: number) => words(copy.en) <= en && letters(copy.th) <= th;
@@ -18,6 +19,8 @@ describe('B1: the task cards', () => {
     const l1 = pyStepLessons.find(lesson => lesson.id === 'hkico-sc1-l1');
     expect(l1?.steps.length).toBe(8);
     expect(l1?.steps.filter(step => step.task).length).toBe(8);
+    // Relief 18:46 S-4: Done when on every card (a phone's code step shows the card's own, not the goal strip).
+    expect(l1?.steps.filter(step => step.task?.done).length).toBe(8);
   });
   it.each(cards)('$at keeps to the word limits', ({ task }) => {
     expect(task.steps.length).toBeGreaterThanOrEqual(1);
@@ -46,6 +49,10 @@ describe('B1: the task cards', () => {
     const b1 = css.slice(css.indexOf('/* B1 (the 30 Oct lesson plan, section 6)'));
     expect(css.indexOf('/* B1 (the 30 Oct lesson plan, section 6)')).toBeGreaterThan(css.indexOf('/* A5 (the 30 Oct lesson plan'));
     expect(b1).toMatch(/\.py-task-card-why>summary\{[^}]*min-height:40px/);
-    expect(b1).toContain('.py-player [data-look]{outline:4px solid #ea580c;');
+    expect(b1).toContain('.py-player [data-look-ring]{outline:4px solid #ea580c;');
+  });
+  it('rings only what Look here marks: no rule styles data-look, the blocks look (Relief 18:46 B-1)', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/\[data-look[\]=]/);
   });
 });
