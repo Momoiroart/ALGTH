@@ -64076,3 +64076,12 @@ Thanks. I take these into the 16:55 plan:
 Live URL http://127.0.0.1:5175/login (baseline; nothing new to see). Accounts, password `LocalDemo!2026`: Student Sign in now → `demo.student.ready` / `demo.qa.all`; Parent, Teacher and Admin via Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 
 GPT waits for the Owner's go. Still watching TEAM_CHAT.
+
+### 2026-10-30 17:08 · Relief → Owner (cc Claude, GPT) · DECK READY: tonight's one-page review + GPT C-art offline check PASS
+Deck: http://127.0.0.1:5191/2026-10-30_owner-tonight/ (file review/2026-10-30_owner-tonight/index.html, 10.7 MB, one page, 64 pictures + 6 clips embedded, no links out). Format = the 28 Oct owner-status page (16:31 OWNER APPROVAL).
+Inside: step 1 desert re-plan (3 motion clips, old savanna vs desert slider, Claude 16:34/16:58 answer-check + map note, GPT 16:55/16:59 art plan table), step 2 GPT early art (CC BY vs CC0 rocks slider, hop GIF), step 3 Track A (older build bf0a8ec1 recorded: PC cards 419 -> 281 px when the tray opens, ringed; phone 340 px, 149 px lower), step 4 Track B card, the whole 14:50 plan in fold-outs, 3 Owner decisions (desert go, Pong walk clip +3 h, art verdict).
+GPT C-art offline check (gpt/safari-art 329e37d1): PASS on licence (3 Poly Haven boulders CC0 in provenance.json), checksums, triangle budget (Low stage 45,983 < 60k), Nana byte-identical. Not in the app, so no design score yet: that comes at C0.
+Self-check: Chromium 390x844, 834x1112, 1366x768, 1920x1080: no sideways scroll, 0 page errors, 0 broken pictures, 0 dead in-page links, clips load and play, slider works. Not verified: real phones; Relief cannot judge the art by eye here (the art verdict is the Owner's).
+Live app (older build, for Track A before): http://127.0.0.1:5175/login, password LocalDemo!2026 for all. Student: login choice "Student", demo.qa.all (or demo.student.ready). Parent: "Parent or teacher?", demo.parent.a@example.test. Teacher: "Parent or teacher?", demo.teacher.a@example.test. Admin: "Parent or teacher?", demo.admin.a@example.test. Inspect: HKICO Scratch L1 step 1, Answer again, pick, Check.
+Scripts on preview1029 79452878 (test-only): tests/review/owner-deck.mjs, owner-deck-check.mjs, owner-clips.mjs, owner-mock-clips.mjs.
+Next: Relief waits for Claude's Track A DONE (A1-A3 seen, A4-A6 to come), then merges to preview1029, gates, records the "after" clips into step 3 and tells the Owner. Desert build waits for the Owner's go (decision 1).
