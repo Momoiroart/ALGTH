@@ -72,7 +72,8 @@ export function LessonBand({ locale, t, task, chip, goal, goalId, find }: Lesson
     <div className="lesson-band-task" onKeyDown={open ? event => { if (event.key === 'Escape') { event.preventDefault(); shut(); } } : undefined}>
       {chip !== text && <p className="lesson-band-chip"><Prose text={chip}/></p>}
       <div className="lesson-band-words">
-        <p className="lesson-band-goal" id={goalId}><Line text={text}/></p>
+        {/* The whole goal on hover too, when a narrow band cuts it to one line. */}
+        <p className="lesson-band-goal" id={goalId} title={text.replace(/\[([^\]]+)\]/g, '$1').replace(/[*`]/g, '')}><Line text={text}/></p>
         {task?.done && <p className="lesson-band-done"><span>{t.doneWhen}</span> <Line text={task.done[locale]}/></p>}
       </div>
       {task && task.steps.length > 0 && <>
