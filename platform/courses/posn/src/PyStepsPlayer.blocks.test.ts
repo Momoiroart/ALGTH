@@ -98,10 +98,18 @@ describe('the question nav, rendered', () => {
     expect(nav(open)).not.toContain('lucide-lock');
     expect(nav(open)).toContain('lucide-chevron-right');
   });
+  it('A1 CSS: every button reads as a button (2px edge, 48px), one solid main kind, the tabs a segmented switch', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css).toMatch(/\n\.trace-btn\{[^}]*min-height:max\(48px,var\(--target-size\)\);[^}]*border:2px solid var\(--color-primary\);[^}]*background:var\(--color-surface\);/);
+    expect(css).toMatch(/\n\.trace-btn:is\(\[data-primary\],\.primary\)\{background:var\(--color-primary\);/);
+    expect(css).toMatch(/\.trace-tools-bar \.trace-tool\[aria-selected=true\]\{background:var\(--color-surface\);border-color:var\(--color-primary\);/);
+    const steps = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8');
+    expect(steps).toMatch(/\.py-step-hint summary\{[^}]*min-height:48px;[^}]*box-shadow:inset 0 0 0 2px var\(--color-primary\)/);
+  });
   it('R1.1 CSS: a 58px nav (80px on the phone), a dashed full-strength locked Next, an icon-only Previous on the phone, no empty action row, the map line for a screen reader only', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(css).toMatch(/\n\.py-tasknav\{display:grid;[^}]*grid-template-areas:"prev count why next";[^}]*min-height:58px;/);
-    expect(css).toMatch(/\.py-player \.py-tasknav>\.trace-btn\[aria-disabled=true\]\{opacity:1;[^}]*border:1px dashed var\(--color-primary\)\}/);
+    expect(css).toMatch(/\.py-player \.py-tasknav>\.trace-btn\[aria-disabled=true\]\{opacity:1;[^}]*border:2px dashed var\(--color-primary\);box-shadow:none\}/);
     expect(css).toContain('.py-bar-step>.py-actions:empty{display:none}');
     expect(css).toMatch(/\.py-player\[data-blocks\] \.py-map-line\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
     const phone = css.slice(css.indexOf('@media (max-width:599px){\n  .py-tasknav{'));

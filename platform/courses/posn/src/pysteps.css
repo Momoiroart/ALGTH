@@ -27,7 +27,7 @@
 .py-output pre,.py-run pre,.py-console-preview{margin:0;padding:8px 10px;min-height:2.6em;border-radius:10px;background:#1b2440;color:#f5f1e8;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .py-runner-now{margin:0;font-weight:600}
 .py-runner-controls,.py-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:44px}
+.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:48px}
 .py-choice{margin:0;padding:0;border:0;min-width:0}
 .py-choice ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .py-choice[data-mode=output] ul,.py-choice[data-mode=tile] ul{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -106,8 +106,7 @@
 .py-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .py-count{margin:0;color:var(--color-muted);font-weight:700}
 .py-intro-again{margin-inline-start:auto;min-height:36px;padding:4px 12px;font-size:.9rem}
-/* 'Check' and 'Next line' in the primary colour (the class was never styled, so they looked disabled); greyed only with a reason. */
-.py-player .trace-btn.primary{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
+/* 'Check' and 'Next line' in the primary colour: trace.css styles .trace-btn.primary with data-primary since A1 (30 Oct). */
 .py-check-why{color:var(--color-muted);font-size:.95rem}
 .py-intro{display:grid;gap:10px;padding:12px 14px;border:2px solid var(--color-primary);border-radius:16px;background:var(--color-primary-soft)}
 .py-intro h3{margin:0;font-size:1.05rem}
@@ -378,7 +377,7 @@
 .py-tasknav-count{grid-area:count;justify-self:center;color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
 .py-tasknav-why{grid-area:why;margin:0;max-width:26ch;min-width:0;color:var(--color-muted);text-align:end;line-height:1.3}
 .py-tasknav-next{grid-area:next}
-.py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:1px dashed var(--color-primary)}
+.py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:2px dashed var(--color-primary);box-shadow:none}
 .py-player[data-blocks] .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line-height:1.5}
 /* R2.1 (Relief 04:06 N6): on a PC an English reason up to 60 characters fits one line, so the nav stays 58px. */
@@ -523,7 +522,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Slice 2: the reason in the strip, "Need a hint?" and Wun's line at the foot of the scene. */
 .py-verdict-why{margin:0;font-weight:500}
 .py-step-hint{justify-self:end}
-.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--color-primary);font-weight:700;cursor:pointer;list-style:none}
+/* A1 (30 Oct): Need a hint? is a bordered button everywhere, as it already was in the side tray. */
+.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;box-sizing:border-box;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary);color:var(--color-primary);font-weight:800;cursor:pointer;list-style:none}
+.py-step-hint summary:hover{background:var(--color-primary-soft)}
 .py-step-hint summary::-webkit-details-marker{display:none}
 .py-step-hint[open]{justify-self:stretch;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft)}
 .py-say{position:absolute;inset-inline:16px;bottom:16px;z-index:2;margin:0;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);font-weight:700;font-size:1.05rem;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
