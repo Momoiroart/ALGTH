@@ -1,0 +1,87 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "Waterhole: duplicate verts=336 loose verts=0",
+    "hidden back-to-back faces: Waterhole (10 pairs) - delete to save tris",
+    "4 parts fully enclosed, not touching (eyes/internals?): ['Waterhole', 'Waterhole', 'Waterhole', 'Waterhole']",
+    "asset lowest point z=-0.7201 (not resting on ground plane z=0)"
+  ],
+  "ground_z": -0.7201,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [
+    {
+      "where": "Waterhole",
+      "tri_pairs": 10
+    }
+  ],
+  "enclosed": [
+    {
+      "object": "Waterhole",
+      "island_verts": 26,
+      "center": [
+        -3.314,
+        2.618,
+        1.086
+      ]
+    },
+    {
+      "object": "Waterhole",
+      "island_verts": 26,
+      "center": [
+        -3.314,
+        2.618,
+        1.305
+      ]
+    },
+    {
+      "object": "Waterhole",
+      "island_verts": 26,
+      "center": [
+        -3.086,
+        2.618,
+        1.086
+      ]
+    },
+    {
+      "object": "Waterhole",
+      "island_verts": 26,
+      "center": [
+        -3.086,
+        2.618,
+        1.305
+      ]
+    }
+  ],
+  "objects": {
+    "Waterhole": {
+      "verts": 20140,
+      "faces": 36574,
+      "tris": 36574,
+      "ngons": 0,
+      "boundary_edges": 2322,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 336,
+      "islands": 522,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 5,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 0.03,
+      "uv_coverage_pct": 21.4
+    }
+  }
+}

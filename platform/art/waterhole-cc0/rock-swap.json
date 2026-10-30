@@ -1,0 +1,141 @@
+{
+  "source": "waterhole-final/waterhole-authored.blend",
+  "replaced": "Sketchfab Low Poly Stylized Rocks (CC BY 4.0), 6 placed meshes",
+  "rocks": [
+    {
+      "object": "CC0 boulder namaqualand_boulder_03 00",
+      "replaces": "Licensed sandstone Object_14",
+      "asset": "namaqualand_boulder_03",
+      "yaw": -0.4,
+      "min": [
+        0.575,
+        2.248,
+        1.074
+      ],
+      "size": [
+        1.05,
+        0.904,
+        1.045
+      ],
+      "scan_triangles": 64826,
+      "replaced_triangles": 70,
+      "triangles": 88
+    },
+    {
+      "object": "CC0 boulder namaqualand_boulder_03 01",
+      "replaces": "Licensed sandstone Object_14.001",
+      "asset": "namaqualand_boulder_03",
+      "yaw": 0.9,
+      "min": [
+        0.85,
+        0.085,
+        0.338
+      ],
+      "size": [
+        0.5,
+        0.43,
+        0.498
+      ],
+      "scan_triangles": 64826,
+      "replaced_triangles": 70,
+      "triangles": 88
+    },
+    {
+      "object": "CC0 boulder namaqualand_boulder_05 02",
+      "replaces": "Licensed sandstone Object_24",
+      "asset": "namaqualand_boulder_05",
+      "yaw": 0.1,
+      "min": [
+        3.602,
+        -1.411,
+        0.283
+      ],
+      "size": [
+        0.396,
+        0.423,
+        0.45
+      ],
+      "scan_triangles": 89618,
+      "replaced_triangles": 62,
+      "triangles": 78
+    },
+    {
+      "object": "CC0 boulder namaqualand_boulder_05 03",
+      "replaces": "Licensed sandstone Object_24.001",
+      "asset": "namaqualand_boulder_05",
+      "yaw": 0.8,
+      "min": [
+        3.759,
+        -0.75,
+        0.296
+      ],
+      "size": [
+        0.282,
+        0.301,
+        0.32
+      ],
+      "scan_triangles": 89618,
+      "replaced_triangles": 62,
+      "triangles": 78
+    },
+    {
+      "object": "CC0 boulder namaqualand_boulder_05 04",
+      "replaces": "Licensed sandstone Object_24.002",
+      "asset": "namaqualand_boulder_05",
+      "yaw": -0.4,
+      "min": [
+        -4.011,
+        -1.426,
+        0.317
+      ],
+      "size": [
+        0.423,
+        0.451,
+        0.48
+      ],
+      "scan_triangles": 89618,
+      "replaced_triangles": 62,
+      "triangles": 78
+    },
+    {
+      "object": "CC0 boulder namaqualand_boulder_04 05",
+      "replaces": "Licensed sandstone Object_4",
+      "asset": "namaqualand_boulder_04",
+      "yaw": 0.3,
+      "min": [
+        -0.097,
+        2.331,
+        1.003
+      ],
+      "size": [
+        0.793,
+        0.838,
+        1.4
+      ],
+      "scan_triangles": 59066,
+      "replaced_triangles": 70,
+      "triangles": 88
+    }
+  ],
+  "downloads": {
+    "namaqualand_boulder_03": {
+      "gltf": "namaqualand_boulder_03_1k.gltf",
+      "gltf_sha256": "14560936aaad68da0c0fc549b54c67bba4cd573dfe5b07f92835b9ca044a0092",
+      "bin": "namaqualand_boulder_03.bin",
+      "bin_sha256": "d24151021ed310fe3207f1b5964bff22b583e77d2617427a88b5dcbc0447a475"
+    },
+    "namaqualand_boulder_05": {
+      "gltf": "namaqualand_boulder_05_1k.gltf",
+      "gltf_sha256": "f8e5fd8fd981e889d621ba4e53170a52c47cd3053b8748ee7025ed1083f36a5f",
+      "bin": "namaqualand_boulder_05.bin",
+      "bin_sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c"
+    },
+    "namaqualand_boulder_04": {
+      "gltf": "namaqualand_boulder_04_1k.gltf",
+      "gltf_sha256": "04c858a3bdb22873efa988633e0c0d9d1468055f34c94d47742f75165a192078",
+      "bin": "namaqualand_boulder_04.bin",
+      "bin_sha256": "99ba28ddc8da9ba24e1a419e69ed05f14c4b483bf06268a8a77495545985318a"
+    }
+  },
+  "triangles_added": 102
+}
