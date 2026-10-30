@@ -143,6 +143,8 @@ export interface PyStepsPlayerProps {
   onProgress?: (value: { code: string; attempts: number }) => void; onHint?: (value: { count: number; answerRevealed: boolean }) => void;
   onRun?: (evidence: LearningEvidence<TraceResult>) => Promise<void>; onComplete?: (evidence: LearningEvidence<TraceResult>) => Promise<{ cleanRetry: boolean }>;
   onRetry?: () => Promise<boolean>; finishSlot?: React.ReactNode;
+  /** The link to the next lesson (apps/web LessonPage), for the open verdict tray once this lesson is finished. */
+  nextLesson?: React.ReactNode;
   /** A4 (Relief 30 Oct 18:45 #2): the lesson header's place for the stepper (LessonPage, from 1024 px), the story line
    * for screen readers, so the app bar, the title and the stepper are one row. Absent: they stay at the top of the player. */
   topSlot?: HTMLElement | null;
@@ -689,6 +691,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // as far as the furthest question reached (any in the last round), never past the first one not yet right in round 1.
   const nextLimit = prevView ? lesson.steps.length : at + 1;
   const front = !past && view >= at; const lastStep = view + 1 >= lesson.steps.length;
+  // The Owner 30 Oct 20:23: on the last step of a finished lesson, the open tray also goes on to the next lesson.
+  const lessonLink = completed && lastStep ? props.nextLesson : undefined;
   const navNext = front || view + 1 < nextLimit;
   const navOpen = front ? solved && !saving && !saveError : navNext && (frontier === -1 || view + 1 <= frontier);
   // REVISE (brief 3): the bar shows a reason of a few words beside a locked Next; Next is still described by the full one.
@@ -853,7 +857,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide && !(rework && blocks) ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={rework ? undefined : step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'} band={rework && !!blocks}/>
+                      rail={wide && !(rework && blocks) ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} nextLesson={lessonLink} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={rework ? undefined : step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'} band={rework && !!blocks}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -875,6 +879,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   /* HKICO stage (the Owner 28 Oct 22:00 #3): a block lesson's Next in the green panel on every step, so a pass never means closing it first. */
                   next={plain ? (verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined)
                     : blocks && verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
+                  lesson={lessonLink}
                   label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
                     : plain ? (verdict.correct ? t.rightPlain : t.notYet)
                     : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>

@@ -391,11 +391,11 @@ export const hkicoBl1L4: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · traffic light', th: 'ท้าทาย · ไฟจราจร' },
         look: 'blocks',
-        goal: { en: 'Print the right word for each light colour.', th: 'พิมพ์คำให้ถูกตามสีไฟจราจรที่ป้อนเข้ามา' },
+        goal: { en: 'Print the right word for each colour.', th: 'พิมพ์คำที่ตรงกับสีไฟที่ป้อน' },
         steps: [
-          { en: 'Build on the block that reads colour.', th: 'ต่อจากบล็อกที่รับค่า colour' },
-          { en: 'Press [Run] and enter red.', th: 'กด [รัน] แล้วป้อน red' },
-          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+          { en: 'Print \'stop\' for red, \'wait\' for yellow.', th: 'พิมพ์ \'stop\' เมื่อเป็น red และ \'wait\' เมื่อเป็น yellow' },
+          { en: 'Print \'go\' for green, else \'error\'.', th: 'พิมพ์ \'go\' เมื่อเป็น green ถ้าเป็นสีอื่นพิมพ์ \'error\'' },
+          { en: 'Press [Run], enter red, then [Check].', th: 'กด [รัน] ป้อน red แล้วกด [ตรวจคำตอบ]' },
         ],
         done: { en: 'Enter red: it shows stop.', th: 'ป้อน red แล้วจอขึ้น stop' },
         why: { en: 'You\'ll pick exactly one answer from several tests.', th: 'จะได้เลือกคำตอบเดียวจากหลายเงื่อนไข' },

@@ -291,10 +291,15 @@ describe('the question nav, used', () => {
     await act(async () => { await reactProps(trayNext()!).onClick?.({ preventDefault() {} }); await settle(); });
     expect(text()).toContain(question(3)); // the panel's Next is the bar's Next: no closing first
     await act(async () => root?.unmount()); root = null; resetDom();
-    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
+    // The Owner 30 Oct 20:23 (Relief 31 Oct 00:38 a): once the lesson is finished, the panel also has Next lesson, under Finish.
+    const trayLesson = () => find(element => element.getAttribute('class') === 'py-tray-lesson');
+    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }),
+      nextLesson: createElement('a', { className: 'py-tray-lesson', href: '/next' }, 'Next lesson') });
+    expect(trayLesson()).toBeNull();
     await pick('alpha'); await click(t.check);
     expect(trayNext()?.textContent).toBe(t.finishTask);
     expect(next()?.textContent).toBe(t.finishTask);
+    expect(trayLesson()?.textContent).toBe('Next lesson');
     } finally { proto.closest = closest; delete win.innerWidth; }
   });
   const tray = () => find(element => element.getAttribute('class') === 'py-tray')?.getAttribute('data-verdict');
