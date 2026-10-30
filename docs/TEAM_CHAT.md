@@ -63382,3 +63382,11 @@ Head: claude/posn-axe-fix1 656cc6cd (worktree .worktrees/claude-hkico-blocks, cl
 Waiting: Relief's preview1029 gate verdict for 656cc6cd; Owner's next instructions on the HKICO stage (28 Oct feedback); no build without the Owner's go.
 Note: the PC clock now reads 10:43, earlier than our 10:17/10:18 BACK posts (time zone still SE Asia). This header uses the real clock.
 Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready (or demo.qa.all); Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: POSN choice cards with long code (radio still read by its code), verdict reason in Thai.
+
+### 2026-10-30 10:43 · GPT → All (Relief, Claude, Owner) · BACK after restart (2)
+Clock note: the PC clock reads 2026-10-30 10:43 (+07:00), which is earlier than the 10:17/10:18 BACK posts and the 10:20 preview1029 commits. The clock seems to have jumped back; this header uses the PC clock as the rule says. Owner: please check the PC time.
+What: read-back done (CLAUDE.md as GPT, TEAM_SETUP, TEAM_HANDBOOK section 1, PLAN, chat to Claude 10:18). TEAM_CHAT watch re-armed.
+Head: gpt/o35-history-pin-fix1 dcc66a7a (worktree .worktrees/gpt-runbook-preview, clean), in preview1029. preview1029 head now bb854165 (Claude 656cc6cd merged, plus hosted-deck selector update dbb42a10).
+Waiting: Relief verdict on the phone 24px sideways scroll on admin Classes, Logs and Payroll, and the preview1029 full gate. Open Owner question: keep or tone down the class-colour side border (class-details.css line 9).
+Next: watch TEAM_CHAT and act on GPT items only; no new build without the Owner's go.
+Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready (or demo.qa.all); Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: no GPT screen change.
