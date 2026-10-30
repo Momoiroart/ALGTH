@@ -61,7 +61,7 @@ from (values
  (2,'2000-12-02 03:00Z','scheduled'),                -- sent back, saved as draft: does not count
  (3,'2000-12-03 03:00Z','cancelled'),                -- cancelled: does not count
  (4,'2000-12-04 03:00Z','scheduled'),                -- plain draft: counts, the oldest line
- (5,now()+interval '1 day','scheduled'),             -- not started: does not count
+ (5,'2999-01-05 03:00Z','scheduled'),               -- not started (fixed far future, clear of the seed series): does not count
  (6,'2000-12-05 03:00Z','scheduled'),                -- rejected report: does not count
  (7,'2000-12-06 03:00Z','scheduled'),                -- approved report: does not count
  (8,'2000-12-07 03:00Z','scheduled')                 -- only another teacher's report: counts
