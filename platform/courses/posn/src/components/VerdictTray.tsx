@@ -24,9 +24,8 @@ export const SHEET_HEAD = 60;
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
 export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
 
-/** A2: the side card stops over the first of these under it in the stage column (the replay, the tabs, the Run row; A4,
- *  the replay on a block lesson's stage). */
-export const TRAY_FOOT = '.py-top, .pc-run-row, .pc-stage-replay';
+/** A2: the side card stops over the first of these under it in the stage column (the replay, the tabs, the Run row). */
+export const TRAY_FOOT = '.py-top, .pc-run-row';
 
 /** A2: the player's last grid column (the scene, the stage or the rail), from its computed tracks; null when it is not a
  *  grid of two columns or more, so the card keeps the screen's right edge. */
@@ -42,7 +41,7 @@ export function stageColumn(host: Element): { left: number; right: number; width
   return width > 0 ? { left, right: left + width, width } : null;
 }
 
-export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium', reason, next }: {
+export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, label, tab, detail, hide, show, anchor, words, react = 'medium', reason, next, lesson }: {
   /** The detail box's id (aria-controls). */
   id: string;
   /** Undefined while there is no verdict (the live region stays on the page, empty). */
@@ -70,6 +69,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   reason?: ReactNode;
   /** With a right verdict on the side panel: Next at its foot. */
   next?: { label: string; onClick: () => void };
+  /** With a right verdict on the side panel once the lesson is finished: the link to the next lesson, under Next. */
+  lesson?: ReactNode;
 }) {
   // Each new verdict remounts the mark and the friend, so a second one with the same tone reacts again.
   const beat = useRef({ key: verdictKey, n: 0 });
@@ -116,14 +117,11 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
         // It starts under the lesson's header and bar where they reach over the column (choice steps), else at the player's top.
         const start = Math.max(0, Math.round(Math.max(host.getBoundingClientRect().top, ...rects('.py-header, .py-bar').map(rect => rect.bottom))));
         // Stage FIX round 2 (Relief 00:26 #1), now for every step: it stops 8px over the replay, the tabs and the Run row
-        // under it in the column, so they stay free to tap: the nearest that leaves it 240px, else the lowest one (Relief
-        // 30 Oct 18:45 should-fix: a foot never dropped while one is there).
+        // under it in the column, so they stay free to tap, unless that leaves it under 240px.
         const under = rects(TRAY_FOOT).filter(rect => rect.top > start).map(rect => Math.round(rect.top) - 8);
-        const fits = under.filter(each => each - start >= 240);
-        setFoot(fits.length ? Math.min(...fits) : under.length ? Math.max(...under) : null);
-        // The page's width without its scroll bar, so the card's right edge meets the column's (18:45 should-fix).
-        const pageWidth = document.documentElement?.clientWidth || window.innerWidth;
-        setCol(col ? { right: Math.max(0, Math.round(pageWidth - col.right)), width: Math.round(Math.min(380, Math.max(280, col.width / 2), col.width - 36)) } : null);
+        const end = under.length ? Math.min(...under) : null;
+        setFoot(end !== null && end - start >= 240 ? end : null);
+        setCol(col ? { right: Math.max(0, Math.round(window.innerWidth - col.right)), width: Math.round(Math.min(380, Math.max(280, col.width / 2), col.width - 36)) } : null);
         setTop(start); return;
       }
       setCol(null);
@@ -133,20 +131,16 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       // anchor on screen (the replay and its sentence stay clear, R3.1), or, made bigger, 8px under the task nav. R3.2: where
       // 120px do not fit under the lowest anchor, a new verdict arrives as the one-line strip; opened, it may rise until 120px
       // of it show, never over the task nav.
-      // A6 (the 30 Oct lesson plan): the bar fixed at the screen's foot holds the task nav and the Run row, so the sheet
-      // stands on the bar's top, and nothing in the bar counts as an anchor over it (the views' tabs are the nav then).
-      const dock = [...host.querySelectorAll<HTMLElement>('.py-bar')].find(each => typeof window.getComputedStyle === 'function' && window.getComputedStyle(each).position === 'fixed') ?? null;
-      const rects = (selector: string) => [...host.querySelectorAll(selector)].filter(each => !dock?.contains(each)).map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
+      const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
       const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
       // Stage FIX (Relief 20:31 #2): the Code view's small stage counts too, so the sheet leaves it free to tap.
       // The Owner 27 Oct 21:15: a Python lesson has no task nav, so the sheet stays under the sticky action bar, and at half
       // it opens as the half sheet from the screen's middle.
-      const navs = dock ? shown('.py-panes') : shown('.py-tasknav');
-      const blockNav = dock ? !!dock.querySelector('.py-tasknav') : navs.length > 0;
+      const navs = shown('.py-tasknav');
       const nav = navs.length ? Math.max(...navs) : Math.max(0, ...shown('.py-bar'));
-      const lowest = blockNav ? Math.max(nav, ...shown(anchor), ...shown('.pc-mini')) : Math.max(nav, Math.round(window.innerHeight / 2) - 8);
+      const lowest = navs.length ? Math.max(nav, ...shown(anchor), ...shown('.pc-mini')) : Math.max(nav, Math.round(window.innerHeight / 2) - 8);
       const panes = rects('.py-panes').length > 0;
-      const floor = dock ? Math.min(window.innerHeight, dock.getBoundingClientRect().top) : panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
+      const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
       const folds = box.hasAttribute('data-folded');
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
       // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
@@ -156,7 +150,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const tight = panes ? tooShort : (!!latched.current && latched.current.key === current.current) || tooShort;
       // Python's first measurement includes the inline verdict in the action bar. Once fixed, the bar shrinks;
       // do not keep that temporary lack of room latched as a strip (the block task-nav latch is still needed).
-      if (tight && !panes && blockNav) latched.current = { key: current.current };
+      if (tight && !panes && navs.length) latched.current = { key: current.current };
       setCramped(tight);
       setFoot(Math.round(floor));
       setTop(Math.max(12, Math.round(Math.max(nav + 8, bigNow.current || folds ? 0 : Math.min(lowest + 8, floor - SHEET_HEAD - Math.min(tall, 120))))));
@@ -217,7 +211,10 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       </div>
       {/* Relief card 5 m-1: one DOM order (verdict, Hide, the tool) so Tab after a Check reaches Hide; CSS places them. */}
       {toggle}{tools}
-      {tone === 'right' && open && mode === 'side' && next && <button type="button" className="trace-btn primary py-tray-next" onClick={next.onClick}>{next.label}<ChevronRight size={20} aria-hidden="true"/></button>}
+      {/* The Owner 30 Oct 20:23/20:27: the side card and the sheet both have Next, outlined; the bar's Next on top is the solid one. */}
+      {tone === 'right' && open && mode && next && <button type="button" className="trace-btn py-tray-next" onClick={next.onClick}>{next.label}<ChevronRight size={20} aria-hidden="true"/></button>}
+      {/* The Owner 30 Oct 20:23 (Relief 31 Oct 00:38 a): once the lesson is finished, the tray goes on to the next lesson too. */}
+      {tone === 'right' && open && mode && lesson}
     </div>
   );
 }

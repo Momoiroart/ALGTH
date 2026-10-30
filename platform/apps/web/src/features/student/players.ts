@@ -31,6 +31,8 @@ export interface PlayerProps {
    * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the
    * page, which its one-screen layout keeps in view (15:03 P3 #2). */
   finishSlot?: ReactNode;
+  /** The link to the next lesson once this one is finished, for a player with a verdict tray (POSN): the Owner 30 Oct 20:23. */
+  nextLesson?: ReactNode;
   /** A4 (Relief 30 Oct 18:45 #2): the lesson header's place for the step player's stepper, so from 1024 px the app bar,
    * the lesson title and the stepper are one row. Null or absent: the stepper stays at the top of the player. */
   topSlot?: HTMLElement | null;

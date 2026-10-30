@@ -251,7 +251,7 @@
 }
 /* A4 (the 30 Oct lesson plan, "the top bar keeps only Lessons, the stepper and language"; Relief 30 Oct 18:45 #2): from
    1024 px a step lesson's header sits in the app bar (TopbarSlot), so the top of the lesson is one row: back, the title,
-   the stepper and the story chip (the player's, in .lesson-steps), the save mark and More, then the language. The brand
+   the stepper (the player's, in .lesson-steps), the save mark and More, then the language. The brand
    and the account step aside for it while it is there. */
 .topbar-page{flex:1 1 auto;min-width:0}
 .topbar-page:empty,.lesson-steps:empty{display:none}

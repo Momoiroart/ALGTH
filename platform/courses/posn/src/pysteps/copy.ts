@@ -8,8 +8,6 @@ export const pyCopy = {
     stepsLabel: 'Lesson steps', stepOf: 'Step {n} of {total} · {name}', notNeeded: 'not needed',
     // The lesson map and the verdict on the card (HKICO round 2).
     mapLabel: 'Lesson map', mapQuestions: '{n} questions', hardest: 'Hardest', mapLine: 'Step {n}/{total} · {name} · question {q} of {k}',
-    // A4: one dot per question under its phase; a done or reachable dot opens that question.
-    mapDot: 'Question {n} of {total}', mapDotDone: 'Question {n} of {total}, done', storyChip: 'The story',
     notYet: 'Not yet', tryAgain: 'Try again', judgedRight: 'this one is right', judgedWrong: 'not this one',
     // The verdict tray's fold button (the Owner 21 Oct): it folds the reason and the help to a chip, and opens them again.
     // R2 (the Owner 23 Oct): Hide is the grip on the side panel's edge (one short word); Show details is read with the tab.
@@ -87,6 +85,8 @@ export const pyCopy = {
     tasks: 'Questions', prevTask: 'Previous question', nextTask: 'Next question', finishTask: 'Finish',
     nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
     nextOpen: 'Next question is open', nextShown: 'You saw the answer. Next question is open', finishOpen: 'Every question is done. Finish the lesson',
+    // REVISE (design brief 3): the bar's reason beside a locked Next is at most 3 words; Check reads Checked once it is right.
+    nextLockedShort: 'Solve it first', gatesFirstShort: 'Code questions first', saveErrorShort: 'Not saved yet', pickMarkedShort: 'Pick marked answer', checked: 'Checked', backShort: 'Back',
     shownTab: 'The answer', sayShown: "Let's read it, then go on.",
     // O14 (the Owner 26 Oct 16:52): Show me how marks the answer; the child still picks it (or types it) and presses Check.
     pickMarked: 'Pick the marked answer, then press Check.', tickMarked: 'Tick every marked answer, then press Check.',
@@ -119,7 +119,6 @@ export const pyCopy = {
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
     stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
     mapLabel: 'แผนที่บทเรียน', mapQuestions: '{n} ข้อ', hardest: 'ยากสุด', mapLine: 'ขั้น {n}/{total} · {name} · ข้อ {q} จาก {k}',
-    mapDot: 'ข้อ {n} จาก {total}', mapDotDone: 'ข้อ {n} จาก {total} · ทำเสร็จแล้ว', storyChip: 'เรื่องราว',
     notYet: 'ยังไม่ใช่', tryAgain: 'ลองอีกครั้ง', judgedRight: 'ข้อนี้ถูก', judgedWrong: 'ไม่ใช่ข้อนี้',
     trayHide: 'ซ่อน', trayShow: 'ดูรายละเอียด',
     trayBigger: 'ขยาย', traySmaller: 'ย่อ', trayNext: 'ถัดไป',
@@ -180,6 +179,7 @@ export const pyCopy = {
     tasks: 'ข้อ', prevTask: 'ข้อก่อนหน้า', nextTask: 'ข้อต่อไป', finishTask: 'จบบทเรียน',
     nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
     nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',
+    nextLockedShort: 'ทำข้อนี้ก่อน', gatesFirstShort: 'ทำข้อโค้ดก่อน', saveErrorShort: 'ยังไม่ได้บันทึก', pickMarkedShort: 'เลือกข้อที่มีป้าย', checked: 'ตรวจแล้ว', backShort: 'ย้อนกลับ',
     shownTab: 'เฉลย', sayShown: 'อ่านเฉลยแล้วไปต่อกันนะ',
     // Relief O14 review: the tag's own word (เฉลย), and ติ๊ก on a tick-many step.
     pickMarked: 'เลือกคำตอบที่มีป้ายเฉลย แล้วกดตรวจคำตอบ', tickMarked: 'ติ๊กทุกคำตอบที่มีป้ายเฉลย แล้วกดตรวจคำตอบ',

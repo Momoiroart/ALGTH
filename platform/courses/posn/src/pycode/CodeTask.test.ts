@@ -1063,7 +1063,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect((shown.run as { steps: unknown[] }).steps).toBe(steps);
     expect(shown.at).toBe(steps.length - 1);
   });
-  it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; A4: Python\'s replay is on its stage too, not in the action row', async () => {
+  it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; Python\'s replay stays in its action row', async () => {
     calm();
     runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
     await mount({ initialCode: 'a = 1', engine: await engine() });
@@ -1077,8 +1077,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
     await mount({ initialCode: 'a = 1' });
     await press(button(t.runCode));
-    expect(dom.all()[at('pc-replay')]!.parentNode!.attributes.class).not.toBe('py-actions pc-actions');
-    expect(at('pc-replay')).toBeLessThan(at('pc-editor'));
+    expect(dom.all()[at('pc-replay')]!.parentNode!.attributes.class).toBe('py-actions pc-actions');
     await act(async () => { reactProps(dom.all()[at('pc-replay')]!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
     expect(now()).toBe('Line 2 runs next');
   });
@@ -1186,8 +1185,9 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(css).toMatch(/\.py-tray\[data-place=side\]:not\(\[data-folded\]\) \.py-tray-toggle\{left:-24px;right:auto;top:16px;z-index:1;width:48px;height:48px;min-height:48px;[^}]*border-radius:50%/);
     expect(css).toContain('.py-tray[data-place=side][data-folded]{bottom:auto;width:48px}');
     expect(css).toMatch(/\.py-tray\[data-plain\]\[data-place=side\]:not\(\[data-folded\]\)\{[^}]*border:2px solid var\(--tray-tone\);border-radius:16px;/);
-    // Next lives in the open panel, so the bar's Next steps aside on every lesson
-    expect(css).toContain('.py-player .py-bar:has(.py-tray-next) .py-next{display:none}');
+    // The Owner 30 Oct 20:23/20:27: Next is on top in the bar (solid) and in the open panel (outlined), so the bar's Next stays
+    expect(css).not.toContain('.py-bar:has(.py-tray-next)');
+    expect(css).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;');
   });
   it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, after the older rules', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
@@ -1242,7 +1242,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
   });
 });
 
-const { TRAY_ANCHOR, TRAY_FOOT, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
+const { TRAY_ANCHOR, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
 describe('A2: the stage column under the floating panel', () => {
   const host = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1366, bottom: 768 }) } as unknown as Element;
   // Set and put back by hand: the file's own globals (vi.stubGlobal) stay as they are.
@@ -1381,7 +1381,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
     proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });
     try {
-      shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_FOOT]: [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
+      shown = { '.py-tasknav': [{ bottom: 80 }], '.py-top, .pc-run-row': [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
       await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
       const style = () => reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>;
       expect(style()['--tray-top']).toBe('40px');
@@ -1389,14 +1389,8 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(marks).toEqual({}); // and the stage keeps its size: no room is made
       blocksLook = 'blockly'; await act(async () => { resize(); });
       expect(style()['--tray-foot']).toBe('664px'); // A2: every lesson's panel stops there, the HKICO Blockly one too
-      // Less than 240px over the nearest: the next one under it that leaves 240px (Relief 30 Oct 18:45 should-fix)...
-      shown = { ...shown, [TRAY_FOOT]: [{ bottom: 300 }, { bottom: 712 }] }; await act(async () => { resize(); });
-      expect(style()['--tray-foot']).toBe('664px');
-      // ...else the lowest one, never the whole column over the Run row (the card scrolls inside).
-      shown = { ...shown, [TRAY_FOOT]: [{ bottom: 300 }, { bottom: 250 }] }; await act(async () => { resize(); });
-      expect(style()['--tray-foot']).toBe('252px');
-      // None under the start: the whole column.
-      shown = { ...shown, [TRAY_FOOT]: [] }; await act(async () => { resize(); });
+      // Less than 240px over the tab bar is too short a card: it keeps the whole column then.
+      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 300 }] }; await act(async () => { resize(); });
       expect(style()['--tray-foot']).toBeUndefined();
     } finally { delete proto.getBoundingClientRect; }
   });

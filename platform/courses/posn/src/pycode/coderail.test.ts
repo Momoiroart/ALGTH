@@ -64,70 +64,11 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
     expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
-  it('A4 (30 Oct plan): from 1024 the bar is the foot of the work column on every step kind, in flow', () => {
-    const a4 = steps.slice(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
-    expect(a4).toContain('.py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}');
-    expect(a4).toContain('.py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}');
-    expect(a4).toContain('.py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}');
-    expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}');
-    // the last rules in the sheet, so the older row 2 placements (round 2, Scratch's stage FIX) never win
-    expect(steps.lastIndexOf(' .py-bar{grid-column:1;grid-row:2}')).toBeLessThan(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
-    // the block minimum is 20rem (was 28rem), so 1366 x 768 fits; Python's replay sits in the game slot; the story is a chip
-    expect(steps).not.toContain('max(28rem,');
-    expect(steps.match(/height:max\(20rem,var\(--py-fit,calc\(100dvh - 16px\)\)\)/g)?.length).toBe(4);
-    expect(a4).toContain('.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot>.pc-replay{');
-    expect(a4).toContain('.py-player.trace-player .py-header>details.py-story{position:relative;display:block;');
-    expect(a4).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\.trace-player \.py-header>details\.py-story\{grid-column:2;grid-row:1\}/);
-  });
   it('A5 (30 Oct plan): the goal card over the blocks and Look here\'s orange ring round the stage', () => {
     const a5 = steps.slice(steps.indexOf('/* A5 (the 30 Oct lesson plan'));
     expect(a5).toContain('.py-player[data-kind=code] .pc-goal-card{display:grid;');
     expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look,\.py-player \.py-task-card \.pc-look\{[^}]*min-height:40px/);
     expect(a5).toContain('.py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;');
-  });
-  it('A6 (30 Oct plan): under 1024 one bar fixed at the screen\'s foot, the player keeping its height free', () => {
-    const a6 = steps.slice(steps.indexOf('/* A6 (the 30 Oct lesson plan'));
-    expect(a6).toMatch(/@media \(max-width:1023px\)\{\s*:root \.py-player\.trace-player \.py-bar\{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:20;/);
-    expect(a6).toContain('.py-player.trace-player:not([data-done]){padding-bottom:calc(var(--py-bar-h,0px) + 12px)}');
-    expect(a6).toContain('scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)');
-    const player = readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8');
-    expect(player).toContain("player.style.setProperty('--py-bar-h'");
-    // A4 (Relief 30 Oct 18:45 #3, #5): on a PC too, one action place: the bar.
-    expect(player).toMatch(/ bar=\{taskBar\} barRun /);
-    // a block lesson's Run row and verdict go into the bar (never a second row under the blocks); the sheet stands on it
-    const task = readFileSync(new URL('./CodeTask.tsx', import.meta.url), 'utf8');
-    expect(task).toContain('const inBar = !!bar && (!blocks || !!props.barRun);');
-    expect(task).toContain('{blocks && !inBar && <>{actions}{verdictBox}</>}');
-    const tray = readFileSync(new URL('../components/VerdictTray.tsx', import.meta.url), 'utf8');
-    expect(tray).toContain('const floor = dock ? Math.min(window.innerHeight, dock.getBoundingClientRect().top)');
-  });
-  it('A4 gate fixes (Relief 30 Oct 18:45 #1, #3-#6): the replay on the stage, one action row, one solid main, short PCs', () => {
-    const fix = steps.slice(steps.indexOf('/* A4 (Relief 30 Oct 18:45 #4)'));
-    // #4: a strip over Scratch's picture foot, the last row of Blockly's game card; the slot's empty replay row goes
-    expect(fix).toContain('.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.pc-stage-replay{grid-row:1;grid-column:1;z-index:2;align-self:end;width:var(--st-w);');
-    expect(fix).toContain('.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-stage-replay{grid-row:3;grid-column:1/-1}');
-    expect(fix).toMatch(/@media \(min-width:1024px\)\{:root \.py-player\[data-kind=code\]\[data-blocks\] \.pc-game-slot:not\(:empty\)\{grid-template-rows:minmax\(0,1fr\)\}\}/);
-    const task = readFileSync(new URL('./CodeTask.tsx', import.meta.url), 'utf8');
-    expect(task).toContain('{blocks && replay && <div className="pc-stage-replay">{replay}</div>}');
-    expect(task).toContain('const stage = <>{game}{!blocks && replay}</>;');
-    // #3, #5: the Hint icon in the action row, the run row and the task nav one row on a PC
-    expect(task).toMatch(/className="trace-btn pc-hint" aria-label=\{t\.needHint\}/);
-    expect(fix).toContain('.py-player .pc-actions>.pc-hint{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0}');
-    expect(fix).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-blocks\] \.py-bar \.py-tasknav\{flex:1 1 auto;min-height:0\}/);
-    // #6: while the tray shows Next, the nav's Next steps aside
-    expect(fix).toContain('.py-player .py-bar:has(.py-tray-next) .py-tasknav-next{display:none}');
-    // #1: a short PC keeps 140px of blocks and a tighter choice card
-    expect(fix).toMatch(/@media \(min-width:1024px\) and \(max-height:800px\)\{[^@]*\.block-editor-space\{min-height:140px\}[^@]*\.py-step\{gap:8px 16px;padding:12px 16px\}/);
-  });
-  it('Relief 30 Oct 19:17 sweep: the intro card Next in the foot bar under 1024, a lower phone scene', () => {
-    const intro = readFileSync(new URL('../components/IntroCard.tsx', import.meta.url), 'utf8');
-    expect(intro).toContain('{navTo ? createPortal(nav, navTo) : nav}');
-    expect(intro).toContain('<div className="py-intro-nav" role="group" aria-labelledby={titleId}>');
-    expect(readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8')).toContain('navTo={wide ? null : stepBar}');
-    const fix = steps.slice(steps.indexOf('/* Relief 30 Oct 19:17: under 1024 px'));
-    expect(fix).toContain('.py-bar-step>.py-intro-nav{order:-1;flex:1 1 100%;min-width:0}');
-    expect(fix).toContain('.py-player .py-bar:has(>.py-bar-step>.py-intro-nav) .py-actions>.trace-btn:is([data-primary],.primary){background:var(--color-surface);color:var(--color-primary);box-shadow:none}');
-    expect(fix).toContain('@media (max-width:599px){.py-player:not([data-kind=code]) .py-scene{min-height:128px}}');
   });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');

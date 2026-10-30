@@ -8,6 +8,7 @@ import { pyPrograms, pyStepLessons } from './pysteps/lessons.ts';
 import { choiceAnswer, differingLines, outcomeCard, plainCard } from './components/ChoiceCard.tsx';
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
+import { TaskCard } from './components/TaskCard.tsx';
 import type { PlayerCopy } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { pyCopy } from './pysteps/copy.ts';
@@ -175,13 +176,14 @@ describe('O14 Show me how on a Python typed step', () => {
     expect(page.split('Hi\nthere').length).toBe(2);
     expect(page).toContain(t.typeMarked);
     expect(page).not.toContain('data-verdict=');
-    expect(page).not.toContain(`>${t.next}</button>`); expect(page).not.toContain(`>${t.showMe}</button>`);
+    // REVISE: Next stays on screen, locked.
+    expect(page).toMatch(/data-testid="hkico-next-task" aria-disabled="true"/); expect(page).not.toContain(`>${t.showMe}</button>`);
   });
   it('typed and checked: the neutral shown tray with the half points, and Next', () => {
     const page = at({ answer: 'Hi\nthere', correct: true, awarded: 1, shown: true, marked: 'Hi\nthere' });
     expect(page).toContain('data-verdict="shown"'); expect(page).not.toContain(t.rightPlain);
     expect(page).toContain(t.shownPoints.replace('{n}', '1'));
-    expect(page).not.toContain('py-marked-lines'); expect(page).toContain(`>${t.next}</button>`);
+    expect(page).not.toContain('py-marked-lines'); expect(page).toMatch(/data-testid="hkico-next-task"(?![^>]*aria-disabled)[^>]*><span>Next step<\/span>/);
   });
   it('Q-O14-1 (the Owner 26 Oct, b): a 1-point step pays 1 when shown (the server rounds half up), and the line says so in both languages', () => {
     const done = { answer: 'Hi\nthere', correct: true, awarded: 1, shown: true, marked: 'Hi\nthere' };
@@ -555,15 +557,6 @@ const answered = (answers: Record<string, string>, extra: Record<string, unknown
 });
 const fieldsetOff = () => page.all().find(node => node.nodeName === 'FIELDSET')?.attributes.disabled !== undefined;
 const has = (label: string) => page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === label);
-// A4: going back one step is a tap on the previous step's dot on the lesson map (Previous step is gone).
-const backDot = (copy: typeof t = t) => {
-  const now = page.all().find(node => node.attributes.class === 'py-map-dot' && node.attributes['data-now'] !== undefined);
-  const [, n, total] = now?.attributes['aria-label']?.match(/(\d+)\D+(\d+)/) ?? [];
-  const names = n && total ? [copy.mapDot, copy.mapDotDone].map(line => line.replace('{n}', String(Number(n) - 1)).replace('{total}', total)) : [];
-  const found = page.all().find(node => node.nodeName === 'BUTTON' && node.attributes.class === 'py-map-dot' && names.includes(node.attributes['aria-label'] ?? ''));
-  if (!found) throw new Error('no dot for the previous step');
-  return found;
-};
 
 describe('E2: the step bar', () => {
   const bar = { ...t, steps: ['A', 'B', 'C'] } as unknown as PlayerCopy;
@@ -584,7 +577,7 @@ describe('the Order panel on a pick-the-program step (the Owner 18 Oct)', () => 
     const brackets = posnPy1L3.steps.find(each => each.id === 'brackets')!;
     await mount({ lesson: { ...posnPy1L3, steps: [brackets, choice('after', 'learn')] }, initialCode: right('brackets') });
     expect(text()).toContain('prompt after');
-    await press(backDot());
+    await press(button(t.stepBack));
     expect(text()).toContain(t.lookingBack);
     expect(text()).toContain(t.order);
     expect(text()).toContain('ans = ans * ((2 * i) + 1)');
@@ -597,7 +590,7 @@ describe('E2: looking back, used', () => {
     await mount({ initialCode: answered({ guess: 'a', learn1: 'a,c' }), onProgress: value => { saves.push(value.code); },
       onCheckStep: async step => { asked.push(step); return { correct: true, awarded: 1, tries: 1 }; } });
     expect(text()).toContain('prompt practise1');
-    await press(backDot());
+    await press(button(t.stepBack));
     expect(text()).toContain('prompt learn1');
     expect(text()).toContain(t.lookingBack);
     expect(text()).toContain('Look at the quotes.');
@@ -620,7 +613,7 @@ describe('E2: looking back, used', () => {
     await mount({ initialCode: answered({ guess: 'a', learn1: 'a,c' }) });
     const pickB = () => page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent === 'practise1-b')!;
     await act(async () => { reactProps(pickB()).onChange?.(); });
-    await press(backDot());
+    await press(button(t.stepBack));
     expect(focused.at(-1)).toBe('H2:Learn');
     await press(button(t.backToNow));
     expect(text()).toContain('prompt practise1');
@@ -663,7 +656,7 @@ describe('E2: looking back, used', () => {
     expect([on('a'), on('b'), on('c'), on('d')]).toEqual([false, true, false, true]);
     expect(fieldsetOff()).toBe(true);
     expect(has(t.answerAgain) || has(t.check)).toBe(false);
-    await press(backDot());
+    await press(button(t.stepBack));
     expect(text()).toContain('prompt guess');
     await press(button(t.next)); await press(button(t.next));
     expect(text()).toContain('prompt practise1');
@@ -685,7 +678,7 @@ describe('E2: looking back, used', () => {
     expect(focused.at(-1)).toBe('H2:Learn');
     expect(text()).toContain('2 practice points earned in that round');
     expect(text()).not.toContain('+2 practice points');
-    await press(backDot());
+    await press(button(t.stepBack));
     expect(current()).toHaveLength(1);
     expect(current()[0]).toContain('Predict');
     // Off again on the same step: this round's Predict step, focus on its heading.
@@ -706,15 +699,14 @@ describe('E2: looking back, used', () => {
     const status = () => page.all().find(node => node.nodeName === 'P' && node.attributes.class === 'py-runner-now')!.textContent;
     await press(button(t.forward));
     const left = status();
-    await press(backDot());
+    await press(button(t.stepBack));
     await press(button(t.backToNow));
     expect(status()).toBe(left);
   });
   it('speaks Thai: Back, the looking-back note, Back to where I was and Answer again, pronoun-free', async () => {
     await mount({ locale: 'th', initialCode: answered({ guess: 'a', learn1: 'a,c' }) });
     const th = pyCopy.th;
-    expect(has(th.stepBack)).toBe(false); // A4: back is the previous step's dot, read in Thai
-    await press(backDot(th));
+    await press(button(th.stepBack));
     for (const words of [th.lookingBack, th.backToNow, th.answerAgain]) expect(text()).toContain(words);
     expect([th.stepBack, th.lookingBack, th.backToNow, th.answerAgain, th.againNote, th.lookBack, th.seePrev, th.prevNote, th.reviewCases, th.pointsPrev].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
   });
@@ -873,22 +865,23 @@ describe('B1: the task card in the step player', () => {
     expect(plain).toContain(`<p class="py-prompt" id="py-${lesson.id}-prompt">`);
     expect(plain).not.toContain('py-task-card');
   });
-  it('folds to the goal and Done when after a wrong Check; Show the steps opens it with aria-expanded and aria-controls', async () => {
+  it('REVISE (the default layout, brief check 6): the card stays full after a wrong Check, with no Show the steps', async () => {
     await mount({ lesson: carded('cards'), initialCode: right('guess', 'learn1'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
     expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(true);
-    expect(page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.cardSteps)).toBe(false);
     const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent?.includes('practise1-b'))!;
     await act(async () => { reactProps(box).onChange?.(); });
     await press(button(t.check));
-    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(false);
+    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(true);
+    expect(page.all().some(node => node.attributes['data-folded'] !== undefined)).toBe(false);
+    expect(page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.cardSteps)).toBe(false);
     expect(text()).toContain('done text');
-    const open = button(t.cardSteps);
-    expect(open.attributes['aria-expanded']).toBe('false');
-    await press(open);
-    const hide = button(t.cardHide);
-    expect(hide.attributes['aria-expanded']).toBe('true');
-    expect(hide.attributes['aria-controls']).toBe(`py-${lesson.id}-prompt-steps`);
-    expect(page.all().find(node => node.attributes.class === 'py-task-card-steps')?.attributes.id).toBe(`py-${lesson.id}-prompt-steps`);
+  });
+  it('a folded card (REWORK and the base) keeps the goal and Done when; Show the steps is shut (aria-expanded false)', () => {
+    const html = renderToStaticMarkup(createElement(TaskCard, { task: task('cards'), locale: 'en', t, folded: true, find: () => null, goalId: 'goal' }));
+    expect(html).not.toContain('class="py-task-card-steps"');
+    expect(html).toContain('done text');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(t.cardSteps);
   });
   it('Look here rings the answer cards while it has the pointer or the focus, and holds the ring after a press', async () => {
     vi.stubGlobal('requestAnimationFrame', (go: () => void) => { go(); return 0; });
