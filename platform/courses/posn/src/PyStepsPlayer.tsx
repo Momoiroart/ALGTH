@@ -310,8 +310,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const solved = step?.phase === 'challenge' ? roundPassed && !!saved.answers[step.id]?.correct : !!verdict?.correct;
   // REVISE (design brief 3): every step lesson's Check sits in the question nav, directly left of Next, so the pair never
   // moves (a Python lesson's too, Relief 21:35 #4: Next on screen at rest); CodeTask puts a code step's Check in the slot.
-  // REWORK keeps the same pair for a block lesson (brief 4: states as REVISE), in the band.
-  const reviseBar = layout === 'revise' || (rework && !!blocks);
+  // REWORK keeps the same pair (brief 4: states as REVISE): a block lesson's in the band, a Python lesson's under the band's
+  // task (Relief 31 Oct 00:38 b: Next on screen at rest there too).
+  const reviseBar = layout === 'revise' || rework;
   // The question nav (Back, the reason, Check, Next): a block lesson's always, any lesson's in REVISE.
   const qnav = !!blocks || reviseBar;
   const [checkSlot, setCheckSlot] = useState<HTMLSpanElement | null>(null);

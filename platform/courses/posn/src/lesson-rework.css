@@ -190,12 +190,12 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   /* A step with no verdict yet: the work column keeps the band's 16 px from the seam. */
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-step:not(#rw){padding:24px}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-task:not(#rw){max-width:720px}
-  /* Back shows its word only where the band has room. */
-  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev>span:not(#rw){display:none}
+  /* Back shows its word only where the band has room; below that the word is hidden from sight only, so it stays the button's name. */
+  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev>span:not(#rw){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev:not(#rw){width:48px;padding:0}
 }
 @media (min-width:1600px){
-  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev>span:not(#rw){display:inline}
+  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev>span:not(#rw){position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev:not(#rw){width:auto;padding:0 12px}
 }
 /* Under 1600 a code step's chip gives its room to the goal (the goal is the larger part). */
@@ -270,3 +270,27 @@ html[data-lesson-layout=rework] .py-player:not([data-blocks]) .lesson-band-done>
 html[data-lesson-layout=rework][lang=th] .py-player:not([data-blocks]) .lesson-band-goal:not(#rw){font-weight:700;line-height:1.5}
 html[data-lesson-layout=rework] .py-player:not([data-blocks]) .lesson-band-steps:not(#rw){position:absolute;top:calc(100% + 8px);left:16px;z-index:1;box-sizing:border-box;width:min(480px,calc(100% - 32px));padding:16px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);box-shadow:0 12px 32px rgb(27 36 64 / .18);font-size:16px;line-height:1.5}
 html[data-lesson-layout=rework] .py-player:not([data-blocks]) .lesson-band-steps-btn:not(#rw){flex:none;min-height:44px}
+/* Under the task, the question nav (Relief 31 Oct 00:38 b): one 64 px row, [Back] ... the short reason, [Check] [Next], as a
+   block lesson's, so Next is on screen at rest and keeps its box in every state; Check becomes a quiet Checked once right. */
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-bar-step{flex-wrap:nowrap;gap:0}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-bar-step>.py-actions{flex:0 1 auto;padding:0 0 0 12px}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-bar-step>.py-actions:not(:has(>:not(.py-tray):not(.py-live:empty))){position:absolute;width:0;height:0;padding:0;overflow:visible}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-tasknav{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"prev why check next";column-gap:8px;min-height:64px;padding:8px 12px}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-tasknav>.py-tasknav-count{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-tasknav>.py-tasknav-why{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-tasknav-reason{grid-area:why;justify-self:end;min-width:0;margin-inline-start:16px;color:var(--color-muted);font-size:13px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-lesson-layout=rework][lang=th] .py-player[data-layout]:not([data-blocks]) .py-tasknav-reason{font-size:14px}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-tasknav-check{grid-area:check;display:flex;align-items:center;gap:8px}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-check-slot{display:contents}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-tasknav-check .trace-btn{min-height:48px}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-checked{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;color:#1f7a4d;font-weight:700}
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-tasknav>.py-tasknav-next{justify-content:center;min-width:176px;min-height:48px}
+/* Locked: the outline with its lock, full-strength words; open: the one solid button. */
+html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-tasknav>.trace-btn[aria-disabled=true]{border:2px solid var(--rw-line);background:var(--color-surface);color:var(--color-ink);opacity:1;box-shadow:none;cursor:not-allowed}
+html[data-lesson-layout=rework][lang=th] .py-player[data-layout]:not([data-blocks]) .py-tasknav .trace-btn{line-height:1.5}
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-tasknav{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prev check next";padding:8px}
+  html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-tasknav-check{justify-self:end}
+  html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-tasknav>.py-tasknav-next{min-width:0}
+  html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-tasknav-reason{display:none}
+}
