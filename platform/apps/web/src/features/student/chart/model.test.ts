@@ -73,3 +73,21 @@ describe('spreadSigns (a turned map lines the islands up)', () => {
     expect(Math.max(...ys)).toBeLessThanOrEqual(82);
   });
 });
+
+import { signPlace, signWidth } from './model';
+describe('signPlace and signWidth (Relief 30 Oct 12:59: a phone sign at x 85% ran past the right edge)', () => {
+  it('hangs a sign by its island share of the map, so its right edge never passes the map edge', () => {
+    expect(signPlace({ x: 50, y: 40 })).toEqual({ left: '50%', top: '40%', transform: 'translate(-50%,0)' });
+    expect(signPlace({ x: 85, y: 90 })).toEqual({ left: '85%', top: '82%', transform: 'translate(-85%,0)' });
+    // Right edge = x% of (map - sign) + sign, inside the map for any sign no wider than the map.
+    for (const x of [0, 4, 50, 85, 96, 100]) for (const sign of [64, 145, 230]) expect((x / 100) * (360 - sign) + sign).toBeLessThanOrEqual(360);
+    expect(signPlace({ x: 120, y: 10 }).left).toBe('100%');
+  });
+  it('measures a sign against the map it is on, so phone signs are spread as the wide signs they are', () => {
+    expect(signWidth(360)).toBeCloseTo(40.3, 1);
+    expect(signWidth(1280)).toBeCloseTo(18, 0);
+    expect(signWidth(0)).toBe(18);
+    const phone = spreadSigns([{ id: 'a', x: 30, y: 40 }, { id: 'b', x: 60, y: 42 }], signWidth(360));
+    expect(Math.abs(phone[1]!.y - phone[0]!.y)).toBeGreaterThanOrEqual(10);
+  });
+});

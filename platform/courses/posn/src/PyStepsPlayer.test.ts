@@ -834,4 +834,11 @@ describe("See it run (Relief 17:31 GATE FAIL)", () => {
     expect(seenSteps([1, 2], false)).toEqual([1, 2]);
     expect(seenSteps(undefined, true)).toBeUndefined();
   });
+  it("on PC the 3D scene keeps Wun's line inside the stage, and only on PC (Relief 30 Oct 12:08 and 12:59)", () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const rule = '.py-scene[data-three]>.py-say{inset:auto;margin:12px 12px 0}';
+    expect(css).toContain(`@media (min-width:1024px){${rule}}`);
+    // Said once, inside that query: a phone or tablet code step keeps its own placing.
+    expect(css.split(rule)).toHaveLength(2);
+  });
 });

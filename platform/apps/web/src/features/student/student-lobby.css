@@ -16,7 +16,6 @@
    Top HUD
    -------------------------------------------------------------------------- */
 .lobby-hud {
-  container: lobby-hud / inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -44,6 +43,12 @@
   background: var(--color-primary-soft);
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(184, 134, 11, 0.2);
+}
+
+/* The tiles' frame, not the HUD, is the query container: a container contains layout, and the side quests button in
+   the HUD has to stay fixed to the window on a phone. Same width as the HUD's content. */
+.lobby-tiles-frame {
+  container: lobby-hud / inline-size;
 }
 
 .lobby-tiles {
@@ -489,10 +494,11 @@
 /* --------------------------------------------------------------------------
    Floating Side Quest Toggle Button
    -------------------------------------------------------------------------- */
+/* Wide screens: the last item of the greeting row, inside the HUD (Relief 30 Oct 12:08: fixed at the top right it
+   covered the My world tile's corner). 900px and under it floats at the bottom (below). */
 .side-quest-toggle {
-  position: fixed;
-  right: 24px;
-  top: 96px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -899,7 +905,7 @@
   }
 
   .side-quest-toggle {
-    top: auto;
+    position: fixed;
     bottom: 24px;
     right: 20px;
   }

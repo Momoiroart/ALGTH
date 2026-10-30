@@ -91,3 +91,17 @@ export function spreadSigns<T extends { x: number; y: number }>(points: readonly
   const y = new Map(placed.map(each => [each.index, each.y]));
   return points.map((point, index) => ({ ...point, y: y.get(index)! }));
 }
+
+/**
+ * A sign hangs from its island by the island's own share of the map (x 85% puts 85% of the sign left of it), so a sign
+ * near either edge stays on the map whatever its width (Relief 30 Oct 12:59: a phone sign at x 85% ran past the edge).
+ */
+export function signPlace(point: { x: number; y: number }, limit = 82): { left: string; top: string; transform: string } {
+  const x = Math.min(100, Math.max(0, point.x));
+  return { left: `${x}%`, top: `${Math.min(limit, point.y)}%`, transform: `translate(-${x}%,0)` };
+}
+
+/** A sign's width in % of a map `mapPx` wide, for spreadSigns: its cap in chart.css (230px; 145px on a map of 500px or less). */
+export function signWidth(mapPx: number): number {
+  return mapPx > 0 ? Math.min(100, ((mapPx <= 500 ? 145 : 230) / mapPx) * 100) : 18;
+}
