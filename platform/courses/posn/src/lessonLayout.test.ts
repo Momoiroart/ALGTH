@@ -40,4 +40,13 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     expect(player.indexOf("import './lesson-rework.css';")).toBeGreaterThan(player.indexOf("import './pysteps-paper.css';"));
     expect(player).toContain('data-layout={layout}');
   });
+  it('REVISE never clips the bar, so the side tray (a fixed child of the bar) is seen and its Next takes the click (Relief 31 Oct 00:14)', () => {
+    const css = readFileSync(new URL('./lesson-revise.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(rule => ({ selector: rule[1]!.trim(), body: rule[2]! }));
+    // Only the screen-reader hiders (inset(50%)) clip; nothing that holds the bar or the tray does.
+    for (const rule of rules.filter(each => /clip-path|filter:|transform|contain:/.test(each.body))) expect(rule.body, rule.selector).toContain('clip-path:inset(50%)');
+    const bar = rules.find(each => /\.py-bar$/.test(each.selector) && each.body.includes('border-image'));
+    expect(bar?.body).toContain('fill 0/0/0 100vmax');
+    expect(rules.some(each => each.selector.endsWith('.py-scene>.py-say') && each.body.includes('pointer-events:none'))).toBe(true);
+  });
 });
