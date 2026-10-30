@@ -100,6 +100,12 @@ html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why>p{posi
 @media (min-width:1024px) and (max-width:1279px){
   html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card{grid-template-areas:"goal goal goal goal goal" "steps steps steps steps steps" "done done done done done" "chip . why look more"}
 }
+/* Thai's chip and controls are wider, so beside them Done when kept a 36-41 px column at 1366 and 1920 and spilled over
+   the next cell (Relief 31 Oct 02:22, Scratch L1 Fix step: a 354 px tall cell, the card 453-468 px): in Thai it has the
+   third line to itself at every width from 1024. */
+@media (min-width:1024px){
+  html[data-lesson-layout=revise][lang=th] .py-player[data-layout] .py-task-card{grid-template-areas:"goal goal goal goal goal" "steps steps steps steps steps" "done done done done done" "chip . why look more"}
+}
 /* From 1440 the stage column stops at 800 px (600 px of stage, over the brief's min(70vh,560px)), so the work keeps about
    770 px at 1920 and the card its three rows there too. */
 @media (min-width:1440px){
