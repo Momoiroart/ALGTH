@@ -65,7 +65,7 @@ Everything sits inside Relief's mock envelope, measured from the decoded vertice
 |---|---|---|---|
 | water + teal rim | ≤ 0.11 m | 0.110 m | 5.5 |
 | grass ring | ≤ 0.172 m | 0.172 m | 8.6 |
-| palm trunk bases (y < 0.03) | ≤ 0.18 m, far side | 0.170 m | 8.5 |
+| palm trunk bases (y < 0.03) | ≤ 0.18 m, far side | 0.169 m (Low 0.170) | 8.5 |
 | anything on the ground (y < 0.05) | ≤ 0.18 m | 0.172 m | 8.6 |
 
 The oasis is **one skinned mesh** `oasis` plus its outline shell `oasis-outline`, both on the skin of the armature `oasis-rig`.
@@ -77,12 +77,32 @@ The old per-part node names are now its joints, with the same pivots for the gro
 | `oasis-water` | origin | water disc r 0.098, teal lip to 0.110, a small white ripple; top 0.0135 m |
 | `oasis-stake` | origin | ink stake 0.42 m tall, white-ringed ink foot, white band, `signal` pennant along **+X** (tip x 0.165), `signal` cap r 0.03, and a `signal` target ring on the water (r 0.046 to 0.066) so the goal reads from the top camera |
 | `oasis-grass` | origin | grass ring 0.106 to 0.172 and seven tufts |
-| `palm-1` | (0.084, 0, -0.108) | 0.80 m palm; each palm pivots at its trunk base |
-| `palm-2` | (0.008, 0, -0.137) | 0.64 m |
-| `palm-3` | (0.130, 0, -0.042) | 0.50 m |
+| `palm-1` | (0.045, 0, -0.125) | 0.80 m palm; each palm pivots at its trunk base |
+| `palm-2` | (-0.062, 0, -0.118) | 0.64 m |
+| `palm-3` | (0.112, 0, -0.078) | 0.50 m |
 
 **The far side is glTF -Z (Blender +Y, Scratch +y).** All three palms stand there, so from the stage camera (looking toward -Z)
 they sit behind the pond and never cover the stake. The ground 0.4 m from the origin is dry sand. In the inspection renders, the blue markers sit at glTF (+0.4, 0, 0) and (0, 0, +0.4), on the near side.
+
+Each trunk leans back so its crown sits further toward -Z (palm-1 by (-0.045, -0.29), palm-2 (0.04, -0.20), palm-3 (-0.07, -0.15)
+in glTF x, z), and each crown is a fan of fronds aimed at -Z (spread 84° / 80° / 80°) plus one short back frond, so no frond
+reaches over the sides.
+
+### Wrong-stop spots clear
+
+Pong stops on a wrong cell at glTF (±0.40, 0, 0). Every palm vertex above y = 0.04 m (mesh and outline shell) stays at least
+0.25 m from both spots in the ground plane, and the canopy stays within |x| ≤ 0.2 m:
+
+| Check | Full: min distance / max \|x\| | Low: min distance / max \|x\| |
+|---|---|---|
+| rest pose | 0.270 m / 0.157 m | 0.276 m / 0.157 m |
+| last frame of `oasis-reveal` | 0.270 m / 0.157 m | 0.276 m / 0.157 m |
+| worst frame of `oasis-reveal` (palm overshoot 1.08) | 0.268 m (frame 25.6) / 0.172 m (frame 17.6) | 0.275 m (frame 25.6) / 0.172 m (frame 17.6) |
+
+No vertex is within 0.25 m (or 0.15 m) of a spot in any of them. The authoring step records this in `oasis<tier>-qa.json` under
+`wrong_stops` (Blender depsgraph, rest pose and every frame 0 to 30). The packing step repeats it on the decoded file under
+`wrong_stops_decoded` (file sha256, rest pose, all 39 resampled clip samples and the last one at frame 30.4), and fails the
+build if either check fails.
 
 - **Hide the stake** (Pong standing on the goal): scale the `oasis-stake` joint to 0. That hides the stake, its shell and the target ring.
 - **Grow-in:** scale the joints from 0 to 1 about their pivots, or play the clip **`oasis-reveal`** (24 fps, 30 frames, 1.25 s):
@@ -133,4 +153,4 @@ five files (no z-fighting, no back-to-back faces). The oasis json also records t
 The packing step decodes each file again and checks it: the node names, one single-sided material, the flat map at y = 0,
 nothing inside the map, nothing below y = 0 outside the boulder/tent/crate seats, the socket positions, the oasis skin and joints
 (rest pose, one joint per vertex, palms at -Z), the envelope by joint, the stake centred on the origin with its pennant along +X,
-the `oasis-reveal` clip, the ≤ 41k triangle budget and the ≤ 12 Low stage draws.
+the `oasis-reveal` clip, the wrong-stop spots clear, the ≤ 41k triangle budget and the ≤ 12 Low stage draws.

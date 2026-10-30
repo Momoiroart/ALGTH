@@ -252,7 +252,12 @@ SOCKETS = {'map-origin': ((0, 0, 0), 0), 'camp': ((-4.0, 0, 0), 90), 'actor-nana
 ENVELOPE = {'water': .11, 'grass': .172, 'trunk_base': .18}
 # (node, trunk base xy, height, lean xy). Bases 0.137 m out on the far side, away from Pong (+X, +Y),
 # leaning out and back so the crowns clear the pond from the top camera.
-PALMS = [('palm-1', (.084, .108), .80, (.5, .85)), ('palm-2', (.008, .137), .64, (.2, 1.)), ('palm-3', (.130, .042), .50, (.9, .4))]
+# (name, trunk base, height, crown offset from the base, frond fan (centre deg, half-angle deg)). Bases on the far side
+# (+Y Blender = -Z glTF) inside 0.18 m; the canopies lean back, |x| <= 0.2 m, and clear Pong's wrong stops at x = +/-0.40 m.
+PALMS = [('palm-1', (.045, .125), .80, (-.045, .29), (90., 42.)), ('palm-2', (-.062, .118), .64, (.04, .2), (80., 40.)),
+         ('palm-3', (.112, .078), .50, (-.07, .15), (102., 40.))]
+WRONG_STOPS = [(.40, 0.), (-.40, 0.)]   # Scratch goal +/- 20 units on Pong's line (Blender x)
+CLEAR = {'above_z': .04, 'min_distance': .25, 'max_abs_x': .20}
 TUFTS = [(.128, 32), (.126, 66), (.13, 104), (.127, 138), (.129, 168), (.126, -12), (.128, 205)]
 TRUNK_R = .028
 
@@ -279,24 +284,29 @@ def stake_target(n):
     Its own part (no outline shell); on the oasis-stake joint, so it hides with the stake."""
     return [(lathe([(.046, .0102), (.046, .0118), (.066, .0118), (.066, .0102)], 2*n, loop=True), 'signal')]
 
-def palm(base, height, lean, segs, sides, fronds, frond_segs):
-    lx, ly = lean; l = math.hypot(lx, ly); lx, ly = lx/l, ly/l; rings = []; bend = .42*height
+def palm(base, height, lean, segs, sides, fronds, frond_segs, fan=(90., 48.)):
+    """Trunk from base, curving back to the crown at base+lean (m). The crown is a fan of fronds-1 fronds aimed at
+    fan[0] (deg, 90 = +Y, the far side) +/- fan[1], plus one short frond back toward the pond: nothing reaches out
+    along X, where Pong walks and stops."""
+    rings = []
     for i in range(segs+1):
-        t = i/segs; off = bend*t**1.6; r = TRUNK_R*(1-.35*t)*(1.1 if i % 2 else 1.)
-        rings.append(circle((base[0]+lx*off, base[1]+ly*off, -.01+height*t), (0, 0, 1), r, sides))
+        t = i/segs; off = t**1.6; r = TRUNK_R*(1-.35*t)*(1.1 if i % 2 else 1.)
+        rings.append(circle((base[0]+lean[0]*off, base[1]+lean[1]*off, -.01+height*t), (0, 0, 1), r, sides))
     out = [(tube(rings), 'umber')]
-    top = (base[0]+lx*bend, base[1]+ly*bend, height-.02)
-    length = .2+.14*height; phase = math.atan2(ly, lx)
-    for f in range(fronds):
-        a = phase+f*math.tau/fronds+.3; dx, dy = math.cos(a), math.sin(a); sx, sy = -dy, dx; ring_list = []
+    top = (base[0]+lean[0], base[1]+lean[1], height-.02)
+    length = .17+.12*height; centre, half = math.radians(fan[0]), math.radians(fan[1])
+    fronds_at = [(centre+half*(2*f/(fronds-2)-1), 1-.22*abs(2*f/(fronds-2)-1)) for f in range(fronds-1)]+[(centre+math.pi, .45)]
+    for a, scale in fronds_at:
+        dx, dy = math.cos(a), math.sin(a); sx, sy = -dy, dx; ring_list = []; reach = length*scale
         for k in range(frond_segs+1):
-            t = k/frond_segs; px, py = top[0]+dx*(.012+length*t), top[1]+dy*(.012+length*t)
-            pz = top[2]+length*(.22*t-.6*t*t); w = .011+.055*math.sin(math.pi*min(t, .97)**.8); th = .011 if 0 < k < frond_segs else .004
+            t = k/frond_segs; px, py = top[0]+dx*(.012+reach*t), top[1]+dy*(.012+reach*t)
+            pz = top[2]+reach*(.22*t-.6*t*t); w = (.011+.05*math.sin(math.pi*min(t, .97)**.8))*(.6+.4*scale)
+            th = .011 if 0 < k < frond_segs else .004
             if k == frond_segs: w = .006
             ring_list.append([(px-sx*w, py-sy*w, pz), (px, py, pz+th), (px+sx*w, py+sy*w, pz), (px, py, pz-th*.6)])
         out.append((tube(ring_list), lambda i, face: 'grass' if i < 4*frond_segs and i % 4 in (0, 1) else 'leaf'))
     for c in range(3):
-        a = phase+c*math.tau/3
+        a = centre+c*math.tau/3
         out.append((sphere((top[0]+.024*math.cos(a), top[1]+.024*math.sin(a), top[2]-.022), .02, 6, 4), 'umber'))
     return out
 

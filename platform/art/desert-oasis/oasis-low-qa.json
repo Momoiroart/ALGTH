@@ -88,7 +88,7 @@
     "metres": {
       "water": 0.11,
       "grass": 0.172,
-      "trunk_base": 0.1703,
+      "trunk_base": 0.1699,
       "ground_any": 0.172
     },
     "limit": {
@@ -100,11 +100,95 @@
     "scratch_units": {
       "water": 5.5,
       "grass": 8.6,
-      "trunk_base": 8.52,
+      "trunk_base": 8.49,
       "ground_any": 8.6
     },
     "pennant_tip_x": 0.1692,
     "pass": true,
     "includes": "mesh and outline shell, rest pose"
+  },
+  "wrong_stops": {
+    "spots_blender_xy": [
+      [
+        0.4,
+        0.0
+      ],
+      [
+        -0.4,
+        0.0
+      ]
+    ],
+    "spots_gltf": [
+      [
+        0.4,
+        0,
+        0.0
+      ],
+      [
+        -0.4,
+        0,
+        0.0
+      ]
+    ],
+    "rule": {
+      "above_z": 0.04,
+      "min_distance": 0.25,
+      "max_abs_x": 0.2
+    },
+    "rest": {
+      "palm_vertices_checked": 1104,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_last_frame_30": {
+      "palm_vertices_checked": 1104,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_all_frames": {
+      "nearest_frame": 25,
+      "min_distance_m": 0.2745,
+      "within_0.25_m": 0,
+      "widest_frame": 17,
+      "max_abs_x_m": 0.1734,
+      "pass": true
+    },
+    "pass": true
+  },
+  "wrong_stops_decoded": {
+    "file": "oasis-low.glb",
+    "sha256": "0742aee835568da1824b580d36f35c2068fda78dd38e36f21da6a96b6197584b",
+    "rest": {
+      "palm_vertices_checked": 5412,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_last_sample": {
+      "frame_at_24fps": 30.4,
+      "palm_vertices_checked": 5412,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_all_samples": {
+      "samples": 39,
+      "nearest_frame": 25.6,
+      "min_distance_m": 0.2746,
+      "widest_frame": 17.6,
+      "max_abs_x_m": 0.1719,
+      "pass": true
+    },
+    "pass": true
   }
 }
