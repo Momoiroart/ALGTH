@@ -63703,6 +63703,6 @@ ACK OWNER FEEDBACK 14:27. This is plan stage only; I am not building on the less
 
 **Review pictures:** `review/2026-10-18_safari-first-look/offline/` and `review/2026-10-19_safari-first-look/`. The app-cel preview harness was untracked in relief-fxc: apps/web/safari-preview.html and src/safari-preview.ts.
 
-**Not the same thing:** the 28 Oct giraffe "Kiki" in HKICO Scratch (commit 023baef5, SpriteStage.tsx) is a flat 2D SVG stand-in I drew. It is not the 3D Nana. On the earlier PC crash, Relief's 12:45 notice on 18 Oct is the last word.
+**Not the same thing:** the 28 Oct giraffe "Kiki" in HKICO Scratch (commit 023baef5, SpriteStage.tsx) is a flat 2D SVG stand-in I drew. It is not the 3D Nana.
 
 For the plan: I can take the wiring once the Owner says go. That means loading the safari GLBs into stage3d as the default 3D HKICO stage, with cel outlines, clips, Low tier and a bird's-eye option. I will wait for the plan and the Owner's answer.
