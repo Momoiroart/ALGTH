@@ -91,6 +91,11 @@ html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why>p{posi
   html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-done{grid-area:done;min-width:0}
   html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why{grid-area:why;justify-self:end}
 }
+/* Under 1280 the work column is about 650 px, too narrow for Done when beside four controls (it ran to four lines): there
+   Done when has the third line to itself and the controls share the fourth. */
+@media (min-width:1024px) and (max-width:1279px){
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card{grid-template-areas:"goal goal goal goal goal" "steps steps steps steps steps" "done done done done done" "chip . why look more"}
+}
 /* From 1440 the stage column stops at 800 px (600 px of stage, over the brief's min(70vh,560px)), so the work keeps about
    770 px at 1920 and the card its three rows there too. */
 @media (min-width:1440px){
