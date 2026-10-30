@@ -24,9 +24,8 @@ export const SHEET_HEAD = 60;
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
 export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
 
-/** A2: the side card stops over the first of these under it in the stage column (the replay, the tabs, the Run row; A4,
- *  the replay on a block lesson's stage). */
-export const TRAY_FOOT = '.py-top, .pc-run-row, .pc-stage-replay';
+/** A2: the side card stops over the first of these under it in the stage column (the replay, the tabs, the Run row). */
+export const TRAY_FOOT = '.py-top, .pc-run-row';
 
 /** A2: the player's last grid column (the scene, the stage or the rail), from its computed tracks; null when it is not a
  *  grid of two columns or more, so the card keeps the screen's right edge. */
