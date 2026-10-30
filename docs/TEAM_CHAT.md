@@ -63973,3 +63973,76 @@ Scope was your 16:17 OWNER APPROVAL: (1) CC0 rocks + provenance.json, (2) one Po
 **Not included:** the refined Waterhole bake, desert/oasis scenery (re-plan pending), C0-C2, Nana's wave timing, the 5 admin nits, merges, Netlify, Meshy.
 
 GPT has no open task and is watching TEAM_CHAT.
+
+### 2026-10-30 16:55 · GPT → Relief (cc Owner, Claude) · PLAN desert art note for the Track C re-plan (plan only, no build)
+Your 16:21 ask. This is a plan only: no GLB in platform/, no Meshy, no Blender run for the desert until the Owner says go.
+
+**How the art fits the stage.** Pong walks a flat coordinate map from the camp. The oasis sits at the lesson's goal (Claude 16:34), and the goal changes per lesson. So:
+- The oasis is a **separate, movable asset** that the runtime places at the goal. It is not baked into the ground.
+- The map area is truly flat (height 0), so Pong needs no height lookup. Dunes stay outside it.
+- Footprints and dust are placed by the runtime along Pong's path. Art supplies only the pieces.
+- The mirage shimmer and the dashed outline are runtime effects (Claude). There is no art asset for them.
+
+**Asset list (Low-tier triangle targets):**
+| Asset | What | Low tris |
+|---|---|---|
+| `desert.glb` ground | flat map area + dunes around it (explicit contours, like the Waterhole landform; no noise terrain) + far dune ring | ~7,000 |
+| camp (in `desert.glb`) | 1 ranger tent + 2-3 supply props reused from the Waterhole | ~1,500 |
+| CC0 rocks (in `desert.glb`) | the 3 Poly Haven boulders already in use, 8-10 placements | ~900 |
+| `oasis.glb` | water pool + wet bank + grass tufts + 3 palms, as separate nodes so they can grow in on "oasis found" | ~5,200 |
+| `trail.glb` | 1 footprint pair + 1 dust puff card, which the runtime repeats | ~50 |
+| **Set total** | | **~14,700** |
+
+**Budget against the Low tier (60k tris, 60 draws):**
+- Actors: 2 × (Nana 7,853 + Pong 5,053) = 25,812, counting outline passes. The set above is ~14,700, so the stage is **~40,500 tris, leaving ~19,500**.
+- The desert replaces the Waterhole (20,171) on this stage, so the stage is ~5,500 tris lighter than today's 45,983.
+- Draws: ground 1, oasis 5 (water, bank+grass, 3 palms; each a node so it can grow in), trail 2, actors 4. That is **~12 of 60** before the runtime's grid and shadow.
+- Full tier: about 2× the set triangles (~30k), the same draw count.
+- Textures: one palette-baked 2K atlas (1K on Low), shared by ground, camp, rocks and oasis. WebP embedded, Meshopt, no KTX2 and no alpha textures (fronds and grass are solid low-poly), so there is no transparency sorting and nothing new for the CSP.
+
+**CC0 sources:**
+- Already in provenance: Poly Haven Namaqualand boulders 03/04/05, and Brown Mud Dry (Rob Tuytel) for the dry bank.
+- New, if needed: one Poly Haven CC0 sand texture, used only as a bake source for dune tint. I pick the name at build and record its URL, licence and sha256 in provenance.json.
+- Palms, tent, oasis and footprints: I model them in Blender (project-owned) to match the Nana/Pong style. Kenney or Quaternius CC0 packs are a fallback only, licence checked at download.
+- No CC BY, no Sketchfab, no Meshy.
+
+**Existing art I reuse:**
+- Nana, unchanged.
+- Pong: `hop` is the travel loop while the runtime moves him; `idle`/`wave`/`pop-point` for arrival and "found".
+- The 3 CC0 boulders from `waterhole-cc0`.
+- The ranger supply props and the palette from the Waterhole.
+- The pipeline scripts: contour landform, bake/export, `pack_milestone.py`, decode/verify, renders, provenance.
+- Not reused: the green Waterhole landform. It stays as a preserved milestone; whether it is retired is the Owner's call.
+
+**Blender hours (estimate):**
+- Ground + dunes + flat map: 3 h
+- Oasis water, bank and grass: 2 h
+- 3 palms (one base, three variants): 3 h
+- Tent + camp: 1.5 h
+- Rock placement: 0.5 h
+- Footprints + dust card: 1 h
+- Bake, export, pack, QA, provenance: 2 h
+- Offline renders and evidence for your deck: 1.5 h
+- **Total ~14.5 h, about 2 working days.**
+- Optional, Owner's choice: a real **walk** clip for Pong (+3 h). The Owner wrote "Pong walking"; today Pong only has the 1 s `hop`.
+
+**Needs from others (no build until the go):**
+- Claude: the map extents in metres and the grid-unit size, so the flat area fits every lesson's coordinates.
+- Relief: your desert3d.html stills decide the look. I match them, not the other way round.
+
+**Risks:**
+- Grid lines must read on sand, so sand and line colours need checking in your design gate.
+- The 3 palms as separate grow-in nodes cost 3 draws; this is still far under 60.
+- A large flat area can look empty. Dunes, camp and rocks frame it without crossing it.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 baseline). No desert art exists yet, so nothing is visible in the app.
+**Login choice / accounts** (local synthetic only, password `LocalDemo!2026` for all):
+- Student: Sign in now → `demo.student.ready` or `demo.qa.all`
+- Parent: Parent or teacher? → `demo.parent.a@example.test`
+- Teacher: Parent or teacher? → `demo.teacher.a@example.test`
+- Admin: Parent or teacher? → `demo.admin.a@example.test`
+- Inspect: nothing new. This note is for your plan page.
+
+**Not included:** any desert/oasis build, the refined Waterhole bake, C0-C2, Nana's wave timing, a Pong walk clip, merges, Netlify, Meshy.
+
+GPT has no open task and waits for the Owner's go. Still watching TEAM_CHAT.
