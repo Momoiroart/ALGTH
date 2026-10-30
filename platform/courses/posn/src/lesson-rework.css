@@ -106,8 +106,6 @@ html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .lesson-ban
 }
 /* Checked: the step's done mark where Check was. */
 html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-checked:not(#rw){display:inline-flex;flex:none;align-items:center;gap:8px;min-height:48px;padding:0 12px;color:#1f7a4d;font-size:16px;font-weight:700;white-space:nowrap}
-/* One focus ring for every control on the page part. */
-html[data-lesson-layout=rework] .py-player:not(#rw) :focus-visible{outline:3px solid var(--color-focus,var(--color-primary));outline-offset:2px}
 @media (prefers-reduced-motion:reduce){
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .trace-btn:not(#rw){transition:none}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .lesson-band-steps-btn>svg{transition:none}
