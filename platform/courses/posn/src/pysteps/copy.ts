@@ -85,6 +85,8 @@ export const pyCopy = {
     tasks: 'Questions', prevTask: 'Previous question', nextTask: 'Next question', finishTask: 'Finish',
     nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
     nextOpen: 'Next question is open', nextShown: 'You saw the answer. Next question is open', finishOpen: 'Every question is done. Finish the lesson',
+    // REVISE (design brief 3): the bar's reason beside a locked Next is at most 3 words; Check reads Checked once it is right.
+    nextLockedShort: 'Solve it first', gatesFirstShort: 'Code questions first', saveErrorShort: 'Not saved yet', pickMarkedShort: 'Pick marked answer', checked: 'Checked', backShort: 'Back',
     shownTab: 'The answer', sayShown: "Let's read it, then go on.",
     // O14 (the Owner 26 Oct 16:52): Show me how marks the answer; the child still picks it (or types it) and presses Check.
     pickMarked: 'Pick the marked answer, then press Check.', tickMarked: 'Tick every marked answer, then press Check.',
@@ -177,6 +179,7 @@ export const pyCopy = {
     tasks: 'ข้อ', prevTask: 'ข้อก่อนหน้า', nextTask: 'ข้อต่อไป', finishTask: 'จบบทเรียน',
     nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
     nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',
+    nextLockedShort: 'ทำข้อนี้ก่อน', gatesFirstShort: 'ทำข้อโค้ดก่อน', saveErrorShort: 'ยังไม่ได้บันทึก', pickMarkedShort: 'เลือกข้อที่มีป้าย', checked: 'ตรวจแล้ว', backShort: 'ย้อนกลับ',
     shownTab: 'เฉลย', sayShown: 'อ่านเฉลยแล้วไปต่อกันนะ',
     // Relief O14 review: the tag's own word (เฉลย), and ติ๊ก on a tick-many step.
     pickMarked: 'เลือกคำตอบที่มีป้ายเฉลย แล้วกดตรวจคำตอบ', tickMarked: 'ติ๊กทุกคำตอบที่มีป้ายเฉลย แล้วกดตรวจคำตอบ',

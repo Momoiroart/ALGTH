@@ -84,7 +84,7 @@ describe('the question nav, rendered', () => {
     expect(count(locked)).toBe(1);
     expect(locked).not.toContain('class="py-count"');
     expect(nav(locked)).toContain('lucide-chevron-left');
-    expect(nav(locked)).toContain(`<span>${t.prevTask}</span>`);
+    expect(nav(locked)).toContain(`<span>${t.backShort}</span>`);
     expect(nav(locked)).toMatch(/aria-disabled="true"[^>]*>\s*<svg[^>]*lucide-lock/);
     expect(nav(locked)).not.toContain('lucide-chevron-right');
     // Predict keeps its no-points note with no count beside it; Python keeps the heading count.
@@ -202,10 +202,10 @@ describe('the question nav, used', () => {
     expect(reactProps(next()).onClick).toBeUndefined();
     await pick('alpha'); await click(t.check);
     expect(why()).toBe(t.nextLocked);
-    // Tab order after a wrong pick: the tray, Try again, then Previous and Next.
+    // Tab order after a wrong pick (REVISE, the default layout): the tray, then Back, Try again and Next, as the bar reads.
     const wrongOrder = barButtons();
-    expect(wrongOrder.indexOf(t.tryAgain)).toBeLessThan(wrongOrder.indexOf(t.prevTask));
-    expect(wrongOrder.indexOf(t.prevTask)).toBeLessThan(wrongOrder.indexOf(t.nextTask));
+    expect(wrongOrder.indexOf(t.backShort)).toBeLessThan(wrongOrder.indexOf(t.tryAgain));
+    expect(wrongOrder.indexOf(t.tryAgain)).toBeLessThan(wrongOrder.indexOf(t.nextTask));
     await click(t.tryAgain); await pick('alpha'); await click(t.check);
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
     expect(why()).toBe(t.nextOpen);
@@ -217,16 +217,16 @@ describe('the question nav, used', () => {
   });
   it('step 1 has no Previous; Previous works while Next is locked, and Next comes back as far as the furthest question', async () => {
     await mount({ initialCode: JSON.stringify({ v: 1, answers: {} }) });
-    expect(button(t.prevTask)).toBeNull();
+    expect(button(t.backShort)).toBeNull();
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1']) });
     expect(next()?.getAttribute('aria-disabled')).toBe('true');
-    await click(t.prevTask);
+    await click(t.backShort);
     expect(text()).toContain(question(2));
     // Looking back: Answer again, Previous, Next in that order, and Next open with no reason line.
     const pastOrder = barButtons();
-    expect(pastOrder.indexOf(t.answerAgain)).toBeLessThan(pastOrder.indexOf(t.prevTask));
-    expect(pastOrder.indexOf(t.prevTask)).toBeLessThan(pastOrder.indexOf(t.nextTask));
+    expect(pastOrder.indexOf(t.answerAgain)).toBeLessThan(pastOrder.indexOf(t.backShort));
+    expect(pastOrder.indexOf(t.backShort)).toBeLessThan(pastOrder.indexOf(t.nextTask));
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
     expect(why()).toBeUndefined();
     await click(t.nextTask);
@@ -302,12 +302,12 @@ describe('the question nav, used', () => {
     expect(find(element => element.getAttribute('class') === 'py-tasknav')).not.toBeNull();
     expect(find(element => element.getAttribute('class') === 'py-tasknav-count')?.textContent).toBe(question(1));
     expect(next()?.getAttribute('aria-disabled')).toBe('true');
-    expect(button(t.prevTask)).toBeNull();
+    expect(button(t.backShort)).toBeNull();
   });
   it('R1.1 P2 1: Answer again on a shown question clears the shown tray, so a new verdict is Not yet, then Right', async () => {
     const replies = [{ correct: false, awarded: 0, tries: 1 }, { correct: true, awarded: 0, tries: 2 }];
     await mount({ initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }), onCheckStep: async () => replies.shift()! });
-    await click(t.prevTask);
+    await click(t.backShort);
     expect(tray()).toBe('shown');
     await click(t.answerAgain);
     await pick('beta'); await click(t.check);
@@ -391,16 +391,16 @@ describe('the question nav, used', () => {
   it('R1.1 Tab order (rev 8): the tray, the action row, Previous, Next, then the question; a solved or past card has no stops', async () => {
     await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
     await pick('beta'); await click(t.check);
-    expect(tabStops()).toEqual([t.trayHide, t.tryAgain, t.prevTask, t.nextTask, 'radio']);
+    expect(tabStops()).toEqual([t.trayHide, t.backShort, t.tryAgain, t.nextTask, 'radio']);
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
     await pick('alpha'); await click(t.check);
-    expect(tabStops()).toEqual([t.trayHide, t.prevTask, t.finishTask, t.needHint, t.hint1, t.hint2]);
+    expect(tabStops()).toEqual([t.trayHide, t.backShort, t.finishTask, t.needHint, t.hint1, t.hint2]);
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1']) });
-    await click(t.prevTask);
+    await click(t.backShort);
     const past = tabStops();
-    expect(past.slice(0, 4)).toEqual([t.trayHide, t.answerAgain, t.prevTask, t.nextTask]);
+    expect(past.slice(0, 4)).toEqual([t.trayHide, t.answerAgain, t.backShort, t.nextTask]);
     expect(past).not.toContain('radio');
   });
   it('R2 narrow: a code Check opens the stage pane, on the current question and on one looked back at', async () => {
@@ -413,7 +413,7 @@ describe('the question nav, used', () => {
     expect(pane()).toBe('stage');
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum']) });
-    await click(t.prevTask);
+    await click(t.backShort);
     expect(text()).toContain('task fix-sum');
     await click(t.paneBlocks);
     expect(pane()).toBe('code');

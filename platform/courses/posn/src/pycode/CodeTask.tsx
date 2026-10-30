@@ -142,6 +142,10 @@ export interface CodeTaskProps {
   chip?: string; goal?: string;
   /** B1: the step's task card, in place of the goal card's goal line (its Done when stays the goal strip). */
   card?: PyTask;
+  /** REVISE (design brief 3): a block lesson's Check goes here, beside the bar's Next (Run stays under the blocks). */
+  checkSlot?: HTMLElement | null;
+  /** REVISE: the task card stays full on every step and state (it never folds). */
+  fixedCard?: boolean;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -586,10 +590,12 @@ export function CodeTask(props: CodeTaskProps) {
   </>;
   // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
   // its replay under the stage.
+  const checkButton = !passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>;
+  const checkUp = !!blocks && !!props.checkSlot;
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
-      {!passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
+      {!checkUp && checkButton}
       {notYet}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
       {!blocks && replay}
@@ -613,7 +619,7 @@ export function CodeTask(props: CodeTaskProps) {
   // Relief 30 Oct 20:20 #3: under 1024 (no rail, so no Task sheet) the card is there too, without Read the whole task; on a
   // phone its Look here at the stage opens the Stage pane first.
   const cardHere = !!props.card && (overBlocks ? !!railTask : !props.rail);
-  const goalCard = cardHere ? <TaskCard task={props.card!} locale={locale} t={t} folded={ran || lastCheck || wrong > 0 || passed} done={goalLine}
+  const goalCard = cardHere ? <TaskCard task={props.card!} locale={locale} t={t} folded={!props.fixedCard && (ran || lastCheck || wrong > 0 || passed)} done={goalLine}
     find={look => (look === 'stage' || look === 'say' ? props.game ?? null : editorBox.current)} reveal={look => { if ((look === 'stage' || look === 'say') && props.onStage) props.onStage(); }}
     more={overBlocks ? more : undefined}/> : overBlocks && railTask && (
     <section className="pc-goal-card" aria-label={t.goalCard}>
@@ -661,6 +667,7 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? (engine.stageSays ? (ribbon === 'run' ? ribbonText : '') : runEv.sentence) : ''}</p>
       {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
       {props.game && createPortal(stage, props.game)}
+      {checkUp && checkButton && createPortal(checkButton, props.checkSlot!)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
     </div>

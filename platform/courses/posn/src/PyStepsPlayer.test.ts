@@ -8,6 +8,7 @@ import { pyPrograms, pyStepLessons } from './pysteps/lessons.ts';
 import { choiceAnswer, differingLines, outcomeCard, plainCard } from './components/ChoiceCard.tsx';
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
+import { TaskCard } from './components/TaskCard.tsx';
 import type { PlayerCopy } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { pyCopy } from './pysteps/copy.ts';
@@ -862,22 +863,23 @@ describe('B1: the task card in the step player', () => {
     expect(plain).toContain(`<p class="py-prompt" id="py-${lesson.id}-prompt">`);
     expect(plain).not.toContain('py-task-card');
   });
-  it('folds to the goal and Done when after a wrong Check; Show the steps opens it with aria-expanded and aria-controls', async () => {
+  it('REVISE (the default layout, brief check 6): the card stays full after a wrong Check, with no Show the steps', async () => {
     await mount({ lesson: carded('cards'), initialCode: right('guess', 'learn1'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
     expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(true);
-    expect(page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.cardSteps)).toBe(false);
     const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent?.includes('practise1-b'))!;
     await act(async () => { reactProps(box).onChange?.(); });
     await press(button(t.check));
-    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(false);
+    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(true);
+    expect(page.all().some(node => node.attributes['data-folded'] !== undefined)).toBe(false);
+    expect(page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.cardSteps)).toBe(false);
     expect(text()).toContain('done text');
-    const open = button(t.cardSteps);
-    expect(open.attributes['aria-expanded']).toBe('false');
-    await press(open);
-    const hide = button(t.cardHide);
-    expect(hide.attributes['aria-expanded']).toBe('true');
-    expect(hide.attributes['aria-controls']).toBe(`py-${lesson.id}-prompt-steps`);
-    expect(page.all().find(node => node.attributes.class === 'py-task-card-steps')?.attributes.id).toBe(`py-${lesson.id}-prompt-steps`);
+  });
+  it('a folded card (REWORK and the base) keeps the goal and Done when; Show the steps is shut (aria-expanded false)', () => {
+    const html = renderToStaticMarkup(createElement(TaskCard, { task: task('cards'), locale: 'en', t, folded: true, find: () => null, goalId: 'goal' }));
+    expect(html).not.toContain('class="py-task-card-steps"');
+    expect(html).toContain('done text');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(t.cardSteps);
   });
   it('Look here rings the answer cards while it has the pointer or the focus, and holds the ring after a press', async () => {
     vi.stubGlobal('requestAnimationFrame', (go: () => void) => { go(); return 0; });
