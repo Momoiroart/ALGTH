@@ -2,8 +2,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   CELL, DESERT_COPY, HOP_M, HOP_S, MAX_LAG_S, OASIS_FALLBACK_M, OASIS_MIN_M, WRONG_ENDS, createWalker, directionOf, fromM,
-  gapLabel, gapLine, headingY, nanaLine, oasisLabel, oasisRadius, oasisState, pathBetween, placeLabel, pongChip, pongSide, shortTurn,
-  shown, toM, walkPace, walkTimeScale, want3d, wrapDirection,
+  gapLabel, gapLine, headingY, nanaLine, oasisLabel, oasisRadius, oasisState, pathBetween, placeLabel, pongChip, pongSide, reachOf,
+  shortTurn, shown, toM, walkPace, walkTimeScale, want3d, wrapDirection, type Footprint,
 } from './scratch3d.ts';
 import type { Point } from './sprite.ts';
 
@@ -144,21 +144,40 @@ describe('oasisRadius: the 20:31 clarity rule', () => {
     }
   });
   it('stops the grass short of the body of a Pong on dry sand, never under OASIS_MIN_M', () => {
-    expect(oasisRadius([100, 0], [], [80, 0], 0.2)).toBeCloseTo(0.4 - 0.2 - 0.03, 12);
+    // On the sand 0.03 m short of him; side by side on screen 0.04 m (the screen boxes are only approximate).
+    expect(oasisRadius([100, 0], [], [80, 0], 0.2)).toBeCloseTo(0.4 - 0.2 - 0.04, 12);
     expect(oasisRadius([100, 0], [], [90, 0], 0.2)).toBe(OASIS_MIN_M);
     expect(oasisRadius([100, 0], [], [100, 0], 0.2)).toBeCloseTo(0.18, 12);
   });
+  // cc0f3437's Pong at 0.70 m: 0.26 m wide, his tail on the sand 0.335 m behind him, his nose 0.132 m in front.
+  const PONG: Footprint = { minX: -0.13, maxX: 0.13, minZ: -0.335, maxZ: 0.132 };
+  const BEHIND = 0.7 / Math.tan((52 * Math.PI) / 180);
+  it('measures how far his body reaches towards the goal, by where he faces', () => {
+    // At (70, 0), the goal at x 50: facing right his tail points at it; facing left, his nose.
+    expect(reachOf(PONG, 90, [50, 0], [70, 0]).toward).toBeCloseTo(0.335, 9);
+    expect(reachOf(PONG, -90, [50, 0], [70, 0]).toward).toBeCloseTo(0.132, 9);
+    expect(reachOf(PONG, 0, [50, 0], [70, 0]).toward).toBeCloseTo(0.13, 9);
+    const up = reachOf(PONG, 90, [30, 40], [30, 0]);
+    expect(up.deep).toBeCloseTo(0.13, 9); expect(up.across).toBeCloseTo(0.335, 9);
+    expect(reachOf(PONG, 180, [30, 40], [30, 0]).deep).toBeCloseTo(0.335, 9);
+    // A short Pong facing his tail at the goal still keeps the grass off it (OASIS_MIN_M at least).
+    expect(oasisRadius([50, 0], WRONG_ENDS.fix, [70, 0], reachOf(PONG, 90, [50, 0], [70, 0]), BEHIND)).toBe(OASIS_MIN_M);
+  });
   it("keeps the grass out from behind his head when the goal is up the map from him (the tilted view)", () => {
-    // L1 write: goal (30, 40), Pong stopped at (10, 0) or (30, 0). His head shows 0.48 m up the sand.
-    for (const at of [[10, 0], [30, 0]] as Point[]) {
-      const r = oasisRadius([30, 40], WRONG_ENDS.write, at, 0.2, 0.48);
-      expect(r).toBeCloseTo(0.8 - 0.2 - 0.03 - 0.48, 12);
-      expect(r).toBeGreaterThanOrEqual(OASIS_MIN_M);
-    }
+    // L1 write: goal (30, 40), Pong stopped at (30, 0) facing right. His head shows BEHIND (0.55 m) up the sand.
+    const r = oasisRadius([30, 40], WRONG_ENDS.write, [30, 0], reachOf(PONG, 90, [30, 40], [30, 0]), BEHIND);
+    expect(r).toBeCloseTo(0.8 - 0.13 - 0.04 - BEHIND, 9);
+    expect(r).toBeGreaterThanOrEqual(OASIS_MIN_M);
+    // At (10, 0) the sideways gap clears him (it shrinks a little with the depth between them), within the clarity cap.
+    const side = oasisRadius([30, 40], [], [10, 0], reachOf(PONG, 90, [30, 40], [10, 0]), BEHIND);
+    expect(side).toBeCloseTo(0.4 - 0.132 - 0.04 - 0.1 * 0.8, 9);
+    expect(oasisRadius([30, 40], WRONG_ENDS.write, [10, 0], reachOf(PONG, 90, [30, 40], [10, 0]), BEHIND)).toBeCloseTo(0.45 * Math.hypot(10, 10) / CELL, 9);
+    // With his tail up the map nothing on screen can clear him, so the oasis keeps its size on the sand (never a dot).
+    expect(oasisRadius([30, 40], [], [30, 0], reachOf(PONG, 180, [30, 40], [30, 0]), BEHIND)).toBeCloseTo(0.18, 12);
     // Below him, his head is not in the way: the depth rule alone.
-    expect(oasisRadius([30, -40], [], [30, 0], 0.2, 0.48)).toBeCloseTo(Math.min(0.18, 0.8 - 0.2 - 0.03), 12);
+    expect(oasisRadius([30, -40], [], [30, 0], 0.2, 0.48)).toBeCloseTo(0.18, 12);
     // Sideways, the gap shrinks a little with the depth between them.
-    expect(oasisRadius([100, 10], [], [80, 0], 0.2, 0.48)).toBeCloseTo(0.4 - 0.2 - 0.03 - 0.2 * 0.2, 12);
+    expect(oasisRadius([100, 10], [], [80, 0], 0.2, 0.48)).toBeCloseTo(0.4 - 0.2 - 0.04 - 0.1 * 0.2, 12);
   });
   it('puts the palms and pennant on the side away from Pong', () => {
     expect(pongSide(100, 70)).toBe(-1); expect(pongSide(100, 120)).toBe(1); expect(pongSide(100, 100)).toBe(1);

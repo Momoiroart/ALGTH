@@ -106,17 +106,20 @@ describe('the camera and the clarity rule on screen', () => {
         const v = point.clone().project(camera);
         expect(Math.abs(v.x)).toBeLessThanOrEqual(0.951); expect(Math.abs(v.y)).toBeLessThanOrEqual(0.951); expect(v.z).toBeLessThan(1);
       }
-      const nana = toM(...NANA_AT); const head = new THREE.Vector3(nana.x, 1.05, nana.z).project(camera);
+      // Nana is 1.40 m at Pong's scale (README.md); her line sits just over her head.
+      const nana = toM(...NANA_AT); const head = new THREE.Vector3(nana.x, 1.4 + 0.15, nana.z).project(camera);
       expect(Math.abs(head.x)).toBeLessThan(1); expect(Math.abs(head.y)).toBeLessThan(1);
     }
   });
   const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
   it("never overlaps Pong's screen box with the oasis at L1's likely wrong stops (gate: starter code)", () => {
-    const body = new THREE.Box3(new THREE.Vector3(-0.2, 0, -0.2), new THREE.Vector3(0.2, 0.62, 0.2));
+    // cc0f3437's Pong at 0.70 m (pong-low.glb x0.477): his tail lies on the sand behind him.
+    const body = new THREE.Box3(new THREE.Vector3(-0.13, 0, -0.335), new THREE.Vector3(0.13, 0.7, 0.132));
     const cases: [typeof FIX | typeof WRITE, [number, number]][] = [[FIX, [70, 0]], [FIX, [100, 0]], [FIX, [20, 0]], [WRITE, [10, 0]], [WRITE, [30, 0]], [WRITE, [10, 40]]];
     const fails: string[] = [];
     for (const [rules, at] of cases) {
-      const desert = buildDesert({ ground: false }); desert.setReach(0.2); start(desert, rules);
+      const desert = buildDesert({ ground: false }); start(desert, rules);
+      desert.setReach({ minX: body.min.x, maxX: body.max.x, minZ: body.min.z, maxZ: body.max.z }, body.max.y);
       desert.set({ sprite: { x: at[0], y: at[1], direction: 90 }, walks: [[[0, 0], [at[0], 0], at]], pass: false, notYet: true, ...rules });
       settle(desert); desert.root.updateMatrixWorld(true);
       for (const [width, height] of sizes) for (const [view, pitch] of views) {
