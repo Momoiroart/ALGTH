@@ -1,12 +1,13 @@
+import { reactionOf as reactionOfKind, type Reaction, type VerdictKind } from '@algorithmics/course-sdk';
 import type { Language, SceneState } from '../types';
 import type { FriendState } from '@algorithmics/lantern-art/friendState';
+export type { Reaction };
 
 // A7 (the Owner: "not just plain paper with code"): the world shows what the run really did. Everything here is read from
 // the run's own result (its checks, its error, its final scene); nothing is worked out that the runner did not record.
 
 /** The run's verdict as the world hears it, after "Watch it build" ends. `run` is the attempt number: a new run, a new beat. */
-export type Verdict = { kind: 'pass' | 'goal' | 'fail'; checks: readonly boolean[]; error: boolean; run: number };
-export type Reaction = 'celebrate' | 'fits' | 'look';
+export type Verdict = { kind: VerdictKind; checks: readonly boolean[]; error: boolean; run: number };
 
 type Checked = { passed: boolean; checks: readonly { passed: boolean }[]; result: { error: string | null } };
 /** `goalMet`: a "Try a change" goal met by an edited run that is not the lesson's own pass (the page's own rule). */
@@ -14,8 +15,8 @@ export function verdictOf(execution: Checked | null, goalMet: boolean, run: numb
   if (!execution) return null;
   return { kind: execution.passed ? 'pass' : goalMet ? 'goal' : 'fail', checks: execution.checks.map(check => check.passed), error: !!execution.result.error, run };
 }
-/** The explorer's reaction, by the verdict only: every check passed celebrates; a goal met nods; anything else looks again. */
-export const reactionOf = (verdict: Verdict): Reaction => (verdict.kind === 'pass' ? 'celebrate' : verdict.kind === 'goal' ? 'fits' : 'look');
+/** The explorer's reaction, by the verdict only (course-sdk's reactionOf, shared with other courses). */
+export const reactionOf = (verdict: Verdict): Reaction => reactionOfKind(verdict.kind);
 /** The new look's corner Wun (Student v2 P2), from the same verdict: a run or its replay watches, a pass or a goal met
  * cheers, a look again puzzles on the 1st run and encourages from the 2nd or after a hint or the shown answer.
  * `since`: the attempts before this visit, so a returning child starts puzzled, not encouraged (Relief 21 Oct P3);
