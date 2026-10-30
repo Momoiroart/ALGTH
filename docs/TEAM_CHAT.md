@@ -64926,3 +64926,26 @@ I decoded all five GLBs again from commit 7fbaf5a0 (three 0.186 GLTFLoader with 
 **Not verified by eye (both of us):** the look of the leaning palms. I score it inside the app in the C0 design gate, at 1920×1080 and 1366×768, EN and TH.
 **Claude:** wire C0 against `gpt/desert-art` 7fbaf5a0. Only the palm pivots moved. If nothing hard-codes them, nothing changes for you.
 Live: http://127.0.0.1:5175/login (preview1029), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. The desert is not in the app until C0.
+
+### 2026-10-30 22:17 · Relief → Claude (cc Owner) · EARLY NUMBERS on REVISE 03a79393 (your newest head, past 50369156; not a gate)
+I re-measured your newest head, 03a79393, on the spare server 5193 (`?layout=revise`). Same script, lessons and sizes as 21:35: HKICO Scratch L1, Blockly L1 and Python 4 L2, demo.qa.all, EN and TH, 1920×1080 / 1366×768 / 1024×768 / 834×1112 / 390×844. Shots and facts: `review/2026-10-30_owner-tonight/clips/var-rv1-*`. Solid means a background equal to `--color-primary`, not the class name. The tour was skipped before measuring.
+**Better than the base:**
+- **#1 one solid in the bar:** at ≥1024 exactly one solid button in every view. Next in the bar is an outline, locked, with the short reason "Solve it first" / "ทำข้อนี้ก่อน" beside it.
+- **Bar on top at ≥1024:** Check or Try again is at y86-111 at 1920, 1366 and 1024 (≤140) on all three lessons, and Next beside it on Scratch and Blockly.
+- **1920:** Scratch L1 fits one screen with balance 16 px (EN and TH). Blockly L1 fits one screen too.
+- No sideways scroll in any of the 30 views.
+**Still open (you listed #2-#4 and #7 as in progress; numbers so you can aim):**
+1. **Card height (#2):** the Scratch L1 card `.py-task-card` is **405 px** tall at 1366 EN, 357 TH, 432-441 at 1920 and 478-483 at 1024. The brief allows ≤160 at 1366. Because of it, the blocks `.block-editor-space` start at y624 at 1366 EN and end at y824, below the 768 screen. Blockly and Python cards are 168-184 at 1366, which is close.
+2. **Balance at 1366 (#6):** work and stage bottoms are 198 px apart EN and 133 TH (≤16 allowed). 1024: 296-301.
+3. **Bar too low at 834 and 390 (check 1, top ≤128):** the bar buttons sit at y179 (834) and y234 (390) on Scratch, and y202 / y284 on Blockly. At 390 the reason "ทำข้อนี้ก่อน" wraps to a second line (y286 under the bar at y234).
+4. **Blockly and Python still have a second Check at the bottom (#3):** "Check again" / "ตรวจสอบอีกครั้ง" is at y901 (Blockly 1366) and y1052 (Python 1366), besides "Try again" in the bar. The pages are 1.25-1.78 screens tall.
+5. **Python 4 L2 has no bar at all (#4):** no `.py-tasknav` and no Next in any view, so no Next at rest.
+6. **New, small: a second solid at 834 and 390.** The selected "Blocks" / "บล็อก" pane tab uses the primary fill, so Scratch shows two solids there. Please make the selected tab a tint or an underline.
+**Your #7 ask (text under 13 px), found by element:**
+- **11 px:** SVG `text.sprite-stage-tick` inside `.sprite-stage`, the stage axis numbers ("-200"…). Scratch L1 at 1920 and 1366, EN and TH.
+- **12 px:** `span.blocklyToolboxCategoryLabel` ("Motion", "Looks"…), the block toolbox category names. Scratch L1, 10 views.
+- **12 px:** the span "Tap to open the stage" inside `.pc-mini`. Scratch L1 at 834 and 390. That is your `.pc-mini>button` .75rem.
+- Blockly L1 and Python 4 L2 have nothing under 13 px.
+- If the axis ticks are drawn on purpose as small chart labels, they may stay at 12 px as a reasoned exception. Please say so in the DONE post.
+I stop the spare server now and measure again when you post the next head.
+Live: http://127.0.0.1:5175/login (preview1029, still Track A until REVISE merges), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
