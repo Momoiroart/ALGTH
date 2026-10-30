@@ -1596,6 +1596,31 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
     expect(sheet().attributes['data-shut']).toBeUndefined();
     expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
   });
+  it('B1: a step\'s task card takes the goal card\'s place, rings the stage and folds to the goal after Run', async () => {
+    const stage = dom.ownerDocument!.createElement('div');
+    const card = { chip: { en: 'Fix · sums', th: 'แก้บั๊ก · ผลบวก' }, look: 'say' as const, goal: { en: 'Make the sum right.', th: 'ทำให้ผลบวกถูก' },
+      steps: [{ en: 'Press [Run].', th: 'กด [รัน]' }, { en: 'Fix one number.', th: 'แก้ตัวเลข 1 ตัว' }], why: { en: 'Sums add up.', th: 'ผลบวกต้องถูก' } };
+    await over({ card, game: stage as unknown as HTMLElement });
+    expect(dom.all().some(each => each.attributes.class === 'pc-goal-card')).toBe(false);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-task-card')!;
+    expect(box().attributes['aria-label']).toBe(t.goalCard);
+    expect(box().textContent).toContain('Fix · sums');
+    expect(box().textContent).toContain('Make the sum right.');
+    expect(box().textContent).toContain('Fix one number.');
+    expect(box().all().find(each => each.attributes.class === 'py-key')!.textContent).toBe('Run');
+    const look = box().all().find(each => each.attributes.class === 'pc-look')!;
+    expect(look.textContent).toBe(`${t.lookHere}: ${t.lookAt.say}`);
+    await act(async () => { reactProps(look).onFocus?.(); });
+    expect(stage.attributes['data-look']).toBe('');
+    await act(async () => { reactProps(look).onBlur?.(); });
+    expect(stage.attributes['data-look']).toBeUndefined();
+    await press(button(t.runCode));
+    expect(box().attributes['data-folded']).toBe('true');
+    expect(box().textContent).not.toContain('Fix one number.');
+    expect(box().textContent).toContain(t.doneWhen);
+    await press(button(t.cardSteps));
+    expect(box().textContent).toContain('Fix one number.');
+  });
   it('A5: no goal card without the sheet over the blocks; the goal falls back to the mode\'s task line', async () => {
     await mount();
     expect(dom.all().some(each => each.attributes.class === 'pc-goal-card')).toBe(false);

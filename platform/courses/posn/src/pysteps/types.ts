@@ -23,10 +23,22 @@ export type PyAsk =
    * skeletonTh: the same plan with Thai comments, shown in Thai (the build checks it the same way, code identical but comments). */
   | { kind: 'code'; mode: 'fix' | 'write'; starter: string; visibleCases: readonly PyVisibleCase[]; showHow?: 'partial'; skeleton: string; skeletonTh?: string };
 
+/** B1 (the 30 Oct lesson plan, section 6): what Look here rings. blocks: the program's blocks (a code step's editor) · cards:
+ * the answer cards · next: the line runner's buttons · stage: the stage · say: the stage, where the sprite speaks. */
+export type PyLook = 'blocks' | 'cards' | 'next' | 'stage' | 'say';
+
+/** B1: the task card. Short parts in place of the prompt's paragraph; [Run] in a step is a button's name, shown as a chip.
+ * Never the learner's name (the Owner 30 Oct Q6: names only in praise) and never the answer. The word limits are in
+ * taskCard.test.ts. done is the choice steps' Done when; a code step's is its goal strip (Should show and Got). */
+export interface PyTask { chip: Copy; look: PyLook; goal: Copy; steps: readonly Copy[]; done?: Copy; why: Copy }
+
 export interface PyStep {
   id: string;
   phase: PyPhase;
+  /** The step's whole task in one text: the fallback without a task card, and the Task tab's full text on a code step. */
   prompt: Copy;
+  /** B1: the task card (absent: the prompt is shown as it was). */
+  task?: PyTask;
   /** The program the step is about (programs.json key), shown as code (a tile step shows its display copy with a gap). */
   program?: string;
   /** Step through this program in the line runner before answering (its trace is public: never a graded answer). */

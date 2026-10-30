@@ -80,6 +80,9 @@ export const pyCopy = {
     panes: 'What to show', paneBlocks: 'Blocks', paneStage: 'Stage', paneStageMini: 'Tap to open the stage', tabClose: 'Close',
     // A5 (the 30 Oct lesson plan): the goal card over the blocks; Look here rings the part of the page the task is about.
     goalCard: 'Your task', lookHere: 'Look here', lookStage: 'the stage', doneWhen: 'Done when', taskMore: 'Read the whole task',
+    // B1 (the 30 Oct lesson plan, section 6): the task card's Look here targets, its fold and its Why.
+    lookAt: { blocks: 'the blocks', cards: 'the answer cards', next: 'the Next line button', stage: 'the stage', say: 'what the sprite says' },
+    cardSteps: 'Show the steps', cardWhy: 'Why',
     // HKICO R1: block lessons move by question (nav.py-tasknav); Next stays locked, with its reason, until this question is solved.
     tasks: 'Questions', prevTask: 'Previous question', nextTask: 'Next question', finishTask: 'Finish',
     nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
@@ -172,6 +175,8 @@ export const pyCopy = {
     tabTask: 'โจทย์', tabHint1: 'คำใบ้ 1', tabHint2: 'คำใบ้ 2', tabCompare: 'เทียบผล', hintsFree: 'ใช้คำใบ้ได้ฟรี ไม่ลดคะแนน',
     panes: 'เลือกสิ่งที่จะดู', paneBlocks: 'บล็อก', paneStage: 'เวที', paneStageMini: 'แตะเพื่อเปิดเวที', tabClose: 'ปิด',
     goalCard: 'โจทย์ข้อนี้', lookHere: 'ดูตรงนี้', lookStage: 'เวที', doneWhen: 'เสร็จเมื่อ', taskMore: 'อ่านโจทย์ทั้งหมด',
+    lookAt: { blocks: 'บล็อก', cards: 'ตัวเลือกคำตอบ', next: 'ปุ่มบรรทัดถัดไป', stage: 'เวที', say: 'คำพูดของตัวละคร' },
+    cardSteps: 'ดูขั้นตอน', cardWhy: 'ทำไม',
     tasks: 'ข้อ', prevTask: 'ข้อก่อนหน้า', nextTask: 'ข้อต่อไป', finishTask: 'จบบทเรียน',
     nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
     nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',

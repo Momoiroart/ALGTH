@@ -28,6 +28,7 @@ import { newLook, pyFriendState } from './components/friendStates.ts';
 import { MOOD_STATE } from '@algorithmics/lantern-art/friendState';
 import { FlatCast } from './components/FlatCast.tsx';
 import { HintBody, keepMai } from './components/HintBody.tsx';
+import { TaskCard } from './components/TaskCard.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
 import { island3d } from './components/scenes/islandGate.ts';
 import { useMedia } from './components/useMedia.ts';
@@ -36,7 +37,7 @@ import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
-import type { PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
+import type { PyLook, PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
 import type { SpriteRun } from './blocks/sprite.ts';
 import { worldOf } from './blocks/world.ts';
 import type { BlockProgram } from './blocks/run.ts';
@@ -724,8 +725,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : new Map([...(verdict.correct || !many ? picked : new Set(ticks?.wrongIds ?? []))].map(each => [each, verdict.correct ? 'right' as const : 'wrong' as const]));
 
   // The task text: in .py-top, or in the code step's Task tab when the rail is there (H1).
+  // B1 (the 30 Oct lesson plan): a step with a task card shows it in place of the prompt; with the rail, a code step's card is
+  // CodeTask's (over the blocks, its Done when the goal strip) and the Task tab keeps the whole prompt.
+  const findLook = (look: PyLook): HTMLElement | null => (look === 'cards' ? taskRef.current
+    : look === 'stage' || look === 'say' ? gameSlot ?? stepRef.current?.querySelector<HTMLElement>('.sprite-stage') ?? null
+      : look === 'next' ? stepRef.current?.querySelector<HTMLElement>('.py-runner-controls') ?? null
+        : stepRef.current?.querySelector<HTMLElement>('.py-program') ?? null);
+  const card = step?.task && !railTask ? step.task : undefined;
   const taskText = step && <>
-    <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>
+    {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={past || !!verdict || (saved.wrong[step.id] ?? 0) > 0} find={findLook} goalId={`${id}-prompt`}/>
+      : <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>}
     {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.4} aria-hidden="true"/>{t.hardest}</span>}</p>}
   </>;
   // H1 P3 (Relief 16:50): on a wide code step the Welcome back line, the intro card and its reopen link open the Task tab,
@@ -807,7 +816,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} barRun={!wide} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={t.phase[step.phase]}/>
+                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} barRun={!wide} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
