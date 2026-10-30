@@ -528,7 +528,7 @@ describe('the verdict tray', () => {
     const tray = () => page.all().find(node => node.attributes.class === 'py-tray')!;
     expect(tray().attributes['data-side']).toBe('true');
     expect(tray().attributes['data-place']).toBe('side');
-    expect(player.attributes['data-dock']).toBe('right');
+    expect(player.attributes['data-dock']).toBeUndefined(); // A2: it floats over the stage; the page never shrinks
     const panel = page.all().find(node => node.attributes.id === `py-${lesson.id}-tray`)!;
     expect(panel.textContent).toContain('Look at the quotes.');
     expect(text().split('Look at the quotes.')).toHaveLength(2); // once, inside the panel
@@ -555,6 +555,15 @@ const answered = (answers: Record<string, string>, extra: Record<string, unknown
 });
 const fieldsetOff = () => page.all().find(node => node.nodeName === 'FIELDSET')?.attributes.disabled !== undefined;
 const has = (label: string) => page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === label);
+// A4: going back one step is a tap on the previous step's dot on the lesson map (Previous step is gone).
+const backDot = (copy: typeof t = t) => {
+  const now = page.all().find(node => node.attributes.class === 'py-map-dot' && node.attributes['data-now'] !== undefined);
+  const [, n, total] = now?.attributes['aria-label']?.match(/(\d+)\D+(\d+)/) ?? [];
+  const names = n && total ? [copy.mapDot, copy.mapDotDone].map(line => line.replace('{n}', String(Number(n) - 1)).replace('{total}', total)) : [];
+  const found = page.all().find(node => node.nodeName === 'BUTTON' && node.attributes.class === 'py-map-dot' && names.includes(node.attributes['aria-label'] ?? ''));
+  if (!found) throw new Error('no dot for the previous step');
+  return found;
+};
 
 describe('E2: the step bar', () => {
   const bar = { ...t, steps: ['A', 'B', 'C'] } as unknown as PlayerCopy;
@@ -575,7 +584,7 @@ describe('the Order panel on a pick-the-program step (the Owner 18 Oct)', () => 
     const brackets = posnPy1L3.steps.find(each => each.id === 'brackets')!;
     await mount({ lesson: { ...posnPy1L3, steps: [brackets, choice('after', 'learn')] }, initialCode: right('brackets') });
     expect(text()).toContain('prompt after');
-    await press(button(t.stepBack));
+    await press(backDot());
     expect(text()).toContain(t.lookingBack);
     expect(text()).toContain(t.order);
     expect(text()).toContain('ans = ans * ((2 * i) + 1)');
@@ -588,7 +597,7 @@ describe('E2: looking back, used', () => {
     await mount({ initialCode: answered({ guess: 'a', learn1: 'a,c' }), onProgress: value => { saves.push(value.code); },
       onCheckStep: async step => { asked.push(step); return { correct: true, awarded: 1, tries: 1 }; } });
     expect(text()).toContain('prompt practise1');
-    await press(button(t.stepBack));
+    await press(backDot());
     expect(text()).toContain('prompt learn1');
     expect(text()).toContain(t.lookingBack);
     expect(text()).toContain('Look at the quotes.');
@@ -611,7 +620,7 @@ describe('E2: looking back, used', () => {
     await mount({ initialCode: answered({ guess: 'a', learn1: 'a,c' }) });
     const pickB = () => page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent === 'practise1-b')!;
     await act(async () => { reactProps(pickB()).onChange?.(); });
-    await press(button(t.stepBack));
+    await press(backDot());
     expect(focused.at(-1)).toBe('H2:Learn');
     await press(button(t.backToNow));
     expect(text()).toContain('prompt practise1');
@@ -654,7 +663,7 @@ describe('E2: looking back, used', () => {
     expect([on('a'), on('b'), on('c'), on('d')]).toEqual([false, true, false, true]);
     expect(fieldsetOff()).toBe(true);
     expect(has(t.answerAgain) || has(t.check)).toBe(false);
-    await press(button(t.stepBack));
+    await press(backDot());
     expect(text()).toContain('prompt guess');
     await press(button(t.next)); await press(button(t.next));
     expect(text()).toContain('prompt practise1');
@@ -675,7 +684,7 @@ describe('E2: looking back, used', () => {
     expect(focused.at(-1)).toBe('H2:Learn');
     expect(text()).toContain('2 practice points earned in that round');
     expect(text()).not.toContain('+2 practice points');
-    await press(button(t.stepBack));
+    await press(backDot());
     expect(current()).toHaveLength(1);
     expect(current()[0]).toContain('Predict');
     // Off again on the same step: this round's Predict step, focus on its heading.
@@ -696,14 +705,15 @@ describe('E2: looking back, used', () => {
     const status = () => page.all().find(node => node.nodeName === 'P' && node.attributes.class === 'py-runner-now')!.textContent;
     await press(button(t.forward));
     const left = status();
-    await press(button(t.stepBack));
+    await press(backDot());
     await press(button(t.backToNow));
     expect(status()).toBe(left);
   });
   it('speaks Thai: Back, the looking-back note, Back to where I was and Answer again, pronoun-free', async () => {
     await mount({ locale: 'th', initialCode: answered({ guess: 'a', learn1: 'a,c' }) });
     const th = pyCopy.th;
-    await press(button(th.stepBack));
+    expect(has(th.stepBack)).toBe(false); // A4: back is the previous step's dot, read in Thai
+    await press(backDot(th));
     for (const words of [th.lookingBack, th.backToNow, th.answerAgain]) expect(text()).toContain(words);
     expect([th.stepBack, th.lookingBack, th.backToNow, th.answerAgain, th.againNote, th.lookBack, th.seePrev, th.prevNote, th.reviewCases, th.pointsPrev].join(' ')).not.toMatch(/คุณ|หนู|เธอ|ผม|ฉัน/);
   });

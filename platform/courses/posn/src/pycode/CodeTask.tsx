@@ -12,6 +12,7 @@
 // beside Wun; Task, Hint 1, Hint 2 and Compare are switchable tabs like the C lessons' deck, in the side rail when wide.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
+import { Eye } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { fill, shownValue } from '../trace-core.ts';
@@ -111,6 +112,9 @@ export interface CodeTaskProps {
   /** The player's action bar over the scene (the Owner 22 Oct): Run, Check, the replay and the verdict go there (absent:
    * they stay under the console). Block lessons keep them in the step (HKICO R2). */
   bar?: HTMLElement | null;
+  /** A6 (the 30 Oct lesson plan): under 1024 px the bar is the one bar at the foot of the screen, so a block lesson's Run
+   * row and verdict go there too. */
+  barRun?: boolean;
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
   /** The 3D scene's projected heads, for the print bubble and the box sign (SceneBeat). */
@@ -136,6 +140,8 @@ export interface CodeTaskProps {
   engine?: CodeEngine;
   /** Relief 20:31 #8: Next (or Finish) at the foot of a right answer's panel, when the player's own Next would go on. */
   onNext?: () => void; nextLabel?: string;
+  /** A5 (the 30 Oct lesson plan): the goal card's topic chip (the step's kind) and its goal line (absent: the fix / write line). */
+  chip?: string; goal?: string;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -223,7 +229,8 @@ export function CodeTask(props: CodeTaskProps) {
   const [railTab, setRailTab] = useState<RailKey | null>(null);
   // Stage mock v2 (Q-ST-2): on a wide Scratch-look step the tabs sit under the stage and their card opens over the blocks,
   // so it can be closed (Close, Esc or its tab again) to give the blocks back.
-  const [railShut, setRailShut] = useState(false);
+  // A5: the Task sheet over the blocks starts closed; the goal card above the blocks says the task in short.
+  const [railShut, setRailShut] = useState(true);
   // A Hint tab opened is a hint for the player's friend (Student v2 P2: encouraging).
   const onHintOpen = useRef(props.onHintOpen); onHintOpen.current = props.onHintOpen;
   // The hints seen this step, so Not yet's hint button offers one the child has not read (Relief 27 Oct 12:42).
@@ -577,30 +584,50 @@ export function CodeTask(props: CodeTaskProps) {
     <button type="button" className="trace-btn primary" onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
     {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
   </>;
-  // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
-  // its replay under the stage.
+  // Run and Check in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row). A4 (the 30 Oct lesson
+  // plan): the replay (Back / Play / Next line) is on the stage in every lesson, under the game, not in the action row.
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
       {!passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
       {notYet}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
-      {!blocks && replay}
     </div>
   );
-  const stage = <>{game}{blocks && replay}</>;
+  const stage = <>{game}{replay}</>;
+
+  const goalLine = firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
+    {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}
+    <span>{t.goalWant} <code translate="no" lang="en" dir="ltr">{firstExpected.join('\n')}</code></span>
+    <span className="pc-goal-got">{t.goalGot} {run && !running ? <code translate="no" lang="en" dir="ltr">{run.out.replace(/\n$/, '') || t.noOutput}</code> : t.goalNotRun}</span>
+  </p>;
+  // A5 (the 30 Oct lesson plan): with the Task sheet over the blocks closed, a short card above them says the task: its chip,
+  // Look here (a ring round the stage while it has the pointer or focus; a press scrolls it into view), the goal and when it
+  // is done. Read the whole task opens the sheet.
+  const lookAt = (on: boolean) => { const target = props.game; if (!target) return; if (on) target.setAttribute('data-look', ''); else target.removeAttribute('data-look'); };
+  useEffect(() => () => props.game?.removeAttribute('data-look'), [props.game]);
+  const goalCard = overBlocks && railTask && (
+    <section className="pc-goal-card" aria-label={t.goalCard}>
+      <div className="pc-goal-card-top">
+        {props.chip && <span className="pc-chip">{props.chip}</span>}
+        {props.game && <button type="button" className="pc-look" onPointerEnter={() => lookAt(true)} onPointerLeave={() => lookAt(false)} onFocus={() => lookAt(true)} onBlur={() => lookAt(false)}
+          onClick={() => props.game?.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+          <Eye size={18} strokeWidth={2.4} aria-hidden="true"/><span>{t.lookHere}: {t.lookStage}</span></button>}
+        <button type="button" className="trace-btn pc-task-more" onClick={() => { setRailShut(false); setRailTab('task'); document.getElementById(`${railId}-tab-task`)?.focus(); }}>{t.taskMore}</button>
+      </div>
+      <p className="pc-goal-card-goal">{props.goal ?? (ask.mode === 'fix' ? t.fixTask : t.writeTask)}</p>
+      {goalLine && <div className="pc-goal-card-done"><span>{t.doneWhen}</span>{goalLine}</div>}
+    </section>
+  );
 
   const bar = props.bar ?? null;
+  const inBar = !!bar && (!blocks || !!props.barRun);
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
       {!props.game && stage}
       {!railTask && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
-      {firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
-        {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}
-        <span>{t.goalWant} <code translate="no" lang="en" dir="ltr">{firstExpected.join('\n')}</code></span>
-        <span className="pc-goal-got">{t.goalGot} {run && !running ? <code translate="no" lang="en" dir="ltr">{run.out.replace(/\n$/, '') || t.noOutput}</code> : t.goalNotRun}</span>
-      </p>}
+      {goalCard || goalLine}
       <div className="pc-editor">
         {overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}
         <Editor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
@@ -615,7 +642,7 @@ export function CodeTask(props: CodeTaskProps) {
           <button type="button" onClick={props.onStage}><span>{t.paneStageMini}</span></button>
         </div>}
       </div>
-      {blocks && <>{actions}{verdictBox}</>}
+      {blocks && !inBar && <>{actions}{verdictBox}</>}
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}
       {/* HKICO R2: a block lesson has no console (the stage shows the run, the sentence below and the editor's mark the error). */}
       {!blocks && <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
@@ -624,7 +651,7 @@ export function CodeTask(props: CodeTaskProps) {
       </section>}
       {!blocks && evLine}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? (engine.stageSays ? (ribbon === 'run' ? ribbonText : '') : runEv.sentence) : ''}</p>
-      {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
+      {inBar ? createPortal(<>{actions}{verdictBox}</>, bar!) : !blocks && <>{actions}{verdictBox}</>}
       {props.game && createPortal(stage, props.game)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}

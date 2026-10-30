@@ -48,7 +48,7 @@
 .py-player[data-kind=code] .pc-editor-help{margin:0}
 .py-player[data-kind=code] .pc-actions{gap:8px}
 .py-player[data-kind=code] .pc-replay{display:flex;flex-wrap:wrap;gap:8px}
-.py-player[data-kind=code] .pc-replay .trace-btn{min-height:44px}
+.py-player[data-kind=code] .pc-replay .trace-btn{min-height:48px}
 .py-player[data-kind=code] .pc-actions .py-runner-now{flex:1 1 9em;margin:0;font-weight:700}
 /* The console: the C deck's tabs (trace.css) on one row, icon beside the label; the open panel keeps one height so the page
    never jumps when a tab or a replay step changes, and scrolls inside itself. */

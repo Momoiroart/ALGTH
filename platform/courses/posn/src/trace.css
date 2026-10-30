@@ -16,16 +16,22 @@
 /* Focus: 3 px primary ring, never removed. */
 .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 
-/* Buttons: >= 44 x 44 px, 8 px gaps, words + icon. */
+/* Buttons: >= 48 x 48 px, 8 px gaps, words + icon. A1 (the Owner 30 Oct lesson plan: "buttons look like plain text"): every
+   button reads as a button. The second kind is white with a 2 px primary edge; the main one (data-primary or .primary) is
+   solid with a pressed-key shadow; one solid button per row. */
 .trace-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.trace-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--target-size);min-width:var(--target-size);padding:8px 16px;border:1px solid transparent;border-radius:var(--radius-control);background:var(--color-primary-soft);color:var(--color-primary);font:inherit;font-weight:800;line-height:1.3;text-align:center;cursor:pointer;touch-action:manipulation}
-.trace-btn:hover{border-color:var(--color-primary)}
-.trace-btn:active{background:var(--color-surface)}
-.trace-btn[data-primary]{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
+.trace-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:max(48px,var(--target-size));min-width:max(48px,var(--target-size));padding:8px 16px;border:2px solid var(--color-primary);border-radius:12px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:800;line-height:1.3;text-align:center;cursor:pointer;touch-action:manipulation}
+.trace-btn:hover{background:var(--color-primary-soft)}
+.trace-btn:active{background:var(--color-primary-soft);transform:translateY(1px)}
+.trace-btn:is([data-primary],.primary){background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary);box-shadow:0 3px 0 color-mix(in srgb,var(--color-primary) 62%,#000)}
+.trace-btn:is([data-primary],.primary):hover{background:color-mix(in srgb,var(--color-primary) 88%,#000)}
 .trace-btn[aria-pressed=true]{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
-.trace-btn[data-primary]:active,.trace-btn[aria-pressed=true]:active{opacity:.85}
-.trace-btn:disabled,.trace-btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
-.trace-btn:disabled:hover,.trace-btn[aria-disabled=true]:hover{border-color:transparent}
+.trace-btn:is([data-primary],.primary):active{box-shadow:0 1px 0 color-mix(in srgb,var(--color-primary) 62%,#000);transform:translateY(2px)}
+.trace-btn[aria-pressed=true]:active{opacity:.85}
+.trace-btn:disabled,.trace-btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.trace-btn:disabled:hover,.trace-btn[aria-disabled=true]:hover{background:var(--color-surface)}
+.trace-btn:is([data-primary],.primary):is(:disabled,[aria-disabled=true]):hover{background:var(--color-primary)}
+@media(prefers-reduced-motion:reduce){.trace-btn:active,.trace-btn:is([data-primary],.primary):active{transform:none}}
 .trace-btn svg{flex:none}
 .trace-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 10px;border:1px solid var(--color-muted);border-radius:999px;font-size:14px;font-weight:700;color:var(--color-ink);background:var(--color-surface)}
 .trace-error{color:var(--color-ink);font-weight:800}
@@ -689,10 +695,13 @@ details.trace-computer,.trace-worked{min-width:0}
 /* An open tool never widens its column (on a wide page the code's width sets it): the tray takes the width it is given. */
 .trace-tools{contain:inline-size}
 /* The deck's tabs (brief 3.8): a warm track, the open tab a white pill with a 1 px edge, bold, and a 3 px ink underline. */
-.trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:14px;background:#f1ece4}
-.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:1px solid transparent;border-radius:12px;background:none;color:#1b2440;font-size:13px;line-height:1.2;font-weight:600;text-align:center}
+/* A1 (30 Oct): the tabs are the new look's segmented switch (newLook.css .device-segmented): the open tab is the surface
+   with a 2 px primary edge, primary and bold, so it never depends on colour alone. */
+.trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--color-tab-track,#f1ece4)}
+.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;color:var(--color-ink);font-size:13px;line-height:1.2;font-weight:600;text-align:center}
 .trace-player .trace-tools-bar .trace-tool:lang(th){font-size:14px}
-.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:#fff;border-color:#8c8576;font-weight:800;box-shadow:inset 0 -3px 0 #1b2440}
+.trace-player .trace-tools-bar .trace-tool:hover{background:color-mix(in srgb,var(--color-surface) 55%,transparent)}
+.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:var(--color-surface);border-color:var(--color-primary);color:var(--color-primary);font-weight:800}
 /* Thai has no spaces, so a label could break inside a word ("ผลการ|ส่ง"); keep each word whole, and keep the selected tab's
    underline clear of a second line (Relief 16:16 P3). */
 .trace-player .trace-tools-bar .trace-tool-label:lang(th){word-break:keep-all;overflow-wrap:normal}
@@ -1066,7 +1075,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 @media (max-width:759px){
   .trace-player[data-phone]{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .trace-player[data-phone] .trace-tools{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column-reverse;gap:0;contain:none}
-  .trace-player[data-phone] .trace-tools-bar{box-sizing:border-box;min-height:calc(56px + env(safe-area-inset-bottom));padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid #cbbfae;background:#f1ece4}
+  .trace-player[data-phone] .trace-tools-bar{box-sizing:border-box;min-height:calc(56px + env(safe-area-inset-bottom));padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid #cbbfae;background:var(--color-tab-track,#f1ece4)}
   .trace-player[data-phone] .trace-tools-bar .trace-tool{flex-direction:column;gap:2px;min-height:48px;padding:2px;font-size:13px;line-height:1.15;text-align:center}
   .trace-player[data-phone] .trace-tools-bar .trace-tool:lang(th){font-size:14px}
   .trace-player[data-phone] .trace-tools[data-open] .trace-tool-panel:not([hidden]){box-sizing:border-box;max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px;border-radius:20px 20px 0 0;background:var(--color-surface,#fff);box-shadow:0 -12px 32px -12px rgb(27 36 64/.35)}
@@ -1339,7 +1348,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
   html:not([data-motion=calm]):not([data-lite]) .trace-step-dot{transition:background-color .24s ease-out,border-color .24s ease-out,color .24s ease-out}
   html:not([data-motion=calm]):not([data-lite]) .trace-steps ol::after{transition:transform .32s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]{position:relative;isolation:isolate}
-  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--tabs) - 1) * 4px) / var(--tabs));box-sizing:border-box;border:1px solid #8c8576;border-radius:12px;background:#fff;box-shadow:inset 0 -3px 0 #1b2440;transform:translateX(calc(var(--at) * (100% + 4px)));transition:transform .2s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--tabs) - 1) * 4px) / var(--tabs));box-sizing:border-box;border:2px solid var(--color-primary);border-radius:12px;background:var(--color-surface);transform:translateX(calc(var(--at) * (100% + 4px)));transition:transform .2s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]):not([data-lite]) .trace-player[data-phone] .trace-tools-bar[data-pill]::before{left:8px;bottom:calc(4px + env(safe-area-inset-bottom));width:calc((100% - 16px - (var(--tabs) - 1) * 4px) / var(--tabs))}
   html:not([data-motion=calm]):not([data-lite]) .trace-player .trace-tools-bar[data-pill] .trace-tool[aria-selected=true]{background:none;border-color:transparent;box-shadow:none}
   html:not([data-motion=calm]):not([data-lite]) .trace-tool-panel:not([hidden]){animation:trace-rise .22s cubic-bezier(.16,1,.3,1)}

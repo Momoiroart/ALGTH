@@ -8,6 +8,8 @@ export const pyCopy = {
     stepsLabel: 'Lesson steps', stepOf: 'Step {n} of {total} · {name}', notNeeded: 'not needed',
     // The lesson map and the verdict on the card (HKICO round 2).
     mapLabel: 'Lesson map', mapQuestions: '{n} questions', hardest: 'Hardest', mapLine: 'Step {n}/{total} · {name} · question {q} of {k}',
+    // A4: one dot per question under its phase; a done or reachable dot opens that question.
+    mapDot: 'Question {n} of {total}', mapDotDone: 'Question {n} of {total}, done', storyChip: 'The story',
     notYet: 'Not yet', tryAgain: 'Try again', judgedRight: 'this one is right', judgedWrong: 'not this one',
     // The verdict tray's fold button (the Owner 21 Oct): it folds the reason and the help to a chip, and opens them again.
     // R2 (the Owner 23 Oct): Hide is the grip on the side panel's edge (one short word); Show details is read with the tab.
@@ -76,6 +78,8 @@ export const pyCopy = {
     tabTask: 'Task', tabHint1: 'Hint 1', tabHint2: 'Hint 2', tabCompare: 'Compare', hintsFree: 'Free: hints never change the points.',
     // HKICO M5: under 1024 px a block code step shows one view at a time (Task, the blocks, the stage), so it fits one screen.
     panes: 'What to show', paneBlocks: 'Blocks', paneStage: 'Stage', paneStageMini: 'Tap to open the stage', tabClose: 'Close',
+    // A5 (the 30 Oct lesson plan): the goal card over the blocks; Look here rings the part of the page the task is about.
+    goalCard: 'Your task', lookHere: 'Look here', lookStage: 'the stage', doneWhen: 'Done when', taskMore: 'Read the whole task',
     // HKICO R1: block lessons move by question (nav.py-tasknav); Next stays locked, with its reason, until this question is solved.
     tasks: 'Questions', prevTask: 'Previous question', nextTask: 'Next question', finishTask: 'Finish',
     nextLocked: 'Solve this question to open the next one', gatesFirstBlocks: 'First get the code questions right in this round',
@@ -112,6 +116,7 @@ export const pyCopy = {
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
     stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
     mapLabel: 'แผนที่บทเรียน', mapQuestions: '{n} ข้อ', hardest: 'ยากสุด', mapLine: 'ขั้น {n}/{total} · {name} · ข้อ {q} จาก {k}',
+    mapDot: 'ข้อ {n} จาก {total}', mapDotDone: 'ข้อ {n} จาก {total} · ทำเสร็จแล้ว', storyChip: 'เรื่องราว',
     notYet: 'ยังไม่ใช่', tryAgain: 'ลองอีกครั้ง', judgedRight: 'ข้อนี้ถูก', judgedWrong: 'ไม่ใช่ข้อนี้',
     trayHide: 'ซ่อน', trayShow: 'ดูรายละเอียด',
     trayBigger: 'ขยาย', traySmaller: 'ย่อ', trayNext: 'ถัดไป',
@@ -166,6 +171,7 @@ export const pyCopy = {
     console: 'คอนโซล', tabScreen: 'จอ', tabError: 'ข้อผิดพลาด', tabSteps: 'ทีละบรรทัด', railTabs: 'โจทย์ คำใบ้ และการเทียบผล',
     tabTask: 'โจทย์', tabHint1: 'คำใบ้ 1', tabHint2: 'คำใบ้ 2', tabCompare: 'เทียบผล', hintsFree: 'ใช้คำใบ้ได้ฟรี ไม่ลดคะแนน',
     panes: 'เลือกสิ่งที่จะดู', paneBlocks: 'บล็อก', paneStage: 'เวที', paneStageMini: 'แตะเพื่อเปิดเวที', tabClose: 'ปิด',
+    goalCard: 'โจทย์ข้อนี้', lookHere: 'ดูตรงนี้', lookStage: 'เวที', doneWhen: 'เสร็จเมื่อ', taskMore: 'อ่านโจทย์ทั้งหมด',
     tasks: 'ข้อ', prevTask: 'ข้อก่อนหน้า', nextTask: 'ข้อต่อไป', finishTask: 'จบบทเรียน',
     nextLocked: 'ทำข้อนี้ให้ถูกก่อน แล้วข้อต่อไปจะเปิด', gatesFirstBlocks: 'ทำข้อเขียนโค้ดในรอบนี้ให้ถูกก่อน',
     nextOpen: 'ข้อต่อไปเปิดแล้ว', nextShown: 'ดูเฉลยแล้ว ไปข้อต่อไปได้เลย', finishOpen: 'ทำครบทุกข้อแล้ว กดจบบทเรียนได้เลย',

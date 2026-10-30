@@ -23,7 +23,9 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // and, both files, for the axe heading-order retag (28 Oct: h4 to h3 and h5 to h4 in the selectors, with size and font
     // pins so nothing looks different; pysteps was 51ed4f796ac6…, pycode a570455e3cca…; 29 Oct line-height and specificity pins)
     // and for card 8 (28 Oct: the two .py-trap rules removed, the trap is a numbered review card; with the retag was da5f32420f4b…)
-    expect(sha(split(steps).before)).toBe('e6ab50ca696569a3ef9d8a0effc9cc75cacbd30e6cff4563d30fa82805ec2535');
+    // and for A1 (30 Oct lesson plan: buttons read as buttons, 48px action rows, a bordered hint, the .primary rule moved to
+    // trace.css; was e6ab50ca6965…)
+    expect(sha(split(steps).before)).toBe('797661c7ba26dff0ab4228330155cb15e98b8ca7ce2bfb19fb48f53e005b84a1');
     expect(sha(split(code).before)).toBe('92de4d889374b2d2eb6862f0e7dcd3ab236c8c3c325ffe9ab5defcd76e4f4862');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
@@ -62,6 +64,42 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
     expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
   });
+  it('A4 (30 Oct plan): from 1024 the bar is the foot of the work column on every step kind, in flow', () => {
+    const a4 = steps.slice(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
+    expect(a4).toContain('.py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}');
+    expect(a4).toContain('.py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}');
+    expect(a4).toContain('.py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}');
+    expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}');
+    // the last rules in the sheet, so the older row 2 placements (round 2, Scratch's stage FIX) never win
+    expect(steps.lastIndexOf(' .py-bar{grid-column:1;grid-row:2}')).toBeLessThan(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
+    // the block minimum is 20rem (was 28rem), so 1366 x 768 fits; Python's replay sits in the game slot; the story is a chip
+    expect(steps).not.toContain('max(28rem,');
+    expect(steps.match(/height:max\(20rem,var\(--py-fit,calc\(100dvh - 16px\)\)\)/g)?.length).toBe(4);
+    expect(a4).toContain('.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot>.pc-replay{');
+    expect(a4).toContain('.py-player.trace-player .py-header>details.py-story{position:relative;display:block;');
+    expect(a4).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\.trace-player \.py-header>details\.py-story\{grid-column:2;grid-row:1\}/);
+  });
+  it('A5 (30 Oct plan): the goal card over the blocks and Look here\'s orange ring round the stage', () => {
+    const a5 = steps.slice(steps.indexOf('/* A5 (the 30 Oct lesson plan'));
+    expect(a5).toContain('.py-player[data-kind=code] .pc-goal-card{display:grid;');
+    expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look\{[^}]*min-height:40px/);
+    expect(a5).toContain('.py-player[data-kind=code] .pc-game-slot[data-look]{outline:4px solid #ea580c;');
+  });
+  it('A6 (30 Oct plan): under 1024 one bar fixed at the screen\'s foot, the player keeping its height free', () => {
+    const a6 = steps.slice(steps.indexOf('/* A6 (the 30 Oct lesson plan'));
+    expect(a6).toMatch(/@media \(max-width:1023px\)\{\s*:root \.py-player\.trace-player \.py-bar\{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:20;/);
+    expect(a6).toContain('.py-player.trace-player:not([data-done]){padding-bottom:calc(var(--py-bar-h,0px) + 12px)}');
+    expect(a6).toContain('scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)');
+    const player = readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    expect(player).toContain("player.style.setProperty('--py-bar-h'");
+    expect(player).toContain('barRun={!wide}');
+    // a block lesson's Run row and verdict go into the bar (never a second row under the blocks); the sheet stands on it
+    const task = readFileSync(new URL('./CodeTask.tsx', import.meta.url), 'utf8');
+    expect(task).toContain('const inBar = !!bar && (!blocks || !!props.barRun);');
+    expect(task).toContain('{blocks && !inBar && <>{actions}{verdictBox}</>}');
+    const tray = readFileSync(new URL('../components/VerdictTray.tsx', import.meta.url), 'utf8');
+    expect(tray).toContain('const floor = dock ? Math.min(window.innerHeight, dock.getBoundingClientRect().top)');
+  });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
   });
@@ -75,7 +113,7 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   });
   it('M3b FIX: short right verdicts keep Next beside the content inside the full-height Python panel', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}');
-    expect(steps).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}');
+    expect(steps).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:calc(var(--tray-top) + 12px);right:calc(var(--tray-right,0px) + 12px);bottom:calc(100dvh - var(--tray-foot,calc(100dvh - 12px)));width:var(--tray-w)}');
   });
   it('I1: the game panel has room for the 3D meadow from 1024 x 761 (taller from 1600 x 1000), a 56 px flat badge from 760 down', () => {
     const f1 = split(steps).f1;

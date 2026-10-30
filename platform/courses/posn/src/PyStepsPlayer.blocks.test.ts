@@ -42,13 +42,18 @@ const yes = { answer: 'alpha', correct: true, awarded: 0 };
 const draft = (ids: string[], extra: object = {}) => JSON.stringify({ v: 1, answers: Object.fromEntries(ids.map(id => [id, yes])), ...extra });
 
 describe('the question nav, rendered', () => {
-  it('is on block lessons only; Python keeps its own Back and Next', () => {
+  it('is on block lessons only; Python has no Back button (A4: going back is a done dot on the map)', () => {
     const blocks = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: draft(['guess']) }));
     expect(blocks).toContain('class="py-tasknav"');
-    expect(blocks).toContain('data-testid="hkico-next-task"');
+    // A4: a locked Next is not shown; the line says why it waits.
+    expect(blocks).not.toContain('data-testid="hkico-next-task"');
+    expect(blocks).toContain(`class="py-tasknav-why">${t.nextLocked}</p>`);
+    const open = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: yes }, at: 'learn1' }) }));
+    expect(open).toContain('data-testid="hkico-next-task"');
     const python = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...lesson, language: 'python' }, locale: 'en', initialCode: draft(['guess']) }));
     expect(python).not.toContain('py-tasknav');
-    expect(python).toContain(`>${t.stepBack}</button>`);
+    expect(python).not.toContain(`>${t.stepBack}</button>`);
+    expect(python).toContain(`<button type="button" class="py-map-dot" data-done="true" aria-label="Question 1 of ${lesson.steps.length}, done"></button>`);
   });
   it('N1: a block Fix or Write step opens with no editor intro card; a Python one still has it', () => {
     const titles = pyCodeIntros.filter(each => each.id === 'AT-7' || each.id === 'AT-8').map(each => each.title.en);
@@ -76,17 +81,23 @@ describe('the question nav, rendered', () => {
     expect(code).toContain('data-phase="fix"');
     expect(code).toContain(`class="py-shown">${t.shownLine}`);
   });
-  it('R1.1: the count shows once (in the nav), a locked Next has a lock, an open one a chevron, Previous a chevron and its name', () => {
-    const count = (html: string) => html.split(fill(t.task, 2)).length - 1;
+  it('R1.1: the count shows once (in the nav), a locked Next is not shown (A4), an open one has a chevron, no Previous', () => {
+    // Shown text only: A4's map dot for this question carries the same words in its aria-label.
+    const count = (html: string) => html.split(`>${fill(t.task, 2)}<`).length - 1;
     const fill = (line: string, n: number) => line.replace('{n}', String(n)).replace('{total}', String(lesson.steps.length));
     const nav = (html: string) => html.slice(html.indexOf('<nav class="py-tasknav"'), html.indexOf('</nav>', html.indexOf('<nav class="py-tasknav"')));
     const locked = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: draft(['guess']) }));
     expect(count(locked)).toBe(1);
     expect(locked).not.toContain('class="py-count"');
-    expect(nav(locked)).toContain('lucide-chevron-left');
-    expect(nav(locked)).toContain(`<span>${t.prevTask}</span>`);
-    expect(nav(locked)).toMatch(/aria-disabled="true"[^>]*>\s*<svg[^>]*lucide-lock/);
+    // A4: no Previous (going back is a done dot on the map) and no locked Next; the why line stays.
+    expect(nav(locked)).not.toContain('lucide-chevron-left');
+    expect(nav(locked)).not.toContain(t.prevTask);
+    expect(nav(locked)).not.toContain('hkico-next-task');
+    expect(nav(locked)).not.toContain('lucide-lock');
+    expect(nav(locked)).not.toContain('aria-disabled');
+    expect(nav(locked)).toContain(t.nextLocked);
     expect(nav(locked)).not.toContain('lucide-chevron-right');
+    expect(locked).toContain(`<button type="button" class="py-map-dot" data-done="true" aria-label="${fill(t.mapDotDone, 1)}"></button>`);
     // Predict keeps its no-points note with no count beside it; Python keeps the heading count.
     const predict = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: JSON.stringify({ v: 1, answers: {} }) }));
     expect(predict).toContain(`<p class="py-count">${t.noPoints}</p>`);
@@ -98,10 +109,18 @@ describe('the question nav, rendered', () => {
     expect(nav(open)).not.toContain('lucide-lock');
     expect(nav(open)).toContain('lucide-chevron-right');
   });
+  it('A1 CSS: every button reads as a button (2px edge, 48px), one solid main kind, the tabs a segmented switch', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css).toMatch(/\n\.trace-btn\{[^}]*min-height:max\(48px,var\(--target-size\)\);[^}]*border:2px solid var\(--color-primary\);[^}]*background:var\(--color-surface\);/);
+    expect(css).toMatch(/\n\.trace-btn:is\(\[data-primary\],\.primary\)\{background:var\(--color-primary\);/);
+    expect(css).toMatch(/\.trace-tools-bar \.trace-tool\[aria-selected=true\]\{background:var\(--color-surface\);border-color:var\(--color-primary\);/);
+    const steps = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8');
+    expect(steps).toMatch(/\.py-step-hint summary\{[^}]*min-height:48px;[^}]*box-shadow:inset 0 0 0 2px var\(--color-primary\)/);
+  });
   it('R1.1 CSS: a 58px nav (80px on the phone), a dashed full-strength locked Next, an icon-only Previous on the phone, no empty action row, the map line for a screen reader only', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(css).toMatch(/\n\.py-tasknav\{display:grid;[^}]*grid-template-areas:"prev count why next";[^}]*min-height:58px;/);
-    expect(css).toMatch(/\.py-player \.py-tasknav>\.trace-btn\[aria-disabled=true\]\{opacity:1;[^}]*border:1px dashed var\(--color-primary\)\}/);
+    expect(css).toMatch(/\.py-player \.py-tasknav>\.trace-btn\[aria-disabled=true\]\{opacity:1;[^}]*border:2px dashed var\(--color-primary\);box-shadow:none\}/);
     expect(css).toContain('.py-bar-step>.py-actions:empty{display:none}');
     expect(css).toMatch(/\.py-player\[data-blocks\] \.py-map-line\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
     const phone = css.slice(css.indexOf('@media (max-width:599px){\n  .py-tasknav{'));
@@ -111,7 +130,7 @@ describe('the question nav, rendered', () => {
   });
   it('R2.1 CSS: the player fits the window under its top; the bar row beats the new look; a tray-only row has no padding; a 44ch reason on a PC', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-    const fit = 'height:max(28rem,var(--py-fit,calc(100dvh - 16px)))';
+    const fit = 'height:max(20rem,var(--py-fit,calc(100dvh - 16px)))';
     const pc = css.slice(css.lastIndexOf('@media (min-width:1024px)', css.indexOf('.py-player[data-kind=code][data-blocks]{height:')));
     expect(pc.slice(0, pc.indexOf('\n}'))).toContain(`.py-player[data-kind=code][data-blocks]{${fit};`);
     expect(css).toMatch(new RegExp(`\\.py-player\\[data-kind=code\\]\\[data-pane\\]\\{[^}]*${fit.replace(/[()]/g, '\\$&')}\\}`));
@@ -174,7 +193,26 @@ describe('the question nav, used', () => {
     await act(async () => { reactProps(box).onChange?.(); await settle(); });
   };
   const next = () => find(element => element.getAttribute('data-testid') === 'hkico-next-task');
-  const why = () => { const id = next()?.getAttribute('aria-describedby'); return id ? find(element => element.getAttribute('id') === id)?.textContent : undefined; };
+  // A4: a locked Next is not shown, so the why line is found on its own; an open Next is still described by it.
+  const why = () => {
+    const line = find(element => element.getAttribute('class') === 'py-tasknav-why');
+    const shown = next();
+    if (shown) expect(shown.getAttribute('aria-describedby') ?? null).toBe(line?.getAttribute('id') ?? null);
+    return line?.textContent;
+  };
+  // A4: going back one question is a tap on the previous question's dot on the lesson map (the Previous buttons are gone).
+  const backDot = () => {
+    const now = find(element => element.getAttribute('class') === 'py-map-dot' && element.hasAttribute('data-now'));
+    const [, n, total] = now?.getAttribute('aria-label')?.match(/(\d+)\D+(\d+)/) ?? [];
+    if (!n || !total) return null;
+    const names = [t.mapDot, t.mapDotDone].map(line => line.replace('{n}', String(Number(n) - 1)).replace('{total}', total));
+    return find(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'py-map-dot' && names.includes(element.getAttribute('aria-label') ?? ''));
+  };
+  const back = async () => {
+    const dot = backDot();
+    if (!dot) throw new Error('no dot for the previous question');
+    await act(async () => { await reactProps(dot).onClick?.({ preventDefault() {} }); await settle(); });
+  };
   const question = (n: number) => fill(t.task, n);
   const fill = (line: string, n: number) => line.replace('{n}', String(n)).replace('{total}', String(lesson.steps.length));
   // The bar's buttons in document (Tab) order.
@@ -188,16 +226,16 @@ describe('the question nav, used', () => {
     const saves: string[] = []; const replies = [{ correct: false, awarded: 0, tries: 1 }, { correct: true, awarded: 1, tries: 2 }];
     await mount({ initialCode: draft(['guess']), onProgress: value => { saves.push(value.code); }, onCheckStep: async () => replies.shift()! });
     expect(text()).toContain(question(2));
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    // Guard 2 (A4): a locked Next is not there at all, so nothing moves; the line says why.
+    expect(next()).toBeNull();
     expect(why()).toBe(t.nextLocked);
-    // Guard 2: a locked Next has no handler, so nothing moves.
-    expect(reactProps(next()).onClick).toBeUndefined();
     await pick('alpha'); await click(t.check);
     expect(why()).toBe(t.nextLocked);
-    // Tab order after a wrong pick: the tray, Try again, then Previous and Next.
+    // After a wrong pick: Try again in the bar, and no Previous or Next (Next waits).
     const wrongOrder = barButtons();
-    expect(wrongOrder.indexOf(t.tryAgain)).toBeLessThan(wrongOrder.indexOf(t.prevTask));
-    expect(wrongOrder.indexOf(t.prevTask)).toBeLessThan(wrongOrder.indexOf(t.nextTask));
+    expect(wrongOrder).toContain(t.tryAgain);
+    expect(wrongOrder).not.toContain(t.prevTask);
+    expect(wrongOrder).not.toContain(t.nextTask);
     await click(t.tryAgain); await pick('alpha'); await click(t.check);
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
     expect(why()).toBe(t.nextOpen);
@@ -207,23 +245,26 @@ describe('the question nav, used', () => {
     expect(text()).toContain('task fix-sum');
     expect(JSON.parse(saves.at(-1)!).at).toBe('fix-sum');
   });
-  it('step 1 has no Previous; Previous works while Next is locked, and Next comes back as far as the furthest question', async () => {
+  it('step 1 has no way back; the previous dot works while Next is locked, and Next comes back as far as the furthest question', async () => {
     await mount({ initialCode: JSON.stringify({ v: 1, answers: {} }) });
     expect(button(t.prevTask)).toBeNull();
+    expect(backDot()).toBeNull();
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1']) });
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
-    await click(t.prevTask);
+    expect(next()).toBeNull();
+    expect(button(t.prevTask)).toBeNull();
+    await back();
     expect(text()).toContain(question(2));
-    // Looking back: Answer again, Previous, Next in that order, and Next open with no reason line.
+    // Looking back: Answer again then Next, no Previous, and Next open with no reason line.
     const pastOrder = barButtons();
-    expect(pastOrder.indexOf(t.answerAgain)).toBeLessThan(pastOrder.indexOf(t.prevTask));
-    expect(pastOrder.indexOf(t.prevTask)).toBeLessThan(pastOrder.indexOf(t.nextTask));
+    expect(pastOrder).not.toContain(t.prevTask);
+    expect(pastOrder.indexOf(t.answerAgain)).toBeGreaterThanOrEqual(0);
+    expect(pastOrder.indexOf(t.answerAgain)).toBeLessThan(pastOrder.indexOf(t.nextTask));
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
     expect(why()).toBeUndefined();
     await click(t.nextTask);
     expect(text()).toContain('task fix-sum');
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(next()).toBeNull();
   });
   it('round 1 guard: a draft with Write right but Fix not stays on Fix (Go to Write lands on Fix)', async () => {
     await mount({ initialCode: draft(['guess', 'learn1', 'write-sum']) });
@@ -252,12 +293,14 @@ describe('the question nav, used', () => {
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }),
       onComplete: async () => { if (fail) throw new Error('offline'); return { cleanRetry: false }; } });
     expect(text()).toContain(question(5));
-    expect(next()?.textContent).toBe(t.finishTask);
+    expect(next()).toBeNull();
+    expect(why()).toBe(t.nextLocked);
     await pick('alpha'); await click(t.check);
     expect(why()).toBe(t.saveError);
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(next()).toBeNull();
     fail = false; await click(t.retrySave);
     expect(why()).toBe(t.finishOpen);
+    expect(next()?.textContent).toBe(t.finishTask);
     // Tab order on a right challenge: the tray first, Finish last.
     expect(barButtons().at(-1)).toBe(t.finishTask);
     await click(t.finishTask);
@@ -289,17 +332,18 @@ describe('the question nav, used', () => {
     } finally { proto.closest = closest; delete win.innerWidth; }
   });
   const tray = () => find(element => element.getAttribute('class') === 'py-tray')?.getAttribute('data-verdict');
-  it('R1.1 step 1: the nav is there with its count and a locked Next, and no Previous', async () => {
+  it('R1.1 step 1: the nav is there with its count and why Next waits (no locked Next, A4), and no Previous', async () => {
     await mount({ initialCode: JSON.stringify({ v: 1, answers: {} }) });
     expect(find(element => element.getAttribute('class') === 'py-tasknav')).not.toBeNull();
     expect(find(element => element.getAttribute('class') === 'py-tasknav-count')?.textContent).toBe(question(1));
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(next()).toBeNull();
+    expect(why()).toBe(t.nextLocked);
     expect(button(t.prevTask)).toBeNull();
   });
   it('R1.1 P2 1: Answer again on a shown question clears the shown tray, so a new verdict is Not yet, then Right', async () => {
     const replies = [{ correct: false, awarded: 0, tries: 1 }, { correct: true, awarded: 0, tries: 2 }];
     await mount({ initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }), onCheckStep: async () => replies.shift()! });
-    await click(t.prevTask);
+    await back();
     expect(tray()).toBe('shown');
     await click(t.answerAgain);
     await pick('beta'); await click(t.check);
@@ -312,7 +356,7 @@ describe('the question nav, used', () => {
     await mount({ initialCode: draft(['guess']), onRevealStep: async () => ({ awarded: 1, answer: ['alpha'] }), onProgress: value => { code = value.code; },
       onCheckStep: async (_step, answer) => { checks.push(answer); return { correct: answer === 'alpha', awarded: 0, tries: checks.length }; } });
     for (let round = 0; round < 3; round++) { if (round) await click(t.tryAgain); await pick('beta'); await click(t.check); }
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(next()).toBeNull();
     await click(t.showMe);
     // Marked with words, nothing picked, no verdict; Show me how is gone and Next waits with the line why.
     const marked = find(element => element.tagName === 'LI' && element.getAttribute('data-marked') === 'true');
@@ -323,13 +367,13 @@ describe('the question nav, used', () => {
     expect(tray()).toBeFalsy(); expect(button(t.showMe)).toBeNull();
     expect(find(element => element.getAttribute('class') === 'py-shown')?.textContent).toBe(`${t.pickMarked} · ${t.shownPoints.replace('{n}', '1')}`);
     expect(why()).toBe(t.pickMarked);
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(next()).toBeNull();
     // A reload keeps the step waiting: the mark, the line, no verdict, Next locked.
     const reload = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: code }));
     expect(reload).toContain('data-marked="true"'); expect(reload).toContain(t.pickMarked); expect(reload).not.toContain('data-verdict=');
     // A wrong pick after the mark is Not yet, and Next still waits.
     await pick('beta'); await click(t.check);
-    expect(tray()).toBe('look'); expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(tray()).toBe('look'); expect(next()).toBeNull(); expect(why()).toBe(t.pickMarked);
     // The marked answer, picked and checked: the neutral shown tray, Next opens, and the half points are not paid again.
     await click(t.tryAgain); await pick('alpha'); await click(t.check);
     expect(checks).toEqual(['beta', 'beta', 'beta', 'beta', 'alpha']);
@@ -341,12 +385,12 @@ describe('the question nav, used', () => {
   });
   it('R1.1 the challenge lock: a right challenge whose save did not finish waits on its save, then Finish opens', async () => {
     await mount({ initialCode: draft(lesson.steps.map(each => each.id), { at: 'final' }), onComplete: async () => ({ cleanRetry: false }) });
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
-    expect(next()?.textContent).toBe(t.finishTask);
+    expect(next()).toBeNull();
     expect(why()).toBe(t.savePending);
     await click(t.retrySave);
     expect(why()).toBe(t.finishOpen);
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
+    expect(next()?.textContent).toBe(t.finishTask);
   });
   it('R1.1 the saving row: while the challenge saves, Next waits and says so', async () => {
     let done = (): void => undefined;
@@ -356,9 +400,10 @@ describe('the question nav, used', () => {
     const check = button(t.check)!;
     await act(async () => { void reactProps(check).onClick?.({ preventDefault() {} }); await settle(); });
     expect(why()).toBe(t.saving);
-    expect(next()?.getAttribute('aria-disabled')).toBe('true');
+    expect(next()).toBeNull();
     await act(async () => { done(); await settle(); });
     expect(why()).toBe(t.finishOpen);
+    expect(next()?.textContent).toBe(t.finishTask);
   });
   // Every Tab stop under .py-bar, then under .py-step, in document order: no disabled control (a disabled fieldset's too),
   // nothing hidden or aria-hidden, and one stop per radio group.
@@ -380,19 +425,19 @@ describe('the question nav, used', () => {
     for (const name of ['py-bar', 'py-step']) { const area = find(element => (element.getAttribute('class') ?? '').split(' ').includes(name)); if (area) walk(area); }
     return stops;
   };
-  it('R1.1 Tab order (rev 8): the tray, the action row, Previous, Next, then the question; a solved or past card has no stops', async () => {
+  it('R1.1 Tab order (rev 8, A4): the tray, the action row, an open Next, then the question; a solved or past card has no stops', async () => {
     await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
     await pick('beta'); await click(t.check);
-    expect(tabStops()).toEqual([t.trayHide, t.tryAgain, t.prevTask, t.nextTask, 'radio']);
+    expect(tabStops()).toEqual([t.trayHide, t.tryAgain, 'radio']);
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
     await pick('alpha'); await click(t.check);
-    expect(tabStops()).toEqual([t.trayHide, t.prevTask, t.finishTask, t.needHint, t.hint1, t.hint2]);
+    expect(tabStops()).toEqual([t.trayHide, t.finishTask, t.needHint, t.hint1, t.hint2]);
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1']) });
-    await click(t.prevTask);
+    await back();
     const past = tabStops();
-    expect(past.slice(0, 4)).toEqual([t.trayHide, t.answerAgain, t.prevTask, t.nextTask]);
+    expect(past.slice(0, 3)).toEqual([t.trayHide, t.answerAgain, t.nextTask]);
     expect(past).not.toContain('radio');
   });
   it('R2 narrow: a code Check opens the stage pane, on the current question and on one looked back at', async () => {
@@ -405,7 +450,7 @@ describe('the question nav, used', () => {
     expect(pane()).toBe('stage');
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum']) });
-    await click(t.prevTask);
+    await back();
     expect(text()).toContain('task fix-sum');
     await click(t.paneBlocks);
     expect(pane()).toBe('code');
@@ -456,10 +501,41 @@ describe('the question nav, used', () => {
       expect(set['--py-fit']).toBeNull();
     } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
   });
+  it('A3 (30 Oct lesson plan): a Python lesson sets --py-fit too, so its steps fit the screen from 1024', async () => {
+    const seen: { fire: () => void; nodes: unknown[] }[] = []; const set: Record<string, string | null> = {};
+    vi.stubGlobal('ResizeObserver', class { nodes: unknown[] = []; constructor(readonly fire: () => void) { seen.push(this); } observe(node: unknown) { this.nodes.push(node); } disconnect() {} });
+    const view = window as unknown as { innerHeight: number; scrollY?: number }; const kept = view.innerHeight;
+    try {
+      await mount({ lesson: { ...lesson, language: 'python', steps: [choice('guess', 'predict'), choice('learn1', 'learn')] } });
+      const box = find(element => /\bpy-player\b/.test(element.getAttribute('class') ?? ''))!;
+      expect(box.getAttribute('data-blocks')).toBeNull();
+      Object.assign(box.style, { setProperty: (name: string, value: string) => { set[name] = value; }, removeProperty: (name: string) => { set[name] = null; } });
+      box.getBoundingClientRect = () => ({ top: 303, bottom: 900, left: 0, right: 390, width: 390, height: 597 });
+      view.innerHeight = 900; view.scrollY = 0;
+      await act(async () => { seen.filter(each => each.nodes.includes(box)).forEach(each => each.fire()); });
+      expect(set['--py-fit']).toBe('585px');
+      await act(async () => root?.unmount()); root = null;
+      expect(set['--py-fit']).toBeNull();
+    } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
+  });
+  it('A3 CSS: from 1024 a choice or Python step fits the screen, each side scrolls inside itself, the stage fills its side', () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const fit = 'height:max(20rem,var(--py-fit,calc(100dvh - 16px)))';
+    const a3 = css.slice(css.indexOf('/* A3 ('));
+    const block = a3.slice(a3.indexOf('@media (min-width:1024px){'), a3.indexOf('\n}'));
+    expect(block).toContain(`.py-player.trace-player:not([data-kind=code]):not([data-done]){${fit};grid-template-rows:auto auto minmax(0,1fr)}`);
+    expect(block).toMatch(/:not\(\[data-done\]\) \.py-step\{[^}]*min-height:0;overflow-y:auto;overscroll-behavior:contain\}/);
+    expect(block).toMatch(/:not\(\[data-done\]\) \.py-scene\{grid-row:3;position:relative;top:auto;align-self:stretch;height:auto;min-height:0\}/);
+    expect(block).toContain(`.py-player.trace-player[data-kind=code]:not([data-blocks]){${fit};grid-template-rows:auto auto auto auto minmax(0,1fr)}`);
+    expect(block).toMatch(/\[data-kind=code\]:not\(\[data-blocks\]\) \.py-task\{grid-row:3\/span 3;[^}]*overflow-y:auto/);
+    expect(block).toMatch(/\[data-kind=code\]:not\(\[data-blocks\]\) \.py-top\{position:static;[^}]*max-height:none;min-height:0\}/);
+    // the paper steps' own rows (pysteps-paper.css, loaded later) are outranked, not edited
+    expect(readFileSync(new URL('./pysteps-paper.css', import.meta.url), 'utf8')).toContain('.py-player[data-paper][data-program]{grid-template-rows:auto auto auto 1fr}');
+  });
   it('R2.1 (Relief 04:06 N3): Python keeps "Answer shown" on a shown question after Answer again', async () => {
     const steps = [choice('guess', 'predict'), choice('learn1', 'learn'), choice('learn2', 'learn')];
     await mount({ lesson: { ...lesson, language: 'python', steps }, initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }) });
-    await click(t.stepBack);
+    await back();
     expect(tray()).toBe('shown'); // O14: Python's checked shown answer uses the neutral shown tray too
     await click(t.answerAgain);
     expect(find(element => element.getAttribute('class') === 'py-shown')).not.toBeNull();
@@ -470,14 +546,14 @@ describe('the question nav, used', () => {
   const half = t.shownPoints.replace('{n}', '1');
   it('O14 review 3: Python Answer again on a shown question, then a right Check, shows no half points again', async () => {
     await mount({ ...pyShown({ ...yes, awarded: 1, shown: true }), onCheckStep: async () => ({ correct: true, awarded: 0, tries: 1 }) });
-    await click(t.stepBack);
+    await back();
     expect(tray()).toBe('shown'); expect(trayText()).toContain(half);
     await click(t.answerAgain); await pick('alpha'); await click(t.check);
     expect(tray()).toBe('shown'); expect(trayText()).toContain(t.shownLine); expect(trayText()).not.toContain(half);
   });
   it('O14 review 4: See my last round shows the last round\'s half points on its shown question, not this round\'s', async () => {
     await mount(pyShown({ ...yes, awarded: 0 }, { prev: { finishedAt: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true }, learn2: yes }, code: {} } }));
-    await click(t.seePrev); await click(t.stepBack);
+    await click(t.seePrev); await back();
     expect(tray()).toBe('shown'); expect(trayText()).toContain(half);
   });
 });

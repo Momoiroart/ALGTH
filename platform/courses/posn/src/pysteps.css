@@ -27,7 +27,7 @@
 .py-output pre,.py-run pre,.py-console-preview{margin:0;padding:8px 10px;min-height:2.6em;border-radius:10px;background:#1b2440;color:#f5f1e8;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 .py-runner-now{margin:0;font-weight:600}
 .py-runner-controls,.py-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:44px}
+.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:48px}
 .py-choice{margin:0;padding:0;border:0;min-width:0}
 .py-choice ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .py-choice[data-mode=output] ul,.py-choice[data-mode=tile] ul{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -106,8 +106,7 @@
 .py-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .py-count{margin:0;color:var(--color-muted);font-weight:700}
 .py-intro-again{margin-inline-start:auto;min-height:36px;padding:4px 12px;font-size:.9rem}
-/* 'Check' and 'Next line' in the primary colour (the class was never styled, so they looked disabled); greyed only with a reason. */
-.py-player .trace-btn.primary{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
+/* 'Check' and 'Next line' in the primary colour: trace.css styles .trace-btn.primary with data-primary since A1 (30 Oct). */
 .py-check-why{color:var(--color-muted);font-size:.95rem}
 .py-intro{display:grid;gap:10px;padding:12px 14px;border:2px solid var(--color-primary);border-radius:16px;background:var(--color-primary-soft)}
 .py-intro h3{margin:0;font-size:1.05rem}
@@ -261,7 +260,7 @@
 .py-player[data-kind=code][data-blocks] .pc-game .sprite-stage{max-width:none}
 .py-player[data-kind=code][data-blocks] .pc-game .sprite-stage svg{width:auto;max-width:100%;margin-inline:auto}
 @media (min-width:1024px){
-  .py-player[data-kind=code][data-blocks]{height:max(28rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:12px}
+  .py-player[data-kind=code][data-blocks]{height:max(20rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:12px}
   .py-player[data-kind=code][data-blocks] .py-story{display:none}
   .py-player[data-kind=code][data-blocks] .py-scene,.py-player[data-kind=code][data-blocks] .py-scene[data-want3d]{height:56px;min-height:0}
   .py-player[data-kind=code][data-blocks] .py-scene-flat .trace-wun{transform:scale(1.25)}
@@ -275,7 +274,7 @@
   .py-player[data-kind=code][data-blocks] .pc-editor .block-editor-space{height:100%;min-height:200px}
 }
 /* data-pane is set under 1024 only (PyStepsPlayer). R2.1: --py-fit is the window under the player's top (PyStepsPlayer). */
-.py-player[data-kind=code][data-pane]{display:flex;flex-direction:column;gap:8px;height:max(28rem,var(--py-fit,calc(100dvh - 16px)))}
+.py-player[data-kind=code][data-pane]{display:flex;flex-direction:column;gap:8px;height:max(20rem,var(--py-fit,calc(100dvh - 16px)))}
 .py-player[data-kind=code][data-pane]>*{flex:none}
 .py-player[data-kind=code][data-pane] .py-story,.py-player[data-kind=code][data-pane] .py-scene{display:none}
 .py-player[data-kind=code][data-pane]:not([data-pane=stage]) .pc-game-slot,.py-player[data-kind=code][data-pane]:not([data-pane=stage]) .py-bar .pc-replay,.py-player[data-kind=code][data-pane]:not([data-pane=stage]) .py-bar .py-runner-now{display:none}
@@ -346,6 +345,17 @@
   .py-player:not([data-kind=code])[data-program] .py-step>.py-top{grid-column:1/-1}
   .py-player:not([data-kind=code]) .py-scene,.py-player:not([data-kind=code]):not([data-program]) .py-scene{grid-column:2;grid-row:3;position:sticky;top:calc(var(--py-bar-foot,0px) + 12px);aspect-ratio:auto;height:min(70vh,560px);max-height:none}
 }
+/* A3 (the 30 Oct lesson plan, "both sides fit the screen on PC"): from 1024 a lesson step is the window's height under its
+   top (--py-fit, PyStepsPlayer), the page does not scroll; each side scrolls inside itself and the stage fills its side. The
+   .trace-player class lifts these over the paper steps' rows (pysteps-paper.css loads later). Block steps fit since R2.1. */
+@media (min-width:1024px){
+  .py-player.trace-player:not([data-kind=code]):not([data-done]){height:max(20rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto minmax(0,1fr)}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-step{align-self:stretch;align-content:start;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-scene{grid-row:3;position:relative;top:auto;align-self:stretch;height:auto;min-height:0}
+  .py-player.trace-player[data-kind=code]:not([data-blocks]){height:max(20rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr)}
+  .py-player.trace-player[data-kind=code]:not([data-blocks]) .py-task{grid-row:3/span 3;align-self:stretch;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+  .py-player.trace-player[data-kind=code]:not([data-blocks]) .py-top{position:static;align-self:stretch;max-height:none;min-height:0}
+}
 /* Phone and tablet: the actions stay in reach at the bottom of the screen (one filled button). */
 @media (max-width:1023px){
   .py-player:not([data-kind=code]) .py-step .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--color-surface);border-top:1px solid var(--color-border)}
@@ -378,7 +388,7 @@
 .py-tasknav-count{grid-area:count;justify-self:center;color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
 .py-tasknav-why{grid-area:why;margin:0;max-width:26ch;min-width:0;color:var(--color-muted);text-align:end;line-height:1.3}
 .py-tasknav-next{grid-area:next}
-.py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:1px dashed var(--color-primary)}
+.py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:2px dashed var(--color-primary);box-shadow:none}
 .py-player[data-blocks] .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line-height:1.5}
 /* R2.1 (Relief 04:06 N6): on a PC an English reason up to 60 characters fits one line, so the nav stays 58px. */
@@ -523,7 +533,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Slice 2: the reason in the strip, "Need a hint?" and Wun's line at the foot of the scene. */
 .py-verdict-why{margin:0;font-weight:500}
 .py-step-hint{justify-self:end}
-.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--color-primary);font-weight:700;cursor:pointer;list-style:none}
+/* A1 (30 Oct): Need a hint? is a bordered button everywhere, as it already was in the side tray. */
+.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;box-sizing:border-box;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary);color:var(--color-primary);font-weight:800;cursor:pointer;list-style:none}
+.py-step-hint summary:hover{background:var(--color-primary-soft)}
 .py-step-hint summary::-webkit-details-marker{display:none}
 .py-step-hint[open]{justify-self:stretch;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft)}
 .py-say{position:absolute;inset-inline:16px;bottom:16px;z-index:2;margin:0;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);font-weight:700;font-size:1.05rem;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
@@ -610,19 +622,20 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    on the right (data-dock; the Owner 28 Oct: no switch); the player moves the work over for it and its grip, or for the
    full-height tab when folded. Under 1024 (data-place=sheet) it stands on the Run row (--tray-foot): half (its top no higher
    than the replay), Bigger (up to the task nav), or a one-line strip. One attribute more than the R2/R3 rules above. */
+/* A2 (the 30 Oct lesson plan, review/2026-10-30_1450_lesson-3d-plan): from 1024 px the side panel is a card floating over
+   the stage column only, its right edge 12px inside the column (VerdictTray's --tray-right) and as wide as --tray-w (at most
+   380 px, half the column, 36px less than it), from 12px under --tray-top to 12px over the foot (--tray-foot: the replay,
+   the tabs or Run under it), on every lesson and step kind; the page never shrinks for it (no more dock padding). The fold
+   is a 48 px round grip on its left edge; folded it is a 48 px tab, the mark and the word. */
 .py-player[data-kind]{--tray-w:clamp(300px,26vw,400px)}
-.py-player[data-kind][data-dock=right]{padding-right:calc(var(--tray-w) + 50px)}
-.py-player[data-kind][data-dock=right][data-dock-folded]{padding-right:66px}
-/* Relief card 5 L1: with the panel open, a code step's run column gives way first, so the blocks column keeps 28rem (a
-   workspace of about 380 px) from 1024 px; on a wide screen there is room and both keep their sizes. */
-.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,clamp(340px,40vw,574px))}
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:calc(var(--tray-top) + 12px);right:calc(var(--tray-right,0px) + 12px);bottom:calc(100dvh - var(--tray-foot,calc(100dvh - 12px)));width:var(--tray-w)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded]){display:flex;flex-direction:column}
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;border-width:0 0 0 2px;border-radius:0}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;padding-inline-start:30px;border-width:2px;border-radius:16px;box-shadow:0 18px 40px rgb(31 27 46 / .2)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side] .py-verdict-line{font-size:1.5rem}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side] .py-tray-body{font-size:1.125rem}
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded]{width:58px}
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;min-height:0;padding:16px 4px;border-width:0 0 0 2px;border-radius:0}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded]) .py-tray-toggle{left:-24px;right:auto;top:16px;z-index:1;width:48px;height:48px;min-height:48px;padding:0;border:2px solid currentColor;border-radius:50%;box-shadow:0 6px 16px rgb(31 27 46 / .2)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded]{bottom:auto;width:48px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-height:120px;padding:12px 4px;border-width:2px;border-radius:14px;box-shadow:0 12px 28px rgb(31 27 46 / .2)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:vertical-rl}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]{top:auto;left:0;right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));width:auto;max-height:calc(var(--tray-foot,100dvh) - var(--tray-top));display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:4px 8px 0;border-top:2px solid var(--color-ink);border-radius:20px 20px 0 0;background:var(--color-surface);box-shadow:0 -12px 32px rgb(27 36 64 / .22)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-big]{top:var(--tray-top)}
@@ -640,7 +653,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    body is the half sheet with its handle, Bigger then Hide. */
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain]{--tray-tone:#a8490c;--tray-soft:#fdf0e6}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-verdict=right]{--tray-tone:#1f7a4d;--tray-soft:#e5f4ec}
-.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]){gap:12px;box-sizing:border-box;padding:16px 18px;border:2px solid var(--tray-tone);border-right:0;border-radius:20px 0 0 0;background:#fff;box-shadow:-12px 12px 32px rgb(27 36 64 / .22)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]){gap:12px;box-sizing:border-box;padding:16px 18px 16px 30px;border:2px solid var(--tray-tone);border-radius:16px;background:#fff;box-shadow:0 18px 40px rgb(31 27 46 / .2)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain]:not([data-folded])>.py-verdict{display:flex;flex-direction:column;gap:12px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow-y:auto}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-line{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;font-size:1.625rem;font-weight:800;line-height:1.2;color:var(--tray-tone)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-mark{width:32px;height:32px;background:var(--tray-tone)}
@@ -653,25 +666,22 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-hint>strong{margin-inline-end:4px}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-more{margin:0;color:#5a6275;font-size:.875rem;font-weight:400}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-next{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:48px;margin:0;padding:10px 20px;border-radius:12px;font-weight:800}
-.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]) .py-tray-toggle{top:24px;min-height:96px;border-color:var(--tray-tone);background:#fff;color:var(--tray-tone);font-size:14px;font-weight:700}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]) .py-tray-toggle{border-color:var(--tray-tone);background:#fff;color:var(--tray-tone)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]{--sheet-head:60px;padding-top:14px;border:2px solid var(--tray-tone);border-bottom:0;background:#fff}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])::before{content:'';position:absolute;top:6px;left:50%;width:48px;height:5px;margin-left:-24px;border-radius:3px;background:#c9cfdc}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-tray-grow{grid-column:2}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-tray-toggle{grid-column:3}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-verdict{padding:8px 2px 12px}
 /* The Owner 27 Oct 21:15 ("i need it like mock full not small with unreadble detai"): a Python lesson's right or not yet is
-   the same panel. Its test details stay under the reason at 18px with no inner scroll, the code step's editor keeps 22rem
-   while the rail gives way, and the bar's Next steps aside while the open panel shows its own. */
-@media (min-width:1024px){
-  .py-player[data-kind=code]:not([data-blocks])[data-dock]:not([data-dock-folded]){grid-template-columns:minmax(22rem,1fr) minmax(0,clamp(260px,26vw,360px))}
-}
+   the same panel. Its test details stay under the reason at 18px with no inner scroll, and the bar's Next steps aside while
+   the open panel shows its own (A2: the columns keep their sizes). */
 /* Python half sheets fill the measured region even for a short answer; folded strips keep their content height. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}
 /* Stretch into the bounded sheet row so long feedback scrolls instead of growing past the screen. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}
 /* M3b FIX: keep the full side panel, but put Next directly after a short Python verdict, not across an empty flex row. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}
-.py-player[data-dock]:not([data-dock-folded]) .py-bar:has(.py-tray-next) .py-next{display:none}
+.py-player .py-bar:has(.py-tray-next) .py-next{display:none}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] :is(.py-tray-more,.pc-cases,.pc-cases h3,.pc-cases li,.py-nudge h3,.py-nudge p){font-size:1.125rem;line-height:1.5}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] .pc-cases ul{max-height:none;overflow:visible}
 @media (prefers-reduced-motion:no-preference){
@@ -746,17 +756,13 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .py-runner-now{font-size:.875rem;line-height:1.3}
   .py-player[data-kind=code][data-blocks=scratch] .pc-tabs>.trace-tools-bar{margin:0}
   .py-player[data-kind=code][data-blocks=scratch] .pc-tabs>.trace-tools-bar .trace-tool{flex-direction:row;justify-content:center;gap:6px;padding:4px 8px}
-  /* #2: the side panel stops 8px over the tab bar and Run (VerdictTray's --tray-foot), so Hint 1, Hint 2 and Compare stay free. */
-  .py-player[data-kind][data-blocks=scratch] .py-tray[data-place=side]{bottom:calc(100dvh - var(--tray-foot,100dvh))}
-  .py-player[data-kind][data-blocks=scratch] .py-tray[data-plain][data-place=side]:not([data-folded]){border-radius:20px 0 0 20px}
 }
 /* HKICO stage item 1 (the Owner 28 Oct 22:00 #1, the bar at 1080p and wider): from 1440 the stage column was held at
    574 px, so on a tall screen the picture floated in the middle of its column, apart from the step map and the task bar
    beside its top. Here the column grows with the screen's height (the stage's own 4:3 measure, 22rem kept as above), up
-   to half the width and 1280 px, never under 574 px; the panel open keeps the same column, so a verdict moves nothing. */
+   to half the width and 1280 px, never under 574 px; a verdict moves nothing (A2: the panel floats over it). */
 @media (min-width:1440px){
   .py-player[data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(50vw,calc((100dvh - 22rem) * 4 / 3)),1280px);grid-template-columns:minmax(0,1fr) var(--st-col)}
-  .py-player[data-kind=code][data-blocks=scratch][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,var(--st-col))}
 }
 /* #9: while Task, a hint or Compare is open over the blocks, Blockly's own layers are not drawn at all, so nothing of the
    palette, the flyout or the scrollbars shows through or round the card (the workspace is inert under it already). */
@@ -808,4 +814,73 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (max-width:1023px){
   .py-player:not([data-kind=code]) .py-scene[data-three]::before{content:"";flex:1 1 auto;min-height:inherit}
   .py-player:not([data-kind=code]) .py-scene[data-three]>.py-say{position:relative;inset:auto;flex:none;margin:0 8px 8px}
+}
+/* A4 (the 30 Oct lesson plan, "one place for actions"): from 1024 the action bar is the foot of the work column on every
+   step kind (choice, console, Python code, Blockly, Scratch), in the page's flow, not stuck over the top; so nothing sits
+   above the work and PyStepsPlayer measures no bar foot (--py-bar-foot 0). The scene or stage keeps the other column. */
+@media (min-width:1024px){
+  .py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]){grid-template-rows:auto minmax(0,1fr) auto}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-step{grid-row:2}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-scene{grid-row:2/span 2}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]){grid-template-rows:auto auto auto minmax(0,1fr) auto}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-scene{grid-row:2}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .pc-game-slot{grid-row:3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-top{grid-row:4/span 2}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-task{grid-row:2/span 3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto minmax(0,1fr) auto}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-task{grid-row:2}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .pc-game-slot{grid-row:1/span 2}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-top{grid-row:3}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}
+}/* A4: a Python code step's replay (Back / Play / Next line and the line that runs next) is on the stage, under the boxes. */
+.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot:not(:empty){display:flex;flex-direction:column;gap:8px}
+.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot:not(:has(>.pc-game)){margin-top:0}
+.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot>.pc-replay{align-items:center;padding-inline-start:0;border-inline-start:0}
+.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot>.py-runner-now{font-weight:700}/* A4 (the 30 Oct lesson plan, "story → a chip"): the story is one small chip in the lesson header, never hidden by the height
+   rules above, and its text opens under the chip as a card over the page (it pushes nothing down). Escape closes it. */
+.py-player.trace-player .py-header>details.py-story{position:relative;display:block;justify-self:start;max-width:none;overflow:visible;-webkit-line-clamp:none;line-clamp:none;color:var(--color-ink)}
+.py-player.trace-player[data-pane] .py-header>details.py-story{display:none}
+.py-story-chip>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:20px;background:var(--color-surface);color:var(--color-muted);font-size:14px;font-weight:600;line-height:1.3;list-style:none;cursor:pointer}
+.py-story-chip>summary::-webkit-details-marker{display:none}
+.py-story-chip>summary:hover{border-color:var(--color-primary);color:var(--color-ink)}
+.py-story-chip>summary:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-story-chip[open]>summary{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-ink)}
+.py-story-chip>p{position:absolute;z-index:6;top:calc(100% + 6px);inset-inline-start:0;width:max-content;max-width:min(65ch,calc(100vw - 32px));margin:0;padding:12px 14px;border:1px solid var(--color-border,#d6dae3);border-radius:12px;background:var(--color-surface);color:var(--color-ink);box-shadow:0 12px 28px rgb(31 27 46 / .18);line-height:1.5}
+@media (max-width:1023px){
+  .py-player.trace-player[data-done] .py-header>details.py-story{display:none}
+}
+@media (min-width:1024px){
+  /* The chip sits at the end of the map's row, so the story takes no row of its own. */
+  .py-player.trace-player .py-header{grid-template-columns:minmax(0,1fr) auto;align-items:start}
+  .py-player.trace-player .py-header>:not(details.py-story){grid-column:1}
+  .py-player.trace-player .py-header>details.py-story{grid-column:2;grid-row:1}
+  .py-player.trace-player .py-story-chip>p{inset-inline:auto 0}
+}/* A5 (the 30 Oct lesson plan): the goal card above the blocks while the Task sheet is closed: the step's chip, Look here,
+   Read the whole task, the goal in one bold line and Done when (the goal line: should show / got). */
+.py-player[data-kind=code] .pc-goal-card{display:grid;gap:8px;padding:12px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:14px;background:var(--color-surface)}
+.py-player[data-kind=code] .pc-goal-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player[data-kind=code] .pc-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font-size:14px;font-weight:700}
+.py-player[data-kind=code] .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:#fff7ed;color:#9a3412;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.py-player[data-kind=code] .pc-look:hover{background:#ffedd5}
+.py-player[data-kind=code] .pc-look:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-player[data-kind=code] .pc-task-more{margin-inline-start:auto}
+.py-player[data-kind=code] .pc-goal-card-goal{margin:0;max-width:65ch;color:var(--color-ink);font-size:1.0625rem;font-weight:700;line-height:1.4}
+.py-player[data-kind=code] .pc-goal-card-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player[data-kind=code] .pc-goal-card-done>span{color:var(--color-muted);font-size:14px;font-weight:700}
+.py-player[data-kind=code] .pc-goal-card-done>.pc-goal{flex:1 1 auto}
+/* Look here's ring round the stage, while Look here has the pointer or the focus. */
+.py-player[data-kind=code] .pc-game-slot[data-look]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}
+/* A6 (the 30 Oct lesson plan): under 1024 px one column and one bar, fixed at the foot of the screen on every step kind
+   (a block lesson's Run row is in it too: CodeTask barRun), so it is never doubled; a portrait tablet takes this layout.
+   The player keeps the bar's height free under its last line (--py-bar-h, PyStepsPlayer), a focused control scrolls
+   clear of it, and the verdict sheet stands on the bar's top (VerdictTray). :root outranks the new look's sticky top. */
+@media (max-width:1023px){
+  :root .py-player.trace-player .py-bar{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--color-border);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgb(27 36 64 / .12)}
+  :root .py-player.trace-player[data-blocks] .py-bar{padding:0 0 env(safe-area-inset-bottom,0px)}
+  :root .py-player.trace-player[data-blocks] .py-bar .pc-run-row{padding:8px 12px 0}
+  .py-player.trace-player:not([data-done]){padding-bottom:calc(var(--py-bar-h,0px) + 12px)}
+  .py-player.trace-player :is(a,button,input,textarea,select,summary,[tabindex]){scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)}
 }

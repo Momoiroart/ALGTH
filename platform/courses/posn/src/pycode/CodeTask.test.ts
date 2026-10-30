@@ -1020,7 +1020,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     await press(button(t.check));
     expect(dom.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.tryAgain)).toBe(false);
   });
-  it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; Python\'s replay stays in its action row', async () => {
+  it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; A4: Python\'s replay is on its stage too, not in the action row', async () => {
     calm();
     runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
     await mount({ initialCode: 'a = 1', engine: await engine() });
@@ -1034,7 +1034,8 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
     await mount({ initialCode: 'a = 1' });
     await press(button(t.runCode));
-    expect(dom.all()[at('pc-replay')]!.parentNode!.attributes.class).toBe('py-actions pc-actions');
+    expect(dom.all()[at('pc-replay')]!.parentNode!.attributes.class).not.toBe('py-actions pc-actions');
+    expect(at('pc-replay')).toBeLessThan(at('pc-editor'));
     await act(async () => { reactProps(dom.all()[at('pc-replay')]!).onKeyDown?.({ key: 'ArrowRight', preventDefault() {} }); });
     expect(now()).toBe('Line 2 runs next');
   });
@@ -1134,24 +1135,24 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(selectors.some(each => each.trim().startsWith('.py-player[data-kind=code][data-blocks] .pc-game li'))).toBe(true); // inside @media
     for (const each of selectors) for (const one of each.split(',')) expect(one.trim()).toMatch(/^\.py-player\[[^ ]*\[data-(blocks|pane)/);
   });
-  it('Relief card 5 L1: with the side panel open, the blocks column keeps 28rem and outranks every block-lesson column rule', () => {
-    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
-    const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:not\(|:empty/g) ?? []).filter(each => each !== ':not(').length;
-    const open = '.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,';
-    expect(css).toContain(open);
-    const others = [...css.matchAll(/([^{}]+)\{grid-template-columns:minmax\(0,1fr\) clamp\(340px/g)].flatMap(each => each[1].split(','));
-    expect(others.length).toBeGreaterThanOrEqual(4);
-    for (const each of others) expect(weight(open.slice(0, open.indexOf('{')))).toBeGreaterThan(weight(each.trim()));
+  it('A2 (the 30 Oct lesson plan): the side panel floats over the stage column; no rule docks it or shrinks the page', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/data-dock/);
+    expect(css).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:calc(var(--tray-top) + 12px);right:calc(var(--tray-right,0px) + 12px);bottom:calc(100dvh - var(--tray-foot,calc(100dvh - 12px)));width:var(--tray-w)}');
+    // the fold: a 48 px round grip on the card's left edge; folded, a 48 px tab
+    expect(css).toMatch(/\.py-tray\[data-place=side\]:not\(\[data-folded\]\) \.py-tray-toggle\{left:-24px;right:auto;top:16px;z-index:1;width:48px;height:48px;min-height:48px;[^}]*border-radius:50%/);
+    expect(css).toContain('.py-tray[data-place=side][data-folded]{bottom:auto;width:48px}');
+    expect(css).toMatch(/\.py-tray\[data-plain\]\[data-place=side\]:not\(\[data-folded\]\)\{[^}]*border:2px solid var\(--tray-tone\);border-radius:16px;/);
+    // Next lives in the open panel, so the bar's Next steps aside on every lesson
+    expect(css).toContain('.py-player .py-bar:has(.py-tray-next) .py-next{display:none}');
   });
-  it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, the same with the panel open, after the older rules', () => {
+  it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, after the older rules', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
     const block = css.slice(css.indexOf('@media (min-width:1440px){'));
     const wide = block.slice(0, block.indexOf('\n}') + 2);
     expect(wide).toContain('.py-player[data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(50vw,calc((100dvh - 22rem) * 4 / 3)),1280px);grid-template-columns:minmax(0,1fr) var(--st-col)}');
-    expect(wide).toContain('.py-player[data-kind=code][data-blocks=scratch][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,var(--st-col))}');
-    // Later than the R3 columns and card 5 L1's open rule, so it wins at the same weight; 1280 and 1366 keep their sizes.
+    // Later than the R3 columns, so it wins at the same weight; 1280 and 1366 keep their sizes.
     const at = css.indexOf('@media (min-width:1440px){');
-    expect(at).toBeGreaterThan(css.indexOf('.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns'));
     expect(at).toBeGreaterThan(css.lastIndexOf('grid-template-columns:minmax(0,1fr) clamp(340px'));
   });
   it('R3.2 (Relief R3.1 P1-1): off the Screen pane the game slot is hidden by a rule that outranks its grid', () => {
@@ -1198,7 +1199,27 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
   });
 });
 
-const { TRAY_ANCHOR, VerdictTray } = await import('../components/VerdictTray.tsx');
+const { TRAY_ANCHOR, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
+describe('A2: the stage column under the floating panel', () => {
+  const host = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1366, bottom: 768 }) } as unknown as Element;
+  // Set and put back by hand: the file's own globals (vi.stubGlobal) stay as they are.
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'getComputedStyle');
+  const set = (fn: unknown) => Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, writable: true, value: fn });
+  const look = (style: Record<string, string>) => set(() => style);
+  afterEach(() => { if (was) Object.defineProperty(globalThis, 'getComputedStyle', was); else delete (globalThis as { getComputedStyle?: unknown }).getComputedStyle; });
+  it('is the last grid track, after the padding, the earlier tracks and the gaps', () => {
+    look({ gridTemplateColumns: '760px 546px', columnGap: '24px', paddingLeft: '18px', borderLeftWidth: '0px' });
+    expect(stageColumn(host)).toEqual({ left: 802, right: 1348, width: 546 });
+  });
+  it('is none on one column or without computed styles, so the panel keeps the screen\'s edge', () => {
+    look({ gridTemplateColumns: '1330px', columnGap: '0px' });
+    expect(stageColumn(host)).toBeNull();
+    look({ gridTemplateColumns: 'none', columnGap: 'normal' });
+    expect(stageColumn(host)).toBeNull();
+    set(() => { throw new Error('no layout'); });
+    expect(stageColumn(host)).toBeNull();
+  });
+});
 describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs or replay', () => {
   type Seen = { bottom: number; width?: number };
   let shown: Record<string, Seen[]> = {}; let tall = 0; let asked: string[] = []; let watched: unknown[] = []; let resize = () => {};
@@ -1291,7 +1312,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('88px');
     expect(foot()).toBe('523px');
   });
-  it('Card 5: from 1024 (a PC) each verdict opens as the whole right side from the player\'s top, no foot; always docks right', async () => {
+  it('Card 5 + A2: from 1024 (a PC) each verdict opens on the right from the player\'s top, no foot; the page never shrinks', async () => {
     (window as { innerWidth?: number }).innerWidth = 1024; // R3.5 (Relief R3.4 P3-3): the boundary, a PC
     try {
       shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-run-row': [{ bottom: 760 }] }; tall = 200;
@@ -1301,18 +1322,19 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(box().attributes['data-folded']).toBeUndefined();
       expect(style()['--tray-top']).toBe('40px'); // the player's top
       expect(style()['--tray-foot']).toBeUndefined();
-      expect([box().attributes['data-place'], box().attributes['data-dock']]).toEqual(['side', 'right']);
-      expect(marks).toEqual({ 'data-dock': 'right' }); // the work moves over for it
+      expect([box().attributes['data-place'], box().attributes['data-dock']]).toEqual(['side', undefined]);
+      expect(marks).toEqual({}); // A2: no room is made, it floats over the stage
+      expect(style()['--tray-right']).toBeUndefined(); // no grid measured: the screen's right edge
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-grow'))).toBe(false);
       // py-tray-move removed; always docks right; toggle folds it
       expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle']);
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-move'))).toBe(false);
       await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
-      expect(marks).toEqual({ 'data-dock': 'right', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
-      expect(box().attributes['data-dock']).toBe('right');
+      expect(marks).toEqual({}); // folded to its tab, still no room made
+      expect(box().attributes['data-folded']).toBe('true');
     } finally { /* clean */ }
   });
-  it('Stage FIX round 2 (Relief 28 Oct 01:00 #2): from 1024 a Scratch lesson\'s side panel stops 8px over the tab bar and Run under it', async () => {
+  it('Stage FIX round 2 (Relief 28 Oct 01:00 #2) + A2: from 1024 the side panel stops 8px over the tab bar and Run under it', async () => {
     (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
     proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });
     try {
@@ -1323,7 +1345,10 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(style()['--tray-foot']).toBe('664px'); // the tab bar's top (672), less 8; the hidden row does not count
       expect(marks).toEqual({}); // and the stage keeps its size: no room is made
       blocksLook = 'blockly'; await act(async () => { resize(); });
-      expect(style()['--tray-foot']).toBeUndefined(); // the HKICO Blockly panel keeps the whole side
+      expect(style()['--tray-foot']).toBe('664px'); // A2: every lesson's panel stops there, the HKICO Blockly one too
+      // Less than 240px over the tab bar is too short a card: it keeps the whole column then.
+      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 300 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBeUndefined();
     } finally { delete proto.getBoundingClientRect; }
   });
   it('Card 5: under 1024 Bigger lets the sheet grow to the task nav for this verdict only', async () => {
@@ -1536,8 +1561,12 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
   const sheet = () => dom.all().find(each => each.attributes.class === 'pc-sheet')!;
   const inert = () => (globalThis as { editorProps?: { inert?: boolean } }).editorProps!.inert;
   const wrongCheck = { onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) };
-  it('opens on the Task card (Q-ST-2 a) with the blocks under it inert; its tab again shuts it and the blocks take input', async () => {
+  it('A5: starts with the Task card shut and the blocks taking input; its tab opens it (blocks inert), again shuts it', async () => {
     await over();
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('false');
+    expect(sheet().attributes['data-shut']).toBe('true');
+    expect(inert()).toBe(false);
+    await press(tabOf('rail', 'task'));
     expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
     expect(sheet().attributes['data-shut']).toBeUndefined();
     expect(inert()).toBe(true);
@@ -1545,8 +1574,37 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
     expect(sheet().attributes['data-shut']).toBe('true');
     expect(inert()).toBe(false);
   });
+  it('A5: the goal card over the blocks: the chip, Look here ringing the stage, the goal, Done when; Read the whole task opens the card', async () => {
+    const stage = dom.ownerDocument!.createElement('div');
+    await over({ chip: 'Fix it', goal: 'Make the sum right.', game: stage as unknown as HTMLElement });
+    const card = dom.all().find(each => each.attributes.class === 'pc-goal-card')!;
+    expect(card.attributes['aria-label']).toBe(t.goalCard);
+    expect(card.textContent).toContain('Fix it');
+    expect(card.textContent).toContain('Make the sum right.');
+    expect(card.textContent).toContain(t.doneWhen);
+    const look = card.all().find(each => each.attributes.class === 'pc-look')!;
+    expect(look.textContent).toBe(`${t.lookHere}: ${t.lookStage}`);
+    await act(async () => { reactProps(look).onFocus?.(); });
+    expect(stage.attributes['data-look']).toBe('');
+    await act(async () => { reactProps(look).onBlur?.(); });
+    expect(stage.attributes['data-look']).toBeUndefined();
+    await act(async () => { reactProps(look).onPointerEnter?.(); });
+    expect(stage.attributes['data-look']).toBe('');
+    await act(async () => { reactProps(look).onPointerLeave?.(); });
+    expect(stage.attributes['data-look']).toBeUndefined();
+    await press(button(t.taskMore));
+    expect(sheet().attributes['data-shut']).toBeUndefined();
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
+  });
+  it('A5: no goal card without the sheet over the blocks; the goal falls back to the mode\'s task line', async () => {
+    await mount();
+    expect(dom.all().some(each => each.attributes.class === 'pc-goal-card')).toBe(false);
+    await over();
+    expect(dom.all().find(each => each.attributes.class === 'pc-goal-card-goal')!.textContent).toBe(t.fixTask);
+  });
   it('#2: Esc on the open tab shuts the card and goes no further; Esc with it shut does nothing', async () => {
     await over();
+    await press(tabOf('rail', 'task'));
     const tabs = dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-tabs'))!;
     const esc = vi.fn();
     await act(async () => { reactProps(tabs).onKeyDown?.({ key: 'Escape', preventDefault: esc }); });
@@ -1557,7 +1615,6 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
   });
   it('#1 + #5: a wrong Check opens the shut card on Compare, and the ribbon is told what the first failed test printed and wants', async () => {
     await over(wrongCheck);
-    await press(tabOf('rail', 'task'));
     expect(sheet().attributes['data-shut']).toBe('true');
     await press(button(t.check));
     expect(sheet().attributes['data-shut']).toBeUndefined();

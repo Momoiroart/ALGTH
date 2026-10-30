@@ -94,6 +94,15 @@ describe('code steps, used', () => {
     if (!found) throw new Error(`no button "${label}"`);
     await act(async () => { await reactProps(found).onClick?.({ preventDefault() {} }); await settle(); });
   };
+  // A4: going back one step is a tap on the previous step's dot on the lesson map (Previous step is gone).
+  const back = async () => {
+    const now = find(element => element.getAttribute('class') === 'py-map-dot' && element.hasAttribute('data-now'));
+    const [, n, total] = now?.getAttribute('aria-label')?.match(/(\d+)\D+(\d+)/) ?? [];
+    const names = n && total ? [t.mapDot, t.mapDotDone].map(line => line.replace('{n}', String(Number(n) - 1)).replace('{total}', total)) : [];
+    const dot = find(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'py-map-dot' && names.includes(element.getAttribute('aria-label') ?? ''));
+    if (!dot) throw new Error('no dot for the previous step');
+    await act(async () => { await reactProps(dot).onClick?.({ preventDefault() {} }); await settle(); });
+  };
 
   it('keeps the program and the wrong Checks by step in the draft, offers Next after a right Check, and the write step opens on its starter', async () => {
     const saves: string[] = [];
@@ -132,7 +141,7 @@ describe('code steps, used', () => {
       expect(slides.length).toBeGreaterThan(0);
       expect(slides.every(each => each.cls !== 'py-step' && each.from === 'translateX(16px)')).toBe(true);
       slides.length = 0; display = 'grid';
-      await click(t.stepBack);
+      await back();
       // a boxed step moves itself, from the left (back)
       expect(slides).toEqual([{ cls: 'py-step', from: 'translateX(-16px)' }]);
       slides.length = 0; reduce = true;
@@ -233,7 +242,7 @@ describe('code steps, used', () => {
     await mount({ initialCode: JSON.stringify(draft0), onProgress: value => { saves.push(value.code); },
       onCheckCases: async step => { checks.push(step); return { correct: true, awarded: 0, cases: [] }; } });
     expect(text()).toContain('task write-sum');
-    await click(t.stepBack);
+    await back();
     expect(text()).toContain('task fix-sum [mine] wrong 0 passed true show false last ok:3');
     expect(text()).toContain('3 of 3 tests were right');
     await click('check');
@@ -256,7 +265,7 @@ describe('code steps, used', () => {
     const saves: string[] = [];
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
     await click('late check');
-    await click(t.stepBack);
+    await back();
     expect(text()).toContain('prompt learn1');
     await endCheck(true);
     // The step on screen gets no verdict and no points from it.
@@ -272,7 +281,7 @@ describe('code steps, used', () => {
   it('E2 review P2: a late Check of the current step that ends after coming back shows on it', async () => {
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
     await click('late check');
-    await click(t.stepBack); await click(t.backToNow);
+    await back(); await click(t.backToNow);
     expect(text()).toContain('passed false');
     await endCheck(false);
     expect(text()).toContain('task fix-sum [starter fix-sum] wrong 1 passed false');
@@ -285,7 +294,7 @@ describe('code steps, used', () => {
     const saves: string[] = [];
     const initial = { ...right('guess', 'learn1', 'fix-sum'), v: 2, at: 'write-sum' };
     await mount({ initialCode: JSON.stringify(initial), onProgress: value => { saves.push(value.code); } });
-    await click(t.stepBack);
+    await back();
     await click(t.answerAgain);
     await click('late check');
     await click(t.backToNow);
@@ -295,7 +304,7 @@ describe('code steps, used', () => {
     expect(hasNext()).toBe(false);
     expect(saves).toEqual([]);
     // Answer again then Back on the same review screen: a re-check started before Answer again is dropped too.
-    await click(t.stepBack); await click('late check'); await click(t.answerAgain);
+    await back(); await click('late check'); await click(t.answerAgain);
     await endCheck(true);
     expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
   });
@@ -429,7 +438,7 @@ describe('code steps, used', () => {
       expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
       expect(focused.at(-1)).toBe('H2:Fix');
       expect(bars().filter(name => name.endsWith(' (done)'))).toEqual(['Predict (done)', 'Learn (done)']);
-      await click(t.stepBack);
+      await back();
       expect(text()).toContain('prompt learn1');
       expect(text()).toContain(t.lookingBack);
       expect(text()).not.toContain('practice points');
@@ -522,13 +531,13 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot (A3: the player's --py-fit too; firing it only sets the fit)
     wide(true);
     try {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
       expect(scrolls).toEqual([{ top: 332, behavior: 'smooth' }]); // 8 px above the step bar
-      grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the lazy editor made the page taller: placed again
-      listeners.get('wheel')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the learner scrolled: left alone
+      grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // the lazy editor made the page taller: placed again
+      listeners.get('wheel')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // the learner scrolled: left alone
       await click('right'); await click(t.next);
       expect(text()).toContain('task write-sum'); expect(scrolls).toHaveLength(3); // the write step opened: once more
       wide(false); await act(async () => root?.unmount()); root = null; resetDom();
@@ -544,13 +553,13 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot (A3: the player's --py-fit too; firing it only sets the fit)
     win.matchMedia = (query: string) => ({ matches: query.includes('min-width') || query.includes('prefers-reduced-motion'), addEventListener() {}, removeEventListener() {} });
     try {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
       expect(scrolls).toEqual([{ top: 332, behavior: 'auto' }]);
-      w.scrollY = 200; listeners.get('scroll')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // on the way to 332: ours
-      w.scrollY = 50; listeners.get('scroll')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // dragged above: left alone
+      w.scrollY = 200; listeners.get('scroll')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // on the way to 332: ours
+      w.scrollY = 50; listeners.get('scroll')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // dragged above: left alone
     } finally {
       delete win.matchMedia; proto.getBoundingClientRect = rect; delete g.ResizeObserver;
       Object.assign(w, { addEventListener() {}, removeEventListener() {} }); delete w.scrollTo; delete w.scrollY;
@@ -562,7 +571,7 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot (A3: the player's --py-fit too; firing it only sets the fit)
     g.MutationObserver = class { constructor(run: () => void) { tourDone.push(run); } observe() {} disconnect() {} };
     wide(true);
     const card = page.createElement('section'); card.setAttribute('class', 'page-tour');
@@ -573,7 +582,7 @@ describe('code steps, used', () => {
       w.scrollY = 900; listeners.get('scroll')!(); listeners.get('pointerdown')!(); listeners.get('keydown')!();
       page.body.removeChild(card); tourDone.at(-1)!(); // closed: placed again from where the tour left the page
       expect(scrolls).toEqual([{ top: 332, behavior: 'smooth' }, { top: 1132, behavior: 'smooth' }]);
-      listeners.get('wheel')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the learner's own scroll still wins
+      listeners.get('wheel')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // the learner's own scroll still wins
     } finally {
       if (card.parentNode) page.body.removeChild(card);
       delete win.matchMedia; proto.getBoundingClientRect = rect; delete g.ResizeObserver; delete g.MutationObserver;
@@ -675,7 +684,7 @@ describe('code steps, used', () => {
       expect(text()).toContain('task fix-sum');
       expect(sceneBox().getAttribute('data-roomy')).toBeNull();
       width = 900; // the choice step's scene, full column
-      await click(t.stepBack);
+      await back();
       expect(text()).toContain('prompt learn1');
       expect(sceneBox().getAttribute('data-roomy')).toBe('true');
       expect(meadow()).toBe(true);
@@ -709,7 +718,7 @@ describe('code steps, used', () => {
       expect(text()).toContain('task fix-sum');
       expect(sceneBox().getAttribute('data-three')).toBeNull();
       expect(flat()).toBe(true);
-      await click(t.stepBack);
+      await back();
       expect(text()).toContain('prompt learn1');
       expect(find(element => element.getAttribute('class') === 'stub-meadow')).not.toBeNull();
       expect(sceneBox().getAttribute('data-three')).toBeNull();

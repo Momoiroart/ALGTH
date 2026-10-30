@@ -19,7 +19,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { ChevronLeft, ChevronRight, Lightbulb, Lock, Star } from 'lucide-react';
+import { BookOpen, ChevronRight, Lightbulb, Star } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { PyReview } from './components/PyReview.tsx';
@@ -268,6 +268,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const mapItems = final
     ? lesson.steps.map((each, i) => ({ name: fill(t.mapQ, { n: i + 1 }), count: 1, done: finished || (i < at && rightNow(each)), reach: i <= at || rightNow(each) || rightPrev(each), star: each.phase === 'challenge' }))
     : phases.map((phase, i) => ({ name: t.phase[phase], count: lesson.steps.filter(each => each.phase === phase).length, done: doneBar[i]!, reach: reachBar[i]!, star: phase === 'challenge' }));
+  // A4: the stepper's dots, one per question under its phase (a final lesson's map is per question already); a done or
+  // reachable dot opens its question in the round on screen, as Previous step did.
+  const mapDots = final || done ? undefined : lesson.steps.map((each, k) => ({ item: phases.indexOf(each.phase), n: k, done: finished || (k < at && rightNow(each)), now: k === view, reach: prevView || k <= at || rightNow(each) || rightPrev(each) }));
   // A phase's steps need not sit together (Learn, Practise, Learn): count this phase's steps up to the one on screen.
   const mapQ = done ? 0 : final ? 1 : lesson.steps.slice(0, view + 1).filter(each => each.phase === step!.phase).length;
   const mapLine = done ? t.doneStep : final ? fill(t.mapLineFinal, { n: view + 1, total: lesson.steps.length })
@@ -320,22 +323,29 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     return () => { events.forEach(name => window.removeEventListener(name, mark)); window.removeEventListener('scroll', moved); grow?.disconnect(); tour?.disconnect(); clearTimeout(stop); };
   }, [view, prevView, codePhase]);
   // The sticky bar's foot (its sticky top plus its height), so the sticky columns and a focused control sit clear under it
-  // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1).
+  // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1). A4: from 1024 the bar is in flow at the work's foot, so no foot.
+  // A6: under 1024 it is fixed at the screen's foot, so the player keeps its height free under the last line (--py-bar-h).
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const player = playerRef.current;
     if (!bar || !player || typeof ResizeObserver === 'undefined') return;
-    const place = () => player.style.setProperty('--py-bar-foot', `${Math.round(bar.offsetHeight + (typeof window.getComputedStyle === 'function' ? parseFloat(window.getComputedStyle(bar).top) || 0 : 0))}px`);
+    const style = () => typeof window.getComputedStyle === 'function' ? window.getComputedStyle(bar) : null;
+    const place = () => {
+      const s = style();
+      player.style.setProperty('--py-bar-foot', `${s && s.position && s.position !== 'sticky' ? 0 : Math.round(bar.offsetHeight + (parseFloat(s?.top ?? '') || 0))}px`);
+      if (s?.position === 'fixed') player.style.setProperty('--py-bar-h', `${Math.round(bar.offsetHeight)}px`); else player.style.removeProperty('--py-bar-h');
+    };
     place();
-    const watch = new ResizeObserver(place); watch.observe(bar);
-    return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); };
+    const watch = new ResizeObserver(place); watch.observe(bar); watch.observe(player);
+    return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); player.style.removeProperty('--py-bar-h'); };
   }, [bar]);
   // HKICO R2.1 (R3's --py-fit, Relief 03:59 P2 1): a block lesson is the window's height under its own top, so Run and Check
-  // are on screen at load with no scroll (pysteps.css, 28rem at least). Placed again on a resize and when the lesson header
+  // are on screen at load with no scroll (pysteps.css, 20rem at least: A4 lowered it from 28rem for 1366 x 768). Placed again on a resize and when the lesson header
   // changes (the save note comes and goes); with no lesson page around it, on the player and the window only.
+  // A3 (the 30 Oct lesson plan): every lesson kind, so from 1024 px a Python or choice step fits the screen too (pysteps.css).
   useEffect(() => {
     const player = playerRef.current;
-    if (!blocks || !player) return;
+    if (!player) return;
     const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
@@ -729,8 +739,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <ProseContext.Provider value={prose}>
       <div ref={playerRef} className="py-player trace-player" data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes ? pane : undefined}>
         <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} style={{ ['--py-steps' as string]: doneBar.length }}>
-          <LessonMap items={mapItems} current={final ? at : phaseAt} viewed={done ? -1 : final ? view : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={final ? (i => show(i, false)) : pickBar}/>
-          <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
+          <LessonMap items={mapItems} current={final ? at : phaseAt} viewed={done ? -1 : final ? view : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={final ? (i => show(i, false)) : pickBar}
+            dots={mapDots} dotLabel={dot => fill(dot.done ? t.mapDotDone : t.mapDot, { n: dot.n + 1, total: lesson.steps.length })} onDot={n => { if (!busy && n !== view) show(n); }}/>
+          {/* A4 (the 30 Oct lesson plan, "story → a chip"): one small chip in the header; the story opens under it on a tap. */}
+          <details className="py-story py-story-chip" onKeyDown={event => { if (event.key === 'Escape' && event.currentTarget.open) { event.currentTarget.open = false; event.currentTarget.querySelector('summary')?.focus(); } }}>
+            <summary><BookOpen size={16} strokeWidth={2.4} aria-hidden="true"/><span>{t.storyChip}</span></summary>
+            <p><Prose text={keepMai(lesson.story[locale])}/></p>
+          </details>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>
         {!done && step && <div ref={setBar} className="py-bar"><h2 className="trace-sr">{t.barTitle}</h2><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
@@ -792,7 +807,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) setWelcome(false); if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext}/>
+                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} barRun={!wide} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={t.phase[step.phase]}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -838,8 +853,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       {hintInPanel && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
                       {ladderInPanel && ladder}
                     </>}/>}
-                {/* HKICO R1: a block lesson's Back, Next and save lines live in the question nav below. */}
-                {!blocks && view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
+                {/* HKICO R1: a block lesson's Next and save lines live in the question nav below. A4: going back is a done dot on the stepper. */}
                 {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
                 {!blocks && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary py-next" disabled={busy} onClick={nextStep}>{t.next}</button>}
                 {pendingPass && <>{!blocks && <p>{t.savePending}</p>}<button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
@@ -858,10 +872,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {!blocks && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
               </div>
               {blocks && <nav className="py-tasknav" aria-label={t.tasks}>
-                {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{t.prevTask}</span></button>}
                 <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
                 {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
-                {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{lastStep ? t.finishTask : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
+                {/* A4: Check is the one solid button until the question is right; only then does Next show (the line says why it waits). */}
+                {navNext && navOpen && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={nextStep}><span>{lastStep ? t.finishTask : t.nextTask}</span><ChevronRight size={20} aria-hidden="true"/></button>}
               </nav>}
               </InSlot>
               {!ladderInPanel && ladder}
