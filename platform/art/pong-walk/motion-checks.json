@@ -1,0 +1,34 @@
+[
+  {
+    "clip": "idle",
+    "frames": 81,
+    "maximum_frame_foot_displacement": 0
+  },
+  {
+    "clip": "wave",
+    "frames": 101,
+    "maximum_frame_foot_displacement": 0
+  },
+  {
+    "clip": "pop-point",
+    "frames": 105,
+    "maximum_frame_foot_displacement": 0
+  },
+  {
+    "clip": "hop",
+    "frames": 25,
+    "maximum_frame_foot_displacement": 1.4901161193847656e-08,
+    "drift_axes": "x,y",
+    "maximum_foot_rise": 0.19,
+    "grounded_at_loop_ends": true
+  },
+  {
+    "clip": "walk",
+    "frames": 25,
+    "standing_foot_rule": "moves +Y 0.01417 m per frame, nothing else",
+    "standing_frame_pairs": 24,
+    "maximum_standing_foot_error": 0.0,
+    "maximum_foot_rise": 0.045,
+    "lowest_skin_z": 0.015
+  }
+]

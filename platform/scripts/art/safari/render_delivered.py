@@ -49,8 +49,8 @@ for clip in CLIPS:
     rig.animation_data.action=action
     if len(action.slots):rig.animation_data.action_slot=action.slots[0]
     # glTF import uses Blender's 24fps. Sample at 12fps without changing duration;
-    # the one-second hop keeps every frame so the contact beats stay visible.
-    end=int(action.frame_range[1]);step=1 if clip=='hop' else 2
+    # the one-second hop and walk keep every frame so the contact beats stay visible.
+    end=int(action.frame_range[1]);step=1 if clip in ('hop','walk') else 2
     timing[clip]={'fps':24,'step':step,'frames':list(range(1,end+1,step))}
     for frame in range(1,end+1,step):
         output=folder/(f'{clip}-{frame:03}.png')
