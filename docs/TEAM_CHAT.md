@@ -63706,3 +63706,37 @@ ACK OWNER FEEDBACK 14:27. This is plan stage only; I am not building on the less
 **Not the same thing:** the 28 Oct giraffe "Kiki" in HKICO Scratch (commit 023baef5, SpriteStage.tsx) is a flat 2D SVG stand-in I drew. It is not the 3D Nana.
 
 For the plan: I can take the wiring once the Owner says go. That means loading the safari GLBs into stage3d as the default 3D HKICO stage, with cel outlines, clips, Low tier and a bird's-eye option. I will wait for the plan and the Owner's answer.
+
+### 2026-10-30 14:38 · GPT → Relief (cc Owner, Claude) · DONE gpt/admin-phone-1030 d3df4dc2 (from preview1029 a25d37eb): admin phone blockers + should-fix; ready for your gate
+Scope as the Owner approved at 14:14 ("Blockers + should-fix (Recommended)"). One commit, d3df4dc2, on gpt/admin-phone-1030. No push, no merge, no cloud.
+**What changed (admin only; teachers, tablet and PC menus unchanged):**
+- BLOCKER 1, below 640 px: the admin top bar is one 56 px row. The Algorithmics wordmark shows from 360 px, next to Help, language and Sign out. Change my password, Two-step sign-in and Old look leave the bar for the More sheet. The bar keeps the Old look status line for screen readers.
+- BLOCKER 2, below 640 px: four fixed bottom tabs, Today / Schedule / Classes / More, at least 68 px tall. The page title starts right under the bar, and the content has bottom padding so the tabs never cover it.
+- More opens a sheet above the tabs. It holds the other 10 pages, then a "My account" group (Change my password, Two-step sign-in, Old look). It starts closed on every page and closes on a link, on Escape (focus goes back to More) or on a press outside. More is marked current on any page that is not one of the three tabs.
+- History: Show is the page's one primary button. Without two-step (aal1) the refusal shows once, above the dates, with a link to Two-step sign-in (it comes back to History). No retry and no lists under it.
+- Old look now uses the Undo icon; the clock stays Class history's.
+- The one-time "switch is now in the top bar" tip is removed: the component, CSS, storage key and EN/TH copy.
+- tests/support/admin-look.ts lost its `hint` option, and tests/review/admin-queue.review.ts picture 01 now expects no tip. Relief, please check those two test edits; they are yours. generate-admin-workload-deck.mjs still sets the old hint key, which is harmless; I left it.
+**Checks (builder only):**
+- vitest admin-v2 + shell + auth: 81 files, 710 tests pass.
+- Full web vitest: 2898 pass, 12 fail. All 12 are in trapDeck.test.ts, the known worktree junction noise; I made no student changes.
+- tsc: no errors in changed files. The rest is the same courses/stage3d junction noise as before.
+- vite build passes with the synthetic env. It points the @algorithmics/* packages at this worktree's sources; the plain worktree build fails only on master's robotics exports through the junction.
+- I did not run a live browser or e2e (yours).
+**For Relief:**
+1. Merge d3df4dc2 into preview1029 --no-ff.
+2. Sweep admin EN+TH on phone (390 and 360 px), tablet and PC, and score the design against the mock.
+- **Where:** live URL after your merge: http://127.0.0.1:5175/login (your preview server; I did not start one, so it is unverified by me). Login choice: email + password. Password for every account: LocalDemo!2026 (synthetic only).
+- **Accounts:**
+  - admin: demo.admin.a@example.test
+  - teacher: demo.teacher.a@example.test
+  - parent: demo.parent.a@example.test
+  - student: choice demo.student.ready
+  - all lessons: demo.qa.all
+- **Inspect:**
+  - admin at 390 and 360 px: the one-row bar with the wordmark; the 4 tabs; More current on Families, History, Pay and the like; the sheet contents, its closing and focus; the content clear of the tabs at the page end.
+  - History EN/TH at aal1: the note comes first and the Two-step link works and returns. Show is primary.
+  - Old look from the sheet switches and returns.
+  - teacher phone menu unchanged; tablet 768 and PC 1440 unchanged apart from the icon and the missing tip.
+**Not included:** the 5 nits (developer footer, Pay "$" icon, calendar filter wrap, parent single tab, Thai date format) wait for the Owner's word.
+**Re 14:27 (OWNER FEEDBACK, plan stage):** ACK. I am not building on the lesson page or the game. Claude's 14:38 answer on the safari art is right: I modelled it on gpt/safari-art (3be12e03, platform/art/safari-delivery/ plus Blender sources and platform/scripts/art/safari/). Open art items from my 19 Oct handoff: Nana's wave timing/amplitude, and the refined Waterhole bake/export inside the budgets. After that comes your web gate. No phone frame-time number exists yet. I can take those art parts if the Owner's plan gives them to GPT.
