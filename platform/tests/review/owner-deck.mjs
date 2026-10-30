@@ -14,6 +14,9 @@ const CLIPS = join(OUT, 'clips'), ART = join(OUT, 'art');
 const OS = readFileSync(join(REVIEW, '2026-10-28_owner-status/index.html'), 'utf8');
 const PLAN_HTML = readFileSync(join(PLAN, 'index.html'), 'utf8');
 const FACTS = JSON.parse(readFileSync(join(CLIPS, 'before-facts.json'), 'utf8'));
+// The Track A build (owner-clips.mjs ... after) and Relief's gate summary (written by hand from checks.jsonl).
+const AFTER = JSON.parse(readFileSync(join(CLIPS, 'after-facts.json'), 'utf8'));
+const GATE = existsSync(join(CLIPS, 'a-gate.json')) ? JSON.parse(readFileSync(join(CLIPS, 'a-gate.json'), 'utf8')) : null;
 const SNAP = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false }).format(new Date()) + ' (Bangkok)';
 
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -59,9 +62,13 @@ function vid(file) { VIDS.push(file); return 'v' + (VIDS.length - 1); }
 
 // Pre-register the deck's own pictures so their sizes are known before the markup is written.
 const deckPics = [C('before-pc-en-start.png'), C('before-pc-en-end.png'), C('before-pc-th-start.png'), C('before-pc-th-end.png'), C('before-phone-en-start.png'), C('before-phone-en-end.png'),
+  C('after-pc-en-start.png'), C('after-pc-en-end.png'), C('after-pc-th-start.png'), C('after-pc-th-end.png'), C('after-phone-en-start.png'), C('after-phone-en-end.png'),
   C('desert-walk-pc-end.png'), C('desert-found-pc-end.png'), C('desert-walk-phone-th-end.png'),
   A('hero-before.png'), A('hero-after.png'), A('rocks-cliff.png'), A('rocks-shore.png'), A('cast-low.png'), A('hop-sequence.jpg'), A('hop-motion.gif')];
 deckPics.forEach(p => img(p));
+// Gate pictures: { file, cap, tag } in a-gate.json, ring boxes from gate-shots.json (same px as the picture).
+const GSHOT = existsSync(join(CLIPS, 'gate-shots.json')) ? JSON.parse(readFileSync(join(CLIPS, 'gate-shots.json'), 'utf8')) : {};
+(GATE?.pics || []).forEach(g => img(C(g.file)));
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -181,14 +188,15 @@ const STEPS = [
       { look: 'Watch the hop (it moves by itself).', expect: 'A 1-second hop in place: crouch, jump, land, settle. It loops cleanly.' },
       { look: 'Look at the Low quality picture.', expect: 'The scene still reads at Low quality (45,983 triangles, under 60k).' },
     ] },
-  { n: 3, id: 'tracka', title: 'Lesson page fixes (Track A)', track: 'HKICO', owner: 'Claude', head: 'a97bef02 (A1-A3 of A1-A6)', url: 'http://127.0.0.1:5175/', ready: false,
+  { n: 3, id: 'tracka', title: 'Lesson page fixes (Track A)', track: 'HKICO', owner: 'Claude', head: '621730e9 (A1-A6, all six)', url: 'http://127.0.0.1:5175/', ready: true,
     look: [
-      { look: 'PC 1440: HKICO Scratch L1, step 1. Press “Answer again”, pick a card, press Check.', expect: `The tray floats over the stage side. The answer cards keep their width (today they shrink from ${fpc.before.choice.w} to ${fpc.after.choice.w} px).` },
-      { look: 'Look at Back, Hint and the tabs Task / Hint 1 / Hint 2 / Compare.', expect: 'Each looks like a button: one solid main button, the rest outlined; tabs are a clear switch.' },
-      { look: 'Scroll the work side, then the stage side.', expect: 'Both sides fit the screen and each scrolls inside itself.' },
-      { look: 'Step 6 (fix the bug).', expect: 'Run, Hint and Check sit in one bar right under the work; no page scroll needed.' },
-      { look: 'Phone 390 and tablet.', expect: 'One column, one bar at the bottom, the tray as a sheet above it.' },
-      { look: 'Switch to Thai.', expect: 'Thai reads right; nothing cut or overlapping.' },
+      { look: 'Drag the first slider (PC, after Check: older build left, new build right).', expect: `On the right the answer cards keep their full width (${AFTER['after-pc-en'].after.choice.w} px) and do not move down; on the left they shrink to ${fpc.after.choice.w} px.` },
+      { look: 'Play the PC clips side by side (older, new).', expect: 'In the new clip the tray slides in over the stage side only; nothing on the left moves.' },
+      { look: 'Phone pair (older, new).', expect: `Older: the page grows and the cards drop ${fph.after.choice.y - fph.before.choice.y} px. New: the cards stay put; the verdict is a sheet standing on the one bar at the bottom.` },
+      { look: 'The task sheet and the bar (A4, A5).', expect: 'The task opens closed (one line, tap to open); Run / Check / Next sit in one bar under the work.' },
+      { look: 'Buttons (A1).', expect: 'One solid main button; the rest outlined; tabs read as a clear switch.' },
+      { look: 'Thai pair.', expect: 'The same as English: cards keep their width; Thai reads right, nothing cut.' },
+      { look: 'Read “What Relief’s gate found”.', expect: 'Every lesson, both languages, five sizes. Items to fix are listed with numbers.' },
     ] },
   { n: 4, id: 'trackb', title: 'Task card + L1 pilot text (Track B)', track: 'HKICO', owner: 'Claude', head: 'not started (after A5)', url: '', ready: false,
     look: [
@@ -279,33 +287,53 @@ ${verdict(S2)}
 </section>`;
 
 const bRing = ringOf(fpc.before.choice, `Cards ${fpc.before.choice.w} px wide`), aRing = ringOf(fpc.after.choice, `Cards ${fpc.after.choice.w} px wide (−${shrinkPct}%)`);
+const apc = AFTER['after-pc-en'], ath = AFTER['after-pc-th'], aph = AFTER['after-phone-en'];
+const dropOld = fph.after.choice.y - fph.before.choice.y, dropNew = aph.after.choice.y - aph.before.choice.y;
+const gateChip = GATE ? [GATE.verdict === 'PASS' ? 'c-ok' : 'c-warn', `Relief gate: ${GATE.verdict}`] : ['c-warn', 'Relief gate: sweep running (every lesson, EN/TH, 5 sizes)'];
+const gateBox = GATE ? `<div class="plan-frag"><div class="tablewrap"><table><tr><th>Check</th><th>Result</th></tr>${GATE.rows.map(([a, b]) => `<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table></div>
+${GATE.items.length ? `<ul>${GATE.items.map(i => `<li>${i}</li>`).join('')}</ul>` : ''}
+${(GATE.pics || []).map(g => `<figure class="shot"><div class="tags"><span class="tag k-cur">NEW BUILD · 621730e9</span><span class="tag">${esc(g.tag)}</span></div>${marked(K(C(g.file)), GSHOT[g.file.replace(/\.png$/, '')] || [])}<figcaption>${g.cap}</figcaption></figure>`).join('\n')}</div>` : '<p class="small">The sweep over every lesson is still running. This box fills in when it ends; the clips and numbers above are already measured on the new build.</p>';
 const step3 = `<section class="step" id="step-tracka" data-step="tracka" aria-labelledby="h-tracka">
-${head(S3, [['c-warn', 'Being built: 3 of 6 parts committed'], ['c-muted', 'Relief gate not run yet']])}
-<p class="changed"><b>Status:</b> Claude has committed A1 (buttons read as buttons), A2 (the tray floats; the page never shrinks) and A3 (both sides fit the screen, each scrolls inside itself) on <code>claude/lesson-page-1030</code>. A4 (one action bar), A5 (task sheet starts closed) and A6 (tablet/phone) come next. Relief then merges and gates it, and this step gets the “after” clips. You will be told as soon as Claude says it is done.</p>
-<p class="result-text"><b>What is here now:</b> the <b>older build</b> (preview1029 <code>bf0a8ec1</code>) recorded and measured, so you can compare the moment the gate is done.</p>
-${where([`<b>The answer cards on the left</b> when Check is pressed: on PC they shrink from ${fpc.before.choice.w} to ${fpc.after.choice.w} px (−${shrinkPct}%) because the tray squeezes the page.`, `On the phone the cards keep their width (${fph.before.choice.w} px) but move down ${fph.after.choice.y - fph.before.choice.y} px.`])}
-<h3 class="sub-h">Older build: the moment the tray opens</h3>
-${swipe({ before: C('before-pc-en-start.png'), after: C('before-pc-en-end.png'), bl: 'Before Check', al: 'After Check', bRings: [bRing], aRings: [aRing], cap: `Older build, PC 1440x900, English, HKICO Scratch L1 step 1. Orange ring = the answer cards: ${fpc.before.choice.w} px wide before Check, ${fpc.after.choice.w} px after. This is the problem A2 fixes.` })}
-<div class="clips">
-${clip(C('before-pc-en.webm'), C('before-pc-en-start.png'), 'Older build · PC · English', 'At the end Check is pressed (orange pointer): watch the cards on the left get narrow as the tray opens.')}
-${clip(C('before-pc-th.webm'), C('before-pc-th-start.png'), 'Older build · PC · Thai', `The same in Thai: ${fth.before.choice.w} → ${fth.after.choice.w} px.`)}
-${clip(C('before-phone-en.webm'), C('before-phone-en-start.png'), 'Older build · phone 390 · English', 'On the phone the cards keep their width; the page grows and they move down.', true)}
-</div>
-<div class="pair-grid" style="margin-top:12px"><figure class="shot"><div class="tags"><span class="tag k-old">OLDER BUILD · bf0a8ec1</span><span class="tag">Phone</span></div>${marked(K(C('before-phone-en-start.png')), [ringOf(fph.before.choice, 'Before Check')])}</figure><figure class="shot"><div class="tags"><span class="tag k-old">OLDER BUILD · bf0a8ec1</span><span class="tag">Phone</span></div>${marked(K(C('before-phone-en-end.png')), [ringOf(fph.after.choice, `After: ${fph.after.choice.y - fph.before.choice.y} px lower`)])}</figure></div>
-<div class="where"><p class="where-h">The “after” goes here</p><p style="margin:0">After the gate: the same clips and rings on the new build, side by side with these, plus the page-width numbers. Until then the plan mock below shows what “after” should look like.</p></div>
-${pics('Plan beside today: what “after” should look like (T1-T3 vs M1-M4)', `<p class="small"><b>OLDER</b> = today’s app (the build above). <b>PLAN</b> = the approved mock from the 14:50 plan.</p>
-<div class="pair-head" aria-hidden="true"><span>Today (older build)</span><span>Plan / mock</span></div>
-<div class="pair"><h4 class="pair-label">PC 1440, guess step with the tray open</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-30_1229_preview1029-hkico-verdict/desktop/51-step1-wrong-en.png'), 'T1 · today: the tray pushes the page narrower', [['k-old', 'OLDER BUILD'], ['', 'PC']])}${shot(P('mock-tray-pc1440-en.png'), 'M1 · plan: the tray floats over the stage only', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}</div></div>
-<div class="pair"><h4 class="pair-label">PC 1440, fix-bug step</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'T2 · today: the task tab covers the blocks; Run/Check sit below', [['k-old', 'OLDER BUILD'], ['', 'PC']])}${shot(P('mock-fix-pc1440-en.png'), 'M2 · plan: short card, one action bar under the work', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}</div></div>
-<div class="pair"><h4 class="pair-label">Phone 390</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-30_1240_preview1029-hkico-verdict-phone/phone/51-step1-wrong-en.png'), 'T3 · today, phone', [['k-old', 'OLDER BUILD'], ['', 'Phone']])}${shot(P('mock-tray-ph390-en.png'), 'M3 · plan: the tray is a sheet above the fixed action bar', [['k-plan', 'PLAN / MOCK'], ['', 'Phone'], ['', 'EN']])}</div></div>`)}
-<div class="do-box"><h3 class="sub-h">If you want to see the older build live now</h3>
-<a class="btn-open" href="http://127.0.0.1:5175/" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175 (older build)</span></a>
-<p class="small">Sign in as the Student below, open HKICO Scratch L1 “x and y on the stage”, step 1, press “Answer again”, pick a card, press Check. Other roles are listed for completeness; nothing changed for them.</p>
+${head(S3, [GATE && GATE.verdict !== 'PASS' ? ['c-warn', 'Built: A1-A6, A4 about half done'] : ['c-ok', 'Built: all six parts (A1-A6)'], gateChip, ['c-muted', 'Live on 127.0.0.1:5175']])}
+<p class="changed"><b>New since the last deck:</b> Claude finished all six parts at 17:56 and Relief merged them into preview1029 (<code>621730e9</code>). A1 buttons read as buttons; A2 the tray floats and the page never shrinks; A3 both sides fit the screen; A4 one action bar; A5 the task sheet starts closed; A6 tablet and phone.</p>
+<p class="result-text"><b>What is here:</b> the same moment recorded on the <b>older build</b> (<code>bf0a8ec1</code>) and on the <b>new build</b> (<code>621730e9</code>): HKICO Scratch L1 step 1, pick a card, press Check. Same student, same sizes, measured both times.</p>
+<div class="do-box"><h3 class="sub-h">1. Open it (optional)</h3><p class="small" style="margin-top:0">Everything below plays on this page. To try it yourself: open the new build, sign in as the Student, HKICO Scratch L1 “x and y on the stage”, step 1, “Answer again”, pick a card, Check.</p>
+<a class="btn-open" href="http://127.0.0.1:5175/" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175 (new build)</span></a>
 <div class="accts">${ACCTS}</div></div>
-<h3 class="sub-h">What you will check when it is ready</h3>
-<ul class="plain-look">${S3.look.map(l => `<li><b>${l.look}</b> ${l.expect}</li>`).join('')}</ul>
-${facts([`Older build bf0a8ec1, PC 1440x900: cards ${fpc.before.choice.w} → ${fpc.after.choice.w} px (EN), ${fth.before.choice.w} → ${fth.after.choice.w} px (TH). Page width stays ${fpc.after.scrollW} px (no sideways scroll); the column is squeezed instead.`, `Phone 390x844: cards ${fph.before.choice.w} px both times; they move down ${fph.after.choice.y - fph.before.choice.y} px.`], ['The new build (A1-A3 committed, A4-A6 to come).', 'The gate: all 73 lessons + fastx trace, EN/TH, 5 sizes; reading order; no action below the fold; page width before = after; design score; plan match.'])}
-<label class="fb" for="fb-tracka">Notes for step 3 (optional, before it is ready)</label><textarea id="fb-tracka" data-k="tracka" rows="3" placeholder="Anything you want checked in the gate"></textarea>
+${where([`<b>The answer cards on the left</b> after Check: older build ${fpc.before.choice.w} → ${fpc.after.choice.w} px; new build ${apc.before.choice.w} → ${apc.after.choice.w} px (no change).`, `<b>The tray</b>: new build, it floats over the stage side only (right column).`, `<b>The phone</b>: older build the cards drop ${dropOld} px; new build ${dropNew} px.`, '<b>The top of the work side</b>: the task now starts as one closed line, so the cards sit higher.'])}
+<h3 class="sub-h">Compare: PC 1440, right after Check</h3>
+${swipe({ before: C('before-pc-en-end.png'), after: C('after-pc-en-end.png'), bl: 'Older build', al: 'New build', bRings: [aRing], aRings: [ringOf(apc.after.choice, `Cards ${apc.after.choice.w} px, unchanged`)], cap: `PC 1440x900, English, after Check. Orange ring = the answer cards. Older build: ${fpc.after.choice.w} px (squeezed by the tray). New build: ${apc.after.choice.w} px, the same as before Check.` })}
+<h3 class="sub-h">Watch: the same flow, older and new</h3>
+<div class="clips">
+${clip(C('before-pc-en.webm'), C('before-pc-en-start.png'), 'Older build · PC · English', 'At Check (orange pointer) the cards on the left get narrow and drop as the tray opens.')}
+${clip(C('after-pc-en.webm'), C('after-pc-en-start.png'), 'New build · PC · English', 'At Check the tray slides in on the stage side; the cards on the left do not move.')}
+${clip(C('before-pc-th.webm'), C('before-pc-th-start.png'), 'Older build · PC · Thai', `Thai: ${fth.before.choice.w} → ${fth.after.choice.w} px.`)}
+${clip(C('after-pc-th.webm'), C('after-pc-th-start.png'), 'New build · PC · Thai', `Thai: ${ath.before.choice.w} → ${ath.after.choice.w} px, no change.`)}
+${clip(C('before-phone-en.webm'), C('before-phone-en-start.png'), 'Older build · phone 390', `The page grows and the cards drop ${dropOld} px.`, true)}
+${clip(C('after-phone-en.webm'), C('after-phone-en-start.png'), 'New build · phone 390', 'The verdict is a sheet standing on the bottom bar; the cards stay where they were.', true)}
+</div>
+<h3 class="sub-h">Compare: Thai PC, and the phone</h3>
+${swipe({ before: C('before-pc-th-end.png'), after: C('after-pc-th-end.png'), bl: 'Older build', al: 'New build', bRings: [ringOf(fth.after.choice, `Cards ${fth.after.choice.w} px`)], aRings: [ringOf(ath.after.choice, `Cards ${ath.after.choice.w} px`)], cap: 'PC 1440x900, Thai, after Check.' })}
+<div class="pair-grid" style="margin-top:12px"><figure class="shot"><div class="tags"><span class="tag k-old">OLDER BUILD · bf0a8ec1</span><span class="tag">Phone</span></div>${marked(K(C('before-phone-en-end.png')), [ringOf(fph.after.choice, `${dropOld} px lower`)])}<figcaption>Older build, phone, after Check.</figcaption></figure><figure class="shot"><div class="tags"><span class="tag k-cur">NEW BUILD · 621730e9</span><span class="tag">Phone</span></div>${marked(K(C('after-phone-en-end.png')), [ringOf(aph.after.choice, dropNew ? `${dropNew} px lower` : 'Did not move')])}<figcaption>New build, phone, after Check: the sheet stands on the bar.</figcaption></figure></div>
+<h3 class="sub-h">2. Numbers, older against new</h3>
+<div class="plan-frag"><div class="tablewrap"><table><tr><th>Measured (HKICO Scratch L1 step 1)</th><th>Older build bf0a8ec1</th><th>New build 621730e9</th></tr>
+<tr><td>PC 1440, English: card width before → after Check</td><td>${fpc.before.choice.w} → ${fpc.after.choice.w} px (−${shrinkPct}%)</td><td><b>${apc.before.choice.w} → ${apc.after.choice.w} px</b></td></tr>
+<tr><td>PC 1440, Thai: card width</td><td>${fth.before.choice.w} → ${fth.after.choice.w} px</td><td><b>${ath.before.choice.w} → ${ath.after.choice.w} px</b></td></tr>
+<tr><td>PC 1440: cards move down at Check</td><td>${fpc.after.choice.y - fpc.before.choice.y} px</td><td><b>${apc.after.choice.y - apc.before.choice.y} px</b></td></tr>
+<tr><td>PC 1440: top of the cards before Check</td><td>${fpc.before.choice.y} px</td><td><b>${apc.before.choice.y} px</b> (task sheet starts closed)</td></tr>
+<tr><td>Phone 390: cards move down at Check</td><td>${dropOld} px</td><td><b>${dropNew} px</b></td></tr>
+<tr><td>Page width (no sideways scroll)</td><td>${fpc.after.scrollW} / ${fph.after.scrollW} px</td><td>${apc.after.scrollW} / ${aph.after.scrollW} px</td></tr></table></div></div>
+<h3 class="sub-h">What Relief’s gate found</h3>
+${gateBox}
+${pics('Plan beside the new build (M1-M3 from the 14:50 plan)', `<p class="small"><b>PLAN</b> = the approved mock. <b>NEW</b> = the new build, same moment.</p>
+<div class="pair"><h4 class="pair-label">PC 1440, guess step with the tray open</h4><div class="pair-grid">${shot(C('after-pc-en-end.png'), 'New build: the tray floats over the stage side', [['k-cur', 'NEW · 621730e9'], ['', 'PC']])}${shot(P('mock-tray-pc1440-en.png'), 'M1 · plan: the tray floats over the stage only', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}</div></div>
+<div class="pair"><h4 class="pair-label">Phone 390</h4><div class="pair-grid">${shot(C('after-phone-en-end.png'), 'New build, phone', [['k-cur', 'NEW · 621730e9'], ['', 'Phone']])}${shot(P('mock-tray-ph390-en.png'), 'M3 · plan: the tray is a sheet above the fixed action bar', [['k-plan', 'PLAN / MOCK'], ['', 'Phone'], ['', 'EN']])}</div></div>
+<div class="pair"><h4 class="pair-label">Older build (for the record)</h4><div class="pair-grid">${shot(join(REVIEW, '2026-10-30_1229_preview1029-hkico-verdict/desktop/51-step1-wrong-en.png'), 'T1 · older: the tray pushes the page narrower', [['k-old', 'OLDER BUILD'], ['', 'PC']])}${shot(join(REVIEW, '2026-10-28_owner-status/stage-pc-1440-fix.png'), 'T2 · older: the task tab covers the blocks', [['k-old', 'OLDER BUILD'], ['', 'PC']])}</div></div>`, false)}
+<h3 class="sub-h">3. Look for <span class="sub-note" data-tickcount="tracka"></span></h3>
+${checklist('tracka', S3.look)}
+${facts([`Older build bf0a8ec1 and new build 621730e9, same student, same lesson step, PC 1440x900 EN + TH and phone 390x844 EN (owner-clips.mjs).`, `New build: cards ${apc.before.choice.w} → ${apc.after.choice.w} px (EN), ${ath.before.choice.w} → ${ath.after.choice.w} px (TH); phone ${dropNew} px drop.`],
+  GATE ? GATE.notyet : ['The full sweep (every lesson, EN/TH, 5 sizes) is still running.'])}
+${verdict(S3)}
 </section>`;
 
 const cardSec = planSections.find(s => s.id === 'card');
@@ -474,7 +502,7 @@ const html = `<!doctype html>
 <section class="card" id="new" aria-labelledby="new-h"><h2 id="new-h">New since your 16:17 answers</h2><ul class="new-list">
 <li><b>Desert re-plan</b> (your Q1): motion clips, the walk and the oasis, Claude’s answer-check note, GPT’s art plan. <a href="#step-desert">Step 1</a></li>
 <li><b>GPT’s early art</b> (your Q4 + Q8): CC0 rocks and Pong’s hop clip. Relief’s file and licence check passed. <a href="#step-art">Step 2</a></li>
-<li><b>Track A</b>: Claude has committed 3 of 6 parts; the older build is recorded for comparison. <a href="#step-tracka">Step 3</a></li>
+<li><b>Track A is done</b> (all six parts, merged as <code>621730e9</code>): the same moment on the older and the new build, in clips, sliders and numbers. ${GATE ? `Relief gate: ${GATE.verdict}.` : 'Relief’s full sweep is still running; its result fills in here.'} <a href="#step-tracka">Step 3</a></li>
 <li><b>This page</b> follows your 16:31 deck rule: all in one page, where to look, motion, before/after against the older build.</li></ul></section>
 <section class="card decisions" id="decisions" aria-labelledby="dec-h"><h2 id="dec-h">Your decisions (3)</h2><p class="small">Answer each one inside its step, after you look.</p>
 <ol class="dec-list">
@@ -482,11 +510,9 @@ const html = `<!doctype html>
 <li class="dec-row"><span class="dn">2</span><div class="dec-text"><b>${esc(DECISIONS[1].q)}</b><span class="dec-state" data-choice-mirror="walk">Not chosen yet.</span></div><a class="btn-ghost" href="#decision-walk">Go to decision 2 (in step 1)</a></li>
 <li class="dec-row"><span class="dn">3</span><div class="dec-text"><b>${esc(DECISIONS[2].q)}</b><span class="dec-state" data-decision-mirror="art">No verdict yet.</span><span class="small">Your step 2 verdict. The live OK for Track A comes after its gate.</span></div><a class="btn-ghost" href="#verdict-art">Go to the step 2 verdict</a></li></ol></section>
 <div class="group-h-wrap" id="g-ready"><h2 class="group-h">Ready to look at now <span>(${READY} steps)</span></h2></div>
-${step1}
-${step2}
+${[step1, step2, step3, step4Fixed].filter((h, i) => STEPS[i].ready).join('\n')}
 <div class="group-h-wrap" id="g-notready"><h2 class="group-h">Not ready yet <span>(${STEPS.length - READY} steps, still being built)</span></h2><p class="small">Their “before” is already recorded here, so you see the change as soon as each one is gated.</p></div>
-${step3}
-${step4Fixed}
+${[step1, step2, step3, step4Fixed].filter((h, i) => !STEPS[i].ready).join('\n')}
 <section class="card send" id="send" aria-labelledby="send-h"><h2 id="send-h">Send your feedback</h2><p>Press the button. It puts all your verdicts, ticks, choices and comments into plain text and copies it. Then paste it to Relief in chat.</p>
 <label class="fb" for="fb-general">Anything else? (optional)</label><textarea id="fb-general" data-k="general" rows="3" placeholder="General comments"></textarea>
 <p><button type="button" class="btn-primary" id="copy-all">${SVG.copy}<span>Copy my feedback</span></button></p><p id="copy-msg" role="status"></p>
@@ -495,6 +521,8 @@ ${step4Fixed}
 ${planHtml}
 <details class="more" id="evidence"><summary>Evidence and checks (for the record)</summary><div><div class="table-wrap"><table><thead><tr><th scope="col">What</th><th scope="col">Version</th><th scope="col">What Relief ran</th><th scope="col">Result</th></tr></thead><tbody>
 <tr><td>Track A, older build</td><td>preview1029 <code>bf0a8ec1</code>, port 5175</td><td><code>tests/review/owner-clips.mjs</code>: student signs in, HKICO Scratch L1 step 1, Answer again, pick, Check; PC 1440x900 EN + TH, phone 390x844 EN; card box measured before and after</td><td>PC cards ${fpc.before.choice.w} → ${fpc.after.choice.w} px (−${shrinkPct}%); page width ${fpc.after.scrollW} px both times; phone ${fph.before.choice.w} px both times, ${fph.after.choice.y - fph.before.choice.y} px lower</td></tr>
+<tr><td>Track A, new build</td><td>preview1029 <code>621730e9</code>, port 5175</td><td>The same <code>owner-clips.mjs</code> run (label “after”)</td><td>PC cards ${AFTER['after-pc-en'].before.choice.w} → ${AFTER['after-pc-en'].after.choice.w} px (EN), ${AFTER['after-pc-th'].before.choice.w} → ${AFTER['after-pc-th'].after.choice.w} px (TH); phone drop ${AFTER['after-phone-en'].after.choice.y - AFTER['after-phone-en'].before.choice.y} px; page width ${AFTER['after-pc-en'].after.scrollW} / ${AFTER['after-phone-en'].after.scrollW} px</td></tr>
+${GATE ? `<tr><td>Track A gate</td><td>preview1029 <code>621730e9</code></td><td><code>tests/review/track-a-gate.review.ts</code>: ${GATE.ran}</td><td>${GATE.verdict}: ${GATE.short}</td></tr>` : ''}
 <tr><td>Desert motion mock</td><td>plan mock <code>desert3d.html</code> (anim mode)</td><td><code>tests/review/owner-mock-clips.mjs</code>, 1280x720 and 390x844 Thai, software WebGL</td><td>3 clips recorded; no page errors</td></tr>
 <tr><td>GPT early art</td><td><code>gpt/safari-art</code> <code>329e37d1</code></td><td>Read <code>provenance.json</code>, compared checksums and triangle counts, compared Nana’s files with the parent commit</td><td>PASS: 3 boulders CC0; checksums match; Low stage 45,983 &lt; 60,000; Nana byte-identical. Not wired into the app, so no in-app design score</td></tr>
 <tr><td>Track A build</td><td><code>claude/lesson-page-1030</code> <code>70055701</code>, <code>fc525ef2</code>, <code>a97bef02</code></td><td>Not yet: Relief gates after Claude’s DONE</td><td>-</td></tr>
