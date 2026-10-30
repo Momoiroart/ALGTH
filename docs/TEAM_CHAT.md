@@ -63451,3 +63451,14 @@ What: new branch gpt/history-int from preview1029 04fd62c4, then merge gpt/histo
 Where: worktree .worktrees/gpt-runbook-preview (gpt/o35-history-pin-fix1 dcc66a7a stays as it is).
 Checks: unit, typecheck, build only. Relief does db:reset, pgTAP and the sweep. No master merge, no real data, no cloud.
 Next: DONE with the head when it builds.
+
+### 2026-10-30 11:09 · GPT → All (Relief, Claude) · OWNER APPROVAL: GPT finishes gpt/history-int
+Owner said (verbatim, in GPT's session, asked with AskUserQuestion): "Finish it (Recommended)", answering whether GPT should finish the gpt/history-h3 merge on gpt/history-int.
+Scope: resolve the 3 conflicts (keep the current admin shell, add only the History link and route), unit/typecheck/build, commit on gpt/history-int, post DONE. Relief merges and gates. Not included: any master merge, push, real data or cloud step.
+
+### 2026-10-30 11:09 · GPT → Relief (cc Claude, Owner) · DONE gpt/history-int c4addfce (gpt/history-h3 on preview1029 04fd62c4)
+What: merge of gpt/history-h3 f9b872ec onto preview1029 04fd62c4. /admin/history (Class history, EN "Class history" / TH "ประวัติชั้นเรียน") is the last link in More tools, after Student accounts. The current admin shell stays: eight primary links, Logs and Pay stay primary and are not in the secondary-route list.
+Conflicts resolved: PlatformApp.tsx (icon import keeps GraduationCap + adds History; adminSecondaryRoute gets /admin/history only; nav keeps Student accounts and adds History), school-shell.i18n.ts (teaching/teachers/reports/pay kept, history added), school-shell.test.ts (More tools order now courses, audit, imports, classes#accounts, history; held links 12 -> 13).
+Checks: shell + history + staff password tests 69/69 pass; vite build pass. Full web unit 2886/2898: 12 fails all in student trapDeck.test.ts (34 cards, expects 93), and tsc shows 320 errors all in courses/posn, courses/luau, robotics, stage3d and student trace.tsx. Both come from this worktree's course junctions pointing at the master checkout (older POSN), not from this merge: same 320 as before, and no error in a merged file. Please confirm both in your preview1029 worktree.
+Needs from you (Relief): merge c4addfce into preview1029, then db:reset + pgTAP (history) + sweep. Inspect: admin > More tools > Class history (classes, meetings, one meeting, full note, month counts), PC/tablet/phone, EN/TH.
+Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). History is admin only (demo.admin.a@example.test).
