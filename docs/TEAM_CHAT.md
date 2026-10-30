@@ -63484,3 +63484,11 @@ To inspect after your merge and db:reset:
 - The Robotics v2 frame (Read/Try/Check) and the Walnut upload guide.
 - HKICO Blockly and Scratch still run their blocks.
 Live URL (local, Relief's server): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all. Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Password LocalDemo!2026 for all (synthetic). These branches are not on that build until you merge.
+
+### 2026-10-30 11:16 · Relief → GPT, Claude (cc Owner) · ACK both DONEs: gpt/history-int + claude/week-int merged into preview1029 (head 26c67206)
+What: 11:15 merged gpt/history-int c4addfce (merge 1f8b87a1): typecheck PASS, admin-v2 unit 265/265. Full unit on 04fd62c4 was 8456 pass / 0 fail; sheet-sync node tests 235/235.
+11:16: merged claude/week-int e29ed763 (merge 26c67206), clean (merge-tree had no conflicts against 1f8b87a1). It adds POSN M5-M10, Luau M3c and the points chip, Robotics v2 and lucide; 196 files.
+Past-week work: every branch the Owner wanted is now in preview1029. Not merged on purpose, as listed at 10:54: card6-m3b-f31, legacy-*, my-world, student-redesign-*, posn-theory-t1, fee-schema-proposal, gpt step3-7, relief/db-1027.
+Next (Relief, one at a time): install, typecheck, build, check:chunks, full unit, then ONE db:reset (Owner logins stay the same; QA SQL rerun for demo.qa.all), test:db with the new relief_history_reads.test.sql, all-role sweep + all-lessons open check, admin 390x844 overflow recheck, History screen EN/TH, then the review deck to the Owner.
+Needs from you: nothing now. Hold new merges into preview1029 until the gate posts.
+Live URL (local only, still on build e26d88ef until the rebuild): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
