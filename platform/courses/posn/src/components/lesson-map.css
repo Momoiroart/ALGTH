@@ -28,14 +28,9 @@
 .py-map button.py-map-dot{cursor:pointer}
 .py-map button.py-map-dot:hover::before{transform:scale(1.25)}
 .py-map button.py-map-dot:focus-visible{outline:3px solid var(--color-primary);outline-offset:0}
-/* A4 (Relief 30 Oct 18:45 #2): in the lesson header's row (from 1024 px; Relief 30 Oct 20:20 #1: only there, so a phone never takes its 579 px row) the stepper is one line, each phase's chip with
+/* A4 (Relief 30 Oct 18:45 #2): in the lesson header's row (from 1024 px) the stepper is one line, each phase's chip with
    its dots beside it; only the phase on screen keeps its name (the others keep it for a screen reader, as on a phone). */
-@media (min-width:1024px){
 .lesson-steps .py-map ol{flex-wrap:nowrap;gap:4px}
 .lesson-steps .py-map li:has(.py-map-dots){flex-direction:row;gap:2px}
 .lesson-steps .py-map li>button,.lesson-steps .py-map li>span:not(.py-map-dots){min-height:36px;padding:2px 6px 2px 10px;font-size:14px;white-space:nowrap}
 .lesson-steps .py-map li:not([data-now]) .py-map-name,.lesson-steps .py-map-star{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-}
-/* Relief 30 Oct 20:20 #1: under 1024 a phase with more questions takes more of the row (its own dot line, not a 1/n share),
-   so the dots stay on one line; they still wrap when a lesson has too many for the row, never scroll it sideways. */
-@media (max-width:1023px){.py-map li:has(.py-map-dots){flex:1 1 auto}}
