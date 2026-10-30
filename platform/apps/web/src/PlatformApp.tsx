@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Inbox, ChevronDown, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Inbox, ChevronDown, Ellipsis, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
 import { RoleGate } from './features/auth/RoleGate';
@@ -10,8 +10,8 @@ import { StaffPasswordPage } from './features/auth/StaffPasswordPage';
 import { TotpCodePage } from './features/auth/TotpCodePage';
 import { TwoStepPage } from './features/auth/TwoStepPage';
 import { ADMIN_CODE_PATH, TWO_STEP_PATH } from './features/auth/totp';
-import { AccountControls } from './features/shell/AccountControls';
-import { AdminLookHint } from './features/shell/AdminLookSwitch';
+import { AccountControls, AccountMenuLinks } from './features/shell/AccountControls';
+import { usePhone } from './features/operations/admin-v2/usePhone';
 import { ScrollToTop } from './features/shell/ScrollToTop';
 import { ThemeSync } from './features/shell/ThemeSync';
 import { useHeadingFont } from './lib/headingFonts';
@@ -65,6 +65,11 @@ export function adminSecondaryRoute(pathname: string, hash: string) {
   return pathname === '/admin' || ['/admin/courses', '/admin/audit', '/admin/imports', '/admin/fees', '/admin/history'].includes(pathname)
     || (pathname === '/admin/classes' && hash === '#accounts');
 }
+/** The admin phone's bottom tabs are Today, Schedule, Classes and More: More is the current tab on every other page. */
+export function adminPhoneMoreRoute(pathname: string, hash: string) {
+  return !(pathname.startsWith('/admin/today') || pathname.startsWith('/admin/calendar')
+    || (pathname === '/admin/classes' && !['#accounts', '#staff-accounts'].includes(hash)));
+}
 /** Scroll to the element named by the URL hash once it has rendered (pages load their data first). */
 function useHashScroll() {
   // Keyed on the navigation itself, so choosing the same link again scrolls back to the target.
@@ -99,9 +104,19 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const feeAccess = useQuery({ queryKey: ['fee-access', auth.session?.user.id], enabled: adminWorkspace.enabled, queryFn: async () => {
     const { data, error } = await (await getSupabaseClient()).rpc('my_fee_access'); if (error) throw error; return data as { finance: boolean; can_correct: boolean };
   } });
-  const [adminMenuOpen, setAdminMenuOpen] = useState(() => adminWorkspace.enabled && adminSecondaryRoute(location.pathname, location.hash));
-  const adminMenuButton = useRef<HTMLButtonElement>(null);
-  useEffect(() => { setAdminMenuOpen(adminWorkspace.enabled && adminSecondaryRoute(location.pathname, location.hash)); }, [location.key, location.pathname, location.hash, adminWorkspace.enabled]);
+  // Admin phone (Relief 30 Oct, mock redesign-admin-2026-10-25 shell()): bottom tabs Today, Schedule, Classes, More;
+  // More opens a sheet above the tabs with the other pages and the account links, closed on every page change.
+  const phone = usePhone(), adminPhone = adminWorkspace.enabled && phone;
+  const [adminMenuOpen, setAdminMenuOpen] = useState(() => adminWorkspace.enabled && !adminPhone && adminSecondaryRoute(location.pathname, location.hash));
+  const adminMenuButton = useRef<HTMLButtonElement>(null), adminNav = useRef<HTMLElement>(null);
+  useEffect(() => { setAdminMenuOpen(adminWorkspace.enabled && !adminPhone && adminSecondaryRoute(location.pathname, location.hash)); }, [location.key, location.pathname, location.hash, adminWorkspace.enabled, adminPhone]);
+  // A press anywhere outside the menu closes the phone sheet.
+  useEffect(() => {
+    if (!adminPhone || !adminMenuOpen) return;
+    const close = (event: PointerEvent) => { if (!adminNav.current?.contains(event.target as Node)) setAdminMenuOpen(false); };
+    document.addEventListener('pointerdown', close);
+    return () => document.removeEventListener('pointerdown', close);
+  }, [adminPhone, adminMenuOpen]);
   const headingUser = activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? auth.session?.user.id ?? null : null;
   const headingFont = useHeadingFont(headingUser);
   useEffect(() => { if (activeRole !== 'student') stopCues(); }, [activeRole]);
@@ -172,11 +187,13 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const navLinks = nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>);
-  return <AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><AdminLookHint/><div className="app-body">{showNavigation && <nav className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
+  return <AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
       <p className="admin-v2-school-title">{schoolCopy.title}</p>
-      <div className="admin-v2-primary-links">{navLinks.slice(0, 8)}</div>
-      <button ref={adminMenuButton} type="button" className="admin-v2-menu-toggle" aria-expanded={adminMenuOpen} aria-controls="admin-v2-links" onClick={() => setAdminMenuOpen(!adminMenuOpen)}>{schoolCopy.more}<ChevronDown size={18} aria-hidden="true"/></button>
-      <div id="admin-v2-links" className="admin-v2-nav-links" hidden={!adminMenuOpen} onClick={event => { if (!event.defaultPrevented && !auth.passwordSaving && adminMenuOpen && (event.target as HTMLElement).closest('a')) { setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{navLinks.slice(8)}</div>
+      <div className="admin-v2-primary-links">{navLinks.slice(0, adminPhone ? 3 : 8)}</div>
+      {adminPhone
+        ? <button ref={adminMenuButton} type="button" className={`admin-v2-menu-toggle${adminPhoneMoreRoute(location.pathname, location.hash) ? ' active' : ''}`} aria-expanded={adminMenuOpen} aria-controls="admin-v2-links" onClick={() => setAdminMenuOpen(!adminMenuOpen)}><Ellipsis size={22} aria-hidden="true"/><span>{schoolCopy.moreShort}</span></button>
+        : <button ref={adminMenuButton} type="button" className="admin-v2-menu-toggle" aria-expanded={adminMenuOpen} aria-controls="admin-v2-links" onClick={() => setAdminMenuOpen(!adminMenuOpen)}>{schoolCopy.more}<ChevronDown size={18} aria-hidden="true"/></button>}
+      <div id="admin-v2-links" className="admin-v2-nav-links" hidden={!adminMenuOpen} onClick={event => { if (!event.defaultPrevented && !auth.passwordSaving && adminMenuOpen && (event.target as HTMLElement).closest('a')) { setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{navLinks.slice(adminPhone ? 3 : 8)}{adminPhone && <AccountMenuLinks label={schoolCopy.account}/>}</div>
     </> : teacherFrame ? <><p className="admin-v2-school-title">{schoolCopy.teaching}</p><div className="admin-v2-primary-links">{navLinks}</div></> : navLinks}</nav>}<main data-learner={activeRole === 'student' && showNavigation || undefined} className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/first-password" element={<RoleGate roles={['student']} allowPasswordChange><FirstPasswordPage/></RoleGate>}/>

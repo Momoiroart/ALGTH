@@ -2,9 +2,6 @@
 .account-controls .admin-look-switch:hover:not([aria-disabled=true]) { border-color: var(--color-primary, #663bc4); color: var(--color-primary, #663bc4); }
 .account-controls .admin-look-switch[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
 .admin-look-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.admin-look-hint { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 12px; padding: 8px 28px; border-bottom: 1px solid var(--color-border); background: var(--color-primary-soft, #ddece5); color: var(--color-ink); }
-.admin-look-hint p { margin: 0; font-size: 14px; line-height: 1.5; }
-.admin-look-hint button { min-height: 44px; border: 1px solid var(--color-border); border-radius: 12px; padding: 8px 14px; background: var(--color-surface); color: inherit; font-weight: 600; cursor: pointer; }
 /* The full label only where the top bar keeps one row with it (EN needs 1440 px beside the role links). */
 @media (max-width: 1439px) {
   .account-controls .admin-look-rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -12,9 +9,6 @@
 @media (max-width: 1023px) {
   .account-controls .admin-look-switch { padding: 8px; font-size: 0; gap: 0; min-width: 44px; justify-content: center; }
   .account-controls .admin-look-switch svg { width: 20px; height: 20px; }
-}
-@media (max-width: 767px) {
-  .admin-look-hint { padding: 8px 14px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .account-controls .admin-look-switch { transition: none; }
