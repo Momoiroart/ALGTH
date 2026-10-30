@@ -1,0 +1,3 @@
+{
+ "predict": {"code":"q = [1, 2, 3]\nq.append(q.pop(0))\nprint(q)\n"}
+}

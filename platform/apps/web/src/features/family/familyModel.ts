@@ -54,8 +54,8 @@ export function childStatus({ openLessons, completedTotal, completedWeek, runsWe
 }
 
 /** The first open lesson of a course the child has not finished yet, in course order. */
-export function nextOpenLesson<T extends LessonRow & { sort_order: number }>(courseId: string, lessons: T[], openIds: Set<string>, completedIds: Set<string>) {
-  return lessons.filter(lesson => lesson.course_id === courseId && openIds.has(lesson.id) && !completedIds.has(lesson.id)).sort((a, b) => a.sort_order - b.sort_order)[0];
+export function nextOpenLesson<T extends LessonRow & { sort_order: number; module_sort?: number }>(courseId: string, lessons: T[], openIds: Set<string>, completedIds: Set<string>) {
+  return lessons.filter(lesson => lesson.course_id === courseId && openIds.has(lesson.id) && !completedIds.has(lesson.id)).sort((a, b) => (a.module_sort ?? 0) - (b.module_sort ?? 0) || a.sort_order - b.sort_order)[0];
 }
 
 /** Back-to-back events of the same kind on the same lesson become one line with a count ("Tried their code ×4"). */

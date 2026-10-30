@@ -1,0 +1,109 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000504",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "grid": "b,d",
+  "ineq": "c",
+  "ring": "a,d",
+  "tile": "lt",
+  "q55": "c",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "lt": "tile-lt",
+   "le": "tile-le",
+   "eq": "tile-eq"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\ncount = 0\na = 1\nwhile a <= n:\n    b = 1\n    while b <= n:\n        if 3 * a + 2 * b <= n:\n            count = count + 1\n        b = b + 1\n    a = a + 1\nprint(count)\n",
+   "how": "# every pair counted carries at least one water jug, so b starts at 1, not 0\n    b = 1\n# a load of exactly n kg is allowed too: check the sign in the if\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "12"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "20"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "30"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "r = int(input())\ncount = 0\nx = -r\nwhile x <= r:\n    y = -r\n    while y <= r:\n        if x * x + y * y <= r * r:\n            count = count + 1\n        y = y + 1\n    x = x + 1\nprint(count)\n",
+   "how": "# Read r; count starts at 0\n# both loops run from -r to r: x starts at -r here, and y starts at -r inside the outer loop\nx = -r\n# inside both loops: count the point when x * x + y * y is at most r * r\n# after both loops: print the count\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "2"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "0"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "4"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "6"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

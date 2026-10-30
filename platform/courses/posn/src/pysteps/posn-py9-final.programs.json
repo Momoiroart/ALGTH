@@ -1,0 +1,4 @@
+{
+ "predict": {"code":"def digit_sum(n):\n    return n // 10 + n % 10\nprint(digit_sum(18), digit_sum(7))\n"},
+ "challenge": {"code":"def digit_sum(n):\n    return n // 10 + n % 10\ndef total(card):\n    s = 0\n    i = 0\n    while i < 15:\n        d = int(card[14 - i])\n        if i % 2 == 0:\n            d = digit_sum(d * 2)\n        s = s + d\n        i = i + 1\n    return s\ncard = input()\ns = total(card)\nprint(s, (10 - s % 10) % 10)\n","input":["5647373649364392"]}
+}

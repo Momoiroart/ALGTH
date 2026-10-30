@@ -109,6 +109,10 @@ describe('nextOpenLesson', () => {
     expect(nextOpenLesson('c', rows, new Set(['a', 'b', 'x']), new Set(['a']))?.id).toBe('b');
     expect(nextOpenLesson('c', rows, new Set(['a']), new Set(['a']))).toBeUndefined();
   });
+  it('goes module by module before lesson order (a later module can hold lower lesson numbers)', () => {
+    const rows = [{ id: 'm5', course_id: 'c', sort_order: 501, module_sort: 250 }, { id: 'm4', course_id: 'c', sort_order: 801, module_sort: 245 }];
+    expect(nextOpenLesson('c', rows, new Set(['m4', 'm5']), new Set())?.id).toBe('m4');
+  });
 });
 
 describe('groupMoments', () => {

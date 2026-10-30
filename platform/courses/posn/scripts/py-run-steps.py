@@ -6,7 +6,8 @@ Writes pysteps-keys/<id>.outputs.json (outside src: never in the app bundle)    
   out    what the program printed before it stopped (stdout, exact)
   error  the last traceback line ("TypeError: ...") or null
   steps  (trace: true) one entry per executed line: {"line", "vars": {name: repr}, "out"} before that line runs, then
-         a final entry with line 0 for the state after the last line
+         a final entry with line 0 for the state after the last line; a program with a def also gets "frame", "depth"
+         and "name" per entry and the boxes of the call that runs the line, as a child's own traced Run does
   hash   sha-256 of code + input, so a test can tell a stale recording from a fresh one
 Each program runs in its own `python -I` subprocess, input on stdin, a 5 s timeout and at most 2000 traced lines; a
 program still running after 5 s is recorded as out '' and error 'timeout' (a card that never stops).
@@ -43,11 +44,53 @@ def tracer(frame, event, arg):
         names = {k: repr(v) for k, v in frame.f_globals.items() if not k.startswith('__')}
         steps.append({'line': frame.f_lineno, 'vars': names, 'out': buf.getvalue()})
     return tracer
+# A program with a def (POSN Python M9) is traced like a child's own traced Run (src/pycode/runtime/execute.ts
+# TRACE_FACTORY): every call is a frame with its own boxes, so the run log says "enters f(n=3)" and "returns to line 4".
+def plain(value):
+    kind = type(value)
+    return kind in (int, float, bool, type(None)) or (kind is str and len(value) <= 60)
+def show(value):
+    kind = type(value)
+    if kind is str and len(value) > 60:
+        value = value[:60]
+    elif kind is list or kind is tuple:
+        if len(value) > 20 or not all(plain(item) for item in value):
+            return None
+    elif kind is dict:
+        if len(value) > 20 or not all(plain(k) and plain(v) for k, v in value.items()):
+            return None
+    elif not plain(value):
+        return None
+    text = repr(value)
+    return text if len(text) <= 60 else text[:59] + '…'
+def boxes(names):
+    return {k: text for k, v in list(names.items()) if not k.startswith('_') and (text := show(v)) is not None}
+def depth_of(frame):
+    depth = 0
+    while frame is not None:
+        depth += frame.f_code.co_filename == '<lesson>'
+        frame = frame.f_back
+    return depth
+calls = 0
+def call(frame, event, arg):
+    global calls
+    if frame.f_code.co_filename != '<lesson>':
+        return None
+    calls += 1
+    mine, name = calls, frame.f_code.co_name
+    def line(frame, event, arg):
+        if event == 'line':
+            if len(steps) >= 2000:
+                raise RuntimeError('too many steps')
+            steps.append({'line': frame.f_lineno, 'vars': boxes(frame.f_locals), 'out': buf.getvalue(), 'frame': mine, 'depth': depth_of(frame), 'name': name})
+        return line
+    return line
+calling = any(type(each) is type(compiled) for each in compiled.co_consts)
 error = None
 scope = {'__name__': '__main__'}
 sys.stdout = buf
 if trace:
-    sys.settrace(tracer)
+    sys.settrace(call if calling else tracer)
 try:
     exec(compiled, scope)
 except BaseException as exc:
@@ -55,7 +98,9 @@ except BaseException as exc:
 finally:
     sys.settrace(None)
     sys.stdout = real
-if trace:
+if trace and calling:
+    steps.append({'line': 0, 'vars': boxes(scope), 'out': buf.getvalue(), 'frame': 1, 'depth': 1})
+elif trace:
     steps.append({'line': 0, 'vars': {k: repr(v) for k, v in scope.items() if not k.startswith('__')}, 'out': buf.getvalue()})
 real.write(json.dumps({'out': buf.getvalue(), 'error': error, 'steps': steps if trace else None}))
 '''

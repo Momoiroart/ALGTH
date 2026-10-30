@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"print((24 + 3) % 26)\n"},
+ "wheel": {"code":"w = \"XYZ\"\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    n = (n + 2) % 26\n    out = out + chr(n + ord(\"A\"))\n    i = i + 1\nprint(out)\n","trace":true},
+ "field": {"code":"code = [23, 1, 25]\ni = 0\nwhile i < 3:\n    print((code[i] + 4) % 26)\n    i = i + 1\n"},
+ "tile": {"code":"w = \"HAL\"\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    out = out + chr((n + ____) % 26 + ord(\"A\"))\n    i = i + 1\nprint(out)\n","show":true},
+ "tile-k1": {"code":"w = \"HAL\"\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    out = out + chr((n + 1) % 26 + ord(\"A\"))\n    i = i + 1\nprint(out)\n"},
+ "tile-k25": {"code":"w = \"HAL\"\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    out = out + chr((n + 25) % 26 + ord(\"A\"))\n    i = i + 1\nprint(out)\n"},
+ "tile-k2": {"code":"w = \"HAL\"\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    out = out + chr((n + 2) % 26 + ord(\"A\"))\n    i = i + 1\nprint(out)\n"},
+ "challenge": {"code":"word = [12, 0, 19, 7]\nshift = 3\ni=0\nwhile  i<=3 :\n      y = (word[i] + shift) % 26\n      print(y)\n      i = i +1\n"}
+}

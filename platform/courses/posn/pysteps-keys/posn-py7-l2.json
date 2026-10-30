@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000702",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "build": "a,c",
+  "field": "a",
+  "tile": "upper",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "upper": "tile-upper",
+   "lower": "tile-lower",
+   "swapcase": "tile-swapcase"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input()\nprint(w[0].upper() + w[1:].lower())\n",
+   "how": "w = input()\n# upper needs () to run; w[1:] is every letter after the first, not just w[1]\nprint(w[0].upper() + w[1:].lower())\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "pYTHON"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "a"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "HELLO"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "mango"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "bANGKOK"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input()\nout = w[0]\ni = 1\nwhile i < len(w):\n    out = out + \"-\" + w[i]\n    i = i + 1\nprint(out)\n",
+   "how": "# 1. Read the word and start with its first letter\nw = input()\nout = w[0]\n# 2. Every later letter comes after a dash\ni = 1\nwhile i < len(w):\n    out = out + \"-\" + w[i]\n    i = i + 1\n# 3. After the loop: no dash at the end\nprint(out)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "cat"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "a"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "ok"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "HELLO"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "posn"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

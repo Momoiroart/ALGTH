@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000701",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "walk": "a,c",
+  "field": "a",
+  "tile": "a14",
+  "challenge": "c"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "a13": "tile-13",
+   "a14": "tile-14",
+   "a25": "tile-25"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input()\nprint(w[0], w[len(w) - 1])\n",
+   "how": "w = input()\n# The first letter is w[0], and the last is w[len(w) - 1]: indexes stop one before len(w)\nprint(w[0], w[len(w) - 1])\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "BANANA"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "KIWI"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "X"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "PEAR"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "MELON"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input()\nt = \"\"\ni = 0\nwhile i < len(w):\n    t = w[i] + t\n    i = i + 1\nprint(t)\n",
+   "how": "# 1. Read the word\nw = input()\nt = \"\"\ni = 0\nwhile i < len(w):\n    # 2. Put each letter in front of the ones before it, so the word turns round\n    t = w[i] + t\n    i = i + 1\n# 3. After the loop: the word backwards\nprint(t)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "LEMON"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "A"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "RACECAR"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "AB"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "STAR"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

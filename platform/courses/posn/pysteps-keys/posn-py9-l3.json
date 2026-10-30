@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000903",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "tools": "a,c",
+  "field": "d",
+  "tile": "k1",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "k1": "tile-k1",
+   "k2": "tile-k2",
+   "km1": "tile-km1"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "t = input().split()\na = []\ni = 0\nwhile i < len(t):\n    a.append(int(t[i]))\n    i = i + 1\na.sort()\nprint(a[len(a) // 2])\n",
+   "how": "t = input().split()\na = []\ni = 0\nwhile i < len(t):\n    # Texts sort like words (\"10\" before \"9\"): int() first\n    a.append(int(t[i]))\n    i = i + 1\n# a.sort() sorts a itself and gives back None: do not put it in a\na.sort()\nprint(a[len(a) // 2])\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "9 10 3"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "7 1 4 100 20"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2 2 1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "30 4 12"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "t = input().split()\na = []\ni = 0\nwhile i < len(t):\n    a.append(int(t[i]))\n    i = i + 1\nprint(sum(a) - min(a) - max(a))\n",
+   "how": "# 1. Read the scores into a list of numbers\nt = input().split()\na = []\ni = 0\nwhile i < len(t):\n    a.append(int(t[i]))\n    i = i + 1\n# 2. The total, minus the lowest and the highest once each\nprint(sum(a) - min(a) - max(a))\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "7 9 4 8"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5 5 5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "10 1 2 3 20"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "6 2 9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "100 50 75 25 0"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

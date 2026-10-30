@@ -1,0 +1,145 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "85cd285a7958dbc55c0ad123f3dd5c8db3177a76922e4f79e2045d271eff396e",
+  "out": "A\n",
+  "error": null
+ },
+ "greet": {
+  "hash": "ffcf7e40646000ae92f7cde422f74aadfa45a4ef06d75625f3d566e263d1060b",
+  "out": "Hello Nana\nHello Pong\nDone\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": "",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 3,
+    "vars": {},
+    "out": "",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "name": "'Nana'"
+    },
+    "out": "",
+    "frame": 2,
+    "depth": 2,
+    "name": "greet"
+   },
+   {
+    "line": 4,
+    "vars": {},
+    "out": "Hello Nana\n",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 2,
+    "vars": {
+     "name": "'Pong'"
+    },
+    "out": "Hello Nana\n",
+    "frame": 3,
+    "depth": 2,
+    "name": "greet"
+   },
+   {
+    "line": 5,
+    "vars": {},
+    "out": "Hello Nana\nHello Pong\n",
+    "frame": 1,
+    "depth": 1,
+    "name": "<module>"
+   },
+   {
+    "line": 0,
+    "vars": {},
+    "out": "Hello Nana\nHello Pong\nDone\n",
+    "frame": 1,
+    "depth": 1
+   }
+  ]
+ },
+ "field": {
+  "hash": "824775855f5db8ee10d74c23eef0b2b7c99fe8d916c423e847cd31393a4f03cc",
+  "out": "3 2\n",
+  "error": null
+ },
+ "tile-k3": {
+  "hash": "8d7b76aca3713e4905930897406bd422e70f1eff0894d18f6b28fdfc69b640b5",
+  "out": "***\n",
+  "error": null
+ },
+ "tile-kstr": {
+  "hash": "02f9e1bd89267f7649022d9170a35e4167c7ce4edbbd0b4fdff4017ebafcd6e8",
+  "out": "",
+  "error": "TypeError: can't multiply sequence by non-int of type 'str'"
+ },
+ "tile-kn": {
+  "hash": "fe76b52ae25f5b1efcd94797ff3f712bd5de438b2e8faefd6ed7924da215220a",
+  "out": "",
+  "error": "NameError: name 'n' is not defined"
+ },
+ "challenge": {
+  "hash": "8d962c3923db9b91ba3c47850e7b79ea59b65f1ee53312713c364ad2a2316c05",
+  "out": "1 2\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "36\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "20\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "0\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "7\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "200\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "====\nSHOP\n====\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "=\nSHOP\n=\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "======\nSHOP\n======\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "==\nSHOP\n==\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "==========\nSHOP\n==========\n",
+    "error": null
+   }
+  }
+ }
+}

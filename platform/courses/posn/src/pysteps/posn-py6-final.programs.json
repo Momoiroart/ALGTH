@@ -1,0 +1,4 @@
+{
+ "predict": {"code":"d = [3, 1, 2]\nc = 0\ni = 0\nwhile i < len(d):\n    j = i + 1\n    while j < len(d):\n        if d[j] > d[i]:\n            c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "challenge": {"code":"data = [ 5, 1, 4, 8, 6, 4, 2, 9]\nn = len(data)\ncount = 0\ni=0\nwhile i <n:\n     j = n-1\n     while j>=i:\n           if   data[j] > data [i] :\n                count = count + 1\n           j = j-1\n     i = i+1\nprint(count)\n"}
+}

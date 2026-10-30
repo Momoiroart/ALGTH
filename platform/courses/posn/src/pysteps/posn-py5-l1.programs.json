@@ -1,0 +1,12 @@
+{
+ "predict": {"code":"count = 0\nr = 1\nwhile r <= 3:\n    b = 1\n    while b <= r:\n        count = count + 1\n        b = b + 1\n    r = r + 1\nprint(count)\n"},
+ "rows": {"code":"r = 1\nwhile r <= 3:\n    b = 1\n    while b <= 2:\n        print(r, b)\n        b = b + 1\n    r = r + 1\n","trace":true},
+ "field": {"code":"count = 0\nr = 2\nwhile r <= 4:\n    b = 1\n    while b <= r:\n        count = count + 1\n        b = b + 1\n    r = r + 1\nprint(count)\n"},
+ "sums": {"code":"s = 0\nr = 1\nwhile r <= 3:\n    b = 1\n    while b <= r:\n        s = s + b\n        b = b + 1\n    r = r + 1\nprint(s)\n","trace":true},
+ "tile": {"code":"count = 0\nr = 1\nwhile r <= 4:\n    b = 1\n    while b ____ r:\n        count = count + 1\n        b = b + 1\n    r = r + 1\nprint(count)\n","show":true},
+ "tile-lt": {"code":"count = 0\nr = 1\nwhile r <= 4:\n    b = 1\n    while b < r:\n        count = count + 1\n        b = b + 1\n    r = r + 1\nprint(count)\n"},
+ "tile-le": {"code":"count = 0\nr = 1\nwhile r <= 4:\n    b = 1\n    while b <= r:\n        count = count + 1\n        b = b + 1\n    r = r + 1\nprint(count)\n"},
+ "tile-gt": {"code":"count = 0\nr = 1\nwhile r <= 4:\n    b = 1\n    while b > r:\n        count = count + 1\n        b = b + 1\n    r = r + 1\nprint(count)\n"},
+ "q32": {"code":"x = 1\ncounter = 0\nwhile x <= 5:\n     y = 1\n     while y<=x:\n           counter = counter +1\n           y = y+1\n     x = x+1\nprint(counter)\n"},
+ "challenge": {"code":"x= 1\ns=0\nwhile x <= 4:\n      y= 1\n      while y <= x:\n             s=s+y\n             y=y+1\n      x= x+1\nprint(s)\n"}
+}

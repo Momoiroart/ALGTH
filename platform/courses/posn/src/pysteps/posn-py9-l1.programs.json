@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"def hello():\n    print(\"Hi\")\nprint(\"A\")\n"},
+ "greet": {"code":"def greet(name):\n    print(\"Hello\", name)\ngreet(\"Nana\")\ngreet(\"Pong\")\nprint(\"Done\")\n","trace":true},
+ "field": {"code":"def pack(apples, boxes):\n    print(apples // boxes, apples % boxes)\npack(17, 5)\n"},
+ "tile": {"code":"def row(n):\n    print(\"*\" * n)\nrow(____)\n","show":true},
+ "tile-k3": {"code":"def row(n):\n    print(\"*\" * n)\nrow(3)\n"},
+ "tile-kstr": {"code":"def row(n):\n    print(\"*\" * n)\nrow(\"3\")\n"},
+ "tile-kn": {"code":"def row(n):\n    print(\"*\" * n)\nrow(n)\n"},
+ "challenge": {"code":"def f(a, b):\n    print(b, a)\na = 1\nb = 2\nf(b, a)\n"}
+}

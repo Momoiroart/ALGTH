@@ -1,0 +1,10 @@
+{
+ "predict": {"code":"t = \"12 7 30\".split()\nprint(len(t), t[1])\n"},
+ "digits": {"code":"n = 4096\ns = str(n)\ntotal = 0\ni = 0\nwhile i < len(s):\n    total = total + int(s[i])\n    i = i + 1\nprint(len(s), total)\n","trace":true},
+ "field": {"code":"a, b = input().split()\nprint(a + b, int(a) + int(b))\n","input":["25 30"]},
+ "tile": {"code":"n = 750\nx = 2\ns = str(n)\nprint(s[x ____ 1])\n","show":true},
+ "tile-minus": {"code":"n = 750\nx = 2\ns = str(n)\nprint(s[x - 1])\n"},
+ "tile-plus": {"code":"n = 750\nx = 2\ns = str(n)\nprint(s[x + 1])\n"},
+ "tile-times": {"code":"n = 750\nx = 2\ns = str(n)\nprint(s[x * 1])\n"},
+ "challenge": {"code":"a = int(input())\nb = int(input())\nx = int(input())\ns = str(a * b)\nif x > len(s):\n    print(\"_\")\nelse:\n    print(s[x - 1])\n","input":["3456","986","5"]}
+}

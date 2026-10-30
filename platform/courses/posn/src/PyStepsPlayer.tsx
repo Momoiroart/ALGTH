@@ -35,7 +35,7 @@ import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
-import { pyPrograms, pyRunners } from './pysteps/lessons.ts';
+import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
 import type { PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
 import type { SpriteRun } from './blocks/sprite.ts';
 import { worldOf } from './blocks/world.ts';
@@ -111,6 +111,19 @@ const introIdOf = (step: PyStep | undefined, blocks?: string) => step?.intro ?? 
  * answered, right or wrong, so the exam stays a test; Predict, Learn and Practise steps show them before answering. An HKICO
  * paper-style step (5 cards, A-E) is exam-style too: its Order line would give away the precedence it asks about. */
 export const orderWaits = (step: PyStep) => step.phase === 'challenge' || (step.ask.kind === 'choice' && (step.ask.mode === 'program' || paperCards(step.ask)));
+/** See it run's program: a value question's recorded print form, else the step's own. A tile step runs the recorded program
+ * with the picked tile in its ____ (left blank it is a syntax error: Relief 17:31 GATE FAIL); none recorded, no See it run. */
+export const seeProgram = (programs: Readonly<Record<string, PyProgram>>, step: PyStep, picked: ReadonlySet<string>): PyProgram | undefined => {
+  const run = programs[`${step.program}-print`] ?? (step.program ? programs[step.program] : undefined);
+  if (!run?.code.includes('____')) return run;
+  const tile = step.ask.kind === 'choice' && picked.size === 1 ? step.ask.options.find(option => picked.has(option.id)) : undefined;
+  if (!tile) return undefined;
+  const filled = run.code.replaceAll('____', tile.text?.en ?? '');
+  return programs[`${step.program}-${tile.id}`] ?? Object.values(programs).find(each => each.code === filled);
+};
+/** A run that stopped gets one more step on the stopping line, so the line before it plays on its own first (Relief 08:37
+ * P2 3); a run that stopped before its first line has no step to repeat. */
+export const seenSteps = <S,>(steps: readonly S[] | undefined, stopped: boolean): readonly S[] | undefined => (steps?.length && stopped ? [...steps, steps.at(-1)!] : steps);
 /** Its children in the slot once it is on the page (the action bar), in place before that and in a server render. */
 const InSlot = ({ to, children }: { to: HTMLElement | null; children: ReactNode }) => (to ? createPortal(children, to) : <>{children}</>);
 const canShow = (phase: PyPhase) => phase !== 'predict' && phase !== 'challenge';
@@ -587,9 +600,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const seenNow = seenRun && seenRun.id === step?.id ? seenRun : null;
   // The blocks drawn for a Blockly step: the runner's, the changed program once a change step's run is seen, else the step's.
   const shownBlocks = runnerSteps && runnerProgram ? runnerProgram.blocks : (seenNow && programs[`${step?.program}-changed`]?.blocks) || program?.blocks;
-  const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || past);
+  const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || past) && !!seeProgram(programs, step, picked);
   const seeItRun = async () => {
-    if (!program || !step || seeing) return;
+    const run = step && seeProgram(programs, step, picked);
+    if (!run || !step || seeing) return;
     setSeeing(true);
     try {
       if (program.blocks) {
@@ -606,11 +620,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       }
       const { runPython } = await import('./pycode/runtime/client.ts');
       // A paper question about an expression's value runs its recorded print form, so the result shows (Relief 07:48 P1 2).
-      const run = programs[`${step.program}-print`] ?? program;
       const result = await runPython(run.code, (run.input ?? []).join('\n'), { trace: true });
       const stopped = result.kind === 'error' ? { line: result.line ?? null, text: result.line ? fill(t.errorAt, { n: result.line }) : t.errorPlain } : undefined;
-      // A run that stopped: one more step on the stopping line, so the line before it plays on its own first (Relief 08:37 P2 3).
-      const steps = result.steps && stopped ? [...result.steps, result.steps.at(-1)!] : result.steps;
+      const steps = seenSteps(result.steps, !!stopped);
       if (steps?.length) { setSeenAt(0); setSeenRun({ id: step.id, code: run.code, steps, input: run.input ?? [], error: !!stopped, stopped }); }
     } finally { setSeeing(false); }
   };

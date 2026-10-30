@@ -1,0 +1,214 @@
+{
+ "python": "3.14.6",
+ "predict": {
+  "hash": "e3a575bb0239f4b59f933e8178596a641ba95daef654ee3960a3c278114fd9bc",
+  "out": "TEA tea\n",
+  "error": null
+ },
+ "build": {
+  "hash": "2fb50c8c6291a97d07c4b5d332f6a2d8a95e24cddacae2e74aa92f323c634ff7",
+  "out": "C-A-T-\n",
+  "error": null,
+  "steps": [
+   {
+    "line": 1,
+    "vars": {},
+    "out": ""
+   },
+   {
+    "line": 2,
+    "vars": {
+     "s": "'cat'"
+    },
+    "out": ""
+   },
+   {
+    "line": 3,
+    "vars": {
+     "s": "'cat'",
+     "out": "''"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'cat'",
+     "out": "''",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'cat'",
+     "out": "''",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-'",
+     "i": "0"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-'",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-'",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-A-'",
+     "i": "1"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-A-'",
+     "i": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 5,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-A-'",
+     "i": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 6,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-A-T-'",
+     "i": "2"
+    },
+    "out": ""
+   },
+   {
+    "line": 4,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-A-T-'",
+     "i": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 7,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-A-T-'",
+     "i": "3"
+    },
+    "out": ""
+   },
+   {
+    "line": 0,
+    "vars": {
+     "s": "'cat'",
+     "out": "'C-A-T-'",
+     "i": "3"
+    },
+    "out": "C-A-T-\n"
+   }
+  ]
+ },
+ "field": {
+  "hash": "ae0fd23ce4ab372e106ff0424308a0c4b1370b55c639ce86767542864617ca19",
+  "out": "BaNaNa\n",
+  "error": null
+ },
+ "tile-upper": {
+  "hash": "b9daf75ee9d1d72364a2901e0171b50588a112c2ee9eadd9bf9c4d6de8c6284d",
+  "out": "HELLO\n",
+  "error": null
+ },
+ "tile-lower": {
+  "hash": "f2aa3a60eed5cccdc0357f04fd6fd51a82958a08c5979907d151b4a11899d05a",
+  "out": "hello\n",
+  "error": null
+ },
+ "tile-swapcase": {
+  "hash": "148587b2be7dd89f039b871eebb2f0464e3c768fefb288e0402cdccdc903a655",
+  "out": "hELLO\n",
+  "error": null
+ },
+ "challenge": {
+  "hash": "bffbb2ea198c1092f70f03ec5cd548db2c123e284c36ede93983ed8864f35114",
+  "out": "pOstEsT\n",
+  "error": null
+ },
+ "code": {
+  "fix": {
+   "case-1": {
+    "out": "Python\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "A\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "Hello\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "Mango\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "Bangkok\n",
+    "error": null
+   }
+  },
+  "write": {
+   "case-1": {
+    "out": "c-a-t\n",
+    "error": null
+   },
+   "case-2": {
+    "out": "a\n",
+    "error": null
+   },
+   "case-3": {
+    "out": "o-k\n",
+    "error": null
+   },
+   "case-4": {
+    "out": "H-E-L-L-O\n",
+    "error": null
+   },
+   "case-5": {
+    "out": "p-o-s-n\n",
+    "error": null
+   }
+  }
+ }
+}

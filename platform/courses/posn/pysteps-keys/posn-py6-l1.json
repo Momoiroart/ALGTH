@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000601",
+ "gate": "challenge",
+ "answers": {
+  "predict": "c",
+  "cells": "a,c",
+  "field": "b",
+  "tile": "lt",
+  "challenge": "d"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "lt": "tile-lt",
+   "le": "tile-le",
+   "gt": "tile-gt"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "a = input().split()\ns = 0\ni = 0\nwhile i < len(a):\n    s = s + int(a[i])\n    i = i + 1\nprint(s)\n",
+   "how": "a = input().split()\ns = 0\n# The first jar is index 0, not 1\ni = 0\n# The last jar is index len(a) - 1, so stop before len(a): <, not <=\nwhile i < len(a):\n    s = s + int(a[i])\n    i = i + 1\nprint(s)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "4 7 1 9"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "2 2 2 2 2 2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "10 0 3"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "8 1"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "a = input().split()\ns = 0\ni = 0\nwhile i < len(a):\n    s = s + int(a[i])\n    i = i + 2\nprint(s)\n",
+   "how": "# 1. Read the jars into a list\na = input().split()\ns = 0\n# start at the first jar, index 0\ni = 0\n# 2. Stay inside the list: i < len(a)\nwhile i < len(a):\n    # each cell is text, so int() makes it a number\n    s = s + int(a[i])\n    # jump over one jar: 0, 2, 4 ...\n    i = i + 2\n# 3. After the loop: the total\nprint(s)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "3 6 9 12 15"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "7"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "1 100"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "2 5 2 5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "10 20 30 40 50 60 70"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}
