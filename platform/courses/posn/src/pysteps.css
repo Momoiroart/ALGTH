@@ -673,14 +673,15 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-tray-toggle{grid-column:3}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-verdict{padding:8px 2px 12px}
 /* The Owner 27 Oct 21:15 ("i need it like mock full not small with unreadble detai"): a Python lesson's right or not yet is
-   the same panel. Its test details stay under the reason at 18px with no inner scroll (A2: the columns keep their sizes);
-   the Owner 30 Oct 20:27: the bar's solid Next stays on top while the open panel shows its outlined one. */
+   the same panel. Its test details stay under the reason at 18px with no inner scroll, and the bar's Next steps aside while
+   the open panel shows its own (A2: the columns keep their sizes). */
 /* Python half sheets fill the measured region even for a short answer; folded strips keep their content height. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}
 /* Stretch into the bounded sheet row so long feedback scrolls instead of growing past the screen. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}
 /* M3b FIX: keep the full side panel, but put Next directly after a short Python verdict, not across an empty flex row. */
 .py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}
+.py-player .py-bar:has(.py-tray-next) .py-next{display:none}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] :is(.py-tray-more,.pc-cases,.pc-cases h3,.pc-cases li,.py-nudge h3,.py-nudge p){font-size:1.125rem;line-height:1.5}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] .pc-cases ul{max-height:none;overflow:visible}
 @media (prefers-reduced-motion:no-preference){
@@ -814,24 +815,26 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player:not([data-kind=code]) .py-scene[data-three]::before{content:"";flex:1 1 auto;min-height:inherit}
   .py-player:not([data-kind=code]) .py-scene[data-three]>.py-say{position:relative;inset:auto;flex:none;margin:0 8px 8px}
 }
-/* A4 (the 30 Oct lesson plan, "one place for actions"), the Owner 30 Oct 20:23 and 20:27 ("it suppose to be on top before
-   change"; the bar back on top on PC, tablet and phone): from 1024 the action bar is the top of the work column on every
-   step kind (choice, console, Python code, Blockly, Scratch), pinned while the work scrolls (the base sticky top, measured
-   as --py-bar-foot), so Run, Check, Hint and Next are always in one place. The scene or stage keeps the other column. */
+/* A4 (the 30 Oct lesson plan, "one place for actions"): from 1024 the action bar is the foot of the work column on every
+   step kind (choice, console, Python code, Blockly, Scratch), in the page's flow, not stuck over the top; so nothing sits
+   above the work and PyStepsPlayer measures no bar foot (--py-bar-foot 0). The scene or stage keeps the other column. */
 @media (min-width:1024px){
-  .py-player.trace-player .py-bar{grid-column:1;grid-row:2;align-self:start;box-shadow:none}
-  .py-player.trace-player:not([data-kind=code]):not([data-done]){grid-template-rows:auto auto minmax(0,1fr)}
-  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-step{grid-row:3}
+  .py-player.trace-player .py-bar{grid-column:1;position:static;align-self:end;box-shadow:none}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]){grid-template-rows:auto minmax(0,1fr) auto}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-step{grid-row:2}
   .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-scene{grid-row:2/span 2}
-  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]){grid-template-rows:auto auto auto minmax(0,1fr)}
+  .py-player.trace-player:not([data-kind=code]):not([data-done]) .py-bar{grid-row:3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]){grid-template-rows:auto auto auto minmax(0,1fr) auto}
   .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-scene{grid-row:2}
   .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .pc-game-slot{grid-row:3}
-  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-top{grid-row:4}
-  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-task{grid-row:3/span 2}
-  .py-player.trace-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto minmax(0,1fr) auto}
-  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-task{grid-row:3/span 2}
-  .py-player.trace-player[data-kind=code][data-blocks=scratch] .pc-game-slot{grid-row:1/span 3}
-  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-top{grid-row:4}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-top{grid-row:4/span 2}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-task{grid-row:2/span 3}
+  .py-player.trace-player[data-kind=code]:not([data-blocks=scratch]) .py-bar{grid-row:5}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto minmax(0,1fr) auto}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-task{grid-row:2}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .pc-game-slot{grid-row:1/span 2}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-top{grid-row:3}
+  .py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}
 }/* A4: a Python code step's replay (Back / Play / Next line and the line that runs next) is on the stage, under the boxes. */
 .py-player[data-kind=code]:not([data-blocks]) .pc-game-slot:not(:empty){display:flex;flex-direction:column;gap:8px}
 .py-player[data-kind=code]:not([data-blocks]) .pc-game-slot:not(:has(>.pc-game)){margin-top:0}
@@ -870,12 +873,16 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code] .pc-goal-card-done>.pc-goal{flex:1 1 auto}
 /* Look here's ring round the stage, while Look here has the pointer or the focus. */
 .py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}
-/* A6 (the 30 Oct lesson plan): under 1024 px one column and one bar on every step kind (a block lesson's Run row is in it
-   too: CodeTask barRun), so it is never doubled; a portrait tablet takes this layout. The Owner 30 Oct 20:27 ("the bar
-   goes back to the top on PC, tablet and phone"): it is the base sticky bar at the top, under the lesson header, so a
-   focused control scrolls clear of it (--py-bar-foot) and the verdict sheet keeps the screen's foot (VerdictTray). */
+/* A6 (the 30 Oct lesson plan): under 1024 px one column and one bar, fixed at the foot of the screen on every step kind
+   (a block lesson's Run row is in it too: CodeTask barRun), so it is never doubled; a portrait tablet takes this layout.
+   The player keeps the bar's height free under its last line (--py-bar-h, PyStepsPlayer), a focused control scrolls
+   clear of it, and the verdict sheet stands on the bar's top (VerdictTray). :root outranks the new look's sticky top. */
 @media (max-width:1023px){
+  :root .py-player.trace-player .py-bar{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--color-border);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgb(27 36 64 / .12)}
+  :root .py-player.trace-player[data-blocks] .py-bar{padding:0 0 env(safe-area-inset-bottom,0px)}
   :root .py-player.trace-player[data-blocks] .py-bar .pc-run-row{padding:8px 12px 0}
+  .py-player.trace-player:not([data-done]){padding-bottom:calc(var(--py-bar-h,0px) + 12px)}
+  .py-player.trace-player :is(a,button,input,textarea,select,summary,[tabindex]){scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)}
 }
 /* B1 (the 30 Oct lesson plan, section 6): the task card on every step kind (components/TaskCard.tsx): the chip, Look here,
    the goal in one bold line, the numbered steps with each button's name as a chip, Done when and Why, folded shut. After the
@@ -927,8 +934,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-blocks] .py-bar .pc-run-row{padding:6px 0 6px 12px}
   .py-player[data-blocks] .py-bar .py-tasknav{flex:1 1 auto;min-height:0}
 }
-/* A4 (Relief 30 Oct 18:45 #6), the Owner 30 Oct 20:27 ("the top-bar Next is the one filled button; the tray Next does the same
-   thing but is outlined"): the bar's Next stays on top after a right answer; the tray's own Next is outlined (VerdictTray). */
+/* A4 (Relief 30 Oct 18:45 #6): one solid main after a right answer: while the tray shows Next, the nav's Next steps aside. */
+.py-player .py-bar:has(.py-tray-next) .py-tasknav-next{display:none}
 /* A4 (Relief 30 Oct 18:45 #1): a short PC screen (1366x768) shows the blocks and the answer cards on the first view: the
    workspace keeps 140px, a choice step's card is tighter. */
 @media (min-width:1024px) and (max-height:800px){
@@ -937,16 +944,11 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 }
 /* Relief 30 Oct 19:17: the small stage's label at the smallest readable size. */
 .py-player[data-kind=code] .pc-mini>button{font-size:.8125rem}
-/* Relief 30 Oct 19:17: under 1024 px an intro card's Back and Next are in the bar (IntroCard navTo; on top since the Owner 30 Oct 20:27), a row of their
+/* Relief 30 Oct 19:17: under 1024 px an intro card's Back and Next are in the foot bar (IntroCard navTo), a row of their
    own over the step's actions, so they are on the screen; while the card shows, its Next is the one solid button. */
 .py-bar-step>.py-intro-nav{order:-1;flex:1 1 100%;min-width:0}
 .py-player[data-blocks] .py-bar .py-bar-step>.py-intro-nav{padding:6px 12px 0}
 .py-player .py-bar:has(>.py-bar-step>.py-intro-nav) .py-actions>.trace-btn:is([data-primary],.primary){background:var(--color-surface);color:var(--color-primary);box-shadow:none}
 /* Relief 30 Oct 19:17: on a phone a choice or console step's scene is a lower strip (the cast scales with it), so the task
-   starts high on the first view. */
+   starts above the foot bar on the first view. */
 @media (max-width:599px){.py-player:not([data-kind=code]) .py-scene{min-height:128px}}
-/* The Owner 30 Oct 20:23 ("in tretracable tray suppose to havenext lesson button too") and 20:27: the open sheet has its
-   own outlined Next under the verdict, at the reading end, one touch target tall; the solid Next stays in the bar on top. */
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;grid-column:1/-1;justify-self:end;margin:4px 4px 8px}
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded]):has(>.py-tray-next){grid-template-rows:auto minmax(0,1fr) auto}
-.py-tray-next>svg{flex:none}

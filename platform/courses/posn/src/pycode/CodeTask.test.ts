@@ -1144,7 +1144,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(css).toContain('.py-tray[data-place=side][data-folded]{bottom:auto;width:48px}');
     expect(css).toMatch(/\.py-tray\[data-plain\]\[data-place=side\]:not\(\[data-folded\]\)\{[^}]*border:2px solid var\(--tray-tone\);border-radius:16px;/);
     // Next lives in the open panel, so the bar's Next steps aside on every lesson
-    expect(css).not.toContain('.py-player .py-bar:has(.py-tray-next) .py-next{display:none}');
+    expect(css).toContain('.py-player .py-bar:has(.py-tray-next) .py-next{display:none}');
   });
   it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, after the older rules', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
