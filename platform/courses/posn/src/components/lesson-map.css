@@ -16,3 +16,9 @@
 .py-map li:is([data-done],[data-star]) .py-map-count{display:none}
 }
 @media (min-width:1024px){.py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* A4 (Relief 30 Oct 18:45 #2, the brief's "labelled stepper"): in the lesson header's row (from 1024 px) the stepper is one
+   line; only the phase on screen keeps its name (the others keep it for a screen reader, as on a phone), each its count. */
+.lesson-steps .py-map ol{flex-wrap:nowrap;gap:4px}
+.lesson-steps .py-map li>button,.lesson-steps .py-map li>span{min-height:44px;padding:2px 6px 2px 10px;font-size:14px;white-space:nowrap}
+.lesson-steps .py-map li:not([data-now]) .py-map-name,.lesson-steps .py-map-star{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lesson-steps .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

@@ -846,3 +846,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;grid-column:1/-1;justify-self:end;margin:4px 4px 8px}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded]):has(>.py-tray-next){grid-template-rows:auto minmax(0,1fr) auto}
 .py-tray-next>svg{flex:none}
+/* A4 (Relief 30 Oct 18:45 #2): the stepper in the lesson header's row, in the app bar from 1024 px (LessonPage topSlot), so
+   the work starts under one row. The story line stays for screen readers there. */
+.lesson-steps>.py-header{display:flex;align-items:center;gap:8px;min-width:0}
+.lesson-steps>.py-header>.py-story{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lesson-steps>.py-header>.py-round{flex:none}
