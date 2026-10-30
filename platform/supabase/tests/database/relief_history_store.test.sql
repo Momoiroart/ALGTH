@@ -4,8 +4,8 @@ set local search_path=public,extensions,pg_catalog;
 select no_plan();
 -- Relief, 6 Oct 2026: 20261005150000_history_store (CLAUDE 18f40626, H0a)
 -- The write-once history store, written from docs/proposals/HISTORY_FOUNDATION_H0.md revision 4 (2.2, 2.7, 3, 4.2, 4.3,
--- 5, 6, 6.1, 7, 10.1) and checked against the migration. No function writes history yet (H0b-H0e), so every fixture is
--- owner SQL. Seed people: 1 admin A, 2 and 3 teachers A, 4 and 5 pupils A, 8 admin B. Synthetic fixtures use ...a6...
+-- 5, 6, 6.1, 7, 10.1) and checked against the migration. Every fixture is owner SQL. Relief 30 Oct: the inventory and
+-- section 6 now take in H0b-H0e (claude/history-h0c), which add the history writer and reads. Seed people: 1 admin A, 2 and 3 teachers A, 4 and 5 pupils A, 8 admin B. Synthetic fixtures use ...a6...
 -- ids, 'Demo ...' / 'Synthetic ...' text and zzh codes. Everything rolls back.
 --
 -- Helpers. attempt() runs statements in a subtransaction that is ALWAYS rolled back (a savepoint) and answers 'ok',
@@ -191,9 +191,39 @@ select ok(not exists(select 1 from pg_proc p, aclexplode(p.proacl) a where a.gra
  '1 PUBLIC holds no EXECUTE on them (no default ACL left)');
 select is((select string_agg(p.proname||'('||pg_get_function_identity_arguments(p.oid)||')'||case when p.prosecdef then ' definer' else ' invoker' end||' '||array_to_string(p.proconfig,';'),
   ' | ' order by p.proname) from pg_proc p where p.pronamespace='history_private'::regnamespace),
- 'guard_report_change() invoker search_path=pg_catalog | reject_history_change() invoker search_path=pg_catalog | '||
- 'valid_counts(p_counts jsonb) invoker search_path=pg_catalog | valid_lessons(p_lessons text[]) invoker search_path=pg_catalog',
- '1 history_private holds exactly four functions: security invoker, search_path pinned (no function writes history yet)');
+ 'apply_row(p_org uuid, p_run uuid, p_from timestamp with time zone, p_to timestamp with time zone, p_cutover timestamp with time zone, p_row jsonb) invoker search_path=pg_catalog | '||
+ 'bangkok_instant(p_text text) invoker search_path=pg_catalog | '||
+ 'check_profile(p_org uuid, p_profile uuid, p_author boolean, p_attendee boolean) invoker search_path=pg_catalog | '||
+ 'class_item(p_org uuid, p_class uuid) invoker search_path=pg_catalog | '||
+ 'exact_keys(p_object jsonb, p_keys text[]) invoker search_path=pg_catalog | '||
+ 'guard_report_change() invoker search_path=pg_catalog | '||
+ 'has_link(p_text text) invoker search_path=pg_catalog;standard_conforming_strings=on | '||
+ 'meeting_counts(p_org uuid, p_meeting uuid, OUT reports bigint, OUT reported_present integer, OUT reported_total integer, OUT present bigint, OUT absent bigint, OUT unknown bigint, OUT source_rows bigint, OUT class_notes bigint, OUT comments bigint) invoker search_path=pg_catalog | '||
+ 'meeting_item(p_org uuid, p_meeting uuid) invoker search_path=pg_catalog | '||
+ 'note_preview(p_note uuid, p_body text) invoker search_path=pg_catalog | '||
+ 'person_item(p_org uuid, p_person uuid) invoker search_path=pg_catalog | '||
+ 'person_meetings(p_org uuid, p_person uuid) invoker search_path=pg_catalog | '||
+ 'reject_history_change() invoker search_path=pg_catalog | '||
+ 'require_reader() definer search_path=pg_catalog | '||
+ 'valid_aliases(p_aliases jsonb) invoker search_path=pg_catalog | '||
+ 'valid_batch_rows(p_rows jsonb) invoker search_path=pg_catalog | '||
+ 'valid_branch(p_branch text) invoker search_path=pg_catalog | '||
+ 'valid_branch_filter(p_branch text) invoker search_path=pg_catalog | '||
+ 'valid_code(p_code text) invoker search_path=pg_catalog | '||
+ 'valid_counts(p_counts jsonb) invoker search_path=pg_catalog | '||
+ 'valid_cursor(p_cursor jsonb, p_key text) invoker search_path=pg_catalog | '||
+ 'valid_lessons(p_lessons text[]) invoker search_path=pg_catalog;standard_conforming_strings=on | '||
+ 'valid_name(p_name text) invoker search_path=pg_catalog;standard_conforming_strings=on | '||
+ 'valid_note(p_body text) invoker search_path=pg_catalog;standard_conforming_strings=on | '||
+ 'valid_query(p_q text) invoker search_path=pg_catalog | '||
+ 'valid_range(p_from date, p_to date) invoker search_path=pg_catalog | '||
+ 'wire_date(p_value jsonb) invoker search_path=pg_catalog | '||
+ 'wire_minute(p_value jsonb) invoker search_path=pg_catalog;standard_conforming_strings=on | '||
+ 'wire_second(p_value jsonb) invoker search_path=pg_catalog;standard_conforming_strings=on | '||
+ 'wire_text(p_value jsonb) invoker search_path=pg_catalog | '||
+ 'wire_total(p_value jsonb) invoker search_path=pg_catalog | '||
+ 'wire_uuid_or_null(p_value jsonb) invoker search_path=pg_catalog',
+ '1 history_private holds exactly these 32 functions (H0a store, H0b writer, H0e reads): search_path pinned, all security invoker but require_reader, the one definer');
 select is((select string_agg(t,',' order by t) from pg_temp.h_tables() t join pg_class c on c.oid=t::regclass where c.relrowsecurity),
  (select string_agg(t,',' order by t) from pg_temp.h_tables() t),'1 row level security is on for all nine tables');
 select is((select count(*)::integer from pg_policy p where p.polrelid in (select t::regclass from pg_temp.h_tables() t)),0,'1 and none of them has a policy');
@@ -446,15 +476,20 @@ select is((select data_type||'|'||is_nullable||'|'||column_default from informat
  'boolean|NO|false','6 history_enabled is boolean NOT NULL DEFAULT false');
 select is((select coalesce(string_agg(r||':'||p,',' order by r,p),'') from unnest(array['anon','authenticated','service_role']) r cross join unnest(array['INSERT','UPDATE']) p
  where has_column_privilege(r,'public.ops_settings','history_enabled',p)),'','6 no API role may insert or update the column');
+select is((select coalesce(string_agg(n.nspname||'.'||p.proname,',' order by n.nspname,p.proname),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace
+ where n.nspname in ('public','import_private','history_private','account_private') and p.prosrc ~* 'history_enabled'),
+ 'import_private.require_history_on,public.apply_history_batch,public.begin_history_run,public.history_verify',
+ '6 only the H0b/H0e readers name history_enabled (set_ops_settings does not)');
 select is((select coalesce(string_agg(n.nspname||'.'||p.proname,',' order by 1),'') from pg_proc p join pg_namespace n on n.oid=p.pronamespace
- where n.nspname in ('public','import_private','history_private','account_private') and p.prosrc ~* 'history_enabled'),'',
- '6 no function names history_enabled (set_ops_settings included): nothing but owner SQL writes it');
+ where n.nspname in ('public','import_private','history_private','account_private') and p.prosrc ~* '(set\s+|,\s*)history_enabled\s*='),'',
+ '6 and none of them assigns it: nothing but owner SQL writes it');
 select is(pg_get_function_identity_arguments('public.set_ops_settings(timestamptz,boolean)'::regprocedure),'p_cutover_at timestamp with time zone, p_pay_locks_enabled boolean',
  '6 set_ops_settings has no argument for it');
 select is((select count(*)::integer from public.ops_settings where org_id='11111111-1111-4111-8111-111111111111'),0,'6 school A has no settings row yet');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
-select is(public.set_ops_settings(null,false)->'history_enabled','false'::jsonb,'6 set_ops_settings creates the row with history off, and its reply carries the key');
+select throws_ok($$select public.set_ops_settings(null,false)$$,'55000','Cutover has history','6 clearing the cutover over loaded history is refused (H0b 6)');
+select is(public.set_ops_settings('2026-10-06 00:00+07',false)->'history_enabled','false'::jsonb,'6 set_ops_settings creates the row with history off, and its reply carries the key');
 select throws_ok($$update public.ops_settings set history_enabled=true$$,'42501',null,'6 a signed-in admin cannot switch history on by UPDATE');
 select throws_ok($$insert into public.ops_settings(org_id,history_enabled) values('11111111-1111-4111-8111-111111111111',true) on conflict (org_id) do update set history_enabled=true$$,
  '42501',null,'6 nor by an upsert');
@@ -469,7 +504,7 @@ select lives_ok($$update public.ops_settings set history_enabled = true, updated
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 select is(public.set_ops_settings('2026-10-06 00:00+07',true)->'history_enabled','true'::jsonb,'6 set_ops_settings keeps history on when it changes the cutover and the pay-lock switch');
-select is(public.set_ops_settings(null,false)->'history_enabled','true'::jsonb,'6 and when it clears them again');
+select is(public.set_ops_settings('2026-10-07 00:00+07',false)->'history_enabled','true'::jsonb,'6 and when it moves them again');
 reset role;
 select is((select history_enabled from public.ops_settings where org_id='11111111-1111-4111-8111-111111111111'),true,'6 the row still says on');
 select lives_ok($$update public.ops_settings set history_enabled = false, updated_at = now() where org_id = '11111111-1111-4111-8111-111111111111'$$,'6 the owner switches it off again');

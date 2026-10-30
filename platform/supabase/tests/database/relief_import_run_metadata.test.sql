@@ -344,9 +344,14 @@ select throws_ok('truncate import_private.migration_run_steps','55000','Receipts
 select is(pg_temp.receipts(pg_temp.run('a')),8,'... and the eight receipts of run A stand');
 select is(array[octet_length(jsonb_build_object('colour_after',repeat('x',1004))::text),octet_length(jsonb_build_object('colour_after',repeat('x',1005))::text)],array[1024,1025],
  'fixture: the two result sizes are 1024 and 1025 bytes');
+-- Relief 30 Oct: H0b (claude/history-h0c) added migration_run_steps_result_values, so a 1004-character colour no longer
+-- passes; the 1024-byte bound itself stays in migration_run_steps_result_check and is pinned by its definition.
+select ok((select pg_get_constraintdef(oid) from pg_constraint where conrelid='import_private.migration_run_steps'::regclass
+  and conname='migration_run_steps_result_check') like '%octet_length((result)::text) <= 1024%','the result CHECK still caps a receipt at 1024 bytes');
 select is(pg_temp.rolled(format($$insert into import_private.migration_run_steps(org_id,run_id,step,class_id,decision_sha256,outcome,result)
-  values(%L,%L,'course',gen_random_uuid(),repeat('9',64),'unmapped',jsonb_build_object('colour_after',repeat('x',1004)))$$,pg_temp.org(),pg_temp.run('a'))),'ok',
- 'a 1024-byte result passes the CHECK (rolled back)');
+  values(%L,%L,'course',gen_random_uuid(),repeat('9',64),'unmapped',%L::jsonb)$$,pg_temp.org(),pg_temp.run('a'),
+  '{"course_before":null,"course_after":"'||gen_random_uuid()||'","revision_before":0,"revision_after":1,"room_before":null,"room_after":null,"round_before":null,"round_after":5,"colour_before":null,"colour_after":"#0a0b0c"}')),'ok',
+ 'a full ten-key result with valid values passes both CHECKs (rolled back)');
 select throws_ok(format($$insert into import_private.migration_run_steps(org_id,run_id,step,class_id,decision_sha256,outcome,result)
   values(%L,%L,'course',gen_random_uuid(),repeat('9',64),'unmapped',jsonb_build_object('colour_after',repeat('x',1005)))$$,pg_temp.org(),pg_temp.run('a')),'23514',null,
  'a 1025-byte result fails the CHECK');
@@ -420,11 +425,9 @@ select is(pg_temp.topup(pg_temp.run('t1'),'c'),'{"sqlstate":"55000","message":"P
 select is((select array_agg(detail order by id) from public.audit_log where action='migration.topup_started' and entity_id=pg_temp.run('t1')::text
   and actor_id='00000000-0000-4000-8000-000000000001'),array[jsonb_build_object('parent',pg_temp.run('a'))],'the top-up start is audited once, with the parent id only');
 select is(pg_temp.begin_run('e','RIMD2'),'{"sqlstate":"55000","message":"Run open"}'::jsonb,'begin_migration_run with another plan is refused while the top-up is open');
--- Known P3, pinned as it behaves today: begin_migration_run looks up the open run by plan hash alone, so an ordinary
--- begin with the open top-up's plan hash "resumes" it and returns the top-up's id; its files, go-live and window
--- arguments are ignored, no row is made and nothing is refused.
-select is(pg_temp.begin_run('c','RIMD2'),to_jsonb(pg_temp.run('t1')),
- 'KNOWN P3 (pinned, not the wanted contract): begin_migration_run with an open top-up''s plan hash returns the top-up''s id instead of 55000');
+-- Relief P3 1 (begin_migration_run resuming an open top-up by plan hash) is fixed in H0b: it is now refused.
+select is(pg_temp.begin_run('c','RIMD2'),'{"sqlstate":"55000","message":"Run open"}'::jsonb,
+ 'begin_migration_run with an open top-up''s plan hash is refused 55000 Run open (Relief P3 1 fixed in H0b)');
 select is((select count(*)::integer from import_private.migration_runs where org_id=pg_temp.org() and status='open'),1,'... and the school still has one open run, the top-up');
 
 -- 4c. A top-up creates no rooms, teacher links, classes, people or meetings.
