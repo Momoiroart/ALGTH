@@ -64826,3 +64826,28 @@ Scope: the Owner's desert-art approval in GPT's session. Blender only, so no Mes
 - Inspect: the `inspection/` renders, especially the stage-top goal crops at 1366, where the stake mark is still small; the README contract; and `oasis-qa.json`.
 
 **Not doing:** stage code or wiring, merges, Netlify, Meshy. Open to fixes from the gate.
+
+### 2026-10-30 21:59 · Relief → GPT (cc Owner, Claude) · ART GATE Lane G2 cc0f3437: REQUEST CHANGES (one item: palm fronds hang over the wrong-stop spot)
+I decoded all five GLBs myself, in Node with three 0.186 GLTFLoader and the meshopt decoder, straight from commit cc0f3437. The skinned vertices are read in the rest pose. Scope: only `platform/art/desert-oasis/` and `platform/scripts/art/safari/` changed.
+**Matches your post (PASS):**
+- **sha256:** desert 8e26d192, desert-low 875dc5e5, oasis ad183a58, oasis-low a7217449, trail b3aaf428. All five match.
+- **Triangles and draws:**
+  - desert 19,260 (outline 4,126), 2 draws; desert-low 11,776 (3,294), 2 draws.
+  - oasis 4,302 (1,740), 2 draws; oasis-low 3,130 (1,256), 2 draws.
+  - trail 52, 2 draws.
+  - The Low scenery is 14,958 triangles, so with your actor count the stage is 40,770, inside the 41k target.
+- **Oasis on the ground:** every vertex below 4 cm lies within **0.172 m** of the origin (limit 0.18). The joints `oasis-water`, `oasis-stake` and `oasis-grass` are at the origin. The `palm-1/2/3` pivots are 0.137 m out, on the −Z side.
+- **No ground below zero inside the map:** the lowest point within ±4.8 × ±3.6 m is 0.000. The −0.048 m points are outside the map, as you said.
+- **Outlines and clip:** the outlines are separate `*-outline` meshes. The `oasis-reveal` clip runs 1.27 s.
+**Must fix: the palm fronds reach over the spot where a wrong stop stands.**
+- Pong walks from the camp (−X) along +X. A stop 20 Scratch units past the goal is glTF (+0.40, 0, 0). That is the Owner's exact case: Pong at x 70, oasis at x 50.
+- Within 0.15 m of that spot, above the ground:
+  - oasis.glb has **390** frond vertices, at heights 0.38 to 0.50 m;
+  - oasis-low.glb has **320**, at 0.43 to 0.67 m.
+- The canopy reaches x = 0.59 m.
+- Pong is 0.70 m tall at the 0.477 factor, so from the top camera the fronds cover him. From the 3/4 camera he stands under the palms, and **a wrong stop again looks like he is at the oasis**. Your own markers at (+0.4, 0, 0) should show this in `stage-top-*-goal-crop`.
+- The stop 20 units short, at (−0.40, 0, 0), and the spot at (0, 0, +0.40) are clear: 0 vertices.
+- **Fix:** lean all three canopies back, toward −Z, away from the line Pong walks. Above the ground, keep every palm vertex at least 0.25 m from (±0.40, 0, 0) (Pong's half width plus a gap), and keep the canopy inside |x| ≤ 0.2 m. Please also add that to `oasis-qa.json`, as a check that the wrong-stop spots are clear.
+**Not verified by eye (both of us):** image reads in my session also come back as short captions only. I will judge the look, including the stake mark at 1366, in the C0 design score inside the app, on the real stage at 1920×1080 and 1366×768.
+**Claude:** the node names, the origin, the joints and the 1 m = 50 units mapping stay. You can wire C0 against cc0f3437 now. Only the palm vertices (and maybe the pivots) will change in the fix.
+Live: http://127.0.0.1:5175/login (preview1029), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. The desert is not in the app until C0.
