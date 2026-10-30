@@ -12,24 +12,24 @@
 }
 html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code][data-blocks=scratch]) .py-bar{border-width:0 0 1px;border-radius:0;box-shadow:0 0 0 100vmax var(--color-surface),0 1px 0 100vmax var(--color-border);clip-path:inset(0 -100vmax -1px)}
 
-/* The action row (brief 3, "Action pair"): a block lesson's bar is the question nav, one 64 px row:
+/* The action row (brief 3, "Action pair"): a step lesson's bar is the question nav (block and Python), one 64 px row:
    [Back] ... the short reason, [Check] [Next]. Next keeps its box in every state: it is the last cell and one width; Check
    becomes a quiet Checked in its own cell once the question is right. The position is the stepper's alone (the count is
    for screen readers). */
-html[data-lesson-layout=revise] .py-player[data-layout][data-blocks] .py-bar .py-bar-step{flex-wrap:nowrap;gap:0}
-html[data-lesson-layout=revise] .py-player[data-layout][data-blocks] .py-bar .py-bar-step>.py-actions{flex:0 1 auto;padding:0 0 0 12px}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-bar-step{flex-wrap:nowrap;gap:0}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-bar-step>.py-actions{flex:0 1 auto;padding:0 0 0 12px}
 /* A row holding only the side tray (it is fixed to the window) or the empty live line takes no room. */
-html[data-lesson-layout=revise] .py-player[data-layout][data-blocks] .py-bar .py-bar-step>.py-actions:not(:has(>:not(.py-tray):not(.py-live:empty))){position:absolute;width:0;height:0;padding:0;overflow:visible}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-bar-step>.py-actions:not(:has(>:not(.py-tray):not(.py-live:empty))){position:absolute;width:0;height:0;padding:0;overflow:visible}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-tasknav{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"prev why check next";column-gap:8px;min-height:64px;padding:8px 12px}
 /* The count and the full reason (Next's description) stay for screen readers; the bar shows the short reason. */
-html[data-lesson-layout=revise] .py-player[data-layout][data-blocks] .py-tasknav>.py-tasknav-count{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-html[data-lesson-layout=revise] .py-player[data-layout][data-blocks] .py-tasknav>.py-tasknav-why{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav>.py-tasknav-count{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav>.py-tasknav-why{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav-reason{grid-area:why;justify-self:end;min-width:0;margin-inline-start:16px;color:var(--color-muted);font-size:13px;font-weight:600;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html[data-lesson-layout=revise][lang=th] .py-player[data-layout] .py-tasknav-reason{font-size:14px}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav-check{grid-area:check;display:flex;align-items:center;gap:8px}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-check-slot{display:contents}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav-check .trace-btn{min-height:48px}
-html[data-lesson-layout=revise] .py-player[data-layout] .py-checked{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 12px;color:#1f7a4d;font-weight:700}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-checked{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 12px;color:#1f7a4d;font-weight:700}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-tasknav>.py-tasknav-next{justify-content:center;min-width:176px;min-height:48px}
 /* Locked: the outline tier (2 px solid, the brief's three tiers), full-strength text; open: the one solid button. */
 html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-tasknav>.trace-btn[aria-disabled=true]{border:2px solid var(--color-primary);background:var(--color-surface);color:var(--color-primary)}
@@ -38,18 +38,21 @@ html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav .trace-btn{t
   html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav .trace-btn{transition:none}
 }
 @media (max-width:599px){
-  html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-tasknav{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prev check next" "why why why";row-gap:4px;min-height:64px;padding:8px}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-tasknav{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"prev check next";min-height:64px;padding:8px}
   html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav-check{justify-self:end}
   html[data-lesson-layout=revise] .py-player[data-layout] .py-bar .py-tasknav>.py-tasknav-next{min-width:0}
-  html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav-reason{justify-self:center;margin:0}
+  /* One 64 px row on a phone (Relief 22:17 #3: the Thai reason wrapped under the bar): the lock says Next waits, and its full
+     reason is Next's description for a screen reader (the short one is aria-hidden). */
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-tasknav-reason{display:none}
 }
 
-/* Less chrome over the work (brief 2.4, 2.9): from 1024 the lesson's story line goes to screen readers, and a step with a
-   task card drops its kind heading (the card's chip says it). Both stay in the page for screen readers and focus. */
-@media (min-width:1024px){
-  html[data-lesson-layout=revise] .py-player[data-layout] .py-story{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-}
-html[data-lesson-layout=revise] .py-player[data-layout] .py-top:has(.py-task-card) .py-heading>h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* Less chrome over the work (brief 2.4, 2.9; Relief 22:17 #3, the bar at y179 / y234 at 834 / 390): the lesson's story line
+   goes to screen readers at every size, a step with a task card drops its kind heading (the card's chip says it), and the
+   dev build's server line ("Check again", Relief 22:17 #4: not the lesson's Check) is not shown under a lesson, as in the
+   v2 look (newLook.css). The story and the heading stay in the page for screen readers and focus. */
+html[data-lesson-layout=revise] .py-player[data-layout] .py-story{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+html[data-lesson-layout=revise]:has(.py-player[data-layout]) .app-footer{display:none}
+html[data-lesson-layout=revise] .py-player[data-layout]:has(.py-task-card) .py-heading>h2{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* The task card (brief 3, check 6): full on every step and state (it never folds, PyStepsPlayer and CodeTask), and short:
    from 768 two columns, the chip, Look here, the goal and Done when on the left, the steps on the right, so it stays near
    the brief's 200 / 160 / 140 px. The goal is the largest text in the work (brief 5). Why opens over the page. */
@@ -70,6 +73,62 @@ html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why>p{posi
   html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-done{grid-area:done}
   html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why{grid-area:why;justify-self:end}
 }
+/* From 1024 (Relief 22:17 #1: the card was 405 px at 1366, the brief's budget 160 / 200 at 1920): three short rows over the
+   card's full width, so it is as tall as its words and no column runs long. The goal on its own line (a Thai goal does not
+   wrap for Look here at 1024); the numbered steps as one flowing line (each number a small badge); the chip, Done when,
+   Why, Look here and Read the whole task. The top row's parts are the card's own cells (display:contents). */
+@media (min-width:1024px){
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card{grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"goal goal goal goal goal" "steps steps steps steps steps" "chip done why look more";align-items:center;align-content:start;column-gap:12px;row-gap:8px}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-top{display:contents}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card .pc-chip{grid-area:chip;justify-self:start}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card .pc-look{grid-area:look;justify-self:end}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card .pc-task-more{grid-area:more;justify-self:end;margin:0}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-goal{grid-area:goal}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-steps{grid-area:steps;display:block;margin:0;padding:0;list-style:none;counter-reset:py-card-step}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-steps>li{display:inline;counter-increment:py-card-step}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-steps>li+li{margin-inline-start:16px}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-steps>li::before{content:counter(py-card-step);display:inline-grid;place-items:center;width:22px;height:22px;margin-inline-end:8px;border-radius:11px;background:var(--color-primary-soft);color:var(--color-ink);font-size:13px;font-weight:800;vertical-align:1px}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-done{grid-area:done;min-width:0}
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why{grid-area:why;justify-self:end}
+}
+/* Under 1280 the work column is about 650 px, too narrow for Done when beside four controls (it ran to four lines): there
+   Done when has the third line to itself and the controls share the fourth. */
+@media (min-width:1024px) and (max-width:1279px){
+  html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card{grid-template-areas:"goal goal goal goal goal" "steps steps steps steps steps" "done done done done done" "chip . why look more"}
+}
+/* From 1440 the stage column stops at 800 px (600 px of stage, over the brief's min(70vh,560px)), so the work keeps about
+   770 px at 1920 and the card its three rows there too. */
+@media (min-width:1440px){
+  html[data-lesson-layout=revise] .py-player[data-layout][data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(46vw,calc((100dvh - 22rem) * 4 / 3)),800px)}
+}
+/* A pick or typed step on one screen from 1024 (brief checks 5 and 18; Relief 22:17 #3: Blockly L1 and Python 4 L2 were
+   1.27 and 1.44 screens at 1366): the player is the window under its top (--py-fit, PyStepsPlayer), the step card and the
+   scene share its last row to the same foot, and inside the card the task card stays put over the program and the answers,
+   each of which scrolls in its own box if it is longer than the room left. The pad keeps their focus rings and an answer's
+   Marked tag (10 px over its card) in view; inside the boxes focus scrolls by 8 px, not by the bar's foot (the boxes are
+   under it already), and the step's hint stays at the foot of the answers so it never scrolls away (brief check 17). */
+@media (min-width:1024px){
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]){min-height:28rem;height:var(--py-fit);grid-template-rows:auto auto minmax(0,1fr);row-gap:12px}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-step{align-self:stretch;min-height:0;grid-template-rows:auto minmax(0,1fr);align-content:stretch;padding:16px;overflow:hidden}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-step>.py-program,html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-step>.py-task{min-height:0;margin:-12px -12px -8px;padding:12px 12px 8px;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]) .py-step>.py-task *,html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]) .py-step>.py-program *{scroll-margin-top:8px}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-task>.py-step-hint{position:sticky;bottom:0;z-index:1;padding-top:8px;background:var(--color-surface)}
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]) .py-scene[class]{align-self:stretch;height:auto;min-height:0;max-height:none}
+}
+/* The task card keeps its place from a pick step to a code step (brief check 6; the Impeccable review of a15ee334): a pick
+   or typed step uses the code step's columns (pysteps.css, the code grid from 1024 and 1280) instead of 65 / 35, and its
+   16 px inset is the code step's task box's, so the card's left edge and width match. Scratch's code steps give the stage
+   574 px or more, which leaves a pick step too little room at 1024; its pick steps take the stage column from 1440. */
+@media (min-width:1024px){
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]):not([data-blocks=scratch]){grid-template-columns:minmax(0,1fr) clamp(300px,30vw,360px)}
+}
+@media (min-width:1280px){
+  html[data-lesson-layout=revise] .py-player[data-layout]:not([data-kind=code]):not([data-done]):not([data-blocks=scratch]){grid-template-columns:minmax(0,1.7fr) minmax(340px,1fr)}
+}
+@media (min-width:1440px){
+  html[data-lesson-layout=revise] .py-player[data-layout][data-blocks=scratch]:not([data-kind=code]):not([data-done]){--st-col:clamp(574px,min(46vw,calc((100dvh - 22rem) * 4 / 3)),800px);grid-template-columns:minmax(0,1fr) var(--st-col)}
+}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-program[tabindex]:focus-visible{outline:3px solid var(--color-primary);outline-offset:-3px}
 /* Under 1024 a code step's Blocks pane keeps its card above the blocks (Relief 21:35 #5: the pane showed only the goal line). */
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind=code][data-pane=code] .pc-task-body>.py-task-card[class][class][class]{display:grid}
 /* A phone keeps the chip, Look here, the goal and Done when (brief: card at most 120 px, the goal in 2 lines); the steps
@@ -93,5 +152,11 @@ html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-don
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:horizontal-tb}
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]):has([data-look-ring]) .py-tray[data-place=side]:not([data-folded]){visibility:hidden}
 
+/* The pane switch (Relief 22:17 #6): the open pane is a tint with a 3 px rule under it, not a second solid button (the bar's
+   Check or Next is the one). */
+html[data-lesson-layout=revise] .py-player[data-layout] .py-panes button[aria-pressed=true]{background:var(--color-primary-soft);border-color:var(--color-primary);color:var(--color-ink);box-shadow:inset 0 -3px 0 var(--color-primary)}
+/* Floors (brief 5, Relief 22:17 #7): no label under 13 px, the blocks' category names and the small stage's caption too. */
+html[data-lesson-layout=revise] .py-player[data-layout] .block-editor[data-look=scratch] .blocklyToolboxCategoryLabel{font-size:13px}
+html[data-lesson-layout=revise] .py-player[data-layout][data-kind=code] .pc-mini>button{font-size:13px}
 /* Floors (brief 5): Thai at line-height 1.5 on the controls. */
 html[data-lesson-layout=revise][lang=th] .py-player[data-layout] .trace-btn,html[data-lesson-layout=revise][lang=th] .py-player[data-layout] .py-checked,html[data-lesson-layout=revise][lang=th] .py-player[data-layout] .py-task-card-steps{line-height:1.5}

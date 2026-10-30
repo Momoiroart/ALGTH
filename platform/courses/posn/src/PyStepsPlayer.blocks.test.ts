@@ -42,13 +42,14 @@ const yes = { answer: 'alpha', correct: true, awarded: 0 };
 const draft = (ids: string[], extra: object = {}) => JSON.stringify({ v: 1, answers: Object.fromEntries(ids.map(id => [id, yes])), ...extra });
 
 describe('the question nav, rendered', () => {
-  it('is on block lessons only; Python keeps its own Back and Next', () => {
+  it('is on every step lesson in REVISE (the Owner 30 Oct 20:42: Next on screen at rest); Python keeps its own words', () => {
     const blocks = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: draft(['guess']) }));
     expect(blocks).toContain('class="py-tasknav"');
     expect(blocks).toContain('data-testid="hkico-next-task"');
     const python = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...lesson, language: 'python' }, locale: 'en', initialCode: draft(['guess']) }));
-    expect(python).not.toContain('py-tasknav');
-    expect(python).toContain(`>${t.stepBack}</button>`);
+    expect(python).toContain('class="py-tasknav"');
+    expect(python).toContain(`<span>${t.stepBack}</span>`);
+    expect(python).toMatch(/data-testid="hkico-next-task" aria-disabled="true"[^>]*>.*?<span>Next step<\/span>/);
   });
   it('N1: a block Fix or Write step opens with no editor intro card; a Python one still has it', () => {
     const titles = pyCodeIntros.filter(each => each.id === 'AT-7' || each.id === 'AT-8').map(each => each.title.en);
@@ -462,6 +463,21 @@ describe('the question nav, used', () => {
       expect(set['--py-fit']).toBe('585px');
       await act(async () => root?.unmount()); root = null;
       expect(set['--py-fit']).toBeNull();
+    } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
+  });
+  it('REVISE (the Owner 30 Oct 20:42): a Python pick step sets --py-fit too, so the step fits the window (lesson-revise.css)', async () => {
+    const seen: { fire: () => void; nodes: unknown[] }[] = []; const set: Record<string, string | null> = {};
+    vi.stubGlobal('ResizeObserver', class { nodes: unknown[] = []; constructor(readonly fire: () => void) { seen.push(this); } observe(node: unknown) { this.nodes.push(node); } disconnect() {} });
+    const view = window as unknown as { innerHeight: number; scrollY?: number }; const kept = view.innerHeight;
+    try {
+      await mount({ lesson: { ...lesson, language: 'python', steps: [choice('guess', 'predict'), choice('learn1', 'learn')] } });
+      const box = find(element => element.getAttribute('data-layout') === 'revise')!;
+      expect(box.hasAttribute('data-blocks')).toBe(false);
+      Object.assign(box.style, { setProperty: (name: string, value: string) => { set[name] = value; }, removeProperty: (name: string) => { set[name] = null; } });
+      box.getBoundingClientRect = () => ({ top: 73, bottom: 768, left: 0, right: 1366, width: 1366, height: 695 });
+      view.innerHeight = 768; view.scrollY = 0;
+      await act(async () => { seen.filter(each => each.nodes.includes(box)).forEach(each => each.fire()); });
+      expect(set['--py-fit']).toBe('683px');
     } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
   });
   it('R2.1 (Relief 04:06 N3): Python keeps "Answer shown" on a shown question after Answer again', async () => {
