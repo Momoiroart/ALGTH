@@ -1,0 +1,142 @@
+{
+  "asset": "desert",
+  "lod": "low",
+  "atlas": 1024,
+  "nodes": {
+    "desert-terrain": 8486
+  },
+  "triangles": 8486,
+  "qa_errors": [],
+  "qa_warnings": [
+    "hidden back-to-back faces: desert-terrain (16 pairs) - delete to save tris",
+    "asset lowest point z=-0.095 (not resting on ground plane z=0)"
+  ],
+  "boulders": [
+    {
+      "asset": "namaqualand_boulder_04",
+      "at": [
+        -5.5,
+        1.9
+      ],
+      "height": 0.55,
+      "yaw": 20,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        -5.2,
+        -2.4
+      ],
+      "height": 0.3,
+      "yaw": 75,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_03",
+      "at": [
+        -7.6,
+        1.2
+      ],
+      "height": 0.7,
+      "yaw": 140,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_03",
+      "at": [
+        5.6,
+        3.9
+      ],
+      "height": 0.6,
+      "yaw": 35,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        6.3,
+        3.2
+      ],
+      "height": 0.32,
+      "yaw": 200,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        5.4,
+        -4.0
+      ],
+      "height": 0.28,
+      "yaw": 110,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_04",
+      "at": [
+        -3.2,
+        4.4
+      ],
+      "height": 0.45,
+      "yaw": 300,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        2.8,
+        4.5
+      ],
+      "height": 0.35,
+      "yaw": 160,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_04",
+      "at": [
+        7.6,
+        -1.6
+      ],
+      "height": 0.8,
+      "yaw": 250,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_03",
+      "at": [
+        -5.6,
+        -4.3
+      ],
+      "height": 0.35,
+      "yaw": 15,
+      "triangles_source": 88
+    }
+  ],
+  "sockets": {
+    "map-origin": {
+      "location": [
+        0,
+        0,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    "camp": {
+      "location": [
+        -4.0,
+        0,
+        0
+      ],
+      "yaw_degrees": 90
+    },
+    "actor-nana": {
+      "location": [
+        -5.9,
+        -1.5,
+        0
+      ],
+      "yaw_degrees": 70
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "asset": "oasis",
+  "lod": "full",
+  "atlas": 512,
+  "nodes": {
+    "oasis-water": 524,
+    "oasis-stake": 112,
+    "oasis-grass": 140,
+    "palm-1": 480,
+    "palm-2": 480,
+    "palm-3": 480
+  },
+  "triangles": 2216,
+  "qa_errors": [],
+  "qa_warnings": [
+    "oasis-water: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "oasis-stake: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "oasis-grass: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "palm-1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "palm-2: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "palm-3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "QA ground: missing/empty material slot",
+    "asset lowest point z=-0.014 (not resting on ground plane z=0)"
+  ],
+  "pivots": {
+    "oasis-water": [
+      0,
+      0,
+      0
+    ],
+    "oasis-stake": [
+      0,
+      0,
+      0
+    ],
+    "oasis-grass": [
+      0,
+      0,
+      0
+    ],
+    "palm-1": [
+      -0.26,
+      0.42,
+      0
+    ],
+    "palm-2": [
+      0.06,
+      0.58,
+      0
+    ],
+    "palm-3": [
+      0.34,
+      0.4,
+      0
+    ]
+  },
+  "far_side": "+Y Blender = -Z glTF"
+}

@@ -1,0 +1,29 @@
+{
+  "asset": "trail",
+  "lod": "full",
+  "atlas": 128,
+  "nodes": {
+    "trail-footprints": 32,
+    "trail-dust": 20
+  },
+  "triangles": 52,
+  "qa_errors": [],
+  "qa_warnings": [
+    "trail-footprints: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "trail-dust: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "QA ground: missing/empty material slot"
+  ],
+  "pivots": {
+    "trail-footprints": [
+      0,
+      0,
+      0
+    ],
+    "trail-dust": [
+      0,
+      0,
+      0
+    ]
+  },
+  "travel": "local -Y Blender = +Z glTF"
+}

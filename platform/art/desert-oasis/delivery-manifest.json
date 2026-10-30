@@ -1,0 +1,208 @@
+{
+  "files": [
+    {
+      "file": "desert.glb",
+      "bytes": 559396,
+      "sha256": "942da159fafb46daeab07894124d90ee112032fe3326fb6aea1626704737d6c9",
+      "triangles": 15134,
+      "draws": 1,
+      "materials": 1,
+      "images": [
+        "image/webp"
+      ],
+      "nodes": [
+        "actor-nana",
+        "camp",
+        "desert-terrain",
+        "map-origin"
+      ],
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_materials_specular",
+        "EXT_texture_webp"
+      ],
+      "raw_sha256": "eddf3ddf243e3c807eb6357fedffa5689ee9040a2ef3b4ad1918d9a5ab7aca3d",
+      "decoded": {
+        "map_vertices_at_y0": 110,
+        "camp": [
+          -4,
+          0,
+          0
+        ],
+        "actor-nana": [
+          -5.9000001,
+          0,
+          1.5
+        ]
+      },
+      "decoded_sha256": "913449dcb87fe02cfd4d92671bb726557b01a971392093cc411766a7a2ae2b92"
+    },
+    {
+      "file": "desert-low.glb",
+      "bytes": 333768,
+      "sha256": "fb42ab0b0db857c7c0e9626221324ea02d0ca929f051e3e87592927f1bdd96b5",
+      "triangles": 8486,
+      "draws": 1,
+      "materials": 1,
+      "images": [
+        "image/webp"
+      ],
+      "nodes": [
+        "actor-nana",
+        "camp",
+        "desert-terrain",
+        "map-origin"
+      ],
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_materials_specular",
+        "EXT_texture_webp"
+      ],
+      "raw_sha256": "e6efa929f0fb604e37734a9ca65582aecec7cd3696289576c41d936c10a3d879",
+      "decoded": {
+        "map_vertices_at_y0": 110,
+        "camp": [
+          -4,
+          0,
+          0
+        ],
+        "actor-nana": [
+          -5.9000001,
+          0,
+          1.5
+        ]
+      },
+      "decoded_sha256": "64fac32478e65023915c9d0bf458eb455e2fccc1e4bcb5d02466140861dfb0f1"
+    },
+    {
+      "file": "oasis.glb",
+      "bytes": 117384,
+      "sha256": "c15dc251973e042fe8064ec6cd7f11b61ab4af2a9f4a279fa0f9ae93ace2e5f7",
+      "triangles": 2216,
+      "draws": 6,
+      "materials": 1,
+      "images": [
+        "image/webp"
+      ],
+      "nodes": [
+        "oasis-grass",
+        "oasis-stake",
+        "oasis-water",
+        "palm-1",
+        "palm-2",
+        "palm-3"
+      ],
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_materials_specular",
+        "EXT_texture_webp"
+      ],
+      "raw_sha256": "dbfe28e077538b32d006a644732507f7da6bb462c7b484ee381626b46828d42c",
+      "decoded": {
+        "pond_radius": 0.192,
+        "pond_height": 0.018,
+        "stake_height": 0.316,
+        "palms": {
+          "palm-1": [
+            -0.25999999,
+            0,
+            -0.419999987
+          ],
+          "palm-2": [
+            0.0599999987,
+            0,
+            -0.579999983
+          ],
+          "palm-3": [
+            0.340000004,
+            0,
+            -0.400000006
+          ]
+        }
+      },
+      "decoded_sha256": "18c4e4c396ee6ce08d131be8c8068f993438d2a4325a3c4de2c14235e7c5d3e3"
+    },
+    {
+      "file": "oasis-low.glb",
+      "bytes": 87340,
+      "sha256": "3e41a0e74201ba5aa1064181f4e5ba6a66de0cba39115beafb4275ba45e620fd",
+      "triangles": 1604,
+      "draws": 6,
+      "materials": 1,
+      "images": [
+        "image/webp"
+      ],
+      "nodes": [
+        "oasis-grass",
+        "oasis-stake",
+        "oasis-water",
+        "palm-1",
+        "palm-2",
+        "palm-3"
+      ],
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_materials_specular",
+        "EXT_texture_webp"
+      ],
+      "raw_sha256": "9a6f7179eef3071bd5ae4fc289dcedab6562d468948ced901c197094010f4ce9",
+      "decoded": {
+        "pond_radius": 0.192,
+        "pond_height": 0.018,
+        "stake_height": 0.316,
+        "palms": {
+          "palm-1": [
+            -0.25999999,
+            0,
+            -0.419999987
+          ],
+          "palm-2": [
+            0.0599999987,
+            0,
+            -0.579999983
+          ],
+          "palm-3": [
+            0.340000004,
+            0,
+            -0.400000006
+          ]
+        }
+      },
+      "decoded_sha256": "192603c50102d0cccf1b135b12d107306eaaea9b78bbb47e09996e95ebcaaa41"
+    },
+    {
+      "file": "trail.glb",
+      "bytes": 6084,
+      "sha256": "d4f0172d822ffbec7d90c55d353da0a42a78a605862bfd4776736d9c5c5b042e",
+      "triangles": 52,
+      "draws": 2,
+      "materials": 1,
+      "images": [
+        "image/webp"
+      ],
+      "nodes": [
+        "trail-dust",
+        "trail-footprints"
+      ],
+      "extensions": [
+        "EXT_meshopt_compression",
+        "KHR_materials_specular",
+        "EXT_texture_webp"
+      ],
+      "raw_sha256": "c916b980d740926f862c6d796fe094146c26899b1a89ac59f3291028daf76674",
+      "decoded": {},
+      "decoded_sha256": "507783e650266b45b4df25f35533af355bbc20f51978b7024f9ca434cd0bd6aa"
+    }
+  ],
+  "budget_low": {
+    "environment_triangles": 10142,
+    "actors_triangles": 25812,
+    "actors": {
+      "nana-low x2": 7853,
+      "pong-low x2": 5053
+    },
+    "total_triangles": 35954,
+    "environment_draws": 9,
+    "limit": "<= ~41000 of 60000 triangles"
+  }
+}
