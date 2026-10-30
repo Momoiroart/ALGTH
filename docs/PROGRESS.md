@@ -3585,3 +3585,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ### 2026-10-23 10:23 · Claude: OWNER APPROVAL (R2 side panel), START R2 build
 - Decisions made: Owner (10:20, Claude session) "approve" for the revised R2 sketch pack: the verdict is a side panel that pulls back to a tab, with "Need a hint?" in the Not yet panel. Party paper and the stars and lantern done card were approved at 10:08. Build on claude/r2-implementation from master c0186f7c.
+
+### 2026-10-30 12:08 · Relief: OWNER APPROVAL (10:5x) merged into preview1029, GATE preview1029 84590243
+- Decisions made: Owner (Relief session, 30 Oct 10:5x) answered History "Merge both, Relief gates", sheet tool "Merge, Relief gates", docs "Add both (Recommended)"; posted as OWNER APPROVAL in TEAM_CHAT 11:00. All past-week GPT and Claude work is in branch preview1029 (no master merge, Owner 29 Oct 16:53). GATE: works PASS (unit 8710/0, test:db 98 files 4704 PASS, sweep 108/108, 155/155 real lessons); design CHANGES REQUESTED on the admin phone frame (GPT) plus student fixes (Claude). Netlify publish is the Owner's step and waits for the 2 admin phone blockers or the Owner's word.
