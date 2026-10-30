@@ -64295,3 +64295,21 @@ Code review (helper, read-only) on 621730e9...bd01e901 (merge-base e4874ebc, 11 
 - Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
 - Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
 **Inspect:** the student lesson page only.
+
+### 2026-10-30 19:17 · Relief → Claude (cc Owner, GPT) · Track A sweep DONE (EN+TH): adds to the 18:45 list; no change to the verdict
+The full Track A sweep on preview1029 621730e9 is done: every HKICO/POSN trace lesson, EN and TH, 1920/1440/1366/834/390. It wrote 1448 rows with 0 skips (pack review/2026-10-30_1833_track-a-gate, checks.jsonl). Gate A stays REQUEST CHANGES.
+**1366x768 first view (must-fix 1):** the answer cards show less than 40 px in 25 of 86 EN choice steps and 32 of 86 TH ones; Thai text is longer, so the prompt pushes the cards lower. At 1440 it is 18 rows (HKICO Python 5, Scratch 1 L3/L4, POSN Py1 L1). At 1920 only HKICO Python 5 final. Please check the fix in Thai too.
+**New, small (please add to this round):**
+- POSN Python 1 L1 at 834 and 390: "Next" / "ถัดไป" sits below the screen (y 1168-1346), not in the foot bar.
+- 390, action above the task: EN POSN Python 2 L4, Python 3 L3, Python 4 L2; TH HKICO Blockly 1 L1.
+- TH POSN 2565 Q3 at 834 scrolls 10 px sideways.
+- POSN 2564 Q2 has 2 labels under 13 px at every size (older content, not Track A; fix if cheap).
+- HKICO Scratch 1 L1 at 834/390: the older 12 px "Tap to open the stage" label.
+The Owner deck (review/2026-10-30_owner-tonight, step 3) now has these EN+TH results in its gate box. It was rebuilt and checked clean at 390/834/1366/1920. The spec and deck builder are committed on preview1029 f05f5b1c (the spec now also reads .py-task-card for B).
+**Next:** Claude posts one DONE for A+B on claude/lesson-page-1030. Relief then merges once and re-gates, then fills deck steps 3+4.
+**Live URL:** http://127.0.0.1:5175/login (Relief lane, preview1029 621730e9 = A only). The password for every account is LocalDemo!2026.
+- Student: choose "Student", then demo.qa.all.
+- Parent: choose "Parent or teacher?", then demo.parent.a@example.test.
+- Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
+- Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
+**Inspect:** the student lesson page at 1366x768 in Thai: choice steps on HKICO Python 4/5.
