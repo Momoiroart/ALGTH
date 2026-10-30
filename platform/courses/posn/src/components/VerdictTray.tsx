@@ -24,8 +24,9 @@ export const SHEET_HEAD = 60;
  *  R2.1, the sentence under it; R3.2, the runner line, which goes under the replay in a narrow column). */
 export const TRAY_ANCHOR = '.py-tasknav, .py-panes, .pc-replay, .pc-ev-line, .py-runner-now';
 
-/** A2: the side card stops over the first of these under it in the stage column (the replay, the tabs, the Run row). */
-export const TRAY_FOOT = '.py-top, .pc-run-row';
+/** A2: the side card stops over the first of these under it in the stage column (the replay, the tabs, the Run row; A4,
+ *  the replay on a block lesson's stage). */
+export const TRAY_FOOT = '.py-top, .pc-run-row, .pc-stage-replay';
 
 /** A2: the player's last grid column (the scene, the stage or the rail), from its computed tracks; null when it is not a
  *  grid of two columns or more, so the card keeps the screen's right edge. */
@@ -117,11 +118,14 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
         // It starts under the lesson's header and bar where they reach over the column (choice steps), else at the player's top.
         const start = Math.max(0, Math.round(Math.max(host.getBoundingClientRect().top, ...rects('.py-header, .py-bar').map(rect => rect.bottom))));
         // Stage FIX round 2 (Relief 00:26 #1), now for every step: it stops 8px over the replay, the tabs and the Run row
-        // under it in the column, so they stay free to tap, unless that leaves it under 240px.
+        // under it in the column, so they stay free to tap: the nearest that leaves it 240px, else the lowest one (Relief
+        // 30 Oct 18:45 should-fix: a foot never dropped while one is there).
         const under = rects(TRAY_FOOT).filter(rect => rect.top > start).map(rect => Math.round(rect.top) - 8);
-        const end = under.length ? Math.min(...under) : null;
-        setFoot(end !== null && end - start >= 240 ? end : null);
-        setCol(col ? { right: Math.max(0, Math.round(window.innerWidth - col.right)), width: Math.round(Math.min(380, Math.max(280, col.width / 2), col.width - 36)) } : null);
+        const fits = under.filter(each => each - start >= 240);
+        setFoot(fits.length ? Math.min(...fits) : under.length ? Math.max(...under) : null);
+        // The page's width without its scroll bar, so the card's right edge meets the column's (18:45 should-fix).
+        const pageWidth = document.documentElement?.clientWidth || window.innerWidth;
+        setCol(col ? { right: Math.max(0, Math.round(pageWidth - col.right)), width: Math.round(Math.min(380, Math.max(280, col.width / 2), col.width - 36)) } : null);
         setTop(start); return;
       }
       setCol(null);
