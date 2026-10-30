@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-sheet rehearsal plan</title>
+<style>
+  :root {
+    --bg: #fbfaf7; --ink: #1d1f22; --muted: #5b6066; --line: #dedad2;
+    --card: #ffffff; --accent: #1f5f8b; --warn: #8a4b00; --warn-bg: #fff4e2;
+    --ok: #1d6b3a; --ok-bg: #e8f5ec;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #16181b; --ink: #e9e7e2; --muted: #a3a8ae; --line: #33373c;
+      --card: #1e2125; --accent: #7fb6dd; --warn: #f2b45c; --warn-bg: #2e2416;
+      --ok: #7fd09b; --ok-bg: #16281c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Noto Sans Thai", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.75rem; line-height: 1.25; margin: 0 0 8px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 12px; padding-top: 16px; border-top: 1px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 20px 0 6px; }
+  p, li { max-width: 70ch; }
+  .meta { color: var(--muted); margin: 0 0 24px; }
+  .callout { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 12px 16px; border-radius: 4px; }
+  .callout.ok { border-color: var(--ok); background: var(--ok-bg); }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 0.95rem; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  .scroll { overflow-x: auto; }
+  code { font: 0.9em ui-monospace, Consolas, monospace; background: var(--card); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
+  .q { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
+  .q b.rec { color: var(--ok); }
+  ol.steps > li { margin-bottom: 10px; }
+  .who { display: inline-block; font-size: 0.8rem; font-weight: 600; color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Real-sheet rehearsal: road map and how</h1>
+<p class="meta">GPT plan for the Owner · 26 Oct 2026 · based on master 7d21bf4f · planning only, no code built</p>
+
+<div class="callout">
+  <p><b>Not possible before 17:30 today.</b> Master has no command that can read the real sheet. It has no key loader and no real source list (<code>scripts/sheet-sync/README.md:228</code>, <code>docs/SHEETS_PULL_REHEARSAL.md:74</code>). This page is the plan to make one. Nothing on it starts until the Owner says <b>go</b>.</p>
+</div>
+
+<h2>1. Purpose: what the rehearsal is</h2>
+<p>The rehearsal is one practice run of the live sheet sync (rule 40) with the school's real class data, done safely on this PC before anything goes live.</p>
+<ul>
+  <li><b>What it does:</b> it reads the class list once from a restricted copy of the class database, checks every row, and stores the result in private mirror tables in the <b>local real-data database</b> (rule 3). That database is a separate copy on this PC, not the demo database and not the cloud.</li>
+  <li><b>What it proves:</b> that the sync reads the real layout correctly, that it stops on bad rows instead of showing them, and that stop and roll back work. Rule 40j(2) asks for this before any real use.</li>
+  <li><b>What it does not do:</b> it writes nothing to the sheet, nothing to classes, sessions, pay, accounts or families, and nothing to the cloud. No agent sees a real value. The Owner runs it in a plain terminal, and only counts are shared.</li>
+</ul>
+
+<h2>2. Road map: what has to exist first</h2>
+<div class="scroll">
+<table>
+  <thead><tr><th>#</th><th>Piece</th><th>Status on master</th><th>Who</th></tr></thead>
+  <tbody>
+    <tr><td>R1</td><td>Sync parts on invented data: sign-in, reader, worker, mirror tables, capped network transport</td><td>Done. Relief passed the gates (20 Oct, 24 Oct 09:19 and 14:16). The switch is off.</td><td>—</td></tr>
+    <tr><td>R2</td><td>Local real-data database launcher (rule 3)</td><td>Exists: <code>platform/scripts/real-data-stack.mjs</code></td><td>—</td></tr>
+    <tr><td>R3</td><td>Revision that survives a restart (decision D3)</td><td><b>Missing.</b> After a restart the reader counts from 1 again, and the mirror refuses it.</td><td>GPT builds</td></tr>
+    <tr><td>R4</td><td>Google sign-in library (decision D4)</td><td><b>Missing.</b> The sign-in exists for tests only.</td><td>Owner decides, GPT builds</td></tr>
+    <tr><td>R5</td><td>Private key and source loader: reads the key file and the sheet's ID from a private folder the Owner chooses, prints nothing from them</td><td><b>Missing.</b></td><td>GPT builds</td></tr>
+    <tr><td>R6</td><td>Reader for the approved class database columns, matched by column number and exact header</td><td><b>Missing.</b> The reader takes only the 5 invented fields. The 18-column map is a draft (<code>docs/CLASSDB_COLUMN_MAP_DRAFT.md</code>).</td><td>Owner approves columns, GPT builds</td></tr>
+    <tr><td>R7</td><td>One-run rehearsal command: off by default, reads once, writes only to the mirror in the real-data database, prints counts only, and has stop and roll back</td><td><b>Missing.</b></td><td>GPT builds</td></tr>
+    <tr><td>R8</td><td>Relief gate on R3–R7 using a fake Google and invented rows (rule 40j(1))</td><td>Not started</td><td>Relief</td></tr>
+    <tr><td>R9</td><td>The Owner's private run in a real-data window (rule 21), then closing the window</td><td>Not started</td><td>Owner</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>3. How: the execution plan</h2>
+<ol class="steps">
+  <li><b>Owner answers the 4 questions in section 4</b> and says go. <span class="who">Owner</span></li>
+  <li><b>Build R3–R7</b> on one GPT branch from master. Tests use a fake Google and invented rows only. Builder checks: unit tests, typecheck, build. <span class="who">GPT</span>
+    <ul>
+      <li>R3: the mirror compares a content fingerprint instead of a counter (if D3 = b). This is one new migration.</li>
+      <li>R4: the official Google sign-in library (if D4 = a, after the Owner approves the install), otherwise the existing sign-in after Relief's line-by-line review.</li>
+      <li>R5: the command takes the path of a private settings file. The file lives outside every repository and outside <code>data/</code> (for example under <code>D:/algth-secrets</code>). Its contents are never printed or logged.</li>
+      <li>R6: only the columns the Owner approves. A moved, renamed or duplicate header stops the run.</li>
+      <li>R7: the command refuses any database that is not the marked real-data database on 127.0.0.1. It refuses the demo database and the cloud.</li>
+    </ul>
+  </li>
+  <li><b>Relief gates it</b> on invented data: wrong database refused, bad header stops, held deletions, stop during a read, roll back, no real value in the output, and 0 writes outside the mirror. <span class="who">Relief</span></li>
+  <li><b>Owner prepares privately</b>, with no agent watching. <span class="who">Owner</span>
+    <ul>
+      <li>Make the restricted copy (approved columns only) and share it as Viewer with the service account.</li>
+      <li>Put the key file and the settings file in the private folder.</li>
+      <li>Optional first: run the counts-only profiler (rule 40g) on that copy. It shows headers and fill rates, never values.</li>
+    </ul>
+  </li>
+  <li><b>Open the real-data window</b> in TEAM_CHAT with the Owner's OK (rule 21). Start the real-data database with its launcher. <span class="who">Owner + Relief</span></li>
+  <li><b>The Owner runs the command once</b> in a plain terminal. Then the Owner tries stop and roll back. Only the counts are posted. <span class="who">Owner</span></li>
+  <li><b>Close the window.</b> Switch off, remove the Viewer share if agreed, record the counts only. Going live is a separate gate (rule 34). <span class="who">Owner + Relief</span></li>
+</ol>
+<p><b>Rough size:</b> about 3–4 working days of GPT build for R3–R7, plus Relief's gate. The Owner's own steps take under an hour once the gate passes. This is an estimate, not a promise.</p>
+
+<h2>4. Questions for the Owner</h2>
+<p>D3 and D4 were raised on 24 Oct (TEAM_CHAT 14:49) as "later" and are still open. Q3 and Q4 are new.</p>
+
+<div class="q">
+  <h3>Q1 (D3): how does the sync know a read is new after a restart?</h3>
+  <p>a) Use Google Drive's file version. This needs one more read-only permission on the key.<br>
+  b) The mirror compares a fingerprint of the content instead of a counter. No new permission, and the change stays in our own database code.</p>
+  <p><b class="rec">GPT recommends b.</b></p>
+</div>
+
+<div class="q">
+  <h3>Q2 (D4): which Google sign-in code?</h3>
+  <p>a) Install Google's official sign-in library (free; an install needs your word).<br>
+  b) Keep our own small sign-in code, after a line-by-line Relief review.</p>
+  <p><b class="rec">GPT recommends a.</b> The rehearsal guide asks for an official library.</p>
+</div>
+
+<div class="q">
+  <h3>Q3 (new): which sheet does the rehearsal read?</h3>
+  <p>a) A fixed copy: the Drive backup, as rule 40j(2) says. It does not change during the read, so one read is complete.<br>
+  b) The live class database itself. It can change in the middle of a read, so it first needs a "ready" marker that the Owner sets, and the read waits for it.</p>
+  <p><b class="rec">GPT recommends a</b> for the rehearsal. The live sheet comes in a later step.</p>
+</div>
+
+<div class="q">
+  <h3>Q4 (new): which columns does the rehearsal read (rule 40d)?</h3>
+  <p>a) The 18 draft columns in <code>docs/CLASSDB_COLUMN_MAP_DRAFT.md</code> except Teacher (column 6) and TID (column 43). That leaves 16: class key, course, status, branch and room, schedule, times, dates, student count and the no-schedule flag. No names, phones, fees or notes.<br>
+  b) A different list, which you confirm privately.</p>
+  <p><b class="rec">GPT recommends a.</b> Teacher names and phones need their own step under rules 40l and 16.</p>
+</div>
+
+<h2>5. What the 17:30 meeting can show today</h2>
+<div class="callout ok">
+  <p>The offline practice run on invented data. It uses no key, no network and no database:</p>
+  <p><code>node scripts/sheet-sync/rehearse-classdb.mjs --enable-synthetic --cutoff 2026-07-21 --acknowledge-synthetic-completeness</code></p>
+  <p>Checked by GPT on master 7d21bf4f's code: 1,200 classes and 3,600 sessions, 600 archive and 600 current, 0 to review, 0 operational writes, <code>ok</code>. It shows the sorting rules. It is not live sync.</p>
+</div>
+</main>
+</body>
+</html>
