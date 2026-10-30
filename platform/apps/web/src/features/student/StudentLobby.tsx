@@ -154,37 +154,58 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
           <h1 className="lobby-greeting">
             <LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity} />
           </h1>
+          {/* Side quests sit in the greeting row on a wide screen (Relief 30 Oct 12:08: floating, it covered the My world
+              tile's corner); phones and tablets keep it floating at the bottom (student-lobby.css). */}
+          <button
+            ref={toggleBtnRef}
+            type="button"
+            className="side-quest-toggle"
+            aria-expanded={trayOpen}
+            aria-controls={trayId}
+            aria-label={trayOpen ? t.hideSideQuests : t.openSideQuests}
+            onClick={handleToggleTray}
+          >
+            <span className="side-quest-toggle-icon">
+              <Sparkles size={20} aria-hidden="true" />
+            </span>
+            <span className="side-quest-toggle-label">{t.sideQuests}</span>
+            <span className="side-quest-toggle-badge" aria-label="4 quests available">
+              4
+            </span>
+          </button>
         </div>
 
         {/* Three labelled tiles (Owner pick B, 23 Oct 22:36): Level, this week's real lesson days, what My world opens next. */}
-        <div className="lobby-tiles">
-          <div className="lobby-tile">
-            <b className="lobby-tile-label"><Star size={16} fill="currentColor" aria-hidden="true" />{t.levelLabel(currentLevel)}</b>
-            <strong className="lobby-tile-value">{t.xpOf(xpIntoLevel, XP_PER_LEVEL)}</strong>
-            <span className="lobby-xp-bar" role="progressbar" aria-label={t.levelLabel(currentLevel)} aria-valuenow={xpIntoLevel} aria-valuemax={XP_PER_LEVEL}>
-              <span className="lobby-xp-fill" style={{ width: `${(xpIntoLevel / XP_PER_LEVEL) * 100}%` }} />
-            </span>
-            <small className="lobby-tile-note">{t.xpToLevel(XP_PER_LEVEL - xpIntoLevel, currentLevel + 1)}</small>
+        <div className="lobby-tiles-frame">
+          <div className="lobby-tiles">
+            <div className="lobby-tile">
+              <b className="lobby-tile-label"><Star size={16} fill="currentColor" aria-hidden="true" />{t.levelLabel(currentLevel)}</b>
+              <strong className="lobby-tile-value">{t.xpOf(xpIntoLevel, XP_PER_LEVEL)}</strong>
+              <span className="lobby-xp-bar" role="progressbar" aria-label={t.levelLabel(currentLevel)} aria-valuenow={xpIntoLevel} aria-valuemax={XP_PER_LEVEL}>
+                <span className="lobby-xp-fill" style={{ width: `${(xpIntoLevel / XP_PER_LEVEL) * 100}%` }} />
+              </span>
+              <small className="lobby-tile-note">{t.xpToLevel(XP_PER_LEVEL - xpIntoLevel, currentLevel + 1)}</small>
+            </div>
+  
+            <div className="lobby-tile lobby-tile-week">
+              <b className="lobby-tile-label" id={weekId}>{t.thisWeek}</b>
+              <ol className="lobby-week" aria-labelledby={weekId}>
+                {t.weekDays.map((day, index) => (
+                  <li key={index} className="lobby-week-day" data-on={week.on[index] || undefined} data-today={index === week.today || undefined}>
+                    <span className="lobby-week-mark" aria-hidden="true">{week.on[index] && <Check size={16} strokeWidth={3} />}</span>
+                    <span aria-hidden="true">{day}</span>
+                    <span className="lobby-sr">{t.weekDayState(t.weekDayNames[index]!, week.on[index]!, index === week.today)}</span>
+                  </li>
+                ))}
+              </ol>
+              <small className="lobby-tile-note">{t.learnedDays(week.count)}</small>
+            </div>
+  
+            <Link to="/learn/world" className="lobby-tile lobby-tile-world" data-cue="select">
+              <strong className="lobby-tile-value"><Globe2 size={20} aria-hidden="true" />{t.myWorld}</strong>
+              <small className="lobby-tile-note">{nextPlace ? t.worldNext(nextPlace.toGo, nextPlace.name[auth.locale]) : t.worldXp(xp)}</small>
+            </Link>
           </div>
-
-          <div className="lobby-tile lobby-tile-week">
-            <b className="lobby-tile-label" id={weekId}>{t.thisWeek}</b>
-            <ol className="lobby-week" aria-labelledby={weekId}>
-              {t.weekDays.map((day, index) => (
-                <li key={index} className="lobby-week-day" data-on={week.on[index] || undefined} data-today={index === week.today || undefined}>
-                  <span className="lobby-week-mark" aria-hidden="true">{week.on[index] && <Check size={16} strokeWidth={3} />}</span>
-                  <span aria-hidden="true">{day}</span>
-                  <span className="lobby-sr">{t.weekDayState(t.weekDayNames[index]!, week.on[index]!, index === week.today)}</span>
-                </li>
-              ))}
-            </ol>
-            <small className="lobby-tile-note">{t.learnedDays(week.count)}</small>
-          </div>
-
-          <Link to="/learn/world" className="lobby-tile lobby-tile-world" data-cue="select">
-            <strong className="lobby-tile-value"><Globe2 size={20} aria-hidden="true" />{t.myWorld}</strong>
-            <small className="lobby-tile-note">{nextPlace ? t.worldNext(nextPlace.toGo, nextPlace.name[auth.locale]) : t.worldXp(xp)}</small>
-          </Link>
         </div>
       </header>
 
@@ -275,8 +296,9 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 {next.title[auth.locale] || next.slug}
               </h2>
               <p className="quest-meta">
-                {(course?.title[auth.locale] || course?.slug) ?? ''} ·{' '}
-                {activeModule?.title[auth.locale] || activeModule?.title.en} · {lessonStepTotal}{' '}
+                {/* A unit named like its course is said once (Relief 30 Oct 12:08: "HKICO Scratch · HKICO Scratch"). */}
+                {[...new Set([course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || ''])]
+                  .filter(Boolean).join(' · ')} · {lessonStepTotal}{' '}
                 {auth.locale === 'th' ? 'ขั้น' : 'steps'}, 8 {auth.locale === 'th' ? 'ข้อ' : 'questions'}
               </p>
 
@@ -365,25 +387,6 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
           })}
         </div>
       </section>
-
-      {/* FLOATING SIDE QUEST TOGGLE BUTTON */}
-      <button
-        ref={toggleBtnRef}
-        type="button"
-        className="side-quest-toggle"
-        aria-expanded={trayOpen}
-        aria-controls={trayId}
-        aria-label={trayOpen ? t.hideSideQuests : t.openSideQuests}
-        onClick={handleToggleTray}
-      >
-        <span className="side-quest-toggle-icon">
-          <Sparkles size={20} aria-hidden="true" />
-        </span>
-        <span className="side-quest-toggle-label">{t.sideQuests}</span>
-        <span className="side-quest-toggle-badge" aria-label="4 quests available">
-          4
-        </span>
-      </button>
 
       {/* RETRACTABLE SIDE QUEST TRAY (CONCEPT B) */}
       {trayOpen && (

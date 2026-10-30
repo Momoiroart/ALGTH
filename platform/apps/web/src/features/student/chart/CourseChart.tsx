@@ -83,11 +83,12 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   return <section className="island-chart course-chart" aria-labelledby="course-chart-title">
     <header><div><h2 id="course-chart-title">{t.chooseCourse}</h2><p>{t.chooseCourseGuide}</p></div></header>
     <div className="module-voyage" data-mode="3d" data-selected={!!chosen}>
+      {/* Above the world, not on it (story-r12, Relief 30 Oct 12:08: the label sat on the island art). */}
+      <div className="module-voyage-toolbar">
+        {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
+        <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>
+      </div>
       <div className="module-voyage-world" data-sea-map={seaMap && !chosen}>
-        <div className="module-voyage-toolbar">
-          {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
-          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>
-        </div>
         <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>
         {!chosen && ready && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)).map(point => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
         {seaMap && !chosen && ready && <SeaMapOverlay heading={heading} anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass}/>}

@@ -59,11 +59,12 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   return <section className="island-chart module-navigation-chart" aria-labelledby="island-chart-title">
     <header><div><h2 id="island-chart-title">{t.chartTitle}</h2><p>{t.voyageGuide}</p></div></header>
     <div className="module-voyage" data-mode={fallback ? 'fallback' : '3d'} data-selected={!!chosen}>
+      {/* Above the world, not on it (story-r12, Relief 30 Oct 12:08: the label sat on the island art). */}
+      <div className="module-voyage-toolbar">
+        {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
+        {!fallback && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>}
+      </div>
       <div className="module-voyage-world">
-        <div className="module-voyage-toolbar">
-          {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
-          {!fallback && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>}
-        </div>
         {!fallback && <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>}
         {(!ready || fallback) && <div className="module-voyage-fallback" aria-hidden="true">
           {(chosen ? [chosen] : modules).map(module => <img key={module.id} src={moduleStoryArt(module.id, lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))} alt=""/>)}
