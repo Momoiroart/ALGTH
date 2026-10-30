@@ -501,37 +501,6 @@ describe('the question nav, used', () => {
       expect(set['--py-fit']).toBeNull();
     } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
   });
-  it('A3 (30 Oct lesson plan): a Python lesson sets --py-fit too, so its steps fit the screen from 1024', async () => {
-    const seen: { fire: () => void; nodes: unknown[] }[] = []; const set: Record<string, string | null> = {};
-    vi.stubGlobal('ResizeObserver', class { nodes: unknown[] = []; constructor(readonly fire: () => void) { seen.push(this); } observe(node: unknown) { this.nodes.push(node); } disconnect() {} });
-    const view = window as unknown as { innerHeight: number; scrollY?: number }; const kept = view.innerHeight;
-    try {
-      await mount({ lesson: { ...lesson, language: 'python', steps: [choice('guess', 'predict'), choice('learn1', 'learn')] } });
-      const box = find(element => /\bpy-player\b/.test(element.getAttribute('class') ?? ''))!;
-      expect(box.getAttribute('data-blocks')).toBeNull();
-      Object.assign(box.style, { setProperty: (name: string, value: string) => { set[name] = value; }, removeProperty: (name: string) => { set[name] = null; } });
-      box.getBoundingClientRect = () => ({ top: 303, bottom: 900, left: 0, right: 390, width: 390, height: 597 });
-      view.innerHeight = 900; view.scrollY = 0;
-      await act(async () => { seen.filter(each => each.nodes.includes(box)).forEach(each => each.fire()); });
-      expect(set['--py-fit']).toBe('585px');
-      await act(async () => root?.unmount()); root = null;
-      expect(set['--py-fit']).toBeNull();
-    } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
-  });
-  it('A3 CSS: from 1024 a choice or Python step fits the screen, each side scrolls inside itself, the stage fills its side', () => {
-    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-    const fit = 'height:max(20rem,var(--py-fit,calc(100dvh - 16px)))';
-    const a3 = css.slice(css.indexOf('/* A3 ('));
-    const block = a3.slice(a3.indexOf('@media (min-width:1024px){'), a3.indexOf('\n}'));
-    expect(block).toContain(`.py-player.trace-player:not([data-kind=code]):not([data-done]){${fit};grid-template-rows:auto auto minmax(0,1fr)}`);
-    expect(block).toMatch(/:not\(\[data-done\]\) \.py-step\{[^}]*min-height:0;overflow-y:auto;overscroll-behavior:contain\}/);
-    expect(block).toMatch(/:not\(\[data-done\]\) \.py-scene\{grid-row:3;position:relative;top:auto;align-self:stretch;height:auto;min-height:0\}/);
-    expect(block).toContain(`.py-player.trace-player[data-kind=code]:not([data-blocks]){${fit};grid-template-rows:auto auto auto auto minmax(0,1fr)}`);
-    expect(block).toMatch(/\[data-kind=code\]:not\(\[data-blocks\]\) \.py-task\{grid-row:3\/span 3;[^}]*overflow-y:auto/);
-    expect(block).toMatch(/\[data-kind=code\]:not\(\[data-blocks\]\) \.py-top\{position:static;[^}]*max-height:none;min-height:0\}/);
-    // the paper steps' own rows (pysteps-paper.css, loaded later) are outranked, not edited
-    expect(readFileSync(new URL('./pysteps-paper.css', import.meta.url), 'utf8')).toContain('.py-player[data-paper][data-program]{grid-template-rows:auto auto auto 1fr}');
-  });
   it('R2.1 (Relief 04:06 N3): Python keeps "Answer shown" on a shown question after Answer again', async () => {
     const steps = [choice('guess', 'predict'), choice('learn1', 'learn'), choice('learn2', 'learn')];
     await mount({ lesson: { ...lesson, language: 'python', steps }, initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }) });

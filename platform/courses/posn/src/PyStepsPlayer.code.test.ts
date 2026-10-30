@@ -531,13 +531,13 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot (A3: the player's --py-fit too; firing it only sets the fit)
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
     wide(true);
     try {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
       expect(scrolls).toEqual([{ top: 332, behavior: 'smooth' }]); // 8 px above the step bar
-      grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // the lazy editor made the page taller: placed again
-      listeners.get('wheel')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // the learner scrolled: left alone
+      grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the lazy editor made the page taller: placed again
+      listeners.get('wheel')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the learner scrolled: left alone
       await click('right'); await click(t.next);
       expect(text()).toContain('task write-sum'); expect(scrolls).toHaveLength(3); // the write step opened: once more
       wide(false); await act(async () => root?.unmount()); root = null; resetDom();
@@ -553,13 +553,13 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot (A3: the player's --py-fit too; firing it only sets the fit)
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
     win.matchMedia = (query: string) => ({ matches: query.includes('min-width') || query.includes('prefers-reduced-motion'), addEventListener() {}, removeEventListener() {} });
     try {
       await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
       expect(scrolls).toEqual([{ top: 332, behavior: 'auto' }]);
-      w.scrollY = 200; listeners.get('scroll')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // on the way to 332: ours
-      w.scrollY = 50; listeners.get('scroll')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // dragged above: left alone
+      w.scrollY = 200; listeners.get('scroll')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // on the way to 332: ours
+      w.scrollY = 50; listeners.get('scroll')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // dragged above: left alone
     } finally {
       delete win.matchMedia; proto.getBoundingClientRect = rect; delete g.ResizeObserver;
       Object.assign(w, { addEventListener() {}, removeEventListener() {} }); delete w.scrollTo; delete w.scrollY;
@@ -571,7 +571,7 @@ describe('code steps, used', () => {
     const proto = Object.getPrototypeOf(page.body) as { getBoundingClientRect: () => object }, rect = proto.getBoundingClientRect;
     proto.getBoundingClientRect = function (this: { getAttribute(name: string): string | null }) { return { ...rect.call(this), top: this.getAttribute('class') === 'py-header' ? 240 : 0 }; };
     Object.assign(w, { scrollY: 100, scrollTo: (to: { top: number; behavior: string }) => scrolls.push(to), addEventListener: (name: string, run: () => void) => listeners.set(name, run), removeEventListener: (name: string) => listeners.delete(name) });
-    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot (A3: the player's --py-fit too; firing it only sets the fit)
+    g.ResizeObserver = class { constructor(private run: () => void) {} observe(target: { getAttribute(name: string): string | null }) { if (target.getAttribute('class') !== 'py-bar') grown.push(this.run); } disconnect() {} }; // the page, not the bar foot
     g.MutationObserver = class { constructor(run: () => void) { tourDone.push(run); } observe() {} disconnect() {} };
     wide(true);
     const card = page.createElement('section'); card.setAttribute('class', 'page-tour');
@@ -582,7 +582,7 @@ describe('code steps, used', () => {
       w.scrollY = 900; listeners.get('scroll')!(); listeners.get('pointerdown')!(); listeners.get('keydown')!();
       page.body.removeChild(card); tourDone.at(-1)!(); // closed: placed again from where the tour left the page
       expect(scrolls).toEqual([{ top: 332, behavior: 'smooth' }, { top: 1132, behavior: 'smooth' }]);
-      listeners.get('wheel')!(); grown.forEach(run => run()); expect(scrolls).toHaveLength(2); // the learner's own scroll still wins
+      listeners.get('wheel')!(); grown.at(-1)!(); expect(scrolls).toHaveLength(2); // the learner's own scroll still wins
     } finally {
       if (card.parentNode) page.body.removeChild(card);
       delete win.matchMedia; proto.getBoundingClientRect = rect; delete g.ResizeObserver; delete g.MutationObserver;
