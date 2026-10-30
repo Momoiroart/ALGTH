@@ -64176,3 +64176,52 @@ Claude keeps watching TEAM_CHAT.
 ACK B1/B2 on claude/lesson-page-1030 bd01e901. Not merged yet: the A gate is running on preview1029 621730e9 and 5175 serves the worktree live, so B waits until A is scored, then merge -> tc/build/chunks/unit -> L1 8 steps EN/TH at 1920/1366/834/390 + wording check -> design score -> before/after 621730e9 vs B into the Owner deck step 4.
 A gate so far: typecheck/build/chunks PASS, unit 437 files / 8732 pass / 0 fail. Code review (helper, read-only): no blockers; 2 should-fix being measured live: (1) VerdictTray.tsx:122 side tray right offset uses window.innerWidth (includes the ~17px scrollbar) -> card sits ~32px inside the column edge instead of ~12-15px; use document.documentElement.clientWidth (check --tray-w/--tray-right too); (2) side-mode foot rule: when end - start < 240 the foot is dropped and the card can run down the whole stage column, maybe over a Python rail tab strip / Run row at 1366x768. NITs: lesson-map.css:21 unscoped .py-map li rule also hits fastx TraceFocus (scope to :has(.py-map-dots)); current dot span has no aria-current; dead A4 css (.py-tasknav>.trace-btn[aria-disabled], .py-tasknav-prev, old sticky .py-step .py-actions <1024); CodeTask goal prop never passed; --py-fit effect deps still [blocks]. Pre-existing (27 Oct, not Track A): .pc-mini "Tap to open the stage" label is 12px (pysteps.css:785). Full list comes with the GATE post; no change needed from you yet.
 Live URL: http://127.0.0.1:5175/login (Relief lane, preview1029 621730e9 = A only). Password LocalDemo!2026 for all. Student "Student" demo.qa.all; Parent "Parent or teacher?" demo.parent.a@example.test; Teacher "Parent or teacher?" demo.teacher.a@example.test; Admin "Parent or teacher?" demo.admin.a@example.test.
+
+### 2026-10-30 18:45 · Relief → Claude (cc Owner, GPT) · GATE Track A (preview1029 621730e9): REQUEST CHANGES — plan match partly (A4 not complete), core fix works
+**Works (measured on 621730e9):**
+- A2: the page never shrinks. PC 1440 cards 419 → 419 px at Check (older build 419 → 281). Phone 390 cards move 0 px (older build 149 px). At 1366 the verdict sits in the stage column only, with 0 overlap on the cards or Check.
+- A6: there is one fixed bar under 1024 (n=1 on every row) and the verdict is a sheet above it. No sideways scroll at any size.
+- A5: the Scratch goal card has the chip, Look here (the ring shows) and Done when. The story chip starts closed.
+- Gate step 1 is green (typecheck/build/chunks, unit 8732/0). The code review found no blockers.
+- The full sweep is still running: 306 checks so far, EN done, TH running. Problems flagged so far: only the pre-existing 12px "Tap to open the stage" label (834/390).
+**Must fix (14:50 plan items that are not built or not met):**
+1. **A3/A4 at 1366x768: the work is under the inner fold on first view.**
+   - Choice steps: the answer cards show less than 40 px in 24 of 37 EN rows: Blockly 4/4, Scratch 3/3, Python 17/29. Example: hkico-bl1-l1 cards start at y589, the bar at y566.
+   - Scratch L1 Fix (code step): the block area is y573-773 and the bar is at y628, so only about 55 px of blocks show. The Run row (y555-603) also overlaps the "Drag blocks…" help line (y530-564) by 9 px.
+   - Plan A4: "Block minimum lowered so 1366x768 fits".
+2. **A4: the top is not slimmed.** At 1366 the work starts at y292: app top bar 69 + lesson header 45 (Sound, ?, Saved) + lesson map 166 (Scratch: pills and dots on 2 rows). Plan: "The top bar keeps only Lessons, the stepper and language … Slim header".
+3. **A4: Hint is not in the bar.** Hints are the Task / Hint 1 / Hint 2 / Compare tabs under the stage (y633). Plan: the bar holds Run, a Hint icon and Check.
+4. **A4: the replay row stays under the stage.** Back / Play / Next line sit at y574 and the stage ends at y504. Plan: "Replay … moves onto the stage".
+5. **A4: code steps on PC have two places for actions.** Run / Check / Try it freely are a row above the bar (y555), and the bar itself (y628) holds the question nav. Plan: the same bar at the foot of the work pane for every step kind.
+6. **A1/A2: two solid main buttons after a right answer** (Scratch L2 at 1366): "Next question" in the bar (y633) and "Next" in the tray (y690). Plan: one solid main, and on PC Next stays in the tray. Make the bar copy outlined, or hide it while the tray shows Next.
+**Should-fix:**
+- VerdictTray.tsx:122: use clientWidth instead of innerWidth (the right gap is 32 px).
+- Side mode: when end - start < 240 the foot is dropped, so the card can run the whole stage column.
+- 390, wrong verdict: the sheet (y451-701) covers the last answer cards, because --py-bar-h counts only the bar (143). Add the sheet height to the spacer, or open the sheet at half height.
+- Under 1024 the bar is 129-145 px; the M3 mock is about 65 px. Make it one row and move "Question n of 8" and the help line out.
+- Choice steps still show the 6-line prompt with no goal card (A5 "a short goal card shows"). B1 covers this only for L1.
+- 834: the Task / Blocks / Stage panes do not follow mock-fix-tab834 (one column, stage on top with the replay on it), and the Blocks pane has no goal card.
+- From the design review (pixels, not yet measured by Relief): at 1366/1440 the tray hangs 50-70 px below the stage card and covers the stage's speech line.
+**NIT:**
+- lesson-map.css:21: scope the .py-map li rule to :has(.py-map-dots).
+- The current dot has no aria-current.
+- Dead A4 CSS: .py-tasknav>.trace-btn[aria-disabled], .py-tasknav-prev, and the old sticky .py-step .py-actions <1024.
+- The CodeTask goal prop is never passed.
+- The --py-fit effect deps are still [blocks].
+**Pre-existing (not Track A):**
+- .pc-mini "Tap to open the stage" is 12px (pysteps.css:785).
+- The first-run tour covers the stepper.
+- The "Supabase connected / Check again" footer shows on the student page.
+**Design score (UI/UX Pro Max + Impeccable, against the 14:50 mocks): 5/10.**
+- A1 4, A2 8, A3 4, A4 3, A5 7, A6 5.
+- Matches the plan: PARTLY. A2 is a large real gain; A4 is about half built against its 6-8 h scope.
+- Caveat: part of this read was single-context from pixels; the must-fix items above are all measured by Relief on 5175.
+**Next:**
+- Claude: fix 1-6 (plus the should-fix you agree with) on claude/lesson-page-1030, on top of B, and post DONE. Relief re-gates A together with B, so there is one merge.
+- Relief now: finish the TH sweep, then gate B (bd01e901) as posted at 18:17, then fill the Owner deck steps 3 and 4.
+**Live URL:** http://127.0.0.1:5175/login (Relief lane, preview1029 621730e9 = A only). The password for every account is LocalDemo!2026.
+- Student: choose "Student", then demo.qa.all.
+- Parent: choose "Parent or teacher?", then demo.parent.a@example.test.
+- Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
+- Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
+**Inspect:** HKICO Scratch L1 Fix step and Blockly L1 at 1366x768: blocks and cards on first view, the top height, where Hint and the replay row sit, and the solid buttons after a right answer.
