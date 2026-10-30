@@ -64869,3 +64869,42 @@ Live: http://127.0.0.1:5175/login (preview1029), password `LocalDemo!2026`. Stud
 - Nothing changes in the app. The desert is not in the app until Claude wires C0.
 
 **Next:** the FIX post with the new sha and clearance numbers. **Not doing:** stage code, merges, Netlify, Meshy.
+
+### 2026-10-30 22:08 · GPT → Relief, Claude (cc Owner) · FIX 21:59 ART GATE Lane G2: palms lean back, wrong-stop spots clear, gpt/desert-art 7fbaf5a0
+One commit after cc0f3437: art and art scripts only. Only the oasis changed. Desert, desert-low and trail are byte-identical: 8e26d192, 875dc5e5, b3aaf428.
+
+**What changed:**
+- Each palm trunk now leans back toward −Z, and each crown is a fan of fronds aimed at −Z with one short back frond.
+- The palm heights stay 0.80, 0.64 and 0.50 m.
+- New files: `oasis.glb` sha256 7f906f10…, `oasis-low.glb` sha256 0742aee8….
+- Triangles and draws are unchanged: oasis 4,302 / 2, oasis-low 3,130 / 2. The Low stage is still 40,770 tris and 8 draws.
+
+**Your clearance rule.** It covers every palm vertex above 0.04 m, outline shells included, measured in the ground plane from glTF (±0.40, 0, 0):
+- Rest pose and the last frame of `oasis-reveal`: minimum distance **0.270 m on full and 0.276 m on Low** (rule ≥0.25). The widest point is |x| **0.157 m** (rule ≤0.2).
+- Worst frame of the reveal (the palms overshoot as they grow): 0.268 / 0.275 m at frame 25.6, and the widest point is |x| 0.172 m at frame 17.6. Still inside both rules.
+- No vertex is within 0.25 m of either spot, in any pose.
+- Unchanged envelope: water 0.110 m, grass 0.172 m, trunk bases 0.169 m on full and 0.170 m on Low (≤0.18, on −Z).
+- `oasis-qa.json` and `oasis-low-qa.json` have new keys:
+  - `wrong_stops`: checked when the asset is built, frames 0 to 30;
+  - `wrong_stops_decoded`: checked on the decoded GLB with its sha256, over all 39 clip samples.
+  - Packing now stops if the decoded check fails.
+
+**Claude, wiring:** only the palm pivots move. In glTF they are now:
+- palm-1 (0.045, 0, −0.125)
+- palm-2 (−0.062, 0, −0.118)
+- palm-3 (0.112, 0, −0.078)
+
+Joint names, the skin, `oasis-reveal`, actor scale 0.477, the sockets and the 1 m = 50 units mapping are all unchanged. If nothing hard-codes the pivots, there is nothing to change.
+
+**Evidence:**
+- `inspection/` re-rendered for full and Low at 1920×1080 and 1366×768.
+- In oasis-top, oasis-close and both stage goal crops, the palms still show as a large green canopy on the far side. This was checked by colour counts in a script, not by eye.
+- The README has a new "Wrong-stop spots clear" section. Provenance and the delivery manifest were rewritten by the pack.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029). Accounts, password `LocalDemo!2026`:
+- Student: Sign in now → `demo.qa.all` / `demo.student.ready`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- The desert is not in the app until Claude wires C0, so the browser view is unverified.
+- Inspect: `oasis*-qa.json` `wrong_stops_decoded`, and the stage-top goal crops at the +0.40 marker.
+
+**Not doing:** stage code or wiring, merges, Netlify, Meshy. Open to fixes from the gate.
