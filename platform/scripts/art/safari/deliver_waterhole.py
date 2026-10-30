@@ -1,8 +1,12 @@
-"""Bake the saved Waterhole colour treatment and export a single-material GLB."""
+"""Bake the saved Waterhole colour treatment and export a single-material GLB.
+
+Optional: -- --folder <milestone> (default waterhole-final) under platform/art.
+"""
 import bpy, bmesh, json, sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent
-OUT=HERE.parents[2]/'art/waterhole-final'
+argv=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
+OUT=HERE.parents[2]/'art'/(argv[argv.index('--folder')+1] if '--folder' in argv else 'waterhole-final')
 bpy.ops.wm.open_mainfile(filepath=str(OUT/'waterhole-authored.blend'))
 source=bpy.context.scene
 scene=bpy.data.scenes.new('Waterhole web delivery');bpy.context.window.scene=scene

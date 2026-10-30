@@ -36,7 +36,8 @@ for name in args.names:
             assert max(abs(a-b) for a,b in zip(values[0],values[-1]))<.003,(name,animation['name'],channel)
             assert times[0][0]>=0 and all(a[0]<b[0] for a,b in zip(times,times[1:]))
             duration=max(duration,times[-1][0])
-        assert duration>2,(name,animation['name'],duration)
+        # Locomotion cycles are short loops; the authored gestures run longer.
+        assert duration>(.5 if animation['name'] in ('hop',) else 2),(name,animation['name'],duration)
     for mesh in doc['meshes']:
         for primitive in mesh['primitives']:
             attributes=primitive['attributes']

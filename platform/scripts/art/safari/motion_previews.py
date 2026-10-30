@@ -1,10 +1,13 @@
-"""Assemble Blender inspection frames into compact offline motion evidence."""
+"""Assemble Blender inspection frames into compact offline motion evidence.
+
+Optional: --folder <milestone> (default pong-b-refined); clips come from motion/timing.json.
+"""
 from pathlib import Path
-import json
+import json,sys
 from PIL import Image,ImageDraw
-ROOT=Path(__file__).resolve().parents[3]/'art/pong-b-refined'
-for clip in ['idle','wave','pop-point']:
-    timing=json.loads((ROOT/'motion/timing.json').read_text())[clip]
+ROOT=Path(__file__).resolve().parents[3]/'art'/(sys.argv[sys.argv.index('--folder')+1] if '--folder' in sys.argv else 'pong-b-refined')
+TIMING=json.loads((ROOT/'motion/timing.json').read_text())
+for clip,timing in TIMING.items():
     paths=[ROOT/'motion'/f'{clip}-{frame:03}.png' for frame in timing['frames']]
     assert paths,clip
     frames=[]
