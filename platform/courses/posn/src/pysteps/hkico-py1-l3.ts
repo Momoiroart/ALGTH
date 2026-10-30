@@ -27,6 +27,18 @@ export const hkicoPy1L3: PyStepsLesson = {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about binary, hex and bit operators.',
         th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องเลขฐานสอง ฐานสิบหก และตัวดำเนินการบิตมากแค่ไหนแล้ว',
       },
+      task: {
+        chip: { en: 'Guess · binary and hex', th: 'ลองทาย · เลขฐาน 2 และฐาน 16' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about binary and hex.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องเลขฐาน 2 และฐาน 16 แค่ไหนแล้ว' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -60,6 +72,18 @@ export const hkicoPy1L3: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with binary, hex and bit operators one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องเลขฐานสอง ฐานสิบหก และตัวดำเนินการบิตทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · &, | and ^', th: 'เรียนรู้ · &, | และ ^' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Compare a and b bit by bit.', th: 'เทียบ a กับ b ทีละบิต' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll follow bit operators one line at a time.', th: 'จะได้ไล่ดูตัวดำเนินการระดับบิตทีละบรรทัด' },
       },
       hint: {
         en: 'Write 12 and 10 in base 2 one above the other and compare the columns.',
@@ -104,6 +128,18 @@ export const hkicoPy1L3: PyStepsLesson = {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses binary, hex and bit operators.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
+      task: {
+        chip: { en: 'Practise · ~', th: 'ฝึก · ~' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see what ~ does to a whole number.', th: 'จะได้รู้ว่า ~ ทำอะไรกับจำนวนเต็ม' },
+      },
       hint: {
         en: '~ flips every bit. For whole numbers in Python that always gives -x - 1.',
         th: '~ สลับทุกบิต สำหรับจำนวนเต็มใน Python จะได้ -x - 1 เสมอ',
@@ -137,6 +173,18 @@ export const hkicoPy1L3: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses binary, hex and bit operators.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
+      },
+      task: {
+        chip: { en: 'Practise · ^ (XOR)', th: 'ฝึก · ^ (XOR)' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see what ^ does, bit by bit.', th: 'จะได้รู้ว่า ^ ทำอะไรทีละบิต' },
       },
       hint: { en: '5 is 101 and 3 is 011 in base 2. Keep the places that differ.', th: '5 คือ 101 และ 3 คือ 011 ในฐานสอง เก็บหลักที่ต่างกันไว้' },
       ask: {
@@ -179,6 +227,18 @@ export const hkicoPy1L3: PyStepsLesson = {
         en: 'Fix the program. It should do this: Read a, then b (whole numbers, 0 or more). Print a XOR b, then a AND b, bit by bit.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 12 and 10, and the screen shows 6 8.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses binary, hex and bit operators.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) พิมพ์ a XOR b แล้วตามด้วย a AND b แบบทีละบิต\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 12 และ 10 แล้วจอขึ้น 6 8\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
+      task: {
+        chip: { en: 'Fix · bit signs', th: 'แก้บั๊ก · เครื่องหมายระดับบิต' },
+        look: 'blocks',
+        goal: { en: 'Print a XOR b, then a AND b.', th: 'พิมพ์ a XOR b แล้วตามด้วย a AND b' },
+        steps: [
+          { en: 'Press [Run] and enter 12 and 10.', th: 'กด [รัน] แล้วป้อน 12 และ 10' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 12 and 10: it shows 6 8.', th: 'ป้อน 12 และ 10 จอขึ้น 6 8' },
+        why: { en: 'You\'ll use the right signs for XOR and AND.', th: 'จะได้ใช้เครื่องหมาย XOR และ AND ให้ถูก' },
+      },
       hint: {
         en: 'Press \'Run\' with 12 and 10: the first number is huge. Which sign is XOR, and is the word and the same as the sign &?',
         th: 'กด \'รัน\' ด้วย 12 และ 10 ค่าแรกใหญ่มาก เครื่องหมายไหนคือ XOR และคำว่า and เหมือนกับเครื่องหมาย & ไหม',
@@ -201,6 +261,18 @@ export const hkicoPy1L3: PyStepsLesson = {
       prompt: {
         en: 'Write a program. The Beacon\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin().\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 10 and 6, and the screen shows 0b1100.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses binary, hex and bit operators.',
         th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของประภาคารคือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin()\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 10 และ 6 แล้วจอขึ้น 0b1100\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
+      },
+      task: {
+        chip: { en: 'Write · flip the lamps', th: 'เขียนเอง · สลับหลอดไฟ' },
+        look: 'blocks',
+        goal: { en: 'Flip a\'s lamps where b has a 1. Print with bin().', th: 'สลับหลอดไฟของ a ตรงที่ b เป็น 1 แล้วพิมพ์ด้วย bin()' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter 10 and 6.', th: 'กด [รัน] แล้วป้อน 10 และ 6' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 10 and 6: it shows 0b1100.', th: 'ป้อน 10 และ 6 จอขึ้น 0b1100' },
+        why: { en: 'You\'ll flip chosen bits and print them in base 2.', th: 'จะได้สลับบิตที่เลือก แล้วพิมพ์เป็นเลขฐาน 2' },
       },
       hint: {
         en: 'Flipping a lamp where b has a 1 is XOR. bin() writes the answer in base 2.',
@@ -229,6 +301,18 @@ export const hkicoPy1L3: PyStepsLesson = {
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Count the ~ signs.\nWhat does expression ~~~~~~~6 evaluate to?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on binary, hex and bit operators.',
         th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ นับเครื่องหมาย ~ ให้ดี\nWhat does expression ~~~~~~~6 evaluate to?\n~~~~~~~6 มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องเลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'A real HKICO question: what does ~~~~~~~6 give?', th: 'ข้อสอบ HKICO จริง: ~~~~~~~6 ได้ค่าเท่าไร' },
+        steps: [
+          { en: 'Count the ~ signs first.', th: 'นับจำนวน ~ ก่อน' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches the value it gives.', th: 'ข้อที่เลือกตรงกับค่าที่ได้' },
+        why: { en: 'You\'ll solve a real exam question on the ~ sign.', th: 'จะได้แก้ข้อสอบจริงเรื่องเครื่องหมาย ~' },
       },
       ask: {
         kind: 'choice',
