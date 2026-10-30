@@ -12,7 +12,7 @@
 // beside Wun; Task, Hint 1, Hint 2 and Compare are switchable tabs like the C lessons' deck, in the side rail when wide.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
-import { Eye, Lightbulb } from 'lucide-react';
+import { Eye } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { fill, shownValue } from '../trace-core.ts';
@@ -499,17 +499,6 @@ export function CodeTask(props: CodeTaskProps) {
   // HKICO R3: a block lesson's sentence is Wun's line, a strip over the foot of the stage (last in the game, a tray anchor).
   const stageProps = { run: running ? null : run, at: runner.at, label: t.stage, goal: firstExpected, cheer: !!verdict?.correct, code: stageCode, locale,
     lesson: lessonId, step: stepId, done: won, mood, notYet: checkedWrong };
-  // The replay's Back / Play / Next and the line that runs next; the arrow keys step it here and in the console (HKICO R2:
-  // no longer from Run, Check or Try it freely).
-  const replay = steps && now && !running && <>
-    <span className="pc-replay" role="group" aria-label={t.replayTitle} onKeyDown={runner.onKeyDown}>
-      {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
-      <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
-      {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
-      <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
-    </span>
-    <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
-  </>;
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       {engine.Stage && <engine.Stage {...stageProps}/>}
@@ -520,8 +509,6 @@ export function CodeTask(props: CodeTaskProps) {
           {blocks && before && NUMBER.test(before[name] ?? '') && NUMBER.test(value) ? <CountUp from={Number(before[name])} to={value}/> : shownValue(value)}</span></li>
       ))}</ul> : <p className="trace-help">{run && steps ? t.boxesEmpty : t.boxesWait}</p>}
       {blocks && evLine}
-      {/* A4 (Relief 30 Oct 18:45 #4): a block lesson's replay is on the stage, over the picture's foot, not a row under it. */}
-      {blocks && replay && <div className="pc-stage-replay">{replay}</div>}
     </section>
   );
 
@@ -581,11 +568,21 @@ export function CodeTask(props: CodeTaskProps) {
     </section>
   );
 
+  // The replay's Back / Play / Next and the line that runs next; the arrow keys step it here and in the console (HKICO R2:
+  // no longer from Run, Check or Try it freely).
+  const replay = steps && now && !running && <>
+    <span className="pc-replay" role="group" aria-label={t.replayTitle} onKeyDown={runner.onKeyDown}>
+      {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
+      <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
+      {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
+      <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
+    </span>
+    <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>
+  </>;
   // Card 6 M3b: a Python Not yet ends like every other step, Try again (back into the editor, the caret where it was; the
   // verdict keeps focus first so it is heard) and the next free hint. Block lessons keep their fixed one-screen row.
   const hintKeys = railTools.map(tool => tool.key).filter((key): key is 'hint1' | 'hint2' => key === 'hint1' || key === 'hint2');
   const nextHint = hintKeys.find(key => key !== railOpen && !hintsSeen.includes(key));
-  const hintTo = nextHint ?? hintKeys[hintKeys.length - 1];
   const notYet = !blocks && !passed && lastCheck && !!verdict && !verdict.correct && <>
     <button type="button" className="trace-btn primary" onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
     {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
@@ -597,13 +594,10 @@ export function CodeTask(props: CodeTaskProps) {
       <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
       {!passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
       {notYet}
-      {/* A4 (Relief 30 Oct 18:45 #3): the bar's Hint, the next free hint (Not yet's own hint button stands in for it). */}
-      {hintTo && !(notYet && nextHint) && <button type="button" className="trace-btn pc-hint" aria-label={t.needHint} title={t.needHint}
-        onClick={() => { setRailShut(false); setRailTab(hintTo); document.getElementById(`${railId}-tab-${hintTo}`)?.focus(); }}><Lightbulb size={20} strokeWidth={2.4} aria-hidden="true"/></button>}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
     </div>
   );
-  const stage = <>{game}{!blocks && replay}</>;
+  const stage = <>{game}{replay}</>;
 
   const goalLine = firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
     {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}

@@ -92,32 +92,13 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(a6).toContain('scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)');
     const player = readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8');
     expect(player).toContain("player.style.setProperty('--py-bar-h'");
-    // A4 (Relief 30 Oct 18:45 #3, #5): on a PC too, one action place: the bar.
-    expect(player).toMatch(/ bar=\{taskBar\} barRun /);
+    expect(player).toContain('barRun={!wide}');
     // a block lesson's Run row and verdict go into the bar (never a second row under the blocks); the sheet stands on it
     const task = readFileSync(new URL('./CodeTask.tsx', import.meta.url), 'utf8');
     expect(task).toContain('const inBar = !!bar && (!blocks || !!props.barRun);');
     expect(task).toContain('{blocks && !inBar && <>{actions}{verdictBox}</>}');
     const tray = readFileSync(new URL('../components/VerdictTray.tsx', import.meta.url), 'utf8');
     expect(tray).toContain('const floor = dock ? Math.min(window.innerHeight, dock.getBoundingClientRect().top)');
-  });
-  it('A4 gate fixes (Relief 30 Oct 18:45 #1, #3-#6): the replay on the stage, one action row, one solid main, short PCs', () => {
-    const fix = steps.slice(steps.indexOf('/* A4 (Relief 30 Oct 18:45 #4)'));
-    // #4: a strip over Scratch's picture foot, the last row of Blockly's game card; the slot's empty replay row goes
-    expect(fix).toContain('.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.pc-stage-replay{grid-row:1;grid-column:1;z-index:2;align-self:end;width:var(--st-w);');
-    expect(fix).toContain('.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-stage-replay{grid-row:3;grid-column:1/-1}');
-    expect(fix).toMatch(/@media \(min-width:1024px\)\{:root \.py-player\[data-kind=code\]\[data-blocks\] \.pc-game-slot:not\(:empty\)\{grid-template-rows:minmax\(0,1fr\)\}\}/);
-    const task = readFileSync(new URL('./CodeTask.tsx', import.meta.url), 'utf8');
-    expect(task).toContain('{blocks && replay && <div className="pc-stage-replay">{replay}</div>}');
-    expect(task).toContain('const stage = <>{game}{!blocks && replay}</>;');
-    // #3, #5: the Hint icon in the action row, the run row and the task nav one row on a PC
-    expect(task).toMatch(/className="trace-btn pc-hint" aria-label=\{t\.needHint\}/);
-    expect(fix).toContain('.py-player .pc-actions>.pc-hint{display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;padding:0}');
-    expect(fix).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\[data-blocks\] \.py-bar \.py-tasknav\{flex:1 1 auto;min-height:0\}/);
-    // #6: while the tray shows Next, the nav's Next steps aside
-    expect(fix).toContain('.py-player .py-bar:has(.py-tray-next) .py-tasknav-next{display:none}');
-    // #1: a short PC keeps 140px of blocks and a tighter choice card
-    expect(fix).toMatch(/@media \(min-width:1024px\) and \(max-height:800px\)\{[^@]*\.block-editor-space\{min-height:140px\}[^@]*\.py-step\{gap:8px 16px;padding:12px 16px\}/);
   });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
