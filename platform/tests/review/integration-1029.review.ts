@@ -13,7 +13,7 @@ import { capture } from './support';
 // Run from platform/: $env:REVIEW_TOPIC='integration-1029'; $env:PW_PORT='5177'; pnpm review integration-1029.review.ts
 
 type Role = 'admin' | 'teacher' | 'parent' | 'student';
-type Stop = { path: string; id: string; title: string; check: string; branch: string };
+type Stop = { path: string; id: string; title: string; check: string; branch: string; whole?: boolean };
 const hkicoScratch1 = 'f1700000-0000-4000-8000-000000000101';
 const accounts: Record<Role, string> = {
   admin: 'demo.admin.a@example.test', teacher: 'demo.teacher.a@example.test', parent: 'demo.parent.a@example.test', student: 'demo.student.ready',
@@ -39,11 +39,12 @@ const stops: Record<Role, Stop[]> = {
   parent: [
     { path: '/family', id: '30-parent-family', title: 'Parent › My family', branch: 'gpt/step8-imports', check: 'Child card, status, tiles and the calendar below.' },
   ],
+  // The stage is opened first in both languages, so Home's "continue" card shows the same lesson in English and Thai.
   student: [
-    { path: '/learn', id: '40-student-home', title: 'Student › Home', branch: 'master', check: 'Greeting card and home cards; the phone bottom menu covers nothing important.' },
-    { path: '/learn/courses', id: '41-student-courses', title: 'Student › My lessons', branch: 'claude/card8-review', check: 'Course map; the course review decks (Before a test) appear for the supported lesson families.' },
-    { path: '/learn/schedule', id: '42-student-schedule', title: 'Student › Schedule', branch: 'master', check: 'The schedule renders without a staff reason.' },
     { path: `/learn/lesson/${hkicoScratch1}`, id: '43-student-hkico-stage', title: 'Student › HKICO Scratch lesson 1 (stage)', branch: 'claude/stage-redesign', check: 'The stage: top bar bounded on wide screens, no switch-left button, the verdict tray docked right, the giraffe character. Or the app\'s "not open" text if this student has no HKICO access.' },
+    { path: '/learn', id: '40-student-home', title: 'Student › Home', branch: 'master', check: 'Greeting card and home cards; the phone bottom menu covers nothing important.' },
+    { path: '/learn/courses', id: '41-student-courses', title: 'Student › My lessons', branch: 'claude/card8-review', check: 'Course map; the course review decks (Before a test) appear for the supported lesson families.', whole: true },
+    { path: '/learn/schedule', id: '42-student-schedule', title: 'Student › Schedule', branch: 'master', check: 'The schedule renders without a staff reason.' },
   ],
 };
 const lang = (l: Locale) => (l === 'en' ? 'English' : 'ไทย');
@@ -78,6 +79,8 @@ async function opened(page: Page) {
   await expect(page.locator('#main-content')).toBeVisible();
   await expect(page.locator('.auth-state[role="status"]')).toHaveCount(0, { timeout: 30_000 });
   await settle(page);
+  // The first-run page tour covers the parts the design score needs; close it as a child would (Esc).
+  for (let i = 0; i < 3 && await page.locator('.page-tour').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
 }
 
 for (const locale of ['en', 'th'] as Locale[]) {
@@ -105,6 +108,8 @@ for (const locale of ['en', 'th'] as Locale[]) {
         }));
         await capture(page, info, { id: `${stop.id}-${locale}`, fullPage: false, title: `${stop.title} (${lang(locale)})`,
           check: `${stop.path} · from ${stop.branch}. ${stop.check} Expected: page opens for ${accounts[role]}, no sideways scroll, no error card.` });
+        if (stop.whole) await capture(page, info, { id: `${stop.id}-whole-${locale}`, fullPage: true, title: `${stop.title}, whole page (${lang(locale)})`,
+          check: `${stop.path} scrolled to the end: every course card this student has is shown (Robotics v2 card; the Luau points chip where Luau is open).` });
         const ok = !error && state.overflow <= 1 && !state.refusal && !state.errorCard && pageErrors.length === 0;
         record(info, { role, locale, ...stop, ok, error, ...state, consoleErrors: [...consoleErrors], pageErrors: [...pageErrors], httpErrors: [...httpErrors] });
         expect.soft(error, `${stop.path}: opens`).toBeNull();
