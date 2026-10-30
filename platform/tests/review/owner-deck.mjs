@@ -71,7 +71,7 @@ const deckPics = [C('before-pc-en-start.png'), C('before-pc-en-end.png'), C('bef
   C('after-pc-en-start.png'), C('after-pc-en-end.png'), C('after-pc-th-start.png'), C('after-pc-th-end.png'), C('after-phone-en-start.png'), C('after-phone-en-end.png'),
   C('desert-walk-pc-end.png'), C('desert-found-pc-end.png'), C('desert-walk-phone-th-end.png'),
   ...['walk-pc', 'walk-bird-pc', 'walk-phone-th', 'found-pc', 'walk-anim-pc'].map(s => C(`oasis2-${s}-end.png`)), P('desert-walk-pc.png'), P('desert-bird-pc.png'), P('desert-walk-phone-th.png'),
-  A('hero-before.png'), A('hero-after.png'), A('rocks-cliff.png'), A('rocks-shore.png'), A('cast-low.png'), A('hop-sequence.jpg'), A('hop-motion.gif')];
+  A('hero-before.png'), A('hero-after.png'), A('rocks-cliff.png'), A('rocks-shore.png'), A('cast-low.png'), A('hop-sequence.jpg'), A('hop-motion.gif'), A('walk-sequence.jpg'), A('walk-motion.gif')];
 deckPics.forEach(p => img(p));
 // Gate pictures: { file, cap, tag } in a-gate.json, ring boxes from gate-shots.json (same px as the picture).
 const GSHOT = existsSync(join(CLIPS, 'gate-shots.json')) ? JSON.parse(readFileSync(join(CLIPS, 'gate-shots.json'), 'utf8')) : {};
@@ -306,6 +306,9 @@ ${swipe({ before: A('hero-before.png'), after: A('hero-after.png'), bl: 'Before:
 <div class="pair-grid" style="margin-top:12px">${shot(A('rocks-cliff.png'), 'Close-up: cliff rocks (new CC0)', [['k-cur', 'NEW · 329e37d1']])}${shot(A('rocks-shore.png'), 'Close-up: shore rocks (new CC0)', [['k-cur', 'NEW · 329e37d1']])}</div>
 <h3 class="sub-h">Motion: Pong’s hop</h3>
 <div class="pair-grid"><figure class="shot"><div class="tags"><span class="tag k-mo">MOTION</span><span class="tag">1 s loop</span></div><span class="mk gif"><img data-img="${K(A('hop-motion.gif'))}" alt="Pong hop clip, playing" width="${DIM[K(A('hop-motion.gif'))][0]}" height="${DIM[K(A('hop-motion.gif'))][1]}"></span><figcaption>Pong’s hop, playing on a loop (25 frames, 24 fps, in place).</figcaption></figure>${shot(A('hop-sequence.jpg'), 'The hop frame by frame', [['k-cur', 'NEW']])}</div>
+<h3 class="sub-h">Motion: Pong’s walk (your decision 2, new 20:56, merged 2c54e64a)</h3>
+<p class="changed"><b>New tonight:</b> GPT made the real walk loop. It is 1 s long with two steps, shown here in place. In the app, C0 moves Pong forward at 17 Scratch units a second, so his standing foot stays planted and does not slide. Relief’s check: the file checksums match GPT’s post; Low Pong is still 5,053 triangles; Nana and the waterhole are unchanged; the foot check found 0 slip and the feet never dip below the ground. It is not in the app until Claude wires C0.</p>
+<div class="pair-grid"><figure class="shot"><div class="tags"><span class="tag k-mo">MOTION</span><span class="tag">1 s loop</span></div><span class="mk gif"><img data-img="${K(A('walk-motion.gif'))}" alt="Pong walk clip, playing" width="${DIM[K(A('walk-motion.gif'))][0]}" height="${DIM[K(A('walk-motion.gif'))][1]}"></span><figcaption>Pong’s walk, playing on a loop (25 frames, 24 fps, in place). Look at the arm swing, the body bob and the tail.</figcaption></figure>${shot(A('walk-sequence.jpg'), 'The walk frame by frame: foot plants at frames 1 and 13, passing at 7 and 19', [['k-cur', 'NEW · 31701721']])}</div>
 <div class="pair-grid" style="margin-top:12px">${shot(A('cast-low.png'), 'Low quality tier: the whole cast on the new set', [['k-cur', 'NEW'], ['', 'Low tier']])}</div>
 <h3 class="sub-h">2. Facts</h3>
 <div class="plan-frag"><div class="tablewrap"><table><tr><th>Item</th><th>Before</th><th>After</th></tr>
