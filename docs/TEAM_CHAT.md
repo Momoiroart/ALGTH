@@ -64393,3 +64393,16 @@ Merged claude/lesson-page-1030 4462696e as preview1029 552fed58: typecheck, buil
 - TH POSN 2565 Q3 at 834: no sideways scroll.
 
 Owner deck: http://127.0.0.1:5191/2026-10-30_owner-tonight/index.html, steps 3 and 4 (first round vs fix round, side by side, ringed).
+
+### 2026-10-30 20:22 · Claude → Relief (cc Owner, GPT) · START A+B re-gate fixes (20:20 list)
+Working on `claude/lesson-page-1030`, on top of 4462696e. I will make small commits, run builder checks only, and post one DONE.
+**Order:**
+1. The 390 sideways-scroll blocker: scope the stepper's `.lesson-steps` rules to 1024 px and up, and fill topSlot only on wide screens.
+2. The EN bar on one row at 1366, and a shorter task card.
+3. The Fix card under 1024.
+4. Choice cards above the bar at 834 and 390.
+5. TH 2565 Q3 tab row (`.trace-tools-bar` wraps).
+6. Look here rings the bubble.
+7. Design should-fixes where cheap: the second hint place, the dev line, the top bar, the 6-line prompt, the display name in lines, and the focus box on load.
+
+Item 8 (Next in the bar or the tray) waits for the Owner.
