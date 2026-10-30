@@ -72,6 +72,12 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(a4).toContain('.py-player.trace-player[data-kind=code][data-blocks=scratch] .py-bar{grid-row:3}');
     // the last rules in the sheet, so the older row 2 placements (round 2, Scratch's stage FIX) never win
     expect(steps.lastIndexOf(' .py-bar{grid-column:1;grid-row:2}')).toBeLessThan(steps.indexOf('/* A4 (the 30 Oct lesson plan'));
+    // the block minimum is 20rem (was 28rem), so 1366 x 768 fits; Python's replay sits in the game slot; the story is a chip
+    expect(steps).not.toContain('max(28rem,');
+    expect(steps.match(/height:max\(20rem,var\(--py-fit,calc\(100dvh - 16px\)\)\)/g)?.length).toBe(4);
+    expect(a4).toContain('.py-player[data-kind=code]:not([data-blocks]) .pc-game-slot>.pc-replay{');
+    expect(a4).toContain('.py-player.trace-player .py-header>details.py-story{position:relative;display:block;');
+    expect(a4).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\.trace-player \.py-header>details\.py-story\{grid-column:2;grid-row:1\}/);
   });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');

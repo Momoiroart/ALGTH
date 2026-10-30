@@ -577,18 +577,17 @@ export function CodeTask(props: CodeTaskProps) {
     <button type="button" className="trace-btn primary" onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
     {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
   </>;
-  // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
-  // its replay under the stage.
+  // Run and Check in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row). A4 (the 30 Oct lesson
+  // plan): the replay (Back / Play / Next line) is on the stage in every lesson, under the game, not in the action row.
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
       {!passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
       {notYet}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
-      {!blocks && replay}
     </div>
   );
-  const stage = <>{game}{blocks && replay}</>;
+  const stage = <>{game}{replay}</>;
 
   const bar = props.bar ?? null;
 

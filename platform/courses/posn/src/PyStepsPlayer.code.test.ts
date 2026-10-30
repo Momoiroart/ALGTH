@@ -94,6 +94,15 @@ describe('code steps, used', () => {
     if (!found) throw new Error(`no button "${label}"`);
     await act(async () => { await reactProps(found).onClick?.({ preventDefault() {} }); await settle(); });
   };
+  // A4: going back one step is a tap on the previous step's dot on the lesson map (Previous step is gone).
+  const back = async () => {
+    const now = find(element => element.getAttribute('class') === 'py-map-dot' && element.hasAttribute('data-now'));
+    const [, n, total] = now?.getAttribute('aria-label')?.match(/(\d+)\D+(\d+)/) ?? [];
+    const names = n && total ? [t.mapDot, t.mapDotDone].map(line => line.replace('{n}', String(Number(n) - 1)).replace('{total}', total)) : [];
+    const dot = find(element => element.tagName === 'BUTTON' && element.getAttribute('class') === 'py-map-dot' && names.includes(element.getAttribute('aria-label') ?? ''));
+    if (!dot) throw new Error('no dot for the previous step');
+    await act(async () => { await reactProps(dot).onClick?.({ preventDefault() {} }); await settle(); });
+  };
 
   it('keeps the program and the wrong Checks by step in the draft, offers Next after a right Check, and the write step opens on its starter', async () => {
     const saves: string[] = [];
@@ -132,7 +141,7 @@ describe('code steps, used', () => {
       expect(slides.length).toBeGreaterThan(0);
       expect(slides.every(each => each.cls !== 'py-step' && each.from === 'translateX(16px)')).toBe(true);
       slides.length = 0; display = 'grid';
-      await click(t.stepBack);
+      await back();
       // a boxed step moves itself, from the left (back)
       expect(slides).toEqual([{ cls: 'py-step', from: 'translateX(-16px)' }]);
       slides.length = 0; reduce = true;
@@ -233,7 +242,7 @@ describe('code steps, used', () => {
     await mount({ initialCode: JSON.stringify(draft0), onProgress: value => { saves.push(value.code); },
       onCheckCases: async step => { checks.push(step); return { correct: true, awarded: 0, cases: [] }; } });
     expect(text()).toContain('task write-sum');
-    await click(t.stepBack);
+    await back();
     expect(text()).toContain('task fix-sum [mine] wrong 0 passed true show false last ok:3');
     expect(text()).toContain('3 of 3 tests were right');
     await click('check');
@@ -256,7 +265,7 @@ describe('code steps, used', () => {
     const saves: string[] = [];
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
     await click('late check');
-    await click(t.stepBack);
+    await back();
     expect(text()).toContain('prompt learn1');
     await endCheck(true);
     // The step on screen gets no verdict and no points from it.
@@ -272,7 +281,7 @@ describe('code steps, used', () => {
   it('E2 review P2: a late Check of the current step that ends after coming back shows on it', async () => {
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1')) });
     await click('late check');
-    await click(t.stepBack); await click(t.backToNow);
+    await back(); await click(t.backToNow);
     expect(text()).toContain('passed false');
     await endCheck(false);
     expect(text()).toContain('task fix-sum [starter fix-sum] wrong 1 passed false');
@@ -285,7 +294,7 @@ describe('code steps, used', () => {
     const saves: string[] = [];
     const initial = { ...right('guess', 'learn1', 'fix-sum'), v: 2, at: 'write-sum' };
     await mount({ initialCode: JSON.stringify(initial), onProgress: value => { saves.push(value.code); } });
-    await click(t.stepBack);
+    await back();
     await click(t.answerAgain);
     await click('late check');
     await click(t.backToNow);
@@ -295,7 +304,7 @@ describe('code steps, used', () => {
     expect(hasNext()).toBe(false);
     expect(saves).toEqual([]);
     // Answer again then Back on the same review screen: a re-check started before Answer again is dropped too.
-    await click(t.stepBack); await click('late check'); await click(t.answerAgain);
+    await back(); await click('late check'); await click(t.answerAgain);
     await endCheck(true);
     expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
   });
@@ -429,7 +438,7 @@ describe('code steps, used', () => {
       expect(text()).toContain('task fix-sum [starter fix-sum] wrong 0 passed false');
       expect(focused.at(-1)).toBe('H2:Fix');
       expect(bars().filter(name => name.endsWith(' (done)'))).toEqual(['Predict (done)', 'Learn (done)']);
-      await click(t.stepBack);
+      await back();
       expect(text()).toContain('prompt learn1');
       expect(text()).toContain(t.lookingBack);
       expect(text()).not.toContain('practice points');
@@ -675,7 +684,7 @@ describe('code steps, used', () => {
       expect(text()).toContain('task fix-sum');
       expect(sceneBox().getAttribute('data-roomy')).toBeNull();
       width = 900; // the choice step's scene, full column
-      await click(t.stepBack);
+      await back();
       expect(text()).toContain('prompt learn1');
       expect(sceneBox().getAttribute('data-roomy')).toBe('true');
       expect(meadow()).toBe(true);
@@ -709,7 +718,7 @@ describe('code steps, used', () => {
       expect(text()).toContain('task fix-sum');
       expect(sceneBox().getAttribute('data-three')).toBeNull();
       expect(flat()).toBe(true);
-      await click(t.stepBack);
+      await back();
       expect(text()).toContain('prompt learn1');
       expect(find(element => element.getAttribute('class') === 'stub-meadow')).not.toBeNull();
       expect(sceneBox().getAttribute('data-three')).toBeNull();
