@@ -40,6 +40,11 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     expect(player.indexOf("import './lesson-rework.css';")).toBeGreaterThan(player.indexOf("import './pysteps-paper.css';"));
     expect(player).toContain('data-layout={layout}');
   });
+  it('REVISE gives a Thai task card\'s Done when its own line from 1024, so it never gets a 36 px column (Relief 31 Oct 02:22)', () => {
+    const css = readFileSync(new URL('./lesson-revise.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const thai = [...css.matchAll(/@media \(min-width:1024px\)\{\s*([^{}]+)\{([^{}]*)\}\s*\}/g)].find(rule => rule[1]!.trim() === 'html[data-lesson-layout=revise][lang=th] .py-player[data-layout] .py-task-card');
+    expect(thai?.[2]).toContain('"done done done done done" "chip . why look more"');
+  });
   it('REVISE never clips the bar, so the side tray (a fixed child of the bar) is seen and its Next takes the click (Relief 31 Oct 00:14)', () => {
     const css = readFileSync(new URL('./lesson-revise.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(rule => ({ selector: rule[1]!.trim(), body: rule[2]! }));
