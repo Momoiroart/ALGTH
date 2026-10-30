@@ -385,6 +385,8 @@ describe('Try again’s colours', () => {
       'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-mini>button:focus-visible',
       // B1 (30 Oct lesson plan): the task card's Look here ring, set only on what it points at inside the lesson player.
       'courses/posn/src/pysteps.css: .py-player [data-look-ring]',
+      // REWORK (Owner 30 Oct 20:42): the same Look here ring, drawn inside its target so the page's clip never cuts it.
+      'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring]',
     ].sort());
   });
   it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {

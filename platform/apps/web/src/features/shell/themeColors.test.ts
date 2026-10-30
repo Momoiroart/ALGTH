@@ -95,6 +95,8 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-game-slot[data-look-ring] → #ea580c',
       // B1 (30 Oct lesson plan): the task card's Look here ring on any step kind, the same pointer marker.
       'courses/posn/src/pysteps.css: .py-player [data-look-ring] → #ea580c',
+      // REWORK (Owner 30 Oct 20:42): the same pointer marker, drawn inside its target so the page's clip never cuts it.
+      'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring] → #ea580c',
       // Two staff views, which always show the light default theme.
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',

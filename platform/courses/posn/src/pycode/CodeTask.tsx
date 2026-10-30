@@ -28,6 +28,7 @@ import { TRAY_ANCHOR, VerdictTray } from '../components/VerdictTray.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk, PyRunnerStep, PyTask } from '../pysteps/types.ts';
 import { TaskCard } from '../components/TaskCard.tsx';
+import { BandHint } from '../components/LessonBand.tsx';
 import type { Copy, Hint, Locale } from '../types.ts';
 import { explain } from './explain.ts';
 import { evidence, type Evidence, type RunEnd } from './evidence.ts';
@@ -148,6 +149,9 @@ export interface CodeTaskProps {
   checkSlot?: HTMLElement | null;
   /** REVISE: the task card stays full on every step and state (it never folds). */
   fixedCard?: boolean;
+  /** REWORK (design brief 4): the player's mission band says the task, so no goal card or tab strip here; Run and the one
+   *  Hint go up into the band (`bar`), Check into `checkSlot`, the replay stays with the stage. */
+  band?: boolean;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -611,8 +615,16 @@ export function CodeTask(props: CodeTaskProps) {
   // its replay under the stage.
   const checkButton = !passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>;
   const checkUp = !!props.checkSlot;
+  // REWORK: the band's one Hint holds both free hints (and Show me how), in place of the tab strip.
+  const band = !!props.band;
+  const bandHint = band && (!!props.hint || !!plan || !!helpExtra) && <BandHint label={t.stepHint} id={`${railId}-band-hint`} onOpen={() => onHintOpen.current?.()}>
+    {props.hint && <div className="pc-hint-tab"><h3>{t.hint1}</h3><HintBody hint={props.hint} locale={locale}/></div>}
+    {helpExtra}
+    {plan && <div className="pc-hint-tab"><h3>{t.hintSkeleton}</h3><p className="trace-help">{t.skeletonHow}</p><Program code={plan} label={t.hintSkeleton}/></div>}
+  </BandHint>;
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
+      {bandHint}
       <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
       {!checkUp && checkButton}
       {notYet}
@@ -659,8 +671,8 @@ export function CodeTask(props: CodeTaskProps) {
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
       {!props.game && stage}
-      {!railTask && !cardHere && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
-      {goalCard || goalLine}
+      {!railTask && !cardHere && !band && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
+      {!band && (goalCard || goalLine)}
       <div className="pc-editor" ref={editorBox}>
         {overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}
         <Editor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
@@ -675,7 +687,8 @@ export function CodeTask(props: CodeTaskProps) {
           <button type="button" onClick={props.onStage}><span>{t.paneStageMini}</span></button>
         </div>}
       </div>
-      {blocks && <>{actions}{verdictBox}</>}
+      {blocks && <>{!(band && bar) && actions}{verdictBox}</>}
+      {blocks && band && bar && createPortal(actions, bar)}
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}
       {/* HKICO R2: a block lesson has no console (the stage shows the run, the sentence below and the editor's mark the error). */}
       {!blocks && <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
@@ -688,7 +701,7 @@ export function CodeTask(props: CodeTaskProps) {
       {props.game && createPortal(stage, props.game)}
       {checkUp && checkButton && createPortal(checkButton, props.checkSlot!)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
-      {props.rail && tabs ? createPortal(tabs, props.rail) : tabs}
+      {!band && (props.rail && tabs ? createPortal(tabs, props.rail) : tabs)}
     </div>
   );
 }

@@ -29,6 +29,7 @@ import { MOOD_STATE } from '@algorithmics/lantern-art/friendState';
 import { FlatCast } from './components/FlatCast.tsx';
 import { HintBody, keepMai } from './components/HintBody.tsx';
 import { TaskCard } from './components/TaskCard.tsx';
+import { BandHint, LessonBand } from './components/LessonBand.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
 import { island3d } from './components/scenes/islandGate.ts';
 import { useMedia } from './components/useMedia.ts';
@@ -54,6 +55,7 @@ import './pysteps-paper.css';
 import './lesson-revise.css';
 import './lesson-rework.css';
 import { useLessonLayout } from './lessonLayout.ts';
+import { reworkCopy } from './lessonReworkCopy.ts';
 export { mathPieces } from './components/HintBody.tsx';
 
 /** The server's rescue on a 2nd or later wrong try (check_lesson_step): a tick-many step counts the child's own ticks,
@@ -292,11 +294,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The action bar over the game (the Owner 22 Oct 07:03): a code step's Run / Check / replay and verdict, then the step's
   // own actions (Back, Check, Next), in one row above the scene so no action needs a scroll.
   const [taskBar, setTaskBar] = useState<HTMLDivElement | null>(null); const [stepBar, setStepBar] = useState<HTMLDivElement | null>(null);
-  const railTask = isCode && wide && !prevView && !!rail;
+  const layout = useLessonLayout();
+  // REWORK (the Owner 30 Oct 20:42, design brief 4): the task lives in the mission band (.lesson-band) over both columns, so a
+  // block lesson's code step has no Task tab and no rail; REVISE and the default are as before.
+  const rework = layout === 'rework';
+  const railTask = isCode && wide && !prevView && !!rail && !(rework && lesson.language !== 'python');
   // A fix/write step opened on a wide screen brings the lesson header to the window top once, so the console fits
   // under it (the site header scrolls away). The editor loads lazily, so the page may first be too short: the header is
   // placed again while the player grows (up to 3 s), until the learner scrolls, types or clicks.
-  const layout = useLessonLayout();
   const playerRef = useRef<HTMLDivElement>(null); const lessonTopRef = useRef<HTMLElement>(null);
   // HKICO M5: a block code step (the challenge too) is one screen at every width (pysteps.css [data-blocks]), so the
   // header is placed on narrow screens as well.
@@ -307,7 +312,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const solved = step?.phase === 'challenge' ? roundPassed && !!saved.answers[step.id]?.correct : !!verdict?.correct;
   // REVISE (design brief 3): every step lesson's Check sits in the question nav, directly left of Next, so the pair never
   // moves (a Python lesson's too, Relief 21:35 #4: Next on screen at rest); CodeTask puts a code step's Check in the slot.
-  const reviseBar = layout === 'revise';
+  // REWORK keeps the same pair (brief 4: states as REVISE): a block lesson's in the band, a Python lesson's under the band's
+  // task (Relief 31 Oct 00:38 b: Next on screen at rest there too).
+  const reviseBar = layout === 'revise' || rework;
   // The question nav (Back, the reason, Check, Next): a block lesson's always, any lesson's in REVISE.
   const qnav = !!blocks || reviseBar;
   const [checkSlot, setCheckSlot] = useState<HTMLSpanElement | null>(null);
@@ -353,7 +360,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Owner 30 Oct 20:42, "fit in ... not much movement") fits a pick or typed step of every lesson the same way (lesson-revise.css).
   useEffect(() => {
     const player = playerRef.current;
-    if (!(blocks || (layout === 'revise' && !isCode)) || !player) return;
+    // REWORK fits every lesson's page to the window (brief 6 check 5), not only a block lesson's.
+    if (!(blocks || rework || (layout === 'revise' && !isCode)) || !player) return;
     const place = () => player.style.setProperty('--py-fit', `${pyFit(window.innerHeight, player.getBoundingClientRect().top + window.scrollY, Math.max(12, pyBelow(player)))}px`);
     place();
     const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(place);
@@ -363,7 +371,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     watch?.observe(player);
     window.addEventListener('resize', place);
     return () => { watch?.disconnect(); window.removeEventListener('resize', place); player.style.removeProperty('--py-fit'); };
-  }, [blocks, layout, isCode, props.topSlot]);
+  }, [blocks, rework, layout, isCode, props.topSlot]);
 
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
@@ -390,7 +398,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const introLine = !!intro && !introFull && intro.kind === 'concept';
   // HKICO M5: under 1024 px a block code step shows one view (the task, the blocks or the stage); a step opens on the
   // blocks (on the task while its intro card is new), and the child's Run turns to the stage.
-  const panes = !!blocks && isCode && !done && !prevView && !wide;
+  // REWORK: no panes; the stage is a strip over the work at every width (brief 4).
+  const panes = !!blocks && isCode && !done && !prevView && !wide && !rework;
   const [paneAt, setPaneAt] = useState<{ view: number; pane: 'task' | 'code' | 'stage' } | null>(null);
   const pane = paneAt?.view === view ? paneAt.pane : introFull ? 'task' : 'code';
   const toStage = () => { if (panes) setPaneAt({ view, pane: 'stage' }); };
@@ -749,10 +758,17 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : look === 'stage' || look === 'say' ? gameSlot ?? stepRef.current?.querySelector<HTMLElement>('.sprite-stage') ?? null
       : look === 'next' ? stepRef.current?.querySelector<HTMLElement>('.py-runner-controls') ?? null
         : ['.py-program', '.pc-editor', '.block-editor'].reduce<HTMLElement | null>((found, each) => found ?? stepRef.current?.querySelector<HTMLElement>(each) ?? null, null));
-  const card = step?.task && !railTask ? step.task : undefined;
+  const card = step?.task && !railTask && !rework ? step.task : undefined;
+  // REWORK: the band says the task. A step with no task card has its prompt's first line there when it is short (the rest
+  // stays a prompt in the work), else the band names the step's kind and the whole prompt stays in the work.
+  const promptLines = step ? step.prompt[locale].split('\n') : [];
+  const bandLine = rework && step && !step.task && promptLines[0]!.trim().length <= 72 ? promptLines[0]!.trim() : undefined;
+  const workPrompt = !rework ? step?.prompt[locale] : step?.task ? undefined : bandLine !== undefined ? promptLines.slice(1).join('\n').trim() || undefined : step?.prompt[locale];
+  const lessonBand = rework && step && <LessonBand key={`${step.id}-${review}`} locale={locale} t={t} task={step.task} chip={step.task?.chip[locale] ?? t.phase[step.phase]}
+    goal={bandLine ?? t.phase[step.phase]} goalId={workPrompt === undefined || bandLine !== undefined ? `${id}-prompt` : undefined} find={findLook}/>;
   const taskText = step && <>
     {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={layout !== 'revise' && (past || !!verdict || (saved.wrong[step.id] ?? 0) > 0 || ranIds.has(step.id))} find={findLook} reveal={revealLook} goalId={`${id}-prompt`}/>
-      : <p className="py-prompt" id={`${id}-prompt`}><Prose text={keepMai(step.prompt[locale])}/></p>}
+      : workPrompt !== undefined && <p className="py-prompt" id={rework && bandLine !== undefined ? `${id}-prompt-more` : `${id}-prompt`}><Prose text={keepMai(workPrompt)}/></p>}
     {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.4} aria-hidden="true"/>{t.hardest}</span>}</p>}
   </>;
   // H1 P3 (Relief 16:50): on a wide code step the Welcome back line, the intro card and its reopen link open the Task tab,
@@ -780,7 +796,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header></InSlot>
-        {!done && step && <div ref={setBar} className="py-bar"><h2 className="trace-sr">{t.barTitle}</h2><div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
+        {!done && step && <div ref={setBar} className={rework ? 'py-bar lesson-band' : 'py-bar'}><h2 className="trace-sr">{t.barTitle}</h2>{lessonBand}<div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
@@ -841,14 +857,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} nextLesson={lessonLink} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'}/>
+                      rail={wide && !(rework && blocks) ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} nextLesson={lessonLink} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={rework ? undefined : step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'} band={rework && !!blocks}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
                 ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
                 : <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
               {/* R2 (the Owner 23 Oct): after a Not yet, Need a hint? moves into the side panel with the reason. */}
-              {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+              {!(rework && blocks) && !isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
               {again && <p className="py-again-note">{t.againNote}</p>}
               {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
@@ -908,11 +924,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
                 {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
                 {navReason && <span className="py-tasknav-reason" aria-hidden="true">{navReason}</span>}
+                {/* REWORK: a choice step's hint is the band's Hint, left of Check; its text opens under the band. */}
+                {rework && !isCode && !past && !stuck && step.hint && !hintInPanel && <BandHint label={t.stepHint} id={`${id}-band-hint`}><HintBody hint={step.hint} locale={locale}/></BandHint>}
                 {reviseBar && <span className="py-tasknav-check">
                   {checked ? <span className="py-checked"><CheckMark size={18} strokeWidth={2.6} aria-hidden="true"/>{t.checked}</span> : checkControls}
                   <span className="py-check-slot" ref={setCheckSlot}/>
                 </span>}
-                {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{!blocks ? t.next : lastStep ? t.finishTask : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
+                {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{!blocks ? t.next : lastStep ? t.finishTask : rework ? reworkCopy[locale].next : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
               </nav>}
               </InSlot>
               {!ladderInPanel && ladder}
