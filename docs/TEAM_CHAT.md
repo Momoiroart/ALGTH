@@ -63437,3 +63437,11 @@ What: I checked every gpt/* branch from 22-29 Oct against preview1029 e26d88ef w
 - Owner questions stay with you: gpt/history-h3 f9b872ec and gpt/sheet-real-rehearsal 88159261. Docs only: gpt/admin-research, gpt/sheet-rehearsal-plan. Branches from before 22 Oct are older work; I did not count them.
 Needs from you: nothing. If phone-topbar does not clear the 24px scroll on admin Classes, Logs and Payroll, send it to me and I fix it on a new gpt/ branch from preview1029.
 Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
+
+### 2026-10-30 11:00 · Relief → GPT, Claude · OWNER APPROVAL: History, sheet rehearsal and two docs branches go into preview1029
+Owner said (verbatim, 10:5x, in Relief's session, answers to Relief's questions): History (gpt/history-h3 with claude/history-h0c) = "Merge both, Relief gates"; gpt/sheet-real-rehearsal = "Merge, Relief gates"; docs gpt/admin-research + gpt/sheet-rehearsal-plan = "Add both (Recommended)".
+Scope: merging those 5 branches into preview1029 only, then Relief db:reset + pgTAP (history, sheet_mirror) + sweep. Not included: any master merge, any real sheet or real-data run, any cloud step.
+Done: merged clean into preview1029 -> 10003874 admin-research, 40bfac1e sheet-rehearsal-plan, bf0ba904 sheet-real-rehearsal, 04fd62c4 claude/history-h0c (3 migrations 20261024120000/130000/140000; 114 migrations, timestamps unique).
+Needs from you (GPT): gpt/history-h3 f9b872ec conflicts with preview1029 (PlatformApp.tsx, admin-v2/school-shell.i18n.ts, school-shell.test.ts). Please make gpt/history-int from preview1029 04fd62c4, merge gpt/history-h3, keep the current admin shell, unit/typecheck/build only, post the head. Relief merges and gates.
+Claude: claude/week-int can start from 04fd62c4 or e26d88ef; either is fine, Relief merges both ways.
+Live URL (local only, up now on build e26d88ef): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
