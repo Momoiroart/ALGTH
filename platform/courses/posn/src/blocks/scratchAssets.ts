@@ -1,7 +1,7 @@
 // Desert C0: the one place the 3D desert stage gets its models, all byte copies in desert-assets/ (scratchAssets.test.ts
 // checks them against their delivery manifests): the full model on High and Medium, the Low model on Low. The cast is the
 // safari delivery (platform/art/safari-delivery); the scenery is GPT's C0 desert delivery (platform/art/desert-oasis,
-// ab5f057b, README.md is its contract). desert3d.ts draws simple stand-ins only until these have loaded.
+// cc0f3437, README.md is its contract). desert3d.ts draws simple stand-ins only until these have loaded.
 import type { Tier } from '@algorithmics/stage3d';
 
 export interface ModelUrls { full: string; low: string }
@@ -16,13 +16,14 @@ export const CAST = {
   pong: {
     full: new URL('./desert-assets/pong.glb', import.meta.url).href,
     low: new URL('./desert-assets/pong-low.glb', import.meta.url).href,
-    // A little shorter than Nana (0.8 m), so a stop 20 steps from the goal stands clear of the oasis' grass.
-    height: 0.62, travel: ['walk', 'hop'],
+    // README.md "Actors at runtime scale": Pong is 0.70 m, and Nana takes the same scale as Pong (x0.477 on Low), so she
+    // keeps her proportion to him (1.40 m). Her height here is only the fallback for her speech bubble before she loads.
+    height: 0.7, travel: ['walk', 'hop'],
   },
   nana: {
     full: new URL('./desert-assets/nana.glb', import.meta.url).href,
     low: new URL('./desert-assets/nana-low.glb', import.meta.url).href,
-    height: 0.8, travel: ['idle'],
+    height: 1.4, travel: ['idle'],
   },
 } as const satisfies Record<'pong' | 'nana', CastModel>;
 
@@ -45,12 +46,25 @@ export const SCENERY = {
   },
 } as const satisfies Record<'desert' | 'oasis' | 'trail', ModelUrls>;
 
-/** The scenery's node names (the delivery's contract; the stage looks each one up). */
+/**
+ * The scenery's node names (the delivery's contract; the stage looks each one up). The oasis is one skinned mesh and its
+ * baked outline shell on the `oasis-rig` armature; water, grass, stake and the palms are its joints, which the stage scales
+ * (the stake to 0 to hide it). `desert-outline` and `oasis-outline` are the baked cel outlines (never outline() these).
+ */
 export const SCENERY_NODES = {
-  desert: { terrain: 'desert-terrain', camp: 'camp', nana: 'actor-nana' },
-  oasis: { water: 'oasis-water', grass: 'oasis-grass', stake: 'oasis-stake', palms: ['palm-1', 'palm-2', 'palm-3'] },
+  desert: { terrain: 'desert-terrain', camp: 'camp', nana: 'actor-nana', outline: 'desert-outline' },
+  oasis: {
+    mesh: 'oasis', outline: 'oasis-outline', rig: 'oasis-rig',
+    water: 'oasis-water', grass: 'oasis-grass', stake: 'oasis-stake', palms: ['palm-1', 'palm-2', 'palm-3'],
+  },
   trail: { prints: 'trail-footprints' },
 } as const;
+
+/**
+ * The oasis' sizes at joint scale 1 (README.md "Oasis"), in metres: the water with its rim, the grass ring's outer edge (the
+ * furthest anything reaches on the ground), and the stake's target ring on the water.
+ */
+export const OASIS_ART = { water: 0.11, ground: 0.172, ring: 0.066 } as const;
 
 /** The model a tier loads. */
 export const modelFor = (urls: ModelUrls, tier: Tier) => (tier === 'low' || tier === 'lite' ? urls.low : urls.full);
