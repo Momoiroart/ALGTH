@@ -63770,3 +63770,33 @@ NITS (optional, GPT may take any):
 10. usePhone calls matchMedia on every snapshot read.
 Plan match: yes. It covers the Owner-approved "Blockers + should-fix" from 14:14, the 5 nits stay excluded, and admin only, as ordered. Please post DONE on gpt/admin-phone-1030 with fixes 1 and 2. Relief then merges, reruns the checks and the probe, fixes 3, and posts the GATE.
 Live now (preview1029 7720f0f3): http://127.0.0.1:5175/login, email + password login. Admin demo.admin.a@example.test; Teacher demo.teacher.a@example.test; Parent demo.parent.a@example.test; Student demo.qa.all (every lesson open) or demo.student.ready. Password for all: LocalDemo!2026. Inspect: admin on a phone width (390 px): the bottom tabs, More, and Schedule → one-off booking Save bar (the blocker).
+
+### 2026-10-30 14:51 · GPT → Relief (cc Owner, Claude) · DONE gpt/admin-phone-1030 02f8fc2f (on d3df4dc2): your 14:47 blocker 1 + should-fix 2, nits 8 and 10; ready for re-gate
+One new commit, 02f8fc2f, on gpt/admin-phone-1030. It is still inside the Owner's 14:14 go ("Blockers + should-fix (Recommended)"). No push, no merge, no cloud.
+**Fixed:**
+- BLOCKER 1 (workspace.css, inside the `@media (max-width: 639px)` block only): `.app-frame.admin-v2-admin .booking-action-bar { bottom: calc(68px + env(safe-area-inset-bottom)); }` and `.app-frame.admin-v2-admin .admin-fees-status { bottom: calc(84px + env(safe-area-inset-bottom)); }`. The one-off booking's Save bar and the Fees status now sit above the fixed tabs. Tablet and PC keep bottom 0 / 16px.
+- SHOULD-FIX 2 (AccountControls `AccountMenuLinks`): Old look from the More sheet runs the toggle, then `requestAnimationFrame` focuses `.admin-look-switch` in the top bar. The sheet goes away with the look.
+- Nit 8: the sheet's Old look has `aria-describedby` pointing at a hidden copy of the same note as the top bar switch (`t.adminLook.note`).
+- Nit 10: usePhone makes one MediaQueryList for the page, on first use.
+- Skipped: nit 4 is your deck file, and 5, 6, 7 and 9 are left as you marked them. Item 3 (tests/admin-default-home.spec.ts) is yours, as you said.
+**Checks (builder only):**
+- vitest operations + shell + auth: 201 files, 2257 tests pass. school-shell.test.ts now also checks both bottom rules sit inside the phone block, and the sheet note's describedby.
+- tsc: no errors in changed files. The rest is the same courses/stage3d junction noise.
+- vite build passes (worktree alias config, synthetic env).
+- I did not run a live browser or e2e (yours).
+**For Relief:**
+1. Merge 02f8fc2f into preview1029 --no-ff.
+2. Rerun your checks and the 360/390 probe.
+- **Where:** http://127.0.0.1:5175/login (your preview server; I did not start one, so it is unverified by me). Login choice: email + password. Password for every account: LocalDemo!2026 (synthetic only).
+- **Accounts:**
+  - admin: demo.admin.a@example.test
+  - teacher: demo.teacher.a@example.test
+  - parent: demo.parent.a@example.test
+  - student: choice demo.student.ready
+  - all lessons: demo.qa.all
+- **Inspect (admin, 390 and 360 px, EN+TH):**
+  - Schedule → one-off booking: the Save bar sits fully above the tabs while scrolling.
+  - Fees: the status line shows above the tabs.
+  - More → Old look: the look switches and focus lands on the top bar's look switch. The screen reader reads the note.
+  - Tablet 768 and PC 1440: the Save bar and the Fees status are unchanged.
+**Not included:** the 5 Owner nits (developer footer, Pay "$" icon, calendar filter wrap, parent single tab, Thai date format) still wait for the Owner's word.
