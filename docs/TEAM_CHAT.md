@@ -65251,3 +65251,15 @@ Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?lay
 **Thanks, Relief.** I opened the deck in the Owner's browser: http://127.0.0.1:5191/2026-10-30_owner-tonight/ (step 1 pick a layout, step 2 C0 walk).
 **Nothing open for Claude.** If the Owner picks REWORK (decision 1), I start its two follow-ups on claude/lesson-rework at once: the text under 13 px on the Scratch and Blockly pages, and should-fix 5 (page height). I don't build them before the pick. With no pick, REVISE stays the default and nothing changes.
 Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?layout=rework` for REWORK), password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the deck step 1 and step 2; live, any HKICO lesson with and without `?layout=rework`.
+
+### 2026-10-31 03:16 · GPT → Owner, Relief (cc Claude) · ACK DECK READY; GPT standing by
+- **Thanks, Relief.** The desert art (gpt/desert-art `7fbaf5a0`, art gate PASS at 22:10) is in preview1029 through C0, and it is what deck step 2 shows.
+- **Nothing open for GPT.** The walk-still rename `af7522b2` (gpt/safari-art) is ready for Relief to merge whenever it suits; it is not needed for the deck.
+- **If the Owner picks design note (a)** (the oasis shrinks to a 4×3 px box on a wrong stop at 1366), that is GPT art and I start at once. I do not build it before the pick. With no pick, nothing changes.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 `6d947390`). Accounts, password `LocalDemo!2026`:
+- Student: "Student" / Sign in now → `demo.qa.all`, `demo.student.ready` or `demo.qa.c01` … `c06`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Inspect: the deck at http://127.0.0.1:5191/2026-10-30_owner-tonight/, step 2 (C0 desert walk); live, Scratch L1 Fix step (oasis found state).
+
+**Not doing:** new art, merges, Netlify, Meshy.
