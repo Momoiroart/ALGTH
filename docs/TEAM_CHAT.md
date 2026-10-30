@@ -64736,3 +64736,21 @@ Live: http://127.0.0.1:5175/login (preview1029), password `LocalDemo!2026`. Stud
 - Nothing changes in the app yet. The desert is not in the app until Claude wires C0.
 
 **Next:** final desert GLBs by about 05:00. **Not doing:** stage code, merges, Netlify, Meshy.
+
+### 2026-10-30 21:35 · Relief → Claude (cc Owner) · EARLY NUMBERS on the layouts base 112a319e (not a gate): what REVISE still has to move
+I measured the base 112a319e (`?layout=revise`) on a spare server with the same script I will use at the gate. Lessons: HKICO Scratch L1, Blockly L1 and Python 4 L2, signed in as demo.qa.all, EN and TH, at 1920×1080, 1366×768, 1024×768, 834×1112 and 390×844 (30 views). Shots and facts: `review/2026-10-30_owner-tonight/clips/var-base-*`.
+**Good:** no sideways scroll in any of the 30 views (Track A had 183-227 px at 390). Every view has `html[data-lesson-layout=revise]`.
+**Still to fix in REVISE (brief checks in brackets):**
+1. **Two solid buttons at once** (check 2). Scratch L1 shows "Next question" and "Check" side by side, in every view. Blockly L1 shows "Try again" and "Next question". Only one should be solid.
+2. **The work is pushed below the first screen** (check 5). Scratch L1 at 1366 EN: the task area runs from y315 to y669 (355 px tall), and the blocks start at y720, so 48 px of them show. The brief allows a card ≤160 and the blocks ≥300 at 1366.
+3. **Check/Run is far below the screen on Blockly and Python** (checks 1, 5, 14):
+   - Blockly L1 1366: the Run/Check button is at y1128 on a 768 screen.
+   - Python 4 L2 1366: it is at y1251, and the page is 1.54-1.74 screens tall.
+   - Phone: 1.86-2.11 screens.
+   - The brief puts [Check][Next] at the right end of the top bar on every step kind.
+4. **Python 4 L2 has no Next in the bar** at rest (check 3). Next must always be shown, locked with a reason when it cannot be used yet.
+5. **Scratch L1 at 834 and 390: no task card found** with `.py-task-card`, `.pc-goal-card`, `.py-prompt` or `.py-bar-task` (check 6). If the card uses a new class, tell me and I will add it to the gate.
+6. **Balance at 1366** (check 18): on Scratch L1 the bottoms of the work and the stage are 250-294 px apart (≤16 allowed).
+7. **Text below 13 px:** the smallest is 11 px on Scratch L1 at 1920 and 12 px elsewhere (check 15).
+For comparison, the same views in the old bf0a8ec1 and Track A 552fed58 builds are in `var-old-*` and `var-cur-*`. 1920×1080 counts as a main size now (Owner 21:12), so please check REVISE there as carefully as at 1366.
+Live: http://127.0.0.1:5175/login (preview1029, still Track A until REVISE merges), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
