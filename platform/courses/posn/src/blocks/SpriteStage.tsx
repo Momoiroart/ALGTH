@@ -14,7 +14,7 @@ export const stageText = ({ sprite, strokes }: Pick<SpriteRun, 'sprite' | 'strok
   `sprite at x ${sprite.x}, y ${sprite.y}, pointing in direction ${sprite.direction}` +
   (sprite.saying ? `, saying "${sprite.saying}"` : '') + (strokes.length ? `, ${strokes.length} pen stroke${strokes.length > 1 ? 's' : ''}` : '');
 // The block words (x, y, direction) stay as the blocks show them (Relief M5 minor: the caption was English in Thai).
-const stageTextTh = ({ sprite, strokes }: Pick<SpriteRun, 'sprite' | 'strokes'>) =>
+export const stageTextTh = ({ sprite, strokes }: Pick<SpriteRun, 'sprite' | 'strokes'>) =>
   `ตัวละครอยู่ที่ x ${sprite.x}, y ${sprite.y} หันไปทาง direction ${sprite.direction}` +
   (sprite.saying ? ` พูดว่า "${sprite.saying}"` : '') + (strokes.length ? ` ลากเส้นปากกาแล้ว ${strokes.length} เส้น` : '');
 const copy = {

@@ -13,6 +13,7 @@ import { missOf, programLines, readProgram, runProgram, spriteGoal, type BlockRu
 import { BlockView, type BlockLook } from './BlockView.tsx';
 import { type Mood, SpriteStage } from './SpriteStage.tsx';
 import { FIREFLIES, worldOf } from './world.ts';
+import { DesertStage, stage3dOf } from './Stage3DSlot.tsx';
 import type { PythonEditorHandle, PythonEditorProps } from '../pycode/PythonEditor.tsx';
 import { useLineRunner } from '../components/LineRunner.tsx';
 import { CodeTask, type CodeEngine, type CodeTaskProps } from '../pycode/CodeTask.tsx';
@@ -177,7 +178,9 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
  * lesson's small world (M5), drawn from the frame's walks so far; done: the step is solved, now or before. */
 export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale, mood, notYet, compact }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale; mood?: Mood; notYet?: boolean; compact?: boolean }) {
   const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
-  return <SpriteStage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
+  // Desert C0: a lesson with a 3D world gets the lazy 3D stage (2D on the small Code-view copy and every fallback).
+  const Stage = stage3dOf(lesson) && !compact ? DesertStage : SpriteStage;
+  return <Stage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
     done={done} world={worldOf(lesson)} step={step} locale={locale} mood={mood} notYet={notYet} compact={compact}/>;
 }
 
