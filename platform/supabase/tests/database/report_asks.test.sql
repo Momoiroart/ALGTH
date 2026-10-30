@@ -61,7 +61,7 @@ insert into public.classes(id,org_id,name,teacher_id,status,code) values
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,status)
 select ('ad000000-0000-4000-8000-'||lpad((300+i)::text,12,'0'))::uuid,'11111111-1111-4111-8111-111111111111'::uuid,
  'ae000000-0000-4000-8000-000000000301'::uuid,'00000000-0000-4000-8000-000000000002'::uuid,at,at+interval '1 hour','scheduled'
-from (values (1,'2001-02-01 03:00Z'::timestamptz),(2,'2001-02-02 03:00Z'),(3,'2001-02-03 03:00Z'),(4,now()+interval '1 day'),
+from (values (1,'2001-02-01 03:00Z'::timestamptz),(2,'2001-02-02 03:00Z'),(3,'2001-02-03 03:00Z'),(4,'2999-01-04 03:00Z'),
  (6,'2001-02-06 03:00Z'),(7,'2001-02-07 03:00Z')) v(i,at);
 insert into public.teaching_logs(org_id,session_id,author_id,status,review_reason) values
  ('11111111-1111-4111-8111-111111111111','ad000000-0000-4000-8000-000000000301','00000000-0000-4000-8000-000000000002','draft',null),

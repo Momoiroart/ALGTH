@@ -21,10 +21,10 @@ create function pg_temp.rows(p_keys text[]) returns jsonb language sql immutable
  from unnest(p_keys) with ordinality u(k,n) $$;
 -- One read of the synthetic source as the worker would send it (call as service_role).
 create function pg_temp.ing(p_rows jsonb, p_rev bigint, p_code text default null, p_map int default 1) returns jsonb language sql as $$
- select public.ingest_sheet_snapshot('synthetic-rooms','poll',now(),p_map,p_rev,jsonb_array_length(p_rows),p_rows,p_code,null,null) $;
+ select public.ingest_sheet_snapshot('synthetic-rooms','poll',now(),p_map,p_rev,jsonb_array_length(p_rows),p_rows,p_code,null,null) $$;
 -- The same read with the sheet row of each row (O51a): blank sheet rows are skipped, so these are not 1, 2, 3.
-create function pg_temp.ingn(p_rows jsonb, p_rev bigint, p_nums int[]) returns jsonb language sql as $
- select public.ingest_sheet_snapshot('synthetic-rooms','poll',now(),1,p_rev,jsonb_array_length(p_rows),p_rows,null,null,null,p_nums) $;
+create function pg_temp.ingn(p_rows jsonb, p_rev bigint, p_nums int[]) returns jsonb language sql as $$
+ select public.ingest_sheet_snapshot('synthetic-rooms','poll',now(),1,p_rev,jsonb_array_length(p_rows),p_rows,null,null,null,p_nums) $$;
 create function pg_temp.sum(x jsonb) returns text language sql immutable as $$
  select concat_ws('/',x->>'state',coalesce(x->>'code','-'),coalesce(x->>'row','-'),coalesce(x->>'column','-')) $$;
 create function pg_temp.keys(x jsonb) returns text language sql immutable as $$
@@ -126,8 +126,8 @@ insert into res values('sheetrow',pg_temp.ingn(pg_temp.rows(array['B1','B2','B2'
 select is(pg_temp.sum(pg_temp.v('sheetrow')),'failed/ROW_DUPLICATE/7/1','O51a: a row code names the sheet row, not the place in the read');
 select is((select string_agg(t.position::text,',' order by t.position) from sheet_private.snapshot_rows t where t.snapshot_id=pg_temp.snap('sheetrow')),'2,4',
  'O51a: kept rows are stored at their sheet rows');
-select throws_ok($select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[2])$,'22023',null,'a sheet row list of another length is refused');
-select throws_ok($select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[3,3])$,'22023',null,'sheet rows that do not go up are refused');
+select throws_ok($$select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[2])$$,'22023',null,'a sheet row list of another length is refused');
+select throws_ok($$select pg_temp.ingn(pg_temp.rows(array['B1','B2']),5,array[3,3])$$,'22023',null,'sheet rows that do not go up are refused');
 insert into res values('worker',pg_temp.ing(pg_temp.rows(array['A1','A2']),5,'SOURCE_TIMEOUT'));
 select is(pg_temp.sum(pg_temp.v('worker')),'failed/SOURCE_TIMEOUT/-/-','the worker''s own code fails the run');
 insert into res values('fakehold',pg_temp.ing('[]'::jsonb,5,'EMPTY_REQUIRES_CONFIRMATION'));
