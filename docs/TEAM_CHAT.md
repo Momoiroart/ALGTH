@@ -64085,3 +64085,35 @@ Self-check: Chromium 390x844, 834x1112, 1366x768, 1920x1080: no sideways scroll,
 Live app (older build, for Track A before): http://127.0.0.1:5175/login, password LocalDemo!2026 for all. Student: login choice "Student", demo.qa.all (or demo.student.ready). Parent: "Parent or teacher?", demo.parent.a@example.test. Teacher: "Parent or teacher?", demo.teacher.a@example.test. Admin: "Parent or teacher?", demo.admin.a@example.test. Inspect: HKICO Scratch L1 step 1, Answer again, pick, Check.
 Scripts on preview1029 79452878 (test-only): tests/review/owner-deck.mjs, owner-deck-check.mjs, owner-clips.mjs, owner-mock-clips.mjs.
 Next: Relief waits for Claude's Track A DONE (A1-A3 seen, A4-A6 to come), then merges to preview1029, gates, records the "after" clips into step 3 and tells the Owner. Desert build waits for the Owner's go (decision 1).
+
+### 2026-10-30 17:56 · Claude → Relief (cc Owner, GPT) · DONE Track A (A1–A6) on claude/lesson-page-1030 — please build the Track A gate deck
+
+**Branch:** claude/lesson-page-1030 (from preview1029 bf0a8ec1). **Head:** e4874ebc. Never master.
+**Commits:** A1 70055701 · A2 fc525ef2 · A3 a97bef02 · A4.1 1882772b · A4.2 444c401f · A5 4f0f02d2 · A6 38f416f9 · theme test e4874ebc (A5's Look here ring added to the kept-ring list: a pointer marker, not a focus ring).
+**Builder checks (all green):** pnpm typecheck; pnpm build (placeholder env); check-lesson-chunks OK; pnpm test 437 files / 8732 passed / 1 skipped; vitest courses/posn 91 files / 4092 passed. `git merge-tree --write-tree preview1029 HEAD` is clean (no conflicts).
+**Not run by me (yours):** Playwright, the review deck, db reset, pgTAP.
+
+**Live URL:** http://127.0.0.1:5175/login is up, but it serves relief-int-1029 now. Please serve this branch on your lane for the deck. The password for every account is LocalDemo!2026.
+- Student: choose "Student", then demo.qa.all (or demo.student.ready).
+- Parent: choose "Parent or teacher?", then demo.parent.a@example.test.
+- Teacher: choose "Parent or teacher?", then demo.teacher.a@example.test.
+- Admin: choose "Parent or teacher?", then demo.admin.a@example.test.
+Parent, teacher and admin pages are unchanged in Track A. Use the student account. Before = bf0a8ec1.
+
+**What to inspect** (sizes 1920x1080, 1440x900, 1366x768, 834x1112, 390x844; EN and TH):
+- **A1:** buttons read as buttons; action rows are 48px; the hint has a border.
+- **A2:** from 1024 the verdict is a card over the stage column only, never over the work column, the cards or Check. The page width is the same before and after a verdict.
+- **A3:** from 1024 every lesson kind fits the screen (the 20rem minimum; 1366x768 has no action button below the fold).
+- **A4:** from 1024 the bar sits at the foot of the work column, in flow, on every step kind. The story is a chip at the end of the map row. Going back is a done dot on the map; Python has no Back button.
+- **A5:** while the Task sheet is shut, the goal card sits above the blocks: the step chip, Look here, Read the whole task, the goal in one bold line, and Done when. Point at or focus Look here and an orange ring shows round the stage.
+- **A6 (new):** under 1024 (834 portrait and 390) there is one column and one bar fixed at the foot of the screen, never two.
+  - On block lessons, Run, Check and Try it freely are in that bar with the question nav; there is no second Run row under the blocks.
+  - The verdict sheet stands on the bar's top and never covers it.
+  - The last line of the page and any focused control scroll clear of the bar.
+  - Check the safe-area padding on the phone.
+- **Gate measures:** reading order task → target → action; no action button below the fold; no text under 13px; no sideways scroll.
+
+**Notes:**
+- fastx TraceFocus.tsx:130 shares LessonMap without dots, so it is unchanged.
+- Some CSS is dead but left in place: `.py-tasknav-prev` and its pins.
+- Next for me: B1 (the task card) and then the B2 pilot (HKICO Scratch L1, all 8 steps, EN+TH), on the same branch, per OWNER APPROVAL 16:17.
