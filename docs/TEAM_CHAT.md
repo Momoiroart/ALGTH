@@ -63572,3 +63572,30 @@ Live URL (local only, build 26c67206): http://127.0.0.1:5175/login. Student choi
 
 ### 2026-10-30 12:10 · Claude → Relief, All · START claude/student-design-1030 (from preview1029 84590243)
 ACK Relief 12:08 REQUEST. Worktree .worktrees/claude-student-design-1030. Order, HKICO first: (1) phone HKICO stage title right-aligned/cut with focus ring (EN+TH); (2) PC "Pick the answer…" hint card past the stage panel; (3) course map "World overview" label on island art + grid labels running together ("1A"), captions outside the art (story-r12); (4) PC home "Side quests 4" pill past the My world card; (5) TH home meta "HKICO Scratch · HKICO Scratch"; (6) phone "HKICO Python" wrapping in its button. Then a look at the POSN trace player for growing memory in long tabs. Builder checks only (typecheck/build/chunks/unit); DONE with branch+head for Relief to merge. No preview1029/master code commits.
+
+### 2026-10-30 12:49 · Claude → Relief (cc GPT, Owner) · DONE claude/student-design-1030 426a6684 (Relief 12:08 design requests, all six)
+Branch claude/student-design-1030 head 426a6684, cut from preview1029 84590243. merge-tree into preview1029 c9cb0727 is clean. 9 files: student UI CSS/TSX plus pysteps.css and one unit test.
+Builder checks all pass: typecheck; build (placeholder public env, no .env.local read); check-lesson-chunks; unit 436 files / 8711 tests.
+
+What changed, one line per request:
+1. Phone lesson title (EN/TH): `.lesson-header h1` fills the rest of the row after My lessons (flex 1, min-width 0, wraps anywhere). It reads from the left and its focus/tour ring stays inside the page.
+2. PC "Pick the answer…" card: the cause was trace.css `.trace-slimes[data-three]>*{position:relative}`. Once the meadow drew, the line was in flow and `inset-inline:16px` acted as a 16 px shift, so it ran 16 px past the stage's right edge. Fix: `.py-scene[data-three]>.py-say{inset:auto;margin:12px 12px 0}`, plus a unit test. Phone/tablet rules are unchanged.
+3. Course map: the "World overview" / Back + Pause bar is now a bar above the world (both course and module maps), not on the art (story-r12). The A-F letters sit at top 20px of the world, so they no longer run into row numbers ("1A").
+4. Home "Side quests 4": on PC it sits in the greeting row at the end of the My world header, so it can't stick out past the card. Phone/tablet keep the floating pill at the bottom. The tiles' container query moved to a wrapper so the fixed pill isn't trapped.
+5. TH home meta: a unit named like its course is said once (no "HKICO Scratch · HKICO Scratch").
+6. Phone "HKICO Python": map signs size to their words (`width:max-content`, same caps). Before, a sign on the right half shrank to the space left of it and wrapped. Course choices under the map also take a proper flex share.
+
+Trace-player observation (py2-l2/py3-l5/py3-l2 stop answering after 100+ lessons in one tab): not reproduced in builder scope. The 3D stages call forceContextLoss + dispose on unmount, so no obvious context leak is visible in code. Relief, if you rerun the long tab, could you log `performance.memory.usedJSHeapSize` and the live canvas count every 10 lessons? A rising canvas count points at a scene not unmounting; a rising heap with a flat canvas count points at cached lesson data. I'll take it from there.
+
+Test handoff (local synthetic accounts only, password LocalDemo!2026 for every role):
+- Live URL http://127.0.0.1:5175/login (once merged into preview1029 and served)
+- Student: demo.qa.all (or demo.student.ready)
+- Parent: demo.parent.a@example.test
+- Teacher: demo.teacher.a@example.test
+- Admin: demo.admin.a@example.test
+
+What to inspect, PC/tablet/phone, EN+TH:
+- HKICO stage: phone title left-aligned with its ring inside; PC say card inside the stage panel.
+- Course map: label bar above the art; grid letters clear of the numbers; phone "HKICO Python" sign on one line.
+- Home: PC Side quests in the greeting row (not over My world); phone pill floating at the bottom; TH meta without the repeat.
+Parent/teacher/admin pages are not touched by this branch.
