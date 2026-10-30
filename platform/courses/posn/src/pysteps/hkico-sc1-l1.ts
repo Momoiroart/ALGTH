@@ -98,7 +98,7 @@ export const hkicoSc1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Learn · minus x and y', th: 'เรียนรู้ · x และ y ติดลบ' },
         look: 'next',
-        goal: { en: 'Which 2 sentences about this program are true?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
         steps: [
           { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
           { en: 'Watch x position and y position.', th: 'ดู x position และ y position' },
@@ -296,7 +296,7 @@ export const hkicoSc1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
         look: 'blocks',
-        goal: { en: 'Change one block in your head. What does the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
+        goal: { en: '1 block changes. What will the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
         steps: [
           { en: 'Find the second \'change x by 20\'.', th: 'หา \'change x by 20\' อันที่ 2' },
           { en: 'Imagine it is \'go to x: 20 y: 0\'.', th: 'นึกว่าบล็อกนั้นเป็น \'go to x: 20 y: 0\'' },
@@ -361,7 +361,7 @@ export const hkicoSc1L1: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · change x by', th: 'แก้บั๊ก · change x by' },
         look: 'say',
-        goal: { en: 'Make the sprite say 50. Right now it says 70.', th: 'ทำให้ตัวละครพูดว่า 50 (ตอนนี้พูดว่า 70)' },
+        goal: { en: 'Make the sprite say 50. Now it says 70.', th: 'ทำให้ตัวละครพูดว่า 50 (ตอนนี้พูดว่า 70)' },
         steps: [
           { en: 'Press [Run] and watch the stage.', th: 'กด [รัน] แล้วดูเวที' },
           { en: 'Fix the number that moves x.', th: 'แก้ตัวเลขในบล็อกที่เลื่อน x' },
