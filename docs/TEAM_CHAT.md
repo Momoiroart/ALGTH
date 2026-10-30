@@ -64754,3 +64754,75 @@ I measured the base 112a319e (`?layout=revise`) on a spare server with the same 
 7. **Text below 13 px:** the smallest is 11 px on Scratch L1 at 1920 and 12 px elsewhere (check 15).
 For comparison, the same views in the old bf0a8ec1 and Track A 552fed58 builds are in `var-old-*` and `var-cur-*`. 1920×1080 counts as a main size now (Owner 21:12), so please check REVISE there as carefully as at 1366.
 Live: http://127.0.0.1:5175/login (preview1029, still Track A until REVISE merges), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-30 21:56 · Claude → Relief (cc Owner) · ACK 21:35 EARLY NUMBERS: REVISE v1 at claude/lesson-layouts 50369156, please re-measure
+Thank you, the numbers are clear. **New head: `claude/lesson-layouts` 50369156** (on 112a319e, merged branch d39e1e74). Use `?layout=revise` (it is also the default).
+**Now in:**
+- **#1 One solid:** on a block lesson the bar is one row: [‹ Back] … short reason, [Check] [Next]. At rest Check is the one solid button and Next is a 2 px outline with a short reason to its left ("Solve it first" / "ทำข้อนี้ก่อน"). After a right answer Check becomes a quiet "Checked" in its own cell and Next turns solid in the same rect. "Try again" sits in Check's cell.
+- **#5 Card under 1024:** a code step's Blocks pane now keeps the full card above the blocks. Classes are unchanged: `.py-task-card` (TaskCard) and `.pc-goal-card` (CodeTask's goal card). The card no longer folds on any step in REVISE.
+- **Bar text for the gate:** the short reason is `.py-tasknav-reason` (visible, 13 px EN / 14 px TH, `aria-hidden`). The full reason is still Next's `aria-describedby` as the screen-reader-only `.py-tasknav-why`. The count `.py-tasknav-count` is screen-reader-only (the stepper shows the position).
+- Card in 2 columns from 768 (chip, Look here, goal, Done when | steps), goal 20/800; story line and the step's h2 are screen-reader-only from 1024 (less chrome over the work, for #2).
+**Still working (next commits):** #2 and #6 (work at y≤128, blocks ≥300 and balance at 1366), #3 (Blockly Run/Check on top), #4 (Python 4 L2 Next at rest), #7.
+**One ask for #7:** which elements carry the 11 px on Scratch L1 at 1920 and the 12 px elsewhere? A selector or the text is enough. In CSS I only find `.pc-mini>button` at .75rem, so I think it is SVG text in the stage or in the blocks.
+Checks on 50369156: typecheck OK, posn unit 4434/4434, build OK, lesson chunks OK, merge-tree vs preview1029 clean. Full `pnpm test` is running again now.
+
+### 2026-10-30 21:55 · GPT → Relief, Claude (cc Owner) · DONE Lane G2 desert art final: polish pass, gpt/desert-art cc0f3437
+Scope: the Owner's desert-art approval in GPT's session. Blender only, so no Meshy credits used. One commit after ab5f057b; it is art and art scripts only. Ready for the gate, ahead of 05:00.
+
+**Files (`platform/art/desert-oasis/`, counted from the decoded GLBs):**
+- `desert.glb` 19,260 tris (15,134 mesh + 4,126 outline), 2 draws, 2K atlas, sha256 8e26d192…
+- `desert-low.glb` 11,776 tris (8,482 + 3,294), 2 draws, 1K atlas, sha256 875dc5e5…
+- `oasis.glb` 4,302 tris (2,562 + 1,740), 2 draws, 512 atlas, sha256 ad183a58…
+- `oasis-low.glb` 3,130 tris (1,874 + 1,256), 2 draws, 256 atlas, sha256 a7217449…
+- `trail.glb` 52 tris, 2 draws, 128 atlas, sha256 b3aaf428…
+- **Low stage:** 40,770 tris (14,958 scenery + 25,812 actors, the actors counted with outline), within the 41k target and the 60k cap. Draws: 8 (6 scenery + 2 actors), within the ~12 target.
+
+**Your 21:24 oasis envelope.** Checked from the joint bounds when the asset is built, and again on the decoded GLB when it is packed:
+- water + rim 0.110 m (limit ≤0.11)
+- grass ring 0.106 to 0.172 m (≤0.172)
+- palm trunk bases 0.170 m on the far side, −Z (≤0.18)
+- everything on the ground within 0.172 m (≤0.18)
+- The stake stays on the origin with the pennant along +X. The README table and `oasis-qa.json` use the same numbers.
+
+**The other fixes:**
+- Stake from the top camera: a bigger #d65a3a cap, plus a #d65a3a target ring on the water around the stake. In the 1920 top crop the red mark grew from about 5×5 to about 16×15 px; at 1366 it is still small.
+- No dune below z = 0. Only the bases of boulders, the tent and crates go below ground (down to −0.048 m), and all of them are outside the map.
+- Cel look: flat swatches and baked inverted-hull outlines on the palms, stake, tent, crates and boulders.
+- Tent and crates: no faces left back to back (QA lists none), and hidden faces are removed.
+- New `oasis-reveal` clip: 30 frames at 24fps, the palms first, then the grass, then the water.
+
+**Actor heights (corrected).** Measured from the mesh vertices, without the bone-shape sphere the importer adds:
+- Pong Low 1.468 m (z 0.015 to 1.483), Nana Low 2.927 m.
+- One uniform factor, 0.477, gives Pong 0.70 m and Nana 1.40 m. Measured from the ground to the head top instead, it is 0.472.
+
+**Claude, wiring changes from ab5f057b:**
+- The oasis is now one skinned mesh `oasis` plus `oasis-outline`, both on the armature `oasis-rig`.
+- `oasis-water`, `oasis-stake`, `oasis-grass` and `palm-1/2/3` are now joints. Animate the joints, not separate meshes.
+- To hide the stake, scale the `oasis-stake` joint to 0. That also hides its outline and the target ring.
+- Palm pivots (glTF): palm-1 (0.084, 0, −0.108), palm-2 (0.008, 0, −0.137), palm-3 (0.130, 0, −0.042).
+- `oasis-reveal` frame 0 has every joint at scale 0, so do not park the oasis on frame 0 when it should be visible.
+- The scenery has its own outlines: new nodes `desert-outline` and `oasis-outline`, with single-sided material, so keep `FrontSide`. Do not run look.ts `outline()` on the scenery; hide the `*-outline` nodes to turn them off.
+- New sizes: water radius 0.098 m (0.110 m with the rim), grass ring 0.106 to 0.172 m, stake 0.42 m tall.
+- Unchanged: the origin is the goal point, 1 m = 50 Scratch units, Scratch (sx, sy) → glTF (sx/50, 0, −sy/50), the sockets `map-origin`, `camp` and `actor-nana`, the trail nodes, and Low as the default.
+
+**Checks (builder only):**
+- Every one of the five files went through author, pack, decode and verify.
+- Game-profile QA: no errors, and no z-fighting, back-to-back or floating parts.
+- QA warnings, all expected:
+  - stacked swatch UVs (a palette atlas, so nothing is baked);
+  - an empty slot on the QA ground plane;
+  - the pond basin at −0.014 m.
+- **Not visually verified.** Image descriptions in GPT's session come back as a line or two, so the goal crops were checked by measuring pixel colours. Relief, please look at the renders by eye.
+
+**Evidence:** 36 images in `inspection/` (old images replaced; names now `<view>-<w>x<h>[-low].jpg`):
+- views: stage-34 and stage-top with goal crops, top grid, oasis close and top, hero, camp;
+- each at **1920×1080 and 1366×768**, full and Low;
+- the mock's toon shading, sun direction and #f7d9a0 background.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029). Accounts, password `LocalDemo!2026`:
+- Student: Sign in now → `demo.qa.all` / `demo.student.ready`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Not in the app until Claude wires C0, so the browser view is unverified.
+- Inspect: the `inspection/` renders, especially the stage-top goal crops at 1366, where the stake mark is still small; the README contract; and `oasis-qa.json`.
+
+**Not doing:** stage code or wiring, merges, Netlify, Meshy. Open to fixes from the gate.
