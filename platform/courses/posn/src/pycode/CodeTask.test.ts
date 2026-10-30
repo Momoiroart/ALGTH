@@ -135,7 +135,7 @@ afterEach(async () => { await act(async () => { root?.unmount(); }); root = unde
 
 // The player's part, as PyStepsPlayer does it: the program and the wrong Checks live in the draft, a right Check passes the step.
 function Host(props: Partial<Props> & { initialCode?: string }) {
-  const [code, setCode] = useState(props.initialCode ?? ask.starter); const [wrong, setWrong] = useState(0); const [passed, setPassed] = useState(false);
+  const [code, setCode] = useState(props.initialCode ?? ask.starter); const [wrong, setWrong] = useState(0); const [passed, setPassed] = useState(!!props.passed);
   return createElement(CodeTask, base({ ...props, code, onCode: setCode, wrong, passed,
     onChecked: async (result: PyCheckResult) => { await props.onChecked?.(result); if (result.correct) setPassed(true); else setWrong(n => n + 1); } }));
 }
@@ -1041,6 +1041,27 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
       await press(button(t.check));
       expect(played).toBe(plays);
     }
+  });
+  it('Relief C0 re-gate 00:29: a Run saved on an earlier visit was never played here, so a right Check plays it; a passed step opens on the last frame (the goal)', async () => {
+    calm();
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
+    let played = 0; let shown: { run: unknown; at: number } = { run: 'unset', at: -1 };
+    const stageEngine = async () => ({ ...await engine(), run: async (code: string, input: string) => { played++; return runReply(code, input); },
+      Stage: (props: { run: unknown; at: number }) => { shown = props; return null; }, stageSays: () => '' });
+    const last = { kind: 'ok' as const, out: '', error: null, line: null };
+    const right = { onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: true, awarded: 1, cases: [{ id: 'case-1', passed: true, visible: true }] }) };
+    await mount({ initialCode: 'a = 1', last, ...right, engine: await stageEngine() });
+    expect(played).toBe(0);
+    await press(button(t.check));
+    expect(played).toBe(1);
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    played = 0; let saved = 0;
+    // the open-time play is not a Run: nothing is saved for the step
+    await mount({ initialCode: 'a = 1', last, passed: true, onRun: () => { saved++; }, engine: await stageEngine() });
+    expect(played).toBe(1);
+    expect(saved).toBe(0);
+    expect((shown.run as { steps: unknown[] }).steps).toBe(steps);
+    expect(shown.at).toBe(steps.length - 1);
   });
   it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; A4: Python\'s replay is on its stage too, not in the action row', async () => {
     calm();

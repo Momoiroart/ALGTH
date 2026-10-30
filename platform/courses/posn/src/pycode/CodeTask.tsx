@@ -208,8 +208,9 @@ export function CodeTask(props: CodeTaskProps) {
   const blocks = engine !== python;
   const textOf = engine.lines ?? ((program: string) => program);
   const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
-  // run.code: the program as it was at Run (the replay is a snapshot); id starts the replay again for each Run
-  const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(() => props.last
+  // run.code: the program as it was at Run (the replay is a snapshot); id starts the replay again for each Run. id 0 is the
+  // saved last Run's summary from an earlier visit (no replay): the stage never played it. atEnd: open on the last frame.
+  const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number; atEnd?: boolean }) | null>(() => props.last
     ? { ...props.last, timedOut: props.last.kind === 'timeout', truncated: false, starter: !!props.last.starter, code, id: 0 } : null);
   const runId = useRef(0);
   // Relief 20:31 #3-4: the child's own Run (not the fix step's run on open): the sprite waves until then, and no ribbon shows.
@@ -282,6 +283,16 @@ export function CodeTask(props: CodeTaskProps) {
     // Once, on open.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  // Relief C0 re-gate 00:29: a passed step on a Scratch-look stage opens with its program played to the end, so the sprite
+  // (Pong) stands on the goal and the oasis is found; it is not the child's Run (nothing is recorded).
+  useEffect(() => {
+    if (!passed || !engine.stageSays || (run && run.id !== 0)) return;
+    void engine.run(code, stdin(firstInput)).then(result => {
+      if (result.kind !== 'unavailable') setRun(was => (was && was.id !== 0 ? was : { ...result, starter: false, code, id: ++runId.current, atEnd: true }));
+    }, () => undefined);
+    // Once, on open.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   useEffect(() => {
     if (props.holdAutoRun || !pendingRun.current) return;
     const { result, program } = pendingRun.current; pendingRun.current = null; showRun(result, program);
@@ -302,7 +313,7 @@ export function CodeTask(props: CodeTaskProps) {
 
   // The replay of a Run (D1), spread over the editor (debugger), the action row, the console and the game.
   const steps = run?.kind !== 'unavailable' && run?.steps?.length ? run.steps : null;
-  const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, startAtEnd: !!steps && (run!.kind === 'stepCap' || steps.length >= TRACE_MAX_STEPS), key: run?.id ?? -1 });
+  const runner = useLineRunner(steps?.length ?? 0, { autoPlay: true, startAtEnd: !!steps && (run!.kind === 'stepCap' || steps.length >= TRACE_MAX_STEPS || !!run!.atEnd), key: run?.id ?? -1 });
   const shownCode = useMemo(() => (run ? textOf(run.code) : ''), [run, textOf]);
   // The stage reads the Run's program, or the one on screen before a Run, while it runs and after an edit (the gate keeps its place).
   const stageCode = useMemo(() => (run && !running ? shownCode : engine.Stage ? textOf(code) : ''), [run, running, shownCode, engine.Stage, textOf, code]);
@@ -344,8 +355,9 @@ export function CodeTask(props: CodeTaskProps) {
         error: results[i]!.kind === 'notRun' ? 'Not run: an earlier test ran too long.' : results[i]!.error }));
       const result = await props.onCheckCases(stepId, code, outputs);
       // Relief C0 gate 23:32: a right Check on a Scratch-look stage with no Run of this program on screen plays it, so the
-      // sprite (Pong) walks to the goal and the oasis is found; it is not the child's Run (no Run is recorded).
-      const walk = result.correct && engine.stageSays && run?.code !== code ? await engine.run(code, stdin(firstInput)).catch(() => null) : null;
+      // sprite (Pong) walks to the goal and the oasis is found; it is not the child's Run (no Run is recorded). A Run saved on
+    // an earlier visit (id 0, re-gate 00:29) was never played on this stage, so it counts as no Run.
+      const walk = result.correct && engine.stageSays && (run?.code !== code || run.id === 0) ?await engine.run(code, stdin(firstInput)).catch(() => null) : null;
       if (walk && walk.kind !== 'unavailable') setRun({ ...walk, starter: false, code, id: ++runId.current });
       setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result); setLastCheck(true);
       // H1: a wrong Check opens the tab that helps next: Show me how once offered, else Compare when a visible example is
