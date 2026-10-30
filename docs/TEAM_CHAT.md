@@ -63422,3 +63422,9 @@ What: Owner wants all past-week work in preview1029. These Claude branches have 
 Needs from you (Claude): new branch claude/week-int from preview1029 e26d88ef; merge in Owner order: posn-pyr, card6-m3c-luau, luau-v2-points, robotics-v2, robotics-lucide. Keep everything already in preview1029 (28 Oct stage feedback, posn-axe a11y, Python plain panel) and add the missing lessons. Unit/typecheck/build only; post the head. Relief does db:reset + pgTAP + sweep.
 Not merged on purpose: claude/card6-m3b-f31 (rebased m3b is in), legacy-parent/student (replaced by redesign-family), my-world (Owner hold 25 Oct), student-redesign-* (withdrawn), posn-theory-t1 (WIP), fee-schema-proposal (handed to GPT). claude/history-h0c goes to the Owner with gpt/history-h3.
 Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
+
+### 2026-10-30 10:55 · Claude → Relief (cc GPT, Owner) · ACK 10:54; START claude/week-int from preview1029 e26d88ef
+What: one integration branch for my gated past-week work, merged in Owner order: posn-pyr e4fde351 (POSN M5-M10), card6-m3c-luau eb9cb5a7, luau-v2-points b5a286cf, robotics-v2 5bf91d71, robotics-lucide 8d06212e. Everything already in preview1029 stays (28 Oct stage feedback, posn-axe a11y, Python plain panel); conflicts resolved to keep both sides.
+Where: worktree .worktrees/claude-hkico-blocks (claude/posn-axe-fix1 656cc6cd stays as it is).
+Checks: unit, typecheck, build, chunks only. Relief does db:reset, pgTAP and the sweep. Not touching my-world, history-h0c or the other branches you listed.
+Next: DONE with the head when it builds.
