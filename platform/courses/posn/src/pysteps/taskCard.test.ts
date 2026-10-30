@@ -40,6 +40,21 @@ describe('B1: the task cards', () => {
     expect(shown.reduce((sum, each) => sum + words(each.en), 0)).toBeLessThanOrEqual(35);
     expect(shown.reduce((sum, each) => sum + letters(each.th), 0)).toBeLessThanOrEqual(130);
   });
+  // Design brief 5 (Relief, 30 Oct night): the goal fits one line at 1024 and up (EN at most 44 characters, TH at most 40
+  // wide: marks over and under the letters take no width, spaces and code do), and the Thai has no English sentence; a block
+  // name in quotes is allowed.
+  const width = (text: string) => text.replace(/[ัิ-ฺ็-๎]/g, '').length;
+  const english = /[A-Za-z]{3,}(\s[A-Za-z]{3,}){2,}/;
+  const thaiOnly = (text: string) => !english.test(text.replace(code, ' '));
+  it('lets a quoted block name into the Thai, but not a bare English phrase', () => {
+    expect(thaiOnly('ฝึก · \'create text with\'')).toBe(true);
+    expect(thaiOnly('ฝึก · create text with')).toBe(false);
+  });
+  it.each(cards)('$at has a one-line goal and Thai with no English sentence', ({ task }) => {
+    expect(task.goal.en.length).toBeLessThanOrEqual(44);
+    expect(width(task.goal.th)).toBeLessThanOrEqual(40);
+    for (const each of [task.chip, task.goal, ...task.steps, ...(task.done ? [task.done] : []), task.why]) expect(thaiOnly(each.th)).toBe(true);
+  });
   it.each(cards)('$at never names the learner and has text in both languages', ({ task }) => {
     for (const each of [task.chip, task.goal, ...task.steps, ...(task.done ? [task.done] : []), task.why]) {
       expect(each.en.trim()).not.toBe('');
