@@ -1,18 +1,21 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterEach, expect, it, vi } from 'vitest';
-import PlatformApp, { adminSecondaryRoute } from '../../../PlatformApp';
+import PlatformApp, { adminPhoneMoreRoute, adminSecondaryRoute } from '../../../PlatformApp';
 import * as auth from '../../auth/AuthProvider';
 import { authEn } from '../../../i18n/auth.en';
 import { authTh } from '../../../i18n/auth.th';
 import { schoolShellEn, schoolShellTh } from './school-shell.i18n';
 import { preferenceKey } from './preference';
 import { tabFromPath } from '../OperationsPage';
+import { TWO_STEP_PATH } from '../../auth/totp';
 
-const site = vi.hoisted(() => ({ hosted: false }));
+const site = vi.hoisted(() => ({ hosted: false, phone: false }));
 vi.mock('../classFacts', async (importOriginal) => ({ ...(await importOriginal<typeof import('../classFacts')>()), teacherIncomeShown: () => !site.hosted }));
+vi.mock('./usePhone', () => ({ usePhone: () => site.phone }));
 
 function render({ preview = true, role = 'admin', locale = 'en', hash = '', saving = false, forced = false, page = 'classes' }: {
   preview?: boolean; role?: 'admin' | 'teacher'; locale?: 'en' | 'th'; hash?: string; saving?: boolean; forced?: boolean; page?: string;
@@ -31,7 +34,42 @@ function render({ preview = true, role = 'admin', locale = 'en', hash = '', savi
   return renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
     createElement(MemoryRouter, { initialEntries: [`/${role === 'admin' ? 'admin' : 'teach'}/${page}${hash}`] }, createElement(PlatformApp))));
 }
-afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); site.hosted = false; });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); site.hosted = false; site.phone = false; });
+
+// Relief 30 Oct, mock redesign-admin-2026-10-25 shell(): on a phone the admin menu is four bottom tabs.
+for (const locale of ['en', 'th'] as const) it(`${locale}: admin phone has Today, Schedule, Classes and More, with the rest and the account links in a closed sheet`, () => {
+  site.phone = true;
+  const copy = locale === 'en' ? schoolShellEn : schoolShellTh, authCopy = locale === 'en' ? authEn : authTh;
+  const html = render({ locale, page: 'history' });
+  expect(html).toContain('admin-v2-frame admin-v2-admin');
+  const primary = html.match(/<div class="admin-v2-primary-links">(.*?)<\/div>/s)?.[1] ?? '';
+  expect([...primary.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(['/admin/today', '/admin/calendar', '/admin/classes']);
+  expect(primary).not.toContain('aria-current="page"');
+  // More is the current tab on a page outside the three, and its sheet starts closed even on a More tools page.
+  expect(html).toContain(`<button type="button" class="admin-v2-menu-toggle active" aria-expanded="false" aria-controls="admin-v2-links">`);
+  expect(html).toContain(`<span>${copy.moreShort}</span></button>`);
+  expect(html).toContain('id="admin-v2-links" class="admin-v2-nav-links" hidden=""');
+  const start = html.indexOf('id="admin-v2-links"'), sheet = html.slice(start, html.indexOf('</nav>', start));
+  expect([...sheet.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(['/admin/families', '/admin/classes#staff-accounts', '/admin/logs', '/admin/pay',
+    '/admin/queue', '/admin/courses', '/admin/audit', '/admin/imports', '/admin/classes#accounts', '/admin/history', auth.STAFF_PASSWORD_PATH, TWO_STEP_PATH]);
+  expect(sheet).toContain(`role="group" aria-label="${copy.account}"`);
+  for (const text of [authCopy.changePassword, authCopy.twoStep.link, authCopy.adminLook.toOld.short]) expect(sheet).toContain(`<span>${text}</span>`);
+  expect(sheet).toContain('lucide-undo-2');
+  // On Today the first tab is current, not More.
+  expect(render({ locale, page: 'today' })).toContain('<button type="button" class="admin-v2-menu-toggle" aria-expanded="false"');
+});
+
+it('admin phone CSS: one 56 px top bar with the wordmark, account links moved to the sheet, a fixed 68 px tab bar', () => {
+  const css = readFileSync(new URL('./workspace.css', import.meta.url), 'utf8');
+  for (const rule of ['.app-frame.admin-v2-admin .app-topbar { min-height: 56px;', '.app-frame.admin-v2-admin .app-topbar .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }',
+    '.app-frame.admin-v2-admin .admin-v2-navigation { position: fixed;', 'grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-height: 68px;',
+    '.app-frame.admin-v2-admin .app-content { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }',
+    '.app-frame.admin-v2-admin .app-topbar .brand b { position: static;']) expect(css).toContain(rule);
+  expect(adminPhoneMoreRoute('/admin/today', '')).toBe(false);
+  expect(adminPhoneMoreRoute('/admin/calendar', '')).toBe(false);
+  expect(adminPhoneMoreRoute('/admin/classes', '')).toBe(false);
+  for (const [path, hash] of [['/admin/classes', '#accounts'], ['/admin/classes', '#staff-accounts'], ['/admin/families', ''], ['/admin/history', ''], ['/admin', '']]) expect(adminPhoneMoreRoute(path, hash)).toBe(true);
+});
 
 it('opens More tools for its current destinations including account anchors', () => {
   for (const path of ['/admin', '/admin/courses', '/admin/audit', '/admin/imports', '/admin/fees', '/admin/history']) expect(adminSecondaryRoute(path, '')).toBe(true);

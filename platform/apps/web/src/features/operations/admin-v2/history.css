@@ -10,6 +10,7 @@
 .admin-history a { display: inline-flex; align-items: center; }
 .admin-history-block > button, .admin-history > a { justify-self: start; }
 .admin-history-quiet { background: transparent; border: 1px solid var(--color-border); border-radius: 8px; padding-inline: 12px; color: inherit; }
+.admin-history-note a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-primary); }
 .admin-history-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
 .admin-history-form label { display: grid; gap: 4px; }
 .admin-history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }

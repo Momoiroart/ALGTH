@@ -1,7 +1,8 @@
 import { useId, useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useLocation, useSearchParams } from 'react-router';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { useAuth } from '../../auth/AuthProvider';
+import { locationPath, useAuth, useAuthCopy } from '../../auth/AuthProvider';
+import { TWO_STEP_PATH } from '../../auth/totp';
 import { getSupabaseClient } from '../../../lib/backend-client';
 import { useSharedAdminWorkspace } from './useAdminWorkspace';
 import { bangkokToday } from './feeModel';
@@ -42,9 +43,11 @@ export function AdminHistory() {
 }
 
 function LoadError({ copy, error, retry }: { copy: Copy; error: unknown; retry: () => void }) {
-  const key = historyErrorKey(error);
+  const key = historyErrorKey(error), location = useLocation(), twoStep = useAuthCopy().twoStep.link;
+  // A refusal has no retry; it leads to the two-step page instead, which returns here (Relief 30 Oct).
   return <div role="alert" className="admin-history-note"><p>{key ? copy.errors[key] : copy.loadError}</p>
-    {key !== 'denied' && <button type="button" onClick={retry}>{copy.retry}</button>}</div>;
+    {key === 'denied' ? <Link to={TWO_STEP_PATH} state={{ from: locationPath(location), back: true }}>{twoStep}</Link>
+      : <button type="button" onClick={retry}>{copy.retry}</button>}</div>;
 }
 
 function Browse({ ctx }: { ctx: Ctx }) {
@@ -54,7 +57,10 @@ function Browse({ ctx }: { ctx: Ctx }) {
   // The month counts open the page; a refusal there (no two-step admin) is shown once instead of under every list.
   const months = useQuery({ queryKey: ['history-months', uid, from, to], enabled: valid, ...onRequest,
     queryFn: () => read<{ rows: MonthCount[] }>('history_month_counts', { p_from: from, p_to: to }) });
+  // That refusal comes first, above the dates, so an admin without two-step reads why before any form (Relief 30 Oct).
+  const denied = valid && months.isError && historyErrorKey(months.error) === 'denied';
   return <>
+    {denied && <LoadError copy={copy} error={months.error} retry={() => void months.refetch()} />}
     <section className="admin-history-block" aria-labelledby={`${id}-range`}>
       <h2 id={`${id}-range`}>{copy.rangeTitle}</h2>
       <form key={`${from}/${to}`} className="admin-history-form" onSubmit={event => {
@@ -65,12 +71,12 @@ function Browse({ ctx }: { ctx: Ctx }) {
       }}>
         <label>{copy.from}<input type="date" name="from" required min="2000-01-01" max="2099-12-31" defaultValue={from} aria-describedby={`${id}-help`} /></label>
         <label>{copy.to}<input type="date" name="to" required min="2000-01-01" max="2099-12-31" defaultValue={to} aria-describedby={`${id}-help`} /></label>
-        <button type="submit">{copy.show}</button>
+        <button type="submit" className="primary">{copy.show}</button>
       </form>
       <p id={`${id}-help`} className="ops-muted">{copy.rangeHelp}</p>
       {(rangeError || !valid) && <p role="alert" className="admin-history-error">{copy.rangeInvalid}</p>}
     </section>
-    {valid && (months.isError ? <LoadError copy={copy} error={months.error} retry={() => void months.refetch()} />
+    {valid && !denied && (months.isError ? <LoadError copy={copy} error={months.error} retry={() => void months.refetch()} />
       : !months.data ? <p role="status">{copy.loading}</p>
       : <>
         <MonthTable rows={months.data.rows} ctx={ctx} />

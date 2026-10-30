@@ -7,6 +7,9 @@ import * as auth from '../../auth/AuthProvider';
 import * as workspace from './useAdminWorkspace';
 import { AdminHistory } from './AdminHistory';
 import { historyEn, historyTh } from './history.i18n';
+import { authEn } from '../../../i18n/auth.en';
+import { authTh } from '../../../i18n/auth.th';
+import { TWO_STEP_PATH } from '../../auth/totp';
 import type { HistoryClass, HistoryMeeting, HistoryMeetingDetail } from './historyModel';
 
 const K = '0b6e5c6e-1111-4222-8333-944455556666', M = '0b6e5c6e-1111-4222-8333-944455557777';
@@ -17,8 +20,10 @@ const meeting: HistoryMeeting = { id: M, starts_at: '2026-05-04T03:00:00Z', ends
 
 function render(search: string, seed: (client: QueryClient) => void, locale: 'en' | 'th' = 'en') {
   vi.spyOn(auth, 'useAuth').mockReturnValue({ locale, roles: ['admin'], session: { user: { id: 'u' } } } as unknown as ReturnType<typeof auth.useAuth>);
+  vi.spyOn(auth, 'useAuthCopy').mockReturnValue((locale === 'en' ? authEn : authTh) as ReturnType<typeof auth.useAuthCopy>);
   vi.spyOn(workspace, 'useSharedAdminWorkspace').mockReturnValue({ enabled: true } as ReturnType<typeof workspace.useSharedAdminWorkspace>);
-  const client = new QueryClient();
+  // A seeded refusal stays one in the static render (no fetch on mount).
+  const client = new QueryClient({ defaultOptions: { queries: { retryOnMount: false } } });
   seed(client);
   return renderToStaticMarkup(createElement(QueryClientProvider, { client },
     createElement(MemoryRouter, { initialEntries: [`/admin/history${search}`] }, createElement(AdminHistory))));
@@ -51,6 +56,27 @@ it('shows one meeting with its report, attendance and a full-note button only fo
     historyEn.noLessons, 'Synthetic Pupil', historyEn.status.unknown, 'short', historyEn.ofTotal('2', '4')]) expect(html).toContain(text);
   expect(html.match(new RegExp(historyEn.showFull, 'g'))).toHaveLength(1);
   expect(html).toContain('href="/admin/history?q=SYN"');
+});
+
+it('Show is the page\'s one primary button (Relief 30 Oct)', () => {
+  const html = render('?from=2026-05-01&to=2026-06-30', () => {});
+  expect(html).toContain(`<button type="submit" class="primary">${historyEn.show}</button>`);
+  expect(html.match(/class="primary"/g)).toHaveLength(1);
+});
+
+for (const locale of ['en', 'th'] as const) it(`${locale}: without two-step the refusal comes first, above the dates, and leads to two-step sign-in (Relief 30 Oct)`, () => {
+  const copy = locale === 'en' ? historyEn : historyTh, authCopy = locale === 'en' ? authEn : authTh;
+  const html = render('?from=2026-05-01&to=2026-06-30', client => {
+    client.getQueryCache().build(client, { queryKey: ['history-months', 'u', '2026-05-01', '2026-06-30'] })
+      .setState({ status: 'error', error: Object.assign(Error('denied'), { code: '42501' }), fetchStatus: 'idle', errorUpdatedAt: 1 });
+  }, locale);
+  const denied = copy.errors.denied.replaceAll("'", '&#x27;'), note = html.indexOf(denied);
+  expect(note).toBeGreaterThan(-1);
+  expect(note).toBeLessThan(html.indexOf(copy.rangeTitle));
+  expect(html.split(denied)).toHaveLength(2);
+  expect(html).toContain(`href="${TWO_STEP_PATH}" data-discover="true">${authCopy.twoStep.link}</a>`);
+  expect(html).not.toContain(copy.retry);
+  expect(html).not.toContain(copy.loading);
 });
 
 it('refuses a range the reads would refuse before asking them', () => {

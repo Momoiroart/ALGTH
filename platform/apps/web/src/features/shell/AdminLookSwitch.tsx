@@ -1,8 +1,7 @@
-import { useEffect, useId, useState, useSyncExternalStore } from 'react';
+import { useEffect, useId, useSyncExternalStore } from 'react';
 import { useLocation } from 'react-router';
-import { History, LayoutDashboard } from 'lucide-react';
-import { staffPasswordStep, useAuth, useAuthCopy } from '../auth/AuthProvider';
-import { hintKey } from '../operations/admin-v2/preference';
+import { LayoutDashboard, Undo2 } from 'lucide-react';
+import { useAuth, useAuthCopy } from '../auth/AuthProvider';
 import { useSharedAdminWorkspace } from '../operations/admin-v2/useAdminWorkspace';
 import './admin-look.css';
 
@@ -35,7 +34,8 @@ export function AdminLookSwitch({ saving }: { saving: boolean }) {
   // A new sign-in starts with no status (this unmounts with the account controls on sign out).
   useEffect(() => () => { said = ''; }, []);
   if (!onAdminPage(pathname) || !auth.roles.includes('admin')) return null;
-  const label = workspace.enabled ? t.toOld : t.toNew, Icon = workspace.enabled ? History : LayoutDashboard;
+  // Undo2, not the clock: the clock is Class history's icon in the menu (Relief 30 Oct).
+  const label = workspace.enabled ? t.toOld : t.toNew, Icon = workspace.enabled ? Undo2 : LayoutDashboard;
   return <>
     <button type="button" className="admin-look-switch" aria-label={label.short + label.rest} title={label.short + label.rest}
       aria-describedby={noteId} aria-disabled={saving || undefined} onClick={() => toggle()}>
@@ -44,22 +44,4 @@ export function AdminLookSwitch({ saving }: { saving: boolean }) {
     <span id={noteId} hidden>{t.note}</span>
     <span className="admin-look-hidden" role="status">{now === 'old' ? t.nowOld : now === 'new' ? t.nowNew : ''}</span>
   </>;
-}
-
-// When the browser store is blocked, "Got it" still holds until the page is reloaded.
-const seenHere = new Set<string>();
-
-/** One time per admin and browser: tells that the switch moved to the top bar. A named region, so a landmark pass finds it. */
-export function AdminLookHint() {
-  const auth = useAuth(), t = useAuthCopy().adminLook, workspace = useSharedAdminWorkspace(), { pathname } = useLocation();
-  const [, setSeen] = useState(0), userId = auth.session?.user.id, textId = useId();
-  if (!userId || !workspace.enabled || !onAdminPage(pathname) || staffPasswordStep(auth) || seenHere.has(userId)) return null;
-  try { if (window.localStorage.getItem(hintKey(userId)) === 'seen') return null; } catch { /* Storage blocked: show it. */ }
-  const done = () => {
-    seenHere.add(userId);
-    try { window.localStorage.setItem(hintKey(userId), 'seen'); } catch { /* Kept in memory instead. */ }
-    setSeen(n => n + 1);
-    document.querySelector<HTMLElement>('.admin-look-switch')?.focus();
-  };
-  return <section className="admin-look-hint" aria-labelledby={textId}><p id={textId}>{t.hint}</p><button type="button" onClick={done}>{t.gotIt}</button></section>;
 }
