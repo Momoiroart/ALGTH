@@ -34,7 +34,7 @@ function render({ preview = true, role = 'admin', locale = 'en', hash = '', savi
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); site.hosted = false; });
 
 it('opens More tools for its current destinations including account anchors', () => {
-  for (const path of ['/admin', '/admin/courses', '/admin/audit', '/admin/imports', '/admin/fees']) expect(adminSecondaryRoute(path, '')).toBe(true);
+  for (const path of ['/admin', '/admin/courses', '/admin/audit', '/admin/imports', '/admin/fees', '/admin/history']) expect(adminSecondaryRoute(path, '')).toBe(true);
   expect(adminSecondaryRoute('/admin/classes', '#accounts')).toBe(true);
   for (const path of ['/admin/calendar', '/admin/classes', '/admin/families', '/admin/logs', '/admin/pay', '/admin/queue', '/admin/registrations', '/teach/pay']) expect(adminSecondaryRoute(path, '')).toBe(false);
   expect(adminSecondaryRoute('/admin/classes', '#staff-accounts')).toBe(false);
@@ -55,7 +55,7 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: preview has eight pri
   expect(html).toContain('id="admin-v2-links" class="admin-v2-nav-links" hidden=""');
   expect(html).not.toContain('>' + copy.overview + '<');
   const more = html.match(/<div id="admin-v2-links"[^>]*>(.*?)<\/div>/s)?.[1] ?? '';
-  expect([...more.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(['/admin/courses', '/admin/audit', '/admin/imports', '/admin/classes#accounts']);
+  expect([...more.matchAll(/href="([^"]+)"/g)].map(match => match[1])).toEqual(['/admin/courses', '/admin/audit', '/admin/imports', '/admin/classes#accounts', '/admin/history']);
 });
 
 it('routes the Families page as its own admin tab', () => {
@@ -95,7 +95,7 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: teachers always have 
 it('holds every preview destination while a password is saving and hides navigation during a forced change', () => {
   const html = render({ saving: true });
   const nav = html.match(/<nav class="app-navigation admin-v2-navigation"[^>]*>(.*?)<\/nav>/s)?.[1] ?? '';
-  expect(nav.match(/<a /g)?.length).toBe(12);
-  expect(nav.match(/aria-disabled="true"/g)?.length).toBe(12);
+  expect(nav.match(/<a /g)?.length).toBe(13);
+  expect(nav.match(/aria-disabled="true"/g)?.length).toBe(13);
   expect(render({ saving: true, forced: true })).not.toContain('class="app-navigation');
 });
