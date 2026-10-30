@@ -129,20 +129,16 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       // anchor on screen (the replay and its sentence stay clear, R3.1), or, made bigger, 8px under the task nav. R3.2: where
       // 120px do not fit under the lowest anchor, a new verdict arrives as the one-line strip; opened, it may rise until 120px
       // of it show, never over the task nav.
-      // A6 (the 30 Oct lesson plan): the bar fixed at the screen's foot holds the task nav and the Run row, so the sheet
-      // stands on the bar's top, and nothing in the bar counts as an anchor over it (the views' tabs are the nav then).
-      const dock = [...host.querySelectorAll<HTMLElement>('.py-bar')].find(each => typeof window.getComputedStyle === 'function' && window.getComputedStyle(each).position === 'fixed') ?? null;
-      const rects = (selector: string) => [...host.querySelectorAll(selector)].filter(each => !dock?.contains(each)).map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
+      const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect()).filter(rect => rect.width > 0 && rect.height > 0);
       const shown = (selector: string) => rects(selector).map(rect => rect.bottom);
       // Stage FIX (Relief 20:31 #2): the Code view's small stage counts too, so the sheet leaves it free to tap.
       // The Owner 27 Oct 21:15: a Python lesson has no task nav, so the sheet stays under the sticky action bar, and at half
       // it opens as the half sheet from the screen's middle.
-      const navs = dock ? shown('.py-panes') : shown('.py-tasknav');
-      const blockNav = dock ? !!dock.querySelector('.py-tasknav') : navs.length > 0;
+      const navs = shown('.py-tasknav');
       const nav = navs.length ? Math.max(...navs) : Math.max(0, ...shown('.py-bar'));
-      const lowest = blockNav ? Math.max(nav, ...shown(anchor), ...shown('.pc-mini')) : Math.max(nav, Math.round(window.innerHeight / 2) - 8);
+      const lowest = navs.length ? Math.max(nav, ...shown(anchor), ...shown('.pc-mini')) : Math.max(nav, Math.round(window.innerHeight / 2) - 8);
       const panes = rects('.py-panes').length > 0;
-      const floor = dock ? Math.min(window.innerHeight, dock.getBoundingClientRect().top) : panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
+      const floor = panes ? Math.min(window.innerHeight, ...rects('.pc-run-row').map(rect => rect.top).filter(each => each > lowest)) : window.innerHeight;
       const folds = box.hasAttribute('data-folded');
       const tall = folds ? box.offsetHeight : panel.scrollHeight + panel.offsetHeight - panel.clientHeight;
       // R3.4 (Relief R3.3 P3): a block lesson's other steps under 1024 have no panes, but the tab on arrival is theirs too.
@@ -152,7 +148,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       const tight = panes ? tooShort : (!!latched.current && latched.current.key === current.current) || tooShort;
       // Python's first measurement includes the inline verdict in the action bar. Once fixed, the bar shrinks;
       // do not keep that temporary lack of room latched as a strip (the block task-nav latch is still needed).
-      if (tight && !panes && blockNav) latched.current = { key: current.current };
+      if (tight && !panes && navs.length) latched.current = { key: current.current };
       setCramped(tight);
       setFoot(Math.round(floor));
       setTop(Math.max(12, Math.round(Math.max(nav + 8, bigNow.current || folds ? 0 : Math.min(lowest + 8, floor - SHEET_HEAD - Math.min(tall, 120))))));

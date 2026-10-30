@@ -873,17 +873,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code] .pc-goal-card-done>.pc-goal{flex:1 1 auto}
 /* Look here's ring round the stage, while Look here has the pointer or the focus. */
 .py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}
-/* A6 (the 30 Oct lesson plan): under 1024 px one column and one bar, fixed at the foot of the screen on every step kind
-   (a block lesson's Run row is in it too: CodeTask barRun), so it is never doubled; a portrait tablet takes this layout.
-   The player keeps the bar's height free under its last line (--py-bar-h, PyStepsPlayer), a focused control scrolls
-   clear of it, and the verdict sheet stands on the bar's top (VerdictTray). :root outranks the new look's sticky top. */
-@media (max-width:1023px){
-  :root .py-player.trace-player .py-bar{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:20;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));border:0;border-top:1px solid var(--color-border);border-radius:16px 16px 0 0;box-shadow:0 -4px 16px rgb(27 36 64 / .12)}
-  :root .py-player.trace-player[data-blocks] .py-bar{padding:0 0 env(safe-area-inset-bottom,0px)}
-  :root .py-player.trace-player[data-blocks] .py-bar .pc-run-row{padding:8px 12px 0}
-  .py-player.trace-player:not([data-done]){padding-bottom:calc(var(--py-bar-h,0px) + 12px)}
-  .py-player.trace-player :is(a,button,input,textarea,select,summary,[tabindex]){scroll-margin-bottom:calc(var(--py-bar-h,0px) + 8px)}
-}
 /* B1 (the 30 Oct lesson plan, section 6): the task card on every step kind (components/TaskCard.tsx): the chip, Look here,
    the goal in one bold line, the numbered steps with each button's name as a chip, Done when and Why, folded shut. After the
    first Run or Check it folds to the goal; Show the steps opens it again. In the flow above the blocks, never over them. */

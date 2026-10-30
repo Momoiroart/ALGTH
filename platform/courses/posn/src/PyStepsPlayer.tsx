@@ -325,20 +325,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   }, [view, prevView, codePhase]);
   // The sticky bar's foot (its sticky top plus its height), so the sticky columns and a focused control sit clear under it
   // (pysteps.css --py-bar-foot; Relief 24 Oct row 8 F1). A4: from 1024 the bar is in flow at the work's foot, so no foot.
-  // A6: under 1024 it is fixed at the screen's foot, so the player keeps its height free under the last line (--py-bar-h).
   const [bar, setBar] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
     const player = playerRef.current;
     if (!bar || !player || typeof ResizeObserver === 'undefined') return;
     const style = () => typeof window.getComputedStyle === 'function' ? window.getComputedStyle(bar) : null;
-    const place = () => {
-      const s = style();
-      player.style.setProperty('--py-bar-foot', `${s && s.position && s.position !== 'sticky' ? 0 : Math.round(bar.offsetHeight + (parseFloat(s?.top ?? '') || 0))}px`);
-      if (s?.position === 'fixed') player.style.setProperty('--py-bar-h', `${Math.round(bar.offsetHeight)}px`); else player.style.removeProperty('--py-bar-h');
-    };
+    const place = () => { const s = style(); player.style.setProperty('--py-bar-foot', `${s && s.position && s.position !== 'sticky' ? 0 : Math.round(bar.offsetHeight + (parseFloat(s?.top ?? '') || 0))}px`); };
     place();
     const watch = new ResizeObserver(place); watch.observe(bar); watch.observe(player);
-    return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); player.style.removeProperty('--py-bar-h'); };
+    return () => { watch.disconnect(); player.style.removeProperty('--py-bar-foot'); };
   }, [bar]);
   // HKICO R2.1 (R3's --py-fit, Relief 03:59 P2 1): a block lesson is the window's height under its own top, so Run and Check
   // are on screen at load with no scroll (pysteps.css, 20rem at least: A4 lowered it from 28rem for 1366 x 768). Placed again on a resize and when the lesson header
@@ -820,7 +815,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} barRun={!wide} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task}/>
+                      rail={wide ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={step.task}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
