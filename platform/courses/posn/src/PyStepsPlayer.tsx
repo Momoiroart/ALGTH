@@ -811,7 +811,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               {isCode && <div className="pc-rail" ref={setRail}/>}
             </div>
             {(runnerSteps && runnerProgram) || program ? (
-              <div className="py-program">
+              // REVISE scrolls a long program in its own box from 1024 (lesson-revise.css), so the box takes focus and a name
+              // there for the keyboard (axe scrollable-region-focusable).
+              <div className="py-program" {...(layout === 'revise' && !isCode ? { tabIndex: 0, role: 'region', 'aria-label': t.code } : {})}>
                 {/* Blockly: the blocks are the program; the lines below them play a run (and stand in while Blockly loads). */}
                 {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
                 {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
