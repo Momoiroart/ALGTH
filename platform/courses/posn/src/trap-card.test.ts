@@ -56,7 +56,7 @@ describe('which lessons have a trap card', () => {
     // Card 8 (the Owner 27 Oct: the whole course): the trace lessons with a card, and every Python and block step lesson.
     const traced = [...cards].filter(([, card]) => card).map(([id]) => id);
     expect([...trapCardSlugs].sort()).toEqual([...traced, ...pyStepLessons.map(lesson => lesson.id)].sort());
-    expect(pyStepLessons).toHaveLength(59);
+    expect(pyStepLessons).toHaveLength(87);
     expect(readFileSync(new URL('./catalog.ts', import.meta.url), 'utf8')).not.toMatch(/^\s*import /m);
   });
   it('no card without a quiz stop, a rule entry or a rule the lesson has', () => {

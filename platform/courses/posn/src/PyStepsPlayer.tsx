@@ -603,7 +603,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || past) && !!seeProgram(programs, step, picked);
   const seeItRun = async () => {
     const run = step && seeProgram(programs, step, picked);
-    if (!run || !step || seeing) return;
+    if (!run || !step || !program || seeing) return;
     setSeeing(true);
     try {
       if (program.blocks) {
