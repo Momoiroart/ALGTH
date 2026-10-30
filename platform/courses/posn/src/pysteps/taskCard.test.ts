@@ -1,0 +1,51 @@
+// B1 (the 30 Oct lesson plan, section 6): every task card stays short, in both languages, and never names the learner (the
+// Owner 30 Oct Q6: the name only in praise). Code in quotes counts as one word (EN) and is left out of the Thai count; a Thai
+// count is its letters, without the marks over and under them and without spaces.
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { pyStepLessons } from './lessons.ts';
+import { taskParts } from '../components/TaskCard.tsx';
+import type { Copy } from '../types.ts';
+
+const code = /'[^']*'|\[[^\]]+\]/g;
+const words = (text: string) => text.replace(code, ' x ').split(/\s+/).filter(Boolean).length;
+const letters = (text: string) => text.replace(code, '').replace(/[ัิ-ฺ็-๎\s]/g, '').length;
+const fits = (copy: Copy, en: number, th: number) => words(copy.en) <= en && letters(copy.th) <= th;
+const cards = pyStepLessons.flatMap(lesson => lesson.steps.flatMap(step => (step.task ? [{ at: `${lesson.id}/${step.id}`, task: step.task }] : [])));
+
+describe('B1: the task cards', () => {
+  it('the HKICO Scratch L1 pilot has a card on all 8 steps (B2)', () => {
+    const l1 = pyStepLessons.find(lesson => lesson.id === 'hkico-sc1-l1');
+    expect(l1?.steps.length).toBe(8);
+    expect(l1?.steps.filter(step => step.task).length).toBe(8);
+  });
+  it.each(cards)('$at keeps to the word limits', ({ task }) => {
+    expect(task.steps.length).toBeGreaterThanOrEqual(1);
+    expect(task.steps.length).toBeLessThanOrEqual(3);
+    expect(fits(task.goal, 12, 45)).toBe(true);
+    for (const each of task.steps) expect(fits(each, 8, 30)).toBe(true);
+    if (task.done) expect(fits(task.done, 8, 30)).toBe(true);
+    expect(fits(task.why, 15, 55)).toBe(true);
+    const shown = [task.goal, ...task.steps, ...(task.done ? [task.done] : [])];
+    expect(shown.reduce((sum, each) => sum + words(each.en), 0)).toBeLessThanOrEqual(35);
+    expect(shown.reduce((sum, each) => sum + letters(each.th), 0)).toBeLessThanOrEqual(130);
+  });
+  it.each(cards)('$at never names the learner and has text in both languages', ({ task }) => {
+    for (const each of [task.chip, task.goal, ...task.steps, ...(task.done ? [task.done] : []), task.why]) {
+      expect(each.en.trim()).not.toBe('');
+      expect(each.th.trim()).not.toBe('');
+      expect(`${each.en} ${each.th}`).not.toMatch(/\{learner\}/);
+    }
+  });
+  it('shows a button\'s name in [ ] as a chip', () => {
+    expect(taskParts('Press [Run], then [Check].')).toEqual(['Press ', '[Run]', ', then ', '[Check]', '.']);
+    expect(taskParts('Read the blocks.')).toEqual(['Read the blocks.']);
+  });
+  it('keeps the card\'s CSS after everything else, with a 40px Why and the orange Look here ring', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const b1 = css.slice(css.indexOf('/* B1 (the 30 Oct lesson plan, section 6)'));
+    expect(css.indexOf('/* B1 (the 30 Oct lesson plan, section 6)')).toBeGreaterThan(css.indexOf('/* A5 (the 30 Oct lesson plan'));
+    expect(b1).toMatch(/\.py-task-card-why>summary\{[^}]*min-height:40px/);
+    expect(b1).toContain('.py-player [data-look]{outline:4px solid #ea580c;');
+  });
+});
