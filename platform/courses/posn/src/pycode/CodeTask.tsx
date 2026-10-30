@@ -343,6 +343,10 @@ export function CodeTask(props: CodeTaskProps) {
       const outputs: PyCaseOutput[] = cases.map((each, i) => ({ id: each.id, out: results[i]!.out, timedOut: results[i]!.timedOut,
         error: results[i]!.kind === 'notRun' ? 'Not run: an earlier test ran too long.' : results[i]!.error }));
       const result = await props.onCheckCases(stepId, code, outputs);
+      // Relief C0 gate 23:32: a right Check on a Scratch-look stage with no Run of this program on screen plays it, so the
+      // sprite (Pong) walks to the goal and the oasis is found; it is not the child's Run (no Run is recorded).
+      const walk = result.correct && engine.stageSays && run?.code !== code ? await engine.run(code, stdin(firstInput)).catch(() => null) : null;
+      if (walk && walk.kind !== 'unavailable') setRun({ ...walk, starter: false, code, id: ++runId.current });
       setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result); setLastCheck(true);
       // H1: a wrong Check opens the tab that helps next: Show me how once offered, else Compare when a visible example is
       // wrong and a Run is on screen to compare (focus stays on the verdict).

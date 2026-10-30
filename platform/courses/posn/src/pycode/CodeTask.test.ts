@@ -1020,6 +1020,28 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     await press(button(t.check));
     expect(dom.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.tryAgain)).toBe(false);
   });
+  it('Relief C0 gate 23:32: a right Check on a Scratch-look stage with no Run of this program plays it (the sprite walks to the goal); a wrong one, or a Run on screen, does not', async () => {
+    calm();
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
+    let played = 0; let shown: unknown = 'unset';
+    const stageEngine = async () => ({ ...await engine(), run: async (code: string, input: string) => { played++; return runReply(code, input); },
+      Stage: (props: { run: unknown }) => { shown = props.run; return null; }, stageSays: () => '' });
+    const checked = (correct: boolean) => ({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }],
+      onCheckCases: async () => ({ correct, awarded: correct ? 1 : 0, cases: [{ id: 'case-1', passed: correct, visible: true }] }) });
+    await mount({ initialCode: 'a = 1', ...checked(true), engine: await stageEngine() });
+    expect(shown).toBeNull();
+    await press(button(t.check));
+    expect(played).toBe(1);
+    expect(shown).not.toBeNull();
+    for (const [correct, runFirst, plays] of [[false, false, 0], [true, true, 1]] as const) {
+      await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+      played = 0;
+      await mount({ initialCode: 'a = 1', ...checked(correct), engine: await stageEngine() });
+      if (runFirst) await press(button(t.runCode));
+      await press(button(t.check));
+      expect(played).toBe(plays);
+    }
+  });
   it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; A4: Python\'s replay is on its stage too, not in the action row', async () => {
     calm();
     runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
