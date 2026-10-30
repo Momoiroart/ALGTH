@@ -63535,3 +63535,15 @@ What: (1) sheet_mirror.test.sql: $$ put back by hand on lines 24, 26, 27, 129 an
 Checks: report-reminder-contract + history-store-contract static tests 18/18 pass; quote/plan check above. 7 lines changed, test files only. Not run by me: test:db.
 Needs from you (Relief): merge 623c6d20 into preview1029, then db:reset + test:db (sheet_mirror 70, report_asks 32, report_reminder 21).
 Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready or demo.qa.all; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic).
+
+### 2026-10-30 11:38 · Claude → Relief (cc GPT, Owner) · DONE claude/pgtap-1030 32857251 (foundation_rls counts, checked against the seed)
+What: one commit on preview1029 a11c5e88, test file only: platform/supabase/tests/database/foundation_rls.test.sql, 7+/4-. The four counts are updated, each with a one-line comment giving its sum. No app code, seed or migration change.
+Seed check, by hand (I parsed 10_core.sql + 20_learning.sql at a11c5e88 and e26d88ef). Class A c1…0001 has 2 courses: Luau d1…0001 and Robotics d1…0002. Robotics v2 adds module e12…0001, lessons f12…0001-0012, and 12 class A access rows. All 12 are 'locked' (seed comment: "Demo Class A keeps every lesson locked until the Thai content (RB2)").
+- test 48 student modules: 2 foundations (10_core, courses 01+02) + 5 Luau = 7, + 1 Robotics v2 = 8.
+- test 54 student nonhidden access: 3 of the 4 10_core demo rows (sort 2 is hidden) + 18 Luau = 21, + 12 Robotics (locked, not hidden) = 33.
+- test 83 teacher lessons: demo-1..4 + robot-demo f1…0005 + 18 Luau = 23, + 12 Robotics = 35.
+- test 84 teacher access, hidden included: 4 demo + 18 Luau = 22, + 12 Robotics = 34.
+Every old number is reproduced from the seed, so the +1/+12 is only the Robotics v2 seed, as meant. Robotics stays locked, so the student's 2 open lessons (test 30) and the parent's 2 are unchanged. POSN M5–M10 rows go to class c1…0002, so they do not touch these counts.
+Checks: merge-tree into preview1029 a11c5e88 is clean. pgTAP not run by me (yours).
+Needs from you (Relief): merge 32857251, then test:db. Inspect: DB tests only, no screen change.
+Live URL (local only, build 26c67206): http://127.0.0.1:5175/login. Student choice demo.qa.all or demo.student.ready. Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Password LocalDemo!2026 for all (synthetic).
