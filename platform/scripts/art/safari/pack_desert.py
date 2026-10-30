@@ -112,7 +112,57 @@ def verify_oasis(doc, binary, names):
     assert 'oasis-reveal' in clips, clips
     return {'joints': pivots, 'vertices_per_joint': counts, 'envelope_m': {k: round(v, 4) for k, v in radius.items()}, 'envelope_limit_m': limit,
             'stake_foot_centre': [round(cx, 7), round(cz, 7)], 'stake_height': round(max(p[1] for p in stake), 4), 'pennant_tip_x': round(tip, 4),
-            'clips': clips}
+            'clips': clips, 'wrong_stops': wrong_stops(doc, binary, names, joints, pivots)}
+
+def clearance(points):
+    """glTF points: palm vertices above y 0.04 vs the wrong stops (+/-0.40, 0, 0), distance in the x-z plane."""
+    up = [p for p in points if p[1] > g.CLEAR['above_z']]
+    if not up: return {'palm_vertices_checked': 0, 'pass': True}
+    dist = [min(math.hypot(p[0]-sx, p[2]+sy) for sx, sy in g.WRONG_STOPS) for p in up]
+    out = {'palm_vertices_checked': len(up), 'min_distance_m': round(min(dist), 4), 'max_abs_x_m': round(max(abs(p[0]) for p in up), 4),
+           'within_0.25_m': sum(1 for d in dist if d < g.CLEAR['min_distance']), 'within_0.15_m': sum(1 for d in dist if d < .15)}
+    out['pass'] = out['within_0.25_m'] == 0 and out['max_abs_x_m'] <= g.CLEAR['max_abs_x']
+    return out
+
+def wrong_stops(doc, binary, names, joints, pivots):
+    """Decoded palm vertices (mesh and shell) at rest and at every sampled time of oasis-reveal, scaled about each joint."""
+    palm = []
+    for node in ('oasis', 'oasis-outline'):
+        for prim in doc['meshes'][names[node]['mesh']]['primitives']:
+            pos = accessor(doc, binary, prim['attributes']['POSITION']); jnt = accessor(doc, binary, prim['attributes']['JOINTS_0'])
+            wts = accessor(doc, binary, prim['attributes']['WEIGHTS_0'])
+            for p, j, w in zip(pos, jnt, wts):
+                bone = joints[j[max(range(4), key=lambda i: w[i])]]
+                if bone.startswith('palm'): palm.append((bone, p))
+    clip = next(a for a in doc['animations'] if a['name'] == 'oasis-reveal'); tracks = {}
+    for c in clip['channels']:
+        s = clip['samplers'][c['sampler']]; times = [t[0] for t in accessor(doc, binary, s['input'])]; vals = accessor(doc, binary, s['output'])
+        if s.get('interpolation') == 'CUBICSPLINE': vals = vals[1::3]
+        tracks[(doc['nodes'][c['target']['node']]['name'], c['target']['path'])] = list(zip(times, vals))
+    for (bone, path), keys in tracks.items():
+        if path == 'rotation': assert all(max(abs(a-b) for a, b in zip(v, [0, 0, 0, 1])) < 1e-5 for _, v in keys), bone
+    def sample(bone, path, t, rest):
+        keys = tracks.get((bone, path))
+        if not keys: return rest
+        if t <= keys[0][0]: return keys[0][1]
+        for (t0, v0), (t1, v1) in zip(keys, keys[1:]):
+            if t <= t1: u = (t-t0)/(t1-t0) if t1 > t0 else 0; return [a+(b-a)*u for a, b in zip(v0, v1)]
+        return keys[-1][1]
+    def posed(t):
+        out = []
+        for bone, p in palm:
+            c = pivots[bone]; s = sample(bone, 'scale', t, [1, 1, 1]); at = sample(bone, 'translation', t, c)
+            out.append(tuple(at[k]+s[k]*(p[k]-c[k]) for k in range(3)))
+        return out
+    times = sorted({t for keys in tracks.values() for t, _ in keys}); frames = {round(t*24, 2): clearance(posed(t)) for t in times}
+    live = [f for f in frames if frames[f]['palm_vertices_checked']]
+    nearest = min(live, key=lambda f: frames[f]['min_distance_m']); widest = max(live, key=lambda f: frames[f]['max_abs_x_m'])
+    out = {'rest': clearance([p for _, p in palm]), 'reveal_last_sample': {'frame_at_24fps': max(frames), **frames[max(frames)]},
+           'reveal_all_samples': {'samples': len(times), 'nearest_frame': nearest, 'min_distance_m': frames[nearest]['min_distance_m'],
+                                  'widest_frame': widest, 'max_abs_x_m': frames[widest]['max_abs_x_m'], 'pass': all(frames[f]['pass'] for f in live)}}
+    out['pass'] = out['rest']['pass'] and frames[max(frames)]['pass'] and out['reveal_all_samples']['pass']
+    assert out['pass'], out
+    return out
 
 def main():
     parser = argparse.ArgumentParser()
@@ -126,6 +176,10 @@ def main():
         decoded = args.build/f'{asset}{tier}-inspect.glb'
         subprocess.run(['node', str(args.unpack), str(packed), str(decoded)], check=True, cwd=str(args.unpack.parents[3]))
         report['decoded'] = verify(asset, decoded); report['decoded_sha256'] = sha(decoded); reports.append(report)
+        if asset == 'oasis':  # the same wrong-stop check, now on the decoded GLB, next to the authoring one
+            qa_path = OUT/f'{asset}{tier}-qa.json'; qa = json.loads(qa_path.read_text())
+            qa['wrong_stops_decoded'] = {'file': packed.name, 'sha256': report['sha256'], **report['decoded']['wrong_stops']}
+            qa_path.write_text(json.dumps(qa, indent=2)+'\n')
     low = {r['file']: r for r in reports}
     env = [low['desert-low.glb'], low['oasis-low.glb'], low['trail.glb']]
     budget = {'environment_triangles': sum(r['triangles'] for r in env), 'actors_triangles': 2*sum(ACTORS.values()),

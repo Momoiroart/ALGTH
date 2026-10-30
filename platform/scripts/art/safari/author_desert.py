@@ -211,9 +211,9 @@ def author_oasis():
     for r, theta in g.TUFTS:
         for mesh, sw in g.tuft(r, theta): grass.add(mesh, sw)
     parts += [water, stake, target, grass]; pivots = {'oasis-water': (0, 0, 0), 'oasis-stake': (0, 0, 0), 'oasis-grass': (0, 0, 0)}
-    for name, base, height, lean in g.PALMS:
+    for name, base, height, lean, fan in g.PALMS:
         palm = g.Part(name.replace('palm', 'Palm'), name, outline=OUTLINE['palm'])
-        for mesh, sw in g.palm(base, height, lean, 4 if LOW else 6, 6 if LOW else 8, 5 if LOW else 6, 4 if LOW else 5): palm.add(mesh, sw)
+        for mesh, sw in g.palm(base, height, lean, 4 if LOW else 6, 6 if LOW else 8, 5 if LOW else 6, 4 if LOW else 5, fan): palm.add(mesh, sw)
         parts.append(palm); pivots[name] = (base[0], base[1], 0)
     return parts, {'pivots': pivots, 'far_side': '+Y Blender = -Z glTF', 'skin': 'oasis-rig', 'clip': 'oasis-reveal'}
 
@@ -233,6 +233,37 @@ def oasis_envelope(meshes):
     out = {'metres': {k: round(x, 4) for k, x in r.items()}, 'limit': limit, 'scratch_units': {k: round(x*50, 2) for k, x in r.items()},
            'pennant_tip_x': round(pennant_x, 4), 'pass': all(r[k] <= limit[k]+1e-6 for k in r) and pennant_x > .15,
            'includes': 'mesh and outline shell, rest pose'}
+    assert out['pass'], out
+    return out
+
+def clearance(points):
+    """Palm points above the ground vs Pong's wrong stops on his line (Blender x = +/-0.40, y = 0), horizontal distance."""
+    up = [p for p in points if p[2] > g.CLEAR['above_z']]
+    if not up: return {'palm_vertices_checked': 0, 'pass': True}   # palms still at scale 0 early in the clip
+    dist =[min(math.hypot(p[0]-sx, p[1]-sy) for sx, sy in g.WRONG_STOPS) for p in up]
+    out = {'palm_vertices_checked': len(up), 'min_distance_m': round(min(dist), 4), 'max_abs_x_m': round(max(abs(p[0]) for p in up), 4),
+           'within_0.25_m': sum(1 for d in dist if d < g.CLEAR['min_distance']), 'within_0.15_m': sum(1 for d in dist if d < .15)}
+    out['pass'] = out['within_0.25_m'] == 0 and out['max_abs_x_m'] <= g.CLEAR['max_abs_x']
+    return out
+
+def wrong_stop_clearance(meshes, rig):
+    """Rest pose, the last frame of oasis-reveal and the worst frame of the clip (the 1.08 overshoot), mesh and outline shell."""
+    groups = {o.name: [i for i, v in enumerate(o.data.vertices) if o.vertex_groups[v.groups[0].group].name.startswith('palm')] for o in meshes}
+    def posed(frame):
+        scene.frame_set(frame); deps = bpy.context.evaluated_depsgraph_get(); pts = []
+        for o in meshes:
+            ev = o.evaluated_get(deps); me = ev.to_mesh(); pts += [tuple(o.matrix_world@me.vertices[i].co) for i in groups[o.name]]; ev.to_mesh_clear()
+        return pts
+    rest = clearance([tuple(o.matrix_world@o.data.vertices[i].co) for o in meshes for i in groups[o.name]])
+    frames = {f: clearance(posed(f)) for f in range(31)}
+    worst = min((f for f in frames if frames[f]['palm_vertices_checked']), key=lambda f: (frames[f]['min_distance_m'], -frames[f]['max_abs_x_m']))
+    widest = max((f for f in frames if frames[f]['palm_vertices_checked']), key=lambda f: frames[f]['max_abs_x_m'])
+    out = {'spots_blender_xy': g.WRONG_STOPS, 'spots_gltf': [[x, 0, 0.-y] for x, y in g.WRONG_STOPS], 'rule': g.CLEAR,
+           'rest': rest, 'reveal_last_frame_30': frames[30],
+           'reveal_all_frames': {'nearest_frame': worst, **{k: frames[worst][k] for k in ('min_distance_m', 'within_0.25_m')},
+                                 'widest_frame': widest, 'max_abs_x_m': frames[widest]['max_abs_x_m'],
+                                 'pass': all(c['pass'] for c in frames.values() if c['palm_vertices_checked'])}}
+    out['pass'] = rest['pass'] and frames[30]['pass'] and out['reveal_all_frames']['pass']
     assert out['pass'], out
     return out
 
@@ -379,6 +410,9 @@ if SKIN:
     rig.animation_data.action.name = 'oasis-reveal'
     scene.render.fps = 24; scene.frame_start, scene.frame_end = 0, 30; scene.frame_set(30)
     info['clip_keys'] = {b: v for b, v in KEYS.items()}
+    info['wrong_stops'] = qa['wrong_stops'] = wrong_stop_clearance(delivered, rig)
+    (OUT/f'{ASSET}{TIER}-qa.json').write_text(json.dumps(qa, indent=2, default=str)+'\n')
+    scene.frame_set(30)
 bpy.data.libraries.write(str(BUILD/f'{ASSET}{TIER}-delivery.blend'), {scene}, fake_user=True, compress=True)
 bpy.ops.object.select_all(action='SELECT')
 raw = BUILD/f'{ASSET}{TIER}-raw.glb'

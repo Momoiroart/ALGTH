@@ -86,8 +86,8 @@
     },
     {
       "file": "oasis.glb",
-      "bytes": 233736,
-      "sha256": "ad183a5830e21dfdad5edccf46a76d85b459bc61bf0442e2d9612eb8351c6ec7",
+      "bytes": 234548,
+      "sha256": "7f906f10c3342890b3f1056e4e9c2e5c0e4dd205b9847db65c9310ca6c00b20b",
       "triangles": 4302,
       "draws": 2,
       "materials": 1,
@@ -110,7 +110,7 @@
         "KHR_materials_specular",
         "EXT_texture_webp"
       ],
-      "raw_sha256": "84f5048c2b48c532020998bf4a2c5a7e057b7f583056b03f8f54c4817924e9ff",
+      "raw_sha256": "3b3f3ba96775aabc38fb1efc68d9fd88181c9650defed956c89bc0625f37def4",
       "decoded": {
         "joints": {
           "oasis-water": [
@@ -129,33 +129,33 @@
             0.0
           ],
           "palm-1": [
-            0.084,
+            0.045,
             0.0,
-            -0.108
+            -0.125
           ],
           "palm-2": [
-            0.008,
+            -0.062,
             0.0,
-            -0.137
+            -0.118
           ],
           "palm-3": [
-            0.13,
+            0.112,
             0.0,
-            -0.042
+            -0.078
           ]
         },
         "vertices_per_joint": {
           "oasis-water": 744,
           "oasis-stake": 1268,
           "oasis-grass": 900,
-          "palm-1": 2624,
+          "palm-1": 2617,
           "palm-2": 2606,
-          "palm-3": 2596
+          "palm-3": 2592
         },
         "envelope_m": {
           "water": 0.11,
           "grass": 0.172,
-          "trunk_base": 0.1703,
+          "trunk_base": 0.1694,
           "ground_any": 0.172
         },
         "envelope_limit_m": {
@@ -178,14 +178,42 @@
             "palm-2",
             "palm-3"
           ]
+        },
+        "wrong_stops": {
+          "rest": {
+            "palm_vertices_checked": 7624,
+            "min_distance_m": 0.2702,
+            "max_abs_x_m": 0.1573,
+            "within_0.25_m": 0,
+            "within_0.15_m": 0,
+            "pass": true
+          },
+          "reveal_last_sample": {
+            "frame_at_24fps": 30.4,
+            "palm_vertices_checked": 7624,
+            "min_distance_m": 0.2702,
+            "max_abs_x_m": 0.1573,
+            "within_0.25_m": 0,
+            "within_0.15_m": 0,
+            "pass": true
+          },
+          "reveal_all_samples": {
+            "samples": 39,
+            "nearest_frame": 25.6,
+            "min_distance_m": 0.2681,
+            "widest_frame": 17.6,
+            "max_abs_x_m": 0.1719,
+            "pass": true
+          },
+          "pass": true
         }
       },
-      "decoded_sha256": "e97fd07120676624fefd650e5ef80d616b9cd153be3fe55a85dc24f957f7defe"
+      "decoded_sha256": "6212af7d5476e1733edbf4c51b60e5794ab609cff47da04de093c96280efc1f2"
     },
     {
       "file": "oasis-low.glb",
-      "bytes": 171520,
-      "sha256": "a7217449cdfcce9ce3c6243e71675bff5f5b025e733a35322b6c3f6cd8ef3dd3",
+      "bytes": 172176,
+      "sha256": "0742aee835568da1824b580d36f35c2068fda78dd38e36f21da6a96b6197584b",
       "triangles": 3130,
       "draws": 2,
       "materials": 1,
@@ -208,7 +236,7 @@
         "KHR_materials_specular",
         "EXT_texture_webp"
       ],
-      "raw_sha256": "ac51ce562a674ee9008b45468a755eaec760ac4de57375e3a26047062f88b2f6",
+      "raw_sha256": "1dc75b3d7ec486088c7c46d3ece8224ef497934fcfca500f1626566835dba820",
       "decoded": {
         "joints": {
           "oasis-water": [
@@ -227,33 +255,33 @@
             0.0
           ],
           "palm-1": [
-            0.084,
+            0.045,
             0.0,
-            -0.108
+            -0.125
           ],
           "palm-2": [
-            0.008,
+            -0.062,
             0.0,
-            -0.137
+            -0.118
           ],
           "palm-3": [
-            0.13,
+            0.112,
             0.0,
-            -0.042
+            -0.078
           ]
         },
         "vertices_per_joint": {
           "oasis-water": 536,
           "oasis-stake": 960,
           "oasis-grass": 740,
-          "palm-1": 1860,
-          "palm-2": 1856,
-          "palm-3": 1844
+          "palm-1": 1862,
+          "palm-2": 1854,
+          "palm-3": 1840
         },
         "envelope_m": {
           "water": 0.11,
           "grass": 0.172,
-          "trunk_base": 0.1703,
+          "trunk_base": 0.1699,
           "ground_any": 0.172
         },
         "envelope_limit_m": {
@@ -276,9 +304,37 @@
             "palm-2",
             "palm-3"
           ]
+        },
+        "wrong_stops": {
+          "rest": {
+            "palm_vertices_checked": 5412,
+            "min_distance_m": 0.2762,
+            "max_abs_x_m": 0.1572,
+            "within_0.25_m": 0,
+            "within_0.15_m": 0,
+            "pass": true
+          },
+          "reveal_last_sample": {
+            "frame_at_24fps": 30.4,
+            "palm_vertices_checked": 5412,
+            "min_distance_m": 0.2762,
+            "max_abs_x_m": 0.1572,
+            "within_0.25_m": 0,
+            "within_0.15_m": 0,
+            "pass": true
+          },
+          "reveal_all_samples": {
+            "samples": 39,
+            "nearest_frame": 25.6,
+            "min_distance_m": 0.2746,
+            "widest_frame": 17.6,
+            "max_abs_x_m": 0.1719,
+            "pass": true
+          },
+          "pass": true
         }
       },
-      "decoded_sha256": "99dc922c01ee834878326684a5c83546d8e9646aca44e1138990d66abe7f4d67"
+      "decoded_sha256": "8d3d8f61932a81eaa3c0da49fdc916827036e6b251096d63c04cde420a663d13"
     },
     {
       "file": "trail.glb",

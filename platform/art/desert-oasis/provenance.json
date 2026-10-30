@@ -187,7 +187,7 @@
     },
     {
       "file": "oasis.glb",
-      "sha256": "ad183a5830e21dfdad5edccf46a76d85b459bc61bf0442e2d9612eb8351c6ec7",
+      "sha256": "7f906f10c3342890b3f1056e4e9c2e5c0e4dd205b9847db65c9310ca6c00b20b",
       "packed_from": "oasis-raw.glb (gltfpack -cc -kn -ke -tw -noq)",
       "sources": [
         {
@@ -204,7 +204,7 @@
     },
     {
       "file": "oasis-low.glb",
-      "sha256": "a7217449cdfcce9ce3c6243e71675bff5f5b025e733a35322b6c3f6cd8ef3dd3",
+      "sha256": "0742aee835568da1824b580d36f35c2068fda78dd38e36f21da6a96b6197584b",
       "packed_from": "oasis-low-raw.glb (gltfpack -cc -kn -ke -tw -noq)",
       "sources": [
         {
