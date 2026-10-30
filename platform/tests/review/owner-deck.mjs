@@ -89,6 +89,35 @@ PAIRS.forEach(([k]) => { img(C(`pre-${k}.png`), 1366); img(C(`post-${k}.png`), 1
 const BSHOTS = [...['1920', '1366', '834', '390'].map(w => `${w}-current`), ...[0, 1, 2, 3, 4].flatMap(i => [`1366-dot${i}`, `390-dot${i}`])];
 for (const lc of ['en', 'th']) for (const s of BSHOTS) if (existsSync(C(`b-l1-${lc}-${s}.png`))) img(C(`b-l1-${lc}-${s}.png`), 1100);
 BLOOK.forEach(f => { if (f.held && existsSync(C(`b-l1-${f.lc}-${f.W}-look${f.dot}.png`))) img(C(`b-l1-${f.lc}-${f.W}-look${f.dot}.png`), 1100); });
+// 31 Oct morning: the four lesson-page layouts (var-shots.mjs: viewport shots + region boxes in the same px), their
+// movement clips (lay-clips.mjs) and C0 in the app (the C0 gate pictures).
+const opt = (p, maxW) => existsSync(p) ? (img(p, maxW), true) : false;
+const C0G = f => join(OUT, 'c0-gate', f), C0D = f => join(OUT, 'c0-gate', 'desktop', f);
+const pickVar = (...ps) => ps.find(p => existsSync(C(`var-${p}-facts.json`)));
+const VAR = [
+  { p: 'old', label: 'Old bf0a8ec1', tag: 'k-old' },
+  { p: 'cur', label: 'Current 552fed58', tag: '' },
+  { p: pickVar('rev4', 'rev3'), label: 'REVISE', tag: 'k-cur' },
+  { p: pickVar('rew4', 'rew3'), label: 'REWORK', tag: 'k-cur' },
+].map(v => ({ ...v, f: json(`var-${v.p}-facts.json`) || {} }));
+const LESSONS = [['scratch-l1', 'HKICO Scratch L1'], ['blockly-l1', 'Blockly L1'], ['py4-l2', 'Python 4 L2']];
+const VSIZES = [1920, 1366, 1024, 834, 390];
+const vpic = (v, l, w, lc) => C(`var-${v.p}-${l}-${w}-${lc}.png`);
+for (const v of VAR) for (const [l] of LESSONS) for (const w of VSIZES) for (const lc of ['en', 'th']) opt(vpic(v, l, w, lc), w === 1920 && lc === 'en' ? 1440 : 800);
+const LAY = { ...(json('lay-lrev-facts.json') || {}), ...(json('lay-lrew-facts.json') || {}) };
+const LAYS = [['1920-en', 'PC 1920 · EN', false], ['1366-th', 'PC 1366 · TH', false], ['390-en', 'Phone 390 · EN', true]];
+for (const lab of ['lrev', 'lrew']) for (const [s] of LAYS) { opt(C(`lay-${lab}-${s}-start.png`), 1100); opt(C(`lay-${lab}-${s}-end.png`), 1100); }
+opt(C('lay-sf6pre-1366-th-start.png'), 1100);
+const XTRA = ['traylesson-py-revise-1366-en', 'traylesson-py-revise-390-en', 'traylesson-py-rework-1920-en', ...['base', 'revise', 'rework'].flatMap(k => [`traynext-${k}-1366`, `traynext-${k}-1920`]),
+  'lock-rework-1366-en-rest', 'lock-rework-1366-en-right', 'lock-rework-1920-th-rest', 'lock-rework-1920-th-right', 'jump-rework-1366',
+  'cutpre-revise-1920-th', 'cutpre-revise-1366-th', 'cut-revise-1920-th', 'cut-revise-1366-th', 'pyfinish-fix-run', 'pyfinish-write-run'];
+XTRA.forEach(f => opt(C(f + '.png'), 1000));
+const C0SHOTS = [...['01-guess', '02-code', '03-top', '04-wrong', '06-2d'].flatMap(s => ['en', 'th'].flatMap(lc => [1920, 1366, 834, 390].map(w => `${lc}-${s}-${w}`))),
+  'en-05-found-1920', 'en-07-reduced-1366', 'en-07-reduced-390', 'th-07-reduced-1366', 'th-07-reduced-390', 'en-08-frames-1366', 'en-08-frames-390', 'en-09-memory-1366'];
+C0SHOTS.forEach(f => opt(C0D(f + '.png'), f.endsWith('1920') ? 1440 : 900));
+const C0FIX = ['fix2-check-1920-th', 'fix2-reload-check-1366-en', 'fix2-run-then-check-1366-en', 'fix2-wrong-check-1366-en', 'fix2-c05-run', 'regate-found-1366-en', 'regate-found-1366-th', 'regate-found-1920-en', 'regate-run-1920-en', 'regate-wrong-1366-en'];
+C0FIX.forEach(f => opt(C0G(f + '.png'), 1000));
+const C0CLIPS = [['c0-wrong-1920-en', 'PC 1920 · EN · wrong answer (change x by −30)'], ['c0-found-1920-en', 'PC 1920 · EN · Run with the right answer (change x by −50)']].filter(([n]) => existsSync(C(n + '.webm')) && opt(C(n + '-start.png'), 1100) && opt(C(n + '-end.png'), 1440));
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
@@ -185,15 +214,49 @@ const ringOf = (r, label) => ({ ...r, label });
 const shrinkPct = Math.round((1 - fpc.after.choice.w / fpc.before.choice.w) * 100);
 
 // ---------- steps and decisions ----------
+// Layout numbers over all 30 views per layout (3 lessons x 5 sizes x EN/TH).
+const vStat = v => { const rs = Object.values(v.f), n = rs.length || 1, c = fn => rs.filter(fn).length;
+  return { n: rs.length, fit: c(r => r.fitsOneView), task: c(r => r.inView?.task), work: c(r => r.inView?.work), action: c(r => r.inView?.action), next: c(r => r.inView?.next),
+    screens: Math.max(0, ...rs.map(r => r.pageScreens || 0)), side: Math.max(0, ...rs.map(r => r.sideways || 0)), font: Math.min(99, ...rs.map(r => r.minFont ?? 99)),
+    under: rs.reduce((a, r) => a + (r.under13 || 0), 0), travel: Math.round(rs.reduce((a, r) => a + (r.travelPx || 0), 0) / n), card: Math.max(0, ...rs.map(r => r.cardH || 0)),
+    solid: c(r => (r.solid || []).length === 1), page: c(r => r.fitsPage) }; };
+const VS = VAR.map(vStat), [, , REV, REW] = VS;
+const LAYOPTS = ['REWORK (Relief recommends)', 'REVISE (today’s default)','Current 552fed58', 'Old bf0a8ec1', 'Mix (say which parts)'];
+const keepOpts = ['Keep as is (default)', 'Change it'];
 const DECISIONS = [
-  { id: 'desert', q: 'Desert walk to the oasis: go for L1 (C0) on this plan?', options: ['Go: build the desert for L1', 'Needs changes first', 'Not sure yet'],
-    why: '<p>Pong walks Nana’s map on the sand from camp; the oasis sits on the answer’s (x, y). Right answer = water found. Wrong = Pong stops on dry sand, footprints show the walk, the oasis stays in view so the gap reads on the grid.</p><p class="rec">Relief recommends Go: it fits the exam task (where does the sprite end up) and needs no change to marking.</p>' },
-  { id: 'walk', q: 'Add a real walk clip for Pong (+3 h Blender, no credits)?', options: ['Yes, add the walk clip', 'No, the hop is enough for now', 'Not sure yet'],
-    why: '<p>Today Pong only has the 1-second hop (step 2 shows it). You wrote “Pong walking”. GPT can add a walk clip for about 3 more hours in Blender; no Meshy credits.</p><p class="rec">Relief recommends yes: the desert walk is the main motion of the lesson, and a hop-only walk looks like jumping.</p>' },
-  { id: 'art', q: 'Do the CC0 rocks and the hop clip look right?', options: [], link: 'art' },
+  { id: 'layout', q: 'Which lesson-page layout should every lesson use?', options: LAYOPTS,
+    why: `<p>Your 20:42 ask: the task card on every step, everything in one view, little movement, no hunting for buttons. Below are the old build, the current build and the two new layouts, on the same 3 lessons, 5 sizes and both languages (30 views each), measured by Relief.</p>
+<p class="rec">Relief recommends REWORK, on your three goals. Task, work and Check fit one view on ${REW.fit} of ${REW.n} views (REVISE ${REV.fit}): every PC and 1024 view fits, and it misses only on the phone and on the tablet Python page. The task card is in view on ${REW.task} of ${REW.n} (REVISE ${REV.task}). Next is in the same place on every lesson, so there is no hunting. On the phone the cards move 39 px when the tray opens (REVISE 130 px). REVISE puts the Python work below the view even on a PC at 1366 and 1024.</p>
+<p>What REWORK still needs before every lesson uses it: ${REW.under} texts under 13 px (REVISE ${REV.under}), all small labels on the Scratch and Blockly pages (1-12 per view), which is a small fix like should-fix 2. Pages up to ${REW.screens} screens tall (should-fix 5, open). Phone Next is 89-91 px wide (110 asked). REVISE is easier to read today and stays the default until you choose.</p>
+<p class="small">Relief’s earlier TEAM_CHAT notes leaned to REVISE. These are the final numbers, on <code>6d947390</code> after all merged fixes, and they change the call.</p>` },
+  { id: 'c0a', q: 'C0: on a wrong stop the oasis is only 4×3 px at 1366 (3×2 px on a phone). Keep it this small?', options: keepOpts,
+    why: '<p>Your 20:59 note (“you step on to it a little”) made the oasis small: the rule is “smaller than half the smallest gap between a right and a wrong answer”. Seen from the 3D camera at 1366 that is 4×3 px; the stake, the flag and the gap line with its number carry the message.</p><p class="rec">Relief recommends keep: the stake and the gap line read clearly at every size (pictures in this step).</p>' },
+  { id: 'c0b', q: 'C0: the bird’s-eye bubble shows “70” at the start of the code step, before Pong moves. Keep?', options: keepOpts,
+    why: '<p>The bubble shows the x the starting code gives. It is the same number the 2D stage shows today.</p><p class="rec">Relief recommends keep: it is a correct reading of the code as it stands.</p>' },
+  { id: 'c0c', q: 'C0: the “3D” / “Bird’s-eye” switch buttons are 32 px tall on tablet and phone. Keep?', options: keepOpts,
+    why: '<p>Fingers like 44 px. The buttons sit on the stage corner, away from the other buttons, so a miss does not press anything else.</p><p class="rec">Relief’s note: keep for now; making them 44 px is a small change if you want it.</p>' },
+  { id: 'c0d', q: 'C0: the small preview stage (when the stage is folded) stays flat 2D. Keep?', options: keepOpts,
+    why: '<p>The small preview is a thumbnail; the 3D desert opens when the student taps it. Keeping it 2D saves phone memory.</p><p class="rec">Relief recommends keep.</p>' },
 ];
 const STEPS = [
-  { n: 1, id: 'desert', title: 'Desert walk to the oasis (Track C re-plan)', track: 'HKICO', owner: 'Relief (mock), Claude (answer-check note), GPT (art plan)', head: 'plan, 30 Oct', url: '', ready: true,
+  { n: 1, id: 'layouts', title: 'Lesson page layouts: old vs current vs REVISE vs REWORK (your pick)', track: 'HKICO', owner: 'Claude (build), Relief (gate + measures)', head: '6d947390', url: 'http://127.0.0.1:5175/', ready: true,
+    look: [
+      { look: 'The 1920 English rows (one per lesson, four layouts each).', expect: 'Orange rings show the task card, the work and Next. On REVISE and REWORK all three are in the one 1920×1080 view; on the old build Next is in view but the page runs long; on the current build Next is out of view on most screens.' },
+      { look: 'The two sliders: old against REVISE, old against REWORK.', expect: 'Both new layouts start the work higher and keep Next at the top. REVISE puts Next above the work on the left; REWORK puts it in one fixed band across the top.' },
+      { look: 'The movement clips (Answer again, pick, Check).', expect: 'On PC (1920 English, 1366 Thai) the answer cards stay put on both layouts; on REWORK that is new with should-fix 6 (before it, the cards jumped 160 px at 1366). On the phone the cards move 130 px on REVISE and 39 px on REWORK.' },
+      { look: 'The fold-outs for 1366, 1024, 834 and 390, English and Thai.', expect: 'Nothing cut off, no sideways scroll. On phones the work sits under the task; on REWORK phone Next is narrow (89-91 px).' },
+      { look: 'The numbers table.', expect: 'Compare: views that fit, Next in view, page height, small text, mouse travel.' },
+      { look: 'Decision 1: pick the layout.', expect: 'Your pick goes to every lesson. Relief recommends REWORK (more fits one view), with its small text and phone page height fixed next. With no pick, lessons stay on REVISE.' },
+    ] },
+  { n: 2, id: 'c0', title: 'C0 desert walk in the app (HKICO Scratch L1)', track: 'HKICO', owner: 'Claude (C0 build), GPT (art 7fbaf5a0), Relief (gate)', head: 'fabd28fb in preview1029', url: 'http://127.0.0.1:5175/', ready: true,
+    look: [
+      { look: 'The three sliders: your approved mock (left) against the app (right).', expect: 'The app matches the mock: the sand grid, camp, the small oasis with its stake and red flag, Pong. On a wrong stop the gap line with its number and the red cross show.' },
+      { look: 'The 2D against 3D slider.', expect: 'The flat stage (Lite, reduced motion, failed 3D) shows the same answer at the same place.' },
+      { look: 'The clips (wrong answer, right answer).', expect: 'Pong walks with his new walk clip; wrong: “Too far, Pong!”; right: the water fills and Nana says “Water! Well done!”.' },
+      { look: 'Thai, tablet and phone pictures.', expect: 'Thai labels read right; nothing is cut; on the phone the stage opens from its small preview.' },
+      { look: 'Decisions 2-5.', expect: 'Four small design points Relief found. The default is “keep as is”.' },
+    ] },
+  { n: 3, id: 'desert', title: 'Desert walk to the oasis (Track C re-plan)', track: 'HKICO', owner: 'Relief (mock), Claude (answer-check note), GPT (art plan)', head: 'plan, 30 Oct', url: '', ready: true,
     look: [
       { look: 'Play clip 1 (PC, Pong goes too far).', expect: 'Pong leaves camp at x 0, passes the oasis at x 50 and stops at x 70 saying 70. Footprints show his walk. Nana says “Too far, Pong!”. The oasis stays in view, so the gap of 20 reads on the grid.' },
       { look: 'Play clip 2 (PC, right answer).', expect: 'Pong stops on x 50. Water fills, sparkles, Nana says “Water! Well done!”.' },
@@ -202,14 +265,14 @@ const STEPS = [
       { look: 'Read “How it plugs into the answer check” (Claude).', expect: 'Scenery never changes a Check; marking stays as today. The 2D stage stays as the fallback.' },
       { look: 'Read “GPT’s art plan”.', expect: 'About 40.5k of the 60k triangle budget on Low, CC0 only, about 14.5 h of Blender. The walk clip is decision 2.' },
     ] },
-  { n: 2, id: 'art', title: 'CC0 rocks + Pong hop clip (early art)', track: 'HKICO', owner: 'GPT', head: '329e37d1', url: '', ready: true,
+  { n: 4, id: 'art', title: 'CC0 rocks + Pong hop clip (early art)', track: 'HKICO', owner: 'GPT', head: '329e37d1', url: '', ready: true,
     look: [
       { look: 'Drag the hero slider (left = old rocks, right = new CC0 rocks).', expect: 'Only the rocks change. They keep the soft cel look and sit on the ground with no floating or shiny patches.' },
       { look: 'Look at the two close-ups (cliff, shore).', expect: 'The new boulders read as one family with the rest of the waterhole.' },
       { look: 'Watch the hop (it moves by itself).', expect: 'A 1-second hop in place: crouch, jump, land, settle. It loops cleanly.' },
       { look: 'Look at the Low quality picture.', expect: 'The scene still reads at Low quality (45,983 triangles, under 60k).' },
     ] },
-  { n: 3, id: 'tracka', title: 'Lesson page fixes (Track A)', track: 'HKICO', owner: 'Claude', head: `${NEW_HEAD} (A1-A6 + the gate fixes)`, url: 'http://127.0.0.1:5175/', ready: true,
+  { n: 5, id: 'tracka', title: 'Lesson page fixes (Track A)', track: 'HKICO', owner: 'Claude', head: `${NEW_HEAD} (A1-A6 + the gate fixes)`, url: 'http://127.0.0.1:5175/', ready: true,
     look: [
       { look: 'Fix round, first slider (PC 1366 English, fix-bug step: first round left, fix round right).', expect: 'The top is slimmer: the work starts at 119 px instead of 317 px. Check: the bar under the work is one row and the 4 blocks show in full.' },
       { look: 'Fix round, Blockly and Python sliders.', expect: 'The work now shows at 1366 (it was hidden below the bar before).' },
@@ -222,7 +285,7 @@ const STEPS = [
       { look: 'Thai pair.', expect: 'The same as English: cards keep their width; Thai reads right, nothing cut.' },
       { look: 'Read “What Relief’s gate found”.', expect: 'Every lesson, both languages, five sizes. Items to fix are listed with numbers.' },
     ] },
-  { n: 4, id: 'trackb', title: 'Task card + L1 pilot text (Track B)', track: 'HKICO', owner: 'Claude', head: NEW_HEAD, url: 'http://127.0.0.1:5175/', ready: true,
+  { n: 6, id: 'trackb', title: 'Task card + L1 pilot text (Track B)', track: 'HKICO', owner: 'Claude', head: NEW_HEAD, url: 'http://127.0.0.1:5175/', ready: true,
     look: [
       { look: 'Drag the slider (Thai PC 1366, fix-bug step: first round left, card right).', expect: 'The long task text is gone; a short card sits above the work: topic chip, “ดูตรงนี้” (Look here), one-line goal, Done when. The 4 blocks show in full.' },
       { look: 'The five step pictures, English beside Thai.', expect: 'Every step has its own card: Guess, Practise 1-3, Fix. The goal is one short line; button names are small chips; no student name inside the task.' },
@@ -234,7 +297,7 @@ const STEPS = [
 const READY = STEPS.filter(s => s.ready).length;
 
 // ---------- step bodies ----------
-const S1 = STEPS[0], S2 = STEPS[1], S3 = STEPS[2], S4 = STEPS[3];
+const SL = STEPS[0], SC0 = STEPS[1], S1 = STEPS[2], S2 = STEPS[3], S3 = STEPS[4], S4 = STEPS[5];
 const head = (s, chips) => `<header class="step-head"><p class="kicker">Step ${s.n} · ${s.track} · ${esc(s.owner)}</p><h2 id="h-${s.id}">${esc(s.title)}</h2><div class="chips">${chips.map(([c, t]) => `<span class="chip ${c}">${esc(t)}</span>`).join('')}</div></header>`;
 const gptPlan = (() => { // GPT's 16:55 + 16:59 art plan, in short
   return `<div class="plan-frag"><div class="tablewrap"><table>
@@ -287,8 +350,7 @@ ${gptPlan}
 ${checklist('desert', S1.look)}
 ${facts(['Clips recorded from the mock page at 1280x720 (PC) and 390x844 (phone, Thai).', 'Mock scene ≈ 77k triangles / 118 draws including outlines: above the Low budget; GPT’s real art merges the scenery (≈ 40.5k / 12 draws).', 'Scenery stays outside the answer area (|x| ≤ 150, |y| ≤ 120) except the oasis itself, which sits on the goal.'],
   ['Real art: none made yet.', 'Phone frame rate (measured at C0 on a real phone).', 'Pong walking: today the mock slides Pong with his hop (decision 2).'], 'What Relief made and measured')}
-${decisionBox(DECISIONS[0], 1)}
-${decisionBox(DECISIONS[1], 2)}
+<div class="decision-box"><h3 class="sub-h">Last night’s decisions: answered</h3><p class="small" style="margin:0">You answered both at 20:31 (OWNER APPROVAL, commit <code>259cce50</code>): go for the desert on L1, and add Pong’s walk clip (you also passed the rocks and the hop). C0 is now in the app (step 2) and the walk clip is in step 4.</p></div>
 ${verdict(S1)}
 ${pics('All six desert stills (D1-D6) and the older savanna stills (M5-M7)', `<p class="small">Click any picture to see it big. <b>PLAN</b> = mock pictures; <b>OLDER</b> = the earlier plan, only for comparison.</p>
 <div class="pair"><h4 class="pair-label">Desert (new)</h4><div class="pair-grid">${shot(P('desert-walk-pc.png'), 'D1 · fix step, too far (x 70)', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-found-pc.png'), 'D2 · right answer (x 50)', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-mirage-pc.png'), 'D3 · guess step, “oasis?”', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-bird-pc.png'), 'D4 · bird’s-eye of D1', [['k-plan', 'PLAN / MOCK'], ['', 'PC']])}${shot(P('desert-walk-phone-th.png'), 'D5 · phone, Thai', [['k-plan', 'PLAN / MOCK'], ['', 'Phone'], ['', 'TH']])}${shot(P('desert-found-phone-en.png'), 'D6 · phone, English', [['k-plan', 'PLAN / MOCK'], ['', 'Phone'], ['', 'EN']])}</div></div>
@@ -450,6 +512,138 @@ ${facts([`HKICO Scratch L1, Student demo.qa.all, EN and TH at 1920, 1366, 834 an
 ${verdict(S4)}
 </section>`;
 
+// ---------- step 1: the four lesson-page layouts ----------
+const VH = { 1920: 1080, 1366: 768, 1024: 768, 834: 1112, 390: 844 };
+const lname = l => LESSONS.find(x => x[0] === l)[1];
+const vRings = (r, W, H) => [['task', 'Task card'], ['work', 'Work'], ['next', 'Next']]
+  .map(([k, lab]) => r?.[k] ? { x: r[k].x, y: r[k].y, w: r[k].w, h: r[k].h, label: k === 'task' ? `${lab} ${r[k].h} px` : lab } : null)
+  .filter(b => b && b.w > 0 && b.h > 0 && b.y < H && b.y + b.h > 0 && b.x < W && b.x + b.w > 0);
+const PARTS = { task: 'task card', work: 'work', action: 'Check / Run', next: 'Next' };
+const vOut = f => Object.keys(PARTS).map(k => !f.regions?.[k] ? (k === 'next' || k === 'task' ? `no ${PARTS[k]} found` : '') : f.inView?.[k] ? '' : `${PARTS[k]} out of view (y ${f.regions[k].y})`).filter(Boolean);
+const vCap = f => !f.regions ? 'Not measured.' : [f.fitsOneView ? '<b>Task, work and Check in one view</b>' : 'Not all in one view', ...vOut(f).map(x => `<b>${x}</b>`),
+  `page ${f.pageScreens} screens tall`, f.sideways ? `<b>scrolls ${f.sideways} px sideways</b>` : '', f.under13 ? `${f.under13} texts under 13 px` : 'no text under 13 px'].filter(Boolean).join(' · ');
+const vFig = (v, l, w, lc) => {
+  const p = vpic(v, l, w, lc); if (!IMGS.has(resolve(p))) return '';
+  const k = K(p), [W, H] = DIM[k], f = v.f[`${l}-${w}-${lc}`] || {};
+  return `<figure class="shot"><div class="tags"><span class="tag ${v.tag}">${esc(v.label)}</span><span class="tag">${w}×${VH[w]}</span><span class="tag">${lc.toUpperCase()}</span></div>${marked(k, vRings(f.regions, W, H))}<figcaption>${vCap(f)} <button type="button" class="btn-copy" data-zoom="${k}" data-cap="${esc(`${v.label} · ${lname(l)} · ${w}×${VH[w]} · ${lc.toUpperCase()}`)}">${SVG.zoom}<span>Enlarge</span></button></figcaption></figure>`;
+};
+const vRow = (l, w, lc) => `<div class="pair"><h4 class="pair-label">${lname(l)} · ${w}×${VH[w]} · ${lc === 'en' ? 'English' : 'Thai'}</h4><div class="pair-grid">${VAR.map(v => vFig(v, l, w, lc)).join('')}</div></div>`;
+const vSwipe = (bi, ai, l = 'scratch-l1', w = 1920, lc = 'en') => { const b = VAR[bi], a = VAR[ai], fb = b.f[`${l}-${w}-${lc}`] || {}, fa = a.f[`${l}-${w}-${lc}`] || {};
+  if (!IMGS.has(resolve(vpic(b, l, w, lc))) || !IMGS.has(resolve(vpic(a, l, w, lc)))) return '';
+  return swipe({ before: vpic(b, l, w, lc), after: vpic(a, l, w, lc), bl: b.label, al: a.label, bRings: vRings(fb.regions, w, VH[w]), aRings: vRings(fa.regions, w, VH[w]),
+    cap: `${lname(l)}, ${w}×${VH[w]}, ${lc === 'en' ? 'English' : 'Thai'}, the first open step. Left: ${vCap(fb)}. Right: ${vCap(fa)}.` }); };
+const statRows = [['Task, work and Check fit one view', s => `${s.fit} of ${s.n}`], ['Next in view', s => `${s.next} of ${s.n}`], ['Task card in view', s => `${s.task} of ${s.n}`], ['Work in view', s => `${s.work} of ${s.n}`],
+  ['Check / Run in view', s => `${s.action} of ${s.n}`], ['Page fits one screen', s => `${s.page} of ${s.n}`], ['Tallest page', s => `${s.screens} screens`], ['Most sideways scroll', s => s.side ? `${s.side} px` : 'none'],
+  ['Smallest text', s => `${Math.round(s.font * 10) / 10} px`], ['Texts under 13 px (all views)', s => s.under], ['Mouse travel between the main parts (average)', s => `${s.travel} px`], ['Tallest task card', s => s.card ? `${s.card} px` : '-'], ['Exactly one solid button', s => `${s.solid} of ${s.n}`]];
+const statTable = `<div class="plan-frag"><div class="tablewrap"><table><tr><th>Measured over ${VS[0].n} views each</th>${VAR.map(v => `<th>${esc(v.label)}</th>`).join('')}</tr>${statRows.map(([t, fn]) => `<tr><td>${t}</td>${VS.map(s => `<td>${fn(s)}</td>`).join('')}</tr>`).join('')}</table></div>
+<p class="small">The views: HKICO Scratch L1, Blockly L1 and Python 4 L2, each at 1920×1080, 1366×768, 1024×768, 834×1112 and 390×844, English and Thai. The first open step of each lesson, student demo.qa.c06. REVISE and REWORK are measured on <code>${VAR[2].p === 'rev4' ? '6d947390' : '9c6cf462'}</code>.</p></div>`;
+const ck = b => b ? '✓' : '✗';
+const matrix = `<div class="plan-frag"><div class="tablewrap"><table><tr><th>View</th>${VAR.map(v => `<th>${esc(v.label)}</th>`).join('')}</tr>${LESSONS.flatMap(([l]) => VSIZES.flatMap(w => ['en', 'th'].map(lc =>
+  `<tr><td>${lname(l)} · ${w} · ${lc.toUpperCase()}</td>${VAR.map(v => { const f = v.f[`${l}-${w}-${lc}`]; return `<td>${f ? `${ck(f.fitsOneView)} one view · Next ${ck(f.inView?.next)} · ${f.pageScreens} screens${f.sideways ? ` · <b>${f.sideways} px sideways</b>` : ''}` : '-'}</td>`; }).join('')}</tr>`))).join('')}</table></div></div>`;
+const layCap = k => { const f = LAY[k]; if (!f?.before?.choice || !f?.after?.choice) return '';
+  const b = f.before, a = f.after, dy = a.choice.y - b.choice.y, ny = o => !o ? 'not on screen' : o.y < 0 ? `<b>off the top (y ${o.y})</b>` : `y ${o.y}`;
+  return `Before → after Check: answer cards y ${b.choice.y} → ${a.choice.y} (${dy ? `<b>moved ${dy > 0 ? '+' : ''}${dy} px</b>` : 'no move'}); Next ${ny(b.next)} → ${ny(a.next)}; page scroll ${b.scrollY} → ${a.scrollY}${a.tray ? `; the tray opens ${a.tray.w}×${a.tray.h} px at x ${a.tray.x}` : ''}.`; };
+const layClips = (lab, name) => LAYS.filter(([s]) => existsSync(C(`lay-${lab}-${s}.webm`)) && IMGS.has(resolve(C(`lay-${lab}-${s}-start.png`))))
+  .map(([s, t, ph]) => clip(C(`lay-${lab}-${s}.webm`), C(`lay-${lab}-${s}-start.png`), `${name} · ${t}`, layCap(`lay-${lab}-${s}`) || 'Answer again, pick a card, Check.', ph)).join('\n');
+const xShot = (f, cap, tags) => IMGS.has(resolve(C(f + '.png'))) ? shot(C(f + '.png'), cap, tags) : '';
+const REV3 = json('var-rev3-facts.json') || {};
+const cardTh = (F, w) => F[`scratch-l1-${w}-th`]?.cardH;
+const stepL = `<section class="step" id="step-layouts" data-step="layouts" aria-labelledby="h-layouts">
+${head(SL, [['c-ok', 'Built: REVISE + REWORK on preview1029'], ['c-ok', 'Relief gate: PASS (should-fix 1-4, 6 merged)'], ['c-warn', 'Needs your pick (decision 1)'], ['c-muted', 'Live on 127.0.0.1:5175']])}
+<p class="changed"><b>New since 20:42:</b> you asked for two layouts, the task card on every step, everything in one view, little movement and no hunting for buttons. Claude built <b>REVISE</b> (the default) and <b>REWORK</b>; Relief gated both and merged six rounds of fixes. You pick one; the old and the current builds are here to compare.</p>
+<div class="do-box"><h3 class="sub-h">1. Open it (optional)</h3><p class="small" style="margin-top:0">Everything below is on this page. To try it yourself: sign in as the Student and open any lesson. It opens in REVISE; add <code>?layout=rework</code> to the lesson address for REWORK (<code>?layout=revise</code> goes back).</p>
+<a class="btn-open" href="http://127.0.0.1:5175/login" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175 (6d947390)</span></a>
+<div class="accts">${ACCTS}</div></div>
+${where(['<b>The orange rings</b>: the task card, the work and Next. A part that is off screen gets no ring; the caption says where it is.', '<b>Next</b>: is it in view without scrolling, and is it in the same place on every lesson?', '<b>The task card</b>: on every step, and how tall it is.', '<b>The clips</b>: does anything on the left move when the tray opens?'])}
+<h3 class="sub-h">Compare: PC 1920 English, the four layouts side by side</h3>
+${LESSONS.map(([l]) => vRow(l, 1920, 'en')).join('\n')}
+<h3 class="sub-h">Slide: old build against each new layout (HKICO Scratch L1, 1920)</h3>
+${vSwipe(0, 2)}
+<div style="height:14px"></div>
+${vSwipe(0, 3)}
+<h3 class="sub-h">Watch: Answer again, pick, Check</h3>
+${where(['<b>The answer cards</b> on the left: on PC they should not move when the tray opens; on the phone they do (REVISE 130 px, REWORK 39 px).', '<b>Next</b> at the top: it should stay where it is.', '<b>REWORK 1366 Thai</b>: before should-fix 6 the band left the view and the cards jumped 160 px (the last clip).'])}
+<div class="clips">
+${layClips('lrev', 'REVISE')}
+${layClips('lrew', 'REWORK')}
+${existsSync(C('lay-sf6pre-1366-th.webm')) && IMGS.has(resolve(C('lay-sf6pre-1366-th-start.png'))) ? clip(C('lay-sf6pre-1366-th.webm'), C('lay-sf6pre-1366-th-start.png'), 'REWORK before should-fix 6 · PC 1366 · TH', 'After Answer again the band and Next are off the top (y −92) and the cards sit 160 px higher; after a right Check they jump back. Fixed in <code>d9258861</code>.') : ''}
+</div>
+<h3 class="sub-h">2. Numbers, the four layouts</h3>
+${statTable}
+${pics('Every view, layout by layout (30 per layout)', matrix, false)}
+${pics('PC 1920 Thai', LESSONS.map(([l]) => vRow(l, 1920, 'th')).join('\n'), false)}
+${[1366, 1024, 834, 390].map(w => pics(`${w === 834 ? 'Tablet' : w === 390 ? 'Phone' : 'PC'} ${w}×${VH[w]}, English and Thai`, LESSONS.flatMap(([l]) => ['en', 'th'].map(lc => vRow(l, w, lc))).join('\n'), false)).join('\n')}
+<h3 class="sub-h">What Relief’s gate found</h3>
+<div class="plan-frag"><div class="tablewrap"><table><tr><th>Layout</th><th>Plan match (design score vs your 20:42 brief)</th><th>Gaps still open</th></tr>
+<tr><td>Old bf0a8ec1</td><td>4 of 4 for what it was built for</td><td>Nothing fits one view; the page runs about 2 screens; the tray squeezes the cards.</td></tr>
+<tr><td>Current 552fed58</td><td>3 of 4</td><td>Next is out of view on most screens; the phone scrolls sideways (up to ${VS[1].side} px).</td></tr>
+<tr><td><b>REVISE</b></td><td>5 of 6</td><td>The Scratch task card is tall at 1920 (Thai ${cardTh(REV3, 1920) ?? '-'} px before should-fix 4${cardTh(VAR[2].f, 1920) && VAR[2].p !== 'rev3' ? `, ${cardTh(VAR[2].f, 1920)} px now` : ''}; the brief asks 160-200). The Scratch Check sits at the foot of the work. Next moves left or right with the lesson kind. On tablet and phone the card is over budget and Next’s top is at 179-316 px. Blocks are 359 px tall at 1920 (480 asked). The work is not all in view on ${REV.n - REV.fit} of ${REV.n} views, including Python 4 L2 at 1366 and 1024. A few texts under 13 px.</td></tr>
+<tr><td><b>REWORK</b></td><td>4 of 4</td><td>Phone Next is 89-91 px wide (110 asked). At 1024 Next’s top is at 150 px (140 asked). Blockly 1920 leaves a 402 px empty column. At 1920 the work and the stage end 553 px apart. Pages up to ${REW.screens} screens tall (should-fix 5).</td></tr></table></div>
+<h3>Should-fix rounds tonight</h3><ul>
+<li><b>1, 2</b> (REVISE): the tray foot and the 13 px floor for the step index. Fixed <code>2b8ae908</code>.</li>
+<li><b>3</b> (REWORK): one hint place; the band stays 140 px. Fixed <code>e0d483da</code>. Nit: the step row blips to 150 px once on a “look” verdict.</li>
+<li><b>4</b> (REVISE, Thai): “Done when” squeezed into a 36-41 px column, which made the Scratch card 453-468 px tall. Fixed <code>a94e526c</code>: Done when gets its own row; no cut text at TH/EN 1920 and 1366.</li>
+<li><b>5</b> (REWORK): page height. Python 4 L2 is 1.3 screens at 1366 and 1.8-1.9 on a phone; the Run output pushes the controls down 93 px. <b>Open</b>, for your pick.</li>
+<li><b>6</b> (REWORK): “Answer again” scrolled the player 160 px and hid the band. Fixed <code>d9258861</code>: band 56-128 and cards 519 at every point (EN and TH 1366).</li></ul>
+<p class="small">Nit: in REVISE at 1366, the open tray card on Python 4 L2 is only 110 px tall (no row leaves more room).</p></div>
+${pics('Details Relief checked live (tray Next lesson, the locked Next, should-fix 4 before and after)', `<div class="pair-grid">
+${xShot('cutpre-revise-1920-th', 'REVISE TH 1920, Scratch Fix step, before should-fix 4: “Done when” squeezed into a narrow column', [['k-old', 'BEFORE · 9c6cf462'], ['', 'TH']])}${xShot('cut-revise-1920-th', 'REVISE TH 1920, after should-fix 4: Done when on its own row', [['k-cur', 'AFTER · 6d947390'], ['', 'TH']])}
+${xShot('cutpre-revise-1366-th', 'REVISE TH 1366, before should-fix 4', [['k-old', 'BEFORE · 9c6cf462'], ['', 'TH']])}${xShot('cut-revise-1366-th', 'REVISE TH 1366, after should-fix 4', [['k-cur', 'AFTER · 6d947390'], ['', 'TH']])}
+${xShot('traylesson-py-revise-1366-en', 'REVISE 1366, Python 4 L2 after the last step: the tray’s Next lesson opens L3', [['k-cur', 'REVISE'], ['', 'PC 1366']])}${xShot('traylesson-py-revise-390-en', 'REVISE phone: the tray’s Next lesson', [['k-cur', 'REVISE'], ['', 'Phone']])}${xShot('traylesson-py-rework-1920-en', 'REWORK 1920: the tray’s Next lesson', [['k-cur', 'REWORK'], ['', 'PC 1920']])}
+${['base', 'revise', 'rework'].flatMap(k => [1920, 1366].map(w => xShot(`traynext-${k}-${w}`, `${k === 'base' ? 'Current build' : k.toUpperCase()} ${w}: Next in the tray`, [[k === 'base' ? '' : 'k-cur', k === 'base' ? 'CURRENT' : k.toUpperCase()], ['', 'PC ' + w]]))).join('')}
+${xShot('lock-rework-1366-en-rest', 'REWORK 1366, Python bar: Next is in view and locked at rest', [['k-cur', 'REWORK'], ['', 'EN']])}${xShot('lock-rework-1366-en-right', 'REWORK 1366: Next turns solid after a right Check', [['k-cur', 'REWORK'], ['', 'EN']])}${xShot('lock-rework-1920-th-rest', 'REWORK 1920 Thai: locked at rest', [['k-cur', 'REWORK'], ['', 'TH']])}${xShot('lock-rework-1920-th-right', 'REWORK 1920 Thai: solid after a right Check', [['k-cur', 'REWORK'], ['', 'TH']])}
+${xShot('jump-rework-1366', 'REWORK 1366, Python 4 L2 after a right Check: the band stays 140 px (should-fix 3)', [['k-cur', 'REWORK'], ['', 'PC 1366']])}${xShot('pyfinish-fix-run', 'Python Fix-the-bug step after Run (default layout)', [['k-cur', 'REVISE'], ['', 'PC']])}${xShot('pyfinish-write-run', 'Python write step after Run (default layout)', [['k-cur', 'REVISE'], ['', 'PC']])}
+</div>`, false)}
+<h3 class="sub-h">3. Look for <span class="sub-note" data-tickcount="layouts"></span></h3>
+${checklist('layouts', SL.look)}
+${facts([`var-shots.mjs: ${VS.map((s, i) => `${VAR[i].label} ${s.n} views`).join(', ')}; boxes measured in the same px as each picture.`, 'lay-clips.mjs: Answer again, pick, Check at 1920 EN, 1366 TH and 390 EN, card and Next boxes before and after.', 'Full checks on the merge head: typecheck, build, lesson chunks, 444 test files.', 'Tray Next lesson works live on REVISE 1366 and 390, and REWORK 1920.'],
+  ['Blockly L1 tray Next lesson: unit tests only.', 'The L4 challenge layout: read in the source only.', 'Real phones and tablets (desktop browser at phone size).'], 'What Relief measured')}
+${decisionBox(DECISIONS[0], 1)}
+${verdict(SL)}
+</section>`;
+
+// ---------- step 2: C0 in the app ----------
+const c0Shot = (f, cap, tags) => IMGS.has(resolve(C0D(f + '.png'))) ? shot(C0D(f + '.png'), cap, tags) : '';
+const c0Fix = (f, cap) => IMGS.has(resolve(C0G(f + '.png'))) ? shot(C0G(f + '.png'), cap, [['k-cur', 'C0 GATE']]) : '';
+const C0NAMES = { '01-guess': 'Guess step', '02-code': 'Code step, before Check', '03-top': 'Bird’s-eye', '04-wrong': 'Wrong stop', '06-2d': '2D stage (fallback)' };
+const c0Size = w => w === 390 ? 'Phone 390' : w === 834 ? 'Tablet 834' : 'PC ' + w;
+const c0Row = (lc, w) => `<div class="pair"><h4 class="pair-label">${c0Size(w)} · ${lc === 'en' ? 'English' : 'Thai'}</h4><div class="pair-grid">${Object.entries(C0NAMES).map(([s, n]) => c0Shot(`${lc}-${s}-${w}`, n, [['k-cur', 'APP · C0'], ['', c0Size(w)], ['', lc.toUpperCase()]])).join('')}</div></div>`;
+const c0Swipe = (before, after, bl, al, cap) => IMGS.has(resolve(before)) && IMGS.has(resolve(after)) ? swipe({ before, after, bl, al, cap }) : '';
+const stepC0 = `<section class="step" id="step-c0" data-step="c0" aria-labelledby="h-c0">
+${head(SC0, [['c-ok', 'Built: C0 on HKICO Scratch L1 (fabd28fb)'], ['c-ok', 'Relief C0 gate: PASS'], ['c-ok', 'GPT art 7fbaf5a0: PASS'], ['c-muted', '4 small design points (decisions 2-5)']])}
+<p class="changed"><b>New since 20:31:</b> your “go” on the desert is in the app. On HKICO Scratch L1 Pong walks the sand grid from camp (with GPT’s walk clip) and stops where the student’s code sends him. Right x = the oasis fills; wrong x = a red cross on dry sand, the gap line with its number, and Nana’s “Too far, Pong!”. The flat 2D stage stays for Lite, reduced motion and when 3D cannot start. Marking is unchanged.</p>
+<div class="do-box"><h3 class="sub-h">1. Open it (optional)</h3><p class="small" style="margin-top:0">Sign in as the Student, open HKICO Scratch L1 “x and y on the stage” and go to the code step. Change the number in “change x by”, then press Check.</p>
+<a class="btn-open" href="http://127.0.0.1:5175/login" target="_blank" rel="noopener">${SVG.open}<span>Open 127.0.0.1:5175</span></a></div>
+${where(['<b>The oasis and its stake</b> with the red flag: the exact goal x.', '<b>Pong’s stop</b>: on the pond (right) or on dry sand with a red cross (wrong).', '<b>The gap line</b> and its number between the stake and Pong.', '<b>Thai and the phone</b>: labels and the stage opening from its small preview.'])}
+<h3 class="sub-h">Compare: your approved mock against the app (PC)</h3>
+${c0Swipe(C('oasis2-walk-pc-end.png'), C0D('en-04-wrong-1920.png'), 'Mock (approved 20:59)', 'App · C0', 'A wrong stop. Left: the mock. Right: the app at 1920×1080, English.')}
+<div style="height:14px"></div>
+${c0Swipe(C('oasis2-found-pc-end.png'), C0D('en-05-found-1920.png'), 'Mock (approved 20:59)', 'App · C0', 'The right answer: Pong on the pond, the water found.')}
+<div style="height:14px"></div>
+${c0Swipe(C('oasis2-walk-bird-pc-end.png'), C0D('en-03-top-1920.png'), 'Mock bird’s-eye', 'App bird’s-eye', 'Bird’s-eye view.')}
+<h3 class="sub-h">Compare: the flat 2D stage against 3D</h3>
+${c0Swipe(C0D('en-06-2d-1920.png'), C0D('en-02-code-1920.png'), '2D stage (fallback)', '3D desert', 'The same code step at 1920 English. The 2D stage is what Lite, reduced motion and a failed 3D start show.')}
+${C0CLIPS.length ? `<h3 class="sub-h">Watch: Pong walks</h3><div class="clips">${C0CLIPS.map(([n, t]) => clip(C(n + '.webm'), C(n + '-start.png'), t, n.includes('wrong') ? 'Pong walks past the stake; the red cross, the gap line and Nana’s “Too far, Pong!” appear.' : 'Pong walks from x 100 to x 50 and stops on the pond; the oasis shows as a mirage while he walks and fills when he arrives. The wrong stop is in the pictures below (no clip: every QA student has passed this step, and a passed step has no Check).')).join('\n')}</div>` : ''}
+<h3 class="sub-h">The app at each size</h3>
+${c0Row('en', 1920)}
+${pics('Thai at 1920 (headless Chromium fell back to the 2D stage here; see “Not checked yet”)', c0Row('th', 1920), false)}
+${[1366, 834, 390].map(w => pics(`${c0Size(w)}, English and Thai`, c0Row('en', w) + c0Row('th', w), false)).join('\n')}
+${pics('Reduced motion, frame time, memory, and the gate re-checks', `<div class="pair-grid">${['en-07-reduced-1366', 'en-07-reduced-390', 'th-07-reduced-1366', 'th-07-reduced-390'].map(f => c0Shot(f, 'Reduced motion: Pong does not walk; he is placed at his end spot', [['k-cur', 'APP · C0'], ['', f.split('-').pop()], ['', f.slice(0, 2).toUpperCase()]])).join('')}${c0Shot('en-08-frames-1366', 'Frame time while walking (1366)', [['k-cur', 'APP · C0']])}${c0Shot('en-08-frames-390', 'Frame time while walking (390)', [['k-cur', 'APP · C0']])}${c0Shot('en-09-memory-1366', 'Memory after the walk (1366)', [['k-cur', 'APP · C0']])}</div>
+<div class="pair-grid" style="margin-top:12px">${c0Fix('fix2-reload-check-1366-en', 'Reload, then a right Check: found')}${c0Fix('fix2-wrong-check-1366-en', 'A wrong Check (change x by −30): “Too far, Pong!”')}${c0Fix('fix2-run-then-check-1366-en', 'Run, then Check: OK')}${c0Fix('fix2-check-1920-th', 'Thai 1920 Check (2D fallback in headless)')}${c0Fix('fix2-c05-run', 'Another student (demo.qa.c05): Run')}${c0Fix('regate-found-1920-en', 'Re-gate: found, 1920 English')}${c0Fix('regate-found-1366-en', 'Re-gate: found, 1366 English')}${c0Fix('regate-found-1366-th', 'Re-gate: found, 1366 Thai')}${c0Fix('regate-run-1920-en', 'Re-gate: Run, 1920')}${c0Fix('regate-wrong-1366-en', 'Re-gate: wrong, 1366')}</div>`, false)}
+<h3 class="sub-h">2. Facts</h3>
+<div class="plan-frag"><div class="tablewrap"><table><tr><th>Item</th><th>Measured</th></tr>
+<tr><td>Answer check</td><td>Unchanged: a reload then a right Check finds the water; a wrong Check (−30) says “Too far, Pong!”; Run then Check works.</td></tr>
+<tr><td>Frame time while walking</td><td>95% of frames under 5.7 ms (headless, software WebGL)</td></tr>
+<tr><td>Memory</td><td>+4.65 MB after the walk</td></tr>
+<tr><td>GPT art <code>7fbaf5a0</code></td><td>Whole stage on Low 40,770 triangles (limit 60,000). Oasis 4,302 triangles / 2 draws; Low oasis 3,130 / 2. Palms 0.27 m clear of the wrong-stop spots.</td></tr></table></div></div>
+<h3 class="sub-h">3. Look for <span class="sub-note" data-tickcount="c0"></span></h3>
+${checklist('c0', SC0.look)}
+${facts(['The C0 gate: EN and TH at 1920, 1366, 834 and 390; reduced motion; frame time; memory; a wrong and a right Check after a reload.', 'GPT’s art check: licence, triangles and draws, palms clear of the wrong stops.'],
+  ['Real graphics cards and real phones: Relief’s browser draws 3D in software. At 1920 Thai it fell back to the 2D stage, which is the planned fallback; on a normal browser it should show 3D.', 'The other lessons: C0 is on L1 only, as planned.'], 'What Relief measured')}
+${DECISIONS.slice(1).map((d, i) => decisionBox(d, i + 2)).join('\n')}
+${verdict(SC0)}
+</section>`;
+
 // ---------- the plan, section by section (fold-outs) ----------
 let planHtml = planSections.map(s => `<details class="more plan-sec" id="plan-${s.id}"><summary>${esc(s.title)}</summary><div class="plan-frag">${s.body}</div></details>`).join('\n');
 planHtml = planHtml.replace(/<figure([^>]*)><img loading="lazy" src="([^"]+)" alt=""><figcaption>([\s\S]*?)<\/figcaption><\/figure>/g, (m, attrs, src, cap) => {
@@ -521,7 +715,7 @@ details.plan-sec{margin:10px 0}
 `;
 
 let CLIENT = OS.slice(OS.indexOf('<script>(function client()'), OS.lastIndexOf('</script>') + 9);
-const swaps = [["const K = 'relief-owner-status-2026-10-28';", "const K = 'relief-owner-tonight-2026-10-30';"],
+const swaps = [["const K = 'relief-owner-status-2026-10-28';", "const K = 'relief-owner-review-2026-10-31';"],
   ["'Page: review/2026-10-28_owner-status/index.html'", "'Page: review/" + DECK + "/index.html'"],
   ["m.textContent = v ? 'Your step 1 verdict: ' + v + ' (draft).' : 'No verdict yet.';", "m.textContent = v ? 'Your step ' + ((CFG.steps.find(s => s.id === m.dataset.decisionMirror) || {}).n) + ' verdict: ' + v + ' (draft).' : 'No verdict yet.';"]];
 for (const [a, b] of swaps) { if (!CLIENT.includes(a)) throw new Error('client script changed, missing: ' + a); CLIENT = CLIENT.replace(a, b); }
@@ -576,48 +770,50 @@ const EXTRA = `<script>(function motion() {
 const railItem = s => `<li><a href="#step-${s.id}" data-nav="${s.id}"${s.ready ? '' : ' class="nr"'}><span class="rn">${s.n}</span><span class="rt">${esc(s.title.replace(/ \(.*\)$/, ''))}<small data-navstate="${s.id}">${s.ready ? 'Not checked yet' : 'Not ready yet'}</small></span><span class="rs" aria-hidden="true">${SVG.check}</span></a></li>`;
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Owner Review Tonight</title>
-<meta name="description" content="One-page guided review for 30 Oct evening: desert re-plan with motion, early CC0 art, Track A before/after, Track B.">
+<title>Owner Review 31 Oct</title>
+<meta name="description" content="One-page guided review for the 31 Oct morning: the four lesson-page layouts to pick from, C0 desert walk in the app, and last night's steps.">
 <script>try{var t=localStorage.getItem('relief-owner-status-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
 <style>${CSS0}${CSS1}</style></head><body>
 <a class="skip" href="#main">Skip to the review</a>
-<header class="topbar"><div class="topbar-in"><p class="brand"><span class="b-long">Algorithmics Thailand · </span><span class="b-short">Owner review, 30 Oct evening</span></p>
+<header class="topbar"><div class="topbar-in"><p class="brand"><span class="b-long">Algorithmics Thailand · </span><span class="b-short">Owner review, 31 Oct morning</span></p>
 <button type="button" class="btn-theme" id="theme" aria-label="Dark theme" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg><span class="theme-text">Dark theme: <span class="theme-state">Off</span></span></button></div></header>
 <div class="shell">
 <nav class="rail" id="rail" aria-label="Review steps"><div class="rail-top"><p class="rail-progress" id="rail-progress">0 of ${READY} ready steps checked</p>
 <button type="button" class="rail-toggle" id="rail-toggle" aria-expanded="false" aria-controls="rail-list"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>Steps</span></button></div>
-<div class="rail-list" id="rail-list"><ol><li><a href="#how"><span class="rn">·</span><span class="rt">How to review</span></a></li><li><a href="#new"><span class="rn">·</span><span class="rt">New since 16:17</span></a></li><li><a href="#decisions"><span class="rn">·</span><span class="rt">Your decisions</span></a></li></ol>
+<div class="rail-list" id="rail-list"><ol><li><a href="#how"><span class="rn">·</span><span class="rt">How to review</span></a></li><li><a href="#new"><span class="rn">·</span><span class="rt">New since last night</span></a></li><li><a href="#decisions"><span class="rn">·</span><span class="rt">Your decisions</span></a></li></ol>
 <p class="rail-group" id="rg-ready">Ready now</p><ol aria-labelledby="rg-ready">${STEPS.filter(s => s.ready).map(railItem).join('')}</ol>
 ${READY < STEPS.length ? `<p class="rail-group" id="rg-nr">Not ready yet</p><ol aria-labelledby="rg-nr">${STEPS.filter(s => !s.ready).map(railItem).join('')}</ol>` : ''}
 <ol><li><a href="#send"><span class="rn">·</span><span class="rt">Send your feedback</span></a></li><li><a href="#plan-all"><span class="rn">·</span><span class="rt">The whole plan</span></a></li><li><a href="#evidence"><span class="rn">·</span><span class="rt">Evidence</span></a></li></ol></div></nav>
 <main id="main"><noscript><p class="noscript">Pictures, clips and saving need JavaScript. Please open this page in a normal browser window.</p></noscript>
-<h1>What to look at tonight</h1>
-<p class="lede">Everything is on this one page: motion clips, before/after sliders, orange rings on what changed, the whole plan, the accounts and a place for your notes. Nothing needs another link.</p>
-<p class="meta">Relief snapshot: ${esc(SNAP)}. Ready steps come first (HKICO is your first priority, and all four steps are HKICO). Steps still being built come after, with the older build already recorded so the change shows the moment they are ready.</p>
+<h1>What to look at this morning</h1>
+<p class="lede">Two new things since last night: the four lesson-page layouts side by side for your pick (step 1), and the C0 desert walk now in the app (step 2). Everything is on this one page: clips, before/after sliders, orange rings, numbers and a place for your notes. Steps 3-6 are last night’s, kept for the record.</p>
+<p class="meta">Relief snapshot: ${esc(SNAP)}. Everything here is merged and gated on preview1029 <code>6d947390</code>. Every view starts at PC 1920×1080, then 1366, 1024, tablet 834 and phone 390, in English and Thai. All steps are HKICO, your first priority.</p>
 <section class="card how" id="how" aria-labelledby="how-h"><h2 id="how-h">How to review</h2>
-<div class="start-row"><a class="btn-ghost" href="#step-desert">Start: step 1, the desert plan</a></div>
-<p class="start-acct">Steps 1 and 2 need no sign-in: the clips and pictures play on this page. Accounts for the live app are in step 3.</p>
+<div class="start-row"><a class="btn-ghost" href="#step-layouts">Start: step 1, the four layouts</a></div>
+<p class="start-acct">Nothing needs a sign-in: the clips and pictures play on this page. Accounts for the live app are in step 1.</p>
 <ol class="how-steps"><li><span class="hn">1</span><span><b>Watch and drag</b>Clips play by themselves when they are on screen (press to pause). Drag the orange line on a slider to compare before and after.</span></li>
 <li><span class="hn">2</span><span><b>Follow “Where to look”</b>Each step has an orange box that says exactly where the change is; rings mark it on the pictures.</span></li>
 <li><span class="hn">3</span><span><b>Tick and tell</b>Tick what you saw, pick a verdict, answer the decisions. At the end press “Copy my feedback”.</span></li></ol>
 <div class="progress"><div class="progress-row"><span id="progress-text">0 of ${READY} ready steps checked</span><span class="sub-note">${READY < STEPS.length ? `${STEPS.length - READY} more steps are not ready yet` : 'All steps are ready to look at'}</span></div>
 <div class="meter" id="progress-meter" role="progressbar" aria-label="Ready steps checked" aria-valuemin="0" aria-valuemax="${READY}" aria-valuenow="0"><div id="progress-bar"></div></div></div>
 <div class="draft-note"><p><b>Your notes are not sent anywhere</b> until you copy them and paste them to Relief. Ticks and verdicts are drafts, not approvals.</p><p id="storage-status" role="status">Checking whether this browser can keep your notes...</p></div></section>
-<section class="card" id="new" aria-labelledby="new-h"><h2 id="new-h">New since your 16:17 answers</h2><ul class="new-list">
-<li><b>Desert re-plan</b> (your Q1): motion clips, the walk and the oasis, Claude’s answer-check note, GPT’s art plan. <a href="#step-desert">Step 1</a></li>
-<li><b>GPT’s early art</b> (your Q4 + Q8): CC0 rocks and Pong’s hop clip. Relief’s file and licence check passed. <a href="#step-art">Step 2</a></li>
-<li><b>Track A is done</b> (all six parts, merged as <code>621730e9</code>): the same moment on the older and the new build, in clips, sliders and numbers. ${GATE ? `First gate: ${GATE.verdict}.` : ''} <a href="#step-tracka">Step 3</a></li>
-<li><b>New at ${esc(SNAP.split(', ').pop())}: the fix round <code>${NEW_HEAD}</code></b> (Track A gate fixes + the Track B task card): first round against fix round, side by side, with numbers. ${AB ? `Relief re-gate: ${AB.verdict}${AB.short ? ` (${AB.short})` : ''}.` : 'Relief’s re-gate sweep is still running.'} <a href="#step-tracka">Step 3</a>, <a href="#step-trackb">Step 4</a></li>
-<li><b>This page</b> follows your 16:31 deck rule: all in one page, where to look, motion, before/after against the older build.</li></ul></section>
-<section class="card decisions" id="decisions" aria-labelledby="dec-h"><h2 id="dec-h">Your decisions (3)</h2><p class="small">Answer each one inside its step, after you look.</p>
+<section class="card" id="new" aria-labelledby="new-h"><h2 id="new-h">New since last night</h2><ul class="new-list">
+<li><b>Four lesson-page layouts</b> (your 20:42 ask): old <code>bf0a8ec1</code>, current <code>552fed58</code>, <b>REVISE</b> and <b>REWORK</b>, on 3 lessons × 5 sizes × 2 languages, with rings, numbers and clips. Your pick is decision 1. <a href="#step-layouts">Step 1</a></li>
+<li><b>Six fix rounds</b> on the two layouts, all gated and merged: the tray foot and the 13 px floor (1, 2), one hint place in REWORK (3), Thai “Done when” on its own row (4), REWORK “Answer again” no longer hides the band (6). Should-fix 5 (REWORK page height) is open. <a href="#step-layouts">Step 1</a></li>
+<li><b>C0 desert walk in the app</b> (your 20:31 go): HKICO Scratch L1, Pong walks to where the code sends him; right = the oasis, wrong = the red cross and the gap line. Gate PASS; GPT’s art PASS. Four small design points to keep or change. <a href="#step-c0">Step 2</a></li>
+<li><b>Last night’s steps</b> (the desert plan, the early art, Track A, Track B) are below as steps 3-6, unchanged.</li></ul></section>
+<details class="more"><summary>Last night’s “new since 16:17” list</summary><div><ul class="new-list">
+<li><b>Desert re-plan</b> (your Q1): motion clips, the walk and the oasis, Claude’s answer-check note, GPT’s art plan. <a href="#step-desert">Step 3</a></li>
+<li><b>GPT’s early art</b> (your Q4 + Q8): CC0 rocks and Pong’s hop clip. Relief’s file and licence check passed. <a href="#step-art">Step 4</a></li>
+<li><b>Track A is done</b> (all six parts, merged as <code>621730e9</code>): the same moment on the older and the new build, in clips, sliders and numbers. ${GATE ? `First gate: ${GATE.verdict}.` : ''} <a href="#step-tracka">Step 5</a></li>
+<li><b>The fix round <code>${NEW_HEAD}</code></b> (Track A gate fixes + the Track B task card): first round against fix round, side by side, with numbers. ${AB ? `Relief re-gate: ${AB.verdict}${AB.short ? ` (${AB.short})` : ''}.` : ''} <a href="#step-tracka">Step 5</a>, <a href="#step-trackb">Step 6</a></li></ul></div></details></section>
+<section class="card decisions" id="decisions" aria-labelledby="dec-h"><h2 id="dec-h">Your decisions (${DECISIONS.length})</h2><p class="small">Answer each one inside its step, after you look. Each says what Relief recommends. If you say nothing, nothing changes: lessons stay on REVISE (today’s default) and the four C0 points stay as they are.</p>
 <ol class="dec-list">
-<li class="dec-row"><span class="dn">1</span><div class="dec-text"><b>${esc(DECISIONS[0].q)}</b><span class="dec-state" data-choice-mirror="desert">Not chosen yet.</span></div><a class="btn-ghost" href="#decision-desert">Go to decision 1 (in step 1)</a></li>
-<li class="dec-row"><span class="dn">2</span><div class="dec-text"><b>${esc(DECISIONS[1].q)}</b><span class="dec-state" data-choice-mirror="walk">Not chosen yet.</span></div><a class="btn-ghost" href="#decision-walk">Go to decision 2 (in step 1)</a></li>
-<li class="dec-row"><span class="dn">3</span><div class="dec-text"><b>${esc(DECISIONS[2].q)}</b><span class="dec-state" data-decision-mirror="art">No verdict yet.</span><span class="small">Your step 2 verdict. The live OK for Track A comes after its gate.</span></div><a class="btn-ghost" href="#verdict-art">Go to the step 2 verdict</a></li></ol></section>
+${DECISIONS.map((d, i) => { const st = d.id === 'layout' ? 1 : 2; return `<li class="dec-row"><span class="dn">${i + 1}</span><div class="dec-text"><b>${esc(d.q)}</b><span class="dec-state" data-choice-mirror="${d.id}">Not chosen yet.</span></div><a class="btn-ghost" href="#decision-${d.id}">Go to decision ${i + 1} (in step ${st})</a></li>`; }).join('\n')}</ol></section>
 <div class="group-h-wrap" id="g-ready"><h2 class="group-h">Ready to look at now <span>(${READY} steps)</span></h2></div>
-${[step1, step2, step3, step4Fixed].filter((h, i) => STEPS[i].ready).join('\n')}
+${[stepL, stepC0, step1, step2, step3, step4Fixed].filter((h, i) => STEPS[i].ready).join('\n')}
 ${READY < STEPS.length ? `<div class="group-h-wrap" id="g-notready"><h2 class="group-h">Not ready yet <span>(${STEPS.length - READY} steps, still being built)</span></h2><p class="small">Their “before” is already recorded here, so you see the change as soon as each one is gated.</p></div>
-${[step1, step2, step3, step4Fixed].filter((h, i) => !STEPS[i].ready).join('\n')}` : ''}
+${[stepL, stepC0, step1, step2, step3, step4Fixed].filter((h, i) => !STEPS[i].ready).join('\n')}` : ''}
 <section class="card send" id="send" aria-labelledby="send-h"><h2 id="send-h">Send your feedback</h2><p>Press the button. It puts all your verdicts, ticks, choices and comments into plain text and copies it. Then paste it to Relief in chat.</p>
 <label class="fb" for="fb-general">Anything else? (optional)</label><textarea id="fb-general" data-k="general" rows="3" placeholder="General comments"></textarea>
 <p><button type="button" class="btn-primary" id="copy-all">${SVG.copy}<span>Copy my feedback</span></button></p><p id="copy-msg" role="status"></p>
@@ -625,6 +821,13 @@ ${[step1, step2, step3, step4Fixed].filter((h, i) => !STEPS[i].ready).join('\n')
 <div class="group-h-wrap" id="plan-all"><h2 class="group-h">The whole plan (14:50), section by section <span>(open any one)</span></h2><p class="small">The same plan you answered at 16:17, with every picture inside. Section 7 now starts with the desert re-plan.</p></div>
 ${planHtml}
 <details class="more" id="evidence"><summary>Evidence and checks (for the record)</summary><div><div class="table-wrap"><table><thead><tr><th scope="col">What</th><th scope="col">Version</th><th scope="col">What Relief ran</th><th scope="col">Result</th></tr></thead><tbody>
+<tr><td>Four layouts, every view</td><td>old <code>bf0a8ec1</code>, current <code>552fed58</code>, REVISE + REWORK on <code>6d947390</code></td><td><code>var-shots.mjs</code>: Scratch L1, Blockly L1, Python 4 L2 × 1920/1366/1024/834/390 × EN/TH, first open step, demo.qa.c06; boxes of the task card, work, Check, Next</td><td>${VAR.map((v, i) => `${esc(v.label)}: ${VS[i].fit}/${VS[i].n} one view, Next ${VS[i].next}/${VS[i].n}`).join('; ')}</td></tr>
+<tr><td>Layout clips</td><td><code>6d947390</code></td><td><code>lay-clips.mjs</code>: Answer again, pick, Check at 1920 EN, 1366 TH, 390 EN; card and Next boxes before and after</td><td>See the clip captions in step 1</td></tr>
+<tr><td>Should-fix 6 (REWORK band)</td><td><code>d9258861</code> → <code>6d947390</code></td><td><code>band-probe.mjs</code> REWORK 1366 EN + TH, Scratch L1 step 1: rest, Answer again, pick, wrong Check</td><td>PASS: band 56-128, Next 68-116, cards 519-821 at every point; no scrolled box</td></tr>
+<tr><td>Should-fix 4 (Thai Done when)</td><td><code>a94e526c</code> → <code>203ae884</code></td><td><code>cut-probe.mjs</code> REVISE TH/EN 1920 and 1366, Scratch L1 Fix step</td><td>PASS: no cut text</td></tr>
+<tr><td>Full checks</td><td><code>203ae884</code>, <code>6d947390</code></td><td>typecheck, build, lesson chunks, <code>pnpm -s test</code></td><td>All green: 444 files; 9138 and 9139 passed, 1 skipped, 0 failed</td></tr>
+<tr><td>C0 gate</td><td><code>fabd28fb</code> in preview1029</td><td>C0 sweep EN/TH × 1920/1366/834/390, reduced motion, frame time, memory, reload + right/wrong Check, Run then Check</td><td>PASS: frame p95 5.7 ms, +4.65 MB; marking unchanged</td></tr>
+<tr><td>GPT C0 art</td><td><code>7fbaf5a0</code></td><td>Licence, triangles and draws, palm clearance</td><td>PASS: Low stage 40,770 &lt; 60,000; oasis 4,302 / 2 draws</td></tr>
 <tr><td>Track A, older build</td><td>preview1029 <code>bf0a8ec1</code>, port 5175</td><td><code>tests/review/owner-clips.mjs</code>: student signs in, HKICO Scratch L1 step 1, Answer again, pick, Check; PC 1440x900 EN + TH, phone 390x844 EN; card box measured before and after</td><td>PC cards ${fpc.before.choice.w} → ${fpc.after.choice.w} px (−${shrinkPct}%); page width ${fpc.after.scrollW} px both times; phone ${fph.before.choice.w} px both times, ${fph.after.choice.y - fph.before.choice.y} px lower</td></tr>
 <tr><td>Track A, new build</td><td>preview1029 <code>621730e9</code>, port 5175</td><td>The same <code>owner-clips.mjs</code> run (label “after”)</td><td>PC cards ${AFTER['after-pc-en'].before.choice.w} → ${AFTER['after-pc-en'].after.choice.w} px (EN), ${AFTER['after-pc-th'].before.choice.w} → ${AFTER['after-pc-th'].after.choice.w} px (TH); phone drop ${AFTER['after-phone-en'].after.choice.y - AFTER['after-phone-en'].before.choice.y} px; page width ${AFTER['after-pc-en'].after.scrollW} / ${AFTER['after-phone-en'].after.scrollW} px</td></tr>
 ${GATE ? `<tr><td>Track A gate</td><td>preview1029 <code>621730e9</code></td><td><code>tests/review/track-a-gate.review.ts</code>: ${GATE.ran}</td><td>${GATE.verdict}: ${GATE.short}</td></tr>` : ''}
@@ -635,7 +838,7 @@ ${GATE ? `<tr><td>Track A gate</td><td>preview1029 <code>621730e9</code></td><td
 ${AB ? `<tr><td>A+B re-gate</td><td>preview1029 <code>${NEW_HEAD}</code></td><td><code>tests/review/track-a-gate.review.ts</code>: ${AB.ran}</td><td>${AB.verdict}: ${AB.short}</td></tr>` : ''}
 </tbody></table></div>
 <h3 class="sub-h">All accounts (local synthetic only)</h3><p class="small">Live app <code>http://127.0.0.1:5175/login</code>. Password for all: <code>LocalDemo!2026</code>. Student can also be <code>demo.student.ready</code>.</p><div class="accts">${ACCTS}</div>
-<h3 class="sub-h">Not verified</h3><ul><li>The desert and the art are not in the app; the clips are a mock and Blender renders.</li><li>Real phones and tablets (clips use a desktop browser at phone size).</li><li>Track A’s new build: not tested by Relief yet.</li><li>Relief could not judge the art pictures by eye in this run; the art verdict is yours, the design score comes at C0.</li></ul></div></details>
+<h3 class="sub-h">Not verified</h3><ul><li>Blockly L1 tray “Next lesson”: unit tests only, not clicked live.</li><li>The L4 challenge layout: read in the source only.</li><li>3D on a real graphics card: Relief’s browser draws 3D in software; at 1920 Thai it fell back to the 2D stage (the planned fallback).</li><li>Real phones and tablets (all pictures use a desktop browser at phone and tablet size).</li><li>REWORK should-fix 5 (page height) is open, not fixed.</li></ul></div></details>
 </main></div>
 <dialog id="lightbox" aria-labelledby="lb-cap" data-mode="fit"><div class="lb-bar"><p id="lb-cap"></p><button type="button" class="lb-btn" id="lb-fit">Show full width</button><button type="button" class="lb-btn" id="lb-close"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Close</span></button></div><div id="lb-body"><img id="lb-img" alt=""></div></dialog>
 <script type="application/json" id="page-data">${JSON.stringify(CFG).replace(/</g, '\\u003c')}</script>

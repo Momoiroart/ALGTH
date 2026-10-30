@@ -30,7 +30,7 @@ for (const [w, h] of [[390, 844], [834, 1112], [1366, 768], [1920, 1080]]) {
   const sw = await page.evaluate(() => { const s = document.querySelector('[data-swipe]'); const i = s.querySelector('input'); i.value = 80; i.dispatchEvent(new Event('input')); return getComputedStyle(s).getPropertyValue('--p').trim(); });
   console.log(JSON.stringify({ size: `${w}x${h}`, ...r, firstClip: vs, swipeP: sw, errors: errs }));
   if (SHOTS) {
-    for (const id of ['how', 'step-desert', 'step-art', 'step-tracka']) {
+    for (const id of ['how', 'decisions', 'step-layouts', 'step-c0', 'step-desert', 'step-tracka']) {
       await page.locator('#' + id).scrollIntoViewIfNeeded();
       await page.evaluate(id => document.getElementById(id).scrollIntoView({ block: 'start' }), id);
       await page.waitForTimeout(400);
