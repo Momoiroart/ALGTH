@@ -944,11 +944,3 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 }
 /* Relief 30 Oct 19:17: the small stage's label at the smallest readable size. */
 .py-player[data-kind=code] .pc-mini>button{font-size:.8125rem}
-/* Relief 30 Oct 19:17: under 1024 px an intro card's Back and Next are in the foot bar (IntroCard navTo), a row of their
-   own over the step's actions, so they are on the screen; while the card shows, its Next is the one solid button. */
-.py-bar-step>.py-intro-nav{order:-1;flex:1 1 100%;min-width:0}
-.py-player[data-blocks] .py-bar .py-bar-step>.py-intro-nav{padding:6px 12px 0}
-.py-player .py-bar:has(>.py-bar-step>.py-intro-nav) .py-actions>.trace-btn:is([data-primary],.primary){background:var(--color-surface);color:var(--color-primary);box-shadow:none}
-/* Relief 30 Oct 19:17: on a phone a choice or console step's scene is a lower strip (the cast scales with it), so the task
-   starts above the foot bar on the first view. */
-@media (max-width:599px){.py-player:not([data-kind=code]) .py-scene{min-height:128px}}
