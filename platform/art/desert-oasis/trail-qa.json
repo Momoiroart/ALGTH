@@ -94,5 +94,10 @@
       "uv_overlap_pct": 0.0,
       "uv_coverage_pct": 100.0
     }
+  },
+  "outline_shells": {},
+  "hidden_faces_removed": {
+    "trail-footprints": 0,
+    "trail-dust": 0
   }
 }

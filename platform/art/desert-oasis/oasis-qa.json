@@ -3,12 +3,7 @@
   "pass": true,
   "errors": [],
   "warnings": [
-    "oasis-water: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "oasis-stake: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "oasis-grass: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "palm-1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "palm-2: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "palm-3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "oasis: ~97.98% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
     "QA ground: missing/empty material slot",
     "asset lowest point z=-0.014 (not resting on ground plane z=0)"
   ],
@@ -18,12 +13,12 @@
   "back_to_back": [],
   "enclosed": [],
   "objects": {
-    "oasis-water": {
-      "verts": 264,
-      "faces": 524,
-      "tris": 524,
+    "oasis": {
+      "verts": 1472,
+      "faces": 2562,
+      "tris": 2562,
       "ngons": 0,
-      "boundary_edges": 0,
+      "boundary_edges": 100,
       "nonmanifold_edges": 0,
       "wire_edges": 0,
       "loose_verts": 0,
@@ -31,7 +26,7 @@
       "zero_length_edges": 0,
       "inconsistent_normals_edges": 0,
       "duplicate_verts": 0,
-      "islands": 3,
+      "islands": 76,
       "inside_out_islands": 0,
       "scale": [
         1.0,
@@ -42,143 +37,8 @@
       "uv_maps": 1,
       "uv_oob_pct": 0.0,
       "uv_zero_area_faces": 0,
-      "uv_overlap_pct": 100.0,
-      "uv_coverage_pct": 0.8
-    },
-    "oasis-stake": {
-      "verts": 64,
-      "faces": 112,
-      "tris": 112,
-      "ngons": 0,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
-      "wire_edges": 0,
-      "loose_verts": 0,
-      "degenerate_faces": 0,
-      "zero_length_edges": 0,
-      "inconsistent_normals_edges": 0,
-      "duplicate_verts": 0,
-      "islands": 4,
-      "inside_out_islands": 0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "materials": 1,
-      "uv_maps": 1,
-      "uv_oob_pct": 0.0,
-      "uv_zero_area_faces": 0,
-      "uv_overlap_pct": 100.0,
-      "uv_coverage_pct": 0.9
-    },
-    "oasis-grass": {
-      "verts": 140,
-      "faces": 140,
-      "tris": 140,
-      "ngons": 0,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
-      "wire_edges": 0,
-      "loose_verts": 0,
-      "degenerate_faces": 0,
-      "zero_length_edges": 0,
-      "inconsistent_normals_edges": 0,
-      "duplicate_verts": 0,
-      "islands": 35,
-      "inside_out_islands": 0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "materials": 1,
-      "uv_maps": 1,
-      "uv_oob_pct": 0.0,
-      "uv_zero_area_faces": 0,
-      "uv_overlap_pct": 100.0,
-      "uv_coverage_pct": 0.4
-    },
-    "palm-1": {
-      "verts": 260,
-      "faces": 480,
-      "tris": 480,
-      "ngons": 0,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
-      "wire_edges": 0,
-      "loose_verts": 0,
-      "degenerate_faces": 0,
-      "zero_length_edges": 0,
-      "inconsistent_normals_edges": 0,
-      "duplicate_verts": 0,
-      "islands": 10,
-      "inside_out_islands": 0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "materials": 1,
-      "uv_maps": 1,
-      "uv_oob_pct": 0.0,
-      "uv_zero_area_faces": 0,
-      "uv_overlap_pct": 100.0,
-      "uv_coverage_pct": 0.8
-    },
-    "palm-2": {
-      "verts": 260,
-      "faces": 480,
-      "tris": 480,
-      "ngons": 0,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
-      "wire_edges": 0,
-      "loose_verts": 0,
-      "degenerate_faces": 0,
-      "zero_length_edges": 0,
-      "inconsistent_normals_edges": 0,
-      "duplicate_verts": 0,
-      "islands": 10,
-      "inside_out_islands": 0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "materials": 1,
-      "uv_maps": 1,
-      "uv_oob_pct": 0.0,
-      "uv_zero_area_faces": 0,
-      "uv_overlap_pct": 100.0,
-      "uv_coverage_pct": 0.8
-    },
-    "palm-3": {
-      "verts": 260,
-      "faces": 480,
-      "tris": 480,
-      "ngons": 0,
-      "boundary_edges": 0,
-      "nonmanifold_edges": 0,
-      "wire_edges": 0,
-      "loose_verts": 0,
-      "degenerate_faces": 0,
-      "zero_length_edges": 0,
-      "inconsistent_normals_edges": 0,
-      "duplicate_verts": 0,
-      "islands": 10,
-      "inside_out_islands": 0,
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "materials": 1,
-      "uv_maps": 1,
-      "uv_oob_pct": 0.0,
-      "uv_zero_area_faces": 0,
-      "uv_overlap_pct": 100.0,
-      "uv_coverage_pct": 0.8
+      "uv_overlap_pct": 97.98,
+      "uv_coverage_pct": 2.4
     },
     "QA ground": {
       "verts": 4,
@@ -207,5 +67,44 @@
       "uv_overlap_pct": 0.0,
       "uv_coverage_pct": 100.0
     }
+  },
+  "outline_shells": {
+    "oasis-outline": {
+      "triangles": 1740,
+      "islands_inward": 36,
+      "islands_outward": 0,
+      "widths_m": {
+        "Target stake": 0.005,
+        "Palm-1": 0.007,
+        "Palm-2": 0.007,
+        "Palm-3": 0.007
+      }
+    }
+  },
+  "hidden_faces_removed": {
+    "oasis": 98
+  },
+  "envelope": {
+    "metres": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.1703,
+      "ground_any": 0.172
+    },
+    "limit": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.18,
+      "ground_any": 0.18
+    },
+    "scratch_units": {
+      "water": 5.5,
+      "grass": 8.6,
+      "trunk_base": 8.51,
+      "ground_any": 8.6
+    },
+    "pennant_tip_x": 0.1692,
+    "pass": true,
+    "includes": "mesh and outline shell, rest pose"
   }
 }

@@ -3,22 +3,29 @@
   "lod": "full",
   "atlas": 512,
   "nodes": {
-    "oasis-water": 524,
-    "oasis-stake": 112,
-    "oasis-grass": 140,
-    "palm-1": 480,
-    "palm-2": 480,
-    "palm-3": 480
+    "oasis": 2562,
+    "oasis-outline": 1740
   },
-  "triangles": 2216,
+  "triangles": 4302,
+  "part_triangles": {
+    "Pond": 412,
+    "Target stake": 300,
+    "Target stake outline": 300,
+    "Target ring": 128,
+    "Grass ring": 380,
+    "Palm-1": 480,
+    "Palm-1 outline": 480,
+    "Palm-2": 480,
+    "Palm-2 outline": 480,
+    "Palm-3": 480,
+    "Palm-3 outline": 480
+  },
+  "hidden_faces_removed": {
+    "oasis": 98
+  },
   "qa_errors": [],
   "qa_warnings": [
-    "oasis-water: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "oasis-stake: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "oasis-grass: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "palm-1: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "palm-2: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
-    "palm-3: ~100.0% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "oasis: ~97.98% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
     "QA ground: missing/empty material slot",
     "asset lowest point z=-0.014 (not resting on ground plane z=0)"
   ],
@@ -39,20 +46,133 @@
       0
     ],
     "palm-1": [
-      -0.26,
-      0.42,
+      0.084,
+      0.108,
       0
     ],
     "palm-2": [
-      0.06,
-      0.58,
+      0.008,
+      0.137,
       0
     ],
     "palm-3": [
-      0.34,
-      0.4,
+      0.13,
+      0.042,
       0
     ]
   },
-  "far_side": "+Y Blender = -Z glTF"
+  "far_side": "+Y Blender = -Z glTF",
+  "skin": "oasis-rig",
+  "clip": "oasis-reveal",
+  "envelope": {
+    "metres": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.1703,
+      "ground_any": 0.172
+    },
+    "limit": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.18,
+      "ground_any": 0.18
+    },
+    "scratch_units": {
+      "water": 5.5,
+      "grass": 8.6,
+      "trunk_base": 8.51,
+      "ground_any": 8.6
+    },
+    "pennant_tip_x": 0.1692,
+    "pass": true,
+    "includes": "mesh and outline shell, rest pose"
+  },
+  "clip_keys": {
+    "oasis-water": [
+      [
+        0,
+        0
+      ],
+      [
+        8,
+        1.04
+      ],
+      [
+        11,
+        1
+      ]
+    ],
+    "oasis-grass": [
+      [
+        0,
+        0
+      ],
+      [
+        5,
+        0
+      ],
+      [
+        13,
+        1.06
+      ],
+      [
+        16,
+        1
+      ]
+    ],
+    "palm-1": [
+      [
+        0,
+        0
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        17,
+        1.08
+      ],
+      [
+        21,
+        1
+      ]
+    ],
+    "palm-2": [
+      [
+        0,
+        0
+      ],
+      [
+        13,
+        0
+      ],
+      [
+        21,
+        1.08
+      ],
+      [
+        25,
+        1
+      ]
+    ],
+    "palm-3": [
+      [
+        0,
+        0
+      ],
+      [
+        17,
+        0
+      ],
+      [
+        25,
+        1.08
+      ],
+      [
+        30,
+        1
+      ]
+    ]
+  }
 }

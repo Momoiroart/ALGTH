@@ -3,13 +3,39 @@
   "lod": "full",
   "atlas": 2048,
   "nodes": {
-    "desert-terrain": 15134
+    "desert-terrain": 15134,
+    "desert-outline": 4126
   },
-  "triangles": 15134,
+  "triangles": 19260,
+  "part_triangles": {
+    "Ground sand": 888,
+    "Dune B1": 616,
+    "Dune B2": 616,
+    "Dune B3": 616,
+    "Dune B4": 616,
+    "Dune B5": 616,
+    "Dune L1": 616,
+    "Dune L2": 616,
+    "Dune R1": 616,
+    "Dune R2": 616,
+    "Dune F1": 616,
+    "Dune F2": 616,
+    "Dune F3": 616,
+    "Dune F4": 616,
+    "Far dune ring": 2112,
+    "Ranger tent": 326,
+    "Ranger tent outline": 326,
+    "Camp supplies": 2960,
+    "Camp supplies outline": 2960,
+    "CC0 boulders": 840,
+    "CC0 boulders outline": 840
+  },
+  "hidden_faces_removed": {
+    "desert-terrain": 0
+  },
   "qa_errors": [],
   "qa_warnings": [
-    "hidden back-to-back faces: desert-terrain (10 pairs) - delete to save tris",
-    "asset lowest point z=-0.095 (not resting on ground plane z=0)"
+    "asset lowest point z=-0.048 (not resting on ground plane z=0)"
   ],
   "boulders": [
     {

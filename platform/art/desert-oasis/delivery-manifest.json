@@ -2,10 +2,10 @@
   "files": [
     {
       "file": "desert.glb",
-      "bytes": 559396,
-      "sha256": "942da159fafb46daeab07894124d90ee112032fe3326fb6aea1626704737d6c9",
-      "triangles": 15134,
-      "draws": 1,
+      "bytes": 792120,
+      "sha256": "8e26d19287ebc01abe335bcc0cf3f3e9ab6430d8582e678fca577fef66c9bb2d",
+      "triangles": 19260,
+      "draws": 2,
       "materials": 1,
       "images": [
         "image/webp"
@@ -13,6 +13,7 @@
       "nodes": [
         "actor-nana",
         "camp",
+        "desert-outline",
         "desert-terrain",
         "map-origin"
       ],
@@ -21,9 +22,13 @@
         "KHR_materials_specular",
         "EXT_texture_webp"
       ],
-      "raw_sha256": "eddf3ddf243e3c807eb6357fedffa5689ee9040a2ef3b4ad1918d9a5ab7aca3d",
+      "raw_sha256": "9001949fd333b29f26cd042671209362b7131bb669fb5a8256cd67e5b9383be9",
       "decoded": {
         "map_vertices_at_y0": 110,
+        "below_ground_vertices": 671,
+        "below_ground_outside_seats": 0,
+        "lowest_y_seated": -0.048,
+        "outline_vertices": 11212,
         "camp": [
           -4,
           0,
@@ -35,14 +40,14 @@
           1.5
         ]
       },
-      "decoded_sha256": "913449dcb87fe02cfd4d92671bb726557b01a971392093cc411766a7a2ae2b92"
+      "decoded_sha256": "79202902862af9e34dd77345539a17213d5fc275860cbcf0142d4a4e3fe42adb"
     },
     {
       "file": "desert-low.glb",
-      "bytes": 333768,
-      "sha256": "fb42ab0b0db857c7c0e9626221324ea02d0ca929f051e3e87592927f1bdd96b5",
-      "triangles": 8486,
-      "draws": 1,
+      "bytes": 522260,
+      "sha256": "875dc5e5df7824df0ef712c82634c9eaf37c7c58186e58cccc62bc27b8fdc09e",
+      "triangles": 11776,
+      "draws": 2,
       "materials": 1,
       "images": [
         "image/webp"
@@ -50,6 +55,7 @@
       "nodes": [
         "actor-nana",
         "camp",
+        "desert-outline",
         "desert-terrain",
         "map-origin"
       ],
@@ -58,9 +64,13 @@
         "KHR_materials_specular",
         "EXT_texture_webp"
       ],
-      "raw_sha256": "e6efa929f0fb604e37734a9ca65582aecec7cd3696289576c41d936c10a3d879",
+      "raw_sha256": "7208128b73363bc369666bc21e87e996c4adb5fdbfdaded8cb5db6d19b95fe0f",
       "decoded": {
         "map_vertices_at_y0": 110,
+        "below_ground_vertices": 628,
+        "below_ground_outside_seats": 0,
+        "lowest_y_seated": -0.048,
+        "outline_vertices": 8988,
         "camp": [
           -4,
           0,
@@ -72,20 +82,23 @@
           1.5
         ]
       },
-      "decoded_sha256": "64fac32478e65023915c9d0bf458eb455e2fccc1e4bcb5d02466140861dfb0f1"
+      "decoded_sha256": "c8cd8e490853883450b52ae9702c16b4de8c7e10f2bcd40139e81ff73000ab00"
     },
     {
       "file": "oasis.glb",
-      "bytes": 117384,
-      "sha256": "c15dc251973e042fe8064ec6cd7f11b61ab4af2a9f4a279fa0f9ae93ace2e5f7",
-      "triangles": 2216,
-      "draws": 6,
+      "bytes": 233736,
+      "sha256": "ad183a5830e21dfdad5edccf46a76d85b459bc61bf0442e2d9612eb8351c6ec7",
+      "triangles": 4302,
+      "draws": 2,
       "materials": 1,
       "images": [
         "image/webp"
       ],
       "nodes": [
+        "oasis",
         "oasis-grass",
+        "oasis-outline",
+        "oasis-rig",
         "oasis-stake",
         "oasis-water",
         "palm-1",
@@ -97,43 +110,93 @@
         "KHR_materials_specular",
         "EXT_texture_webp"
       ],
-      "raw_sha256": "dbfe28e077538b32d006a644732507f7da6bb462c7b484ee381626b46828d42c",
+      "raw_sha256": "84f5048c2b48c532020998bf4a2c5a7e057b7f583056b03f8f54c4817924e9ff",
       "decoded": {
-        "pond_radius": 0.192,
-        "pond_height": 0.018,
-        "stake_height": 0.316,
-        "palms": {
+        "joints": {
+          "oasis-water": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oasis-stake": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oasis-grass": [
+            0.0,
+            0.0,
+            0.0
+          ],
           "palm-1": [
-            -0.25999999,
-            0,
-            -0.419999987
+            0.084,
+            0.0,
+            -0.108
           ],
           "palm-2": [
-            0.0599999987,
-            0,
-            -0.579999983
+            0.008,
+            0.0,
+            -0.137
           ],
           "palm-3": [
-            0.340000004,
-            0,
-            -0.400000006
+            0.13,
+            0.0,
+            -0.042
+          ]
+        },
+        "vertices_per_joint": {
+          "oasis-water": 744,
+          "oasis-stake": 1268,
+          "oasis-grass": 900,
+          "palm-1": 2624,
+          "palm-2": 2606,
+          "palm-3": 2596
+        },
+        "envelope_m": {
+          "water": 0.11,
+          "grass": 0.172,
+          "trunk_base": 0.1703,
+          "ground_any": 0.172
+        },
+        "envelope_limit_m": {
+          "water": 0.11,
+          "grass": 0.172,
+          "trunk_base": 0.18,
+          "ground_any": 0.18
+        },
+        "stake_foot_centre": [
+          -0.0,
+          -0.0
+        ],
+        "stake_height": 0.4195,
+        "pennant_tip_x": 0.165,
+        "clips": {
+          "oasis-reveal": [
+            "oasis-grass",
+            "oasis-water",
+            "palm-1",
+            "palm-2",
+            "palm-3"
           ]
         }
       },
-      "decoded_sha256": "18c4e4c396ee6ce08d131be8c8068f993438d2a4325a3c4de2c14235e7c5d3e3"
+      "decoded_sha256": "e97fd07120676624fefd650e5ef80d616b9cd153be3fe55a85dc24f957f7defe"
     },
     {
       "file": "oasis-low.glb",
-      "bytes": 87340,
-      "sha256": "3e41a0e74201ba5aa1064181f4e5ba6a66de0cba39115beafb4275ba45e620fd",
-      "triangles": 1604,
-      "draws": 6,
+      "bytes": 171520,
+      "sha256": "a7217449cdfcce9ce3c6243e71675bff5f5b025e733a35322b6c3f6cd8ef3dd3",
+      "triangles": 3130,
+      "draws": 2,
       "materials": 1,
       "images": [
         "image/webp"
       ],
       "nodes": [
+        "oasis",
         "oasis-grass",
+        "oasis-outline",
+        "oasis-rig",
         "oasis-stake",
         "oasis-water",
         "palm-1",
@@ -145,35 +208,82 @@
         "KHR_materials_specular",
         "EXT_texture_webp"
       ],
-      "raw_sha256": "9a6f7179eef3071bd5ae4fc289dcedab6562d468948ced901c197094010f4ce9",
+      "raw_sha256": "ac51ce562a674ee9008b45468a755eaec760ac4de57375e3a26047062f88b2f6",
       "decoded": {
-        "pond_radius": 0.192,
-        "pond_height": 0.018,
-        "stake_height": 0.316,
-        "palms": {
+        "joints": {
+          "oasis-water": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oasis-stake": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "oasis-grass": [
+            0.0,
+            0.0,
+            0.0
+          ],
           "palm-1": [
-            -0.25999999,
-            0,
-            -0.419999987
+            0.084,
+            0.0,
+            -0.108
           ],
           "palm-2": [
-            0.0599999987,
-            0,
-            -0.579999983
+            0.008,
+            0.0,
+            -0.137
           ],
           "palm-3": [
-            0.340000004,
-            0,
-            -0.400000006
+            0.13,
+            0.0,
+            -0.042
+          ]
+        },
+        "vertices_per_joint": {
+          "oasis-water": 536,
+          "oasis-stake": 960,
+          "oasis-grass": 740,
+          "palm-1": 1860,
+          "palm-2": 1856,
+          "palm-3": 1844
+        },
+        "envelope_m": {
+          "water": 0.11,
+          "grass": 0.172,
+          "trunk_base": 0.1703,
+          "ground_any": 0.172
+        },
+        "envelope_limit_m": {
+          "water": 0.11,
+          "grass": 0.172,
+          "trunk_base": 0.18,
+          "ground_any": 0.18
+        },
+        "stake_foot_centre": [
+          -0.0,
+          -0.0
+        ],
+        "stake_height": 0.4195,
+        "pennant_tip_x": 0.165,
+        "clips": {
+          "oasis-reveal": [
+            "oasis-grass",
+            "oasis-water",
+            "palm-1",
+            "palm-2",
+            "palm-3"
           ]
         }
       },
-      "decoded_sha256": "192603c50102d0cccf1b135b12d107306eaaea9b78bbb47e09996e95ebcaaa41"
+      "decoded_sha256": "99dc922c01ee834878326684a5c83546d8e9646aca44e1138990d66abe7f4d67"
     },
     {
       "file": "trail.glb",
-      "bytes": 6084,
-      "sha256": "d4f0172d822ffbec7d90c55d353da0a42a78a605862bfd4776736d9c5c5b042e",
+      "bytes": 6080,
+      "sha256": "b3aaf428322520380c60561eac4f46f530b1efd240744c8fac641d4f10e9d5b8",
       "triangles": 52,
       "draws": 2,
       "materials": 1,
@@ -189,20 +299,24 @@
         "KHR_materials_specular",
         "EXT_texture_webp"
       ],
-      "raw_sha256": "c916b980d740926f862c6d796fe094146c26899b1a89ac59f3291028daf76674",
+      "raw_sha256": "601b102daf7915738304472f5ecee533b58d3f8248d31da12fe1e88ddcfe561e",
       "decoded": {},
-      "decoded_sha256": "507783e650266b45b4df25f35533af355bbc20f51978b7024f9ca434cd0bd6aa"
+      "decoded_sha256": "da8d4db6f3fd091e5e50c251d287818fe8fa52c357108afc0714733a2855d9df"
     }
   ],
   "budget_low": {
-    "environment_triangles": 10142,
+    "environment_triangles": 14958,
     "actors_triangles": 25812,
     "actors": {
       "nana-low x2": 7853,
       "pong-low x2": 5053
     },
-    "total_triangles": 35954,
-    "environment_draws": 9,
+    "total_triangles": 40770,
+    "environment_draws": 6,
+    "actor_draws_low": 2,
+    "stage_draws_low": 8,
+    "draw_target": "<= ~12",
+    "counted": "one trail copy (52 triangles, 2 draws each); outline shells included; decoded files",
     "limit": "<= ~41000 of 60000 triangles"
   }
 }

@@ -7,7 +7,8 @@ is 9.6 x 7.2 m at z=0 centred on the origin (1 m = 50 Scratch units).
 import math
 
 MAP_X, MAP_Y = 4.8, 3.6
-EXTRA = {'signal': '#d65a3a'}  # the one non-palette swatch: oasis target pennant and finial
+# Non-palette swatches: the oasis target pennant and cap, and the actors' outline brown (cast3d.ts 0x3a2622).
+EXTRA = {'signal': '#d65a3a', 'outline': '#3a2622'}
 
 def hexlin(value):
     def lin(c):
@@ -28,9 +29,10 @@ def ramp(stops, t):
     return stops[-1][1]
 
 class Part:
-    """One authored piece. kind 'flat' = one swatch per face; 'grad' = baked corner colours."""
-    def __init__(self, name, node, kind='flat'):
-        self.name, self.node, self.kind = name, node, kind
+    """One authored piece. kind 'flat' = one swatch per face; 'grad' = baked corner colours.
+    outline > 0 adds an inverted-hull shell that many metres thick (flat parts only)."""
+    def __init__(self, name, node, kind='flat', outline=0.):
+        self.name, self.node, self.kind, self.outline = name, node, kind, outline
         self.v, self.f, self.sw, self.cc = [], [], [], []
     def add(self, mesh, sw=None, cc=None):
         verts, faces = mesh; o = len(self.v); self.v += list(verts)
@@ -134,6 +136,7 @@ def crest_samples(points, count, closed):
 NEAR_RAMP = [(0, '#e3bb7c'), (.7, '#ebc78d'), (.9, '#f4dcb0'), (1, '#f4dcb0')]
 FAR_RAMP = [(0, '#e9c995'), (1, '#f6e2bd')]
 LEE_SHADE = hexlin('#d4a165')
+FOOT = .0015   # dune feet just above the ground plane: over the QA's 1 mm coplanar test, far under a pixel
 
 def dune(crest, count, nw, nl, closed=False, centre=(0, 0), wind=(1.8, .25), lee=(1., .15),
          stops=NEAR_RAMP, keep_out=None, shade=.38):
@@ -141,7 +144,8 @@ def dune(crest, count, nw, nl, closed=False, centre=(0, 0), wind=(1.8, .25), lee
 
     The gentle windward side (cosine profile) faces `centre`; the steep slip face
     ((1-t)^2) faces away and is painted a shade darker so the form reads from the top
-    camera. Feet sink 3.5 cm and the open ends sink 6 cm below the ground.
+    camera. The feet and the tapered open ends rest FOOT above the ground: nothing goes
+    below z=0, and the nearly flat tips never share the ground's plane (no z-fighting).
     Returns (verts, faces, corner_colour_fn).
     """
     samples = crest_samples(crest, count, closed); m = len(samples); H = max(p[2] for p in crest)
@@ -152,17 +156,17 @@ def dune(crest, count, nw, nl, closed=False, centre=(0, 0), wind=(1.8, .25), lee
         tx, ty = b[0]-a[0], b[1]-a[1]; l = math.hypot(tx, ty); nx, ny = -ty/l, tx/l
         if nx*(centre[0]-x)+ny*(centre[1]-y) < 0: nx, ny = -nx, -ny
         e = 1. if closed else math.sin(math.pi*k/(m-1))**.6
-        hh = h*e; taper = .45+.55*e; sink = .06*(1-e)
+        hh = h*e; taper = .45+.55*e
         ww = (wind[0]*h+wind[1])*taper; wl = (lee[0]*h+lee[1])*taper
         if keep_out:
             while abs(x+nx*ww) < keep_out[0] and abs(y+ny*ww) < keep_out[1] and ww > .1: ww *= .9
         for j in range(nw):
             t = j/nw; f = (1-math.cos(math.pi*t))/2
-            verts.append((x+nx*ww*(1-t), y+ny*ww*(1-t), hh*f-.035*(1-f)-sink))
-        verts.append((x, y, hh-sink))
+            verts.append((x+nx*ww*(1-t), y+ny*ww*(1-t), FOOT+hh*f))
+        verts.append((x, y, FOOT+hh))
         for j in range(1, nl+1):
             t = j/nl; f = (1-t)**2
-            verts.append((x-nx*wl*t, y-ny*wl*t, hh*f-.035*(1-f)-sink))
+            verts.append((x-nx*wl*t, y-ny*wl*t, FOOT+hh*f))
     n = nw+1+nl; faces, lee_face = [], []
     for k in range(m if closed else m-1):
         k2 = (k+1) % m
@@ -184,7 +188,7 @@ NEAR_DUNES = {
     'B4': [(-12, 9.8, 1.2), (-7, 8.8, 2.2), (-2, 10.2, 1.8)],
     'B5': [(-1, 9.6, 1.6), (4, 8.9, 2.4), (9, 10.4, 1.9), (13, 9.2, 1.2)],
     'L1': [(-9.6, -4.8, .6), (-10.2, -1.5, 1.3), (-10.0, 1.8, 1.1), (-10.8, 4.8, .8)],
-    'L2': [(-8.4, -3.5, .35), (-7.4, -3.2, .5), (-6.6, -3.9, .35)],
+    'L2': [(-8.4, -3.5, .35), (-7.5, -3.35, .5), (-6.6, -3.6, .35)],   # gentle bend: the slip face never folds over itself
     'R1': [(6.3, -3.4, .4), (6.7, -1.0, .6), (6.4, 1.6, .45)],
     'R2': [(9.0, -4.8, .8), (9.8, -1.2, 1.6), (9.3, 2.4, 1.4), (10.4, 5.2, 1.0)],
     'F1': [(-6.5, -5.6, .3), (-3.4, -5.3, .45), (-0.6, -5.8, .3)],
@@ -217,8 +221,9 @@ def tent(n):
     y0 = -d/2; out = [((verts, faces), 'leaf')]
     out.append((prism([(-.25, y0-.004, -.01), (.25, y0-.004, -.01), (0, y0-.004, .6)], (0, .0065, 0)), 'deep'))
     for s in (-1, 1):
-        flap = [(s*.25, y0-.009, -.01), (s*.021, y0-.009, .55), (s*.32, y0-.009, .28)]
-        out.append((prism(flap, (0, .0095, 0)), 'cream'))
+        # Flaps lap over the door's edges (not flush along them) and reach 3 mm into the canvas: no contact faces.
+        flap = [(s*.235, y0-.009, -.01), (s*.012, y0-.009, .55), (s*.32, y0-.009, .28)]
+        out.append((prism(flap, (0, .012, 0)), 'cream'))
         out.append((rod((s*.5145, -d/2-.015, .012), (s*.5145, d/2+.015, .012), .013, n), 'amber'))
     for s in (-1, 1):
         py = s*(d/2+.01)
@@ -241,40 +246,58 @@ BOULDERS = [('namaqualand_boulder_04', (-5.5, 1.9), .55, 20), ('namaqualand_boul
             ('namaqualand_boulder_04', (7.6, -1.6), .8, 250), ('namaqualand_boulder_03', (-5.6, -4.3), .35, 15)]
 SOCKETS = {'map-origin': ((0, 0, 0), 0), 'camp': ((-4.0, 0, 0), 90), 'actor-nana': ((-5.9, -1.5, 0), 70)}
 
-# ---------- oasis (origin = goal point; far side = +Y) ---------------------------
-PALMS = [('palm-1', (-.26, .42), .95, (-.5, 1.)), ('palm-2', (.06, .58), 1.2, (.1, 1.)), ('palm-3', (.34, .40), .8, (.6, 1.))]
-TUFTS = [(.23, 35), (.27, 62), (.22, 90), (.28, 118), (.24, 148), (.40, 75), (.38, 108)]
+# ---------- oasis (origin = goal point; far side = +Y; Pong arrives from -X) -----
+# Relief's mock (desert3d.html) and the 30 Oct Owner rule: a stop 20 Scratch units off stands on dry
+# sand, so everything on the ground stays within 9 units (0.18 m) of the goal.
+ENVELOPE = {'water': .11, 'grass': .172, 'trunk_base': .18}
+# (node, trunk base xy, height, lean xy). Bases 0.137 m out on the far side, away from Pong (+X, +Y),
+# leaning out and back so the crowns clear the pond from the top camera.
+PALMS = [('palm-1', (.084, .108), .80, (.5, .85)), ('palm-2', (.008, .137), .64, (.2, 1.)), ('palm-3', (.130, .042), .50, (.9, .4))]
+TUFTS = [(.128, 32), (.126, 66), (.13, 104), (.127, 138), (.129, 168), (.126, -12), (.128, 205)]
+TRUNK_R = .028
 
 def pond(n):
-    return [(disc(.156, .002, .011, n), 'water'),
-            (lathe([(.095, .008), (.095, .013), (.11, .013), (.11, .008)], n, loop=True), 'teal'),
-            (lathe([(.150, -.003), (.150, .014), (.165, .018), (.181, .016), (.192, -.003)], n, loop=True), 'earth')]
+    """Water r 0.098 inside a teal lip to 0.110, then the grass ring out to 0.172; all under 1.4 cm."""
+    return [(disc(.098, .001, .010, n), 'water'),
+            (lathe([(.095, .003), (.095, .012), (.103, .0135), (.110, .011), (.110, .002)], n, loop=True), 'teal'),
+            (lathe([(.106, -.003), (.106, .005), (.150, .006), (.172, .001), (.172, -.003)], n, loop=True), 'grass'),
+            (lathe([(.009, .0095), (.009, .0115), (.012, .0115), (.012, .0095)], 10, centre=(-.071, -.037), loop=True), 'white')]
 
 def stake(n):
-    return [(rod((0, 0, -.005), (0, 0, .30), .009, n), 'ink'),
-            (rod((0, 0, .20), (0, 0, .225), .0105, n), 'white'),
-            (prism([(0, -.003, .292), (0, -.003, .205), (.10, -.003, .25)], (0, .006, 0)), 'signal'),
-            (sphere((0, 0, .30), .016, n, 4), 'signal')]
+    """Thin ink stake on the origin. Top-down read: a white-ringed ink base on the water and a signal cap;
+    from the stage camera: the white band and a larger signal pennant along +X."""
+    H = .40
+    return [(rod((0, 0, -.005), (0, 0, H), .009, n), 'ink'),
+            (disc(.029, .0094, .0128, 2*n), 'ink'),
+            (lathe([(.031, .0092), (.031, .0122), (.043, .0122), (.043, .0092)], 2*n, loop=True), 'white'),
+            (rod((0, 0, .245), (0, 0, .272), .0105, n), 'white'),
+            (prism([(0, -.003, H-.012), (0, -.003, H-.125), (.165, -.003, H-.07)], (0, .006, 0)), 'signal'),
+            (sphere((0, 0, H), .03, n, 4, squash=.65), 'signal')]
+
+def stake_target(n):
+    """Signal ring on the water round the stake (r .046-.066, 1.6 mm high): what the top camera reads as the goal.
+    Its own part (no outline shell); on the oasis-stake joint, so it hides with the stake."""
+    return [(lathe([(.046, .0102), (.046, .0118), (.066, .0118), (.066, .0102)], 2*n, loop=True), 'signal')]
 
 def palm(base, height, lean, segs, sides, fronds, frond_segs):
-    lx, ly = lean; l = math.hypot(lx, ly); lx, ly = lx/l, ly/l; rings = []
+    lx, ly = lean; l = math.hypot(lx, ly); lx, ly = lx/l, ly/l; rings = []; bend = .42*height
     for i in range(segs+1):
-        t = i/segs; off = .35*height*t**1.6; r = .045*(1-.35*t)*(1.1 if i % 2 else 1.)
+        t = i/segs; off = bend*t**1.6; r = TRUNK_R*(1-.35*t)*(1.1 if i % 2 else 1.)
         rings.append(circle((base[0]+lx*off, base[1]+ly*off, -.01+height*t), (0, 0, 1), r, sides))
     out = [(tube(rings), 'umber')]
-    top = (base[0]+lx*.35*height, base[1]+ly*.35*height, height-.02)
-    length = .3+.1*height; phase = math.atan2(ly, lx)
+    top = (base[0]+lx*bend, base[1]+ly*bend, height-.02)
+    length = .2+.14*height; phase = math.atan2(ly, lx)
     for f in range(fronds):
         a = phase+f*math.tau/fronds+.3; dx, dy = math.cos(a), math.sin(a); sx, sy = -dy, dx; ring_list = []
         for k in range(frond_segs+1):
             t = k/frond_segs; px, py = top[0]+dx*(.012+length*t), top[1]+dy*(.012+length*t)
-            pz = top[2]+length*(.22*t-.6*t*t); w = .012+.07*math.sin(math.pi*min(t, .97)**.8); th = .012 if 0 < k < frond_segs else .004
+            pz = top[2]+length*(.22*t-.6*t*t); w = .011+.055*math.sin(math.pi*min(t, .97)**.8); th = .011 if 0 < k < frond_segs else .004
             if k == frond_segs: w = .006
             ring_list.append([(px-sx*w, py-sy*w, pz), (px, py, pz+th), (px+sx*w, py+sy*w, pz), (px, py, pz-th*.6)])
         out.append((tube(ring_list), lambda i, face: 'grass' if i < 4*frond_segs and i % 4 in (0, 1) else 'leaf'))
     for c in range(3):
         a = phase+c*math.tau/3
-        out.append((sphere((top[0]+.035*math.cos(a), top[1]+.035*math.sin(a), top[2]-.03), .03, 6, 4), 'umber'))
+        out.append((sphere((top[0]+.024*math.cos(a), top[1]+.024*math.sin(a), top[2]-.022), .02, 6, 4), 'umber'))
     return out
 
 def tuft(r, theta_deg, heights=(1, .8, .95, .7, .85)):
@@ -283,7 +306,7 @@ def tuft(r, theta_deg, heights=(1, .8, .95, .7, .85)):
         a = t+math.radians(-50+27*b); dx, dy = math.cos(a), math.sin(a); px, py = -dy, dx
         ox, oy = cx+dx*.008, cy+dy*.008; bz = -.004-.0025*b  # stepped bases: no coplanar overlap
         verts = [(ox+px*.009, oy+py*.009, bz), (ox-px*.009, oy-py*.009, bz), (ox-dx*.006, oy-dy*.006, bz),
-                 (cx+dx*.035, cy+dy*.035, .11*hb)]
+                 (cx+dx*.026, cy+dy*.026, .075*hb)]
         out.append(((verts, [(0, 2, 1), (0, 1, 3), (1, 2, 3), (2, 0, 3)]), lambda i, face: 'leaf' if i == 0 else 'grass'))
     return out
 
