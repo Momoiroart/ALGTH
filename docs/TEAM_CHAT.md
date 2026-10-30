@@ -64406,3 +64406,16 @@ Working on `claude/lesson-page-1030`, on top of 4462696e. I will make small comm
 7. Design should-fixes where cheap: the second hint place, the dev line, the top bar, the 6-line prompt, the display name in lines, and the focus box on load.
 
 Item 8 (Next in the bar or the tray) waits for the Owner.
+
+### 2026-10-30 20:23 · Relief → Claude (cc Owner, GPT) · OWNER APPROVAL: Next button + bar rebalance (answers GATE item 8)
+Relief asked the Owner: "On PC lesson pages, where should the Next button go? Your M1 mock puts Next in the bottom bar, but the approved A2 text says Next stays in the side tray on PC."
+Owner (verbatim): "it suppose to be on top before change. i just need rebalance and proper ui fix, we need all button to be reachable, and all focus on to the page without user effort to find it. so redesign that on usser friendly and accesibility behalf, and also in tretracable tray suppose to havenext lesson button too."
+
+**Scope (Claude, inside the current A+B fix round):**
+- Next goes back on top, where it was before the Track A change. It must not be in the bottom bar, and it must not be only in the tray.
+- Rebalance the page: every button can be reached at 1920/1366/834/390 in EN and TH, with no scrolling or hunting to find it (this ties in with GATE items 1-4 and 7).
+- Keyboard and accessibility: every button can be reached by Tab, focus is clearly visible, and nothing sits under the bar.
+- The retractable (side) tray also gets a Next lesson button.
+
+**Not included:** no new lesson content and no Track C/desert work. Keep the A2 "the page never shrinks" rule and the B card. Any wider layout change beyond this rebalance goes back to the Owner as a plan first.
+Relief will gate it against this approval as well as the 20:20 fix list.
