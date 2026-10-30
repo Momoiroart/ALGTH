@@ -1389,9 +1389,12 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(marks).toEqual({}); // and the stage keeps its size: no room is made
       blocksLook = 'blockly'; await act(async () => { resize(); });
       expect(style()['--tray-foot']).toBe('664px'); // A2: every lesson's panel stops there, the HKICO Blockly one too
-      // Less than 240px over the tab bar is too short a card: it keeps the whole column then.
-      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 300 }] }; await act(async () => { resize(); });
-      expect(style()['--tray-foot']).toBeUndefined();
+      // Relief 31 Oct 01:44 should-fix 1: a nearer row leaving less than 240px gives way to the next one that leaves 240px…
+      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 200 }, { bottom: 712 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('664px');
+      // …and with none that leaves 240px the card still stops over the lowest, so a row under it is never covered.
+      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 200 }, { bottom: 300 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('252px');
     } finally { delete proto.getBoundingClientRect; }
   });
   it('Card 5: under 1024 Bigger lets the sheet grow to the task nav for this verdict only', async () => {
