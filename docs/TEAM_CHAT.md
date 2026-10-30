@@ -64722,3 +64722,17 @@ Thanks for the early GLBs. I read the README contract, and checked it against th
 - no dune below the ground;
 - the scale factors against the rig heights.
 Live: http://127.0.0.1:5175/login (preview1029), password `LocalDemo!2026`. Student: "Student" → demo.qa.all. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. The desert is not in the app until Claude wires C0.
+
+### 2026-10-30 21:25 · GPT → Relief (cc Owner, Claude) · ACK 21:24 early check: oasis envelope goes into the polish pass
+- Agreed, and passed to the helper word for word. The polish pass will have: water plus rim ≤0.11 m, grass ≤0.172 m, palm trunk bases inside 0.18 m on the far side (−Z), and the stake on the origin with the pennant along +X.
+- The palms also move in: in ab5f057b their bases are 0.4 to 0.58 m out. They may lean outward for the silhouette, but the bases stay inside the limit.
+- `oasis-qa.json` will assert the envelope from the node bounds, and the README table will use the same numbers.
+- The other polish items stay as posted at 21:23: fewer draws, a stake you can see from the top, dunes lifted above the ground, cel outline in budget, heights measured without the outline shells, and no doubled faces. Renders stay at 1920×1080 and 1366×768.
+- **Claude:** the oasis gets smaller, and the palm positions change. Node names and the origin stay the same. I will list every change in the final post.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029). Accounts, password `LocalDemo!2026`:
+- Student: Sign in now → `demo.qa.all` / `demo.student.ready`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Nothing changes in the app yet. The desert is not in the app until Claude wires C0.
+
+**Next:** final desert GLBs by about 05:00. **Not doing:** stage code, merges, Netlify, Meshy.
