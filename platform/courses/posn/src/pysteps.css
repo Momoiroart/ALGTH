@@ -607,14 +607,12 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Card 5 (the Owner 26 Oct, plan review/2026-10-26_claude-plan-tray): an answer step's tray (block lessons first, Python
    lessons too since the Owner 27 Oct 21:15; the end screen has no kind). From 1024 px (data-place=side)
    it is the whole side under the lesson's bar (--tray-top, the player's top) to the foot, 26% of the screen (300-400 px),
-   on the right or the left (data-dock, kept on the device); the player moves the work over for it and its grip, or for the
+   on the right (data-dock; the Owner 28 Oct: no switch); the player moves the work over for it and its grip, or for the
    full-height tab when folded. Under 1024 (data-place=sheet) it stands on the Run row (--tray-foot): half (its top no higher
    than the replay), Bigger (up to the task nav), or a one-line strip. One attribute more than the R2/R3 rules above. */
 .py-player[data-kind]{--tray-w:clamp(300px,26vw,400px)}
 .py-player[data-kind][data-dock=right]{padding-right:calc(var(--tray-w) + 50px)}
-.py-player[data-kind][data-dock=left]{padding-left:calc(var(--tray-w) + 50px)}
 .py-player[data-kind][data-dock=right][data-dock-folded]{padding-right:66px}
-.py-player[data-kind][data-dock=left][data-dock-folded]{padding-left:66px}
 /* Relief card 5 L1: with the panel open, a code step's run column gives way first, so the blocks column keeps 28rem (a
    workspace of about 380 px) from 1024 px; on a wide screen there is room and both keep their sizes. */
 .py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,clamp(340px,40vw,574px))}
@@ -623,12 +621,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;border-width:0 0 0 2px;border-radius:0}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side] .py-verdict-line{font-size:1.5rem}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side] .py-tray-body{font-size:1.125rem}
-.py-player[data-kind]:not([data-done]) .py-tray[data-dock=left]{right:auto;left:0}
-.py-player[data-kind]:not([data-done]) .py-tray[data-dock=left]:not([data-folded])>.py-verdict{border-width:0 2px 0 0;box-shadow:12px 12px 32px rgb(27 36 64 / .22)}
-.py-player[data-kind]:not([data-done]) .py-tray[data-dock=left]:not([data-folded]) .py-tray-toggle{right:auto;left:100%;border:2px solid currentColor;border-left:0;border-radius:0 14px 14px 0}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded]{width:58px}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;min-height:0;padding:16px 4px;border-width:0 0 0 2px;border-radius:0}
-.py-player[data-kind]:not([data-done]) .py-tray[data-dock=left][data-folded] .py-tray-toggle{border-width:0 2px 0 0;border-style:solid;box-shadow:8px 8px 24px rgb(27 36 64 / .2)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:vertical-rl}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]{top:auto;left:0;right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));width:auto;max-height:calc(var(--tray-foot,100dvh) - var(--tray-top));display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:4px 8px 0;border-top:2px solid var(--color-ink);border-radius:20px 20px 0 0;background:var(--color-surface);box-shadow:0 -12px 32px rgb(27 36 64 / .22)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-big]{top:var(--tray-top)}
@@ -647,7 +641,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain]{--tray-tone:#a8490c;--tray-soft:#fdf0e6}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-verdict=right]{--tray-tone:#1f7a4d;--tray-soft:#e5f4ec}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]){gap:12px;box-sizing:border-box;padding:16px 18px;border:2px solid var(--tray-tone);border-right:0;border-radius:20px 0 0 0;background:#fff;box-shadow:-12px 12px 32px rgb(27 36 64 / .22)}
-.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-dock=left][data-place=side]:not([data-folded]){border-right:2px solid var(--tray-tone);border-left:0;border-radius:0 20px 0 0;box-shadow:12px 12px 32px rgb(27 36 64 / .22)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain]:not([data-folded])>.py-verdict{display:flex;flex-direction:column;gap:12px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow-y:auto}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-line{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;font-size:1.625rem;font-weight:800;line-height:1.2;color:var(--tray-tone)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-mark{width:32px;height:32px;background:var(--tray-tone)}
@@ -682,12 +675,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] :is(.py-tray-more,.pc-cases,.pc-cases h3,.pc-cases li,.py-nudge h3,.py-nudge p){font-size:1.125rem;line-height:1.5}
 .py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] .pc-cases ul{max-height:none;overflow:visible}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-verdict]:not([data-folded]),
-  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-folded] .py-tray-toggle{animation:py-side-in-left .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-place=sheet][data-verdict]:not([data-folded]),
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-place=sheet][data-folded] .py-tray-toggle{animation:py-sheet-up .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
 }
-@keyframes py-side-in-left{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes py-sheet-up{from{transform:translateY(100%)}to{transform:none}}
 /* F3 (Relief 24 Oct row 8: on a phone a first award left Look back and Practise again below the screen): in one column
    the done screen puts the result first. The story (read on arrival) goes, and the scene (decoration, aria-hidden) moves under it. */
@@ -759,7 +749,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   /* #2: the side panel stops 8px over the tab bar and Run (VerdictTray's --tray-foot), so Hint 1, Hint 2 and Compare stay free. */
   .py-player[data-kind][data-blocks=scratch] .py-tray[data-place=side]{bottom:calc(100dvh - var(--tray-foot,100dvh))}
   .py-player[data-kind][data-blocks=scratch] .py-tray[data-plain][data-place=side]:not([data-folded]){border-radius:20px 0 0 20px}
-  .py-player[data-kind][data-blocks=scratch] .py-tray[data-plain][data-dock=left][data-place=side]:not([data-folded]){border-radius:0 20px 20px 0}
 }
 /* HKICO stage item 1 (the Owner 28 Oct 22:00 #1, the bar at 1080p and wider): from 1440 the stage column was held at
    574 px, so on a tall screen the picture floated in the middle of its column, apart from the step map and the task bar

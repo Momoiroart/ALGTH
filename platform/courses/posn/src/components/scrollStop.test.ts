@@ -3,6 +3,8 @@ import { act, createElement, useRef, useState, type ReactElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { boxScrolls, useScrollStop } from './scrollStop.ts';
+import { ChoiceCard } from './ChoiceCard.tsx';
+import { pyCopy } from '../pysteps/copy.ts';
 
 // axe scrollable-region-focusable (28 Oct): a capped box is a tab stop only while its content is bigger than it shows.
 const size = (scrollWidth: number, clientWidth: number, scrollHeight: number, clientHeight: number) => ({ scrollWidth, clientWidth, scrollHeight, clientHeight });
@@ -100,6 +102,27 @@ describe('useScrollStop', () => {
     expect(el().getAttribute('tabindex')).toBe('0');
     await act(async () => root?.unmount()); root = null;
     expect(observers.every(one => one.off)).toBe(true);
+  });
+
+  it('an option\'s scrolling code is a tab stop with no name of its own, so the radio is still named by the code (Relief 29 Oct 17:03)', async () => {
+    const ask = { kind: 'choice' as const, mode: 'program' as const, options: ['a', 'b'].map(id => ({ id, code: `print("${id} is a long line")\n`, note: { en: id, th: id } })) };
+    root ??= createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await act(async () => { root!.render(createElement(ChoiceCard, { id: 'x', ask, picked: new Set<string>(), onPick: () => {}, notes: new Set<string>(), locale: 'en', t: pyCopy.en, disabled: false })); await settle(); });
+    type Node = { nodeName: string; childNodes: Node[]; parentNode: Node | null; textContent: string; getAttribute?: (name: string) => string | null };
+    const under = (node: Node): Node[] => node.childNodes.flatMap(child => [child, ...under(child)]);
+    const codes = under(page.body as unknown as Node).filter(node => node.nodeName === 'CODE') as unknown as ReturnType<typeof el>[];
+    expect(codes).toHaveLength(2);
+    for (const code of codes) Object.assign(code, size(600, 300, 40, 40));
+    await act(async () => { for (const each of observers.filter(one => !one.off)) each.fire(); await settle(); });
+    for (const [k, code] of codes.entries()) {
+      expect(code.getAttribute('tabindex')).toBe('0');
+      expect([code.getAttribute('role'), code.getAttribute('aria-label')]).toEqual([null, null]);
+      let label = code.parentNode as unknown as Node | null; while (label && label.nodeName !== 'LABEL') label = label.parentNode;
+      expect(label!.textContent).toContain(`print("${'ab'[k]} is a long line")`);
+      expect(under(label!).some(node => node.nodeName === 'INPUT')).toBe(true);
+      // nothing in the label names itself (that name would stand in for its text in the radio's name)
+      expect(under(label!).filter(node => node.getAttribute?.('aria-label'))).toEqual([]);
+    }
   });
 
   it('without ResizeObserver it still measures once per content', async () => {
