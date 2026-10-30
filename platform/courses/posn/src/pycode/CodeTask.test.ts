@@ -1561,8 +1561,12 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
   const sheet = () => dom.all().find(each => each.attributes.class === 'pc-sheet')!;
   const inert = () => (globalThis as { editorProps?: { inert?: boolean } }).editorProps!.inert;
   const wrongCheck = { onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) };
-  it('opens on the Task card (Q-ST-2 a) with the blocks under it inert; its tab again shuts it and the blocks take input', async () => {
+  it('A5: starts with the Task card shut and the blocks taking input; its tab opens it (blocks inert), again shuts it', async () => {
     await over();
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('false');
+    expect(sheet().attributes['data-shut']).toBe('true');
+    expect(inert()).toBe(false);
+    await press(tabOf('rail', 'task'));
     expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
     expect(sheet().attributes['data-shut']).toBeUndefined();
     expect(inert()).toBe(true);
@@ -1570,8 +1574,37 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
     expect(sheet().attributes['data-shut']).toBe('true');
     expect(inert()).toBe(false);
   });
+  it('A5: the goal card over the blocks: the chip, Look here ringing the stage, the goal, Done when; Read the whole task opens the card', async () => {
+    const stage = dom.ownerDocument!.createElement('div');
+    await over({ chip: 'Fix it', goal: 'Make the sum right.', game: stage as unknown as HTMLElement });
+    const card = dom.all().find(each => each.attributes.class === 'pc-goal-card')!;
+    expect(card.attributes['aria-label']).toBe(t.goalCard);
+    expect(card.textContent).toContain('Fix it');
+    expect(card.textContent).toContain('Make the sum right.');
+    expect(card.textContent).toContain(t.doneWhen);
+    const look = card.all().find(each => each.attributes.class === 'pc-look')!;
+    expect(look.textContent).toBe(`${t.lookHere}: ${t.lookStage}`);
+    await act(async () => { reactProps(look).onFocus?.(); });
+    expect(stage.attributes['data-look']).toBe('');
+    await act(async () => { reactProps(look).onBlur?.(); });
+    expect(stage.attributes['data-look']).toBeUndefined();
+    await act(async () => { reactProps(look).onPointerEnter?.(); });
+    expect(stage.attributes['data-look']).toBe('');
+    await act(async () => { reactProps(look).onPointerLeave?.(); });
+    expect(stage.attributes['data-look']).toBeUndefined();
+    await press(button(t.taskMore));
+    expect(sheet().attributes['data-shut']).toBeUndefined();
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
+  });
+  it('A5: no goal card without the sheet over the blocks; the goal falls back to the mode\'s task line', async () => {
+    await mount();
+    expect(dom.all().some(each => each.attributes.class === 'pc-goal-card')).toBe(false);
+    await over();
+    expect(dom.all().find(each => each.attributes.class === 'pc-goal-card-goal')!.textContent).toBe(t.fixTask);
+  });
   it('#2: Esc on the open tab shuts the card and goes no further; Esc with it shut does nothing', async () => {
     await over();
+    await press(tabOf('rail', 'task'));
     const tabs = dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-tabs'))!;
     const esc = vi.fn();
     await act(async () => { reactProps(tabs).onKeyDown?.({ key: 'Escape', preventDefault: esc }); });
@@ -1582,7 +1615,6 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
   });
   it('#1 + #5: a wrong Check opens the shut card on Compare, and the ribbon is told what the first failed test printed and wants', async () => {
     await over(wrongCheck);
-    await press(tabOf('rail', 'task'));
     expect(sheet().attributes['data-shut']).toBe('true');
     await press(button(t.check));
     expect(sheet().attributes['data-shut']).toBeUndefined();

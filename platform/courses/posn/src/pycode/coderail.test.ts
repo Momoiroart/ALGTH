@@ -79,6 +79,12 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(a4).toContain('.py-player.trace-player .py-header>details.py-story{position:relative;display:block;');
     expect(a4).toMatch(/@media \(min-width:1024px\)\{[^@]*\.py-player\.trace-player \.py-header>details\.py-story\{grid-column:2;grid-row:1\}/);
   });
+  it('A5 (30 Oct plan): the goal card over the blocks and Look here\'s orange ring round the stage', () => {
+    const a5 = steps.slice(steps.indexOf('/* A5 (the 30 Oct lesson plan'));
+    expect(a5).toContain('.py-player[data-kind=code] .pc-goal-card{display:grid;');
+    expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look\{[^}]*min-height:40px/);
+    expect(a5).toContain('.py-player[data-kind=code] .pc-game-slot[data-look]{outline:4px solid #ea580c;');
+  });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
     expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
   });

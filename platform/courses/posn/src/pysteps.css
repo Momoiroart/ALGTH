@@ -858,4 +858,18 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player.trace-player .py-header>:not(details.py-story){grid-column:1}
   .py-player.trace-player .py-header>details.py-story{grid-column:2;grid-row:1}
   .py-player.trace-player .py-story-chip>p{inset-inline:auto 0}
-}
+}/* A5 (the 30 Oct lesson plan): the goal card above the blocks while the Task sheet is closed: the step's chip, Look here,
+   Read the whole task, the goal in one bold line and Done when (the goal line: should show / got). */
+.py-player[data-kind=code] .pc-goal-card{display:grid;gap:8px;padding:12px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:14px;background:var(--color-surface)}
+.py-player[data-kind=code] .pc-goal-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player[data-kind=code] .pc-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font-size:14px;font-weight:700}
+.py-player[data-kind=code] .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:#fff7ed;color:#9a3412;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.py-player[data-kind=code] .pc-look:hover{background:#ffedd5}
+.py-player[data-kind=code] .pc-look:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-player[data-kind=code] .pc-task-more{margin-inline-start:auto}
+.py-player[data-kind=code] .pc-goal-card-goal{margin:0;max-width:65ch;color:var(--color-ink);font-size:1.0625rem;font-weight:700;line-height:1.4}
+.py-player[data-kind=code] .pc-goal-card-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player[data-kind=code] .pc-goal-card-done>span{color:var(--color-muted);font-size:14px;font-weight:700}
+.py-player[data-kind=code] .pc-goal-card-done>.pc-goal{flex:1 1 auto}
+/* Look here's ring round the stage, while Look here has the pointer or the focus. */
+.py-player[data-kind=code] .pc-game-slot[data-look]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}

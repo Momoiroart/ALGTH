@@ -12,6 +12,7 @@
 // beside Wun; Task, Hint 1, Hint 2 and Compare are switchable tabs like the C lessons' deck, in the side rail when wide.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentType, type ReactNode, type RefAttributes } from 'react';
 import { createPortal } from 'react-dom';
+import { Eye } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { fill, shownValue } from '../trace-core.ts';
@@ -136,6 +137,8 @@ export interface CodeTaskProps {
   engine?: CodeEngine;
   /** Relief 20:31 #8: Next (or Finish) at the foot of a right answer's panel, when the player's own Next would go on. */
   onNext?: () => void; nextLabel?: string;
+  /** A5 (the 30 Oct lesson plan): the goal card's topic chip (the step's kind) and its goal line (absent: the fix / write line). */
+  chip?: string; goal?: string;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -223,7 +226,8 @@ export function CodeTask(props: CodeTaskProps) {
   const [railTab, setRailTab] = useState<RailKey | null>(null);
   // Stage mock v2 (Q-ST-2): on a wide Scratch-look step the tabs sit under the stage and their card opens over the blocks,
   // so it can be closed (Close, Esc or its tab again) to give the blocks back.
-  const [railShut, setRailShut] = useState(false);
+  // A5: the Task sheet over the blocks starts closed; the goal card above the blocks says the task in short.
+  const [railShut, setRailShut] = useState(true);
   // A Hint tab opened is a hint for the player's friend (Student v2 P2: encouraging).
   const onHintOpen = useRef(props.onHintOpen); onHintOpen.current = props.onHintOpen;
   // The hints seen this step, so Not yet's hint button offers one the child has not read (Relief 27 Oct 12:42).
@@ -589,17 +593,37 @@ export function CodeTask(props: CodeTaskProps) {
   );
   const stage = <>{game}{replay}</>;
 
+  const goalLine = firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
+    {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}
+    <span>{t.goalWant} <code translate="no" lang="en" dir="ltr">{firstExpected.join('\n')}</code></span>
+    <span className="pc-goal-got">{t.goalGot} {run && !running ? <code translate="no" lang="en" dir="ltr">{run.out.replace(/\n$/, '') || t.noOutput}</code> : t.goalNotRun}</span>
+  </p>;
+  // A5 (the 30 Oct lesson plan): with the Task sheet over the blocks closed, a short card above them says the task: its chip,
+  // Look here (a ring round the stage while it has the pointer or focus; a press scrolls it into view), the goal and when it
+  // is done. Read the whole task opens the sheet.
+  const lookAt = (on: boolean) => { const target = props.game; if (!target) return; if (on) target.setAttribute('data-look', ''); else target.removeAttribute('data-look'); };
+  useEffect(() => () => props.game?.removeAttribute('data-look'), [props.game]);
+  const goalCard = overBlocks && railTask && (
+    <section className="pc-goal-card" aria-label={t.goalCard}>
+      <div className="pc-goal-card-top">
+        {props.chip && <span className="pc-chip">{props.chip}</span>}
+        {props.game && <button type="button" className="pc-look" onPointerEnter={() => lookAt(true)} onPointerLeave={() => lookAt(false)} onFocus={() => lookAt(true)} onBlur={() => lookAt(false)}
+          onClick={() => props.game?.scrollIntoView?.({ block: 'nearest', behavior: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
+          <Eye size={18} strokeWidth={2.4} aria-hidden="true"/><span>{t.lookHere}: {t.lookStage}</span></button>}
+        <button type="button" className="trace-btn pc-task-more" onClick={() => { setRailShut(false); setRailTab('task'); document.getElementById(`${railId}-tab-task`)?.focus(); }}>{t.taskMore}</button>
+      </div>
+      <p className="pc-goal-card-goal">{props.goal ?? (ask.mode === 'fix' ? t.fixTask : t.writeTask)}</p>
+      {goalLine && <div className="pc-goal-card-done"><span>{t.doneWhen}</span>{goalLine}</div>}
+    </section>
+  );
+
   const bar = props.bar ?? null;
 
   return (
     <div className="pc-task-body" data-mode={ask.mode}>
       {!props.game && stage}
       {!railTask && <p className="pc-task">{ask.mode === 'fix' ? t.fixTask : t.writeTask}</p>}
-      {firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
-        {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}
-        <span>{t.goalWant} <code translate="no" lang="en" dir="ltr">{firstExpected.join('\n')}</code></span>
-        <span className="pc-goal-got">{t.goalGot} {run && !running ? <code translate="no" lang="en" dir="ltr">{run.out.replace(/\n$/, '') || t.noOutput}</code> : t.goalNotRun}</span>
-      </p>}
+      {goalCard || goalLine}
       <div className="pc-editor">
         {overBlocks && railTools.length > 0 && <div className="pc-sheet" data-shut={!railOpen || undefined}>{panels}</div>}
         <Editor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
