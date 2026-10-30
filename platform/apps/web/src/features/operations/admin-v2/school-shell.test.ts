@@ -55,6 +55,10 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: admin phone has Today
   expect(sheet).toContain(`role="group" aria-label="${copy.account}"`);
   for (const text of [authCopy.changePassword, authCopy.twoStep.link, authCopy.adminLook.toOld.short]) expect(sheet).toContain(`<span>${text}</span>`);
   expect(sheet).toContain('lucide-undo-2');
+  // The sheet's Old look is described by the same note as the top bar's switch.
+  const describedBy = /class="admin-v2-sheet-look"[^>]*aria-describedby="([^"]+)"/.exec(sheet)?.[1];
+  expect(describedBy).toBeTruthy();
+  expect(sheet).toContain(`<span id="${describedBy}" hidden="">${authCopy.adminLook.note.replaceAll("'", '&#x27;')}</span>`);
   // On Today the first tab is current, not More.
   expect(render({ locale, page: 'today' })).toContain('<button type="button" class="admin-v2-menu-toggle" aria-expanded="false"');
 });
@@ -64,7 +68,13 @@ it('admin phone CSS: one 56 px top bar with the wordmark, account links moved to
   for (const rule of ['.app-frame.admin-v2-admin .app-topbar { min-height: 56px;', '.app-frame.admin-v2-admin .app-topbar .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }',
     '.app-frame.admin-v2-admin .admin-v2-navigation { position: fixed;', 'grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-height: 68px;',
     '.app-frame.admin-v2-admin .app-content { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }',
-    '.app-frame.admin-v2-admin .app-topbar .brand b { position: static;']) expect(css).toContain(rule);
+    '.app-frame.admin-v2-admin .app-topbar .brand b { position: static;',
+    '.app-frame.admin-v2-admin .booking-action-bar { bottom: calc(68px + env(safe-area-inset-bottom)); }',
+    '.app-frame.admin-v2-admin .admin-fees-status { bottom: calc(84px + env(safe-area-inset-bottom)); }']) expect(css).toContain(rule);
+  // The sticky Save bar and the Fees status are lifted inside the phone block only.
+  const phone = css.slice(css.indexOf('@media (max-width: 639px) {'), css.indexOf('@media (min-width: 360px) and (max-width: 639px)'));
+  expect(phone).toContain('.booking-action-bar { bottom: calc(68px');
+  expect(phone).toContain('.admin-fees-status { bottom: calc(84px');
   expect(adminPhoneMoreRoute('/admin/today', '')).toBe(false);
   expect(adminPhoneMoreRoute('/admin/calendar', '')).toBe(false);
   expect(adminPhoneMoreRoute('/admin/classes', '')).toBe(false);

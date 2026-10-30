@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { LockKeyhole, LogOut, ShieldCheck, Undo2 } from 'lucide-react';
 import { TWO_STEP_PATH } from '../auth/totp';
@@ -39,7 +39,9 @@ export function AccountControls() {
  * "Two-step sign-in" and the Old look switch move here, with the same rules as in the bar. */
 export function AccountMenuLinks({ label }: { label: string }) {
   const t = useAuthCopy(); const { flagged, passwordLink, linkState, twoStepLink, twoStepState, saving } = useAccountLinks();
-  const toggle = useAdminLookToggle(saving), look = t.adminLook.toOld;
+  const toggle = useAdminLookToggle(saving), look = t.adminLook.toOld, noteId = useId();
   if (flagged) return null;
-  return <div className="admin-v2-sheet-account" role="group" aria-label={label}>{passwordLink && <NavLink to={STAFF_PASSWORD_PATH} state={linkState} {...heldWhileSaving(saving)}><LockKeyhole size={22} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}{twoStepLink && <NavLink to={TWO_STEP_PATH} state={twoStepState} {...heldWhileSaving(saving)}><ShieldCheck size={22} aria-hidden="true"/><span>{t.twoStep.link}</span></NavLink>}<button type="button" className="admin-v2-sheet-look" aria-label={look.short + look.rest} aria-disabled={saving || undefined} onClick={() => toggle()}><Undo2 size={22} aria-hidden="true"/><span>{look.short}</span></button></div>;
+  // The sheet closes with the new look, so focus goes to the top bar's switch once it is drawn (Relief 14:47).
+  const switchLook = () => { toggle(); requestAnimationFrame(() => document.querySelector<HTMLElement>('.admin-look-switch')?.focus()); };
+  return <div className="admin-v2-sheet-account" role="group" aria-label={label}>{passwordLink && <NavLink to={STAFF_PASSWORD_PATH} state={linkState} {...heldWhileSaving(saving)}><LockKeyhole size={22} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}{twoStepLink && <NavLink to={TWO_STEP_PATH} state={twoStepState} {...heldWhileSaving(saving)}><ShieldCheck size={22} aria-hidden="true"/><span>{t.twoStep.link}</span></NavLink>}<button type="button" className="admin-v2-sheet-look" aria-label={look.short + look.rest} aria-describedby={noteId} aria-disabled={saving || undefined} onClick={switchLook}><Undo2 size={22} aria-hidden="true"/><span>{look.short}</span></button><span id={noteId} hidden>{t.adminLook.note}</span></div>;
 }

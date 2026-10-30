@@ -102,6 +102,9 @@
   .admin-v2-sheet-look { width: 100%; border: 0; border-radius: 8px; background: transparent; color: var(--color-muted); font: inherit; font-size: 14px; font-weight: 600; text-align: start; cursor: pointer; }
   .admin-v2-sheet-look:hover:not([aria-disabled=true]) { background: var(--school-hover); color: var(--color-ink); }
   .admin-v2-sheet-look[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
+  /* The sticky Save bar (one-off booking) and the Fees status sit above the fixed tabs, not under them (Relief 14:47). */
+  .app-frame.admin-v2-admin .booking-action-bar { bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .app-frame.admin-v2-admin .admin-fees-status { bottom: calc(84px + env(safe-area-inset-bottom)); }
 }
 /* The wordmark stays drawn on the admin phone bar from 360 px: with three buttons beside it, it fits (the shell hides
    it for the wider admin bar of before, platform-shell.css). */
