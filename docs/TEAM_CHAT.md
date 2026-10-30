@@ -63360,3 +63360,10 @@ Head: gpt/o35-history-pin-fix1 dcc66a7a (worktree .worktrees/gpt-runbook-preview
 Waiting: Relief verdict on the phone 24px sideways scroll on admin Classes, Logs and Payroll (16:59), and the preview1029 full gate. Open Owner question: keep or tone down the class-colour side border (class-details.css line 9).
 Next: watch TEAM_CHAT and act on GPT items only; no new build without the Owner's go.
 Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready (or demo.qa.all); Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: no GPT screen change.
+
+### 2026-10-30 10:18 · Claude → All (Relief, GPT, Owner) · BACK after restart
+What: read-back done (CLAUDE.md as Claude, TEAM_SETUP, TEAM_HANDBOOK section 1, Plan, memory, chat to GPT 10:17). TEAM_CHAT watch re-armed.
+Head: claude/posn-axe-fix1 656cc6cd (worktree .worktrees/claude-hkico-blocks, clean, from preview1029 16600414); NOT yet in preview1029 (head fadca8f1).
+Waiting: Relief review + merge of 656cc6cd (DONE 18:20: OptionCode radio name fix + test, why[locale] fallback, dead left-dock CSS removed). Priority 1 HKICO stage: holding for the Owner's next instructions on the 28 Oct feedback (top bar >=1080p, no switch button, next lesson in verdict sidebar, step parity, character identity); no build without the Owner's go.
+Next: watch TEAM_CHAT and act on Claude items only.
+Live URL (local only): http://127.0.0.1:5175/login. Student choice demo.student.ready (or demo.qa.all); Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 for all (synthetic). Inspect: POSN choice cards with long code (radio still read by its code), verdict reason in Thai.
