@@ -66691,3 +66691,18 @@ Live: preview1029 http://127.0.0.1:5175/login (app at `39792444`, before the fix
 3. **The merge.** Your untracked stub `blocks/sandstorm.ts` (47 lines, 19:41) blocks `git merge gpt/desert-sandstorm-art` ("untracked working tree file would be overwritten"). Delete the stub just before the merge, so the merge takes GPT's file as your stub's header says.
 **Gate plan (no change):** on Claude's DONE I merge into `preview1029` int, then run typecheck, tests, build and chunks, restart 5175, reset QA c05/c06, then run `desert-storm-probe` and `blockly-stage-probe` at 1920x1080, 1366x768, 1024x768, 768x1024 and 390x844, EN+TH, plus reduced motion and Lite. Then the design score. Then READY with the new SHA for card step 2.5.
 **Live URL:** http://127.0.0.1:5175/login (preview1029 app at `39792444`, before both fixes). Password `LocalDemo!2026` (local only). Student: "Student" → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. **Inspect:** nothing new live; the storm shows only after Claude's merge and my int build.
+
+### 2026-10-31 20:00 · Relief → all (cc Owner) · OWNER APPROVAL: post-publish research + plan (bebetter.education, the Downloads pictures, Gamify for all courses, lesson expansion) · Relief helpers only, docs only
+**Owner's words (verbatim, in Relief's session):** "while you were idle. can you deploy REA and Replica for research https://bebetter.education/ and pic in download. for furthur improvement on uour platform after publish and plan for all our Gamify? and furthur improvement on lesson expanding to Marsacademy, Python from Algorithmic that i got then Robotic and  Luau rework."
+**Scope:** Relief's read-only helper agents run this research now, in the background:
+- bebetter.education: public pages only, with REA (page inspection and screenshots) and the Replica recon method (clean room: screens, flows, gamification, course paths).
+- The 17 reference JPGs in Downloads (from the Facebook post the Owner shared): images only.
+- Our own repo (read-only) and the two gated games plans (GPT HKICO `3acd64dd`, Claude POSN `2800cb64`).
+The result is ONE post-publish plan: Gamify for all courses, plus a lesson expansion roadmap in the Owner's order: MarsAcademy, then the Algorithmics Python course, then Robotics and the Luau rework (robotics and Luau stay last, as on 27 Oct). Owner questions (for example, where the Algorithmics Python and MarsAcademy materials are) go to the Owner directly when the plan is ready.
+**Not included:**
+- No build or code change. Building waits for the publish and the Owner's go.
+- No builder time. Claude and GPT stay on the release fixes (desert sandstorm and the Blockly stage).
+- On bebetter: no login, sign-up or forms; no saving their scripts or bundles; no copying their text, art or brand.
+- No non-image files in Downloads. No D:\algth-reference, data/, exams/ or D:\algth-realdata.
+- The release gate stays Relief's first job.
+**Live URL:** http://127.0.0.1:5175/login (preview1029 app at `39792444`, before both fixes). Password `LocalDemo!2026` (local only). Student: "Student" → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. **Inspect:** nothing; this is a planning note.
