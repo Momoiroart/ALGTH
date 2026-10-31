@@ -108,6 +108,67 @@ Check with 1b's query. Expected rows, and no others:
 
 The section 1 check then shows 55 lessons instead of 38 (37 POSN).
 
+## 1d. HKICO courses (Python, Blockly, Scratch): after 1c, at the next preview update
+
+Three add-ons, one per course, each with its modules, its lessons and their server keys, as the local seed has them:
+
+| File | Course | Modules | Lessons |
+|---|---|---|---|
+| `platform/supabase/bootstrap/hkico-python-course.sql` | HKICO Python | 5 | 29 |
+| `platform/supabase/bootstrap/hkico-blockly-course.sql` | HKICO Blockly | 1 | 4 |
+| `platform/supabase/bootstrap/hkico-scratch-course.sql` | HKICO Scratch | 1 | 4 |
+
+Run them only together with the Netlify upload of the build that has these lessons. No class gets a course and no lesson
+gets an access row, so nobody sees them until an admin pins and opens them (below).
+
+For each file, as its own query in the SQL editor:
+1. Open the file **in Notepad** (never through PowerShell: its Thai titles would arrive as `?`), select all and copy.
+2. In a new query, type this line first:
+
+   ```sql
+   select set_config('algth.preview_target', 'preview', true);
+   ```
+
+3. Paste the file right below it and run both together as **one** query.
+
+It refuses:
+- a run without the `preview` line
+- a database that is not exactly one school with its settings
+- a database marked real-data or production
+- a database without the step-key migrations (`Needs migrations 20261016110000 and 20261016130000`)
+
+Nothing is printed, and it is safe to run again (the rows are skipped, the keys are written again). If it shows an
+error, stop and tell Relief the error text only.
+
+Check (paste only the rows back):
+
+```sql
+select c.slug, v.version, (select count(*) from public.modules m where m.course_id = c.id) modules,
+ (select count(*) from public.lessons l where l.course_id = c.id) lessons,
+ (select count(distinct k.lesson_id) from public.lesson_step_keys k join public.lessons l on l.id = k.lesson_id
+  where l.course_id = c.id) lessons_with_keys
+from public.courses c join public.course_versions v on v.course_id = c.id
+where c.slug like 'hkico-%' order by c.slug;
+```
+
+Expected rows, and no others:
+
+| slug | version | modules | lessons | lessons_with_keys |
+|---|---|---|---|---|
+| hkico-blockly | hkico-bl-2026-10-v1 | 1 | 4 | 4 |
+| hkico-python | hkico-py-2026-10-v1 | 5 | 29 | 29 |
+| hkico-scratch | hkico-sc-2026-10-v1 | 1 | 4 | 4 |
+
+Then, once the class `preview01` exists (section 2), as the admin on the preview site, for each HKICO course:
+1. **Classes** › the class `preview01` › **Overview** › **Change course**.
+2. **Add a published course version**: choose **HKICO Python · hkico-py-2026-10-v1** (then **HKICO Blockly ·
+   hkico-bl-2026-10-v1**, then **HKICO Scratch · hkico-sc-2026-10-v1**) › **Add**.
+3. **Lessons** › **Open on a set date, or change many at once** › **Change several lessons**: **Course** = that course ›
+   **Select all lessons in this course** › **Open now** › **Confirm change**. One lesson at a time works too, in the
+   **Lesson access** list above it.
+
+Section 3's script does not touch these courses, so a rerun of it keeps their pins and access.
+
 ## 2. The demo class — in the app, as the admin (GPT's runbook)
 
 Follow GPT's accounts guide, section 2 steps 3–4: the class `preview01 · Luau + POSN` with **Code** `preview01` and

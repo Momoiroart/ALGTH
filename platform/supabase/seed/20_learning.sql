@@ -511,7 +511,8 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 -- HKICO Blockly (the Owner 24 Oct 11:40, module 1 lessons 1-4; lesson 5 waits for a person to read the paper crops): its own
 -- course, id …0006, course version hkico-bl-2026-10-v1. Module N: id e1600000-…-N, sort_order 400 + 10 × N (courses/posn/src/
 -- modules.ts hkicoBlocklyModules); a lesson's sort_order is 100 × N + its place and its id f1600000-… ends in that number.
--- Pinned to Demo Other Class only, open (HKICO Python stays locked); a reset opens it again. No hosted-preview bootstrap file yet.
+-- Pinned to Demo Other Class only, open (HKICO Python stays locked); a reset opens it again. The hosted preview
+-- gets this section from supabase/bootstrap/hkico-blockly-course.sql (no class pin, no access rows).
 insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000006','11111111-1111-4111-8111-111111111111','hkico-blockly','{"en":"HKICO Blockly","th":"HKICO Blockly"}',true) on conflict do nothing;
 insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000106','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000006','hkico-bl-2026-10-v1',true) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1600000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000006','hkico-bl-values','{"en":"HKICO Blockly · Values, text and logic","th":"HKICO Blockly · ค่า ข้อความ และตรรกะ"}',410) on conflict do nothing;
@@ -527,7 +528,8 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 -- HKICO Scratch (the Owner 24 Oct 11:40, module 1 lessons 1-4; the Scratch papers and lesson 5 wait for the Owner): its own
 -- course, id …0007, course version hkico-sc-2026-10-v1. Module N: id e1700000-…-N, sort_order 500 + 10 × N (courses/posn/src/
 -- modules.ts hkicoScratchModules); a lesson's sort_order is 100 × N + its place and its id f1700000-… ends in that number.
--- Pinned to Demo Other Class only, open like HKICO Blockly (HKICO Python stays locked). No hosted-preview bootstrap file yet.
+-- Pinned to Demo Other Class only, open like HKICO Blockly (HKICO Python stays locked). The hosted preview gets
+-- this section from supabase/bootstrap/hkico-scratch-course.sql (no class pin, no access rows).
 insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000007','11111111-1111-4111-8111-111111111111','hkico-scratch','{"en":"HKICO Scratch","th":"HKICO Scratch"}',true) on conflict do nothing;
 insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000107','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','hkico-sc-2026-10-v1',true) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1700000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000007','hkico-sc-motion','{"en":"HKICO Scratch · Motion and the stage","th":"HKICO Scratch · การเคลื่อนที่และเวที"}',510) on conflict do nothing;
