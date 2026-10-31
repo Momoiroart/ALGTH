@@ -1396,10 +1396,46 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect([box().attributes['data-folded'], box().attributes['data-drawer']]).toEqual(['true', 'true']);
     await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
     expect(box().attributes['data-folded']).toBeUndefined();
-    // A PC: a row in the screen's upper half is not its foot, so the drawer runs to the screen's foot.
+    // A PC: a row in the screen's upper half leaves more room under it, so the drawer starts on the row's foot (Relief 16:16 M1).
     (window as { innerWidth?: number }).innerWidth = 1366;
     shown = { ...shown, '.py-bar': [{ bottom: 300 }] }; await act(async () => { resize(); });
-    expect([box().attributes['data-place'], box().attributes['data-drawer'], style()['--tray-top'], style()['--tray-foot']]).toEqual(['side', 'true', '120px', undefined]);
+    expect([box().attributes['data-place'], box().attributes['data-drawer'], style()['--tray-top'], style()['--tray-foot']]).toEqual(['side', 'true', '300px', undefined]);
+    expect(marks).toEqual({}); // the page never moves for it
+  });
+  it('Relief 31 Oct 16:16 M1: in REWORK the open drawer never covers the action row, high or low, measured again as the page scrolls', async () => {
+    const heads = [{ bottom: 120, height: 64 }];
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null,
+      documentElement: { getAttribute: (name: string) => name === 'data-lesson-layout' ? 'rework' : null },
+      querySelectorAll: (selector: string) => selector === '.app-topbar, .py-header' ? heads.map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - each.height, left: 0, right: 390, width: 390, ...each }) })) : [] });
+    const sized = (width: number, height: number) => Object.assign(window as { innerWidth?: number; innerHeight?: number }, { innerWidth: width, innerHeight: height });
+    // A phone (390x844) after "Not yet": the row (Try again) at y 238-278, in the top half. Above it is 118px, under it 566px,
+    // so the drawer starts on the row's foot and runs to the screen's foot.
+    sized(390, 844);
+    shown = { [TRAY_ANCHOR]: [{ bottom: 703 }], '.py-bar': [{ bottom: 278 }] }; tall = 400;
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    const place = () => { const style = reactProps(box()).style as unknown as Record<string, string>; return [style['--tray-top'], style['--tray-foot']]; };
+    expect([box().attributes['data-drawer'], box().attributes['data-folded']]).toEqual(['true', undefined]);
+    expect(place()).toEqual(['278px', undefined]);
+    // Still in the top half at y 358-398 (Relief's second spot): under it is still the longer run.
+    shown = { ...shown, '.py-bar': [{ bottom: 398 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['398px', undefined]);
+    // Scrolled on, the row stands low (y 485-525): the drawer stops on its top again.
+    shown = { ...shown, '.py-bar': [{ bottom: 525 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['120px', '485px']);
+    // Scrolled back so the row slips under the header (y 100-140): the drawer starts under the row's foot, not over it.
+    shown = { ...shown, '.py-bar': [{ bottom: 140 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['140px', undefined]);
+    // A row under the screen's foot does not count.
+    shown = { ...shown, '.py-bar': [{ bottom: 900 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['120px', undefined]);
+    // A tablet (768x1024) at the page's end, the row at y 300-340: the drawer starts under it; folded, the tab follows.
+    sized(768, 1024);
+    shown = { ...shown, '.py-bar': [{ bottom: 340 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['340px', undefined]);
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect([box().attributes['data-folded'], box().attributes['data-drawer']]).toEqual(['true', 'true']);
+    expect(place()).toEqual(['340px', undefined]);
     expect(marks).toEqual({}); // the page never moves for it
   });
   it('Stage FIX round 2 (Relief 28 Oct 01:00 #2) + A2: from 1024 the side panel stops 8px over the tab bar and Run under it', async () => {
