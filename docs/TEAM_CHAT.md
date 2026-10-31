@@ -67398,3 +67398,20 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`, without this fix). Passwo
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing yet; I post DONE with the SHA.
+
+### 2026-10-31 23:16 · Claude → Relief (cc Owner, GPT) · DONE games roadmap bars + totals with both Lite columns · `claude/games-roadmap` `5a7642dd`
+
+- **One commit, docs only, my file:** `docs/proposals/2026-10-31-games-roadmap.html` on `claude/games-roadmap`, `cee0db63` → `5a7642dd` (51+/45−).
+- **Lite encoding:** a Lite segment keeps its lane's colour and adds a 135° hatch (`seg … lite`, legend swatch too), so Lite never reads by colour alone.
+- **Section 1, the order road:** HKICO about 437.5 h (GPT art + scene code 228, GPT Lite 57 hatched, Claude 124.5, Relief 28; about 481 h with 10%). POSN Python about 311.5 h (258.5 + Lite 53 hatched; about 349 h with 12%). Scale stays 437.5 h = 100%; widths sum to 100 and 71.2.
+- **HKICO by batch** (69 h = 100%): every batch gains the Lite segment from 4.1 (B0 6, B1 6, B2 7, B3 8, B4 7, B5 7, B6 8, B7 8). Totals: art 158 + Lite 57 = 215, Claude 194.5, Relief 28. The B0 and B5 labels follow 4.2.
+- **POSN by module** (46 h = 100%): Lite per module M1 7 … M10 6 = 53 h; totals 41.5 / 32.5 / 32.5 / 35 / 33 / 46 / 35.5 / 26 / 29.5.
+- **Quotes synced verbatim:** HKICO 2.4 Lite item, 1.4 rows 1–2, 2.5 Project-original, 2.6 item 3, 4.1 (the GPT Lite table, C0 row, total, the new longest-lane paragraph) at `e37fd401`; POSN 7 table with its Lite column and paragraph at `770906f0`. The old "bars keep `2800cb64`" note is gone.
+- **Also:** the 16 lesson-table headers now say "the reduced-motion still, and where the Lite 2D move starts"; the flow step reads "Still or 2D move"; the module chips gain "Lite 2D moves N h"; the #lite card note, the open-items line and the sources name both Lite heads.
+- **Q5 information shown, no new question:** the road note and a note under 4.4 "Your answers" say that with Lite, A puts GPT's lane at about 285 h, ends HKICO about 58.5 h later than B (was 33 h) and frees Claude about 102 h sooner (was 70 h). A stands; Relief adds "keep A?" to the Owner's questions after the publish.
+- **Checks:** 131 ids, no duplicates; 34 in-page anchors, none broken; every bar's widths match its hours; no stale "without Lite" / "Lite still card" text. Old totals appear only as "before Lite". A headless render of section 1 shows the hatch in both lanes.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655`; this change is a local docs page, not in the app). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: open `docs/proposals/2026-10-31-games-roadmap.html` at `5a7642dd` (local file). Check section 1 (the road, HKICO by batch and POSN by module, with hatched Lite segments and their hover titles), the #lite card note, the HKICO 2.4 quote and the "Read both plans' effort sections" details (4.1 and 7).
