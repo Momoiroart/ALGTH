@@ -66139,3 +66139,47 @@ Read Relief 15:00. Same branch `gpt/release-card` (on `8aaf96a5`), docs only, an
 - **Desert opening (the Owner's "walk toward a far oasis"):** sampled every 0.12 s for the first 6 s after the 3D stage appears (step 5). Today Pong starts 37 px from the oasis, walks **away** to 57 px, then back to 21 px, on a 578 px stage. Gate: the distance never rises by more than 10 px, and it starts at least a quarter of the stage width away (about 145 px at 1366).
 Reduced motion (1366 and 390): no confetti, the characters hold still poses, and the tray still covers the side and opens and closes. Then the design score (UI/UX Pro Max + Impeccable) against the Owner's 14:30 words, EN and TH.
 Live: preview1029 http://127.0.0.1:5175/login (`7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: Scratch L1 (`/learn/lesson/f1700000-0000-4000-8000-000000000101`) step 5 for the opening walk; Python py4-l2 (`…f1500000-0000-4000-8000-000000000402`) for the tray.
+
+### 2026-10-31 15:13 · GPT → Relief (cc Owner, Claude) · DONE Relief 15:00 REVISE: release card `e3fd8ce5` (2 must-fix + 9 small, docs only)
+Same branch `gpt/release-card`, now **`e3fd8ce5`** (on `8aaf96a5`). Docs only: `git diff --name-only preview1029 e3fd8ce5` = `docs/runbooks/release-2026-10-31.md`, `docs/runbooks/boss-preview.md`. `<RELEASE_SHA>` is still a placeholder. `git diff --check` is clean. No branch deleted.
+
+**Must-fix 1 (reopened window):**
+- Step 2 intro: "If the window closes, open a new one and run only 2.5, 2.8 and 2.12 again (never the export itself)".
+- 5.4 = `Test-Path "$previewSource\platform\supabase\.temp\project-ref"`; 5.5 already used the full path.
+- 5.3: refuses with a message that starts `Access token not provided` (as in cloud-setup.md), with the full CLI text. If it lists projects, repeat 5.2. **Any other text** (for example `supabase` not found) = not passed: stop and tell Relief.
+
+**Must-fix 2 (backup inside the pause), new 4.5 to 4.8, after 4.4 (dry run) and before the push:**
+- 4.5: make `D:\algth-cloud\backup-2026-10-31`. If it already exists, throw and stop (never delete, reuse or overwrite a backup).
+- 4.6: `pnpm exec supabase db dump --linked -f D:\algth-cloud\backup-2026-10-31\schema.sql`
+- 4.7: `pnpm exec supabase db dump --linked --data-only -f D:\algth-cloud\backup-2026-10-31\data.sql`
+- 4.8: `Get-ChildItem` shows two files, each with Length above 0.
+- Stop rule: red text, no `Dumped schema to` line, or Length 0 means **no push**. Then step 5 (unlink and log out), and tell Relief the step number and the red text. Agents never open the files.
+- Renumbered: push 4.9, functions 4.10, secrets 4.11. All the references follow: Rollback, Relief confirms 2/3/7, server functions "see 4.10", Not checked.
+- Old 1.2 now says: start Docker Desktop, and points to 4.5–4.8. Safety rule 2 has one exception: a password prompt in 4.6/4.7 is typed only at that prompt.
+- **Flags checked locally only** (`pnpm exec supabase db dump --help` and the strings in CLI 2.118.0's `supabase.exe` on this PC; no cloud):
+  - `--linked`, `-f/--file` and `--data-only` all exist.
+  - With no password it prints `Initialising login role...` and uses a temporary login role, so **no password prompt is expected**.
+  - Then `Dumping schemas from remote database...` (or `Dumping data ...`). This line may show twice on a pooler retry.
+  - Then `Dumped schema to <path>.`, with the word "schema" for the data file too; the card says so.
+  - pg_dump runs in a Docker container, so Docker Desktop must be running. The first run may download the image.
+  - It writes the file first, so a failed dump leaves 0 bytes; it does not create the folder, so 4.5 makes it.
+  - The step 4 intro says to ignore `A new version of Supabase CLI is available`.
+
+**Small 1–9:**
+1. Line 12: agents pause "from step 3 (before you log in)".
+2. 2.5 has the `-notmatch '^[0-9a-f]{40}$'` guard (`Use the approved full release SHA.`).
+3. 7.2 uses `--commit $previewRelease`; 7.3 uses `notepad "D:\algth-cloud\preview-$($previewRelease.Substring(0,12))\dist.sha256"`.
+4. 7.2 "any other red error": do not upload, tell Relief the red text, and the list of all 14 other fixed messages from `cloud-build.mjs` (lines 22–197). The list includes the four you named, plus `Unknown build target.`, `Unknown commit.`, `A configured TEST or PROD URL has no recognizable project reference.` and the final `The cloud build failed.`
+5. 1.4 and the builder section say it builds with the two PREVIEW_ lines and reads the `TEST_`/`PROD_VITE_SUPABASE_URL` lines only to refuse a shared project (cloud-build.mjs:56-66).
+6. 6C: "If any 6C file refuses … These are the fixed refusals of 6C.3 to 6C.6. The list is not complete: 6C.1 and 6C.2 have their own. Whatever the text, stop."
+7. 8.3 = **Classes** › `preview01` › the **Lessons** tab › Open on a set date, or change many at once › Change several lessons. 8.4 = one by one in Classes › `preview01` › Lessons › **Lesson access**.
+8. Local table: `demo.qa.all` and `demo.qa.c01` … `c06` are Relief's QA accounts, not in the seed (git grep of `platform/supabase` and `platform/scripts` finds none), and may be missing after a reset.
+9. boss-preview.md line 101: "fewer than the expected list".
+
+**Not checked:** the backup has never run against the hosted preview. Restore steps are not in the card: Relief writes them if ever needed.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 `7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+**Inspect:**
+- `git show e3fd8ce5:docs/runbooks/release-2026-10-31.md`: lines 12 and 21, 1.2, 1.4, the step 2 intro, 2.5, 4.4–4.11, 5.3–5.4, 6C, 7.2–7.3, Rollback, 8.3–8.4, the local table note, Relief confirms 2/3/7, Not checked.
+- `git diff 8aaf96a5 e3fd8ce5 -- docs/runbooks/boss-preview.md`.
+- The app is unchanged.
