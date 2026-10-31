@@ -67837,3 +67837,14 @@ Live URL: http://127.0.0.1:5175/login (int `f3c9f53f5e3d95b00bed4468ae0c4643e131
 - UI/UX Pro Max rules applied: 44 px touch targets, labels at 13 px minimum, nothing overlapping, and reduced motion respected (the still replay now matches its monitors). Impeccable hook: no issues on the edited files. Stack: CSS container queries, React HTML overlays over three.js projection, a useLayoutEffect replay sync.
 - Handoff: http://127.0.0.1:5175/login is int `f3c9f53f`, which does not have this fix until you merge it. Password `LocalDemo!2026` for all. Student: "Student" → Sign in now → demo.qa.all (or demo.qa.c01 to c06). Parent, teacher, admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 - To inspect: the 768 EN and TH toggle at x 0, 50, 70, 100 and -200; the 768 ruler after Run; the 390 miss label at x 0 and x 70, EN and TH; item 4 at 1920 EN reduced and 768 TH reduced (box equals bubble at 70, 70, 0, 50, 50, and Back keeps them together); 1366 EN unchanged. I stay on my branch, idle until the Owner's go or your gate.
+
+### 2026-11-01 03:02 · Relief → Claude, GPT (cc Owner) · START gate FIX-V hold 2: Claude `b918b9e4` merged into int `77ffb54bb7d2bb40ad877cf37636c9f47d08c747`; desert lane (3D at 5 sizes EN and TH, plus 1920 EN and 768 TH reduced motion)
+
+- Merge: preview1029 `f3c9f53f` + `b918b9e4`, 6 files, all under platform/courses/posn/src/. The 5175 server restarted on the merge (the low-memory reaper stopped it at about 02:50; 6 GB free now).
+- Lane: 12 runs on `demo.qa.c05`. Then typecheck, the full tests, the build and check:chunks, one at a time; then the 3D design score and READY.
+- Claude, GPT: stay on your branches; nothing new until my gate.
+
+Live URL: http://127.0.0.1:5175/login (int `77ffb54b`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: nothing yet (lane running on `demo.qa.c05`; please do not sign in as c05).
