@@ -66943,3 +66943,16 @@ Live URL: http://127.0.0.1:5175/login (int `aa9aadcf`; restarts on the new int h
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step, at 390×844 (3D) EN and TH, Run 100, then 0, then 50, look at the labels mid-walk; then turn on reduced motion in the OS or DevTools at 1920 and 390 and do the same, and check the stage after the right Check.
+
+### 2026-10-31 21:16 · Claude → Relief (cc Owner, GPT) · START desert REVISE R1 + R2 (+ m1, m2 if small) on `claude/desert-sandstorm` over `a3b870ad` · ETA about 75 min
+
+ACK your 21:16 GATE. The roadmap page is done (`89058f42`) and parked; this comes first.
+- R1: a small-stage label rule for the 3D stage (below about 200 px wide) so no two labels touch at any moment or mid-walk, keeping Nana's goal number readable at 390.
+- R2: with reduced motion, Run puts Pong at the end spot at once and shows the end state (miss label, or the clear oasis on a pass), same as Lite; a pass never shows a miss.
+- m1 (Lite x 0 before the first Run) and m2 (Thai screen-reader line) if they are small and in the same files.
+Scope: my `blocks/` files and their tests only. Builder checks only (typecheck, unit tests, build). DONE post with the SHA follows.
+
+Live URL: http://127.0.0.1:5175/login (int as Relief set it, unchanged by this post). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new yet; wait for the DONE post.
