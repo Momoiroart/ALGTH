@@ -14,7 +14,8 @@ import './blocks.css';
 import './stage3d.css';
 
 export type StageProps = ComponentProps<typeof SpriteStage>;
-const caption = { en: { text: stageText, goal: 'goal' }, th: { text: stageTextTh, goal: 'จุดหมายคือ' } };
+// The goal's heading in the reader's words (Relief 31 Oct 21:16 m2: the Thai line said "direction").
+const caption = { en: { text: stageText, goal: 'goal', direction: 'direction' }, th: { text: stageTextTh, goal: 'จุดหมายคือ', direction: 'ทิศทาง' } };
 /** The view chosen last on this page (a new step keeps it). */
 let lastView: '3d' | 'top' = '3d';
 type Walks = readonly (readonly Point[])[];
@@ -27,9 +28,18 @@ export const STALL_MS = 1200;
 
 /** How a label sits on its anchor: centred above it (the bubbles, the camp tag), centred below it, or to its right. */
 type Seat = 'above' | 'below' | 'right';
-interface Label { el: HTMLElement | null; at: Anchor; seat: Seat }
+/** reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). */
+interface Label { el: HTMLElement | null; at: Anchor; seat: Seat; reach?: number }
 /** The space (px) kept between any two labels and from the canvas' edge. */
 const SPACE = 2, EDGE = 4;
+/**
+ * Desert R1 (Relief 31 Oct 21:16): a stage narrower than this (the phone strip's 126 x 94) keeps to the labels that read
+ * there: no camp tag, only the goal's ruler numbers (each near its own tick), the chip without Pong's name; stage3d.css
+ * gives the bubbles the stage's width and leaves the view toggle out.
+ */
+export const SMALL = 200;
+/** How far a small stage's ruler number may move from its tick (px). */
+const MARK_REACH = 32;
 const hits = (a: Box, b: Box) => a.x < b.x + b.w + SPACE && b.x < a.x + a.w + SPACE && a.y < b.y + b.h + SPACE && b.y < a.y + a.h + SPACE;
 /**
  * The moves a label may make to clear the labels placed before it (px, up to 160), nearest first. A ruler number keeps to
@@ -53,10 +63,11 @@ const inside = (box: Box, width: number, height: number): Box => ({
 /**
  * Places the labels in their order (Pong's bubble first, then the miss label, Nana's line, the camp tag, the ruler's
  * numbers), each at its seat, or moved the least way that clears every label placed before it and the fixed corners (the
- * chip, the view toggle). A label that cannot be cleared keeps its seat and says data-crowded (Relief's gate looks for it).
- * Returns the layout's key, so an unchanged frame (the storm's idle drift) places nothing.
+ * chip, the view toggle). A label that cannot be cleared within its reach is hidden for this frame and says data-dropped,
+ * so no two labels ever touch (R1: the earlier labels win). Returns the layout's key, so an unchanged frame (the storm's
+ * idle drift) places nothing.
  */
-function place(labels: Label[], fixed: (HTMLElement | null)[], width: number, height: number, was: string): string {
+export function place(labels: Label[], fixed: (HTMLElement | null)[], width: number, height: number, was: string): string {
   const taken: Box[] = [];
   for (const el of fixed) if (el && el.offsetWidth) taken.push({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
   // Every read before any write (no layout thrash).
@@ -64,15 +75,16 @@ function place(labels: Label[], fixed: (HTMLElement | null)[], width: number, he
   const key = `${width} ${height} ${taken.map(box => `${box.x},${box.y},${box.w},${box.h}`).join(' ')} ${sized.map(label => `${label.at.on ? `${label.at.x.toFixed(1)},${label.at.y.toFixed(1)}` : '-'},${label.w},${label.h}`).join(' ')}`;
   if (key === was) return key;
   for (const label of sized) {
-    if (!label.at.on) { label.el.style.visibility = 'hidden'; continue; }
+    if (!label.at.on) { label.el.style.visibility = 'hidden'; label.el.removeAttribute('data-dropped'); continue; }
     const seat = seatOf(label.at, label.w, label.h, label.seat);
     let box: Box | null = null;
     for (const [dx, dy] of NUDGES[label.seat]) {
+      if (label.reach !== undefined && Math.hypot(dx, dy) > label.reach) continue;
       const next = inside({ ...seat, x: seat.x + dx, y: seat.y + dy }, width, height);
       if (!taken.some(other => hits(next, other))) { box = next; break; }
     }
-    if (box) label.el.removeAttribute('data-crowded'); else label.el.setAttribute('data-crowded', '');
-    box ??= inside(seat, width, height);
+    if (!box) { label.el.style.visibility = 'hidden'; label.el.setAttribute('data-dropped', ''); continue; }
+    label.el.removeAttribute('data-dropped');
     taken.push(box);
     label.el.style.transform = `translate(${box.x.toFixed(1)}px, ${box.y.toFixed(1)}px)`;
     label.el.style.visibility = 'visible';
@@ -81,10 +93,12 @@ function place(labels: Label[], fixed: (HTMLElement | null)[], width: number, he
 }
 /**
  * The ruler's numbers as labels in `host` (made again only when the numbers change), x numbers below the line and y numbers
- * to its right; the goal's own numbers come first, so they are the last to move.
+ * to its right; the goal's own numbers come first, so they are the last to move. A small stage keeps only the goal's.
  */
-function rulerLabels(host: HTMLElement | null, marks: readonly RulerMark[], goal: Point | undefined): Label[] {
+function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: Point | undefined, small = false): Label[] {
   if (!host) return [];
+  const own = (mark: RulerMark) => !!goal && mark.value === (mark.axis === 'x' ? goal[0] : goal[1]);
+  const marks = small ? all.filter(own) : all;
   const key = marks.map(mark => `${mark.axis}${mark.value}`).join(' ');
   if (host.dataset.marks !== key) {
     host.replaceChildren(...marks.map(mark => {
@@ -94,8 +108,8 @@ function rulerLabels(host: HTMLElement | null, marks: readonly RulerMark[], goal
     }));
     host.dataset.marks = key;
   }
-  const own = (mark: RulerMark) => !!goal && mark.value === (mark.axis === 'x' ? goal[0] : goal[1]);
-  return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right' } as Label }))
+  const reach = small ? MARK_REACH : undefined;
+  return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right', reach } as Label }))
     .sort((a, b) => Number(b.own) - Number(a.own)).map(each => each.label);
 }
 /** Writes a screen box as data-box="x y w h" (CSS px from the canvas' top left), or removes it. */
@@ -127,9 +141,11 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   // The chip's words and the goal (the ruler's own numbers) for the frame callback, and Pong's last drawn pose.
   const lang = useRef(locale); lang.current = locale;
   const aim = useRef(goalAt); aim.current = goalAt;
-  const pose = useRef<{ x: number; y: number } | null>(null);
+  const pose = useRef<{ x: number; y: number } | null>(null), narrow = useRef(false);
   // The run frame and verdict last sent to the scene (its frames report on them), and when it last drew.
   const shown3d = useRef<{ walks: Walks; pass: boolean } | null>(null), drawnAt = useRef(0);
+  // Lays the labels out again on the last drawn frame (after a render, so new words never wait for the next frame).
+  const relay = useRef<(() => void) | null>(null);
 
   // The layer takes the hidden SVG's box: the same size and place the 2D stage has in every layout.
   useLayoutEffect(() => {
@@ -152,20 +168,25 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     const where = host.current; if (!where) return;
     const canvas = document.createElement('canvas'); canvas.className = 'stage3d-canvas'; canvas.setAttribute('aria-hidden', 'true');
     where.appendChild(canvas);
-    let laid = '';
-    const onFrame = (frame: DesertFrame) => {
-      const width = canvas.clientWidth, height = canvas.clientHeight;
-      // The chip shows where Pong stands now, walking or not (Owner 19:17 item 3).
-      pose.current = frame.pose;
-      const words = pongChip(frame.pose.x, frame.pose.y, lang.current);
-      if (chip.current && chip.current.textContent !== words) chip.current.textContent = words;
+    let laid = '', last: DesertFrame | null = null;
+    const arrange = (frame: DesertFrame) => {
+      const width = canvas.clientWidth, height = canvas.clientHeight, small = width < SMALL;
       laid = place([
         { el: pongSays.current, at: frame.anchors.pong, seat: 'above' },
         { el: missTag.current, at: frame.anchors.feet, seat: 'below' },
         { el: nanaSays.current, at: frame.anchors.nana, seat: 'above' },
-        { el: camp.current, at: frame.anchors.camp, seat: 'above' },
-        ...rulerLabels(numbers.current, frame.ruler, aim.current),
+        { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above' },
+        ...rulerLabels(numbers.current, frame.ruler, aim.current, small),
       ], [chip.current, views.current], width, height, laid);
+    };
+    relay.current = () => { if (last) arrange(last); };
+    const onFrame = (frame: DesertFrame) => {
+      last = frame;
+      // The chip shows where Pong stands now, walking or not (Owner 19:17 item 3); a small stage drops his name.
+      pose.current = frame.pose; narrow.current = canvas.clientWidth < SMALL;
+      const words = pongChip(frame.pose.x, frame.pose.y, lang.current, narrow.current);
+      if (chip.current && chip.current.textContent !== words) chip.current.textContent = words;
+      arrange(frame);
       mark(pongBox.current, frame.boxes.pong); mark(nanaBox.current, frame.boxes.nana); mark(oasisBox.current, frame.boxes.oasis);
       drawnAt.current = performance.now();
       const on = shown3d.current;
@@ -177,10 +198,12 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     try { made = mountDesert(canvas, { onFrame, onLost: () => lost.current(), reduced: still() }); }
     catch { canvas.remove(); lost.current(); return; }
     desert.current = made;
-    return () => { desert.current = null; made?.dispose(); canvas.remove(); };
+    return () => { desert.current = null; relay.current = null; made?.dispose(); canvas.remove(); };
   }, []);
   // A new language rewrites the chip at once (the next frame may be a while off).
-  useEffect(() => { const at = pose.current; if (at && chip.current) chip.current.textContent = pongChip(at.x, at.y, locale); }, [locale]);
+  useEffect(() => { const at = pose.current; if (at && chip.current) chip.current.textContent = pongChip(at.x, at.y, locale, narrow.current); }, [locale]);
+  // Every render may change a label's words (and so its size): lay them out again before the paint.
+  useLayoutEffect(() => { relay.current?.(); });
 
   // The run frame, the goal and the verdict go to the scene at once (the verdict never waits for Pong).
   useEffect(() => {
@@ -207,10 +230,10 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   }, [acting, walks, pass]);
 
   // Pong says what the sprite says (the 2D stage's rule: nothing after a Check that did not pass, and nothing until the
-  // child's own Run, Owner 31 Oct c0b). Nana gives the oasis's x in the storm at once, and speaks again once he arrives; a
-  // wrong stop gets one label under him once he stands on it (Owner 19:17 items 1 and 5).
+  // child's own Run, Owner 31 Oct c0b). Nana gives the oasis's x in the storm at once and keeps it until he stops (Relief
+  // 21:16 m3), then speaks again; a wrong stop gets one label under him once he stands on it (Owner 19:17 items 1 and 5).
   const bubble = notYet || quiet ? '' : sprite.saying.slice(0, 40);
-  const nana = state === 'storm' || seen.settled ? nanaLine(state, goalAt, end, locale, notYet) : '';
+  const nana = nanaLine(seen.settled ? state : 'storm', goalAt, end, locale, notYet);
   const miss = goalAt && state === 'wrong' ? missLabel(goalAt, end, locale) : '';
   const showMiss = !!miss && seen.miss;
   return (
@@ -235,7 +258,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
           <button type="button" data-stage-view="top" aria-pressed={view === 'top'} onClick={() => setView('top')}>{t.bird}</button>
         </div>}
       </div>
-      <figcaption className="trace-sr" lang={locale}>{label}: {caption[locale].text({ sprite, strokes })}{goal && `; ${caption[locale].goal} x ${goal.x}, y ${goal.y}, direction ${goal.direction}`}{nana && `; ${nana}`}{showMiss && `; ${miss}`}</figcaption>
+      <figcaption className="trace-sr" lang={locale}>{label}: {caption[locale].text({ sprite, strokes })}{goal && `; ${caption[locale].goal} x ${goal.x}, y ${goal.y}, ${caption[locale].direction} ${goal.direction}`}{nana && `; ${nana}`}{showMiss && `; ${miss}`}</figcaption>
     </figure>
   );
 }
