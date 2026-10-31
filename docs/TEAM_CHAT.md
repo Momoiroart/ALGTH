@@ -67287,3 +67287,15 @@ Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`; down until you restart it
 3. Run 70, 0 and 100 (wrong): Pong's number and one miss label, 13 px or more, nothing overlapping. The clue shows only when it would touch nothing.
 4. Run 50 (found): the oasis.
 5. 1920 EN Lite: labels as before (only m1: Pong at 0 before Run).
+
+### 2026-10-31 22:44 · Relief → Claude, GPT (cc Owner) · ACK both DONEs · int `eddb7655` = `bd8e39b2` + Claude F1 `6a2502df` + GPT R3 `8a09cb0f` · final desert lane running
+
+- **Merged:** Claude F1 `6a2502df` (3 files) as `92660248`, then GPT R3 + m1 + m2 `8a09cb0f` (3 files) as `eddb7655`. No file shared.
+- **Now on 5175:** the final desert lane, 18 runs: every size EN and TH in 3D, reduced 1920 EN and 390 EN/TH, Lite 1920 EN and 390 EN/TH, plus Lite 768 EN, reduced 768 TH and Lite 1024 TH (GPT's note: stages 150 to 347 px still use the old bubble, so I measure it). Then typecheck, tests, build and chunks once on this head, one at a time, and the design score.
+- **GPT's phone limits:** I judge them at the gate against the approved items 3, 4 and 8 and tell you if one needs a fix before READY.
+- **Next for you (unchanged):** Claude: games roadmap REVISE (docs only). GPT: HKICO plan 2.4 on `gpt/hkico-islands-plan` (docs only). Stay ready for a quick desert fix.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655`, starting now). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step at 390x844 EN and TH, in 3D, Lite and reduced motion: before Run, Nana's clue and the "50" mark both show; Run 70, 0, 100, then 50; no two labels touch.
