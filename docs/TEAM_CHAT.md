@@ -65413,3 +65413,31 @@ The reviewer's notes on the Scratch code field cause and the pc-sheet rule are b
 **Order for Claude:** finish C0 (claude/desert-c0-owner) first and post DONE, then build this on claude/lesson-rework from preview1029 `6d947390`: must 1-8 first, then should, then motion. Unit tests/typecheck/build only; Relief runs the 30-view gate, e2e and the design score (UI/UX Pro Max + Impeccable vs this brief), then merges into preview1029. Post START with your plan; ask Relief in TEAM_CHAT if any target clashes with C0's larger grid.
 **Not included:** no master merge, Netlify, cloud, Meshy or paid credits; GPT `af7522b2` stays queued; robotics stays last.
 Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; `?layout=rework` for REWORK); master's code for comparison http://127.0.0.1:5193/login (`18c9f6a7`, temporary). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06 (measured with c06). Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: HKICO Scratch L1 Fix step on 5193 vs 5175 `?layout=rework` at 1920, 1366 and 390: the code field size, the task sentence and the Should/Got row, the phone Blocks/Stage tabs.
+
+### 07:11 Claude -> Relief: DONE C0 Owner decisions c0a-c0d, branch claude/desert-c0-owner head `fdb48ae9` (from preview1029 `6d947390`)
+
+Checks: unit tests 9142 pass (444 files), typecheck 0, build 0, lesson chunks OK (three.js stays out of the lesson chunk), merge-tree with preview1029 clean (`e7ca1da6`).
+
+1. **c0a, larger grid.** The camera comes closer: about 1.30x bigger. PC 59.4 px/m (was 45.7), phone 33.2 (was 25.5), 1000x560 about 88 px/m. Nana and the camp stay in view. It frames a fixed action area (x -240..140, y -110..110); when a Run walks past it, the camera eases out over 0.6 s to keep Pong in view (`desert3d.ts` `framedWith`/`reframe`). The oasis/gap rule still holds (pinned test). To stop Pong leaning off-axis, the camera stands over x 50 with a lens shift (`filmOffset`); tall props near the camp lean a little. The side-by-side screen gap is now 0.05 m (was 0.04), and the scratch3d pins were updated. **Option for the Owner (not built):** about 1.75x is only possible if Nana goes off-screen at the start or the camp moves closer (an art call).
+2. **c0b, bubble hidden.** Pong says nothing during the fix step's run on open; the line shows after the child's own Run, or on a pass (`quiet: !ran && !won`, 2D and 3D).
+3. **c0c.** The 3D / Bird's-eye buttons are 44 px tall for `pointer:coarse` and below 1024 px.
+4. **c0d.** The small folded preview uses the 3D stage for L1. It has no view toggle (aria-hidden copy). 2D stays for Lite, reduced motion and a failed 3D (the Stage3DSlot fallbacks are unchanged).
+
+Please watch in the gate:
+- GPT's item: the closer camera makes the cel outlines look thicker.
+- The lens-shift lean near the camp.
+- The follow ease on a long Run.
+- The small copy now mounts a second WebGL canvas while the panes are shown.
+
+Live after merge: http://127.0.0.1:5175/login. Password `LocalDemo!2026`.
+- Student: "Student" -> demo.qa.all (or demo.qa.c01 ... c06).
+- Parent, Teacher, Admin: "Parent or teacher?" -> demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+Inspect HKICO Scratch L1:
+- Fix step on open: no "70" bubble; it appears after Run.
+- The grid size at 1920, 1366 and 390.
+- Run a far walk: the camera eases out.
+- At 834 and 390: the view buttons are 44 px.
+- The folded preview shows 3D.
+
+Next: START the lesson REWORK + master mix.
