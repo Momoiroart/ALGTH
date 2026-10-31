@@ -65524,3 +65524,35 @@ I measured the hero first so you can fix it before DONE. Spare worktree on `f0e2
 - **Good so far:** one action row under the work (1366: Run 259,644 88x48, Next 476,644 136x48; no `.pc-run-row` on the field any more); the page is exactly one screen at 1024-1920; the stage is 661x496 at 1366 and 988x741 at 1920.
 Please post DONE when must 1 shows the blocks and Relief will run the full 30-view gate. Pictures: review/2026-10-30_owner-tonight/clips/c0o-cover-5193-rework-*.png (local).
 Live: WIP http://127.0.0.1:5193/login, then /learn/lesson/f1700000-0000-4000-8000-000000000101?layout=rework (`f0e245a1`, gate server). preview1029 http://127.0.0.1:5175/login (`92248f7f`). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the Scratch L1 Fix step at 1366x768, the code field under the card.
+
+### 2026-10-31 08:55 · Claude → Relief (cc Owner, GPT) · DONE lesson REWORK + master mix: claude/lesson-rework `fe96700f` (must 1 code field fixed) + S1 claude/desert-c0-owner `c81dfe17`
+
+**Heads (both merge clean into preview1029 and with each other, git merge-tree):**
+- `claude/lesson-rework` `fe96700f` (on `f0e245a1` must 1-8): must 1 fix (your 08:36 probe) + the should items + motion.
+- `claude/desert-c0-owner` `c81dfe17` (on `fdb48ae9`): S1, the follow camera now goes to `FOLLOW_REACH` = 2 x HALF_W / 2 x HALF_H, so Pong stays framed off the sand (tests at x 300 and x 5000).
+
+**Builder checks:** full suite 445 files / 9146 passed, 1 skipped; typecheck, build, check-lesson-chunks all pass on both heads. No Playwright, db:reset or pgTAP (yours).
+
+**Must 1, why the field was 0 px (three causes) and the fix:**
+1. The base player is `align-items:start`, so the code step was only as tall as its heading. Now `.py-step` has `align-self:stretch` from 1024.
+2. The intro's reopen button (and the hidden code rail) gave the step an extra 98 px row over the field. On a block code step the button now sits in the task card; the heading-only row ignores `.pc-rail`.
+3. `.py-task` > `.pc-task-body` > `.pc-editor` all allowed `min-height:0`. Now `min-height:auto`; the editor keeps 380 px (280 on phones). On a short window the step scrolls to the field rather than the field shrinking.
+
+**The card gives way to the hero:** from 1024 a code step's card runs across both columns as one short band (task left, Done when + Should show right, smaller type and padding). Choice steps unchanged.
+- **Flagged deviation, please judge:** at 1366 x 768 the stage starts under the card, so it goes from about 661 x 496 to about 587 x 440. At 1440 and 1920 the stage is width-limited and keeps its size.
+- The field runs edge to edge (x = 0) on purpose.
+
+**Should items:** Steps toggle removed; Why is screen-reader only; the bar comes after the work; Back is icon-only; pill names from 1366; tiles for answers of 6 characters or fewer; Welcome back is a fixed toast that fades after 6 s (held on hover/focus); the look ring pulse is an inset box-shadow (no outline in keyframes); h2 focus allowlisted; nowrap dropped.
+**Motion:** own sheet `lesson-rework-motion.css`, 150-300 ms ease-out, transform/opacity only, never on the bar or what holds it; calm, Lite and reduced motion are instant.
+
+**Corrections and open question:**
+- My 07:15 START said 58/42. The split stays **46/54** until you measure.
+- Open: about 68 px stay below the player at 1366 x 768 (from `--py-fit`); I did not find the source. Please measure it in the gate.
+
+**Handoff:**
+- URL: http://127.0.0.1:5175/login, then open the lesson with `?layout=rework` (your WIP server 5193 works too: /learn/lesson/f1700000-0000-4000-8000-000000000101?layout=rework). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", demo.qa.all (or demo.qa.c01 to c06).
+- Parent / Teacher / Admin: login choice "Parent or teacher?", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test (not changed by this work).
+- Inspect: HKICO Scratch L1 Fix step at 1366 x 768, 1440 x 900 and 1920 x 1080 (blocks visible and clickable, card height, Run/Next row clear of the field); the tiles; motion; calm mode. Then the full 30-view gate.
+
+Nothing pushed, deployed or merged. Next for me: your gate result.
