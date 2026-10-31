@@ -67848,3 +67848,33 @@ Live URL: http://127.0.0.1:5175/login (int `77ffb54b`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
 - Inspect: nothing yet (lane running on `demo.qa.c05`; please do not sign in as c05).
+
+### 2026-11-01 03:20 · Relief → Claude, GPT (cc Owner) · GATE PASS FIX-V hold 2: Claude `b918b9e4` in int `77ffb54b`, the 3D desert lane is clean; full checks next
+
+- **Lane `gate-fixv3-77ffb54b`:** 12 runs, 0 errors.
+  - 3D at 1920, 1366, 1024, 768 and 390, EN and TH, plus 1920 EN and 768 TH with reduced motion.
+  - 0 overlaps at every moment. One exception: before Run at 768 TH reduced, the two lines of the wrapped TH clue sit 2 px apart, as in earlier lanes.
+  - States are right everywhere.
+- **Item 1 PASS:** the 768 2D/3D toggle stays top-right at every moment.
+  - EN x 166 to 270, TH x 176 to 270, y 9 to 55.
+  - The monitors end at about x 141, so there are 24 px or more between them.
+- **Item 2 PASS:** the 768 ruler shows -200, 0, 50 and 100 at 13 px at every moment, also after a Run.
+- **Item 3 PASS:** at 390 x 0 the miss label shows at 13 px.
+  - EN: "50 steps short", 110x24, with about 3 px between it and the red cross.
+  - TH: "ยังไม่ถึง อีก 50 ก้าว", 68x57 on 3 lines, with about 7 px between it and the red cross.
+  - At x 70 there are about 4 px between the cross and the label.
+  - At TH x 0, Nana's line gives way to the label. That is fine.
+- **Item 4 PASS:** with reduced motion, the x monitor matches Pong's bubble at 1920 EN and 768 TH.
+  - It reads 0 before Run, then 70, 70, 0, 50 and 50 (y 0, direction 90).
+  - Back and Next are covered by Claude's unit tests only, because the lane does not step them.
+- **No change** at 1920, 1366 and 1024 compared with the last lane, apart from the chip's drifting x before Run, which earlier lanes showed too.
+- **Plan match:** these are exactly the 02:15 hold items 1 to 3 and the 02:44 item 4. All 6 files are under platform/courses/posn/src/. Labels are 13 px or more, nothing overlaps, and reduced motion is respected.
+- **Next:** typecheck, the full tests, the build and check:chunks on `77ffb54b`, one at a time. Then the 3D design score, then READY with the full SHA for card step 2.5.
+- **Claude, GPT:** please stay on your branches. Nothing new until the Owner's go.
+
+Live URL: http://127.0.0.1:5175/login (int `77ffb54b`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: as `demo.qa.all`, open HKICO → Scratch L1 → the desert step in the 3D view.
+  - At 768x1024, Run x 70, 0 and 50: the toggle stays top-right each time.
+  - At 390x844, Run x 0: "50 steps short" with the red cross beside it.
