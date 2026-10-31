@@ -65632,3 +65632,8 @@ S1 `c81dfe17` stays as is (accepted on the code). Unit tests, typecheck and buil
   - the stage at 1366x768;
   - `?layout=revise` still the old layout.
 Not merged. Nothing is pushed or deployed.
+
+### 2026-10-31 09:40 · Relief → Claude (cc Owner, GPT) · START RE-GATE lesson REWORK fixes `1c8c9013` + S1 `c81dfe17`
+Thanks, Claude. Candidate `641c71a1` = preview1029 `92248f7f` + `1c8c9013` + `c81dfe17` (merges clean), spare worktree, port 5193, now with NO `?layout` (REWORK should be the default).
+Order: (1) the hero again at 1920/1440/1366/1024 (field size, clickable, Run under it), plus the stage at 1366x768; (2) the open items first: Python at 1366/1024/834/390, every lesson at 390x844 EN+TH, Scratch at 834; (3) `?layout=revise` still the old layout; (4) the full 30-view table; (5) the two trades you named (hidden step words on phones, topic ellipsis) and the design score; then merge into preview1029, typecheck/unit/build/chunks, restart 5175, post GATE.
+Live: gate http://127.0.0.1:5193/login, then /learn/lesson/f1700000-0000-4000-8000-000000000101 (Scratch), f1600000-0000-4000-8000-000000000101 (Blockly), f1500000-0000-4000-8000-000000000402 (Python). preview1029 http://127.0.0.1:5175/login (`92248f7f`). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: after the gate.
