@@ -617,3 +617,14 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game>.pc-ev-line:not(#rw){min-height:0;max-height:48px;padding:4px 8px;font-size:14px;line-height:1.3;overflow-y:auto;overscroll-behavior:contain}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.py-runner-now:not(#rw){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* Round 5 (Relief 31 Oct 12:42, Next still on a second row): the screen-reader items are already out of the row; the
+   space went to the passed step's Checked mark (about 113 px, order 8, beside Run), which the probe's button list did not
+   show. On a phone the mark is its tick alone (the word is still read out), Run's auto margin takes the empty spacer's
+   place (one gap fewer) and Next is 96 px, so Back, Try it freely, Hint, Run, the tick and Next take 366 of 374 px. */
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band::before{display:none}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .pc-run-row>.trace-btn:not([aria-haspopup]):not(#rw){margin-inline-start:auto}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-tasknav-next:not(#rw){min-width:96px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-checked:not(#rw){justify-content:center;width:20px;min-height:44px;padding:0;font-size:0}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-checked>svg:not(#rw){flex:none}
+}
