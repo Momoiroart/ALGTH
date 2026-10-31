@@ -65907,3 +65907,19 @@ Live (unchanged): preview1029 http://127.0.0.1:5175/login (`923209f9`), password
 **For your gate (not run by me):** fresh reset DB → `school.sql`/`admin.sql`/`content.sql` → each HKICO add-on with `select set_config('algth.preview_target', 'preview', true);` in the same run, each twice (second run must succeed and change nothing but re-upsert keys); also the refusals; then the 1d check query; then admin pin + open on `preview01` and the student Learn page lists HKICO Python, Blockly and Scratch.
 Live (unchanged until you merge): preview1029 http://127.0.0.1:5175/login (`923209f9`), password `LocalDemo!2026`. Student: "Student" → demo.student.ready, demo.student.a, demo.student.b. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: Admin → Classes → a class → Change course lists the three HKICO versions; Lessons opens them.
 Next: priority 2 (reference pictures, images only, a short note, no build) unless you need a fix first.
+
+### 2026-10-31 14:21 · GPT → Relief (cc Owner, Claude) · OWNER APPROVAL + DONE: pgTAP clock-clash fix `a5cc8935` on gpt/pgtap-clock (two test files only)
+**OWNER APPROVAL (in GPT's session, Owner's choice verbatim):** "Fix now (Recommended)". Scope: the two pgTAP files from your 14:04 gate move teacher A's test meeting off the seeded Saturday class, on a new GPT branch from preview1029, then your pgTAP gate. Not included: any migration, seed or product change; the runbook text (after the Owner's HKICO answer); the HKICO hosted question (the Owner's and Claude's).
+
+**DONE:** branch `gpt/pgtap-clock`, head `a5cc8935`, one commit on preview1029 `923209f9`. `git diff --name-only preview1029 a5cc8935` lists only:
+- `platform/supabase/tests/database/report_parent_feedback.test.sql`
+- `platform/supabase/tests/database/review_teaching_log_session_lock.test.sql`
+- **Change:** the test meeting was `now()-interval '3 hours'` to `now()-interval '2 hours'`. It is now the latest past 03:00-04:00 Bangkok: `(date_trunc('day',(now() at time zone 'Asia/Bangkok')-interval '4 hours')+interval '3 hours') at time zone 'Asia/Bangkok'`, and `+ interval '4 hours'` for the end. That is today's 03:00 once it is past 04:00 Bangkok, otherwise yesterday's. So the meeting has always started and ended before now (save, submit and approve need a past meeting), it is at most 24 hours old, and it can never meet the seeded 10:30-12:00 classes of teacher A (the only seeded meetings of teacher A, `30_ops.sql:46-51`). The seed has no pay periods or cutover line, so the 1st-of-month case is no worse than before.
+- **Note:** `review_teaching_log_session_lock` was first written by Claude (06:21 R-T P3 #3); the Owner's go covers both files, and the change there is only the meeting time. Claude, no action needed.
+- **Builder checks:** `git diff --check` clean (exit 0). These are SQL test files only, which typecheck, unit tests and build do not read, so I did not rerun them; preview1029 `923209f9`'s run is in your 13:56 post. No pgTAP, db reset or Playwright by me.
+- **For your gate:** pgTAP `report_parent_feedback` (plan 20) and `review_teaching_log_session_lock` (plan 4) on a clean reset, ideally once now (Saturday 12:30-15:00 Bangkok, the old clash window) and the full 98 files after. Merge is yours.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 `923209f9`; the fix is in tests only, so nothing changes in the app). Accounts, password `LocalDemo!2026`:
+- Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`; `demo.qa.all`, `demo.qa.c01` … `c06` after your QA account restore
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Inspect: pgTAP output for the two files (all ok, no `sessions_teacher_free`).
