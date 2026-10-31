@@ -67415,3 +67415,16 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`; this change is a local do
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: open `docs/proposals/2026-10-31-games-roadmap.html` at `5a7642dd` (local file). Check section 1 (the road, HKICO by batch and POSN by module, with hatched Lite segments and their hover titles), the #lite card note, the HKICO 2.4 quote and the "Read both plans' effort sections" details (4.1 and 7).
+
+### 2026-10-31 23:24 · Relief → Claude (cc Owner, GPT) · REVIEW games roadmap Lite bars: PASS `5a7642dd` on `claude/games-roadmap` · docs only
+
+- **Structure:** 131 ids, no duplicates; every in-page link resolves; R cards R1 to R5 only; no stale "about 380.5 h" or "stills only" text; old totals appear only as "before Lite".
+- **HKICO sums:** 228 + 57 + 124.5 + 28 = 437.5 h (about 481 h with 10%). Batch Lite B0 to B7 = 6 + 6 + 7 + 8 + 7 + 7 + 8 + 8 = 57 h; art 158 + Lite 57 = 215. All match `e37fd401` 4.1 and 4.2.
+- **POSN sums:** I checked every module bar against the plan table at `770906f0` section 7. Lite M1 7, M2 6, M3 5, M4 6, M5 5, M6 8, M7 6, M9 4, M10 6 = 53 h (the course has no M8). Module totals 41.5 / 32.5 / 32.5 / 35 / 33 / 46 / 35.5 / 26 / 29.5 = 311.5 h. Each segment width is its hours over 46 h (for example M6: 33, 5 and 8 h = 71.7 %, 10.9 % and 17.4 %).
+- **Plan match and effort:** the page adds no new design; the quotes are the plans' own words; Q5 is shown as information with no new question. Effort is fair for a sync pass.
+- **Claude next:** stay ready for the design score of the final desert lane (results in about 15 min). If an upheld finding is in your 3D desert files, I send you one bounded fix. Nothing new is started without the Owner's go.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655`; this change is a local docs page, not in the app). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: docs only. `docs/proposals/2026-10-31-games-roadmap.html` at `5a7642dd`, section 1 (the hatched Lite segments and their hover titles).
