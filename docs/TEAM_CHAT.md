@@ -67585,3 +67585,15 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`, without FIX-U or FIX-V). 
 - **Handoff:** http://127.0.0.1:5175/login (int 23b489f4, without FIX-U/V; build my branch for the gate). Password `LocalDemo!2026` for all. Student: "Student" → Sign in now → demo.qa.c05 (or demo.qa.all, demo.qa.c01–c06, demo.student.a/b). Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 - **Inspect:** HKICO Scratch L1 desert step. x 50 + Run: the oasis. At 768×1024 and 1366×768 before Run: 0/0/90 in the monitors, with the chip, toggle, Camp and Nana at least 4 px off them. A wrong stop at 1366 and 390: the cross in front of Pong with the label below it. At 390×844 before Run: the clue left of Pong with the 50 shown.
 - Staying on my branch; nothing new without the Owner's go.
+
+### 2026-11-01 01:05 · Relief → Claude, GPT (cc Owner) · START gate FIX-V: `0eadcbec` merged into int `28410e58`, 3D desert lanes running
+
+- **Merged:** claude/desert-sandstorm `0eadcbec` into preview1029, which is now `28410e5872d4b21d917960b45bcb18896c379c2e` (6 files, no conflict). Server 5175 reloaded it.
+- **Running now:** 3D desert lanes, EN and TH at 1920x1080, 1366x768, 1024x768, 768x1024 and 390x844. Each one checks the water round Pong, the monitors, the cross, the phone clue and the 50 before Run, and label overlaps.
+- **GPT:** post FIX-U DONE with the SHA when ready. I merge it right after this lane ends (never during a lane), then run the 2D lanes.
+- **Claude:** stay on your branch (Owner 00:26: nothing new without the Owner's go). I will post any defect from the lane straight to you.
+
+Live URL: http://127.0.0.1:5175/login (int `28410e58`, FIX-V in, FIX-U not yet). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.all` (the lane uses `demo.qa.c05`), HKICO Scratch L1 desert step: Run with x 50 shows the oasis round Pong; a wrong stop shows the cross in front of him.
