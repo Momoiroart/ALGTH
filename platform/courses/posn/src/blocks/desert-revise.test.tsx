@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Stage3D, { BESIDE, MONITOR, SMALL, below, besideCross, dodge, fitted, grow, missRooms, monitorsOver, place, slide } from './Stage3D.tsx';
+import Stage3D, { BESIDE, MARK_ALONG, MISS_GAP, MONITOR, SMALL, below, besideCross, dodge, fitted, grow, missRooms, monitorsOver, place, slide } from './Stage3D.tsx';
 import { DESERT_COPY, pongChip } from './scratch3d.ts';
 import { runSprite, traceSprite } from './sprite.ts';
 import { spriteSamples } from './samples.ts';
@@ -380,10 +380,10 @@ describe('FIX-V hold (Relief 1 Nov 01:26 item 1): no label covers the cross, whi
     const source = readFileSync(new URL('./Stage3D.tsx', import.meta.url), 'utf8');
     expect(source).toContain('const avoid = [...monitors, ...dodge([chip.current, views.current], monitors, width), ...(cross ? [cross] : [])];');
     expect(source).toContain("const tag = missTag.current, rooms = missRooms(cross, width), fits = `${rooms.join(' ')} ${tag?.textContent ?? ''}`;");
-    expect(source).toContain("const { key, at } = fitted(tag, rooms, missAt, again => place(labels(guard), [], width, height, again ? '' : laid, avoid));");
+    expect(source).toContain("const { key, at } = fitted(tag, rooms, missAt, again => place(labels(kept), [], width, height, again ? '' : laid, avoid));");
     expect(source).toContain('mark(crossBox.current, frame.boxes.cross);');
-    expect(source).toContain('...rulerLabels(numbers.current, frame.ruler, aim.current, small).map(each => ({ ...each, clear: off })),');
-    expect(source).toContain('const reach = small ? MARK_REACH : undefined;');
+    expect(source).toContain('...rulerLabels(numbers.current, frame.ruler, aim.current, small).map(each => ({ ...each, clear: off, apart: { from: tag, gap: MISS_GAP } })),');
+    expect(source).toContain('const reach = small ? MARK_REACH : undefined, along = small ? MARK_ALONG : undefined;');
     expect(source).toContain('<span ref={crossBox} className="stage3d-actor" data-actor="cross"/>');
   });
 });
@@ -540,5 +540,119 @@ describe('FIX-V hold 2 (Relief 1 Nov 02:15): the 768 toggle keeps its corner, th
     expect(source).toContain("let laid = '', last: DesertFrame | null = null, missAt = 0, missFor = '';");
     expect(source).toContain('if (fits !== missFor) { missFor = fits; missAt = 0; }');
     expect(source).toContain('missAt = at;');
+  });
+});
+
+describe('FIX-V hold 3 (Relief 1 Nov 03:43): the phone\'s found oasis shows whole, its 50 keeps to its tick, 1920\'s 50 keeps off the miss label', () => {
+  /** At least `gap` px apart. */
+  const clear = (a: Box, b: Box, gap: number) => a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x || a.y + a.h + gap <= b.y || b.y + b.h + gap <= a.y;
+  const chipAt = { x: 4, y: 4, w: 70, h: 18 };
+
+  it('item 1: keeps every label but Pong\'s own bubble off the found oasis and 4 px off Pong on the phone, at the Run and the Check', () => {
+    // Relief's 390 x 844 measures at the x 50 found stop (126 x 94): the oasis 27 x 21 at 95,34, Pong 6 x 8 at 95,41, his "50"
+    // bubble (36 x 29) over him, the chip at 4,4; Nana's verdict "Water! Well done!" 118 x 42 and "เจอแล้ว เก่งมาก!" 109 x 25.
+    const oasis = { x: 95, y: 34, w: 27, h: 21 }, pong = { x: 95, y: 41, w: 6, h: 8 }, kept = [oasis, grow(pong, 2)], nana = { x: 3.6, y: 50.8 };
+    for (const tick of [{ x: 99.5, y: 54.6 }, { x: 99.6, y: 56.7 }]) {
+      for (const [lang, w, h] of [['en', 118, 42], ['th', 109, 25]] as const) {
+        const lay = (off: readonly Box[]) => {
+          const chip = fake(70, 18, 4, 4), bubble = fake(36, 29), said = fake(w, h), fifty = fake(26, 18);
+          place([
+            label(bubble, pong.x + pong.w / 2, pong.y - 1, 'above'), { ...label(said, nana.x, nana.y, 'top'), clear: off },
+            { ...label(fifty, tick.x, tick.y, 'below', 32), along: MARK_ALONG, clear: off },
+          ], [chip as unknown as HTMLElement], 126, 94, '');
+          return { bubble, said, fifty };
+        };
+        // The cause: kept off nothing at the found stop, the verdict came down to 4,44, over Pong and the pond.
+        const before = boxOf(lay([]).said)!;
+        expect(before, `${lang} before`).toMatchObject({ x: 4, y: 44 }); expect(apart(before, oasis)).toBe(false);
+        const { bubble, said, fifty } = lay(kept), id = `${lang} ${tick.y}`;
+        // Pong's "50" and the chip stay; English's two lines have no room off the pond and give way, Thai's one line takes the
+        // room under it, where the goal's 50 gives way instead, as after a wrong Run (22:18 trade-off c).
+        expect(boxOf(bubble), id).not.toBeNull();
+        if (lang === 'en') { expect(said.has('data-dropped'), id).toBe(true); expect(boxOf(fifty), id).not.toBeNull(); }
+        else { expect(boxOf(said), id).toMatchObject({ x: 4, y: 60 }); expect(fifty.has('data-dropped'), id).toBe(true); }
+        for (const el of [said, fifty]) {
+          const box = boxOf(el); if (!box) continue;
+          expect(apart(box, oasis), id).toBe(true); expect(clear(box, pong, 4), id).toBe(true); expect(apart(box, chipAt), id).toBe(true);
+          expect(box.x).toBeGreaterThanOrEqual(4); expect(box.x + box.w).toBeLessThanOrEqual(122.1); expect(box.y + box.h).toBeLessThanOrEqual(90.1);
+        }
+        const all = [bubble, said, fifty].map(boxOf).filter((box): box is Box => !!box);
+        for (let i = 0; i < all.length; i++) for (const other of all.slice(i + 1)) expect(apart(all[i]!, other), id).toBe(true);
+      }
+    }
+    // arrange() hands that guard to every label but Pong's bubble on a small stage while the oasis shows.
+    const source = readFileSync(new URL('./Stage3D.tsx', import.meta.url), 'utf8');
+    expect(source).toContain('const oasis = small ? frame.boxes.oasis : null, kept = oasis ? [oasis, ...(pong ? [grow(pong, 2)] : [])] : guard;');
+  });
+
+  it('item 2: keeps a phone ruler number within 6 px of its tick along the ruler, or drops it (390 Thai, after the x 70 Run)', () => {
+    // The x 70 stop on 126 x 94: Pong's "70" over him, "เลยไป 20 ก้าว" (104 x 24) under the cross, Nana's line, the goal's 50.
+    const pong = { x: 100, y: 41, w: 6, h: 8 }, cross = { x: 96, y: 51, w: 14, h: 12 }, off = [grow(pong, 2)], tick = { x: 99.5, y: 54.6 };
+    const lay = (along?: number) => {
+      const chip = fake(76, 22, 4, 4), bubble = fake(31, 25), miss = fake(104, 24), nana = fake(117, 25), fifty = fake(26, 18);
+      place([
+        label(bubble, pong.x + pong.w / 2, pong.y, 'above'), { ...label(miss, cross.x + cross.w / 2, cross.y + cross.h, 'below'), clear: off },
+        { ...label(nana, 3.6, 50.8, 'top'), clear: off }, { ...label(fifty, tick.x, tick.y, 'below', 32), along, clear: off },
+      ], [chip as unknown as HTMLElement], 126, 94, '', [cross]);
+      return fifty;
+    };
+    // Within 32 px alone, the 50 stood well left of its tick; along the ruler it now keeps to 6 px, or gives way.
+    const loose = boxOf(lay())!;
+    expect(loose).not.toBeNull(); expect(Math.abs(loose.x + loose.w / 2 - tick.x)).toBeGreaterThan(MARK_ALONG);
+    const fifty = lay(MARK_ALONG), kept = boxOf(fifty);
+    if (kept) expect(Math.abs(kept.x + kept.w / 2 - tick.x)).toBeLessThanOrEqual(MARK_ALONG + 0.1);
+    else expect(fifty.has('data-dropped')).toBe(true);
+    // A move away from the ruler is still free: F1's 50 drops 8 px under the two-line clue before Run, right under its tick.
+    const chip = fake(70, 18, 4, 4), clue = fake(118, 46), first = fake(26, 18);
+    place([label(clue, 3.6, 50.8, 'top'), { ...label(first, tick.x, tick.y, 'below', 32), along: MARK_ALONG }], [chip as unknown as HTMLElement], 126, 94, '');
+    expect(boxOf(first)).toMatchObject({ x: tick.x - 13, y: 72 });
+    expect(MARK_ALONG).toBe(6);
+  });
+
+  it('item 2: never shows a phone ruler number more than 6 px along its ruler from its tick, at any moment of a walk', () => {
+    let seed = 11;
+    const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const between = (lo: number, hi: number) => lo + rand() * (hi - lo);
+    for (let frame = 0; frame < 300; frame++) {
+      const ticks = [0, 1, 2].map(() => ({ x: between(0, 126), y: between(30, 90), axis: rand() < 0.7 ? 'x' : 'y' }));
+      const marks = ticks.map(() => fake(26, 18)), others = [fake(between(30, 118), between(18, 42)), fake(between(60, 118), between(20, 46))];
+      place([
+        label(others[0]!, between(0, 126), between(20, 94), 'above'), label(others[1]!, 3.6, 50.8, 'top'),
+        ...ticks.map((tick, i) => ({ ...label(marks[i]!, tick.x, tick.y, tick.axis === 'x' ? 'below' : 'right', 32), along: MARK_ALONG })),
+      ], [fake(70, 18, 4, 4) as unknown as HTMLElement], 126, 94, '');
+      ticks.forEach((tick, i) => {
+        const box = boxOf(marks[i]!); if (!box) return;
+        if (tick.axis === 'x') expect(Math.abs(box.x - (tick.x - 13))).toBeLessThanOrEqual(MARK_ALONG + 0.1);
+        else expect(Math.abs(box.y - (tick.y - 9))).toBeLessThanOrEqual(MARK_ALONG + 0.1);
+      });
+    }
+  });
+
+  it('item 3: keeps a ruler number 16 px or more beside the miss label on its row, or on another row (1920, the x 0 Run)', () => {
+    // Relief's 1920 shots: the miss label at x 616 to 758 ("50 steps short") and to 768 (Thai), the 50 just after it, 9 and 5 px off.
+    for (const [lang, w, tick, gap] of [['en', 142, 782, 9], ['th', 152, 780, 5]] as const) {
+      const lay = (apartFrom: boolean) => {
+        const miss = fake(w, 26), fifty = fake(30, 24);
+        place([
+          label(miss, 616 + w / 2, 224, 'below'),
+          { ...label(fifty, tick, 224, 'below'), ...(apartFrom ? { apart: { from: miss as unknown as HTMLElement, gap: MISS_GAP } } : {}) },
+        ], [], 1200, 680, '');
+        return { said: boxOf(miss)!, mark: boxOf(fifty)! };
+      };
+      const sameRow = (a: Box, b: Box) => a.y < b.y + b.h && b.y < a.y + a.h;
+      const was = lay(false);
+      expect(was.said).toMatchObject({ x: 616, y: 230 }); expect(sameRow(was.said, was.mark), lang).toBe(true);
+      expect(was.mark.x - (was.said.x + was.said.w), lang).toBe(gap);
+      const { said, mark } = lay(true);
+      expect(mark, lang).not.toBeNull();
+      if (sameRow(said, mark)) expect(clear(said, mark, MISS_GAP), lang).toBe(true);
+      else expect(apart(said, mark), lang).toBe(true);
+    }
+    // A label it does not keep apart from, or one not shown, asks only the usual 2 px.
+    const miss = fake(142, 26), fifty = fake(30, 24);
+    miss.style.visibility = 'hidden';
+    place([{ ...label(fifty, 782, 224, 'below'), apart: { from: miss as unknown as HTMLElement, gap: MISS_GAP } }], [], 1200, 680, '');
+    expect(boxOf(fifty)).toMatchObject({ x: 767, y: 230 });
+    expect(MISS_GAP).toBe(16);
   });
 });
