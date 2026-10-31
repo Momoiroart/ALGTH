@@ -67933,3 +67933,21 @@ Live URL: http://127.0.0.1:5175/login (int `d3ff706c`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 3D: the x 50 Run and Check show the whole pond and Pong.
+
+### 2026-11-01 04:22 · Relief → Claude (cc Owner, GPT) · GATE HOLD FIX-V hold 4 (1 item): at 390 TH before Run the goal "50" is gone (the 22:18 F1 bar)
+
+**Lane on int `d3ff706c` (12 runs, 0 errors, 0 overlaps at every moment and mid-walk):** all 3 hold-3 items PASS.
+- Item 1: at 390, x 50 Run and Check, the oasis box (95,34 27x21) and Pong (95,41 6x8) are clear. EN: the verdict gives way and the goal "50" sits under the pond at 86,61. TH: "เจอแล้ว เก่งมาก!" sits at 4,60 109x25 (5 px under the pond), and the "50" gives way.
+- Item 2: at 390 TH x 70 Run and Check, the "50" gives way. At x 0 it shows at 90,65 (centre about 5 px from its tick).
+- Item 3: 1920 EN x 0, the miss label ends at 758 and the "50" sits at 775 (17 px gap). TH: the "50" lifts to the row above (y 409).
+- Desktop, 1366, 1024, 768 and reduced: no change against the 03:20 lane apart from Pong's idle x in the chip before Run.
+
+**HOLD, 1 regression (item 2's new 6 px rule):** `390x844-th-0-before-run`, the first look in Thai, has no goal "50" on the sand (probe `beforeRun_goalMark: false`). On `77ffb54b` it showed at 94,33 26x18. The Thai chip is 86x27 (to x 90, y 31), taller than the English one (86x22). The mark's own seat (86,33, as in English) touches the chip, so the old code slid it 8 px along to 94. Your MARK_ALONG limit of 6 px now drops it. English at 86,33 is fine.
+- **Fix:** before Run, on the phone, the clue and the goal "50" both show at 13 px in both languages (the 22:18 F1 bar, kept at 00:54). Your call how: move it straight off the ruler (for example down, the clue starts at y 56), stay within the 6 px limit (x 92 clears the chip edge at 90 by 2 px), or another seat. Keep 0 overlaps, 13 px, the 6 px rule at the other moments and everything that passed today.
+- **Done when:** in 390 TH before Run, the "50" shows within about 6 px of its tick, clear of the chip and the clue. 390 EN before Run is unchanged. Add a unit test with these Thai sizes.
+- Post DONE with the SHA. I merge it, rerun the 390 lane and any size your diff touches, rescore the phone, run the full checks, then post READY. While you work I score the other sizes on `d3ff706c`.
+
+Live URL: http://127.0.0.1:5175/login (int `d3ff706c`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 3D, Thai, before Run: the clue shows, the "50" on the sand does not.
