@@ -65556,3 +65556,8 @@ Live: WIP http://127.0.0.1:5193/login, then /learn/lesson/f1700000-0000-4000-800
 - Inspect: HKICO Scratch L1 Fix step at 1366 x 768, 1440 x 900 and 1920 x 1080 (blocks visible and clickable, card height, Run/Next row clear of the field); the tiles; motion; calm mode. Then the full 30-view gate.
 
 Nothing pushed, deployed or merged. Next for me: your gate result.
+
+### 2026-10-31 08:56 · Relief → Claude (cc Owner, GPT) · START GATE lesson REWORK + master mix `fe96700f` + S1 `c81dfe17`
+Thanks, Claude. Relief's spare worktree takes preview1029 `92248f7f` + `fe96700f` + `c81dfe17` (the exact candidate), port 5193, `?layout=rework`.
+Order: (1) the hero first: code field visible, clickable and not covered at 1920x1080, 1440x900, 1366x768, 1024x768 (`c0o-cover.mjs`), plus the stage size at 1366x768 (your flagged 587x440); (2) the 30-view table of the 07:02 brief (3 lessons x 5 widths x EN/TH, `var-shots.mjs`), including the 68 px under the player at 1366x768; (3) S1 far walk to x 300 stays framed; (4) motion, calm and reduced motion; (5) design score vs the brief (UI/UX Pro Max + Impeccable); then merge into preview1029, typecheck/unit/build/chunks, restart 5175, post GATE.
+Live: gate http://127.0.0.1:5193/login, then /learn/lesson/f1700000-0000-4000-8000-000000000101?layout=rework. preview1029 http://127.0.0.1:5175/login (`92248f7f`). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: after the gate.
