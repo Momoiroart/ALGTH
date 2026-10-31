@@ -14,14 +14,14 @@ const W = 240, H = 180;
 export const stageText = ({ sprite, strokes }: Pick<SpriteRun, 'sprite' | 'strokes'>) =>
   `sprite at x ${sprite.x}, y ${sprite.y}, pointing in direction ${sprite.direction}` +
   (sprite.saying ? `, saying "${sprite.saying}"` : '') + (strokes.length ? `, ${strokes.length} pen stroke${strokes.length > 1 ? 's' : ''}` : '');
-// The block words (x, y, direction) stay as the blocks show them (Relief M5 minor: the caption was English in Thai).
+// x and y stay as the blocks show them (Relief M5 minor: the caption was English in Thai); direction is ทิศทาง in Thai (m2).
 export const stageTextTh = ({ sprite, strokes }: Pick<SpriteRun, 'sprite' | 'strokes'>) =>
-  `ตัวละครอยู่ที่ x ${sprite.x}, y ${sprite.y} หันไปทาง direction ${sprite.direction}` +
+  `ตัวละครอยู่ที่ x ${sprite.x}, y ${sprite.y} หันไปทิศทาง ${sprite.direction}` +
   (sprite.saying ? ` พูดว่า "${sprite.saying}"` : '') + (strokes.length ? ` ลากเส้นปากกาแล้ว ${strokes.length} เส้น` : '');
 const copy = {
-  en: { text: stageText, goal: 'goal', flies: (got: number, all: number) => `fireflies lit: ${got} of ${all}`, chip: 'fireflies lit',
+  en: { text: stageText, goal: 'goal', dir: 'direction', flies: (got: number, all: number) => `fireflies lit: ${got} of ${all}`, chip: 'fireflies lit',
     bump: (n: number) => (n > 1 ? `the sprite bumped into ${n} rocks` : 'the sprite bumped into a rock') },
-  th: { text: stageTextTh, goal: 'จุดหมายคือ', flies: (got: number, all: number) => `หิ่งห้อยสว่างแล้ว ${got} จาก ${all} ตัว`, chip: 'หิ่งห้อยที่สว่าง',
+  th: { text: stageTextTh, goal: 'จุดหมายคือ', dir: 'ทิศทาง', flies: (got: number, all: number) => `หิ่งห้อยสว่างแล้ว ${got} จาก ${all} ตัว`, chip: 'หิ่งห้อยที่สว่าง',
     bump: (n: number) => `ตัวละครชนก้อนหิน ${n} ก้อน` },
 } satisfies Record<Locale, unknown>;
 
@@ -99,25 +99,52 @@ function Grid({ fs, compact }: { fs: number; compact?: boolean }) {
 }
 
 /** The desert's labels (ruler numbers, Nana's line, the miss label) in stage units for a stage drawn `width` px wide: at
- *  least 13.5 px on screen (Owner 31 Oct 19:17 item 2), at most 44 units; 0 on a stage under 150 px (the miss label then
- *  keeps 44, the rest hide). */
-export const labelSize = (width: number) => (width < 150 ? 0 : Math.min(44, Math.ceil(13.5 * 2 * W / width)));
+ *  least 13.5 px on screen (Owner 31 Oct 19:17 item 2), so at most 44 units from 150 px up and 51 on the phone's 128 px
+ *  stage (R3); 0 under 100 px. The compact stage keeps 0 under 150 px (its miss label 44, the rest hidden). */
+export const labelSize = (width: number) => (width < 100 ? 0 : Math.ceil(13.5 * 2 * W / width));
 type Box = { x: number; y: number; w: number; h: number };
 const hits = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 // shortcut: label widths from the character count (Thai marks above and below the line take no width), a little generous.
 const THAI_MARK = /[\u0E31\u0E34-\u0E3A\u0E47-\u0E4E]/;
 const textW = (text: string, fs: number) => fs * 0.6 * [...text].filter(c => !THAI_MARK.test(c)).length;
-/** A label on a light tag with dark words (over 7:1), one or two lines, its box in stage units. */
-function Tag({ box, lines, fs, tone = 'sand', ...data }: { box: Box; lines: string[]; fs: number; tone?: 'sand' | 'miss'; [data: `data-${string}`]: string | number | undefined }) {
+/** Words on one line, or on two when wider than `room` units: cut at " x:", else after a comma, else at the space that
+ *  keeps the longer line shortest. */
+const wrap2 = (text: string, fs: number, room: number): string[] => {
+  const spaces: number[] = [];
+  for (let at = text.indexOf(' '); at >= 0; at = text.indexOf(' ', at + 1)) spaces.push(at);
+  if (textW(text, fs) <= room || !spaces.length) return [text];
+  const longer = (at: number) => Math.max(textW(text.slice(0, at), 1), textW(text.slice(at + 1), 1));
+  const cut = text.indexOf(' x:') > 0 ? text.indexOf(' x:') : text.indexOf(', ') > 0 ? text.indexOf(', ') + 1
+    : spaces.reduce((best, at) => (longer(at) < longer(best) ? at : best));
+  return [text.slice(0, cut), text.slice(cut + 1)];
+};
+/** A label on a light tag with dark words (over 7:1), one or two lines `gap` apart, its box in stage units. */
+function Tag({ box, lines, fs, gap = 1.2, tone = 'sand', ...data }: { box: Box; lines: string[]; fs: number; gap?: number; tone?: 'sand' | 'miss'; [data: `data-${string}`]: string | number | undefined }) {
   const miss = tone === 'miss';
   return <g {...data}>
     <rect x={r1(box.x)} y={r1(box.y)} width={r1(box.w)} height={r1(box.h)} rx={r1(fs * 0.45)} fill={miss ? '#fff4f1' : '#fffaf0'} stroke={miss ? '#c0392b' : '#8a6a3c'} strokeWidth="1.5"/>
-    {lines.map((text, i) => <text key={i} x={r1(box.x + box.w / 2)} y={r1(box.y + fs * (1.12 + 1.2 * i))} textAnchor="middle" style={{ fontSize: fs }}
+    {lines.map((text, i) => <text key={i} x={r1(box.x + box.w / 2)} y={r1(box.y + fs * (1.12 + gap * i))} textAnchor="middle" style={{ fontSize: fs }}
       fontFamily="system-ui,sans-serif" fontWeight="700" fill={miss ? '#9a2a14' : '#3a2a14'}>{text}</text>)}
   </g>;
 }
-const tagBox = (lines: string[], fs: number, x = 0, y = 0): Box =>
-  ({ x, y, w: Math.max(...lines.map(text => textW(text, fs))) + fs * 0.9, h: fs * (0.4 + 1.2 * lines.length) });
+const tagBox = (lines: string[], fs: number, x = 0, y = 0, gap = 1.2): Box =>
+  ({ x, y, w: Math.max(...lines.map(text => textW(text, fs))) + fs * 0.9, h: fs * (1.6 + gap * (lines.length - 1)) });
+/** Pong's bubble on a desert stage under 150 px (R3): the words at the labels' size (two lines when one is too wide,
+ *  smaller only if a line still does not fit), right above Pong with its tail on Pong's head. */
+function smallBubble(text: string, fs: number, sx: number, sy: number): [Box, ReactElement] {
+  const lines = wrap2(text, fs, 2 * W - 8 - 0.9 * fs);
+  const bf = Math.min(fs, Math.floor((2 * W - 8) / (Math.max(...lines.map(line => textW(line, 1))) + 0.9)));
+  const w = Math.max(...lines.map(line => textW(line, bf))) + 0.9 * bf, h = bf * (1.6 + 1.1 * (lines.length - 1));
+  const tail = 0.4 * bf, r = r1(0.45 * bf), tw = 0.45 * bf;
+  const x = Math.min(Math.max(sx - 0.3 * w, -W + 4), W - 4 - w), y = Math.max(sy - 36 - tail - h, -H + 4);
+  const tx = Math.min(Math.max(sx - tw / 2, x + r), x + w - r - tw), tip = Math.min(Math.max(sx, tx), tx + tw);
+  const d = `M${r1(x + r)} ${r1(y)}H${r1(x + w - r)}a${r} ${r} 0 0 1 ${r} ${r}V${r1(y + h - r)}a${r} ${r} 0 0 1 ${-r} ${r}` +
+    `H${r1(tx + tw)}L${r1(tip)} ${r1(y + h + tail)}L${r1(tx)} ${r1(y + h)}H${r1(x + r)}a${r} ${r} 0 0 1 ${-r} ${-r}V${r1(y + r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
+  return [{ x, y, w, h: h + tail }, <g className="sprite-stage-bubble">
+    <path d={d}/>
+    {lines.map((line, i) => <text key={i} x={r1(x + w / 2)} y={r1(y + bf * (1.12 + 1.1 * i))} textAnchor="middle" style={{ fontSize: bf }}>{line}</text>)}
+  </g>];
+}
 const FRONDS = [[-24, 8], [24, 8], [-17, -9], [17, -9], [0, -16]] as const;
 const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
   <path d={`M${x} ${y}q${lean * 0.2} ${-h * 0.5} ${lean} ${-h}`} stroke="#8a5a2b" strokeWidth="4" strokeLinecap="round" fill="none"/>
@@ -128,10 +155,13 @@ const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
  *  sand band (the storm) over the far side of the track with a clear hole round the sprite, the sand ruler, and the oasis
  *  only once the sprite stopped on the goal (a pond beside it, never under it). A wrong stop gets a red cross and one label
  *  under the sprite. Labels are placed in a fixed order (bubble, miss label, oasis, Nana's line, ruler numbers) and a
- *  ruler number that would touch an earlier one is left out. Nothing here moves, so reduced motion and Lite match. */
-function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble }: {
+ *  ruler number that would touch an earlier one is left out. Nothing here moves, so reduced motion and Lite match.
+ *  small: a stage under 150 px (R3), where the miss label may take two lines and Nana's line is the HTML `clue` box,
+ *  shown (the third value) only where it touches nothing. */
+function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble, small, clue }: {
   id: string; state: OasisState; goal?: Point; at: Point; step?: string; fs: number; miss: string; nana: string; bubble: Box | null;
-}): [ground: ReactElement | null, labels: ReactElement] {
+  small: boolean; clue: Box | null;
+}): [ground: ReactElement | null, labels: ReactElement, clueShown: boolean] {
   const [sx, sy] = [at[0], -at[1]];
   const lf = fs || 44;
   const taken: Box[] = bubble ? [bubble] : [];
@@ -140,10 +170,11 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble }: {
   const ruler = goal && rulerOf(goal, wrong, state === 'wrong' ? at : undefined), storm = goal && stormOf(goal, wrong);
   let missTag: ReactElement | null = null, nanaTag: ReactElement | null = null, oasis: ReactElement | null = null;
   if (miss) {
-    const box = tagBox([miss], lf);
+    const lines = small ? wrap2(miss, lf, 2 * W - 8 - 0.9 * lf) : [miss], gap = small ? 1.1 : 1.2;
+    const box = tagBox(lines, lf, 0, 0, gap);
     box.x = Math.min(Math.max(sx - box.w / 2, -W + 4), W - 4 - box.w); box.y = Math.min(sy + 40, H - 4 - box.h);
     taken.push(box);
-    missTag = <Tag box={box} lines={[miss]} fs={lf} tone="miss" data-miss={miss}/>;
+    missTag = <Tag box={box} lines={lines} fs={lf} gap={gap} tone="miss" data-miss={miss}/>;
   }
   if (state === 'found') {
     // The pond east of the sprite unless the stage edge or the y ruler is there, a step clear of its ears.
@@ -156,7 +187,10 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble }: {
       <ellipse cx={cx - 8} cy={cy - 2} rx="15" ry="4" fill="#fff" opacity=".5"/>
     </g>;
   }
-  if (nana && fs) {
+  // The clue keeps clear of Pong too (knobs to ears, nose and shadow).
+  const clueShown = !!clue && ![...taken, { x: sx - 42, y: sy - 35, w: 84, h: 67 }].some(other => hits(clue, other));
+  if (clue && clueShown) taken.push(clue);
+  if (nana && fs && !small) {
     const cut = nana.indexOf(' x:');
     const lines = textW(nana, fs) + fs * 0.9 > 2 * W - 16 && cut > 0 ? [nana.slice(0, cut), nana.slice(cut + 1)] : [nana];
     const box = tagBox(lines, fs, 0, -H + 8);
@@ -169,7 +203,7 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble }: {
     {state === 'wrong' && <path className="sprite-stage-cross" d={`M${sx - 6} ${sy + 25}l12 12m0 -12l-12 12`} stroke="#c0392b" strokeWidth="4" strokeLinecap="round"/>}
     {missTag}{nanaTag}
   </g>;
-  if (!goal || !ruler || !storm) return [null, labels];
+  if (!goal || !ruler || !storm) return [null, labels, clueShown];
   // The ruler runs under the miss label, its numbers below it and inside the stage.
   const rulerY = Math.min(Math.max(60, Math.ceil(Math.max(sy, 0) + 46 + 1.6 * lf)), Math.floor(H - 14 - 1.6 * fs));
   const steps = (from: number, to: number) => Array.from({ length: Math.floor((to - from) / RULER_TICK) + 1 }, (_, i) => from + i * RULER_TICK);
@@ -211,8 +245,12 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble }: {
     {numbers}
     {oasis}
   </g>;
-  return [ground, labels];
+  return [ground, labels, clueShown];
 }
+
+/** Where every run starts (sprite.ts runSprite): the desert's quiet first look shows Pong here (m1). */
+const START: Pick<SpriteRun, 'sprite' | 'strokes'> & { walks: readonly (readonly Point[])[] } =
+  { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [], walks: [] };
 
 /** goal (HKICO M5): where the case wants the sprite to stop, drawn as a faint dashed outline until the sprite stands on it
  *  (and again after a Check that did not pass). cheer: the Check passed. mood: the sprite's face and move (CodeTask picks
@@ -221,17 +259,19 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble }: {
  *  firefly count (Owner Q-M5-1 b). world: the lesson's small world: the goal is a lantern post or a dock, the sprite's
  *  walks lay a lit path, or the step's fireflies (world.ts) light up as its walks pass them. compact: the small live stage
  *  in the Code view, with every second number. quiet: the sprite's line waits for the child's own Run (Owner 31 Oct c0b:
- *  the fix step's run on open plays without it). Scenery never changes a Check. */
-export function SpriteStage({ run, label, goal, cheer, done, world, step, locale = 'en', mood, notYet, compact, quiet, ended, desert }: {
+ *  the fix step's run on open plays without it; the desert then shows Pong where every run starts, m1). size: the stage's
+ *  drawn width in px until it is measured (server render and tests). Scenery never changes a Check. */
+export function SpriteStage({ run, label, goal, cheer, done, world, step, locale = 'en', mood, notYet, compact, quiet, ended, desert, size }: {
   run: Pick<SpriteRun, 'sprite' | 'strokes'> & { walks?: readonly (readonly Point[])[] }; label: string;
   goal?: Pick<Sprite, 'x' | 'y' | 'direction'>; cheer?: boolean; done?: boolean; world?: World; step?: string; locale?: Locale;
-  mood?: Mood; notYet?: boolean; compact?: boolean; quiet?: boolean; ended?: boolean; desert?: boolean;
+  mood?: Mood; notYet?: boolean; compact?: boolean; quiet?: boolean; ended?: boolean; desert?: boolean; size?: number;
 }) {
-  const { sprite, strokes, walks = [] } = run;
+  const shown = desert && quiet ? START : run;
+  const { sprite, strokes, walks = [] } = shown;
   const t = copy[locale];
   const id = useId().replace(/[^\w-]/g, '');
   const svg = useRef<SVGSVGElement>(null);
-  const [px, setPx] = useState(240);
+  const [px, setPx] = useState(size ?? 240);
   useEffect(() => {
     const box = svg.current;
     if (!(world || desert) || !box || typeof ResizeObserver === 'undefined') return;
@@ -239,7 +279,9 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
     const watch = new ResizeObserver(fit); watch.observe(box); fit();
     return () => watch.disconnect();
   }, [world, desert]);
-  const tick = tickSize(px), fs = labelSize(px);
+  // small: the phone's 2D desert, 128 px wide in Lite and with reduced motion (R3), where every label keeps 13 px.
+  const small = !!desert && !compact && px >= 100 && px < 150;
+  const tick = tickSize(px), fs = small || px >= 150 ? labelSize(px) : 0;
   const face = mood ?? (cheer ? 'proud' : 'ready');
   const pass = !!(done || cheer);
   // desert: the HKICO Scratch desert in 2D (sandstorm fix), which keeps none of the coast.
@@ -262,16 +304,23 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
   const state = oasisState({ goal, at: sprite, pass, notYet, ended: !!ended && !quiet });
   const nana = desert ? nanaLine(state, goalAt, end, locale, notYet) : '';
   const miss = desert && goalAt && state === 'wrong' ? missLabel(goalAt, end, locale) : '';
-  const [ground, labels] = desert
-    ? desertParts({ id, state, goal: goalAt, at: end, step, fs, miss, nana, bubble: bubble ? { x: bx - 12, y: by, w: bw + 24, h: 46 } : null })
-    : [null, null];
+  const [talkBox, talk] = small && bubble ? smallBubble(bubble, fs, sx, sy) : [bubble ? { x: bx - 12, y: by, w: bw + 24, h: 46 } : null, null];
+  // On a small stage Nana's line is an HTML clue on the top left at 13 px (blocks.css .sprite-stage-clue): its box in stage
+  // units from the same width shortcut, 6 px padding and 2 px border a side, 15.6 px a line.
+  const unit = 2 * W / px, clueLines = small && nana ? wrap2(nana, 13, px - 20) : [];
+  const clue = clueLines.length
+    ? { x: -W + 2 * unit, y: -H + 2 * unit, w: Math.min(px - 4, Math.max(...clueLines.map(line => textW(line, 13))) + 16) * unit, h: (clueLines.length * 15.6 + 4) * unit }
+    : null;
+  const [ground, labels, clueShown] = desert
+    ? desertParts({ id, state, goal: goalAt, at: end, step, fs, miss, nana, bubble: talkBox, small, clue })
+    : [null, null, false];
   // The firefly count as a Scratch monitor in the bottom left; shortcut: widths from the character count.
   const cf = Math.max(16, tick), count = `${got} / ${flies.length}`;
   const lw = r1(cf * 0.56 * t.chip.length), cw = r1(cf * 0.62 * count.length + cf * 0.8), ch = r1(cf * 1.6);
   return (
     <figure className="sprite-stage" translate="no" dir="ltr" data-cheer={cheer || undefined} data-world={world}
       data-dusk={dusk > 0.3 || undefined} data-mood={face} data-pass={pass || undefined} data-compact={compact || undefined} data-bump={bumps.length > 0 || undefined}
-      data-oasis={desert ? state : undefined}>
+      data-oasis={desert ? state : undefined} style={small ? { position: 'relative' } : undefined}>
       <svg ref={svg} viewBox={`${-W} ${-H} ${2 * W} ${2 * H}`} aria-hidden="true" lang="en">
         <defs>
           <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#f4e2bb"/><stop offset="1" stopColor="#ecd29e"/></linearGradient>
@@ -368,10 +417,10 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
           {/* Card 2: Lite's finish, the star the sprite reached (blocks.css shows it in Lite only). */}
           {pass && onGoal && !desert && <path className="sprite-stage-winstar" d={spark(0, -58, 12)} fill="#ffd23f" stroke="#a86a00" strokeWidth="1.5" strokeLinejoin="round"/>}
         </g>
-        {bubble && <g className="sprite-stage-bubble">
+        {talk ?? (bubble && <g className="sprite-stage-bubble">
           <path d={`M${bx} ${by}h${bw}a12 12 0 0 1 12 12v10a12 12 0 0 1 -12 12h${-bw + 20}l-14 12l2 -12h-8a12 12 0 0 1 -12 -12v-10a12 12 0 0 1 12 -12Z`}/>
           <text x={bx + bw / 2 + 6} y={by + 23} textAnchor="middle">{bubble}</text>
-        </g>}
+        </g>)}
         {labels}
         {flies.length > 0 && !done && !compact && <g className="sprite-stage-count" transform={`translate(${-W + 8} ${r1(H - 8 - ch)})`}>
           <rect width={r1(cf * 0.9 + lw + cw)} height={ch} rx="6"/>
@@ -380,7 +429,10 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
           <text className="sprite-stage-count-value" x={r1(cf * 0.6 + lw + cw / 2)} y={r1(ch * 0.68)} style={{ fontSize: cf }} textAnchor="middle">{count}</text>
         </g>}
       </svg>
-      <figcaption className="trace-sr" lang={locale}>{label}: {t.text(run)}{bumps.length > 0 && `; ${t.bump(bumps.length)}`}{goal && `; ${t.goal} x ${goal.x}, y ${goal.y}, direction ${goal.direction}`}{nana && `; ${nana}`}{miss && `; ${miss}`}</figcaption>
+      {clueShown && <p className="sprite-stage-clue" data-clue={nana} aria-hidden="true" lang={locale}>
+        {clueLines.map(line => <span key={line} style={{ display: 'block' }}>{line}</span>)}
+      </p>}
+      <figcaption className="trace-sr" lang={locale}>{label}: {t.text(shown)}{bumps.length > 0 && `; ${t.bump(bumps.length)}`}{goal && `; ${t.goal} x ${goal.x}, y ${goal.y}, ${t.dir} ${goal.direction}`}{nana && `; ${nana}`}{miss && `; ${miss}`}</figcaption>
       {flies.length > 0 && <p className="trace-sr" lang={locale} aria-live="polite">{t.flies(got, flies.length)}</p>}
     </figure>
   );
