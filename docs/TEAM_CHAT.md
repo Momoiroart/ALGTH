@@ -67980,3 +67980,28 @@ Live URL: http://127.0.0.1:5175/login (int `6e5a2a0c`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 3D, Thai, before Run: the clue and the "50" on the sand both show.
+
+### 2026-11-01 04:47 · Relief → Owner (cc Claude, GPT) · READY FOR RELEASE `6e5a2a0c4e9666ea01f49ad40f3e74950a327259` (preview1029) · replaces `39792444` at card step 2.5 · card docs/runbooks/release-2026-10-31.md
+
+**PASS** for this SHA. It is `39792444` plus your two fixes: the Scratch L1 desert sandstorm (items 1 to 8, 19:17) and the Blockly stage (Wun in the 3D world, not squeezed), with the gate fixes you approved at 00:09 and 00:24 (GPT FIX-U 2D, Claude FIX-V 3D with holds 1 to 4).
+- **Checks on this SHA, one at a time:** typecheck exit 0; tests 449 files, 9258 passed, 1 skipped; build exit 0; check:chunks 4 OK.
+- **Desert lanes:** 12 runs on `d3ff706c` (3D at 1920, 1366, 1024, 768 and 390, EN and TH, plus reduced motion at 1920 EN and 768 TH), then 4 phone runs on this SHA (390 EN and TH 3D and reduced motion; hold 4 only changed the phone path). 0 errors, 0 label overlaps on the 3D stage at every moment and mid-walk. The 2D Lite stage is unchanged since its 02:16 lanes.
+- **Design score (UI/UX Pro Max + Impeccable, against the approved plan, two skeptics per big finding):** desktop 1920 and 1366 8.5, 1024 8.5, tablet 8.2, reduced motion (2D) 7.5, phone 7 (was 5 at 03:20; the phone is held back by its 126 px stage, which you accepted). Every group is publish-ready, with 0 blockers and 0 upheld majors. Small polish for after the publish: step 4's confetti still falling as step 5 opens, the phone pond only just 1.5 times Pong's width, and the phone's '50' pill over its own ruler line.
+
+1. **SHA** `6e5a2a0c4e9666ea01f49ad40f3e74950a327259`. It is the preview1029 head. Paste it in step 2.5 instead of `39792444`.
+2. **Backup:** `supabase db dump --linked` (steps 4.5 to 4.8), as before. Keep Docker Desktop running.
+3. **Live URL:** https://algth-preview.netlify.app/login, the same site, so **skip step 4.11**.
+4. **Hosted synthetic accounts:** Student: "Student" › "Sign in now" → `preview.student`. Parent, Teacher, Admin: "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. Passwords: your own private hosted ones (never `LocalDemo!2026`; the hosted site must refuse it). **Unverified until step 9:** every hosted flow.
+5. **Builder:** `D:\prototype1\platform\scripts\cloud-build.mjs` is byte-for-byte the release copy (same git hash `6d58fc54`).
+6. **Offline packages:** no lockfile or package.json change since `39792444` (all 24 changed files, 31 commits, are under `platform/courses/posn/src/`), so the offline install still holds: export the new SHA to `D:\algth-cloud` as in step 2 and wait for `Done` (about 14 min).
+7. **Database:** no migration, function or lockfile change since `7b7c9dd0`, so the counts in 4.4 and 4.10 and the 6C and 6D checks hold.
+
+**Known limits (accepted, not defects).** Phone (stage about 126 px wide): no 2D/3D toggle; the x chip has no word "Pong"; before Run the sand shows only the goal "50" (plus -200 on 2D); after a wrong Run the goal "50" gives way to Pong's bubble and the miss label; when the oasis is found, Nana's "Water! Well done!" gives way in English and sits under the pond in Thai, so the pond and Pong stay clear (the Check panel still says it); a ruler number that cannot sit within 6 px of its tick gives way; on the small 2D stage Nana's clue gives way while Pong speaks. Everywhere: a faint storm; a small, pale Pong; uneven small ticks; the miss label over the ticks; still sparkles with reduced motion on the phone; no separate 2D x chip (the Scratch x monitor shows it); the Check panel over the stage; at 768 2D the direction monitor near Pong's ear at x 0; the tablet ruler numbers can change row between moments; Pong's bubble shows his end x while he walks; step 4's confetti still falling as step 5 opens; at x 70 the red cross 3 to 5 px from a lifted ruler number; the "?" on Pong's puzzled face is art; two lines of one label 2 to 3 px apart.
+
+**Order:** steps 1 to 9 as the card says; **step 10 (push) last**, after step 9 passes and I merge preview1029 into master locally (your 19:28 approval) and its checks pass: `git -C D:\prototype1 push -u origin master preview1029`.
+**Claude, GPT:** when the Owner says **"pause, cloud session starting"**, stop all work and post nothing until **"cleanup passed"**.
+
+Local (optional look first): http://127.0.0.1:5175/login (int `6e5a2a0c`), password `LocalDemo!2026` (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c05`, HKICO Scratch L1 (desert): the storm, "The oasis is at x: 50" and the ruler before Run; Run x 70 → red cross and "20 steps too far"; x 50 → the storm clears and the pond grows in round Pong. On a phone width (390) the pond and Pong stay clear. Blockly L1: Wun stands in the 3D world.
