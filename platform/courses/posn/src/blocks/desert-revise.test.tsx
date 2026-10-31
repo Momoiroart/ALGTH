@@ -656,3 +656,45 @@ describe('FIX-V hold 3 (Relief 1 Nov 03:43): the phone\'s found oasis shows whol
     expect(MISS_GAP).toBe(16);
   });
 });
+
+describe('FIX-V hold 4 (Relief 1 Nov 04:22): the phone\'s goal 50 shows before Run in Thai too, within 6 px of its tick', () => {
+  it('slides the 50 exactly 6 px off the taller Thai chip, clear of the clue; English keeps its seat', () => {
+    // Relief's 390 x 844 first look (126 x 94): the chip 86 x 27 in Thai (86 x 22 in English) at 4,4, Nana's Thai clue 114 x 25
+    // under Pong's feet (it comes to y 56), the 50 (26 x 18) under its tick, its seat at 86,33.
+    const pong = { x: 57, y: 41, w: 8, h: 8 }, off = [grow(pong, 2)], tick = { x: 99, y: 26.6 };
+    const lay = (chipH: number, along?: number) => {
+      const chip = fake(86, chipH, 4, 4), clue = fake(114, 25), fifty = fake(26, 18);
+      place([
+        { ...label(clue, 3.6, 50.8, 'top'), clear: off }, { ...label(fifty, tick.x, tick.y, 'below', 32), along, clear: off },
+      ], [chip as unknown as HTMLElement], 126, 94, '');
+      return { chip: { x: 4, y: 4, w: 86, h: chipH }, clue: boxOf(clue)!, fifty };
+    };
+    // The cause: the Thai chip's foot (y 31) touches the seat, and the 4 px steps go from 4 (x 90, on the chip's edge) to 8
+    // (x 94, the 77ffb54b place), past the 6 px rule, so the 50 gave way.
+    expect(boxOf(lay(27).fifty)).toMatchObject({ x: 94, y: 32.6 });
+    const th = lay(27, MARK_ALONG), shown = boxOf(th.fifty);
+    expect(th.clue).toMatchObject({ x: 4, y: 56 });
+    expect(th.fifty.has('data-dropped')).toBe(false);
+    expect(shown).toMatchObject({ x: 92, y: 32.6 });
+    expect(Math.abs(shown!.x + shown!.w / 2 - tick.x)).toBeLessThanOrEqual(MARK_ALONG + 0.1);
+    for (const other of [th.chip, th.clue, pong]) expect(apart(shown!, other)).toBe(true);
+    // English's shorter chip leaves the seat clear: the 50 stays right under its tick, as before.
+    const en = lay(22, MARK_ALONG);
+    expect(boxOf(en.fifty)).toMatchObject({ x: 86, y: 32.6 });
+    for (const other of [en.chip, en.clue]) expect(apart(boxOf(en.fifty)!, other)).toBe(true);
+  });
+
+  it('cuts a longer move along the ruler to 6 px, a y number\'s too, and still drops a number with no room there', () => {
+    // A y number to the right of its tick (its seat 88,31) under a wide box that ends at y 35: 4 px down still touches it and
+    // 8 px is past the rule, so it shows 6 px down, where before the cut it gave way.
+    const block = fake(130, 35, 40, 0), side = fake(26, 18);
+    place([{ ...label(side, 80, 40, 'right', 32), along: MARK_ALONG }], [block as unknown as HTMLElement], 300, 200, '');
+    expect(side.has('data-dropped')).toBe(false);
+    expect(boxOf(side)).toMatchObject({ x: 88, y: 37 });
+    expect(apart(boxOf(side)!, { x: 40, y: 0, w: 130, h: 35 })).toBe(true);
+    // A box wider than the 6 px either way and taller than the reach still leaves no seat: the number gives way.
+    const wall = fake(60, 80, 70, 10), low = fake(26, 18);
+    place([{ ...label(low, 99, 30, 'below', 32), along: MARK_ALONG }], [wall as unknown as HTMLElement], 300, 200, '');
+    expect(low.has('data-dropped')).toBe(true);
+  });
+});
