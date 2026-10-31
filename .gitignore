@@ -29,4 +29,29 @@ SalaryRevision/
 /review/
 # Exam papers and competition material (third-party, may hold private results/photos); never commit.
 exams/
+# Course exam fixtures are tracked course content (Relief scan 31 Oct: none ignored there today).
+!platform/courses/*/exams/
 ข้อสอบค่าย 1 สอวน.คอม/
+
+# Local outputs, caches and logs; never commit (Relief pre-push scan, 31 Oct 2026).
+output/
+*.log
+.pnpm-store/
+graphify-out/
+/tools/
+platform/review/
+platform/output/
+__pycache__/
+
+# Spreadsheets and key files may hold real data or secrets; never commit.
+*.xlsx
+*.xls
+*.csv
+*.pem
+*.key
+*.p12
+*.pfx
+# The course exam fixtures keep their .log/.out traces (tracked, synthetic).
+!platform/courses/*/exams/**
+# Header-only import templates (tracked).
+!platform/scripts/migration/templates/*.csv
