@@ -1,15 +1,16 @@
-// Desert C0: the 3D desert scene (desert3d.ts) with its stand-ins, built in Node with no renderer: the oasis states, the
-// walk in from camp and its footprints, the found cheer, the gap marker, the camera framing and the clarity rule on screen,
-// Stage3D's data-acting, and the clean-up.
+// Desert C0: the 3D desert scene (desert3d.ts) with its stand-ins, built in Node with no renderer: the sandstorm fix's
+// states (Owner 31 Oct 19:17: the storm over the far side, the sand ruler, the red cross on a wrong stop, the oasis that
+// grows in round Pong on the goal), the walk in from camp and its footprints, the found cheer, the camera framing and the
+// clarity rule on screen, Stage3D's data-acting, and the clean-up.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, FOLLOW_REACH, FRAMED, NANA_AT, PLAY_PITCH, WALK_IN_S, buildDesert, cheerPose, fitCamera, footprints,
-  frameCamera, framedWith, placeCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState,
+  ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
+  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState,
 } from './desert3d.ts';
-import { headingY, toM, walkPace } from './scratch3d.ts';
+import { headingY, toM, walkPace, type Footprint } from './scratch3d.ts';
 import Stage3D from './Stage3D.tsx';
 import { runSprite } from './sprite.ts';
 import { spriteSamples } from './samples.ts';
@@ -22,32 +23,50 @@ const settle = (desert: Desert) => { let n = 0; while (desert.tick(1 / 30) && n+
 const named = <T extends THREE.Object3D = THREE.Mesh>(desert: Desert, name: string) => desert.root.getObjectByName(name) as T;
 const stop = (desert: Desert, at: [number, number], extra: Partial<DesertState> = {}, rules: { goal: { x: number; y: number }; step: string } = FIX) =>
   desert.set({ sprite: { x: at[0], y: at[1], direction: 90 }, walks: [[[0, 0]], [[100, 0], at]], pass: false, notYet: true, ...rules, ...extra });
+// cc0f3437's Pong at 0.70 m (pong-low.glb x0.477): his tail lies on the sand behind him.
+const BODY = new THREE.Box3(new THREE.Vector3(-0.13, 0, -0.335), new THREE.Vector3(0.13, 0.7, 0.132));
+const FOOT: Footprint = { minX: BODY.min.x, maxX: BODY.max.x, minZ: BODY.min.z, maxZ: BODY.max.z };
 
-describe('the oasis follows the lesson state', () => {
-  it('is hidden with no goal', () => {
+describe('the sandstorm, the ruler and the oasis follow the lesson state (Owner 31 Oct 19:17)', () => {
+  it('is hidden with no goal: no storm, no ruler, no oasis', () => {
     const desert = buildDesert({ ground: false });
     desert.set({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]], pass: false, notYet: false });
-    expect(desert.state).toBe('hidden'); expect(desert.oasis.visible).toBe(false); expect(desert.gapAt).toBeNull();
+    expect(desert.state).toBe('hidden'); expect(desert.oasis.visible).toBe(false);
+    expect(desert.storm.group.visible).toBe(false); expect(desert.marks).toEqual([]);
+    expect(named<THREE.InstancedMesh>(desert, 'ruler').count).toBe(0);
     desert.dispose();
   });
-  it('stands far off in full view at the goal before a Check, only a little hazed (Owner 31 Oct 14:30: no see-through mirage)', () => {
+  it('covers the far side with the storm before a Check, the oasis hidden under it, the ruler drawn over it (item 1, 2)', () => {
     const desert = buildDesert({ ground: false }); start(desert);
-    expect(desert.state).toBe('mirage'); expect(desert.oasis.visible).toBe(true);
-    const goal = toM(50, 0); expect(desert.oasis.position.x).toBe(goal.x); expect(desert.oasis.position.z).toBe(-0);
-    const grass = named(desert, 'grass').material as THREE.MeshToonMaterial;
-    expect(grass.transparent).toBe(false); expect(grass.opacity).toBe(1);
-    expect(grass.color.equals(new THREE.Color(0x8fbf4a).lerp(new THREE.Color(0xf4e0b4), 0.2))).toBe(true);
-    expect(named(desert, 'shine').visible).toBe(true); expect(named(desert, 'target').visible).toBe(true);
-    expect(desert.radius).toBeCloseTo(0.18, 9);
+    expect(desert.state).toBe('storm'); expect(desert.oasis.visible).toBe(false);
+    expect(desert.storm.group.visible).toBe(true); expect(desert.storm.cleared).toBe(false);
+    expect(named(desert, 'cross').visible).toBe(false); expect(desert.miss).toBe(false);
+    // The ruler's numbers: camp, 0, the goal and the farthest wrong stop, on the x line RULER_Y south of the track.
+    const z = toM(0, RULER_Y).z;
+    expect(desert.marks).toEqual([-200, 0, 50, 100].map(value => ({ axis: 'x', value, x: value / 50, z })));
+    expect(z).toBeCloseTo(0.8, 9);
+    const ruler = named<THREE.InstancedMesh>(desert, 'ruler');
+    expect(ruler.count).toBeGreaterThan(30); expect(ruler.renderOrder).toBe(10); expect(named(desert, 'cross').renderOrder).toBe(10);
+    // The ruler and the cross draw after the storm (transparent, renderOrder at most 1, writing no depth).
+    for (const name of ['storm-veil', 'storm-puffs', 'storm-streaks']) {
+      const mesh = named(desert, name);
+      expect(mesh.visible, name).toBe(true); expect(mesh.renderOrder, name).toBeLessThanOrEqual(1);
+      expect((mesh.material as THREE.Material).depthWrite, name).toBe(false);
+    }
+    expect((ruler.material as THREE.Material).transparent).toBe(true);
+    // A goal off the x axis adds only the y line's marks.
+    start(desert, WRITE);
+    expect(desert.marks.filter(mark => mark.axis === 'y')).toEqual([0, 40].map(value => ({ axis: 'y', value, x: 2.4, z: toM(0, value).z })));
+    expect(desert.marks.filter(mark => mark.axis === 'x').map(mark => mark.value)).toEqual([-200, 0, 30, 40]);
     desert.dispose();
   });
-  it('keeps Pong at camp, facing the oasis, until a Run (Owner 31 Oct 14:30: oasis far off, walk toward it)', () => {
+  it('keeps Pong at camp, facing the far side, until a Run (Owner 31 Oct 14:30: walk toward the oasis)', () => {
     const desert = buildDesert({ ground: false });
     expect(desert.set({ sprite: { x: 0, y: 0, direction: 90 }, walks: [], pass: false, notYet: false, ...FIX })).toBe(false);
     expect(desert.settled).toBe(true); expect(desert.cheering).toBe(false);
     expect(desert.pose()).toMatchObject({ x: CAMP_AT[0], y: CAMP_AT[1], lift: 0, moving: false });
     expect(named(desert, 'pong').position.x).toBe(-4); expect(named(desert, 'pong').rotation.y).toBeCloseTo(headingY(90), 9);
-    expect(desert.prints).toBe(0); expect(desert.state).toBe('mirage');
+    expect(desert.prints).toBe(0); expect(desert.state).toBe('storm');
     desert.dispose();
   });
   it('walks in from camp to the run\'s start in WALK_IN_S (never a jump there), and again for a new run', () => {
@@ -66,14 +85,14 @@ describe('the oasis follows the lesson state', () => {
     expect(start(desert)).toBe(true); expect(desert.pose()).toMatchObject({ x: -200, moving: true });
     desert.dispose();
   });
-  it('walks Pong to a wrong stop exactly, leaves footprints as he goes, then shows the gap marker', () => {
+  it('walks Pong to a wrong stop exactly, leaves footprints as he goes, then puts the red cross under him; the storm stays (item 5)', () => {
     const desert = buildDesert({ ground: false }); start(desert);
     expect(stop(desert, [70, 0])).toBe(true);
     expect(desert.state).toBe('wrong'); expect(desert.settled).toBe(false);
-    // The marker waits for Pong to arrive; the oasis is drawn in full at once.
-    expect(desert.gapAt).toBeNull(); expect((named(desert, 'grass').material as THREE.Material).opacity).toBe(1);
+    // The cross waits for Pong to arrive.
+    expect(desert.miss).toBe(false); expect(named(desert, 'cross').visible).toBe(false);
     const seen: number[] = [];
-    while (desert.tick(1 / 30)) seen.push(desert.prints);
+    while (desert.tick(1 / 30)) { seen.push(desert.prints); if (!desert.settled) expect(desert.miss).toBe(false); }
     seen.push(desert.prints);
     expect(seen.every((n, i) => i === 0 || n >= seen[i - 1]!)).toBe(true);
     expect(desert.prints).toBe(footprints([[CAMP_AT, [0, 0]], [[100, 0], [70, 0]]]).length);
@@ -81,15 +100,16 @@ describe('the oasis follows the lesson state', () => {
     expect(desert.pose()).toMatchObject({ x: 70, y: 0, lift: 0, moving: false });
     expect(named(desert, 'pong').position.x).toBe(1.4);
     expect(named(desert, 'pong').rotation.y).toBeCloseTo(headingY(90), 6);
-    expect(desert.gapAt).not.toBeNull(); expect(named(desert, 'gap').visible).toBe(true);
-    expect(named<THREE.InstancedMesh>(desert, 'cross').count).toBe(2);
-    expect(named<THREE.InstancedMesh>(desert, 'gap-line').count).toBeGreaterThan(4);
-    expect(named(desert, 'target').visible).toBe(true);
-    // The grass stops short of a Pong on dry sand.
-    expect(desert.radius).toBeLessThanOrEqual(0.4 - 0.2 - 0.03 + 1e-9);
+    const cross = named<THREE.InstancedMesh>(desert, 'cross');
+    expect(desert.miss).toBe(true); expect(cross.visible).toBe(true); expect(cross.count).toBe(2);
+    const at = new THREE.Vector3(), m = new THREE.Matrix4(); cross.getMatrixAt(0, m); at.setFromMatrixPosition(m);
+    expect(at.x).toBeCloseTo(1.4, 6); expect(at.z).toBeCloseTo(0, 6);
+    // No oasis and no hint where it is: the storm stays, full.
+    expect(desert.oasis.visible).toBe(false);
+    expect(desert.storm.group.visible).toBe(true); expect(desert.storm.cleared).toBe(false);
     desert.dispose();
   });
-  it('hops a go to high over the oasis after the walk in, and places Pong for a frame that does not carry on', () => {
+  it('hops a go to high over the goal after the walk in, and places Pong for a frame that does not carry on', () => {
     const desert = buildDesert({ ground: false }); start(desert);
     stop(desert, [70, 0]);
     desert.tick(WALK_IN_S); desert.tick(0.21);
@@ -100,33 +120,75 @@ describe('the oasis follows the lesson state', () => {
     expect(desert.settled).toBe(true); expect(desert.pose()).toMatchObject({ x: 100, y: 0, moving: false });
     desert.dispose();
   });
-  it('finds the oasis on a pass: the stake hides under Pong, then he cheers with the sparkles and ends still', () => {
+  it('finds the oasis on a pass: once Pong arrives the storm blows off and the oasis grows in round him, then he cheers (item 4)', () => {
     const desert = buildDesert({ ground: false }); start(desert);
+    desert.setReach(FOOT);
     stop(desert, [50, 0], { pass: true, notYet: false });
     expect(desert.state).toBe('found');
     const sparks = named<THREE.InstancedMesh>(desert, 'sparkles'), body = desert.pongBody;
-    expect(sparks.count).toBe(0); expect(named(desert, 'target').visible).toBe(true);
-    // Owner 31 Oct 14:30 (no celebrating motion when the sparkles come): no cheer on the way, only once he arrives.
-    for (let n = 0; !desert.settled && n < 4000; n++) { expect(desert.cheering).toBe(false); desert.tick(1 / 30); }
-    expect(desert.pose()).toMatchObject({ x: 50, y: 0 }); expect(named(desert, 'target').visible).toBe(false);
+    expect(sparks.count).toBe(0);
+    // Nothing on the way: the oasis waits under the storm until he stands on the goal.
+    for (let n = 0; !desert.settled && n < 4000; n++) {
+      expect(desert.cheering).toBe(false); expect(desert.oasis.visible).toBe(false); expect(desert.storm.cleared).toBe(false);
+      desert.tick(1 / 30);
+    }
+    expect(desert.pose()).toMatchObject({ x: 50, y: 0 });
     expect(desert.cheering).toBe(true);
-    let t = 0, high = 0, spun = 0, squashed = 0, stretched = 0, sparkled = 0;
-    while (desert.cheering && t < 5) {
+    let t = 0, high = 0, spun = 0, squashed = 0, stretched = 0, sparkled = 0, still = 0, blownAt = -1;
+    while (desert.cheering && t < 6) {
       const going = desert.tick(1 / 60); t += 1 / 60;
       if (desert.cheering) expect(going).toBe(true);
+      if (blownAt < 0 && desert.storm.cleared) blownAt = t;
+      // The reveal first: Pong stands still and no sparkles until the oasis is all in.
+      if (t < GROWN_S - 0.05) { expect(sparks.count).toBe(0); expect(body.position.y).toBe(0); still = t; }
       high = Math.max(high, body.position.y); spun = Math.max(spun, Math.abs(body.rotation.y));
       squashed = Math.max(squashed, 1 - body.scale.y); stretched = Math.max(stretched, body.scale.y - 1); sparkled = Math.max(sparkled, sparks.count);
     }
-    expect(t).toBeGreaterThan(CHEER_S - 0.1); expect(t).toBeLessThan(CHEER_S + 0.05);
+    expect(still).toBeGreaterThan(GROWN_S - 0.1);
+    expect(blownAt).toBeGreaterThan(0.7); expect(blownAt).toBeLessThan(0.9);
+    expect(t).toBeGreaterThan(GROWN_S + CHEER_S - 0.1); expect(t).toBeLessThan(GROWN_S + CHEER_S + 0.05);
     expect(high).toBeGreaterThan(0.18); expect(spun).toBeGreaterThan(Math.PI); expect(squashed).toBeGreaterThan(0.1); expect(stretched).toBeGreaterThan(0.05);
     expect(sparkled).toBe(8);
     settle(desert);
     expect(body.position.y).toBe(0); expect(body.rotation.y).toBe(0); expect(body.scale.y).toBe(1); expect(body.scale.x).toBe(1);
     expect(sparks.count).toBe(8); expect(desert.cheering).toBe(false);
-    expect(desert.gapAt).toBeNull(); expect(named(desert, 'gap').visible).toBe(false);
-    expect(named(desert, 'shine').visible).toBe(true);
-    // Found, the haze lifts: the grass is its own green again.
-    expect((named(desert, 'grass').material as THREE.MeshToonMaterial).color.equals(new THREE.Color(0x8fbf4a))).toBe(true);
+    expect(desert.storm.cleared).toBe(true); expect(desert.oasis.visible).toBe(true); expect(desert.grown).toBeCloseTo(1, 9);
+    expect(named(desert, 'shine').visible).toBe(true); expect(named(desert, 'cross').visible).toBe(false);
+    // He stands at the pond's near edge on the grass, never on the water, and the pond is over 1.5 times his width.
+    desert.root.updateMatrixWorld(true);
+    const pond = named(desert, 'pond'), pondR = pond.getWorldScale(new THREE.Vector3()).x;
+    const centre = pond.getWorldPosition(new THREE.Vector3()), goal = toM(50, 0);
+    const reach = Math.max(-FOOT.minX, FOOT.maxX, -FOOT.minZ, FOOT.maxZ);
+    expect(Math.hypot(centre.x - goal.x, centre.z - goal.z) - pondR).toBeGreaterThanOrEqual(reach);
+    expect(2 * pondR).toBeGreaterThanOrEqual(1.5 * (FOOT.maxX - FOOT.minX));
+    expect(desert.radius).toBeGreaterThan(Math.hypot(centre.x - goal.x, centre.z - goal.z)); // the grass reaches under him
+    desert.dispose();
+  });
+  it('under reduced motion cuts to the found oasis at once, with no cheer, no sparkles and a still storm (item 7)', () => {
+    const desert = buildDesert({ ground: false, reduced: true }); start(desert);
+    expect(named(desert, 'storm-streaks').visible).toBe(false); expect(desert.idle(1 / 30)).toBe(false);
+    stop(desert, [50, 0], { pass: true, notYet: false });
+    for (let n = 0; !desert.settled && n < 4000; n++) { expect(desert.oasis.visible).toBe(false); desert.tick(1 / 30); }
+    expect(desert.oasis.visible).toBe(true); expect(desert.grown).toBeCloseTo(1, 9); expect(desert.storm.cleared).toBe(true);
+    expect(desert.cheering).toBe(false); expect(named<THREE.InstancedMesh>(desert, 'sparkles').count).toBe(0);
+    expect(desert.idle(1 / 30)).toBe(false);
+    desert.dispose();
+  });
+  it('drifts the storm only while it shows and is not blown away (idle)', () => {
+    const desert = buildDesert({ ground: false });
+    expect(desert.idle(1 / 30)).toBe(false); // no goal: no storm
+    start(desert); expect(desert.idle(1 / 30)).toBe(true);
+    stop(desert, [50, 0], { pass: true, notYet: false }); settle(desert);
+    expect(desert.idle(1 / 30)).toBe(false);
+    // A new run puts the full storm back.
+    start(desert); expect(desert.storm.cleared).toBe(false); expect(desert.oasis.visible).toBe(false); expect(desert.idle(1 / 30)).toBe(true);
+    desert.dispose();
+  });
+  it('lays the pond on the far side of the goal, east of Pong, west near the map\'s east edge', () => {
+    const desert = buildDesert({ ground: false }); start(desert);
+    expect(desert.oasis.position.x).toBeGreaterThan(1); expect(desert.oasis.position.z).toBeLessThan(0);
+    start(desert, { goal: { x: 200, y: 0 }, step: 'fix' });
+    expect(desert.oasis.position.x).toBeLessThan(4); expect(desert.oasis.position.z).toBeLessThan(0);
     desert.dispose();
   });
   it('cheers 3 hops, each a crouch then a stretched jump, the last with a full spin, still at both ends', () => {
@@ -137,13 +199,17 @@ describe('the oasis follows the lesson state', () => {
     expect(hops).toBe(3);
     expect(cheerPose(CHEER_S * 0.99).spin).toBeGreaterThan(Math.PI * 1.9); expect(cheerPose(CHEER_S * 0.5).spin).toBe(0);
   });
-  it('turns the palms and pennant away from Pong', () => {
-    const desert = buildDesert({ ground: false }); start(desert);
-    stop(desert, [70, 0]); settle(desert);
-    const right = named(desert, 'pennant').rotation.y;
-    start(desert); desert.set({ sprite: { x: 20, y: 0, direction: -90 }, walks: [[[0, 0], [20, 0]]], pass: false, notYet: true, ...FIX }); settle(desert);
-    expect(named(desert, 'pennant').rotation.y).not.toBeCloseTo(right, 3);
-    desert.dispose();
+  it("shows no oasis and keeps the storm at L1's likely wrong stops (gate: starter code)", () => {
+    const cases: [typeof FIX | typeof WRITE, [number, number]][] = [[FIX, [70, 0]], [FIX, [100, 0]], [FIX, [20, 0]], [WRITE, [10, 0]], [WRITE, [30, 0]], [WRITE, [10, 40]]];
+    for (const [rules, at] of cases) {
+      const desert = buildDesert({ ground: false }); start(desert, rules); desert.setReach(FOOT);
+      desert.set({ sprite: { x: at[0], y: at[1], direction: 90 }, walks: [[[0, 0], [at[0], 0], at]], pass: false, notYet: true, ...rules });
+      settle(desert);
+      const where = `${rules.step} ${at}`;
+      expect(desert.state, where).toBe('wrong'); expect(desert.oasis.visible, where).toBe(false); expect(desert.miss, where).toBe(true);
+      expect(desert.storm.group.visible, where).toBe(true); expect(desert.storm.cleared, where).toBe(false);
+      desert.dispose();
+    }
   });
 });
 
@@ -211,20 +277,20 @@ describe('the camera and the clarity rule on screen', () => {
     }
   });
   const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
-  it("never overlaps Pong's screen box with the oasis at L1's likely wrong stops (gate: starter code)", () => {
-    // cc0f3437's Pong at 0.70 m (pong-low.glb x0.477): his tail lies on the sand behind him.
-    const body = new THREE.Box3(new THREE.Vector3(-0.13, 0, -0.335), new THREE.Vector3(0.13, 0.7, 0.132));
-    const cases: [typeof FIX | typeof WRITE, [number, number]][] = [[FIX, [70, 0]], [FIX, [100, 0]], [FIX, [20, 0]], [WRITE, [10, 0]], [WRITE, [30, 0]], [WRITE, [10, 40]]];
+  it("keeps the found pond's screen disc off Pong's screen box (he stands at its edge, never on the water)", () => {
     const fails: string[] = [];
-    for (const [rules, at] of cases) {
-      const desert = buildDesert({ ground: false }); start(desert, rules);
-      desert.setReach({ minX: body.min.x, maxX: body.max.x, minZ: body.min.z, maxZ: body.max.z }, body.max.y);
-      desert.set({ sprite: { x: at[0], y: at[1], direction: 90 }, walks: [[[0, 0], [at[0], 0], at]], pass: false, notYet: true, ...rules });
+    for (const rules of [FIX, WRITE]) {
+      const desert = buildDesert({ ground: false }); start(desert, rules); desert.setReach(FOOT);
+      const at: [number, number] = [rules.goal.x, rules.goal.y];
+      desert.set({ sprite: { x: at[0], y: at[1], direction: 90 }, walks: [[[0, 0], [at[0], 0], at]], pass: true, notYet: false, ...rules });
       settle(desert); desert.root.updateMatrixWorld(true);
+      const pond = named(desert, 'pond'), r = pond.getWorldScale(new THREE.Vector3()).x;
       for (const [width, height] of sizes) for (const [view, pitch] of views) {
         const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80); frameCamera(camera, pitch);
-        const pong = screenBox(body, desert.pongBody, camera, width, height)!, oasis = screenDisc(desert.radius, desert.oasis, camera, width, height)!;
-        if (overlaps(pong, oasis)) fails.push(`${rules.step} stop ${at} ${view} ${width}: Pong ${JSON.stringify(pong)} oasis ${JSON.stringify(oasis)} r ${desert.radius.toFixed(3)}`);
+        // Pong's feet (his box's lowest 0.1 m): the water must not reach under them.
+        const feet = new THREE.Box3(BODY.min.clone(), new THREE.Vector3(BODY.max.x, 0.1, BODY.max.z));
+        const pong = screenBox(feet, desert.pongBody, camera, width, height)!, water = screenDisc(r * 0.7, pond, camera, width, height)!;
+        if (overlaps(pong, water)) fails.push(`${rules.step} ${view} ${width}: Pong ${JSON.stringify(pong)} pond ${JSON.stringify(water)}`);
       }
       desert.dispose();
     }
@@ -240,18 +306,19 @@ describe('the camera and the clarity rule on screen', () => {
   });
 });
 
-describe("the fix step's opening: Pong walks toward the oasis (Owner 31 Oct 14:30; Relief 15:08 gate)", () => {
-  // Relief's gate: from when the stage appears, the centre of Pong's screen box to the oasis's, every 0.12 s for 6 s. It
-  // starts a quarter of the stage away (145 px of 578 at 1366), never grows by more than 10 px, the oasis on screen at once.
+describe("the fix step's opening: Pong walks toward the goal (Owner 31 Oct 14:30; Relief 15:08 gate)", () => {
+  // Relief's gate: from when the stage appears, the centre of Pong's screen box to the goal's spot, every 0.12 s for 6 s. It
+  // starts a quarter of the stage away (145 px of 578 at 1366), never grows by more than 10 px. The goal is under the storm
+  // now (Owner 19:17), so the spot is measured where it lies, as the oasis stand-in stood there before.
   // The run is the fix starter auto-played (go to x:100 y:0, change x by -30), held up to 1.5 s for the scene, 0.7 s a line.
-  const body = new THREE.Box3(new THREE.Vector3(-0.13, 0, -0.335), new THREE.Vector3(0.13, 0.7, 0.132));
   const frames: [number, number][][][] = [[[[0, 0]]], [[[0, 0]], [[100, 0]]], [[[0, 0]], [[100, 0], [70, 0]]]];
   const ends: [number, number][] = [[0, 0], [100, 0], [70, 0]];
   const centre = (b: Box) => [b.x + b.w / 2, b.y + b.h / 2] as const;
+  const spot = new THREE.Object3D(); { const g = toM(50, 0); spot.position.set(g.x, 0, g.z); spot.updateMatrixWorld(); }
   const measure = (width: number, hold: number, phase: number) => {
     const height = width * 0.75, camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80); frameCamera(camera, PLAY_PITCH);
     const desert = buildDesert({ ground: false });
-    desert.setReach({ minX: body.min.x, maxX: body.max.x, minZ: body.min.z, maxZ: body.max.z }, body.max.y);
+    desert.setReach(FOOT);
     desert.setPace(walkPace(0.477, 1.5)); // Pong's real pace (pong-low.glb at 0.70 m, walk clip x1.5)
     desert.set({ sprite: { x: 0, y: 0, direction: 90 }, walks: [], pass: false, notYet: false, ...FIX });
     const out = { start: 0, rise: 0, onScreen: false };
@@ -262,7 +329,7 @@ describe("the fix step's opening: Pong walks toward the oasis (Owner 31 Oct 14:3
       }
       if (t >= sample) {
         desert.root.updateMatrixWorld(true);
-        const p = centre(screenBox(body, desert.pongBody, camera, width, height)!), box = screenDisc(desert.radius, desert.oasis, camera, width, height)!, o = centre(box);
+        const p = centre(screenBox(BODY, desert.pongBody, camera, width, height)!), box = screenDisc(0.18, spot, camera, width, height)!, o = centre(box);
         const gap = Math.hypot(p[0] - o[0], p[1] - o[1]);
         if (sample === phase) { out.start = gap; out.onScreen = box.x >= 0 && box.y >= 0 && box.x + box.w <= width && box.y + box.h <= height; }
         out.rise = Math.max(out.rise, gap - low); low = Math.min(low, gap); sample += 0.12;
@@ -272,7 +339,7 @@ describe("the fix step's opening: Pong walks toward the oasis (Owner 31 Oct 14:3
     desert.dispose();
     return out;
   };
-  it('starts far off with the oasis in view, and never walks away from it by 10 px, even as the go to jumps past it', () => {
+  it('starts far off with the goal in view, and never walks away from it by 10 px, even as the go to jumps past it', () => {
     for (const width of [578, 358]) for (const hold of [0, 0.2, 0.9, 1.5]) for (const phase of [0, 0.04, 0.08]) {
       const { start: from, rise, onScreen } = measure(width, hold, phase);
       expect(onScreen, `${width} ${hold} ${phase}`).toBe(true);
@@ -306,13 +373,13 @@ describe("Stage3D's data-acting (the party paper waits for the walk, the result 
 });
 
 describe('budget and clean-up', () => {
-  it('draws the stand-in Low scene in few calls', () => {
+  it('draws the stand-in Low scene in few calls, the storm included', () => {
     const desert = buildDesert({ tier: 'low', ground: false }); start(desert); stop(desert, [70, 0]); settle(desert);
     const cost = sceneCost(desert.root);
     expect(cost.triangles).toBeLessThan(20_000); expect(cost.calls).toBeLessThanOrEqual(30);
     desert.dispose();
   });
-  it('disposes every geometry, material and texture it made, and leaves its parent', () => {
+  it('disposes every geometry, material and texture it made, the storm\'s too, and leaves its parent', () => {
     const scene = new THREE.Scene(); const desert = buildDesert({ ground: false }); scene.add(desert.root);
     start(desert); stop(desert, [50, 0], { pass: true, notYet: false }); settle(desert);
     const made = new Set<{ addEventListener(type: 'dispose', fn: () => void): void }>();
@@ -324,6 +391,7 @@ describe('budget and clean-up', () => {
         const map = (material as THREE.MeshToonMaterial).gradientMap; if (map) made.add(map);
       }
     });
+    expect(desert.root.getObjectByName('storm-veil')).toBeTruthy();
     const left = new Set(made);
     for (const each of made) each.addEventListener('dispose', () => left.delete(each));
     desert.dispose();

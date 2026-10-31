@@ -26,7 +26,7 @@ export class Guard extends Component<{ fallback: ReactNode; onError: () => void;
 /** The stage for a lesson with a 3D world (world.ts stage3dOf): the desert in 3D when it may, else the 2D stage. */
 export function DesertStage(props: StageProps) {
   const [three, setThree] = useState(() => !failed && want3d());
-  const flat = <SpriteStage {...props}/>;
+  const flat = <SpriteStage {...props} desert/>;
   if (!three) return flat;
   const drop = () => { failed = true; setThree(false); };
   return <Guard fallback={flat} onError={drop}><Suspense fallback={flat}><Stage3D {...props} onLost={drop}/></Suspense></Guard>;

@@ -1,11 +1,12 @@
 // Desert C0 (Owner 30 Oct 20:31, plan 7a): the 3D desert stage for HKICO Scratch L1, with SpriteStage's own props. It is
 // loaded lazily by Stage3DSlot.tsx (so three.js never reaches the lesson chunk) and takes the 2D stage's exact box: a
 // hidden 480x360 SVG keeps the layout the pysteps.css stage rules give the 2D stage, and the canvas layer sits over it.
-// Pong's speech bubble, Nana's line, the labels and the bird's-eye toggle are HTML over the canvas, placed after every
-// drawn frame (no React render per frame). Screen readers get the same caption as the 2D stage.
+// Pong's speech bubble, Nana's line, the labels, the ruler's numbers, Pong's live chip and the bird's-eye toggle are HTML
+// over the canvas, placed after every drawn frame (no React render per frame) so that no two ever overlap (Owner 31 Oct
+// 19:17 item 8). Screen readers get the same caption as the 2D stage.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
-import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView } from './desert3d.ts';
-import { DESERT_COPY, gapLabel, nanaLine, oasisLabel, oasisState, pongChip, stageActing, type OasisState } from './scratch3d.ts';
+import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark } from './desert3d.ts';
+import { DESERT_COPY, missLabel, nanaLine, oasisState, pongChip, shown, stageActing, type OasisState } from './scratch3d.ts';
 import { stageText, stageTextTh, type SpriteStage } from './SpriteStage.tsx';
 import { still } from '../components/scenes/beat.ts';
 import type { Point } from './sprite.ts';
@@ -19,20 +20,83 @@ let lastView: '3d' | 'top' = '3d';
 type Walks = readonly (readonly Point[])[];
 const NO_WALKS: Walks = [];
 /** What the scene last drew: its flags, and the run frame (walks) and verdict (pass) it drew them for (null: none yet). */
-interface Seen { prints: boolean; settled: boolean; gap: boolean; cheering: boolean; walks: Walks | null; pass: boolean | null }
-const SEEN_KEYS = ['prints', 'settled', 'gap', 'cheering', 'walks', 'pass'] as const;
+interface Seen { prints: boolean; settled: boolean; miss: boolean; cheering: boolean; walks: Walks | null; pass: boolean | null }
+const SEEN_KEYS = ['prints', 'settled', 'miss', 'cheering', 'walks', 'pass'] as const;
 /** A scene that draws nothing this long while Pong acts (off screen, a hidden tab, stuck) drops data-acting: nothing waits. */
 export const STALL_MS = 1200;
 
-/** Places an overlay at a canvas point (centred above it when `above`), kept inside the canvas; hidden when off it. */
-function pin(el: HTMLElement | null, at: Anchor, width: number, height: number, above = false) {
-  if (!el) return;
-  if (!at.on) { el.style.visibility = 'hidden'; return; }
-  const w = el.offsetWidth, h = el.offsetHeight;
-  const x = Math.min(Math.max(at.x - w / 2, 4), Math.max(4, width - w - 4));
-  const y = above ? Math.min(Math.max(at.y - h, 4), Math.max(4, height - h - 4)) : Math.min(Math.max(at.y - h / 2, 4), Math.max(4, height - h - 4));
-  el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-  el.style.visibility = 'visible';
+/** How a label sits on its anchor: centred above it (the bubbles, the camp tag), centred below it, or to its right. */
+type Seat = 'above' | 'below' | 'right';
+interface Label { el: HTMLElement | null; at: Anchor; seat: Seat }
+/** The space (px) kept between any two labels and from the canvas' edge. */
+const SPACE = 2, EDGE = 4;
+const hits = (a: Box, b: Box) => a.x < b.x + b.w + SPACE && b.x < a.x + a.w + SPACE && a.y < b.y + b.h + SPACE && b.y < a.y + a.h + SPACE;
+/**
+ * The moves a label may make to clear the labels placed before it (px, up to 160), nearest first. A ruler number keeps to
+ * its own tick (an x number moves down or up first, a y number sideways), so a move along the ruler counts three times.
+ */
+const nudges = (alongX: number, alongY: number) => {
+  const out: [number, number][] = [];
+  for (let dy = -160; dy <= 160; dy += 4) for (let dx = -160; dx <= 160; dx += 4) if (Math.hypot(dx, dy) <= 160) out.push([dx, dy]);
+  return out.sort((a, b) => Math.hypot(a[0] * alongX, a[1] * alongY) - Math.hypot(b[0] * alongX, b[1] * alongY));
+};
+const NUDGES: Record<Seat, readonly [number, number][]> = { above: nudges(1.5, 1), below: nudges(3, 1), right: nudges(1, 3) };
+/** Where a label w x h wants to be on its anchor. */
+function seatOf(at: Anchor, w: number, h: number, seat: Seat): Box {
+  if (seat === 'above') return { x: at.x - w / 2, y: at.y - h, w, h };
+  if (seat === 'below') return { x: at.x - w / 2, y: at.y + 6, w, h };
+  return { x: at.x + 8, y: at.y - h / 2, w, h };
+}
+const inside = (box: Box, width: number, height: number): Box => ({
+  ...box, x: Math.min(Math.max(box.x, EDGE), Math.max(EDGE, width - box.w - EDGE)), y: Math.min(Math.max(box.y, EDGE), Math.max(EDGE, height - box.h - EDGE)),
+});
+/**
+ * Places the labels in their order (Pong's bubble first, then the miss label, Nana's line, the camp tag, the ruler's
+ * numbers), each at its seat, or moved the least way that clears every label placed before it and the fixed corners (the
+ * chip, the view toggle). A label that cannot be cleared keeps its seat and says data-crowded (Relief's gate looks for it).
+ * Returns the layout's key, so an unchanged frame (the storm's idle drift) places nothing.
+ */
+function place(labels: Label[], fixed: (HTMLElement | null)[], width: number, height: number, was: string): string {
+  const taken: Box[] = [];
+  for (const el of fixed) if (el && el.offsetWidth) taken.push({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+  // Every read before any write (no layout thrash).
+  const sized = labels.filter(label => label.el).map(label => ({ ...label, el: label.el!, w: label.el!.offsetWidth, h: label.el!.offsetHeight }));
+  const key = `${width} ${height} ${taken.map(box => `${box.x},${box.y},${box.w},${box.h}`).join(' ')} ${sized.map(label => `${label.at.on ? `${label.at.x.toFixed(1)},${label.at.y.toFixed(1)}` : '-'},${label.w},${label.h}`).join(' ')}`;
+  if (key === was) return key;
+  for (const label of sized) {
+    if (!label.at.on) { label.el.style.visibility = 'hidden'; continue; }
+    const seat = seatOf(label.at, label.w, label.h, label.seat);
+    let box: Box | null = null;
+    for (const [dx, dy] of NUDGES[label.seat]) {
+      const next = inside({ ...seat, x: seat.x + dx, y: seat.y + dy }, width, height);
+      if (!taken.some(other => hits(next, other))) { box = next; break; }
+    }
+    if (box) label.el.removeAttribute('data-crowded'); else label.el.setAttribute('data-crowded', '');
+    box ??= inside(seat, width, height);
+    taken.push(box);
+    label.el.style.transform = `translate(${box.x.toFixed(1)}px, ${box.y.toFixed(1)}px)`;
+    label.el.style.visibility = 'visible';
+  }
+  return key;
+}
+/**
+ * The ruler's numbers as labels in `host` (made again only when the numbers change), x numbers below the line and y numbers
+ * to its right; the goal's own numbers come first, so they are the last to move.
+ */
+function rulerLabels(host: HTMLElement | null, marks: readonly RulerMark[], goal: Point | undefined): Label[] {
+  if (!host) return [];
+  const key = marks.map(mark => `${mark.axis}${mark.value}`).join(' ');
+  if (host.dataset.marks !== key) {
+    host.replaceChildren(...marks.map(mark => {
+      const el = document.createElement('span'); el.className = 'stage3d-pin stage3d-mark';
+      el.dataset.axis = mark.axis; el.dataset.value = String(mark.value); el.textContent = shown(mark.value);
+      return el;
+    }));
+    host.dataset.marks = key;
+  }
+  const own = (mark: RulerMark) => !!goal && mark.value === (mark.axis === 'x' ? goal[0] : goal[1]);
+  return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right' } as Label }))
+    .sort((a, b) => Number(b.own) - Number(a.own)).map(each => each.label);
 }
 /** Writes a screen box as data-box="x y w h" (CSS px from the canvas' top left), or removes it. */
 function mark(el: HTMLElement | null, box: Box | null) {
@@ -40,26 +104,32 @@ function mark(el: HTMLElement | null, box: Box | null) {
   if (box) el.setAttribute('data-box', `${box.x} ${box.y} ${box.w} ${box.h}`); else el.removeAttribute('data-box');
 }
 
-export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet, quiet, compact, onLost }: StageProps & { onLost: () => void }) {
+export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet, quiet, ended, compact, onLost }: StageProps & { onLost: () => void }) {
   const t = DESERT_COPY[locale];
   const { sprite, strokes, walks = NO_WALKS } = run;
   const pass = !!(done || cheer);
-  const state: OasisState = oasisState({ goal, at: sprite, pass, notYet });
+  // The end state shows only after the child's own Run or a Check, never on the step's first look (Owner 19:17 item 6).
+  const over = !!ended && !quiet;
+  const state: OasisState = oasisState({ goal, at: sprite, pass, notYet, ended: over });
   const end: Point = [sprite.x, sprite.y];
   const goalAt: Point | undefined = goal ? [goal.x, goal.y] : undefined;
   const [view, setView] = useState<'3d' | 'top'>(lastView);
-  const [seen, setSeen] = useState<Seen>({ prints: false, settled: true, gap: false, cheering: false, walks: null, pass: null });
+  const [seen, setSeen] = useState<Seen>({ prints: false, settled: true, miss: false, cheering: false, walks: null, pass: null });
   const [stalled, setStalled] = useState<{ walks: Walks; pass: boolean } | null>(null);
 
   const figure = useRef<HTMLElement>(null), sizer = useRef<SVGSVGElement>(null), layer = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   const pongSays = useRef<HTMLDivElement>(null), nanaSays = useRef<HTMLDivElement>(null), camp = useRef<HTMLSpanElement>(null);
-  const goalTag = useRef<HTMLSpanElement>(null), gapTag = useRef<HTMLSpanElement>(null);
+  const missTag = useRef<HTMLSpanElement>(null), numbers = useRef<HTMLDivElement>(null), chip = useRef<HTMLSpanElement>(null), views = useRef<HTMLDivElement>(null);
   const pongBox = useRef<HTMLSpanElement>(null), nanaBox = useRef<HTMLSpanElement>(null), oasisBox = useRef<HTMLSpanElement>(null);
   const desert = useRef<DesertView | null>(null);
   const lost = useRef(onLost); lost.current = onLost;
   const flags = useRef(seen);
+  // The chip's words and the goal (the ruler's own numbers) for the frame callback, and Pong's last drawn pose.
+  const lang = useRef(locale); lang.current = locale;
+  const aim = useRef(goalAt); aim.current = goalAt;
+  const pose = useRef<{ x: number; y: number } | null>(null);
   // The run frame and verdict last sent to the scene (its frames report on them), and when it last drew.
-  const shown = useRef<{ walks: Walks; pass: boolean } | null>(null), drawnAt = useRef(0);
+  const shown3d = useRef<{ walks: Walks; pass: boolean } | null>(null), drawnAt = useRef(0);
 
   // The layer takes the hidden SVG's box: the same size and place the 2D stage has in every layout.
   useLayoutEffect(() => {
@@ -82,39 +152,48 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     const where = host.current; if (!where) return;
     const canvas = document.createElement('canvas'); canvas.className = 'stage3d-canvas'; canvas.setAttribute('aria-hidden', 'true');
     where.appendChild(canvas);
+    let laid = '';
     const onFrame = (frame: DesertFrame) => {
       const width = canvas.clientWidth, height = canvas.clientHeight;
-      pin(pongSays.current, frame.anchors.pong, width, height, true);
-      pin(nanaSays.current, frame.anchors.nana, width, height, true);
-      pin(camp.current, frame.anchors.camp, width, height, true);
-      pin(goalTag.current, frame.anchors.goal, width, height, true);
-      pin(gapTag.current, frame.anchors.gap, width, height);
+      // The chip shows where Pong stands now, walking or not (Owner 19:17 item 3).
+      pose.current = frame.pose;
+      const words = pongChip(frame.pose.x, frame.pose.y, lang.current);
+      if (chip.current && chip.current.textContent !== words) chip.current.textContent = words;
+      laid = place([
+        { el: pongSays.current, at: frame.anchors.pong, seat: 'above' },
+        { el: missTag.current, at: frame.anchors.feet, seat: 'below' },
+        { el: nanaSays.current, at: frame.anchors.nana, seat: 'above' },
+        { el: camp.current, at: frame.anchors.camp, seat: 'above' },
+        ...rulerLabels(numbers.current, frame.ruler, aim.current),
+      ], [chip.current, views.current], width, height, laid);
       mark(pongBox.current, frame.boxes.pong); mark(nanaBox.current, frame.boxes.nana); mark(oasisBox.current, frame.boxes.oasis);
       drawnAt.current = performance.now();
-      const on = shown.current;
-      const now: Seen = { prints: frame.prints > 0, settled: frame.settled, gap: frame.gap, cheering: frame.cheering, walks: on?.walks ?? null, pass: on?.pass ?? null };
+      const on = shown3d.current;
+      const now: Seen = { prints: frame.prints > 0, settled: frame.settled, miss: frame.miss, cheering: frame.cheering, walks: on?.walks ?? null, pass: on?.pass ?? null };
       // A React render only when a flag changes (or the scene first draws a new run frame or verdict), never per frame.
       if (SEEN_KEYS.some(key => now[key] !== flags.current[key])) { flags.current = now; setSeen(now); }
     };
     let made: DesertView | null = null;
-    try { made = mountDesert(canvas, { onFrame, onLost: () => lost.current() }); }
+    try { made = mountDesert(canvas, { onFrame, onLost: () => lost.current(), reduced: still() }); }
     catch { canvas.remove(); lost.current(); return; }
     desert.current = made;
     return () => { desert.current = null; made?.dispose(); canvas.remove(); };
   }, []);
+  // A new language rewrites the chip at once (the next frame may be a while off).
+  useEffect(() => { const at = pose.current; if (at && chip.current) chip.current.textContent = pongChip(at.x, at.y, locale); }, [locale]);
 
   // The run frame, the goal and the verdict go to the scene at once (the verdict never waits for Pong).
   useEffect(() => {
-    shown.current = { walks, pass }; setStalled(was => was && null);
-    desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step });
-  }, [sprite, walks, goal, pass, notYet, step]);
+    shown3d.current = { walks, pass }; setStalled(was => was && null);
+    desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step, ended: over });
+  }, [sprite, walks, goal, pass, notYet, step, over]);
   useEffect(() => { desert.current?.bird(view === 'top'); lastView = view; }, [view]);
 
   // data-acting (stageActing, scratch3d.ts): from this render's own props, so the commit that starts a run already says
-  // 'walk'; the scene's frames then carry it to 'cheer' and to none. Still poses never act.
+  // 'walk'; the scene's frames then carry it to 'cheer' (a pass on the found oasis) and to none. Still poses never act.
   const stuck = !!stalled && stalled.walks === walks && stalled.pass === pass;
   const acting = stageActing({
-    still: still(), stalled: stuck, run: !!walks[0]?.length, found: state === 'found',
+    still: still(), stalled: stuck, run: !!walks[0]?.length, found: state === 'found' && pass,
     freshWalks: seen.walks !== walks, freshPass: seen.pass !== pass, settled: seen.settled, cheering: seen.cheering,
   });
   // A stage that stops drawing while Pong acts (paused off screen, a hidden tab, stuck) gives up after STALL_MS.
@@ -128,10 +207,12 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   }, [acting, walks, pass]);
 
   // Pong says what the sprite says (the 2D stage's rule: nothing after a Check that did not pass, and nothing until the
-  // child's own Run, Owner 31 Oct c0b); Nana speaks once he arrives.
+  // child's own Run, Owner 31 Oct c0b). Nana gives the oasis's x in the storm at once, and speaks again once he arrives; a
+  // wrong stop gets one label under him once he stands on it (Owner 19:17 items 1 and 5).
   const bubble = notYet || quiet ? '' : sprite.saying.slice(0, 40);
-  const nana = state === 'mirage' || seen.settled ? nanaLine(state, goalAt, end, locale) : '';
-  const gap = goalAt && seen.gap ? gapLabel(goalAt, end) : '';
+  const nana = state === 'storm' || seen.settled ? nanaLine(state, goalAt, end, locale, notYet) : '';
+  const miss = goalAt && state === 'wrong' ? missLabel(goalAt, end, locale) : '';
+  const showMiss = !!miss && seen.miss;
   return (
     <figure ref={figure} className="sprite-stage stage3d" translate="no" dir="ltr" data-stage3d="oasis" data-view={view}
       data-pass={pass || undefined} data-mood={mood ?? (cheer ? 'proud' : 'ready')} data-footprints={seen.prints || undefined} data-acting={acting}>
@@ -142,19 +223,19 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
           <span ref={pongBox} className="stage3d-actor" data-actor="pong"/>
           <span ref={nanaBox} className="stage3d-actor" data-actor="nana"/>
           <span ref={oasisBox} className="stage3d-actor" data-oasis={state}/>
+          <div ref={numbers} className="stage3d-ruler"/>
           <span ref={camp} className="stage3d-pin stage3d-tag">{t.camp}</span>
-          {goalAt && <span ref={goalTag} className="stage3d-pin stage3d-tag stage3d-goal" data-state={state}>{oasisLabel(state, goalAt, locale)}</span>}
-          {gap && <span ref={gapTag} className="stage3d-pin stage3d-gap" data-gap={gap}>{gap}</span>}
+          {showMiss && <span ref={missTag} className="stage3d-pin stage3d-miss" data-miss={miss}>{miss}</span>}
           {bubble && <div ref={pongSays} className="stage3d-pin stage3d-bubble" data-stage-bubble="pong" lang="en">{bubble}</div>}
           {nana && <div ref={nanaSays} className="stage3d-pin stage3d-bubble stage3d-nana" data-stage-bubble={bubble ? undefined : 'nana'}>{nana}</div>}
-          <span className="stage3d-chip">{pongChip(sprite.x, sprite.y, locale)}</span>
+          <span ref={chip} className="stage3d-chip"/>
         </div>
-        {!compact && <div className="stage3d-views" role="group" aria-label={t.view} lang={locale}>
+        {!compact && <div ref={views} className="stage3d-views" role="group" aria-label={t.view} lang={locale}>
           <button type="button" data-stage-view="3d" aria-pressed={view === '3d'} onClick={() => setView('3d')}>{t.play}</button>
           <button type="button" data-stage-view="top" aria-pressed={view === 'top'} onClick={() => setView('top')}>{t.bird}</button>
         </div>}
       </div>
-      <figcaption className="trace-sr" lang={locale}>{label}: {caption[locale].text({ sprite, strokes })}{goal && `; ${caption[locale].goal} x ${goal.x}, y ${goal.y}, direction ${goal.direction}`}{nana && `; ${nana}`}{gap && `; ${t.gap(gap)}`}</figcaption>
+      <figcaption className="trace-sr" lang={locale}>{label}: {caption[locale].text({ sprite, strokes })}{goal && `; ${caption[locale].goal} x ${goal.x}, y ${goal.y}, direction ${goal.direction}`}{nana && `; ${nana}`}{showMiss && `; ${miss}`}</figcaption>
     </figure>
   );
 }
