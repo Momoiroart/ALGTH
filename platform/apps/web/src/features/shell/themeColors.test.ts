@@ -97,6 +97,8 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/pysteps.css: .py-player [data-look-ring] → #ea580c',
       // REWORK (Owner 30 Oct 20:42): the same pointer marker, drawn inside its target so the page's clip never cuts it.
       'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring] → #ea580c',
+      // REWORK (Relief 31 Oct 07:02): the step's heading, focused when a step opens (tabindex -1), not a control.
+      'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw) → none',
       // Two staff views, which always show the light default theme.
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',

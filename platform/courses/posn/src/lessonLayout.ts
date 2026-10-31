@@ -1,12 +1,13 @@
 // The Owner 30 Oct 20:42 ("one side make the improvement revise it, and another rework on it"): two lesson page layouts in one
 // build, picked with ?layout=revise or ?layout=rework and kept for the tab (sessionStorage); ?layout= with no value goes back
 // to the default. The pick is html[data-lesson-layout], which lesson-revise.css and lesson-rework.css are scoped to; markup
-// that differs reads useLessonLayout().
+// that differs reads useLessonLayout(). The Owner 31 Oct 06:42 picked REWORK as the lesson layout; ?layout=revise stays as a
+// fallback.
 import { useEffect, useState } from 'react';
 
 export const LESSON_LAYOUTS = ['revise', 'rework'] as const;
 export type LessonLayout = typeof LESSON_LAYOUTS[number];
-export const DEFAULT_LESSON_LAYOUT: LessonLayout = 'revise';
+export const DEFAULT_LESSON_LAYOUT: LessonLayout = 'rework';
 export const LESSON_LAYOUT_KEY = 'lesson-layout';
 
 const known = (value: string | null | undefined): value is LessonLayout => (LESSON_LAYOUTS as readonly string[]).includes(value ?? '');

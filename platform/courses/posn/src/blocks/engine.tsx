@@ -6,6 +6,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as Blockly from 'blockly/core';
+import { Sparkles } from 'lucide-react';
 import { workspaceLines } from './run.ts';
 import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
@@ -123,8 +124,9 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
       held.current = saved; remap(workspace); change.current(saved);
     };
     workspace.addChangeListener(listen);
-    // A workspace loaded while hidden (a narrow screen's Task or Stage view) is centred once it shows.
-    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth) { uncentred.current = false; workspace.scrollCenter(); } });
+    // A workspace loaded while hidden (a narrow screen's Task or Stage view) is centred once it shows. REWORK (Relief 31 Oct
+    // 07:02 must 1): a box that had its width but no height yet (the flex column still settling) waits for both.
+    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth && box.offsetHeight) { uncentred.current = false; workspace.scrollCenter(); } });
     watch.observe(box);
     return () => { watch.disconnect(); workspace.dispose(); space.current = null; held.current = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a language switch renames the categories below, keeping the blocks
@@ -138,7 +140,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     if (program) Blockly.serialization.workspaces.load(program, workspace);
     held.current = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
     remap(workspace);
-    if (host.current?.offsetWidth) workspace.scrollCenter(); else uncentred.current = true;
+    if (host.current?.offsetWidth && host.current.offsetHeight) workspace.scrollCenter(); else uncentred.current = true;
   }, [value, look]);
   useEffect(() => { space.current?.setIsReadOnly(disabled); }, [disabled, look]);
   // The replay's block (or the block it stopped on) lights up, as the Python editor's line does.
@@ -337,7 +339,7 @@ export function BlockSandbox({ code, locale, look }: { code: string; locale: Loc
   const screen = result ? (ended ? result.out : now?.out ?? '') : '';
   const vars = now ? Object.entries(now.vars) : [];
   return <>
-    <button ref={opener} type="button" className="trace-btn" aria-haspopup="dialog" onClick={start}>{c.open}</button>
+    <button ref={opener} type="button" className="trace-btn block-sandbox-open" aria-haspopup="dialog" onClick={start}><Sparkles size={18} strokeWidth={2.4} aria-hidden="true"/><span>{c.open}</span></button>
     {open && createPortal(
       <div ref={box} className="block-sandbox" data-look={look} role="dialog" aria-modal="true" aria-labelledby="block-sandbox-title" aria-describedby="block-sandbox-lead" tabIndex={-1} lang={locale}
         onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setOpen(false); } }}>

@@ -139,6 +139,8 @@ html[data-lite] .sprite-stage-winstar{display:inline}
    screen beside it (wide) or under it (narrow or tall). The page never scrolls; only the screen's text does. */
 .block-sandbox{--trace-on-primary:var(--color-on-primary,var(--color-surface));position:fixed;inset:0;z-index:950;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--color-background,#f6f7fb);color:var(--color-ink);font-size:16px}
 .block-sandbox:focus{outline:none}
+/* The opener's icon is drawn only where a layout makes the button an icon (REWORK on a phone). */
+.block-sandbox-open>svg{display:none}
 .block-sandbox :where(button,textarea):focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .block-sandbox-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .block-sandbox-head h2{margin:0;font-size:1.25rem}
