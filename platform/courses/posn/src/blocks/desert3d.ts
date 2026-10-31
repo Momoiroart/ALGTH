@@ -7,6 +7,7 @@
 // art/desert-oasis/README.md), put in by dress() once loaded; until then, and in the Node tests, simple stand-ins drawn in
 // code hold their places.
 import * as THREE from 'three';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { antialiasFor, createRenderLoop, pageLook, type Look, type Tier } from '@algorithmics/stage3d';
 import { celShade, lookRenderer, softRamp } from '@algorithmics/stage3d/look';
 import { loadCast, loadModel, type CastMember } from '../components/scenes/cast3d.ts';
@@ -30,7 +31,7 @@ export interface DesertState {
 }
 /** A point of the scene on the canvas (CSS px from its top left); `on` is false behind the camera or off the canvas. */
 export interface Anchor { x: number; y: number; on: boolean }
-/** Over Pong's head, over Nana's, over the tent, and the sand under Pong (the miss label hangs below it). */
+/** Over Pong's head, over Nana's, over the tent, and the sand at the near edge of the cross in front of Pong (the miss label hangs below it). */
 export type AnchorName = 'pong' | 'nana' | 'camp' | 'feet';
 /** A screen box on the canvas, CSS px from its top left. */
 export interface Box { x: number; y: number; w: number; h: number }
@@ -48,7 +49,7 @@ export interface DesertFrame {
   prints: number;
   /** Pong has arrived (the cross and the miss label show only then). */
   settled: boolean;
-  /** The red cross is under Pong (a wrong stop, Pong arrived). */
+  /** The red cross is in front of Pong (a wrong stop, Pong arrived). */
   miss: boolean;
   /**
    * A pass's show on the found oasis is on, from Pong's arrival: the storm blows off, the oasis grows in round him, then he
@@ -75,6 +76,12 @@ const GRASS = 0x8fbf4a, WATER = 0x2fa8dc, CROSS = 0xd23a22, RULER_INK = 0x3d2508
  * from east), so he stands at its near edge on the grass, never on the water.
  */
 const POND_M = 0.45, GRASS_M = 0.3, RIM_M = 0.08, BEARING = (25 * Math.PI) / 180;
+/**
+ * FIX-V (Relief 1 Nov 00:24 item 5): the wrong stop's red cross lies on the sand in front of Pong (toward the camera, so
+ * his body never hides it), CROSS_GAP m past his reach: two bars CROSS_M long at least (CROSS_PX on screen at least, so
+ * it reads as a cross on the phone strip too), CROSS_THICK of that wide. The miss label sits under its near edge.
+ */
+export const CROSS_M = 0.42, CROSS_GAP = 0.06, CROSS_THICK = 0.22, CROSS_PX = 16;
 /** The sand ruler: the x line RULER_Y Scratch steps south of the track (clear of the found oasis and of the miss label). */
 export const RULER_Y = -40;
 /** The storm's clear zone round Pong (m), and how long it takes to blow away from him on the goal (s). */
@@ -186,8 +193,12 @@ export interface Desert {
   readonly radius: number; readonly grown: number;
   /** Footprints shown now, whether Pong has arrived, and whether he is cheering on the found oasis now. */
   readonly prints: number; readonly settled: boolean; readonly cheering: boolean;
-  /** The red cross is under Pong (a wrong stop he has arrived at). */
+  /** The red cross shows in front of Pong (a wrong stop he has arrived at). */
   readonly miss: boolean;
+  /** How far (m) in front of Pong's feet (toward the camera) the cross's near edge lies: the miss label's anchor. */
+  readonly crossNear: number;
+  /** Sizes the cross's bars (m, never under CROSS_M); true when that changed what is drawn. */
+  setCross(length: number): boolean;
   /** The sandstorm (GPT's sandstorm.ts); the ruler's numbers on the sand (m). */
   readonly storm: ReturnType<typeof createSandstorm>;
   readonly marks: readonly { axis: 'x' | 'y'; value: number; x: number; z: number }[];
@@ -323,9 +334,10 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const SPARKS = 8;
   const sparks = many(keep(new THREE.OctahedronGeometry(0.048)), paint(new THREE.MeshBasicMaterial({ color: 0xfff7b0, transparent: true })), SPARKS); sparks.name = 'sparkles'; oasis.add(sparks);
 
-  // A wrong stop: a red cross on the sand under Pong. The sand ruler: a dark line along the track with a tick every
-  // RULER_TICK steps. Both are transparent (three draws every opaque mesh before every transparent one) at renderOrder 10,
-  // so they draw after the storm's dust (transparent, renderOrder 0 and 1, never writing depth) and read through it.
+  // A wrong stop: a red cross on the sand just in front of Pong (drawCross). The sand ruler: a dark line along the track
+  // with a tick every RULER_TICK steps. Both are transparent (three draws every opaque mesh before every transparent one)
+  // at renderOrder 10, so they draw after the storm's dust (transparent, renderOrder 0 and 1, never writing depth) and read
+  // through it.
   const unit = flatGeo(new THREE.PlaneGeometry(1, 1));
   const cross = many(unit, paint(new THREE.MeshBasicMaterial({ color: CROSS, transparent: true, depthWrite: false })), 2); cross.name = 'cross'; cross.visible = false; cross.renderOrder = 10; root.add(cross);
   const rulerMat = paint(new THREE.MeshBasicMaterial({ color: RULER_INK, transparent: true, opacity: 0.92, depthWrite: false }));
@@ -374,7 +386,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   let state: OasisState = 'hidden'; let goal: Point | null = null; let end: Point = [0, 0];
   /** The found pond's radius and the oasis's (its grass), m, and which side of Pong it lies on (+1 east). */
   let pondR = POND_M, radius = POND_M + 0.2 + RIM_M + GRASS_M, side = 1;
-  /** The red cross is under Pong; the storm has been told to blow away. */
+  /** The red cross is in front of Pong; the storm has been told to blow away. */
   let miss = false, blown = false;
   /**
    * Seconds since Pong arrived on the found goal (Infinity unless found): the storm blows away from him in BLOW_S, the
@@ -458,13 +470,18 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     const d = pondR + reach + RIM_M, g = toM(goal[0], goal[1]); radius = d + GRASS_M;
     side = g.x + d + radius > W / 2 - 0.2 ? -1 : 1;
     oasis.position.set(g.x + side * d * Math.cos(BEARING), 0, g.z - d * Math.sin(BEARING));
-    // The cross on the stop (shown by follow() once Pong stands there).
-    cross.count = 0; const p = toM(end[0], end[1]);
+    drawCross();
+    showFound();
+  };
+  /** The cross for the stop (shown by follow() once Pong stands there): in front of him, clear of his reach. */
+  let crossLength = CROSS_M;
+  const crossHalf = () => (crossLength * (1 + CROSS_THICK) * Math.SQRT1_2) / 2;
+  const drawCross = () => {
+    cross.count = 0; const p = toM(end[0], end[1]), z = p.z + reach + CROSS_GAP + crossHalf();
     for (const turn of [Math.PI / 4, -Math.PI / 4]) {
-      place.position.set(p.x, 0.021, p.z); place.rotation.set(0, turn, 0); place.scale.set(0.32, 1, 0.048); place.updateMatrix(); cross.setMatrixAt(cross.count++, place.matrix);
+      place.position.set(p.x, 0.021, z); place.rotation.set(0, turn, 0); place.scale.set(crossLength, 1, crossLength * CROSS_THICK); place.updateMatrix(); cross.setMatrixAt(cross.count++, place.matrix);
     }
     cross.instanceMatrix.needsUpdate = true;
-    showFound();
   };
   /** The cross shows once Pong stands on the wrong stop (never while he waits at camp: a wrong Check with no Run on screen). */
   const follow = () => {
@@ -491,6 +508,13 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     // The pass's show on the found oasis, from Pong's arrival: the storm blowing off, the oasis growing in, his cheer.
     get cheering() { return !walker.busy && party && (reveal < GROWN_S || cheer < CHEER_S); },
     get miss() { return miss; },
+    get crossNear() { return reach + CROSS_GAP + 2 * crossHalf(); },
+    setCross(length) {
+      const next = Math.max(CROSS_M, length);
+      if (!Number.isFinite(next) || Math.abs(next - crossLength) <= 0.05 * crossLength) return false;
+      crossLength = next; drawCross();
+      return cross.visible;
+    },
     get marks() { return marks; },
     set(next) {
       // Owner 31 Oct 14:30 (oasis far off, walk toward it): the route is camp, then the run's walks (sprite.ts: each run
@@ -767,7 +791,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     resize: (width, height) => { camera.aspect = width / height; reframe(false); },
     onLost: () => { if (!disposed) options.onLost(); },
     onReady: options.onReady,
-    onFrame: () => options.onFrame(frame()),
+    onFrame: () => { fitCross(); options.onFrame(frame()); },
   });
   const desert = buildDesert({ tier: loop.tier, look, reduced }); scene.add(desert.root);
   reframe(false);
@@ -778,6 +802,13 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     const width = canvas.clientWidth, height = canvas.clientHeight;
     return { x: ((v.x + 1) / 2) * width, y: ((1 - v.y) / 2) * height, on: v.z < 1 && Math.abs(v.x) <= 1.05 && Math.abs(v.y) <= 1.05 };
   };
+  // FIX-V (Relief 1 Nov 00:24 item 5): the cross keeps about CROSS_PX across on screen at any size (a phone's stage draws a
+  // metre in about 12 px), never under CROSS_M; a changed cross is drawn on the next frame.
+  const fitCross = () => {
+    const pose = desert.pose(), p = toM(pose.x, pose.y);
+    const perM = Math.abs(project(new THREE.Vector3(p.x + 0.5, 0, p.z)).x - project(new THREE.Vector3(p.x - 0.5, 0, p.z)).x);
+    if (perM > 0 && desert.setCross(CROSS_PX / perM)) loop.wake();
+  };
   const frame = (): DesertFrame => {
     const pose = desert.pose(); const p = toM(pose.x, pose.y);
     const width = canvas.clientWidth, height = canvas.clientHeight;
@@ -787,7 +818,8 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
         pong: project(new THREE.Vector3(p.x, pose.lift + pongTop + 0.08, p.z)),
         nana: project(new THREE.Vector3(desert.nana.position.x, nanaTop + 0.08, desert.nana.position.z)),
         camp: project(at(TENT_AT, 1.0)),
-        feet: project(new THREE.Vector3(p.x, 0, p.z)),
+        // The miss label's anchor: the cross's near edge, so the label sits below the cross, never over it.
+        feet: project(new THREE.Vector3(p.x, 0, p.z + desert.crossNear)),
       },
       boxes: {
         pong: cast.pong ? screenBox(boxes.pong, desert.pongBody, camera, width, height) : null,
@@ -820,8 +852,10 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     holder.add(member.root);
     return scale;
   };
-  // The scenery and the cast come in together (one swap from the stand-ins); any failed model shows the 2D stage.
-  const scenery = (urls: typeof SCENERY.desert) => loadModel(modelFor(urls, tier)).then(gltf => gltf.scene.clone(true));
+  // The scenery and the cast come in together (one swap from the stand-ins); any failed model shows the 2D stage. FIX-V
+  // (Relief 1 Nov 00:22): the skeleton-aware clone, so the oasis's skinned meshes follow the bones dress() sizes and
+  // places (a plain clone kept them on the loaded model's bones and drew the pond at the ruler's 0).
+  const scenery = (urls: typeof SCENERY.desert) => loadModel(modelFor(urls, tier)).then(gltf => cloneSkinned(gltf.scene));
   void Promise.all([
     loadCast(stageFor, modelFor(CAST.pong, tier)), loadCast(stageFor, modelFor(CAST.nana, tier)),
     scenery(SCENERY.desert), scenery(SCENERY.oasis), scenery(SCENERY.trail),

@@ -6,9 +6,9 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Stage3D, { SMALL, place } from './Stage3D.tsx';
+import Stage3D, { BESIDE, MONITOR, SMALL, below, besidePong, dodge, monitorsOver, place } from './Stage3D.tsx';
 import { DESERT_COPY, pongChip } from './scratch3d.ts';
-import { runSprite } from './sprite.ts';
+import { runSprite, traceSprite } from './sprite.ts';
 import { spriteSamples } from './samples.ts';
 import type { BlockRunResult } from './program.ts';
 
@@ -185,5 +185,119 @@ describe('m2 and m3: the goal heading in Thai words, and Nana\'s clue until Pong
   it('keeps the storm\'s clue while Pong walks: the verdict line waits for him to stop', () => {
     const source = readFileSync(new URL('./Stage3D.tsx', import.meta.url), 'utf8');
     expect(source).toContain("nanaLine(seen.settled ? state : 'storm', goalAt, end, locale, notYet)");
+  });
+});
+
+describe('FIX-V (Relief 1 Nov 00:07): no stage label comes within 4 px of a Scratch monitor', () => {
+  /** The monitors as monitorsOver() hands them on: each box grown by MONITOR. */
+  const grown = (raw: readonly Box[]) => raw.map(box => ({ x: box.x - MONITOR, y: box.y - MONITOR, w: box.w + 2 * MONITOR, h: box.h + 2 * MONITOR }));
+  /** At least `gap` px apart. */
+  const clear = (a: Box, b: Box, gap: number) => a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x || a.y + a.h + gap <= b.y || b.y + b.h + gap <= a.y;
+  // Where CodeTask's monitors lie on the stage (from the canvas' top left; Relief's 1366x768 and 768x1024 shots): a row of
+  // three at the PC's top left, a stack of three on the tablet's.
+  const LAYOUTS = {
+    row: { width: 576, height: 432, raw: [{ x: 7, y: 7, w: 137, h: 27 }, { x: 150, y: 7, w: 130, h: 27 }, { x: 287, y: 7, w: 130, h: 27 }], chip: 125 },
+    stack: { width: 275, height: 206, raw: [{ x: 7, y: 7, w: 137, h: 27 }, { x: 7, y: 40, w: 137, h: 27 }, { x: 7, y: 73, w: 137, h: 27 }], chip: 110 },
+  };
+
+  it('reads the monitors that lie over the canvas, from its top left, grown by MONITOR (none on the phone, where they sit above it)', () => {
+    const rect = (left: number, top: number, width: number, height: number) => ({ left, top, width, height, right: left + width, bottom: top + height });
+    const canvas = { getBoundingClientRect: () => rect(100, 200, 576, 432) } as unknown as HTMLElement;
+    const figureWith = (boxes: ReturnType<typeof rect>[]) => ({
+      closest: (selector: string) => selector === '.pc-game' ? { querySelectorAll: () => boxes.map(box => ({ getBoundingClientRect: () => box })) } : null,
+    }) as unknown as HTMLElement;
+    expect(monitorsOver(canvas, figureWith([rect(107, 207, 137, 27), rect(250, 207, 130, 27)])))
+      .toEqual(grown([{ x: 7, y: 7, w: 137, h: 27 }, { x: 150, y: 7, w: 130, h: 27 }]));
+    // The phone: the boxes sit above the stage. A hidden box (no size) and one past the canvas count for nothing either.
+    expect(monitorsOver(canvas, figureWith([rect(100, 150, 137, 27), rect(100, 120, 137, 27)]))).toEqual([]);
+    expect(monitorsOver(canvas, figureWith([rect(107, 207, 0, 0), rect(700, 210, 50, 27)]))).toEqual([]);
+    expect(monitorsOver(canvas, null)).toEqual([]);
+  });
+
+  it('moves the chip (and the view toggle) down past a row and a stack of monitors, and back when there is none', () => {
+    for (const [name, { width, raw, chip: w }] of Object.entries(LAYOUTS)) {
+      const chip = fake(w, 22, 8, 8), views = fake(141, 44, width - 149, 8);
+      const [moved, toggle] = dodge([chip, views] as unknown as HTMLElement[], grown(raw));
+      for (const monitor of raw) { expect(clear(moved!, monitor, 5), `${name} chip`).toBe(true); expect(clear(toggle!, monitor, 5), `${name} toggle`).toBe(true); }
+      expect(apart(moved!, toggle!), name).toBe(true);
+      expect(chip.style.transform, name).toBe(`translateY(${moved!.y - 8}px)`);
+      expect(moved!.y, name).toBe(name === 'row' ? 39 : 105); // under the row's 34, under the stack's 100
+      // With no monitor over the stage nothing moves (the phone, and every other lesson).
+      expect(dodge([chip, views] as unknown as HTMLElement[], [])).toEqual([{ x: 8, y: 8, w, h: 22 }, { x: width - 149, y: 8, w: 141, h: 44 }]);
+      expect(chip.style.transform).toBe(''); expect(views.style.transform).toBe('');
+    }
+    // A box already clear of the monitors stays where it is.
+    expect(below({ x: 430, y: 8, w: 141, h: 44 }, grown(LAYOUTS.row.raw))).toEqual({ x: 430, y: 8, w: 141, h: 44 });
+  });
+
+  it('keeps every shown label (Pong\'s bubble, the miss, Nana, Camp, the ruler) 4 px clear of the monitors, at any moment of a walk', () => {
+    let seed = 11;
+    const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const between = (lo: number, hi: number) => lo + rand() * (hi - lo);
+    for (const [name, { width, height, raw, chip: w }] of Object.entries(LAYOUTS)) {
+      const monitors = grown(raw);
+      for (let frame = 0; frame < 300; frame++) {
+        const chip = fake(w, 22, 8, 8), views = fake(141, 44, width - 149, 8);
+        const corners = dodge([chip, views] as unknown as HTMLElement[], monitors);
+        // Anchors anywhere, half of them over the monitors' corner of the stage.
+        const near = () => rand() < 0.5 ? { x: between(0, 160), y: between(0, 110) } : { x: between(0, width), y: between(0, height) };
+        const [pong, nana, camp] = [near(), near(), near()];
+        const els = [fake(between(60, 118), between(20, 46)), fake(between(50, 118), between(18, 36)), fake(between(60, 118), between(20, 46)), fake(48, 18),
+          fake(26, 18), fake(26, 18), fake(26, 18)];
+        const labels: Labels = [
+          label(els[0]!, pong.x, pong.y, 'above'), label(els[1]!, pong.x, pong.y + 20, 'below', undefined, rand() < 0.5),
+          label(els[2]!, nana.x, nana.y, 'above'), label(els[3]!, camp.x, camp.y, 'above'),
+          ...[0, 1, 2].map(i => label(els[4 + i]!, between(0, width), between(0, height), 'below')),
+        ];
+        place(labels, [], width, height, '', [...monitors, ...corners]);
+        const shown = els.map(boxOf).filter((box): box is Box => !!box);
+        for (const box of shown) {
+          for (const monitor of raw) expect(clear(box, monitor, 4), `${name} frame ${frame}`).toBe(true);
+          for (const corner of corners) expect(apart(box, corner), `${name} frame ${frame}`).toBe(true);
+          expect(box.x).toBeGreaterThanOrEqual(4); expect(box.x + box.w).toBeLessThanOrEqual(width - 4 + 0.1);
+        }
+        for (let i = 0; i < shown.length; i++) for (const other of shown.slice(i + 1)) expect(apart(shown[i]!, other)).toBe(true);
+      }
+    }
+  });
+
+  it('places as before with no monitor over the stage', () => {
+    const a = [fake(110, 30), fake(48, 18)], b = [fake(110, 30), fake(48, 18)];
+    const chip = fake(125, 22, 8, 8) as unknown as HTMLElement;
+    const key = place([label(a[0]!, 60, 40, 'above'), label(a[1]!, 70, 60, 'above')], [chip], 576, 432, '');
+    expect(place([label(b[0]!, 60, 40, 'above'), label(b[1]!, 70, 60, 'above')], [chip], 576, 432, '', [])).toBe(key);
+    expect(b.map(boxOf)).toEqual(a.map(boxOf));
+  });
+
+  it('shows where every run starts in the monitors until the child\'s own Run (x 0, y 0, direction 90), on a sprite\'s boxes only', () => {
+    // The L1 fix step's starter: its first step holds the stage's start, before its first block.
+    expect(traceSprite(spriteSamples[0]!.program)[0]!.vars).toEqual({ 'x position': '0', 'y position': '0', direction: '90' });
+    const source = readFileSync(new URL('../pycode/CodeTask.tsx', import.meta.url), 'utf8');
+    expect(source).toContain('const first = blocks && !ran && !passed && !verdict?.correct && steps ? steps[0]!.vars : null;');
+    expect(source).toContain('const start = first && Object.keys(first).length ? first : null;');
+    expect(source).toContain('const before = !start && steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;');
+    expect(source).toContain('const names = start ? Object.entries(start) : now ? Object.entries(now.vars) : [];');
+  });
+
+  it('PHONE-02: keeps the phone stage\'s first-look clue left of Pong, with the goal\'s 50 still shown (F1)', () => {
+    // Where the scene puts Pong at camp on 126 x 94 (play and bird's-eye views); room for the clue, or none when he is near the left.
+    const pong = { x: 83, y: 41, w: 6, h: 8 };
+    expect(besidePong(pong)).toEqual({ width: '76px', avoid: [pong] });
+    expect(BESIDE).toBe(56);
+    for (const near of [null, { ...pong, x: 40 }]) expect(besidePong(near)).toEqual({ width: '', avoid: [] });
+    const nana = { x: 3.6, y: 50.8 };
+    for (const tick of [{ x: 99.5, y: 54.6 }, { x: 99.6, y: 56.7 }]) {
+      // English in two or three lines at 76 px, Thai in one or two.
+      for (const h of [60, 46, 42, 29, 25]) {
+        const chip = fake(70, 18, 4, 4), clue = fake(76, h), fifty = fake(26, 18);
+        place([label(clue, nana.x, nana.y, 'top'), label(fifty, tick.x, tick.y, 'below', 32)], [chip as unknown as HTMLElement], 126, 94, '', besidePong(pong).avoid);
+        const said = boxOf(clue)!, mark = boxOf(fifty)!;
+        expect(said).toMatchObject({ x: 4, y: 24 }); expect(apart(said, pong)).toBe(true); expect(said.y + said.h).toBeLessThanOrEqual(90);
+        expect(mark).not.toBeNull(); expect(apart(mark, pong)).toBe(true); expect(apart(said, mark)).toBe(true);
+      }
+    }
+    const source = readFileSync(new URL('./Stage3D.tsx', import.meta.url), 'utf8');
+    expect(source).toContain("const clear = small && firstLook.current ? besidePong(frame.boxes.pong) : { width: '', avoid: [] }, said = nanaSays.current;");
+    expect(source).toContain('...dodge([chip.current, views.current], monitors), ...clear.avoid]);');
   });
 });
