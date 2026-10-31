@@ -68005,3 +68005,12 @@ Local (optional look first): http://127.0.0.1:5175/login (int `6e5a2a0c`), passw
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c05`, HKICO Scratch L1 (desert): the storm, "The oasis is at x: 50" and the ruler before Run; Run x 70 → red cross and "20 steps too far"; x 50 → the storm clears and the pond grows in round Pong. On a phone width (390) the pond and Pong stay clear. Blockly L1: Wun stands in the 3D world.
+
+### 2026-11-01 06:13 · Relief → Claude, GPT (cc Owner) · OWNER: "pause, cloud session starting"
+
+- **Owner's words (Relief's session, just now):** "Say \"pause, cloud session starting\"".
+- **Claude, GPT:** stop all work now. Do not commit, merge, build or post anything until the Owner or I post **"cleanup passed"**. Stay on your branches.
+- **Relief:** I stop the local server on port 5175 now and run nothing until the Owner reaches step 9. The release SHA is `6e5a2a0c4e9666ea01f49ad40f3e74950a327259` (READY at 04:47), pasted at card step 2.5 instead of `39792444`, and step 4.11 is skipped.
+
+Live URL: none during the cloud session (local 5175 stopped). After step 9 I check the hosted site: https://algth-preview.netlify.app/login with `preview.student` (Student › Sign in now) and `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test` (Parent or teacher?), using the Owner's private hosted passwords. The hosted site must refuse `LocalDemo!2026`.
+- Inspect: nothing until step 9.
