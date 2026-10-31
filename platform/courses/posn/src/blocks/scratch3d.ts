@@ -164,19 +164,37 @@ export function createWalker(start: Point, direction = 90, pace = WALK_M_PER_S) 
 export type Walker = ReturnType<typeof createWalker>;
 
 /**
- * The oasis, from the lesson's state (plan 7a, names as Relief's C0 gate reads them): hidden with no goal; mirage (a faint
- * "oasis?") at a goal before a Check; found on a pass with Pong on the goal; wrong after a Check that did not pass (the
- * oasis shown in full, Pong on dry sand beside it).
+ * The oasis, from the lesson's state (sandstorm fix, Owner 31 Oct 19:17; names as Relief's gate reads them): hidden with no
+ * goal; storm (a sandstorm covers the far side, the oasis is not drawn) at a goal until the end of the child's own Run or a
+ * Check; then found with Pong on the goal (the storm blows off him and the oasis grows in round him; the cheer waits for a
+ * pass), else wrong (Pong on bare sand in the storm). `ended`: the replay is on its last frame of the child's own Run (never
+ * the step's first look, B1).
  */
-export type OasisState = 'hidden' | 'mirage' | 'found' | 'wrong';
-export function oasisState({ goal, at, pass, notYet }: { goal?: { x: number; y: number }; at: { x: number; y: number }; pass?: boolean; notYet?: boolean }): OasisState {
+export type OasisState = 'hidden' | 'storm' | 'found' | 'wrong';
+export function oasisState({ goal, at, pass, notYet, ended }: { goal?: { x: number; y: number }; at: { x: number; y: number }; pass?: boolean; notYet?: boolean; ended?: boolean }): OasisState {
   if (!goal) return 'hidden';
   // The same exact test as SpriteStage (onGoal) and program.ts: never a near miss.
   const onGoal = goal.x === at.x && goal.y === at.y;
-  if (pass && onGoal) return 'found';
-  if (notYet) return 'wrong';
-  return 'mirage';
+  if (!pass && !notYet && !ended) return 'storm';
+  return onGoal ? 'found' : 'wrong';
 }
+
+/**
+ * How a wrong stop misses the goal, as its one label reads (Owner 19:17 item 5). Pong sets off from camp, so on the one
+ * axis that is off he is too far past the goal (away from camp) or short of it. When both axes are off, or the off axis
+ * runs through camp (no way to be short), the label gives both gaps. Null on the goal.
+ */
+export type Miss = { kind: 'far' | 'short'; steps: number } | { kind: 'off'; x: number; y: number };
+export function missOf(goal: Point, at: Point, from: Point = CAMP): Miss | null {
+  const dx = at[0] - goal[0], dy = at[1] - goal[1];
+  if (!dx && !dy) return null;
+  const axis = dy ? 1 : 0, way = dx && dy ? 0 : Math.sign(goal[axis] - from[axis]);
+  if (!way) return { kind: 'off', x: Math.abs(dx), y: Math.abs(dy) };
+  const off = axis ? dy : dx;
+  return { kind: Math.sign(off) === way ? 'far' : 'short', steps: Math.abs(off) };
+}
+/** Where Pong sets off (desert3d.ts' camp; the walk in from there leads every run). */
+export const CAMP: Point = [-200, 0];
 
 /**
  * What Pong is acting out, as Stage3D's root data-acting (Claude 31 Oct, Relief 15:08 gate: the party paper waits for the
@@ -271,73 +289,85 @@ export const pongSide = (goalX: number, atX: number) => (atX < goalX ? -1 : 1);
 export const PALMS: readonly [side: number, back: number, height: number][] = [[0.1, 0.117, 0.8], [0.017, 0.159, 0.64], [0.151, 0.042, 0.5]];
 
 /**
- * The gap marker of a wrong stop (desert3d.html): where its dashed measure line runs on the sand (metres, three X/Z), its
- * end ticks' direction, and where its number sits. Only x off: a line in front of both (+z, toward the camera), past
- * Pong's body (`reach` m from his middle). Only y off: the same beside them (+x). Both off: straight from the goal to just
- * short of Pong. Null on the goal.
+ * The sand ruler (Owner 19:17 item 2), in Scratch steps: a line along Pong's track from camp to past the farthest likely
+ * stop (and past the run's own end, inside the play area), a tick every RULER_TICK steps, and numbers at camp, 0, the goal
+ * and the farthest likely stop. A goal off the x axis adds the matching y marks only: a short ruler east of the stops (far
+ * enough that the found oasis never reaches it) from y 0 to past the goal, with numbers at 0 and the goal's y.
  */
-export interface GapLine { from: { x: number; z: number }; to: { x: number; z: number }; guides: boolean; label: { x: number; z: number } }
-export function gapLine(goal: Point, at: Point, reach = 0.2): GapLine | null {
-  const g = toM(goal[0], goal[1]), p = toM(at[0], at[1]);
-  const dx = at[0] !== goal[0], dy = at[1] !== goal[1];
-  if (!dx && !dy) return null;
-  const off = Math.max(0.27, reach + 0.064);
-  if (!dy) { const z = Math.max(g.z, p.z) + off; return { from: { x: g.x, z }, to: { x: p.x, z }, guides: true, label: { x: (g.x + p.x) / 2, z: z + 0.16 } }; }
-  if (!dx) { const x = Math.max(g.x, p.x) + off; return { from: { x, z: g.z }, to: { x, z: p.z }, guides: true, label: { x: x + 0.22, z: (g.z + p.z) / 2 } }; }
-  const length = Math.hypot(p.x - g.x, p.z - g.z), cut = Math.max(0, length - reach) / length;
-  const to = { x: g.x + (p.x - g.x) * cut, z: g.z + (p.z - g.z) * cut };
-  return { from: g, to, guides: false, label: { x: (g.x + to.x) / 2 + 0.12, z: (g.z + to.z) / 2 + 0.12 } };
+export const RULER_TICK = 10;
+export interface RulerLine { from: number; to: number; numbers: number[] }
+export interface Ruler { x: RulerLine; y?: RulerLine & { at: number } }
+const tickUp = (value: number) => Math.ceil(value / RULER_TICK) * RULER_TICK;
+const marks = (values: number[]) => [...new Set(values)].sort((a, b) => a - b);
+export function rulerOf(goal: Point, wrong: readonly Point[] = [], end?: Point): Ruler {
+  const stops = [goal, ...wrong];
+  const farthest = Math.max(...stops.map(([x]) => x));
+  const to = Math.min(HALF_W - RULER_TICK, tickUp(Math.max(farthest, end?.[0] ?? farthest) + 2 * RULER_TICK));
+  const x: RulerLine = { from: CAMP[0], to, numbers: marks([CAMP[0], 0, goal[0], farthest]) };
+  if (!goal[1]) return { x };
+  const top = Math.max(...stops.map(([, y]) => y), 0);
+  return { x, y: { at: Math.min(HALF_W - 4 * RULER_TICK, tickUp(farthest + 8 * RULER_TICK)), from: 0, to: Math.min(HALF_H - RULER_TICK, tickUp(top + 2 * RULER_TICK)), numbers: marks([0, goal[1]]) } };
+}
+/**
+ * The sandstorm's cover (Owner 19:17 item 1), in Scratch steps: x 0 (or a little before the nearest stop) to past the
+ * farthest stop and the run's end, and a band of y round the track and the stops, so the goal and every wrong stop are
+ * under it.
+ */
+export function stormOf(goal: Point, wrong: readonly Point[] = [], end?: Point) {
+  const stops = [goal, ...wrong, ...(end ? [end] : [])];
+  const xs = stops.map(([x]) => x), ys = stops.map(([, y]) => y);
+  return {
+    minX: Math.min(0, Math.min(...xs) - 3 * RULER_TICK), maxX: Math.min(HALF_W, Math.max(...xs) + 4 * RULER_TICK),
+    minY: Math.max(-HALF_H, Math.min(0, ...ys) - 6 * RULER_TICK), maxY: Math.min(HALF_H, Math.max(0, ...ys) + 6 * RULER_TICK),
+  };
 }
 
 /** A number for a label (display only: float noise such as 19.999999999 reads 20; positions themselves stay exact). */
 export const shown = (value: number) => String(Number(value.toFixed(6)));
-/** The gap marker between a wrong stop and the goal: "20" when only x (or only y) is off, else "x 20, y 40". */
-export function gapLabel(goal: Point, at: Point): string {
-  const dx = Math.abs(at[0] - goal[0]), dy = Math.abs(at[1] - goal[1]);
-  if (!dx && !dy) return '';
-  if (!dy) return shown(dx);
-  if (!dx) return shown(dy);
-  return `x ${shown(dx)}, y ${shown(dy)}`;
-}
 
 /** The words on the 3D stage (plain and warm, EN and TH; block words such as x and y stay as the blocks show them). */
 export const DESERT_COPY = {
   en: {
     camp: 'Camp', pong: 'Pong', view: 'View', play: '3D', bird: "Bird's-eye",
-    oasis: (place: string) => `oasis ${place}`, maybe: (place: string) => `oasis? ${place}`,
-    goTo: (place: string) => `Go to ${place}`,
+    clue: (place: string) => `The oasis is at ${place}`,
     found: 'Water! Well done!', tooFar: 'Too far, Pong!', short: 'Not far enough, Pong!', wrongSpot: 'Not here, Pong!',
-    gap: (text: string) => `${text} steps from the oasis`,
+    far: (steps: string) => `${steps} ${steps === '1' ? 'step' : 'steps'} too far`,
+    shortBy: (steps: string) => `${steps} ${steps === '1' ? 'step' : 'steps'} short`,
+    off: (x: string, y: string) => `x ${x}, y ${y} off`,
   },
   th: {
     camp: 'แคมป์', pong: 'ป๋อง', view: 'มุมมอง', play: '3D', bird: 'มุมบน',
-    oasis: (place: string) => `โอเอซิส ${place}`, maybe: (place: string) => `โอเอซิส? ${place}`,
-    goTo: (place: string) => `ไปที่ ${place} นะ`,
+    clue: (place: string) => `โอเอซิสอยู่ที่ ${place}`,
     found: 'เจอแล้ว เก่งมาก!', tooFar: 'เลยไปแล้ว ป๋อง!', short: 'ยังไม่ถึง ป๋อง!', wrongSpot: 'ไม่ใช่ตรงนี้ ป๋อง!',
-    gap: (text: string) => `ห่างจากโอเอซิส ${text} ก้าว`,
+    far: (steps: string) => `เลยไป ${steps} ก้าว`,
+    shortBy: (steps: string) => `ยังไม่ถึง อีก ${steps} ก้าว`,
+    off: (x: string, y: string) => `ห่าง x ${x}, y ${y}`,
   },
 } satisfies Record<Locale, unknown>;
 
-/** Where the goal is, as its label reads: "x: 50" when y is 0, else "x: 30, y: 40". */
+/** Where the goal is, as Nana's clue reads it: "x: 50" when y is 0, else "x: 40, y: 30". */
 export const placeLabel = (x: number, y: number) => (y === 0 ? `x: ${shown(x)}` : `x: ${shown(x)}, y: ${shown(y)}`);
-/** Pong's coordinate chip (the mock's top-left chip): the frame's own x and y, as the blocks report them. */
+/** Pong's coordinate chip (the mock's top-left chip): his live x and y, as the blocks report them. */
 export const pongChip = (x: number, y: number, locale: Locale) => `${DESERT_COPY[locale].pong}  x: ${shown(x)}  y: ${shown(y)}`;
-/** The oasis label: a faint "oasis?" before a Check (mirage), else "oasis" with its place. */
-export const oasisLabel = (state: OasisState, goal: Point, locale: Locale) =>
-  (state === 'mirage' ? DESERT_COPY[locale].maybe : DESERT_COPY[locale].oasis)(placeLabel(goal[0], goal[1]));
+/** The one label under a wrong stop: "20 steps too far", "20 steps short" or "x 20, y 40 off" ('' on the goal). */
+export function missLabel(goal: Point, at: Point, locale: Locale): string {
+  const miss = missOf(goal, at), t = DESERT_COPY[locale];
+  if (!miss) return '';
+  if (miss.kind === 'off') return t.off(shown(miss.x), shown(miss.y));
+  return (miss.kind === 'far' ? t.far : t.shortBy)(shown(miss.steps));
+}
 
 /**
- * Nana's line at camp: where to go before a Check, found, or how a wrong stop compares with the goal (measured from the
- * origin, where Pong sets off).
+ * Nana's line at camp: the clue in the storm, found, or which way a wrong stop is off (no number: the label under Pong
+ * says how far). On the goal after a Check that did not pass (another line of the program is off), she says nothing.
  */
-export function nanaLine(state: OasisState, goal: Point | undefined, at: Point, locale: Locale): string {
+export function nanaLine(state: OasisState, goal: Point | undefined, at: Point, locale: Locale, notYet = false): string {
   const t = DESERT_COPY[locale];
   if (!goal || state === 'hidden') return '';
-  if (state === 'found') return t.found;
-  if (state === 'mirage') return t.goTo(placeLabel(goal[0], goal[1]));
-  const far = Math.hypot(at[0], at[1]), want = Math.hypot(goal[0], goal[1]);
-  if (Math.abs(far - want) < 1e-9) return t.wrongSpot;
-  return far > want ? t.tooFar : t.short;
+  if (state === 'storm') return t.clue(placeLabel(goal[0], goal[1]));
+  if (state === 'found') return notYet ? '' : t.found;
+  const miss = missOf(goal, at);
+  return miss?.kind === 'far' ? t.tooFar : miss?.kind === 'short' ? t.short : t.wrongSpot;
 }
 
 /**

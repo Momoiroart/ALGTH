@@ -1,9 +1,9 @@
 // Desert C0: the pure rules of the 3D desert stage (scratch3d.ts), with no three.js and no page.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  CELL, DESERT_COPY, HOP_M, HOP_RISE, HOP_S, HOP_TOP_M, MAX_LAG_S, OASIS_FALLBACK_M, OASIS_MIN_M, WRONG_ENDS, createWalker, directionOf, fromM,
-  gapLabel, gapLine, headingY, hopOf, nanaLine, oasisLabel, oasisRadius, oasisState, pathBetween, placeLabel, pongChip, pongSide, reachOf,
-  shortTurn, shown, stageActing, toM, walkPace, walkTimeScale, want3d, wrapDirection, type Footprint,
+  CAMP, CELL, DESERT_COPY, HOP_M, HOP_RISE, HOP_S, HOP_TOP_M, MAX_LAG_S, OASIS_FALLBACK_M, OASIS_MIN_M, RULER_TICK, WRONG_ENDS, createWalker,
+  directionOf, fromM, headingY, hopOf, missLabel, missOf, nanaLine, oasisRadius, oasisState, pathBetween, placeLabel, pongChip, pongSide, reachOf,
+  rulerOf, shortTurn, shown, stageActing, stormOf, toM, walkPace, walkTimeScale, want3d, wrapDirection, type Footprint,
 } from './scratch3d.ts';
 import type { Point } from './sprite.ts';
 
@@ -142,14 +142,72 @@ describe("GPT's walk clip contract", () => {
 });
 
 describe('oasisState: the same exact goal test as program.ts', () => {
-  it('hidden, mirage, found and wrong', () => {
+  it('hidden, storm, found and wrong', () => {
     expect(oasisState({ at: { x: 0, y: 0 } })).toBe('hidden');
-    expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 0, y: 0 } })).toBe('mirage');
+    expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 0, y: 0 } })).toBe('storm');
     expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 100, y: 0 }, pass: true })).toBe('found');
     expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 70, y: 0 }, notYet: true })).toBe('wrong');
     // A near miss is never found.
     expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 99.999, y: 0 }, pass: true, notYet: true })).toBe('wrong');
-    expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 100, y: 0 }, notYet: false })).toBe('mirage');
+    // Before a Check or the end of the child's own Run, the storm stays, even with Pong on the goal (Owner 19:17 item 6).
+    expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 100, y: 0 }, notYet: false })).toBe('storm');
+  });
+  it("ends on the last frame of the child's own Run, with no Check", () => {
+    expect(oasisState({ goal: { x: 50, y: 0 }, at: { x: 50, y: 0 }, ended: true })).toBe('found');
+    expect(oasisState({ goal: { x: 50, y: 0 }, at: { x: 70, y: 0 }, ended: true })).toBe('wrong');
+    expect(oasisState({ goal: { x: 50, y: 0 }, at: { x: 70, y: 0 }, ended: false })).toBe('storm');
+  });
+});
+
+describe('missOf and missLabel: the one label under a wrong stop (Owner 19:17 item 5)', () => {
+  it('is too far past the goal or short of it on the one axis that is off, from camp', () => {
+    expect(CAMP).toEqual([-200, 0]);
+    expect(missOf([50, 0], [70, 0])).toEqual({ kind: 'far', steps: 20 });
+    expect(missOf([50, 0], [30, 0])).toEqual({ kind: 'short', steps: 20 });
+    expect(missOf([50, 0], [100, 0])).toEqual({ kind: 'far', steps: 50 });
+    expect(missOf([30, 40], [30, 0])).toEqual({ kind: 'short', steps: 40 });
+    expect(missOf([30, 40], [30, 60])).toEqual({ kind: 'far', steps: 20 });
+    expect(missOf([30, 40], [10, 40])).toEqual({ kind: 'short', steps: 20 });
+  });
+  it('gives both gaps when both axes are off, or the off axis runs through camp, and null on the goal', () => {
+    expect(missOf([30, 40], [10, 0])).toEqual({ kind: 'off', x: 20, y: 40 });
+    expect(missOf([50, 0], [50, 20])).toEqual({ kind: 'off', x: 0, y: 20 });
+    expect(missOf([50, 0], [50, 0])).toBeNull();
+  });
+  it('reads in steps, EN and TH, as display only', () => {
+    expect(missLabel([50, 0], [70, 0], 'en')).toBe('20 steps too far');
+    expect(missLabel([50, 0], [30, 0], 'en')).toBe('20 steps short');
+    expect(missLabel([50, 0], [70, 0], 'th')).toBe('เลยไป 20 ก้าว');
+    expect(missLabel([50, 0], [30, 0], 'th')).toBe('ยังไม่ถึง อีก 20 ก้าว');
+    expect(missLabel([50, 0], [51, 0], 'en')).toBe('1 step too far');
+    expect(missLabel([30, 40], [10, 0], 'en')).toBe('x 20, y 40 off');
+    expect(missLabel([30, 40], [10, 0], 'th')).toBe('ห่าง x 20, y 40');
+    expect(missLabel([100, 0], [80.0000000001, 0], 'en')).toBe('20 steps short');
+    expect(missLabel([50, 0], [50, 0], 'en')).toBe('');
+    expect(shown(19.9999999999)).toBe('20'); expect(shown(12.5)).toBe('12.5');
+  });
+});
+
+describe('rulerOf and stormOf: the sand ruler and the storm cover (Owner 19:17 items 1 and 2)', () => {
+  it('runs the ruler from camp to past the farthest likely stop, numbered at camp, 0, the goal and that stop', () => {
+    expect(rulerOf([50, 0], WRONG_ENDS.fix)).toEqual({ x: { from: -200, to: 120, numbers: [-200, 0, 50, 100] } });
+    // A run's own end past them stretches it, inside the play area.
+    expect(rulerOf([50, 0], WRONG_ENDS.fix, [300, 0]).x.to).toBe(230);
+  });
+  it('adds only the y marks for a goal off the x axis', () => {
+    const ruler = rulerOf([30, 40], WRONG_ENDS.write);
+    expect(ruler).toEqual({ x: { from: -200, to: 60, numbers: [-200, 0, 30, 40] }, y: { at: 120, from: 0, to: 60, numbers: [0, 40] } });
+    for (const value of [ruler.x.from, ruler.x.to, ruler.y!.at, ruler.y!.from, ruler.y!.to]) expect(Math.abs(value % RULER_TICK)).toBe(0);
+  });
+  it('covers the goal and every likely wrong stop, never camp', () => {
+    const box = stormOf([50, 0], WRONG_ENDS.fix);
+    expect(box).toEqual({ minX: 0, maxX: 140, minY: -60, maxY: 60 });
+    const inside = ([x, y]: Point) => x >= box.minX && x <= box.maxX && y >= box.minY && y <= box.maxY;
+    expect([[50, 0], ...WRONG_ENDS.fix!].every(point => inside(point as Point))).toBe(true);
+    expect(inside(CAMP)).toBe(false);
+    expect(stormOf([50, 0], WRONG_ENDS.fix, [300, 0]).maxX).toBe(240);
+    const write = stormOf([30, 40], WRONG_ENDS.write);
+    expect([[30, 40], ...WRONG_ENDS.write!].every(([x, y]) => x! >= write.minX && x! <= write.maxX && y! >= write.minY && y! <= write.maxY)).toBe(true);
   });
 });
 
@@ -233,36 +291,8 @@ describe('oasisRadius: the 20:31 clarity rule', () => {
     // Sideways, the gap shrinks a little with the depth between them.
     expect(oasisRadius([100, 10], [], [80, 0], 0.2, 0.48)).toBeCloseTo(0.4 - 0.2 - 0.05 - 0.1 * 0.2, 12);
   });
-  it('puts the palms and pennant on the side away from Pong', () => {
+  it('tells which side of the goal Pong is on', () => {
     expect(pongSide(100, 70)).toBe(-1); expect(pongSide(100, 120)).toBe(1); expect(pongSide(100, 100)).toBe(1);
-  });
-});
-
-describe('the gap marker of a wrong stop', () => {
-  it('runs in front when only x is off, past his body', () => {
-    const line = gapLine([100, 0], [80, 0])!;
-    expect(line.guides).toBe(true);
-    expect(line.from).toEqual({ x: 2, z: 0.27 }); expect(line.to).toEqual({ x: 1.6, z: 0.27 });
-    expect(gapLine([100, 0], [80, 0], 0.3)!.from.z).toBeCloseTo(0.364, 12);
-  });
-  it('runs beside when only y is off', () => {
-    const line = gapLine([0, 50], [0, 30])!;
-    expect(line.from.x).toBeCloseTo(0.27, 12); expect(line.to.x).toBeCloseTo(0.27, 12);
-    expect(line.from.z).toBe(-1); expect(line.to.z).toBe(-0.6);
-  });
-  it('runs straight to just short of Pong when both are off, and is null on the goal', () => {
-    const line = gapLine([0, 0], [30, 40], 0.2)!;
-    expect(line.guides).toBe(false); expect(line.from).toEqual({ x: 0, z: -0 });
-    expect(line.to.x).toBeCloseTo(0.48, 12); expect(line.to.z).toBeCloseTo(-0.64, 12);
-    expect(gapLine([100, 0], [100, 0])).toBeNull();
-  });
-  it('labels its size in steps, as display only', () => {
-    expect(gapLabel([100, 0], [80, 0])).toBe('20');
-    expect(gapLabel([0, 50], [0, 30])).toBe('20');
-    expect(gapLabel([0, 0], [30, 40])).toBe('x 30, y 40');
-    expect(gapLabel([100, 0], [80.0000000001, 0])).toBe('20');
-    expect(gapLabel([100, 0], [100, 0])).toBe('');
-    expect(shown(19.9999999999)).toBe('20'); expect(shown(12.5)).toBe('12.5');
   });
 });
 
@@ -275,20 +305,24 @@ describe('the words on the stage', () => {
     }
     expect(DESERT_COPY.en.camp).toBe('Camp'); expect(DESERT_COPY.th.camp).toBe('แคมป์');
   });
-  it('labels the goal with its place, faint before a Check', () => {
+  it("gives the goal's place and Pong's live chip", () => {
     expect(placeLabel(100, 0)).toBe('x: 100'); expect(placeLabel(30, 40)).toBe('x: 30, y: 40');
-    expect(oasisLabel('mirage', [100, 0], 'en')).toBe('oasis? x: 100');
-    expect(oasisLabel('wrong', [100, 0], 'en')).toBe('oasis x: 100');
-    expect(oasisLabel('found', [30, 40], 'th')).toBe('โอเอซิส x: 30, y: 40');
     expect(pongChip(70, 0, 'en')).toBe('Pong  x: 70  y: 0');
+    expect(pongChip(-200, 0, 'th')).toBe('ป๋อง  x: -200  y: 0');
   });
-  it("gives Nana's line for each state", () => {
+  it("gives Nana's line for each state: the clue in the storm, no number on a wrong stop", () => {
     expect(nanaLine('hidden', undefined, [0, 0], 'en')).toBe('');
-    expect(nanaLine('mirage', [100, 0], [0, 0], 'en')).toBe('Go to x: 100');
+    expect(nanaLine('storm', [50, 0], [0, 0], 'en')).toBe('The oasis is at x: 50');
+    expect(nanaLine('storm', [50, 0], [0, 0], 'th')).toBe('โอเอซิสอยู่ที่ x: 50');
+    expect(nanaLine('storm', [30, 40], [0, 0], 'en')).toBe('The oasis is at x: 30, y: 40');
     expect(nanaLine('found', [100, 0], [100, 0], 'th')).toBe(DESERT_COPY.th.found);
+    expect(nanaLine('found', [100, 0], [100, 0], 'en', true)).toBe('');
     expect(nanaLine('wrong', [100, 0], [120, 0], 'en')).toBe(DESERT_COPY.en.tooFar);
     expect(nanaLine('wrong', [100, 0], [70, 0], 'en')).toBe(DESERT_COPY.en.short);
     expect(nanaLine('wrong', [100, 0], [0, 100], 'th')).toBe(DESERT_COPY.th.wrongSpot);
+    for (const locale of ['en', 'th'] as const) for (const at of [[120, 0], [70, 0], [0, 100]] as Point[]) {
+      expect(nanaLine('wrong', [100, 0], at, locale)).not.toMatch(/\d/);
+    }
   });
 });
 

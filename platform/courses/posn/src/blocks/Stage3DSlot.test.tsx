@@ -10,7 +10,8 @@ import { SpriteStage } from './SpriteStage.tsx';
 
 const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[0, 0], [50, 0]]] as [number, number][][] };
 const props = { run, label: 'Stage', world: 'path' as const, step: 'fix', goal: { x: 50, y: 0, direction: 90 }, locale: 'en' as const };
-const flat = () => renderToStaticMarkup(<SpriteStage {...props}/>);
+// The flat stage is the 2D desert (sandstorm fix): the storm until the child's run ends.
+const flat = () => renderToStaticMarkup(<SpriteStage {...props} desert/>);
 
 describe('DesertStage', () => {
   afterEach(() => { vi.unstubAllGlobals(); vi.resetModules(); });
@@ -19,6 +20,7 @@ describe('DesertStage', () => {
     const { DesertStage } = await import('./Stage3DSlot.tsx');
     const html = renderToStaticMarkup(<DesertStage {...props}/>);
     expect(html).toBe(flat()); expect(html).not.toContain('data-stage3d');
+    expect(html).toContain('data-oasis="storm"'); expect(html).toContain('class="sprite-stage-storm"');
   });
 
   it('is the 2D stage with ?scratch=2d', async () => {

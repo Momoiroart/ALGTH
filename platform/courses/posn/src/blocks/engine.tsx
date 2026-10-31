@@ -180,10 +180,12 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
  * lesson's small world (M5), drawn from the frame's walks so far; done: the step is solved, now or before. */
 export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale, mood, notYet, compact, quiet }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale; mood?: Mood; notYet?: boolean; compact?: boolean; quiet?: boolean }) {
   const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
+  // The sandstorm fix (Owner 31 Oct 19:17): the desert shows the end state only on the replay's last frame.
+  const ended = !!frame && at >= run!.frames!.length - 1;
   // Desert C0: a lesson with a 3D world gets the lazy 3D stage, the small Code-view copy too (Owner 31 Oct c0d); 2D on every fallback.
   const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;
   return <Stage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
-    done={done} world={worldOf(lesson)} step={step} locale={locale} mood={mood} notYet={notYet} compact={compact} quiet={quiet}/>;
+    done={done} world={worldOf(lesson)} step={step} locale={locale} mood={mood} notYet={notYet} ended={ended} compact={compact} quiet={quiet}/>;
 }
 
 const gateCopy: Record<Locale, Record<'open' | 'shut' | 'wait', string>> = {

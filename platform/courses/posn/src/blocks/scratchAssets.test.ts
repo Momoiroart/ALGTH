@@ -127,22 +127,25 @@ describe('the Low stage with the real Low art', () => {
     }
     const shells: string[] = []; desert.root.traverse(node => { if (/outline/.test(node.name)) shells.push(node.name); });
     expect(shells.sort()).toEqual([SCENERY_NODES.desert.outline, SCENERY_NODES.oasis.outline].sort());
-    // The palms keep their pivots (README.md), on the side away from a Pong left of the goal.
+    // The palms keep their pivots (README.md), moved out with the grass, behind the pond east of Pong.
     run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]] });
-    const pivots = SCENERY_NODES.oasis.palms.map(name => desert.oasis.getObjectByName(name)!.position.toArray().map(n => +n.toFixed(3)));
-    expect(pivots).toEqual([[0.045, 0, -0.125], [-0.062, 0, -0.118], [0.112, 0, -0.078]]);
-    // ... and mirrored (x only) when he stands right of it.
-    run({ sprite: { x: 100, y: 0, direction: -90 }, walks: [[[0, 0], [100, 0]]], notYet: true });
-    const mirrored = SCENERY_NODES.oasis.palms.map(name => desert.oasis.getObjectByName(name)!.position.toArray().map(n => +n.toFixed(3) || 0));
-    expect(mirrored).toEqual([[-0.045, 0, -0.125], [0.062, 0, -0.118], [-0.112, 0, -0.078]]);
+    const ground = desert.radius / OASIS_ART.ground;
+    const pivots = () => SCENERY_NODES.oasis.palms.map(name => {
+      const at = desert.oasis.getObjectByName(name)!.position;
+      return [at.x / ground, at.y, at.z / ground].map(n => +n.toFixed(3) || 0);
+    });
+    expect(pivots()).toEqual([[0.045, 0, -0.125], [-0.062, 0, -0.118], [0.112, 0, -0.078]]);
+    // ... and mirrored (x only) when the pond lies west of him, a goal near the map's east edge.
+    run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]], goal: { x: 200, y: 0 } });
+    expect(pivots()).toEqual([[-0.045, 0, -0.125], [0.062, 0, -0.118], [-0.112, 0, -0.078]]);
   });
 
   it('keeps the whole Low stage within 60k triangles and 60 draw calls in every state', () => {
     const long: [number, number][] = [[0, 0], [240, 0], [240, 180], [-240, 180], [-240, -180], [240, -180], [240, 0], [100, 0], [70, 0]];
     const costs: Record<string, { triangles: number; calls: number }> = {};
-    run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]] }); costs.mirage = sceneCost(desert.root);
+    run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]] }); costs.storm = sceneCost(desert.root);
     run({ sprite: { x: 70, y: 0, direction: 90 }, walks: [long], notYet: true }); costs.wrong = sceneCost(desert.root);
-    expect(desert.gapAt).not.toBeNull(); expect(desert.prints).toBeGreaterThan(100); const wrongPrints = desert.prints;
+    expect(desert.miss).toBe(true); expect(desert.prints).toBeGreaterThan(100); const wrongPrints = desert.prints;
     run({ sprite: { x: 50, y: 0, direction: 90 }, walks: [[[0, 0]], [[100, 0], [50, 0]]], pass: true }); costs.found = sceneCost(desert.root);
     // The grid overlay (a 2-triangle plane, one call) is off in Node (no canvas to draw it on).
     for (const [state, cost] of Object.entries(costs)) {
@@ -159,17 +162,7 @@ describe('the Low stage with the real Low art', () => {
     expect(worst).toBeLessThanOrEqual(LOW_BUDGET.triangles);
   });
 
-  /** The oasis' vertices on the sand (under 5 cm), skinned by its joints as they stand now, in world space. */
-  const onSand = () => {
-    desert.root.updateMatrixWorld(true);
-    const skin = desert.root.getObjectByName(SCENERY_NODES.oasis.mesh) as THREE.SkinnedMesh; const out: THREE.Vector3[] = [];
-    for (let i = 0; i < skin.geometry.getAttribute('position').count; i++) {
-      const v = new THREE.Vector3(); skin.getVertexPosition(i, v); skin.applyBoneTransform(i, v); v.applyMatrix4(skin.matrixWorld);
-      if (v.y < 0.05) out.push(v);
-    }
-    return out;
-  };
-  it('never lets the pond, grass or palm trunks reach a wrong stop, and never scales the art up', () => {
+  it('shows no oasis at a wrong stop (the storm stays over it), and never scales the art up (Owner 31 Oct 19:17 item 5)', () => {
     // L1's fix step (goal x 50, from x 100) and write step (goal x 30, y 40), each with its likely slips and near misses.
     const stops: ['fix' | 'write', [number, number], [number, number]][] = [
       ...([[70, 0], [100, 0], [60, 0], [30, 0], [50, 20], [50, -20]] as [number, number][]).map((at): ['fix', [number, number], [number, number]] => ['fix', [50, 0], at]),
@@ -178,34 +171,29 @@ describe('the Low stage with the real Low art', () => {
     for (const [step, goal, at] of stops) {
       run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]], goal: { x: goal[0], y: goal[1] }, step });
       run({ sprite: { x: at[0], y: at[1], direction: 90 }, walks: [[[0, 0], [at[0], 0], at]], notYet: true, goal: { x: goal[0], y: goal[1] }, step });
-      expect(desert.state).toBe('wrong');
-      desert.root.updateMatrixWorld(true);
+      const where = `${step} stop ${at}`;
+      expect(desert.state, where).toBe('wrong'); expect(desert.miss, where).toBe(true); expect(desert.oasis.visible, where).toBe(false);
+      expect(desert.storm.group.visible, where).toBe(true); expect(desert.storm.cleared, where).toBe(false);
       const water = desert.oasis.getObjectByName(SCENERY_NODES.oasis.water)!, grass = desert.oasis.getObjectByName(SCENERY_NODES.oasis.grass)!;
       expect(water.scale.x).toBeLessThanOrEqual(1); expect(grass.scale.x).toBeLessThanOrEqual(1);
-      const m = toM(...at); const sand = onSand();
-      expect(sand.length).toBeGreaterThan(50);
-      const nearest = Math.min(...sand.map(v => Math.hypot(v.x - m.x, v.z - m.z)));
-      expect(nearest, `stop ${at}`).toBeGreaterThan(0.03);
-      // The stake stands while he is off it.
-      expect(desert.oasis.getObjectByName(SCENERY_NODES.oasis.stake)!.scale.x).toBeGreaterThan(0.5);
+      // No target stake any more: the storm hides the goal and Nana gives its x.
+      expect(desert.oasis.getObjectByName(SCENERY_NODES.oasis.stake)!.scale.x).toBe(0);
     }
   });
 
-  it('keeps the oasis at full size from far off to found (no grow, Owner 31 Oct 14:30), and hides the stake under Pong', () => {
+  it('grows the oasis in round Pong only once he stands on the goal (Owner 31 Oct 19:17 item 4), with no stake', () => {
     run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]] });
     const find = (name: string) => desert.oasis.getObjectByName(name)!;
     const water = find(SCENERY_NODES.oasis.water), grass = find(SCENERY_NODES.oasis.grass), palm = find(SCENERY_NODES.oasis.palms[0]), stake = find(SCENERY_NODES.oasis.stake);
-    // Far off it is never parked at the art's frame 0 (every joint 0): it is drawn in full.
-    const size = Math.min(1, desert.radius / OASIS_ART.ground);
-    expect(water.scale.x).toBeCloseTo(size, 6); expect(grass.scale.x).toBeCloseTo(size, 6); expect(palm.scale.x).toBe(1); expect(stake.scale.x).toBe(1);
+    // Under the storm it is hidden, every joint at its smallest.
+    expect(desert.oasis.visible).toBe(false);
+    expect(water.scale.x).toBeLessThan(0.01); expect(grass.scale.x).toBeLessThan(0.01); expect(palm.scale.x).toBe(1e-3); expect(stake.scale.x).toBe(0);
     desert.set({ sprite: { x: 50, y: 0, direction: 90 }, walks: [[[0, 0], [50, 0]]], goal: { x: 50, y: 0 }, pass: true, notYet: false, step: 'fix' });
-    // Found: nothing shrinks to grow back; the stake stands until Pong is on it.
-    expect(water.scale.x).toBeCloseTo(size, 6); expect(palm.scale.x).toBe(1); expect(stake.scale.x).toBeGreaterThan(0.5);
-    for (let i = 0; i < 400 && !desert.settled; i++) desert.tick(1 / 30);
-    expect(stake.scale.x).toBe(0);
+    for (let i = 0; i < 400 && !desert.settled; i++) { expect(desert.oasis.visible).toBe(false); desert.tick(1 / 30); }
     settle();
-    expect(desert.state).toBe('found'); expect(palm.scale.x).toBe(1);
-    expect(water.scale.x).toBeCloseTo(size, 6); expect(grass.scale.x).toBeCloseTo(size, 6);
-    expect(stake.scale.x).toBe(0);
+    expect(desert.state).toBe('found'); expect(desert.oasis.visible).toBe(true); expect(desert.storm.cleared).toBe(true);
+    // Grown in: the pond to the found pond (0.45 m with the stand-in reach), the grass to the oasis, the palms in full.
+    expect(water.scale.x).toBeCloseTo(0.45 / OASIS_ART.water, 6); expect(grass.scale.x).toBeCloseTo(desert.radius / OASIS_ART.ground, 6);
+    expect(palm.scale.x).toBe(1); expect(stake.scale.x).toBe(0);
   });
 });

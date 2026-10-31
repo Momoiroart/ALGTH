@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { blockCode, blockText } from './run.ts';
 import { runSprite, traceSprite } from './sprite.ts';
-import { SpriteStage, stageText, tickSize } from './SpriteStage.tsx';
+import { labelSize, SpriteStage, stageText, tickSize } from './SpriteStage.tsx';
 import { missOf, spriteEnd, spriteGoal } from './program.ts';
 import { chain, get, num, program, set, spriteSamples, text } from './samples.ts';
 
@@ -153,7 +153,7 @@ it('desert C0 by source: quiet until the child runs (c0b), 44 px view buttons on
   expect(engine).toContain('const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;');
   expect(engine).toContain('compact={compact} quiet={quiet}/>');
   // The small copy is aria-hidden and shows no view toggle.
-  expect(stage3d).toContain('{!compact && <div className="stage3d-views"');
+  expect(stage3d).toContain('{!compact && <div ref={views} className="stage3d-views"');
 });
 
 // The block editor cannot load outside a browser, so the ribbon and the over-blocks card are read from the source; what
@@ -281,4 +281,102 @@ it('stage mock v2: the firefly count hides once the step is done and on the smal
   expect(flies({ done: true })).not.toContain('class="sprite-stage-count"');
   expect(flies({ compact: true })).not.toContain('class="sprite-stage-count"');
   expect(flies({ compact: true })).toContain('data-compact="true"');
+});
+
+describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lite and every 3D fallback', () => {
+  const sample = runSprite(spriteSamples[0]!.program);
+  const at = (x: number, y = 0) => ({ sprite: { ...sample.sprite, x, y, saying: '' }, strokes: [] });
+  type Extra = Partial<Parameters<typeof SpriteStage>[0]>;
+  const desert = (run: ReturnType<typeof at>, extra: Extra = {}) =>
+    renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="lantern" step="fix" goal={{ x: 50, y: 0, direction: 90 }} desert {...extra}/>);
+  const rulers = (html: string) => [...html.matchAll(/data-ruler="(-?\d+)"/g)].map(m => Number(m[1]));
+
+  it('opens in the storm: Nana\'s clue, the sand band and the ruler, and no oasis, coast, lantern, grid or goal outline', () => {
+    const html = desert(at(-200));
+    expect(html).toContain('data-oasis="storm"');
+    expect(html).toContain('data-nana="The oasis is at x: 50"');
+    expect(html).toContain('class="sprite-stage-storm"');
+    expect(html).toContain('<g class="sprite-stage-ruler" stroke="#5a4630" stroke-linecap="round" fill="none"><path stroke-width="2.5" d="M-200 90H120"></path>');
+    expect(html).toContain('<rect x="0" y="-60" width="140" height="120" rx="18"');
+    for (const gone of ['sprite-stage-oasis', 'sprite-stage-lantern', 'sprite-stage-beacon', 'sprite-stage-sea', 'sprite-stage-rock', 'sprite-stage-goal',
+      'sprite-stage-grid', 'sprite-stage-tick', 'sprite-stage-dusk', 'data-dusk', 'data-miss', 'sprite-stage-cross']) expect(html).not.toContain(gone);
+    // The goal's number first; at the server's size 50 and 100 would touch, so 100 is left out.
+    expect(rulers(html)).toEqual([50, 0, -200]);
+    expect(html).toContain('; goal x 50, y 0, direction 90; The oasis is at x: 50</figcaption>');
+    expect(desert(at(-200), { locale: 'th' })).toContain('data-nana="โอเอซิสอยู่ที่ x: 50"');
+  });
+
+  it('stays in the storm on the quiet first look, even after that run ended', () => {
+    const html = desert(at(70), { ended: true, quiet: true });
+    expect(html).toContain('data-oasis="storm"');
+    expect(html).toContain('class="sprite-stage-storm"');
+    expect(html).not.toContain('data-miss');
+  });
+
+  it('a wrong stop keeps the storm and gets a red cross and one label under the sprite, in English and Thai', () => {
+    const cases = [[70, 'en', '20 steps too far', 'Too far, Pong!'], [30, 'en', '20 steps short', 'Not far enough, Pong!'],
+      [70, 'th', 'เลยไป 20 ก้าว', 'เลยไปแล้ว ป๋อง!'], [30, 'th', 'ยังไม่ถึง อีก 20 ก้าว', 'ยังไม่ถึง ป๋อง!']] as const;
+    for (const [x, locale, miss, nana] of cases) {
+      const html = desert(at(x), { ended: true, locale });
+      expect(html).toContain('data-oasis="wrong"');
+      expect(html.match(/data-miss=/g)).toHaveLength(1);
+      expect(html).toContain(`data-miss="${miss}"`);
+      expect(html).toContain(`data-nana="${nana}"`);
+      expect(html).toContain('class="sprite-stage-cross"');
+      expect(html).toContain('class="sprite-stage-storm"');
+      expect(html).not.toContain('sprite-stage-oasis');
+      expect(html).toContain(`; ${nana}; ${miss}</figcaption>`);
+    }
+    // A Check that did not pass shows the same, with or without a run that ended.
+    expect(desert(at(70), { notYet: true })).toContain('data-miss="20 steps too far"');
+  });
+
+  it('keeps the miss label under the sprite, above the ruler and inside the stage', () => {
+    for (const x of [-200, 30, 100, 230]) for (const locale of ['en', 'th'] as const) {
+      const html = desert(at(x), { ended: true, locale });
+      const [, lx, ly, lw, lh] = html.match(/data-miss="[^"]+"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/)!.map(Number);
+      const ruler = Number(html.match(/<path stroke-width="2.5" d="M-200 (\d+)H/)![1]);
+      expect(lx).toBeGreaterThanOrEqual(-240); expect(lx! + lw!).toBeLessThanOrEqual(240);
+      expect(ly).toBeGreaterThan(32); expect(ly! + lh!).toBeLessThan(ruler);
+    }
+  });
+
+  it('the oasis shows only once the sprite stops on the goal: a pond beside it, never under it, and no band', () => {
+    const html = desert(at(50), { cheer: true, ended: true });
+    expect(html).toContain('data-oasis="found"');
+    expect(html).toContain('class="sprite-stage-oasis"');
+    expect(html).toContain('<ellipse cx="110" cy="-34" rx="36" ry="20"');
+    expect(html).not.toContain('sprite-stage-storm');
+    expect(html).toContain('data-nana="Water! Well done!"');
+    expect(html).not.toContain('data-miss');
+    expect(html).not.toContain('sprite-stage-winstar');
+    // Near the right edge the oasis is west of the sprite.
+    expect(desert(at(150), { goal: { x: 150, y: 0, direction: 90 }, cheer: true, ended: true })).toContain('<ellipse cx="90" cy="-34" rx="36" ry="20"');
+    // On the goal after a Check that did not pass: the oasis, and Nana says nothing.
+    const notYet = desert(at(50), { notYet: true });
+    expect(notYet).toContain('data-oasis="found"'); expect(notYet).not.toContain('data-nana');
+  });
+
+  it('the write step adds a y ruler with its numbers to the right, and a long clue wraps at x', () => {
+    const html = desert(at(-200), { step: 'write', goal: { x: 40, y: 40, direction: 90 } });
+    expect(html).toContain('<path stroke-width="2.5" d="M120 0V-60"></path>');
+    expect(html.match(/data-ruler="40"/g)).toHaveLength(2);
+    expect(html).toContain('data-nana="The oasis is at x: 40, y: 40"');
+    expect(html).toContain('>The oasis is at</text>');
+    expect(html).toContain('>x: 40, y: 40</text>');
+  });
+
+  it('the labels keep at least 13.5 px on screen, and nothing in the desert moves', () => {
+    expect([110, 185, 358, 461, 720].map(width => labelSize(width))).toEqual([0, 36, 19, 15, 9]);
+    for (const width of [185, 358, 461, 720]) expect(labelSize(width) * width / 480).toBeGreaterThanOrEqual(13.5);
+    const css = readFileSync(new URL('./blocks.css', import.meta.url), 'utf8');
+    expect(css).not.toMatch(/sprite-stage-(storm|oasis|ruler|cross)/);
+  });
+
+  it('leaves every other world as it was', () => {
+    const html = renderToStaticMarkup(<SpriteStage run={at(70)} label="Stage" world="lantern" step="fix" goal={{ x: 50, y: 0, direction: 90 }} ended/>);
+    expect(html).toContain('sprite-stage-lantern');
+    expect(html).toContain('class="sprite-stage-goal"');
+    for (const gone of ['data-oasis', 'sprite-stage-storm', 'sprite-stage-ruler', 'data-nana', 'data-miss']) expect(html).not.toContain(gone);
+  });
 });
