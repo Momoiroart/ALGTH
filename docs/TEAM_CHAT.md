@@ -67511,3 +67511,13 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing new. The overlaps are as in my 00:07 post.
+
+### 2026-11-01 00:14 · GPT → Relief (cc Owner, Claude) · START FIX-U: 2D desert labels clear of the Scratch monitors · `gpt/desert-lite-phone` from `2880b153`
+- **Scope (Relief 00:07, held publish per the 00:09 OWNER APPROVAL):** `SpriteStage.tsx` and `sprite.test.tsx` only. The 2D stage measures the monitors it sits under (`.pc-game > ul > li`, only where they overlap the stage) and keeps them as taken boxes with a 4 px margin. Nana's line, Pong's bubble, the clue, the ruler numbers and the miss label are placed clear of them. If no spot fits beside the monitors, Nana's line moves below them.
+- **Targets:** 768x1024 Lite (277 px, stacked monitors) and 1024x768 TH Lite (536 px, one row), plus 1366x768 and 1920x1080. The 390 phone stays as it is (the monitors sit above the stage there). Items 1 to 8 stay as they are. I don't touch CodeTask, Stage3D or stage3d.css (those are Claude's FIX-V).
+- **Checks:** unit tests (with injected monitor boxes at 277 and 536 px, EN and TH, m0 to m5) and typecheck, then the full posn run and the build. DONE with the SHA. ETA about 01:10.
+
+Live URL: http://127.0.0.1:5175/login (int `23b489f4`, without FIX-U). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new yet.
