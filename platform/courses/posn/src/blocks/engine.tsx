@@ -176,12 +176,22 @@ export function BlockProgramView({ code, label, look }: { code: string; label: s
   return program ? <BlockView program={program} look={look} label={label}/> : null;
 }
 
+/** The device asks for reduced motion (LineRunner's own test: its replay then never steps by itself). */
+const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
 /** The stage as the replay step on screen left it (a Scratch look's game), with the case's goal, the pass cheer and the
  * lesson's small world (M5), drawn from the frame's walks so far; done: the step is solved, now or before. */
 export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, locale, mood, notYet, compact, quiet }: { run: BlockRunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; lesson?: string; step?: string; locale?: Locale; mood?: Mood; notYet?: boolean; compact?: boolean; quiet?: boolean }) {
-  const frame = run?.frames?.[Math.min(at, run.frames.length - 1)];
+  // Desert R2 (Relief 31 Oct 21:16): with the device's reduced motion the replay never steps by itself, so a Run would leave
+  // Pong on its first frame; the desert shows the run's end at once (the same as Lite) until the child steps it.
+  const [opened, setOpened] = useState({ run, at, moved: false });
+  let seen = opened;
+  if (seen.run !== run) setOpened(seen = { run, at, moved: false });
+  else if (!seen.moved && at !== seen.at) setOpened(seen = { ...seen, moved: true });
+  const shown = stage3dOf(lesson) && !quiet && !seen.moved && reducedMotion() ? Infinity : at;
+  const frame = run?.frames?.[Math.min(shown, run.frames.length - 1)];
   // The sandstorm fix (Owner 31 Oct 19:17): the desert shows the end state only on the replay's last frame.
-  const ended = !!frame && at >= run!.frames!.length - 1;
+  const ended = !!frame && shown >= run!.frames!.length - 1;
   // Desert C0: a lesson with a 3D world gets the lazy 3D stage, the small Code-view copy too (Owner 31 Oct c0d); 2D on every fallback.
   const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;
   return <Stage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}

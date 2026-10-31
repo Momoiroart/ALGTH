@@ -347,8 +347,8 @@ export const DESERT_COPY = {
 
 /** Where the goal is, as Nana's clue reads it: "x: 50" when y is 0, else "x: 40, y: 30". */
 export const placeLabel = (x: number, y: number) => (y === 0 ? `x: ${shown(x)}` : `x: ${shown(x)}, y: ${shown(y)}`);
-/** Pong's coordinate chip (the mock's top-left chip): his live x and y, as the blocks report them. */
-export const pongChip = (x: number, y: number, locale: Locale) => `${DESERT_COPY[locale].pong}  x: ${shown(x)}  y: ${shown(y)}`;
+/** Pong's coordinate chip (the mock's top-left chip): his live x and y, as the blocks report them; small: without his name. */
+export const pongChip = (x: number, y: number, locale: Locale, small = false) => `${small ? '' : `${DESERT_COPY[locale].pong}  `}x: ${shown(x)}  y: ${shown(y)}`;
 /** The one label under a wrong stop: "20 steps too far", "20 steps short" or "x 20, y 40 off" ('' on the goal). */
 export function missLabel(goal: Point, at: Point, locale: Locale): string {
   const miss = missOf(goal, at), t = DESERT_COPY[locale];
