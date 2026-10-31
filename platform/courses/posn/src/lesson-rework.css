@@ -343,7 +343,14 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code])>.py-scene-flat .trace-wun:not(#rw){transform:scale(1.4)}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game:not(#rw){--st-w:calc((180px - 52px) * 4 / 3);column-gap:8px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(#rw){padding:8px}
-  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:not(#rw){height:80px}
+  /* REVISE F1 (Relief 31 Oct 20:51: Wun 13 px at 390x844): the strip kept trace.css's 34 px top padding, so the cast had 39
+     of its 80 px. No padding; Wun 40 px over a 6 px foot; Wun's printed line a little slimmer, and level on the nudged speak pose
+     (that pose tilts Wun -8deg, which lifted a long line's end out of the strip), so the line stays whole under the top. */
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:not(#rw){height:80px;padding:0}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene>.py-scene-flat .flat-cast:not(#rw){padding:4px 12px 6px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene>.py-scene-flat .flat-wun:not(#rw){height:40px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene>.py-scene-flat .flat-say:not(#rw){padding:4px 10px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene>.py-scene-flat .flat-cast[data-alt][data-pose=speak] .flat-say:not(#rw){rotate:8deg;transform-origin:0 100%}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.pc-game-slot:not(#rw){max-height:100px}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor:not(#rw){min-height:280px}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor-space:not(#rw){min-height:280px}

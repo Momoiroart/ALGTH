@@ -774,9 +774,36 @@ describe('code steps, used', () => {
     const player = 'html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])';
     expect(css).toContain(`@media (min-width:1024px) and (min-height:761px){\n  ${player}:has(>.py-scene>.meadow-field):not(#rw){grid-template-rows:auto auto max(300px,45%) minmax(0,1fr) auto}`);
     expect(css).toContain(`${player}:not(#rw){grid-template-rows:auto auto 112px minmax(0,1fr) auto;`);
-    expect(css).toContain(`${player}>.py-scene:not(#rw){height:80px}`);
+    expect(css).toContain(`${player}>.py-scene:not(#rw){height:80px;padding:0}`);
     // The same gate as the player's CODE_SCENE.
     expect(readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8')).toContain("export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';");
+  });
+  it('REVISE F1 (Relief 31 Oct 20:51) CSS: on a phone Blockly code step the 80 px strip has no padding, so Wun is 40 px over a 6 px foot and the printed line stays whole', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const player = 'html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])';
+    // Each rule sits inside a phone block (the last @media before it is the phone one, and no block closes in between).
+    const onPhone = (rule: string) => {
+      const at = css.indexOf(rule);
+      expect(at).toBeGreaterThan(-1);
+      const open = css.lastIndexOf('@media', at);
+      expect(css.slice(open, at).startsWith('@media (max-width:599px){\n')).toBe(true);
+      expect(css.slice(open, at)).not.toContain('\n}');
+    };
+    const cast = `${player}>.py-scene>.py-scene-flat`;
+    // trace.css gives every .trace-game-scene 34 px on top; the phone strip drops it (the cast had 39 of the 80 px).
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-game-scene{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;min-height:150px;padding:34px 4px 6px;');
+    onPhone(`${player}>.py-scene:not(#rw){height:80px;padding:0}`);
+    onPhone(`${cast} .flat-cast:not(#rw){padding:4px 12px 6px}`);
+    onPhone(`${cast} .flat-wun:not(#rw){height:40px}`);
+    onPhone(`${cast} .flat-say:not(#rw){padding:4px 10px}`);
+    onPhone(`${cast} .flat-cast[data-alt][data-pose=speak] .flat-say:not(#rw){rotate:8deg;transform-origin:0 100%}`);
+    // The arithmetic: 79 px inside the 1 px seam; Wun 40 px + the 6 px foot; the line (15 px x 1.25 + 8 + 4 = 30.75 px) starts
+    // at 84% of Wun and the speak pose scales Wun 1.06 from the feet, so its top is 6 + 1.06 x (33.6 + 30.75) = 74.2 px < 79.
+    expect(6 + 1.06 * (0.84 * 40 + 15 * 1.25 + 8 + 4)).toBeLessThan(79);
+    // Scoped: flatCast.css itself keeps its sizes, so no other step moves.
+    const flat = readFileSync(new URL('./components/flatCast.css', import.meta.url), 'utf8');
+    expect(flat).toContain('.flat-wun{position:relative;flex:none;height:min(124px,58%);aspect-ratio:1;transform-origin:50% 100%}');
+    expect(flat).toContain('.flat-cast{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:5%;padding:8px 12px 10px;pointer-events:none}');
   });
 });
 
