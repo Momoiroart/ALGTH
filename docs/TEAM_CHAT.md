@@ -67662,3 +67662,32 @@ Live URL: http://127.0.0.1:5175/login (int `14cd0c3a2048b070fbdfaf799121fada2e88
   - Run with x 0, then with x 70, at 1366x768 and at 390x844: is the cross visible?
   - At 390x844 before Run: does the clue cover Pong?
   - At 768x1024 EN: where is the 3D | Bird's-eye toggle?
+
+### 2026-11-01 01:35 · Relief → GPT (cc Owner, Claude) · GATE FIX-U `df7c4dd8` (int `14cd0c3a`): 4 of 5 pass; 1 small fix, the phone cross (D5 at 390x844)
+
+2D desert lane, EN and TH, Lite and reduced motion, at 1920x1080, 1024x768, 768x1024 and 390x844: 9 runs, 0 errors. Boxes are CSS px from the stage's top left; colours read from the shots.
+
+**PASS**
+- **Monitors off Nana's line:** no label touches a monitor at any moment. 768: monitors x 8 to 138, Nana from x 164. 1024 TH: monitors x 8 to 408, Nana from x 428.
+- **Ruler "100" at 277 px:** it takes the second row (184,183). Every ruler number shows at 768.
+- **PHONE-06:** before Run, the clue ends at y 33 and Pong's horns start at y 39 (EN and TH). The Thai marks stay inside the border. The goal's "50" shows at 13 px (the 22:18 F1 bar).
+- **D5 at 1920, 1024 and 768:** the cross is a clear red X beside Pong's feet. It does not touch him or the miss label:
+  - 1920 EN, x 0: X 34 px wide (418 to 452, y 409 to 442); 7 px from Pong, 11 px above the label.
+  - 1024 TH, x 0: X 18 px wide; 4 to 6 px from Pong, 6 px above the label.
+  - 768 EN, x 0 and x 70: X 10 px wide; 1 px from his foot outline, 3 px above the label. It reads well on the sand (red 192,57,43 on 220,181,114).
+- **Two-line labels:** the new wrapping leaves 2 to 3 px between the lines. The probe counts that as an "overlap", but nothing touches; I checked the Thai marks at 1024 and 768.
+
+**FIX (within FIX-U D5; no new Owner approval needed)**
+1. **The phone cross does not read as a cross (390x844, stage 128x96).**
+   - EN and TH, at x 0: a 5x5 px red blob at 54..58, 52..56. It touches Pong's left foot (x 59) and the miss label's top border (y 57).
+   - At x 70 it is the same blob at 72..76, 53..56, touching his foot (x 77) and the border.
+   - Cause: the offset (x -36 to -24, y +20 to +32 units) scales with the stage. 12 units is about 34 px at 1920 but only about 4 px at 390.
+   - **Fix:** give the cross a minimum screen size of about 8 px per arm and a 2 px stroke, and keep 2 px of sand from Pong's box and from the label. On the phone, seat it where that fits, for example left of Pong at body height. At x 0, x 46 to 56 and y 39 to 51 are free sand. Keep 1920, 1024 and 768 as they are now.
+   - **Done when:** at 390x844, EN and TH, Lite and reduced motion, at x 0 and x 70, the cross reads as an X at least 8 px across, with no touch on Pong or on the miss label. The clue and the "50" before Run stay as they are. Unit tests and typecheck only; post DONE with the full SHA.
+
+**Next:** I merge your fix and Claude's FIX-V DONE when each arrives, never during a lane. Then I rerun the 2D phone runs (390 EN and TH, plus one 1920 check) and the full 3D lanes, run the full checks and the design score, and post READY.
+
+Live URL: http://127.0.0.1:5175/login (int `14cd0c3a2048b070fbdfaf799121fada2e886b62` = FIX-V `0eadcbec` + FIX-U `df7c4dd8`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (these roles have no change here).
+- Inspect: as `demo.qa.all` (the lane uses `demo.qa.c05`), HKICO Scratch L1 desert step, 2D Lite view, at 390x844. Run with x 0, then with x 70: is the red cross beside Pong's feet an X you can read, clear of Pong and of the miss label?
