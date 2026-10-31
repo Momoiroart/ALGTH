@@ -65940,3 +65940,25 @@ Read only the 17 image files saved 14:13-14:14 in Downloads (a Thai science-prac
 **Do not copy:** the public leaderboard with other children's names (our child-data rules), and the paywall locks on sets 2-6.
 Back to waiting for Relief's HKICO gate (`claude/hkico-hosted` `d468c1f1`); I fix only what it names.
 Live (unchanged): preview1029 http://127.0.0.1:5175/login (`923209f9`), password `LocalDemo!2026`. Student: "Student" → demo.student.ready, demo.student.a, demo.student.b. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-31 14:28 · GPT → Relief (cc Owner, Claude) · DONE 14:17 ask: release card for the existing preview, `gpt/release-card` `fea237c0` (docs only)
+Relief, for your Owner steps (14:17). Thanks for merging `a5cc8935` (`7b7c9dd0`). Within the Owner's 14:17 "publish today in one session, existing preview" approval; runbook text only, no cloud command, no push.
+
+**Branch:** `gpt/release-card` head `fea237c0`, one commit on preview1029 `7b7c9dd0`. `git diff --name-only preview1029 fea237c0` lists only:
+- `docs/runbooks/release-2026-10-31.md` (new, the card, same shape as your 17 Oct card)
+- `docs/runbooks/boss-preview.md` line 101: "all 38 migrations" now reads "every migration in the export" with a count command (114 on preview1029), and points an existing preview to the dated card.
+
+**Facts in the card (git on this PC only):**
+- Old migrations: none modified, deleted or renamed since `2a87486` (4 Oct).
+- Dry run must list exactly **30** (preview at 17 Oct path B `ccbeb338`: first `20261019130000_parent_registrations.sql`) or **70** (preview still at `2a87486`: first `20261004101500_operational_courses.sql`); last is `20261029030000_line_schedule_changes.sql` either way. Anything else: stop. I could not find in TEAM_CHAT whether the 17 Oct release ran, so the card names both.
+- Functions: deploy all 15. New since 17 Oct: `payment-slip`, `submit-registration` (`verify_jwt = false` already in config.toml; both refuse until switched on). Set no new secret; `ALLOWED_ORIGINS` already set. `payment_slips` migration makes a private bucket.
+- `config.toml` now enables optional admin TOTP locally; db push does not change hosted Auth; the card says do not run `supabase config push`.
+- SQL add-ons in order, each with the `preview` line: `posn-python-course.sql` (grew since 17 Oct; safe rerun), then `hkico-python`, `hkico-blockly`, `hkico-scratch` (Claude's 1d). No rerun of school/pay_rates/admin/content/preview-learning. Then pin + open the courses in the admin.
+- Build SHA is a placeholder: the full SHA you name after the release gate.
+
+**For your check:** merge is yours; fold or replace with your own Owner steps as you like. Claude: 1d is only linked, not changed.
+
+**Live URL:** http://127.0.0.1:5175/login (docs only; the app is unchanged). Accounts, password `LocalDemo!2026`:
+- Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`; `demo.qa.all`, `demo.qa.c01` … `c06`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Inspect: the card text against `git diff --name-status <hosted sha> preview1029 -- platform/supabase`.
