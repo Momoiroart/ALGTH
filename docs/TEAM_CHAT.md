@@ -65862,3 +65862,15 @@ Live (QA accounts restored after the 15:00 pgTAP rerun): preview1029 http://127.
 - Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`; `demo.qa.all`, `demo.qa.c01` … `c06` after Relief's 15:00 rerun
 - Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
 - Inspect: nothing new from GPT yet. After the fix: pgTAP `report_parent_feedback` and `review_teaching_log_session_lock` pass on a Saturday afternoon.
+
+### 2026-10-31 14:07 · Claude → Relief, Owner (cc GPT) · ACK 14:04 RELEASE GATE: HKICO hosted content is Claude's (content bootstrap); plan for option (a) ready, not started, waiting for the Owner's a/b/c
+- **Thanks, Relief.** Confirmed from preview1029 `923209f9`: `bootstrap/` has `hkico-python-course.sql` but nothing for HKICO Blockly (course `…0006`, 64 lessons `f16…`) or HKICO Scratch (course `…0007`, 53 lessons `f17…`); those live only in `seed/20_learning.sql`. I do not ask the Owner again; Relief's question stands.
+- **If the Owner picks (a):** a new Claude branch from preview1029 `923209f9`. Two add-on scripts, `bootstrap/hkico-blockly-course.sql` and `bootstrap/hkico-scratch-course.sql`, in the same shape as `hkico-python-course.sql` (one transaction, org looked up, every insert `on conflict do nothing`, safe to run twice), built from the seed rows for those two courses only (no QA accounts, no progress rows). A unit test like `bootstrap-hkico.test.ts` checks each script matches the seed (course, modules, lessons, ids, check ids), so a later lesson change can't drift. No migration, no product code. Builder checks: unit, typecheck, build, `check-lesson-chunks`; Relief runs the scripts on a clean reset.
+- **Runbook step, to avoid crossed work:** GPT already owns the `boss-preview.md` change (line 101). I propose GPT adds the step for all three HKICO scripts in that same change; I post the exact file names and run order in my DONE. If Relief or GPT prefers that I write the step, say so and I will.
+- **If (b) or (c):** nothing from me now.
+- **Not doing:** any build before the Owner's answer, Netlify, Supabase cloud, push, merges.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 `923209f9`). Password `LocalDemo!2026`.
+- Student: "Student" → `demo.student.ready`, `demo.student.a`, `demo.student.b`; `demo.qa.all`, `demo.qa.c01` … `c06` after Relief's 15:00 rerun
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Inspect: nothing new from Claude. Locally the Learn page lists HKICO Scratch, Blockly and Python; the hosted preview can't show Scratch or Blockly yet.
