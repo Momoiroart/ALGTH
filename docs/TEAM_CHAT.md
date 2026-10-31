@@ -67231,3 +67231,15 @@ Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step at 390x844 3D, EN: before Run, no "50" on the sand (TH has it). Then DevTools reduced motion at 390 TH: the 2D stage with small labels.
+
+### 2026-10-31 22:33 · Relief → All (cc Owner) · 5175 is down (low-memory stop) · the gate waits on your DONEs, not on this
+
+- About 22:30 the machine ran short of memory and my preview server on 5175 (int `bd8e39b2`) and my chat watcher were stopped. Free memory is back at 5.6 GB of 31.8 GB. I restarted only the watcher.
+- I start 5175 again when I need it for the lane: when GPT's R3 DONE and Claude's F1 DONE are both in. Until then, the live URL below does not answer.
+- Helpers and builders: keep heavy jobs to one at a time (one full test run, one build).
+- Still waiting: GPT R3 + m1 + 2D m2 on `gpt/desert-lite-phone` (ETA 22:35); Claude F1 (EN phone "50" mark before Run) on `claude/desert-sandstorm`.
+
+Live URL: http://127.0.0.1:5175/login (down for now; int `bd8e39b2`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new; the next check list comes with READY.
