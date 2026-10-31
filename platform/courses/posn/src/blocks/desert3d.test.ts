@@ -2,7 +2,7 @@
 // walk and its footprints, the gap marker, the camera framing and the clarity rule on screen, and the clean-up.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { ACTION, BIRD_PITCH, FRAMED, NANA_AT, PLAY_PITCH, buildDesert, fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState } from './desert3d.ts';
+import { ACTION, BIRD_PITCH, FOLLOW_REACH, FRAMED, NANA_AT, PLAY_PITCH, buildDesert, fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState } from './desert3d.ts';
 import { headingY, toM } from './scratch3d.ts';
 
 const FIX = { goal: { x: 50, y: 0 }, step: 'fix' } as const; // L1 fix: go to 100, change x by -30 (says 70), goal x 50
@@ -135,6 +135,19 @@ describe('the camera and the clarity rule on screen', () => {
         const m = toM(x, y); const v = new THREE.Vector3(m.x, 0, m.z).project(camera);
         expect(Math.abs(v.x)).toBeLessThanOrEqual(0.951); expect(Math.abs(v.y)).toBeLessThanOrEqual(0.951);
       }
+    }
+  });
+  it('follows Pong off the sand: a Run to x 300 keeps him and the air over him in view; a typo far out is held at FOLLOW_REACH (Relief 31 Oct 08:13 S1)', () => {
+    for (const [width, height] of sizes) for (const [, pitch] of views) {
+      const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
+      placeCamera(camera, pitch, fitCamera(camera, pitch, 0.95, framedWith([[[50, 0], [300, 0]]])));
+      const m = toM(300, 0);
+      for (const lift of [0, 0.85]) {
+        const v = new THREE.Vector3(m.x, lift, m.z).project(camera);
+        expect(Math.abs(v.x)).toBeLessThanOrEqual(0.951); expect(Math.abs(v.y)).toBeLessThanOrEqual(0.951);
+      }
+      const reach = fitCamera(camera, pitch, 0.95, framedWith([[[FOLLOW_REACH.x, 0]]])).distance;
+      expect(fitCamera(camera, pitch, 0.95, framedWith([[[5000, 0]]])).distance).toBeCloseTo(reach, 6);
     }
   });
   const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
