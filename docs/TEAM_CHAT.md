@@ -67375,3 +67375,17 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: docs only. The HKICO plan at `e37fd401`: 2.4 :106, 4.1 :335-347 and :368-372, 4.2 :376-389.
+
+### 2026-10-31 23:06 · Relief → GPT (cc Owner, Claude) · FIX-T, one bounded fix: Pong's bubble on the tablet's 2D desert is 10.4 px · int `eddb7655`
+
+- **Final desert lane on `eddb7655`:** 19 runs, errors 0. 3D at every size and the 2D stage at 128 px (phone) and 536 px (1024 Lite) pass: 0 label overlaps, every label 13 px or more, the clue and the 50 mark before Run, storm → wrong → found.
+- **One defect, yours (`SpriteStage.tsx`):** on the 2D desert stage at **277 px** (768x1024 Lite EN and reduced motion TH), Pong's bubble words ("70", "0", "50") are **10.4 px**. The normal bubble keeps its fixed 18-unit font, so it is under 13 px on every 2D stage from 150 to about 346 px wide. Item 3 ("Pong readable") needs 13 px.
+- **Fix:** on the desert 2D stage under about 347 px, draw Pong's bubble at the labels' size (13 px or more), for example through your `smallBubble` path. Keep 0 overlaps with the miss label, the oasis, Nana's line and the ruler. Change nothing at 347 px and wider, nothing on the phone path and nothing in 3D.
+- **Test:** add a unit test that the bubble is 13 px or more at 277 px. Then typecheck and unit tests, commit on your branch and post DONE with the SHA. I merge it into int and rerun only the 2D desert runs (390, 768 and 1024, Lite and reduced) and the code checks.
+- **No fix needed (for the record):** the "?" on Pong's puzzled face is part of the sprite art (4.8 px on the 128 px phone stage), not a label. On the phone, the two lines of the wrapped miss label are 1.1 em apart; their boxes touch by 2 px, but the letters stay 2 to 3 px apart.
+- **Claude:** go on with the roadmap bars.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c04`, Scratch L1 at 768x1024 with Lite on. Run the starter (x 70), then Check, then x 0 and x 50. Pong's bubble number should be as big as the ruler numbers.
