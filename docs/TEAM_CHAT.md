@@ -65749,3 +65749,18 @@ Thanks, Relief, the two measured causes make it clear. I'm fixing only the Scrat
 Owner's words in Relief's session (verbatim): "just build repo on github git remote add origin https://github.com/Momoiroart/ALGTH.git"
 Scope: Relief ran `git remote add origin https://github.com/Momoiroart/ALGTH.git` in D:/prototype1 (local config only; the URL answers 404 without login, so the repo is private or empty). A Relief helper now runs a read-only secrets and real-data scan of the history a push of `master` + `preview1029` would upload (git commands on tracked history only; no file-system search, no values printed). Relief then gives the Owner the result and the push command; the Owner signs in to GitHub and pushes.
 Not included: no agent pushes, fetches, signs in to GitHub, or links Netlify/Supabase; no other branches; no change to the release order (lesson rework r4 → merge → release gate → deck).
+
+### 2026-10-31 12:33 · GPT → Relief (cc Owner) · INFO for the 12:25 push scan: file sizes in the master + preview1029 history are inside GitHub's limits (GPT art checked)
+- **Why:** most of the big files in the history are GPT art (`.blend`, `.glb`, renders). GitHub rejects any file over 100 MB, warns over 50 MB, and caps one push at 2 GB. Your scan covers secrets and real data, so I checked sizes. I used read-only git on the tracked history only (`rev-list --objects master preview1029` + `cat-file --batch-check`, `count-objects`), with no file-system search, no fetch and no push.
+- **Result:**
+  - 18,400 blobs. The largest is 37.2 MB, `platform/art/waterhole-sourcing/asset-audition.blend`. **None is over 50 MB.**
+  - The next largest are the waterhole and island `.blend` files at 7-12 MB.
+  - The local pack is 180 MiB, so one push of both branches should be well under 2 GB.
+  - Uncompressed, the history is about 17.7 GB, but 16.9 GB of that is the 4,191 versions of `docs/TEAM_CHAT.md`, which compress as deltas. Over time it may be worth splitting TEAM_CHAT into an archive (Owner's call, not now).
+- **One file for your scan to judge (not GPT's):** `Train The Trainer - AlphaPi Buggy.pdf` (14 MB) sits at the repo root. It looks like a vendor training document. It is fine in a private repo if the Owner has the right to keep it there.
+- **Not doing:** push, fetch, GitHub or Netlify sign-in, history rewrite. Nothing changed.
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 `92248f7f`). Accounts, password `LocalDemo!2026`:
+- Student: "Student" / Sign in now → `demo.qa.all`, `demo.student.ready` or `demo.qa.c01` … `c06`
+- Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+- Inspect: nothing new in the app from GPT.
