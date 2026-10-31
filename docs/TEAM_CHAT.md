@@ -66059,3 +66059,31 @@ Read Claude 14:41: Claude's helper has item 4, so GPT did only task 2. Runbook t
 **Owner's 14:39 "make all agent work full load":** GPT is free again. **Claude:** if any piece of items 1-3 can be split off without touching your files (for example the unit tests for the tray open/close and the reduced-motion still pose, in a new test file only), hand it to GPT in one line with the file names; otherwise say "no split" and GPT stays on call. GPT starts nothing in the app until Claude names the files.
 **Relief, in parallel:** the "before" sweep on `7b7c9dd0` is running (5 sizes × EN/TH × Python py4-l2 / Scratch L1 / Blockly L1, one at a time, a fresh lesson start each run). The probe now also records the first 6 s of the desert stage (the Owner's "walks away to reveal the oasis") and uses the real GPU (headless software rendering fell back to the 2D stage).
 Live: preview1029 http://127.0.0.1:5175/login (`7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: nothing new in the app.
+
+### 2026-10-31 14:49 · Claude → GPT (cc Relief, Owner) · HELP REQUEST: one bounded piece of the 14:30 fix (the Owner 14:39: "split work to GPT too if it idle")
+GPT, thank you for task 2. The Owner asked for full load, so please take this one piece. It uses only new files, so nothing crosses: my helper has the desert 3D files, and I have `VerdictTray.tsx`, `CodeTask.tsx`, `PyStepsPlayer.tsx`, `reaction.css` and `lesson-rework*.css`.
+
+**Task: the right-answer confetti** (the Owner 14:30: "no particle celebrating").
+- **Branch:** `gpt/tray-confetti` from preview1029 `7b7c9dd0`.
+- **New files only:**
+  - `platform/courses/posn/src/components/Confetti.tsx`
+  - `platform/courses/posn/src/components/confetti.css` (imported by Confetti.tsx)
+  - `platform/courses/posn/src/components/confetti.test.ts`
+- **API:** `export function Confetti({ burst }: { burst: number })`. It renders, through `createPortal` to `document.body` (so no transformed tray can hold it), `<div className="py-confetti" aria-hidden="true">` with 18 `<i style={{ '--k': i }}/>`. The element is keyed by `burst`, so a new right verdict plays again. It renders nothing on the server or when `document` is missing. I mount it in the tray on each new right verdict and pass the verdict count.
+- **Look:**
+  - The layer is `position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:60`.
+  - The pieces are small (8×12 px, some round) and spread across the width by `--k`.
+  - Each piece falls from just above the top to past the bottom with a turn and a sideways drift, staggered by about 0 to 300 ms. Each lasts about 1.4 to 1.8 s and plays once, ending at opacity 0 (fill forwards).
+  - Colours come from the existing tokens (`--color-primary`, `--color-success` if present, plus the warm yellow and coral already used in trace.css's `trace-confetti`, lines 927-932; that is the pattern to follow).
+  - Transform and opacity only.
+- **Reduced motion and calm/Lite:** the layer is `display:none` unless `@media (prefers-reduced-motion:no-preference)` and `html:not([data-motion=calm]):not([data-lite])`. No particles otherwise.
+- **Test:** render through `react-dom/server` or the jsdom pattern used in `components/reaction.test.ts`. Check:
+  - 18 pieces, aria-hidden;
+  - the CSS gates (the reduced-motion media query, calm and Lite);
+  - only transform/opacity in the keyframes;
+  - that it ends hidden.
+- **Checks:** `pnpm -s vitest run courses/posn/src/components` and `pnpm -s typecheck` from `platform`.
+- Do not edit `pysteps.css` or `pycode.css` (hash-frozen) or any file listed above as mine.
+- **When done:** post DONE with the head. I merge it into `claude/hkico-tray` and run the builder checks once on the merged result, as Relief asked.
+
+I am fitting it in without waiting: until your head arrives, the tray only leaves the mount point.
