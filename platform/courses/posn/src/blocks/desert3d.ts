@@ -38,6 +38,8 @@ export interface DesertFrame {
   settled: boolean;
   /** The gap marker is on the sand (a wrong stop, Pong arrived). */
   gap: boolean;
+  /** Pong cheers on the found oasis (CHEER_S once he arrives; Stage3D's data-acting="cheer"). */
+  cheering: boolean;
 }
 
 const W = (2 * HALF_W) / CELL, D = (2 * HALF_H) / CELL; // 9.6 x 7.2 m
@@ -52,10 +54,35 @@ export const CAMP_AT: Point = [-200, 0];
 const SAND = 0xe8cd96, SAND_FAR = 0xd9b77c, SKY = 0xf4e0b4;
 /** The mock's oasis colours: grass, water (brighter once found), the stake and its red pennant, the gap ink and the cross. */
 const GRASS = 0x8fbf4a, WATER = 0x4fb6de, WATER_FOUND = 0x2fa8dc, STAKE = 0x4a3313, PENNANT = 0xd8452b, INK = 0x9a3a1c, CROSS = 0xd23a22;
-/** A mirage is the oasis faded and see-through. */
-const GHOST = 0.38;
+/**
+ * Before it is found the oasis stands far off in full view (Owner 31 Oct 14:30: oasis far off, walk toward it; no faded,
+ * see-through mirage), only a little hazed: its colours this far toward the sky's. Found, the haze lifts.
+ */
+const HAZE = 0.2;
 /** Pong walks at his walk clip's time scale 1.5 (feet planted, GPT's contract), faster only to keep up with a quick replay. */
 export const WALK_TIME_SCALE = 1.5;
+/**
+ * Owner 31 Oct 14:30 (oasis far off, walk toward it): Pong waits at camp (CAMP_AT, facing the oasis) until a Run, then
+ * walks in to the program's start in WALK_IN_S at most (4 m: the walk clip sped up to keep his feet planted), so the
+ * walk in never holds the replay up for long; the program's own legs then keep their pace.
+ */
+export const WALK_IN_S = 2.8;
+/**
+ * Owner 31 Oct 14:30 (no celebrating motion when the sparkles come): once he stands on the found oasis Pong cheers for
+ * CHEER_S, CHEER_UP.length happy hops, each a crouch (squashed) then a jump (stretched as he rises and falls), higher
+ * each time, the last with a full spin; he ends still, as he started.
+ */
+export const CHEER_S = 1.5;
+const CHEER_UP = [0.12, 0.16, 0.22] as const, CROUCH = 0.25;
+/** Pong's cheer `t` seconds in: his body's lift (m), spin (radians about Y) and squash (+ squashed, - stretched). */
+export function cheerPose(t: number): { lift: number; spin: number; squash: number } {
+  if (!(t > 0 && t < CHEER_S)) return { lift: 0, spin: 0, squash: 0 };
+  const k = (t / CHEER_S) * CHEER_UP.length, i = Math.min(CHEER_UP.length - 1, Math.floor(k)), v = k - i;
+  if (v < CROUCH) return { lift: 0, spin: 0, squash: 0.16 * Math.sin((Math.PI * v) / CROUCH) };
+  const w = (v - CROUCH) / (1 - CROUCH);
+  const spin = i === CHEER_UP.length - 1 ? Math.PI * 2 * w * w * (3 - 2 * w) : 0;
+  return { lift: Math.sin(Math.PI * w) * CHEER_UP[i]!, spin, squash: -0.1 * Math.abs(Math.sin(2 * Math.PI * w)) };
+}
 
 /** A 3-band toon ramp (the 2D cast's flat bands). */
 function ramp(): THREE.DataTexture {
@@ -123,8 +150,9 @@ export interface Desert {
   set(state: DesertState): boolean;
   /** Advances the animation by dt seconds; true while anything still moves. */
   tick(dt: number): boolean;
-  /** Where Pong stands now (Scratch steps), how high he is, and how much faster than his pace he walks (rate). */
-  pose(): { x: number; y: number; lift: number; moving: boolean; hop: boolean; rate: number };
+  /** Where Pong stands now (Scratch steps), how high he is, how much faster than his pace he walks (rate), and how long
+   * the leg he is on lasts at his pace (span, s; 0 at rest). */
+  pose(): { x: number; y: number; lift: number; moving: boolean; hop: boolean; rate: number; span: number };
   /** Pong's walking pace in m/s (from the walk clip's contract once his model is scaled). */
   setPace(pace: number): void;
   /** Pong's footprint on the sand (m, in his own frame; one number when he is round), so the grass stops short of him and
@@ -133,8 +161,8 @@ export interface Desert {
   readonly state: OasisState;
   /** The drawn oasis radius (m). */
   readonly radius: number;
-  /** Footprints shown now, and whether Pong has arrived. */
-  readonly prints: number; readonly settled: boolean;
+  /** Footprints shown now, whether Pong has arrived, and whether he is cheering on the found oasis now. */
+  readonly prints: number; readonly settled: boolean; readonly cheering: boolean;
   /** The gap marker's number spot on the sand (null unless shown). */
   readonly gapAt: { x: number; z: number } | null;
   /** Puts GPT's scenery in place of the stand-ins (each a scene clone; art/desert-oasis/README.md). */
@@ -149,10 +177,10 @@ export interface Scenery { desert: THREE.Object3D; oasis: THREE.Object3D; trail:
 const TRAIL_SCALE = CAST.pong.height / 0.7;
 
 /**
- * The scene graph: the sand with its grid, the dunes around it, the camp (tent, Nana's spot), the oasis at the goal (grass,
- * pond, three palms behind it away from Pong, an exact target stake with a red pennant; faded as a mirage before a Check,
- * sparkles once found), Pong's footprints, and a wrong stop's gap marker (a dashed measure line with end ticks and a red
- * cross under Pong). Every geometry, material and texture it makes is disposed by dispose().
+ * The scene graph: the sand with its grid, the dunes around it, the camp (tent, Nana's spot, Pong waiting), the oasis at
+ * the goal (grass, pond, three palms behind it away from Pong, an exact target stake with a red pennant; in full view but
+ * hazed before it is found, sparkles once found), Pong's footprints, and a wrong stop's gap marker (a dashed measure line
+ * with end ticks and a red cross under Pong). Every geometry, material and texture it makes is disposed by dispose().
  */
 export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'classic' as Look } = {}): Desert {
   const root = new THREE.Group(); root.name = 'desert';
@@ -172,10 +200,9 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const flatGeo = (geometry: THREE.BufferGeometry) => keep(geometry.rotateX(-Math.PI / 2));
   // GPT's art (one material a file, its palette baked in an atlas) is drawn plain lit on the stage's own lights: no PBR cost.
   // Its geometry and textures stay with the page's model cache (cast3d.ts loadModel); only these materials are ours to dispose.
-  const plain = (from: THREE.Material, ghost = false) => {
+  const plain = (from: THREE.Material) => {
     const was = from as THREE.MeshStandardMaterial;
-    const made = paint(new THREE.MeshLambertMaterial({ color: was.color ? was.color.clone() : new THREE.Color(0xffffff), map: was.map ?? null, vertexColors: !!was.vertexColors, side: was.side ?? THREE.FrontSide }));
-    made.transparent = ghost; return made;
+    return paint(new THREE.MeshLambertMaterial({ color: was.color ? was.color.clone() : new THREE.Color(0xffffff), map: was.map ?? null, vertexColors: !!was.vertexColors, side: was.side ?? THREE.FrontSide }));
   };
   const meshesOf = (node: THREE.Object3D) => { const out: THREE.Mesh[] = []; node.traverse(each => { if ((each as THREE.Mesh).isMesh) out.push(each as THREE.Mesh); }); return out; };
   const repaint = (node: THREE.Object3D, made: (from: THREE.Material) => THREE.Material) => {
@@ -219,7 +246,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     const blob = new THREE.Mesh(shadowGeo, shadowMat); blob.position.y = 0.004; blob.name = `${name}-shadow`; group.add(blob);
     root.add(group); return group;
   };
-  const pong = holder('pong', [0, 0]); const nana = holder('nana', NANA_AT); nana.rotation.y = NANA_YAW;
+  // Pong waits at camp facing the oasis (Owner 31 Oct 14:30); a Run walks him in.
+  const pong = holder('pong', CAMP_AT); pong.rotation.y = headingY(90); const nana = holder('nana', NANA_AT); nana.rotation.y = NANA_YAW;
   const pongBody = new THREE.Group(); pongBody.name = 'pong-body'; pong.add(pongBody);
 
   // Footprints (instanced, one draw call), shown as far as Pong has walked.
@@ -230,8 +258,10 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   // The oasis at the goal: a grass ring and the pond inside it (scaled to the radius), the palms behind it, the stake.
   // (Named so it never shadows the art's own `oasis` mesh, README.md.)
   const oasis = new THREE.Group(); oasis.name = 'oasis-spot'; oasis.visible = false; root.add(oasis);
-  const ghostly = (made: THREE.MeshToonMaterial | THREE.MeshBasicMaterial) => { made.transparent = true; return made; };
-  const grassMat = ghostly(toon(GRASS)), waterMat = ghostly(toon(WATER)), shineMat = ghostly(paint(new THREE.MeshBasicMaterial({ color: 0xbfeeff })));
+  // Opaque in every state (Owner 31 Oct 14:30: in full view far off); the haze before it is found is a tint (colour()).
+  const tints = new Map<{ color: THREE.Color }, THREE.Color>();
+  const tinted = <T extends { color: THREE.Color }>(made: T) => { tints.set(made, made.color.clone()); return made; };
+  const grassMat = tinted(toon(GRASS)), waterMat = toon(WATER), shineMat = tinted(paint(new THREE.MeshBasicMaterial({ color: 0xbfeeff })));
   const pool = new THREE.Group(); pool.name = 'pool'; oasis.add(pool);
   const grass = new THREE.Mesh(flatGeo(new THREE.RingGeometry(0.558, 1, low ? 28 : 40)), grassMat); grass.position.y = 0.006; grass.name = 'grass';
   const pond = new THREE.Mesh(flatGeo(new THREE.CircleGeometry(POND_SHARE + 0.05, low ? 24 : 32)), waterMat); pond.position.y = 0.01; pond.name = 'pond';
@@ -245,7 +275,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const dot = new THREE.Mesh(flatGeo(new THREE.CircleGeometry(0.028, 16)), paint(new THREE.MeshBasicMaterial({ color: STAKE }))); dot.position.y = 0.014;
   const target = new THREE.Group(); target.name = 'target'; target.add(stake, pennant, dot); oasis.add(target);
   // Palms (desert3d.html: five trunk pieces leaning back, seven leaves): instanced, so all three are two draw calls.
-  const trunkMat = ghostly(toon(0xffffff)), leafMat = ghostly(toon(0xffffff));
+  const trunkMat = tinted(toon(0xffffff)), leafMat = tinted(toon(0xffffff));
   const trunks = many(keep(new THREE.CylinderGeometry(0.026, 0.032, 1, low ? 5 : 7)), trunkMat, PALMS.length * 5);
   const leaves = many(keep(new THREE.ConeGeometry(0.055, 0.42, 4)), leafMat, PALMS.length * 7);
   trunks.name = 'palm-trunks'; leaves.name = 'palm-leaves'; oasis.add(trunks, leaves);
@@ -309,35 +339,55 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     ink.instanceMatrix.needsUpdate = guides.instanceMatrix.needsUpdate = cross.instanceMatrix.needsUpdate = true;
   };
 
-  const walker = createWalker([0, 0]);
-  let before: Walks = [[[0, 0]]];
-  let totalWalk = 0; let left = 0; // metres of walking in the target walks, and still to go
+  // Owner 31 Oct 14:30 (oasis far off, walk toward it): every route starts at camp, where Pong waits until a Run.
+  const walker = createWalker(CAMP_AT, 90);
+  let before: Walks = [[CAMP_AT]];
+  let totalWalk = 0; let left = 0; // metres of walking in the target route, and still to go
   let state: OasisState = 'hidden'; let reveal = Infinity; let radius = 9 / CELL; let goal: Point | null = null; let end: Point = [0, 0];
-  const REVEAL_S = 1.2;
+  /** Where Pong comes to rest: the sprite's stop on a run, else camp (the palms and pennant turn away from it). */
+  let standAt: Point = CAMP_AT;
+  /** Seconds into the found cheer (Infinity unless found; it waits at 0 until Pong arrives). */
+  let cheer = Infinity;
+  /** The found reveal after Pong arrives: the haze lifts in CLEAR_S, the sparkles rise from SPARK_FROM to REVEAL_S. */
+  const REVEAL_S = 1.2, CLEAR_S = 0.5, SPARK_FROM = 0.25;
 
   /**
    * GPT's oasis once dressed (README.md): one skinned mesh whose joints are the water, the grass, the stake (with its pennant
    * and target ring) and the three palms on the far side (-Z), each scaled about its pivot. The palms swing aside (their
-   * pivots turned about the goal) when Pong stands beyond the goal. `ghosts` are the materials a mirage fades.
+   * pivots turned about the goal) when Pong stands beyond the goal. The joints stay at rest size (Owner 31 Oct 14:30: in
+   * view from the start; the art's `oasis-reveal` grow is never played); only the stake hides, under Pong.
    */
-  let art: {
-    water: THREE.Object3D; grass: THREE.Object3D; palms: THREE.Object3D[]; rest: THREE.Vector3[]; stake: THREE.Object3D;
-    ghosts: THREE.Material[];
-  } | null = null;
+  let art: { water: THREE.Object3D; grass: THREE.Object3D; palms: THREE.Object3D[]; rest: THREE.Vector3[]; stake: THREE.Object3D } | null = null;
   let dressed = false;
   /** The stake joint's size: 1, or smaller when even its target ring would reach past a very small oasis. */
   let stakeFit = 1;
-  /** The art's reveal, each part 0..1 (the order of the art's `oasis-reveal` clip: the water, then the grass, then the palms). */
-  const grow = { palms: 1, grass: 1, water: 1 };
   /** The art oasis at the drawn radius: the water and grass shrink to fit the gap (the clarity rule), the palms keep their size. */
   const sizeArt = () => {
     if (!art) return;
     const k = Math.min(1, radius / OASIS_ART.ground);
-    art.water.scale.setScalar(Math.max(1e-3, k * grow.water)); art.grass.scale.setScalar(Math.max(1e-3, k * grow.grass));
-    for (const palm of art.palms) palm.scale.setScalar(Math.max(1e-3, grow.palms));
+    art.water.scale.setScalar(Math.max(1e-3, k)); art.grass.scale.setScalar(Math.max(1e-3, k));
+    for (const palm of art.palms) palm.scale.setScalar(1);
     stakeFit = Math.min(1, radius / OASIS_ART.ring);
   };
   const Y_AXIS = new THREE.Vector3(0, 1, 0);
+  const sky = new THREE.Color(SKY), water = new THREE.Color(WATER), waterFound = new THREE.Color(WATER_FOUND);
+  /** The oasis's colours `haze` (0..1) of the way to HAZE toward the sky, its water `bright` (0..1) of the way to the found blue. */
+  const colour = (haze: number, bright: number) => {
+    for (const [made, base] of tints) made.color.copy(base).lerp(sky, HAZE * haze);
+    waterMat.color.copy(water).lerp(waterFound, bright).lerp(sky, HAZE * haze);
+  };
+  /** Hazed far off before it is found (a mirage), clear at a wrong stop, and found: hazed until Pong arrives, then clearing. */
+  const tint = () => {
+    if (state === 'found') { const e = ease(Math.min(reveal, REVEAL_S) / CLEAR_S); colour(1 - e, e); }
+    else colour(state === 'mirage' ? 1 : 0, 0);
+  };
+  /** Pong where the walker has him, his body lifted by a hop and moved by the cheer (cheerPose: still outside it). */
+  const putPong = () => {
+    const now = walker.pose(), m = toM(now.x, now.y), c = cheerPose(cheer);
+    pong.position.set(m.x, 0, m.z); pongBody.position.y = now.lift + c.lift; pongBody.rotation.y = c.spin;
+    const y = 1 - c.squash, xz = 1 / Math.sqrt(y); pongBody.scale.set(xz, y, xz);
+    return now;
+  };
 
   const showPrints = (force = false) => {
     const done = totalWalk - left; let n = 0;
@@ -347,25 +397,26 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     }
     if (force || n !== prints.count) { prints.count = n; prints.instanceMatrix.needsUpdate = true; }
   };
-  /** The found reveal (u seconds in): the pond fills (the art: the water, the grass, then the palms grow in), then the sparkles. */
+  /**
+   * The found reveal (u seconds after Pong arrives): the haze lifts and the water brightens, then the sparkles rise. Nothing
+   * grows from 0 (Owner 31 Oct 14:30: the oasis was in view all along; finding it is getting there).
+   */
   const showFound = (u: number) => {
-    pond.scale.setScalar(0.45 + 0.55 * ease(u / 0.7));
-    if (art) { grow.water = ease(u / 0.45); grow.grass = ease((u - 0.2) / 0.45); grow.palms = ease((u - 0.37) / 0.6); sizeArt(); }
-    const from = art ? 0.6 : 0.25;
-    sparks.count = u < from ? 0 : SPARKS;
+    tint();
+    sparks.count = u < SPARK_FROM ? 0 : SPARKS;
     for (let i = 0; i < SPARKS; i++) {
-      const a = (i / SPARKS) * Math.PI * 2, rise = ease((u - from) / (REVEAL_S - from));
+      const a = (i / SPARKS) * Math.PI * 2, rise = ease((u - SPARK_FROM) / (REVEAL_S - SPARK_FROM));
       place.position.set(Math.cos(a) * 0.36, (0.56 + (i % 3) * 0.12) * rise, Math.sin(a) * 0.36); place.rotation.set(0, a, 0); place.scale.setScalar(Math.max(1e-3, rise)); place.updateMatrix();
       sparks.setMatrixAt(i, place.matrix);
     }
     sparks.instanceMatrix.needsUpdate = true;
   };
   let step = '';
-  /** The oasis at the goal for the state now: its size, the palms and pennant away from Pong, faded as a mirage, the gap. */
+  /** The oasis at the goal for the state now: its size, the palms and pennant away from Pong, hazed far off, the gap. */
   const shape = () => {
     oasis.visible = !!goal;
     if (!goal) { gapAt = null; return; }
-    const side = pongSide(goal[0], end[0]);
+    const side = pongSide(goal[0], standAt[0]);
     oasis.position.copy(at(goal));
     const wrongStop = state === 'wrong' ? end : undefined;
     radius = oasisRadius(goal, WRONG_ENDS[step] ?? [], wrongStop, wrongStop ? reachOf(body, facing, goal, wrongStop) : reach, tall / Math.tan(PLAY_PITCH));
@@ -373,17 +424,14 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     placePalms(side, radius);
     // The pennant points away from Pong (the art's pennant points +X before it turns).
     pennant.rotation.y = side < 0 ? 0.4 : Math.PI - 0.4;
-    const ghost = state === 'mirage';
-    for (const made of [grassMat, waterMat, shineMat, trunkMat, leafMat, ...(art?.ghosts ?? [])]) { made.opacity = ghost ? GHOST : 1; made.depthWrite = !ghost; }
-    shine.visible = !ghost;
-    waterMat.color.setHex(state === 'found' ? WATER_FOUND : WATER);
+    tint();
     if (art) {
       sizeArt();
       // The stake joint turns the pennant (along +X in the art) away from Pong; its target ring is round, so only that shows.
       art.stake.rotation.y = side < 0 ? 0.4 : Math.PI - 0.4;
       // The palms stand on the far side (-Z), mostly to +X in the art (7fbaf5a0, clear of x ±0.4 m): mirrored when Pong is right of the goal, and
       // turned aside when he is beyond it, so they are always on the side away from him and he never stands in them.
-      const beyond = end[1] - goal[1] > Math.abs(end[0] - goal[0]);
+      const beyond = standAt[1] - goal[1] > Math.abs(standAt[0] - goal[0]);
       const swing = beyond ? (side > 0 ? Math.PI / 2 : -Math.PI / 2) : 0;
       art.palms.forEach((palm, i) => {
         const rest = art!.rest[i]!;
@@ -392,14 +440,15 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     }
     drawGap(goal, end);
   };
-  /** The stake and the gap marker follow Pong: the stake hides once he stands on it, the marker shows once he arrives. */
+  /** The stake and the gap marker follow Pong: the stake hides once he stands on it, the marker once he stands on the stop. */
   const follow = () => {
     const now = walker.pose();
     const there = !walker.busy;
     target.visible = !(goal && there && now.x === goal[0] && now.y === goal[1]);
     // The art's stake hides by its joint going to 0 (README.md); that hides its outline and target ring too.
     if (art) art.stake.scale.setScalar(target.visible ? stakeFit : 0);
-    marker.visible = state === 'wrong' && there && !!gapAt;
+    // Only on the stop it measures: never while he waits at camp (a wrong Check with no Run on screen).
+    marker.visible = state === 'wrong' && there && now.x === end[0] && now.y === end[1] && !!gapAt;
   };
 
   return {
@@ -408,32 +457,53 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     get radius() { return radius; },
     get prints() { return prints.count; },
     get settled() { return !walker.busy; },
+    get cheering() { return !walker.busy && cheer < CHEER_S; },
     get gapAt() { return marker.visible ? gapAt : null; },
     set(next) {
-      const walks: Walks = next.walks.length && next.walks[0]!.length ? next.walks : [[[next.sprite.x, next.sprite.y]]];
+      // Owner 31 Oct 14:30 (oasis far off, walk toward it): the route is camp, then the run's walks (sprite.ts: each run
+      // starts at 0, 0); with no run on screen Pong waits at camp facing the oasis. The chip, caption and checks keep the
+      // sprite's own x and y (Stage3D.tsx); camp is never a Scratch point, only where Pong walks in from.
+      const run = next.walks.length > 0 && next.walks[0]!.length > 0;
+      const route: Walks = run ? [[CAMP_AT, ...next.walks[0]!], ...next.walks.slice(1)] : [[CAMP_AT]];
       end = [next.sprite.x, next.sprite.y]; facing = next.sprite.direction;
-      const legs = pathBetween(before, walks);
-      const lands = legs && legs.length ? legs.at(-1)!.to : before.at(-1)!.at(-1)!;
-      printList = footprints(walks, printSpacing, printSway);
-      totalWalk = walkingMetres(walks.flatMap(walk => walk.slice(1).map((to, k): Segment => ({ from: walk[k]!, to, hop: false }))));
-      if (!legs || lands[0] !== end[0] || lands[1] !== end[1]) walker.place(end, next.sprite.direction);
-      else walker.walk(legs, next.sprite.direction);
+      const stand: Point = run ? end : CAMP_AT, face = run ? facing : 90;
+      let prior = before, legs = pathBetween(prior, route);
+      // A run's first frame (Pong at its start) that does not carry on from the frame shown walks in from camp again, not a
+      // jump to the start: a new Run checked straight from a finished one, a saved run, Back to the first frame.
+      if (!legs && run && next.walks.length === 1 && next.walks[0]!.length === 1) { prior = [[CAMP_AT]]; walker.place(CAMP_AT, 90); legs = pathBetween(prior, route); }
+      // The walk in (the leg from camp itself) is timed, WALK_IN_S at most, outside the lag rule; the program's legs queue
+      // behind it. The fix step (go to x:100 y:0, change x by -30; the answer -50) walks in toward the oasis to 0, 0, jumps
+      // its go to high over the oasis to 100, 0 (hopOf, scratch3d.ts: never a trudge through the water), and its last leg walks
+      // back toward the oasis: the program is the child's, unchanged; only how Pong travels it is staged.
+      const first = legs?.[0];
+      if (legs && first && first.from === CAMP_AT && !first.hop) {
+        const metres = Math.hypot(first.to[0] - first.from[0], first.to[1] - first.from[1]) / CELL;
+        legs = [{ ...first, seconds: Math.min(WALK_IN_S, metres / walker.pace) }, ...legs.slice(1)];
+      }
+      const lands = legs && legs.length ? legs.at(-1)!.to : prior.at(-1)!.at(-1)!;
+      printList = footprints(route, printSpacing, printSway);
+      totalWalk = walkingMetres(route.flatMap(walk => walk.slice(1).map((to, k): Segment => ({ from: walk[k]!, to, hop: false }))));
+      if (!legs || lands[0] !== stand[0] || lands[1] !== stand[1]) walker.place(stand, face);
+      else walker.walk(legs, face);
       left = walker.walkLeft();
-      before = walks;
+      before = route; standAt = stand;
       const was = state;
       state = oasisState({ goal: next.goal, at: next.sprite, pass: next.pass, notYet: next.notYet });
       goal = next.goal ? [next.goal.x, next.goal.y] : null; step = next.step ?? '';
+      // Found: the reveal and the cheer start once Pong arrives (tick); any other state stops both, and he stands still.
+      if (state === 'found' && was !== 'found') { reveal = 0; cheer = 0; }
+      else if (state !== 'found') { reveal = Infinity; cheer = Infinity; sparks.count = 0; }
       shape();
-      if (state === 'found' && was !== 'found') { reveal = 0; showFound(0); }
-      else if (state !== 'found') { reveal = Infinity; sparks.count = 0; pond.scale.setScalar(1); grow.palms = grow.grass = grow.water = 1; sizeArt(); }
-      showPrints(); follow();
-      return walker.busy || reveal < REVEAL_S;
+      if (state === 'found') showFound(Math.min(reveal, REVEAL_S));
+      putPong(); showPrints(); follow();
+      return walker.busy || reveal < REVEAL_S || cheer < CHEER_S;
     },
     tick(dt) {
       if (walker.busy) walker.step(dt);
       left = walker.walkLeft();
-      const now = walker.pose();
-      const m = toM(now.x, now.y); pong.position.set(m.x, 0, m.z); pongBody.position.y = now.lift;
+      // Owner 31 Oct 14:30 (no celebrating motion when the sparkles come): the cheer plays once he stands on the found oasis.
+      if (!walker.busy && cheer < CHEER_S) cheer = Math.min(CHEER_S, cheer + dt);
+      const now = putPong();
       // Pong turns the short way round to face where he walks, then the sprite's own direction once he stops.
       const want = shortTurn(pong.rotation.y, headingY(now.facing));
       pong.rotation.y += (want - pong.rotation.y) * Math.min(1, dt * 12);
@@ -442,9 +512,9 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       showPrints(); follow();
       // The found reveal waits for Pong to arrive (the verdict never waits for it).
       if (reveal < REVEAL_S && !walker.busy) { reveal = Math.min(REVEAL_S, reveal + dt); showFound(reveal); }
-      return walker.busy || turning || reveal < REVEAL_S;
+      return walker.busy || turning || reveal < REVEAL_S || cheer < CHEER_S;
     },
-    pose() { const now = walker.pose(); return { x: now.x, y: now.y, lift: now.lift, moving: now.moving, hop: now.hop, rate: walker.rate }; },
+    pose() { const now = walker.pose(); return { x: now.x, y: now.y, lift: now.lift, moving: now.moving, hop: now.hop, rate: walker.rate, span: now.span }; },
     setPace(pace) { walker.pace = pace; },
     setReach(value, height) {
       const box = typeof value === 'number' ? { minX: -value, maxX: value, minZ: -value, maxZ: value } : value;
@@ -465,21 +535,21 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       if (socket) { socket.getWorldPosition(nana.position); nana.position.y = 0; socket.getWorldQuaternion(nana.quaternion); }
       root.add(scenery.desert);
       for (const each of standIns) each.visible = false;
-      // The oasis, its origin at the goal: one skinned mesh and its baked outline (one material, faded as a mirage), driven
-      // by its joints. It is never outlined again (the shell is baked) and never culled (its joints grow from 0).
+      // The oasis, its origin at the goal: one skinned mesh and its baked outline (one opaque material, hazed far off by
+      // tint()), driven by its joints. It is never outlined again (the shell is baked) and never culled (its joints move off
+      // the bind pose: the palms swing aside, the stake goes to 0 under Pong).
       const o = scenery.oasis; o.updateMatrixWorld(true);
       const find = (name: string) => o.getObjectByName(name);
       const water = find(names.oasis.water), grass = find(names.oasis.grass), stakeArt = find(names.oasis.stake);
       const palms = names.oasis.palms.map(find).filter((each): each is THREE.Object3D => !!each);
       const skins = meshesOf(o);
       if (water && grass && stakeArt && palms.length === names.oasis.palms.length && skins.length) {
-        const ghosts = new Set<THREE.Material>();
-        repaint(o, from => { const made = plain(from, true); ghosts.add(made); return made; });
+        repaint(o, from => tinted(plain(from)));
         for (const skin of skins) skin.frustumCulled = false;
         target.clear();
         for (const each of [pool, trunks, leaves]) each.visible = false;
         oasis.add(o);
-        art = { water, grass, palms, rest: palms.map(palm => palm.position.clone()), stake: stakeArt, ghosts: [...ghosts] };
+        art = { water, grass, palms, rest: palms.map(palm => palm.position.clone()), stake: stakeArt };
       }
       // The trail: the art's footprint pair, instanced along the path in place of the stand-in prints.
       const pair = scenery.trail.getObjectByName(names.trail.prints) as THREE.Mesh | undefined;
@@ -686,7 +756,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
         nana: cast.nana ? screenBox(boxes.nana, desert.nana, camera, width, height) : null,
         oasis: desert.oasis.visible ? screenDisc(desert.radius, desert.oasis, camera, width, height) : null,
       },
-      prints: desert.prints, settled: desert.settled, gap: !!gap,
+      prints: desert.prints, settled: desert.settled, gap: !!gap, cheering: desert.cheering,
     };
   };
 
@@ -749,7 +819,8 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     if (clip !== pongClip && cast.pong) {
       pongClip = clip;
       if (clip === 'walk') { if (!play('pong', 'walk', { loop: true, speed: timeScale })) play('pong', 'hop', { loop: true, speed: timeScale }); }
-      else if (clip === 'hop') play('pong', 'hop', { fit: 0.42 });
+      // The hop clip fits the jump (hopOf: a long go to jumps longer, Owner 31 Oct 14:30), at the walker's rate.
+      else if (clip === 'hop') play('pong', 'hop', { fit: pose.span / Math.max(1e-6, pose.rate) });
       else if (gesture.pong) { play('pong', gesture.pong); gesture.pong = undefined; }
       else play('pong', 'idle', { loop: true });
     } else if (clip === 'walk') cast.pong?.speed?.(timeScale);

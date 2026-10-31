@@ -5,8 +5,9 @@
 // drawn frame (no React render per frame). Screen readers get the same caption as the 2D stage.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
 import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView } from './desert3d.ts';
-import { DESERT_COPY, gapLabel, nanaLine, oasisLabel, oasisState, pongChip, type OasisState } from './scratch3d.ts';
+import { DESERT_COPY, gapLabel, nanaLine, oasisLabel, oasisState, pongChip, stageActing, type OasisState } from './scratch3d.ts';
 import { stageText, stageTextTh, type SpriteStage } from './SpriteStage.tsx';
+import { still } from '../components/scenes/beat.ts';
 import type { Point } from './sprite.ts';
 import './blocks.css';
 import './stage3d.css';
@@ -15,7 +16,13 @@ export type StageProps = ComponentProps<typeof SpriteStage>;
 const caption = { en: { text: stageText, goal: 'goal' }, th: { text: stageTextTh, goal: 'จุดหมายคือ' } };
 /** The view chosen last on this page (a new step keeps it). */
 let lastView: '3d' | 'top' = '3d';
-const NO_WALKS: readonly (readonly Point[])[] = [];
+type Walks = readonly (readonly Point[])[];
+const NO_WALKS: Walks = [];
+/** What the scene last drew: its flags, and the run frame (walks) and verdict (pass) it drew them for (null: none yet). */
+interface Seen { prints: boolean; settled: boolean; gap: boolean; cheering: boolean; walks: Walks | null; pass: boolean | null }
+const SEEN_KEYS = ['prints', 'settled', 'gap', 'cheering', 'walks', 'pass'] as const;
+/** A scene that draws nothing this long while Pong acts (off screen, a hidden tab, stuck) drops data-acting: nothing waits. */
+export const STALL_MS = 1200;
 
 /** Places an overlay at a canvas point (centred above it when `above`), kept inside the canvas; hidden when off it. */
 function pin(el: HTMLElement | null, at: Anchor, width: number, height: number, above = false) {
@@ -41,7 +48,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   const end: Point = [sprite.x, sprite.y];
   const goalAt: Point | undefined = goal ? [goal.x, goal.y] : undefined;
   const [view, setView] = useState<'3d' | 'top'>(lastView);
-  const [seen, setSeen] = useState({ prints: false, settled: true, gap: false });
+  const [seen, setSeen] = useState<Seen>({ prints: false, settled: true, gap: false, cheering: false, walks: null, pass: null });
+  const [stalled, setStalled] = useState<{ walks: Walks; pass: boolean } | null>(null);
 
   const figure = useRef<HTMLElement>(null), sizer = useRef<SVGSVGElement>(null), layer = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   const pongSays = useRef<HTMLDivElement>(null), nanaSays = useRef<HTMLDivElement>(null), camp = useRef<HTMLSpanElement>(null);
@@ -50,6 +58,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   const desert = useRef<DesertView | null>(null);
   const lost = useRef(onLost); lost.current = onLost;
   const flags = useRef(seen);
+  // The run frame and verdict last sent to the scene (its frames report on them), and when it last drew.
+  const shown = useRef<{ walks: Walks; pass: boolean } | null>(null), drawnAt = useRef(0);
 
   // The layer takes the hidden SVG's box: the same size and place the 2D stage has in every layout.
   useLayoutEffect(() => {
@@ -80,9 +90,11 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       pin(goalTag.current, frame.anchors.goal, width, height, true);
       pin(gapTag.current, frame.anchors.gap, width, height);
       mark(pongBox.current, frame.boxes.pong); mark(nanaBox.current, frame.boxes.nana); mark(oasisBox.current, frame.boxes.oasis);
-      const now = { prints: frame.prints > 0, settled: frame.settled, gap: frame.gap };
-      const was = flags.current;
-      if (now.prints !== was.prints || now.settled !== was.settled || now.gap !== was.gap) { flags.current = now; setSeen(now); }
+      drawnAt.current = performance.now();
+      const on = shown.current;
+      const now: Seen = { prints: frame.prints > 0, settled: frame.settled, gap: frame.gap, cheering: frame.cheering, walks: on?.walks ?? null, pass: on?.pass ?? null };
+      // A React render only when a flag changes (or the scene first draws a new run frame or verdict), never per frame.
+      if (SEEN_KEYS.some(key => now[key] !== flags.current[key])) { flags.current = now; setSeen(now); }
     };
     let made: DesertView | null = null;
     try { made = mountDesert(canvas, { onFrame, onLost: () => lost.current() }); }
@@ -93,9 +105,27 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
 
   // The run frame, the goal and the verdict go to the scene at once (the verdict never waits for Pong).
   useEffect(() => {
+    shown.current = { walks, pass }; setStalled(was => was && null);
     desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step });
   }, [sprite, walks, goal, pass, notYet, step]);
   useEffect(() => { desert.current?.bird(view === 'top'); lastView = view; }, [view]);
+
+  // data-acting (stageActing, scratch3d.ts): from this render's own props, so the commit that starts a run already says
+  // 'walk'; the scene's frames then carry it to 'cheer' and to none. Still poses never act.
+  const stuck = !!stalled && stalled.walks === walks && stalled.pass === pass;
+  const acting = stageActing({
+    still: still(), stalled: stuck, run: !!walks[0]?.length, found: state === 'found',
+    freshWalks: seen.walks !== walks, freshPass: seen.pass !== pass, settled: seen.settled, cheering: seen.cheering,
+  });
+  // A stage that stops drawing while Pong acts (paused off screen, a hidden tab, stuck) gives up after STALL_MS.
+  useEffect(() => {
+    if (!acting) return;
+    const since = performance.now(), key = { walks, pass };
+    const watch = setInterval(() => {
+      if (performance.now() - Math.max(since, drawnAt.current) > STALL_MS) { clearInterval(watch); setStalled(key); }
+    }, 250);
+    return () => clearInterval(watch);
+  }, [acting, walks, pass]);
 
   // Pong says what the sprite says (the 2D stage's rule: nothing after a Check that did not pass, and nothing until the
   // child's own Run, Owner 31 Oct c0b); Nana speaks once he arrives.
@@ -104,7 +134,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   const gap = goalAt && seen.gap ? gapLabel(goalAt, end) : '';
   return (
     <figure ref={figure} className="sprite-stage stage3d" translate="no" dir="ltr" data-stage3d="oasis" data-view={view}
-      data-pass={pass || undefined} data-mood={mood ?? (cheer ? 'proud' : 'ready')} data-footprints={seen.prints || undefined}>
+      data-pass={pass || undefined} data-mood={mood ?? (cheer ? 'proud' : 'ready')} data-footprints={seen.prints || undefined} data-acting={acting}>
       <svg ref={sizer} className="stage3d-sizer" viewBox="-240 -180 480 360" aria-hidden="true" focusable="false"/>
       <div ref={layer} className="stage3d-layer">
         <div ref={host} className="stage3d-host"/>

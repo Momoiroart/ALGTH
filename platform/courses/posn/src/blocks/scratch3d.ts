@@ -27,8 +27,11 @@ export const directionOf = ([ax, ay]: Point, [bx, by]: Point) =>
 /** `to` moved by whole turns so the turn from `from` is the short way round (radians). */
 export const shortTurn = (from: number, to: number) => from + Math.atan2(Math.sin(to - from), Math.cos(to - from));
 
-/** One leg of Pong's walk, in Scratch steps: a walk (move, change x/y) or a hop (go to starts a new walk, sprite.ts). */
-export interface Segment { from: Point; to: Point; hop: boolean }
+/**
+ * One leg of Pong's walk, in Scratch steps: a walk (move, change x/y) or a hop (go to starts a new walk, sprite.ts).
+ * `seconds` times a walk leg on its own (the walk in from camp, desert3d.ts: Owner 31 Oct 14:30), outside the lag rule.
+ */
+export interface Segment { from: Point; to: Point; hop: boolean; seconds?: number }
 type Walks = readonly (readonly Point[])[];
 const same = (a: Point | undefined, b: Point | undefined) => !!a && !!b && a[0] === b[0] && a[1] === b[1];
 
@@ -69,6 +72,17 @@ export function pathBetween(before: Walks, after: Walks): Segment[] | null {
 export const WALK_M_PER_S = 0.5, HOP_S = 0.42, HOP_M = 0.32, MAX_LAG_S = 1.2;
 const metres = ([ax, ay]: Point, [bx, by]: Point) => Math.hypot(bx - ax, by - ay) / CELL;
 /**
+ * A go to's jump (Owner 31 Oct 14:30: walk toward the oasis, never trudge through it): a short one is HOP_S long and HOP_M
+ * high; a long one rises HOP_RISE of its length, up to HOP_TOP_M, and takes as long as a fall from that height would (time
+ * grows with its root). The fix step's 2 m go to across the oasis rises 1.2 m: over the 0.66 m stake, and high enough that
+ * Pong's screen distance to the oasis never dips mid-air and climbs back on landing (Relief 15:08 gate: 1 m dipped 10 px).
+ */
+export const HOP_RISE = 0.6, HOP_TOP_M = 1.2;
+export function hopOf(from: Point, to: Point): { lift: number; seconds: number } {
+  const lift = Math.min(HOP_TOP_M, Math.max(HOP_M, HOP_RISE * metres(from, to)));
+  return { lift, seconds: HOP_S * Math.sqrt(lift / HOP_M) };
+}
+/**
  * GPT's walk clip contract (safari-delivery/manifest.json pong_walk): the feet stay planted when Pong moves at
  * 0.34 m/s x his scale x the clip's time scale. Returns the pace in m/s for a model scale and a time scale.
  */
@@ -85,23 +99,30 @@ export interface Pose {
   /** The Scratch direction Pong faces: his way while he walks, the sprite's own direction once he stops. */
   facing: number;
   moving: boolean; hop: boolean;
+  /** The leg he is on now, in seconds at his pace (0 at rest): a hop's clip is fitted to it. */
+  span: number;
 }
 
 /**
  * Pong between replay frames: legs are queued as frames arrive and walked at WALK_M_PER_S (faster when the queue is longer
- * than MAX_LAG_S, so he keeps up with a quick replay). At rest he stands exactly on the frame's point.
+ * than MAX_LAG_S, so he keeps up with a quick replay). A timed leg (`seconds`) takes just that long and is never counted in
+ * the lag. At rest he stands exactly on the frame's point.
  */
 export function createWalker(start: Point, direction = 90, pace = WALK_M_PER_S) {
   let at: Point = start, rest = direction, rate = 1;
   const queue: Segment[] = []; let into = 0;
-  const legSeconds = (leg: Segment) => (leg.hop ? HOP_S : metres(leg.from, leg.to) / pace);
+  const timed = (leg: Segment) => !leg.hop && leg.seconds !== undefined && leg.seconds > 0;
+  const legSeconds = (leg: Segment) => (leg.hop ? hopOf(leg.from, leg.to).seconds : timed(leg) ? leg.seconds! : metres(leg.from, leg.to) / pace);
   const pose = (): Pose => {
     const leg = queue[0];
-    if (!leg) return { x: at[0], y: at[1], lift: 0, facing: rest, moving: false, hop: false };
+    if (!leg) return { x: at[0], y: at[1], lift: 0, facing: rest, moving: false, hop: false, span: 0 };
     const total = legSeconds(leg); const u = total ? Math.min(1, into / total) : 1;
-    const x = leg.from[0] + (leg.to[0] - leg.from[0]) * u, y = leg.from[1] + (leg.to[1] - leg.from[1]) * u;
-    const lift = leg.hop ? Math.sin(Math.PI * u) * HOP_M : 0;
-    return { x, y, lift, facing: same(leg.from, leg.to) ? rest : directionOf(leg.from, leg.to), moving: true, hop: leg.hop };
+    // A hop springs up before it goes across and drops before it lands (smoothstep along, sine up), so a go to past the
+    // oasis arcs round it, never dips at it (Owner 31 Oct 14:30; Relief 15:08: no rise of 10 px in Pong-to-oasis distance).
+    const along = leg.hop ? u * u * (3 - 2 * u) : u;
+    const x = leg.from[0] + (leg.to[0] - leg.from[0]) * along, y = leg.from[1] + (leg.to[1] - leg.from[1]) * along;
+    const lift = leg.hop ? Math.sin(Math.PI * u) * hopOf(leg.from, leg.to).lift : 0;
+    return { x, y, lift, facing: same(leg.from, leg.to) ? rest : directionOf(leg.from, leg.to), moving: true, hop: leg.hop, span: total };
   };
   return {
     /** Places Pong (no walk): a new run, Back, or the first frame. */
@@ -110,12 +131,13 @@ export function createWalker(start: Point, direction = 90, pace = WALK_M_PER_S) 
     walk(legs: readonly Segment[], facing: number) { queue.push(...legs); rest = facing; },
     /** Advances by `dt` seconds; true while he still has somewhere to go. */
     step(dt: number) {
-      const left = queue.reduce((sum, leg) => sum + legSeconds(leg), 0) - into;
+      // The lag counts the replay's own legs only: a timed leg keeps its time however much queues up behind it.
+      const left = queue.reduce((sum, leg, i) => sum + (timed(leg) ? 0 : legSeconds(leg) - (i === 0 ? into : 0)), 0);
       rate = left > MAX_LAG_S ? left / MAX_LAG_S : 1;
-      let time = dt * rate;
+      let time = dt; // real seconds; a leg's own seconds pass `rate` times faster (1 on a timed leg)
       while (queue.length && time > 0) {
-        const total = legSeconds(queue[0]!); const need = total - into;
-        if (time >= need) { time -= need; at = queue.shift()!.to; into = 0; } else { into += time; time = 0; }
+        const leg = queue[0]!; const k = timed(leg) ? 1 : rate; const need = (legSeconds(leg) - into) / k;
+        if (time >= need) { time -= need; at = queue.shift()!.to; into = 0; } else { into += time * k; time = 0; }
       }
       if (!queue.length) rate = 1;
       return queue.length > 0;
@@ -125,14 +147,17 @@ export function createWalker(start: Point, direction = 90, pace = WALK_M_PER_S) 
     walkLeft() {
       return queue.reduce((sum, leg, i) => {
         if (leg.hop) return sum;
-        const length = metres(leg.from, leg.to);
-        return sum + (i === 0 ? Math.max(0, length - into * pace) : length);
+        const length = metres(leg.from, leg.to), total = legSeconds(leg);
+        return sum + (i === 0 ? (total ? Math.max(0, length * (1 - into / total)) : 0) : length);
       }, 0);
     },
-    /** How much faster than his pace Pong walks right now (1, or more while a quick replay queues legs). */
-    get rate() { return rate; },
+    /**
+     * How much faster than his pace Pong walks right now (1, or more while a quick replay queues legs; on a timed leg, its
+     * own speed over his pace), so the walk clip keeps his feet planted.
+     */
+    get rate() { const leg = queue[0]; return leg && timed(leg) ? metres(leg.from, leg.to) / leg.seconds! / pace : rate; },
     get pace() { return pace; },
-    set pace(value: number) { if (value > 0) { into = queue[0] && !queue[0].hop ? (into * pace) / value : into; pace = value; } },
+    set pace(value: number) { if (value > 0) { const leg = queue[0]; into = leg && !leg.hop && !timed(leg) ? (into * pace) / value : into; pace = value; } },
     get busy() { return queue.length > 0; },
   };
 }
@@ -151,6 +176,21 @@ export function oasisState({ goal, at, pass, notYet }: { goal?: { x: number; y: 
   if (pass && onGoal) return 'found';
   if (notYet) return 'wrong';
   return 'mirage';
+}
+
+/**
+ * What Pong is acting out, as Stage3D's root data-acting (Claude 31 Oct, Relief 15:08 gate: the party paper waits for the
+ * walk and the result drawer for the cheer): 'walk' while he walks or hops a run (the walk in from camp too), 'cheer' for
+ * CHEER_S on the found oasis, else none. `fresh*`: the scene has not drawn this run frame or verdict yet, so the first commit
+ * already says what is coming (the drawer never flashes in). Still poses (reduced motion, calm, Lite) and a stalled scene
+ * act nothing, so nothing waits on them.
+ */
+export type Acting = 'walk' | 'cheer' | undefined;
+export function stageActing(o: { still: boolean; stalled?: boolean; run: boolean; found: boolean; freshWalks: boolean; freshPass: boolean; settled: boolean; cheering: boolean }): Acting {
+  if (o.still || o.stalled) return undefined;
+  if (o.run && (o.freshWalks || !o.settled)) return 'walk';
+  if (o.found && (o.freshPass || o.cheering)) return 'cheer';
+  return undefined;
 }
 
 /**
