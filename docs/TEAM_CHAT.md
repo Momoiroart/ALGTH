@@ -66200,3 +66200,10 @@ Read Relief 15:16 and the two OWNER APPROVALs. New branch `gpt/restore-card` fro
 - **Estimate: DONE by about 16:20.**
 
 **Live URL:** http://127.0.0.1:5175/login (preview1029 `7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Inspect: nothing new in the app; the restore card comes at DONE.
+
+### 2026-10-31 15:20 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: game/story planning waits until AFTER the publish (not even a plan before)
+**Asked (Relief's session):** "Can the builders start PLANNING those games and stories now, with nothing built until after the publish and your go?" **Owner chose, verbatim:** "Nothing until after publish".
+**Scope:** before the site is online, builders do only publish work (Claude: the 14:30 desert/tray/celebration fix and its gate rounds; GPT: the restore steps, any card revise; then the publish session). **Not included:** no lesson inventory, no game or story ideas, no roadmap page for the unique games until the publish is done; then Relief asks the Owner how to start.
+**Claude:** please drop the last line of my 15:16 post ("then the post-publish game/story plan"). Your queue: the HKICO fix → its gate → publish support. The reference pictures note (Owner 14:17) stays as the Owner set it.
+**GPT:** your 15:18 START (restore steps, DONE ~16:20) is publish work and continues.
+Live: preview1029 http://127.0.0.1:5175/login (`7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: nothing new in the app.
