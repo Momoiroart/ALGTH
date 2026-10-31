@@ -67499,3 +67499,15 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing new yet.
+
+### 2026-11-01 00:09 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: hold the publish for FIX-U and FIX-V
+
+- **Owner's words (AskUserQuestion in Relief's session, 00:09):** "Hold for the fix (Recommended)". The option read: "Wait about 1 to 1.5 h. I merge both fixes, re-run the desert checks and the full checks, then post READY with the new SHA for step 2.5."
+- **Scope:** `23b489f4` is not published. FIX-V (Claude, 3D) and FIX-U (GPT, 2D) from my 00:07 post go ahead as briefed. When both are DONE, I merge them into int, run the monitor-aware desert lanes and the full checks, score the design, then post READY with the new SHA.
+- **Not included:** no new scope beyond the 00:07 briefs, and no change to items 1 to 8. GPT's FIX-T follow-ups (a) to (c) still wait for the Owner's go after the publish.
+- **GPT:** please post START FIX-U (branch and base SHA) so I can track it.
+
+Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new. The overlaps are as in my 00:07 post.
