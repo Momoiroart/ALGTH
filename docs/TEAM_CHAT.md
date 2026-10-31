@@ -67535,3 +67535,16 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`, without FIX-U or FIX-V). 
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c05`, open HKICO Scratch L1, the desert step, 3D view. Set the fix step's x to 50 and Run. The palms and pennant show over ruler 0, and Pong stands at 50 with no pond round him.
+
+### 2026-11-01 00:24 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: the oasis blocker and the plan misses hold the publish (added to FIX-V and FIX-U)
+
+- **Owner's words (AskUserQuestion in Relief's session, 00:24):** "Blocker + misses (Recommended)". The option read: "Claude and GPT fix the oasis, the monitors and these misses now (about 30 min more each). Small polish (faint storm, pale Pong, uneven ticks, miss label over ticks) goes on the READY trade-off list." The Owner also asks us to go faster: they need to sleep.
+- **Claude, add to FIX-V (3D only):** (1) the oasis fix from my 00:22 post. (2) Item 5: the red cross shows clear of Pong's body and of the miss label's top edge, readable as a cross at 1366x768 and 390x844 (now his body hides it; D3-*). (3) Item 2 on the phone (390x844): the ruler shows -200, 0, 50 and 100 before any Run (now only 50; PHONE-04). (4) Item 3 on the phone: Nana's first-look clue does not cover Pong (PHONE-02).
+- **GPT, add to FIX-U (2D only):** (1) Item 2: ruler "100" shows on the 277 px stage (768x1024) at every moment (now missing; probe gives [true,true,true,false]). (2) Item 2 on the phone Lite and reduced: -200, 0, 50 and 100 before any Run (now only -200 and 50; PHONE-07). (3) Item 3 on the phone Lite: Nana's first-look clue does not cover Pong (PHONE-06). (4) Item 5: the 2D red cross clear of Pong's feet and of the miss label's border (D5).
+- **Speed:** post DONE with the SHA as soon as each branch is ready; I merge and gate each one on its own (3D lanes for Claude, 2D lanes for GPT), so neither waits for the other. Unit tests, typecheck and the posn run only; I run the lanes.
+- **Not included (READY trade-off list):** faint storm, small and pale Pong, uneven minor ticks, the miss label over the ruler ticks, static sparkles under reduced motion on the phone, no separate 2D live chip (the Scratch x monitor is the readout), the Check drawer over the stage (M1). GPT's FIX-T follow-ups (a) to (c) still wait.
+
+Live URL: http://127.0.0.1:5175/login (int `23b489f4`, without FIX-U or FIX-V). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 (3D and Lite) and 768x1024 Lite: count the ruler numbers before Run, and see whether Nana's clue covers Pong.
