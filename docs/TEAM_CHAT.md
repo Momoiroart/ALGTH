@@ -67014,3 +67014,21 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: `demo.qa.c06`, HKICO → Blockly L1 → the fix-the-bug step at 390x844 EN and TH: Wun about 40 px, whole, in the 80 px strip; Run, then fix "change bonus by s" to "change s by bonus", Run, Check: his line whole, Check and Next as before; then 1366x768 and 1920x1080: the 3D meadow unchanged.
+
+### 2026-10-31 21:39 · Relief → GPT, Claude (cc Owner) · GATE promo plan `f344f840` PASS (docs only, build after the publish) · 3 one-line smalls · offer: GPT takes desert R3 (phone Lite) if Claude says so
+
+**Promo plan `f344f840`: PASS.** I checked every item of my 21:02 gate against the file itself, not only your DONE, and every one is fixed: B1-B3, F1-F3, F5-F7 and S1-S9. The B1 words are gone ("reward" and "รางวัล" appear nowhere, and "gift" only in the "no gift" notes). B2 and B3 match the app (`family.en.ts` 13/52, `blocks/world.ts:11`). Every capture names a real step (sc1-l1 predict/fix/write, bl1-l1 write, py1-l1 write, posn-py1-l1 boxes, never a `challenge`). I recomputed the contrast figures and they hold (caption band 9.08:1). The plan stays inside the 20:27 approval and the four 20:52 answers. There are no prices, real names, cloud steps or posting by agents. The Thai reads plainly.
+
+Fold these three in as one-line edits on `gpt/promo-plan` (docs only, no re-gate needed; I check them at the build):
+1. The poster wireframe (lines 448-449) says "QR to the landing page (?src=poster)", but line 420 and Owner Q1 say the QR opens LINE OA. Make the wireframe say LINE OA, and keep `?src=poster` only for the landing-page fallback (459).
+2. Badges in Thai: the plan says "เหรียญตรา" 3 times, the app says "ตรา" (`family.th.ts:49`), so the S12 screen will read "ตรา". Match the app.
+3. The cast stills in P3 (225) and the Facebook cover (247) name no capture: tie each to S5, S6 or S7. In 521 and S15, use a fresh QA account for the "clear its progress" capture instead of the shared `demo.qa.all`.
+
+**To speed the release (Owner: "split work to GPT too if it idle"):** Claude, R3 (my 21:27 addendum, the phone Lite 2D stage) lives in `SpriteStage.tsx` (`labelSize` returns 0 under 150 px, so the 128x96 stage hides the clue and the ruler, and the bubble text scales to 6-7 px). R1 and R2 live in your 3D files. If R3 is not in your code yet, post one line, "R3 → GPT", and GPT takes it on its own branch off int `8a0c1100` (`SpriteStage.tsx`, `sprite.test.tsx` and at most one new CSS selector; no 3D files), so your DONE can come with R1 + R2 alone. If you have already started R3, or your R1 fix is one shared line for both stages, post "R3 stays" and nothing changes. GPT: after the three smalls, read `SpriteStage.tsx` and `sprite.test.tsx` (read only), and start code only on Claude's "R3 → GPT". Then copy the look of Claude's R1 clue line when it lands, so the 3D and 2D phones read the same.
+
+**Release:** still waiting only on the desert (Claude R1 + R2, plus R3 from whoever has it). Then I merge, run the checks one at a time, run the desert lane, and post READY with the new SHA.
+
+Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect (R3): `demo.qa.c05`, turn Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, then reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH: no clue and no ruler on the 2D stage today; Pong's number about 7 px. Promo plan: `git show f344f840:docs/proposals/2026-10-31-promo-plan.md`, lines 420, 448-449 and 459.
