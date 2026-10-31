@@ -281,6 +281,13 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]):not(#rw){grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head head" "card card" "work slot" "acts slot"}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]):not(#rw){grid-template-rows:auto auto 112px minmax(0,1fr) auto;grid-template-areas:"head head" "card card" "work scene" "work slot" "acts slot"}
 }
+/* Owner 31 Oct 19:27 (Relief: a 1037 x 112 strip at 1920 x 1080): from CODE_SCENE a Blockly code step's stage column opens
+   with the 3D meadow, max(300 px, 45 % of the player), so never under 45 % of the column; the Boxes, their line and Back /
+   Play / Next sit under it in the slot, which scrolls inside itself. Only while the meadow is in: Lite, reduced motion and
+   a failed 3D keep the 112 px flat badge. The canvas fills the row (inset 0) and draws at its own box's size. */
+@media (min-width:1024px) and (min-height:761px){
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]):has(>.py-scene>.meadow-field):not(#rw){grid-template-rows:auto auto max(300px,45%) minmax(0,1fr) auto}
+}
 /* REVISE 3 (Relief 31 Oct 09:04: the Scratch card was 198 px at 834): the same short band from 600, so a tablet's field keeps
    420 px or more. */
 @media (min-width:600px){
@@ -322,7 +329,8 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-step:not(#rw){padding:16px}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-bar.lesson-band:not(#rw){padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
 }
-/* A phone: a 180 px strip at most (Blockly 72 + its screen), the field at least 280 px, Check and Next 110 x 48. */
+/* A phone: a 180 px strip at most (Blockly 80 + its screen), the field at least 280 px, Check and Next 110 x 48. Owner 31
+   Oct 19:27: 80, not 72, so Wun (36 px, square) and Wun's printed line both fit whole (at 72 the speak pose cut the line's top). */
 @media (max-width:599px){
   /* REVISE must 5 (Relief 31 Oct 09:04: Blockly's answers at y 738-909, under the fold): a choice step's stage is a strip as
      tall as Wun's line (64 to 96 px), the line beside the cast, so the answers sit over the action row. */
@@ -335,7 +343,7 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code])>.py-scene-flat .trace-wun:not(#rw){transform:scale(1.4)}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game:not(#rw){--st-w:calc((180px - 52px) * 4 / 3);column-gap:8px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(#rw){padding:8px}
-  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:not(#rw){height:72px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:not(#rw){height:80px}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.pc-game-slot:not(#rw){max-height:100px}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor:not(#rw){min-height:280px}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor-space:not(#rw){min-height:280px}

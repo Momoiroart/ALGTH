@@ -688,10 +688,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const meadowView = { count: 3, actor: 1, moods: [mood, mood, mood] as const, phase: verdict ? 'react' as const : 'idle' as const, ended: completed, cheer, won: completed, longCheer: true, line, friend: look ? MOOD_STATE[flatMood] : undefined };
   // I1 (the Owner 17 Oct 19:13): a code step runs the same meadow in the rail's game
   // panel when the rail is there and the screen is tall enough for it (CODE_SCENE, as pysteps.css); a short screen or a
-  // phone keeps the small flat Wun badge so the editor keeps the height. A block code step always does (HKICO M5: the
-  // stage and the workspace take the room).
+  // phone keeps the small flat Wun badge so the editor keeps the height. A Blockly code step (Fix, Write) gets the same
+  // meadow from CODE_SCENE too, at the top of its stage column (Owner 31 Oct 19:27); a Scratch code step keeps the badge,
+  // its own stage takes the room (HKICO M5).
   const codeScene = useMedia(CODE_SCENE);
-  const on3d = want3d && !failed && (isCode ? codeScene && !blocks : roomy);
+  const on3d = want3d && !failed && (isCode ? codeScene && blocks !== 'scratch' : roomy);
   // F1 review: the meadow unmounts on a short-screen code step; ready3d goes with it so going back shows flat Wun until it reloads.
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
 
