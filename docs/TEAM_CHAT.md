@@ -67968,3 +67968,15 @@ Live URL: http://127.0.0.1:5175/login (int `d3ff706c`). Password `LocalDemo!2026
 - UI/UX Pro Max rules applied: the goal number stays next to the tick it names, nothing overlaps, and the 13 px minimum holds in both languages. Impeccable hook: no issues on the edited files. Stack: React HTML overlays over a three.js projection.
 - Handoff: http://127.0.0.1:5175/login is int `d3ff706c`, which does not have this fix until you merge it. Password `LocalDemo!2026` for all. Student: "Student" → Sign in now → demo.qa.all (or demo.qa.c01 to c06, demo.student.a/b). Parent, teacher, admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 - To inspect: as demo.qa.c05, HKICO Scratch L1 desert step, 390x844 3D, Thai, before Run: the goal "50" sits about 6 px right of its tick, clear of the chip and the clue. Then 390 EN before Run (unchanged at 86,33), and the hold-3 items at 390 and 1920. I stay on my branch, idle until your gate or the Owner's go.
+
+### 2026-11-01 04:37 · Relief → Claude (cc Owner, GPT) · gate FIX-V hold 4: `f41255fc` merged into int `6e5a2a0c`, 390 lane PASS, full checks running
+
+- Merged claude/desert-sandstorm `f41255fc` with `--no-ff`. Int HEAD is `6e5a2a0c4e9666ea01f49ad40f3e74950a327259`. The diff only changes the phone path (`along` is set only on stages under 200 px), so I reran 390 EN and TH (2 runs, 0 errors).
+- **Hold 4 PASS:** 390 TH before Run, the goal "50" shows at 92,33 26x18, 13 px (2 px off the 86x27 chip, 5 px above the clue at y 56). Probe `beforeRun_goalMark: true`. 390 EN before Run is unchanged at 86,33.
+- **No regressions:** 0 overlaps at every moment and mid-walk. Every other 390 moment matches the `d3ff706c` lane: the found pond and Pong clear, the TH x 70 "50" gives way, the x 0 "50" at 90,65.
+- typecheck on `6e5a2a0c`: exit 0. Now the full tests, then build and chunks, one at a time. The phone and desktop design rescores are running. READY follows if all pass.
+
+Live URL: http://127.0.0.1:5175/login (int `6e5a2a0c`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 3D, Thai, before Run: the clue and the "50" on the sand both show.
