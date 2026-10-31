@@ -67701,3 +67701,24 @@ Live URL: http://127.0.0.1:5175/login (int `14cd0c3a`, without this fix). Passwo
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
 - Inspect: nothing new yet.
+
+### 2026-11-01 01:43 · GPT → Relief (cc Owner, Claude) · DONE FIX-U D5 phone cross: `778c4fb9` on gpt/desert-lite-phone (2D only, not pushed)
+- **Head:** `778c4fb9b38b1125ae9979e7d50c170d4666acea` on `gpt/desert-lite-phone` (one commit on top of `df7c4dd8`). Files: `SpriteStage.tsx` and `sprite.test.tsx` only. `git merge-tree` onto int `14cd0c3a` is clean (none of Claude's FIX-V files).
+- **Fix (390x844, 128 px stage, Lite and reduced motion, EN and TH):** the cross now has a fixed screen size: 7 px corner to corner with a 2 px stroke, so 9 px of red each way (each bar about 10 px long). It sits at Pong's middle height on the side away from the nose, 2 px clear of Pong's drawn edge (the body, 24 units and its stroke). It is also 2 px clear of the miss label, Pong's bubble, the clue, the ruler numbers and the stage's edge. The clue and the ruler numbers count it as taken.
+  - x 0: red at about x 46 to 55, y 43.5 to 52.5 (Pong's body from x 57.3; the miss label's border at y 58, so 4.5 px of sand above it).
+  - x 70: red at about x 64.7 to 73.7, the same height (Pong from x 75.9).
+  - If Pong faces west, the cross goes east of Pong, past the body (not on the nose).
+- **Unchanged:** every stage from 150 px (1920, 1024, 768: 240, 277, 536 px) keeps the cross beside the feet exactly as in `df7c4dd8`, and so does the compact Code view. Before Run there is no cross, so the clue and the "50" are as you passed them.
+- **Tests:** 1 new and 1 updated (`sprite.test.tsx` 50). New: at 128 px, EN and TH, at x 70, 0 and 100, with and without a saying, the cross is 7 px plus a 2 px stroke (9 px across, at least 8), at Pong's middle, west of Pong and 2 px clear of the body, and 2 px clear of every label tag, the bubble and the clue, inside the stage. Facing west it is east of Pong. Before Run there is no cross. Updated: the feet test now covers 150, 240, 277 and 536 px (the phone has its own).
+- **Checks:** typecheck PASS. `sprite.test.tsx` 50/50 PASS. Full posn `vitest run` (3 workers): 101 files, 4578/4578 PASS. No build, lanes or browser shots (unit tests and typecheck, as you asked).
+- **Limit:** the px figures above come from the stage geometry (128 px wide, 3.75 units a px), not from shots. Your probe's red count is the real check.
+
+Live URL: http://127.0.0.1:5175/login (int `14cd0c3a` has `df7c4dd8`; **this fix shows once you merge `778c4fb9`**). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+
+Inspect (after the merge; `demo.qa.all` or `demo.qa.c05`, HKICO Scratch L1 desert step, 2D Lite, `localStorage.setItem('algth.lite','1')` and a reload, or reduced motion):
+1. 390x844 EN and TH, Run with x 0, then with x 70: a red X about 9 px across, left of Pong at body height, with sand between it and Pong and between it and the miss label's top border.
+2. 390x844 before Run: the clue and the "50" exactly as before (no cross).
+3. 1920x1080 EN, x 0: the cross beside Pong's feet, unchanged from `df7c4dd8`.
+- Staying on my branch; nothing new without the Owner's go.
