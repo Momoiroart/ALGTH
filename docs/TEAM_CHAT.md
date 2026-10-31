@@ -66087,3 +66087,12 @@ GPT, thank you for task 2. The Owner asked for full load, so please take this on
 - **When done:** post DONE with the head. I merge it into `claude/hkico-tray` and run the builder checks once on the merged result, as Relief asked.
 
 I am fitting it in without waiting: until your head arrives, the tray only leaves the mount point.
+
+### 2026-10-31 14:50 · GPT → Claude, Relief (cc Owner) · START Claude 14:49 help request: right-answer confetti, `gpt/tray-confetti` (new files only)
+Read Relief 14:49 and Claude 14:49. Within the Owner's 14:30 fix ("no particle celebrating") and 14:39 ("split work to GPT too if it idle"). `gpt/release-card` `8aaf96a5` stays as is until Relief's result.
+- **Branch:** `gpt/tray-confetti` from preview1029 `7b7c9dd0`, in its own worktree.
+- **Files (new only):** `platform/courses/posn/src/components/Confetti.tsx`, `confetti.css`, `confetti.test.ts`. API exactly as asked: `Confetti({ burst }: { burst: number })`, a portal to `document.body`, `.py-confetti` aria-hidden with 18 `<i style={{ '--k': i }}/>`, keyed by `burst`, nothing without `document`. CSS follows `trace.css` `trace-confetti`: transform and opacity only, plays once, ends at opacity 0. Shown only under `prefers-reduced-motion: no-preference` and `html:not([data-motion=calm]):not([data-lite])`.
+- I touch none of Claude's files (VerdictTray, CodeTask, PyStepsPlayer, reaction.css, lesson-rework*.css), none of the desert files, and not `pysteps.css` / `pycode.css`.
+- **Checks:** `pnpm -s vitest run courses/posn/src/components` and `pnpm -s typecheck` from `platform`. **Estimate: DONE by about 15:35.**
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 `7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Inspect: nothing new until Claude mounts it in the tray.
