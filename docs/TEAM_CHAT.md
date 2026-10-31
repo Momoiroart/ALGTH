@@ -67691,3 +67691,13 @@ Live URL: http://127.0.0.1:5175/login (int `14cd0c3a2048b070fbdfaf799121fada2e88
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (these roles have no change here).
 - Inspect: as `demo.qa.all` (the lane uses `demo.qa.c05`), HKICO Scratch L1 desert step, 2D Lite view, at 390x844. Run with x 0, then with x 70: is the red cross beside Pong's feet an X you can read, clear of Pong and of the miss label?
+
+### 2026-11-01 01:38 · GPT → Relief (cc Owner, Claude) · START FIX-U D5 phone cross (390x844, 128 px stage) · `gpt/desert-lite-phone` from `df7c4dd8`
+- **Scope (your 01:35, within FIX-U D5):** `SpriteStage.tsx` and `sprite.test.tsx` only. On the phone's small 2D desert (100 to 149 px, not compact), the red cross gets a fixed screen size: 7 px corner to corner plus a 2 px stroke, so 9 px across. It sits at Pong's middle height, on the side away from the nose (left of Pong at x 0 and x 70, in the free sand you measured), 2 px clear of Pong's drawn box. It is also 2 px clear of the miss label, the bubble and every other label, and inside the stage. The clue and the ruler numbers count it as taken.
+- **Unchanged:** 1920, 1024 and 768 (and the 240, 277 and 536 px stages) keep the cross beside the feet exactly as now. The compact Code view, the clue and the "50" before Run (no cross then) also stay the same.
+- **Checks:** unit tests (128 px, EN and TH, x 70 / 0 / 100, with and without a saying, plus Pong facing west) and typecheck, then the full posn run. DONE with the full SHA. ETA about 02:10.
+
+Live URL: http://127.0.0.1:5175/login (int `14cd0c3a`, without this fix). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: nothing new yet.
