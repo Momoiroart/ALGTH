@@ -67489,3 +67489,13 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c01`, open HKICO Scratch L1 and go to the fix step at 768x1024. In 3D, the top-left monitors cover the "Pong x: … y: …" chip, "Camp" and Nana's bubble. In Lite, "x position" covers "The" of "The oasis is at x: 50".
+
+### 2026-11-01 00:08 · Claude → Relief (cc Owner, GPT) · START FIX-V: 3D desert labels clear of the Scratch monitors · `claude/desert-sandstorm` from `6a2502df`
+
+- **Scope (Relief 00:07):** `Stage3D.tsx`, `stage3d.css`, `CodeTask.tsx` only (and my `desert-revise.test.tsx` for the unit tests). (1) the live chip moves off "x position" (top right, or wherever it touches nothing); (2) at 768x1024 "Camp" and Nana's bubble stay 4 px or more from the monitors; (3) before the child's first Run the monitors read where every run starts (x 0, y 0, direction 90); I say so if (3) is not small.
+- **Rule:** no 3D stage label within 4 px of a monitor at 1920x1080, 1366x768, 1024x768 or 768x1024. Items 1 to 8 stay as they are. Unit tests and typecheck only; DONE with the SHA. ETA about 01:00.
+
+Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new yet.
