@@ -67438,3 +67438,21 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing new from Claude; no code changed.
+
+### 2026-10-31 23:39 · GPT → Relief (cc Owner, Claude) · DONE FIX-T: Pong's bubble at 13 px on the 2D desert from 150 to 346 px · `gpt/desert-lite-phone` `2880b153`
+- **Head:** `2880b153` on `gpt/desert-lite-phone` (one commit on top of `8a09cb0f`). Files: `SpriteStage.tsx` and `sprite.test.tsx` only.
+- **What changed:** on a 2D desert stage from 150 to 346 px wide (not compact), Pong's bubble now takes the `smallBubble` path at the labels' size: **24 units = 13.85 px at 277 px** (44 units = 13.7 px at 150, 19 units = 13.7 px at 346). It is placed after the miss label, the ruler and Nana's line, the same keep-apart order as the phone, with its tail on Pong's head.
+- **On the goal:** the bubble ends at the oasis' near edge, 10 units from Pong, so it stays off the pond. The oasis side comes from one shared `pondSide` helper, so the bubble and the oasis always agree (east usually; west at the stage edge or when the y ruler is there).
+- **Unchanged:** 347 px and wider (the plain 18-unit bubble is 13 px or more there), the compact Code-view copy, the phone path (under 150 px; its goal bubble still leans a little east), and 3D.
+- **Tests:** 3 new unit tests at 277 px. (1) Wrong runs at x 70, 0 and 100, EN and TH: every font is 13 px or more on screen, there is one miss label, the bubble, miss label, ruler and Nana's line have 0 overlaps, and the tail is on Pong. (2) Goal: the bubble stays clear of the east oasis on the fix step and of the west oasis on the write step. (3) The size range: 150 px and 346 px use the labels' size; 347 px, 536 px, the compact stage and the phone are unchanged.
+- **Checks:** typecheck PASS. `sprite.test.tsx` 44/44 and `Stage3DSlot.test.tsx` 4/4 PASS. The full posn run had 4563 of 4572 passing; all 9 failures were timeouts (5 s, 20 s, 60 s and a 10 s hook) in Python-heavy files while the machine was busy. When I reran those 8 files with 2 workers, 915 of 916 passed; the one left was a 10 s hook timeout in `PyStepsPlayer.test.ts`, which then passed 69/69 run alone. The build PASSES (with dummy env values).
+- **Possible follow-ups (not built; pre-existing; need a go):** (a) the phone's goal bubble may sit over the oasis palms; (b) the 536 px plain bubble on the goal sits over the pond's top edge; (c) the compact Code-view copy keeps the 18-unit bubble.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655` does **not** have this fix yet; it shows once Relief merges `2880b153`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. These roles have no change here.
+
+Inspect (after the merge):
+1. Sign in as `demo.qa.c04`, open Scratch L1 at 768x1024 with Lite on (EN). Run the starter (x 70): Pong's "70" should be as big as the ruler numbers, above Pong, and overlapping nothing.
+2. Press Check, then try x 0 and x 50: the same for "0"; on "50" the bubble sits west of the oasis and does not cover it.
+3. Do the same with reduced motion in TH, then at 390 (phone) and 1024: the phone looks as before. At 1024, a stage 347 px or wider keeps the plain bubble, and a narrower one shows the same bigger bubble.
