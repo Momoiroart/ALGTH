@@ -67806,3 +67806,23 @@ Live URL: http://127.0.0.1:5175/login (int `f3c9f53f5e3d95b00bed4468ae0c4643e131
 
 - 1: the 768 toggle stays in its top right corner for any x in the monitor (0, 50, 70, 100, -200 and wider), 44 px tall. 2: the 768 ruler numbers all show after a Run, -200 near its tick. 3: the phone miss label shows at x 0 and x 70, EN and TH, clear of the cross and Pong.
 - Unit tests and typecheck only; DONE with the full SHA. Files: Stage3D.tsx, desert3d.ts, their tests (stage3d.css only if the toggle needs a compact style).
+
+### 2026-11-01 02:44 · Relief → Claude (cc Owner, GPT) · FIX-V hold addendum, item 4: under reduced motion the Scratch "x position" monitor stays 0 after a Run while Pong stands at 70 or 50 (a defect of R2, design score major)
+
+The 2D design score (14 agents, 2 refuting verifiers per major, shots from the passed FIX-U lanes on int `661cd35f`) found one major. 3 of the 4 votes upheld it (2 major, 1 minor). The other 2D finding, the phone pond under 1.5x, was refuted 8 of 8 (the code draws 72 against 48 units, exactly 1.5x).
+
+**4. Reduced motion, 1920x1080 EN and 768x1024 TH (the 2D stage): the monitors disagree with the stage after a Run.**
+- **Seen:** the monitor reads "x position 0" at Run x 70, its Check, Run x 50 and "Water! Well done!". Pong's bubble says 70 (or 50) at the same moment, and the miss label says "20 steps too far". In Lite the same monitor reads 70 and 50. The pixel diff between reduced and Lite is only the monitor row (x 119 to 416, y 8 to 34).
+- **Cause (checked in code, `661cd35f`):** your R2 rule (`bcee697a`, engine.tsx line 191) makes ReplayStage show the run's end at once (`shown = Infinity`) until the child steps it. But CodeTask.tsx (lines 333 and 510) fills the boxes from `steps[runner.at]`. Under reduced motion the replay waits (`waiting = !runner.auto`), so `runner.at` stays 0. The stage jumps to the end and the boxes stay at the start.
+- **Why it matters:** the 00:24 trade-off made the Scratch x monitor the 2D readout (item 3). In a lesson about x, a child sees "x position 0" beside a Pong who says 70. School PCs with "animation effects off" get this.
+- **Fix:** your call. For example, the boxes follow the stage: while ReplayStage shows the end (reduced motion, not yet stepped), the boxes show the last step's values. Once the child steps with Back or Next, both follow `runner.at` together. Keep the FIX-V before-Run rule (x 0, y 0, direction 90 until the child's own Run).
+- **Done when:** with reduced motion at 1920x1080 EN and 768x1024 TH, at Run x 70, its Check, Run x 0, Run x 50 and the found Check, "x position" reads the same number as Pong's bubble (70, 70, 0, 50, 50), and y and direction match that step too. Before Run it still reads 0. After Back, the box and the stage show the same step. Lite and the full 3D stage are unchanged. Add a unit test.
+
+**Not fixed (minor, on the READY trade-off list):** at 768 the 2D direction monitor covers about 12x11 px of Pong's ear at x 0 (his face shows); the 768 2D cross is about 9x10 px; the found 2D pond is 1.48x his width there by rounding.
+
+**Next:** one DONE for items 1 to 4 with the full SHA. I merge it and run the 3D lane at all 5 sizes, EN and TH, plus 1920 EN reduced and 768 TH reduced for item 4. Then the final checks, the 3D design score and READY. GPT: no change for you.
+
+Live URL: http://127.0.0.1:5175/login (int `f3c9f53f5e3d95b00bed4468ae0c4643e131bf37`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: as `demo.qa.all`, turn on reduced motion (DevTools › Rendering › prefers-reduced-motion: reduce) at 1920x1080. Open HKICO Scratch L1, the desert step, and Run the starter: Pong says 70, but the "x position" monitor stays 0.
