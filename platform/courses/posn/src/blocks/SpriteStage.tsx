@@ -187,6 +187,13 @@ function smallBubble(text: string, fs: number, sx: number, sy: number, away = 0,
 /** The oasis' side of a sprite stopped at `sx`: east (1) unless the stage edge or the y ruler is there (-1). */
 const pondSide = (sx: number, ruler?: ReturnType<typeof rulerOf>) =>
   (sx + 110 > W - 4 || (ruler?.y && ruler.y.at > sx && ruler.y.at < sx + 116) ? -1 : 1);
+/** How far Pong's drawing reaches west and east of its middle, in units: the body (24 and its stroke), the ears inside
+ *  that, and the nose (NOSE turned to `direction`, with its stroke). */
+const pongReach = (direction: number): [west: number, east: number] => {
+  const turn = (direction - 90) * Math.PI / 180;
+  const nose = ([[10, -8], [38, -3], [42, 0], [38, 3], [10, 8]] as const).map(([x, y]) => x * Math.cos(turn) - y * Math.sin(turn));
+  return [Math.min(-26, Math.min(...nose) - 1), Math.max(26, Math.max(...nose) + 1)];
+};
 const FRONDS = [[-24, 8], [24, 8], [-17, -9], [17, -9], [0, -16]] as const;
 const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
   <path d={`M${x} ${y}q${lean * 0.2} ${-h * 0.5} ${lean} ${-h}`} stroke="#8a5a2b" strokeWidth="4" strokeLinecap="round" fill="none"/>
@@ -201,10 +208,10 @@ const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
  *  small: a stage under 150 px (R3), where the miss label may take two lines and Nana's line is the HTML `clue` box,
  *  shown (the third value) only where it touches nothing. monitors (FIX-U): the Scratch monitors over the stage, taken
  *  before everything else; pondAt: the east edge of a bubble moved beside them, which the pond keeps clear of; unit: one
- *  px in stage units. */
-function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble, small, clue, monitors, pondAt, unit }: {
-  id: string; state: OasisState; goal?: Point; at: Point; step?: string; fs: number; miss: string; nana: string; bubble: Box | null;
-  small: boolean; clue: Box | null; monitors: readonly Box[]; pondAt?: number; unit: number;
+ *  px in stage units; direction: where Pong's nose points. */
+function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bubble, small, clue, monitors, pondAt, unit }: {
+  id: string; state: OasisState; goal?: Point; at: Point; direction: number; step?: string; fs: number; miss: string; nana: string;
+  bubble: Box | null; small: boolean; clue: Box | null; monitors: readonly Box[]; pondAt?: number; unit: number;
 }): [ground: ReactElement | null, labels: ReactElement, clueShown: boolean] {
   const [sx, sy] = [at[0], -at[1]];
   const lf = fs || 44;
@@ -237,6 +244,24 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble, small,
       <ellipse cx={cx - 8} cy={cy - 2} rx="15" ry="4" fill="#fff" opacity=".5"/>
     </g>;
   }
+  // The cross beside Pong's feet, clear of the shadow and of the miss label (D5). On the phone those 12 units are 3 px, so
+  // there it is 7 px corner to corner with a 2 px stroke, at Pong's middle on the side away from the nose, 2 px clear of
+  // Pong, the labels and the stage's edge (FIX-U D5 at 390 px).
+  let cross = { d: `M${sx - 36} ${sy + 20}l12 12m0 -12l-12 12`, stroke: 4 };
+  if (state === 'wrong' && small) {
+    const size = 7 * unit, stroke = 2 * unit, room = 2 * unit, half = (size + stroke) / 2;
+    const [west, east] = pongReach(direction);
+    const sides = [sx + west - room - half, sx + east + room + half];
+    if (-west > east) sides.reverse();
+    const seats = sides.map(cx => ({ cx, box: { x: cx - half - room, y: sy - half - room, w: 2 * (half + room), h: 2 * (half + room) } }))
+      .filter(({ box }) => box.x >= -W && box.x + box.w <= W);
+    const seat = seats.find(({ box }) => !taken.some(other => hits(box, other))) ?? seats[0];
+    if (seat) {
+      taken.push(seat.box);
+      const a = r1(size);
+      cross = { d: `M${r1(seat.cx - a / 2)} ${r1(sy - a / 2)}l${a} ${a}m0 ${-a}l${-a} ${a}`, stroke: r1(stroke) };
+    }
+  }
   // The clue keeps clear of Pong too (knobs to ears, nose and shadow), and 4 px more on every side (PHONE-06).
   const near = 4 * unit;
   const clueShown = !!clue && ![...taken, { x: sx - 42 - near, y: sy - 35 - near, w: 84 + 2 * near, h: 67 + 2 * near }].some(other => hits(clue, other));
@@ -261,9 +286,8 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble, small,
     taken.push(box);
     nanaTag = <Tag box={box} lines={lines} fs={fs} data-nana={nana}/>;
   }
-  // The cross beside Pong's feet, clear of the shadow and of the miss label (D5).
   const labels = <g aria-hidden="true">
-    {state === 'wrong' && <path className="sprite-stage-cross" d={`M${sx - 36} ${sy + 20}l12 12m0 -12l-12 12`} stroke="#c0392b" strokeWidth="4" strokeLinecap="round"/>}
+    {state === 'wrong' && <path className="sprite-stage-cross" d={cross.d} stroke="#c0392b" strokeWidth={cross.stroke} strokeLinecap="round"/>}
     {missTag}{nanaTag}
   </g>;
   if (!goal || !ruler || !storm) return [null, labels, clueShown];
@@ -417,7 +441,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
     ? { x: -W + 2 * unit, y: -H + 2 * unit, w: Math.min(px - 4, Math.max(...clueLines.map(line => textW(line, 13))) + 16) * unit, h: (clueLines.length * CLUE_LINE + 4) * unit }
     : null;
   const [ground, labels, clueShown] = desert
-    ? desertParts({ id, state, goal: goalAt, at: end, step, fs, miss, nana, bubble: talkBox, small, clue, monitors: blocked, unit,
+    ? desertParts({ id, state, goal: goalAt, at: end, direction: sprite.direction, step, fs, miss, nana, bubble: talkBox, small, clue, monitors: blocked, unit,
       pondAt: shifted && away > 0 && talkBox ? talkBox.x + talkBox.w : undefined })
     : [null, null, false];
   // The firefly count as a Scratch monitor in the bottom left; shortcut: widths from the character count.
