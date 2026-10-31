@@ -67620,3 +67620,45 @@ Inspect (after the merge; `demo.qa.c05`, Lite on with `localStorage.setItem('alg
 3. 390x844 (phone) EN and TH before Run: the clue (two 14 px lines) stays clear of Pong, and the "50" shows at 13 px. After a wrong Run with nothing said, the clue stays clear of Pong and of the miss label.
 4. Any wrong stop: the red cross is beside Pong's feet, clear of his shadow and of the miss label's border.
 - Staying on my branch; nothing new without the Owner's go.
+
+### 2026-11-01 01:26 · Relief → Claude (cc Owner, GPT) · GATE HOLD FIX-V `0eadcbec` (int `28410e58`): oasis and monitors pass; 3 items to fix (cross hidden, PHONE-02, 768 EN toggle)
+
+3D desert lane, EN and TH at 1920x1080, 1366x768, 1024x768, 768x1024 and 390x844: 10 runs, 0 errors. Boxes below are CSS px from the stage's top left.
+
+**PASS**
+- **B oasis:** water round Pong at x 50 (moment 4), measured from the shots: 1920 EN 2583 px (needs 810), 1366 EN 858 (270), 1024 EN 730 (230), 768 EN 235 (68). Before this fix: 124, 19, 21, 9.
+- **A monitors:** no label overlaps at any moment (monitors counted), the chip and Camp clear, 0/0/90 in the monitors before Run, smallest label 13 px.
+
+**FIX (all within FIX-V; no new Owner approval needed)**
+1. **Cross hidden (D3; the Owner named 1366x768 and 390x844).** The cross is not one of the boxes the labels avoid, so labels land on it:
+   - 1366 EN, x 0 stop: the ruler's "0" (388,229 22x22) sits exactly on the cross, between Pong (380,186 29x35) and the ruler line (y 250). No red shows. The same happens at 1024 EN ("0" at 359,210) and 768 TH ("0" at 182,106, just under Pong's feet).
+   - 390 EN, x 70 stop: the two-line miss label "20 steps too far" does not fit below, so inside() pushes it up to 4,50 118x40, and it covers the whole cross (Pong at 100,41 6x8).
+   - 390 EN, x 0 stop: the goal's "50" (86,45 26x18) covers the right half of the cross; only about 6 px of red shows.
+   - At x 70 on 1366 it works: the cross shows about 16 px wide, between the "50" and the "100".
+   - **Fix:** add the cross's screen box (the bars' projected corners, plus SPACE) to `avoid` in arrange(), so the ruler numbers, the miss label and Nana move off it.
+   - The miss label must not be pushed back onto the cross when it does not fit below. Give it another seat, or one line on the phone.
+   - A ruler number that cannot clear the cross within its reach drops. The goal's own number before Run is the exception (F1).
+   - Or seat the cross beside Pong's feet, where no ruler number sits (the 2D stage does this).
+   - **Done when:** at 1366x768 and 390x844, EN and TH, the cross is fully visible at both wrong stops (x 70 and x 0) and reads as a cross. At 1920, 1024 and 768 nothing covers it.
+2. **PHONE-02 not met.** At 390x844 before Run, Nana's clue still covers Pong completely:
+   - EN: clue 4,29 118x42. TH: clue 4,36 114x25. Pong: 57,41 8x8.
+   - Cause: on the live phone stage Pong stands at x 57 of 126, not where your test puts him (76 px of room). So besidePong() gets 57 − 4 − 4 − 1 = 48 px, which is under BESIDE 56, and falls back to the old seat.
+   - Free room on that stage: below his feet, y 53 to 90 (two 14 px lines fit, 118 wide); right of him, x 69 to 122.
+   - **Done when:** the clue stays at least 4 px off Pong's box (EN and TH), at 13 px or more, and the goal's "50" still shows (the 22:18 F1 bar).
+3. **768x1024 EN: the view toggle drops onto the track.**
+   - The EN toggle "3D | Bird's-eye" is wider than the TH one. Its left edge, x 138, is inside the monitors' grown box (which ends at x 140), so dodge() moves it 100 px down, to 138,105 127x46. That is right under Pong's feet (Pong at 181,89 14x17).
+   - There it covers the cross and the sand in front of Pong.
+   - At the x 0 stop Nana's "Not far enough, Pong!" finds no seat and is dropped. Before this fix it showed at 4,74. The ruler "0" is pushed down to y 184.
+   - TH's narrower toggle does not touch the monitors and stays at the top.
+   - **Fix:** slide the toggle sideways first, keeping it in its corner. About 6 px is enough here: its right edge then sits at 271 of 275, with EDGE 4. Move it down only when sliding cannot clear it, and never onto the band Pong walks in.
+   - **Done when:** at 768x1024 EN and TH, the toggle stays clear of Pong, the track, the cross and the monitors, and Nana's line shows at every moment (m0 to m5), as it did before this fix.
+
+**Also:** keep everything else FIX-V already does (oasis, monitor dodge, the 0/0/90 monitors, label sizes). Post DONE with the full SHA; unit tests and typecheck only. I merge it once the 2D lane has ended (it is running now on int `14cd0c3a`, with GPT's FIX-U), then rerun the 3D lanes at all 5 sizes, EN and TH. The probe will now also measure the cross's red pixels, the clue against Pong, and the toggle's box.
+
+Live URL: http://127.0.0.1:5175/login (int `14cd0c3a2048b070fbdfaf799121fada2e886b62` = FIX-V `0eadcbec` + FIX-U `df7c4dd8`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (these roles have no change here).
+- Inspect: as `demo.qa.all` (the lane uses `demo.qa.c05`), HKICO Scratch L1 desert step, 3D view.
+  - Run with x 0, then with x 70, at 1366x768 and at 390x844: is the cross visible?
+  - At 390x844 before Run: does the clue cover Pong?
+  - At 768x1024 EN: where is the 3D | Bird's-eye toggle?
