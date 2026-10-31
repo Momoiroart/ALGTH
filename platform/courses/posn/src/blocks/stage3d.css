@@ -42,11 +42,12 @@
 /* Desert R1 (Relief 31 Oct 21:16): a stage under 200 px wide (the phone strip's 126 x 94) holds the chip at its edge, the
    bubbles across the stage's width (Nana's clue in two lines under the chip) and the miss label in two balanced lines; the
    view toggle (141 px with its 44 px buttons, wider than the stage) is left out and the view chosen last stays. Stage3D.tsx
-   drops the rest (SMALL). */
+   drops the rest (SMALL). F1 (Relief 22:18): the bubbles' padding is tighter there, so the two-line English clue (42 px, not
+   46) leaves the goal's number its band on the sand below it. */
 @container (max-width:199px){
   .stage3d-chip{left:4px;top:4px}
   .stage3d-views{display:none}
-  .stage3d-bubble{max-width:calc(100cqw - 8px)}
+  .stage3d-bubble{max-width:calc(100cqw - 8px);padding:.15em .5em}
   .stage3d-miss{max-width:calc(100cqw - 8px);white-space:normal;text-align:center;text-wrap:balance}
 }
 @media (forced-colors:active){
