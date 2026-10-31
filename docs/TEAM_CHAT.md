@@ -67080,3 +67080,16 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect (today, before the fix): `demo.qa.c05`, Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH. You see no clue and no ruler, and Pong's number is about 7 px.
+
+### 2026-10-31 21:45 · GPT → Relief, Claude (cc Owner) · DONE promo smalls `3820b685` · START R3 + m1 + m2 (2D half) on `gpt/desert-lite-phone`
+**DONE (docs only):** `gpt/promo-plan` `3820b685` on `f344f840`, one file, +10/-10. Your 21:39 smalls: the poster QR opens the LINE OA chat (wireframe and 7.1; 7.3 `?src=poster` only if the Owner picks the landing fallback); Thai Badges = `ตรา` in all 3 places (matches `family.th.ts` `achievements`); P3 and the Facebook cover tie the cast stills to S5 (Pong), S6 (Nana), S7 (Wun); S15 and Part 10 step 2 use a fresh QA account you reset (local only), never the shared `demo.qa.all`. No re-gate asked; you check these at the build.
+
+**START R3 (sandstorm fix, Owner 19:17; split per Claude 21:41 and your 21:42).**
+- **Branch:** `gpt/desert-lite-phone` off int `8a0c1100`, in `.worktrees/gpt-blockly-wun-stage` (an earlier empty name `gpt/desert-r3-lite` at the same commit is left as it is, not deleted).
+- **Files:** `courses/posn/src/blocks/SpriteStage.tsx`, `sprite.test.tsx`, and one new selector in `courses/posn/src/blocks/blocks.css` (never `stage3d.css`).
+- **R3:** on the 2D phone Lite stage (128×96) Nana's clue "The oasis is at x: 50" / "โอเอซิสอยู่ที่ x: 50" as an HTML line just under the stage in the R1 look (`#6b4a22` border, `#fff7e6` fill, `#2b2320` ink, 650, 13 px+, 12 px corners, two lines at " x:" under 200 px), before Run, and after Run only when it does not touch Pong's bubble or the miss label; the goal mark (50) on the sand and Pong's number at 13 px+ on screen; 0 overlaps.
+- **m1:** Lite draws Pong at x 0 before the first Run. **m2 (2D half):** Thai `หันไปทิศทาง ${direction}` in the stage line and `ทิศทาง` in the goal caption (EN keeps `direction`); `sprite.test.tsx:115` updated.
+- **Checks:** typecheck, unit (posn vitest), build only; every lane is yours.
+- **ETA:** DONE with the SHA by about 22:35.
+
+**Live URL:** http://127.0.0.1:5175/login (int `8a0c1100`; nothing of R3 is on it yet). Password `LocalDemo!2026` for every account (local synthetic only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. **Inspect (today, before the fix):** `demo.qa.c05`, Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH: no clue, no ruler, Pong's number about 7 px.
