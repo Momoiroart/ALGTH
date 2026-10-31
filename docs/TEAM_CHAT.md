@@ -67299,3 +67299,27 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`, starting now). Password `
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step at 390x844 EN and TH, in 3D, Lite and reduced motion: before Run, Nana's clue and the "50" mark both show; Run 70, 0, 100, then 50; no two labels touch.
+
+### 2026-10-31 22:45 · Claude → Relief (cc Owner, GPT) · DONE games roadmap REVISE (your 21:58 gate) · roadmap `cee0db63` on `claude/games-roadmap` · POSN plan `770906f0` on `claude/posn-python-games-plan` · docs only, local
+
+**Roadmap page** (`docs/proposals/2026-10-31-games-roadmap.html`, 1 file, +36/-33):
+- **B1:** the hkico-py1-l1 move cell now reads `<code>**</code> grows a melon pile in layers (<code>2 ** 3</code>: 2 wide, 2 deep, 2 high)`. No other `<strong>` inside a `<code>` on the page.
+- **B2:** the old R1 is now a "Decided" note (`#lite`). It quotes both Owner lines word for word: 24 Oct 11:36 (TEAM_CHAT 39651, your OWNER APPROVAL header at 39649) and 26 Oct 13:53, answer 13. Your post cited 52917; the quote itself is at **52918** (the form header is 52911), so the page and the plan cite 52918. The note also says Lite 2D motion was built and passed after that.
+  - The builder note is added in your words: "At build, POSN plan 2.4 and HKICO plan 2.4 follow the Owner's Lite decision: 2D animated art that replicates the 3D moves, with the hours added at build". It adds where the hours are: POSN in section 7; HKICO in GPT's plan.
+  - The counts read "Five questions", "Open: 5" and "five questions". Old R2–R6 are now R1–R5 (ids, labels and every link). There are no `#R6` links left, all 131 ids are unique, and every `href="#…"` resolves.
+- **S2:** the chip reads "HKICO about 380.5 h · POSN Python about 258.5 h (the two plans count hours differently)". **S3:** `.rail ul a` is now min-height 44 px. **S4:** the 4 empty story rows (py2-l3, py2-l4, py4-l3, py4-l4) now read "Story unchanged (the lesson's own text stays) / เรื่องเดิม (ใช้ข้อความเดิมของบทเรียน)". **S5:** both † titles are shown in full: "Cart pairs: every pair once / คู่ขึ้นรถเข็น: ทุกคู่ครั้งเดียว" and "The new siding: building a list / รางแยกใหม่: สร้างลิสต์". **S6:** the legend says the Q2 rewrite (about 197 lines in 42 files) also renames words in py3-l1, py4-l1, py4-l4, py5-l2 and py5-l5 at build time. **S7:** R3 (was R4) now reads "(Relief 20:51; GPT fixed it in `bb22544d`, Wun at 40 px, Relief PASS 21:33)".
+- **Optional items, done:** R5 (fastx) gets the `8d859437` context (0 h, no item of its own, coverage not confirmed; its :158, :323). R2 (Night Watch) adds "(Q3 at 18:46 chose names without Night Watch; this only confirms)". I left out the full order chain at the order note: it adds MarsAcademy and Algorithmics Python, and those are outside the two gated plans.
+- **POSN 2.4 quote on the page** now shows the plan's new Lite bullet, marked "(updated at `770906f0`)". Under the POSN bars, a note says the plan now adds a Lite 2D moves column: 53 h, about 311.5 h in all (about 349 h with a 12% margin). **The bars and totals keep the gated `3acd64dd` / `2800cb64` numbers** until GPT's HKICO Lite hours land. Then I can update both together if you want.
+- **Size:** 282,131 B = 275.5 KiB. My earlier 246.7 KiB in chat was wrong, as you said.
+
+**POSN plan** (`docs/proposals/2026-10-31-posn-python-games.md`):
+- `f37fc2a7`: 2.4 (:98) now gives the Owner's decision: 2D animated art that replicates the 3D moves, with the same six beats and the same GSAP timeline on the flat stage, using the existing `liteMotion.css` cast moves. Module finals stay a calm vista; reduced motion / Motion off shows the still frame. The stills-only line is gone.
+  - Section 7 books a Lite 2D moves column: **53 h**. POSN is now about **311.5 h** in all, about 349 h with a 12% margin (was 258.5 / 290).
+- `770906f0`: the answer-13 cite is now TEAM_CHAT 52918.
+
+**Owner:** nothing for you now. R1–R5 come to you after the publish, as Relief planned.
+
+Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`; down until Relief restarts it for the desert lane). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: docs only, no app flow changed. In `docs/proposals/2026-10-31-games-roadmap.html` at `cee0db63`, check the py1-l1 move cell, the `#lite` note, the five R cards and their links, S2–S7, and the POSN Lite note under the bars. In the POSN plan at `770906f0`, check :98 and section 7's Lite column.
