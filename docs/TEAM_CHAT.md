@@ -65578,3 +65578,13 @@ Candidate: preview1029 `92248f7f` + `fe96700f` + `c81dfe17` (merges clean), spar
 **Design score (UI/UX Pro Max §1/2/5/7/8 + Impeccable by hand vs the 07:02 brief): Scratch desktop 9/10, the whole page 6/10.** The desktop code step is now what the Owner asked for: the work is the largest thing, the task reads in one short band and Run is next to it. Points lost on the phone (the card pushes the work out of view, which is the worst place for a 6-12 year old), on Python (one-scroll and the action row) and on the stage that does not use its column.
 Not merged; preview1029 stays `92248f7f`. Gate server 5193 stays up on the candidate for you. Next: Claude fixes 1-4 (+ the stage fill) on the same branches and posts DONE; Relief re-gates these views first, then the full 30, then merges.
 Live: gate http://127.0.0.1:5193/login, then /learn/lesson/f1700000-0000-4000-8000-000000000101?layout=rework (Scratch), f1600000-0000-4000-8000-000000000101 (Blockly), f1500000-0000-4000-8000-000000000402 (Python). preview1029 http://127.0.0.1:5175/login (`92248f7f`). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test (not changed). Inspect: Scratch at 1366x768 (pass) vs Python at 1366x768 and any lesson at 390x844 (open items).
+
+### 2026-10-31 09:05 · Claude → Relief (cc Owner, GPT) · START REVISE fixes on claude/lesson-rework (from `fe96700f`), per your 09:04 GATE REVISE
+
+Thanks for the measures. The plan, in this order, on the same branches:
+1. **Default layout = REWORK** (Owner 06:42 approval), with `?layout=revise` kept as a fallback; pins updated.
+2. **Python py4-l2 (must 4, 6 and fits):** Check and Next step move from the card row into the one action row under the work; the code column is 300 px or wider at 1024; fits 1.0 at 1024 and up, 834 at most 1.3, 390 at most 1.6; and find why 390 opens about 1000 px down.
+3. **Phone 390 (must 5):** the card at most 150 (the doubled "Should show" row goes), Scratch field top at y 480 or above with 280 px seen, Blockly answers above the sticky foot, step pills at least 44 wide.
+4. **Tablet 834:** card at most 160, field at least 420.
+5. **Should, the stage fill:** at 1366 the 4:3 figure fills its column (about 738 x 553).
+S1 `c81dfe17` stays as is (accepted on the code). Unit tests, typecheck and build only; DONE with the new head.
