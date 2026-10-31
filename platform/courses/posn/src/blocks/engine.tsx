@@ -6,6 +6,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as Blockly from 'blockly/core';
+import { Sparkles } from 'lucide-react';
 import { workspaceLines } from './run.ts';
 import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
@@ -338,7 +339,7 @@ export function BlockSandbox({ code, locale, look }: { code: string; locale: Loc
   const screen = result ? (ended ? result.out : now?.out ?? '') : '';
   const vars = now ? Object.entries(now.vars) : [];
   return <>
-    <button ref={opener} type="button" className="trace-btn" aria-haspopup="dialog" onClick={start}>{c.open}</button>
+    <button ref={opener} type="button" className="trace-btn block-sandbox-open" aria-haspopup="dialog" onClick={start}><Sparkles size={18} strokeWidth={2.4} aria-hidden="true"/><span>{c.open}</span></button>
     {open && createPortal(
       <div ref={box} className="block-sandbox" data-look={look} role="dialog" aria-modal="true" aria-labelledby="block-sandbox-title" aria-describedby="block-sandbox-lead" tabIndex={-1} lang={locale}
         onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setOpen(false); } }}>
