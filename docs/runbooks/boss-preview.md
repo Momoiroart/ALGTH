@@ -67,7 +67,7 @@ Set-Location D:\algth-cloud
 node --version
 pnpm --version
 $previewRelease = '<approved-full-40-character-sha>'
-if ($previewRelease -notmatch '^[0-9a-f]{40}$') { throw 'Use the approved full release SHA.' }
+if ($previewRelease -cnotmatch '^[0-9a-f]{40}$') { throw 'Use the approved full release SHA.' }
 git -C D:\prototype1 merge-base --is-ancestor $previewRelease preview1029
 if ($LASTEXITCODE -ne 0) { throw 'Approved release must be on preview1029.' }
 git -C D:\prototype1 diff --quiet $previewRelease preview1029 -- platform
