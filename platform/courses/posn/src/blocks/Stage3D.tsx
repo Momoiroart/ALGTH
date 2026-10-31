@@ -33,10 +33,12 @@ export const STALL_MS = 1200;
  */
 type Seat = 'above' | 'below' | 'right' | 'top';
 /**
- * reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). clear: boxes this label alone
- * keeps off too (Pong's, for every label but his own bubble: Relief 1 Nov 01:26).
+ * reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). along: the farthest it may sit
+ * from its seat along its ruler (x for a number below its tick, y for one to its right), a move to keep it on the stage
+ * included. clear: boxes this label alone keeps off too (Pong's, for every label but his own bubble: Relief 1 Nov 01:26).
+ * apart: a label placed before it that it keeps `gap` px beside on the same row (another row needs only SPACE).
  */
-interface Label { el: HTMLElement | null; at: Anchor; seat: Seat; reach?: number; clear?: readonly Box[] }
+interface Label { el: HTMLElement | null; at: Anchor; seat: Seat; reach?: number; along?: number; clear?: readonly Box[]; apart?: { from: HTMLElement | null; gap: number } }
 /** The space (px) kept between any two labels and from the canvas' edge. */
 const SPACE = 2, EDGE = 4;
 /**
@@ -45,8 +47,17 @@ const SPACE = 2, EDGE = 4;
  * gives the bubbles the stage's width and leaves the view toggle out.
  */
 export const SMALL = 200;
-/** How far a small stage's ruler number may move from its tick (px). */
+/**
+ * How far a small stage's ruler number may move from its tick (px), and how far of that along the ruler (FIX-V hold 3,
+ * Relief 1 Nov 03:43 item 2: no more than about 6 from its tick, or it gives way).
+ */
 const MARK_REACH = 32;
+export const MARK_ALONG = 6;
+/**
+ * FIX-V hold 3 (Relief 1 Nov 03:43 item 3): the gap (px) a ruler number keeps beside the miss label on its row, so the
+ * two never read as one line; on another row SPACE is enough.
+ */
+export const MISS_GAP = 16;
 const hits = (a: Box, b: Box) => a.x < b.x + b.w + SPACE && b.x < a.x + a.w + SPACE && a.y < b.y + b.h + SPACE && b.y < a.y + a.h + SPACE;
 /**
  * The moves a label may make to clear the labels placed before it (px, up to 160), nearest first. A ruler number keeps to
@@ -171,18 +182,24 @@ export function place(labels: Label[], fixed: (HTMLElement | null)[], width: num
   const boxes = (all: readonly Box[]) => all.map(box => `${box.x},${box.y},${box.w},${box.h}`).join(' ');
   const key = `${width} ${height} ${boxes(taken)} ${sized.map(label => `${label.at.on ? `${label.at.x.toFixed(1)},${label.at.y.toFixed(1)}` : '-'},${label.w},${label.h}${label.clear?.length ? `[${boxes(label.clear)}]` : ''}`).join(' ')}`;
   if (key === was) return key;
+  // Where each label shows, for the labels that keep apart from it.
+  const placed = new Map<HTMLElement, Box>();
   for (const label of sized) {
     if (!label.at.on) { label.el.style.visibility = 'hidden'; label.el.removeAttribute('data-dropped'); continue; }
     const seat = seatOf(label.at, label.w, label.h, label.seat);
+    // The earlier label's box widened by the gap past SPACE on both sides: beside it on its row, `gap` px off.
+    const near = label.apart?.from ? placed.get(label.apart.from) : undefined, wider = (label.apart?.gap ?? SPACE) - SPACE;
+    const row = near && { ...near, x: near.x - wider, w: near.w + 2 * wider };
     let box: Box | null = null;
     for (const [dx, dy] of NUDGES[label.seat]) {
       if (label.reach !== undefined && Math.hypot(dx, dy) > label.reach) continue;
       const next = inside({ ...seat, x: seat.x + dx, y: seat.y + dy }, width, height);
-      if (!taken.some(other => hits(next, other)) && !label.clear?.some(other => hits(next, other))) { box = next; break; }
+      if (label.along !== undefined && Math.abs(label.seat === 'right' ? next.y - seat.y : next.x - seat.x) > label.along) continue;
+      if (!taken.some(other => hits(next, other)) && !label.clear?.some(other => hits(next, other)) && !(row && hits(next, row))) { box = next; break; }
     }
     if (!box) { label.el.style.visibility = 'hidden'; label.el.setAttribute('data-dropped', ''); continue; }
     label.el.removeAttribute('data-dropped');
-    taken.push(box);
+    taken.push(box); placed.set(label.el, box);
     label.el.style.transform = `translate(${box.x.toFixed(1)}px, ${box.y.toFixed(1)}px)`;
     label.el.style.visibility = 'visible';
   }
@@ -191,9 +208,9 @@ export function place(labels: Label[], fixed: (HTMLElement | null)[], width: num
 /**
  * The ruler's numbers as labels in `host` (made again only when the numbers change), x numbers below the line and y numbers
  * to its right; the goal's own numbers come first, so they are the last to move. A small stage keeps only the goal's, and
- * there a number that cannot clear within MARK_REACH of its tick drops rather than wander off it. A larger one takes the
- * nearest clear seat as before, the cross shown or not (Relief 1 Nov 02:15 item 2: at 768 x 1024 the 32 px rule dropped
- * all four after a Run).
+ * there a number that cannot clear within MARK_REACH of its tick, and MARK_ALONG along the ruler, drops rather than wander
+ * off it. A larger one takes the nearest clear seat as before, the cross shown or not (Relief 1 Nov 02:15 item 2: at 768 x
+ * 1024 the 32 px rule dropped all four after a Run).
  */
 function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: Point | undefined, small = false): Label[] {
   if (!host) return [];
@@ -208,8 +225,8 @@ function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: 
     }));
     host.dataset.marks = key;
   }
-  const reach = small ? MARK_REACH : undefined;
-  return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right', reach } as Label }))
+  const reach = small ? MARK_REACH : undefined, along = small ? MARK_ALONG : undefined;
+  return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right', reach, along } as Label }))
     .sort((a, b) => Number(b.own) - Number(a.own)).map(each => each.label);
 }
 /** Writes a screen box as data-box="x y w h" (CSS px from the canvas' top left), or removes it. */
@@ -279,6 +296,10 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       // Relief 1 Nov 01:26: no label covers the cross, and while it shows, or on a small stage before the child's own Run
       // (PHONE-02), every label but Pong's own bubble keeps 4 px off him (SPACE past his box grown by 2).
       const { pong, cross } = frame.boxes, early = small && firstLook.current, guard = pong && (cross || early) ? [grow(pong, 2)] : [];
+      // FIX-V hold 3 (Relief 1 Nov 03:43 item 1): while the found oasis shows on a small stage, every label but Pong's own
+      // bubble keeps off it and 4 px off Pong too, so the pond and Pong show whole. Nana's verdict gives way where it has no
+      // room then (English's two lines on the phone); Pong's bubble and the chip stay.
+      const oasis = small ? frame.boxes.oasis : null, kept = oasis ? [oasis, ...(pong ? [grow(pong, 2)] : [])] : guard;
       // The small stage's miss label takes its own width where that fits off the cross, else the room beside it (missRooms),
       // and the clue's two English lines fit the room under Pong's feet before Run.
       const tag = missTag.current, rooms = missRooms(cross, width), fits = `${rooms.join(' ')} ${tag?.textContent ?? ''}`;
@@ -290,10 +311,11 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
         { el: missTag.current, at: frame.anchors.feet, seat: 'below', clear: off },
         { el: nanaSays.current, at: frame.anchors.nana, seat: small ? 'top' : 'above', clear: off },
         { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above', clear: off },
-        ...rulerLabels(numbers.current, frame.ruler, aim.current, small).map(each => ({ ...each, clear: off })),
+        // A ruler number keeps MISS_GAP beside the miss label on its row (Relief 1 Nov 03:43 item 3), or takes another row.
+        ...rulerLabels(numbers.current, frame.ruler, aim.current, small).map(each => ({ ...each, clear: off, apart: { from: tag, gap: MISS_GAP } })),
       ];
       const avoid = [...monitors, ...dodge([chip.current, views.current], monitors, width), ...(cross ? [cross] : [])];
-      const { key, at } = fitted(tag, rooms, missAt, again => place(labels(guard), [], width, height, again ? '' : laid, avoid));
+      const { key, at } = fitted(tag, rooms, missAt, again => place(labels(kept), [], width, height, again ? '' : laid, avoid));
       missAt = at;
       // A clue with no room off Pong before Run shows where it did rather than not at all.
       if (early && guard.length && key !== laid && said?.hasAttribute('data-dropped')) place(labels([]), [], width, height, '', avoid);
