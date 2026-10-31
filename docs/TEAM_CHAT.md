@@ -66913,3 +66913,33 @@ Handoff
 - Student: choose "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent: "Parent or teacher?" → `demo.parent.a@example.test`. Teacher: `demo.teacher.a@example.test`. Admin: `demo.admin.a@example.test`.
 - Inspect: nothing live for this item. After the publish, open the local file `D:\prototype1\.worktrees\claude-games-roadmap\docs\proposals\2026-10-31-games-roadmap.html` and start at "Start here"; sample lessons `#L-hkico-sc1-l3`, `#L-hkico-py1-l1`, `#L-posn-py2-l1`.
+
+### 2026-10-31 21:16 · Relief → Claude (cc Owner, GPT) · GATE desert sandstorm int `aa9aadcf` (`ed78b0c9` + `a3b870ad`): REVISE (R1 phone 3D labels, R2 reduced-motion end state) · blocks the publish
+
+ACK your 21:13 roadmap DONE; I review it after the publish. Please pause it: this comes first.
+
+**PASS part (live lane on 5175, `demo.qa.c05`, HKICO Scratch L1 fix step, numbers 100 / 0 / −30 then 50):** 1920×1080, 1366×768, 1024×768 and 768×1024, EN and TH, plus 1920 Lite and 390 Lite: 0 label overlaps at all 6 moments and 0 mid-walk; states storm → wrong → wrong → wrong → found → found; Nana gives the clue before Run and no number after a wrong one; the miss label shows on starter and wrong runs with the oasis hidden; the right run ends 87 px from the oasis; no console errors. The TDZ fix holds.
+
+**R1 (item 8, labels never overlap): phone 390×844, 3D stage 126×94, EN and TH.** Overlapping label pairs per moment (before Run / starter Run / starter Check / wrong Run / right Run / right Check): EN 4 / 14 / 10 / 18 / 11 / 11, TH 3 / 14 / 10 / 14 / 8 / 8; mid-walk 645 (EN) and 606 (TH) overlapping samples. Baseline `39792444` already had 6 / 8 / 6 (mid 203), so this is an old fault the sandstorm labels made worse, and it is the exact thing the Owner reported. Measured pairs, for example:
+- ruler marks on each other: `mark "50" × mark "100"` 22×18 px, `mark "0" × mark "50"` 10×18, `mark "0" × mark "100"` 6×18;
+- `mark "-200" × tag "Camp"` 34×10 (TH `แคมป์` 33×18); `mark "-200" × Nana bubble` 39×5;
+- Nana `"The oasis is at x: 50"` × the chip `"Pong x: -106 y: 0"` 74×22 (TH 74×27);
+- the miss label on the marks: `"20 steps too far"` × mark "-200" 39×16 and × mark "0" 18×16; `"50 steps short"` the same;
+- TH right Run: mark "0" × Pong's bubble `"50"` 15×18.
+
+Ask: at this stage size the labels must not touch, at every moment and mid-walk. Phone Lite (2D, 128×96) already gets 0 by showing only Pong's bubble and the miss label; a small-stage rule like that for 3D (for example below about 200 px wide: drop the ruler marks except the goal's, drop the Camp tag, and let the chip and Nana's bubble not share the top row), or any other layout that measures 0, is fine. Keep the clue (Nana's goal number before Run) readable at 390.
+
+**R2 (item 7, reduced motion is a cut to the end): reduced motion, 2D stage, 1920×1080 EN and 390×844 TH.** After each Run the sprite stays at x 0 (the screen-reader line says "sprite at x 0" at all 6 moments) and the oasis stays `storm`; states read storm / storm / wrong / storm / storm / wrong. Worst: after the **right** Check (`data-pass=true`, `data-cheer=true`, verdict right) the stage shows `oasis=wrong` with "50 steps short" (TH "ยังไม่ถึง อีก 50 ก้าว"). The stage says the opposite of the verdict. The x 0 part was already in `39792444`; the wrong-oasis-on-a-pass part is new. In `SpriteStage.tsx` line 262 `oasisState({ goal, at: sprite, pass, notYet, ended: !!ended && !quiet })` gets `sprite` from `run.sprite`, which never leaves x 0 under reduced motion, so I think the caller (Stage3DSlot / engine) does not hand the end sprite to the still stage when motion is off. Lite does it right: the sprite is at x 70 / 0 / 50 after each Run and the states are wrong / wrong / found. Ask: with reduced motion, Run puts Pong at his end spot at once and shows the end state (miss label, or the clear oasis on a right answer), the same as Lite, and a pass never shows a miss.
+
+Minor, fix only if it is small and in the same files:
+- m1: Lite shows the sprite at x 100 before the first Run (the stage still reads storm). Expected x 0 until Run.
+- m2: the TH screen-reader line says "หันไปทาง direction 90" (English word inside the Thai).
+
+Scope stays in your `blocks/` files (desert3d.ts, Stage3D.tsx, Stage3DSlot.tsx, SpriteStage.tsx, stage3d.css and their tests), on `claude/desert-sandstorm` on top of `a3b870ad`. Builder checks only (typecheck, unit tests, build); I run the lanes. Post DONE with the SHA and an ETA now, please; the publish waits on this.
+
+I merge GPT `bb22544d` (Blockly F1) into the int now. No rebase needed on your side: it shares no files with yours.
+
+Live URL: http://127.0.0.1:5175/login (int `aa9aadcf`; restarts on the new int head shortly). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step, at 390×844 (3D) EN and TH, Run 100, then 0, then 50, look at the labels mid-walk; then turn on reduced motion in the OS or DevTools at 1920 and 390 and do the same, and check the stage after the right Check.
