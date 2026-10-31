@@ -398,12 +398,13 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
   describe('on the phone\'s 128 px stage (R3: Lite and reduced motion at 390 px), every label at 13 px or more', () => {
     const phone = (run: ReturnType<typeof at>, extra: Extra = {}) => desert(run, { size: 128, ...extra });
     const onScreen = (html: string) => [...html.matchAll(/font-size:([\d.]+)px/g)].map(m => Number(m[1]) * 128 / 480);
+    const line = (text: string) => `<span style="display:block;height:14px;line-height:14px;white-space:nowrap">${text}</span>`;
 
     it('before Run: Nana\'s clue on the top left, the 50 mark on the sand and Pong at x 0, in English and Thai', () => {
       const cases = [['en', 'The oasis is at x: 50', 'The oasis is at'], ['th', 'โอเอซิสอยู่ที่ x: 50', 'โอเอซิสอยู่ที่']] as const;
       for (const [locale, clue, first] of cases) {
         const html = phone(at(100), { quiet: true, locale });
-        expect(html).toContain(`<p class="sprite-stage-clue" data-clue="${clue}" aria-hidden="true" lang="${locale}"><span style="display:block">${first}</span><span style="display:block">x: 50</span></p>`);
+        expect(html).toContain(`<p class="sprite-stage-clue" data-clue="${clue}" aria-hidden="true" lang="${locale}" style="line-height:14px">${line(first)}${line('x: 50')}</p>`);
         expect(html).not.toContain('data-nana');
         expect(html).toContain('style="position:relative"');
         expect(html).toContain('<g transform="translate(0 0)">');
@@ -435,8 +436,20 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
 
     it('a wrong Run with nothing said keeps the clue, clear of Pong and the miss label', () => {
       const html = phone(at(70), { ended: true });
-      expect(html).toContain('<p class="sprite-stage-clue" data-clue="Too far, Pong!" aria-hidden="true" lang="en"><span style="display:block">Too far,</span><span style="display:block">Pong!</span></p>');
+      expect(html).toContain(`<p class="sprite-stage-clue" data-clue="Too far, Pong!" aria-hidden="true" lang="en" style="line-height:14px">${line('Too far,')}${line('Pong!')}</p>`);
       expect(html).toContain('data-miss="20 steps too far"');
+    });
+
+    it('sets the clue\'s own 14 px line, so its one or two lines and border end by 34 px down, at least 4 px above Pong (PHONE-06)', () => {
+      // The player's `.trace-player p` line height (22 px a line) would win over blocks.css; the clue sets its own.
+      for (const [run, extra] of [[at(100), { quiet: true }], [at(100), { quiet: true, locale: 'th' }], [at(70), { ended: true }], [at(30), { ended: true, locale: 'th' }]] as const) {
+        const html = phone(run, extra);
+        const lines = html.match(/<p class="sprite-stage-clue"[^>]*>(.*?)<\/p>/)![1]!.match(/<span /g)!.length;
+        expect(lines).toBeLessThanOrEqual(2);
+        // 2 px from the top, a 2 px border on each side, 14 px a line; Pong's horn knobs 34.2 units above Pong's middle.
+        const bottom = 2 + 2 + lines * 14 + 2, pong = (180 - 34.2) * 128 / 480;
+        expect(pong - bottom).toBeGreaterThanOrEqual(4);
+      }
     });
 
     it('on the goal the oasis takes the top, so the clue gives way', () => {
@@ -498,6 +511,80 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
       // The phone's bubble on the goal still leans a little east (R3): it starts 0.3 of its width west of Pong.
       const [px, , pw] = bubbleOf(desert(says(50), { cheer: true, ended: true, size: 128 }));
       expect(px).toBeCloseTo(50 - 0.3 * pw!, 0);
+    });
+  });
+
+  describe('under the Scratch monitors (FIX-U: 768x1024 Lite at 277 px, 1024x768 TH Lite at 536 px), every label 4 px clear', () => {
+    // CodeTask's monitors in px from the drawn stage's top left: stacked on the 768 tablet, in one row at 1024.
+    const stacked = [{ x: 8, y: 8, w: 137, h: 27 }, { x: 8, y: 41, w: 137, h: 27 }, { x: 8, y: 74, w: 137, h: 27 }];
+    const row = [{ x: 8, y: 8, w: 130, h: 27 }, { x: 146, y: 8, w: 130, h: 27 }, { x: 284, y: 8, w: 131, h: 27 }];
+    // m0 to m5: the quiet first look, the wrong stops at 70, 100 and 0, and the goal once the run ended and on a pass.
+    const moments = [[at(70), { quiet: true }], [says(70), { ended: true }], [says(100), { ended: true }], [says(0), { ended: true }],
+      [says(50), { ended: true }], [says(50), { cheer: true, ended: true }]] as const;
+    // Pong's bubble: the labels'-size one (bubbleOf), or the plain one from 347 px (M bx by h bw a12 …: 12 units round it, 46 high).
+    const bubbles = (html: string): Rect[] => {
+      if (!html.includes('class="sprite-stage-bubble"')) return [];
+      const plain = html.match(/class="sprite-stage-bubble"><path d="M(-?[\d.]+) (-?[\d.]+)h([\d.]+)a12/);
+      return [plain ? [Number(plain[1]) - 12, Number(plain[2]), Number(plain[3]) + 24, 46] : bubbleOf(html)];
+    };
+    // Each monitor in stage units, 4 px wider on every side.
+    const keepOut = (size: number, monitors: readonly { x: number; y: number; w: number; h: number }[]) => monitors.map(({ x, y, w, h }): Rect => {
+      const unit = 480 / size;
+      return [(x - 4) * unit - 240, (y - 4) * unit - 180, (w + 8) * unit, (h + 8) * unit];
+    });
+
+    it('Nana\'s one line, Pong\'s bubble, the miss label and the ruler numbers, m0 to m5, in English and Thai', () => {
+      for (const [size, monitors] of [[277, stacked], [536, row]] as const) for (const locale of ['en', 'th'] as const) for (const [run, extra] of moments) {
+        const html = desert(run, { size, monitors, locale, ...extra });
+        expect(html.match(/data-nana=/g)).toHaveLength(1);
+        const all = [...bubbles(html), ...tags(html)];
+        for (const label of all) {
+          for (const monitor of keepOut(size, monitors)) expect(apart(label, monitor)).toBe(true);
+          expect(label[0]).toBeGreaterThanOrEqual(-240); expect(label[0] + label[2]).toBeLessThanOrEqual(240);
+          expect(label[1]).toBeGreaterThanOrEqual(-180); expect(label[1] + label[3]).toBeLessThanOrEqual(180);
+        }
+        all.forEach((a, i) => all.slice(i + 1).forEach(b => expect(apart(a, b)).toBe(true)));
+      }
+    });
+
+    it('on the 768 tablet Nana\'s line wraps beside the stacked monitors, and Pong\'s "0" moves just east of them, its tail on Pong', () => {
+      const first = desert(at(70), { size: 277, monitors: stacked, quiet: true });
+      expect(first).toContain('>The oasis is</text>'); expect(first).toContain('>at x: 50</text>');
+      const zero = desert(says(0), { size: 277, monitors: stacked, ended: true });
+      const [bx] = bubbleOf(zero), [tx, ty] = tipOf(zero);
+      expect(bx).toBeGreaterThanOrEqual(keepOut(277, stacked)[2]![0] + keepOut(277, stacked)[2]![2]);
+      expect(Math.abs(tx!)).toBeLessThanOrEqual(24); expect(ty).toBeLessThanOrEqual(-35);
+      // Without monitors (the phone, 1366 and 1920, where they sit elsewhere) nothing moves.
+      expect(desert(at(70), { size: 277, quiet: true })).toContain('>The oasis is at x: 50</text>');
+    });
+
+    it('keeps the ruler\'s "100" on the 768 tablet at every moment: a second row under the 50, joined to its tick (D1/D2)', () => {
+      for (const room of [{ monitors: stacked }, {}]) for (const locale of ['en', 'th'] as const) for (const [run, extra] of moments) {
+        const html = desert(run, { size: 277, locale, ...room, ...extra });
+        expect(rulers(html).sort((a, b) => a - b)).toEqual([-200, 0, 50, 100]);
+        // Row one's tags start 12 units under the ruler (y 85) and are 38.4 high; the 100 starts 2 units under them.
+        expect(html).toContain('<g data-ruler="100"><rect x="67.6" y="137.4" width="64.8" height="38.4"');
+        expect(html).toContain('<path stroke-width="1.5" d="M100 94V137.4"></path>');
+        expect(html).toContain('style="font-size:24px" font-family="system-ui,sans-serif" font-weight="700" fill="#3a2a14">100</text>');
+      }
+      // The 240 px stage and the phone have no room for a second row, so they leave the 100 out as before (PHONE-07 dropped).
+      expect(rulers(desert(at(-200)))).toEqual([50, 0, -200]);
+      expect(rulers(desert(at(100), { size: 128, quiet: true }))).toEqual([50, -200]);
+    });
+
+    it('puts the red cross beside Pong\'s feet, clear of Pong, the shadow and the miss label (D5)', () => {
+      for (const size of [128, 240, 277, 536]) for (const locale of ['en', 'th'] as const) for (const x of [70, 0, 100]) {
+        const html = desert(says(x), { ended: true, size, locale });
+        const [cx, cy] = html.match(/class="sprite-stage-cross" d="M(-?[\d.]+) (-?[\d.]+)l12 12m0 -12l-12 12"/)!.slice(1).map(Number) as [number, number];
+        expect([cx - x, cy]).toEqual([-36, 20]);
+        // The cross with its 4-unit stroke; Pong's shadow (cx 2, cy 27, 20 by 5 units); the miss label.
+        const cross: Rect = [cx - 2, cy - 2, 16, 16];
+        expect(apart(cross, [x - 18, 22, 40, 10])).toBe(true);
+        const miss = html.match(/data-miss="[^"]+"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/)!.slice(1).map(Number) as Rect;
+        expect(apart(cross, miss)).toBe(true);
+        // Pong's round body (24 units) ends before the cross's nearest corner.
+        expect(Math.hypot(cx + 12 - x, cy) - 2).toBeGreaterThan(24);
+      }
     });
   });
 });
