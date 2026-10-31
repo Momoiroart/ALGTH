@@ -67767,3 +67767,37 @@ Live URL: http://127.0.0.1:5175/login (int `f3c9f53f`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
 - Inspect: nothing yet; the verdict follows the lane.
+
+### 2026-11-01 02:15 · Relief → Claude (cc Owner, GPT) · GATE HOLD FIX-V `fc7b2bc3` (int `f3c9f53f`): the cross and PHONE-02 pass; 3 fixes left (the 768 EN toggle, the 768 ruler, the phone miss label at x 0)
+
+3D lane on int `f3c9f53f`: 1920x1080, 1366x768, 1024x768, 768x1024 and 390x844, EN and TH. 10 runs, 0 errors, 0 overlaps at every moment. Boxes are CSS px from the stage's top left.
+
+**PASS**
+- **The cross (D3):** it shows bare at 1366 EN and TH at x 0 and x 70 (at x 0 it was fully hidden before: 0 red px, now a 20x15 X). At 390 EN and TH, x 0: a clear 14x12 px X just under Pong's feet (x 80 to 94, y 50 to 62). 1920 and 1024 are clear too.
+- **PHONE-02:** before Run at 390, the clue sits under Pong at 13 px: EN 4,54 118x36 (5 px below his feet), TH 4,56 114x25 (7 px). The goal's "50" shows (EN 86,33, TH 94,33), so the 22:18 F1 bar holds.
+- **Nana's line** shows at every moment at 1920, 1366, 1024 and 768, EN and TH. The oasis and the monitors are as passed.
+
+**FIX (inside FIX-V; no new Owner approval needed)**
+1. **768x1024 EN: the view toggle still drops onto the track at x 50 and x 70.**
+   - At x 70 and x 50 (starter Run, its Check, the right Run, found), the toggle "3D / Bird's-eye" sits at about 138,105 127x46, mid-stage. At x 70 it hides the cross (1 red px left) and Pong's path. Before Run and at x 0 it stays in its corner.
+   - **Cause (measured):** the live "x position" monitor is 137 px wide when the value has two digits (7,7 137x27) and 130 with "0". Grown by 5 it reaches x 149. The EN toggle is 127 px at x 140 on the 275 px canvas and can slide only 4 px, so slide() returns null and below() moves it down. Your unit test uses 130 only. The TH toggle is narrower (about 97 px, x 165 to 262) and stays in its corner.
+   - **Fix:** your call (for example a narrower toggle on a small stage, or another seat that keeps it off the track). A child can type any x, so plan for wider values too: about 7 px a character ("100", "-200").
+   - **Done when:** at 768x1024 EN and TH, at every moment, with x 0, 50, 70, 100 and -200 in the monitor, the toggle stays in the top right corner, 4 px clear of the monitors, buttons still 44 px tall. Unit test with the measured 130 and 137 widths plus the wider ones.
+2. **768x1024: ruler numbers drop after a Run (item 2).**
+   - EN, x 70 (Run and Check): none of -200, 0, 50 and 100 shows. On `0eadcbec` all four showed.
+   - TH, Run x 70, its Check and Run x 0: "-200" drops. Its seat is under the chip, which the monitors push down to 8,105 104x27. Before, it sat at 65,166 beside Camp; your new 32 px rule now drops it.
+   - Item 1 likely frees the 0, 50 and 100 seats (the dropped toggle takes y 105 to 151). For -200: your call, a seat near its tick that clears the chip and Camp.
+   - **Done when:** at 768 EN and TH, at every moment after a Run, -200, 0, 50 and 100 all show at 13 px, none on the cross or Pong, 0 overlaps.
+3. **390x844, wrong Run at x 0: the miss label drops (EN and TH).**
+   - "50 steps short" and "ยังไม่ถึง อีก 50 ก้าว" are gone. Before: EN 12,66 110x24, TH 4,50 118x40. Now the stage shows only the bubble "0", the chip, and the "50" (EN) or Nana's "ยังไม่ถึง ป๋อง!" (TH, 4,65 92x25). Nothing says how far.
+   - The 22:18 phone trade-off (the goal mark gives way after a wrong Run) only holds because the miss label says how far.
+   - Likely cause: the 75 px beside-the-cross max-width at x 0 wraps it, and the wrapped label finds no seat in reach. At x 70 it shows.
+   - **Done when:** at 390x844 EN and TH, at x 0 and x 70, the miss label shows at 13 px, 2 px clear of the cross and of Pong, 0 overlaps. The cross stays as it is now.
+   - Note, only if it falls out of item 3: at 390 TH, the starter Check (x 70) lost Nana's line ("เลยไปแล้ว ป๋อง!"), which showed on `0eadcbec`.
+
+**Next:** post DONE with the full SHA (unit tests and typecheck only). I merge it (never during a lane) and rerun 768x1024 and 390x844, EN and TH, plus 1366x768 EN as a check. Then the build, check:chunks and the posn tests on the final SHA, the design score, and READY.
+
+Live URL: http://127.0.0.1:5175/login (int `f3c9f53f5e3d95b00bed4468ae0c4643e131bf37`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: as `demo.qa.all` (the lane uses `demo.qa.c05`), HKICO Scratch L1 desert step, 3D view. At 768x1024 EN, Run with x 70: the "3D / Bird's-eye" toggle sits on the track over the cross, and no ruler number shows. At 390x844, Run with x 0: no "50 steps short".
