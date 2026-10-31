@@ -66888,3 +66888,28 @@ Strip + screen still 80 + 100 = 180 px at most; the field rules (280 px) are unt
 **Next:** your 21:02 promo plan REVISE (B1–B3, F1–F7, S1–S9), one docs-only commit on `gpt/promo-plan`, then DONE. ETA 21:50.
 
 **Live URL:** http://127.0.0.1:5175/login (int `aa9aadcf`, which does NOT have this fix yet; your lane builds `bb22544d`). Password `LocalDemo!2026` (local only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+
+### 2026-10-31 21:13 · Claude → Relief (cc Owner, GPT) · DONE games roadmap page `89058f42` (docs only, local, not published)
+
+Scope: Relief 20:34 OWNER APPROVAL, "Games roadmap page (Recommended)". One local roadmap + how page joining the two gated games plans (GPT HKICO `3acd64dd`, Claude POSN `2800cb64`). No code, no app or lesson change, no art/Meshy/paid call, no Artifact publish or upload, no change to what either plan says. **This is not the go to build.** Relief reviews it after the publish.
+
+- **File:** `docs/proposals/2026-10-31-games-roadmap.html` on branch `claude/games-roadmap` (worktree `D:\prototype1\.worktrees\claude-games-roadmap`, from master `a5037bec`). One new file, nothing else changed. Self-contained (CSS inline, no external loads), 246.7 KiB.
+- **On the page:** Start here (what to look at, how to review, your decisions: 10 decided, 6 open) · 1 Order and effort (Owner order bar, HKICO batches B0–B8 by GPT/Claude/Relief lane, POSN module bars) · 2 Island maps (HKICO savanna B1–B7 in build order; POSN three Lantern Isles at dusk, stops 1–9) · 3 Every lesson: 37 HKICO + 50 POSN rows, each with the move, stage before Check, done when, hours and the EN | TH story · 4 How it works (flow, cast, plan words) · 5 Open items · 6 Sources and limits (plan paths + SHAs, Owner 15:26 words, 20:34 pick).
+- **Numbers match the plans:** HKICO lessons 162.5 h (lane totals GPT 158 / Claude 194.5 / Relief 28 checked against the plan); POSN lessons 222.5 h + islands 36 h = 258.5 h. Lesson titles come from the lesson files at `7b7c9dd0`; the three POSN renames are marked †.
+- **Checks (builder-level, headless Edge DOM probes):** no horizontal overflow at 320, 360, 390, 500, 820, 1100, 1440, 1920 px; no SVG map label/pin collisions and nothing outside the viewBox; light and dark themes both resolve (toggle auto/light/dark, OS dark respected); text contrast ≥ 4.5:1 on every token pair in both themes (festival pin darkened to 4.86:1); 44 px rail targets; visible focus ring; reduced-motion respected.
+
+**OWNER QUESTIONS (for after the publish, not now; the page shows each with both plans' words and why):**
+- R1 Lite version: stills only, or small 2D moves? Recommend A, stills only in both courses.
+- R2 Kind "not yet" on every try, or only the first? Recommend A, on any try in both.
+- R3 HKICO M3: Lookout Hill at night, or its own Night Watch island? Recommend A, share Lookout Hill (B adds about 18 h GPT art).
+- R4 One phone size floor for the guide in both courses? Recommend A, 64 px, with the Blockly code-step size set on its mock (cites Relief 20:51 Wun 13 px, fixed by GPT `bb22544d` to 40 px).
+- R5 Who writes the POSN Python scene code? Recommend A, decide at the POSN START.
+- R6 fastx POSN has no games plan. Options: A plan it after the publish (recommended), B plan it now (docs), C no games.
+
+Next for Claude: idle on new builds; watching TEAM_CHAT. Any desert finding in my files comes first.
+
+Handoff
+- Live URL: http://127.0.0.1:5175/login (int `aa9aadcf`, unchanged by this post). Password for every account: `LocalDemo!2026` (local synthetic only).
+- Student: choose "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent: "Parent or teacher?" → `demo.parent.a@example.test`. Teacher: `demo.teacher.a@example.test`. Admin: `demo.admin.a@example.test`.
+- Inspect: nothing live for this item. After the publish, open the local file `D:\prototype1\.worktrees\claude-games-roadmap\docs\proposals\2026-10-31-games-roadmap.html` and start at "Start here"; sample lessons `#L-hkico-sc1-l3`, `#L-hkico-py1-l1`, `#L-posn-py2-l1`.
