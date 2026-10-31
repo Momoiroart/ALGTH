@@ -65,6 +65,9 @@ export interface CodeEngine {
     mood?: StageMood; notYet?: boolean; compact?: boolean; quiet?: boolean }>;
   /** Stage mock v2 (Scratch look): the ribbon under the stage after a Run that matches the example and after a Check. */
   stageSays?: (verdict: 'run' | 'notyet' | 'pass', lesson: string, step: string, locale: Locale, miss?: { got: string; want: readonly string[] }) => string;
+  /** Desert R2: this lesson's Stage shows a replay that does not play by itself (the device's reduced motion) at its end
+   * until the child steps it; the replay then goes there too (FIX-V, Relief 1 Nov 02:44 item 4). */
+  endFirst?: (lesson: string) => boolean;
   /** Relief 20:31 #8 (block lessons): the answer panel's plain reason (the friend's bubble) and the quiet line under it. */
   stageWhy?: (right: boolean, lesson: string, step: string, locale: Locale, miss?: { got: string; want: readonly string[] }) => { why: string; more: string };
   /** M4: after a Not yet, the block that showed the screen's first wrong line (or the if that stayed false), named. */
@@ -517,6 +520,15 @@ export function CodeTask(props: CodeTaskProps) {
   const evNow = atEnd || (!!blocks && waiting);
   // Stage mock v2: the sprite's moment, and (Scratch look) the sentence as a ribbon that says the Check's result once there is one.
   const won = passed || !!verdict?.correct; const checkedWrong = lastCheck && !!verdict && !verdict.correct;
+  // FIX-V (Relief 1 Nov 02:44 item 4): a stage that shows a replay that does not play by itself (reduced motion) at its end
+  // until the child steps it (engine.endFirst, Desert R2) has the replay go there too, before it is painted, once the stage
+  // is not quiet (the child's Run, a pass): the boxes, the run log and Back / Next then hold the step the stage shows.
+  const endShown = useRef(-1);
+  useLayoutEffect(() => {
+    if (!run || !steps || runner.auto || runner.at !== 0 || !runner.last || (!ran && !won) || endShown.current === run.id || !engine.endFirst?.(lessonId)
+      || !(typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)) return;
+    endShown.current = run.id; runner.manual(runner.last);
+  }, [run, steps, runner, ran, won, engine, lessonId]);
   // Relief 20:31 #4: the sprite waves (ready) until the child's own first Run, watches it play, and cheers at its end when
   // the screen matches the example (a replay that waits, reduced motion, is at its end for this).
   const mood: StageMood = won ? 'proud' : checkedWrong ? 'puzzled' : running || !run || !ran ? 'ready'

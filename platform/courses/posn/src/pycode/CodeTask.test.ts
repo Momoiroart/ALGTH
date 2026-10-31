@@ -1109,6 +1109,45 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(said()).toBe('');
     expect(at('pc-ev-line')).toBeGreaterThan(at('pc-console'));
   });
+  it('FIX-V (Relief 1 Nov 02:44 item 4): with reduced motion a desert stage\'s Run and a right Check\'s walk have the boxes and the replay at the end the stage shows; Back and Next move both; the starter\'s run on open stays at x 0; no endFirst, or motion on, keeps step 1', async () => {
+    calm();
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null, documentElement: { dataset: {}, hasAttribute: () => false } });
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const pong = (x: string) => ({ 'x position': x, 'y position': '0', direction: '90' });
+    const walk: PyRunnerStep[] = [{ line: 1, vars: pong('0'), out: '' }, { line: 2, vars: pong('100'), out: '' }, { line: 3, vars: pong('70'), out: '' }];
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps: walk });
+    let stageAt = -1; const asked: string[] = [];
+    const desert = (lesson: string) => { asked.push(lesson); return true; };
+    const stageEngine = async (endFirst?: (lesson: string) => boolean) => ({ ...await engine(), ...(endFirst ? { endFirst } : {}),
+      Stage: (props: { at: number }) => { stageAt = props.at; return null; }, stageSays: () => '' });
+    const checked = (correct: boolean) => ({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }],
+      onCheckCases: async () => ({ correct, awarded: correct ? 1 : 0, cases: [{ id: 'case-1', passed: correct, visible: true }] }) });
+    const x = () => dom.all().find(each => each.nodeName === 'LI' && each.childNodes[0]?.textContent === 'x position')?.childNodes[1]?.textContent;
+    const again = async () => { await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement); };
+    await mount({ ...checked(false), engine: await stageEngine(desert) });
+    expect([x(), stageAt]).toEqual(['0', 0]);
+    await press(button(t.runCode));
+    expect([x(), stageAt]).toEqual(['70', 2]);
+    expect(asked).toContain('demo');
+    await press(button(t.back));
+    expect([x(), stageAt]).toEqual(['100', 1]);
+    // the end is taken once a Run: its wrong Check keeps the step the child chose
+    await press(button(t.check));
+    expect([x(), stageAt]).toEqual(['100', 1]);
+    await press(button(t.forward));
+    expect([x(), stageAt]).toEqual(['70', 2]);
+    await again();
+    await mount({ initialCode: 'a = 1', ...checked(true), engine: await stageEngine(desert) });
+    await press(button(t.check));
+    expect([x(), stageAt]).toEqual(['70', 2]);
+    for (const [endFirst, reduce] of [[undefined, true], [desert, false]] as const) {
+      await again();
+      if (!reduce) vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) });
+      await mount({ initialCode: 'a = 1', engine: await stageEngine(endFirst) });
+      await press(button(t.runCode));
+      expect([x(), stageAt]).toEqual(['0', 0]);
+    }
+  });
   it('each narrow pane keeps its own parts, and the side tray stays over every pane', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
     const keep = (pane: string) => css.match(new RegExp(`\\.py-player\\[data-kind=code\\]\\[data-pane=${pane}\\] \\.pc-task-body>([^{]+)\\{display:none\\}`))?.[1];

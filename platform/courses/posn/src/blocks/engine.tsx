@@ -399,6 +399,8 @@ function engineFor(look: BlockLook): CodeEngine {
     // A Scratch look is checked on where the sprite ends, not on lines shown, so it names no block (Relief M4 gate minor 1).
     notYet: look === 'scratch' ? undefined : notYetBlock,
     stageSays: look === 'scratch' ? stageSays : undefined,
+    // ReplayStage's R2 end, which CodeTask's replay then steps to as well (FIX-V, Relief 1 Nov 02:44 item 4).
+    endFirst: look === 'scratch' ? lesson => !!stage3dOf(lesson) : undefined,
     stageWhy: stageWhyOf(look),
     Sandbox: function Sandbox({ code, locale }) { return <BlockSandbox code={code} locale={locale} look={look}/>; },
     copy: blockCopy,

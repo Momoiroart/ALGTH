@@ -39,6 +39,14 @@
 .stage3d-views button[aria-pressed=true]{background:#fffdf7;color:#2b2320}
 /* Tablet and phone: 44 px tall (Owner 31 Oct c0c). */
 @media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:44px}}
+/* FIX-V (Relief 1 Nov 02:15 item 1): a stage 200 to 399 px wide (the tablet's 275) holds a narrower toggle at its edge,
+   the buttons still 44 px tall: tighter padding and "Bird's-eye" in two lines (105 px in English, 94 in Thai, not 127
+   and 97), so it keeps its corner clear of the monitors' stack whatever x they show ("-200" included). */
+@container (min-width:200px) and (max-width:399px){
+  .stage3d-views{right:4px}
+  .stage3d-views button{padding:0 .35em;line-height:1.1;overflow-wrap:anywhere}
+  .stage3d-views [data-stage-view=top]{max-width:4.2em}
+}
 /* Desert R1 (Relief 31 Oct 21:16): a stage under 200 px wide (the phone strip's 126 x 94) holds the chip at its edge, the
    bubbles across the stage's width (Nana's clue in two lines under the chip) and the miss label in two balanced lines; the
    view toggle (141 px with its 44 px buttons, wider than the stage) is left out and the view chosen last stays. Stage3D.tsx

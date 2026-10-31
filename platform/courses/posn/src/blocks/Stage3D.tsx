@@ -125,12 +125,36 @@ export const grow = (box: Box, by: number): Box => ({ x: box.x - by, y: box.y - 
 /** The least room (px) beside the cross the small stage's miss label keeps to; with less it wraps as before. */
 export const BESIDE = 56;
 /**
- * Relief 1 Nov 01:26 item 1: a small stage has no room for the miss label under the cross, so it keeps to the wider side
- * of it (the max-width it takes), and is never pushed back onto the cross.
+ * Relief 1 Nov 01:26 item 1: where a small stage has no room for the miss label under the cross, it keeps to the wider
+ * side of it (the max-width it takes), and is never pushed back onto the cross.
  */
 export function besideCross(cross: Box, width: number): string {
   const left = Math.floor(cross.x - EDGE - SPACE) - 1, right = Math.floor(width - EDGE - SPACE - cross.x - cross.w) - 1, room = Math.max(left, right);
   return room >= BESIDE ? `${room}px` : '';
+}
+/**
+ * Relief 1 Nov 02:15 item 3: the widths (max-width) the small stage's miss label tries in turn while the cross shows: its
+ * own first (one line under the cross when it fits there, "50 steps short" at x 0), then the room beside the cross, then
+ * that room 4 px narrower at a time down to BESIDE (Pong's bubble can take the top of that room). With no cross, its own.
+ */
+export function missRooms(cross: Box | null, width: number): string[] {
+  const room = cross && width < SMALL ? Number.parseFloat(besideCross(cross, width)) : Number.NaN, out = [''];
+  for (let at = room; at >= BESIDE; at -= 4) out.push(`${at}px`);
+  return out;
+}
+/**
+ * Lays the labels out with the miss label at each width in `rooms` in turn, from `from` (where it last fitted, so a still
+ * stage lays out once), and keeps the first width it shows at (the last when none does). `lay` places every label; `again`
+ * says the layout must be placed anew. Returns the layout's key and the width's index.
+ */
+export function fitted(tag: HTMLElement | null, rooms: readonly string[], from: number, lay: (again: boolean) => string): { key: string; at: number } {
+  const first = Math.min(from, rooms.length - 1);
+  for (let at = first; ; at++) {
+    const room = rooms[at]!;
+    if (tag && tag.style.maxWidth !== room) tag.style.maxWidth = room;
+    const key = lay(at !== first);
+    if (!tag?.hasAttribute('data-dropped') || at === rooms.length - 1) return { key, at };
+  }
 }
 /**
  * Places the labels in their order (Pong's bubble first, then the miss label, Nana's line, the camp tag, the ruler's
@@ -166,11 +190,12 @@ export function place(labels: Label[], fixed: (HTMLElement | null)[], width: num
 }
 /**
  * The ruler's numbers as labels in `host` (made again only when the numbers change), x numbers below the line and y numbers
- * to its right; the goal's own numbers come first, so they are the last to move. A small stage keeps only the goal's. On a
- * small stage, and on any while the cross shows (Relief 1 Nov 01:26), a number that cannot clear within MARK_REACH of its
- * tick drops rather than wander off it.
+ * to its right; the goal's own numbers come first, so they are the last to move. A small stage keeps only the goal's, and
+ * there a number that cannot clear within MARK_REACH of its tick drops rather than wander off it. A larger one takes the
+ * nearest clear seat as before, the cross shown or not (Relief 1 Nov 02:15 item 2: at 768 x 1024 the 32 px rule dropped
+ * all four after a Run).
  */
-function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: Point | undefined, small = false, near = false): Label[] {
+function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: Point | undefined, small = false): Label[] {
   if (!host) return [];
   const own = (mark: RulerMark) => !!goal && mark.value === (mark.axis === 'x' ? goal[0] : goal[1]);
   const marks = small ? all.filter(own) : all;
@@ -183,7 +208,7 @@ function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: 
     }));
     host.dataset.marks = key;
   }
-  const reach = small || near ? MARK_REACH : undefined;
+  const reach = small ? MARK_REACH : undefined;
   return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right', reach } as Label }))
     .sort((a, b) => Number(b.own) - Number(a.own)).map(each => each.label);
 }
@@ -244,7 +269,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     const where = host.current; if (!where) return;
     const canvas = document.createElement('canvas'); canvas.className = 'stage3d-canvas'; canvas.setAttribute('aria-hidden', 'true');
     where.appendChild(canvas);
-    let laid = '', last: DesertFrame | null = null;
+    // missAt: the width (of missRooms) the miss label last showed at, for these widths and words (missFor).
+    let laid = '', last: DesertFrame | null = null, missAt = 0, missFor = '';
     const arrange = (frame: DesertFrame) => {
       const width = canvas.clientWidth, height = canvas.clientHeight, small = width < SMALL;
       // FIX-V (Relief 1 Nov 00:07): the Scratch monitors over the stage (none on the phone, where they sit above it). The
@@ -253,10 +279,10 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       // Relief 1 Nov 01:26: no label covers the cross, and while it shows, or on a small stage before the child's own Run
       // (PHONE-02), every label but Pong's own bubble keeps 4 px off him (SPACE past his box grown by 2).
       const { pong, cross } = frame.boxes, early = small && firstLook.current, guard = pong && (cross || early) ? [grow(pong, 2)] : [];
-      // The small stage's miss label keeps beside the cross (there is no room under it), and the clue's two English lines
-      // fit the room under Pong's feet before Run.
-      const tag = missTag.current, room = small && cross ? besideCross(cross, width) : '';
-      if (tag && tag.style.maxWidth !== room) tag.style.maxWidth = room;
+      // The small stage's miss label takes its own width where that fits off the cross, else the room beside it (missRooms),
+      // and the clue's two English lines fit the room under Pong's feet before Run.
+      const tag = missTag.current, rooms = missRooms(cross, width), fits = `${rooms.join(' ')} ${tag?.textContent ?? ''}`;
+      if (fits !== missFor) { missFor = fits; missAt = 0; }
       const said = nanaSays.current, tight = early && lang.current !== 'th' ? '14px' : '';
       if (said && said.style.lineHeight !== tight) said.style.lineHeight = tight;
       const labels = (off: readonly Box[]): Label[] => [
@@ -264,10 +290,11 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
         { el: missTag.current, at: frame.anchors.feet, seat: 'below', clear: off },
         { el: nanaSays.current, at: frame.anchors.nana, seat: small ? 'top' : 'above', clear: off },
         { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above', clear: off },
-        ...rulerLabels(numbers.current, frame.ruler, aim.current, small, !!cross).map(each => ({ ...each, clear: off })),
+        ...rulerLabels(numbers.current, frame.ruler, aim.current, small).map(each => ({ ...each, clear: off })),
       ];
       const avoid = [...monitors, ...dodge([chip.current, views.current], monitors, width), ...(cross ? [cross] : [])];
-      const key = place(labels(guard), [], width, height, laid, avoid);
+      const { key, at } = fitted(tag, rooms, missAt, again => place(labels(guard), [], width, height, again ? '' : laid, avoid));
+      missAt = at;
       // A clue with no room off Pong before Run shows where it did rather than not at all.
       if (early && guard.length && key !== laid && said?.hasAttribute('data-dropped')) place(labels([]), [], width, height, '', avoid);
       laid = key;
