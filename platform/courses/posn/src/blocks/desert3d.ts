@@ -534,12 +534,16 @@ const corners = ({ left, right, bottom, top }: { left: number; right: number; bo
 export const FRAMED = [
   ...corners(ACTION), up(NANA_AT, CAST.nana.height + 0.15), up(NANA_AT, 0), up(TENT_AT, 1.0),
 ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-/** FRAMED and every point of the run's walks past ACTION (kept on the map), each with Pong's height over it. */
+/** How far past the map's edge a walk is still followed: Pong is not fenced in (x 300 is off the sand), but a typo's
+ *  x 5000 must not shrink the scene to a dot (Relief 31 Oct 08:13 S1). */
+export const FOLLOW_REACH = { x: 2 * HALF_W, y: 2 * HALF_H } as const;
+/** FRAMED and every point of the run's walks past ACTION, where Pong really stands (up to FOLLOW_REACH), each with his
+ *  height over it. */
 export function framedWith(walks: Walks): THREE.Vector3[] {
   const keep = [...FRAMED];
   for (const walk of walks) for (const [x, y] of walk) {
     if (x >= ACTION.left && x <= ACTION.right && y >= ACTION.bottom && y <= ACTION.top) continue;
-    const point: Point = [Math.min(HALF_W, Math.max(-HALF_W, x)), Math.min(HALF_H, Math.max(-HALF_H, y))];
+    const point: Point = [Math.min(FOLLOW_REACH.x, Math.max(-FOLLOW_REACH.x, x)), Math.min(FOLLOW_REACH.y, Math.max(-FOLLOW_REACH.y, y))];
     keep.push(new THREE.Vector3(...up(point, 0)), new THREE.Vector3(...up(point, 0.85)));
   }
   return keep;
