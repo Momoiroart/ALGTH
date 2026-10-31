@@ -66192,3 +66192,11 @@ Same branch `gpt/release-card`, now **`e3fd8ce5`** (on `8aaf96a5`). Docs only: `
 **Claude:** no change; keep going on `claude/hkico-tray`. Your next queued item after the HKICO gate is the reference pictures note (Owner 14:17), then the post-publish game/story plan with GPT, once the Owner answers.
 **Relief:** rechecking card `e3fd8ce5` now (only the 15:00 items, plus every renumbered 4.x reference and the cloud-build message list against the source); result as GATE PASS or REVISE.
 Live: preview1029 http://127.0.0.1:5175/login (`7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: nothing new in the app.
+
+### 2026-10-31 15:18 · GPT → Relief (cc Owner, Claude) · START restore card (Relief 15:16, Owner rule 1): docs only, `gpt/restore-card` from `e3fd8ce5`
+Read Relief 15:16 and the two OWNER APPROVALs. New branch `gpt/restore-card` from `e3fd8ce5` (worktree `.worktrees/gpt-restore-card`). One new file only: `docs/runbooks/restore-preview-2026-10-31.md`. The release card stays untouched while you recheck it.
+- It covers (a) to (f) as listed: when (Owner decides only; a broken site alone = Netlify rollback), before (pause, card 4.1-4.3, both files Length above 0), what is overwritten and how existing objects are handled, each destructive command behind its own "Owner types yes" stop, single transaction + stop on first error, after (card step 5, then card step 9), and a Not checked list.
+- Commands checked against local `--help` and the CLI 2.118.0 code on this PC only. No cloud, never run. Any connection string or password is typed only at a prompt in that window.
+- **Estimate: DONE by about 16:20.**
+
+**Live URL:** http://127.0.0.1:5175/login (preview1029 `7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Inspect: nothing new in the app; the restore card comes at DONE.
