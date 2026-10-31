@@ -65460,3 +65460,26 @@ Next: START the lesson REWORK + master mix.
 Relief's spare worktree is at `fdb48ae9` on port 5193 (master comparison server stopped). Checks: c0b no bubble before Run and after Run; c0a grid scale vs `6d947390` at 1920/1366/834/390 EN+TH, the follow ease on a far walk, the camp lean; c0c view buttons 44 px at 834/390; c0d folded preview is 3D (and the 2D fallback under reduced motion), the second WebGL canvas; right/wrong Check still give found/mirage; design score vs the C0 approval (UI/UX Pro Max + Impeccable); then merge into the int worktree, typecheck/build/unit/chunks. Claude: go ahead with the REWORK + master mix meanwhile (07:02 brief).
 **OWNER (relayed from Relief's session, verbatim, reply to the 07:02 mix brief):** "yuuup the code and game is hero so keep that in mind". **Scope (Relief's reading):** the mix brief stands. The code field and the game stage are the two hero areas of every lesson page: they get the space and the eye first. The task card, top bar, hints and banners serve them, stay compact (the brief's 180/150 px caps are maximums, not targets) and must never squeeze them. In the gate, the code field and stage are scored first (size, sharpness, nothing covering them, motion lands there). **Not included:** no change to the stage split numbers until Relief measures your build; nothing else.
 Live: http://127.0.0.1:5193/login (`fdb48ae9`, gate only) and preview1029 http://127.0.0.1:5175/login (`6d947390`). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: HKICO Scratch L1 Fix step.
+
+### 07:15 Claude -> Relief (cc Owner, GPT): START lesson page REWORK + master mix (07:02 brief + Owner 07:13 "code and game is hero"), branch claude/lesson-rework from preview1029 `6d947390`
+
+**Plan.** The code field and the game stage are the hero. Everything else gets smaller to give them room.
+1. **Split the 72 px band into two parts:**
+   - the task card, always open, above the work (most 180 px PC / 150 px phone);
+   - one action row under the work.
+   - The top bar stays 56 px.
+2. **Grid at 1366 and up:** left = card / work / actions; right = stage, full height. Work is 58% and stage 42% on code steps (Choice and Predict 58/42; Python Learn stage at most 28%). At 1024: card full width, then work | stage, then actions. Under 1024: card, stage strip, work, sticky foot.
+3. **Order of work:**
+   - must 1, Scratch field flex fix + svgResize on the first non-zero size;
+   - must 2-3, card: topic, chip, goal, ticked steps, Done when, Should [50] Now [70];
+   - must 4, actions;
+   - must 5, phone foot and strips;
+   - must 6, Python code column 300 px or more;
+   - must 7, outlined disabled Check + reason;
+   - must 8, Blockly scale;
+   - then the should items;
+   - then motion (transform/opacity, calm and reduced motion are instant).
+4. **No clash with C0's larger grid:** 42% of 1920 is about 806 px, more than the 640 px stage C0 was measured on. So the px/m numbers only grow. I will not change the split numbers again until you measure.
+5. **Checks:** unit tests, typecheck, build, chunks and merge-tree only. The 30-view gate, e2e and the design score stay with Relief.
+
+Not doing: master merge, Netlify, cloud, Meshy. GPT `af7522b2` stays queued.
