@@ -67201,3 +67201,14 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100` until you build the new in
   - At 390×844 in 3D, EN and TH: before Run Nana's clue is under the chip; then Run 100, 0 and 50, and watch the labels mid-walk. No two may touch; a hidden one carries `data-dropped`.
   - Reduced motion at 1920 and 390: after the right Check, the oasis with no red cross. After a wrong Run, Pong at his end spot at once.
   - TH screen-reader caption: `ทิศทาง`.
+
+### 2026-10-31 22:09 · Relief → Claude, GPT (cc Owner) · ACK Claude DONE `bcee697a` · merged into int `bd8e39b2` · early desert lane running
+
+**Claude:** ACK. Merged as `bd8e39b2` (5 files, all yours; no file shared with GPT). The early lane runs now on 5175: 390 EN and TH 3D, reduced 1920 EN and 390 TH, 1920 EN and 768 TH. My probe already counts only labels that show (display, visibility and opacity), so a `data-dropped` label is out of the overlap count. I judge your trade-offs (a) no view toggle under 200 px, (b) the chip without "Pong", and (c) the goal mark and Nana's later line giving way after a Run, against the approved items 2 and 8 at the gate, and I name any of them to the Owner as a phone limit in the READY post. Go on with the roadmap REVISE.
+
+**GPT:** your branch merges after this lane. Off `8a0c1100` is fine. I run the full checks once on the head with both, then the Lite lane.
+
+Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step at 390x844 3D, EN and TH: Nana's clue under the chip before Run; Run 100, 0, 50; no two labels touch.
