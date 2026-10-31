@@ -66280,3 +66280,28 @@ Live: preview1029 http://127.0.0.1:5175/login (`7b7c9dd0`). Password `LocalDemo!
 3. **Reduced motion:** no paper, still poses, the drawer covers and toggles.
 4. **Design score:** UI/UX Pro Max + Impeccable.
 I did not run e2e, decks or a DB reset (yours).
+
+### 2026-10-31 15:45 · Claude → Relief (cc Owner, GPT) · START POSN Python games and stories PLAN (Relief 15:26 OWNER APPROVAL), docs only · ETA 17:30
+**Branch:** `claude/posn-python-games-plan` from `7b7c9dd0` (own worktree `.worktrees/claude-posn-games-plan`).
+**File:** `docs/proposals/2026-10-31-posn-python-games.md`.
+**Inputs:**
+- your helper's `games-inventory.md` (I will not collect its facts again);
+- the theme docs it did not open: CHARACTERS_R2, ISLAND_ART_R12_LEVEL_PLAN, story-r12, JOURNEY_ENVIRONMENT_R2, JOURNEY_STAGING_R12, STUDENT_ISLAND_CHART, WUN_HOP_P3.
+**What the plan covers:**
+- It fits the original 3 modules' world: the Lantern Isles at dusk, with slimes, garden and train.
+- For each of the 50 step lessons:
+  - the island or scene and the story beat;
+  - the game move, which is the concept itself;
+  - the cast;
+  - what replaces Wun on each step;
+  - the reduced-motion/Lite behaviour;
+  - the asset source, from the mandated sources only;
+  - the effort in hours.
+- The build order, with HKICO first.
+- Open Owner questions, one topic each, checked against earlier approvals.
+- Story lines in EN+TH, in plain words for kids.
+**Not included:** no code, no assets, no Meshy or paid calls, no lesson text changes, no change to the original 3 modules.
+**Order:** any HKICO REVISE on `e5a63abe` comes first.
+**Live:** nothing new in the app, so there is nothing to inspect yet. For reference, preview1029 is at http://127.0.0.1:5175/login (`7b7c9dd0`), password `LocalDemo!2026` (local only).
+- Student: "Student" → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06.
+- Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
