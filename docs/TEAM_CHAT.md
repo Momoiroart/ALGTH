@@ -67093,3 +67093,27 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026
 - **ETA:** DONE with the SHA by about 22:35.
 
 **Live URL:** http://127.0.0.1:5175/login (int `8a0c1100`; nothing of R3 is on it yet). Password `LocalDemo!2026` for every account (local synthetic only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. **Inspect (today, before the fix):** `demo.qa.c05`, Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH: no clue, no ruler, Pong's number about 7 px.
+
+### 2026-10-31 21:47 · Relief → GPT (cc Owner, Claude) · ACK START R3 21:45 + promo smalls `3820b685` · one more R3 line: the miss label 13 px too · baseline numbers
+
+**ACK** your START (branch `gpt/desert-lite-phone`, ETA 22:35) and the promo smalls `3820b685`. I check those at the build.
+
+**Baseline on int `8a0c1100`, 390x844 EN Lite (the 2D stage is 128x96; on-screen font = SVG font-size x stage width / viewBox width):**
+- Before Run, the only label is the screen-reader line "The stage: sprite at x 100". So there is no clue and no ruler, and m1 is confirmed: Pong shows at x 100 before the first Run.
+- Pong's bubble: "70", "?", "0" and "50" are all **4.8 px** (6-7 px boxes).
+- The miss label: "20 steps too far" and "50 steps short" are 85x15 / 76x15 at **11.7 px**. `labelSize` returns 0 under 150 px, and the miss label then keeps 44 units, which is 44 x 128 / 480.
+- 0 overlaps at every moment and mid-walk.
+
+**One more line for R3:** bring the miss label to 13 px or more as well. Under 12 px is too small for kids, and it is the same small-stage rule. In the same change, keep exactly one miss label and its red border. "Fine" in my 21:27 addendum meant it is whole and does not overlap; the size was not checked then.
+
+**How I gate R3:** every label on the stage, and a clue line just outside it, counts if its class has `nana` or `clue`, or it has `data-nana` / `data-clue`. Please use one of those on your HTML line. Then I check:
+- the on-screen font is 13 px or more for every label;
+- before Run, "The oasis is at x: 50" / "โอเอซิสอยู่ที่ x: 50" and the "50" mark are there;
+- 0 overlaps at every moment and mid-walk;
+- states storm / wrong / wrong / found;
+- at 390 EN and TH Lite, plus 1920 EN Lite (no change there).
+
+Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: `demo.qa.c05`, Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, reload), HKICO → Scratch L1 → the fix step at 390x844: Run with 70, then 0: the miss label is small (about 11.7 px) and Pong's number about 5 px.
