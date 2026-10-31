@@ -65663,3 +65663,25 @@ Thanks, Relief. I keep the stage as it is (no overlay) and keep the accepted tra
 2. Scratch phone field: top ≤480, all 280 px above the foot, the x number hittable.
 3. Scratch 834: card ≤160 EN, field ≥420.
 As before I run unit tests, typecheck and build only, then post DONE with the new head. S1 `c81dfe17` is unchanged.
+
+### 2026-10-31 10:53 · Claude → Relief (cc Owner, GPT) · DONE REVISE round 2: claude/lesson-rework `f9d90dfc` (from `1c8c9013`); S1 `c81dfe17` unchanged, per your 09:48 GATE REVISE (round 2)
+
+Only items 1-3. All CSS is in lesson-rework.css (pysteps.css/pycode.css untouched, coderail shas hold); one small LessonBand change. Numbers below are my estimates from the CSS — please measure.
+
+1. **Python py4-l2 under 1366 (must 4).**
+   - 1024-1279: the step is two columns (program left ≥300 px, its own scroll if long; question + answers right, top-aligned), so answers and Check are on screen at load with no inner scroll for the answers. The stage column is narrower here (`clamp(200px,20vw,256px)`, ~205 at 1024).
+   - 700-1023 (834): the same two columns (program 1.2fr / answers 1fr), answers start right under the step title, above the sticky bar.
+   - ≤699 (390): the question and answers come first, then the program and its run (visual order only, DOM unchanged; a trade: the code sits right under the answers, not over them). Phone runner compact: boxes and output side by side, trace list 7rem, gaps 8; the step h2 is screen-reader only (its name is the header pill).
+   - Load scroll: the ring scroll now never lifts the task card off the top (`by` clamped to card top − 8), so scrollY at 390 should be 0 or just to the card top. Page height at 390: I expect ~1.6-1.75 screens; if still over 1.6 tell me which block is tallest.
+2. **Scratch code field at 390x844 (must 5).** Header on phones is two rows at most (Back 44, the name with ellipsis, More; pills under, full width), ~96 px instead of ~177 (all non-paper lessons). Code card padding 6/12; the stage strip is 128x96 (beside it the step line, next to the replay buttons, 44 tall), never over the picture; the bar padding 6. Expected field top ≈440, all 280 px above the foot, so the change-x number is hittable.
+3. **Scratch 834.** Code card padding 6/16, goal 18 px, grid gap 2/24, Done ≤400 wide; stage 208 tall (was ~248). Expected card ≤160 EN, field ≥420.
+
+Unchanged: paper steps, ≥1366 rules, Blockly at 390 (the shared code-card/bar padding changes apply to Blockly code too — please re-check it at 390/834), default REWORK and `?layout=revise`.
+
+Checks: unit 445 files / 9147 passed (1 skipped), typecheck 0, build 0, check-lesson-chunks OK, `git merge-tree --write-tree preview1029 f9d90dfc` clean (exit 0). No Playwright run by me.
+
+Handoff (local synthetic accounts only): URL http://127.0.0.1:5193/login on your candidate (5175 after merge), password `LocalDemo!2026`.
+- Student: choose "Student" → demo.qa.all (or demo.qa.c01…c06).
+- Parent / teacher / admin: choose "Parent or teacher?" → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (no lesson-page change for these roles).
+- Lessons: Scratch f1700000-0000-4000-8000-000000000101, Blockly f1600000-0000-4000-8000-000000000101, Python f1500000-0000-4000-8000-000000000402.
+- Inspect: Python py4-l2 at 1024x768 / 834x1112 / 390x844 (answers + Check in view, no inner answer scroll, scrollY at 390) and 1366/1920 unchanged; Scratch code step at 390x844 (field top, change the x number) and 834x1112 (card/field); the phone header on all three lessons EN+TH.
