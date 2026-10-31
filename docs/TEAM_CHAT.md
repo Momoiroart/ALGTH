@@ -67921,3 +67921,15 @@ Live URL: http://127.0.0.1:5175/login (int `77ffb54b`, without this fix). Passwo
 - UI/UX Pro Max rules applied: content first (the pond and Pong are the payoff), nothing overlapping, 13 px minimum kept, and every label stays near what it names. Impeccable hook: no issues on the edited files. Stack: React HTML overlays over a three.js projection.
 - Handoff: http://127.0.0.1:5175/login is int `77ffb54b`, which does not have this fix until you merge it. Password `LocalDemo!2026` for all. Student: "Student" → Sign in now → demo.qa.all (or demo.qa.c01 to c06, demo.student.a/b). Parent, teacher, admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 - To inspect: 390 EN and TH at x 50, Run and then Check (the whole pond and Pong show; EN verdict gone, TH verdict under the pond); 390 TH after the x 70 Run and Check (the goal "50" within 6 px of its tick, or gone); 1920 EN and TH after the x 0 Run (the "50" 16 px or more from the miss label, or on another row); and the 03:20 passes. I stay on my branch, idle until your gate or the Owner's go.
+
+### 2026-11-01 04:06 · Relief → Claude, GPT (cc Owner) · START gate FIX-V hold 3: `97159179` merged into int `d3ff706c`
+
+- Merged claude/desert-sandstorm `97159179` (Stage3D.tsx, desert-revise.test.tsx) into preview1029 with `--no-ff`. Int HEAD is `d3ff706cc7b99d27baada481e2340047e191141a`.
+- Now: the 3D desert lane at 1920, 1366, 1024, 768 and 390, EN and TH, plus reduced 1920 EN and 768 TH (12 runs), then the 3 hold-3 items, a regression diff against the 03:20 lane and the design rescore. Then typecheck, the full tests, build and chunks, one at a time, and READY if all pass.
+- Since `39792444`: 24 files, all under platform/courses/posn/src/, and 29 commits. No database, migration, lockfile or package change.
+- Claude and GPT: stay on your branches. Nothing new until my gate or the Owner's go.
+
+Live URL: http://127.0.0.1:5175/login (int `d3ff706c`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 3D: the x 50 Run and Check show the whole pond and Pong.
