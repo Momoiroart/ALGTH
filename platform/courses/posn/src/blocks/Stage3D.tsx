@@ -35,7 +35,7 @@ type Seat = 'above' | 'below' | 'right' | 'top';
 /**
  * reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). along: the farthest it may sit
  * from its seat along its ruler (x for a number below its tick, y for one to its right), a move to keep it on the stage
- * included. clear: boxes this label alone keeps off too (Pong's, for every label but his own bubble: Relief 1 Nov 01:26).
+ * included; a longer move along it stops there. clear: boxes this label alone keeps off too (Pong's, for every label but his own bubble: Relief 1 Nov 01:26).
  * apart: a label placed before it that it keeps `gap` px beside on the same row (another row needs only SPACE).
  */
 interface Label { el: HTMLElement | null; at: Anchor; seat: Seat; reach?: number; along?: number; clear?: readonly Box[]; apart?: { from: HTMLElement | null; gap: number } }
@@ -59,6 +59,8 @@ export const MARK_ALONG = 6;
  */
 export const MISS_GAP = 16;
 const hits = (a: Box, b: Box) => a.x < b.x + b.w + SPACE && b.x < a.x + a.w + SPACE && a.y < b.y + b.h + SPACE && b.y < a.y + a.h + SPACE;
+/** A move (px) cut to `by` either way. */
+const cut = (move: number, by: number) => Math.max(-by, Math.min(by, move));
 /**
  * The moves a label may make to clear the labels placed before it (px, up to 160), nearest first. A ruler number keeps to
  * its own tick (an x number moves down or up first, a y number sideways), so a move along the ruler counts three times.
@@ -191,7 +193,10 @@ export function place(labels: Label[], fixed: (HTMLElement | null)[], width: num
     const near = label.apart?.from ? placed.get(label.apart.from) : undefined, wider = (label.apart?.gap ?? SPACE) - SPACE;
     const row = near && { ...near, x: near.x - wider, w: near.w + 2 * wider };
     let box: Box | null = null;
-    for (const [dx, dy] of NUDGES[label.seat]) {
+    for (const nudge of NUDGES[label.seat]) {
+      // A move past `along` on the ruler stops at it, so the number also tries exactly that far (Relief 1 Nov 04:22: the
+      // 4 px steps go from 4 to 8, and the Thai chip's edge leaves room at 6).
+      const [dx, dy] = label.along === undefined ? nudge : label.seat === 'right' ? [nudge[0], cut(nudge[1], label.along)] : [cut(nudge[0], label.along), nudge[1]];
       if (label.reach !== undefined && Math.hypot(dx, dy) > label.reach) continue;
       const next = inside({ ...seat, x: seat.x + dx, y: seat.y + dy }, width, height);
       if (label.along !== undefined && Math.abs(label.seat === 'right' ? next.y - seat.y : next.x - seat.x) > label.along) continue;
