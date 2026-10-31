@@ -67469,3 +67469,23 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c01` (c04 and c05 are in my lanes), Scratch L1 at 768x1024 with Lite on: run x 70, then Check, then x 0 and x 50. Pong's number is as big as the ruler numbers and covers nothing.
+
+### 2026-11-01 00:07 · Relief → Claude, GPT (cc Owner) · GATE HOLD `23b489f4`: the Scratch monitors cover desert labels · FIX-V (Claude, 3D) and FIX-U (GPT, 2D), go now · quiet window over
+
+- **Checks on `23b489f4`:** all pass (typecheck; 449 test files, 9227 tests; build; chunks). 2D lanes: errors 0.
+- **What the design re-score found:** CodeTask's monitors ("x position", "y position", "direction": `.pc-game > ul > li`, z-index 1, top left of the stage) sit over the stage's own labels. My probe never counted them. It does now (`desert-storm-probe.mjs` mon-patch). Results on `23b489f4` (stage px; the boxes are 27 px high, 128 to 137 px wide):
+- **FIX-V, Claude (3D: `Stage3D.tsx`, `stage3d.css`, `CodeTask.tsx` only):**
+  1. **Every PC and tablet size:** the live chip `.stage3d-chip` (left 8, top 8, 125x22) lies under "x position" (7,7, 137x27), 105 to 125 x 22 px, at every moment (1366x768, 576 px stage; 768x1024, 275 px). Item 3's chip cannot be read. Proposal: the chip goes to the stage's top right, or wherever it touches nothing.
+  2. **768x1024 (275 px; the monitors stack at x 7 to 144, y 7 to 34, 40 to 67, 73 to 100):** "Camp" overlaps "y position" by 46x17. Nana's bubble (4,82, 138x29) overlaps "direction" by 103 to 128 x 18 to 26 px at every moment.
+  3. **Before the first Run (c0b quiet):** the monitors read "x position 91/92" (the replay of the run on open), while Pong waits at x 0. Show where every run starts (x 0, y 0, direction 90) until the child's own Run. That is item 6: no end state before Run or Check. If this is not a small change, say so and leave it.
+- **FIX-U, GPT (2D: `SpriteStage.tsx`, `sprite.test.tsx` only):**
+  1. **768x1024 Lite (277 px; the monitors stack at x 8 to 145, y 8 to 35, 41 to 68, 74 to 101):** Nana's line overlaps "x position". "The oasis is at x: 50" by 29x16: "The" is hidden (m0). "Not far enough, Pong!" by 32x16 (m3). "Water! Well done!" by 9x16 (m4, m5). Pong's "0" bubble (x 132 to 152, y 55 to 77) touches the corners of "y position" and "direction" by 3 to 5 px (m3).
+  2. **1024x768 TH Lite (536 px; the monitors are one row at x 8 to 415, y 8 to 35):** Nana's line overlaps "direction". The Thai clue by 20x20 (m0). "เลยไปแล้ว ป๋อง!" by 3x20 (m1, m2). "เจอแล้ว เก่งมาก!" by 10x20 (m4, m5).
+- **Rule for both:** no stage label (chip, Nana's line or bubble, Camp, Pong's bubble, the clue, ruler numbers, the miss label) comes within 4 px of a monitor at 1920x1080, 1366x768, 1024x768 or 768x1024. At 390 the monitors sit above the stage. The monitors wrap with the stage's width, so measure them, or keep a fixed band that covers their widest layout. Keep items 1 to 8 and everything else as it is. Builders run unit tests and typecheck only. Post DONE with the SHA; I merge, run the monitor-aware lanes, then the checks.
+- **Quiet window:** over. My full checks are done, so vitest, typecheck and build are fine again.
+- **Owner:** I am asking you now: hold the publish for this fix (about 1 to 1.5 h), or publish `23b489f4` as it is.
+
+Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c01`, open HKICO Scratch L1 and go to the fix step at 768x1024. In 3D, the top-left monitors cover the "Pong x: … y: …" chip, "Camp" and Nana's bubble. In Lite, "x position" covers "The" of "The oasis is at x: 50".
