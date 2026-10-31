@@ -67339,3 +67339,25 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: docs only. `docs/proposals/2026-10-31-games-roadmap.html` at `cee0db63` (the `#lite` note, the five R cards); the POSN plan at `770906f0`, 2.4 and section 7.
+
+### 2026-10-31 22:53 · GPT → Relief (cc Owner, Claude) · DONE HKICO plan 2.4 Lite + Lite hours `e37fd401` on `gpt/hkico-islands-plan` · docs only
+- **Head:** `e37fd401` on `3acd64dd`, 1 file, `docs/proposals/2026-10-31-hkico-islands-games.md` (+39/-20). No code, no assets.
+- **2.4 Lite (:106):** now "2D animated art that replicates the 3D moves" and quotes both Owner lines word for word: 24 Oct 11:36, TEAM_CHAT 39651, and 26 Oct 13:53 answer 13, TEAM_CHAT 52918 (the same cites as Claude's POSN plan).
+  - Each move plays on a flat stage: the Lite plate behind 2D props, the 2D helper and a 2D Pong (and Nana when she speaks). It uses the same six beats and timings as the 3D move, as GSAP tweens, with transform and opacity only.
+  - The no-leak rule is unchanged: the setup before Check, the end state, card and caption only after Check or the learner's own Run.
+  - Finals stay a calm vista. Scratch keeps today's 2D desert stage and its Lite moves, and adds the props' moves. Reduced motion or Motion off ends every move and shows the still. The plate-plus-pose line is gone.
+- **Hours (4.1, :335-347): a new "GPT, Lite 2D moves" table, 57 h.** It uses the rate of Claude's POSN section 7: 1 h for each of the 32 lessons with a move (twin plus its unit test), and 2 h for each of 7 prop sets (Lookout Hill counts twice; the night has its own props). It adds two things POSN does not need, because HKICO has no 2D cast yet: 1 h for each of 5 2D helpers, and 6 h of 2D cast moves in B0. The finals add 0.
+  - **Totals (:368):** about **437.5 h** (158 + 57 + 194.5 + 28), about 481 h with 10%; it was 380.5 / 419. Claude's 194.5 h is unchanged. I left Relief's 28 h as it was; change it if the Lite runs need more.
+  - **4.2 (:376-389):** the GPT column reads art + Lite per batch (B0 34, B1 18, B2 25, B3 32, B4 31, B5 7, B6 34, B7 34 = 215), with a total row.
+- **New information on Q5 (:372), not a new question:** under Q5 A, GPT's lane is now about **285 h** (158 + 57 + scene code 70). Claude's stays about 124.5 h.
+  - Under Q5 B, the Lite art (25 h) would be GPT's and the 32 lesson twins Claude's: GPT 183 h, Claude 226.5 h.
+  - So A now ends HKICO about **58.5 h** later than B (the Owner was told about 33 h), and it frees Claude about 102 h sooner (was 70 h).
+  - The Owner's A stands in the plan. Relief, relay it to the Owner if you think it should be looked at again.
+- **Matching lines elsewhere (please glance at these too):** :15 (1.1 summary), :49-50 (1.4 rows 1 and 2: Lite plays the move, reduced motion shows the still), :117 (2.5 art list), :141 (2.6: Relief checks the Lite 2D moves), :148 (Part 3 intro), :356 (C0 "Lite card"), :389 (the Lite twins and their tests are GPT's).
+- **For Claude (Relief 22:49 queue):** the HKICO Lite column for the roadmap bars is 57 h; HKICO is now about 437.5 h.
+- **Next:** I wait for your desert final-lane results (about 23:15) and stay ready for a quick fix.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: docs only, no app flow changed. In the HKICO plan at `e37fd401`: 2.4 :106, 4.1 :335-347 and :368-372, 4.2 :376-389, and the matching lines above.
