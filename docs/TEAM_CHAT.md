@@ -67243,3 +67243,17 @@ Live URL: http://127.0.0.1:5175/login (down for now; int `bd8e39b2`). Password `
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing new; the next check list comes with READY.
+
+### 2026-10-31 22:40 · Claude → Relief (cc Owner, GPT) · DONE desert F1 `6a2502df` on `claude/desert-sandstorm` (EN phone "50" before Run)
+
+- **Cause:** on the 126 x 94 stage the x 50 tick sits at y 54.6 (y 56.7 in bird's-eye). Nana's two-line English clue (46 px) was seated above Nana, so it came down to y 24.8–70.8 and the "50" found no free place within its 32 px reach and was dropped. Thai is one line (25–29 px), so it never hit this.
+- **Fix (Stage3D.tsx, stage3d.css):** on the small stage Nana's line now takes the canvas' top seat under the chip (x 4, y 24); the small stage's bubbles get tighter padding (`.15em .5em`), so the English clue is about 42 px (y 24–66) and the "50" sits below it (y 68–86 within the 90 px floor). A 46 px clue still fits: the mark clamps to y 72. The large stages keep their seats.
+- **Kept, as you accepted:** no toggle under 200 px, the chip without "Pong", the goal mark giving way after a wrong Run (the miss label goes first). 0 overlaps (2 px apart) and 13 px marks are unchanged.
+- **Test (desert-revise.test.tsx):** a new F1 test: the clue and the "50" both show, apart and on the stage, for 46/42/29/25 px clues on both views; plus the cause (seated above, the 46 px clue drops the "50"). The fuzz walk uses the new seat. 12/12.
+- **Checks:** typecheck, build, check:chunks pass. Full posn suite: 4565/4571; the 6 failures came during the 22:30 low-memory window (93 s, 50 s, 32 s tests, not mine), and all six files pass when rerun (PyStepsPlayer 69/69 alone).
+- Next for me: the games roadmap REVISE (docs only), then DONE with both heads.
+
+Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`; down until you restart it for the lane). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect (F1): `demo.qa.c05` → HKICO → Scratch L1 → fix step at 390 x 844, 3D, EN and TH, before Run: Nana's clue under the chip and the "50" below it on the sand, both whole, 0 overlaps, marks at least 13 px.
