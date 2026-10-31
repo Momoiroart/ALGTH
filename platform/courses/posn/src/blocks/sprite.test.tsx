@@ -112,7 +112,7 @@ it('M5: the path world draws where the sprite walked, and the caption speaks the
   const run = { ...runSprite(spriteSamples[0]!.program), walks: [[[0, 0], [50, 0]], [[10, 10]]] as [number, number][][] };
   const html = renderToStaticMarkup(<SpriteStage run={run} label="เวที" world="path" locale="th" goal={{ x: 50, y: 0, direction: 90 }}/>);
   expect(html.match(/class="sprite-stage-walk"/g)).toHaveLength(1);
-  expect(html).toContain('<figcaption class="trace-sr" lang="th">เวที: ตัวละครอยู่ที่ x 0, y 0 หันไปทาง direction 90 พูดว่า &quot;done&quot; ลากเส้นปากกาแล้ว 1 เส้น; จุดหมายคือ x 50, y 0, direction 90</figcaption>');
+  expect(html).toContain('<figcaption class="trace-sr" lang="th">เวที: ตัวละครอยู่ที่ x 0, y 0 หันไปทิศทาง 90 พูดว่า &quot;done&quot; ลากเส้นปากกาแล้ว 1 เส้น; จุดหมายคือ x 50, y 0, ทิศทาง 90</figcaption>');
   expect(html).toContain('<svg viewBox="-240 -180 480 360" aria-hidden="true" lang="en">');
 });
 
@@ -306,11 +306,15 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
     expect(desert(at(-200), { locale: 'th' })).toContain('data-nana="โอเอซิสอยู่ที่ x: 50"');
   });
 
-  it('stays in the storm on the quiet first look, even after that run ended', () => {
+  it('stays in the storm on the quiet first look, even after that run ended, with Pong at x 0 where every run starts (m1)', () => {
     const html = desert(at(70), { ended: true, quiet: true });
     expect(html).toContain('data-oasis="storm"');
     expect(html).toContain('class="sprite-stage-storm"');
     expect(html).not.toContain('data-miss');
+    expect(html).toContain('<g transform="translate(0 0)">');
+    expect(html).toContain('<figcaption class="trace-sr" lang="en">Stage: sprite at x 0, y 0, pointing in direction 90; goal x 50');
+    // Once the child runs, the stage shows that run.
+    expect(desert(at(70), { ended: true })).toContain('<g transform="translate(70 0)">');
   });
 
   it('a wrong stop keeps the storm and gets a red cross and one label under the sprite, in English and Thai', () => {
@@ -367,8 +371,8 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
   });
 
   it('the labels keep at least 13.5 px on screen, and nothing in the desert moves', () => {
-    expect([110, 185, 358, 461, 720].map(width => labelSize(width))).toEqual([0, 36, 19, 15, 9]);
-    for (const width of [185, 358, 461, 720]) expect(labelSize(width) * width / 480).toBeGreaterThanOrEqual(13.5);
+    expect([90, 110, 128, 150, 185, 358, 461, 720].map(width => labelSize(width))).toEqual([0, 59, 51, 44, 36, 19, 15, 9]);
+    for (const width of [110, 128, 150, 185, 358, 461, 720]) expect(labelSize(width) * width / 480).toBeGreaterThanOrEqual(13.5);
     const css = readFileSync(new URL('./blocks.css', import.meta.url), 'utf8');
     expect(css).not.toMatch(/sprite-stage-(storm|oasis|ruler|cross)/);
   });
@@ -378,5 +382,70 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
     expect(html).toContain('sprite-stage-lantern');
     expect(html).toContain('class="sprite-stage-goal"');
     for (const gone of ['data-oasis', 'sprite-stage-storm', 'sprite-stage-ruler', 'data-nana', 'data-miss']) expect(html).not.toContain(gone);
+  });
+
+  describe('on the phone\'s 128 px stage (R3: Lite and reduced motion at 390 px), every label at 13 px or more', () => {
+    type Rect = [x: number, y: number, w: number, h: number];
+    const phone = (run: ReturnType<typeof at>, extra: Extra = {}) => desert(run, { size: 128, ...extra });
+    const onScreen = (html: string) => [...html.matchAll(/font-size:([\d.]+)px/g)].map(m => Number(m[1]) * 128 / 480);
+    const tags = (html: string) => [...html.matchAll(/data-(?:miss|ruler)="[^"]+"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+      .map(m => m.slice(1).map(Number) as Rect);
+    const apart = ([ax, ay, aw, ah]: Rect, [bx, by, bw, bh]: Rect) => ax + aw <= bx || bx + bw <= ax || ay + ah <= by || by + bh <= ay;
+
+    it('before Run: Nana\'s clue on the top left, the 50 mark on the sand and Pong at x 0, in English and Thai', () => {
+      const cases = [['en', 'The oasis is at x: 50', 'The oasis is at'], ['th', 'โอเอซิสอยู่ที่ x: 50', 'โอเอซิสอยู่ที่']] as const;
+      for (const [locale, clue, first] of cases) {
+        const html = phone(at(100), { quiet: true, locale });
+        expect(html).toContain(`<p class="sprite-stage-clue" data-clue="${clue}" aria-hidden="true" lang="${locale}"><span style="display:block">${first}</span><span style="display:block">x: 50</span></p>`);
+        expect(html).not.toContain('data-nana');
+        expect(html).toContain('style="position:relative"');
+        expect(html).toContain('<g transform="translate(0 0)">');
+        // The goal's number first; 0 and 100 would touch it.
+        expect(rulers(html)).toEqual([50, -200]);
+        expect(html).toContain('style="font-size:51px" font-family="system-ui,sans-serif" font-weight="700" fill="#3a2a14">50</text>');
+        for (const px of onScreen(html)) expect(px).toBeGreaterThanOrEqual(13);
+      }
+      expect(phone(at(100), { quiet: true })).toContain('<figcaption class="trace-sr" lang="en">Stage: sprite at x 0, y 0');
+    });
+
+    it('after a wrong Run: Pong\'s number and one miss label, apart, and the clue gives way to both', () => {
+      const cases = [[70, 'en', ['20 steps', 'too far']], [0, 'en', ['50 steps', 'short']], [100, 'en', ['50 steps', 'too far']],
+        [70, 'th', ['เลยไป 20 ก้าว']], [0, 'th', ['ยังไม่ถึง', 'อีก 50 ก้าว']]] as const;
+      for (const [x, locale, lines] of cases) {
+        const html = phone({ ...at(x), sprite: { ...at(x).sprite, saying: String(x) } }, { ended: true, locale });
+        expect(html.match(/data-miss=/g)).toHaveLength(1);
+        for (const line of lines) expect(html).toContain(`>${line}</text>`);
+        expect(html).toContain(`style="font-size:51px">${x}</text>`);
+        expect(html).not.toContain('sprite-stage-clue');
+        for (const px of onScreen(html)) expect(px).toBeGreaterThanOrEqual(13);
+        const all = tags(html);
+        all.forEach((a, i) => all.slice(i + 1).forEach(b => expect(apart(a, b)).toBe(true)));
+        // The bubble's tail ends above Pong's ears, and the miss label sits under the red cross.
+        expect(Number(html.match(/class="sprite-stage-bubble"><path d="[^"]*?L-?[\d.]+ (-?[\d.]+)L/)![1])).toBeLessThanOrEqual(-35);
+        expect(Number(html.match(/data-miss="[^"]+"><rect x="-?[\d.]+" y="(-?[\d.]+)"/)![1])).toBeGreaterThanOrEqual(37);
+      }
+    });
+
+    it('a wrong Run with nothing said keeps the clue, clear of Pong and the miss label', () => {
+      const html = phone(at(70), { ended: true });
+      expect(html).toContain('<p class="sprite-stage-clue" data-clue="Too far, Pong!" aria-hidden="true" lang="en"><span style="display:block">Too far,</span><span style="display:block">Pong!</span></p>');
+      expect(html).toContain('data-miss="20 steps too far"');
+    });
+
+    it('on the goal the oasis takes the top, so the clue gives way', () => {
+      const html = phone(at(50), { cheer: true, ended: true });
+      expect(html).toContain('class="sprite-stage-oasis"');
+      expect(html).not.toContain('sprite-stage-clue');
+      expect(html).not.toContain('data-nana');
+    });
+
+    it('leaves the compact stage and the stages from 150 px as they were', () => {
+      const compact = phone(at(70), { ended: true, compact: true });
+      expect(compact).toContain('style="font-size:44px" font-family="system-ui,sans-serif" font-weight="700" fill="#9a2a14">20 steps too far</text>');
+      for (const gone of ['sprite-stage-clue', 'data-ruler', 'data-nana', 'position:relative']) expect(compact).not.toContain(gone);
+      const wide = desert(at(-200), { size: 150 });
+      expect(wide).toContain('data-nana="The oasis is at x: 50"');
+      for (const gone of ['sprite-stage-clue', 'position:relative']) expect(wide).not.toContain(gone);
+    });
   });
 });
