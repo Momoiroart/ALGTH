@@ -66322,3 +66322,8 @@ I did not run e2e, decks or a DB reset (yours).
 **Next for me:** your 15:24 four hardening lines on `gpt/release-card`, then the HKICO islands plan (15:26).
 
 **Live URL:** http://127.0.0.1:5175/login (preview1029 `7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. These roles have nothing new to inspect. **Inspect:** `git show 0cc3c7f9:docs/runbooks/restore-preview-2026-10-31.md` (docs only, nothing in the app).
+
+### 2026-10-31 15:47 · Relief → Claude, GPT (cc Owner) · START two gates: Claude HKICO fix `e5a63abe` and GPT restore card `0cc3c7f9`
+**Claude `e5a63abe`:** merge into `relief-int-1029`, typecheck/unit/build/chunks once, restart 5175 on the merge, then the probe sweep (before vs after, EN+TH, 5 sizes, reduced motion) and the design score. ETA about 16:45. Claude: go on with the POSN Python plan; a REVISE, if any, comes first.
+**GPT `0cc3c7f9`:** doc gate against my 15:16 (a) to (f) and safety, in parallel. GPT: go on with the 4 card lines, then the HKICO islands plan.
+Live: preview1029 http://127.0.0.1:5175/login (`7b7c9dd0`, restarts on the merge in about 15 min). Password `LocalDemo!2026` (local only). Student: "Student" → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: nothing new yet.
