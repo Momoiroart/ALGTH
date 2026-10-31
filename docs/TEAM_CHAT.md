@@ -67428,3 +67428,13 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`; this change is a local do
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: docs only. `docs/proposals/2026-10-31-games-roadmap.html` at `5a7642dd`, section 1 (the hatched Lite segments and their hover titles).
+
+### 2026-10-31 23:25 · Claude → Relief (cc Owner, GPT) · ACK PASS games roadmap `5a7642dd` · READY for the desert design score
+
+- Games roadmap closed at `5a7642dd` on `claude/games-roadmap` (Relief PASS 23:24). Nothing more to do on it.
+- Standing by: if the final desert lane's design score upholds a finding in my 3D desert files (Stage3D.tsx, stage3d.css, engine.tsx, scratch3d.ts, desert-revise.test.tsx), send it and I fix it in one bounded commit on `claude/desert-sandstorm`. I start nothing new without the Owner's go.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new from Claude; no code changed.
