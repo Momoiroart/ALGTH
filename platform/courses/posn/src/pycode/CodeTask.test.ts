@@ -1377,6 +1377,31 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
       expect(box().attributes['data-folded']).toBe('true');
     } finally { /* clean */ }
   });
+  it('the Owner 31 Oct 14:30: in REWORK, on a phone and a PC, the panel is a drawer from under the top bar and the header to the foot', async () => {
+    const heads = [{ bottom: 56, height: 56 }, { bottom: 120, height: 64 }, { bottom: 300, height: 0 }];
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null,
+      documentElement: { getAttribute: (name: string) => name === 'data-lesson-layout' ? 'rework' : null },
+      querySelectorAll: (selector: string) => selector === '.app-topbar, .py-header' ? heads.map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - each.height, left: 0, right: 390, width: 390, ...each }) })) : [] });
+    (window as { innerWidth?: number }).innerWidth = 390;
+    // A phone: the action row is the foot, so the drawer stands on it; the hidden header does not count.
+    shown = { '.py-tasknav': [{ bottom: 200 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.py-bar': [{ bottom: 800 }] }; tall = 400;
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    const style = () => reactProps(box()).style as unknown as Record<string, string>;
+    expect([box().attributes['data-place'], box().attributes['data-drawer'], box().attributes['data-folded']]).toEqual(['side', 'true', undefined]);
+    expect([style()['--tray-top'], style()['--tray-foot'], style()['--tray-right'], style()['--tray-w']]).toEqual(['120px', '760px', undefined, undefined]);
+    expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle']); // no Bigger
+    // The grip pulls it back to the tab and the tab opens it again; it stays the drawer.
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect([box().attributes['data-folded'], box().attributes['data-drawer']]).toEqual(['true', 'true']);
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect(box().attributes['data-folded']).toBeUndefined();
+    // A PC: a row in the screen's upper half is not its foot, so the drawer runs to the screen's foot.
+    (window as { innerWidth?: number }).innerWidth = 1366;
+    shown = { ...shown, '.py-bar': [{ bottom: 300 }] }; await act(async () => { resize(); });
+    expect([box().attributes['data-place'], box().attributes['data-drawer'], style()['--tray-top'], style()['--tray-foot']]).toEqual(['side', 'true', '120px', undefined]);
+    expect(marks).toEqual({}); // the page never moves for it
+  });
   it('Stage FIX round 2 (Relief 28 Oct 01:00 #2) + A2: from 1024 the side panel stops 8px over the tab bar and Run under it', async () => {
     (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
     proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });

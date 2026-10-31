@@ -178,7 +178,32 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tra
 /* The tray's own Next is the outline: the row's Next is the one solid button. */
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tray .py-tray-next:not(#rw){border:2px solid var(--color-primary);background:var(--color-surface);color:var(--color-primary);box-shadow:none}
 /* Wun's line keeps clear of the open card. */
-html[data-lesson-layout=rework] .py-player[data-blocks]:has(.py-tray[data-place=side]:not([data-folded])) .py-scene .py-say:not(#rw){margin-inline-end:calc(min(360px,var(--tray-w)) + 32px)}
+html[data-lesson-layout=rework] .py-player[data-blocks]:has(.py-tray[data-place=side]:not([data-folded]):not([data-drawer])) .py-scene .py-say:not(#rw){margin-inline-end:calc(min(360px,var(--tray-w)) + 32px)}
+
+/* ---------- The Owner 31 Oct 14:30 (Relief): the result is a drawer over the page's right side ----------
+   Every lesson (Python, Blockly, Scratch), PC, tablet and phone. VerdictTray marks it data-drawer and measures it: from under
+   the top bar and the lesson's header (--tray-top) to the screen's foot, or to the top of the action row where that row runs
+   under it (--tray-foot). It lies on top of the page, which never moves; its grip on the left edge pulls it back to a tab at
+   the screen's edge, and the tab opens it again. Two ids win over the older side card and tab rules above. */
+html[data-lesson-layout=rework] .py-player[data-kind]:not(#rw){--rw-drawer:clamp(320px,30vw,400px)}
+@media (max-width:599px){html[data-lesson-layout=rework] .py-player[data-kind]:not(#rw){--rw-drawer:min(360px,calc(100vw - 56px))}}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not(#rw):not(#rw){--rw-tone:#a8490c;z-index:45}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=right]:not(#rw):not(#rw){--rw-tone:#1f7a4d}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=shown]:not(#rw):not(#rw){--rw-tone:#3d4a6b}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-folded]):not(#rw):not(#rw){top:var(--tray-top);right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:var(--rw-drawer);max-height:none;padding:20px 20px 20px 24px;border:0;border-left:4px solid var(--rw-tone);border-radius:20px 0 0 20px;background:var(--color-surface);box-shadow:-16px 0 40px rgb(27 36 64 / .22)}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-folded])>.py-verdict:not(#rw):not(#rw){flex:0 1 auto;align-content:start;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;box-shadow:none}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-plain]):not([data-folded])>.py-verdict:not(#rw):not(#rw){padding:16px;border-width:2px;border-radius:12px}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-folded]) .py-tray-toggle:not(#rw):not(#rw){position:absolute;top:24px;right:auto;left:-48px;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:72px;min-height:72px;padding:0;border:2px solid var(--rw-tone);border-right:0;border-radius:16px 0 0 16px;background:var(--color-surface);color:var(--rw-tone);box-shadow:-8px 8px 24px rgb(27 36 64 / .18)}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded]:not(#rw):not(#rw){top:calc(var(--tray-top) + 24px);right:0;bottom:auto;width:auto}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded] .py-tray-toggle:not(#rw):not(#rw){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;box-sizing:border-box;width:auto;height:auto;min-height:56px;padding:8px 16px 8px 12px;border:2px solid currentColor;border-right:0;border-radius:16px 0 0 16px;font-size:1.05rem;font-weight:800;box-shadow:-8px 8px 24px rgb(27 36 64 / .2)}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded] .py-tray-toggle>span:not(.py-tray-sr):not(#rw):not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;writing-mode:horizontal-tb;white-space:nowrap}
+/* A Scratch stage acts first (the Owner 31 Oct 14:30, "no celebrating motion"): while Pong walks to the oasis and cheers
+   (Stage3D marks its figure data-acting) the open drawer waits past the screen's edge with only its grip showing, still a
+   click to fold it, then slides in (reaction.css) and its friend cheers; the party paper falls as he arrives (PartyPaper.css). */
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]):has(figure.stage3d[data-acting]) .py-tray[data-drawer]:not([data-folded]):not(#rw):not(#rw){transform:translateX(100%);animation:none}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]):has(figure.stage3d[data-acting]) .py-tray[data-drawer] .py-verdict-friend:not(#rw):not(#rw){animation:none}
+/* Blockly's toolbox (z 70) stays inside its own editor, so on a phone it never lies over the drawer or its grip. */
+html[data-lesson-layout=rework] .py-player[data-blocks] .block-editor-space>.injectionDiv:not(#rw){isolation:isolate}
 
 /* ---------- The look ring: inside its target, so the page's clip never cuts it ---------- */
 html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring]{outline:4px solid #ea580c;outline-offset:-4px}

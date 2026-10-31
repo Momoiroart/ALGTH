@@ -94,6 +94,8 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   // Card 5: 'side' from 1024 px, 'sheet' under it (with an anchor); the sheet made bigger
   // for this verdict only (a new one arrives at half).
   const [mode, setMode] = useState<'side' | 'sheet' | null>(null);
+  // The Owner 31 Oct 14:30: in REWORK the side panel is a drawer over the page's right edge, on every screen size.
+  const [drawer, setDrawer] = useState(false);
   const [grown, setGrown] = useState<{ key: unknown } | null>(null);
   // Relief card 5 M-1: Bigger holds only while the sheet is open; folded, it is the strip on the Run row again.
   const big = open && grown?.key === verdictKey;
@@ -103,10 +105,22 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
   const bigNow = useRef(big); bigNow.current = big;
   useEffect(() => {
     const host = tone ? box?.closest?.(anchor ? '.py-player' : '.py-bar') : null;
-    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); setMode(null); setCol(null); return; }
+    if (!box || !host) { setTop(null); setCramped(false); setFoot(null); setMode(null); setCol(null); setDrawer(false); return; }
     const panel = box.querySelector?.('.py-verdict') as HTMLElement ?? box.firstChild as HTMLElement;
     const place = () => {
       if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
+      // The Owner 31 Oct 14:30 (REWORK, every lesson, PC, tablet and phone): a drawer that covers the page's right side, on
+      // top of it (the page never moves), from under the top bar and the lesson's header to the screen's foot, or to the top
+      // of the action row where that row runs under it (the foot row under 1024); its grip pulls it back to a tab at the edge.
+      if (document.documentElement?.getAttribute?.('data-lesson-layout') === 'rework') {
+        setMode('side'); setCramped(false); setDrawer(true); setCol(null);
+        const heads = [...document.querySelectorAll('.app-topbar, .py-header')].map(each => each.getBoundingClientRect()).filter(rect => rect.height > 0);
+        const rows = [...host.querySelectorAll('.py-bar')].map(each => each.getBoundingClientRect())
+          .filter(rect => rect.height > 0 && rect.right > window.innerWidth - 200 && rect.top > window.innerHeight / 2 && rect.top < window.innerHeight);
+        setFoot(rows.length ? Math.round(Math.min(...rows.map(rect => rect.top))) : null);
+        setTop(Math.max(0, Math.round(Math.max(0, ...heads.map(rect => rect.bottom))))); return;
+      }
+      setDrawer(false);
       // A2 (the 30 Oct lesson plan), from 1024 px: a card floating over the stage column only (the scene, the stage or the
       // rail), never the work column, its cards or Check; the page never shrinks for it, on any step or lesson kind.
       if (window.innerWidth >= 1024) {
@@ -204,7 +218,7 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
       : <><ChevronLeft size={20} aria-hidden="true"/>{mark}<span>{tab}</span><span className="py-tray-sr"> · {show}</span></>}
   </button>;
   return (
-    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }), ...(mode === 'side' && col ? { ['--tray-right' as string]: `${col.right}px`, ['--tray-w' as string]: `${col.width}px` } : {}) } as CSSProperties : undefined}>
+    <div ref={setBox} className="py-tray" data-verdict={tone} data-react={reacts} data-folded={!open || undefined} data-side={side || undefined} data-place={side && mode || undefined} data-drawer={side && drawer || undefined} data-big={mode === 'sheet' && big || undefined} data-plain={!!reason || undefined} style={side ? { ['--tray-top' as string]: `${top}px`, ...(foot === null ? {} : { ['--tray-foot' as string]: `${foot}px` }), ...(mode === 'side' && col ? { ['--tray-right' as string]: `${col.right}px`, ['--tray-w' as string]: `${col.width}px` } : {}) } as CSSProperties : undefined}>
       <div ref={verdictRef} tabIndex={verdictScrolls ? 0 : -1} className="py-verdict" data-verdict={tone} role="status" aria-live="polite">
         {problem}
         {tone && open && friend && !reason && <span key={beat.current.n} className="py-verdict-friend" aria-hidden="true">{friend}</span>}

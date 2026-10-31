@@ -1,9 +1,12 @@
-/* Party paper on Right! (R2): a short fall, once; none under calm, Lite or reduced motion. */
-.party-paper{position:fixed;inset:0;z-index:9;pointer-events:none;overflow:hidden}
+/* Party paper on Right! (R2): a short fall, once; none under calm, Lite or reduced motion. It falls over everything, the
+   result drawer (45) and the top bar (50) too (the Owner 31 Oct 14:30: "no particle celebrating"); it never takes a click. */
+.party-paper{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden}
 .party-paper i{position:absolute;top:0;width:10px;height:14px;border-radius:2px;background:var(--c);opacity:0}
 .party-paper i:nth-child(3n){width:8px;height:8px;border-radius:50%}
 @media (prefers-reduced-motion:no-preference){
   html:not([data-motion=calm]):not([data-lite]) .party-paper i{animation:party-fall 2.2s cubic-bezier(.3,.6,.6,1) both}
   html:not([data-motion=calm]):not([data-lite]) .party-paper i:nth-child(2n){animation-duration:1.8s}
+  /* On a Scratch stage it waits above the screen while Pong walks, and falls as he reaches the oasis and cheers. */
+  html:not([data-motion=calm]):not([data-lite]) .py-player:has(figure.stage3d[data-acting=walk]) .party-paper i{animation-play-state:paused}
   @keyframes party-fall{0%{opacity:1;transform:translateY(-20px) rotate(0deg)}80%{opacity:1}100%{opacity:0;transform:translateY(100vh) rotate(540deg)}}
 }

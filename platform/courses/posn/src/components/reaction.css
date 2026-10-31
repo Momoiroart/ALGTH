@@ -10,6 +10,13 @@
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=medium] .py-verdict-friend{animation:fb-hop var(--fb-step) var(--fb-spring)}
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=large] .py-verdict-friend{animation:fb-hop var(--fb-step) var(--fb-spring) 2}
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-react=kind] .py-verdict-friend{animation:fb-tilt var(--fb-pop) var(--fb-ease)}
+  /* The Owner 31 Oct 14:30 ("no particle celebrating ... no celebrating motion"): a new right answer's friend cheers under
+     the party paper, a squash, two jumps with a sway each way and a landing; calm, Lite and reduced motion keep its still
+     glow pose. A Show after Hide stays still too (VerdictTray drops data-react once the child has folded it). */
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-verdict=right]:is([data-react=medium],[data-react=large]) .py-verdict-friend{animation:fb-cheer 960ms var(--fb-ease) both}
+  /* The result drawer (rework) comes in from the side it covers, on a new verdict and when its grip pulls it out again; it
+     steps aside quicker while a Scratch stage acts (lesson-rework.css). */
+  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-drawer]:not([data-folded]){animation:fb-drawer-in var(--fb-pop) var(--fb-ease);transition:transform var(--fb-quick) var(--fb-ease)}
   html:not([data-motion=calm]):not([data-lite]) .flat-wun,html:not([data-motion=calm]):not([data-lite]) .flat-slime{transition:transform var(--fb-step) var(--fb-spring)}
   /* Card 6 M3: a new round slides in; a right round's verdict pops once. */
   html:not([data-motion=calm]):not([data-lite]) .trace-focus-round{animation:fb-in var(--fb-step) var(--fb-ease)}
@@ -44,6 +51,8 @@
 @keyframes fb-settle{from{transform:scale(.85)}to{transform:none}}
 @keyframes fb-hop{0%,100%{transform:none}45%{transform:translateY(-8px)}}
 @keyframes fb-tilt{0%,100%{transform:none}40%{transform:rotate(-10deg)}}
+@keyframes fb-drawer-in{from{transform:translateX(100%)}to{transform:none}}
+@keyframes fb-cheer{0%,100%{transform:none}12%{transform:scale(1.12,.86)}30%{transform:translateY(-28%) scale(.94,1.08) rotate(-6deg)}46%{transform:scale(1.08,.92)}62%{transform:translateY(-18%) scale(.96,1.05) rotate(6deg)}78%{transform:scale(1.05,.95)}90%{transform:translateY(-6%)}}
 /* Card 6 M3b: the flat cast's moves (each twin is the same move under a second name, so it plays again). */
 @keyframes fb-wun-hop{0%,100%{transform:none}18%{transform:scale(1.1,.88)}50%{transform:translateY(-18%) scale(.94,1.08)}80%{transform:scale(1.05,.95)}}
 @keyframes fb-wun-hop2{0%,100%{transform:none}18%{transform:scale(1.1,.88)}50%{transform:translateY(-18%) scale(.94,1.08)}80%{transform:scale(1.05,.95)}}

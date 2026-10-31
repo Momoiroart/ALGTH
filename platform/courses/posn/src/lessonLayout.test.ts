@@ -36,6 +36,28 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.py-player\[data-blocks\]:not\(\[data-done\]\):not\(#rw\)\{[^}]*overflow:hidden/);
   });
+  it('REWORK\'s result is a drawer over the right side, top bar to foot, with a grip on its edge and a tab when folded (the Owner 31 Oct 14:30)', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8');
+    const drawer = '.py-player[data-kind]:not([data-done]) .py-tray[data-drawer]';
+    expect(css).toContain(`${drawer}:not([data-folded]):not(#rw):not(#rw){top:var(--tray-top);right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));`);
+    expect(css).toMatch(/\.py-tray\[data-drawer\]:not\(\[data-folded\]\):not\(#rw\):not\(#rw\)\{[^}]*width:var\(--rw-drawer\);[^}]*border-left:4px solid var\(--rw-tone\)/);
+    expect(css).toMatch(/\.py-tray\[data-drawer\]:not\(\[data-folded\]\) \.py-tray-toggle:not\(#rw\):not\(#rw\)\{position:absolute;top:24px;right:auto;left:-48px;[^}]*width:44px;height:72px/);
+    expect(css).toContain(`${drawer}[data-folded]:not(#rw):not(#rw){top:calc(var(--tray-top) + 24px);right:0;bottom:auto;width:auto}`);
+    // Its word shows on the folded tab at every width (the older tab hid it under 1440).
+    expect(css).toContain(`${drawer}[data-folded] .py-tray-toggle>span:not(.py-tray-sr):not(#rw):not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;`);
+  });
+  it('REWORK\'s drawer waits past the screen\'s edge, its grip still showing, while a Scratch stage acts, and its friend cheers after (the Owner 31 Oct 14:30)', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8');
+    const acting = '.py-player[data-kind]:not([data-done]):has(figure.stage3d[data-acting]) .py-tray[data-drawer]';
+    // translateX(100%) leaves the grip (left:-48px) on the screen; no visibility or display change, so it keeps its click.
+    expect(css).toContain(`${acting}:not([data-folded]):not(#rw):not(#rw){transform:translateX(100%);animation:none}`);
+    expect(css).toContain(`${acting} .py-verdict-friend:not(#rw):not(#rw){animation:none}`);
+    // Blockly's toolbox (z 70 in its own sheet) is held inside the editor, under the drawer (45) and its grip.
+    expect(css).toContain('.py-player[data-blocks] .block-editor-space>.injectionDiv:not(#rw){isolation:isolate}');
+    const stage = readFileSync(new URL('./blocks/Stage3D.tsx', import.meta.url), 'utf8');
+    expect(stage).toContain('className="sprite-stage stage3d"');
+    expect(stage).toContain('data-acting=');
+  });
   it('each layout sheet is scoped to its own html[data-lesson-layout] and loads after the base sheets', () => {
     for (const name of ['revise', 'rework']) {
       const css = readFileSync(new URL(`./lesson-${name}.css`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');

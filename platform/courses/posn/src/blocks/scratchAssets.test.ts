@@ -191,22 +191,21 @@ describe('the Low stage with the real Low art', () => {
     }
   });
 
-  it('grows the found oasis in (water, grass, then palms) to full size, and hides the stake under Pong', () => {
+  it('keeps the oasis at full size from far off to found (no grow, Owner 31 Oct 14:30), and hides the stake under Pong', () => {
     run({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]] });
     const find = (name: string) => desert.oasis.getObjectByName(name)!;
     const water = find(SCENERY_NODES.oasis.water), grass = find(SCENERY_NODES.oasis.grass), palm = find(SCENERY_NODES.oasis.palms[0]), stake = find(SCENERY_NODES.oasis.stake);
-    // The mirage is never parked at the art's frame 0 (every joint 0): it is drawn in full.
-    expect(water.scale.x).toBeGreaterThan(0.5); expect(palm.scale.x).toBe(1); expect(stake.scale.x).toBe(1);
+    // Far off it is never parked at the art's frame 0 (every joint 0): it is drawn in full.
+    const size = Math.min(1, desert.radius / OASIS_ART.ground);
+    expect(water.scale.x).toBeCloseTo(size, 6); expect(grass.scale.x).toBeCloseTo(size, 6); expect(palm.scale.x).toBe(1); expect(stake.scale.x).toBe(1);
     desert.set({ sprite: { x: 50, y: 0, direction: 90 }, walks: [[[0, 0], [50, 0]]], goal: { x: 50, y: 0 }, pass: true, notYet: false, step: 'fix' });
-    expect(water.scale.x).toBeLessThan(0.01); expect(palm.scale.x).toBeLessThan(0.01);
-    // Pong walks there (1 m), then the water fills first, the grass next, the palms last.
+    // Found: nothing shrinks to grow back; the stake stands until Pong is on it.
+    expect(water.scale.x).toBeCloseTo(size, 6); expect(palm.scale.x).toBe(1); expect(stake.scale.x).toBeGreaterThan(0.5);
     for (let i = 0; i < 400 && !desert.settled; i++) desert.tick(1 / 30);
-    for (let i = 0; i < 9; i++) desert.tick(1 / 30);
-    expect(water.scale.x).toBeGreaterThan(grass.scale.x); expect(grass.scale.x).toBeGreaterThan(palm.scale.x);
     expect(stake.scale.x).toBe(0);
     settle();
-    expect(desert.state).toBe('found'); expect(palm.scale.x).toBeCloseTo(1, 6);
-    expect(water.scale.x).toBeCloseTo(Math.min(1, desert.radius / OASIS_ART.ground), 6);
+    expect(desert.state).toBe('found'); expect(palm.scale.x).toBe(1);
+    expect(water.scale.x).toBeCloseTo(size, 6); expect(grass.scale.x).toBeCloseTo(size, 6);
     expect(stake.scale.x).toBe(0);
   });
 });

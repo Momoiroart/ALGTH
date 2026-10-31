@@ -1,9 +1,9 @@
 // Desert C0: the pure rules of the 3D desert stage (scratch3d.ts), with no three.js and no page.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  CELL, DESERT_COPY, HOP_M, HOP_S, MAX_LAG_S, OASIS_FALLBACK_M, OASIS_MIN_M, WRONG_ENDS, createWalker, directionOf, fromM,
-  gapLabel, gapLine, headingY, nanaLine, oasisLabel, oasisRadius, oasisState, pathBetween, placeLabel, pongChip, pongSide, reachOf,
-  shortTurn, shown, toM, walkPace, walkTimeScale, want3d, wrapDirection, type Footprint,
+  CELL, DESERT_COPY, HOP_M, HOP_RISE, HOP_S, HOP_TOP_M, MAX_LAG_S, OASIS_FALLBACK_M, OASIS_MIN_M, WRONG_ENDS, createWalker, directionOf, fromM,
+  gapLabel, gapLine, headingY, hopOf, nanaLine, oasisLabel, oasisRadius, oasisState, pathBetween, placeLabel, pongChip, pongSide, reachOf,
+  shortTurn, shown, stageActing, toM, walkPace, walkTimeScale, want3d, wrapDirection, type Footprint,
 } from './scratch3d.ts';
 import type { Point } from './sprite.ts';
 
@@ -57,7 +57,7 @@ describe('createWalker: Pong between frames', () => {
     expect(walker.rate).toBe(1);
     expect(walker.walkLeft()).toBeCloseTo(0.25, 12);
     expect(walker.step(5)).toBe(false);
-    expect(walker.pose()).toEqual({ x: 25, y: 0, lift: 0, facing: 0, moving: false, hop: false });
+    expect(walker.pose()).toEqual({ x: 25, y: 0, lift: 0, facing: 0, moving: false, hop: false, span: 0 });
   });
   it('never rounds: an odd point is reached exactly', () => {
     const walker = createWalker([0, 0]);
@@ -66,15 +66,45 @@ describe('createWalker: Pong between frames', () => {
     walker.step(10);
     expect(walker.pose().x).toBe(33.3333); expect(walker.pose().y).toBe(-17.125);
   });
-  it('hops a go to in HOP_S, lifted HOP_M at the middle', () => {
+  it('hops a short go to in HOP_S, lifted HOP_M at the middle', () => {
     const walker = createWalker([0, 0]);
-    walker.walk([{ from: [0, 0], to: [100, 0], hop: true }], 90);
+    walker.walk([{ from: [0, 0], to: [10, 0], hop: true }], 90);
     walker.step(HOP_S / 2);
     const mid = walker.pose();
-    expect(mid.hop).toBe(true); expect(mid.lift).toBeCloseTo(HOP_M, 9); expect(mid.x).toBeCloseTo(50, 9);
+    expect(mid.hop).toBe(true); expect(mid.lift).toBeCloseTo(HOP_M, 9); expect(mid.x).toBeCloseTo(5, 9); expect(mid.span).toBeCloseTo(HOP_S, 9);
     expect(walker.walkLeft()).toBe(0);
     walker.step(HOP_S / 2 + 1e-9);
-    expect(walker.pose()).toMatchObject({ x: 100, y: 0, lift: 0, moving: false });
+    expect(walker.pose()).toMatchObject({ x: 10, y: 0, lift: 0, moving: false });
+  });
+  it("jumps the fix step's 2 m go to high over the oasis: up first, then across (Owner 31 Oct 14:30, Relief 15:08)", () => {
+    const jump = hopOf([0, 0], [100, 0]);
+    expect(jump.lift).toBeCloseTo(Math.min(HOP_TOP_M, HOP_RISE * 2), 9); expect(jump.lift).toBeGreaterThan(0.66 + 0.3);
+    expect(jump.seconds).toBeCloseTo(HOP_S * Math.sqrt(jump.lift / HOP_M), 9);
+    expect(hopOf([0, 0], [1000, 0]).lift).toBe(HOP_TOP_M);
+    const walker = createWalker([0, 0]);
+    walker.walk([{ from: [0, 0], to: [100, 0], hop: true }], 90);
+    walker.step(jump.seconds / 4);
+    // A quarter in he is most of the way up but only 16% across (smoothstep along, sine up): he rises before he crosses.
+    const rising = walker.pose();
+    expect(rising.x).toBeCloseTo(100 * 0.15625, 6); expect(rising.lift).toBeCloseTo(jump.lift * Math.SQRT1_2, 6);
+    walker.step(jump.seconds / 4);
+    expect(walker.pose().x).toBeCloseTo(50, 6); expect(walker.pose().lift).toBeCloseTo(jump.lift, 6);
+    walker.step(jump.seconds);
+    expect(walker.pose()).toMatchObject({ x: 100, lift: 0, moving: false });
+  });
+  it('times the walk in from camp on its own: never sped up by the replay queued behind it', () => {
+    const walker = createWalker([-200, 0], 90, 0.25);
+    walker.walk([{ from: [-200, 0], to: [0, 0], hop: false, seconds: 2.8 }, { from: [0, 0], to: [500, 0], hop: false }], 90);
+    walker.step(0.01);
+    // 4 m in 2.8 s at a 0.25 m/s pace: the walk clip runs (4 / 2.8) / 0.25 times faster to keep his feet planted.
+    expect(walker.rate).toBeCloseTo(4 / 2.8 / 0.25, 9);
+    walker.step(1.39);
+    expect(walker.pose().x).toBeCloseTo(-100, 6);
+    walker.step(1.4);
+    expect(walker.pose().x).toBeCloseTo(0, 6);
+    // Then the replay's own 10 m (40 s at 0.25 m/s) runs under the lag rule.
+    walker.step(0.01);
+    expect(walker.rate).toBeGreaterThan(30);
   });
   it('speeds up past MAX_LAG_S of queued walking, then back to 1', () => {
     const walker = createWalker([0, 0], 90, 0.5);
@@ -120,6 +150,30 @@ describe('oasisState: the same exact goal test as program.ts', () => {
     // A near miss is never found.
     expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 99.999, y: 0 }, pass: true, notYet: true })).toBe('wrong');
     expect(oasisState({ goal: { x: 100, y: 0 }, at: { x: 100, y: 0 }, notYet: false })).toBe('mirage');
+  });
+});
+
+describe("stageActing: Stage3D's data-acting for the party paper and the result drawer", () => {
+  const idle = { still: false, run: false, found: false, freshWalks: false, freshPass: false, settled: true, cheering: false };
+  it('walk from the commit that starts a run, cheer once Pong is on the found oasis, then none', () => {
+    expect(stageActing(idle)).toBeUndefined(); // waiting at camp
+    // The run's first commit: the scene has not drawn it yet (and still says settled), so it already says walk.
+    expect(stageActing({ ...idle, run: true, freshWalks: true })).toBe('walk');
+    expect(stageActing({ ...idle, run: true, settled: false })).toBe('walk');
+    // A right run: walking still wins until he arrives, then the cheer, then nothing.
+    expect(stageActing({ ...idle, run: true, found: true, freshPass: true, settled: false })).toBe('walk');
+    expect(stageActing({ ...idle, run: true, found: true, cheering: true })).toBe('cheer');
+    expect(stageActing({ ...idle, run: true, found: true })).toBeUndefined();
+    // A Check that passes a run already standing on the goal: the cheer from its first commit.
+    expect(stageActing({ ...idle, run: true, found: true, freshPass: true })).toBe('cheer');
+    // A wrong stop: walk, then none (no cheer).
+    expect(stageActing({ ...idle, run: true, settled: true })).toBeUndefined();
+  });
+  it('acts nothing under still poses (reduced motion, calm, Lite) or on a stalled scene, so nothing waits', () => {
+    for (const flag of ['still', 'stalled'] as const) {
+      expect(stageActing({ ...idle, [flag]: true, run: true, freshWalks: true, settled: false })).toBeUndefined();
+      expect(stageActing({ ...idle, [flag]: true, run: true, found: true, freshPass: true, cheering: true })).toBeUndefined();
+    }
   });
 });
 

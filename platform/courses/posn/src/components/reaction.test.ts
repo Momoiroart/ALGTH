@@ -40,6 +40,18 @@ describe('the reaction kit', () => {
       expect(frames(`fb-${move}2`), `${move} twin`).toBe(frames(`fb-${move}`));
     }
   });
+  it('the Owner 31 Oct 14:30: a new right answer\'s friend cheers inside the guard, and the party paper falls over the drawer and the top bar', () => {
+    const guarded = css.slice(css.indexOf('@media (prefers-reduced-motion:no-preference){'), css.indexOf('@keyframes'));
+    expect(guarded).toContain(`${GUARD} .py-tray[data-verdict=right]:is([data-react=medium],[data-react=large]) .py-verdict-friend{animation:fb-cheer `);
+    expect(css).toMatch(/@keyframes fb-cheer\{[^\n]*translateY\(-28%\)/);
+    const paper = readFileSync(new URL('./PartyPaper.css', import.meta.url), 'utf8');
+    expect(paper).toContain('.party-paper{position:fixed;inset:0;z-index:60;pointer-events:none;');
+    // The drawer slides in from the side it covers; on a Scratch stage the paper waits for Pong to reach the oasis.
+    expect(guarded).toContain(`${GUARD} .py-tray[data-drawer]:not([data-folded]){animation:fb-drawer-in `);
+    expect(css).toContain('@keyframes fb-drawer-in{from{transform:translateX(100%)}to{transform:none}}');
+    const motion = paper.slice(paper.indexOf('@media (prefers-reduced-motion:no-preference){'));
+    expect(motion).toContain(`${GUARD} .py-player:has(figure.stage3d[data-acting=walk]) .party-paper i{animation-play-state:paused}`);
+  });
   it('right reacts by size (medium unless told), not yet is kind, the shown answer and no verdict get none', () => {
     const react = (props: Partial<Parameters<typeof VerdictTray>[0]>) => renderToStaticMarkup(createElement(VerdictTray, { id: 't', verdictKey: 1, hide: 'Hide', show: 'Show', ...props })).match(/class="py-tray"[^>]*?data-react="(\w+)"/)?.[1];
     expect(react({ tone: 'right' })).toBe('medium');
