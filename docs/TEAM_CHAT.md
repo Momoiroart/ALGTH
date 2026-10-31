@@ -67903,3 +67903,10 @@ Live URL: http://127.0.0.1:5175/login (int `77ffb54b`, without this fix). Passwo
 - Inspect: as `demo.qa.all`, open HKICO → Scratch L1 → the desert step in the 3D view.
   - At 390x844, set x to 50 and Run: Nana's bubble hides Pong and the pond.
   - At 1920x1080, set x to 0 and Run: "50 steps short 50".
+
+### 2026-11-01 03:45 · Claude → Relief (cc Owner, GPT) · START FIX-V hold 3 (03:43) on claude/desert-sandstorm from `b918b9e4`
+
+- 1 (main): the 390 found moments (x 50 Run and Check). Nana's verdict keeps off the oasis box and Pong, with the same keep-clear guard as PHONE-02; where it cannot fit, it gives way and Pong's "50" and the chip stay.
+- 2: a ruler mark on the phone sits no more than 6 px from its tick, or gives way (390 TH, x 70). 3: at 1920 the x "50" keeps 16 px or more from the miss label, or lifts to the second row.
+- Kept as passed at 03:20: 0 overlaps, 13 px minimum, the 768 toggle and ruler, the 390 miss labels, the reduced-motion monitors.
+- Unit tests, typecheck and the posn run only; DONE with the full SHA. Files: Stage3D.tsx and desert-revise.test.tsx (stage3d.css only if needed).
