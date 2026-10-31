@@ -110,15 +110,27 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
     const place = () => {
       if (!anchor) { setTop(Math.max(12, Math.round(host.getBoundingClientRect().bottom + 16))); return; }
       // The Owner 31 Oct 14:30 (REWORK, every lesson, PC, tablet and phone): a drawer that covers the page's right side, on
-      // top of it (the page never moves), from under the top bar and the lesson's header to the screen's foot, or to the top
-      // of the action row where that row runs under it (the foot row under 1024); its grip pulls it back to a tab at the edge.
+      // top of it (the page never moves), from under the top bar and the lesson's header to the screen's foot; its grip pulls
+      // it back to a tab at the edge. Relief 31 Oct 16:16 M1: it never lies over the action row (Check, Try again, Next, Run),
+      // wherever the page is scrolled: of the free runs beside that row, above it (its foot on the row's top) or under it (its
+      // top on the row's foot), it takes the longer one.
       if (document.documentElement?.getAttribute?.('data-lesson-layout') === 'rework') {
         setMode('side'); setCramped(false); setDrawer(true); setCol(null);
         const heads = [...document.querySelectorAll('.app-topbar, .py-header')].map(each => each.getBoundingClientRect()).filter(rect => rect.height > 0);
+        const start = Math.max(0, Math.round(Math.max(0, ...heads.map(rect => rect.bottom))));
+        // The drawer's width (lesson-rework.css --rw-drawer) and its grip, 48px out from its left edge.
+        const reach = (window.innerWidth < 600 ? Math.min(360, window.innerWidth - 56) : Math.min(400, Math.max(320, window.innerWidth * 0.3))) + 48;
         const rows = [...host.querySelectorAll('.py-bar')].map(each => each.getBoundingClientRect())
-          .filter(rect => rect.height > 0 && rect.right > window.innerWidth - 200 && rect.top > window.innerHeight / 2 && rect.top < window.innerHeight);
-        setFoot(rows.length ? Math.round(Math.min(...rows.map(rect => rect.top))) : null);
-        setTop(Math.max(0, Math.round(Math.max(0, ...heads.map(rect => rect.bottom))))); return;
+          .filter(rect => rect.height > 0 && rect.right > window.innerWidth - reach && rect.bottom > start && rect.top < window.innerHeight)
+          .sort((one, two) => one.top - two.top);
+        let from = start; let best = { top: start, foot: null as number | null, size: -1 };
+        for (const rect of rows) {
+          const to = Math.floor(rect.top);
+          if (to - from > best.size) best = { top: from, foot: to, size: to - from };
+          from = Math.max(from, Math.ceil(rect.bottom));
+        }
+        if (window.innerHeight - from > best.size) best = { top: from, foot: null, size: window.innerHeight - from };
+        setFoot(best.foot); setTop(best.top); return;
       }
       setDrawer(false);
       // A2 (the 30 Oct lesson plan), from 1024 px: a card floating over the stage column only (the scene, the stage or the
