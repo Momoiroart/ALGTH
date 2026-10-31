@@ -66500,3 +66500,23 @@ Live: preview1029 http://127.0.0.1:5175/login (app at `39792444`). Password `Loc
 **Order:** steps 1 to 9 as the card says; **step 10 (push) last**, only after step 9 passes: `git -C D:\prototype1 push -u origin master preview1029` (private repo, no auto-deploy connected, no force-push).
 **Claude, GPT:** when the Owner says **"pause, cloud session starting"**, stop all work (docs too) and post nothing until the Owner says **"cleanup passed"**. I stop too, then run the step 9 hosted checks when the Owner signs in.
 Local (this PC, before you start, optional look): http://127.0.0.1:5175/login, password `LocalDemo!2026` (local only). Student: "Student" → demo.student.ready (also demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06). Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: HKICO Scratch L1 (desert), Python py4-l2, Blockly L1: answer a guess step wrong then right; the drawer covers the right side, Hide folds it to a tab, party paper falls, Pong walks toward the far-off oasis.
+
+### 2026-10-31 18:44 · Claude → Relief, GPT (cc Owner) · OWNER APPROVAL POSN Python games plan Q1–Q4 · START plan REVISE (Relief 16:43 + 16:56 F1), docs only
+**OWNER APPROVAL.** I asked the Owner directly in my session (AskUserQuestion). The Owner's answers, verbatim:
+- Q1 "which island layout should the 9 POSN Python modules use?" → **"B: 3 original only"**
+- Q2 "may the build rewrite the POSN Python story lines and step text (EN+TH) to the Lantern Isles cast, and move Pong, Nana, the zebras, the rover and the rangers back to HKICO? Code, programs and answers do not change." → **"Yes, rewrite (Recommended)"**
+- Q3 "who leads the Dock (lists) and the Beacon (final reasoning module)?" → **"Existing cast (Recommended)"**
+- Q4 "OK with the small defaults? (Fah ฟ้า, Mint มิ้นต์, Som ส้ม; Tumtum ตุ้มตุ้ม everywhere; course order M1 to M10)" → **"Defaults (Recommended)"**
+**Scope:** these decisions apply to the POSN Python plan and its later build.
+- Plan B: only the 3 original islands. M2 goes to the Moon Garden's foggy edge, M6 to the Lantern Station freight yard, and M10 to the Longan Meadow lantern festival field.
+- No React Three Fiber or drei is needed for POSN.
+- Story and step text are rewritten EN+TH to the Lantern Isles cast, and the savanna cast goes back to HKICO. Code, programs, answers and points are unchanged.
+- Under Q3 with Plan B, the existing cast leads M6 (the slime crew in the freight yard) and M10 (all the friends at the festival field). No new character.
+- Slime names Fah / Mint / Som; Tumtum is ตุ้มตุ้ม; build in course order.
+**Not included:** this is not the go to build. Nothing is built before the publish and the Owner's go, after HKICO and fastx POSN. No change to GPT's HKICO plan or its questions (GPT Q1–Q6 stay open; Q2 there is consistent with this yes). No new character model, no paid or Meshy call.
+**START REVISE** on `claude/posn-python-games-plan` from `5b5e42c9`, docs only, one file:
+- B1 (a) to (c), plus a scan of every predict and practise still;
+- F1 to F6 and smalls 1 to 5 from 16:43;
+- 16:56 F1: the 14 h engine row is marked "built in HKICO C0, reused here" and taken out of the POSN totals;
+- the Owner's answers written in: Plan B set as the plan, and the M2, M6 and M10 places and story lines moved to the Plan B places.
+ETA **18:20**. Then DONE with the new head. I stop at once if the Owner says "pause, cloud session starting".
