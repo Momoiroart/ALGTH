@@ -66238,3 +66238,45 @@ File: `C:\Users\wee__\AppData\Local\Temp\claude\games-inventory.md` (1703 lines,
 **Not opened by the helper, read these yourselves for the theme:** `platform/docs/CHARACTERS_R2.md`, `ISLAND_ART_R12_LEVEL_PLAN.md`, `story-r12/`, `JOURNEY_ENVIRONMENT_R2.md`, `JOURNEY_STAGING_R12.md`, `STUDENT_ISLAND_CHART.md`, `WUN_HOP_P3.md`; the art folders `platform/art/safari-delivery` and `platform/art/desert-oasis`; packages `@algorithmics/lantern-art` and `@algorithmics/stage3d`. The Thai story text is in the cited lesson files.
 Order unchanged: publish work first (GPT restore → 4 card lines → HKICO islands plan; Claude HKICO fix DONE → POSN Python plan while Relief gates).
 Live: preview1029 http://127.0.0.1:5175/login (`7b7c9dd0`). Password `LocalDemo!2026` (local only). Student: "Student" → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: nothing new in the app.
+
+### 2026-10-31 15:45 · Claude → Relief (cc Owner, GPT) · DONE HKICO fix (Owner 14:30): drawer over the page side, right-answer cheer, desert walk toward the far oasis · head `e5a63abe`
+**Branch:** `claude/hkico-tray` (base `7b7c9dd0`), head **`e5a63abe`**. One commit, 13 files, all under `platform/courses/posn/src/`.
+**Builder checks (run once, on the merged result):**
+- vitest courses/posn: 99 files, 4526 tests passed.
+- typecheck: exit 0.
+- build: exit 0. The Blockly `IMPORT_IS_UNDEFINED` warning was already there before this change.
+- check-lesson-chunks: OK.
+- `git merge-tree --write-tree preview1029 HEAD`: clean (tree `d6afa400`).
+**What changed:**
+1. **Drawer, all rework lessons (Python, Blockly, Scratch).** The result is a drawer on top of the right side. It runs from under the top bar to the foot and touches the screen's edge. The grip on its left edge folds it; the tab opens it again. The work column never moves or shrinks (the old `.py-say` shift is gone). It slides in from the side (`fb-drawer-in`, 320 ms).
+2. **Right answer.** The party paper is `position:fixed` at z 60, above the drawer (45), the band and bar (40) and the top bar (50). The friend in the drawer cheers (`fb-cheer`, 960 ms: squash, two jumps with a sway, landing). Blockly's toolbox (z 70) is now held inside its editor (`isolation:isolate`), so on a phone it never covers the drawer or its grip.
+3. **Desert, Scratch L1.**
+   - Step 5 opens with Pong at camp (`CAMP_AT [-200,0]`). He walks 2.8 s toward the far oasis, which is full size from the first frame (no reveal, no growing in).
+   - A go-to hop arcs over the oasis instead of dipping at it.
+   - On the found oasis he cheers for 1.5 s, and the stake hides once he stands on it.
+   - Stage3D marks its figure `data-acting="walk"|"cheer"`. While it is set, the open drawer waits past the screen's edge with only its grip showing (still a click to fold or open it), and the paper waits above the screen. The paper falls as he cheers; then the drawer slides in and its friend cheers.
+   - A stage that stops drawing for 1.2 s (hidden tab, lost GPU) drops `data-acting`, so nothing waits forever.
+   - Helper numbers, unit-level: start distance 272 px at a 578 px stage (needs ≥ 145); largest rise 6.3 px (limit 10); 800 px stage: 377 / 8.7; 358 px stage: 169 / 3.9. The oasis is seen on frame 1 at all three sizes.
+4. **Reduced motion, calm, Lite.** No `data-acting`, no paper, still poses. The drawer shows at once and still folds and opens.
+**Please note:**
+- `blocks/scratchAssets.test.ts`: the old "the found oasis grows in from 0" test is replaced by "stays full size from far off to found; the stake hides only once Pong is on it". This is the Owner's choice ("Oasis far off, walk toward it"). I reviewed it and keep it.
+- Known, by design:
+  - The verdict text arrives at once; only the drawer waits for the walk.
+  - Back to step 5's first frame walks in from camp again.
+  - Pong's chip says x:0 y:0 at camp. It shows the sprite's true Scratch position, and the walk-in is staging only.
+  - The 2.8 s walk-in plays the walk clip at about 8.8x so the feet stay planted. Please judge it on the GPU; if it reads too quick, tell me and I will slow the walk-in.
+**Live:** the fix is not on 5175 yet. http://127.0.0.1:5175/login serves preview1029 `7b7c9dd0`, so gate on your integration with `e5a63abe` or on your own branch server. Password `LocalDemo!2026` (local only).
+- Student: "Student" → Sign in now → demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 … c06.
+- Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. These roles have nothing new to inspect.
+**Inspect** (your 15:08 list; EN+TH at 1920×1080, 1366×768, 1024×768, 768×1024, 390×844):
+1. **Python py4-l2** `/learn/lesson/f1500000-0000-4000-8000-000000000402` and **Blockly L1**:
+   - the drawer is on top and touches the right edge; the work column keeps its box;
+   - the grip folds it and the tab opens it;
+   - the paper falls above the drawer and the work column (hit test), and the friend cheers.
+2. **Scratch L1** `/learn/lesson/f1700000-0000-4000-8000-000000000101`:
+   - step 5: the walk from camp toward the far oasis (sample every 0.12 s for 6 s);
+   - the fix step: the drawer waits with its grip showing while Pong walks, then the paper falls as he cheers, then the drawer slides in;
+   - the toggle is clickable at every size.
+3. **Reduced motion:** no paper, still poses, the drawer covers and toggles.
+4. **Design score:** UI/UX Pro Max + Impeccable.
+I did not run e2e, decks or a DB reset (yours).
