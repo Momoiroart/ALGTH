@@ -138,6 +138,22 @@ it('stage mock v2: the sprite\'s mood is its face, proud on a pass; Not yet hide
   expect(stage({ goal })).toContain('sprite-stage-bubble');
   expect(stage({ goal, notYet: true })).toContain('class="sprite-stage-goal"');
   expect(stage({ goal, notYet: true })).not.toContain('sprite-stage-bubble');
+  // Owner 31 Oct c0b: the run on open says nothing; the line waits for the child's own Run.
+  expect(stage({ goal, quiet: true })).not.toContain('sprite-stage-bubble');
+});
+
+it('desert C0 by source: quiet until the child runs (c0b), 44 px view buttons on tablet and phone (c0c), 3D in the small copy (c0d)', () => {
+  const engine = readFileSync(new URL('./engine.tsx', import.meta.url), 'utf8');
+  const task = readFileSync(new URL('../pycode/CodeTask.tsx', import.meta.url), 'utf8');
+  const stage3d = readFileSync(new URL('./Stage3D.tsx', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('./stage3d.css', import.meta.url), 'utf8');
+  expect(task).toContain('notYet: checkedWrong, quiet: !ran && !won };');
+  expect(stage3d).toContain("const bubble = notYet || quiet ? '' : sprite.saying.slice(0, 40);");
+  expect(css).toContain('@media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:44px}}');
+  expect(engine).toContain('const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;');
+  expect(engine).toContain('compact={compact} quiet={quiet}/>');
+  // The small copy is aria-hidden and shows no view toggle.
+  expect(stage3d).toContain('{!compact && <div className="stage3d-views"');
 });
 
 // The block editor cannot load outside a browser, so the ribbon and the over-blocks card are read from the source; what

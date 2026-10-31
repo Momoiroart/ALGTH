@@ -2,7 +2,7 @@
 // walk and its footprints, the gap marker, the camera framing and the clarity rule on screen, and the clean-up.
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { BIRD_PITCH, FRAMED, NANA_AT, PLAY_PITCH, buildDesert, footprints, frameCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState } from './desert3d.ts';
+import { ACTION, BIRD_PITCH, FRAMED, NANA_AT, PLAY_PITCH, buildDesert, fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState } from './desert3d.ts';
 import { headingY, toM } from './scratch3d.ts';
 
 const FIX = { goal: { x: 50, y: 0 }, step: 'fix' } as const; // L1 fix: go to 100, change x by -30 (says 70), goal x 50
@@ -109,6 +109,32 @@ describe('the camera and the clarity rule on screen', () => {
       // Nana is 1.40 m at Pong's scale (README.md); her line sits just over her head.
       const nana = toM(...NANA_AT); const head = new THREE.Vector3(nana.x, 1.4 + 0.15, nana.z).project(camera);
       expect(Math.abs(head.x)).toBeLessThan(1); expect(Math.abs(head.y)).toBeLessThan(1);
+    }
+  });
+  const metre = (camera: THREE.PerspectiveCamera, width: number) =>
+    ((new THREE.Vector3(1, 0, 0).project(camera).x - new THREE.Vector3(0, 0, 0).project(camera).x) / 2) * width;
+  it('shows the grid larger than the whole-map frame did (Owner 31 Oct c0a), with every L1 goal and wrong stop in ACTION', () => {
+    // The whole-map frame drew 1 m at 46 px on a 640 x 480 stage (play view) and 26 px on a 358 x 268 one.
+    for (const [width, least] of [[640, 58], [358, 32]] as const) {
+      const camera = new THREE.PerspectiveCamera(34, width / (width * 0.75), 0.1, 80); frameCamera(camera, PLAY_PITCH);
+      expect(metre(camera, width)).toBeGreaterThanOrEqual(least);
+    }
+    const inside = ([x, y]: [number, number]) => x >= ACTION.left && x <= ACTION.right && y >= ACTION.bottom && y <= ACTION.top;
+    const stops: [number, number][] = [[0, 0], [50, 0], [30, 40], [70, 0], [100, 0], [20, 0], [10, 0], [30, 0], [10, 40], [40, 30]];
+    expect(stops.filter(stop => !inside(stop))).toEqual([]);
+  });
+  it('follows a Run past ACTION: its far end comes into view, and a Run inside keeps the close frame', () => {
+    for (const [width, height] of sizes) for (const [, pitch] of views) {
+      const camera = new THREE.PerspectiveCamera(34, width / height, 0.1, 80);
+      const near = fitCamera(camera, pitch, 0.95, framedWith([[[0, 0], [100, 0], [70, 0]]]));
+      expect(near.distance).toBeCloseTo(fitCamera(camera, pitch).distance, 6);
+      const far = fitCamera(camera, pitch, 0.95, framedWith([[[0, 0], [240, 180]], [[400, -300]]]));
+      expect(far.distance).toBeGreaterThan(near.distance);
+      placeCamera(camera, pitch, far);
+      for (const [x, y] of [[240, 180], [240, -180]] as const) {
+        const m = toM(x, y); const v = new THREE.Vector3(m.x, 0, m.z).project(camera);
+        expect(Math.abs(v.x)).toBeLessThanOrEqual(0.951); expect(Math.abs(v.y)).toBeLessThanOrEqual(0.951);
+      }
     }
   });
   const overlaps = (a: Box, b: Box) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;

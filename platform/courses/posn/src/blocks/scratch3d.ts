@@ -192,7 +192,7 @@ export function reachOf(box: Footprint, direction: number, goal: Point, at: Poin
   return { toward, across, deep };
 }
 /** The space kept between the grass and Pong on the sand, and on screen (where the boxes are only approximate). */
-const SAND_GAP_M = 0.03, SCREEN_GAP_M = 0.04;
+const SAND_GAP_M = 0.03, SCREEN_GAP_M = 0.05;
 /** How much a sideways gap shrinks on screen per metre of depth between them (the tilted view's perspective, measured). */
 const SIDEWAYS_PER_DEEP = 0.1;
 /**

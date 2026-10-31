@@ -33,7 +33,7 @@ function mark(el: HTMLElement | null, box: Box | null) {
   if (box) el.setAttribute('data-box', `${box.x} ${box.y} ${box.w} ${box.h}`); else el.removeAttribute('data-box');
 }
 
-export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet, onLost }: StageProps & { onLost: () => void }) {
+export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet, quiet, compact, onLost }: StageProps & { onLost: () => void }) {
   const t = DESERT_COPY[locale];
   const { sprite, strokes, walks = NO_WALKS } = run;
   const pass = !!(done || cheer);
@@ -97,8 +97,9 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   }, [sprite, walks, goal, pass, notYet, step]);
   useEffect(() => { desert.current?.bird(view === 'top'); lastView = view; }, [view]);
 
-  // Pong says what the sprite says (the 2D stage's rule: nothing after a Check that did not pass); Nana speaks once he arrives.
-  const bubble = notYet ? '' : sprite.saying.slice(0, 40);
+  // Pong says what the sprite says (the 2D stage's rule: nothing after a Check that did not pass, and nothing until the
+  // child's own Run, Owner 31 Oct c0b); Nana speaks once he arrives.
+  const bubble = notYet || quiet ? '' : sprite.saying.slice(0, 40);
   const nana = state === 'mirage' || seen.settled ? nanaLine(state, goalAt, end, locale) : '';
   const gap = goalAt && seen.gap ? gapLabel(goalAt, end) : '';
   return (
@@ -118,10 +119,10 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
           {nana && <div ref={nanaSays} className="stage3d-pin stage3d-bubble stage3d-nana" data-stage-bubble={bubble ? undefined : 'nana'}>{nana}</div>}
           <span className="stage3d-chip">{pongChip(sprite.x, sprite.y, locale)}</span>
         </div>
-        <div className="stage3d-views" role="group" aria-label={t.view} lang={locale}>
+        {!compact && <div className="stage3d-views" role="group" aria-label={t.view} lang={locale}>
           <button type="button" data-stage-view="3d" aria-pressed={view === '3d'} onClick={() => setView('3d')}>{t.play}</button>
           <button type="button" data-stage-view="top" aria-pressed={view === 'top'} onClick={() => setView('top')}>{t.bird}</button>
-        </div>
+        </div>}
       </div>
       <figcaption className="trace-sr" lang={locale}>{label}: {caption[locale].text({ sprite, strokes })}{goal && `; ${caption[locale].goal} x ${goal.x}, y ${goal.y}, direction ${goal.direction}`}{nana && `; ${nana}`}{gap && `; ${t.gap(gap)}`}</figcaption>
     </figure>
