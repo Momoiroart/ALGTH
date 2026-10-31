@@ -3,6 +3,7 @@
 // load, the six-phase bar, the draft (program and wrong Checks by step), Next, the challenge pass and Practise again.
 import { document as page, find, reactProps, removeDom, resetDom, settle } from './scratch-dom.test-helper.ts';
 import { act, createElement } from 'react';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
@@ -35,6 +36,15 @@ print(n)
 `, steps: [{ line: 1, vars: {}, out: '' }, { line: 2, vars: { n: '1' }, out: '' }, { line: 3, vars: { n: '2' }, out: '' }, { line: 0, vars: { n: '2' }, out: `2
 ` }], at: Number((globalThis as { replayAt?: number }).replayAt ?? 1), error: false }) }, 'replay step')),
   };
+});
+
+// Owner 31 Oct 19:27: a block lesson's code step gets a small stub too (the block editors are tested in blocks/engine.test.ts).
+vi.mock('./blocks/engine.tsx', async () => {
+  const react = await import('react');
+  const stub = (props: CodeTaskProps) => react.createElement('div', { className: 'stub-task' },
+    react.createElement('p', null, `task ${props.stepId}`),
+    react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right'));
+  return { BlocklyCodeTask: stub, ScratchCodeTask: stub };
 });
 
 // F1 review P3: the meadow in 3D only when a test asks (meadow3d), its ready call kept for the test to make.
@@ -721,6 +731,52 @@ describe('code steps, used', () => {
       await act(async () => { scene.meadowReady!(); await settle(); });
       expect(sceneBox().getAttribute('data-three')).toBe('true');
     } finally { delete win.matchMedia; delete scene.meadow3d; Reflect.deleteProperty(proto, 'clientWidth'); }
+  });
+  // Owner 31 Oct 19:27 (Relief: a 1037 x 112 strip with flat Wun at 1920 x 1080): a Blockly code step is no longer kept flat.
+  const blockly: Lesson = { ...lesson, language: 'blockly' };
+  it('Owner 31 Oct 19:27: a Blockly code step on a wide, tall screen runs the 3D meadow with Wun and cheers on a right Check', async () => {
+    scene.meadow3d = true; wide(true);
+    try {
+      await mount({ lesson: blockly, initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('task fix-sum');
+      expect(find(element => element.hasAttribute('data-blocks'))!.getAttribute('data-blocks')).toBe('blockly');
+      expect(meadow()).toBe(true);
+      expect(flat()).toBe(true);
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+      expect(flat()).toBe(false);
+      await click('right');
+      expect(sceneBox().getAttribute('data-beat')).toBe('react');
+      expect(sceneBox().getAttribute('data-cheer')).toBe('1');
+      // If 3D fails, the flat cast comes back.
+      await act(async () => { scene.meadowFail!(); await settle(); });
+      expect(meadow()).toBe(false);
+      expect(flat()).toBe(true);
+    } finally { delete win.matchMedia; delete scene.meadow3d; }
+  });
+  it('Owner 31 Oct 19:27: flat Wun on a Blockly code step with reduced motion or Lite (no 3D), on a short wide screen and on a phone; a Scratch code step keeps it', async () => {
+    const setups: [Lesson, () => void][] = [
+      [blockly, () => wide(true)], [blockly, () => { scene.meadow3d = true; short(); }], [blockly, () => { scene.meadow3d = true; wide(false); }],
+      [{ ...lesson, language: 'scratch' }, () => { scene.meadow3d = true; wide(true); }],
+    ];
+    for (const [shown, setup] of setups) {
+      setup();
+      try {
+        await mount({ lesson: shown, initialCode: JSON.stringify(right('guess', 'learn1')) });
+        expect(text()).toContain('task fix-sum');
+        expect(meadow()).toBe(false);
+        expect(flat()).toBe(true);
+      } finally { delete win.matchMedia; delete scene.meadow3d; await act(async () => root?.unmount()); root = null; resetDom(); }
+    }
+  });
+  it('Owner 31 Oct 19:27 CSS: from CODE_SCENE the Blockly meadow row is max(300px,45%) while the meadow is in; the 112 px badge stays otherwise; the phone strip is 80 px', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const player = 'html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])';
+    expect(css).toContain(`@media (min-width:1024px) and (min-height:761px){\n  ${player}:has(>.py-scene>.meadow-field):not(#rw){grid-template-rows:auto auto max(300px,45%) minmax(0,1fr) auto}`);
+    expect(css).toContain(`${player}:not(#rw){grid-template-rows:auto auto 112px minmax(0,1fr) auto;`);
+    expect(css).toContain(`${player}>.py-scene:not(#rw){height:80px}`);
+    // The same gate as the player's CODE_SCENE.
+    expect(readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8')).toContain("export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';");
   });
 });
 

@@ -160,6 +160,28 @@ it('acts each stepped line of the Python step player once per new key; the box s
   api.dispose();
 });
 
+it('writes Wun\'s whole screen box on the canvas for the gate, "x y w h" to 0.1 px, only when it changes (Relief 31 Oct 19:32)', async () => {
+  const a = asset(), s = stage(), actors: CastMember[] = [];
+  vi.mocked(createStage).mockReturnValue(s.stage);
+  vi.mocked(loadModel).mockResolvedValue(a as unknown as Awaited<ReturnType<typeof loadModel>>);
+  vi.mocked(loadCast).mockImplementation(async () => { const made = cast(); if (!actors.length) { const body = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1)); body.position.y = 1; made.root.add(body); } actors.push(made); return made; });
+  // A flat screen: x from the world x, y from the height (2 m of Wun is 80.5 px), depth ignored.
+  (s.stage as { project: Stage['project'] }).project = point => ({ x: 100 + point.x * 50.12, y: 300 - point.y * 40.25 });
+  const writes: string[] = []; const dataset = {} as Record<string, string>;
+  Object.defineProperty(dataset, 'wunBox', { get: () => writes.at(-1), set: (value: string) => { writes.push(value); } });
+  const api = await mountMeadow3D({ dataset } as unknown as HTMLCanvasElement, { wun: 'wun', slime: 'slime', environment: 'environment' }, vi.fn(), vi.fn());
+  // Before the slimes are in (no layout yet) the box is there already.
+  s.frames.forEach(frame => frame());
+  expect(dataset.wunBox).toBe('74.9 219.5 50.1 80.5');
+  api.update({ count: 2, actor: 0, moods: ['idle', 'idle'], phase: 'idle' }); await tick();
+  s.frames.forEach(frame => frame()); s.frames.forEach(frame => frame());
+  expect(writes).toEqual(['74.9 219.5 50.1 80.5']);
+  // Wun leaps: the box follows, written once more.
+  actors[0]!.root.position.y = 0.5; s.frames.forEach(frame => frame()); s.frames.forEach(frame => frame());
+  expect(writes).toEqual(['74.9 219.5 50.1 80.5', '74.9 199.4 50.1 80.5']);
+  api.dispose();
+});
+
 it('a slime popped on every quick line returns to its rest size: overlapping pops never grow it (Relief 18:14 P1, the brown screen)', async () => {
   const a = asset(), s = stage(), actors: CastMember[] = [];
   vi.mocked(createStage).mockReturnValue(s.stage);
