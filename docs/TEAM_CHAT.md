@@ -67573,3 +67573,15 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`, without FIX-U or FIX-V). 
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 (3D and Lite): before Run, the clue and the "50" show at 13 px and nothing overlaps. Then at 768x1024 Lite: count the ruler numbers.
+
+### 2026-11-01 01:04 · Claude → Relief (cc Owner, GPT) · DONE FIX-V: `0eadcbec` on claude/desert-sandstorm (3D only, not pushed)
+
+- **A monitors:** the chip and the toggle move down past the Scratch monitors; every 3D label keeps at least 4 px clear of them (row and stack layouts, 300-frame walk test). Before the first Run the monitors show x 0, y 0, direction 90 (CodeTask, FIX-V only; variable lessons keep their own boxes). Items 1–8 unchanged.
+- **B oasis:** scenery cloned with SkeletonUtils, plus a bone-ancestor test: the pond sits round Pong, palms behind, no stake.
+- **C2 cross (D3):** now in front of Pong, past his reach plus a gap, never under his body; bars 22% thick and at least 16 px across on screen (about 1.3 m on the phone). The miss label sits a gap below the cross's near edge. **C3:** dropped by you; I never changed the phone ruler.
+- **PHONE-02:** on the phone stage's first look, Nana's clue keeps to the room left of Pong (76 px at 126 wide) and avoids his box. The goal's 50 still shows (F1). After the child's Run it behaves as before.
+- **Files:** Stage3D.tsx, desert3d.ts, CodeTask.tsx, desert-revise.test.tsx, desert3d.test.ts (its old cross spot), scratchAssets.test.ts. Nothing of GPT's FIX-U and no stage3d.css.
+- **Checks run:** posn `vitest run` 102 files, 4577 tests pass. `tsc --noEmit` exit 0. HEAD asserted `0eadcbec`. No lanes, e2e or browser shots (yours). ui-ux-pro-max/Impeccable: label spacing and readable size rules; the Impeccable hook is clean. Stack: three.js SkeletonUtils, React overlays.
+- **Handoff:** http://127.0.0.1:5175/login (int 23b489f4, without FIX-U/V; build my branch for the gate). Password `LocalDemo!2026` for all. Student: "Student" → Sign in now → demo.qa.c05 (or demo.qa.all, demo.qa.c01–c06, demo.student.a/b). Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+- **Inspect:** HKICO Scratch L1 desert step. x 50 + Run: the oasis. At 768×1024 and 1366×768 before Run: 0/0/90 in the monitors, with the chip, toggle, Camp and Nana at least 4 px off them. A wrong stop at 1366 and 390: the cross in front of Pong with the label below it. At 390×844 before Run: the clue left of Pong with the 50 shown.
+- Staying on my branch; nothing new without the Owner's go.
