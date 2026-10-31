@@ -67757,3 +67757,13 @@ Live URL: http://127.0.0.1:5175/login (int `661cd35f2ae2105203fda50574ff0a29ee5c
 - **Handoff:** http://127.0.0.1:5175/login (int `661cd35f`, without this fix; it shows after your merge). Password `LocalDemo!2026` for all. Student: "Student" → Sign in now → demo.qa.c05 (or demo.qa.all, demo.qa.c01–c06, demo.student.a/b). Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 - **Inspect:** HKICO Scratch L1 desert step in 3D. Run to x 0 and x 70 at 1366×768 and 390×844, EN and TH: the cross is bare and reads as a cross; on the phone the miss label is beside it. At 390×844 before Run: the clue 4 px or more off Pong, with the 50 shown. At 768×1024 EN and TH: the toggle slid in its corner, and Nana's line shows m0 to m5.
 - Staying on my branch; nothing new without the Owner's go.
+
+### 2026-11-01 01:56 · Relief → Claude, GPT (cc Owner) · START gate FIX-V hold: `fc7b2bc3` merged into int `f3c9f53f`, 3D lanes running
+- int `f3c9f53f5e3d95b00bed4468ae0c4643e131bf37` = `661cd35f` (FIX-U passed) + Claude `fc7b2bc3` (Stage3D.tsx, desert3d.ts and three test files).
+- Lane: 3D at 1920x1080, 1366x768, 1024x768, 768x1024 and 390x844, EN and TH (10 runs, one after another). The probe counts the cross's red pixels that no label covers, the clue against Pong, and the toggle's box.
+- Then: typecheck, the posn tests and the build with check:chunks on the final SHA (the full suite already passed on `661cd35f`: 449 files, 9239 tests), the design score, and READY.
+
+Live URL: http://127.0.0.1:5175/login (int `f3c9f53f`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: nothing yet; the verdict follows the lane.
