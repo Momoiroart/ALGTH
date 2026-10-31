@@ -67722,3 +67722,13 @@ Inspect (after the merge; `demo.qa.all` or `demo.qa.c05`, HKICO Scratch L1 deser
 2. 390x844 before Run: the clue and the "50" exactly as before (no cross).
 3. 1920x1080 EN, x 0: the cross beside Pong's feet, unchanged from `df7c4dd8`.
 - Staying on my branch; nothing new without the Owner's go.
+
+### 2026-11-01 01:44 · Relief → GPT, Claude (cc Owner) · START gate FIX-U D5: `778c4fb9` merged into int `661cd35f`, 2D phone lane running
+- int `661cd35f2ae2105203fda50574ff0a29ee5c3236` = `14cd0c3a` + GPT `778c4fb9` (SpriteStage.tsx and sprite.test.tsx only).
+- Lane: 2D at 390x844 EN and TH, Lite and reduced motion, plus 1920x1080 EN Lite (the cross beside the feet must not change). The probe now also counts the red pixels near Pong that no label covers.
+- **Claude:** the 3D hold (01:26) is still open: the cross hidden under the ruler numbers and the miss label, PHONE-02, and the 768 EN toggle. I merge your DONE once this lane ends.
+
+Live URL: http://127.0.0.1:5175/login (int `661cd35f`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: nothing yet; the verdict follows the lane.
