@@ -103,11 +103,12 @@ function Grid({ fs, compact }: { fs: number; compact?: boolean }) {
  *  outline shows where it should end. done: the step is solved (now or before), which keeps the lantern lit and hides the
  *  firefly count (Owner Q-M5-1 b). world: the lesson's small world: the goal is a lantern post or a dock, the sprite's
  *  walks lay a lit path, or the step's fireflies (world.ts) light up as its walks pass them. compact: the small live stage
- *  in the Code view, with every second number. Scenery never changes a Check. */
-export function SpriteStage({ run, label, goal, cheer, done, world, step, locale = 'en', mood, notYet, compact }: {
+ *  in the Code view, with every second number. quiet: the sprite's line waits for the child's own Run (Owner 31 Oct c0b:
+ *  the fix step's run on open plays without it). Scenery never changes a Check. */
+export function SpriteStage({ run, label, goal, cheer, done, world, step, locale = 'en', mood, notYet, compact, quiet }: {
   run: Pick<SpriteRun, 'sprite' | 'strokes'> & { walks?: readonly (readonly Point[])[] }; label: string;
   goal?: Pick<Sprite, 'x' | 'y' | 'direction'>; cheer?: boolean; done?: boolean; world?: World; step?: string; locale?: Locale;
-  mood?: Mood; notYet?: boolean; compact?: boolean;
+  mood?: Mood; notYet?: boolean; compact?: boolean; quiet?: boolean;
 }) {
   const { sprite, strokes, walks = [] } = run;
   const t = copy[locale];
@@ -135,7 +136,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
   const sx = sprite.x, sy = -sprite.y;
   const onGoal = goal && goal.x === sprite.x && goal.y === sprite.y;
   // shortcut: bubble width from the character count (no text measuring), fine for the short lines lessons say.
-  const bubble = notYet ? '' : sprite.saying.slice(0, 40); const bw = 26 + bubble.length * 10;
+  const bubble = notYet || quiet ? '' : sprite.saying.slice(0, 40); const bw = 26 + bubble.length * 10;
   const bx = Math.min(Math.max(sx + 22, -W + 16), W - bw - 16), by = Math.min(Math.max(sy - 76, -H + 4), H - 50);
   // The firefly count as a Scratch monitor in the bottom left; shortcut: widths from the character count.
   const cf = Math.max(16, tick), count = `${got} / ${flies.length}`;

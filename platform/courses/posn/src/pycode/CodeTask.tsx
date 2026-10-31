@@ -62,7 +62,7 @@ export interface CodeEngine {
   lines?: (code: string) => string;
   Program?: ComponentType<{ code: string; label: string }>;
   Stage?: ComponentType<{ run: RunResult | null; at: number; label: string; goal?: readonly string[]; cheer?: boolean; done?: boolean; code?: string; locale?: Locale; lesson?: string; step?: string;
-    mood?: StageMood; notYet?: boolean; compact?: boolean }>;
+    mood?: StageMood; notYet?: boolean; compact?: boolean; quiet?: boolean }>;
   /** Stage mock v2 (Scratch look): the ribbon under the stage after a Run that matches the example and after a Check. */
   stageSays?: (verdict: 'run' | 'notyet' | 'pass', lesson: string, step: string, locale: Locale, miss?: { got: string; want: readonly string[] }) => string;
   /** Relief 20:31 #8 (block lessons): the answer panel's plain reason (the friend's bubble) and the quiet line under it. */
@@ -522,7 +522,7 @@ export function CodeTask(props: CodeTaskProps) {
     {ribbon && <svg viewBox="0 0 24 24" aria-hidden="true">{RIBBON_ICON[ribbon]}</svg>}{ribbonText}</p>;
   // HKICO R3: a block lesson's sentence is Wun's line, a strip over the foot of the stage (last in the game, a tray anchor).
   const stageProps = { run: running ? null : run, at: runner.at, label: t.stage, goal: firstExpected, cheer: !!verdict?.correct, code: stageCode, locale,
-    lesson: lessonId, step: stepId, done: won, mood, notYet: checkedWrong };
+    lesson: lessonId, step: stepId, done: won, mood, notYet: checkedWrong, quiet: !ran && !won };
   const game = (
     <section className="pc-game py-boxes" aria-labelledby={`${id}-boxes`}>
       {engine.Stage && <engine.Stage {...stageProps}/>}

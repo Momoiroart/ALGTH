@@ -516,28 +516,75 @@ export function sceneCost(root: THREE.Object3D): { triangles: number; calls: num
 
 /** The camera's two views: the play view looks down at about 52°, the bird's-eye view straight down like the Scratch grid. */
 export const PLAY_PITCH = (52 * Math.PI) / 180, BIRD_PITCH = Math.PI / 2 - 1e-4;
+/** How long the camera takes to follow a Run past ACTION out (or back in), in seconds. */
+export const FOLLOW_S = 0.6;
 /**
- * What every view keeps in frame: the play area's corners (and a character at its far edge), and the camp west of the map,
- * Nana by her tent with room for her line above her (README.md sockets). The camera aims at the middle of it all.
+ * Owner 31 Oct c0a (a larger grid, so the oasis, stake, flag and gap line grow with it): the camera frames the part of the
+ * map L1's programs use, not the whole map. In Scratch steps: every L1 goal, starter stop and likely wrong stop
+ * (WRONG_ENDS) with room for Pong round it. A Run that goes past it widens the view to keep Pong in it (framedWith).
  */
-const up = (point: Point, y: number) => { const m = toM(...point); return [m.x, y, m.z]; };
+export const ACTION = { left: -240, right: 140, bottom: -110, top: 110 } as const;
+/**
+ * What every view keeps in frame: ACTION's corners (and a character at its far edge), and the camp west of the map, Nana
+ * by her tent with room for her line above her (README.md sockets). The camera aims at the middle of it all.
+ */
+const up = (point: Point, y: number): [number, number, number] => { const m = toM(...point); return [m.x, y, m.z]; };
+const corners = ({ left, right, bottom, top }: { left: number; right: number; bottom: number; top: number }) =>
+  [up([left, top], 0), up([right, top], 0), up([left, bottom], 0), up([right, bottom], 0), up([left, top], 0.85), up([right, top], 0.85)];
 export const FRAMED = [
-  [-W / 2, 0, -D / 2], [W / 2, 0, -D / 2], [-W / 2, 0, D / 2], [W / 2, 0, D / 2], [-W / 2, 0.85, -D / 2], [W / 2, 0.85, -D / 2],
-  up(NANA_AT, CAST.nana.height + 0.15), up(NANA_AT, 0), up(TENT_AT, 1.0), [toM(...TENT_AT).x - 0.45, 0, toM(...TENT_AT).z],
+  ...corners(ACTION), up(NANA_AT, CAST.nana.height + 0.15), up(NANA_AT, 0), up(TENT_AT, 1.0),
 ].map(([x, y, z]) => new THREE.Vector3(x, y, z));
-const AIM = new THREE.Vector3((Math.min(...FRAMED.map(p => p.x)) + Math.max(...FRAMED.map(p => p.x))) / 2, 0, 0);
-/** Places the camera at `pitch`, as close as it can be with all of FRAMED in view. */
-export function frameCamera(camera: THREE.PerspectiveCamera, pitch: number, margin = 0.95) {
-  const dir = new THREE.Vector3(0, Math.sin(pitch), Math.cos(pitch));
+/** FRAMED and every point of the run's walks past ACTION (kept on the map), each with Pong's height over it. */
+export function framedWith(walks: Walks): THREE.Vector3[] {
+  const keep = [...FRAMED];
+  for (const walk of walks) for (const [x, y] of walk) {
+    if (x >= ACTION.left && x <= ACTION.right && y >= ACTION.bottom && y <= ACTION.top) continue;
+    const point: Point = [Math.min(HALF_W, Math.max(-HALF_W, x)), Math.min(HALF_H, Math.max(-HALF_H, y))];
+    keep.push(new THREE.Vector3(...up(point, 0)), new THREE.Vector3(...up(point, 0.85)));
+  }
+  return keep;
+}
+/**
+ * Where the camera stands over: the middle of L1's goals and stops (Scratch x 50), so Pong stands up straight there and
+ * his screen box keeps clear of the oasis. The view slides sideways (a lens shift) to take in the camp, rather than
+ * turning to it: a camera over the camp made Pong lean into the oasis at the write step's stops.
+ */
+export const OVER_X = 50;
+/** Where the camera looks, how far back it stands, and how far the view slides sideways (in half-widths of the view). */
+export interface Shot { aim: THREE.Vector3; distance: number; shift: number }
+/** Puts the camera `distance` m from `aim` at `pitch`, its view slid `shift` half-widths to the right. */
+export function placeCamera(camera: THREE.PerspectiveCamera, pitch: number, { aim, distance, shift }: Shot) {
   camera.up.set(0, Math.cos(pitch), -Math.sin(pitch));
+  camera.position.set(0, Math.sin(pitch), Math.cos(pitch)).multiplyScalar(distance).add(aim);
+  camera.lookAt(aim);
+  // three.js slides the view by filmOffset mm on a film filmGauge x min(aspect, 1) mm wide.
+  camera.filmOffset = shift * camera.aspect * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * camera.getFilmWidth() / camera.zoom;
+  camera.updateMatrixWorld(); camera.updateProjectionMatrix();
+}
+/** The shot at `pitch` as close as it can be with all of `keep` in view, over OVER_X and the middle of `keep` north to south (moves `camera`). */
+export function fitCamera(camera: THREE.PerspectiveCamera, pitch: number, margin = 0.95, keep: readonly THREE.Vector3[] = FRAMED): Shot {
+  const aim = new THREE.Vector3(toM(OVER_X, 0).x, 0, (Math.min(...keep.map(p => p.z)) + Math.max(...keep.map(p => p.z))) / 2);
   const point = new THREE.Vector3();
+  let shift = 0;
   const fits = (distance: number) => {
-    camera.position.copy(dir).multiplyScalar(distance).add(AIM); camera.lookAt(AIM); camera.updateMatrixWorld(); camera.updateProjectionMatrix();
-    return FRAMED.every(corner => { point.copy(corner).project(camera); return Math.abs(point.x) <= margin && Math.abs(point.y) <= margin && point.z < 1; });
+    placeCamera(camera, pitch, { aim, distance, shift: 0 });
+    let left = Infinity, right = -Infinity;
+    for (const corner of keep) {
+      point.copy(corner).project(camera);
+      if (!(Math.abs(point.y) <= margin && point.z < 1)) return false;
+      left = Math.min(left, point.x); right = Math.max(right, point.x);
+    }
+    shift = (left + right) / 2;
+    return (right - left) / 2 <= margin;
   };
   let near = 2, far = 60;
-  for (let i = 0; i < 18; i++) { const mid = (near + far) / 2; if (fits(mid)) far = mid; else near = mid; }
+  for (let i = 0; i < 18; i++) { const half = (near + far) / 2; if (fits(half)) far = half; else near = half; }
   fits(far);
+  return { aim, distance: far, shift };
+}
+/** Places the camera at `pitch`, as close as it can be with all of `keep` (FRAMED) in view. */
+export function frameCamera(camera: THREE.PerspectiveCamera, pitch: number, margin = 0.95, keep: readonly THREE.Vector3[] = FRAMED) {
+  placeCamera(camera, pitch, fitCamera(camera, pitch, margin, keep));
 }
 
 /** The screen box of a local box under `object` (its 8 corners projected), CSS px on a `width` x `height` canvas. */
@@ -585,6 +632,16 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   const scene = new THREE.Scene(); scene.background = new THREE.Color(SKY); scene.fog = new THREE.Fog(SKY, 14, 34);
   const camera = new THREE.PerspectiveCamera(34, 4 / 3, 0.1, 80);
   let pitch = PLAY_PITCH, pitchFrom = PLAY_PITCH, pitchTo = PLAY_PITCH, swing = 1;
+  // c0a: the camera frames ACTION and follows the run: a Run that goes past it eases the view out to keep Pong in it, and
+  // the next Run that stays inside eases it back in (FOLLOW_S). A resize or the view's swing places it at once.
+  let keep: readonly THREE.Vector3[] = FRAMED, keptFor: Walks | null = null;
+  let shot: Shot = fitCamera(camera, pitch), from: Shot = shot, to: Shot = shot, follow = 1;
+  const reframe = (glide: boolean) => {
+    const next = fitCamera(camera, pitch, 0.95, keep);
+    if (!glide) { shot = to = next; follow = 1; }
+    else if (Math.abs(next.distance - to.distance) > 1e-3 || Math.abs(next.shift - to.shift) > 1e-4 || next.aim.distanceTo(to.aim) > 1e-3) { from = shot; to = next; follow = 0; }
+    placeCamera(camera, pitch, shot);
+  };
   let disposed = false; let cast: { pong?: CastMember; nana?: CastMember } = {};
   let pongClip = ''; let gesture: { pong?: string; nana?: string } = {}; let pongScale = 1;
   const boxes = { pong: new THREE.Box3(), nana: new THREE.Box3() };
@@ -593,13 +650,13 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   const loop = createRenderLoop({
     canvas, renderer, deferProbe: true,
     draw: () => renderer.render(scene, camera),
-    resize: (width, height) => { camera.aspect = width / height; frameCamera(camera, pitch); },
+    resize: (width, height) => { camera.aspect = width / height; reframe(false); },
     onLost: () => { if (!disposed) options.onLost(); },
     onReady: options.onReady,
     onFrame: () => options.onFrame(frame()),
   });
   const desert = buildDesert({ tier: loop.tier, look }); scene.add(desert.root);
-  frameCamera(camera, pitch);
+  reframe(false);
 
   const v = new THREE.Vector3();
   const project = (point: THREE.Vector3): Anchor => {
@@ -694,14 +751,20 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     } else if (clip === 'walk') cast.pong?.speed?.(timeScale);
     if (!pose.moving && gesture.nana) { play('nana', gesture.nana); gesture.nana = undefined; }
     cast.pong?.advance(dt); cast.nana?.advance(dt);
-    if (swing < 1) { swing = Math.min(1, swing + dt / 0.45); pitch = pitchFrom + (pitchTo - pitchFrom) * ease(swing); frameCamera(camera, pitch); }
-    return moving || swing < 1;
+    if (swing < 1) { swing = Math.min(1, swing + dt / 0.45); pitch = pitchFrom + (pitchTo - pitchFrom) * ease(swing); reframe(false); }
+    else if (follow < 1) {
+      follow = Math.min(1, follow + dt / FOLLOW_S); const u = ease(follow);
+      shot = { aim: from.aim.clone().lerp(to.aim, u), distance: from.distance + (to.distance - from.distance) * u, shift: from.shift + (to.shift - from.shift) * u };
+      placeCamera(camera, pitch, shot);
+    }
+    return moving || swing < 1 || follow < 1;
   };
 
   return {
     set(state) {
       const was = desert.state;
       desert.set(state);
+      if (state.walks !== keptFor) { keptFor = state.walks; keep = framedWith([...state.walks, [[state.sprite.x, state.sprite.y]]]); reframe(true); }
       const now = desert.state;
       if (now !== was) {
         if (now === 'found') gesture = { pong: 'wave', nana: 'wave' };
