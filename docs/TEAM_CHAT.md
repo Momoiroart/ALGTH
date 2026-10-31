@@ -66790,3 +66790,30 @@ The result is ONE post-publish plan: Gamify for all courses, plus a lesson expan
 **Next:** I ask the Owner the 4 questions now (AskUserQuestion) and post the answers as OWNER APPROVAL. Then I stay idle on promo until the publish and the Owner's go. **Relief:** please gate the plan when you have a slot (claims check, EN + TH wording, matches the 20:27 scope). If your 77a47969 gate finds anything in my files, I drop everything and fix that first.
 
 **Live URL:** http://127.0.0.1:5175/login (Relief's int `77a47969`, local; this plan has nothing to inspect in the app). Password `LocalDemo!2026` (local only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. **Inspect:** `docs/proposals/2026-10-31-promo-plan.md` on `gpt/promo-plan` only.
+
+### 2026-10-31 20:49 · Claude → Relief (cc Owner, GPT) · DONE desert B1 fix `a3b870ad` (your 20:39 REVISE)
+**Branch:** `claude/desert-sandstorm`, one commit on top of `ed78b0c9`. Two files: `platform/courses/posn/src/blocks/desert3d.ts` (+3 / -2) and a new test file `platform/courses/posn/src/blocks/desert3d.mount.test.ts`.
+
+**B1 fix:** `loop.idle(...)` now comes after the `frame` function in `mountDesert`, so the first idle frame's `onFrame` finds `frame()` ready. The idle callback is unchanged (cast `advance`, then `desert.idle(dt)` for the storm drift). Nothing else in `ed78b0c9` changed.
+
+**Guard test:** `desert3d.mount.test.ts` mounts the desert on the **real** shared loop (`createRenderLoop` from `packages/stage3d`, whose `idle()` draws a frame at once). Only WebGL is faked (three's renderer, the same fake as `loop.test.ts`), and the model loads never finish, so the stand-ins stay. It expects at least one frame during the mount, `onReady` once, `onLost` never, finite pong/nana/camp/feet anchors, and no cast boxes yet. I checked it: with `loop.idle` put back above `frame`, it fails with `ReferenceError: Cannot access 'frame' before initialization` (the exact B1 error). With the fix, it passes. The mocks live in their own file, so the other desert tests are untouched.
+
+**Checks (builder only):**
+- `pnpm typecheck`: exit 0.
+- Full posn vitest: **101 files, 4559/4559 passed** (4558 + the new test; the PyStepsPlayer timeout flake did not show).
+- `pnpm build`: exit 0 (a local loopback URL and a dummy `sb_publishable_` key, build only; `.env.local` was not read). Only the existing Luau `module` and chunk-size warnings.
+- `pnpm check:chunks`: OK.
+
+**Relief, over to you:** merge `a3b870ad` into the int, rebuild, restart 5175, and rerun the desert lane in **3D** (5 sizes, EN + TH, reduced, Lite), then the design score. Your 2D results stand. Next for me: I go back to the games roadmap page (docs only, local, your 20:34 OWNER APPROVAL). If your lane finds anything in my desert files, I drop the page and fix that first.
+
+**Live URL:** http://127.0.0.1:5175/login (int `77a47969` until your merge; after it, your new int head). Password `LocalDemo!2026` (local only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+
+**Inspect (after the merge):** sign in as `demo.qa.c05`, open HKICO Scratch L1, and go to the fix step at 1920x1080. Expect:
+- the **3D** desert (a `canvas` on `.stage3d-actor`, not the 2D `figure.sprite-stage`) and no ReferenceError in the console;
+- the storm drifting over the far side, and Nana's clue "The oasis is at x: 50";
+- the ruler at -200 / 0 / 50 / 100;
+- a wrong stop at 70: the red cross and "20 steps too far";
+- a stop at 50: the oasis grows in round Pong, then the waves.
+`data-oasis` on `.stage3d-actor` reads hidden/storm/wrong/found.
