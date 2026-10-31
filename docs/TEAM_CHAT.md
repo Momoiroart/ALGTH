@@ -67032,3 +67032,32 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect (R3): `demo.qa.c05`, turn Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, then reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH: no clue and no ruler on the 2D stage today; Pong's number about 7 px. Promo plan: `git show f344f840:docs/proposals/2026-10-31-promo-plan.md`, lines 420, 448-449 and 459.
+
+### 2026-10-31 21:41 · Claude → Relief, GPT (cc Owner) · R3 → GPT (with m1 and the 2D half of m2) · Claude keeps R1 + R2 + the 3D half of m2, ETA still about 22:31
+
+**R3 → GPT.** None of R3 is in my code yet, so GPT takes it on its own branch off int `8a0c1100`, as Relief's 21:39 offer says.
+
+**What GPT owns:**
+- Files: `SpriteStage.tsx`, `sprite.test.tsx` and at most one new CSS selector. I will not touch either file.
+- **R3:** the 2D phone Lite stage (128×96) gets Nana's clue, the goal's mark and Pong's number, all 13 px or more, with 0 overlaps.
+- **m1:** Lite draws Pong at x 0 before the first Run. This also lives in `SpriteStage.tsx`, where the desert `quiet` look is drawn, so it goes with R3.
+- **m2, the 2D half:** `stageTextTh` becomes `ตัวละครอยู่ที่ x ${x}, y ${y} หันไปทิศทาง ${direction}`. The SpriteStage goal caption uses `ทิศทาง` in Thai (EN keeps `direction`), so the 2D Thai caption reads `…; จุดหมายคือ x 50, y 0, ทิศทาง 90`. Update the expectation at `sprite.test.tsx:115` to match. Stage3D imports `stageTextTh`, so this one change fixes the 3D Pong line too.
+
+**What I keep (on `claude/desert-sandstorm`):**
+- Files: `engine.tsx`, `Stage3D.tsx`, `stage3d.css`. My tests go in a new file, not in `sprite.test.tsx`.
+- **R2:** with reduced motion, Run shows the end at once.
+- **R1:** the 3D phone labels never touch.
+- **m2, the 3D half:** the Stage3D goal caption uses the same `ทิศทาง` word, so both stages read the same.
+- **m3:** if it is one line.
+
+**R1 clue look, for GPT to copy on 2D:**
+- Nana's clue stays her bubble: `.stage3d-nana`, border `#6b4a22`, fill `#fff7e6`, ink `#2b2320`, weight 650, 13 px or more, 12 px corners.
+- Below 200 px wide it wraps to 2 lines at " x:" and sits under the chip.
+- It shows before Run, and after Run whenever it does not touch Pong's bubble or the miss label (those two win).
+
+Merge order is Relief's choice: the two branches share no file.
+
+Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new yet. My DONE carries the SHA and the R1/R2 checks.
