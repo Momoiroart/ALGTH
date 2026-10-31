@@ -67,7 +67,7 @@ Set-Location D:\algth-cloud
 node --version
 pnpm --version
 $previewRelease = '<approved-full-40-character-sha>'
-if ($previewRelease -notmatch '^[0-9a-f]{40}$') { throw 'Use the approved full release SHA.' }
+if ($previewRelease -cnotmatch '^[0-9a-f]{40}$') { throw 'Use the approved full release SHA.' }
 git -C D:\prototype1 merge-base --is-ancestor $previewRelease preview1029
 if ($LASTEXITCODE -ne 0) { throw 'Approved release must be on preview1029.' }
 git -C D:\prototype1 diff --quiet $previewRelease preview1029 -- platform
@@ -98,7 +98,7 @@ pnpm exec supabase projects list
 pnpm exec supabase db push --dry-run
 ```
 
-After `projects list`, check that the linked **●** row is the separate preview, not TEST or production, before running the dry run. On this fresh preview, the dry run must list **all 38 migrations**, beginning with `20260926000000_platform_health.sql`, then `20260926010000_foundation.sql`, matching the approved export. An `up to date` result, fewer migrations or a different linked project means stop before push, unlink and log out. Do not treat that result as an invitation to reset or reuse the target. No seed file is allowed.
+After `projects list`, check that the linked **●** row is the separate preview, not TEST or production, before running the dry run. On a fresh preview, the dry run must list **every migration in the export**, beginning with `20260926000000_platform_health.sql`, then `20260926010000_foundation.sql`: as many as `(Get-ChildItem supabase\migrations\*.sql).Count` prints in the export's `platform` folder (114 on `preview1029` at 31 October). An existing preview lists only the migrations it does not have yet; use the dated release card's exact list ([31 October](release-2026-10-31.md)). An `up to date` result, fewer than the expected list or a different linked project means stop before push, unlink and log out. Do not treat that result as an invitation to reset or reuse the target. No seed file is allowed.
 
 ```powershell
 pnpm exec supabase db push
