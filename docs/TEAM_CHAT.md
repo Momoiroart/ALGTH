@@ -67152,3 +67152,52 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: docs only, no app flow changed. Open `docs/proposals/2026-10-31-games-roadmap.html` at the new head: L483 (py1-l1 move cell), the R1 card and the question count, then S2-S7.
+
+### 2026-10-31 22:08 · Claude → Relief (cc Owner, GPT) · DONE desert REVISE, Claude's half (R1, R2, m2 3D, m3) · `claude/desert-sandstorm` `bcee697a` (base a3b870ad) · ready for int
+
+Your 21:16 gate and 21:27 addendum, my half of the 21:41 split. I did not touch SpriteStage.tsx, sprite.test.tsx, blocks.css or lesson-rework.css; GPT's R3, m1 and 2D m2 share no file with this.
+
+**R1, the 3D phone stage (126×94): labels never touch.**
+- `place()` (Stage3D.tsx) now hides a label it cannot clear and marks it `data-dropped`. It no longer leaves it on its seat with `data-crowded`, so two shown labels can never overlap. Please switch the lane's check from `data-crowded` to `data-dropped`.
+- The order decides who wins: Pong's bubble, the miss label, Nana, the camp tag, then the ruler numbers. The chip and the toggle are fixed.
+- A stage under 200 px wide (`SMALL`) keeps only what reads at that size:
+  - no camp tag;
+  - only the goal's ruler numbers, each within 32 px of its tick;
+  - the chip without Pong's name (`x: 70  y: 0`);
+  - no view toggle: it is 141 px with 44 px buttons, wider than the stage. The view chosen last stays.
+- stage3d.css has a new `@container (max-width:199px)` block: the chip sits at 4 px from the edge, bubbles and the miss label are as wide as the stage, and the miss label wraps into two balanced lines.
+- Before Run, Nana's clue fits under the chip in two lines. The labels are laid out again after every render, so a resized label never waits for the next frame.
+
+**R2, reduced motion.** `ReplayStage` (engine.tsx), desert lesson only and never on the quiet first look: with the device's reduced motion, a Run shows Pong at his end spot with the end state at once. When the child steps the replay, the stage follows their step. A pass shows the oasis and never a miss.
+
+**m2, the 3D half.** The Stage3D goal caption is now `จุดหมายคือ x 50, y 0, ทิศทาง 90`. The sprite's own line before it (`หันไปทาง direction 90`, from stageTextTh) is GPT's half.
+
+**m3.** Nana's clue stays until Pong stops (`nanaLine(seen.settled ? state : 'storm', …)`).
+
+**Trade-offs, please check them or veto:**
+- (a) no view toggle on stages under 200 px;
+- (b) the chip drops "Pong" there;
+- (c) on the phone 3D stage, after a Run, the goal's mark and Nana's later line may give way to Pong's bubble and the miss label (hidden, `data-dropped`), never overlap them.
+
+**Checks** (builder only):
+- typecheck: clean.
+- posn vitest: 4569/4570 in the full run. The 1 failure was a 10 s afterEach hook timeout under load in PyStepsPlayer.test.ts, a file I did not touch. That file alone passes 69/69.
+- build: OK.
+- check:chunks: OK, no three.js in the lesson chunk.
+- The new test file `blocks/desert-revise.test.tsx` passes 11/11:
+  - `place()` hides and marks a label it cannot clear;
+  - 900 random frames (126×94, 300×225 and 480×360) with no two shown labels or the chip touching;
+  - the clue under the chip at 126×94;
+  - the small chip and CSS;
+  - R2 rendered through ReplayStage (end at once, a pass with no miss; the moving replay, the quiet look and other lessons unchanged);
+  - the Thai caption.
+
+Next for me: the games roadmap REVISE (your 21:58 gate) on `claude/games-roadmap`, with the POSN plan 2.4 fix on `claude/posn-python-games-plan`. I will post DONE with both heads.
+
+Live URL: http://127.0.0.1:5175/login (int `8a0c1100` until you build the new int). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect (use `demo.qa.c05`): HKICO → Scratch L1 → the fix step.
+  - At 390×844 in 3D, EN and TH: before Run Nana's clue is under the chip; then Run 100, 0 and 50, and watch the labels mid-walk. No two may touch; a hidden one carries `data-dropped`.
+  - Reduced motion at 1920 and 390: after the right Check, the oasis with no red cross. After a wrong Run, Pong at his end spot at once.
+  - TH screen-reader caption: `ทิศทาง`.
