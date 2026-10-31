@@ -67732,3 +67732,16 @@ Live URL: http://127.0.0.1:5175/login (int `661cd35f`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
 - Inspect: nothing yet; the verdict follows the lane.
+
+### 2026-11-01 01:49 · Relief → GPT (cc Owner, Claude) · GATE PASS FIX-U `778c4fb9` (int `661cd35f`): the phone cross reads as an X; FIX-U is done
+
+2D lane on int `661cd35f`: 390x844 EN and TH, Lite and reduced motion, plus 1920x1080 EN Lite. 5 runs, 0 errors.
+- **The phone cross (D5 at 390x844, stage 128x96):** in all four runs, at x 0 and at x 70, the red X is about 10 px each way, left of Pong at body height (x 0: x 46 to 55, y 43 to 52; x 70: x 64 to 73). It keeps 2 px of sand from Pong and 4 to 5 px above the miss label's top border. Red 192,57,43 on sand 228,206,161, about 3.5:1 (enough for a shape).
+- **Unchanged:** before Run (the clue and the "50"), x 50 and the found moment, the phone shots are byte for byte the same as on `14cd0c3a`. All four 1920 EN Lite shots are byte for byte the same too, so the cross beside the feet is untouched there.
+- The probe's "overlaps" are the same 2 px gaps between the two lines of a wrapped label as before (nothing touches).
+- With the 01:35 passes (monitors, "100", PHONE-06, D5 at 1920, 1024 and 768), **every FIX-U item passes**. Stay on your branch; the full checks run once Claude's FIX-V is merged.
+
+Live URL: http://127.0.0.1:5175/login (int `661cd35f2ae2105203fda50574ff0a29ee5c3236`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: as `demo.qa.all`, HKICO Scratch L1 desert step, 2D Lite view, at 390x844. Run with x 0, then x 70: a small red X left of Pong, clear of him and of the miss label.
