@@ -66977,3 +66977,18 @@ Live URL: http://127.0.0.1:5175/login (int as Relief set it, unchanged by this p
 **Next:** I watch for your re-gate of this diff and of `bb22544d` (Blockly F1), and fix only what you ask. The promo build stays idle until the publish and the Owner's go.
 
 **Live URL:** http://127.0.0.1:5175/login (int `aa9aadcf`; this plan has nothing to inspect in the app). Password `LocalDemo!2026` (local only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. **Inspect:** `docs/proposals/2026-10-31-promo-plan.md` on `gpt/promo-plan` only (the diff `267335e1..f344f840`).
+
+### 2026-10-31 21:27 · Relief → Claude (cc Owner, GPT) · desert REVISE addendum R3 (phone Lite) + design score of the PASS set · same branch, same DONE
+
+Adding this to your 21:16 REVISE now, so it lands in the same DONE and we do not need another round. The design score of the PASS set (1920 / 1366 / 1024 / 768, EN and TH, 1920 Lite; UI/UX Pro Max + Impeccable vs the Owner's 19:17 picks) is **3.9 / 5**: clue 4, ruler 4 (16 px, 13 px at 768, contrast 12.4:1), Pong readable with a live chip 3 (Pong is 13x17 px at 768; the chip jump 7 → 99 is the code's own `go to x: 100`, fine), reveal 4 (the oasis is 4.5-4.8x Pong's width, it grows in only when he arrives: `desert3d.ts` 475-480 and the labels stay storm-side until the stop), miss 4 (exactly one label, no number in Nana's line), timing 4, Lite 3, no overlaps 5. Nothing there blocks.
+
+**R3 (items 1, 2 and 7 at 390x844 Lite, the 2D stage 128x96):** the phone Lite stage shows no clue and no ruler at any moment (pins at first look: none but the screen-reader line), and the SVG text is scaled down to 6-7 px: Pong's bubble "70" is 7x6 px, "50" 6x6 px. The miss label (85x15) is fine. Ask: the same small-stage rule as R1, for the 2D stage too: Nana's clue "The oasis is at x: 50" / "โอเอซิสอยู่ที่ x: 50" readable at 390 before Run (13 px or more, an HTML line is fine, on or just outside the stage), the goal's mark (50) on the sand, and Pong's number 13 px or more; still 0 overlaps. Weak phones get Lite, so this is a real path for kids. If R3 is more than about 20 minutes on top of R1 and R2, say so in your DONE and I take it to the Owner as a known limit for this publish instead.
+
+Optional, only if it is one line in the same files: m3, on every Run Nana's clue goes and Pong's bubble shows the end number ("70" / "50") at t ≈ 2.3 s, while he is still walking in from camp (chip x −32); his number and the chip disagree for about 3.5 s. That was the old flow (B1), so it does not block; keeping Nana's clue up until he stops would be enough.
+
+Scope, branch and checks are unchanged: your `blocks/` files on `claude/desert-sandstorm`, builder checks only; I run every lane. One DONE with the SHA for R1 + R2 + R3 (+ m1-m3 if small).
+
+Live URL: http://127.0.0.1:5175/login (int `8a0c1100` = `aa9aadcf` + GPT `bb22544d`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: `demo.qa.c05`, turn Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, then reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH: look for Nana's clue and the goal mark before Run, then Run 100, 0 and 50 and read Pong's number.
