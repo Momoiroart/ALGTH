@@ -1,6 +1,7 @@
 // Desert REVISE (Relief 31 Oct 21:16 and 21:27): R1, the 3D stage's labels never touch, on the phone strip's 126 x 94 stage
 // too (the label placer, the small stage's chip and CSS); R2, a reduced-motion Run shows the run's end at once and a pass
-// never a miss (ReplayStage); m2, the goal's heading in Thai words; m3, Nana's clue stays until Pong stops.
+// never a miss (ReplayStage); m2, the goal's heading in Thai words; m3, Nana's clue stays until Pong stops. F1 (Relief
+// 22:18): on the phone stage the clue and the goal's 50 both show before Run.
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
@@ -62,6 +63,24 @@ describe('R1: the labels never touch, on the phone strip\'s 126 x 94 stage too',
     }
   });
 
+  it('F1: shows the clue and the goal\'s 50 together before Run on the phone stage, in English\'s two lines and Thai\'s one', () => {
+    // Where the scene puts them on 126 x 94 (fitCamera, play and bird's-eye views): Nana at the left edge, the x 50 tick.
+    const nana = { x: 3.6, y: 50.8 };
+    for (const tick of [{ x: 99.5, y: 54.6 }, { x: 99.6, y: 56.7 }]) {
+      for (const h of [46, 42, 29, 25]) {
+        const chip = fake(70, 18, 4, 4), clue = fake(118, h), fifty = fake(26, 18);
+        place([label(clue, nana.x, nana.y, 'top'), label(fifty, tick.x, tick.y, 'below', 32)], [chip as unknown as HTMLElement], 126, 94, '');
+        const said = boxOf(clue)!, mark = boxOf(fifty)!;
+        expect(said).toMatchObject({ x: 4, y: 24 }); expect(mark).not.toBeNull(); expect(fifty.has('data-dropped')).toBe(false);
+        expect(apart(said, mark)).toBe(true); expect(mark.y + mark.h).toBeLessThanOrEqual(90);
+      }
+    }
+    // The cause: seated above Nana, the 46 px clue came down to 24.8 and left the 50 no room within its 32 px.
+    const chip = fake(70, 18, 4, 4), clue = fake(118, 46), fifty = fake(26, 18);
+    place([label(clue, nana.x, nana.y, 'above'), label(fifty, 99.5, 54.6, 'below', 32)], [chip as unknown as HTMLElement], 126, 94, '');
+    expect(fifty.has('data-dropped')).toBe(true);
+  });
+
   it('never lets two shown labels touch, nor the chip, at any moment of a walk, on small and large stages', () => {
     let seed = 7;
     const rand = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
@@ -74,7 +93,7 @@ describe('R1: the labels never touch, on the phone strip\'s 126 x 94 stage too',
           fake(26, 18), fake(26, 18), fake(26, 18)];
         const labels: Labels = [
           label(els[0]!, pong.x, pong.y - 20, 'above'), label(els[1]!, pong.x, pong.y, 'below', undefined, rand() < 0.5),
-          label(els[2]!, nana.x, nana.y - 24, 'above'), label(els[3]!, between(0, width), between(0, height), 'above', undefined, !small),
+          label(els[2]!, nana.x, nana.y - 24, small ? 'top' : 'above'), label(els[3]!, between(0, width), between(0, height), 'above', undefined, !small),
           ...[0, 1, 2].map(i => label(els[4 + i]!, between(0, width), height * 0.8, 'below', small ? 32 : undefined)),
         ];
         const chip = fake(small ? 70 : 120, 18, 4, 4), views = fake(small ? 0 : 141, 44, width - 149, 8);
@@ -100,7 +119,7 @@ describe('R1: the labels never touch, on the phone strip\'s 126 x 94 stage too',
     const small = css.slice(css.indexOf(`@container (max-width:${SMALL - 1}px){`));
     expect(small.length).toBeLessThan(css.length);
     const rules = small.slice(0, small.indexOf('\n}'));
-    for (const rule of ['.stage3d-chip{left:4px;top:4px}', '.stage3d-views{display:none}', '.stage3d-bubble{max-width:calc(100cqw - 8px)}',
+    for (const rule of ['.stage3d-chip{left:4px;top:4px}', '.stage3d-views{display:none}', '.stage3d-bubble{max-width:calc(100cqw - 8px);padding:.15em .5em}',
       '.stage3d-miss{max-width:calc(100cqw - 8px);white-space:normal;text-align:center;text-wrap:balance}']) expect(rules).toContain(rule);
   });
 });

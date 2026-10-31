@@ -26,8 +26,12 @@ const SEEN_KEYS = ['prints', 'settled', 'miss', 'cheering', 'walks', 'pass'] as 
 /** A scene that draws nothing this long while Pong acts (off screen, a hidden tab, stuck) drops data-acting: nothing waits. */
 export const STALL_MS = 1200;
 
-/** How a label sits on its anchor: centred above it (the bubbles, the camp tag), centred below it, or to its right. */
-type Seat = 'above' | 'below' | 'right';
+/**
+ * How a label sits on its anchor: centred above it (the bubbles, the camp tag), centred below it, to its right, or at the
+ * canvas' top over it (the small stage's Nana line, under the chip: Desert F1, Relief 31 Oct 22:18, so the band below
+ * keeps room for the goal's number on the sand).
+ */
+type Seat = 'above' | 'below' | 'right' | 'top';
 /** reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). */
 interface Label { el: HTMLElement | null; at: Anchor; seat: Seat; reach?: number }
 /** The space (px) kept between any two labels and from the canvas' edge. */
@@ -50,10 +54,11 @@ const nudges = (alongX: number, alongY: number) => {
   for (let dy = -160; dy <= 160; dy += 4) for (let dx = -160; dx <= 160; dx += 4) if (Math.hypot(dx, dy) <= 160) out.push([dx, dy]);
   return out.sort((a, b) => Math.hypot(a[0] * alongX, a[1] * alongY) - Math.hypot(b[0] * alongX, b[1] * alongY));
 };
-const NUDGES: Record<Seat, readonly [number, number][]> = { above: nudges(1.5, 1), below: nudges(3, 1), right: nudges(1, 3) };
+const NUDGES: Record<Seat, readonly [number, number][]> = { above: nudges(1.5, 1), below: nudges(3, 1), right: nudges(1, 3), top: nudges(1.5, 1) };
 /** Where a label w x h wants to be on its anchor. */
 function seatOf(at: Anchor, w: number, h: number, seat: Seat): Box {
   if (seat === 'above') return { x: at.x - w / 2, y: at.y - h, w, h };
+  if (seat === 'top') return { x: at.x - w / 2, y: EDGE, w, h };
   if (seat === 'below') return { x: at.x - w / 2, y: at.y + 6, w, h };
   return { x: at.x + 8, y: at.y - h / 2, w, h };
 }
@@ -174,7 +179,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       laid = place([
         { el: pongSays.current, at: frame.anchors.pong, seat: 'above' },
         { el: missTag.current, at: frame.anchors.feet, seat: 'below' },
-        { el: nanaSays.current, at: frame.anchors.nana, seat: 'above' },
+        { el: nanaSays.current, at: frame.anchors.nana, seat: small ? 'top' : 'above' },
         { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above' },
         ...rulerLabels(numbers.current, frame.ruler, aim.current, small),
       ], [chip.current, views.current], width, height, laid);
