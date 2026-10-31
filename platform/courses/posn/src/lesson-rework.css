@@ -634,3 +634,17 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 @media (max-width:599px){
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-tasknav-next[aria-disabled=true]:not(#rw){display:none}
 }
+/* Round 7 (Relief 31 Oct 13:38, py4-l2's first step): a paper step (five answers A-E) stacked its question, program and
+   answers in one column from 1024 (pysteps-paper.css P2), so on a 768 px tall screen two answers sat in the step's own
+   scroll. From 1024 to 1599 the question and the program take the left column and the answers the wider right one, from
+   the top, so all five and Check under them fit one screen; from 1024 to 1279 the stage column gives the work about 100 px,
+   as on a POSN pick step. 1600 and up keep P2. */
+@media (min-width:1024px) and (max-width:1279px){
+  html[data-lesson-layout=rework] .py-player[data-paper][data-program]:not([data-blocks]):not([data-kind=code]):not([data-done]):not(#rw){grid-template-columns:minmax(0,1fr) clamp(200px,20vw,256px)}
+}
+@media (min-width:1024px) and (max-width:1599px){
+  html[data-lesson-layout=rework] .py-player[data-paper][data-program]:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step:not(#rw){grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto minmax(0,1fr);align-content:start;padding:16px}
+  html[data-lesson-layout=rework] .py-player[data-paper][data-program]:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step>.py-top:not(#rw){grid-column:1;grid-row:1}
+  html[data-lesson-layout=rework] .py-player[data-paper][data-program]:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step>.py-program:not(#rw){grid-column:1;grid-row:2;align-self:start}
+  html[data-lesson-layout=rework] .py-player[data-paper][data-program]:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step>.py-task:not(#rw){grid-column:2;grid-row:1/3;align-self:start}
+}
