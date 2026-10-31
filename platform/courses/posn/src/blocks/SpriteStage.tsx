@@ -129,14 +129,16 @@ function Tag({ box, lines, fs, gap = 1.2, tone = 'sand', ...data }: { box: Box; 
 }
 const tagBox = (lines: string[], fs: number, x = 0, y = 0, gap = 1.2): Box =>
   ({ x, y, w: Math.max(...lines.map(text => textW(text, fs))) + fs * 0.9, h: fs * (1.6 + gap * (lines.length - 1)) });
-/** Pong's bubble on a desert stage under 150 px (R3): the words at the labels' size (two lines when one is too wide,
- *  smaller only if a line still does not fit), right above Pong with its tail on Pong's head. */
-function smallBubble(text: string, fs: number, sx: number, sy: number): [Box, ReactElement] {
+/** Pong's bubble on a desert stage under 347 px (R3, FIX-T): the words at the labels' size (two lines when one is too wide,
+ *  smaller only if a line still does not fit), right above Pong with its tail on Pong's head. away: the oasis' side
+ *  (1 east, -1 west), so the bubble ends at the pond's near edge, 10 units from Pong; 0 leans it a little east. */
+function smallBubble(text: string, fs: number, sx: number, sy: number, away = 0): [Box, ReactElement] {
   const lines = wrap2(text, fs, 2 * W - 8 - 0.9 * fs);
   const bf = Math.min(fs, Math.floor((2 * W - 8) / (Math.max(...lines.map(line => textW(line, 1))) + 0.9)));
   const w = Math.max(...lines.map(line => textW(line, bf))) + 0.9 * bf, h = bf * (1.6 + 1.1 * (lines.length - 1));
   const tail = 0.4 * bf, r = r1(0.45 * bf), tw = 0.45 * bf;
-  const x = Math.min(Math.max(sx - 0.3 * w, -W + 4), W - 4 - w), y = Math.max(sy - 36 - tail - h, -H + 4);
+  const left = away > 0 ? sx + 10 - w : away < 0 ? sx - 10 : sx - 0.3 * w;
+  const x = Math.min(Math.max(left, -W + 4), W - 4 - w), y = Math.max(sy - 36 - tail - h, -H + 4);
   const tx = Math.min(Math.max(sx - tw / 2, x + r), x + w - r - tw), tip = Math.min(Math.max(sx, tx), tx + tw);
   const d = `M${r1(x + r)} ${r1(y)}H${r1(x + w - r)}a${r} ${r} 0 0 1 ${r} ${r}V${r1(y + h - r)}a${r} ${r} 0 0 1 ${-r} ${r}` +
     `H${r1(tx + tw)}L${r1(tip)} ${r1(y + h + tail)}L${r1(tx)} ${r1(y + h)}H${r1(x + r)}a${r} ${r} 0 0 1 ${-r} ${-r}V${r1(y + r)}a${r} ${r} 0 0 1 ${r} ${-r}Z`;
@@ -145,6 +147,9 @@ function smallBubble(text: string, fs: number, sx: number, sy: number): [Box, Re
     {lines.map((line, i) => <text key={i} x={r1(x + w / 2)} y={r1(y + bf * (1.12 + 1.1 * i))} textAnchor="middle" style={{ fontSize: bf }}>{line}</text>)}
   </g>];
 }
+/** The oasis' side of a sprite stopped at `sx`: east (1) unless the stage edge or the y ruler is there (-1). */
+const pondSide = (sx: number, ruler?: ReturnType<typeof rulerOf>) =>
+  (sx + 110 > W - 4 || (ruler?.y && ruler.y.at > sx && ruler.y.at < sx + 116) ? -1 : 1);
 const FRONDS = [[-24, 8], [24, 8], [-17, -9], [17, -9], [0, -16]] as const;
 const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
   <path d={`M${x} ${y}q${lean * 0.2} ${-h * 0.5} ${lean} ${-h}`} stroke="#8a5a2b" strokeWidth="4" strokeLinecap="round" fill="none"/>
@@ -178,7 +183,7 @@ function desertParts({ id, state, goal, at, step, fs, miss, nana, bubble, small,
   }
   if (state === 'found') {
     // The pond east of the sprite unless the stage edge or the y ruler is there, a step clear of its ears.
-    const side = sx + 110 > W - 4 || (ruler?.y && ruler.y.at > sx && ruler.y.at < sx + 116) ? -1 : 1, cx = sx + 60 * side, cy = sy - 38;
+    const side = pondSide(sx, ruler), cx = sx + 60 * side, cy = sy - 38;
     taken.push({ x: cx - 50, y: cy - 78, w: 100, h: 106 });
     oasis = <g className="sprite-stage-oasis">
       <ellipse cx={cx} cy={cy} rx="50" ry="28" fill="#9cc26b"/>
@@ -304,7 +309,11 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
   const state = oasisState({ goal, at: sprite, pass, notYet, ended: !!ended && !quiet });
   const nana = desert ? nanaLine(state, goalAt, end, locale, notYet) : '';
   const miss = desert && goalAt && state === 'wrong' ? missLabel(goalAt, end, locale) : '';
-  const [talkBox, talk] = small && bubble ? smallBubble(bubble, fs, sx, sy) : [bubble ? { x: bx - 12, y: by, w: bw + 24, h: 46 } : null, null];
+  // FIX-T: up to 346 px (the 768 tablet's 277 px stage) the plain bubble's 18 units are under 13 px on screen, so Pong's
+  // bubble takes the labels' size there too, and on the goal it keeps to the side away from the oasis.
+  const sized = small || (!!desert && !compact && px >= 150 && 18 * px < 13 * 2 * W);
+  const away = sized && !small && state === 'found' && goalAt ? pondSide(sx, rulerOf(goalAt, WRONG_ENDS[step ?? ''] ?? [])) : 0;
+  const [talkBox, talk] = sized && bubble ? smallBubble(bubble, fs, sx, sy, away) : [bubble ? { x: bx - 12, y: by, w: bw + 24, h: 46 } : null, null];
   // On a small stage Nana's line is an HTML clue on the top left at 13 px (blocks.css .sprite-stage-clue): its box in stage
   // units from the same width shortcut, 6 px padding and 2 px border a side, 15.6 px a line.
   const unit = 2 * W / px, clueLines = small && nana ? wrap2(nana, 13, px - 20) : [];
