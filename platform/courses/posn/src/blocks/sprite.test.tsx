@@ -290,6 +290,17 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
   const desert = (run: ReturnType<typeof at>, extra: Extra = {}) =>
     renderToStaticMarkup(<SpriteStage run={run} label="Stage" world="lantern" step="fix" goal={{ x: 50, y: 0, direction: 90 }} desert {...extra}/>);
   const rulers = (html: string) => [...html.matchAll(/data-ruler="(-?\d+)"/g)].map(m => Number(m[1]));
+  type Rect = [x: number, y: number, w: number, h: number];
+  const tags = (html: string) => [...html.matchAll(/data-(?:miss|ruler|nana)="[^"]+"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+    .map(m => m.slice(1).map(Number) as Rect);
+  const apart = ([ax, ay, aw, ah]: Rect, [bx, by, bw, bh]: Rect) => ax + aw <= bx || bx + bw <= ax || ay + ah <= by || by + bh <= ay;
+  // Pong's bubble on a labels'-size stage: its box from the path (M x+r y H x+w-r a r … V y+h-r), and the tail's tip.
+  const bubbleOf = (html: string): Rect => {
+    const [a, y, b, r, v] = html.match(/class="sprite-stage-bubble"><path d="M(-?[\d.]+) (-?[\d.]+)H(-?[\d.]+)a([\d.]+) [\d.]+ 0 0 1 [\d.]+ [\d.]+V(-?[\d.]+)/)!.slice(1).map(Number) as number[];
+    return [a! - r!, y!, b! - a! + 2 * r!, v! + r! - y!].map(n => Math.round(n * 100) / 100) as Rect;
+  };
+  const tipOf = (html: string) => html.match(/class="sprite-stage-bubble"><path d="[^"]*?L(-?[\d.]+) (-?[\d.]+)L/)!.slice(1).map(Number) as number[];
+  const says = (x: number, y = 0) => ({ ...at(x, y), sprite: { ...at(x, y).sprite, saying: String(x) } });
 
   it('opens in the storm: Nana\'s clue, the sand band and the ruler, and no oasis, coast, lantern, grid or goal outline', () => {
     const html = desert(at(-200));
@@ -385,12 +396,8 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
   });
 
   describe('on the phone\'s 128 px stage (R3: Lite and reduced motion at 390 px), every label at 13 px or more', () => {
-    type Rect = [x: number, y: number, w: number, h: number];
     const phone = (run: ReturnType<typeof at>, extra: Extra = {}) => desert(run, { size: 128, ...extra });
     const onScreen = (html: string) => [...html.matchAll(/font-size:([\d.]+)px/g)].map(m => Number(m[1]) * 128 / 480);
-    const tags = (html: string) => [...html.matchAll(/data-(?:miss|ruler)="[^"]+"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
-      .map(m => m.slice(1).map(Number) as Rect);
-    const apart = ([ax, ay, aw, ah]: Rect, [bx, by, bw, bh]: Rect) => ax + aw <= bx || bx + bw <= ax || ay + ah <= by || by + bh <= ay;
 
     it('before Run: Nana\'s clue on the top left, the 50 mark on the sand and Pong at x 0, in English and Thai', () => {
       const cases = [['en', 'The oasis is at x: 50', 'The oasis is at'], ['th', 'โอเอซิสอยู่ที่ x: 50', 'โอเอซิสอยู่ที่']] as const;
@@ -446,6 +453,51 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
       const wide = desert(at(-200), { size: 150 });
       expect(wide).toContain('data-nana="The oasis is at x: 50"');
       for (const gone of ['sprite-stage-clue', 'position:relative']) expect(wide).not.toContain(gone);
+    });
+  });
+
+  describe('on the tablet\'s 277 px stage (FIX-T: Lite at 768 px EN, reduced motion TH), Pong\'s bubble at 13 px or more', () => {
+    const tablet = (run: ReturnType<typeof at>, extra: Extra = {}) => desert(run, { size: 277, ...extra });
+
+    it('after a wrong Run: Pong\'s number at the labels\' size, above Pong, apart from the miss label, Nana\'s line and the ruler', () => {
+      for (const x of [70, 0, 100]) for (const locale of ['en', 'th'] as const) {
+        const html = tablet(says(x), { ended: true, locale });
+        expect(html).toContain(`style="font-size:24px">${x}</text>`);
+        for (const px of [...html.matchAll(/font-size:([\d.]+)px/g)].map(m => Number(m[1]) * 277 / 480)) expect(px).toBeGreaterThanOrEqual(13);
+        expect(html.match(/data-miss=/g)).toHaveLength(1);
+        expect(html).toContain('data-nana=');
+        const all = [bubbleOf(html), ...tags(html)];
+        all.forEach((a, i) => all.slice(i + 1).forEach(b => expect(apart(a, b)).toBe(true)));
+        const [tx, ty] = tipOf(html);
+        expect(Math.abs(tx! - x)).toBeLessThanOrEqual(12); expect(ty).toBeLessThanOrEqual(-35);
+      }
+    });
+
+    it('on the goal the bubble keeps to the side away from the oasis, its tail still on Pong', () => {
+      // The pond east of Pong: its grass starts 10 units east of Pong, where the bubble ends.
+      const fix = tablet(says(50), { cheer: true, ended: true });
+      expect(fix).toContain('<ellipse cx="110" cy="-34" rx="36" ry="20"');
+      const [fx, , fw] = bubbleOf(fix);
+      expect(fx! + fw!).toBeLessThanOrEqual(60);
+      expect(Math.abs(tipOf(fix)[0]! - 50)).toBeLessThanOrEqual(12);
+      // The write step's y ruler puts the pond west, so the bubble starts 10 units east of Pong.
+      const write = tablet(says(40, 40), { step: 'write', goal: { x: 40, y: 40, direction: 90 }, cheer: true, ended: true });
+      expect(write).toContain('<ellipse cx="-20" cy="-74" rx="36" ry="20"');
+      expect(bubbleOf(write)[0]).toBeGreaterThanOrEqual(30);
+      expect(Math.abs(tipOf(write)[0]! - 40)).toBeLessThanOrEqual(12);
+      const all = [bubbleOf(write), ...tags(write)];
+      all.forEach((a, i) => all.slice(i + 1).forEach(b => expect(apart(a, b)).toBe(true)));
+    });
+
+    it('takes the labels\' size from 150 to 346 px only: 347 px and wider, the compact stage and the phone keep their bubbles', () => {
+      expect(desert(says(70), { ended: true, size: 150 })).toContain('style="font-size:44px">70</text>');
+      expect(desert(says(70), { ended: true, size: 346 })).toContain('style="font-size:19px">70</text>');
+      // From 347 px the plain bubble's 18 units are 13 px or more.
+      for (const size of [347, 536]) expect(desert(says(70), { ended: true, size })).toContain('text-anchor="middle">70</text>');
+      expect(tablet(says(70), { ended: true, compact: true })).toContain('text-anchor="middle">70</text>');
+      // The phone's bubble on the goal still leans a little east (R3): it starts 0.3 of its width west of Pong.
+      const [px, , pw] = bubbleOf(desert(says(50), { cheer: true, ended: true, size: 128 }));
+      expect(px).toBeCloseTo(50 - 0.3 * pw!, 0);
     });
   });
 });
