@@ -65,15 +65,60 @@ function seatOf(at: Anchor, w: number, h: number, seat: Seat): Box {
 const inside = (box: Box, width: number, height: number): Box => ({
   ...box, x: Math.min(Math.max(box.x, EDGE), Math.max(EDGE, width - box.w - EDGE)), y: Math.min(Math.max(box.y, EDGE), Math.max(EDGE, height - box.h - EDGE)),
 });
+/** FIX-V (Relief 1 Nov 00:07): how far (px) a Scratch monitor's box reaches past its edge, so with SPACE no label comes within 4 px of one. */
+export const MONITOR = 3;
+/** The Scratch monitors (CodeTask's boxes, the game's list) that lie over the canvas, as boxes from its top left grown by MONITOR. */
+export function monitorsOver(canvas: HTMLElement, figure: HTMLElement | null): Box[] {
+  const items = figure?.closest('.pc-game')?.querySelectorAll<HTMLElement>(':scope > ul > li');
+  if (!items?.length) return [];
+  const c = canvas.getBoundingClientRect(), out: Box[] = [];
+  for (const item of items) {
+    const r = item.getBoundingClientRect();
+    if (!r.width || !r.height || r.right <= c.left || r.left >= c.right || r.bottom <= c.top || r.top >= c.bottom) continue;
+    out.push({ x: r.left - c.left - MONITOR, y: r.top - c.top - MONITOR, w: r.width + 2 * MONITOR, h: r.height + 2 * MONITOR });
+  }
+  return out;
+}
+/** A corner's box moved straight down past every monitor it would touch (the chip under a row or a stack of them). */
+export function below(box: Box, monitors: readonly Box[]): Box {
+  let at = box;
+  for (let hit = monitors.find(each => hits(at, each)); hit; hit = monitors.find(each => hits(at, each))) at = { ...at, y: Math.ceil(hit.y + hit.h + SPACE) };
+  return at;
+}
+/**
+ * The fixed corners (the chip, the view toggle) where they show now: each moved down past the monitors and the corners
+ * moved before it (a translate), so two corners under one stack never touch. With no monitor over the stage none moves.
+ */
+export function dodge(els: (HTMLElement | null)[], monitors: readonly Box[]): Box[] {
+  const corners = els.filter((el): el is HTMLElement => !!el && el.offsetWidth > 0)
+    .map(el => ({ el, base: { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } }));
+  const out: Box[] = [];
+  for (const { el, base } of corners) {
+    const box = monitors.length ? below(base, [...monitors, ...out]) : base, move = box.y > base.y ? `translateY(${box.y - base.y}px)` : '';
+    if (el.style.transform !== move) el.style.transform = move;
+    out.push(box);
+  }
+  return out;
+}
+/** PHONE-02: the least room (px) left of Pong the small stage's first-look clue keeps to; with less it sits as before. */
+export const BESIDE = 56;
+/**
+ * PHONE-02 (Relief 1 Nov 00:24 item 4): on a small stage's first look Nana's clue keeps to the room left of Pong (he
+ * stands right of the middle at camp), so it never covers him: the max-width her line takes and the box it must clear.
+ */
+export function besidePong(pong: Box | null): { width: string; avoid: Box[] } {
+  const room = pong ? Math.floor(pong.x - EDGE - SPACE - 1) : 0;
+  return pong && room >= BESIDE ? { width: `${room}px`, avoid: [pong] } : { width: '', avoid: [] };
+}
 /**
  * Places the labels in their order (Pong's bubble first, then the miss label, Nana's line, the camp tag, the ruler's
- * numbers), each at its seat, or moved the least way that clears every label placed before it and the fixed corners (the
- * chip, the view toggle). A label that cannot be cleared within its reach is hidden for this frame and says data-dropped,
- * so no two labels ever touch (R1: the earlier labels win). Returns the layout's key, so an unchanged frame (the storm's
- * idle drift) places nothing.
+ * numbers), each at its seat, or moved the least way that clears every label placed before it, the fixed corners (the
+ * chip, the view toggle) and the boxes in `avoid` (FIX-V: the Scratch monitors over the stage and the corners as dodged).
+ * A label that cannot be cleared within its reach is hidden for this frame and says data-dropped, so no two labels ever
+ * touch (R1: the earlier labels win). Returns the layout's key, so an unchanged frame (the storm's idle drift) places nothing.
  */
-export function place(labels: Label[], fixed: (HTMLElement | null)[], width: number, height: number, was: string): string {
-  const taken: Box[] = [];
+export function place(labels: Label[], fixed: (HTMLElement | null)[], width: number, height: number, was: string, avoid: readonly Box[] = []): string {
+  const taken: Box[] = [...avoid];
   for (const el of fixed) if (el && el.offsetWidth) taken.push({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
   // Every read before any write (no layout thrash).
   const sized = labels.filter(label => label.el).map(label => ({ ...label, el: label.el!, w: label.el!.offsetWidth, h: label.el!.offsetHeight }));
@@ -146,6 +191,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   // The chip's words and the goal (the ruler's own numbers) for the frame callback, and Pong's last drawn pose.
   const lang = useRef(locale); lang.current = locale;
   const aim = useRef(goalAt); aim.current = goalAt;
+  const firstLook = useRef(!!quiet); firstLook.current = !!quiet;
   const pose = useRef<{ x: number; y: number } | null>(null), narrow = useRef(false);
   // The run frame and verdict last sent to the scene (its frames report on them), and when it last drew.
   const shown3d = useRef<{ walks: Walks; pass: boolean } | null>(null), drawnAt = useRef(0);
@@ -176,13 +222,19 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     let laid = '', last: DesertFrame | null = null;
     const arrange = (frame: DesertFrame) => {
       const width = canvas.clientWidth, height = canvas.clientHeight, small = width < SMALL;
+      // FIX-V (Relief 1 Nov 00:07): the Scratch monitors over the stage (none on the phone, where they sit above it). The
+      // chip and the toggle move down past them, and no label comes within 4 px of one.
+      const monitors = monitorsOver(canvas, figure.current);
+      // PHONE-02: before the child's own Run, a small stage's clue keeps left of Pong.
+      const clear = small && firstLook.current ? besidePong(frame.boxes.pong) : { width: '', avoid: [] }, said = nanaSays.current;
+      if (said && said.style.maxWidth !== clear.width) said.style.maxWidth = clear.width;
       laid = place([
         { el: pongSays.current, at: frame.anchors.pong, seat: 'above' },
         { el: missTag.current, at: frame.anchors.feet, seat: 'below' },
         { el: nanaSays.current, at: frame.anchors.nana, seat: small ? 'top' : 'above' },
         { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above' },
         ...rulerLabels(numbers.current, frame.ruler, aim.current, small),
-      ], [chip.current, views.current], width, height, laid);
+      ], [], width, height, laid, [...monitors, ...dodge([chip.current, views.current], monitors), ...clear.avoid]);
     };
     relay.current = () => { if (last) arrange(last); };
     const onFrame = (frame: DesertFrame) => {

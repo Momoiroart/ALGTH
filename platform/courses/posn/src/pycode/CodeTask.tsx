@@ -501,8 +501,13 @@ export function CodeTask(props: CodeTaskProps) {
   // The game: the boxes as the replay step on screen holds them; a box whose value just changed is marked (and pops,
   // without prefers-reduced-motion), its value remounted so the pop plays again. Card 6 M3b: in a Python lesson Wun
   // carries the new value into its box (she drops in, remounted each step) and stays by it, a mark that is not colour.
-  const before = steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;
-  const names = now ? Object.entries(now.vars) : [];
+  // FIX-V (Relief 1 Nov 00:07): until the child's own Run a block lesson's boxes show where every run starts (x 0, y 0,
+  // direction 90: the first step's state, before its first block), never the starter's end; nothing is marked as changed.
+  // A sprite's boxes only: a variable lesson's first step holds no box yet, so its boxes stay as they were.
+  const first = blocks && !ran && !passed && !verdict?.correct && steps ? steps[0]!.vars : null;
+  const start = first && Object.keys(first).length ? first : null;
+  const before = !start && steps && runner.at > 0 ? steps[runner.at - 1]!.vars : null;
+  const names = start ? Object.entries(start) : now ? Object.entries(now.vars) : [];
   // One Wun: a line that fills two boxes (a, b = b, a) has her drop into the first; both still mark as changed (Relief 12:42).
   const carried = before ? names.find(([name, value]) => before[name] !== value)?.[0] : undefined;
   // The comparison in one sentence stays in view (the full table is the Compare tab). Not a live region itself: the sentence

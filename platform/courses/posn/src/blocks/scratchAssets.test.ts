@@ -6,6 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, LOW_BUDGET, OASIS_ART, SCENERY, SCENERY_NODES, modelFor } from './scratchAssets.ts';
 import { buildDesert, sceneCost, NANA_AT, type Desert, type DesertState } from './desert3d.ts';
 import { WALK_CLIP_M_PER_S, toM } from './scratch3d.ts';
@@ -87,7 +88,8 @@ describe('the Low stage with the real Low art', () => {
     ]);
     models = { desert: d, oasis: o, trail: t, pong: p, nana: n };
     desert = buildDesert({ tier: 'low', ground: false });
-    desert.dress({ desert: d.scene.clone(true), oasis: o.scene.clone(true), trail: t.scene.clone(true) });
+    // The loader's own clone (desert3d.ts, mountDesert): skeleton-aware, as the page does it.
+    desert.dress({ desert: cloneSkinned(d.scene), oasis: cloneSkinned(o.scene), trail: cloneSkinned(t.scene) });
     // The cast inside their holders, as mountDesert puts them (Low draws no outline pass, cast3d.ts).
     desert.pongBody.add(p.scene); desert.nana.add(n.scene);
   });
@@ -118,6 +120,20 @@ describe('the Low stage with the real Low art', () => {
       expect((desert.oasis.getObjectByName(name) as THREE.Bone | undefined)?.isBone, name).toBe(true);
     }
     expect(desert.oasis.getObjectByName('pool')!.visible).toBe(false);
+    // FIX-V (Relief 1 Nov 00:22): every bone of every skinned mesh under oasis-spot is inside oasis-spot, so the pond is
+    // drawn where dress() puts it (round Pong), never at the ruler's 0 in its bind pose.
+    const outside: string[] = [];
+    let skinned = 0;
+    desert.oasis.traverse(node => {
+      const mesh = node as THREE.SkinnedMesh; if (!mesh.isSkinnedMesh) return;
+      skinned++;
+      for (const bone of mesh.skeleton.bones) {
+        let at: THREE.Object3D | null = bone;
+        while (at && at !== desert.oasis) at = at.parent;
+        if (!at) outside.push(`${mesh.name}: ${bone.name}`);
+      }
+    });
+    expect(desert.oasis.name).toBe('oasis-spot'); expect(skinned).toBeGreaterThan(0); expect(outside).toEqual([]);
     // The baked outlines stay on, single-sided (never outlined again: no extra shells), on the stage's plain materials.
     for (const name of [SCENERY_NODES.desert.outline, SCENERY_NODES.oasis.outline, SCENERY_NODES.oasis.mesh]) {
       const node = desert.root.getObjectByName(name) as THREE.Mesh;
@@ -195,5 +211,16 @@ describe('the Low stage with the real Low art', () => {
     // Grown in: the pond to the found pond (0.45 m with the stand-in reach), the grass to the oasis, the palms in full.
     expect(water.scale.x).toBeCloseTo(0.45 / OASIS_ART.water, 6); expect(grass.scale.x).toBeCloseTo(desert.radius / OASIS_ART.ground, 6);
     expect(palm.scale.x).toBe(1); expect(stake.scale.x).toBe(0);
+    // FIX-V: the art is drawn there too, skinned by those joints: its middle on the oasis's spot east of x 50, not at the ruler's 0.
+    desert.root.updateMatrixWorld(true);
+    const drawn = new THREE.Box3(), spot = desert.oasis.getWorldPosition(new THREE.Vector3());
+    desert.oasis.traverse(node => {
+      const mesh = node as THREE.SkinnedMesh; if (!mesh.isSkinnedMesh) return;
+      mesh.computeBoundingBox(); drawn.union(mesh.boundingBox!.clone().applyMatrix4(mesh.matrixWorld));
+    });
+    const middle = drawn.getCenter(new THREE.Vector3());
+    expect(spot.x).toBeGreaterThan(toM(50, 0).x);
+    expect(Math.abs(middle.x - spot.x)).toBeLessThan(0.4 * desert.radius); expect(Math.abs(middle.z - spot.z)).toBeLessThan(0.6 * desert.radius);
+    expect(drawn.max.x - drawn.min.x).toBeGreaterThan(1.5 * desert.radius);
   });
 });

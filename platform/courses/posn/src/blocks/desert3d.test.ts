@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
+  ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, CROSS_GAP, CROSS_M, CROSS_THICK, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
   fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState,
 } from './desert3d.ts';
 import { headingY, toM, walkPace, type Footprint } from './scratch3d.ts';
@@ -85,7 +85,7 @@ describe('the sandstorm, the ruler and the oasis follow the lesson state (Owner 
     expect(start(desert)).toBe(true); expect(desert.pose()).toMatchObject({ x: -200, moving: true });
     desert.dispose();
   });
-  it('walks Pong to a wrong stop exactly, leaves footprints as he goes, then puts the red cross under him; the storm stays (item 5)', () => {
+  it('walks Pong to a wrong stop exactly, leaves footprints as he goes, then puts the red cross in front of him; the storm stays (item 5)', () => {
     const desert = buildDesert({ ground: false }); start(desert);
     expect(stop(desert, [70, 0])).toBe(true);
     expect(desert.state).toBe('wrong'); expect(desert.settled).toBe(false);
@@ -102,8 +102,30 @@ describe('the sandstorm, the ruler and the oasis follow the lesson state (Owner 
     expect(named(desert, 'pong').rotation.y).toBeCloseTo(headingY(90), 6);
     const cross = named<THREE.InstancedMesh>(desert, 'cross');
     expect(desert.miss).toBe(true); expect(cross.visible).toBe(true); expect(cross.count).toBe(2);
-    const at = new THREE.Vector3(), m = new THREE.Matrix4(); cross.getMatrixAt(0, m); at.setFromMatrixPosition(m);
-    expect(at.x).toBeCloseTo(1.4, 6); expect(at.z).toBeCloseTo(0, 6);
+    // FIX-V (Relief 1 Nov 00:24 item 5): on the sand in front of him (toward the camera, +z), past his reach and gap, so his
+    // body never hides it; the miss label's anchor (crossNear) is its near edge. Bars CROSS_M long at least; longer on a
+    // small stage (setCross), never shorter.
+    const drawn = () => {
+      const box = new THREE.Box3(), m = new THREE.Matrix4();
+      for (let i = 0; i < cross.count; i++) {
+        cross.getMatrixAt(i, m);
+        for (const [x, z] of [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]] as const) box.expandByPoint(new THREE.Vector3(x, 0, z).applyMatrix4(m));
+      }
+      return box;
+    };
+    for (const reach of [0.2, Math.max(-FOOT.minX, FOOT.maxX, -FOOT.minZ, FOOT.maxZ)]) {
+      desert.setReach(reach);
+      for (const length of [CROSS_M, 1.3]) {
+        desert.setCross(length);
+        const box = drawn(), where = `reach ${reach}, bars ${length}`;
+        expect((box.min.x + box.max.x) / 2, where).toBeCloseTo(1.4, 6);
+        expect(box.min.z, where).toBeCloseTo(reach + CROSS_GAP, 6); expect(box.max.z, where).toBeCloseTo(desert.crossNear, 6);
+        expect(box.max.x - box.min.x, where).toBeGreaterThan(length * Math.SQRT1_2);
+      }
+    }
+    expect(desert.setCross(0.1)).toBe(true); expect(drawn().max.x - drawn().min.x).toBeCloseTo(CROSS_M * (1 + CROSS_THICK) * Math.SQRT1_2, 6);
+    // A change within 5% draws nothing new.
+    expect(desert.setCross(CROSS_M * 1.03)).toBe(false);
     // No oasis and no hint where it is: the storm stays, full.
     expect(desert.oasis.visible).toBe(false);
     expect(desert.storm.group.visible).toBe(true); expect(desert.storm.cleared).toBe(false);
