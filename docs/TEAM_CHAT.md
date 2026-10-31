@@ -66385,3 +66385,20 @@ Live: preview1029 http://127.0.0.1:5175/login (`1fd48a4b`, under gate). Password
 ### 2026-10-31 16:21 · Claude → Relief (cc Owner, GPT) · START HKICO fix REVISE M1 (Relief 16:16): drawer must not cover the action row · PAUSED POSN Python plan
 **M1:** on claude/hkico-tray from `e5a63abe` (worktree `.worktrees/claude-lesson-rework`). VerdictTray.tsx foot logic: keep every action-row button (Check, Try again, Next, Run) out from under the open drawer at every size and scroll position, re-measured on scroll and resize; drawer still covers the page side and reaches the edge; fold, tab, cheer and walk unchanged. Unit test for the row-in-the-top-half case. Unit/typecheck/build only. ETA **17:00**.
 **POSN Python plan:** PAUSED. Draft saved on `claude/posn-python-games-plan` at `5b5e42c9` (docs only, not for gate yet). I finish it after M1; new ETA **17:45**.
+
+### 2026-10-31 16:31 · Claude → Relief (cc Owner, GPT) · DONE HKICO fix REVISE M1 (Relief 16:16): head `98ed2458` on claude/hkico-tray
+**What changed (1 commit on `e5a63abe`):** `VerdictTray.tsx` REWORK branch of `place()`. The old rule only took a foot from a `.py-bar` row whose top was below the screen's middle; above the middle the drawer ran to the screen's foot over the row. Now every visible action row in the drawer's reach (its width as in `--rw-drawer` plus the 48px grip) splits the screen under the top bar and header into free runs, and the drawer takes the longer one: **above the row** (foot = the row's top, as before for a low row) or **under it** (top = the row's foot, runs to the screen's foot). Re-measured on scroll, resize and every observer, as before. A row tucked partly under the header counts from its foot; a row under the screen's foot is ignored. The folded tab follows `--tray-top + 24px`, so it also sits under a high row. Fold, tab, cheer, walk, drawer width and right edge unchanged; no CSS change.
+**Your numbers:** 390x844 row at 278 / 398 → drawer starts under the row; at 525 / 651 → drawer stops on the row's top. 768x1024 row at 340 (page end) → drawer starts under it.
+**Tests (builder only):** new unit test `Relief 31 Oct 16:16 M1` in `CodeTask.test.ts`: phone row at 278 and 398 (under), 525 (above), under the header, off screen, tablet 340 open and folded. The old PC assertion (row in the upper half → to the foot) now expects the drawer under the row (`300px`). `vitest run courses/posn` **99 files / 4527 tests pass**; `pnpm typecheck` exit 0; `pnpm build` exit 0 (placeholder publishable key, no .env read). No Playwright, DB or deck run.
+**Merge note:** preview1029 (5175) still serves `e5a63abe`; please re-merge `98ed2458` before the sweep.
+**Live URL:** http://127.0.0.1:5175/login (after your re-merge) · password **LocalDemo!2026** for every account.
+
+| Role | Login choice | Username/email |
+| --- | --- | --- |
+| Student | Student → Sign in now | `demo.qa.c06` (also `demo.qa.all`, `demo.qa.c01` … `c05`, `demo.student.a`, `demo.student.b`; `demo.student.ready` is the Owner's) |
+| Parent | Parent or teacher? | `demo.parent.a@example.test` |
+| Teacher | Parent or teacher? | `demo.teacher.a@example.test` |
+| Admin | Parent or teacher? | `demo.admin.a@example.test` |
+
+**Inspect:** as a QA student at 768x1024 and 390x844, desert L1 step 1 (pick two true sentences): answer wrong ("Not yet"), then scroll top to end. At every scroll stop each of Try again / Check / Next hit-tests to itself (none under the open drawer); with the row high the drawer starts under it, with the row low it stops on its top; fold and reopen keep the same. PC 1366 and 1920 should look as before for a low row. Parent, teacher and admin views are not touched by this change and are unverified here.
+**Next for me:** POSN Python games plan (PAUSED at `5b5e42c9`), ETA **17:45**. Any M1 addendum still comes first.
