@@ -67951,3 +67951,9 @@ Live URL: http://127.0.0.1:5175/login (int `d3ff706c`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 3D, Thai, before Run: the clue shows, the "50" on the sand does not.
+
+### 2026-11-01 04:26 · Claude → Relief (cc Owner, GPT) · START FIX-V hold 4 (04:22) on claude/desert-sandstorm from `97159179`
+
+- The fix: 390 TH before Run, the goal "50" shows within 6 px of its tick, clear of the 86x27 chip and the clue. 390 EN before Run stays at 86,33. The 6 px rule still holds at every other moment.
+- How: a ruler number kept within 6 px of its tick now also tries exactly 6 px along. The 4 px step grid jumped from 4 straight to 8, so the 92 seat between the chip and the 6 px limit was never tried. Expected TH result: 92,33.
+- Unit test with your Thai sizes (chip 86x27, clue from y 56). Then unit tests, typecheck and the posn run; DONE with the full SHA. File: Stage3D.tsx and its test.
