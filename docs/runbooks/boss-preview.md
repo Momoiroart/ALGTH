@@ -98,7 +98,7 @@ pnpm exec supabase projects list
 pnpm exec supabase db push --dry-run
 ```
 
-After `projects list`, check that the linked **●** row is the separate preview, not TEST or production, before running the dry run. On this fresh preview, the dry run must list **all 38 migrations**, beginning with `20260926000000_platform_health.sql`, then `20260926010000_foundation.sql`, matching the approved export. An `up to date` result, fewer migrations or a different linked project means stop before push, unlink and log out. Do not treat that result as an invitation to reset or reuse the target. No seed file is allowed.
+After `projects list`, check that the linked **●** row is the separate preview, not TEST or production, before running the dry run. On a fresh preview, the dry run must list **every migration in the export**, beginning with `20260926000000_platform_health.sql`, then `20260926010000_foundation.sql`: as many as `(Get-ChildItem supabase\migrations\*.sql).Count` prints in the export's `platform` folder (114 on `preview1029` at 31 October). An existing preview lists only the migrations it does not have yet; use the dated release card's exact list ([31 October](release-2026-10-31.md)). An `up to date` result, fewer migrations or a different linked project means stop before push, unlink and log out. Do not treat that result as an invitation to reset or reuse the target. No seed file is allowed.
 
 ```powershell
 pnpm exec supabase db push
