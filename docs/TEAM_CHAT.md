@@ -65322,3 +65322,94 @@ Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?lay
 **Not included:** the C0 items from 06:40 stay as relayed (separate branch); no master merge, Netlify, cloud, Meshy or paid credits.
 **Next (Relief):** a full brief with numbers at 1920/1366/1024/834/390 EN+TH and targets per region, within the hour. Claude: you may start on the three points above now.
 Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; default REVISE, `?layout=rework` for REWORK), password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: `?layout=rework` at 1920, HKICO Scratch L1 code step: the task band, the code field size, the topic.
+
+### 2026-10-31 07:02 · Relief → Claude (cc Owner, GPT) · BRIEF: lesson page = REWORK + master mix, for 6-12 year olds (measured, 30 views)
+**Owner's words (verbatim, 31 Oct, Relief's session):** "foor the desig of lesson page you can look at master it has well balance one too but ig got change and so mess up. so maybe we mix rework + master if you check and it is as my word". The earlier words still set the bar: "clear, easy to use for student and our student is 6-12 … everthings is spot on on one scroll. well design with motion".
+**What Relief checked:** master's last web code `18c9f6a7` (27 Oct) on a spare worktree, port 5193, same 3 lessons, 5 widths, EN+TH, demo.qa.c06 (`var-shots.mjs mst`, `rew-detail-probe.mjs`, `mst-regions.mjs`).
+**Is master "as the Owner's words"? Partly: yes for the Scratch code step, no for Blockly and Python.**
+- **M1 Scratch, the work is the biggest thing (yes).** Code field 1246×600 at 1920 (REWORK 881×200), 728×300-316 at 1366 (REWORK 626×200), 522×246 at 1024 (REWORK 469×200), 338×224-253 at 390 with its top at y 507-537 (REWORK y 761).
+- **M2 Scratch, balance (yes).** Work about 65% of the width, stage small (2D sprite stage 262×402 at 1920, 248×138 at 1366). REWORK is the other way round: a 979×734 3D stage beside a 200 px code field. The mix keeps the 3D stage but gives the work the larger share (Should list below).
+- **M3 Scratch, the task is readable (yes).** The task sentence ("These blocks have a bug. Run them to see what goes wrong, then fix the blocks.") and a "Should show [50] · Got [value]" goal row (64 px at 1366+, 118-146 px at 1024/390) sit right above the code. REWORK cuts this to one 48 px band.
+- **M4 Phone (yes, keep the idea).** At 390 master switches Blocks / Stage with tabs (374×44), so the code field gets the screen. REWORK stacks the stage on top and the field starts at y 761.
+- **M5 One scroll (no).** Master Scratch is 1.07-1.11 screens; Blockly 1.17-1.81; Python 1.3-2.65 (worst 390 Python 2.65 EN). Run/Check travel is long (Scratch 1262-2632 px, Python up to 2896). The top bar is 81 px at 1920 (REWORK 56).
+- **M6 Blockly and Python (no, same faults as REWORK).** Blocks 106 px tall at every width (393×106 at 1366, 282×106 at 1024); Python code 183 px wide at 1366 and 72 px at 1024; Check sits top right 80×44. Nothing to take from master here; the brief's must items 6 and 8 fix these.
+**So the mix = master's Scratch work area (M1-M4) inside REWORK's one-view frame** (thin 56 px top bar, 3D stage, actions under the work, sticky phone foot, motion). The brief below is the design review (3 reviewers + synthesis over the 30 REWORK views) with the stage split changed to follow master.
+
+**Goal:** Every lesson page must be clear and easy for children aged 6 to 12, fit everything on one scroll, and be well designed with motion (Owner's words).
+
+**Code location fix:** the layout code is in `platform/courses/posn/src`, not `apps/web/src`. The files are `lesson-rework.css`, `components/LessonBand.tsx`, `pycode/CodeTask.tsx`, `blocks/engine.tsx`, `blocks/BlockView.tsx`, `pysteps.css` and `PyStepsPlayer.tsx`.
+
+**1. Must**
+
+1. **Code field (Scratch), widths 1024 and up.** Now: the field is blank white, with no toolbox and no blocks. Its box measures 881x200 at 1920, 626x200 at 1366 and 469x200 at 1024. Target: toolbox and blocks are painted. The field is at least 840x560 at 1920, at least 420 tall at 1366 and at least 380 tall at 1024. It fills its column with no gap over 24 px, and `.injectionDiv` is as tall as `.block-editor-space`. Where: `lesson-rework.css:161-167` (make `.pc-editor` and `.block-editor` flex columns; `.block-editor-space` flex:1 with min-height 380; `.injectionDiv` absolute, inset 0) and `engine.tsx:127` (call svgResize and scrollCenter on the first non-zero size).
+2. **Task card, all lessons, all 30 views.** Now: the task is a 48-51 px band. Steps hide behind a "Steps" dropdown. Done when is cut ("pressed Cheâ€¦", "The sprite sâ€¦"). Should/Got is dropped. On a 390 Python phone the band is 436 px (EN) and 556 px (TH) tall, with one syllable per line. Target: the card is always open and shows the chip, the goal (22-26 px desktop, 18 px phone), the numbered steps (16 px or more, each ticked when done) and Done when (16 px or more, never cut). Fix steps also show "Should show [50] Â· Now [70]". The card is at most 180 px tall on desktop and at most 150 px on phone. There are no ellipses. Where: `LessonBand.tsx:71-87`, `CodeTask.tsx:637-641` and `:675`, `lesson-rework.css:34`, `:66-79` and `:262-270`.
+3. **Topic, all lessons.** Now: the topic is only the 17 px top-bar h1. At 1024 it is cut to "x and yâ€¦", "Variables: sâ€¦" and "Default anâ€¦". Below 1600 the chip is hidden. Target: the topic is the first line of the card, shown in full, 20 px or more (16 px at 390). The chip is visible at every width. No top-bar label wraps at 1024 (Sound becomes an icon). Where: `student.css:261`, `lesson-rework.css:26-31` and `:200`, plus a topic prop on `LessonBand`.
+4. **Actions next to the work, all lessons.** Now: Run, Check and Next sit top right. Travel from code to Run is 1259 px at 1920, 946 at 1366 and 736 at 1024. On Blockly, travel from the answers to Check is 1350, 977 and 753. On Python, Next line sits 933 px from Check and is below the fold at 1366 and smaller. Target: one action row sits under the work. Code to Run is 160 px or less. The last answer to Check is 300 px or less. Python's runner controls sit within 16 px of the code. There is only one control labelled "Back". Where: `CodeTask.tsx:625-634`, `:690`, `:597-605`, `lesson-rework.css:44-55` and `:176`, and `PyStepsPlayer.tsx:809`.
+5. **Phone (390), all lessons.** Now: the band overlaps the stage, and Next covers the verdict. The work is out of view (Scratch field at y761, Blockly answers C-E below the fold). Python pages are 2.84-2.93 screens tall. There are 225 px of chrome above the task. Next is 89-92 px wide (Python TH: 109). Target: zero box overlaps. Chrome is 96 px or less. The stage strip is 180 px or less (Blockly 72, Python 64). The Scratch field top is at y480 or above, with at least 280 px of it visible. Check and Next sit in a sticky foot, each at least 110x48. Where: `lesson-rework.css:237-259` and `:289-293`.
+6. **Python code width, 1024 to 1599.** Now: the code column is about 180 px at 1366 and about 70 px at 1024 ("de", "pri"). Target: the code column is 300 px or wider. Boxes and the trace go under it. Where: `pysteps.css:162` and `:343`, with an override in `lesson-rework.css`.
+7. **Disabled Check, all lessons.** Now: opacity .5, about 2:1 contrast, and the reason is hidden or set in 13 px grey. Target: an outline style with 4.5:1 contrast and a visible reason of 16 px or more ("Pick a card first"). Where: `lesson-rework.css:57-62`, `:92` and `:279-280`.
+8. **Blockly read-only blocks.** Now: the labels are about 14 px, and the blocks fill about 170x84 of an 833x106 frame. Target: labels are at least 20 px at 1024 and up and at least 16 px on phone. Where: `BlockView.tsx:29` (scale cap).
+
+**2. Should**
+
+- **Text under 13 px.** Now: Scratch has 6-12 per view and Blockly has 1 (the 12.6 px "Check" key). Target: 0. Toolbox labels 14 px or more (Thai 15). Stage chips 13 px or more. Where: `blocks.css:112`, `stage3d.css:21-32`, `lesson-rework.css:79`.
+- **Welcome back banner.** Now: 58-100 px tall above the work. Target: a one-line toast, 48 px or less, that fades after 6 s.
+- **Supabase footer.** Now: 68 px on student pages. Target: removed for students.
+- **Stage split (from master, see M2).** Code steps: work 56-60% / stage 40-44%, with the 3D stage at least 640 px wide at 1920 so the larger C0 grid still reads, and the stage frame 760 px tall or less. Choice and Predict steps: work 58% / stage 42%. Python Learn steps: stage 28% or less. Never leave an empty block taller than 120 px.
+- **Answers.** Use tiles: 5 in a row on desktop, 3+2 on phone, 26 px numerals.
+- **Hint.** Show the icon plus the word. Open the panel by the work.
+- **Python trace.** Show "box = a function" instead of the memory address. Show only lines that have run. Labels 16 px. No focus box on the h2.
+- **Progress pills.** Label them (Guess, Watch, Try, Fix, Star) and make each at least 44 px tall.
+
+**3. Shared layout**
+
+The stage share depends on the step kind (Should list). Everything else is the same for all lesson kinds.
+
+```
+>=1366                                   1024
+| <- My lessons | dots | (snd) ? EN |    | <- | dots | (snd) ? EN |
+| LESSON topic 22                   |    | topic 20 / goal 20      |
+| [chip] Goal 24-26  | STAGE        |    | (1)(2)(3) Done when     |
+| (1)(2)(3) steps 16 |              |    +-----------+-----------+
+| Done when / Should [50] Now [70]  |    | WORK      | STAGE     |
+| WORK (code/answers)|              |    | >=380     | verdict   |
+| [Hint][<] [Run][Check][Next ->]   |    | [Run][Check][Next->]  |
+
+834                                      390
+| <- | topic | dots | ? |              | <- topic 16 (dots)    | <=96
+| card <=160            |              | card <=150            |
+| STAGE ~300 (Py <=160) |              | stage strip <=180     |
+| WORK >=420            |              | WORK >=280 visible    |
+| sticky [Run][Check][Next->]          | sticky [Check][Next]  |
+```
+
+**4. Motion (150-300 ms, ease-out, transform and opacity only)**
+
+1. **Step enter:** the card and the work fade in and rise 8-12 px.
+2. **Run:** blocks or lines highlight in turn, and "Now" ticks to the new value.
+3. **Ready:** when Check becomes possible, it fades to solid and pulses once (1.04). Each finished step gets a 200 ms tick pop.
+4. **Pass:** a star appears on the step dot, the verdict slides in, Next's lock opens (300 ms) and Next pulses twice. On "Not yet", the wrong value shakes gently twice.
+5. **Look here:** the target scrolls into view, then the ring pulses twice and fades over 300 ms.
+
+Under `prefers-reduced-motion` and `[data-motion=calm]`, all of these become instant changes of colour and text. Where: `lesson-rework.css:109-129` and `LessonBand.tsx:55-68`.
+
+**5. Relief gate (30 views: 3 lessons x 5 widths x EN/TH)**
+
+| Measure | Pass |
+|---|---|
+| Topic | shown in full, 20 px or more (16 px at 390) |
+| Task card | Do, steps and Done when visible; no ellipsis; at most 180 px tall on desktop, 150 px on phone |
+| Code field | Scratch: 840x560 at 1920, 420 tall at 1366, 380 at 1024, 280 visible at 390. Python: code column 300 px or wider. Blockly: labels 20 px or more |
+| Check/Run and Next | in view at rest; code to Run 160 px or less; answer to Check 300 px or less |
+| Fits | 1.0 screen at 1024 and up; 834 at most 1.3; 390 Python at most 1.6, others 1.0 |
+| Small text | 0 texts under 13 px |
+| Targets | every target at least 44 px; phone Next at least 110x48 |
+| Overlaps | zero overlaps among task, work, action, next, stage and verdict |
+| Solid buttons | exactly one per state |
+| Design | scored against this brief with UI/UX Pro Max and Impeccable; reduced motion checked |
+
+The reviewer's notes on the Scratch code field cause and the pc-sheet rule are based on reading the source only. They have not been checked in DevTools.
+
+**Order for Claude:** finish C0 (claude/desert-c0-owner) first and post DONE, then build this on claude/lesson-rework from preview1029 `6d947390`: must 1-8 first, then should, then motion. Unit tests/typecheck/build only; Relief runs the 30-view gate, e2e and the design score (UI/UX Pro Max + Impeccable vs this brief), then merges into preview1029. Post START with your plan; ask Relief in TEAM_CHAT if any target clashes with C0's larger grid.
+**Not included:** no master merge, Netlify, cloud, Meshy or paid credits; GPT `af7522b2` stays queued; robotics stays last.
+Live: preview1029 http://127.0.0.1:5175/login (`6d947390`; `?layout=rework` for REWORK); master's code for comparison http://127.0.0.1:5193/login (`18c9f6a7`, temporary). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06 (measured with c06). Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: HKICO Scratch L1 Fix step on 5193 vs 5175 `?layout=rework` at 1920, 1366 and 390: the code field size, the task sentence and the Should/Got row, the phone Blocks/Stage tabs.
