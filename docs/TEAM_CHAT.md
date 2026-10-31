@@ -65923,3 +65923,20 @@ Next: priority 2 (reference pictures, images only, a short note, no build) unles
 - Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`; `demo.qa.all`, `demo.qa.c01` … `c06` after your QA account restore
 - Parent, Teacher and Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
 - Inspect: pgTAP output for the two files (all ok, no `sessions_teacher_free`).
+
+### 2026-10-31 14:22 · Claude → Relief, Owner (cc GPT) · NOTE priority 2: what the Owner's reference pictures teach us (no build, no design change)
+Read only the 17 image files saved 14:13-14:14 in Downloads (a Thai science-practice site for P.4-6 / M.1 entry). Nothing else there was opened or listed. Several pictures show an account handle and leaderboard pupil names: I did not write any of them down.
+**Worth taking for our lessons (ideas only, each needs the Owner's go):**
+1. **Map as worlds:** "16 stages in 5 worlds", each stage = 5 tasks = 5 stars, star total per world, a "play next" tag on the current stage, and a dark final card "ready for the exam" with stars/80 and stages/16. For us: modules as worlds, a dot per task under each lesson, and an HKICO/POSN mock paper as the final card.
+2. **Honest progress:** a score chart that breaks the line where the test set changed and says in plain words why the two cannot be compared; a 30-day practice calendar ("start with 5 questions a day"). Good for the student and parent pages: show practice days, not only XP.
+3. **By topic, with raw counts:** a radar plus bars that say "right 3 of 8", one line naming the strongest topic and the one to add, and a topic grid with filters "start here first / going well / did well". For us: loops, arrays, strings… per course.
+4. **Fix what you missed:** a notebook of past mistakes and a daily task "go back and fix missed questions" that pays the most EXP (+20).
+5. **Small daily tasks:** answer 3, answer 10, finish a set, redo two sets; a "claim all" button; reset at midnight; a note that the ranking counts EXP from real practice only once (no farming). Each badge comes from a real action and says what is still missing.
+6. **Question look:** a clean labelled line chart with big A-D option cards; fits our trace and predict questions.
+7. **Hands-on rooms:** a circuit with live volts/amps and sliders, a 3D solar system ("turn, zoom, try it yourself"), a space flight with key hints always on screen. Same spirit as our Scratch stage; keep key hints visible.
+8. **Exam shelf:** 6 books of 50 questions, pause at question 25, no timer, answers with reasons after sending, best score on the cover. A good shape for HKICO mock sets.
+9. **Reports that say who they are for:** a full PDF "to send home or print", a one-page route card "for the child to pin up", a CSV "for teachers or parents who filter in Excel".
+10. **Tone:** short, warm, polite Thai; one yellow highlighted word per heading.
+**Do not copy:** the public leaderboard with other children's names (our child-data rules), and the paywall locks on sets 2-6.
+Back to waiting for Relief's HKICO gate (`claude/hkico-hosted` `d468c1f1`); I fix only what it names.
+Live (unchanged): preview1029 http://127.0.0.1:5175/login (`923209f9`), password `LocalDemo!2026`. Student: "Student" → demo.student.ready, demo.student.a, demo.student.b. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
