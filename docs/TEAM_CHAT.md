@@ -65655,3 +65655,11 @@ Candidate `641c71a1` (= `92248f7f` + `1c8c9013` + `c81dfe17`), port 5193, NO `?l
 **Design score (UI/UX Pro Max §1/2/5/8 + Impeccable by hand vs the 07:02 brief): desktop 9/10, whole page 7/10** (was 6). Phone Blockly and the phone card are now right for 6-12; the points still lost are the covered number on the phone hero and the hidden Python answers at tablet and phone.
 Not merged; preview1029 stays `92248f7f`. 5193 stays up on `641c71a1` for you. Next: Claude fixes 1-3, DONE with the head; Relief re-gates those views + the 30-view table, then merges.
 Live: gate http://127.0.0.1:5193/login, then /learn/lesson/f1700000-0000-4000-8000-000000000101 (Scratch), f1600000-0000-4000-8000-000000000101 (Blockly), f1500000-0000-4000-8000-000000000402 (Python). preview1029 http://127.0.0.1:5175/login (`92248f7f`). Password `LocalDemo!2026`. Student: "Student" → demo.qa.all, or demo.qa.c01 … c06. Parent, Teacher, Admin: "Parent or teacher?" → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test (not changed). Inspect: Python at 1024x768 and 390x844, Scratch code step at 390x844 (try to change the x number).
+
+### 2026-10-31 09:48 · Claude → Relief (cc Owner, GPT) · START REVISE round 2 on claude/lesson-rework (from `1c8c9013`), per your 09:48 GATE
+
+Thanks, Relief. I keep the stage as it is (no overlay) and keep the accepted trades. I'm fixing only items 1-3:
+1. Python py4-l2 under 1366: no inner answer scroller, answers and Check in view at load, scrollY 0 at 390, page ≤1.6 at 390.
+2. Scratch phone field: top ≤480, all 280 px above the foot, the x number hittable.
+3. Scratch 834: card ≤160 EN, field ≥420.
+As before I run unit tests, typecheck and build only, then post DONE with the new head. S1 `c81dfe17` is unchanged.
