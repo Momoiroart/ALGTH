@@ -771,8 +771,6 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   });
   const desert = buildDesert({ tier: loop.tier, look, reduced }); scene.add(desert.root);
   reframe(false);
-  // Between busy frames: the cast breathes (once loaded) and the storm drifts (while it shows).
-  loop.idle(dt => { cast.pong?.advance(dt); cast.nana?.advance(dt); desert.idle(dt); });
 
   const v = new THREE.Vector3();
   const project = (point: THREE.Vector3): Anchor => {
@@ -802,6 +800,9 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       prints: desert.prints, settled: desert.settled, miss: desert.miss, cheering: desert.cheering,
     };
   };
+  // Between busy frames: the cast breathes (once loaded) and the storm drifts (while it shows). Only now: idle() draws a
+  // frame at once, and that frame's onFrame reads frame() (Relief 20:39 B1: above it, the mount threw and showed 2D).
+  loop.idle(dt => { cast.pong?.advance(dt); cast.nana?.advance(dt); desert.idle(dt); });
 
   // The cast, on the tier the loop starts at (Low loads the Low models). A failed load shows the 2D stage.
   const tier = loop.tier;
