@@ -61,6 +61,44 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     expect(bar?.body).toContain('fill 0/0/0 100vmax');
     expect(rules.some(each => each.selector.endsWith('.py-scene>.py-say') && each.body.includes('pointer-events:none'))).toBe(true);
   });
+  it('REWORK motion is its own sheet: short, rw- keyframes, never on the bar or what holds it, instant when calm (Relief 31 Oct 07:02)', () => {
+    const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    expect(player.indexOf("import './lesson-rework-motion.css';")).toBeGreaterThan(player.indexOf("import './lesson-rework.css';"));
+    const css = readFileSync(new URL('./lesson-rework-motion.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const frames = [...css.matchAll(/@keyframes ([\w-]+)/g)].map(each => each[1]!);
+    expect(frames.length).toBeGreaterThan(0);
+    for (const name of frames) expect(name.startsWith('rw-'), name).toBe(true);
+    const rules = [...css.replace(/@keyframes [\w-]+\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '').replace(/@media[^{]*\{/g, '')
+      .matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(rule => ({ selector: rule[1]!.trim(), body: rule[2]! }));
+    for (const { selector, body } of rules) {
+      expect(selector.startsWith('html[data-lesson-layout=rework]'), selector).toBe(true);
+      // The side tray is a fixed child of the bar: a transform on the bar or the player would move its box.
+      expect(/\.py-(?:bar|player|step)$/.test(selector), selector).toBe(false);
+      for (const ms of body.matchAll(/(\d+)ms/g)) expect(Number(ms[1]), selector).toBeLessThanOrEqual(300);
+      // Only the welcome toast's fade runs in every mode (calm and Lite hide it at once); every other motion is held back.
+      if (!selector.includes('.py-past[data-welcome]')) expect(selector, selector).toContain(':not([data-motion=calm]):not([data-lite])');
+    }
+    // The moves sit in a no-preference block: a reduced-motion user gets none of them.
+    expect(css.trimStart().startsWith('@media (prefers-reduced-motion:no-preference){')).toBe(true);
+  });
+  it('REWORK shows a block code step\'s field: the step fills its row, nothing on the way shrinks it to 0, the card runs across (Relief 31 Oct 08:36 must 1)', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(rule => ({ selector: rule[1]!.trim(), body: rule[2]! }));
+    expect(rules.some(each => each.selector.endsWith('.py-player[data-blocks]:not([data-done]) .py-step:not(#rw)') && each.body.includes('grid-area:work;align-self:stretch'))).toBe(true);
+    for (const part of ['.py-task', '.pc-task-body', '.pc-task-body>.pc-editor']) {
+      const field = rules.filter(each => each.selector.endsWith(` ${part}:not(#rw)`) && /\[data-kind=code\]/.test(each.selector));
+      expect(field.length, part).toBeGreaterThan(0);
+      for (const rule of field) expect(rule.body, rule.selector).not.toMatch(/min-height:0(?![.\d])/);
+    }
+    // The heading-only step row and its padding never count the code rail (it is not drawn), so no empty row sits over the field.
+    for (const rule of rules.filter(each => each.selector.includes('.py-top:') && each.selector.includes(':has(>:not(.py-heading)'))) expect(rule.selector).toContain(':not(.pc-rail)');
+    const code = rules.filter(each => each.selector.endsWith('[data-kind=code]:not([data-done]):not(#rw)') && each.body.includes('grid-template-areas'));
+    expect(code.length).toBeGreaterThan(0);
+    for (const rule of code) expect(rule.body, rule.selector).toContain('"card card"');
+    const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    expect(player).toContain('const cardIntro = cardOwn && isCode;');
+    expect(player).toContain('{!railTask && !cardIntro && introAgain}');
+  });
   it('REWORK Python keeps one bar row and one hint place, and a Check never scrolls the page (Relief 31 Oct 01:58)', () => {
     const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
     // The band Hint is a block lesson's alone: the Python nav has no cell for it (it fell to a 124 px second row).

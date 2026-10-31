@@ -60,6 +60,11 @@ html[data-lesson-layout=rework][lang=th] .py-player[data-blocks] .lesson-band-do
 html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-card-goal-slot:empty:not(#rw){display:none}
 html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-card-goal-slot .pc-goal:not(#rw){margin:0;padding:4px 8px;font-size:16px}
 html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-card .py-key:not(#rw){font-size:.9em}
+/* Must 1: on a code step the intro's reopen button sits in the card, after the task, so no row of its own goes over the field. */
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card:not(#rw){display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 24px}
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.lesson-band-task:not(#rw){flex:1 1 240px}
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.py-intro-again:not(#rw){flex:none;margin:0;min-height:44px}
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.py-intro-line:not(#rw){flex:1 1 240px;margin:0}
 @media (min-width:1024px) and (max-width:1365px){
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-card-topic:not(#rw){font-size:20px}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band-goal:not(#rw){font-size:20px}
@@ -176,8 +181,9 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-top
 /* The heading is the step's focus point; the card's goal says it, so it is read out, not drawn (no box on load). */
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-heading>h2:not(#rw){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-heading:not(#rw){margin:0}
-html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-top:not(:has(>:not(.py-heading))):not(:has(.py-heading>:not(h2))):not(#rw){display:contents}
-html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-top:not(:has(>:not(.py-heading))):not(:has(.py-heading>:not(h2)))>.py-heading:not(#rw){display:contents}
+/* With only the heading in it (the code rail is not drawn, Welcome back is a toast over the page) the step keeps no row for it. */
+html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-top:not(:has(>:not(.py-heading):not(.pc-rail):not(.py-past[data-welcome]))):not(:has(.py-heading>:not(h2))):not(#rw){display:contents}
+html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-top:not(:has(>:not(.py-heading):not(.pc-rail):not(.py-past[data-welcome]))):not(:has(.py-heading>:not(h2)))>.py-heading:not(#rw){display:contents}
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-rail:not(#rw){display:none}
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-prompt:not(#rw){max-width:60ch;margin:0;color:var(--color-ink);font-size:16px;line-height:1.5}
 html[data-lesson-layout=rework][lang=th] .py-player[data-blocks]:not([data-done]) .py-prompt:not(#rw){line-height:1.6}
@@ -186,12 +192,14 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tas
 html[data-lesson-layout=rework] .py-player:not(#rw) .block-view{max-width:100%;overflow-x:auto}
 /* A code step: the blocks run edge to edge, from the card to the action row. */
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-step:not(#rw){gap:0;padding:0}
-html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-top:has(>:not(.py-heading)):not(#rw){padding:16px 24px}
-html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task:not(#rw){display:flex;flex:1 1 0;flex-direction:column;gap:0;min-height:0}
-html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-task-body:not(#rw){display:flex;flex:1 1 0;flex-direction:column;min-height:0;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-top:has(>:not(.py-heading):not(.pc-rail):not(.py-past[data-welcome])):not(#rw){padding:16px 24px}
+/* Must 1 (Relief 31 Oct 08:36): the field fills the step and never goes under its own size (min-height auto all the way
+   down, so on a short window the step scrolls to it rather than the field shrinking to nothing). */
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task:not(#rw){display:flex;flex:1 1 0;flex-direction:column;gap:0;min-height:auto}
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-task-body:not(#rw){display:flex;flex:1 1 0;flex-direction:column;min-height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-task-body>*:not(#rw){flex:none}
-/* Must 1: the field fills its column; Blockly's own box is as tall as the space round it (no blank strip under it). */
-html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-task-body>.pc-editor:not(#rw){display:flex;flex:1 1 0;flex-direction:column;min-height:0;margin:0;border:0;border-radius:0}
+/* The field fills its column; Blockly's own box is as tall as the space round it (no blank strip under it). */
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-task-body>.pc-editor:not(#rw){display:flex;flex:1 1 0;flex-direction:column;min-height:auto;margin:0;border:0;border-radius:0}
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor:not(#rw){display:flex;flex:1 1 0;flex-direction:column;min-height:380px;border:0;border-radius:0}
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor-space:not(#rw){position:relative;flex:1 1 0;height:auto;min-height:380px;border-radius:0}
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor-space>.injectionDiv:not(#rw){position:absolute;inset:0;width:auto;height:auto}
@@ -211,7 +219,8 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not(#rw){box-sizing:border-box;width:100%;max-width:none;height:var(--py-fit,calc(100dvh - 68px));min-height:0;margin:0;padding:0;overflow:hidden;gap:0;row-gap:0;column-gap:0;grid-template-columns:minmax(0,46fr) minmax(0,54fr)}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-header:not(#rw){grid-area:head}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .lesson-card:not(#rw){grid-area:card}
-  html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-step:not(#rw){grid-area:work}
+  /* Must 1: the step fills its row (the base player is align-items:start, which left a code step as short as its heading). */
+  html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-step:not(#rw){grid-area:work;align-self:stretch}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-bar.lesson-band:not(#rw){grid-area:acts}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-scene:not(#rw){grid-area:scene;border-inline-start:1px solid var(--rw-seam)}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-game-slot:not(#rw){grid-area:slot;border-inline-start:1px solid var(--rw-seam)}
@@ -223,18 +232,30 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-step:not(#rw){padding:24px}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-task:not(#rw){max-width:720px}
 }
-/* From 1366: the card over the work, the stage the right column's full height; the action row right under the work. */
+/* From 1366: a pick or typed step's card over its work, the stage the right column's full height; the action row right under the work. */
 @media (min-width:1366px){
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not(#rw){grid-template-rows:auto auto minmax(0,auto) auto minmax(0,1fr);grid-template-areas:"head head" "card scene" "work scene" "acts scene" ". scene"}
-  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]):not(#rw){grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head head" "card slot" "work slot" "acts slot"}
-  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]):not(#rw){grid-template-rows:auto minmax(112px,auto) minmax(0,1fr) auto;grid-template-areas:"head head" "card scene" "work slot" "acts slot"}
 }
 /* 1024-1365: the card across both columns, then the work beside the stage. */
 @media (min-width:1024px) and (max-width:1365px){
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not(#rw){grid-template-rows:auto auto minmax(0,auto) auto minmax(0,1fr);grid-template-areas:"head head" "card card" "work scene" "acts scene" ". scene"}
+}
+/* Must 1 (Relief 31 Oct 08:36, "the card must give way to the hero"): a code step's card runs across both columns at every
+   width from 1024, as one short band (the task on the left, Done when on the right), so the field under it keeps its
+   height (in the 46% column the card took 287 px at 1366 x 768). The stage keeps its width; it starts under the card. */
+@media (min-width:1024px){
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]):not(#rw){grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"head head" "card card" "work slot" "acts slot"}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]):not(#rw){grid-template-rows:auto auto 112px minmax(0,1fr) auto;grid-template-areas:"head head" "card card" "work scene" "work slot" "acts slot"}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card:not(#rw){padding:8px 24px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.lesson-band-task:not(#rw){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,max-content);grid-template-areas:"topic done" "head done" "steps done";gap:4px 32px;align-items:start}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-topic:not(#rw){grid-area:topic;font-size:16px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-head:not(#rw){grid-area:head}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-steps:not(#rw){grid-area:steps;gap:4px 16px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-done:not(#rw){grid-area:done;flex-direction:column;align-items:flex-start;gap:4px;max-width:360px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-goal-slot .pc-goal:not(#rw){padding:2px 8px;gap:4px 12px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-goal-slot .pc-goal code:not(#rw){padding:0 6px;font-size:14px;line-height:1.3}
 }
+@media (min-width:1366px){html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-band-goal:not(#rw){font-size:22px}}
 
 /* ---------- Under 1024: one column, the card, a capped stage strip, the work, the action row as the foot ---------- */
 @media (max-width:1023px){
@@ -333,4 +354,50 @@ html[data-lesson-layout=rework][lang=th] .py-player[data-layout]:not([data-block
   html[data-lesson-layout=rework] .py-player:not([data-blocks]) .py-runner-side>.py-runner-controls:not(#rw){order:1;margin-top:-4px}
   html[data-lesson-layout=rework] .py-player:not([data-blocks]) .py-runner-side>.py-runner-now:not(#rw){order:2}
   html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]) .py-step:not(#rw){grid-template-columns:minmax(300px,1.2fr) minmax(0,1fr)}
+}
+
+/* ---- Should (Relief 31 Oct 07:02) ---- */
+/* No words under 13 px on the stage: its tags, chip, view buttons (44 px tall) and Pong's bubble. */
+html[data-lesson-layout=rework] .stage3d-tag:not(#rw){font-size:13px}
+html[data-lesson-layout=rework] .stage3d-chip:not(#rw){font-size:13px}
+html[data-lesson-layout=rework] .stage3d-gap:not(#rw){font-size:clamp(13px,3.6cqw,18px)}
+html[data-lesson-layout=rework] .stage3d-views button:not(#rw){min-height:44px;font-size:clamp(13px,2.8cqw,14px)}
+html[data-lesson-layout=rework] .stage3d-bubble:not(#rw){font-size:clamp(13px,3.3cqw,16px)}
+/* Welcome back is a one-line toast under the top bar (48 px at most) that fades after 6 s (lesson-rework-motion.css); the work
+   keeps its place under it. */
+html[data-lesson-layout=rework] .py-player .py-past[data-welcome]:not(#rw){position:fixed;top:64px;left:50%;z-index:60;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;box-sizing:border-box;width:max-content;max-width:min(720px,calc(100vw - 32px));max-height:48px;margin:0;padding:2px 2px 2px 16px;border:0;border-radius:24px;background:#1b2440;color:#fff;box-shadow:0 8px 24px rgb(27 36 64 / .24);translate:-50% 0}
+html[data-lesson-layout=rework] .py-player .py-past[data-welcome]>span:not(#rw){flex:0 1 auto;min-width:0;overflow:hidden;font-size:16px;font-weight:700;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
+html[data-lesson-layout=rework] .py-player .py-past[data-welcome]>.trace-btn:not(#rw){flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#1b2440;font-size:15px;font-weight:700;white-space:nowrap}
+/* The developer's server line is not for a child: no footer on a lesson. */
+html[data-lesson-layout=rework]:has(.py-player) .app-footer{display:none}
+/* Short answers are tiles: all in one row from 600 px, 3 + 2 on a phone, the value in 26 px. */
+html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] ul:not(#rw){grid-template-columns:none;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column}
+html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] label:not(#rw){justify-content:center;gap:8px;min-height:72px;padding:8px}
+html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] label>code:not(#rw){display:block;flex:0 1 auto;min-width:0;overflow:visible;color:var(--color-ink);font-size:26px;font-weight:800;line-height:1.2;font-variant-numeric:tabular-nums;text-align:center}
+html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] .py-option-letter:not(#rw){min-width:0;font-size:16px}
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] ul:not(#rw){grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-flow:row}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] li:not(#rw){grid-column:span 2}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] li:nth-child(4):nth-last-child(2):not(#rw){grid-column:span 3}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] li:nth-child(5):nth-last-child(1):not(#rw){grid-column:span 3}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] li:first-child:nth-last-child(4):not(#rw){grid-column:span 3}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] li:first-child:nth-last-child(4)~li:not(#rw){grid-column:span 3}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] label:not(#rw){min-height:64px}
+}
+/* Python trace: labels 16 px; only the lines that have run (PyRunLog marks the rest data-ahead); the step's heading takes the
+   focus a step change gives it without a box (tabindex -1, never a tab stop). */
+html[data-lesson-layout=rework] .py-player .py-runner h3:not(#rw){font-size:16px}
+html[data-lesson-layout=rework] .py-player .py-box-name:not(#rw){font-size:16px}
+html[data-lesson-layout=rework] .py-player .py-log-line:not(#rw){font-size:16px}
+html[data-lesson-layout=rework] .py-player .py-log-part:not(#rw){font-size:16px}
+html[data-lesson-layout=rework] .py-player .py-runner-now:not(#rw){font-size:16px}
+html[data-lesson-layout=rework] .py-player .py-runner-controls .trace-btn:not(#rw){min-height:44px;font-size:16px}
+html[data-lesson-layout=rework] .py-player .py-log li[data-ahead]:not(#rw){display:none}
+html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw){outline:none}
+/* Progress pills: each 44 px tall, its short name (Guess, Watch, Try, Fix, Star) on every pill from 1366 (below that the one on
+   screen keeps its name in the header row, the rest their counts). */
+html[data-lesson-layout=rework] .py-map li>button:not(#rw){min-height:44px}
+html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
+@media (min-width:1366px){
+  html[data-lesson-layout=rework] .lesson-steps .py-map li:not([data-now]) .py-map-name:not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
 }

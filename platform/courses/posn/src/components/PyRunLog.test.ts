@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { runLog, type LogRow } from './PyRunLog.tsx';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
 import { pyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -99,6 +101,21 @@ describe('the run log (runLog)', () => {
     expect(said(runLog(gen, 'def gen():\n    yield 1\n    yield 2\nfor v in gen():\n    print(v)', undefined, t))).toEqual([
       [1, []], [4, ['enters gen()']], [2, ['returns to line 4', 'v = 1']], [5, ['printed 1']], [4, []], [3, ['v = 2']], [5, ['printed 2']], [4, []],
     ]);
+  });
+
+  it('a function or object box says what it is, never where Python keeps it (Relief 31 Oct 07:02)', () => {
+    const steps = [s(1, {}), s(3, { double: '<function double at 0x7f3a2c1e5b80>' }), s(4, { double: '<function double at 0x7f3a2c1e5b80>', b: '<__main__.Box object at 0x7f3a2c1e5c10>' }), s(0, {})];
+    const parts = said(runLog(steps, 'def double(n):\n    return n * 2\nb = Box()\nprint(1)', undefined, t)).flatMap(([, text]) => text as string[]);
+    expect(parts).toContain('double = function double');
+    expect(parts.join(' ')).not.toMatch(/0x[0-9a-f]+/);
+  });
+
+  it('REWORK shows only the lines that have run: a row past the replay is marked ahead (Relief 31 Oct 07:02)', () => {
+    const rows = runLog([s(1, {}), s(2, { a: '1' }), s(3, { a: '1', b: '2' }), s(0, { a: '1', b: '2' })], 'a = 1\nb = 2\nprint(a)', undefined, t);
+    const ahead = (at: number) => [...renderToStaticMarkup(createElement(PyRunLog, { rows, at, t, onJump: () => {} })).matchAll(/<li[^>]*>/g)].map(li => li[0].includes('data-ahead'));
+    expect(ahead(0)).toEqual([false, true, true]);
+    expect(ahead(1)).toEqual([false, false, true]);
+    expect(ahead(9)).toEqual([false, false, false]);
   });
 
   it('Thai rows use the Thai templates, pronoun-free; code stays as written', () => {

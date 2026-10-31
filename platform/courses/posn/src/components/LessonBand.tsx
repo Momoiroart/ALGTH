@@ -95,6 +95,13 @@ export function LessonBand({ locale, t, task, chip, goal, goalId, find, topic, p
       target = findRef.current?.(look) ?? null;
       if (!target) { if (Date.now() - started < RING_SEEK_MS) off = setTimeout(seek, 250); return; }
       target.setAttribute('data-look-ring', '');
+      // Look here (Relief 31 Oct 07:02, motion): a target off the screen comes into view. Only the page scrolls, never the
+      // one-screen player (scrollIntoView would scroll its hidden overflow too).
+      const box = target.getBoundingClientRect();
+      if (box.top < 0 || box.bottom > window.innerHeight) {
+        const calm = document.documentElement.dataset.motion === 'calm' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        window.scrollBy({ top: box.top - Math.max(16, (window.innerHeight - box.height) / 2), behavior: calm ? 'auto' : 'smooth' });
+      }
       off = setTimeout(() => { target?.removeAttribute('data-look-ring'); target = null; }, LOOK_HOLD_MS);
     };
     off = setTimeout(seek, RING_AFTER_MS);

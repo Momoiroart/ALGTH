@@ -22,6 +22,11 @@ export const plainCard = (text: string) => /^(?:None of the above|No Output|Runt
  * Only for output cards: a tile's Thai gloss ("3 (คี่ บวก)") is still a value (Relief 27 Oct). */
 export const outcomeCard = (text?: { en: string; th: string }) => !!text && text.th !== text.en;
 
+/** Every option a short value in both languages (a number or a word, 6 characters at most), never code or a sentence:
+ * REWORK sets them as tiles, all in one row from 600 px, 3 + 2 on a phone (Relief 31 Oct 07:02, lesson-rework.css). */
+export const shortCards = (ask: Choice) => (ask.mode === 'output' || ask.mode === 'tile') && ask.options.length > 1
+  && ask.options.every(option => !option.code && [option.text?.en, option.text?.th].every(text => !!text?.trim() && text.trim().length <= 6));
+
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
 
@@ -58,7 +63,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
     const next = new Set(picked); if (next.has(option)) next.delete(option); else next.add(option); onPick(next);
   };
   return (
-    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} disabled={disabled}>
+    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={shortCards(ask) || undefined} disabled={disabled}>
       <legend className="trace-sr">{howMany}</legend>
       <p className="trace-help" aria-hidden="true">{howMany}</p>
       <ul>

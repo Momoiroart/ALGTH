@@ -5,7 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mathPieces, PyStepsPlayer, reachedPhase, seenSteps, seeProgram, type StepVerdict } from './PyStepsPlayer.tsx';
 import { pyPrograms, pyStepLessons } from './pysteps/lessons.ts';
-import { choiceAnswer, differingLines, outcomeCard, plainCard } from './components/ChoiceCard.tsx';
+import { choiceAnswer, differingLines, outcomeCard, plainCard, shortCards } from './components/ChoiceCard.tsx';
+import { reworkCopy } from './lessonReworkCopy.ts';
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { TaskCard } from './components/TaskCard.tsx';
@@ -221,6 +222,20 @@ describe('the clarity pass', () => {
     expect(page.match(/class="py-option-letter"/g)).toHaveLength(5);
     for (const letter of 'ABCDE') expect(page).toContain(`translate="no">${letter}</span>`);
     expect(render()).not.toContain('py-option-letter');
+  });
+  it('REWORK (Relief 31 Oct 07:02): only answers that are all short values in both languages are tiles; the progress pills say Guess, Watch, Try, Fix, Star', () => {
+    type Choice = Parameters<typeof shortCards>[0];
+    const ask = (mode: Choice['mode'], texts: [string, string][], code?: string): Choice => ({ kind: 'choice', mode, options: texts.map(([en, th], i) => ({ id: `o${i}`, text: { en, th }, note: { en: '', th: '' }, ...(code ? { code } : {}) })) } as Choice);
+    expect(shortCards(ask('output', [['12', '12'], ['15', '15'], ['20', '20'], ['8', '8'], ['None', 'ไม่มี']]))).toBe(true);
+    expect(shortCards(ask('tile', [['3', '3'], ['odd', 'คี่']]))).toBe(true);
+    // a long answer in either language, a program, a sentence card or a single option stays a card
+    expect(shortCards(ask('output', [['12', '12'], ['Runtime Error', 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)']]))).toBe(false);
+    expect(shortCards(ask('output', [['12', '12'], ['15', 'สิบห้าครับนะ']]))).toBe(false);
+    expect(shortCards(ask('program', [['A', 'A'], ['B', 'B']], 'print(1)'))).toBe(false);
+    expect(shortCards(ask('true', [['yes', 'ใช่'], ['no', 'ไม่']]))).toBe(false);
+    expect(shortCards(ask('output', [['12', '12']]))).toBe(false);
+    expect(Object.values(reworkCopy.en.pill)).toEqual(expect.arrayContaining(['Guess', 'Watch', 'Try', 'Fix', 'Star']));
+    expect(Object.keys(reworkCopy.th.pill).sort()).toEqual(Object.keys(reworkCopy.en.pill).sort());
   });
   it('Relief 20 Oct: an HKICO paper step is marked for its own layout, outcome cards are body text, the English question is prose in Thai', () => {
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale: 'th' }));

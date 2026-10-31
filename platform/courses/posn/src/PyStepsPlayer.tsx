@@ -54,6 +54,8 @@ import './pysteps-paper.css';
 // The Owner 30 Oct 20:42: the two layouts, each scoped to html[data-lesson-layout] (lessonLayout.ts); after the base sheets.
 import './lesson-revise.css';
 import './lesson-rework.css';
+// REWORK's motion (Relief 31 Oct 07:02): its own sheet, so lesson-rework.css keeps no @keyframes.
+import './lesson-rework-motion.css';
 import { useLessonLayout } from './lessonLayout.ts';
 import { reworkCopy } from './lessonReworkCopy.ts';
 export { mathPieces } from './components/HintBody.tsx';
@@ -274,12 +276,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The code steps (the server's gates with the challenge) not yet right in this round.
   const openGates = (answers: Saved['answers']) => lesson.steps.filter(each => each.ask.kind === 'code' && each.phase !== 'challenge' && !answers[each.id]?.correct);
   const goTo = (index: number) => <button key={index} type="button" className="trace-btn" onClick={() => show(index, false)}>{fill(t.goTo, { step: t.phase[lesson.steps[index]!.phase] })}</button>;
+  const layout = useLessonLayout();
+  // REWORK (the Owner 30 Oct 20:42, design brief 4): the task lives in the mission band (.lesson-band) over both columns, so a
+  // block lesson's code step has no Task tab and no rail; REVISE and the default are as before.
+  const rework = layout === 'rework';
   // The lesson map (round 2): each phase with its question count, the one on screen outlined with "q/n", ★ on the Challenge.
   const viewedPhase = done ? -1 : phases.indexOf(step!.phase);
   const final = lesson.id.endsWith('-final');
   const mapItems = final
     ? lesson.steps.map((each, i) => ({ name: fill(t.mapQ, { n: i + 1 }), count: 1, done: finished || (i < at && rightNow(each)), reach: i <= at || rightNow(each) || rightPrev(each), star: each.phase === 'challenge' }))
-    : phases.map((phase, i) => ({ name: t.phase[phase], count: lesson.steps.filter(each => each.phase === phase).length, done: doneBar[i]!, reach: reachBar[i]!, star: phase === 'challenge' }));
+    : phases.map((phase, i) => ({ name: rework ? reworkCopy[locale].pill[phase] : t.phase[phase], count: lesson.steps.filter(each => each.phase === phase).length, done: doneBar[i]!, reach: reachBar[i]!, star: phase === 'challenge' }));
   // A phase's steps need not sit together (Learn, Practise, Learn): count this phase's steps up to the one on screen.
   const mapQ = done ? 0 : final ? 1 : lesson.steps.slice(0, view + 1).filter(each => each.phase === step!.phase).length;
   const mapLine = done ? t.doneStep : final ? fill(t.mapLineFinal, { n: view + 1, total: lesson.steps.length })
@@ -294,10 +300,6 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The action bar over the game (the Owner 22 Oct 07:03): a code step's Run / Check / replay and verdict, then the step's
   // own actions (Back, Check, Next), in one row above the scene so no action needs a scroll.
   const [taskBar, setTaskBar] = useState<HTMLDivElement | null>(null); const [stepBar, setStepBar] = useState<HTMLDivElement | null>(null);
-  const layout = useLessonLayout();
-  // REWORK (the Owner 30 Oct 20:42, design brief 4): the task lives in the mission band (.lesson-band) over both columns, so a
-  // block lesson's code step has no Task tab and no rail; REVISE and the default are as before.
-  const rework = layout === 'rework';
   const railTask = isCode && wide && !prevView && !!rail && !(rework && lesson.language !== 'python');
   // A fix/write step opened on a wide screen brings the lesson header to the window top once, so the console fits
   // under it (the site header scrolls away). The editor loads lazily, so the page may first be too short: the header is
@@ -805,6 +807,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The action bar (a block lesson's, in REWORK, without the task: that is the card's).
   const actionBar = !done && step && <div ref={setBar} className={rework ? 'py-bar lesson-band' : 'py-bar'}><h2 className="trace-sr">{t.barTitle}</h2>{!cardOwn && lessonBand}<div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>;
   const introLineBox = intro && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>;
+  // REWORK must 1 (Relief 31 Oct 08:36): on a block code step the intro's reopen button is the card's, so the blocks start
+  // right under the card (no row over the field for it).
+  const cardIntro = cardOwn && isCode;
 
   return (
     <ProseContext.Provider value={prose}>
@@ -815,7 +820,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header></InSlot>
         {!cardOwn && actionBar}
-        {cardOwn && !done && step && <section className="lesson-card" aria-label={t.goalCard}>{lessonBand}</section>}
+        {cardOwn && !done && step && <section className="lesson-card" aria-label={t.goalCard}>{lessonBand}{cardIntro && (introLine ? introLineBox : introAgain)}</section>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
@@ -839,14 +844,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   : <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>}
                 {/* The scene is aria-hidden, so the first-guess line is read here too (Relief 27 Oct 12:42). */}
                 {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
-                {!railTask && introAgain}
+                {!railTask && !cardIntro && introAgain}
               </div>
               {!railTask && welcomeBox}
               {review && <p className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
               {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
               {!railTask && taskText}
               {!railTask && introCard}
-              {!railTask && introLine && introLineBox}
+              {!railTask && !cardIntro && introLine && introLineBox}
               {isCode && <div className="pc-rail" ref={setRail}/>}
             </div>
             {(runnerSteps && runnerProgram) || program ? (
