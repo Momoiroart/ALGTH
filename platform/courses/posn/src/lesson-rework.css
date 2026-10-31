@@ -628,3 +628,9 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-checked:not(#rw){justify-content:center;width:20px;min-height:44px;padding:0;font-size:0}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-checked>svg:not(#rw){flex:none}
 }
+/* Round 6 (Owner 31 Oct 13:22, option b): before the step passes, Check takes Next's room, so on a phone the locked Next
+   is not shown (its reason is still read out); Back, Try it freely, Hint, Run and Check keep one row, and the open Next
+   joins it once Check passes. */
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-tasknav-next[aria-disabled=true]:not(#rw){display:none}
+}
