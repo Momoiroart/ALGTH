@@ -6,11 +6,15 @@ select plan(4);
 -- Claude 06:21 R-T P3 #3: review_teaching_log holds the meeting FOR SHARE, so an approval racing a type change prices
 -- the committed pay kind. Seed people: 1 admin A, 2 teacher A. A synthetic class, meeting and submitted report of
 -- teacher A; the admin approves it. Rolls back.
+-- The meeting is at the latest past 03:00-04:00 Bangkok, which can never meet teacher A's seeded Saturday 10:30-12:00
+-- class (sessions_teacher_free failed on Saturday afternoons with now()-3h; Relief 31 Oct 14:04).
 insert into public.classes(id,org_id,name,teacher_id,status)
 values('00000000-0000-4000-8000-000000000e12','11111111-1111-4111-8111-111111111111','Test Class E12','00000000-0000-4000-8000-000000000002','active');
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at)
 values('00000000-0000-4000-8000-000000000e31','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000e12',
- '00000000-0000-4000-8000-000000000002',now()-interval '3 hours',now()-interval '2 hours');
+ '00000000-0000-4000-8000-000000000002',
+ (date_trunc('day',(now() at time zone 'Asia/Bangkok')-interval '4 hours')+interval '3 hours') at time zone 'Asia/Bangkok',
+ (date_trunc('day',(now() at time zone 'Asia/Bangkok')-interval '4 hours')+interval '4 hours') at time zone 'Asia/Bangkok');
 insert into public.teaching_logs(id,org_id,session_id,author_id,status,submitted_at)
 values('00000000-0000-4000-8000-000000000e41','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000e31',
  '00000000-0000-4000-8000-000000000002','submitted',now());

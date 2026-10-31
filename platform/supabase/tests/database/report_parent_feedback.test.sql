@@ -7,7 +7,8 @@ select plan(20);
 -- (staff only) and a separate parent box; parents read approved parent boxes only through family_report_feedback.
 -- Seed people: 1 admin A, 2 teacher A, 3 another teacher of school A, 4 pupil A (verified child of parent A 6),
 -- 5 pupil Ready (unverified link to parent A), 10 parent B of school B. Synthetic: class FB201 of teacher A with both
--- pupils and a meeting FB301 that ended two hours ago. Everything rolls back.
+-- pupils and a meeting FB301 at the latest past 03:00-04:00 Bangkok, which can never meet teacher A's seeded Saturday
+-- 10:30-12:00 class (sessions_teacher_free failed on Saturday afternoons with now()-3h; Relief 31 Oct 14:04). Everything rolls back.
 delete from public.ops_settings where org_id='11111111-1111-4111-8111-111111111111';   -- no cutover line
 insert into public.classes(id,org_id,name,teacher_id,status) values
  ('fb000000-0000-4000-8000-000000000201','11111111-1111-4111-8111-111111111111','Test Class FB201',
@@ -17,7 +18,9 @@ insert into public.class_members(org_id,class_id,student_id,joined_at) values
  ('11111111-1111-4111-8111-111111111111','fb000000-0000-4000-8000-000000000201','00000000-0000-4000-8000-000000000005',now()-interval '30 days');
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values
  ('fb000000-0000-4000-8000-000000000301','11111111-1111-4111-8111-111111111111','fb000000-0000-4000-8000-000000000201',
-  '00000000-0000-4000-8000-000000000002',now()-interval '3 hours',now()-interval '2 hours');
+  '00000000-0000-4000-8000-000000000002',
+  (date_trunc('day',(now() at time zone 'Asia/Bangkok')-interval '4 hours')+interval '3 hours') at time zone 'Asia/Bangkok',
+  (date_trunc('day',(now() at time zone 'Asia/Bangkok')-interval '4 hours')+interval '4 hours') at time zone 'Asia/Bangkok');
 
 select col_default_is('public','teaching_logs','parent_feedback',''::text,'the parent box is empty by default (old notes are not copied)');
 select ok(not has_function_privilege('anon','public.save_teaching_log_parent_feedback(uuid,text)','execute')
