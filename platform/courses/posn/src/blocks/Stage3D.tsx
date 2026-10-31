@@ -32,8 +32,11 @@ export const STALL_MS = 1200;
  * keeps room for the goal's number on the sand).
  */
 type Seat = 'above' | 'below' | 'right' | 'top';
-/** reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). */
-interface Label { el: HTMLElement | null; at: Anchor; seat: Seat; reach?: number }
+/**
+ * reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). clear: boxes this label alone
+ * keeps off too (Pong's, for every label but his own bubble: Relief 1 Nov 01:26).
+ */
+interface Label { el: HTMLElement | null; at: Anchor; seat: Seat; reach?: number; clear?: readonly Box[] }
 /** The space (px) kept between any two labels and from the canvas' edge. */
 const SPACE = 2, EDGE = 4;
 /**
@@ -86,29 +89,48 @@ export function below(box: Box, monitors: readonly Box[]): Box {
   return at;
 }
 /**
- * The fixed corners (the chip, the view toggle) where they show now: each moved down past the monitors and the corners
- * moved before it (a translate), so two corners under one stack never touch. With no monitor over the stage none moves.
+ * A corner's box slid along the top toward its own edge (the toggle right, the chip left) by the fewest whole px that
+ * clear every box in `taken`, still EDGE inside the stage (Relief 1 Nov 01:26 item 3: it keeps its corner); null when
+ * that room is too little.
  */
-export function dodge(els: (HTMLElement | null)[], monitors: readonly Box[]): Box[] {
+export function slide(box: Box, taken: readonly Box[], width: number): Box | null {
+  const right = box.x + box.w / 2 > width / 2, room = Math.floor(right ? width - EDGE - box.x - box.w : box.x - EDGE);
+  for (let by = 1; by <= room; by++) {
+    const at = { ...box, x: right ? box.x + by : box.x - by };
+    if (!taken.some(each => hits(at, each))) return at;
+  }
+  return null;
+}
+/**
+ * The fixed corners (the chip, the view toggle) where they show now: each slid sideways in its corner off the monitors and
+ * the corners moved before it, or moved down past them when sliding cannot clear it (a translate), so two corners under
+ * one stack never touch. With no monitor over the stage none moves.
+ */
+export function dodge(els: (HTMLElement | null)[], monitors: readonly Box[], width: number): Box[] {
   const corners = els.filter((el): el is HTMLElement => !!el && el.offsetWidth > 0)
     .map(el => ({ el, base: { x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight } }));
   const out: Box[] = [];
   for (const { el, base } of corners) {
-    const box = monitors.length ? below(base, [...monitors, ...out]) : base, move = box.y > base.y ? `translateY(${box.y - base.y}px)` : '';
+    const near = [...monitors, ...out];
+    const slid = monitors.length && near.some(each => hits(base, each)) ? slide(base, near, width) : null;
+    const box = slid ?? (monitors.length ? below(base, near) : base);
+    const move = box.x !== base.x ? `translateX(${box.x - base.x}px)` : box.y > base.y ? `translateY(${box.y - base.y}px)` : '';
     if (el.style.transform !== move) el.style.transform = move;
     out.push(box);
   }
   return out;
 }
-/** PHONE-02: the least room (px) left of Pong the small stage's first-look clue keeps to; with less it sits as before. */
+/** A box grown by `by` px on every side. */
+export const grow = (box: Box, by: number): Box => ({ x: box.x - by, y: box.y - by, w: box.w + 2 * by, h: box.h + 2 * by });
+/** The least room (px) beside the cross the small stage's miss label keeps to; with less it wraps as before. */
 export const BESIDE = 56;
 /**
- * PHONE-02 (Relief 1 Nov 00:24 item 4): on a small stage's first look Nana's clue keeps to the room left of Pong (he
- * stands right of the middle at camp), so it never covers him: the max-width her line takes and the box it must clear.
+ * Relief 1 Nov 01:26 item 1: a small stage has no room for the miss label under the cross, so it keeps to the wider side
+ * of it (the max-width it takes), and is never pushed back onto the cross.
  */
-export function besidePong(pong: Box | null): { width: string; avoid: Box[] } {
-  const room = pong ? Math.floor(pong.x - EDGE - SPACE - 1) : 0;
-  return pong && room >= BESIDE ? { width: `${room}px`, avoid: [pong] } : { width: '', avoid: [] };
+export function besideCross(cross: Box, width: number): string {
+  const left = Math.floor(cross.x - EDGE - SPACE) - 1, right = Math.floor(width - EDGE - SPACE - cross.x - cross.w) - 1, room = Math.max(left, right);
+  return room >= BESIDE ? `${room}px` : '';
 }
 /**
  * Places the labels in their order (Pong's bubble first, then the miss label, Nana's line, the camp tag, the ruler's
@@ -122,7 +144,8 @@ export function place(labels: Label[], fixed: (HTMLElement | null)[], width: num
   for (const el of fixed) if (el && el.offsetWidth) taken.push({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
   // Every read before any write (no layout thrash).
   const sized = labels.filter(label => label.el).map(label => ({ ...label, el: label.el!, w: label.el!.offsetWidth, h: label.el!.offsetHeight }));
-  const key = `${width} ${height} ${taken.map(box => `${box.x},${box.y},${box.w},${box.h}`).join(' ')} ${sized.map(label => `${label.at.on ? `${label.at.x.toFixed(1)},${label.at.y.toFixed(1)}` : '-'},${label.w},${label.h}`).join(' ')}`;
+  const boxes = (all: readonly Box[]) => all.map(box => `${box.x},${box.y},${box.w},${box.h}`).join(' ');
+  const key = `${width} ${height} ${boxes(taken)} ${sized.map(label => `${label.at.on ? `${label.at.x.toFixed(1)},${label.at.y.toFixed(1)}` : '-'},${label.w},${label.h}${label.clear?.length ? `[${boxes(label.clear)}]` : ''}`).join(' ')}`;
   if (key === was) return key;
   for (const label of sized) {
     if (!label.at.on) { label.el.style.visibility = 'hidden'; label.el.removeAttribute('data-dropped'); continue; }
@@ -131,7 +154,7 @@ export function place(labels: Label[], fixed: (HTMLElement | null)[], width: num
     for (const [dx, dy] of NUDGES[label.seat]) {
       if (label.reach !== undefined && Math.hypot(dx, dy) > label.reach) continue;
       const next = inside({ ...seat, x: seat.x + dx, y: seat.y + dy }, width, height);
-      if (!taken.some(other => hits(next, other))) { box = next; break; }
+      if (!taken.some(other => hits(next, other)) && !label.clear?.some(other => hits(next, other))) { box = next; break; }
     }
     if (!box) { label.el.style.visibility = 'hidden'; label.el.setAttribute('data-dropped', ''); continue; }
     label.el.removeAttribute('data-dropped');
@@ -143,9 +166,11 @@ export function place(labels: Label[], fixed: (HTMLElement | null)[], width: num
 }
 /**
  * The ruler's numbers as labels in `host` (made again only when the numbers change), x numbers below the line and y numbers
- * to its right; the goal's own numbers come first, so they are the last to move. A small stage keeps only the goal's.
+ * to its right; the goal's own numbers come first, so they are the last to move. A small stage keeps only the goal's. On a
+ * small stage, and on any while the cross shows (Relief 1 Nov 01:26), a number that cannot clear within MARK_REACH of its
+ * tick drops rather than wander off it.
  */
-function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: Point | undefined, small = false): Label[] {
+function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: Point | undefined, small = false, near = false): Label[] {
   if (!host) return [];
   const own = (mark: RulerMark) => !!goal && mark.value === (mark.axis === 'x' ? goal[0] : goal[1]);
   const marks = small ? all.filter(own) : all;
@@ -158,7 +183,7 @@ function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: 
     }));
     host.dataset.marks = key;
   }
-  const reach = small ? MARK_REACH : undefined;
+  const reach = small || near ? MARK_REACH : undefined;
   return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right', reach } as Label }))
     .sort((a, b) => Number(b.own) - Number(a.own)).map(each => each.label);
 }
@@ -184,7 +209,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   const figure = useRef<HTMLElement>(null), sizer = useRef<SVGSVGElement>(null), layer = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   const pongSays = useRef<HTMLDivElement>(null), nanaSays = useRef<HTMLDivElement>(null), camp = useRef<HTMLSpanElement>(null);
   const missTag = useRef<HTMLSpanElement>(null), numbers = useRef<HTMLDivElement>(null), chip = useRef<HTMLSpanElement>(null), views = useRef<HTMLDivElement>(null);
-  const pongBox = useRef<HTMLSpanElement>(null), nanaBox = useRef<HTMLSpanElement>(null), oasisBox = useRef<HTMLSpanElement>(null);
+  const pongBox = useRef<HTMLSpanElement>(null), nanaBox = useRef<HTMLSpanElement>(null), oasisBox = useRef<HTMLSpanElement>(null), crossBox = useRef<HTMLSpanElement>(null);
   const desert = useRef<DesertView | null>(null);
   const lost = useRef(onLost); lost.current = onLost;
   const flags = useRef(seen);
@@ -225,16 +250,27 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       // FIX-V (Relief 1 Nov 00:07): the Scratch monitors over the stage (none on the phone, where they sit above it). The
       // chip and the toggle move down past them, and no label comes within 4 px of one.
       const monitors = monitorsOver(canvas, figure.current);
-      // PHONE-02: before the child's own Run, a small stage's clue keeps left of Pong.
-      const clear = small && firstLook.current ? besidePong(frame.boxes.pong) : { width: '', avoid: [] }, said = nanaSays.current;
-      if (said && said.style.maxWidth !== clear.width) said.style.maxWidth = clear.width;
-      laid = place([
+      // Relief 1 Nov 01:26: no label covers the cross, and while it shows, or on a small stage before the child's own Run
+      // (PHONE-02), every label but Pong's own bubble keeps 4 px off him (SPACE past his box grown by 2).
+      const { pong, cross } = frame.boxes, early = small && firstLook.current, guard = pong && (cross || early) ? [grow(pong, 2)] : [];
+      // The small stage's miss label keeps beside the cross (there is no room under it), and the clue's two English lines
+      // fit the room under Pong's feet before Run.
+      const tag = missTag.current, room = small && cross ? besideCross(cross, width) : '';
+      if (tag && tag.style.maxWidth !== room) tag.style.maxWidth = room;
+      const said = nanaSays.current, tight = early && lang.current !== 'th' ? '14px' : '';
+      if (said && said.style.lineHeight !== tight) said.style.lineHeight = tight;
+      const labels = (off: readonly Box[]): Label[] => [
         { el: pongSays.current, at: frame.anchors.pong, seat: 'above' },
-        { el: missTag.current, at: frame.anchors.feet, seat: 'below' },
-        { el: nanaSays.current, at: frame.anchors.nana, seat: small ? 'top' : 'above' },
-        { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above' },
-        ...rulerLabels(numbers.current, frame.ruler, aim.current, small),
-      ], [], width, height, laid, [...monitors, ...dodge([chip.current, views.current], monitors), ...clear.avoid]);
+        { el: missTag.current, at: frame.anchors.feet, seat: 'below', clear: off },
+        { el: nanaSays.current, at: frame.anchors.nana, seat: small ? 'top' : 'above', clear: off },
+        { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above', clear: off },
+        ...rulerLabels(numbers.current, frame.ruler, aim.current, small, !!cross).map(each => ({ ...each, clear: off })),
+      ];
+      const avoid = [...monitors, ...dodge([chip.current, views.current], monitors, width), ...(cross ? [cross] : [])];
+      const key = place(labels(guard), [], width, height, laid, avoid);
+      // A clue with no room off Pong before Run shows where it did rather than not at all.
+      if (early && guard.length && key !== laid && said?.hasAttribute('data-dropped')) place(labels([]), [], width, height, '', avoid);
+      laid = key;
     };
     relay.current = () => { if (last) arrange(last); };
     const onFrame = (frame: DesertFrame) => {
@@ -244,7 +280,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       const words = pongChip(frame.pose.x, frame.pose.y, lang.current, narrow.current);
       if (chip.current && chip.current.textContent !== words) chip.current.textContent = words;
       arrange(frame);
-      mark(pongBox.current, frame.boxes.pong); mark(nanaBox.current, frame.boxes.nana); mark(oasisBox.current, frame.boxes.oasis);
+      mark(pongBox.current, frame.boxes.pong); mark(nanaBox.current, frame.boxes.nana); mark(oasisBox.current, frame.boxes.oasis); mark(crossBox.current, frame.boxes.cross);
       drawnAt.current = performance.now();
       const on = shown3d.current;
       const now: Seen = { prints: frame.prints > 0, settled: frame.settled, miss: frame.miss, cheering: frame.cheering, walks: on?.walks ?? null, pass: on?.pass ?? null };
@@ -303,6 +339,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
           <span ref={pongBox} className="stage3d-actor" data-actor="pong"/>
           <span ref={nanaBox} className="stage3d-actor" data-actor="nana"/>
           <span ref={oasisBox} className="stage3d-actor" data-oasis={state}/>
+          <span ref={crossBox} className="stage3d-actor" data-actor="cross"/>
           <div ref={numbers} className="stage3d-ruler"/>
           <span ref={camp} className="stage3d-pin stage3d-tag">{t.camp}</span>
           {showMiss && <span ref={missTag} className="stage3d-pin stage3d-miss" data-miss={miss}>{miss}</span>}

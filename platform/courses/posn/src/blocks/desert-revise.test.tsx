@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import Stage3D, { BESIDE, MONITOR, SMALL, below, besidePong, dodge, monitorsOver, place } from './Stage3D.tsx';
+import Stage3D, { BESIDE, MONITOR, SMALL, below, besideCross, dodge, grow, monitorsOver, place, slide } from './Stage3D.tsx';
 import { DESERT_COPY, pongChip } from './scratch3d.ts';
 import { runSprite, traceSprite } from './sprite.ts';
 import { spriteSamples } from './samples.ts';
@@ -217,17 +217,33 @@ describe('FIX-V (Relief 1 Nov 00:07): no stage label comes within 4 px of a Scra
   it('moves the chip (and the view toggle) down past a row and a stack of monitors, and back when there is none', () => {
     for (const [name, { width, raw, chip: w }] of Object.entries(LAYOUTS)) {
       const chip = fake(w, 22, 8, 8), views = fake(141, 44, width - 149, 8);
-      const [moved, toggle] = dodge([chip, views] as unknown as HTMLElement[], grown(raw));
+      const [moved, toggle] = dodge([chip, views] as unknown as HTMLElement[], grown(raw), width);
       for (const monitor of raw) { expect(clear(moved!, monitor, 5), `${name} chip`).toBe(true); expect(clear(toggle!, monitor, 5), `${name} toggle`).toBe(true); }
       expect(apart(moved!, toggle!), name).toBe(true);
       expect(chip.style.transform, name).toBe(`translateY(${moved!.y - 8}px)`);
       expect(moved!.y, name).toBe(name === 'row' ? 39 : 105); // under the row's 34, under the stack's 100
       // With no monitor over the stage nothing moves (the phone, and every other lesson).
-      expect(dodge([chip, views] as unknown as HTMLElement[], [])).toEqual([{ x: 8, y: 8, w, h: 22 }, { x: width - 149, y: 8, w: 141, h: 44 }]);
+      expect(dodge([chip, views] as unknown as HTMLElement[], [], width)).toEqual([{ x: 8, y: 8, w, h: 22 }, { x: width - 149, y: 8, w: 141, h: 44 }]);
       expect(chip.style.transform).toBe(''); expect(views.style.transform).toBe('');
     }
     // A box already clear of the monitors stays where it is.
     expect(below({ x: 430, y: 8, w: 141, h: 44 }, grown(LAYOUTS.row.raw))).toEqual({ x: 430, y: 8, w: 141, h: 44 });
+  });
+
+  it('slides the 768 x 1024 toggle sideways in its corner off the monitors, and moves a corner down only when sliding cannot clear it', () => {
+    // Relief 1 Nov 01:26 item 3: the 273 px canvas, the stack's monitors grown to x 140, the toggle at x 138 (right: 8 px).
+    const raw = [{ x: 7, y: 7, w: 130, h: 27 }, { x: 7, y: 40, w: 130, h: 27 }, { x: 7, y: 73, w: 130, h: 27 }];
+    const chip = fake(110, 22, 8, 8), views = fake(127, 46, 138, 8);
+    const [moved, toggle] = dodge([chip, views] as unknown as HTMLElement[], grown(raw), 273);
+    expect(views.style.transform).toBe('translateX(4px)'); expect(toggle).toEqual({ x: 142, y: 8, w: 127, h: 46 });
+    expect(toggle!.x + toggle!.w).toBeLessThanOrEqual(273 - 4);
+    for (const monitor of raw) expect(clear(toggle!, monitor, 5)).toBe(true);
+    // The chip has no room to its left, so it still moves down past the stack; the two never touch.
+    expect(chip.style.transform).toBe(`translateY(${moved!.y - 8}px)`); expect(moved!.y).toBe(105); expect(apart(moved!, toggle!)).toBe(true);
+    // The wider stack layout's toggle has 4 px to slide and needs 24, so it moves down as before.
+    expect(slide({ x: 126, y: 8, w: 141, h: 44 }, grown(LAYOUTS.stack.raw), 275)).toBeNull();
+    // Off the stage's middle to the left, a corner slides left.
+    expect(slide({ x: 20, y: 8, w: 40, h: 20 }, [{ x: 55, y: 0, w: 30, h: 30 }], 273)).toEqual({ x: 13, y: 8, w: 40, h: 20 });
   });
 
   it('keeps every shown label (Pong\'s bubble, the miss, Nana, Camp, the ruler) 4 px clear of the monitors, at any moment of a walk', () => {
@@ -238,7 +254,7 @@ describe('FIX-V (Relief 1 Nov 00:07): no stage label comes within 4 px of a Scra
       const monitors = grown(raw);
       for (let frame = 0; frame < 300; frame++) {
         const chip = fake(w, 22, 8, 8), views = fake(141, 44, width - 149, 8);
-        const corners = dodge([chip, views] as unknown as HTMLElement[], monitors);
+        const corners = dodge([chip, views] as unknown as HTMLElement[], monitors, width);
         // Anchors anywhere, half of them over the monitors' corner of the stage.
         const near = () => rand() < 0.5 ? { x: between(0, 160), y: between(0, 110) } : { x: between(0, width), y: between(0, height) };
         const [pong, nana, camp] = [near(), near(), near()];
@@ -279,25 +295,85 @@ describe('FIX-V (Relief 1 Nov 00:07): no stage label comes within 4 px of a Scra
     expect(source).toContain('const names = start ? Object.entries(start) : now ? Object.entries(now.vars) : [];');
   });
 
-  it('PHONE-02: keeps the phone stage\'s first-look clue left of Pong, with the goal\'s 50 still shown (F1)', () => {
-    // Where the scene puts Pong at camp on 126 x 94 (play and bird's-eye views); room for the clue, or none when he is near the left.
-    const pong = { x: 83, y: 41, w: 6, h: 8 };
-    expect(besidePong(pong)).toEqual({ width: '76px', avoid: [pong] });
-    expect(BESIDE).toBe(56);
-    for (const near of [null, { ...pong, x: 40 }]) expect(besidePong(near)).toEqual({ width: '', avoid: [] });
-    const nana = { x: 3.6, y: 50.8 };
+  it('PHONE-02: keeps the phone stage\'s first-look clue 4 px off Pong at 13 px type, with the goal\'s 50 still shown (F1)', () => {
+    // Relief 1 Nov 01:26 item 2: Pong at camp on 126 x 94, and the room under his feet (y 53 to 90), grown by 2 as arrange() keeps it.
+    const pong = { x: 57, y: 41, w: 8, h: 8 }, off = [grow(pong, 2)], nana = { x: 3.6, y: 50.8 };
     for (const tick of [{ x: 99.5, y: 54.6 }, { x: 99.6, y: 56.7 }]) {
-      // English in two or three lines at 76 px, Thai in one or two.
-      for (const h of [60, 46, 42, 29, 25]) {
-        const chip = fake(70, 18, 4, 4), clue = fake(76, h), fifty = fake(26, 18);
-        place([label(clue, nana.x, nana.y, 'top'), label(fifty, tick.x, tick.y, 'below', 32)], [chip as unknown as HTMLElement], 126, 94, '', besidePong(pong).avoid);
+      // English in two 14 px lines of 13 px type (118 x 36), Thai in one line (114 x 25).
+      for (const [w, h] of [[118, 36], [114, 25]] as const) {
+        const chip = fake(70, 18, 4, 4), clue = fake(w, h), fifty = fake(26, 18);
+        place([{ ...label(clue, nana.x, nana.y, 'top'), clear: off }, { ...label(fifty, tick.x, tick.y, 'below', 32), clear: off }], [chip as unknown as HTMLElement], 126, 94, '');
         const said = boxOf(clue)!, mark = boxOf(fifty)!;
-        expect(said).toMatchObject({ x: 4, y: 24 }); expect(apart(said, pong)).toBe(true); expect(said.y + said.h).toBeLessThanOrEqual(90);
-        expect(mark).not.toBeNull(); expect(apart(mark, pong)).toBe(true); expect(apart(said, mark)).toBe(true);
+        expect(said).not.toBeNull(); expect(clear(said, pong, 4), `${w} clue`).toBe(true); expect(said.y).toBeGreaterThanOrEqual(53); expect(said.y + said.h).toBeLessThanOrEqual(90);
+        expect(mark, `${w} 50`).not.toBeNull(); expect(fifty.has('data-dropped')).toBe(false);
+        expect(apart(said, mark)).toBe(true); expect(clear(mark, pong, 4)).toBe(true); expect(apart(mark, { x: 4, y: 4, w: 70, h: 18 })).toBe(true);
       }
     }
+    // The 42 px clue (line-height 1.3) has no room there: it would be dropped, so arrange() places it as before instead.
+    const chip = fake(70, 18, 4, 4), tall = fake(118, 42);
+    place([{ ...label(tall, nana.x, nana.y, 'top'), clear: off }], [chip as unknown as HTMLElement], 126, 94, '');
+    expect(tall.has('data-dropped')).toBe(true);
     const source = readFileSync(new URL('./Stage3D.tsx', import.meta.url), 'utf8');
-    expect(source).toContain("const clear = small && firstLook.current ? besidePong(frame.boxes.pong) : { width: '', avoid: [] }, said = nanaSays.current;");
-    expect(source).toContain('...dodge([chip.current, views.current], monitors), ...clear.avoid]);');
+    expect(source).toContain('const { pong, cross } = frame.boxes, early = small && firstLook.current, guard = pong && (cross || early) ? [grow(pong, 2)] : [];');
+    expect(source).toContain("const said = nanaSays.current, tight = early && lang.current !== 'th' ? '14px' : '';");
+    expect(source).toContain("if (early && guard.length && key !== laid && said?.hasAttribute('data-dropped')) place(labels([]), [], width, height, '', avoid);");
+    expect(source).not.toContain('besidePong');
+  });
+});
+
+describe('FIX-V hold (Relief 1 Nov 01:26 item 1): no label covers the cross, which reads as a cross at both wrong stops', () => {
+  /** At least `gap` px apart. */
+  const clear = (a: Box, b: Box, gap: number) => a.x + a.w + gap <= b.x || b.x + b.w + gap <= a.x || a.y + a.h + gap <= b.y || b.y + b.h + gap <= a.y;
+  // Where the scene puts Pong and the cross (the bars' corners on screen) at the x 70 and x 0 stops, on the phone's 126 x 94
+  // and the PC's 576 x 432 (Relief's 390x844 and 1366x768 shots), with the miss label's anchor at the cross's near edge.
+  const STOPS = {
+    'phone x 70': { width: 126, height: 94, pong: { x: 100, y: 41, w: 6, h: 8 }, cross: { x: 96, y: 51, w: 14, h: 12 }, ticks: [{ x: 99.5, y: 54.6 }] },
+    'phone x 0': { width: 126, height: 94, pong: { x: 86, y: 41, w: 6, h: 8 }, cross: { x: 82, y: 51, w: 14, h: 12 }, ticks: [{ x: 99.5, y: 54.6 }] },
+    'pc x 70': { width: 576, height: 432, pong: { x: 451, y: 190, w: 18, h: 36 }, cross: { x: 446, y: 230, w: 28, h: 20 }, ticks: [{ x: 399, y: 223 }, { x: 434, y: 223 }, { x: 469, y: 223 }] },
+    'pc x 0': { width: 576, height: 432, pong: { x: 389, y: 190, w: 18, h: 36 }, cross: { x: 384, y: 230, w: 28, h: 20 }, ticks: [{ x: 364, y: 223 }, { x: 399, y: 223 }, { x: 434, y: 223 }] },
+  };
+
+  it('keeps the small stage\'s miss label beside the cross, on its wider side', () => {
+    expect(besideCross(STOPS['phone x 70'].cross, 126)).toBe('89px');
+    expect(besideCross(STOPS['phone x 0'].cross, 126)).toBe('75px');
+    // Less than BESIDE on both sides: the label wraps as before.
+    expect(BESIDE).toBe(56); expect(besideCross({ x: 50, y: 51, w: 14, h: 12 }, 126)).toBe('');
+  });
+
+  it('places every label off the cross and 4 px off Pong at the x 70 and x 0 stops, in English and Thai', () => {
+    for (const [name, { width, height, pong, cross, ticks }] of Object.entries(STOPS)) {
+      const small = width < SMALL, room = small ? Number.parseFloat(besideCross(cross, width)) : 160, off = [grow(pong, 2)];
+      const feet = { x: cross.x + cross.w / 2, y: cross.y + cross.h };
+      // The miss label in two lines or three at that width (English) and in one line (Thai); Nana's clue after Run.
+      for (const [w, h] of [[Math.min(room, 118), 40], [Math.min(room, 118), 59], [Math.min(room, 96), 25]] as const) {
+        const chip = fake(small ? 70 : 125, small ? 18 : 22, small ? 4 : 8, small ? 4 : 8), miss = fake(w, h), nana = fake(118, h === 25 ? 25 : 42);
+        const marks = ticks.map(() => fake(small ? 26 : 22, small ? 18 : 22));
+        place([
+          { ...label(miss, feet.x, feet.y, 'below'), clear: off }, { ...label(nana, 3.6, 50.8, small ? 'top' : 'above'), clear: off },
+          // While the cross shows, a ruler number keeps within 32 px of its tick or drops (on every stage).
+          ...ticks.map((tick, i) => ({ ...label(marks[i]!, tick.x, tick.y, 'below', 32), clear: off })),
+        ], [chip as unknown as HTMLElement], width, height, '', [cross]);
+        // The miss label always shows (the earlier labels win), the cross stays bare, and nothing sits on Pong.
+        const said = boxOf(miss)!;
+        expect(said, `${name} ${w}x${h} miss`).not.toBeNull();
+        for (const el of [miss, nana, ...marks]) {
+          const box = boxOf(el); if (!box) continue;
+          expect(apart(box, cross), `${name} ${w}x${h}`).toBe(true); expect(clear(box, pong, 4), `${name} ${w}x${h}`).toBe(true);
+          expect(box.x).toBeGreaterThanOrEqual(4); expect(box.x + box.w).toBeLessThanOrEqual(width - 4 + 0.1); expect(box.y + box.h).toBeLessThanOrEqual(height - 4 + 0.1);
+        }
+        // On the PC there is room under the cross, so the miss label stays below it as before.
+        if (!small) expect(said.y, name).toBeGreaterThanOrEqual(cross.y + cross.h);
+      }
+    }
+  });
+
+  it('hands the cross\'s box to the label placer and marks it for the probe', () => {
+    const source = readFileSync(new URL('./Stage3D.tsx', import.meta.url), 'utf8');
+    expect(source).toContain('const avoid = [...monitors, ...dodge([chip.current, views.current], monitors, width), ...(cross ? [cross] : [])];');
+    expect(source).toContain("const tag = missTag.current, room = small && cross ? besideCross(cross, width) : '';");
+    expect(source).toContain('mark(crossBox.current, frame.boxes.cross);');
+    expect(source).toContain('...rulerLabels(numbers.current, frame.ruler, aim.current, small, !!cross).map(each => ({ ...each, clear: off })),');
+    expect(source).toContain('const reach = small || near ? MARK_REACH : undefined;');
+    expect(source).toContain('<span ref={crossBox} className="stage3d-actor" data-actor="cross"/>');
   });
 });

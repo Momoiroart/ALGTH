@@ -30,6 +30,8 @@ describe('mountDesert on the shared loop (Relief 31 Oct 20:39 B1)', () => {
       }
       // The models are still loading: no cast boxes yet, only the stand-ins.
       expect(first!.boxes.pong).toBeNull(); expect(first!.boxes.nana).toBeNull();
+      // No miss before a run: no cross to keep the labels off.
+      expect(first!.boxes.cross).toBeNull();
     } finally { view.dispose(); }
   });
 });
