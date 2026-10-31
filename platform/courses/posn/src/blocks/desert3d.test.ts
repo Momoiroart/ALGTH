@@ -8,7 +8,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, CROSS_GAP, CROSS_M, CROSS_THICK, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
-  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, sceneCost, type Box, type Desert, type DesertState,
+  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, screenSpan, sceneCost, type Box, type Desert, type DesertState,
 } from './desert3d.ts';
 import { headingY, toM, walkPace, type Footprint } from './scratch3d.ts';
 import Stage3D from './Stage3D.tsx';
@@ -90,7 +90,7 @@ describe('the sandstorm, the ruler and the oasis follow the lesson state (Owner 
     expect(stop(desert, [70, 0])).toBe(true);
     expect(desert.state).toBe('wrong'); expect(desert.settled).toBe(false);
     // The cross waits for Pong to arrive.
-    expect(desert.miss).toBe(false); expect(named(desert, 'cross').visible).toBe(false);
+    expect(desert.miss).toBe(false); expect(named(desert, 'cross').visible).toBe(false); expect(desert.crossCorners).toEqual([]);
     const seen: number[] = [];
     while (desert.tick(1 / 30)) { seen.push(desert.prints); if (!desert.settled) expect(desert.miss).toBe(false); }
     seen.push(desert.prints);
@@ -121,6 +121,10 @@ describe('the sandstorm, the ruler and the oasis follow the lesson state (Owner 
         expect((box.min.x + box.max.x) / 2, where).toBeCloseTo(1.4, 6);
         expect(box.min.z, where).toBeCloseTo(reach + CROSS_GAP, 6); expect(box.max.z, where).toBeCloseTo(desert.crossNear, 6);
         expect(box.max.x - box.min.x, where).toBeGreaterThan(length * Math.SQRT1_2);
+        // Relief 1 Nov 01:26 item 1: its bars' corners (the labels' and the probe's box on screen) span exactly what is drawn.
+        const corners = desert.crossCorners, span = new THREE.Box3().setFromPoints(corners.map(c => new THREE.Vector3(c.x, 0, c.z)));
+        expect(corners, where).toHaveLength(8);
+        for (const side of ['min', 'max'] as const) for (const axis of ['x', 'z'] as const) expect(span[side][axis], `${where} ${side} ${axis}`).toBeCloseTo(box[side][axis], 6);
       }
     }
     expect(desert.setCross(0.1)).toBe(true); expect(drawn().max.x - drawn().min.x).toBeCloseTo(CROSS_M * (1 + CROSS_THICK) * Math.SQRT1_2, 6);
@@ -325,6 +329,16 @@ describe('the camera and the clarity rule on screen', () => {
     expect(screenDisc(0, spot, camera, 200, 200)).toBeNull();
     expect(screenBox(new THREE.Box3(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0.5, 1, 0.5)), spot, camera, 200, 200)).toEqual({ x: 100, y: 100, w: 50, h: 50 });
     expect(screenBox(new THREE.Box3(), spot, camera, 200, 200)).toBeNull();
+    // The cross's corners on the sand: their box, out to the next 0.1 px (never short of them); none while it is hidden.
+    const covers = (got: Box | null, want: Box) => {
+      expect(got).not.toBeNull();
+      const [g, w] = [[got!.x, got!.y, got!.x + got!.w, got!.y + got!.h], [want.x, want.y, want.x + want.w, want.y + want.h]];
+      for (const i of [0, 1]) { expect(g[i]!).toBeLessThanOrEqual(w[i]!); expect(g[i]!).toBeGreaterThan(w[i]! - 0.11); }
+      for (const i of [2, 3]) { expect(g[i]!).toBeGreaterThanOrEqual(w[i]!); expect(g[i]!).toBeLessThan(w[i]! + 0.21); }
+    };
+    covers(screenSpan([{ x: 0, z: 0 }, { x: 0.5, z: 0.5 }, { x: -0.25, z: 0.1 }], 0, camera, 200, 200), { x: 75, y: 100, w: 75, h: 50 });
+    covers(screenSpan([{ x: 0.0004, z: 0.0004 }, { x: 0.1, z: 0.1 }], 0, camera, 200, 200), { x: 100.04, y: 100.04, w: 9.96, h: 9.96 });
+    expect(screenSpan([], 0, camera, 200, 200)).toBeNull();
   });
 });
 

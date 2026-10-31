@@ -40,7 +40,8 @@ export interface RulerMark { axis: 'x' | 'y'; value: number; at: Anchor }
 /** What the HTML overlay needs after each drawn frame. */
 export interface DesertFrame {
   anchors: Record<AnchorName, Anchor>;
-  boxes: { pong: Box | null; nana: Box | null; oasis: Box | null };
+  /** `cross`: the red cross's bars while it shows (FIX-V, Relief 1 Nov 01:26 item 1: no label covers it). */
+  boxes: { pong: Box | null; nana: Box | null; oasis: Box | null; cross: Box | null };
   /** Where Pong stands now, in whole Scratch steps (the live chip). */
   pose: { x: number; y: number };
   /** The sand ruler's numbers. */
@@ -197,6 +198,8 @@ export interface Desert {
   readonly miss: boolean;
   /** How far (m) in front of Pong's feet (toward the camera) the cross's near edge lies: the miss label's anchor. */
   readonly crossNear: number;
+  /** The corners of the cross's two bars on the sand (m, x and z; none while it is hidden): its box on screen. */
+  readonly crossCorners: readonly { x: number; z: number }[];
   /** Sizes the cross's bars (m, never under CROSS_M); true when that changed what is drawn. */
   setCross(length: number): boolean;
   /** The sandstorm (GPT's sandstorm.ts); the ruler's numbers on the sand (m). */
@@ -476,10 +479,16 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   /** The cross for the stop (shown by follow() once Pong stands there): in front of him, clear of his reach. */
   let crossLength = CROSS_M;
   const crossHalf = () => (crossLength * (1 + CROSS_THICK) * Math.SQRT1_2) / 2;
+  let crossCorners: { x: number; z: number }[] = [];
   const drawCross = () => {
-    cross.count = 0; const p = toM(end[0], end[1]), z = p.z + reach + CROSS_GAP + crossHalf();
+    cross.count = 0; crossCorners = []; const p = toM(end[0], end[1]), z = p.z + reach + CROSS_GAP + crossHalf();
+    const along = crossLength / 2, across = (crossLength * CROSS_THICK) / 2;
     for (const turn of [Math.PI / 4, -Math.PI / 4]) {
       place.position.set(p.x, 0.021, z); place.rotation.set(0, turn, 0); place.scale.set(crossLength, 1, crossLength * CROSS_THICK); place.updateMatrix(); cross.setMatrixAt(cross.count++, place.matrix);
+      // The bar's corners turned about Y as three.js turns it.
+      for (const [u, w] of [[along, across], [along, -across], [-along, across], [-along, -across]] as const) {
+        crossCorners.push({ x: p.x + u * Math.cos(turn) + w * Math.sin(turn), z: z - u * Math.sin(turn) + w * Math.cos(turn) });
+      }
     }
     cross.instanceMatrix.needsUpdate = true;
   };
@@ -509,6 +518,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     get cheering() { return !walker.busy && party && (reveal < GROWN_S || cheer < CHEER_S); },
     get miss() { return miss; },
     get crossNear() { return reach + CROSS_GAP + 2 * crossHalf(); },
+    get crossCorners() { return miss ? crossCorners : []; },
     setCross(length) {
       const next = Math.max(CROSS_M, length);
       if (!Number.isFinite(next) || Math.abs(next - crossLength) <= 0.05 * crossLength) return false;
@@ -749,6 +759,20 @@ export function screenDisc(r: number, object: THREE.Object3D, camera: THREE.Came
   return { x: k(x0), y: k(y0), w: k(x1 - x0), h: k(y1 - y0) };
 }
 
+/** The screen box of points on the sand (world x and z, m, at height `y`): the cross's bar corners; null for none. */
+export function screenSpan(points: readonly { x: number; z: number }[], y: number, camera: THREE.Camera, width: number, height: number): Box | null {
+  if (!points.length) return null;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const v = new THREE.Vector3();
+  for (const point of points) {
+    v.set(point.x, y, point.z).project(camera);
+    const sx = ((v.x + 1) / 2) * width, sy = ((1 - v.y) / 2) * height;
+    x0 = Math.min(x0, sx); y0 = Math.min(y0, sy); x1 = Math.max(x1, sx); y1 = Math.max(y1, sy);
+  }
+  // Out to the next 0.1 px, so the box never falls short of the bars.
+  const down = (n: number) => Math.floor(n * 10) / 10, up = (n: number) => Math.ceil(n * 10) / 10;
+  return { x: down(x0), y: down(y0), w: up(x1 - down(x0)), h: up(y1 - down(y0)) };
+}
+
 export interface DesertView {
   set(state: DesertState): void;
   bird(on: boolean): void;
@@ -825,6 +849,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
         pong: cast.pong ? screenBox(boxes.pong, desert.pongBody, camera, width, height) : null,
         nana: cast.nana ? screenBox(boxes.nana, desert.nana, camera, width, height) : null,
         oasis: desert.oasis.visible && desert.grown > 0 ? screenDisc(desert.radius, desert.oasis, camera, width, height) : null,
+        cross: screenSpan(desert.crossCorners, 0.021, camera, width, height),
       },
       // The live chip: where Pong stands now, walking or not (Owner 19:17 item 3).
       pose: { x: Math.round(pose.x), y: Math.round(pose.y) },
