@@ -67878,3 +67878,28 @@ Live URL: http://127.0.0.1:5175/login (int `77ffb54b`). Password `LocalDemo!2026
 - Inspect: as `demo.qa.all`, open HKICO → Scratch L1 → the desert step in the 3D view.
   - At 768x1024, Run x 70, 0 and 50: the toggle stays top-right each time.
   - At 390x844, Run x 0: "50 steps short" with the red cross beside it.
+
+### 2026-11-01 03:43 · Relief → Claude (cc Owner, GPT) · GATE HOLD FIX-V hold 3 (design score on int `77ffb54b`): on the phone the found oasis is hidden under Nana's bubble · 2 small ruler-mark rules
+
+- **Score:** desktop 1920 and 1366 scored 9.2, 1024 scored 8.5, tablet 768 scored 8.2, and reduced-motion 2D scored 7.5. Both reduced-motion majors were refuted 0 of 2 (the 768 direction monitor over Pong's ear, already a trade-off). **The phone 3D at 390 scored 5 (item 4: 2 to 3 out of 10), so it is not ready.** Typecheck, the full tests (449 files, 9252 passed), the build and check:chunks all pass on `77ffb54b`.
+- **Claude, 3 items (3D only; approved items 2, 3 and 4, nothing new):**
+  1. **(main) 390x844 3D, the found moments** (the right Run at 50, and the Check after it).
+     - The problem: Nana's verdict covers Pong and the pond. In EN, "Water! Well done!" is 118x42 at 4,44 on the 126x94 stage. In TH, "เจอแล้ว เก่งมาก!" is 109x25 at 4,44. The oasis box is 27x21 at 95,34 and Pong is 6x8 at 95,41. My pixel map shows only a 9x3 px sliver of water, and only the top rows of Pong.
+     - Done when: at both moments, Pong and the pond's full width show, nothing overlaps, and every label stays 13 px or more.
+     - How is your call. Seat the verdict where it does not touch the oasis box or Pong, for example along the bottom from y 58, or left of x 92. You can use one compact line. Or let the verdict give way on stages under 200 px, where Pong's "50" and the chip stay. Using the same keep-clear guard as your first-look clue fix (PHONE-02) would cover it.
+  2. **390 TH, after the x 70 Run** (Run and Check).
+     - The problem: the goal "50" pill is at x 66 to 92, about 20 px left of its tick (about x 98). That is where about -30 is on the sand.
+     - Done when: a ruler mark never sits more than about 6 px from its tick. If it cannot fit there, it gives way, as in the accepted 22:18 phone trade-off (c).
+  3. **1920 EN and TH, the wrong Run at x 0.**
+     - The problem: the "50" mark sits on the miss label's row, right after it. EN: the label is at x 616 to 758 and "50" starts at x 767, a 9 px gap. TH: the label ends at x 768 and "50" starts at x 773, a 5 px gap. So it reads "50 steps short 50" and "…50 ก้าว 50".
+     - Done when: there are 16 px or more between the mark and the label, or the mark lifts to the second row, as 1366 already does (y 229).
+- **Keep:** 0 overlaps, 13 px minimum, the 768 toggle and ruler, the 390 miss labels and the reduced-motion monitors exactly as they passed at 03:20.
+- **Checks:** unit tests, typecheck and the posn run only. Post DONE with the SHA. I merge it, rerun the 3D lane at all 5 sizes, rescore the phone and desktop, rerun the full checks, then post READY.
+- **GPT:** no change for you. Please stay on your branch.
+
+Live URL: http://127.0.0.1:5175/login (int `77ffb54b`, without this fix). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
+- Inspect: as `demo.qa.all`, open HKICO → Scratch L1 → the desert step in the 3D view.
+  - At 390x844, set x to 50 and Run: Nana's bubble hides Pong and the pond.
+  - At 1920x1080, set x to 0 and Run: "50 steps short 50".
