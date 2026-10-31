@@ -606,3 +606,14 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game>.trace-help:not(#rw){grid-row:1;grid-column:2;z-index:auto;max-width:none;justify-self:stretch;margin:0;text-align:start}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game>.pc-ev-line:not(#rw){grid-row:2;grid-column:2;align-self:start;max-height:120px;overflow-y:auto}
 }
+/* Round 4 (Relief 31 Oct 12:24, measured: Next wrapped by a few px; the boxes and the line stood 60 px over the picture,
+   the step's line 62 px beside the replay): a 6 px gap and a 100 px Next keep the five buttons in one row; beside the
+   picture the boxes take two rows and the line two lines (each scrolls if longer), so the strip is the picture's height
+   plus the replay row. The step's line under the replay is read out, not drawn: the stage's line says the same. */
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .py-bar.lesson-band:not(#rw){column-gap:6px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .py-tasknav-next:not(#rw){min-width:100px;padding:0 10px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game>ul:not(#rw){max-height:48px;overflow-y:auto;overscroll-behavior:contain;align-content:flex-start;gap:4px;pointer-events:auto}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game>.pc-ev-line:not(#rw){min-height:0;max-height:48px;padding:4px 8px;font-size:14px;line-height:1.3;overflow-y:auto;overscroll-behavior:contain}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.py-runner-now:not(#rw){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
