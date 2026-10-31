@@ -452,6 +452,41 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
       }
     });
 
+    it('draws a wrong stop\'s red cross 9 px across, at Pong\'s middle away from the nose, 2 px clear of Pong and every label (FIX-U D5)', () => {
+      const unit = 480 / 128;
+      const crossOf = (html: string): [red: Rect, size: number, stroke: number] => {
+        const [x, y, size, stroke] = html.match(/class="sprite-stage-cross" d="M(-?[\d.]+) (-?[\d.]+)l([\d.]+) \3m0 -\3l-\3 \3" stroke="#c0392b" stroke-width="([\d.]+)"/)!.slice(1).map(Number) as number[];
+        return [[x! - stroke! / 2, y! - stroke! / 2, size! + stroke!, size! + stroke!], size!, stroke!];
+      };
+      const clear = (red: Rect, others: Rect[]) => {
+        const grown: Rect = [red[0] - 2 * unit, red[1] - 2 * unit, red[2] + 4 * unit, red[3] + 4 * unit];
+        for (const other of others) expect(apart(grown, other)).toBe(true);
+      };
+      for (const locale of ['en', 'th'] as const) for (const x of [70, 0, 100]) for (const run of [at(x), says(x)]) {
+        const html = phone(run, { ended: true, locale });
+        const [red, size, stroke] = crossOf(html);
+        // 7 px corner to corner and a 2 px stroke: 9 px of red each way (Relief asks for 8 or more).
+        expect(size / unit).toBeCloseTo(7, 1); expect(stroke / unit).toBeCloseTo(2, 1);
+        expect(red[2] / unit).toBeGreaterThanOrEqual(8.9);
+        // At Pong's middle, west of it (the nose points east), 2 px clear of the body's west edge (24 units and its stroke).
+        expect(red[1] + red[3] / 2).toBeCloseTo(0, 0);
+        expect(red[0] + red[2]).toBeLessThanOrEqual(x - 25.25 - 2 * unit);
+        expect(red[0]).toBeGreaterThanOrEqual(-240 + 2 * unit);
+        // 2 px clear of the miss label, the ruler numbers, Pong's bubble and the clue (2 px down, 14 px a line, 2 px border).
+        const lines = html.match(/<p class="sprite-stage-clue"[^>]*>(.*?)<\/p>/)?.[1]!.match(/<span /g)!.length ?? 0;
+        const clue: Rect[] = lines ? [[-240, -180, 480, (2 + 2 + lines * 14 + 2) * unit]] : [];
+        clear(red, [...tags(html), ...(run.sprite.saying ? [bubbleOf(html)] : []), ...clue]);
+        expect(html.match(/data-miss=/g)).toHaveLength(1);
+      }
+      // Facing west, the cross goes east of Pong; the nose (42 units and its stroke) is then on the west.
+      const west = phone({ ...at(0), sprite: { ...at(0).sprite, direction: -90 } }, { ended: true });
+      const [red] = crossOf(west);
+      expect(red[0]).toBeGreaterThanOrEqual(25.25 + 2 * unit);
+      clear(red, tags(west));
+      // Before Run there is no cross, so the clue and the 50 stay as they were.
+      expect(phone(at(100), { quiet: true })).not.toContain('sprite-stage-cross');
+    });
+
     it('on the goal the oasis takes the top, so the clue gives way', () => {
       const html = phone(at(50), { cheer: true, ended: true });
       expect(html).toContain('class="sprite-stage-oasis"');
@@ -572,8 +607,8 @@ describe('the 2D desert (sandstorm fix, Owner 31 Oct 19:17): reduced motion, Lit
       expect(rulers(desert(at(100), { size: 128, quiet: true }))).toEqual([50, -200]);
     });
 
-    it('puts the red cross beside Pong\'s feet, clear of Pong, the shadow and the miss label (D5)', () => {
-      for (const size of [128, 240, 277, 536]) for (const locale of ['en', 'th'] as const) for (const x of [70, 0, 100]) {
+    it('puts the red cross beside Pong\'s feet, clear of Pong, the shadow and the miss label (D5; the phone has its own)', () => {
+      for (const size of [150, 240, 277, 536]) for (const locale of ['en', 'th'] as const) for (const x of [70, 0, 100]) {
         const html = desert(says(x), { ended: true, size, locale });
         const [cx, cy] = html.match(/class="sprite-stage-cross" d="M(-?[\d.]+) (-?[\d.]+)l12 12m0 -12l-12 12"/)!.slice(1).map(Number) as [number, number];
         expect([cx - x, cy]).toEqual([-36, 20]);
