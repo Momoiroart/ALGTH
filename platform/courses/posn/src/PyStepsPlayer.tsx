@@ -318,6 +318,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The question nav (Back, the reason, Check, Next): a block lesson's always, any lesson's in REVISE.
   const qnav = !!blocks || reviseBar;
   const [checkSlot, setCheckSlot] = useState<HTMLSpanElement | null>(null);
+  const [goalSlot, setGoalSlot] = useState<HTMLDivElement | null>(null);
   const codePhase = !done && (step?.phase === 'fix' || step?.phase === 'write' || (!!blocks && step?.phase === 'challenge')) && isCode;
   useEffect(() => {
     const top = lessonTopRef.current, player = playerRef.current;
@@ -774,8 +775,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const promptLines = step ? step.prompt[locale].split('\n') : [];
   const bandLine = rework && step && !step.task && promptLines[0]!.trim().length <= 72 ? promptLines[0]!.trim() : undefined;
   const workPrompt = !rework ? step?.prompt[locale] : step?.task ? undefined : bandLine !== undefined ? promptLines.slice(1).join('\n').trim() || undefined : step?.prompt[locale];
+  // REWORK + master mix (Relief 31 Oct 07:02 must 2-3): a block lesson's card is its own section over the work, always open,
+  // the lesson's topic first and each step ticked once done; a fix step's goal line joins its Done when (goalSlot).
+  const cardOwn = rework && !!blocks;
   const lessonBand = rework && step && <LessonBand key={`${step.id}-${review}`} locale={locale} t={t} task={step.task} chip={step.task?.chip[locale] ?? t.phase[step.phase]}
-    goal={bandLine ?? t.phase[step.phase]} goalId={workPrompt === undefined || bandLine !== undefined ? `${id}-prompt` : undefined} find={findLook}/>;
+    goal={bandLine ?? t.phase[step.phase]} goalId={workPrompt === undefined || bandLine !== undefined ? `${id}-prompt` : undefined} find={findLook}
+    topic={cardOwn ? lesson.title : undefined} onGoalSlot={cardOwn && isCode ? setGoalSlot : undefined}
+    progress={{ code: isCode, ran: ranIds.has(step.id), ready: !!ready, passed: solved || pendingPass || (past && !again) }}/>;
   const taskText = step && <>
     {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={layout !== 'revise' && (past || !!verdict || (saved.wrong[step.id] ?? 0) > 0 || ranIds.has(step.id))} find={findLook} reveal={revealLook} goalId={`${id}-prompt`}/>
       : workPrompt !== undefined && <p className="py-prompt" id={rework && bandLine !== undefined ? `${id}-prompt-more` : `${id}-prompt`}><Prose text={keepMai(workPrompt)}/></p>}
@@ -791,11 +797,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     {verdict && !verdict.correct && !pendingPass && !isCode && (!past || again) && <button type="button" className="trace-btn primary" disabled={busy} onClick={() => { setVerdict(null); setProblem(''); taskRef.current?.focus(); }}>{t.tryAgain}</button>}
     {!verdict && !pendingPass && !isCode && (!past || again) && <>
       <button type="button" className="trace-btn primary" disabled={!ready || busy} aria-describedby={!ready ? `${id}-why` : undefined} onClick={() => void check()}>{busy ? t.checking : t.check}</button>
-      {!ready && <span id={`${id}-why`} className={reviseBar ? 'py-check-why trace-sr' : 'py-check-why'}>{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
+      {!ready && <span id={`${id}-why`} className={reviseBar && !rework ? 'py-check-why trace-sr' : 'py-check-why'}>{step.ask.kind === 'console' ? t.checkWhyType : t.checkWhyPick}</span>}
     </>}
   </>;
   // REVISE: once the step is right (or looked back at) the Check's place reads a quiet Checked, so Next never moves.
   const checked = reviseBar && (solved || pendingPass || !!verdict?.correct || (past && !again));
+  // The action bar (a block lesson's, in REWORK, without the task: that is the card's).
+  const actionBar = !done && step && <div ref={setBar} className={rework ? 'py-bar lesson-band' : 'py-bar'}><h2 className="trace-sr">{t.barTitle}</h2>{!cardOwn && lessonBand}<div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>;
   const introLineBox = intro && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>;
 
   return (
@@ -806,7 +814,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header></InSlot>
-        {!done && step && <div ref={setBar} className={rework ? 'py-bar lesson-band' : 'py-bar'}><h2 className="trace-sr">{t.barTitle}</h2>{lessonBand}<div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>}
+        {!cardOwn && actionBar}
+        {cardOwn && !done && step && <section className="lesson-card" aria-label={t.goalCard}>{lessonBand}</section>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
@@ -867,7 +876,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
                       onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
                       wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide && !(rework && blocks) ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} nextLesson={lessonLink} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={rework ? undefined : step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'} band={rework && !!blocks}/>
+                      rail={wide && !(rework && blocks) ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={on3d && ready3d ? layout3d : undefined} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} nextLesson={lessonLink} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={rework ? undefined : step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'} band={rework && !!blocks} goalSlot={cardOwn ? goalSlot : null}/>
                   </Suspense>
                 </TaskBoundary>
               ) : step.ask.kind === 'choice'
@@ -930,7 +939,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {!qnav && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
               </div>
               {qnav && <nav className="py-tasknav" aria-label={t.tasks}>
-                {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{!blocks ? t.stepBack : reviseBar ? t.backShort : t.prevTask}</span></button>}
+                {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{!blocks ? t.stepBack : reviseBar && !rework ? t.backShort : t.prevTask}</span></button>}
                 <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
                 {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
                 {navReason && <span className="py-tasknav-reason" aria-hidden="true">{navReason}</span>}
@@ -948,6 +957,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             </div>
           </section>
         )}
+        {/* REWORK + master mix (must 4): a block lesson's one action row comes after the work, so the order is the card, the
+            stage, the work, then Hint, Run, Check, Next (and the keyboard meets them in that order). */}
+        {cardOwn && actionBar}
 
         {done && (
           <section className="py-done" aria-labelledby={`${id}-done`}>

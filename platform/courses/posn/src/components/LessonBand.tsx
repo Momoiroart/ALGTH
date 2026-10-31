@@ -1,16 +1,18 @@
-// REWORK (the Owner 30 Oct 20:42, design brief 4): the mission band's task part, over the work. The chip, the goal on one
-// line and Done when under it; Steps opens the task's 1-3 steps and its Why under the band, over the stage's top. In place of
-// Look here, the part of the page the task is about rings once for 2 s when the step opens (the old card's ring,
-// data-look-ring). The band's buttons (Hint, Run, Check, Next) are the player's and CodeTask's own, laid out by
-// lesson-rework.css. Only the REWORK layout renders this.
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
-import { ChevronDown, Lightbulb } from 'lucide-react';
+// REWORK (the Owner 30 Oct 20:42, design brief 4): the lesson's task card, over the work. REWORK + master mix (Relief 31 Oct
+// 07:02, the Owner: "everthings is spot on on one scroll"): the card is always open, nothing in it is cut. The lesson's topic
+// first, then the chip and the goal (the largest words on the page), the task's 1-3 steps in a row, each ticked once it is
+// done, and Done when (a fix step's "Should show ... Now ..." line joins it, portalled in by CodeTask). In place of Look
+// here, the part of the page the task is about rings once for 2 s when the step opens (the old card's ring,
+// data-look-ring). The buttons (Hint, Run, Check, Next) are the player's and CodeTask's own, in the action row under the
+// work (lesson-rework.css). Only the REWORK layout renders this.
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Check, Lightbulb } from 'lucide-react';
 import { Prose } from './Prose.tsx';
 import { keepMai } from './HintBody.tsx';
 import { LOOK_HOLD_MS, taskParts } from './TaskCard.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyLook, PyTask } from '../pysteps/types.ts';
-import type { Locale } from '../types.ts';
+import type { Copy, Locale } from '../types.ts';
 import { reworkCopy } from '../lessonReworkCopy.ts';
 
 const Line = ({ text }: { text: string }) => <>{taskParts(keepMai(text)).map((part, i) => (/^\[.+\]$/.test(part)
@@ -20,7 +22,7 @@ const Line = ({ text }: { text: string }) => <>{taskParts(keepMai(text)).map((pa
 const RING_AFTER_MS = 450;
 const RING_SEEK_MS = 1500;
 
-/** The band's one Hint: a quiet button; its text opens under the band (Esc or the button shuts it). */
+/** The band's one Hint: a quiet button; its text opens by the work (Esc or the button shuts it). */
 export function BandHint({ label, id, onOpen, children }: { label: string; id: string; onOpen?: () => void; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -33,6 +35,35 @@ export function BandHint({ label, id, onOpen, children }: { label: string; id: s
   );
 }
 
+/** What the child has done on the step so far, for the steps' ticks. */
+export interface StepProgress {
+  /** A code step (its steps without a button key are done once a later one is). */
+  code: boolean;
+  /** Run pressed on this step (a code step). */
+  ran: boolean;
+  /** An answer picked or typed (a choice or typed step), so Check can go. */
+  ready: boolean;
+  /** The step is right. */
+  passed: boolean;
+}
+
+const RUN_KEYS = new Set(['Run', 'รัน']);
+const CHECK_KEYS = new Set(['Check', 'ตรวจคำตอบ']);
+
+/** Which of a task's steps are done: all once the step is right; one that says [Check] only then; one that says [Run] once
+ *  run; any other once a later one is done, or (a choice or typed step) once an answer is in. */
+export function stepTicks(steps: readonly string[], { code, ran, ready, passed }: StepProgress): boolean[] {
+  if (passed) return steps.map(() => true);
+  const keys = steps.map(text => taskParts(text).filter(part => /^\[.+\]$/.test(part)).map(part => part.slice(1, -1)));
+  const done: boolean[] = [];
+  for (let i = steps.length - 1; i >= 0; i -= 1) {
+    const own = keys[i]!;
+    const later = done.some(Boolean);
+    done.unshift(own.some(key => CHECK_KEYS.has(key)) ? false : own.some(key => RUN_KEYS.has(key)) ? ran : later || (!code && ready));
+  }
+  return done;
+}
+
 export interface LessonBandProps {
   locale: Locale; t: PyCopy;
   /** The step's task; absent: the goal is `goal` (the prompt's first line, or the step's kind). */
@@ -43,15 +74,18 @@ export interface LessonBandProps {
   goalId?: string;
   /** The element the task is about, found when the step opens. */
   find?: (look: PyLook) => HTMLElement | null;
+  /** The lesson's topic, the card's first line (absent: no topic line). */
+  topic?: Copy;
+  /** For the steps' ticks (absent: no step is ticked). */
+  progress?: StepProgress;
+  /** Where CodeTask puts a fix step's "Should show ... Now ..." line, beside Done when. */
+  onGoalSlot?: (slot: HTMLDivElement | null) => void;
 }
 
-export function LessonBand({ locale, t, task, chip, goal, goalId, find }: LessonBandProps) {
+export function LessonBand({ locale, t, task, chip, goal, goalId, find, topic, progress, onGoalSlot }: LessonBandProps) {
   const words = reworkCopy[locale];
-  const [open, setOpen] = useState(false);
-  const panelId = useId();
-  const toggle = useRef<HTMLButtonElement>(null);
   const findRef = useRef(find); findRef.current = find;
-  // The ring, once per step (the band is keyed by the step): the target is looked for until it is there (a lazy editor).
+  // The ring, once per step (the card is keyed by the step): the target is looked for until it is there (a lazy editor).
   useEffect(() => {
     const look = task?.look;
     if (!look) return;
@@ -66,25 +100,28 @@ export function LessonBand({ locale, t, task, chip, goal, goalId, find }: Lesson
     off = setTimeout(seek, RING_AFTER_MS);
     return () => { if (off) clearTimeout(off); target?.removeAttribute('data-look-ring'); };
   }, [task?.look]);
-  const shut = () => { setOpen(false); toggle.current?.focus(); };
   const text = task ? task.goal[locale] : goal ?? '';
+  const steps = task ? task.steps.map(each => each[locale]) : [];
+  const ticks = progress ? stepTicks(steps, progress) : steps.map(() => false);
   return (
-    <div className="lesson-band-task" onKeyDown={open ? event => { if (event.key === 'Escape') { event.preventDefault(); shut(); } } : undefined}>
-      {chip !== text && <p className="lesson-band-chip"><Prose text={chip}/></p>}
-      <div className="lesson-band-words">
-        {/* The whole goal on hover too, when a narrow band cuts it to one line. */}
-        <p className="lesson-band-goal" id={goalId} title={text.replace(/\[([^\]]+)\]/g, '$1').replace(/[*`]/g, '')}><Line text={text}/></p>
-        {task?.done && <p className="lesson-band-done"><span>{t.doneWhen}</span> <Line text={task.done[locale]}/></p>}
+    <div className="lesson-band-task">
+      {topic && <p className="lesson-card-topic"><span className="trace-sr">{words.lesson}: </span>{topic[locale]}</p>}
+      <div className="lesson-card-head">
+        {chip !== text && <p className="lesson-band-chip"><Prose text={chip}/></p>}
+        <p className="lesson-band-goal" id={goalId}><Line text={text}/></p>
       </div>
-      {task && task.steps.length > 0 && <>
-        <button ref={toggle} type="button" className="trace-btn lesson-band-steps-btn" aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
-          <span>{words.steps}</span><ChevronDown size={18} strokeWidth={2.4} aria-hidden="true"/></button>
-        <div className="lesson-band-steps" id={panelId} hidden={!open} role="region" aria-label={t.goalCard}>
-          <ol>{task.steps.map((each, i) => <li key={i}><Line text={each[locale]}/></li>)}</ol>
-          <p className="lesson-band-why"><strong>{t.cardWhy}</strong> <Line text={task.why[locale]}/></p>
-          <button type="button" className="trace-btn lesson-band-steps-hide" onClick={shut}>{words.hide}</button>
-        </div>
-      </>}
+      {steps.length > 0 && <ol className="lesson-card-steps" aria-label={words.steps}>
+        {steps.map((each, i) => <li key={i} data-done={ticks[i] || undefined}>
+          <span className="lesson-card-num" aria-hidden="true">{ticks[i] ? <Check size={16} strokeWidth={3} key="tick"/> : i + 1}</span>
+          <span className="lesson-card-step"><Line text={each}/>{ticks[i] && <span className="trace-sr"> ({words.stepDone})</span>}</span>
+        </li>)}
+      </ol>}
+      {(task?.done || onGoalSlot) && <div className="lesson-card-done">
+        {task?.done && <p className="lesson-band-done"><span>{t.doneWhen}</span> <Line text={task.done[locale]}/></p>}
+        {onGoalSlot && <div className="lesson-card-goal-slot" ref={onGoalSlot}/>}
+      </div>}
+      {/* Why this task is read out, not drawn: the card stays short so the code and the stage keep the room. */}
+      {task && <p className="lesson-band-why trace-sr">{t.cardWhy} <Line text={task.why[locale]}/></p>}
     </div>
   );
 }

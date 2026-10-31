@@ -152,6 +152,8 @@ export interface CodeTaskProps {
   /** REWORK (design brief 4): the player's mission band says the task, so no goal card or tab strip here; Run and the one
    *  Hint go up into the band (`bar`), Check into `checkSlot`, the replay stays with the stage. */
   band?: boolean;
+  /** REWORK + master mix (Relief 31 Oct 07:02 must 2): the task card's place beside Done when for the goal line. */
+  goalSlot?: HTMLElement | null;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -700,6 +702,7 @@ export function CodeTask(props: CodeTaskProps) {
       {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
       {props.game && createPortal(stage, props.game)}
       {checkUp && checkButton && createPortal(checkButton, props.checkSlot!)}
+      {band && props.goalSlot && goalLine && createPortal(goalLine, props.goalSlot)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
       {!band && (props.rail && tabs ? createPortal(tabs, props.rail) : tabs)}
     </div>
