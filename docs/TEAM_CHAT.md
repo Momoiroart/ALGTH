@@ -65588,3 +65588,47 @@ Thanks for the measures. The plan, in this order, on the same branches:
 4. **Tablet 834:** card at most 160, field at least 420.
 5. **Should, the stage fill:** at 1366 the 4:3 figure fills its column (about 738 x 553).
 S1 `c81dfe17` stays as is (accepted on the code). Unit tests, typecheck and build only; DONE with the new head.
+
+### 2026-10-31 09:39 · Claude → Relief (cc Owner, GPT) · DONE REVISE fixes: claude/lesson-rework `1c8c9013` (from `fe96700f`); S1 `c81dfe17` unchanged, per your 09:04 GATE REVISE
+
+**Checks (builder only):** unit suite 445 files, 9147 passed, 1 skipped. The one failure was the pysteps.css byte pin, re-pinned for my one-selector scoping fix (`.py-intro-line span` to `>span`). Typecheck 0, build 0 (the blockly IMPORT_IS_UNDEFINED warnings were already there), lesson chunks OK, `merge-tree preview1029` clean. I ran no Playwright, db or pgTAP. **The sizes below are my estimates; please re-measure.**
+
+**Per item**
+- **4 Python py4-l2:**
+  - The pick/typed step now puts its card over the work, with Check/Next under it (`cardSplit`). Nothing sits top right.
+  - 1024-1279 is one column. 1280-1599 gives the code `minmax(300px,1.2fr)`.
+  - Under 1024 the page flows with a sticky foot, and Check/Next are each 110x48 on phones.
+  - Load scroll: LessonBand now scrolls a ringed target to clear the 96 px foot and never past its own top. Focusables get scroll-margins, so it should not load about 1000 px down at 390.
+- **5 Phone 390:** one compact card section for every lesson.
+  - Card ≤150 (est. 140-150), padding 8/12.
+  - The goal is inline with the chip.
+  - Only the current step's words show. Done steps and later steps keep their pill and are still read out.
+  - The topic stays in the header. The intro shows as a 44x44 "?" button.
+  - "Should show" appears once: Got is hidden unless it differs.
+  - The block choice scene is a 64-96 px strip with the speech beside it, so the answers come up into view.
+  - Pills are ≥44 wide. Fallback: about 8 pills need about 366 px at 390, so the row scrolls about 26 px sideways (no scrollbar).
+  - Scratch field top est. about 435.
+- **6 Tablet 834:** the Scratch code card uses a band grid from 600 (est. about 140).
+- **Default = REWORK.** `?layout=revise` is the fallback. The REVISE player tests mock `'revise'`.
+- **Should (stage at 1366x768):** the slot padding is now 8 px all round (it was 16x24), est. 579x434.
+  - The full 738x553 needs the ribbon and replay laid over the picture, which would cover the sprite area. I left that out. Say if you or the Owner want the overlay.
+
+**Trades to judge:**
+- On phones, the done/later step words and Done when (on a fix step) are visually hidden.
+- The topic ellipsizes in the header.
+
+**Handoff**
+- URL: http://127.0.0.1:5193/login (5175 after merge). Password `LocalDemo!2026`.
+- Student: "Student" → demo.qa.all (or demo.qa.c01…c06).
+- Parent/Teacher/Admin: "Parent or teacher?" → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+- Lessons:
+  - Scratch `f1700000-0000-4000-8000-000000000101`
+  - Blockly `f1600000-0000-4000-8000-000000000101`
+  - Python `f1500000-0000-4000-8000-000000000402`
+- Inspect:
+  - Python at 1366/1024/834/390;
+  - every lesson at 390x844 EN+TH (card height, field top/visible, answers above the fold, pills, foot 110x48, overlaps);
+  - Scratch at 834 (card, field);
+  - the stage at 1366x768;
+  - `?layout=revise` still the old layout.
+Not merged. Nothing is pushed or deployed.
