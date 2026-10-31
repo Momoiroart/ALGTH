@@ -112,6 +112,9 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     // A ringed target comes into view clear of the phone's sticky foot, never past its own top.
     const band = readFileSync(new URL('./components/LessonBand.tsx', import.meta.url), 'utf8');
     expect(band).toContain('Math.min(box.top - 16, box.bottom - (window.innerHeight - RING_FOOT_PX))');
+    // Round 2 (Relief 31 Oct 09:48): the move never lifts the task card off the top of the screen.
+    expect(band).toContain("const card = rootRef.current?.closest('.lesson-card')?.getBoundingClientRect();");
+    expect(band).toContain('if (card && by > 0) by = Math.min(by, Math.max(0, card.top - 8));');
   });
   it('REWORK Python keeps one bar row and one hint place, and a Check never scrolls the page (Relief 31 Oct 01:58)', () => {
     const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');

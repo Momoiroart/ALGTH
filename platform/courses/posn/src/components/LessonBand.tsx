@@ -87,6 +87,7 @@ export interface LessonBandProps {
 export function LessonBand({ locale, t, task, chip, goal, goalId, find, topic, progress, onGoalSlot }: LessonBandProps) {
   const words = reworkCopy[locale];
   const findRef = useRef(find); findRef.current = find;
+  const rootRef = useRef<HTMLDivElement>(null);
   // The ring, once per step (the card is keyed by the step): the target is looked for until it is there (a lazy editor).
   useEffect(() => {
     const look = task?.look;
@@ -104,8 +105,11 @@ export function LessonBand({ locale, t, task, chip, goal, goalId, find, topic, p
       const box = target.getBoundingClientRect();
       if (box.top < 0 || box.bottom > window.innerHeight) {
         const calm = document.documentElement.dataset.motion === 'calm' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        const by = box.top < 0 ? box.top - 16 : Math.min(box.top - 16, box.bottom - (window.innerHeight - RING_FOOT_PX));
-        window.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
+        let by = box.top < 0 ? box.top - 16 : Math.min(box.top - 16, box.bottom - (window.innerHeight - RING_FOOT_PX));
+        // Round 2 (Relief 31 Oct 09:48, a phone loaded 452 px down, the question off the top): never lifts the task card off the top.
+        const card = rootRef.current?.closest('.lesson-card')?.getBoundingClientRect();
+        if (card && by > 0) by = Math.min(by, Math.max(0, card.top - 8));
+        if (by) window.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
       }
       off = setTimeout(() => { target?.removeAttribute('data-look-ring'); target = null; }, LOOK_HOLD_MS);
     };
@@ -116,7 +120,7 @@ export function LessonBand({ locale, t, task, chip, goal, goalId, find, topic, p
   const steps = task ? task.steps.map(each => each[locale]) : [];
   const ticks = progress ? stepTicks(steps, progress) : steps.map(() => false);
   return (
-    <div className="lesson-band-task">
+    <div className="lesson-band-task" ref={rootRef}>
       {topic && <p className="lesson-card-topic"><span className="trace-sr">{words.lesson}: </span>{topic[locale]}</p>}
       <div className="lesson-card-head">
         {chip !== text && <p className="lesson-band-chip"><Prose text={chip}/></p>}

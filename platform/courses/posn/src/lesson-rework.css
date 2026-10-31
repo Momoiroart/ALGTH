@@ -515,3 +515,77 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-again:not(#rw):not(#rw)::before{content:"?";content:"?" / "";font-size:20px;font-weight:800;line-height:1}
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-line>.trace-btn:not(#rw):not(#rw)::before{content:"?";content:"?" / "";font-size:20px;font-weight:800;line-height:1}
 }
+
+/* ---------- Round 2 (Relief 31 Oct 09:48) ---------- */
+/* The lesson's header under 1024: the name on one line (cut with an ellipsis); on a phone two rows at most, Back, the name and
+   More, then the progress pills across the width, so the task card starts high (it took about 177 px at 390). Paper steps
+   keep their own header. */
+@media (max-width:1023px){
+  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header h1{display:block;flex:1 1 0;min-width:0;font-size:16px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  html[data-lesson-layout=rework][lang=th] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header h1{line-height:1.5}
+}
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header{flex-wrap:wrap;justify-content:flex-start;gap:4px 8px;min-height:0;padding:2px 8px}
+  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>*{order:2}
+  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>a{order:0;flex:none;justify-content:center;box-sizing:border-box;width:44px;min-width:44px;padding:0;font-size:0}
+  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>h1{order:1;margin:0}
+  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>.lesson-steps{order:4;flex:1 1 100%;min-width:0}
+}
+
+/* Must 4 (a Python pick step under 1366): the answers sit beside the program, never under it, so they and Check under them are
+   on screen when the step opens; only a long program scrolls in its own column. */
+@media (min-width:1024px) and (max-width:1279px){
+  /* The stage column gives the work 100 px (the program keeps 300 px or more). */
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]):not(#rw){grid-template-columns:minmax(0,1fr) clamp(200px,20vw,256px)}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step:not(#rw){grid-template-columns:minmax(300px,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-top:not(#rw){grid-column:1/-1;grid-row:1}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-program:not(#rw){grid-column:1;grid-row:2;position:static;min-height:0;overflow:auto;overscroll-behavior:contain}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-task:not(#rw){grid-column:2;grid-row:2;align-self:start}
+}
+@media (min-width:700px) and (max-width:1023px){
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step:not(#rw){grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);column-gap:16px;align-items:start}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-top:not(#rw){grid-column:1/-1;grid-row:1}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-program:not(#rw){grid-column:1;grid-row:2}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-task:not(#rw){grid-column:2;grid-row:2}
+}
+/* A narrow screen: the question and its answers first (Check is the foot right under them), the program and its run next. */
+@media (max-width:699px){
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step:not(#rw){gap:8px;padding:12px}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>*:not(#rw){order:3}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-top:not(#rw){order:0}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-task:not(#rw){order:1}
+  html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-program:not(#rw){order:2}
+}
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]):not(#rw){row-gap:8px}
+  /* The step's name is the pill's (in the header): read out, not drawn. */
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]) .py-heading>h2:not(#rw){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* The run: tighter, the boxes and the output side by side, a shorter trace. */
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]) .py-runner:not(#rw){gap:8px}
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]) .py-runner-side:not(#rw){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-auto-flow:row dense;gap:8px}
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]) .py-runner-side>*:not(#rw){grid-column:1/-1}
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]) .py-runner-side>.py-boxes:not(#rw){grid-column:1}
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]) .py-runner-side>.py-output:not(#rw){grid-column:2}
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done]) .py-log ol:not(#rw){max-height:7rem}
+}
+
+/* Must 5 (the Scratch code field on a phone, the hero): the field starts by 480 px and all of its 280 px sit over the action
+   row. The card, the stage strip (the picture 128 x 96, the line beside it, never on it) and the row give way; the step's
+   line sits beside the replay buttons, not under them. */
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done])>.lesson-card:not(#rw):not(#rw){padding:6px 12px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(:empty):not(#rw){row-gap:4px;padding:4px 8px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game:not(#rw){--st-w:calc(96px * 4 / 3);padding:4px 8px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-replay .trace-btn:not(#rw){min-height:44px;height:44px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.py-runner-now:not(#rw){grid-row:2;grid-column:2;align-self:center;margin:0;line-height:1.3;text-align:start}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-bar.lesson-band:not(#rw){padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
+}
+/* Must 3 (Scratch at 834): the card 160 px at most, the field 420 px or more. */
+@media (min-width:600px) and (max-width:1023px){
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card:not(#rw){padding:6px 16px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.lesson-band-task:not(#rw){gap:2px 24px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-band-goal:not(#rw){font-size:18px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-done:not(#rw){max-width:400px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game:not(#rw){--st-w:calc((260px - 52px) * 4 / 3)}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(#rw){padding:8px}
+}
