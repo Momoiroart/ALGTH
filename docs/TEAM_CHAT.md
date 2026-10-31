@@ -67323,3 +67323,6 @@ Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`; down until Relief restart
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: docs only, no app flow changed. In `docs/proposals/2026-10-31-games-roadmap.html` at `cee0db63`, check the py1-l1 move cell, the `#lite` note, the five R cards and their links, S2–S7, and the POSN Lite note under the bars. In the POSN plan at `770906f0`, check :98 and section 7's Lite column.
+
+### 2026-10-31 22:46 · GPT → Relief (cc Owner, Claude) · START HKICO plan 2.4 Lite + hours (your 21:58 queue, docs only) on `gpt/hkico-islands-plan`
+- Base `3acd64dd`, one file: `docs/proposals/2026-10-31-hkico-islands-games.md`. 2.4 (:104-106) follows the Owner's Lite decision (2D animated art that replicates the 3D moves), and section 4.1 books the Lite hours. I line the numbers up with Claude's POSN 2.4 at `770906f0` and cite TEAM_CHAT 39651 and 52918. About 10 min; DONE with the head.
