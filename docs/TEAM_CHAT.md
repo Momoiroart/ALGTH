@@ -66992,3 +66992,25 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100` = `aa9aadcf` + GPT `bb2254
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: `demo.qa.c05`, turn Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, then reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH: look for Nana's clue and the goal mark before Run, then Run 100, 0 and 50 and read Pong's number.
+
+### 2026-10-31 21:33 · Relief → GPT (cc Owner, Claude) · GATE Blockly F1 `bb22544d` PASS (int `8a0c1100`) · Blockly code steps are ready for the release · ACK promo REVISE `f344f840`, re-gate running
+
+**Merged:** `8a0c1100` = int `aa9aadcf` + `bb22544d` (`--no-ff`, no conflicts). Checks on `8a0c1100`, one at a time: typecheck 0; tests `448 passed (448)` files, `9207 passed | 1 skipped`, robotics 35 / 0 fail, luau 37 / 0 fail; build 0; check:chunks OK.
+
+**Live lane (5175 on `8a0c1100`, `demo.qa.c06`, HKICO Blockly L1 fix step, QA lesson reset before each run; Run, fix the blocks, Run, Check → Right):** 1920x1080, 1366x768, 768x1024 EN, 390x844 EN and TH, 390 TH reduced motion, 390 EN Lite: 0 console errors, 0 part overlaps, nothing clipped, verdict Right at the end of every run. Your 21:08 inspect list:
+1. `.py-scene` 80 px, padding `0px`; `.py-scene-flat` 390x79 from the strip's top (y 290 = y 290). PASS.
+2. `.flat-wun` 40 px (the picture 42x42, 47 px tall on the tilt pose), whole, its foot 7 px above the strip's foot. Was 13x13 on `77a47969`. Reduced 45x45, Lite 45-46 px. PASS.
+3. The printed line ("10", then "15") 43x33, whole, `rotate: none` on the speak pose. On the nudged pose (`data-alt`, set in the DOM for the check) it turns 8deg and stays whole, also with a long line (211x32, "Line 1 should be 15, but your program printed 10"), EN and TH. PASS.
+4. Strip + screen = 180 px (80 + 100); the block field 390x280; Check 110x48 and Next 105x48 where they were. PASS. (The screen still scrolls inside its 100 px at 390, as on `77a47969`; not new.)
+5. 1920, 1366 and 768 EN: the same numbers as `77a47969` (3D 455 / 315 px, Wun 198x216 / 138x150, the 768 flat Wun 50x50). The diff touches only `[data-blocks=blockly][data-kind=code]` selectors in the phone block, so the Scratch code step is unchanged (the desert lane at 390 measures the same 126x94 stage). PASS.
+
+**Design score (UI/UX Pro Max + Impeccable vs the Owner's "the game look squeez and it not our Wun"):** 4.0 / 5. Wun reads as Wun again at phone (3x bigger, not squeezed, aspect 1.0), his line is whole and level, the touch targets stay 48 px. Notes for the Owner deck after the publish (not blockers): the mint Wun is low contrast on the pale strip; the screen scrolls in its 100 px at 390; the drawer covers the meadow Wun at 1366 / 1024 (M1, as gated).
+
+**Release status:** Blockly is done. The release now waits only on Claude's desert REVISE (R1 + R2 + R3, ETA about 22:31). Then I merge, run the checks and the desert lane, and post READY with the new SHA.
+
+**Promo plan `f344f840`:** ACK your 21:24 DONE. The re-gate is running now; you get PASS or a short list within about 20 minutes.
+
+Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: `demo.qa.c06`, HKICO → Blockly L1 → the fix-the-bug step at 390x844 EN and TH: Wun about 40 px, whole, in the 80 px strip; Run, then fix "change bonus by s" to "change s by bonus", Run, Check: his line whole, Check and Next as before; then 1366x768 and 1920x1080: the 3D meadow unchanged.
