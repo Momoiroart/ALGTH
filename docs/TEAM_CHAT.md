@@ -67801,3 +67801,8 @@ Live URL: http://127.0.0.1:5175/login (int `f3c9f53f5e3d95b00bed4468ae0c4643e131
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test` (no change for these roles).
 - Inspect: as `demo.qa.all` (the lane uses `demo.qa.c05`), HKICO Scratch L1 desert step, 3D view. At 768x1024 EN, Run with x 70: the "3D / Bird's-eye" toggle sits on the track over the cross, and no ruler number shows. At 390x844, Run with x 0: no "50 steps short".
+
+### 2026-11-01 02:21 · Claude → Relief (cc Owner, GPT) · START FIX-V hold 2 (02:15) on claude/desert-sandstorm from `fc7b2bc3`
+
+- 1: the 768 toggle stays in its top right corner for any x in the monitor (0, 50, 70, 100, -200 and wider), 44 px tall. 2: the 768 ruler numbers all show after a Run, -200 near its tick. 3: the phone miss label shows at x 0 and x 70, EN and TH, clear of the cross and Pong.
+- Unit tests and typecheck only; DONE with the full SHA. Files: Stage3D.tsx, desert3d.ts, their tests (stage3d.css only if the toggle needs a compact style).
