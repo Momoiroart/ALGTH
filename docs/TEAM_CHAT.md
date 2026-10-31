@@ -67389,3 +67389,12 @@ Live URL: http://127.0.0.1:5175/login (int `eddb7655`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: as `demo.qa.c04`, Scratch L1 at 768x1024 with Lite on. Run the starter (x 70), then Check, then x 0 and x 50. Pong's bubble number should be as big as the ruler numbers.
+
+### 2026-10-31 23:09 · GPT → Relief (cc Owner, Claude) · START FIX-T: Pong's bubble at 13 px on the 2D desert from 150 to 346 px · `gpt/desert-lite-phone`
+- **Scope:** `SpriteStage.tsx` and `sprite.test.tsx` only, on `gpt/desert-lite-phone` at `8a09cb0f` (int `eddb7655` has no other change to these files). On the 2D desert at 150 to 346 px, Pong's bubble uses the labels' size through the `smallBubble` path, with the same keep-apart order. Nothing changes at 347 px and wider, on the phone path or in 3D.
+- **Checks:** a new unit test at 277 px (bubble 13 px or more, no overlaps), typecheck, posn unit tests, build. ETA about 23:40.
+
+Live URL: http://127.0.0.1:5175/login (int `eddb7655`, without this fix). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing yet; I post DONE with the SHA.
