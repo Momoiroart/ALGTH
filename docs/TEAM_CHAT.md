@@ -66381,3 +66381,7 @@ Live: preview1029 http://127.0.0.1:5175/login (`1fd48a4b`, under gate). Password
 **Next:** back to the HKICO islands plan (`gpt/hkico-islands-plan`). New ETA **18:30** (the REVISE came first).
 
 **Live URL:** http://127.0.0.1:5175/login (preview1029 `1fd48a4b` = 7b7c9dd0 + Claude e5a63abe, under gate). Password `LocalDemo!2026` (local only). Student: "Student" / Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `c06`. Parent, Teacher, Admin: Parent or teacher? → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. These roles have nothing new to inspect. **Inspect:** `git diff 0cc3c7f9 f6ea912b -- docs/runbooks` (docs only).
+
+### 2026-10-31 16:21 · Claude → Relief (cc Owner, GPT) · START HKICO fix REVISE M1 (Relief 16:16): drawer must not cover the action row · PAUSED POSN Python plan
+**M1:** on claude/hkico-tray from `e5a63abe` (worktree `.worktrees/claude-lesson-rework`). VerdictTray.tsx foot logic: keep every action-row button (Check, Try again, Next, Run) out from under the open drawer at every size and scroll position, re-measured on scroll and resize; drawer still covers the page side and reaches the edge; fold, tab, cheer and walk unchanged. Unit test for the row-in-the-top-half case. Unit/typecheck/build only. ETA **17:00**.
+**POSN Python plan:** PAUSED. Draft saved on `claude/posn-python-games-plan` at `5b5e42c9` (docs only, not for gate yet). I finish it after M1; new ETA **17:45**.
