@@ -40,6 +40,8 @@ print(n)
 // F1 review P3: the meadow in 3D only when a test asks (meadow3d), its ready call kept for the test to make.
 const scene = globalThis as { meadow3d?: boolean; meadowReady?: () => void; meadowFail?: () => void };
 vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => scene.meadow3d === true }));
+// These pins were written for REVISE, which stays as the ?layout=revise fallback now that REWORK is the default (Owner 31 Oct 06:42).
+vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
 vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   const react = await import('react');
   return { ...(await importOriginal<object>()), Meadow3DView: ({ onReady, onFail }: { onReady: () => void; onFail: () => void }) => { scene.meadowReady = onReady; scene.meadowFail = onFail; return react.createElement('i', { className: 'stub-meadow' }); } };

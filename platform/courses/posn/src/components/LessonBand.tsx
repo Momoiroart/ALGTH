@@ -21,6 +21,8 @@ const Line = ({ text }: { text: string }) => <>{taskParts(keepMai(text)).map((pa
 /** When the ring starts after a step opens (the page settles first), and how long a missing target is looked for. */
 const RING_AFTER_MS = 450;
 const RING_SEEK_MS = 1500;
+// The phone's sticky action row (and its home bar) a ringed target keeps clear of.
+const RING_FOOT_PX = 96;
 
 /** The band's one Hint: a quiet button; its text opens by the work (Esc or the button shuts it). */
 export function BandHint({ label, id, onOpen, children }: { label: string; id: string; onOpen?: () => void; children: ReactNode }) {
@@ -96,11 +98,14 @@ export function LessonBand({ locale, t, task, chip, goal, goalId, find, topic, p
       if (!target) { if (Date.now() - started < RING_SEEK_MS) off = setTimeout(seek, 250); return; }
       target.setAttribute('data-look-ring', '');
       // Look here (Relief 31 Oct 07:02, motion): a target off the screen comes into view. Only the page scrolls, never the
-      // one-screen player (scrollIntoView would scroll its hidden overflow too).
+      // one-screen player (scrollIntoView would scroll its hidden overflow too). REVISE must 4 (Relief 31 Oct 09:04: a phone
+      // loaded about 1000 px down): the page moves only as far as brings the target in, clear of a sticky foot, never past
+      // the target's top, so the card above it stays near.
       const box = target.getBoundingClientRect();
       if (box.top < 0 || box.bottom > window.innerHeight) {
         const calm = document.documentElement.dataset.motion === 'calm' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        window.scrollBy({ top: box.top - Math.max(16, (window.innerHeight - box.height) / 2), behavior: calm ? 'auto' : 'smooth' });
+        const by = box.top < 0 ? box.top - 16 : Math.min(box.top - 16, box.bottom - (window.innerHeight - RING_FOOT_PX));
+        window.scrollBy({ top: by, behavior: calm ? 'auto' : 'smooth' });
       }
       off = setTimeout(() => { target?.removeAttribute('data-look-ring'); target = null; }, LOOK_HOLD_MS);
     };

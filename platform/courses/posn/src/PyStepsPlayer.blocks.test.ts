@@ -17,6 +17,8 @@ vi.mock('./blocks/engine.tsx', async () => {
   return { BlocklyCodeTask: stub, ScratchCodeTask: stub };
 });
 vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => false }));
+// These pins were written for REVISE, which stays as the ?layout=revise fallback now that REWORK is the default (Owner 31 Oct 06:42).
+vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
 vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   const react = await import('react');
   return { ...(await importOriginal<object>()), Meadow3DView: () => react.createElement('i') };

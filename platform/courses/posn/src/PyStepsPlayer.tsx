@@ -780,6 +780,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // REWORK + master mix (Relief 31 Oct 07:02 must 2-3): a block lesson's card is its own section over the work, always open,
   // the lesson's topic first and each step ticked once done; a fix step's goal line joins its Done when (goalSlot).
   const cardOwn = rework && !!blocks;
+  // REWORK REVISE must 4 (Relief 31 Oct 09:04): a Python pick or typed step reads as a block lesson's does, the task card over
+  // the work and the action row (Check, Next) under it, not in the card row top right. A Python code step keeps its bar.
+  const cardSplit = cardOwn || (rework && !isCode);
   const lessonBand = rework && step && <LessonBand key={`${step.id}-${review}`} locale={locale} t={t} task={step.task} chip={step.task?.chip[locale] ?? t.phase[step.phase]}
     goal={bandLine ?? t.phase[step.phase]} goalId={workPrompt === undefined || bandLine !== undefined ? `${id}-prompt` : undefined} find={findLook}
     topic={cardOwn ? lesson.title : undefined} onGoalSlot={cardOwn && isCode ? setGoalSlot : undefined}
@@ -793,7 +796,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // so the rail reads Wun and the boxes, the step heading, the tab strip, then the open tab, all in view on a first visit.
   const welcomeBox = welcome && view === at && !prevView && step && <p className="py-past" data-welcome role="note"><span>{fill(t.welcomeBack, { step: t.phase[step.phase] })}</span><button type="button" className="trace-btn" onClick={() => show(0, false)}>{t.startOver}</button>{goToSteps.map(goTo)}</p>;
   const introCard = introFull && step && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>;
-  const introAgain = intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}>{t.introAgain}</button>;
+  const introAgain = intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}><span>{t.introAgain}</span></button>;
   // A choice or typed step's Try again / Check: in the actions row, or (REVISE) directly left of Next in the question nav.
   const checkControls = step && <>
     {verdict && !verdict.correct && !pendingPass && !isCode && (!past || again) && <button type="button" className="trace-btn primary" disabled={busy} onClick={() => { setVerdict(null); setProblem(''); taskRef.current?.focus(); }}>{t.tryAgain}</button>}
@@ -805,8 +808,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // REVISE: once the step is right (or looked back at) the Check's place reads a quiet Checked, so Next never moves.
   const checked = reviseBar && (solved || pendingPass || !!verdict?.correct || (past && !again));
   // The action bar (a block lesson's, in REWORK, without the task: that is the card's).
-  const actionBar = !done && step && <div ref={setBar} className={rework ? 'py-bar lesson-band' : 'py-bar'}><h2 className="trace-sr">{t.barTitle}</h2>{!cardOwn && lessonBand}<div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>;
-  const introLineBox = intro && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introOpen}</button></p>;
+  const actionBar = !done && step && <div ref={setBar} className={rework ? 'py-bar lesson-band' : 'py-bar'}><h2 className="trace-sr">{t.barTitle}</h2>{!cardSplit && lessonBand}<div className="py-bar-task" ref={setTaskBar}/><div className="py-bar-step" ref={setStepBar}/></div>;
+  const introLineBox = intro && <p className="py-intro-line"><span>{intro.title[locale]}</span><button type="button" className="trace-btn" onClick={() => setReopen(true)}><span>{t.introOpen}</span></button></p>;
   // REWORK must 1 (Relief 31 Oct 08:36): on a block code step the intro's reopen button is the card's, so the blocks start
   // right under the card (no row over the field for it).
   const cardIntro = cardOwn && isCode;
@@ -819,8 +822,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header></InSlot>
-        {!cardOwn && actionBar}
-        {cardOwn && !done && step && <section className="lesson-card" aria-label={t.goalCard}>{lessonBand}{cardIntro && (introLine ? introLineBox : introAgain)}</section>}
+        {!cardSplit && actionBar}
+        {cardSplit && !done && step && <section className="lesson-card" aria-label={t.goalCard}>{lessonBand}{cardIntro && (introLine ? introLineBox : introAgain)}</section>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
@@ -964,7 +967,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         )}
         {/* REWORK + master mix (must 4): a block lesson's one action row comes after the work, so the order is the card, the
             stage, the work, then Hint, Run, Check, Next (and the keyboard meets them in that order). */}
-        {cardOwn && actionBar}
+        {cardSplit && actionBar}
 
         {done && (
           <section className="py-done" aria-labelledby={`${id}-done`}>

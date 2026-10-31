@@ -5,29 +5,29 @@ import { DEFAULT_LESSON_LAYOUT, LESSON_LAYOUT_KEY, readLessonLayout } from './le
 const memory = () => { const kept = new Map<string, string>(); return { kept, getItem: (key: string) => kept.get(key) ?? null, setItem: (key: string, value: string) => { kept.set(key, value); }, removeItem: (key: string) => { kept.delete(key); } }; };
 
 describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
-  it('defaults to REVISE', () => {
-    expect(DEFAULT_LESSON_LAYOUT).toBe('revise');
-    expect(readLessonLayout('', memory())).toBe('revise');
-    expect(readLessonLayout('', null)).toBe('revise');
+  it('defaults to REWORK (the Owner 31 Oct 06:42)', () => {
+    expect(DEFAULT_LESSON_LAYOUT).toBe('rework');
+    expect(readLessonLayout('', memory())).toBe('rework');
+    expect(readLessonLayout('', null)).toBe('rework');
   });
-  it('takes ?layout= and keeps it for the tab; an empty or unknown value forgets it', () => {
+  it('takes ?layout= and keeps it for the tab; an empty or unknown value forgets it, ?layout=revise is the fallback', () => {
     const store = memory();
-    expect(readLessonLayout('?layout=rework', store)).toBe('rework');
-    expect(store.kept.get(LESSON_LAYOUT_KEY)).toBe('rework');
-    expect(readLessonLayout('?lesson=2', store)).toBe('rework');
     expect(readLessonLayout('?layout=revise', store)).toBe('revise');
-    expect(readLessonLayout('', store)).toBe('revise');
-    readLessonLayout('?layout=rework', store);
-    expect(readLessonLayout('?layout=', store)).toBe('revise');
+    expect(store.kept.get(LESSON_LAYOUT_KEY)).toBe('revise');
+    expect(readLessonLayout('?lesson=2', store)).toBe('revise');
+    expect(readLessonLayout('?layout=rework', store)).toBe('rework');
+    expect(readLessonLayout('', store)).toBe('rework');
+    readLessonLayout('?layout=revise', store);
+    expect(readLessonLayout('?layout=', store)).toBe('rework');
     expect(store.kept.has(LESSON_LAYOUT_KEY)).toBe(false);
-    readLessonLayout('?layout=rework', store);
-    expect(readLessonLayout('?layout=other', store)).toBe('revise');
-    expect(readLessonLayout('', store)).toBe('revise');
+    readLessonLayout('?layout=revise', store);
+    expect(readLessonLayout('?layout=other', store)).toBe('rework');
+    expect(readLessonLayout('', store)).toBe('rework');
   });
   it('a blocked storage still answers', () => {
     const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); }, removeItem: () => { throw new Error('blocked'); } };
-    expect(readLessonLayout('?layout=rework', blocked)).toBe('rework');
-    expect(readLessonLayout('', blocked)).toBe('revise');
+    expect(readLessonLayout('?layout=revise', blocked)).toBe('revise');
+    expect(readLessonLayout('', blocked)).toBe('rework');
   });
   it('REWORK never lets a focus scroll a block lesson\'s one-screen player, so the band stays at the top (Relief 31 Oct 02:37)', () => {
     const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
@@ -98,6 +98,20 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
     expect(player).toContain('const cardIntro = cardOwn && isCode;');
     expect(player).toContain('{!railTask && !cardIntro && introAgain}');
+  });
+  it('REWORK gives a Python pick or typed step the card over the work and Check under it, phones a short card (Relief 31 Oct 09:04 must 4, 5)', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const rules = [...css.replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(rule => ({ selector: rule[1]!.trim(), body: rule[2]! }));
+    const python = '.py-player:not([data-blocks]):not([data-kind=code]):not([data-done])';
+    expect(rules.some(each => each.selector.endsWith(`${python}:not(#rw)`) && each.body.includes('"card card"') && each.body.includes('"acts scene"'))).toBe(true);
+    expect(rules.some(each => each.selector.endsWith(`${python}>.py-bar:not(#rw)`) && each.body.includes('grid-area:acts'))).toBe(true);
+    // The phone card: every lesson's, over each lesson's own card rules, at most 150 px.
+    expect(rules.some(each => each.selector.endsWith('.py-player:not([data-done])>.lesson-card:not(#rw):not(#rw)') && each.body.includes('max-height:150px'))).toBe(true);
+    const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    expect(player).toContain('const cardSplit = cardOwn || (rework && !isCode);');
+    // A ringed target comes into view clear of the phone's sticky foot, never past its own top.
+    const band = readFileSync(new URL('./components/LessonBand.tsx', import.meta.url), 'utf8');
+    expect(band).toContain('Math.min(box.top - 16, box.bottom - (window.innerHeight - RING_FOOT_PX))');
   });
   it('REWORK Python keeps one bar row and one hint place, and a Check never scrolls the page (Relief 31 Oct 01:58)', () => {
     const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');

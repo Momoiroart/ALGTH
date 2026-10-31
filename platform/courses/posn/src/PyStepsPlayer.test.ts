@@ -3,6 +3,8 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+// These pins were written for REVISE, which stays as the ?layout=revise fallback now that REWORK is the default (Owner 31 Oct 06:42).
+vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
 import { mathPieces, PyStepsPlayer, reachedPhase, seenSteps, seeProgram, type StepVerdict } from './PyStepsPlayer.tsx';
 import { pyPrograms, pyStepLessons } from './pysteps/lessons.ts';
 import { choiceAnswer, differingLines, outcomeCard, plainCard, shortCards } from './components/ChoiceCard.tsx';

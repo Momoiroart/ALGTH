@@ -122,7 +122,7 @@
 .py-intro-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
 .py-intro-count{margin-inline-end:auto;color:var(--color-muted);font-size:.9rem}
 .py-intro-line,.py-remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:6px 12px;border-radius:12px;background:var(--color-primary-soft)}
-.py-intro-line span,.py-remind span{flex:1 1 12em;font-weight:600}
+.py-intro-line>span,.py-remind span{flex:1 1 12em;font-weight:600}
 .py-intro-line .trace-btn,.py-remind .trace-btn{min-height:36px;padding:4px 12px}
 .py-rescue{grid-column:2;display:grid;gap:6px;padding:8px 12px;border:1px solid #e6b98a;background:color-mix(in srgb,#d9822b 9%,var(--color-surface));border-radius:8px}
 .py-rescue h3,.py-rescue h4{margin:0;font-size:.95rem}.py-rescue p{margin:0}

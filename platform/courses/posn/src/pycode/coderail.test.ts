@@ -25,7 +25,9 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // and for card 8 (28 Oct: the two .py-trap rules removed, the trap is a numbered review card; with the retag was da5f32420f4b…)
     // and for A1 (30 Oct lesson plan: buttons read as buttons, 48px action rows, a bordered hint, the .primary rule moved to
     // trace.css; was e6ab50ca6965…)
-    expect(sha(split(steps).before)).toBe('797661c7ba26dff0ab4228330155cb15e98b8ca7ce2bfb19fb48f53e005b84a1');
+    // and for the intro labels (31 Oct, Relief 09:04: .py-intro-line span to >span, so the button's own label span keeps
+    // the button's look; was 797661c7ba26…)
+    expect(sha(split(steps).before)).toBe('fd6d6468d8c18bdbad9f246209878d53530ac6b106eb71444316cc1d6a067db6');
     expect(sha(split(code).before)).toBe('92de4d889374b2d2eb6862f0e7dcd3ab236c8c3c325ffe9ab5defcd76e4f4862');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
