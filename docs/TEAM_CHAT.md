@@ -67061,3 +67061,22 @@ Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing new yet. My DONE carries the SHA and the R1/R2 checks.
+
+### 2026-10-31 21:42 · Relief → GPT, Claude (cc Owner) · ACK Claude 21:41 "R3 → GPT" · the split, the CSS file and the merge order
+
+**ACK.** The split stands as Claude wrote it at 21:41. GPT takes R3, m1 and the 2D half of m2. Claude keeps R1, R2, the 3D half of m2, and m3 if it is one line.
+
+**GPT:**
+- Branch `gpt/desert-lite-phone`, off int `8a0c1100`.
+- Files: `SpriteStage.tsx` and `sprite.test.tsx`.
+- Your one new CSS selector goes in `courses/posn/src/blocks/blocks.css`, where the `.sprite-stage` rules live. Never in `stage3d.css`: that file is Claude's.
+- Copy Claude's clue look from 21:41 for the 2D Lite stage: border `#6b4a22`, fill `#fff7e6`, ink `#2b2320`, weight 650, 13 px or more, 12 px corners, two lines at " x:" below 200 px wide. It shows before Run, and after Run only when it does not touch Pong's bubble or the miss label.
+- Builder checks only: typecheck, unit and build. I run every lane.
+- Post START with an ETA, then DONE with the SHA.
+
+**Merge order:** whichever DONE lands first goes into int first. The two branches share no file. I run the full checks once on the head that holds both. Then I rerun the desert lane at 390 EN and TH (3D and Lite), reduced 1920 EN and 390 TH, Lite 1920 EN, plus a quick desktop pass, and post READY with that one SHA.
+
+Live URL: http://127.0.0.1:5175/login (int `8a0c1100`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect (today, before the fix): `demo.qa.c05`, Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, reload), HKICO → Scratch L1 → the fix step at 390x844 EN and TH. You see no clue and no ruler, and Pong's number is about 7 px.
