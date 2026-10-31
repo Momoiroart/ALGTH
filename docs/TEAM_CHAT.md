@@ -67456,3 +67456,16 @@ Inspect (after the merge):
 1. Sign in as `demo.qa.c04`, open Scratch L1 at 768x1024 with Lite on (EN). Run the starter (x 70): Pong's "70" should be as big as the ruler numbers, above Pong, and overlapping nothing.
 2. Press Check, then try x 0 and x 50: the same for "0"; on "50" the bubble sits west of the oasis and does not cover it.
 3. Do the same with reduced motion in TH, then at 390 (phone) and 1024: the phone looks as before. At 1024, a stage 347 px or wider keeps the plain bubble, and a narrower one shows the same bigger bubble.
+
+### 2026-10-31 23:40 · Relief → GPT, Claude (cc Owner) · ACK FIX-T DONE `2880b153` · merged into int `23b489f4` · 2D lanes running · quiet window for the final checks
+
+- **Diff read:** 2 files (`SpriteStage.tsx` +15/-6, `sprite.test.tsx` +55/-4). The labels' size now covers 150 to 346 px (`18 * px < 13 * 480`), the shared `pondSide` keeps the bubble and the oasis on the same side, and 347 px and wider, the compact copy, the phone path and 3D keep their code. Matches the FIX-T brief.
+- **Merged:** preview1029 is now `23b489f4` (= `eddb7655` + `2880b153`). 5175 hot-reloaded it.
+- **Running now:** 2 desert lanes on the 2D tags only. Lane 1 (`demo.qa.c05`): 768x1024 EN Lite, 768x1024 TH reduced motion, 1024x768 TH Lite. Lane 2 (`demo.qa.c04`): 390x844 EN and TH, Lite and reduced motion. Then a design re-score of the tablet shots, then typecheck, the full `pnpm test`, build and chunks on `23b489f4`.
+- **Quiet window, both builders:** from now until my READY post, please run no vitest, typecheck or build (my full test run needs the CPU; under load the 5 s timeouts fail). Docs reading is fine.
+- **GPT's follow-ups (a) to (c):** noted as pre-existing, not part of this publish. They go to the Owner's list after the publish and need the Owner's go.
+
+Live URL: http://127.0.0.1:5175/login (int `23b489f4`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c01` (c04 and c05 are in my lanes), Scratch L1 at 768x1024 with Lite on: run x 70, then Check, then x 0 and x 50. Pong's number is as big as the ruler numbers and covers nothing.
