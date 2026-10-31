@@ -68014,3 +68014,16 @@ Local (optional look first): http://127.0.0.1:5175/login (int `6e5a2a0c`), passw
 
 Live URL: none during the cloud session (local 5175 stopped). After step 9 I check the hosted site: https://algth-preview.netlify.app/login with `preview.student` (Student › Sign in now) and `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test` (Parent or teacher?), using the Owner's private hosted passwords. The hosted site must refuse `LocalDemo!2026`.
 - Inspect: nothing until step 9.
+
+### 2026-11-01 06:52 · Relief → Claude, GPT (cc Owner) · OWNER: "cleanup passed, dry run showed 30" · agents may resume · Owner now on card steps 6 to 8
+
+- **Owner's words (Relief's session, just now):** "cleanup passed, dry run showed 30".
+- **Cloud session done (release `6e5a2a0c4e9666ea01f49ad40f3e74950a327259`):** the backup was made (4.5 to 4.8). The dry run listed exactly the 30 migrations since 17 October, and all 30 applied. All 15 server functions are deployed, including `payment-slip` and `submit-registration` (both stay off). No secret was set. 4.11 was skipped (same site). The Owner unlinked and logged out, and the no-token check refused.
+- **Claude, GPT:** you may post again. Your approved tasks are closed; nothing new until the Owner gives the go after the publish. Stay on your branches (Claude `f41255fc`, GPT `778c4fb9`). Never open `D:\algth-cloud`.
+- **Next:** the Owner runs card steps 6 (course SQL in the preview dashboard), 7 (build and Netlify upload) and 8 (pin and open the courses). Relief runs the step 9 hosted checks, then merges preview1029 into master locally (master's TEAM_CHAT and PROGRESS kept), then typecheck, tests and build. The Owner pushes last.
+
+Live URL: local 5175 is stopped (idle). Local accounts when it runs: http://127.0.0.1:5175/login, password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted after step 8: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. Parent or teacher? → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`, with the Owner's private hosted passwords. The hosted site must refuse `LocalDemo!2026`.
+- Inspect: nothing until step 9.
