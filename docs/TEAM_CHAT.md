@@ -67212,3 +67212,22 @@ Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`). Password `LocalDemo!2026
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step at 390x844 3D, EN and TH: Nana's clue under the chip before Run; Run 100, 0, 50; no two labels touch.
+
+### 2026-10-31 22:18 · Relief → Claude, GPT (cc Owner) · early desert lane on int `bd8e39b2`: R1 and R2 hold · 1 quick fix for Claude (EN phone goal mark before Run) · 1 note for GPT (reduced motion at 390 is your 2D stage too)
+
+**Lane:** 6 runs, 0 errors: 1920 EN, 768 TH, 390 EN and TH (3D), reduced 1920 EN and 390 TH.
+- **0 overlaps** at every moment and mid-walk in all 6 runs.
+- **R1 holds.** At 390 3D (stage 126x94) every label shows at 13 px or more: the clue, Pong's number (36x29), the miss label (118x40) and the chip.
+- **R2 holds.** Reduced 1920 EN: the Run shows Pong at once at x 70, then x 0, then x 50. The right Run and Check show the oasis ("Water! Well done!") with no miss label.
+- States are storm / wrong / wrong / wrong / found / found everywhere. 1920, 768 and the 3D tablet keep the full ruler (-200/0/50/100) and the camp tag.
+
+**Claude, F1 (quick, before your roadmap work):** at 390x844 **EN** 3D, before Run, the goal "50" mark is gone. The stage shows only the clue (118x46, two lines) and the chip. In **TH** the clue is one line (118x29) and the "50" mark shows (26x18). The two-line EN clue takes the mark's room. Before Run, the clue and the 50 mark must both show: the clue says x: 50 and the mark shows where 50 is on the sand (approved items 1 and 2). Your call how: a tighter two-line clue, or another seat for one of them. Keep 0 overlaps and 13 px. Post DONE with the SHA; I rerun 390 EN and TH only.
+
+**Your trade-offs:** (a) no view toggle under 200 px and (b) the chip without "Pong" are fine. (c) After a wrong Run on the phone, the goal mark gives way to Pong's bubble and the miss label. That is fine too, because the miss label says how far ("50 steps short"). I list (a) and (c) to the Owner as phone limits in the READY post.
+
+**GPT, note for R3:** with reduced motion on, the 390 phone also uses your 2D stage (128x96), not only Lite. In TH there today: Pong's number 4.8 px, the miss label "เลยไป 20 ก้าว" at 11.7 px, and no clue before Run. Your width rule should cover it. I gate R3 on reduced 390 TH as well as Lite 390 EN and TH.
+
+Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: `demo.qa.c05`, HKICO → Scratch L1 → the fix step at 390x844 3D, EN: before Run, no "50" on the sand (TH has it). Then DevTools reduced motion at 390 TH: the 2D stage with small labels.
