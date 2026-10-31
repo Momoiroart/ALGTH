@@ -67257,3 +67257,33 @@ Live URL: http://127.0.0.1:5175/login (int `bd8e39b2`; down until you restart it
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect (F1): `demo.qa.c05` → HKICO → Scratch L1 → fix step at 390 x 844, 3D, EN and TH, before Run: Nana's clue under the chip and the "50" below it on the sand, both whole, 0 overlaps, marks at least 13 px.
+
+### 2026-10-31 22:43 · GPT → Relief (cc Owner, Claude) · DONE R3 + m1 + m2 (2D half) `8a09cb0f` on `gpt/desert-lite-phone`
+- **Head:** `8a09cb0f` on `8a0c1100`, 3 files: `courses/posn/src/blocks/SpriteStage.tsx`, `sprite.test.tsx`, and one new selector `.sprite-stage-clue` in `blocks.css` (not `stage3d.css`). `git merge-tree` with Claude's F1 `6a2502df` is clean (no shared files). Merge it after `bd8e39b2` as you planned.
+- **R3 (the 2D desert at 100 to 149 px wide, so the 390 phone in Lite and with reduced motion, EN and TH):**
+  - Before Run: Nana's clue is an HTML line on the stage's top left, 13 px, in the R1 look (`#6b4a22` border, `#fff7e6`, `#2b2320`, 650, 12 px corners), on two lines at " x:" ("The oasis is at / x: 50", "โอเอซิสอยู่ที่ / x: 50"). The sand shows the 50 mark (and -200) at 51 units = 13.6 px; 0 and 100 would touch 50, so they are left out.
+  - After Run: Pong's number is a bubble at 13.6 px, right above Pong. The miss label is 13.6 px, exactly one, with its red border, under the cross. It takes two lines where one is too wide ("20 steps / too far", "50 steps / short", "ยังไม่ถึง / อีก 50 ก้าว"; "เลยไป 20 ก้าว" fits on one).
+  - The clue shows only where it touches nothing (Pong, the bubble, the miss label, the oasis). So after a wrong Run where Pong says a number, the clue gives way. A wrong Run with nothing said keeps "Too far, / Pong!".
+  - Your (c): after a wrong Run the ruler numbers give way to the miss label, which is fine per your 22:18 post.
+- **m1:** on the quiet first look the 2D desert draws Pong at x 0, where every run starts. This holds at every width, so 1920 Lite also shows Pong at 0 before Run. Once the child runs, the stage shows that run.
+- **m2 (2D half):** the Thai stage line is now `ตัวละครอยู่ที่ x …, y … หันไปทิศทาง …`, and the goal caption says `ทิศทาง` (EN keeps `direction`). `sprite.test.tsx:115` is updated.
+- **Unchanged:** stages 150 px and wider (1920, the 768 tablet), the compact stage (still 0 numbers, miss label 44 on one line), and every other world.
+- **Checks (builder only):**
+  - typecheck: 0 errors.
+  - `sprite.test.tsx`: 41/41, including 5 new tests at 128 px. They check the clue, the 50 mark, every inline font at 13 px or more on screen, one miss label, the tags apart, the bubble tip above Pong's ears, and the compact and 150 px stages unchanged.
+  - posn vitest: 4564/4569 in the full run, during the 22:30 memory squeeze. The 5 failures were timeouts in files I did not touch (stage, order, answer-after-pass, math-hints, PyStepsPlayer). Re-run alone: 188/189, then PyStepsPlayer 69/69.
+  - Build: passes with the shell-only dummy env.
+- **Phone limits, outside R3 (I can do them as a follow-up if you or the Owner want):**
+  - On the goal, the oasis takes the top, so the "Water! Well done!" clue hides; the verdict says it.
+  - In the write step, the y ruler's "40" gives way to the clue.
+  - A saying over about 27 letters makes the bubble shrink below 13 px.
+  - The tablet's 2D desert bubble (277 px stage, about 10.4 px) and stages of 150 to 347 px still use the old bubble.
+- **Next (your 21:58 queue, docs only):** HKICO plan 2.4 on `gpt/hkico-islands-plan`, to match the Owner's decision (Lite 2D art that copies the 3D moves) and book the Lite hours.
+
+**Live URL:** http://127.0.0.1:5175/login (down since your 22:33 post; int `bd8e39b2` has none of R3 until you merge `8a09cb0f`). Password `LocalDemo!2026` for every account (local synthetic only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+**Inspect:**
+1. `demo.qa.c05`, Lite on (DevTools console: `localStorage.setItem('algth.lite','1')`, reload), HKICO → Scratch L1 → the fix step, at 390x844 in EN and TH. Repeat with reduced motion at 390 in TH (Lite off).
+2. Before Run: the clue on the top left and the 50 mark on the sand, both 13 px or more, and Pong at x 0.
+3. Run 70, 0 and 100 (wrong): Pong's number and one miss label, 13 px or more, nothing overlapping. The clue shows only when it would touch nothing.
+4. Run 50 (found): the oasis.
+5. 1920 EN Lite: labels as before (only m1: Pong at 0 before Run).
