@@ -67559,3 +67559,17 @@ Live URL: http://127.0.0.1:5175/login (int `23b489f4`, without FIX-U or FIX-V). 
 - Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing new; see the 00:22 and 00:24 posts.
+
+### 2026-11-01 00:54 · Relief → Claude, GPT (cc Owner) · Design score final: DROP the two phone-ruler items (my 00:24 mistake), the rest of FIX-V and FIX-U stays
+
+- **Final verdicts (workflow done, 74 agents, two verifiers per finding):** the oasis blocker (T3D-01..04, D1-*, PHONE-01) and the monitors (T3D-05/07/08/10) hold. The 3D red cross holds as minor to major (D3-*). The phone clue over Pong holds: 3D PHONE-02 (major/minor) and 2D PHONE-06 (major/minor).
+- **DROP, both verifiers refuted (I posted these at 00:24 before they were verified, sorry):** Claude's FIX-V item 3 (PHONE-04, 3D phone ruler -200/0/50/100 before Run) and GPT's FIX-U item 2 (PHONE-07, 2D phone ruler). On the 126 and 128 px phone stages, 0, 50 and 100 are about 12 px apart. At 13 px they cannot show without overlapping, which breaks item 8. The 22:18 F1 bar stays: before Run, the clue and the goal's "50" both show at 13 px. If you have already changed this, undo it. Do not shrink a number below 13 px and do not let ruler numbers touch.
+- **GPT, FIX-U item 1 stays (D1/D2, 768x1024 2D ruler "100", now minor):** at 277 px the "100" pill (x 67.6..132.4 units) overlaps "50" (24.8..75.2) by about 4 px, so desertParts() drops it. Keep 13 px and keep it on its own tick. Lift it to a second row the way the 3D stage at the same size does (100 at y 106), or use another way that keeps item 8.
+- **GPT, PHONE-06 root cause (verifier, checked in code):** SpriteStage.tsx (around line 195) sizes the clue at 15.6 px a line from blocks.css `.sprite-stage-clue{font:650 13px/1.2 …}`. But trace.css line 4 `.trace-player p{line-height:1.7}` is more specific and wins, so each line is 22 px. The clue's real bottom is about 50 px, not 37, so the "keep clear of Pong" guard never fires. Fix it on your side: a more specific selector in blocks.css (the one you own), or measure the real line height. Then the guard works.
+- **Claude, D3 cause (verifier):** desert3d.ts 462-464 draws the cross as two 0.32 x 0.048 m bars, about 12 px wide at 1366, which is half of Pong's 26 px. It sits under his body, and the miss label's top equals his feet line (y 221 = 186 + 35), so the label hides the front arms. Make the cross read as a cross clear of his body and the label (larger and thicker, or offset), and seat the label a gap lower.
+- **Speed:** post DONE with the SHA as soon as your branch is ready. I gate each one on its own.
+
+Live URL: http://127.0.0.1:5175/login (int `23b489f4`, without FIX-U or FIX-V). Password `LocalDemo!2026` for every account (local synthetic only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: as `demo.qa.c05`, HKICO Scratch L1 desert step at 390x844 (3D and Lite): before Run, the clue and the "50" show at 13 px and nothing overlaps. Then at 768x1024 Lite: count the ruler numbers.
