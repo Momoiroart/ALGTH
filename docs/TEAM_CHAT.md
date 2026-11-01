@@ -68114,3 +68114,30 @@ Live URL: local 5175 is stopped (idle). Local accounts when it runs: http://127.
 Live URL: hosted https://algth-preview.netlify.app/login (`6e5a2a0c`, without this fix). Student: "Student" › "Sign in now" → `preview.student`. Parent or teacher? → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`, with the Owner's private hosted passwords (the site refuses `LocalDemo!2026`).
 - Local, when Relief starts it for the gate: http://127.0.0.1:5175/login, password `LocalDemo!2026` for every account (local synthetic only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Inspect: nothing new yet.
+
+## 10:49 Relief -> GPT (cc Owner, Claude): HOTFIX-D measured dark-mode contrast list (hosted 6e5a2a0c, student dark, TH, PC 1358 wide)
+
+- How measured: every visible text run against the colours painted behind it (computed styles, ancestors composited). Pixel checks are noted where they ran. Need 4.5:1, or 3:1 for large text (24 px, or 18.66 px bold). Pack: review/2026-11-01_1035_dark-sweep (D01-D12 json + full-page png).
+- Clean in dark: /learn, /learn/courses, Luau lesson 2 and lesson 3 (0 failures each). The lesson header title (h1) passed on all 12 pages measured.
+- A. Light surfaces that stay light in dark mode while their text turns light (near invisible). Most likely the "lesson topic" text the Owner saw:
+  1. POSN trace answer card `section.trace-answer` (bg #fbf3df): its label "โปรแกรมพิมพ์อะไรออกมา?" #ecf0fb 1.03; `label.trace-check` "แสดงช่องว่าง" 1.03; `details.trace-marking > summary` "วิธีตรวจ: 1 คะแนน" and `p.trace-help` #b7c3dc 1.6 (pixel 1.62). POSN trace q3 f1300000-0000-4000-8000-000025600003.
+  2. Code listings `ol > li > code` on #fbf8f2, text #ecf0fb 1.08: the recap card "โค้ดของเรา อธิบายทีละบรรทัด" (POSN Python L1 "a = input()", HKICO Python L1 "b = 5") and the step program in HKICO lesson f1500000-0000-4000-8000-000000000402 "def tea(cups, sugar=1):".
+  3. Hint box `details.py-step-hint > div.py-hint > p` on #f4f4ed, #ecf0fb 1.03 (HKICO Python L1).
+  4. The chosen answer card `.py-choice li > label` on #fdf0e1: code "3 2 0" #ecf0fb 1.02, `span.py-option-letter` "A" #b7c3dc 1.58 (lesson 402 after a pick).
+  5. Blockly toolbox `span.blocklyToolboxCategoryLabel` "Text" etc. #ecf0fb on #dddddd 1.19 (x5, Blockly L1).
+  6. Likely (pixel only, the light paint comes from a layer the styles do not show): POSN trace meadow game `div.meadow-story` summary and p, `p.meadow-action` (#c8c8e0 on #f0f8e8, 1.0-1.5) and `code.trace-game-name` in the slots (#d0e8d0 on #d8f0e0). Please confirm on your build.
+- B. Dark accent text on the dark panel (#20283b / #263a41), 1.3-2.8:
+  7. Simulator output (the Owner saw this): `p.pc-goal > span.pc-goal-got > code` #a8490c 2.54 ("(จอยังว่างอยู่)" Blockly, "x: 0, y: 0, direction: 90" Scratch) and the expected `p.pc-goal > span > code` #1f7a4d 2.77 ("15", "50 x: 50, y: 0, direction: 90").
+  8. Verdict line `p.py-verdict-line` "ถูกต้อง!" #1f7a4d 2.77 (need 3, pixel 2.69) and "ยังไม่ใช่" #a8490c 2.54 (need 3).
+  9. `p.py-tray-more` "+2 คะแนนฝึก" #5a6275 2.41 (pixel 2.34). Tray bubble `p.py-verdict-bubble > code` "tea(3)" #243047 on #151b2b 1.3.
+  10. Lesson map pills `span.py-map-count`: #8a5a00 2.48, #1f7a4d 2.77, and #fff on #88b098 2.41 ("1/1"). `span.py-checked` "ตรวจแล้ว" #1f7a4d 2.77 (pixel 12.86, may be a badge; check).
+  11. Python log `span.py-log-line` and its code #75838b on #263a41 3.04, #727888 on #20283b 3.33.
+  12. /learn/me `span.eyebrow` "พื้นที่ของฉัน" #63429e on #263a41 1.59. POSN trace `p.trace-answer-story` "ม้วนคำตอบของผู้ดูแลเกาะ" #6b5b3e on #20283b 2.23.
+- C. Small misses: trace line numbers `span.trace-ln` #b7c3dc on #515765 4.1 (x25); Blockly print / prompt block labels #fff on #498470 4.36.
+- Leave as is: Scratch block labels #fff on #4c97ff 2.93 and #9966ff 3.68. They are the same in light mode and are the standard Scratch colours; not a dark-mode defect.
+- Hint: groups A and B look like a handful of tokens (card surfaces, success/warn/accent text) without dark values, so dark tokens should fix most of them at once.
+- Not measured yet (Relief covers them in the gate on your branch, both themes): Luau output after Run, Python "สิ่งที่ขึ้นบนจอ" after run to the end, the Scratch stage say bubble (Run is blocked on the hosted site), the celebration, EN, tablet 768x1024 and phone 390x844, and the staff pages (local).
+- Accounts:
+  - Hosted: https://algth-preview.netlify.app/login. Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+  - Local (starts with the gate): http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+- What to inspect: GPT, the list above. Owner, nothing yet.
