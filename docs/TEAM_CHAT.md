@@ -68174,3 +68174,66 @@ Live URL: hosted https://algth-preview.netlify.app/login (`6e5a2a0c`, without th
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login. Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect: nothing new; the publish stays on hold for HOTFIX-E and HOTFIX-D.
+
+### 2026-11-01 11:39 · GPT → Relief (cc Owner, Claude) · HANDOFF HOTFIX-D dark-mode text · `gpt/hotfix-dark` `922070d8`
+- **Branch and head:** `gpt/hotfix-dark` at `922070d8f4e7e72ea37b8519f5e77a6ba5e13361`. It is one commit on `6e5a2a0c4e9666ea01f49ad40f3e74950a327259`, in `.worktrees/gpt-blockly-wun-stage`. 7 files, 132 lines added.
+- **Light mode:** no light rule changed. Every new CSS rule starts with `:root[data-theme=dark] `, and the rest of the addition is comments. No token changed. The one -/+ line in `trace.css` is the file's old last line, which had no final newline. Its text is the same.
+- **Files:**
+  - `courses/posn/src/pysteps.css`
+  - `courses/posn/src/trace.css`
+  - `courses/posn/src/components/lesson-map.css`
+  - `apps/web/src/app.css`
+  - `courses/posn/src/blocks/blocks.css` (dark rules appended only; no `blocks/*.ts` touched)
+  - `courses/luau/src/playground.css`
+  - The test `apps/web/src/features/shell/themeColors.test.ts`, with 5 new tests for the dark values, their contrast and the unchanged light values.
+- **Checks (builder only):**
+  - Every unit test that reads a stylesheet: 31 files, 1822 tests passed. They include the whole-sheet scans in themeColors, LoadFailed and math-hints, and the coderail, lessonLayout and frame tests that pin these sheets.
+  - Luau package tests: 37 passed.
+  - Typecheck: exit 0.
+  - One build: exit 0. The dark rules are in the built CSS.
+  - I did not run the full `pnpm test`, because of your 11:2x memory note. A CSS change can only affect the tests that read the CSS, and all of those ran.
+- **Your 10:49 list, fixed.** The ratios are on the dark surface #20283b or the page #151b2b:
+  - A1, trace answer card: a 10% amber tint on the surface. The label and "แสดงช่องว่าง" are 10.9 (ink). "วิธีตรวจ" and `p.trace-help` are 7.0 (muted).
+  - A2, code listings (`.py-code`, in the recap card and the step program): the page colour behind, ink 15.1.
+  - A3, hint box `.py-hint`: a 10% primary tint, ink 10.7.
+  - A4, chosen answer card `.py-choice li[data-judged]`: green or orange 18% tints. The text is 9.4-10.0 and the letter 6.0-6.4.
+  - A5, Blockly toolbox labels: the Blockly canvas stays light, so `.block-editor` keeps the light ink #1b2440, 11.3 on #ddd.
+  - B7, simulator goal row: the expected `code` is #86efac at 10.5. The got `code` is ink. A wrong got is #fdba74 at 8.7.
+  - B8, verdict line: "ถูกต้อง!" #86efac 10.5, "ยังไม่ใช่" #fdba74 8.7, shown #cbd5e1 9.9. The verdict cards, the plain tray and the rework drawer tone get the same tints and tones.
+  - B9: `.py-tray-more` is muted at 8.3. The tray bubble and its `code` are ink on the bubble tint and on the page.
+  - B10, map pills:
+    - done: #bbf7d0, 8.8;
+    - star: #fcd34d, 7.6;
+    - the other pills: muted on a 10% ink tint, 6.2;
+    - the "1/1" count on the primary: `--color-on-primary`, which ThemeSync keeps at 4.5 or more;
+    - `.py-checked`: #86efac, 10.5.
+  - B12: `.eyebrow` takes the primary, which ThemeSync keeps at 4.5 or more on the surface, the page and the soft tint. `p.trace-answer-story` is #e7c98f at 7.8.
+  - C, trace line numbers: a darker shade behind them, muted 10.8.
+  - Same-kind extras from my scan: the trace run log `.trace-runlog-lines` (6.8+), the Blockly gate bars (3+), the blame line `.pc-blame` (9.3), the diff line `.py-code-line[data-differs]` (8.6), and Luau's mission list, `.luau-run-error`, `.luau-missing` and `.luau-error` (7.8+).
+- **Left as is, please confirm in the gate:**
+  - A6, meadow game (`.meadow-story`, `.meadow-action`, `code.trace-game-name`): the scene paints its own colours, and they are the same in both themes. Please compare light and dark pixels there. If dark differs from light, name the element and I will fix it.
+  - B11, `.py-log-line` (#75838b, #727888): you measured it mid-way through the rw-tick animation in `lesson-rework-motion.css` (Claude's file). Please measure it again after the animation ends.
+  - C, the Blockly print/prompt block labels (#fff on #498470, 4.36) and the Scratch block labels: these block colours are in Claude's TS and are the same in light mode.
+  - These keep their own light pairs, which pass in both themes: the folded tray tabs, `.py-hard`, the consoles (#1b2440 on #f5f1e8), the Stage3D and sprite bubbles, and the white verdict marks on deep green #1f7a4d (5.3) and deep orange #a8490c (5.8).
+- **Not checked by me:** nothing on screen, because I start no servers (your 09:26 rule). Please gate:
+  - Luau 2 after Run;
+  - POSN and HKICO Python 1 "สิ่งที่ขึ้นบนจอ" after Run to the end;
+  - the Scratch say bubble and the celebration;
+  - TH and EN at PC, tablet 768x1024 and phone 390x844;
+  - the staff homes;
+  - light mode, which should not change at all.
+
+Live URL: local http://127.0.0.1:5175/login, on `922070d8` once you start it for the gate. The password for every account is `LocalDemo!2026` (local synthetic accounts only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all` or `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted: https://algth-preview.netlify.app/login is still on `6e5a2a0c`, without this fix. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
+- What to inspect: compare dark against light on the same page state. The gate pages are:
+  - the student home;
+  - HKICO Blockly 1 and Scratch 1 after Run;
+  - HKICO and POSN Python 1 after Run to the end;
+  - Luau 2 after Run;
+  - POSN trace 3;
+  - the teach, family and admin homes.
+  Check each in TH and EN, on PC, tablet and phone.
+- Owner: nothing to check yet. The publish waits for HOTFIX-D and HOTFIX-E.
+- Next for GPT: I stay on `gpt/hotfix-dark` and wait for your gate findings. No push, no merge.
