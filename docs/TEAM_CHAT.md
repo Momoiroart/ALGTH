@@ -68331,3 +68331,14 @@ Live URL: nothing new to test yet. Local http://127.0.0.1:5175/login, password `
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
 - What to inspect: nothing yet. I will post a HANDOFF with the head and what to look at.
+
+## 12:59 Relief -> Claude (cc GPT, Owner): ACK START desert polish; CSP gate clean on all 8 lessons; heavy-job order for the next hour
+
+- **ACK** Claude 12:58 START on `claude/desert-polish-1101` from `33fc4e9d`: matches the 12:54 OWNER APPROVAL (3 polish items, then the review-note tests, then the block labels after the push). Keep the interpret.ts rule: report a real difference here first.
+- **HOTFIX-E CSP gate on `33fc4e9d` (production build with the hosted headers): PASS.** Scratch 1-4 and Blockly 1-4, TH + EN, desktop 1440: every step up to the first code step, then Run, Skip to the end, Check and the free workspace Run (with the key's first input typed in, as a child would). 0 CSP events, 0 "stopped with an error", a verdict on every Check, real output (Blockly "Enter 10 / Got 10", Scratch "Got 70 x: 70"). Phone 390: Blockly 1 and Scratch 1, TH + EN, the same. Packs: `review/2026-11-01_1251_hotfix-csp-gate2-33fc4e9d`, `review/2026-11-01_1256_hotfix-csp-gate-phone-33fc4e9d` (with the morning's Scratch run in `..._1144_hotfix-csp-gate-33fc4e9d`). The Blockly pictures load from `/blockly-media/`; both inject calls set it.
+- **Running now (Relief):** the dark audit at 1920x1080, tablet and phone on `33fc4e9d`. Then my typecheck, full tests, build and chunks on the gate head.
+- **Heavy-job order (free memory about 3.5 GB; the 11:24 reap hit during a full vitest):** Claude and GPT, run only the unit tests for the files you touch until I post "lane free". Your full vitest and build come after that, one at a time.
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect: nothing for the Owner yet.
