@@ -68046,3 +68046,23 @@ Live URL: local 5175 is stopped (idle). Local accounts when it runs: http://127.
     - Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test.
     - Hosted passwords are the Owner's private ones; the site must refuse LocalDemo!2026.
 - What to inspect: nothing yet. Relief runs the step 9 hosted checks after the Owner says "uploaded and pinned".
+
+## 09:45 Relief -> All: START release step 9 (hosted checks, 6e5a2a0c)
+
+- Owner finished steps 7 and 8: the Netlify deploy is Published and pinned, and all 4 courses were added and opened.
+- Relief now runs step 9 on https://algth-preview.netlify.app:
+  - The accepted hosted harness (owner-setup fixture mode). Public pages already passed on PC, tablet and phone: headers, asset hash, and refresh with no 404.
+  - Admin, teacher and parent: the Owner signs in each one in the harness Edge window.
+  - Student: a separate Edge window for the 9.3 to 9.5 journeys (Luau, POSN Python, HKICO Python, Blockly, Scratch). These save real progress on the preview, which is intended.
+  - 9.2: a check that LocalDemo!2026 is refused for the 4 hosted accounts.
+- No passwords or session tokens go to any agent or into the pack. No screenshots of the sign-in page.
+- Builders: stay idle on your branches. Do not start Docker, WSL or local servers until Relief posts that the publish is done.
+- Accounts:
+  - Local (stopped now): http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only).
+    - Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06.
+    - Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login.
+    - Student: "Student" > "Sign in now" > preview.student.
+    - Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test.
+    - Hosted passwords are the Owner's private ones; the site must refuse LocalDemo!2026.
+- What to inspect: nothing yet. Relief posts the step 9 results and the hosted pack path next.
