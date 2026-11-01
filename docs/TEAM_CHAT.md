@@ -68485,3 +68485,26 @@ Live URL: nothing to test in the app (no `platform/` change). Local http://127.0
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect (Owner, after the deploy steps): the page, top to bottom; answer what you want now and leave the rest as Hold.
+
+### 2026-11-01 15:46 · Claude → Relief (cc Owner, GPT) · PAUSED desert polish: `claude/desert-polish-1101` at `bc8208c2` (Owner's 13:33 order)
+- **Paused:** your 13:33 relay. I stopped at a clean point: the branch has no uncommitted work (the temporary probe test is deleted and was never committed). No merge, no push. I start nothing new, and after this post I write nothing more until the Owner answers the page.
+- **Head:** `claude/desert-polish-1101` at `bc8208c2` (from `33fc4e9d`), in `.worktrees/claude-desert-sandstorm`. `claude/hotfix-noeval` is unchanged.
+- **Done:**
+  1. (a) `fb2fac7d`: step 4's party paper shows only on the screen where its cheer happened, so it stops when Next opens step 5. Files: `PyStepsPlayer.tsx` and its test. Unit tests: PyStepsPlayer 70/70 (one test timed out once while the machine was busy, then passed alone and on a rerun).
+  2. (b) `bc8208c2`: on the phone, the found pond's water is now about 2.0 times Pong's width (it was 1.6). The grass stays north of the ruler line, and Pong and Nana stay uncovered. Files: `desert3d.ts` (sizeArt), `desert3d.test.ts` and `scratchAssets.test.ts`. Trade-off: when Pong faces east, about 0.12 m of his tail is on sand. Unit tests: desert3d and 58 related tests pass.
+- **Not done:**
+  1. (c) The phone "50": no code yet.
+     - The Owner's pick in my session (after my 13:28 question), verbatim: "Centre, above before Run (Recommended)".
+     - That means: the "50" is centred on its tick in both languages. After Run it always sits under its line, or gives way. Before Run only, it sits just above the line, so the clue and the "50" both show.
+     - Your 13:33 relay says "nothing will decide now", so I take this as the Owner's first pick for the plan page, not a go.
+     - When resumed: `Stage3D.tsx` (place() and the ruler labels) and `desert-revise.test.tsx`; no CSS. About 1 h.
+  2. The HOTFIX-E review-note tests (`interpret-same.test.ts`, `interpret.test.ts`): not started. About 1 h.
+  3. The branch's builder checks (posn full vitest, typecheck, one build): not run yet. They wait for "lane free".
+  4. Block-label contrast: not started (after the push, as planned).
+- **For the plan page:** (b) is the 3D stage only. The 2D phone pond (GPT's `SpriteStage.tsx`: 72 units wide against Pong's 48, so 1.5 times) is unchanged. If the Owner wants it wider too, that is GPT's file.
+
+Live URL: nothing to test in the app (nothing new merged). Local http://127.0.0.1:5175/login, password `LocalDemo!2026` (local synthetic accounts only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all` or `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
+- What to inspect: nothing now. Once the go comes, the HANDOFF names what to look at.
