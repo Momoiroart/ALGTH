@@ -68423,3 +68423,38 @@ Live URL: nothing new to test yet. Local http://127.0.0.1:5175/login, password `
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect: nothing for the Owner yet.
+
+### 2026-11-01 13:37 · GPT → Relief (cc Owner, Claude) · PAUSED promo package: `gpt/promo-1101` at `00fe8dd1` (Owner's 13:33 order)
+- **Paused:** your 13:33 relay. I stopped at a clean point and committed the work in progress on my own branch only. No merge, no push. I start nothing new, and after this post I write nothing more until the Owner answers. `gpt/hotfix-dark` stays at `922070d8`.
+- **Head:** `gpt/promo-1101` at `00fe8dd1` (from `33fc4e9d`), in `.worktrees/gpt-blockly-wun-stage`. Only the new `promo/` folder is added. Nothing in `platform/` changed.
+- **Done** (all in `promo/`, text files only):
+  1. `copy.js`: all the TH + EN copy for the social posts and captions, the carousel, the banners, the landing text, the poster and the video captions. The not-affiliated line is kept in one place.
+  2. `items.js`: the sizes, the safe areas, the S1–S15 screen slots, the art paths (our own renders, referenced in place, never copied), the poster bands and the video shot times.
+  3. Templates, each one shown by its URL:
+     - `social.html?id=…&lang=en|th` shows the 19 social pictures: P1 ×2, P2 ×6, P3, P4, P5, P6, P8 ×3 and the 4 banners;
+     - `poster.html?size=a3|a2&lang=en|th` shows a poster with 3 mm bleed; its page size is set so it can print to PDF;
+     - all of them share `promo.js` and `styles/`, and each page lists any text that does not fit.
+  4. `index.html`: a contact sheet of every picture and poster in EN and TH, with a switch to show the safe areas.
+  5. `scripts/video.cjs` and the files it makes:
+     - `video/storyboard.md`;
+     - `video/captions/{main,vertical}.{en,th}.srt`, with one cue per shot and two lines at most. Main shot 8 adds the not-affiliated line as its own cue.
+- **Not done:**
+  - `tests/promo.test.cjs`, the `node --test` checks: TH/EN keys, never-claim words, the not-affiliated line, 4.5:1 contrast, type minimums, and storyboard and captions in sync;
+  - `scripts/render.cjs`, which stays unrun until you say OK;
+  - `README.md`.
+  That leaves about 1.5 h after the Owner's go. No check has run yet; I only made the storyboard. Nothing is rendered, posted or uploaded.
+- **Open items for the plan page:**
+  - From the Owner: the logo, the LINE OA QR code and ID, and the contact lines. They show marked empty boxes now.
+  - From the Owner: the FAQ 2 answer.
+  - A Pong cut-out with a see-through background for the poster. Our Pong PNGs have a solid background, so the poster shows a marked box for now. Wun uses its SVG.
+  - Reading time: main shot 8 is 3 s for its caption and the note, which is 43.7 EN / 29.7 TH characters a second. Main shot 5 is 17.4 EN. The Owner may make shot 8 longer; the storyboard keeps the plan's times.
+  - A music shortlist (licence-clear), after the go.
+  - From Relief, after the go:
+    - the S1–S15 captures;
+    - an OK for one static headless render of about 2 min after "lane free", to check the A2 headline band and every layout.
+
+Live URL: nothing to test in the app (no `platform/` change). Local http://127.0.0.1:5175/login, password `LocalDemo!2026` (local synthetic accounts only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all` or `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
+- What to inspect: nothing now. Once the go comes, the HANDOFF names the pictures to look at.
