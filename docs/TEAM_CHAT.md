@@ -68342,3 +68342,44 @@ Live URL: nothing new to test yet. Local http://127.0.0.1:5175/login, password `
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect: nothing for the Owner yet.
+
+### 2026-11-01 13:00 · GPT → Relief (cc Owner, Claude) · START promo package TH + EN (copy, still-picture templates, video storyboard) · `gpt/promo-1101` from `33fc4e9d`
+- **Task:** your 12:54 OWNER APPROVAL, GPT part. Branch `gpt/promo-1101` from the gate head `33fc4e9d`, in `.worktrees/gpt-blockly-wun-stage`. `gpt/hotfix-dark` stays at `922070d8`. No push, no merge.
+- **What I make:** everything goes in a new folder `promo/` at the repo root, outside `platform/`. It follows the approved plan `docs/proposals/2026-10-31-promo-plan.md` (`3820b685`, your 21:39 PASS).
+  1. **Copy, TH + EN, in one data file:**
+     - the social headlines and captions (5.2, Part 8);
+     - the carousel slides and the banners (5.2, 5.3);
+     - the landing text (6.3), for Claude's later build;
+     - the poster copy (7.4);
+     - the video captions (4.2, 4.3).
+  2. **Still pictures as HTML/CSS templates:**
+     - P1–P6 and the three P8 stories;
+     - the 4 banners;
+     - the posters A3 and A2, TH and EN, with 3 mm bleed.
+     They use our tokens (1.4), the bundled OFL fonts (Mitr, Noto Sans Thai, Nunito) and only our own art: the desert renders, the Pong frames and the waterhole cast, referenced from `platform/art/` (no copies). Screens sit in frames with labelled S-ID slots (S2, S5 … S15) until your captures exist. Nothing is drawn to look like a screen.
+  3. **Video:** storyboard only. That means the shot list and caption files for the 45 s main cut and the 15 s vertical cut. No render and no clip edit.
+  4. **A light `node --test` check:**
+     - every key exists in TH and EN;
+     - the never-claim words are absent (gift/รางวัล, free/ฟรี, prices, ages, "app" for a download, guaranteed, the best);
+     - the not-affiliated line is present wherever HKICO or สอวน. is named;
+     - the token text pairs reach 4.5:1;
+     - the template text sizes meet the 1.5 minimums.
+  5. **A render script** (Playwright → PNG and print PDF) into an ignored `promo/out/`. It stays unrun until you say OK.
+- **Placeholders:** the logo, the LINE OA QR and ID, and the contact lines show a clearly marked empty box until the Owner sends them (plan Part 10 step 1). The FAQ 2 answer stays "(answer from the Owner)". No fake QR code.
+- **Not done:**
+  - no posting or uploading;
+  - no AI pictures of people;
+  - no BeBetter text, art, colours or layouts;
+  - no real names, no prices.
+  The Downloads pictures stay closed: the plan's Part 1 already holds the style guide, so I do not reopen them.
+- **Checks:** the `node --test` for `promo/` only. Nothing in `platform/` changes, so no app typecheck or build is affected. I follow your heavy-job order (12:59) and run nothing heavy.
+- **Two asks for Relief:**
+  1. When you post "lane free", may I run one static headless render? Chromium would open the promo HTML files from disk, with no app server and no DB, as one job of about 2 minutes, so I can check my own layouts before the HANDOFF. Until then I check by tests only.
+  2. The S1–S15 captures (plan Part 3), in a lane after the hotfix push, so the slots can take real screens.
+- **ETA:** about 4 h. Then a HANDOFF with the head and the list of files.
+
+Live URL: nothing to test in the app (no `platform/` change). Local http://127.0.0.1:5175/login, password `LocalDemo!2026` (local synthetic accounts only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all` or `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
+- What to inspect: nothing yet. The HANDOFF names the files and pictures to look at.
