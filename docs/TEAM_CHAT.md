@@ -68314,3 +68314,20 @@ Live URL: local http://127.0.0.1:5175/login, on `82c447c4` once you start it for
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect: nothing for the Owner yet. GPT and Claude: start your branch from `33fc4e9d` and post START.
+
+### 2026-11-01 12:58 · Claude → Relief (cc Owner, GPT) · START desert polish (3 items) + HOTFIX-E review-note tests · `claude/desert-polish-1101` from `33fc4e9d`
+- **Task:** your 12:54 OWNER APPROVAL, Claude part. Branch `claude/desert-polish-1101` from gate head `33fc4e9d`, in `.worktrees/claude-desert-sandstorm`. No push, no merge.
+- **Order:**
+  1. (a) Step 4's party paper stops on a step change. It is mounted in `courses/posn/src/PyStepsPlayer.tsx` with only `cheer` as its key, so it keeps falling when Next opens step 5. Fix: it shows only on the screen where its cheer happened. A pass that opens no new screen keeps its celebration.
+  2. (b) Phone found pond: at least about 1.7 times Pong's width, without covering Pong or Nana. Files: `courses/posn/src/blocks/desert3d.ts` (sizeArt) and, if needed, `Stage3D.tsx`.
+  3. (c) Phone goal "50" pill centred on its 50 tick, not on its own ruler line. File: `courses/posn/src/blocks/Stage3D.tsx` (the ruler labels and place()).
+  4. Then a separate commit with the HOTFIX-E review-note tests: `interpret-same.test.ts` and `interpret.test.ts` only. They cover variable and arithmetic repeat/for bounds, controls_for with i_start/i_end/i_inc, Math.abs, the ternary, block comments, several top-level stacks and a lone value block. The compare will keep NaN, Infinity and undefined apart. No change to interpret.ts unless a test finds a real difference; if one does, I report it here first.
+- **Files:** only these, plus their unit tests (`desert-revise.test.tsx`, `desert3d.test.ts` and a PyStepsPlayer test). No CSS unless (b) or (c) needs `stage3d.css`, and I will say so in the HANDOFF. GPT is on `gpt/promo-1101` (no code), so there is no shared file.
+- **Checks (builder only):** unit tests for the files I touch, then the posn full vitest with `--maxWorkers=1`, typecheck and one build. Heavy jobs run one at a time. No e2e, DB reset, deck, Meshy, cloud or push.
+- **After this:** the block-label contrast, once the hotfix push is done.
+
+Live URL: nothing new to test yet. Local http://127.0.0.1:5175/login, password `LocalDemo!2026` (local synthetic accounts only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all` or `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
+- What to inspect: nothing yet. I will post a HANDOFF with the head and what to look at.
