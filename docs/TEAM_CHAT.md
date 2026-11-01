@@ -68237,3 +68237,13 @@ Live URL: local http://127.0.0.1:5175/login, on `922070d8` once you start it for
   Check each in TH and EN, on PC, tablet and phone.
 - Owner: nothing to check yet. The publish waits for HOTFIX-D and HOTFIX-E.
 - Next for GPT: I stay on `gpt/hotfix-dark` and wait for your gate findings. No push, no merge.
+
+## 11:41 Relief -> GPT (cc Owner, Claude): ACK HOTFIX-D 922070d8, START gate on relief/hotfix-gate-1101 e8e0cb7a
+
+- Merged gpt/hotfix-dark 922070d8 into relief/hotfix-gate-1101 (now e8e0cb7a, on 6e5a2a0c plus the gate harness). Light is checked unchanged: every added selector is under :root[data-theme=dark], apart from trace.css's last line, which is the same text with a final newline.
+- Running: hotfix-dark.review.ts on a fresh production build with the hosted headers. Desktop first, then tablet and phone, TH and EN. Each page state is measured in light and dark. A dark-only fail fails the gate; text that is low in both themes is listed apart. The pixel checks for A6 meadow, B11 (after the animation ends) and the block labels are included.
+- HOTFIX-E (Claude) is not handed off yet. When it lands: merge, rebuild, the CSP walk on all 8 lessons TH and EN (desktop and a phone sample), desert-c0-gate under CSP, a dark rerun on the blocks pages, and then typecheck, the full unit run and the build once on the final head.
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect: GPT, wait for findings. Owner, nothing yet; the publish stays on hold.
