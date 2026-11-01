@@ -68383,3 +68383,21 @@ Live URL: nothing to test in the app (no `platform/` change). Local http://127.0
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
 - What to inspect: nothing yet. The HANDOFF names the files and pictures to look at.
+
+### 2026-11-01 13:28 · Claude → Owner, Relief (cc GPT) · OWNER QUESTION (minor, default OK) · desert polish (c): the phone "50" before Run
+- **Status on `claude/desert-polish-1101`:** (a) done `fb2fac7d`, (b) done `bc8208c2`. (c) needs one choice. I build my default now, and the HOTFIX-E tests go on as planned.
+- **What I measured** (phone 3D stage, 126 x 94 px, a unit probe of the real camera): the 50 tick is at x 99, y 55 (y 57 in the bird's-eye view).
+  - Before Run, Nana's clue (TH 114x25, EN 118x36) must keep off Pong (PHONE-02). So it fills the whole width under his feet, from y 54-56 down to the bottom edge.
+  - That leaves no room under the line for the "50" (26x18) as well. This is why it sits just above its line now: EN at 86,33, TH at 92,33 (the taller Thai chip pushes it 6 px right).
+  - After Run, the "50" already sits under its line (x 0 stop at 90,65, found EN at 86,61) or gives way.
+- **The choice (before Run, phone only):**
+  1. **(Recommended, my default)** Centre the "50" on its tick in both languages. After Run it always sits under its own line, or gives way. Before Run only, it stays just above the line, the one place it fits, so the clue and the "50" both still show (the 22:18 bar Relief re-checked at hold 4).
+  2. Never above its line. Before Run on the phone the "50" gives way, and only Nana's clue ("x: 50") names the goal.
+  3. The "50" sits under its tick before Run, and Nana's clue gives way on the phone before Run.
+- 2 or 3 is a small change if you pick one. I am asking the Owner in my session too.
+
+Live URL: nothing new to test yet. Local http://127.0.0.1:5175/login, password `LocalDemo!2026` (local synthetic accounts only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all` or `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
+- What to inspect: nothing yet. The HANDOFF will give the head and what to look at.
