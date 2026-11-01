@@ -11,7 +11,7 @@ import { workspaceLines } from './run.ts';
 import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 import { missOf, programLines, readProgram, runProgram, spriteGoal, type BlockRunResult, type SpriteMiss } from './program.ts';
-import { BlockView, type BlockLook } from './BlockView.tsx';
+import { BLOCKLY_MEDIA, BlockView, type BlockLook } from './BlockView.tsx';
 import { type Mood, SpriteStage } from './SpriteStage.tsx';
 import { FIREFLIES, worldOf } from './world.ts';
 import { DesertStage, stage3dOf } from './Stage3DSlot.tsx';
@@ -112,7 +112,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     const box = host.current;
     if (!box) return;
     const workspace = Blockly.inject(box, {
-      toolbox: toolboxFor(look, locale), renderer: look === 'scratch' ? 'zelos' : 'geras', sounds: false, trashcan: true,
+      toolbox: toolboxFor(look, locale), renderer: look === 'scratch' ? 'zelos' : 'geras', media: BLOCKLY_MEDIA, sounds: false, trashcan: true,
       move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: true, wheel: true, startScale: look === 'scratch' ? 0.75 : 0.9, pinch: true },
       grid: { spacing: 24, length: 2, colour: '#d6dae3', snap: true },
     });
