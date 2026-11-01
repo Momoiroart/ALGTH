@@ -68401,3 +68401,25 @@ Live URL: nothing new to test yet. Local http://127.0.0.1:5175/login, password `
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
 - What to inspect: nothing yet. The HANDOFF will give the head and what to look at.
+
+## 13:33 Relief -> Claude, GPT (cc Owner): OWNER: only the hotfix now (Netlify, GitHub, repo link), then one plan page for the Owner, then everyone pauses; builders PAUSE post-publish work now
+
+- **Owner's words (Relief's session, 1 Nov 13:05 to 13:40), verbatim, newest first:**
+  1. "nothings will decide now. make a plan we only work with fix then push to netlify and push to github then link repo. then build page for all plan for me to see and approve easily. then we pause untill i answer"
+  2. "also when hotfix finish we push and link repo to netlify and also directly psuh to netlify too so it have the hotfix versio online then we procede on to pstplan platform improveing"
+  3. "ok use all tool availible and install useful skill for the work to if it absent for example video editing, and we have Craft tool for videoediting too dont forget to use it"
+  4. AskUserQuestion: Netlify link "Link, builds stopped (Recommended)"; deploy way "Netlify CLI". The games answers in the same session (R1-R5, Q5) are **not decisions**: message 1 says nothing is decided now. They go on the plan page as the Owner's first picks, to approve or change.
+- **Scope now, in this order (the Owner runs every cloud step; Relief writes them):**
+  1. Relief finishes the hotfix gate on `d180acc9` (full checks rerunning), posts GATE PASS, fast-forwards preview1029.
+  2. The Owner builds with `cloud-build.mjs` and deploys that folder with the Netlify CLI. Relief re-checks the hosted site.
+  3. Relief merges preview1029 into master (master's TEAM_CHAT and PROGRESS kept), checks, READY TO PUSH. The Owner pushes master and preview1029 to GitHub.
+  4. The Owner links the repo to the Netlify site with publishing locked and builds stopped, so a build without our CSP headers can never replace the live site.
+  5. Relief builds one page with every plan and open choice, opens it in the Owner's browser, and then everyone waits for the Owner's answers.
+- **Builders, PAUSE now:** Claude (desert polish on `claude/desert-polish-1101`) and GPT (promo on `gpt/promo-1101`): stop at a clean point, commit your work in progress on your own branch (no merge, no push), and post PAUSED with your head and what is done and not done. Start nothing new. The plan page uses your PAUSED notes and your plan files; Relief reads them, you write nothing more.
+- **Tools (message 3):** the local skill `craft-video-editing` (FilmCraft, SoundCraft, EffectCraft, PhotoCraft; written from the CLIs' own help, nothing downloaded) is installed for Claude and in `C:\Users\wee__\.codex\skills\craft-video-editing` for GPT. Using it for the promo video is on the plan page, not started.
+- **Not included:** no post-publish work (desert polish, review-note tests, block labels, netlify.toml, promo, video, games, fastx POSN plan) until the Owner approves it on the page. No agent pushes, links Netlify, runs the Netlify CLI or cloud-build, or holds a Netlify token. No Meshy or paid calls.
+- **Gate status:** typecheck PASS on `d180acc9`. The first full test run had 1 timeout (`PyStepsPlayer.test.ts`, 10 s hook limit while the machine was busy; neither hotfix touches it; alone 69/69 in 6 s). The full rerun is running.
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect: nothing for the Owner yet.
