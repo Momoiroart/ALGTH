@@ -18,14 +18,16 @@ const LOCALES = (process.env.DARK_LOCALES || 'th,en').split(',') as Locale[];
 const LESSON = (id: string) => `/learn/lesson/${id}`;
 const RUN = /^(Run|รัน)$/;
 const FAST = /^(Skip to the end|ข้ามไปตอนจบ|Run to the end|รันจนจบ)/;
-type Act = 'none' | 'blocks' | 'program' | 'luau';
-type Spot = { key: string; path: string; name: string; act: Act };
+const AGAIN = /^(Answer again|ตอบอีกครั้ง|Try again|ลองอีกครั้ง)/;
+const CHECK = /^(Check|ตรวจ)/;
+type Act = 'none' | 'blocks' | 'predict' | 'luau';
+type Spot = { key: string; path: string; name: string; act: Act; keys?: string };
 const STUDENT: Spot[] = [
   { key: 'home', path: '/learn', name: 'Student home', act: 'none' },
   { key: 'blockly1', path: LESSON('f1600000-0000-4000-8000-000000000101'), name: 'HKICO Blockly 1', act: 'blocks' },
   { key: 'scratch1', path: LESSON('f1700000-0000-4000-8000-000000000101'), name: 'HKICO Scratch 1', act: 'blocks' },
-  { key: 'hkpy1', path: LESSON('f1500000-0000-4000-8000-000000000101'), name: 'HKICO Python 1', act: 'program' },
-  { key: 'posnpy1', path: LESSON('f1310000-0000-4000-8000-000000000101'), name: 'POSN Python 1', act: 'program' },
+  { key: 'hkpy1', path: LESSON('f1500000-0000-4000-8000-000000000101'), name: 'HKICO Python 1', act: 'predict', keys: 'hkico-py1-l1' },
+  { key: 'posnpy1', path: LESSON('f1310000-0000-4000-8000-000000000101'), name: 'POSN Python 1', act: 'predict', keys: 'posn-py1-l1' },
   { key: 'luau2', path: LESSON('f1100000-0000-4000-8000-000000000002'), name: 'Luau 2', act: 'luau' },
   { key: 'trace3', path: LESSON('f1300000-0000-4000-8000-000025600003'), name: 'POSN trace 3', act: 'none' },
 ];
@@ -65,10 +67,25 @@ async function press(page: Page, scope: string, name: RegExp, wait: number) {
   await page.waitForTimeout(wait);
   return true;
 }
-/** The state with output on screen: blocks Run and Skip to the end, a program's Run to the end, Luau's Run. */
-async function act(page: Page, how: Act) {
+/** The state with output on screen: blocks Run and Skip to the end; a Python lesson's first step (what does it print?)
+ *  answered with the key and checked, which shows the program's output; Luau's Run. */
+async function act(page: Page, spot: Spot) {
+  const how = spot.act;
   if (how === 'blocks') { const ran = await press(page, '.py-player', RUN, 2500); await press(page, '.py-player', FAST, 2000); return ran ? 'after Run' : ''; }
-  if (how === 'program') return await press(page, '.py-player', FAST, 6000) || await press(page, '.py-player', RUN, 6000) ? 'after Run to the end' : '';
+  if (how === 'predict') {
+    const key = JSON.parse(readFileSync(join(process.cwd(), 'courses/posn/pysteps-keys', `${spot.keys}.json`), 'utf8'));
+    const letters = String(key.answers.predict).split(',');
+    await press(page, '#main-content', AGAIN, 500);
+    const items = page.locator('.py-choice > ul > li');
+    for (let k = 0; k < await items.count(); k++) {
+      const on = (await items.nth(k).getAttribute('data-picked')) !== null;
+      if (letters.includes('abcde'[k]) !== on) { await items.nth(k).locator('label').click({ timeout: 5_000 }).catch(() => undefined); await page.waitForTimeout(150); }
+    }
+    if (!await press(page, '.pc-run-row, .py-bar, .py-actions, .py-tasknav', CHECK, 1500)) return '';
+    await page.locator('.py-tray .py-verdict[data-verdict]').first().waitFor({ timeout: 20_000 }).catch(() => undefined);
+    if (!await press(page, '.py-player', FAST, 6000)) await press(page, '.py-player', RUN, 6000);
+    return 'after Check (output shown)';
+  }
   if (how === 'luau') {
     const run = page.locator('.luau-editor-actions > button:first-child, .luau-mobile-run').locator('visible=true').first();
     if (!await run.isVisible().catch(() => false)) return '';
@@ -107,7 +124,7 @@ async function visit(page: Page, info: TestInfo, locale: Locale, spot: Spot) {
   await settle(page);
   for (let i = 0; i < 3 && await page.locator('.page-tour').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(300); }
   await both(page, info, locale, spot, '');
-  const state = await act(page, spot.act);
+  const state = await act(page, spot);
   if (state) await both(page, info, locale, spot, state);
 }
 
