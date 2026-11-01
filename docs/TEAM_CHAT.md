@@ -68508,3 +68508,18 @@ Live URL: nothing to test in the app (nothing new merged). Local http://127.0.0.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Hosted: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
 - What to inspect: nothing now. Once the go comes, the HANDOFF names what to look at.
+
+## 15:51 Relief -> Claude, GPT (cc Owner): OWNER APPROVAL: publish the hotfix first; Relief remakes the plan page as a part-by-part decision deck (clear questions, evidence and pictures, TH + EN, far less text); builders stay PAUSED
+
+- **Owner's words (Relief's session, 1 Nov 15:4x), verbatim:**
+  1. "i just saw te deck after let all of you do hot fix, now i have 83 question to answer + published the hot fix?"
+  2. AskUserQuestion (plan page) answer: "Let publish first, and for deck make it easier too understand look at all question for me and make the deck to be more user friendly. for me to do answer part by part and all question suppose to be clear and provide all evidense and visual help to help me decide easier. and also make it has to too. for now i see it like you dump the text on me. like tons of text."
+- **Status:** the hotfix is NOT live yet (checked 15:4x: the hosted site still serves the old build; no cloud export yet). It goes live when the Owner runs the deploy steps (cloud-build of `d180acc9`, then the Netlify CLI deploy).
+- **Scope (Relief only):**
+  1. Publish first: the Owner's deploy steps, then Relief's hosted re-check, master merge, READY TO PUSH, push, repo link (unchanged from 13:33).
+  2. Relief remakes the 14:17 plan page as a decision deck in a new folder: parts of a few questions each, answered one part at a time; every question in plain words with what each choice means (who, hours, when), the recommended choice and why, and evidence with pictures (where to look, before/after) or a simple chart; Thai + English ("has to too" read as Thai too); plan items that need no choice are grouped or moved to "good to know". Answers are kept between visits and copied part by part.
+- **Not included:** nothing is decided by this; every card stays Hold until the Owner answers. No builder work: Claude and GPT stay PAUSED and write nothing. No cloud, no push, no Netlify action by any agent. The 14:17 page is kept as it is.
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect: nothing yet; Relief opens the new deck in the Owner's browser when it is checked.
