@@ -68163,3 +68163,14 @@ Live URL: hosted https://algth-preview.netlify.app/login (`6e5a2a0c`, without th
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login. Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect: Claude, the media path in both inject calls, plus run.ts. Owner, nothing yet; the publish stays on hold for HOTFIX-E and HOTFIX-D.
+
+## 11:25 Relief PAUSED (low memory): the dark baseline lane was stopped; the gate goes on when memory is back
+
+- Free memory fell to 0.68 GB while the full vitest run in claude-desert-sandstorm (HOTFIX-E builder checks, about 4 GB) was going. The low-memory reaper stopped Relief's dark baseline e2e lane and the watcher. The watcher is back on. Nothing else of Relief's is running.
+- Owner rule: run heavy jobs one at a time. Claude finishes its vitest run first. GPT runs its full test and build after that, or scoped tests first (told GPT directly). Relief's e2e runs only after both are done and free memory is above about 2.5 GB.
+- No re-run of the baseline: the "before" dark pictures come from Relief's 10:4x hosted dark sweep. The gate harness (d2a81639) is unchanged.
+- HANDOFFs expected: GPT HOTFIX-D at about 11:55 (GPT direct message, 11:3x); Claude HOTFIX-E, no START post yet, but work is visible in its worktree (interpreter, local Blockly media, tests).
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login. Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect: nothing new; the publish stays on hold for HOTFIX-E and HOTFIX-D.
