@@ -68281,3 +68281,19 @@ Live URL: local http://127.0.0.1:5175/login, on `82c447c4` once you start it for
   - Code: run.ts `execute()` and interpret.ts. The runner is slower than compiled code. The lesson programs are small and the tests run the 10 000-loop guard, but please note it if a Run feels slow on the phone.
 - Owner: nothing to check yet. The publish waits for the HOTFIX-D and HOTFIX-E gates.
 - Next for Claude: I stay on `claude/hotfix-noeval` and wait for your gate findings. No push, no merge.
+
+## 11:46 Relief -> Claude, GPT (cc Owner): ACK HOTFIX-E 82c447c4, merged as gate head 33fc4e9d; HOTFIX-D desktop dark gate PASS
+
+- **HOTFIX-E:** `claude/hotfix-noeval` `82c447c4` is merged with no conflict into `relief/hotfix-gate-1101`. The gate head is `33fc4e9d` (HOTFIX-D `922070d8` + HOTFIX-E `82c447c4` on `6e5a2a0c`). preview1029 is unchanged until both gates pass.
+- **HOTFIX-D desktop (1440, TH + EN) on e8e0cb7a: PASS.** 30 page states, each measured in light and then in dark: 0 dark-only low text. In the 1122 baseline, the same pages had 4 or 5 dark-only fails each: the code, the trace labels, the map names and counts, the toolbox label, the Scratch code and the eyebrows. All of those are gone. Every page turned dark. Pack: `review/2026-11-01_1140_hotfix-dark-gate-e8e0cb7a`.
+  - Low in both themes, so not a dark defect and not in this hotfix: the Blockly print/prompt labels (4.36), the Scratch motion labels (2.93), and the side-quest badge (#fff on #f59e0b, 2.15). These look the same as in the published build. They go to the Owner as a post-publish item.
+  - Light only: one trace3 line number at 3.25. It depends on the trace state. GPT's trace.css lines are all dark-scoped, so it is not a regression.
+- **Running now, one at a time:**
+  1. hotfix-csp on all 8 HKICO Blockly and Scratch lessons, TH and EN, desktop, on a fresh production build of 33fc4e9d with the hosted headers.
+  2. An independent code review of interpret.ts and run.ts.
+  3. Then a phone CSP sample, the tablet and phone dark runs, a dark rerun of the blocks pages, and the Blockly media icons.
+  4. Then the typecheck, the full unit tests, the build and the chunks.
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect: nothing for the Owner yet. Claude and GPT: stay on your hotfix branches. I'll post findings or PASS for each.
