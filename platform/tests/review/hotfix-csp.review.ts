@@ -63,8 +63,8 @@ async function pressCheck(page: Page) {
 /** The answer key's choice steps in lesson order (the first five steps of every HKICO Blockly/Scratch lesson, before fix). */
 const keyed = (id: string) => {
   const file = join(process.cwd(), 'courses/posn/pysteps-keys', `hkico-${id.startsWith('f1600000') ? 'bl1' : 'sc1'}-l${id.slice(-1)}.json`);
-  const answers: Record<string, string> = JSON.parse(readFileSync(file, 'utf8')).answers;
-  return Object.values(answers).map(letters => letters.split(','));
+  const key = JSON.parse(readFileSync(file, 'utf8')) as { answers: Record<string, string>; code: { fix?: { cases?: { input?: string[] }[] } } };
+  return { choices: Object.values(key.answers).map(letters => letters.split(',')), input: (key.code.fix?.cases?.[0]?.input ?? []).join('\n') };
 };
 /** Ticks exactly the keyed options (li order is a..e), Check, and returns the verdict. */
 async function answer(page: Page, letters: string[]) {
@@ -135,10 +135,14 @@ async function lessonWalk(page: Page, info: TestInfo, locale: Locale, lesson: { 
       if (!sandbox && await press(page, '#main-content', /^(Try it freely|ลองเล่นอิสระ)/, 1200)) {
         sandbox = true;
         await press(page, '.block-sandbox', MINE, 600);
+        // A Blockly step with a prompt block shows an input box here; give it the key's first case, as a child would.
+        const input = page.locator('.block-sandbox-input textarea').first();
+        if (key.input && await input.isVisible().catch(() => false)) { await input.fill(key.input); done.push(`free workspace input ${key.input.replace(/\n/g, ',')}`); }
         if (await press(page, '.block-sandbox', RUN, 2500)) done.push('free workspace Run');
         await press(page, '.block-sandbox', FAST, 1500);
         const free = await page.locator('.block-sandbox-error').allInnerTexts().catch(() => [] as string[]);
         if (free.length) problems.push(`free workspace: ${free.join(' | ').slice(0, 160)}`);
+        done.push(`free workspace screen: ${(await page.locator('.block-sandbox-screen').first().innerText().catch(() => '')).replace(/\s+/g, ' ').slice(0, 80)}`);
         await page.keyboard.press('Escape');
         await page.waitForTimeout(500);
       }
@@ -148,7 +152,7 @@ async function lessonWalk(page: Page, info: TestInfo, locale: Locale, lesson: { 
       if (await press(page, '.py-player', FAST, 2500)) done.push('Run to the end');
       else if (await press(page, '.py-player', RUN, 2500)) done.push('Run');
       if (start.kind === 'choice') {
-        const letters = key[choiceAt++] ?? [];
+        const letters = key.choices[choiceAt++] ?? [];
         if (start.verdict !== 'right' && letters.length) {
           const { checked, verdict } = await answer(page, letters);
           done.push(`keyed ${letters.join(',')} + Check`);
