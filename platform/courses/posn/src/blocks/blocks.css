@@ -167,3 +167,10 @@ html[data-lite] .sprite-stage-winstar{display:inline}
   .block-sandbox-side{max-height:42dvh}
   .block-sandbox-side .sprite-stage svg{width:auto;max-width:100%;max-height:20dvh;margin:0 auto}
 }
+/* HOTFIX-D (Relief 1 Nov 10:49): the Blockly canvas stays light in dark mode, so the editor keeps the light ink for its
+   palette labels; the blame line and the gate's bars take dark-mode pairs. Light mode is unchanged. */
+:root[data-theme=dark] .block-editor{color:#1b2440}
+:root[data-theme=dark] .py-tray .pc-blame{background:color-mix(in srgb,#f59e0b 18%,var(--color-surface))}
+:root[data-theme=dark] .block-gate .block-gate-bar{fill:#94a3b8}
+:root[data-theme=dark] .block-gate[data-state=open] .block-gate-bar{fill:#4ade80}
+:root[data-theme=dark] .block-gate[data-state=shut] .block-gate-bar{fill:#fbbf24}

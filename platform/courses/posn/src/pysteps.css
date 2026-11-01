@@ -855,3 +855,39 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .lesson-steps>.py-header{display:flex;align-items:center;gap:8px;min-width:0}
 .lesson-steps>.py-header>.py-story{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lesson-steps>.py-header>.py-round{flex:none}
+/* HOTFIX-D (Relief 1 Nov 10:49, the Owner's dark-mode report): the simulator output and the step cards in dark mode. Each
+   light tint above mixes into the dark surface there and each tone takes its light shade, so text keeps 4.5:1 and edges 3:1
+   (the folded tabs and the verdict marks keep their own pairs). Light mode is unchanged. */
+:root[data-theme=dark] .pc-goal code{border-color:#4ade80;color:#86efac}
+:root[data-theme=dark] .pc-goal-got code{border-color:var(--color-border);color:var(--color-ink)}
+:root[data-theme=dark] .pc-goal[data-match=false] .pc-goal-got code{border-color:#fb923c;color:#fdba74}
+:root[data-theme=dark] .py-code{background:var(--color-background)}
+:root[data-theme=dark] .py-hint{background:color-mix(in srgb,var(--color-primary) 10%,var(--color-surface))}
+:root[data-theme=dark] .py-code-line[data-differs]{background:color-mix(in srgb,#eab308 20%,var(--color-surface));box-shadow:inset 0 0 0 1px #facc15}
+:root[data-theme=dark] .py-verdict[data-verdict=right]{background:color-mix(in srgb,#22c55e 18%,var(--color-surface));border-color:#4ade80}
+:root[data-theme=dark] .py-verdict[data-verdict=look]{background:color-mix(in srgb,#f97316 18%,var(--color-surface));border-color:#fb923c}
+:root[data-theme=dark] .py-verdict[data-verdict=shown]{background:color-mix(in srgb,#94a3b8 14%,var(--color-surface));border-color:#94a3b8}
+:root[data-theme=dark] .py-verdict[data-verdict=look] .py-verdict-line strong{color:#fdba74}
+:root[data-theme=dark] .py-choice li[data-judged=right]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
+:root[data-theme=dark] .py-choice li[data-judged=wrong]{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+:root[data-theme=dark] .py-source>span:first-child{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface))}
+/* The tray: its verdict text on the surface (the rework drawer gives the tray the surface too). */
+:root[data-theme=dark] .py-tray>.py-verdict{color:var(--color-ink)}
+:root[data-theme=dark] .py-tray[data-side][data-verdict=right] .py-verdict-line{color:#86efac}
+:root[data-theme=dark] .py-tray[data-side][data-verdict=look] .py-verdict-line{color:#fdba74}
+:root[data-theme=dark] .py-tray[data-side][data-verdict=shown] .py-verdict-line{color:#cbd5e1}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain]{--tray-tone:#fdba74;--tray-soft:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-verdict=right]{--tray-tone:#86efac;--tray-soft:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]){background:var(--color-surface)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]{background:var(--color-surface)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]) .py-tray-toggle{background:var(--color-surface)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-mark{background:#a8490c}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-verdict=right] .py-verdict-mark{background:#1f7a4d}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-bubble{color:var(--color-ink)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-hint{border-color:#a5b4fc;color:#a5b4fc}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-more{color:var(--color-muted)}
+/* The rework drawer's tone (its left edge and the toggle's arrow), and the checked badge. */
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not(#rw):not(#rw){--rw-tone:#fdba74}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=right]:not(#rw):not(#rw){--rw-tone:#86efac}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=shown]:not(#rw):not(#rw){--rw-tone:#cbd5e1}
+:root[data-theme=dark] .py-checked:not(#rw):not(#rw){color:#86efac}

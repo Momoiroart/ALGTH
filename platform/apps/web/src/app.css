@@ -683,3 +683,8 @@ html[data-motion="calm"] *::after {
 html[data-lite] * {
   backdrop-filter: none !important;
 }
+/* HOTFIX-D (Relief 1 Nov 10:49): in dark mode the eyebrow line takes the theme's primary, which ThemeSync keeps at 4.5:1 on
+   the dark surface, page and soft tint. Light mode is unchanged. */
+:root[data-theme=dark] .eyebrow {
+  color: var(--color-primary);
+}

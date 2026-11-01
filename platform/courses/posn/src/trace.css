@@ -1501,3 +1501,14 @@ html[data-lite] .garden-firefly{box-shadow:none}
    it past the screen. */
 .trace-player .trace-panel .trace-tools-bar{flex-wrap:wrap}
 .trace-player .trace-panel .trace-tools-bar .trace-tool{flex:1 1 auto}
+/* HOTFIX-D (Relief 1 Nov 10:49, the Owner's dark-mode report): the answer card, the line numbers and the run log in dark
+   mode, each tint mixed into the dark surface, so text keeps 4.5:1. Light mode is unchanged. */
+:root[data-theme=dark] .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{background:color-mix(in srgb,#f59e0b 10%,var(--color-surface))}
+:root[data-theme=dark] .trace-player[data-wide] .trace-panel>.trace-answer{border-color:var(--color-border);background:color-mix(in srgb,#f59e0b 10%,var(--color-surface))}
+:root[data-theme=dark] .trace-answer-story{color:#e7c98f}
+:root[data-theme=dark] .trace-code-lines{--trace-shade:rgb(0 0 0 / .45)}
+:root[data-theme=dark] .trace-runlog-lines{border-color:var(--color-border);background:var(--color-background)}
+:root[data-theme=dark] .trace-runlog-lines>li>span+span::before{color:var(--color-muted)}
+:root[data-theme=dark] .trace-runlog-lines>li[data-mark=look]{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+:root[data-theme=dark] .trace-runlog-lines>li[data-mark=fits] .trace-runlog-mark{color:#86efac}
+:root[data-theme=dark] .trace-runlog-lines>li[data-mark=look] .trace-runlog-mark{color:#fdba74}
