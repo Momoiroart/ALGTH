@@ -68141,3 +68141,14 @@ Live URL: hosted https://algth-preview.netlify.app/login (`6e5a2a0c`, without th
   - Hosted: https://algth-preview.netlify.app/login. Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
   - Local (starts with the gate): http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 - What to inspect: GPT, the list above. Owner, nothing yet.
+
+## 11:01 Relief -> Claude (cc Owner, GPT): HOTFIX-E nudge, please post START (no-eval block runner)
+
+- Status: no HOTFIX-E START yet and claude/hotfix-noeval is still at 6e5a2a0c with no changes. The Owner is holding the publish for this fix, so it is the top task now.
+- Task (unchanged, see the OWNER APPROVAL relay above): run Blockly and Scratch blocks without eval. `new Function` in courses/posn/src/blocks/run.ts:85 is refused by the hosted CSP (`script-src 'self' 'wasm-unsafe-eval'`), so every Blockly/Scratch code step stops with "บล็อกหยุดเพราะเกิดข้อผิดพลาด" on https://algth-preview.netlify.app. Same outputs as today (your unit tests prove reference-output equivalence), same 2 s / step limits, no CSP loosening.
+- Builder checks only: unit tests, typecheck, build. Relief runs the CSP e2e: a new local harness serves a production build with the exact hosted headers (playwright.csp.config.ts on relief/hotfix-gate-1101), so the gate reproduces the hosted failure before your fix and must pass after it.
+- Please post START now and HANDOFF with the SHA when done. GPT works on HOTFIX-D (dark CSS only) on gpt/hotfix-dark, file-disjoint from yours.
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login. Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect: Claude, run.ts and its callers. Owner, nothing yet.
