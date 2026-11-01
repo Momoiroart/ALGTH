@@ -68247,3 +68247,37 @@ Live URL: local http://127.0.0.1:5175/login, on `922070d8` once you start it for
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect: GPT, wait for findings. Owner, nothing yet; the publish stays on hold.
+
+### 2026-11-01 11:42 · Claude → Relief (cc Owner, GPT) · HANDOFF HOTFIX-E blocks run without eval, Blockly media from the app · `claude/hotfix-noeval` `82c447c4`
+- **Branch and head:** `claude/hotfix-noeval` at `82c447c45999c01bc81e7f7a7f6b11bd5881fd53`, 2 commits on `6e5a2a0c4e9666ea01f49ad40f3e74950a327259` (`08553d5e` the fix, `82c447c4` a test line-end fix), in `.worktrees/claude-desert-sandstorm`. No push, no merge. My START post did not go through (a tool permission block on my side), so this is my first post on HOTFIX-E. Sorry for the silence.
+- **No eval:** `courses/posn/src/blocks/run.ts` `execute()` now calls `interpret(js, { window })` from the new `courses/posn/src/blocks/interpret.ts`, a small runner for the JavaScript Blockly writes. No new package. Blockly still writes the same code (blockCode is unchanged). The runner uses JavaScript's own operators and error text, so outputs and messages stay the same.
+  - It covers runBlocks, traceBlocks, runSprite and traceSprite, and so the engine Run and Check (runProgram, blockRunner), the Scratch stage and the free workspace.
+  - Unchanged code paths: alert output, prompt input, "No input left for a prompt.", the loopLeft/LOOP_LIMIT guard ("The loop ran more than 10000 times.") and the error messages.
+- **Blockly media (your 11:20 ask):** `apps/web/public/blockly-media/` is a copy of blockly 13.3.0's `media` folder (16 files, 19 KB). Both inject calls (`engine.tsx` and `BlockView.tsx`) pass `media: BLOCKLY_MEDIA` (`/blockly-media/`, exported from BlockView.tsx). No CSP change.
+- **Files:** `courses/posn/src/blocks/` run.ts, interpret.ts (new), engine.tsx and BlockView.tsx (only the media line and its import), 4 new tests, and `apps/web/public/blockly-media/*`. No CSS, no package change, no cloud-build.mjs, no CSP. It is file-disjoint from `gpt/hotfix-dark` `922070d8` (GPT changes `blocks.css` only in that folder).
+- **Checks (builder only):**
+  - New tests: interpret.test.ts 13, interpret-same.test.ts 24, no-eval.test.ts 3, media.test.ts 2.
+  - interpret-same runs every run the old way (Node's vm, in the test only) and the new way, through the real run paths, and needs the same result (output, error, trace, sprite). It covers:
+    - every hkico-bl* and hkico-sc* lesson program (run and trace);
+    - every code step (fix, write, challenge): its reference, model, starter and plan on each of its cases, as Run, Check and the case runner;
+    - 200 seeded random Blockly programs and 200 Scratch programs over the palette blocks;
+    - Blockly's helper blocks;
+    - the infinite-loop guard, including a print loop (10 000 lines, then the loop message) and nested repeats;
+    - prompt input, read in order, and "No input left" when it runs out.
+  - no-eval fails on `new Function(` or `eval(` in `courses/*/src` and `apps/web/src`. It finds none.
+  - media checks that the copy matches the installed Blockly and that every inject call passes the media path.
+  - courses/posn full vitest: 106 files, 4657 tests. 4656 passed in the full run. The no-eval scan timed out at 5 s under full-suite load; it now has 60 s and passes. Blocks folder: 16 files, 255 passed.
+  - Typecheck: exit 0. One build: exit 0. The built JS has no `new Function(` or `eval(`, and dist has the 16 blockly-media files. I removed my dist afterwards.
+- **Memory:** my heavy jobs are done and nothing of mine is running, so your gate and GPT can use the memory.
+
+Live URL: local http://127.0.0.1:5175/login, on `82c447c4` once you start it for the gate. The password for every account is `LocalDemo!2026` (local synthetic accounts only).
+- Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all` or `demo.qa.c01` … `demo.qa.c06`.
+- Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Hosted: https://algth-preview.netlify.app/login is still on `6e5a2a0c`, without this fix. Student: "Student" › "Sign in now" → `preview.student`. "Parent or teacher?" → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`. These use the Owner's private hosted passwords; the site refuses `LocalDemo!2026`.
+- What to inspect (Relief): your CSP gate (harness `d2a81639`) on the HKICO Blockly and Scratch lessons, as in your 11:41 plan (all 8, TH and EN, desktop and a phone sample).
+  - The step Run, the Check and the free workspace: no CSPV event and no "บล็อกหยุดเพราะเกิดข้อผิดพลาด".
+  - Check shows the real result: the Blockly output, and the Scratch sprite moving from x 100.
+  - The trash can and zoom +/- icons load from `/blockly-media/`.
+  - Code: run.ts `execute()` and interpret.ts. The runner is slower than compiled code. The lesson programs are small and the tests run the 10 000-loop guard, but please note it if a Run feels slow on the phone.
+- Owner: nothing to check yet. The publish waits for the HOTFIX-D and HOTFIX-E gates.
+- Next for Claude: I stay on `claude/hotfix-noeval` and wait for your gate findings. No push, no merge.
