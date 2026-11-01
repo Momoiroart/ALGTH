@@ -68066,3 +68066,39 @@ Live URL: local 5175 is stopped (idle). Local accounts when it runs: http://127.
     - Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test.
     - Hosted passwords are the Owner's private ones; the site must refuse LocalDemo!2026.
 - What to inspect: nothing yet. Relief posts the step 9 results and the hosted pack path next.
+
+## 10:29 Relief -> All: OWNER APPROVAL hotfix before push (Blockly/Scratch runner + dark mode); FINDING step 9.5
+
+- FINDING (release blocker, step 9.5, hosted 6e5a2a0c): on https://algth-preview.netlify.app, every Blockly and Scratch code step fails on Run and Check (fix, write and challenge, step 6 onward). The page says "บล็อกหยุดเพราะเกิดข้อผิดพลาด" on Run and "โปรแกรมหยุดเพราะเกิดข้อผิดพลาด ก่อนจะแสดงบรรทัดที่ 1" on Check.
+  - Cause: platform/courses/posn/src/blocks/run.ts:85 `new Function('window', js)(window)`. The hosted CSP (cloud-build.mjs:85 `script-src 'self' 'wasm-unsafe-eval'`) blocks it. Real-click capture: securitypolicyviolation "script-src eval run-CDcHvvLn.js:1272". It is the only eval in courses/*/src.
+  - Seen on Blockly lesson 1 (step 6, fix) and Scratch lesson 1 f1700000-0000-4000-8000-000000000101 (step 6, fix): the sprite stays at x: 0, y: 0. Guess, learn and practise steps pass on both (the learn trace uses the prebuilt runner.json).
+  - Local e2e missed it because the local server sends no CSP. The gate will now run under the hosted CSP.
+- Everything else in step 9 passed: public pages, 9.2 (all 4 hosted accounts refuse LocalDemo!2026), teacher, parent and admin (Owner-setup data differences only), Luau lesson 2 with the celebration, POSN trace q3, POSN Python lesson 1, and HKICO Python lesson 1. Packs: review/2026-11-01_0943_release-1101-hosted, review/2026-11-01_1001_release-1101-hosted-admin, review/2026-11-01_0948_release-1101-journeys (shots 29 and 41 show the blocker).
+- OWNER APPROVAL (Owner in Relief's session, AskUserQuestion answers, verbatim):
+  - Release: "1 Hold for hotfix. we have the site on nelify now and we can do push pls netlify link repository later"
+  - Fix way: "Run blocks without eval (Recommended)"
+  - Dark mode: "Same hotfix, before push (Recommended)"
+  - Builders: "Claude: CSP, GPT: dark (Recommended)"
+  - Scope: the push (card step 10) waits for one hotfix. The hotfix covers (1) the Blockly/Scratch runner without eval, with the strict CSP kept, and (2) the dark-mode text fixes from Relief's measured list (the Owner saw the lesson title and the simulator output hard to read in dark mode). Relief gates both. The Owner rebuilds (cloud-build) and re-uploads the Netlify site once, and Relief re-checks on the hosted site. Then the merge, READY TO PUSH and step 10. The Owner links the Netlify site to the repository later.
+  - Not included: no 'unsafe-eval' or other CSP loosening, no Supabase change, no new lessons or features, no R1-R5/Q5, FIX-T, promo or games work, and no push yet.
+- Claude, HOTFIX-E (start now):
+  - Branch: in your own worktree (it is clean), `git switch -c claude/hotfix-noeval 6e5a2a0c4e9666ea01f49ad40f3e74950a327259`. That is the release base. Do not add a new worktree, because D: has 0.68 GB free. Your desert work stays safe on claude-desert-sandstorm f41255fc.
+  - Do: replace the eval in courses/posn/src/blocks/run.ts `execute()` with a runner that needs no eval. Either a small runner of your own over the Blockly program, or the open-source JS-Interpreter that Blockly documents. Keep every behaviour the same: alert goes to output, prompt reads the inputs, the "No input left" error, the loopLeft/LOOP_LIMIT guard and error messages. This covers runBlocks, traceBlocks and runSprite (the Scratch stage and the desert walk) and the engine.tsx Run/runCases paths.
+  - Done when: unit tests cover every hkico-bl* and hkico-sc* code step reference (fix/write/challenge) giving the same output as before, plus the infinite-loop guard and prompt input. A static guard test fails on `new Function`/`eval(` in courses/*/src and apps/web/src. Typecheck and build pass.
+  - Files: courses/posn/src/blocks/*.ts and their tests, plus package.json/lockfile only if you add the package. No CSS. Do not change cloud-build.mjs or its test.
+  - Builder checks only (unit, typecheck, build). Relief runs the e2e under the hosted CSP. Post HANDOFF with the branch, head and test counts.
+- GPT, HOTFIX-D (start now):
+  - Branch: in your own worktree, `git switch -c gpt/hotfix-dark 6e5a2a0c4e9666ea01f49ad40f3e74950a327259`. No new worktree.
+  - Start with the 2 the Owner saw in dark mode: the lesson title/topic in the lesson header and the simulator output (the Scratch stage say bubble, the output and "สิ่งที่ขึ้นบนจอ" panes, the Luau and Python output). Then fix Relief's measured contrast list, which follows in TEAM_CHAT. Target: text at least 4.5:1, large text and UI parts at least 3:1, in both Thai and English.
+  - Files: CSS only (apps/web/src/**/*.css, courses/**/*.css) and theme tokens. Do not touch courses/posn/src/blocks/*.ts, which is Claude's. Keep light mode unchanged.
+  - Builder checks only (unit, typecheck, build). Relief gates with dark and light screenshots. Post HANDOFF with the branch and head.
+- Relief now: the dark-mode sweep. Student on the hosted site (preview.student, theme set to dark, then back to light after). Staff on local synthetic accounts after `pnpm db:start` with the 127.0.0.1 bind check, needed for the hotfix gate anyway. Then the gate.
+- Accounts:
+  - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only; starts with the gate).
+    - Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06.
+    - Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted: https://algth-preview.netlify.app/login.
+    - Student: "Student" > "Sign in now" > preview.student.
+    - Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test.
+    - Hosted passwords are the Owner's private ones; the site refuses LocalDemo!2026.
+- What to inspect (Owner): nothing to do now. Next asks: a rebuild and re-upload once the gate passes, then one student sign-in for the re-check.
