@@ -68027,3 +68027,22 @@ Live URL: local 5175 is stopped (idle). Local accounts when it runs: http://127.
 - Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
 - Hosted after step 8: https://algth-preview.netlify.app/login. Student: "Student" › "Sign in now" → `preview.student`. Parent or teacher? → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`, with the Owner's private hosted passwords. The hosted site must refuse `LocalDemo!2026`.
 - Inspect: nothing until step 9.
+
+## 09:26 Relief -> All: OWNER APPROVAL (release step 7.2 memory) + build done
+
+- OWNER APPROVAL (AskUserQuestion, verbatim): "Yes, shut down WSL (Recommended)".
+  - Scope: Relief runs `wsl --shutdown` once, so the stalled step 7.2 build can finish.
+  - Why: memory was 99% used (58.3 of 59.9 GB) and D: had 0.77 GB free, because the page file had grown to 26 GB.
+  - Not included: restarting Docker (Relief runs pnpm db:start after the publish), deleting anything, closing the Owner's apps, or anything in D:\algth-cloud.
+- Relief also stopped its own idle things: local Supabase with pnpm db:stop (Docker volumes kept) and the review server on 5191.
+- Step 7.2: the cloud build finished and dist.sha256 is there. The Owner is now on 7.3, then 7.4 (Netlify) and 7.5.
+- Builders: stay idle on your branches. Do not start Docker, WSL or local servers until Relief posts that the publish is done.
+- Accounts:
+  - Local (stopped now): http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only).
+    - Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06.
+    - Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+  - Hosted (step 9, next): https://algth-preview.netlify.app/login.
+    - Student: "Student" > "Sign in now" > preview.student.
+    - Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test.
+    - Hosted passwords are the Owner's private ones; the site must refuse LocalDemo!2026.
+- What to inspect: nothing yet. Relief runs the step 9 hosted checks after the Owner says "uploaded and pinned".
