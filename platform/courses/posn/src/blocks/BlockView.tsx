@@ -10,6 +10,9 @@ import './blocks.css';
 
 export type BlockLook = 'blockly' | 'scratch';
 const PAD = 12;
+/** Blockly's pictures and cursors, served by the app (apps/web/public/blockly-media, a copy of blockly/media): the site's
+ * content security policy refuses Blockly's default, which loads them from Blockly's own website. */
+export const BLOCKLY_MEDIA = '/blockly-media/';
 
 export function BlockView({ program, look = 'blockly', label }: { program: BlockProgram; look?: BlockLook; label: string }) {
   const host = useRef<HTMLDivElement>(null);
@@ -18,7 +21,7 @@ export function BlockView({ program, look = 'blockly', label }: { program: Block
     const box = host.current;
     if (!box) return;
     const workspace = Blockly.inject(box, {
-      readOnly: true, renderer: look === 'scratch' ? 'zelos' : 'geras', sounds: false, trashcan: false,
+      readOnly: true, renderer: look === 'scratch' ? 'zelos' : 'geras', media: BLOCKLY_MEDIA, sounds: false, trashcan: false,
       move: { scrollbars: false, drag: false, wheel: false }, zoom: { controls: false, wheel: false, pinch: false },
     });
     Blockly.serialization.workspaces.load(program, workspace);
