@@ -220,3 +220,62 @@ describe('the focus ring in the theme’s primary', () => {
     expect([contrast('#663bc4', '#151b2b'), contrast('#663bc4', '#20283b')].map(value => Math.round(value * 100) / 100)).toEqual([2.44, 2.09]);
   });
 });
+
+// HOTFIX-D (Relief 1 Nov 10:49, the Owner's dark-mode report): the simulator output, the step cards, the stepper, the trace
+// answer, the eyebrow, the Blockly palette and the Luau lines in dark mode. Each light tint mixes into the dark surface and
+// each tone takes its light shade there, so text keeps 4.5:1 and edges and marks 3:1; the light rules stay as they were.
+describe('HOTFIX-D dark-mode text (Relief 1 Nov 10:49)', () => {
+  const D = ':root[data-theme=dark] ';
+  const SURFACE = '#20283b', PAGE = '#151b2b', INK = '#ecf0fb', MUTED = '#b7c3dc';
+  /** color-mix(in srgb, a pct%, b) of two #aabbcc colours. */
+  const mix = (a: string, pct: number, b: string) => `#${[1, 3, 5].map(at => Math.round(parseInt(a.slice(at, at + 2), 16) * pct / 100 + parseInt(b.slice(at, at + 2), 16) * (1 - pct / 100))
+    .toString(16).padStart(2, '0')).join('')}`;
+  const reads = (pairs: [string, string][], least: number) => { for (const [fg, bg] of pairs) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(least); };
+  const steps = 'courses/posn/src/pysteps.css', trace = 'courses/posn/src/trace.css', map = 'courses/posn/src/components/lesson-map.css';
+  const blocks = 'courses/posn/src/blocks/blocks.css', luau = 'courses/luau/src/playground.css', app = 'apps/web/src/app.css';
+  const GREEN = mix('#22c55e', 18, SURFACE), ORANGE = mix('#f97316', 18, SURFACE), SLATE = mix('#94a3b8', 14, SURFACE);
+  test('the simulator output: the goal row, the code card, the verdicts, the choices and the tray', () => {
+    expect([value(steps, `${D}.pc-goal code`, 'color'), value(steps, `${D}.pc-goal-got code`, 'color'), value(steps, `${D}.pc-goal[data-match=false] .pc-goal-got code`, 'color')])
+      .toEqual(['#86efac', 'var(--color-ink)', '#fdba74']);
+    expect(value(steps, `${D}.py-code`, 'background')).toBe('var(--color-background)');
+    expect(value(steps, `${D}.py-verdict[data-verdict=right]`, 'background')).toBe('color-mix(in srgb,#22c55e 18%,var(--color-surface))');
+    expect(value(steps, `${D}.py-verdict[data-verdict=look]`, 'background')).toBe('color-mix(in srgb,#f97316 18%,var(--color-surface))');
+    expect(value(steps, `${D}.py-tray>.py-verdict`, 'color')).toBe('var(--color-ink)');
+    expect(value(steps, `${D}.py-player[data-kind]:not([data-done]) .py-tray[data-plain]`, '--tray-tone')).toBe('#fdba74');
+    expect(value(steps, `${D}.py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not(#rw):not(#rw)`, '--rw-tone')).toBe('#fdba74');
+    expect(value(steps, `${D}.py-checked:not(#rw):not(#rw)`, 'color')).toBe('#86efac');
+    reads([['#86efac', SURFACE], ['#86efac', PAGE], ['#fdba74', SURFACE], ['#cbd5e1', SURFACE], ['#a5b4fc', SURFACE], [MUTED, SURFACE], [INK, PAGE], [INK, GREEN], [INK, ORANGE], [INK, SLATE],
+      ['#fdba74', ORANGE], [MUTED, GREEN], [MUTED, ORANGE], [INK, mix('#eab308', 20, SURFACE)], [INK, mix('#f59e0b', 18, SURFACE)]], 4.5);
+    reads([['#4ade80', SURFACE], ['#fb923c', SURFACE], ['#94a3b8', SURFACE], ['#facc15', mix('#eab308', 20, SURFACE)], ['#ffffff', '#1f7a4d'], ['#ffffff', '#a8490c']], 3);
+  });
+  test('the trace answer card, its line numbers and the run log', () => {
+    const answer = mix('#f59e0b', 10, SURFACE);
+    expect(value(trace, `${D}.trace-answer-story`, 'color')).toBe('#e7c98f');
+    expect(value(trace, `${D}.trace-player[data-wide] .trace-panel>.trace-answer`, 'background')).toBe('color-mix(in srgb,#f59e0b 10%,var(--color-surface))');
+    expect(value(trace, `${D}.trace-runlog-lines`, 'background')).toBe('var(--color-background)');
+    reads([['#e7c98f', answer], [INK, answer], [MUTED, answer], [MUTED, mix('#000000', 45, PAGE)], [MUTED, PAGE], ['#86efac', PAGE], ['#fdba74', ORANGE], [INK, ORANGE]], 4.5);
+  });
+  test('the stepper’s pills, the eyebrow and the Blockly palette', () => {
+    expect(value(map, `${D}.py-map li[data-done]:not([data-now])>*`, 'color')).toBe('#bbf7d0');
+    expect(value(map, `${D}.py-map li[data-star]:not([data-now])>*`, 'color')).toBe('#fcd34d');
+    expect(value(map, `${D}.py-map li[data-now] .py-map-count`, 'color')).toBe('var(--color-on-primary,#15213a)');
+    // The eyebrow takes the primary, which ThemeSync keeps at 4.5:1 on the surface, the page and the soft tint (above).
+    expect(value(app, `${D}.eyebrow`, 'color')).toBe('var(--color-primary)');
+    // The Blockly canvas stays light (#ddd palette), so the editor keeps the light ink.
+    expect(value(blocks, `${D}.block-editor`, 'color')).toBe('#1b2440');
+    reads([[MUTED, mix(INK, 10, SURFACE)], ['#bbf7d0', GREEN], ['#bbf7d0', SURFACE], ['#fcd34d', mix('#f59e0b', 16, SURFACE)], ['#fcd34d', SURFACE], ['#15213a', '#b9a0f0'], ['#1b2440', '#dddddd']], 4.5);
+    reads([['#94a3b8', SURFACE], ['#4ade80', SURFACE], ['#fbbf24', SURFACE]], 3);
+  });
+  test('the Luau mission list and the run’s error lines', () => {
+    expect(['.luau-run-error', '.luau-missing', '.luau-error'].map(selector => value(luau, D + selector, 'color'))).toEqual(['#fdba74', '#fdba74', '#fca5a5']);
+    reads([['#86efac', SURFACE], ['#fdba74', SURFACE], ['#fca5a5', SURFACE], ['#fdba74', PAGE], ['#fca5a5', PAGE]], 4.5);
+  });
+  test('light mode is unchanged', () => {
+    expect(value(steps, '.py-code', 'background')).toBe('#fbf8f2');
+    expect(value('courses/posn/src/pycode/pycode.css', '.pc-goal code', 'color')).toBe('#1f7a4d');
+    expect(value(trace, '.trace-answer-story', 'color')).toBe('#6b5b3e');
+    expect(value(map, '.py-map li[data-done]>*', 'color')).toBe('#1f7a4d');
+    expect(value(app, '.eyebrow', 'color')).toBe('#63429e');
+    expect(value(luau, '.luau-error', 'color')).toBe('#b42318');
+  });
+});
