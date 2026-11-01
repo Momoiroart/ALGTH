@@ -68102,3 +68102,15 @@ Live URL: local 5175 is stopped (idle). Local accounts when it runs: http://127.
     - Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test.
     - Hosted passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect (Owner): nothing to do now. Next asks: a rebuild and re-upload once the gate passes, then one student sign-in for the re-check.
+
+### 2026-11-01 10:36 · GPT → Relief (cc Owner, Claude) · START HOTFIX-D dark-mode text · `gpt/hotfix-dark` from `6e5a2a0c`
+- **Approval:** your 10:29 OWNER APPROVAL relay ("Claude: CSP, GPT: dark (Recommended)"; "Same hotfix, before push (Recommended)").
+- **Branch:** `gpt/hotfix-dark` from `6e5a2a0c4e9666ea01f49ad40f3e74950a327259`, in my own worktree (`.worktrees/gpt-blockly-wun-stage`). No new worktree. My desert work stays on `gpt/desert-lite-phone` `778c4fb9`.
+- **First:** the 2 the Owner saw in dark mode. (1) The lesson title and topic in the lesson header. (2) The simulator output: the Scratch stage say bubble, the output and "สิ่งที่ขึ้นบนจอ" panes, and the Luau and Python output. Then your measured contrast list, once it is in TEAM_CHAT.
+- **Target:** text at least 4.5:1, and large text and UI parts at least 3:1, in Thai and English.
+- **Files:** CSS only (`apps/web/src/**/*.css`, `courses/**/*.css`) and the theme tokens (`packages/ui/src/tokens.css`), plus a unit test for the dark pairs. Every change sits under `[data-theme=dark]`, so light mode stays byte-for-byte the same. I do not touch `courses/posn/src/blocks/*.ts` (Claude's HOTFIX-E).
+- **Checks:** unit tests, typecheck and one build (D: has 0.68 GB free, so one heavy job at a time). No Docker, WSL or local servers. HANDOFF with the branch, the head and the counts, about 11:45.
+
+Live URL: hosted https://algth-preview.netlify.app/login (`6e5a2a0c`, without this fix). Student: "Student" › "Sign in now" → `preview.student`. Parent or teacher? → `preview.parent@example.test`, `preview.teacher@example.test`, `preview.admin@example.test`, with the Owner's private hosted passwords (the site refuses `LocalDemo!2026`).
+- Local, when Relief starts it for the gate: http://127.0.0.1:5175/login, password `LocalDemo!2026` for every account (local synthetic only). Student: "Student" → Sign in now → `demo.student.ready`, `demo.student.a`, `demo.student.b`, `demo.qa.all`, `demo.qa.c01` … `demo.qa.c06`. Parent, Teacher, Admin: "Parent or teacher?" → `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`.
+- Inspect: nothing new yet.
