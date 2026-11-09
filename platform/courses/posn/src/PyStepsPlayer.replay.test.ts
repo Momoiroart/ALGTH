@@ -270,6 +270,10 @@ describe('C2 code-step continuity (presentation only)', () => {
   });
 });
 
+// A board island's code step; its phase can differ from its mode (a Challenge that writes a program).
+const boardCodeStep = (id: string, mode: 'fix' | 'write', phase: PyStep['phase'] = mode): PyStep => ({ id, phase, points: 2, prompt: copy(`Code ${id}`),
+  ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: [] }], skeleton: `plan ${id} ___` } });
+
 describe('C4 Blockly board card (presentation only)', () => {
   const blocklyLesson: PyStepsLesson = { ...lesson, id: 'hkico-bl1-l1', language: 'blockly' };
   const bl1 = hkicoIsland('hkico-bl1-l1')!;
@@ -311,10 +315,8 @@ describe('C4 Blockly board card (presentation only)', () => {
     expect(heading()?.textContent).toBe(bl1.title.en);
     expect(line()).toBeNull();
   });
-  const codeStep = (id: string, mode: 'fix' | 'write', phase: PyStep['phase'] = mode): PyStep => ({ id, phase, points: 2, prompt: copy(`Code ${id}`),
-    ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: [] }], skeleton: `plan ${id} ___` } });
   it.each(['en', 'th'] as const)('gives the fix then write story on its code steps without reaching the task (%s)', async locale => {
-    const steps = [codeStep('fix', 'fix'), codeStep('write', 'write'), choice('final', 'challenge')];
+    const steps = [boardCodeStep('fix', 'fix'), boardCodeStep('write', 'write'), choice('final', 'challenge')];
     await mount({ lesson: { ...blocklyLesson, steps }, locale });
     expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
     expect(line()).toBe(bl1.code!.fix[locale]);
@@ -328,19 +330,22 @@ describe('C4 Blockly board card (presentation only)', () => {
     expect(line()).toBe(bl1.code!.write[locale]);
   });
   // C4 fix (Relief 20:06 C4-2): a Challenge that writes a program is its own task, so it never shows the Write step's line.
+  // T3 (Relief 20:29): both languages.
   it.each([
-    ['hkico-bl1-l4', 'blockly'],
-    ['hkico-sc1-l4', 'scratch'],
-  ] as const)('keeps only the island name on the %s code Challenge, not the Write line', async (id, language) => {
+    ['hkico-bl1-l4', 'blockly', 'en'],
+    ['hkico-bl1-l4', 'blockly', 'th'],
+    ['hkico-sc1-l4', 'scratch', 'en'],
+    ['hkico-sc1-l4', 'scratch', 'th'],
+  ] as const)('keeps only the island name on the %s code Challenge, not the Write line (%s, %s)', async (id, language, locale) => {
     const own = hkicoIsland(id)!;
-    const steps = [codeStep('fix', 'fix'), codeStep('write', 'write'), codeStep('final', 'write', 'challenge')];
-    await mount({ lesson: { ...blocklyLesson, id, language, steps }, locale: 'th', initialCode: draft({ fix: yes, write: yes }) });
+    const steps = [boardCodeStep('fix', 'fix'), boardCodeStep('write', 'write'), boardCodeStep('final', 'write', 'challenge')];
+    await mount({ lesson: { ...blocklyLesson, id, language, steps }, locale, initialCode: draft({ fix: yes, write: yes }) });
     expect(codeTask.codeTaskProps?.stepId).toBe('final');
     expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
-    expect(heading()?.textContent).toBe(own.title.th);
+    expect(heading()?.textContent).toBe(own.title[locale]);
     expect(line()).toBeNull();
-    expect(page.body.textContent).not.toContain(own.code!.write.th);
-    expect(page.body.textContent).not.toContain(own.code!.fix.th);
+    expect(page.body.textContent).not.toContain(own.code!.write[locale]);
+    expect(page.body.textContent).not.toContain(own.code!.fix[locale]);
   });
   it.each([
     ['a Python choice step', pythonLesson],
@@ -389,6 +394,19 @@ describe('C5 HKICO Python board card (presentation only)', () => {
     await previous();
     expect(heading()?.textContent).toBe(py1.title.en);
     expect(line()).toBeNull();
+  });
+  // T3 (Relief 20:29): a Python lesson's code steps get their own fix then write lines, like Blockly's.
+  it.each(['en', 'th'] as const)('gives py1-l1 its fix then write story on its code steps (%s)', async locale => {
+    const steps = [boardCodeStep('fix', 'fix'), boardCodeStep('write', 'write'), choice('final', 'challenge')];
+    await mount({ lesson: { ...pyLesson, steps }, locale });
+    expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
+    expect(heading()?.textContent).toBe(py1.title[locale]);
+    expect(line()).toBe(py1.code!.fix[locale]);
+    await act(async () => { root?.unmount(); await settle(); }); root = undefined; resetDom();
+    await mount({ lesson: { ...pyLesson, steps }, locale, initialCode: draft({ fix: yes }) });
+    expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
+    expect(line()).toBe(py1.code!.write[locale]);
+    expect(page.body.textContent).not.toContain(py1.code!.fix[locale]);
   });
   it('gives a module final its own card with no code line', async () => {
     const final = hkicoIsland('hkico-py2-final')!;
