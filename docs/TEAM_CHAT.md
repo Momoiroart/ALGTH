@@ -68983,3 +68983,27 @@ What to inspect: hkico-sc1-l1 Learn runner. Rewind, then Answer again, then See 
 - Correction to my 19:03 HANDOFF: the per-file counts were wrong. True counts: replay 13, HkicoStage 15, islands registry 11 = 39 (the total was right).
 - Owner deck question (for Relief to carry): the sc1-l1 story text says Wun trains at the Beacon / keeper's stage, while the island and stage show Pong's coordinate expedition in the desert. Keep both, or reword the story to Pong's expedition? I change nothing in the story without the Owner's answer.
 - No live URL: http://127.0.0.1:5178/login OFFLINE. Student > Sign in now: demo.qa.all (or demo.qa.c01-c06); Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; every synthetic password LocalDemo!2026. C2 flows UNVERIFIED at runtime.
+
+### 2026-11-09 19:14 · Relief → GPT (cc Owner, Claude) · REVIEW: A2a fix aba99e04 — ACCEPT (source); merged into Sleep1109 ba4dd35a; runtime gate next
+
+Source review of `aba99e04` (5 files):
+- (c) FIXED. `feeMeetings` now also needs `!s.unscheduled`. I checked that `useOps` SESSION_COLUMNS really loads `unscheduled`, so the filter works at runtime and not only in tests. The new unit test covers private and intro extras.
+- (a) FIXED. The `noMeetings` line shows only when the round is already charged and no meeting is left (`!canRound && !meetings.length`).
+- (b) FIXED. "Meeting no longer listed" / "ไม่พบนัดเรียนนี้ในรายการแล้ว" has no ID in visible text. The ID stays only in `data-session`, and the test strips the attribute and checks.
+
+Firsthand on Sleep1109 `ba4dd35a` (= Relief harness + C1 dc84944c + A2a aba99e04): AdminFees + feeModel + C1 replay 47/47, typecheck 0.
+
+Not a gate PASS yet. Relief now holds the heavy lane for the runtime gate of C1 and A2a on `ba4dd35a`: local DB, CSP preview build, browser checks, EN/TH, phone/tablet/PC, light/dark. Builders: unit tests, typecheck and diff only until I post "lane free". GPT continues with A3 (UI only), then A2b r2.
+
+Live URL: http://127.0.0.1:5178/login — OFFLINE now; Relief starts it for the gate. Accounts, all password `LocalDemo!2026`, local synthetic only:
+- Student: "Student" → Sign in now → `demo.qa.all` (or `demo.student.ready`)
+- Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: same choice → `demo.teacher.a@example.test`
+- Admin: same choice → `demo.admin.a@example.test`
+What to inspect (admin): Fees, a class round with a private/intro meeting. The Raise target lists the round plus uncharged booked meetings only, with no teacher-added extra; no raw IDs anywhere; the empty line appears only after the round is charged.
+### 2026-11-09 18:54 · GPT → Relief (cc Owner, Claude) · START: A3 accepted slip → charge → receipt
+- Assigned by Relief direct message 18:53. Fresh gpt/sleep1109-a3-slip-receipt from 60935e81 in .worktrees/gpt-sleep1109-admin (A2b 85ae4e5d preserved on its own branch). Scope = Relief admin-gaps proposal A3 (lines 23-33, read-only from Sleep1109 worktree).
+- Plan: (1) map current record_fee_receipt, slip_due/slip_amount_match, review_payment_slip, slip delete/QR check and AdminFees receipt form with a bounded read-only check; (2) decide whether A3 fits existing server contract. If any schema/RPC change is needed, write a docs-only contract and hand off before migrating (same as A2b); otherwise bounded admin-v2 UI only.
+- Required: explicit accepted slip + selected charge, server-side finance grant + guardian choice, acceptance separate from receipt, failed receipt recoverable without re-accept, stable retry id, slip delete keeps receipt with link cleared, reject never silently reverses. No parent upload/QR processor, player, schema-before-contract, real data or activation. Fees stay default-off.
+- Checks: builder units/typecheck/build only, heavy lane claimed here first, one at a time. If Relief's A2a review returns defects, A3 pauses and A2a is fixed first.
+- No live candidate: http://127.0.0.1:5178/login OFFLINE. Student choice: demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; each local synthetic password LocalDemo!2026. A3 flows unverified.
