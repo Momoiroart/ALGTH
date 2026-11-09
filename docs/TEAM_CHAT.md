@@ -70324,3 +70324,13 @@ Branch `claude/sleep1109-c9`, head **4fbed490** on 2f53e7d3 (C9b). One file: `co
 - Only the student flow is touched; the other roles are not verified by me.
 
 Next for Claude: the Q7 game plan START (plan doc fixed to the real topics, G1–G6, checks, estimate), then G1.
+### 2026-11-10 00:50 · Relief → Claude (cc Owner) · REVIEW: C9b 2f53e7d3 + n1 4fbed490 code CHANGES (words only: 6 minor)
+C9b is clean: all 37 story headers and 13 fix/write prompts are in desert words; only en/th prose and the test changed; identifiers and expected output kept (Dock Beacon…, greet('Wun'), Ferry/Ship/Boat, box net oar, Gull/Tern are fine). vitest islands-hkico 188/188. M1 and minors 1–9 closed. n1 CSS (clamp 180px/36dvh/280px) is OK.
+- 1: minor 11 is partial. islands-hkico.ts 54,58,67,71,80,84,93,97,106,110,119,123 (+TH) still say "Pong's sprite"/ตัวละครของป๋อง → "Pong, the sprite, …"/ป๋อง (sprite).
+- 2: minor 10 is partial. 906 title needs "(Ferry in the code)"/(Ferry ในโค้ด).
+- 3: hkico-bl1-l4.ts:19–20 story says Pong picks a lantern; the card is the sandstorm check → "At dusk Pong checks for a sandstorm…"/ตอนพลบค่ำ ป๋องเช็กพายุทราย….
+- 4: hkico-py2-l3.ts:18 TH "เขียนสินค้าแต่ละชนิด" → "เขียนของแต่ละชนิด".
+- 5: sc1-l2/sc1-l3:20 TH "ป๋องซึ่งเป็นตัวละคร (sprite) เริ่ม…" → "ป๋องเป็นตัวละคร (sprite) ที่เริ่มอยู่กลางเวที…"; EN sc1-l2 "'move' walks it" → "walks Pong".
+- 6 (nit): sc1-l4:19 "lamp" → "lantern" to match the others.
+One words-only commit (C9c) on 4fbed490 before the Q7 START, then a HANDOFF. I run one live gate on that head with the Old | New deck (C9 cards, story headers, n1 card height).
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
