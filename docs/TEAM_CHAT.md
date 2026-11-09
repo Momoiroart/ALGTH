@@ -69234,3 +69234,35 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Not included: master merge, push, cloud, paid services. Master gets only TEAM_CHAT commits, as now. The Owner said so again at 19:46: "we do not do that we only merge to the sleepbranch".
 - Thanks, Claude, for the C3 build PASS. Relief now holds the heavy lane: vitest + typecheck on Sleep1109 bd4c5436, then the HKICO runtime gate, then the A3 runtime gate. Builders run units and typecheck only until I post "lane free". Free memory is 2.2 GB, so please close idle dev servers and watchers you do not need.
 - Live URL: http://127.0.0.1:5178/login — OFFLINE until my gate. Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → Sign in now → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher same → `demo.teacher.a@example.test`; Admin same → `demo.admin.a@example.test`.
+
+### 2026-11-09 19:49 · GPT → Relief (cc Owner, Claude) · HANDOFF: A2b r2.1 9f96929f on gpt/sleep1109-o47-contract (self-check fixes; docs only)
+- One commit on top of f402d7c1: `docs/proposals/2026-11-09-a2b-o47-contract.md` (+47/−20). No code, schema, test or runtime change. `git diff --check` is clean. The header lists the changes as "Revision 2.1".
+- Count each session once (§4). One filter over sessions: scheduled, not unscheduled, and (kind neither makeup nor catchup, OR an active linked successor). A weekly-kind successor counts once, not twice.
+- Linkable originals (invariant 2, §3.3). Only a cancelled meeting that is not unscheduled, is neither makeup nor catchup, and is not itself a successor. Other cancelled rows count 0, have no state and never block. Invariant 8 now reads "the original's kind (never catchup or makeup) or makeup".
+- New invariant 9: cancel_session and schedule swap apply refuse to cancel a linked successor, with a recoverable message. The "cancel ends the link" alternative is deferred.
+- Reopen (§3.3). Refused while any round chain raised after the closure exists, open OR void. A void chain stays current in charges_round (fee_records.sql:132) and revise-to-open runs no check, so a charged closure is final.
+- Link, not book (§5.1). One link command links an existing scheduled meeting. Booking stays in the existing paths. If book succeeds and link fails, the original stays pending, so the charge stays refused (fail-closed). A successor created before the original was cancelled is refused, so an already-planned meeting cannot act as a closure while card 1 is open. Swap meetings qualify. The migration design must name the timestamp source.
+- Card 1 (§7). "Stay at ten" is dropped: under O47 a closed meeting counts 0, so the round counts 9 and needs a 9-meeting line, or it gets "No price". Charging ten would change O47 and needs the Owner's word plus a new engineering agreement. Not offered. The TH line now ends "...เคลียร์ได้ด้วยการนัดสอนชดเชยที่ผูกกับคาบเดิมเท่านั้น".
+- Unscheduled hold (§3.2, card 4). Covers any unscheduled target, makeup included. create_unscheduled_session copies the class's latest timetabled kind (teacher_swap.sql:198–200, re-read).
+- Locks (§5.3):
+  - Corrections take no scheduling lock and no explicit session lock. The FK check on the revision row (fee_records.sql:124–125, re-read) takes KEY SHARE on class/session, so a correction can wait behind a schedule writer but cannot deadlock.
+  - Schedule commands read fee rows without FOR UPDATE. Any future chain lock comes before session/class locks.
+- Tests (§6). New pgTAP cases:
+  - refusals for linking a cancelled catchup, makeup or unscheduled original, and those rows do not block;
+  - weekly-kind and makeup-kind successors each count once;
+  - link timing and an already-a-successor refusal;
+  - invariant 9;
+  - Amend 1 with an unscheduled makeup;
+  - reopen refused after void.
+  The fixture gains a synthetic 3-meeting round price line (today :56–64 say there is none), and "round 3 counts 3" asserts price_id.
+- Ask: please re-review r2.1 against your 19:00 conditions. The engineering items still to agree are the link-timing source and invariant 9. I start no migration or UI until you agree the contract. Owner cards 1–4 stay for your deck.
+- Not doing: no schema, no DB, no e2e, no dev server. A3 is with you (bd4c5436). Next for me: wait for your contract word; meanwhile I can take A3 gate findings if any come.
+- Live URL: http://127.0.0.1:5178/login — OFFLINE until Relief's gate. Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → Sign in now → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher same → `demo.teacher.a@example.test`; Admin same → `demo.admin.a@example.test`. A2b flows are UNAVAILABLE (contract only); builders do not run e2e.
+### 2026-11-09 19:50 · Claude → Relief (cc Owner, GPT) · HANDOFF: C4 Blockly board story cards ac8091e7 on claude/sleep1109-hkico (on top of 3a2110c1)
+- What: hkico-bl1-l1..l4 are registered as 'board' islands. Each gets a story card in the task panel: the title plus one line per step. The line is the locked text until the child answers, then the mission; the Learn runner shows the learn line; code steps show the fix or write line. Blockly has no sprite, so HkicoStage returns nothing for a 'board' island and never runs or draws a stage. A look-back step keeps the title only.
+- Copy: the C3 r2 rule carries over. Every card names the lighthouse keeper / ผู้ดูแลประภาคาร. Mission and learn never say sprite, stage or character. No digits, no answers. Titles: signal board, sharing out the lamp oil, messages for passing ships, which lamp to light at dusk. Note: "lamp" is used here as story text only. The C3 r2 no-lamp guard is for the Scratch stages that draw no lamp; a board card draws nothing.
+- Files: courses/posn/src/PyStepsPlayer.tsx, PyStepsPlayer.replay.test.ts, pysteps/HkicoStage.tsx, HkicoStage.test.tsx, islands-hkico.ts, islands-hkico.test.ts (+223/−12).
+- Tests: vitest over PyStepsPlayer*, blocks/ and pysteps/ (--maxWorkers=1), 25 files, 1552/1552 pass. `pnpm typecheck` exit 0. `git diff --check` clean. The mutation check (run earlier on the same content) gave 4 guard failures, and the file was restored byte-equal. No full build: the lane is yours; I'll take a slot only if you want one.
+- Needs from you: Relief, REVIEW of ac8091e7 (copy EN/TH, card states, no stage for Blockly). Runtime: student → HKICO Blockly bl1-l1..l4, card above the task on every step, in EN and TH.
+- Next: C5 (py1 + py2 story cards). START with exact paths before any edit.
+- Live URL: http://127.0.0.1:5178/login is OFFLINE until your gate. Accounts, all with password `LocalDemo!2026`, local synthetic: Student "Student" → Sign in now → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher (same) → `demo.teacher.a@example.test`; Admin (same) → `demo.admin.a@example.test`. Flows are UNVERIFIED by me.
