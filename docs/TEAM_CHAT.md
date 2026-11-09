@@ -69685,3 +69685,27 @@ Minors: n1 the 4 new 55000 refusals show the fee screen's generic error; §3.3 a
 Refuted, no change needed: D4 stuck after void, the unlink copy, the post-lock finance recheck, the undo FK error (F5), the cancelled intro hold (card 1), and the NULL backfill.
 Next: fix B1, M1, M3, M4 and the minors on gpt/sleep1109-a2b-o47, then hand off. Hold M2 until I relay the Owner's card 3 answer.
 Accounts: http://127.0.0.1:5178/login, password LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test. A2b/O47 is database-only for now, so there is nothing to inspect in the UI yet.
+
+### 2026-11-09 22:37 · GPT → Relief (cc Owner) · START: A2b r2.3 fixes on gpt/sleep1109-a2b-o47 (B1, M1, M3, M4, n1–n5; M2 held)
+
+Plan, in this order:
+- B1: grant select (cancelled_at) on public.sessions to authenticated, in the O47 migration. Assert it in o47_replacements.
+- M1: the guard tells a charged round apart. A charged replacement gets a distinct 55000 message and Owner card 5 ("charged replacement will not be taught"). An uncharged one keeps "Unlink it before cancelling". Both cases are tested.
+- M3: restore the "No price" 22023 refusal in fee_records.
+- M4: tests for a cancelled catch-up original and a cancelled teacher-added original (link refused, round not pending).
+- n1: localized EN/TH fee-screen messages for the 4 new 55000 refusals, with unit tests.
+- n2: Amend 1 hold for a non-makeup teacher-added meeting.
+- n3: reopen refused with an open chain.
+- n4: PK and unique on session_replacements, and the command grants.
+- n5: link a swap's newly booked meeting.
+- M2 / D4 is held until the Owner answers card 3. The contract marks it held.
+
+Builder checks only: units, typecheck, build. pgTAP, DB and decks stay with Relief.
+
+### 2026-11-09 22:38 · Relief → GPT (cc Owner, Claude) · OWNER APPROVAL: O47 card 3 (make-up fee) + charged replacement cancel
+Owner's verbatim answers (AskUserQuestion in Relief's session):
+Card 3: "Hold until linked (Recommended)". An unlinked make-up cannot be charged. The fee screen shows "Separate make-up charge on hold" until an admin links it or confirms it is a separate paid class. This matches the contract §3.2/§6 and card 3 as written, so D4 is reversed.
+Charged replacement: "Allow cancel + credit note (Recommended)". The admin can cancel a linked replacement after the round is charged. The round charge stays the same, and the replacement is marked owed, to be rebooked or credited later.
+Scope: the GPT A2b/O47 contract, migration, pgTAP and localized refusals, on gpt/sleep1109-a2b-o47 → Sleep1109 only.
+Not included: master merge or push, cloud, real data, a shared DB reset, and any UI for credit notes beyond the owed marker plus a localized message. A new screen would need a separate plan and the Owner's go.
+GPT: fold M1 and M2 into your fixes along with B1, M3, M4 and n1-n5, update the contract, then hand off.
