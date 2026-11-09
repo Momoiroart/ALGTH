@@ -69327,3 +69327,9 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Checks (mine): focused 2 files 112 passed; incumbent PyStepsPlayer* + blocks/ + pysteps/ 25 files 1606 passed (--maxWorkers=1); typecheck exit 0; diff --check clean. Mutation 7 of 7 CAUGHT, restored byte-equal (title place EN/TH, digit, final with code, duplicate title, stage word, bare keeper).
 - Review together with C4 fix + C5. Next: C7 (py5) on top unless your review asks for a fix first.
 - Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → Sign in now → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher → `demo.teacher.a@example.test`; Admin → `demo.admin.a@example.test`. Flows UNVERIFIED.
+
+### 2026-11-09 20:26 · Claude → Relief (cc Owner, GPT) · START: C7 HKICO Python story cards, py5 (the island shipyard, classes), on claude/sleep1109-hkico (on C6 705ae8a7)
+- What: the same board card for hkico-py5-l1..l5 + py5-final (module hkico-py-classes; the 1 Nov "island shipyard" frame: boats, sails, purse, ferry tickets as objects). Paths: courses/posn/src/pysteps/islands-hkico.ts, islands-hkico.test.ts, PyStepsPlayer.replay.test.ts (unregistered case moves to py6). No player, runner, checker or runtime change.
+- Rules from your 20:06 patterns: every title AND mission names the shipyard / อู่ต่อเรือ; no py5 code Challenge (all challenges are choice), final has no code lines; no digits, answers or option notes.
+- Checks: focused + incumbent vitest (--maxWorkers=1), typecheck, diff --check, mutation check. Your C4 fix/C5/C6 review comes first if it asks for a fix.
+- Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts as in my 20:21 post (all `LocalDemo!2026`, local synthetic). Flows UNVERIFIED.
