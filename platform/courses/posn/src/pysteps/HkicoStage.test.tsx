@@ -13,6 +13,10 @@ vi.mock('../blocks/Stage3DSlot.tsx', async () => {
   const { createElement } = await import('react');
   return { DesertStage: (props: object) => createElement('div', { 'data-testid': 'stage-contract', ...props }) };
 });
+vi.mock('../blocks/SpriteStage.tsx', async () => {
+  const { createElement } = await import('react');
+  return { SpriteStage: (props: object) => createElement('div', { 'data-testid': 'flat-stage-contract', ...props }) };
+});
 vi.mock('../blocks/program.ts', async importOriginal => {
   const actual = await importOriginal<typeof import('../blocks/program.ts')>();
   return { ...actual, runProgram: vi.fn(actual.runProgram) };
@@ -127,6 +131,27 @@ describe('HKICO stage presentation boundary', () => {
     });
     expect(runProgram).not.toHaveBeenCalled();
     expect(stage()).toBeNull();
+  });
+  it.each(['en', 'th'] as const)('keeps the desert for sc1-l1 only and reads direction for the other Scratch islands (C3, %s)', async locale => {
+    const flat = () => find(el => el.getAttribute('data-testid') === 'flat-stage-contract');
+    await render({ ...replay, result: run, at: 2 }, locale);
+    expect(stage()).not.toBeNull(); expect(flat()).toBeNull();
+    expect(page.body.textContent).not.toContain(islandCopy[locale].direction);
+    for (const [lesson, world] of [['hkico-sc1-l2', 'dock'], ['hkico-sc1-l3', 'path'], ['hkico-sc1-l4', 'fireflies']] as const) {
+      await render({ ...replay, result: run, at: 2 }, locale, lesson);
+      expect(stage()).toBeNull();
+      expect(reactProps(flat()).world).toBe(world);
+      expect(reactProps(flat()).run).toBe(run.frames![2]);
+      expect(reactProps(flat()).ended).toBe(true);
+      // No goal, step (fireflies or lantern targets) or check reaches the island's stage.
+      for (const key of ['goal', 'step', 'done', 'cheer', 'onCheck']) expect(reactProps(flat())[key]).toBeUndefined();
+      expect(page.body.textContent).toContain(hkicoIsland(lesson)!.mission[locale]);
+      expect(page.body.textContent).toContain(`${islandCopy[locale].direction}90`);
+      await render(undefined, locale, lesson);
+      expect(flat()).toBeNull();
+      expect(page.body.textContent).toContain(hkicoIsland(lesson)!.locked[locale]);
+    }
+    expect(runProgram).not.toHaveBeenCalled();
   });
   it('cancels the import continuation on unmount', async () => {
     root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { runProgram } from '../blocks/program.ts';
+import { runSprite } from '../blocks/sprite.ts';
 import { num, program, set, spriteSamples } from '../blocks/samples.ts';
 import type { BlockProgram } from '../blocks/run.ts';
 import type { PyRunnerStep } from './types.ts';
@@ -13,20 +14,28 @@ const route = program(['x position'], set('x position', num(999)),
   { type: 'sprite_change_y', inputs: { DY: num(-4) } });
 const result = runProgram(JSON.stringify(route), '', 'scratch', true);
 
+const scratch = { 'hkico-sc1-l1': 'coordinates', 'hkico-sc1-l2': 'heading', 'hkico-sc1-l3': 'repeat', 'hkico-sc1-l4': 'variables' } as const;
+const lessons = Object.keys(scratch) as (keyof typeof scratch)[];
+const micro = (value: number) => Math.round(value * 1e6) / 1e6 + 0;
+const snap = (value: unknown): unknown => typeof value === 'number' ? micro(value)
+  : Array.isArray(value) ? value.map(snap)
+  : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([key, item]) => [key, snap(item)])) : value;
+
 describe('HKICO presentation registry', () => {
   it('is explicit and does not turn unknown or prototype names into lessons', () => {
-    expect(hkicoIsland('hkico-sc1-l1')?.mechanic).toBe('coordinates');
-    for (const id of ['unknown', 'hkico-sc1-l2', 'constructor', 'toString', '__proto__']) {
+    for (const id of lessons) expect(hkicoIsland(id)?.mechanic).toBe(scratch[id]);
+    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l1', 'hkico-py1-l1', 'constructor', 'toString', '__proto__']) {
       expect(hkicoIsland(id)).toBeUndefined();
     }
   });
-  it('has both languages for teaching, locked, loading and recovery states, without assessment fields', () => {
-    const island = hkicoIsland('hkico-sc1-l1')!;
+  it.each(lessons)('%s has both languages for teaching, locked, loading and recovery states, without assessment fields', id => {
+    const island = hkicoIsland(id)!;
     expect(Object.keys(island).sort()).toEqual(['code', 'learn', 'locked', 'mechanic', 'mission', 'title']);
     expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
     for (const locale of ['en', 'th'] as const) {
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale].length).toBeGreaterThan(10);
-      // C2 code-step story lines: plain story only, no numbers (no target or answer leaks into the island copy).
+      // Plain story only, no numbers: no target, end place or answer leaks into the island copy (C2, C3).
+      for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale]).not.toMatch(/\d/);
       for (const mode of ['fix', 'write'] as const) {
         expect(island.code![mode][locale].length).toBeGreaterThan(10);
         expect(island.code![mode][locale]).not.toMatch(/\d/);
@@ -36,6 +45,47 @@ describe('HKICO presentation registry', () => {
     }
     expect(island.learn.en).toContain('does not pass');
     expect(island.locked.th).toContain('ตรวจคำตอบ');
+    // Each island has its own name and story, in both languages.
+    for (const other of lessons.filter(other => other !== id)) {
+      expect(hkicoIsland(other)!.title.en).not.toBe(island.title.en);
+      expect(hkicoIsland(other)!.title.th).not.toBe(island.title.th);
+    }
+  });
+});
+
+describe('C3: registering a lesson moves its replay to the frame runtime without changing what it shows', () => {
+  it.each(lessons)('%s: every public program runs whole, aligned, and ends as the old sprite tracer did', id => {
+    const programs = JSON.parse(readFileSync(new URL(`./${id}.programs.json`, import.meta.url), 'utf8')) as Record<string, { blocks?: BlockProgram }>;
+    const runners = JSON.parse(readFileSync(new URL(`./${id}.runner.json`, import.meta.url), 'utf8')) as Record<string, PyRunnerStep[]>;
+    const withBlocks = Object.entries(programs).filter(([, entry]) => entry.blocks);
+    expect(withBlocks.length).toBeGreaterThan(0);
+    for (const [name, { blocks }] of withBlocks) {
+      const run = runProgram(JSON.stringify(blocks), '', 'scratch', true);
+      expect(run.kind, name).toBe('ok');
+      expect(run.traceCut, name).toBe(false);
+      expect(run.frames, name).toHaveLength(run.steps!.length);
+      for (let at = 0; at < run.steps!.length; at++) expect(islandFrame(run.frames!, run.steps!, run.steps!, at), name).toBe(run.frames![at]);
+      const old = runSprite(blocks!);
+      const end = run.frames!.at(-1)!;
+      expect(end.sprite, name).toEqual(old.sprite);
+      // Turns through sin/cos leave ~1e-14 drift in the frame runtime's path points (e.g. -49.99999999999999 for -50);
+      // that is below a pixel, so path points are compared at a micro-unit, not bit for bit.
+      expect(snap(end.strokes), name).toEqual(snap(old.strokes));
+      expect(snap(end.walks), name).toEqual(snap(old.walks));
+      if (runners[name]) {
+        expect(run.frames, name).toHaveLength(runners[name].length);
+        runners[name].forEach((step, at) => {
+          const frame = islandFrame(run.frames!, run.steps!, runners[name], at);
+          expect(frame, `${name} ${at}`).toBeDefined();
+          // The recorded Learn runner and the stage frame agree on where the sprite is and which way it points.
+          for (const [label, key] of [['x position', 'x'], ['y position', 'y'], ['direction', 'direction']] as const) {
+            if (step.vars[label] !== undefined) expect(micro(frame!.sprite[key]), `${name} ${at} ${label}`).toBe(micro(Number(step.vars[label])));
+          }
+        });
+      }
+    }
+    // Every recorded Learn runner belongs to a public program the island can replay.
+    for (const name of Object.keys(runners)) expect(programs[name]?.blocks, name).toBeDefined();
   });
 });
 
