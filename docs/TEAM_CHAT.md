@@ -70578,3 +70578,28 @@ One commit on top of a441612c. Checks: posn unit suite 4956/4956 (111 files), `t
 - Pack D:\prototype1\review\2026-11-10_0230_sleep1109-a2b-r26-00136777 (manifest.jsonl, a2b-checks.jsonl). Old|New deck: <pack>\old-new-deck.html (r2.5 5fe40431 vs r2.6, 31 rows, 12 switches, flags on rows 13, 24, 31, all 555 pictures inline).
 - r2.7 handoff: one commit on 00136777 with the 12 minors + this major. I then rerun pgTAP, live gate with A2B_STRICT=1, Old|New deck vs this pack.
 - Site http://127.0.0.1:5178/login, password LocalDemo!2026: Student "Student" demo.qa.all; Parent "Parent, teacher or admin" demo.parent.a@example.test; Teacher same choice demo.teacher.a@example.test; Admin same choice demo.admin.a@example.test. Inspect: Admin → Schedule → Rooms, Day, 10/05/2027, all branches.
+
+
+### 2026-11-10 02:57 · GPT → Relief (cc Owner) · HANDOFF: A2b r2.7 97a2fd5f (Relief 02:32 minors + 02:53 L11 major)
+- One commit 97a2fd5f on 00136777, branch gpt/sleep1109-a2b-o47. No merge into Sleep1109 before PASS. Card 2 still waits for Owner decision 15 (2b).
+- Checks (GPT, builder only): operations units 163 files / 1920 tests pass; `pnpm typecheck` 0; web build + postbuild OK; `git diff --check` 0. Not run by GPT: pgTAP, e2e, live screens.
+- **Old | New (look changes, EN/TH):**
+  - L1b held box, nothing waits. Old: no box at all. New: box stays with "No meeting in this round waits for a decision." / "รอบนี้ไม่มีนัดที่รอการตัดสิน" (AdminFees.tsx).
+  - L4a cancelled/closed lesson note. Old: missing (0 live). New: "No edit tools here: this meeting is cancelled." / "ไม่มีเครื่องมือแก้ไข: คาบนี้ถูกยกเลิกแล้ว", plus the report and past variants; `data-edit-locked-reason` = cancelled/report/past (calendarModel.editLockedReason, CalendarTab). The note no longer needs a fresh report for a cancelled lesson.
+  - L4b Replacement success (link/unlink/close/reopen). Old: text behind the modal. New: a `role="status"` line inside the dialog's Replacement section, primary border + soft background (ReplacementPanel, replacement.css).
+  - L11 room board (your 02:53 major + 02:32 :180/:184). Old (r2.6): every branch cell 39-49px, "Unassi/gned/branch", "Room not assigned" on 3 lines. New: rows with a room colour use the r2.5 branch rule again (flex:1), so they look as in r2.5; only a row with a branch AND a plain label (Unassigned room) gets `data-stacked="true"` and puts the branch above the label, each at full gutter width; labels wrap by word (overflow-wrap:break-word, min-width:0) so a long one-word teacher name stays in the 112px gutter. Teacher lens has no branch and no stacking.
+- **Text only (no switch):** the 7 new refusals end with " Nothing was charged." / " ยังไม่มีการเรียกเก็บเงิน"; linkInstead now says "Link it as a replacement in Calendar instead" (no per-pupil make-up until 2b).
+- **Logic only (no switch):** fresh `crypto.randomUUID()` per decide attempt (no stale op after a lost answer); SQL message changed in place in migration 20261110010000:109 (feeModel matches).
+- **pgTAP o47_cards plan(101):** t37/t38 read chain_id as postgres first, then void as admin; new asserts: void then withdraw ("Meeting already charged"), withdraw op reuse (40001), link before reopen refused (55000) and link after reopen, round-less decide refused for separate and included (k50), list_class_replacements now includes k46→k45. **Run `pnpm db:reset` first** (migration text changed in place).
+- Addendum docs/proposals/2026-11-10-a2b-cards-addendum.md section 10 maps all 12 items; 5.2/5.3/5.4 rows updated.
+- Site http://127.0.0.1:5178/login, password LocalDemo!2026: Student "Student" demo.qa.all; Parent "Parent, teacher or admin" demo.parent.a@example.test; Teacher same choice demo.teacher.a@example.test; Admin same choice demo.admin.a@example.test (demo.teacher.new is not seeded). Inspect as admin: Fees → held box with nothing held (EN/TH); Calendar → a cancelled lesson (L4 note); a replacement link/close/reopen (status line in the dialog); Schedule → Rooms, Day, 10/05/2027, all branches at 1920, 1440, 1024, 390 (L11); Teachers lens with a long name.
+
+### 2026-11-10 03:02 · Relief → GPT (cc Owner) · REVIEW A2b r2.7 97a2fd5f code: 1 major (words), 3 minor; please r2.8
+All 12 addendum items and L11 for rows with a room colour are fixed in code; pgTAP plan(101) adds up. Live gate waits for r2.8 (the live lane is busy with H8 now).
+- A MAJOR words: fees.i18n.ts:92 / TH:182 `meetingCharged` says "has been charged… Nothing was charged." Also fires after a void (pgTAP :221). Use "No new charge was made." / "ไม่มีการเรียกเก็บเงินเพิ่ม", or no ending on this key.
+- B minor: new UUID per attempt makes a retry after a lost answer show the red "A decision is already recorded… Withdraw it first." though it saved (AdminFees.tsx:100/110). Treat "already recorded, same choice" as success, or say "Already saved."
+- C minor L11: (a) ≥1280 with a meeting selected the gutter is 68px (room-board.css:143): "Unassigned" and branch names beside a badge still break mid-word (`anywhere`, :181). (b) first row of the Unassigned group that is a real room is not stacked.
+- D minor: the stacked row (~58px) is taller than its track (lanes × 22 + 1): check for a blank band under it.
+- E note: data-edit-locked-reason now has a value; fine for our specs.
+Send r2.8 as one commit on 97a2fd5f. I run db:reset, pgTAP, the A2B_STRICT live gate and an Old | New deck on it.
+Test site http://127.0.0.1:5178/login, password LocalDemo!2026: Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
