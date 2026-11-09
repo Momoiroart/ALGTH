@@ -141,7 +141,9 @@ export function VerdictTray({ id, tone, verdictKey, statusRef, problem, friend, 
         const rects = (selector: string) => [...host.querySelectorAll(selector)].map(each => each.getBoundingClientRect())
           .filter(rect => rect.width > 0 && rect.height > 0 && rect.left < span.right && rect.right > span.left);
         // It starts under the lesson's header and bar where they reach over the column (choice steps), else at the player's top.
-        const start = Math.max(0, Math.round(Math.max(host.getBoundingClientRect().top, ...rects('.py-header, .py-bar, .lesson-card').map(rect => rect.bottom))));
+        // H8b (Relief 10 Nov 04:10, minor 5): never under the app's top bar, where the player has scrolled under it.
+        const appBar = document.querySelector?.('.app-topbar')?.getBoundingClientRect().bottom ?? 0;
+        const start = Math.max(0, Math.round(Math.max(host.getBoundingClientRect().top, appBar, ...rects('.py-header, .py-bar, .lesson-card').map(rect => rect.bottom))));
         // Stage FIX round 2 (Relief 00:26 #1), now for every step: it stops 8px over the replay, the tabs and the Run row
         // under it in the column, so they stay free to tap: the nearest that leaves it 240px, else the lowest one (Relief
         // 30 Oct 18:45 should-fix: a foot never dropped while one is there).

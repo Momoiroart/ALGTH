@@ -29,7 +29,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhat is the output of the program?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the program?\nผลลัพธ์ของโปรแกรมนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the program?\nผลลัพธ์ของโปรแกรมนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
       },
       hint: {
         en: 'A slice never stops with an error for being past the end. Where is a[6:] in a list of 3 items?',
@@ -76,7 +76,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nThe value of (2,) == (2,) != [2,] is ?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nThe value of (2,) == (2,) != [2,] is ?\n(2,) == (2,) != [2,] มีค่าเป็นอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nThe value of (2,) == (2,) != [2,] is ?\n(2,) == (2,) != [2,] มีค่าเป็นอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
       },
       hint: { en: 'Python reads a == b != c as (a == b) and (b != c). Work out each part.', th: 'Python อ่าน a == b != c เป็น (a == b) and (b != c) ลองหาค่าทีละส่วน' },
       ask: {
@@ -124,7 +124,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nDoes the following script have error(s) during execution? If so, what is the error?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nDoes the following script have error(s) during execution? If so, what is the error?\nสคริปต์นี้มีข้อผิดพลาดตอนรันไหม ถ้ามี เป็นข้อผิดพลาดอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nDoes the following script have error(s) during execution? If so, what is the error?\nสคริปต์นี้มีข้อผิดพลาดตอนรันไหม ถ้ามี เป็นข้อผิดพลาดอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
       },
       hint: { en: 'Which methods does a tuple have? Think about what update() would do to it.', th: 'ทูเพิลมีเมธอดอะไรบ้าง ลองคิดว่า update() จะทำอะไรกับทูเพิล' },
       ask: {
@@ -188,7 +188,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
       },
       hint: {
         en: 'Which numbers does range(6) give? Each one becomes a key with its square as the value.',
@@ -233,7 +233,7 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhich of the following is the value of variable ‘result’ in the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the value of variable ‘result’ in the program below?\nในโปรแกรมนี้ ตัวแปร result มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the value of variable ‘result’ in the program below?\nในโปรแกรมนี้ ตัวแปร result มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
       },
       ask: {
         kind: 'choice',
