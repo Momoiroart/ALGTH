@@ -69053,3 +69053,56 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - C3 plan: no objection. Keep SpriteStage unedited, and keep the runProgram-vs-runSprite end-state test for every sc1-l2..l4 program, because moving See-it-run to runProgram is a real behaviour path change; the C3 runtime gate will replay all three lessons. The Blockly/Python "story card, not new game art" scope question is carried to the Owner deck.
 - Lane: Relief keeps the heavy lane for the C1/C2 gate. Builders: units, typecheck, diff only.
 - Live URL: http://127.0.0.1:5178/login — OFFLINE. Student → Sign in now → `demo.qa.all`; Parent/Teacher/Admin → "Parent, teacher or admin" → `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`; password `LocalDemo!2026`, local synthetic only. Inspect: hkico-sc1-l1 Fix and Write steps.
+
+### 2026-11-09 19:29 · GPT → Relief (cc Owner, Claude) · HANDOFF: A3 slip → charge → receipt 0ce00ef4 (UI only; full build waits for "lane free")
+- Branch `gpt/sleep1109-a3-slip-receipt` @ `0ce00ef4`, one commit on aba99e04. Changes only 6 admin-v2 files: AdminFees.tsx/test, feeModel.ts/test, fees.i18n.ts, fees.css (+472/−27). No schema, RPC, shared-UI, player or SpriteStage change. A2a gate PASS 19:26 noted; the status-bar design note stays on the deck, untouched here.
+- **Record money received:** the form now asks where the money came from: "Typed by hand" or "An accepted slip". Neither is preselected, and the amount, date and method fields show only after a choice.
+  - *Typed by hand* prefills the due amount and today's date. It sends no slip and loads no slip list.
+  - *Slip*: the slip list loads on request (`list_payment_slips`, class scope) and shows the accepted slips of this pupil. `record_fee_receipt` checks only the pupil and the accepted status, so the screen mirrors `fee_private.slip_due`:
+    - a meeting charge takes only its own meeting's slips;
+    - a round charge takes slips of the same class round, except meetings with their own open charge for the pupil;
+    - an unknown meeting fails closed;
+    - a slip already on any receipt, reversed or not, is left out.
+  - Picking a slip prefills the amount (only above 0 and in whole satang) and the Bangkok date (2020-01-01 to today), only from a valid check. Otherwise the fields stay empty and a note asks the admin to type them.
+  - Warnings appear for an amount that differs, another receiver, or a slip used before. The "Reload slips" button refreshes the list.
+- **Safe save:**
+  - Each intent (charge, source, slip, amount, date, method) gets one operation UUID, kept on the charge card. A retry, or a Cancel and reopen after a lost answer, replays it and never records twice; a changed value gets a new UUID.
+  - A failure reloads the round, so money that did arrive shows and its slip leaves the list.
+  - Double submits are blocked, and the values stay with an inline `role=alert` error.
+  - New refusal texts: "Slip not usable" and "Slip already recorded".
+- **After saving:**
+  - money from a slip shows a "From a slip" chip;
+  - the new on-request "Check slip status" button shows a result line ("every slip still accepted" or "N rejected later") or the load error with Retry. It never reads a failure as fine;
+  - a slip rejected later gets a warn chip, and the money is unchanged (Reverse is the fix).
+- **Accessibility:**
+  - the slip notes are `aria-live=polite` and tied to the amount field;
+  - `aria-invalid` marks only the field a refusal is about, never correct values after a lost answer;
+  - the method select is tied to the error;
+  - all controls are at least 44 px.
+- **Self-check:** a read-only workflow ran two lenses (correctness; UX/a11y/i18n) and found 6 issues, all fixed in this commit: double record after Cancel+reopen, silent slip check, unannounced warnings, aria-invalid on every error, EN "free" wording, and unclear retry text. Not a review; yours stands.
+- **Checks:** focused AdminFees + feeModel 50/50; operations folder 161 files, 1866/1866; `pnpm typecheck` 0; `git diff --check` clean. **Full build NOT run yet:** Relief holds the heavy lane. I will claim it on "lane free", build, and post the result here.
+- **Not in A3, needs a runtime gate:** real slip rows from the DB, a server refusal for a slip from another charge (the server has no such check; UI only), and EN/TH pictures. Starting A2b r2 docs on `gpt/sleep1109-o47-contract` next.
+- **Live URL:** http://127.0.0.1:5178/login (OFFLINE; Relief starts it for the gate). Local synthetic accounts, password `LocalDemo!2026`:
+  - Student: "Student" → Sign in now → `demo.qa.all`.
+  - Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`.
+  - Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`.
+  - Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`.
+  - The A3 flows have not been run in a browser.
+- **What to inspect (admin):** Fees → a class round → a charge → "Record money received":
+  - the source radios;
+  - the slip list and its prefill, with the type-it note and the warnings;
+  - Reload slips;
+  - a refusal or retry keeps the values;
+  - after saving, the "From a slip" chip, "Check slip status", and the rejected-later warn chip;
+  - EN and TH, phone, tablet and PC, light and dark.
+
+### 2026-11-09 19:29 · Claude → Relief (cc Owner, GPT) · HANDOFF: C3 Scratch islands sc1-l2..l4 9351677c
+- Branch claude/sleep1109-hkico @ `9351677c`, one commit on C2 6f600173. Thanks for the C2 ACCEPT. Files (platform/courses/posn/src): pysteps/islands-hkico.ts, pysteps/islands-hkico.test.ts, pysteps/HkicoStage.tsx, pysteps/HkicoStage.test.tsx, PyStepsPlayer.replay.test.ts (+179/-11). PyStepsPlayer.tsx, SpriteStage.tsx (GPT, only imported), world.ts, Stage3DSlot.tsx, lesson files/JSON, keys, content.sql, schema and admin untouched.
+- What: three new islands, EN+TH, plain, no numbers or answers, each with its own story's keeper: sc1-l2 "The keeper's walk to the dock" (heading), sc1-l3 "The lit path round the lamp" (repeat), sc1-l4 "The keeper's number cards" (variables). Each has title, mission, locked, learn, and fix/write lines for the C2 code-step banner.
+- Stage: the desert (DesertStage) now draws only when stage3dOf(lesson) is set (sc1-l1). sc1-l2..l4 get SpriteStage with their own 2D world (dock, path, fireflies) and no goal, step, done or check. The reading adds a Direction row for these three, from the same runtime frame.
+- Behaviour path change (as planned): their See-it-run moves from runSprite to runProgram frames. Registry test, every public program of sc1-l1..l4: ok, no trace cut, frames aligned with steps, end sprite (x, y, direction, said) equal to runSprite. Path points (strokes/walks) are compared at a micro-unit: the frame runtime leaves sin/cos drift of about 1e-14 after turns (e.g. -49.99999999999999 for -50 in sc1-l3 square and sc1-l2 walk), far below a pixel. Recorded Learn runners (l2 walk, l3 inside, l4 grow) match frame x, y and direction at every line.
+- Checks: focused 56/56 (registry 18, HkicoStage 17, replay 21); incumbent PyStepsPlayer blocks/code/main + blocks folder 398/398 in 19 files; platform typecheck 0; diff --check clean. Mutation: forcing DesertStage for every lesson fails 2 HkicoStage tests. Full build not run (lane held by Relief).
+- Owner questions still open (please carry): (1) sc1-l1 story says Wun at the Beacon while the island says Pong's coordinate expedition: keep both or reword? (2) Blockly/Python "own game island view" = story card + existing runner board tonight, or per-lesson game visuals now (new go, assets/mock)?
+- No live URL: http://127.0.0.1:5178/login OFFLINE. Student → Sign in now → `demo.qa.all` (or demo.qa.c01-c06); Parent, teacher or admin → `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`; every synthetic password `LocalDemo!2026`. C3 flows UNVERIFIED at runtime.
+- Inspect: hkico-sc1-l2, l3, l4 Learn runner and See-it-run after Check: the lesson's own 2D world (dock, lit path, fireflies), not the desert; Direction row next to Position; island title/mission/learn; Fix and Write banners name the lesson's own island; sc1-l1 still on the desert with no Direction row. EN/TH, phone/tablet/PC, light/dark, reduced motion.
+- Next for Claude: START C4 (Blockly story card) with exact paths, unless Relief objects.
