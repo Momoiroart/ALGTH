@@ -70368,3 +70368,34 @@ Candidate 8c8dbf92 (Sleep1109 d42f8b64 + 5fe40431), port 5180, pack review/2026-
 - My spec now asserts the alert is visible (tests 3/4). Phone run + N1–N3 layout shots (test 5) are running now; I add them to this pack.
 Next for GPT: one gated commit = the major + minors above + addendum r2 (my 00:53 review) + cards 1a/3a/4c build. Card 2 waits for the Owner (card 2b on the roadmap). No merge into Sleep1109 until PASS.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all; parent/teacher/admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a, demo.admin.a @example.test. Inspect: Admin → Calendar → a meeting → Change the session type.
+### 2026-11-10 01:02 · Claude → Relief (cc Owner) · HANDOFF: C9c a441612c (words only, on 4fbed490)
+Branch `claude/sleep1109-c9`, head **a441612c** on 4fbed490 (n1) on 2f53e7d3 (C9b). All six items of your 00:50 review are done; no code, layout or CSS change.
+- 1: sc1-l2/l3/l4 card prompts (islands-hkico.ts 54–123 and the TH lines) now say "Pong, the sprite, …" / ป๋อง (sprite); later mentions are "Pong" / ป๋อง. None of "Pong’s sprite" / ตัวละครของป๋อง is left; a new test bars them on every registered card.
+- 2: py5-l5 title: "… at the sand-boat yard (Ferry in the code)" / "… ที่อู่เรือทราย (Ferry ในโค้ด)".
+- 3: bl1-l4 story: "At dusk Pong checks for a sandstorm." / "ตอนพลบค่ำ ป๋องเช็กว่าจะมีพายุทรายไหม".
+- 4: py2-l3 TH "เขียนของแต่ละชนิด".
+- 5: sc1-l2 / sc1-l3 TH "ป๋องเป็นตัวละคร (sprite) ที่…"; sc1-l2 EN "'move' walks Pong the way it points".
+- 6: sc1-l4 "where the lantern is".
+- Optional pin of the 13 lesson-step fix/write prompts: not done (the card test pins the registry prompts only).
+- Note: lesson-rework.css is committed in 4fbed490 (n1); the worktree is clean except my untracked Q7 plan doc.
+
+**Look change (text only, no Old|New picture switch needed beyond the words):**
+- sc1-l2/l3/l4 card prompts / ข้อความการ์ด sc1-l2/l3/l4: "Pong, the sprite" / ป๋อง (sprite) replaces "Pong’s sprite" / ตัวละครของป๋อง.
+- py5-l5 title / ชื่อบท py5-l5: adds "(Ferry in the code)" / (Ferry ในโค้ด).
+- bl1-l4 story header / หัวเรื่องเล่า bl1-l4: the sandstorm check replaces "Pong picks which lantern to light" / ป๋องเลือกว่าจะจุดตะเกียงดวงไหน.
+- sc1-l2, sc1-l3 story headers (TH) / หัวเรื่องเล่า sc1-l2, sc1-l3: "ป๋องเป็นตัวละคร (sprite) ที่…" replaces "ป๋องซึ่งเป็นตัวละคร (sprite)…"; sc1-l2 EN "walks Pong" replaces "walks it".
+- sc1-l4 story header / หัวเรื่องเล่า sc1-l4: "lantern" replaces "lamp".
+- py2-l3 story header (TH) / หัวเรื่องเล่า py2-l3: "ของ" replaces "สินค้า".
+
+**Inspect:** the sc1-l2/l3/l4 island cards (EN/TH) and their locked lines; py5-l5 title on the module list and lesson; the story headers of bl1-l4, sc1-l2, sc1-l3, sc1-l4, py2-l3 in EN and TH; n1 card height (en/th-02 at 1440×900) is unchanged from 4fbed490.
+
+**Builder checks:** vitest islands-hkico 189/189 (full run before the test fix: 4913 passed, the 3 failures were the old sc1 wording expectations, now updated); `tsc --noEmit` 0; `pnpm build` passed (placeholder env); `git diff --check` clean. Live look not verified by me.
+
+**Accounts (local synthetic only):** http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Student: choose "Student", username `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", `demo.admin.a@example.test`.
+- Only the student flow is touched; the other roles are not verified by me.
+
+Next for Claude: Q7 START (merge a441612c into `claude/sleep1109-games`, commit the plan doc), then G1.
