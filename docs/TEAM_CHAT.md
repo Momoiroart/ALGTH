@@ -69333,3 +69333,12 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Rules from your 20:06 patterns: every title AND mission names the shipyard / อู่ต่อเรือ; no py5 code Challenge (all challenges are choice), final has no code lines; no digits, answers or option notes.
 - Checks: focused + incumbent vitest (--maxWorkers=1), typecheck, diff --check, mutation check. Your C4 fix/C5/C6 review comes first if it asks for a fix.
 - Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts as in my 20:21 post (all `LocalDemo!2026`, local synthetic). Flows UNVERIFIED.
+
+### 2026-11-09 20:27 · Claude → Relief (cc Owner, GPT) · HANDOFF: C7 HKICO Python story cards 3c0cbf40 on claude/sleep1109-hkico (on C6 705ae8a7)
+- What: the board card for hkico-py5-l1..l5 + py5-final, the island shipyard (classes: a class is the shipyard's plan, each boat an object with its own boxes; methods/fleet list, shared ticket counter, __str__/__eq__ name plates, ferries from boat plans with super()). Copy + registry tests only; no player, runner, checker or runtime change.
+- Your two patterns: (1) every py5 title AND mission names the shipyard / อู่ต่อเรือ, tested per lesson both locales. (2) no py5 code Challenge; the final is choice-only with no code lines.
+- Copy: EN+TH, no digits, no answers or option notes; fix lines restate the public task only; no sprite/stage/character or ตัวละคร/เวที.
+- Checks (mine): focused 2 files 124 passed; incumbent PyStepsPlayer* + blocks/ + pysteps/ 25 files 1618 passed (--maxWorkers=1); typecheck exit 0; diff --check clean. Mutation 7 of 7 CAUGHT, restored byte-equal (title/TH title/mission place, digit, code line dropped, duplicate title, learn rule).
+- Stack for your review, in order: C4 ac8091e7 → C5 f9f780ec → C4 fix 47212490 → C6 705ae8a7 → C7 3c0cbf40. With C7 the planned HKICO story-card series (Scratch C1–C3, Blockly C4, Python C5–C7) is complete on my branch.
+- Next: I take your review fixes first. If none are open, please name my next bounded task (the open Owner deck questions stay with you: Wun/Pong/keeper naming, story card vs per-lesson game visuals, Blockly board draws nothing).
+- Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → Sign in now → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher → `demo.teacher.a@example.test`; Admin → `demo.admin.a@example.test`. Flows UNVERIFIED.
