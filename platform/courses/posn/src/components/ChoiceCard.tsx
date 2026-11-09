@@ -1,6 +1,6 @@
 // The choice card (fastx phase 1): pick the output, tick every true sentence, pick the program, or fill one tile. It
 // knows the options, never which is right: the answer goes to the server, and each judged option then shows its note.
-import { useRef, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import { Prose } from './Prose.tsx';
 import { OrderLines } from './OrderLines.tsx';
@@ -26,6 +26,16 @@ export const outcomeCard = (text?: { en: string; th: string }) => !!text && text
  * REWORK sets them as tiles, all in one row from 600 px, 3 + 2 on a phone (Relief 31 Oct 07:02, lesson-rework.css). */
 export const shortCards = (ask: Choice) => (ask.mode === 'output' || ask.mode === 'tile') && ask.options.length > 1
   && ask.options.every(option => !option.code && [option.text?.en, option.text?.th].every(text => !!text?.trim() && text.trim().length <= 6));
+
+/** A tile set's longest value in this language, in characters: from 600 px each tile is at least that wide, so a value is
+ * never cut (Relief H8 item 1, 10 Nov 01:43, lesson-rework.css). */
+export const tileWidth = (ask: Choice, locale: Locale) => Math.max(1, ...ask.options.map(option => [...(option.text?.[locale] ?? '').trim()].length));
+
+/** A paper set of printed outputs where one runs over several lines (py3's loops print a column of numbers): one full-width
+ * row per card stacks taller than the answer column beside the stage, so from 600 px REWORK sets them side by side, 3 + 2
+ * (Relief H8 item 2, 10 Nov 01:43, lesson-rework.css). Short values stay tiles. */
+export const multiLineCards = (ask: Choice) => paperCards(ask) && ask.mode === 'output' && !shortCards(ask)
+  && ask.options.some(option => !option.code && (option.text?.en ?? '').trim().includes('\n'));
 
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
@@ -56,17 +66,17 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
-  const letters = paperCards(ask);
+  const letters = paperCards(ask); const tiles = shortCards(ask);
   const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
     const next = new Set(picked); if (next.has(option)) next.delete(option); else next.add(option); onPick(next);
   };
   return (
-    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={shortCards(ask) || undefined} disabled={disabled}>
+    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={tiles || undefined} data-lines={multiLineCards(ask) || undefined} disabled={disabled}>
       <legend className="trace-sr">{howMany}</legend>
       <p className="trace-help" aria-hidden="true">{howMany}</p>
-      <ul>
+      <ul style={tiles ? { '--tile-ch': tileWidth(ask, locale) } as CSSProperties : undefined}>
         {ask.options.map((option, index) => {
           const on = picked.has(option.id); const mark = judged?.get(option.id);
           // Relief O14 review: the input points at the tag, so a screen reader hears which card is the answer.

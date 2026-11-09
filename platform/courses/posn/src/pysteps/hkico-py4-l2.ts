@@ -25,7 +25,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about default and keyword arguments and several return values.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่ามากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่ามากแค่ไหนแล้ว',
       },
       task: {
         chip: { en: 'Guess · default values', th: 'ลองทาย · ค่าเริ่มต้น' },
@@ -136,7 +136,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses default and keyword arguments and several return values.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
       },
       task: {
         chip: { en: 'Practise · two return values', th: 'ฝึก · คืนค่า 2 ค่า' },
@@ -195,7 +195,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. Careful: one call has no arguments at all.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses default and keyword arguments and several return values.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง มีการเรียกครั้งหนึ่งที่ไม่ส่งอาร์กิวเมนต์เลย\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง มีการเรียกครั้งหนึ่งที่ไม่ส่งอาร์กิวเมนต์เลย\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
       },
       task: {
         chip: { en: 'Practise · *nums', th: 'ฝึก · *nums' },
@@ -327,7 +327,7 @@ export const hkicoPy4L2: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Look at what the return line hands back.\nWhat is the output of the add() function call\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on default and keyword arguments and several return values.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูว่าบรรทัด return ส่งอะไรกลับมา\nWhat is the output of the add() function call\nเรียก add() แบบนี้แล้วได้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูว่าบรรทัด return ส่งอะไรกลับมา\nWhat is the output of the add() function call\nเรียก add() แบบนี้แล้วได้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
       },
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },

@@ -529,6 +529,71 @@ html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] .py-option-let
   html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] li:first-child:nth-last-child(4)~li:not(#rw){grid-column:span 3}
   html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] label:not(#rw){min-height:64px}
 }
+/* H8 (1): from 600 px every tile is as wide as its longest value needs (ChoiceCard sets --tile-ch, 16 px a character at
+   26 px plus the radio, the letter and the padding): all in one row where they fit, else they wrap into even columns
+   (3 + 2 or 4 + 1 beside the stage at 1440) instead of cutting a value or its letter (Relief 10 Nov 01:43). */
+@media (min-width:600px){
+  html[data-lesson-layout=rework] .py-player .py-choice[data-tiles] ul:not(#rw):not(#rw){grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(var(--tile-ch,4) * 16px + 80px)),1fr));grid-auto-flow:row}
+  /* H8 (2): printed output over several lines (ChoiceCard multiLineCards) sits side by side, 3 + 2, letter at the top, so
+     all five cards show in the answer column beside the stage; the step still scrolls if a set is taller still. */
+  html[data-lesson-layout=rework] .py-player .py-choice[data-lines] ul:not(#rw):not(#rw){grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-flow:row}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-lines] label:not(#rw){align-items:start}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-lines] label>code:not(#rw){line-height:1.4}
+}
+/* H8 (3), py3-l1 at 390 (the action row over option C): on a phone the column outputs sit 3 + 2 too, so five tall cards
+   take two rows, not five. */
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player .py-choice[data-lines] ul:not(#rw):not(#rw){grid-template-columns:repeat(auto-fill,minmax(96px,1fr));grid-auto-flow:row}
+  html[data-lesson-layout=rework] .py-player .py-choice[data-lines] label:not(#rw){align-items:start}
+}
+/* H8 (3) (Relief 10 Nov 01:43, bl1 step 2 at 1440: the action row over the third tick box, the title and "What shows on the
+   screen" cut at the top): a block lesson's pick step kept pysteps.css's keep-clear-of-the-sticky-bar margin (about 90 px
+   over a focused control), but its action row is under the work, not over it, so focusing a tick box scrolled the page
+   and the step by 90 px. 8 px each way, as a Python lesson's (above, 1024 and up); the step keeps 16 px of air at both
+   ends when it scrolls to a control. */
+html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) a:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) button:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) input:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) textarea:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) select:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) summary:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) [tabindex]:not(#rw){scroll-margin-top:8px;scroll-margin-bottom:8px}
+html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-step:not(#rw){scroll-padding-block:16px}
+/* H8 (3), (5), (7): a step or program that runs past its box says so. A soft shade at the edge that has more (it lies in the
+   box, the cover moves with the words, so the shade shows only while there is more to scroll), and 24 px of air under the
+   last line, so "Order of calculation" (py1-l1) and the end of py5-final's program are never cut flush by the box. */
+html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-step:not(#rw),html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step:not(#rw){background:linear-gradient(var(--color-surface) 30%,transparent) top/100% 40px no-repeat local,linear-gradient(transparent,var(--color-surface) 70%) bottom/100% 40px no-repeat local,radial-gradient(farthest-side at 50% 0,rgb(27 36 64 / .16),transparent) top/100% 12px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,rgb(27 36 64 / .16),transparent) bottom/100% 12px no-repeat scroll,var(--color-surface)}
+@media (min-width:1024px){
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step:not(#rw):not(#rw){padding-bottom:24px}
+}
+/* H8 (7): py5-final at 1440 (a paper step, 1024 to 1599): the program scrolls in its own box under the question, the answers
+   beside it stay put; the same shade marks the end that has more. From 1024 to 1279 a POSN pick step's program already
+   scrolls in its box (Must 4); it gets the shade too. */
+@media (min-width:1024px) and (max-width:1599px){
+  html[data-lesson-layout=rework] .py-player[data-paper][data-program]:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step>.py-program:not(#rw):not(#rw){max-height:100%;min-height:0;padding-bottom:16px;overflow:auto;overscroll-behavior:contain}
+}
+@media (min-width:1024px) and (max-width:1599px){
+  html[data-lesson-layout=rework] .py-player[data-paper][data-program]:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-step>.py-program:not(#rw):not(#rw):not(#rw),html[data-lesson-layout=rework] .py-player[data-program]:not([data-blocks]):not([data-paper]):not([data-kind=code]):not([data-done])>.py-step>.py-program:not(#rw):not(#rw):not(#rw){background:linear-gradient(var(--color-surface) 30%,transparent) top/100% 40px no-repeat local,linear-gradient(transparent,var(--color-surface) 70%) bottom/100% 40px no-repeat local,radial-gradient(farthest-side at 50% 0,rgb(27 36 64 / .16),transparent) top/100% 12px no-repeat scroll,radial-gradient(farthest-side at 50% 100%,rgb(27 36 64 / .16),transparent) bottom/100% 12px no-repeat scroll,var(--color-surface)}
+}
+/* H8 (3), py3-l1 at 390: the page scrolls under the sticky action row; a page key, a find or a link to a part stops clear of
+   the row (its 64 px plus a two-line reason), as a focused control does (scroll-margin-bottom, above). */
+@media (max-width:1023px){
+  html[data-lesson-layout=rework]:has(.py-player:not([data-blocks]):not([data-kind=code]):not([data-done])){scroll-padding-bottom:96px}
+}
+/* H8 (4) (bl1-l1 at 390: the folded "Right!" chip over card C): on a phone a block lesson's pick step keeps a lane for the
+   chip over the action row (its 12 px gap, its 48 px, 8 px of air), so the step's box ends above the chip and no option or
+   code is ever under it. A code step keeps its field's height (Must 5); its chip lies over the blocks' empty corner. */
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind]:not([data-done]):not([data-kind=code]):has(.py-tray[data-drawer][data-folded])>.py-step:not(#rw):not(#rw):not(#rw){margin-bottom:68px;padding-bottom:16px}
+}
+/* H8 (6) (py4-l2 and py5-l4 at 1440, EN and TH): from 1024 the lesson's name in the top bar wraps to two lines before it is
+   cut; the bar keeps its 56 px (two lines of 16 px at 1.25, Thai 1.4). */
+@media (min-width:1024px){
+  html[data-lesson-layout=rework] .app-topbar>.topbar-page>.lesson-header h1:not(#rw){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;font-size:16px;line-height:1.25;white-space:normal;text-overflow:ellipsis}
+  html[data-lesson-layout=rework][lang=th] .app-topbar>.topbar-page>.lesson-header h1:not(#rw){line-height:1.4}
+}
+/* H8 (8) (py5-l1 at 390: "def __init__(self, name, seats)" cut at the box's edge): a program's lines keep their shape and
+   scroll sideways inside the code box only, never the page; a shade at the side that has more says so. */
+html[data-lesson-layout=rework] .py-player:not(#rw) .py-code{box-sizing:border-box;min-width:0;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;background:linear-gradient(to right,#fbf8f2 30%,transparent) left/32px 100% no-repeat local,linear-gradient(to left,#fbf8f2 30%,transparent) right/32px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgb(27 36 64 / .18),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgb(27 36 64 / .18),transparent) right/12px 100% no-repeat scroll,#fbf8f2}
+html[data-lesson-layout=rework][data-theme=dark] .py-player:not(#rw) .py-code{background:linear-gradient(to right,var(--color-background) 30%,transparent) left/32px 100% no-repeat local,linear-gradient(to left,var(--color-background) 30%,transparent) right/32px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgb(0 0 0 / .4),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgb(0 0 0 / .4),transparent) right/12px 100% no-repeat scroll,var(--color-background)}
+/* H8 (9) (Thai "ตอบอีกครั้ง" and "ตรวจคำตอบ" broken inside the word, 1440 and 390): a pick step's buttons keep their words
+   on one line and their full width; the reason beside Check is what wraps. A code step's row is measured to the pixel on a
+   phone (Rounds 4 to 6) and keeps its own rules. */
+html[data-lesson-layout=rework] .py-player:not([data-kind=code]):not([data-done]) .py-bar .trace-btn:not(#rw){flex-shrink:0;white-space:nowrap;word-break:keep-all}
 /* Python trace: labels 16 px; only the lines that have run (PyRunLog marks the rest data-ahead); the step's heading takes the
    focus a step change gives it without a box (tabindex -1, never a tab stop). */
 html[data-lesson-layout=rework] .py-player .py-runner h3:not(#rw){font-size:16px}
