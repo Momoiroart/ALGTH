@@ -1,5 +1,5 @@
 {
-  "asOf": "10 Nov 2026, 00:30",
+  "asOf": "10 Nov 2026, 01:45",
   "sinceFrom": "22:10",
   "branch": "Sleep1109",
   "masterNote": "Nothing merged to master. Only you merge master.",
@@ -42,13 +42,13 @@
         "of": 7,
         "label": "admin items done"
       },
-      "line": "A1 and A3 passed and are closed. A2b (replacement-lesson rule) passed its database checks; the live fee and calendar check is running now, then the merge into Sleep1109. Your 4 card answers go in as one more gated commit."
+      "line": "A1 and A3 passed and are closed. A2b (replacement-lesson rule) passed its database checks, but the live check at 00:58 found one major problem: after a refused type change the panel closes, so the refusal is hidden. GPT fixes it in one gated commit together with your card answers."
     },
     {
       "q": "Whole HKICO island view finished?",
       "q_th": "เกาะ HKICO ครบทุกบทไหม",
-      "verdict": "Story cards in review, games planned",
-      "verdict_th": "การ์ดเรื่องรอตรวจ เกมกำลังวางแผน",
+      "verdict": "Story cards passed; layout fixes next",
+      "verdict_th": "การ์ดเรื่องผ่านแล้ว กำลังแก้เลย์เอาต์",
       "tone": "review",
       "meter": {
         "done": 37,
@@ -60,7 +60,7 @@
           "label": "lessons with a moving stage"
         }
       },
-      "line": "All 37 story cards are now told as Pong's desert expedition (C9, in review). Your answer 7: every Blockly and Python lesson gets one of our existing games before publish. The island map is a mock first, then your OK."
+      "line": "All 37 story cards now tell Pong's desert expedition. They passed the live check and are merged (01:40); the Old | New deck is ready for you. Next: answer cards that cut off words at 1440 (H8), then a game in every lesson (G1 now). The island map mock is coming for your OK."
     },
     {
       "q": "Ready to publish?",
@@ -94,8 +94,8 @@
     {
       "label": "Your answers",
       "label_th": "คุณตัดสินใจ",
-      "sub": "all 14 answered at 00:14",
-      "state": "done"
+      "sub": "14 answered at 00:14; card 2b new",
+      "state": "owner"
     },
     {
       "label": "Master + deploy",
@@ -141,14 +141,14 @@
           "name": "Replacement-lesson rule: written contract",
           "name_th": "สัญญากฎคาบชดเชย",
           "state": "done",
-          "note": "Accepted. All 5 cards answered (cards 3 and 5 at 22:38, cards 1, 2 and 4 at 00:14). GPT adds a short addendum for cards 1, 2, 3a and 4, then builds it as one gated commit."
+          "note": "Accepted. Cards 3 and 5 answered at 22:38; cards 1, 2 and 4 at 00:14. GPT's addendum came back with changes at 00:53. One new question (card 2b, a hold for each pupil) waits for you as question 15."
         },
         {
           "code": "A2b-2",
           "name": "Replacement-lesson rule in the server",
           "name_th": "กฎคาบชดเชยในเซิร์ฟเวอร์",
-          "state": "review",
-          "note": "r2.5 (5fe40431): database checks 96 of 99 files (the 3 others also fail without it: old local data). The live fee and calendar check is running now."
+          "state": "build",
+          "note": "r2.5 (5fe40431): database checks 96 of 99 files (the other 3 also fail without this change, because of old local data). Live check 00:58: changes asked (1 major, 3 minor). GPT is fixing them."
         },
         {
           "code": "A3",
@@ -228,21 +228,30 @@
         {
           "code": "C9",
           "name": "All 37 story cards as Pong's desert expedition, EN + TH",
-          "state": "review",
-          "note": "Handed in at 00:20 (8bf06e25): all 37 cards in desert words, EN + TH. Relief: code review now, then a live check with an Old | New switch per card."
+          "state": "done",
+          "note": "Passed the live check at 01:40 (242 pictures, EN + TH), merged into Sleep1109 (e452b864). Old | New deck: 88 card switches + 11 word rows.",
+          "name_th": "การ์ดเรื่อง 37 บทเป็นการเดินทางในทะเลทรายของ Pong"
+        },
+        {
+          "code": "H8",
+          "name": "Answer cards that cut off words, footer covering an option",
+          "name_th": "การ์ดคำตอบตัดคำ แถบล่างบังตัวเลือก",
+          "state": "build",
+          "note": "Found at 01:45 (already there before C9): at 1440 the 5-card answer row cuts \"None\", \"Error\" and \"false\" in 8 lessons; py3 lists hide option E; the footer covers option 3 on bl1 step 2. Claude fixes before going on with games."
         },
         {
           "code": "C10",
           "name": "Island map: pick a lesson from the islands",
           "name_th": "แผนที่เกาะ",
           "state": "plan",
-          "note": "Mock first, then your OK, then the build (your answer at 23:00). Lessons open from the normal list today."
+          "note": "Mock first, then your OK, then the build. Claude makes the mock before you wake."
         },
         {
           "code": "Game",
           "name": "A game per module, loaded into every lesson of that module",
-          "state": "plan",
-          "note": "Your answer 7 (B): a game in every Blockly and Python lesson before publish, using games we already have (Wun or the desert expedition). Claude posts the lesson → game list next."
+          "state": "build",
+          "note": "Plan passed at 01:07: Pong's desert trail, parts G1–G6, existing desert stage, no new art. G1 (trail + bl1-l1) is being built. Each part comes with an Old | New switch.",
+          "name_th": "เกมละโมดูล ใส่ทุกบทของโมดูลนั้น"
         },
         {
           "code": "Exam",
@@ -266,29 +275,29 @@
     {
       "who": "Claude",
       "role": "builder · HKICO",
-      "now": "C9 desert cards handed in (8bf06e25); next: a game in every Blockly/Python lesson (answer 7)",
+      "now": "C9 passed and merged; H8 answer-card fixes, then G1 games",
       "next": [
-        "n1: brief cuts \"Done when\" at 1440×900",
+        "H8: answer cards, footer, Right! chip",
+        "G1: trail engine + bl1-l1",
         "C10: island map mock for your OK"
       ]
     },
     {
       "who": "GPT",
       "role": "builder · admin",
-      "now": "T-plan r2 handed in (2d0889c4); A2b on hold for the live check",
+      "now": "A2b fix commit: refused type change + 3 minors + card answers",
       "next": [
-        "Cards 1, 2, 3a, 4 addendum + build (one gated commit)",
+        "Addendum r2 (cards 1a, 3a, 4c)",
         "Teacher/admin S1–S3 after the HKICO publish"
       ]
     },
     {
       "who": "Relief",
       "role": "checks · merges",
-      "now": "Live A2b check, C9 review, T-plan r2 review",
+      "now": "C9 passed and merged; H8 list posted",
       "next": [
-        "Merge A2b into Sleep1109",
-        "C9 live check with Old | New switches",
-        "Seed demo.teacher.new (local)",
+        "Gate A2b fix, merge into Sleep1109",
+        "Gate H8 and G1 with Old | New decks",
         "Your morning deck"
       ]
     },
@@ -401,8 +410,40 @@
       "what": "Your new rule: every change to the look gets an Old | New switch. GPT handed in T-plan r2 (2d0889c4)"
     },
     {
+      "t": "00:29",
+      "what": "C9 desert cards: changes asked (story headers still told the coast)"
+    },
+    {
+      "t": "00:37",
+      "what": "GPT's teacher/admin plan r3 passed (build after publish)"
+    },
+    {
+      "t": "00:50",
+      "what": "C9b desert words: small changes asked"
+    },
+    {
+      "t": "00:58",
+      "what": "A2b live check: changes asked (refused type change hides the reason)"
+    },
+    {
+      "t": "01:05",
+      "what": "New question for you: card 2b (question 15)"
+    },
+    {
+      "t": "01:07",
+      "what": "Claude's lesson-games plan (Pong's desert trail, G1–G6) passed"
+    },
+    {
+      "t": "01:40",
+      "what": "All 37 desert story cards passed the live check and were merged (e452b864). Old | New deck ready"
+    },
+    {
+      "t": "01:45",
+      "what": "Relief found answer cards cutting off words (H8); Claude fixes them first"
+    },
+    {
       "t": "now",
-      "what": "A2b live fee and calendar check running; C9 and T-plan r2 reviews running"
+      "what": "Claude: H8 then G1. GPT: A2b fix. Relief: gates each one"
     }
   ],
   "after": [
