@@ -11,7 +11,8 @@ process.env.CSP_BUILD_TAG = tag;
 process.env.SLEEP1109_BUILD_DIR = join(tmpdir(), tag);
 
 export default defineConfig(review, {
-  testMatch: ['**/sleep1109-admin-a1.review.ts'],
+  // Each Sleep1109 spec skips unless REVIEW_TOPIC names it, so one pack holds one gate.
+  testMatch: ['**/sleep1109-*.review.ts'],
   outputDir: './test-results/sleep1109',
   use: { ...review.use, screenshot: 'off', video: 'off', trace: 'off' },
   projects: [
