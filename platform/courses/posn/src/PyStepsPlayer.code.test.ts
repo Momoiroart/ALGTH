@@ -295,6 +295,38 @@ describe('code steps, used', () => {
     expect(text()).toContain('passed true');
     expect(hasNext()).toBe(true);
   });
+  // Q7 G1b: Pong's trail on a registered HKICO lesson (hkicoIsland is keyed by the lesson id, so the test lesson plays it).
+  const trail: Lesson = { ...lesson, id: 'hkico-bl1-l1', language: 'python' };
+  // The fake page has no selectors: count by walking it.
+  const gusts = () => { let n = 0; find(element => { if (element.getAttribute('class') === 'trek-gust') n += 1; return false; }); return n; };
+  it('G1b item 1: a late Check that ends while looking back never moves Pong until its verdict shows', async () => {
+    await mount({ lesson: trail, initialCode: JSON.stringify(right('guess', 'learn1')) });
+    expect(text()).toContain('Pong walked leg 2 of 5');
+    await click('late check');
+    await click(t.stepBack);
+    await endCheck(true);
+    // Saved right, but the pupil looks at learn1 and has not seen the verdict: Pong stays.
+    expect(text()).toContain(t.lookingBack);
+    expect(text()).toContain('Pong walked leg 2 of 5');
+    await click(t.backToNow);
+    expect(text()).toContain('passed true');
+    expect(text()).toContain('Pong walked leg 3 of 5');
+    // Seen once, the leg stays walked when the pupil moves on.
+    await click(t.next);
+    expect(text()).toContain('Pong walked leg 3 of 5');
+  });
+  it('G1b item 2: a wrong Check blows one gust; a reload of the same wrong step blows none', async () => {
+    const saves: string[] = [];
+    await mount({ lesson: trail, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    expect(gusts()).toBe(0);
+    await click('wrong');
+    expect(gusts()).toBe(1);
+    expect(text()).toContain('Pong walked leg 2 of 5');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ lesson: trail, initialCode: saves.at(-1)! });
+    expect(text()).toContain('wrong 1');
+    expect(gusts()).toBe(0);
+  });
   it('E2 review P2: a practice re-check that ends after "Back to where I was" never reaches the current step', async () => {
     const saves: string[] = [];
     const initial = { ...right('guess', 'learn1', 'fix-sum'), v: 2, at: 'write-sum' };

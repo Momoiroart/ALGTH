@@ -41,6 +41,30 @@ export function trekState(
   return { legs, walked, shown: legs.filter(leg => leg === 'shown').length, arrived: complete && steps.length > 0 };
 }
 
+/**
+ * G1b (Relief 02:03 item 1): the steps to hold back, by step id. A step is held while its saved result is right but the
+ * pupil has not seen that verdict yet (`seen`: the ids whose right verdict was on screen, or that were right when the
+ * lesson opened). This holds a late code Check that ends while the pupil looks at an earlier step, not only the step on
+ * screen, so a result the pupil has not seen never moves Pong.
+ */
+export function heldSteps(
+  steps: readonly { id: string }[], answers: Readonly<Record<string, TrekAnswer | undefined>>, seen: ReadonlySet<string>,
+): Set<string> {
+  return new Set(steps.filter(({ id }) => Object.hasOwn(answers, id) && answers[id]?.correct === true && !seen.has(id)).map(({ id }) => id));
+}
+
+/** The gust count for the trail: `n` goes up once per new wrong try on the step on screen. */
+export interface GustTrack { step?: string; tries: number; n: number }
+/**
+ * G1b (Relief 02:03 item 2): the sand gust blows once per NEW wrong try only. `tries` is the wrong tries the player shows
+ * for the step on screen (0 when no wrong verdict shows). A new step, a reload or a return to a step that was already
+ * wrong records its tries without a gust; only a rise in tries on the same step blows one.
+ */
+export function nextGust(prev: GustTrack | undefined, step: string | undefined, tries: number): GustTrack {
+  if (!prev || prev.step !== step) return { step, tries, n: prev?.n ?? 0 };
+  return { step, tries, n: tries > prev.tries ? prev.n + 1 : prev.n };
+}
+
 /** The trail's start on the desert stage, in Scratch steps: the camp (desert3d.ts CAMP_AT, trek.test.ts keeps them equal). */
 export const TRAIL_START: readonly [number, number] = [-200, 0];
 /** Where the trail ends, east of the camp inside the framed map (desert3d.ts ACTION), with room for the place round it. */
@@ -61,7 +85,10 @@ export function trailPoints(legs: number): [number, number][] {
 
 /** What the desert stage draws for a trail state (Stage3D's run, goal and trail props). */
 export interface TrekFrame {
-  /** The trail's points, start to end. */
+  /**
+   * The trail's points, start to end: the start, one per leg end, then the place (G1b, Relief 02:03 item 3: the place is
+   * its own point past the last leg, so Pong waits at the last dot until the lesson is complete).
+   */
   dots: [number, number][];
   /** The legs in walking order: the walked and shown ones first (in step order), then the ones ahead. */
   legs: Leg[];
@@ -77,9 +104,10 @@ export interface TrekFrame {
 
 /** The frame the stage draws: Pong walks the legs in the order they were earned, so he never skips a dot. */
 export function trekFrame(state: TrekState): TrekFrame {
-  const dots = trailPoints(state.legs.length);
+  const n = state.legs.length, dots = trailPoints(n + 1);
   const legs = [...state.legs.filter(leg => leg !== 'ahead'), ...state.legs.filter(leg => leg === 'ahead')];
-  const walked = state.arrived ? dots.length - 1 : Math.min(state.walked, dots.length - 1);
+  // Every leg walked is the last dot, not the place: only the complete lesson takes the last step to the place.
+  const walked = state.arrived ? dots.length - 1 : Math.min(state.walked, n);
   const [x, y] = dots[walked]!;
   const from = walked > 0 ? dots[walked - 1]! : undefined;
   const direction = from ? Math.round((Math.atan2(x - from[0], y - from[1]) * 180) / Math.PI) : 90;

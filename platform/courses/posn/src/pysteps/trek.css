@@ -1,6 +1,8 @@
 /* Q7 G1: Pong's desert trail in the lesson scene (TrailStage.tsx). The scene slot keeps its heights (pysteps.css); the trail
    fills it. 3D: the desert stage, 4:3, as large as the slot holds, centred on the same sand. Flat: a sand band with the
-   trail's dots (filled: walked, ring: shown, pale: ahead), the place at the end and Pong's still at the last walked dot. */
+   trail's dots (big filled: walked, ring: shown, small filled: ahead), the place past the last dot and Pong's still at the
+   last walked dot. G1b (Relief 02:03 item 4): the states differ by size and shape as well as colour, every dot is 3:1 or
+   more on the sand, and forced colours keep the shapes. */
 .py-scene-flat.trek{display:block;position:relative;align-self:stretch;min-height:56px;padding:0;overflow:hidden;
   background:linear-gradient(180deg,#f8eacb 0%,#f4e0b4 55%,#ecd29f 100%)}
 .trek-3d{position:absolute;inset:0;container-type:size;display:grid;place-items:center}
@@ -9,18 +11,21 @@
 
 .trek-flat{--trek-pad:clamp(18px,6%,40px);--trek-y:70%;position:absolute;inset:0;font-size:0}
 .trek-path{position:absolute;left:var(--trek-pad);right:var(--trek-pad);top:var(--trek-y);border-top:2px dashed rgba(138,90,43,.42)}
-.trek-dot{position:absolute;top:var(--trek-y);width:10px;height:10px;box-sizing:border-box;border-radius:50%;
-  transform:translate(-50%,-50%);background:rgba(138,90,43,.2)}
-.trek-dot[data-leg=walked]{background:#8a5a2b}
-.trek-dot[data-leg=shown]{background:#fdf5e2;border:2px solid #8a5a2b}
+/* Ahead: a small dot (#8a5a2b on the sand is 4.5:1 at the band's middle, 4:1 at its foot). */
+.trek-dot{position:absolute;top:var(--trek-y);width:6px;height:6px;box-sizing:border-box;border-radius:50%;
+  transform:translate(-50%,-50%);background:#8a5a2b}
+.trek-dot[data-leg=walked]{width:12px;height:12px}
+.trek-dot[data-leg=shown]{width:12px;height:12px;background:#fdf5e2;border:2.5px solid #8a5a2b}
 .trek-dot[data-leg=start]{width:12px;height:12px;border-radius:3px;background:#5a3e1e}
+/* The place: dashed until Pong arrives, then solid green. */
 .trek-place{position:absolute;top:var(--trek-y);display:grid;place-items:center;width:28px;height:28px;box-sizing:border-box;
-  border:2px solid rgba(138,90,43,.45);border-radius:50%;transform:translate(-50%,-50%);background:#fffaf0;color:#8a6a45}
-.trek-place:is([data-leg=walked],[data-leg=shown]){border-color:#8a5a2b;color:#3d2508}
-.trek-flat[data-arrived] .trek-place{border-color:#2f7a3a;background:#e9f6e4;color:#1f5a29}
-/* Pong stands on the path (his feet sit 4% above the still's bottom edge), as tall as the band allows. */
+  border:2px dashed #8a5a2b;border-radius:50%;transform:translate(-50%,-50%);background:#fffaf0;color:#8a5a2b}
+.trek-flat[data-arrived] .trek-place{border-style:solid;border-color:#2f7a3a;background:#e9f6e4;color:#1f5a29}
+/* Pong stands on the path (his feet sit 4% above the still's bottom edge), as tall as the band allows. On arrival he stands
+   beside the place, his right edge clear of it, not over it. */
 .trek-pong{position:absolute;bottom:calc(100% - var(--trek-y) - 2px);height:min(82%,132px);width:auto;transform:translateX(-50%);
-  transition:left .6s cubic-bezier(.33,1,.68,1);user-select:none;pointer-events:none}
+  transition:left .6s cubic-bezier(.33,1,.68,1),transform .6s cubic-bezier(.33,1,.68,1);user-select:none;pointer-events:none}
+.trek-flat[data-arrived] .trek-pong{transform:translateX(calc(-100% - 16px))}
 /* A wrong verdict: one sand gust over the trail; Pong stays where he is. */
 .trek-gust{position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(100deg,transparent 0%,rgba(214,170,100,.0) 30%,rgba(214,170,100,.55) 50%,rgba(214,170,100,0) 70%,transparent 100%);
@@ -34,8 +39,14 @@
 }
 html[data-reduced] .trek-pong{transition:none}
 html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
+/* Forced colours: the system colours replace ours, so the shapes carry the states (small dot, big dot, ring, dashed place,
+   solid place). */
 @media (forced-colors:active){
-  .trek-dot[data-leg=walked],.trek-dot[data-leg=start]{background:CanvasText}
-  .trek-dot,.trek-place{border:1px solid CanvasText}
+  .py-scene-flat.trek,.trek-flat{forced-color-adjust:none;background:Canvas}
+  .trek-path{border-top-color:CanvasText}
+  .trek-flat .trek-dot{background:CanvasText;border:0}
+  .trek-flat .trek-dot[data-leg=shown]{background:Canvas;border:2.5px solid CanvasText}
+  .trek-flat .trek-place{background:Canvas;color:CanvasText;border:2px dashed CanvasText}
+  .trek-flat[data-arrived] .trek-place{border:3px solid CanvasText}
   .trek-gust{display:none}
 }

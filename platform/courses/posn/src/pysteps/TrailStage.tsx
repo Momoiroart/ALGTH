@@ -24,29 +24,35 @@ export const resetTrailFallback = () => { failed = false; };
 
 const ICONS: Readonly<Record<TrekPlace, LucideIcon>> = { camp: Tent, tent: Package, oasis: TreePalm, nana: Wrench, yard: Sailboat };
 
-/** The flat trail: the sand band, a dot per leg (filled: walked, ring: shown, pale: ahead), the place, Pong standing. */
+/**
+ * The flat trail: the sand band, a dot per leg (big filled: walked, ring: shown, small filled: ahead), the place past the
+ * last dot, Pong standing. G1b (Relief 02:03 item 3): Pong waits at the last dot until the lesson is complete, then stands
+ * beside the place (trek.css), never over it.
+ */
 export function FlatTrail({ state, place, locale }: { state: TrekState; place: TrekPlace; locale: Locale }) {
-  const frame = trekFrame(state), legs = Math.max(1, frame.legs.length);
+  const frame = trekFrame(state), legs = frame.legs.length;
   const Icon = ICONS[place];
-  const at = (i: number) => `calc(var(--trek-pad) + (100% - 2 * var(--trek-pad)) * ${i / legs})`;
-  const stand = state.arrived ? legs : Math.min(state.walked, legs);
+  const at = (i: number) => `calc(var(--trek-pad) + (100% - 2 * var(--trek-pad)) * ${i / (legs + 1)})`;
+  const stand = state.arrived ? legs + 1 : Math.min(state.walked, legs);
   return (
     <div className="trek-flat" data-arrived={state.arrived || undefined} lang={locale}>
       <span className="trek-path"/>
       <span className="trek-dot" data-leg="start" style={{ left: at(0) }}/>
-      {frame.legs.map((leg, i) => i < legs - 1 && <span key={i} className="trek-dot" data-leg={leg} style={{ left: at(i + 1) }}/>)}
-      <span className="trek-place" data-leg={frame.legs[legs - 1]} style={{ left: at(legs) }}><Icon size={16} strokeWidth={2.25} aria-hidden="true"/></span>
+      {frame.legs.map((leg, i) => <span key={i} className="trek-dot" data-leg={leg} style={{ left: at(i + 1) }}/>)}
+      <span className="trek-place" style={{ left: at(legs + 1) }}><Icon size={16} strokeWidth={2.25} aria-hidden="true"/></span>
       <img className="trek-pong" src={PONG} width={256} height={256} alt="" aria-hidden="true" draggable={false} style={{ left: at(stand) }}/>
     </div>
   );
 }
 
 /**
- * The trail in the scene slot. `notYet` (a wrong verdict on screen) blows a sand gust over it, keyed by `gust` so each
- * wrong try blows once; Pong never moves for it.
+ * The trail in the scene slot. `gust` counts new wrong tries (trek.ts nextGust); each rise blows one sand gust over the
+ * trail, keyed by the count. The count the trail mounts with blows nothing (G1b, Relief 02:03 item 2: no gust on a reload
+ * or on a return to a step that was already wrong). Pong never moves for it.
  */
 export function TrailStage({ state, place, locale, label, gust }: { state: TrekState; place: TrekPlace; locale: Locale; label: string; gust: number }) {
   const box = useRef<HTMLDivElement>(null);
+  const [born] = useState(gust);
   const [roomy, setRoomy] = useState(false);
   const [three, setThree] = useState(() => !failed && want3d());
   useLayoutEffect(() => {
@@ -74,7 +80,7 @@ export function TrailStage({ state, place, locale, label, gust }: { state: TrekS
   return (
     <div ref={box} className="py-scene-flat trek" data-trail={three && roomy ? '3d' : 'flat'} data-place={place}>
       {shown}
-      {gust > 0 && <span key={gust} className="trek-gust"/>}
+      {gust > born && <span key={gust} className="trek-gust"/>}
     </div>
   );
 }

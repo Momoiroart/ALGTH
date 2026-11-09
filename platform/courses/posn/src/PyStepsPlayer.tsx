@@ -38,7 +38,7 @@ import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
 import { TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
-import { trekLine, trekState } from './pysteps/trek.ts';
+import { heldSteps, nextGust, trekLine, trekState, type GustTrack } from './pysteps/trek.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
@@ -222,6 +222,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [wrong, setWrong] = useState(first.view.wrong);
   // The answer was shown on this step ("Show me how").
   const [shown, setShown] = useState(first.view.shown);
+  // Q7 G1b (Relief 02:03 item 1): the steps whose right verdict the pupil has seen (or that were right when the lesson
+  // opened). Pong's trail holds back any other right step, by id (trek.ts heldSteps).
+  const [seenRight, setSeenRight] = useState<ReadonlySet<string>>(() => new Set(lesson.steps.filter(each => first.draft.answers[each.id]?.correct).map(each => each.id)));
+  // The trail's gust count (trek.ts nextGust).
+  const gustTrack = useRef<GustTrack | undefined>(undefined);
   // A hint or a code step's model opened on this step, and a code step's Run going: the new look's Wun encourages / watches.
   const [hinted, setHinted] = useState(false); const [codeRunning, setCodeRunning] = useState(false);
   // How far the line runner is on this step: Check waits until it reaches the end (§4).
@@ -618,6 +623,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const coding = (each: PyStep) => CODING.includes(each.phase) || each.ask.kind === 'code';
     const carried = codeOnly ? lesson.steps.filter(each => !coding(each) && saved.answers[each.id]?.correct) : [];
     const answers = Object.fromEntries(carried.map(each => [each.id, { ...saved.answers[each.id]!, awarded: 0 }]));
+    setSeenRight(new Set(carried.map(each => each.id)));
     const start = codeOnly ? Math.max(0, lesson.steps.findIndex(coding)) : 0;
     persist({ ...emptyDraft(), answers, seen: saved.seen, prev: { finishedAt: Date.now(), answers: saved.answers, code: saved.code } }, attempts, start); setAt(start); setView(start); setLive(false); setPrevView(false); setAgain(false); stash.current = null; left.current = null; openStep(stepView(undefined, emptyDraft())); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
   };
@@ -764,12 +770,19 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // step's first run never waits for it.
   const trailIsland = (lesson.language === 'blockly' || lesson.language === 'python') && cardIsland?.game === 'trail' ? cardIsland : undefined;
   const trailPlace = trailIsland?.place ?? 'oasis';
-  // A leg moves only after a verdict the pupil sees (Relief 01:09 N2): a right result saved for the open step with no
-  // verdict on screen yet waits. Arrival is the lesson complete: a passed round, or a finished lesson opened again.
-  const held = new Set(!past && step && saved.answers[step.id]?.correct && !verdict ? [step.id] : []);
-  const trek = trailIsland ? trekState(lesson.steps, saved.answers, roundPassed || (completed && finished), held) : undefined;
-  // A wrong verdict on screen blows one gust, keyed by the try so each wrong try blows again.
-  const gust = trailIsland && verdict && !verdict.correct && !shown ? (isCode && step ? saved.wrong[step.id] ?? 0 : wrong) || 1 : 0;
+  // A leg moves only after a verdict the pupil sees (Relief 01:09 N2; G1b, Relief 02:03 item 1: held by step id, so a late
+  // code Check that ends while the pupil looks back waits too). The right verdict on screen counts as seen at once, so
+  // Pong walks in the same frame. Arrival is the lesson complete: a passed round, or a finished lesson opened again.
+  const rightSeen = trailIsland && step && !prevView && verdict?.correct && !seenRight.has(step.id) ? new Set([...seenRight, step.id]) : seenRight;
+  const trek = trailIsland ? trekState(lesson.steps, saved.answers, roundPassed || (completed && finished), heldSteps(lesson.steps, saved.answers, rightSeen)) : undefined;
+  // G1b (Relief 02:03 item 2): one gust per NEW wrong try on the step on screen (trek.ts nextGust); a reload or a return to
+  // a step that was already wrong blows none. nextGust is idempotent for the same step and tries, so a repeated render
+  // never blows twice.
+  const tries = trailIsland && step && verdict && !verdict.correct && !shown ? (isCode ? saved.wrong[step.id] ?? 0 : wrong) || 1 : 0;
+  gustTrack.current = nextGust(gustTrack.current, step?.id, tries);
+  const gust = gustTrack.current.n;
+  // The right verdict seen stays seen when the pupil moves on (the verdict leaves the screen, the leg stays walked).
+  useEffect(() => { if (rightSeen !== seenRight) setSeenRight(rightSeen); }, [rightSeen, seenRight]);
   const on3d = !trailIsland && want3d && !failed && (isCode ? codeScene && blocks !== 'scratch' : roomy);
   // F1 review: the meadow unmounts on a short-screen code step; ready3d goes with it so going back shows flat Wun until it reloads.
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);

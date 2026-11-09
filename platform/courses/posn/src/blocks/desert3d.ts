@@ -394,7 +394,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   dots.name = 'trail-dots'; dots.renderOrder = 10; root.add(dots);
   const rings = many(flatGeo(new THREE.RingGeometry(0.62, 1, 24)), paint(new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0.95, depthWrite: false })), 64);
   rings.name = 'trail-rings'; rings.renderOrder = 10; root.add(rings);
-  const WALKED_DOT = new THREE.Color(0x7a4a22), AHEAD_DOT = new THREE.Color(0xfff6e0);
+  // G1b (Relief 02:03 item 4): an ahead dot is a small brown dot, 3:1 or more on the sand, not a pale one; size tells it apart.
+  const WALKED_DOT = new THREE.Color(0x7a4a22), AHEAD_DOT = new THREE.Color(0x8a5a2b);
   let trailKey = '';
   /** The dots for the trail now (none outside trail mode). */
   const drawTrail = (trail: DesertState['trail']) => {
@@ -403,7 +404,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     trailKey = key; dots.count = 0; rings.count = 0;
     trail?.legs.forEach((leg, i) => {
       const spot = trail.dots[i + 1]; if (!spot || dots.count >= dots.instanceMatrix.count) return;
-      const m = toM(spot[0], spot[1]), size = leg === 'ahead' ? 0.045 : 0.07;
+      const m = toM(spot[0], spot[1]), size = leg === 'ahead' ? 0.035 : 0.07;
       place.position.set(m.x, 0.022, m.z); place.rotation.set(0, 0, 0); place.scale.setScalar(size); place.updateMatrix();
       if (leg === 'shown') rings.setMatrixAt(rings.count++, place.matrix);
       else { dots.setColorAt(dots.count, leg === 'walked' ? WALKED_DOT : AHEAD_DOT); dots.setMatrixAt(dots.count++, place.matrix); }

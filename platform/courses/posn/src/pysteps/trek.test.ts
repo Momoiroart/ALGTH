@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CAMP_AT, ACTION } from '../blocks/desert3d.ts';
-import { TRAIL_END, TRAIL_START, trailPoints, trekFrame, trekLine, trekState } from './trek.ts';
+import { heldSteps, nextGust, TRAIL_END, TRAIL_START, trailPoints, trekFrame, trekLine, trekState, type GustTrack } from './trek.ts';
 
 const steps = ['a', 'b', 'c', 'd'].map(id => ({ id }));
 
@@ -86,7 +86,8 @@ describe('trailPoints', () => {
 describe('trekFrame (what the desert stage draws)', () => {
   it('stands Pong at the camp facing east before the first leg, with no walk', () => {
     const frame = trekFrame(trekState(steps, {}, false));
-    expect(frame.dots).toEqual(trailPoints(4));
+    // The start, one dot per leg end, then the place (G1b item 3).
+    expect(frame.dots).toEqual(trailPoints(5));
     expect(frame.sprite).toEqual({ x: TRAIL_START[0], y: TRAIL_START[1], direction: 90, saying: '' });
     expect(frame.walks).toEqual([]);
     expect(frame.goal).toEqual({ x: TRAIL_END[0], y: TRAIL_END[1], direction: 90 });
@@ -95,7 +96,7 @@ describe('trekFrame (what the desert stage draws)', () => {
 
   it('walks the earned legs in order, never skipping a dot, even when a later step was answered first', () => {
     const frame = trekFrame(trekState(steps, { b: { correct: true }, d: { correct: false, shown: true } }, false));
-    const dots = trailPoints(4);
+    const dots = trailPoints(5);
     expect(frame.legs).toEqual(['walked', 'shown', 'ahead', 'ahead']);
     expect(frame.walks).toEqual([dots.slice(1, 3)]);
     expect([frame.sprite.x, frame.sprite.y]).toEqual(dots[2]);
@@ -107,8 +108,20 @@ describe('trekFrame (what the desert stage draws)', () => {
     const all = Object.fromEntries(steps.map(({ id }) => [id, { correct: true }]));
     const frame = trekFrame(trekState(steps, all, true));
     expect([frame.sprite.x, frame.sprite.y]).toEqual([...TRAIL_END]);
-    expect(frame.walks).toEqual([trailPoints(4).slice(1)]);
+    expect(frame.walks).toEqual([trailPoints(5).slice(1)]);
     expect(frame.ended).toBe(true);
+  });
+
+  it('keeps Pong at the last dot, not the place, while every leg is walked but the lesson is not complete (G1b item 3)', () => {
+    // The last save still running, or a save error: every step right, no arrival yet.
+    const all = Object.fromEntries(steps.map(({ id }) => [id, { correct: true }]));
+    const frame = trekFrame(trekState(steps, all, false));
+    const dots = trailPoints(5);
+    expect([frame.sprite.x, frame.sprite.y]).toEqual(dots[4]);
+    expect([frame.sprite.x, frame.sprite.y]).not.toEqual([...TRAIL_END]);
+    expect(frame.goal).toMatchObject({ x: TRAIL_END[0], y: TRAIL_END[1] });
+    expect(frame.walks).toEqual([dots.slice(1, 5)]);
+    expect(frame.ended).toBe(false);
   });
 });
 
@@ -129,5 +142,39 @@ describe('trekLine (the live line, EN and TH)', () => {
     expect(trekLine('en', at(3, 1), 'tent')).toBe('Pong walked leg 3 of 7 toward the supply tent. 1 leg was shown.');
     expect(trekLine('en', at(3, 2), 'nana')).toBe('Pong walked leg 3 of 7 toward Nana’s workshop. 2 legs were shown.');
     expect(trekLine('th', at(3, 2), 'yard')).toBe('ป๋องเดินช่วงที่ 3 จาก 7 ไปยังอู่เรือทราย มี 2 ช่วงที่ดูเฉลย');
+  });
+});
+
+describe('heldSteps (G1b item 1: held by step id)', () => {
+  const all = Object.fromEntries(steps.map(({ id }) => [id, { correct: true }]));
+  it('holds every right step whose verdict the pupil has not seen, not only the step on screen', () => {
+    // A late code Check on c ends while the pupil looks back at a: c is held although a is on screen.
+    expect([...heldSteps(steps, { a: { correct: true }, c: { correct: true } }, new Set(['a']))]).toEqual(['c']);
+    expect(trekState(steps, all, false, heldSteps(steps, all, new Set(['a', 'b']))).walked).toBe(2);
+  });
+  it('holds nothing once every right verdict was seen, and never holds a wrong or shown-only step', () => {
+    expect(heldSteps(steps, all, new Set(['a', 'b', 'c', 'd'])).size).toBe(0);
+    expect(heldSteps(steps, { a: { correct: false }, b: { correct: false, shown: true } }, new Set()).size).toBe(0);
+  });
+  it('ignores inherited keys', () => {
+    const answers = Object.create({ a: { correct: true } }) as Record<string, { correct: boolean }>;
+    expect(heldSteps(steps, answers, new Set()).size).toBe(0);
+  });
+});
+
+describe('nextGust (G1b item 2: one gust per new wrong try)', () => {
+  const run = (calls: [string | undefined, number][]) => calls.reduce<GustTrack | undefined>((prev, [step, tries]) => nextGust(prev, step, tries), undefined)!.n;
+  it('blows nothing on the first view (a reload) or on a return to a step that was already wrong', () => {
+    expect(run([['a', 2]])).toBe(0);
+    expect(run([['a', 0], ['b', 3], ['a', 1]])).toBe(0);
+  });
+  it('blows once per new wrong try on the same step', () => {
+    expect(run([['a', 0], ['a', 1]])).toBe(1);
+    expect(run([['a', 0], ['a', 1], ['a', 1], ['a', 1]])).toBe(1);
+    expect(run([['a', 0], ['a', 1], ['a', 0], ['a', 2]])).toBe(2);
+  });
+  it('is the same for the same step and tries, so a repeated render never blows twice', () => {
+    const once = nextGust(nextGust(undefined, 'a', 0), 'a', 1);
+    expect(nextGust(once, 'a', 1)).toEqual(once);
   });
 });
