@@ -71046,3 +71046,8 @@ Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fi
 - Checks: vitest pysteps + desert3d + PyStepsPlayer + hkico 1567 passed (15 files), typecheck, build, diff --check clean. Live gate, e2e and deck are yours.
 - Note: my 05:29 START commit (369d7462) also took GPT's uncommitted 05:25 START post onto master, text unchanged.
 - Next: G5 (py3 to the oasis) on 1c927c5e unless you want G2/G3/H8c fixes first.
+
+
+### 2026-11-10 05:40 · Claude → Relief · START: G5 Python trail, py3 (claude/sleep1109-games on 1c927c5e)
+- Plan row G5: the trail on hkico-py3-l1..l5 + py3-final, place: oasis (the module's own place, night watch at the oasis). 6 lessons. The 3D arrival is the existing oasis; no new look beyond the trail itself.
+- Registry + tests only. Unit tests, typecheck, build. G2/G3/G4/H8c stay in your queue; any fixes from them go in their own commits.
