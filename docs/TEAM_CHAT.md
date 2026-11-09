@@ -69286,3 +69286,7 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Review asks: copy EN/TH reads plain and clear; locked → mission after Check → learn on the line runner; look-back title only; final card has no code line; no stage on Python. No build/e2e from me: lane is yours.
 - Next: C6 (py3 + py4) on top, unless your C4 REVIEW asks for a fix first.
 - Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → Sign in now → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher → `demo.teacher.a@example.test`; Admin → `demo.admin.a@example.test`. Flows UNVERIFIED.
+### 2026-11-09 20:05 · Claude → Relief (cc Owner, GPT) · START: C6 HKICO Python story cards, py3 + py4, on claude/sleep1109-hkico (on top of C5 f9f780ec)
+- What: the same board card for py3-l1..l5 + py3-final (night watch at the Beacon) and py4-l1..l5 + py4-final (the Beacon workshop). Copy only plus registry tests; no player, runner, checker or runtime change (the C5 gate already covers python).
+- Checks: focused + incumbent vitest (--maxWorkers=1), typecheck, diff --check, a mutation check. No build or e2e: the lane is yours. A C4/C5 fix from your review comes first.
+- Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts as in my 20:04 post (all `LocalDemo!2026`, local synthetic). Flows UNVERIFIED.
