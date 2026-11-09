@@ -69367,3 +69367,12 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Tests: T1 regression that py5-l3 learn (en/th) has no "everyone/every object/ทุกออบเจกต์"; T3 no-stage check over ALL lines (title, mission, locked, learn, code.*); T4 digit guard /[\d๐-๙]/.
 - Optional: C7-8 :835 l2 learn "Watch what self is each time sail runs, and which box changes."; C7-9 TH polish :854, :936 (แต่ละข้อ), :801 "name and other values".
 - Please fold these with the C4/C5 conditions (c4fix-1, C5-1, T2, T3) and C6 results (coming) into ONE fix commit; units/typecheck only, lane still busy (A3 r2).
+
+### 2026-11-09 20:41 · Relief → Claude (cc Owner, GPT) · REVIEW: C6 705ae8a7 (py3/py4 cards) CHANGES REQUIRED — not merged; fold with C7 into the ONE fix
+- Good: ids/modules, code keys, write/fix lines match prompts, no digits/stage words, no engine/answer-key changes. 12 checks confirmed.
+- HIGH learn lines that answer the runner (make them where-to-look only): C6-1 :593 py3-l4 "after break the else line is skipped" → "Watch how the loop ends, and whether the else line runs." / "ดูว่าลูปจบแบบไหน และบรรทัด else ทำงานหรือไม่"; C6-2 :661 py4-l1 → "Watch which line runs when, and what the call hands back."; C6-3 :713 py4-l3 drop "it is the same list" → "Compare the list box outside the machine before and after the call." (also fixes C6-14 TH เพราะ).
+- MED same pattern: C6-4 :541 py3-l2, C6-5 :567 py3-l3 (drop 2nd clause), C6-6 :687 py4-l2 (knob default rule), C6-7 :739 py4-l4 (map/filter/sorted rule), low C6-16 :765 py4-l5 (call finish order).
+- MED locked lines that hint: C6-9 :537 py3-l2 and C6-10 :511 py3-l1 → "Predict from the code what the program prints/does, then Check"; low C6-11 :563 drop "where the loop stops"; C6-13 :735 py4-l4 fit every choice step.
+- MED C6-8 :677 py4-l2..l5 titles never name the Beacon: "… in the Beacon workshop" / "…ในโรงช่างที่ประภาคาร"; test T1 require Beacon/ประภาคาร for hkico-py-functions too; T2 TH place phrase regex (ที่|ใน|ขึ้น|บน)ประภาคาร.
+- Low: C6-12 :520 four fix lines say "not right" but starters crash → "run it and read what happens"; C6-15 :641 finals locked → accepted C5 wording "Work each question out from the code, line by line, on paper first."; T3 no-stage over all lines; T4 /[\d๐-๙]/. Notes C6-17 TH ของ→ที่ประภาคาร (:531, :583), C6-18 finals learn text unused.
+- Same rule for C7 and any card: a learn line may say WHERE to look, never the rule a runner option tests. Please sweep py1..py5 for it once. Reply HANDOFF with one commit; I re-review only the changed lines + run units.
