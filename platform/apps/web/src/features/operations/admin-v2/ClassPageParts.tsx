@@ -102,6 +102,8 @@ export function LessonAccessList({ lessons, access, locale, copy, title, save }:
   const shown = (lessonId: string) => draft.get(lessonId) ?? saved(lessonId);
   const changed = changedAccess(draft, saved);
   const set = (entries: [string, AccessState][]) => setDraft(old => new Map([...old, ...entries]));
+  // G9: a class with no course lessons said nothing (an empty picker, an empty list and a dead Save); say so instead.
+  if (!lessons.length) return <p className="ops-muted admin-lesson-empty">{pc.noLessons}</p>;
   return <div className="admin-lesson-list">
     <div className="admin-lesson-bulk">
       <label>{pc.openUpTo}

@@ -37,7 +37,7 @@ export function AdminToday() {
   const day = new Intl.DateTimeFormat(auth.locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(now));
   return <section className="ops-page admin-v2 school-today">
     <header><h1>{copy.title}</h1><p className="school-today-day">{day} · {copy.allBranches}</p></header>
-    {summary ? <TodayBody summary={summary} signups={signups.data?.length ?? 0} classes={query.data!.classes.filter(c => c.status === 'active').length}
+    {summary ? <TodayBody summary={summary} signups={signups.data?.length ?? 0} signupsFailed={signups.isError} retrySignups={() => void signups.refetch()} classes={query.data!.classes.filter(c => c.status === 'active').length}
       parents={new Set(query.data!.user_roles.filter(r => r.role === 'parent').map(r => r.user_id)).size} now={now} copy={copy} locale={auth.locale} />
       : query.isError ? <div className="school-today-error" role="alert"><p>{copy.loadError}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></div>
       : <TodaySkeleton copy={copy} />}
@@ -51,7 +51,7 @@ function TodaySkeleton({ copy }: { copy: Copy }) {
   </div>;
 }
 
-function TodayBody({ summary, signups, classes, parents, now, copy, locale }: { summary: TodaySummary; signups: number; classes: number; parents: number; now: number; copy: Copy; locale: 'en' | 'th' }) {
+function TodayBody({ summary, signups, signupsFailed = false, retrySignups, classes, parents, now, copy, locale }: { summary: TodaySummary; signups: number; signupsFailed?: boolean; retrySignups?: () => void; classes: number; parents: number; now: number; copy: Copy; locale: 'en' | 'th' }) {
   const board = locale === 'en' ? adminBoardEn : adminBoardTh, branchNames = (locale === 'en' ? denseCalendarEn : denseCalendarTh).branchNames;
   const id = useId();
   const branch = (key: string, name: string) => key === denseUnassignedBranch ? copy.noBranch : branchNames[key] ?? name;
@@ -60,6 +60,10 @@ function TodayBody({ summary, signups, classes, parents, now, copy, locale }: { 
   if (signups) cards.push(<li key="signups" className="school-today-issue" data-kind="signup">
     <strong><AlertTriangle size={18} aria-hidden="true" />{copy.signups(signups)}</strong><span>{copy.signupsDetail}</span>
     <Link to="/admin/queue">{copy.review}</Link></li>);
+  // G9: a failed sign-up check counted as none, so the band could say All clear; it now says the check did not run.
+  else if (signupsFailed) cards.push(<li key="signups" className="school-today-issue" data-kind="signup" role="alert">
+    <strong><AlertTriangle size={18} aria-hidden="true" />{copy.signupsError}</strong><span>{copy.signupsErrorDetail}</span>
+    <button type="button" onClick={retrySignups}>{copy.retry}</button></li>);
   const maxHour = Math.max(1, ...summary.hours.map(h => h.count)), maxBranch = Math.max(1, ...summary.branches.map(b => b.count));
   const { switch: needsSwitch, busy, free } = summary.workload;
   const jumps: [LucideIcon, string, string, string, boolean][] = [

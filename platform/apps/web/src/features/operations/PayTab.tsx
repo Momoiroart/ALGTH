@@ -38,6 +38,9 @@ import './admin-v2/pay-imports.css';
 type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 type Summary = { start: string; end: string; payday: string; estimated: number; confirmed: number; taught: number; scheduled: number };
 
+// G9: the old look's pay links carry their own numbers ('2. Lock pay period'); the new look numbers its own steps, so it shows them bare.
+const unnumbered = (label: string) => label.replace(/^\d+\.\s*/, '');
+
 export function PayTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
   const auth = useAuth();
   // The new admin view (M4) only; the teacher page and the switch-off view keep the legacy order.
@@ -164,7 +167,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
         {steps.map((step, index) => { const Icon = StepIcon[step.state]; return <li key={step.id} data-state={step.state} aria-current={index === currentStep ? 'step' : undefined}>
           <Icon aria-hidden="true" size={22} />
           <div>
-            <a href={`#${step.id}`}>{`${index + 1}. ${step.label}`}</a>
+            <a href={`#${step.id}`}>{`${index + 1}. ${unnumbered(step.label)}`}</a>
             <p><span className="school-today-sr-only">{v.state[step.state]}: </span>{step.note}</p>
             {step.id === 'pay-reports' && (awaiting > 0 || counts.unwritten > 0) && <Link to="/admin/logs">{v.openReports}</Link>}
             {step.id === 'pay-lock' && !periodLocked && <button type="button" disabled={!lockOpen}
@@ -272,7 +275,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
   // 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway.
   const lockNote = payLocksShown(data.ops_settings) && !canLock && <p className={unpricedPeriod ? 'ops-flag' : 'ops-muted'}>{unpricedPeriod ? adminCopy.lockUnpriced : adminCopy.lockScope}</p>;
   const lock = payLocksShown(data.ops_settings) && <section id="pay-lock" className="ops-panel">
-            <h2>{refinement.lock}</h2><p>{refinement.reviewHelp}</p>
+            <h2>{v2 ? unnumbered(refinement.lock) : refinement.lock}</h2><p>{refinement.reviewHelp}</p>
             {v2 && !periodLocked && lockNote}
             {periodLocked ? <p role="status">{refinement.locked}</p> : payLocksShown(data.ops_settings) && canLock && period && <>
               {!v2 && <label>{copy.lockDate}<input type="date" name="date" value={filters.start} readOnly /></label>}
@@ -292,7 +295,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
               </form>}
             </>}
           </section>;
-  const download = scope && <section id="pay-download"><h2>{payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked}</h2>
+  const download = scope && <section id="pay-download"><h2>{(h => v2 ? unnumbered(h) : h)(payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked)}</h2>
         <PayrollExport data={scope.data} locale={auth.locale} prepared={{ result: scope.result, label: scopeLabel,
           blocked: scope.invalidFilter ? adminCopy.invalidFilter : undefined,
           filename: payrollFilename(scope.result).replace('.csv', scopeSuffix ? `_${scopeSuffix}.csv` : '.csv') }} />

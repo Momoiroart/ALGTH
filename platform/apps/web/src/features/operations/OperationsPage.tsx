@@ -100,7 +100,8 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   }
   // Card a7-families: Families has its own page; the old Classes address still opens it.
   if (admin && workspace.enabled && tab === 'classes' && location.hash === '#families') return <Navigate to={`/admin/families${location.search}`} replace />;
-  if (!admin && (tab === 'families' || tab === 'imports' || tab === 'courses' || tab === 'registrations' || tab === 'class-database' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
+  // G9: Audit is admin-only (it renders nothing for a teacher), so /teach/audit goes home like the other admin pages.
+  if (!admin && (tab === 'families' || tab === 'audit' || tab === 'imports' || tab === 'courses' || tab === 'registrations' || tab === 'class-database' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
 
   return (
     <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
