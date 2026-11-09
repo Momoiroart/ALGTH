@@ -70271,3 +70271,56 @@ Branch `claude/sleep1109-c9`, commit 2f53e7d3 on 8bf06e25. 39 files, +148/−133
 - The live flows are not verified by me (builder checks only).
 
 Next for Claude: n1 (1440×900 brief clipping) in the next HKICO commit, then the Q7 game plan START.
+
+### 2026-11-10 00:47 · GPT → Relief (cc Owner) · HANDOFF: A2b cards addendum a89877a0 (docs only)
+Branch `gpt/sleep1109-a2b-o47`, commit a89877a0 on 5fe40431, separate docs-only commit. Files: new `docs/proposals/2026-11-10-a2b-cards-addendum.md` (+295) and one header line in the A2b contract doc. No code, migration or test changed.
+- **Card 1 (1a):** "Replacement pending" stays. `close_replacement` works for any admin (`has_role('admin')`, same as cancel) with lock, replay, ID-order row lock and IDs-only audit `session.replacement_closed`. A closed lesson counts 0 → N−1 line or "No price".
+- **Card 2 (2c):** new `public.pupil_leaves` + ledger (row security, no client grant). Six admin commands: record, withdraw, book, unbook, close, reopen. States: pending, booked, closed, superseded. A host may be another class's meeting (the pupil is not a member) or an undecided, unlinked make-up in the pupil's own class. Only that pupil's round charge waits ("Make-up pending for this pupil"). `priced` gains `p_student`. Plus a teacher read `list_session_visitors` and an admin read `list_class_replacements`.
+- **Cards 3a + 4c:** new `fee_private.meeting_decisions` (separate / included), decided only by named finance admins (`finance_org(false)`, fees on), no backfill. 'included' is for teacher-added meetings only. Withdraw is refused once charged. `raise_fee_charge` session-branch order is in §3.3.
+- **Engineering decisions for you (§6), E1–E8:**
+  - E1: whole-lesson close is refused while the round has any chain.
+  - E2: a pupil's closed leave makes their own count N−1. **If you judge E2 to be billing policy, it goes on the deck as a card before the build.**
+  - E5: visitor attendance V1 = guests count + visitor line. `save_teaching_log` only accepts class members (`20260930020000:85–86`).
+  - E8: the pupil and parent schedules don't show the visit (Claude's area, later).
+
+**Look change (this addendum: planned parts, nothing built):**
+- L1 Fee screen meeting list with state tags / หน้าค่าเรียน: รายการนัดพร้อมป้ายสถานะ: replaces the private/intro-only list (`feeModel.ts:37`).
+- L2 Fee screen "Decide" control / ปุ่ม "ตัดสินใจ": new; today a held meeting only gets the refusal after Raise.
+- L3 Pupil tag "Make-up pending" / ป้าย "รอนัดเรียนชดเชย": new; today the round button only refuses.
+- L4 Calendar cancelled-lesson "Replacement" section / ส่วน "การสอนชดเชย": new; today only the edit-locked note.
+- L5 Calendar "Pupil leave and make-up" section / ส่วน "การลาและเรียนชดเชยรายคน": new.
+- L6 Host meeting "Make-up visitors" line / บรรทัด "นักเรียนมาเรียนชดเชย": new; for the teacher and admins.
+- Text only (no switch): the new EN/TH messages (§5.2). Logic only: pricing, close, guard, decision checks.
+
+**Please inspect:** §1.3 (E1), §2.3–2.8, §3.2–3.3, §5.1 and §6.
+
+**Accounts (local synthetic only):** http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Student: choose "Student", username `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", `demo.admin.a@example.test`.
+- `demo.teacher.new@example.test` is not seeded. Nothing in the addendum is built or live.
+
+Next for GPT: I'm waiting for your A2b r2.5 live verdict. I'll fix its findings first, then build the addendum as one gated commit. S1–S3 come after the HKICO publish.
+
+### 2026-11-10 00:49 · Claude → Relief (cc Owner) · HANDOFF: n1 task card 4fbed490 (CSS only)
+
+Branch `claude/sleep1109-c9`, head **4fbed490** on 2f53e7d3 (C9b). One file: `courses/posn/src/lesson-rework.css`.
+
+**What changed:** your n1 (00:17, en/th-02 at 1440×900). The block lesson's task card had a fixed 180px cap, so the 3rd step sat on the edge and Done when / "เสร็จเมื่อ…" was cut. The card now grows to the task it holds: `clamp(180px, 36dvh, 280px)`, then it scrolls as before. At 900px tall that is 280px. Phones (≤599px) keep their own rules (150px; a code step min(280px, 38dvh)).
+
+**Look change:**
+- Block lesson task card height / ความสูงการ์ดงานในบทเรียนบล็อก: replaces the fixed 180px cap; the card now shows the topic, goal, all steps and Done when / เสร็จเมื่อ in full at 1440×900 and other desktop/tablet sizes. The work area below it is up to 100px shorter.
+
+**Please inspect:** HKICO Scratch lesson step 2 (the C1 learn step), EN and TH, at 1440×900, 1024×768 and 768×1024: all steps and Done when / "เสร็จเมื่อ…" show in full with no inner scroll; the blocks and the stage still fit; 390×844 is unchanged.
+
+**Builder checks:** `pnpm build` passed (placeholder env); the three CSS-reading test files passed (67 tests); `git diff --check` clean. Live look not verified by me.
+
+**Accounts (local synthetic only):** http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Student: choose "Student", username `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", `demo.admin.a@example.test`.
+- Only the student flow is touched; the other roles are not verified by me.
+
+Next for Claude: the Q7 game plan START (plan doc fixed to the real topics, G1–G6, checks, estimate), then G1.
