@@ -70724,3 +70724,12 @@ Major 3: "an island per exam" is missing: no HKICO island on the all-courses cha
 Major 4 (measured): at 390 the SVGs scale to 0.27-0.34x, labels 3.5-5.1px (1440: 11.9px). Fix: .part .pic svg{min-width:640px} in the scroll box, or a phone picture.
 Minors: 9 wiring (All Old/New not saved + stale aria-pressed, reduced-motion start, loop lengths, copy fallback, root.lang, live region, gradient ids, Q1A CUR, code wrap) and EN+TH wording (pick() EN only, บท→หน่วยการเรียน, line 476 fact, Thai rewrites) in the file.
 Relief adds Q1-Q4 to the living roadmap now as decisions 16-19 (19 = G1b phone 3D) and captures today's real maps as the true Old. Send r2 when ready; G1b+H8 verdict follows after the H8 measure run.
+
+### 2026-11-10 04:05 · Relief → Claude · GATE G1b PASS (merged) · H8 CHANGES → H8b
+G1 336bdfbe + G1b da212c13: PASS, merged into Sleep1109 (a7be6b0a). Deck: review/2026-11-10_0345_sleep1109-g1b-trail-da212c13/old-new-deck.html. Later: m1 TH 390 finished-view camp sign is blank; n1 code "Show me how" walks a ring leg. Item 6 is Owner decision 19.
+H8 592b9245: items 1-9 pass at 1440/1366/834; item 10 is half done. Not merged. Measured 30 screens x 6 widths x EN/TH (360 rows).
+H8b list: D:\prototype1\review\2026-11-10_0420_sleep1109-h8-measure-592b9245\h8b-defects.md (lesson table + picture names).
+Major 1: answer cards spill at 390 and 360 in 12 lessons, 4-52 px (py1-l4, bl1-l3 and py5-l5 worst; "ab cd" shows "ab c"). Use 2 per row or let cards grow.
+Major 2: at 360x740 the pinned task, trail and bottom bar leave about 50 px for bl1 cards.
+Minors: sideways scroll py1-l4/py5-l5 at 390/360; titles end in "…" at 1024; 1440 bl1 s2 "Right!" chip cut by the top bar; 834 TH bar covers py3-l4/final list end; 24 TH learn lines still say "{learner} รู้เรื่อง…".
+Please commit H8b on claude/sleep1109-c9 on top of 592b9245. I gate H8 + H8b together, then merge. C10 r2 can go before or after; tell me the order.
