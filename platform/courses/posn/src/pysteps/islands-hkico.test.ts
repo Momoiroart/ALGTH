@@ -21,6 +21,24 @@ import { hkicoPy2L2 } from './hkico-py2-l2.ts';
 import { hkicoPy2L3 } from './hkico-py2-l3.ts';
 import { hkicoPy2L4 } from './hkico-py2-l4.ts';
 import { hkicoPy2Final } from './hkico-py2-final.ts';
+import { hkicoPy3L1 } from './hkico-py3-l1.ts';
+import { hkicoPy3L2 } from './hkico-py3-l2.ts';
+import { hkicoPy3L3 } from './hkico-py3-l3.ts';
+import { hkicoPy3L4 } from './hkico-py3-l4.ts';
+import { hkicoPy3L5 } from './hkico-py3-l5.ts';
+import { hkicoPy3Final } from './hkico-py3-final.ts';
+import { hkicoPy4L1 } from './hkico-py4-l1.ts';
+import { hkicoPy4L2 } from './hkico-py4-l2.ts';
+import { hkicoPy4L3 } from './hkico-py4-l3.ts';
+import { hkicoPy4L4 } from './hkico-py4-l4.ts';
+import { hkicoPy4L5 } from './hkico-py4-l5.ts';
+import { hkicoPy4Final } from './hkico-py4-final.ts';
+import { hkicoPy5L1 } from './hkico-py5-l1.ts';
+import { hkicoPy5L2 } from './hkico-py5-l2.ts';
+import { hkicoPy5L3 } from './hkico-py5-l3.ts';
+import { hkicoPy5L4 } from './hkico-py5-l4.ts';
+import { hkicoPy5L5 } from './hkico-py5-l5.ts';
+import { hkicoPy5Final } from './hkico-py5-final.ts';
 
 const route = program(['x position'], set('x position', num(999)),
   { type: 'sprite_go_to', inputs: { X: num(-12), Y: num(7) } },
@@ -39,8 +57,20 @@ const python = {
   'hkico-py1-l5': hkicoPy1L5, 'hkico-py1-final': hkicoPy1Final,
   'hkico-py2-l1': hkicoPy2L1, 'hkico-py2-l2': hkicoPy2L2, 'hkico-py2-l3': hkicoPy2L3, 'hkico-py2-l4': hkicoPy2L4,
   'hkico-py2-final': hkicoPy2Final,
+  // C6: modules three (night watch at the Beacon) and four (the Beacon workshop).
+  'hkico-py3-l1': hkicoPy3L1, 'hkico-py3-l2': hkicoPy3L2, 'hkico-py3-l3': hkicoPy3L3, 'hkico-py3-l4': hkicoPy3L4,
+  'hkico-py3-l5': hkicoPy3L5, 'hkico-py3-final': hkicoPy3Final,
+  'hkico-py4-l1': hkicoPy4L1, 'hkico-py4-l2': hkicoPy4L2, 'hkico-py4-l3': hkicoPy4L3, 'hkico-py4-l4': hkicoPy4L4,
+  'hkico-py4-l5': hkicoPy4L5, 'hkico-py4-final': hkicoPy4Final,
+  // C7: module five, the island shipyard (classes).
+  'hkico-py5-l1': hkicoPy5L1, 'hkico-py5-l2': hkicoPy5L2, 'hkico-py5-l3': hkicoPy5L3, 'hkico-py5-l4': hkicoPy5L4,
+  'hkico-py5-l5': hkicoPy5L5, 'hkico-py5-final': hkicoPy5Final,
 } as const;
-const place = { 'hkico-py-operators': ['Beacon', 'ประภาคาร'], 'hkico-py-collections': ['Dock', 'ท่าเรือ'] } as const;
+const place = {
+  'hkico-py-operators': ['Beacon', 'ประภาคาร'], 'hkico-py-collections': ['Dock', 'ท่าเรือ'],
+  'hkico-py-loops': ['Beacon', 'ประภาคาร'], 'hkico-py-functions': ['workshop', 'โรงช่าง'],
+  'hkico-py-classes': ['shipyard', 'อู่ต่อเรือ'],
+} as const;
 const registered = [...lessons, ...Object.keys(blockly), ...Object.keys(python)];
 // A lesson with no code step (a module final) has no code lines; every other island has both.
 const codeModes = (id: string) => (python[id as keyof typeof python] ?? blockly[id as keyof typeof blockly])?.steps
@@ -54,7 +84,7 @@ describe('HKICO presentation registry', () => {
   it('is explicit and does not turn unknown or prototype names into lessons', () => {
     for (const id of lessons) expect(hkicoIsland(id)?.mechanic).toBe(scratch[id]);
     for (const id of [...Object.keys(blockly), ...Object.keys(python)]) expect(hkicoIsland(id)?.mechanic).toBe('board');
-    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l6', 'hkico-py2-l5', 'hkico-py3-l1', 'hkico-py1', 'constructor', 'toString', '__proto__']) {
+    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l6', 'hkico-py2-l5', 'hkico-py3-l6', 'hkico-py4-l6', 'hkico-py5-l6', 'hkico-py6-l1', 'hkico-py1', 'constructor', 'toString', '__proto__']) {
       expect(hkicoIsland(id)).toBeUndefined();
     }
   });
@@ -66,15 +96,19 @@ describe('HKICO presentation registry', () => {
     for (const mode of modes) expect(hkicoIsland(id)!.code![mode]).toBeDefined();
     // The board reads the lesson's own runner: no sprite, so the copy never sends the child to a stage.
     const island = hkicoIsland(id)!;
-    for (const text of [island.mission.en, island.learn.en]) expect(text).not.toMatch(/sprite|stage|character/i);
-    for (const text of [island.mission.th, island.learn.th]) expect(text).not.toMatch(/ตัวละคร|เวที/);
+    const lines = [island.locked, island.mission, island.learn, island.code!.fix, island.code!.write];
+    for (const line of lines) expect(line.en).not.toMatch(/sprite|stage|character/i);
+    for (const line of lines) expect(line.th).not.toMatch(/ตัวละคร|เวที/);
     // C4 fix (Relief 20:06 C4-1): the title shows in every card state, a look back included, so it names the lighthouse
-    // keeper; then each state the card can be seen in first (locked, mission, learn, fix, write) names the keeper with it.
+    // keeper. T2 (Relief 20:29): the story lines (mission, fix, write) each name the keeper on their own. The locked and
+    // learn lines are short how-to hints shown only under that title, so they are not asked to repeat the name.
     expect(island.title.en).toContain('lighthouse keeper');
     expect(island.title.th).toContain('ผู้ดูแลประภาคาร');
-    for (const line of [island.locked, island.mission, island.learn, island.code!.fix, island.code!.write]) {
-      expect(`${island.title.en} ${line.en}`).toContain('lighthouse keeper');
-      expect(`${island.title.th} ${line.th}`).toContain('ผู้ดูแลประภาคาร');
+    for (const line of [island.mission, island.code!.fix, island.code!.write]) {
+      expect(line.en).toContain('lighthouse keeper');
+      expect(line.th).toContain('ผู้ดูแลประภาคาร');
+    }
+    for (const line of lines) {
       expect(line.en).not.toMatch(/(?<!lighthouse )keeper/);
       expect(line.th).not.toMatch(/ผู้ดูแล(?!ประภาคาร)/);
     }
@@ -93,20 +127,81 @@ describe('HKICO presentation registry', () => {
     if (id.endsWith('-final')) expect(modes).toEqual([]);
     else expect(modes.length).toBeGreaterThan(0);
     expect(Object.keys(island.code ?? {}).sort()).toEqual([...modes].sort());
-    // The line runner is the board: no sprite, so the copy never sends the child to a stage.
-    for (const text of [island.mission.en, island.learn.en]) expect(text).not.toMatch(/sprite|stage|character/i);
-    for (const text of [island.mission.th, island.learn.th]) expect(text).not.toMatch(/ตัวละคร|เวที/);
-    // The card is set in the lesson's own module place, the Beacon or the Dock. The title shows in every card state
-    // (the first one seen, a look back included), so the title itself names the place (C4 fix, Relief 20:06).
-    const [en, th] = place[lesson.module as keyof typeof place];
-    expect(island.title.en).toContain(en);
-    expect(island.title.th).toContain(th);
-    expect(island.mission.en).toContain(en);
-    expect(island.mission.th).toContain(th);
-    // The keeper is always the lighthouse keeper, as on the Scratch and Blockly cards.
+    // The line runner is the board: no sprite, so no line the card can show sends the child to a stage.
     const lines = [island.title, island.mission, island.locked, island.learn, ...Object.values(island.code ?? {})];
+    for (const line of lines) expect(line.en).not.toMatch(/sprite|stage|character/i);
+    for (const line of lines) expect(line.th).not.toMatch(/ตัวละคร|เวที/);
+    // The card is set in the lesson's own module place. The title shows in every card state (the first one seen, a look
+    // back included), so the title itself names the place (C4 fix, Relief 20:06), and so does the mission. A person named
+    // after the place (the lighthouse keeper, the dock workers) does not count as the place (Relief 20:29 c4fix-1).
+    const [en, th] = place[lesson.module as keyof typeof place];
+    const placeOnly = (text: string) => text.replaceAll('ผู้ดูแลประภาคาร', '').replaceAll('คนงานท่าเรือ', '');
+    expect(island.title.en).toContain(en);
+    expect(placeOnly(island.title.th)).toContain(th);
+    expect(island.mission.en).toContain(en);
+    expect(placeOnly(island.mission.th)).toContain(th);
+    // C6-8 (Relief 20:41): the workshop is the Beacon workshop, so a functions card names the Beacon too. In Thai, the
+    // night watch and the workshop cards set the scene with a place phrase (at, in, up on, on the lighthouse), not
+    // only "the lighthouse's" (C6-17).
+    if (lesson.module === 'hkico-py-functions') {
+      for (const line of [island.title, island.mission]) {
+        expect(line.en).toContain('Beacon');
+        expect(placeOnly(line.th)).toContain('ประภาคาร');
+      }
+    }
+    if (lesson.module === 'hkico-py-loops' || lesson.module === 'hkico-py-functions') {
+      for (const line of [island.title, island.mission]) expect(placeOnly(line.th)).toMatch(/(ที่|ใน|ขึ้น|บน)ประภาคาร/);
+    }
+    // C5-1 (Relief 20:29): a final says plainly that what was learned at the place comes together in this lesson.
+    if (id.endsWith('-final')) {
+      expect(island.mission.en).toContain('comes together in this lesson');
+      expect(island.mission.th).toContain('มารวมอยู่ในบทนี้');
+      expect(island.mission.th).not.toContain('มารวมกันที่นี่');
+    }
+    // The keeper is always the lighthouse keeper, as on the Scratch and Blockly cards.
     for (const line of lines) expect(line.en).not.toMatch(/(?<!lighthouse )keeper/);
     for (const line of lines) expect(line.th).not.toMatch(/ผู้ดูแล(?!ประภาคาร)/);
+  });
+  // C7-1 (Relief 20:36): the py5-l3 Learn line only says where to look. It never says a change reaches every object, which
+  // would back a wrong sentence on that step; C7-2: the py5-l4 Learn line does not send the child to a special method.
+  it('keeps the py5 Learn lines to where to look, without leaning to a sentence', () => {
+    const l3 = hkicoIsland('hkico-py5-l3')!.learn;
+    expect(l3.en).not.toMatch(/everyone|every object|all objects/i);
+    expect(l3.th).not.toMatch(/ทุกออบเจกต์|ทุกดวง/);
+    expect(l3.en).toContain('its own box or the class box');
+    const l4 = hkicoIsland('hkico-py5-l4')!.learn;
+    expect(l4.en).not.toMatch(/special method|__eq__|__str__/);
+    expect(l4.th).not.toMatch(/เมธอดพิเศษ|__eq__|__str__/);
+  });
+  // C6 sweep (Relief 20:41): a Learn line may say where to look, never the rule a runner option tests. Each Python lesson
+  // Learn line opens with a where-to-look verb and gives no rule after a colon (py5-l3 keeps Relief's own C7-1 line,
+  // whose colon only names the two boxes to compare). C6-1, C6-2, C6-3/C6-14 are pinned as regressions.
+  it.each(Object.keys(python).filter(id => !id.endsWith('-final')))('%s keeps its Learn line to where to look (C6 sweep)', id => {
+    const learn = hkicoIsland(id)!.learn;
+    const look = learn.en.slice(0, learn.en.indexOf(' Use Check'));
+    expect(look).toMatch(/^(Watch|Compare|Count|Write|Trace)\b/);
+    if (id !== 'hkico-py5-l3') expect(look).not.toContain(':');
+    expect(learn.th).not.toMatch(/เสมอ|เพราะ/);
+    if (id === 'hkico-py3-l4') expect(`${learn.en} ${learn.th}`).not.toMatch(/skipped|ถูกข้าม/);
+    if (id === 'hkico-py4-l1') expect(`${learn.en} ${learn.th}`).not.toMatch(/not the same|ไม่เหมือน/);
+    if (id === 'hkico-py4-l3') expect(`${learn.en} ${learn.th}`).not.toMatch(/same list|ลิสต์เดียวกัน/);
+  });
+  // C6-12 (Relief 20:41) and the sweep: these fix starters stop with an error on their first visible case (found by
+  // running each starter once), so their fix line says so instead of "the output is not right".
+  const crashingStarters = ['hkico-py1-l2', 'hkico-py1-l4', 'hkico-py2-l1', 'hkico-py2-l3', 'hkico-py3-l1', 'hkico-py4-l1',
+    'hkico-py4-l3', 'hkico-py4-l5', 'hkico-py5-l1', 'hkico-py5-l2', 'hkico-py5-l4', 'hkico-py5-l5'];
+  it.each(crashingStarters)('%s says its fix starter stops with an error (C6-12)', id => {
+    const fix = hkicoIsland(id)!.code!.fix;
+    expect(fix.en).toContain('stops with an error');
+    expect(fix.en).not.toMatch(/not right/);
+    expect(fix.th).toContain('หยุดพร้อมข้อผิดพลาด');
+    expect(fix.th).not.toContain('ไม่ถูก');
+  });
+  // C6-15 (Relief 20:41): the module finals use the accepted C5 locked wording.
+  it.each(['hkico-py1-final', 'hkico-py2-final', 'hkico-py3-final', 'hkico-py4-final'])('%s locked line works line by line (C6-15)', id => {
+    const locked = hkicoIsland(id)!.locked;
+    expect(locked.en).toContain('Work each question out from the code, line by line, on paper first.');
+    expect(locked.th).toContain('ไล่โค้ดทีละบรรทัดบนกระดาษก่อน');
   });
   it.each(registered)('%s has both languages for teaching, locked, loading and recovery states, without assessment fields', id => {
     const island = hkicoIsland(id)!;
@@ -115,11 +210,12 @@ describe('HKICO presentation registry', () => {
     if (modes.length) expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
     for (const locale of ['en', 'th'] as const) {
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale].length).toBeGreaterThan(10);
-      // Plain story only, no numbers: no target, end place or answer leaks into the island copy (C2, C3).
-      for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale]).not.toMatch(/\d/);
+      // Plain story only, no numbers (Arabic or Thai digits, T4 Relief 20:36): no target, end place or answer leaks
+      // into the island copy (C2, C3).
+      for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale]).not.toMatch(/[\d๐-๙]/);
       for (const mode of modes) {
         expect(island.code![mode][locale].length).toBeGreaterThan(10);
-        expect(island.code![mode][locale]).not.toMatch(/\d/);
+        expect(island.code![mode][locale]).not.toMatch(/[\d๐-๙]/);
       }
       expect(Object.keys(islandCopy[locale])).toEqual(Object.keys(islandCopy.en));
       expect(Object.values(islandCopy[locale]).every(value => value.length > 0)).toBe(true);
