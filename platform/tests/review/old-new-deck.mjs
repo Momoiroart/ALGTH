@@ -25,13 +25,15 @@ ${r.where ? `<p class="where">Where to look: ${esc(r.where)}${r.whereTh ? ` · <
 <p class="meta">${[r.size, r.lang].filter(Boolean).map(esc).join(' · ')}</p></div></header>`;
   const body = r.kind === 'text'
     ? `<div class="textrow"><div><span class="tag k-old">OLD · เดิม</span><p>${esc(r.oldText)}</p></div><div><span class="tag k-new">NEW · ใหม่</span><p>${esc(r.newText)}</p></div><p class="small">Text only: no picture switch. · เปลี่ยนเฉพาะข้อความ ไม่มีภาพสลับ</p></div>`
+    : r.kind === 'new'
+    ? `<div class="newonly"><span class="tag k-new">NEW PART · ส่วนใหม่</span>${img(r.new, `New: ${r.part}`)}<p class="small">New screen: there was no old version to switch to. Pick keep new or change. · หน้าจอใหม่ ไม่มีแบบเดิมให้สลับ เลือก ใช้แบบใหม่ หรือ ให้แก้</p></div>`
     : `<div class="sw" data-sw style="--p:100%">
 <div class="seg" role="group" aria-label="Show old or new"><button type="button" data-v="old">Old · เดิม</button><button type="button" data-v="new" aria-pressed="true">New · ใหม่</button><button type="button" data-v="cmp">Compare · เทียบ</button></div>
 <div class="stage"><div class="layer old">${img(r.old, `Old: ${r.part}`)}<span class="tag k-old">OLD · ${esc(spec.oldLabel)}</span></div>
 <div class="layer new">${img(r.new, `New: ${r.part}`)}<span class="tag k-new">NEW · ${esc(spec.newLabel)}</span></div>
 <input type="range" min="0" max="100" value="100" aria-label="Slide between old and new" hidden></div></div>`;
   const pick = `<fieldset class="pick"><legend>Your choice · คุณเลือก</legend>
-${[['new', 'Keep new', 'ใช้แบบใหม่'], ['old', 'Keep old', 'ใช้แบบเดิม'], ['change', 'Change', 'ให้แก้']].map(([v, en, th]) => `<label><input type="radio" name="c-${esc(r.id)}" value="${v}"> ${en} · <span class="th">${th}</span></label>`).join('')}
+${[['new', 'Keep new', 'ใช้แบบใหม่'], ['old', 'Keep old', 'ใช้แบบเดิม'], ['change', 'Change', 'ให้แก้']].filter(([v]) => !(r.kind === 'new' && v === 'old')).map(([v, en, th]) => `<label><input type="radio" name="c-${esc(r.id)}" value="${v}"> ${en} · <span class="th">${th}</span></label>`).join('')}
 <textarea data-note="${esc(r.id)}" rows="2" placeholder="What to change (optional) · อยากให้แก้อะไร (ไม่บังคับ)"></textarea></fieldset>`;
   return `<section class="row" id="r-${esc(r.id)}" data-id="${esc(r.id)}" data-part="${esc(r.part)}">${head}${body}${r.note ? `<p class="small">${esc(r.note)}</p>` : ''}${pick}</section>`;
 };
@@ -60,6 +62,7 @@ h2{font-size:20px;margin:0}.where{margin:4px 0 0}.meta,.small{color:var(--mute);
 .stage input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
 .textrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.textrow>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.textrow .small{grid-column:1/-1}
 @media (max-width:640px){.textrow{grid-template-columns:1fr}}
+.newonly{display:grid;gap:8px;margin-top:12px;justify-items:start}.newonly img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
 .pick{border:1px solid var(--line);border-radius:10px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .pick label{min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.pick textarea{flex-basis:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
 .miss{padding:40px;color:var(--old);background:var(--old-bg)}
