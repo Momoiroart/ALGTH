@@ -33,6 +33,7 @@ import { BandHint, LessonBand } from './components/LessonBand.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
 import { island3d } from './components/scenes/islandGate.ts';
 import { useMedia } from './components/useMedia.ts';
+import { useScrollStop } from './components/scrollStop.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
@@ -326,6 +327,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const qnav = !!blocks || reviseBar;
   const [checkSlot, setCheckSlot] = useState<HTMLSpanElement | null>(null);
   const [goalSlot, setGoalSlot] = useState<HTMLDivElement | null>(null);
+  // Relief r3 H6 (axe scrollable-region-focusable): the task card is capped (lesson-rework.css) and scrolls when its task is
+  // longer; only then is it a tab stop, named by its label.
+  const [cardBox, setCardBox] = useState<HTMLElement | null>(null);
+  const cardScrolls = useScrollStop(cardBox, step?.id);
   const codePhase = !done && (step?.phase === 'fix' || step?.phase === 'write' || (!!blocks && step?.phase === 'challenge')) && isCode;
   useEffect(() => {
     const top = lessonTopRef.current, player = playerRef.current;
@@ -884,7 +889,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header></InSlot>
         {!cardSplit && actionBar}
-        {cardSplit && !done && step && <section className="lesson-card" aria-label={t.goalCard}>{lessonBand}{cardIntro && (introLine ? introLineBox : introAgain)}</section>}
+        {cardSplit && !done && step && <section ref={setCardBox} className="lesson-card" aria-label={t.goalCard} tabIndex={cardScrolls ? 0 : undefined}>{lessonBand}{cardIntro && (introLine ? introLineBox : introAgain)}</section>}
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}

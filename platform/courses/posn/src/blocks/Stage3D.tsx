@@ -20,6 +20,11 @@ const caption = { en: { text: stageText, goal: 'goal', direction: 'direction' },
 let lastView: '3d' | 'top' = '3d';
 type Walks = readonly (readonly Point[])[];
 const NO_WALKS: Walks = [];
+/**
+ * The quiet first look (SpriteStage's START, m1): Pong where every run starts, x 0, y 0, facing 90. One frame with one point,
+ * so he walks in from camp to it (desert3d.ts set) and stands there; its own walks, so the scene is set once.
+ */
+const QUIET_START: StageProps['run'] = { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [], walks: [[[0, 0]]] };
 /** What the scene last drew: its flags, and the run frame (walks) and verdict (pass) it drew them for (null: none yet). */
 interface Seen { prints: boolean; settled: boolean; miss: boolean; cheering: boolean; walks: Walks | null; pass: boolean | null }
 const SEEN_KEYS = ['prints', 'settled', 'miss', 'cheering', 'walks', 'pass'] as const;
@@ -242,7 +247,10 @@ function mark(el: HTMLElement | null, box: Box | null) {
 
 export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet, quiet, ended, compact, onLost }: StageProps & { onLost: () => void }) {
   const t = DESERT_COPY[locale];
-  const { sprite, strokes, walks = NO_WALKS } = run;
+  // Relief 22:14 H2 (m1, FIX-V 1 Nov 00:07, Owner 19:17 item 6): on the quiet first look (the fix step's run on open) Pong
+  // walks in to where every run starts and waits there, as the 2D desert shows him; the boxes, the chip and the caption all
+  // read x 0 until the child's own Run.
+  const { sprite, strokes, walks = NO_WALKS } = quiet ? QUIET_START : run;
   const pass = !!(done || cheer);
   // The end state shows only after the child's own Run or a Check, never on the step's first look (Owner 19:17 item 6).
   const over = !!ended && !quiet;

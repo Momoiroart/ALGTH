@@ -4,6 +4,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import * as Blockly from 'blockly/core';
 import { blockText, type BlockProgram } from './run.ts';
+import { useScrollStop } from '../components/scrollStop.ts';
 // The sprite blocks a Scratch-look program uses must be defined before it loads.
 import './sprite.ts';
 import './blocks.css';
@@ -16,6 +17,8 @@ export const BLOCKLY_MEDIA = '/blockly-media/';
 
 export function BlockView({ program, look = 'blockly', label }: { program: BlockProgram; look?: BlockLook; label: string }) {
   const host = useRef<HTMLDivElement>(null);
+  const frame = useRef<HTMLElement>(null);
+  const scrolls = useScrollStop(frame, program);
   const lines = useMemo(() => blockText(program), [program]);
   useEffect(() => {
     const box = host.current;
@@ -47,8 +50,11 @@ export function BlockView({ program, look = 'blockly', label }: { program: Block
     return () => { watch.disconnect(); workspace.dispose(); };
   }, [program, look]);
   return (
-    <figure className="block-view" data-look={look} translate="no" lang="en" dir="ltr">
-      <div ref={host} className="block-view-picture" aria-hidden="true"/>
+    // Relief r3 H6 (axe aria-hidden-focus): Blockly makes its workspace a tab stop; the picture is read out as text in the
+    // caption, so it is inert (no stop, no pointer). Blocks wider than a phone scroll sideways in the figure, which is then
+    // the one tab stop (scrollable-region-focusable), named by its caption.
+    <figure ref={frame} className="block-view" data-look={look} translate="no" lang="en" dir="ltr" tabIndex={scrolls ? 0 : undefined}>
+      <div ref={host} className="block-view-picture" aria-hidden="true" inert/>
       <figcaption className="trace-sr">{label}: {lines.join('; ')}</figcaption>
     </figure>
   );
