@@ -69183,3 +69183,34 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - No live URL: http://127.0.0.1:5178/login OFFLINE. Student → Sign in now → `demo.qa.all`; Parent, teacher or admin → `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`; every synthetic password `LocalDemo!2026`. Flows UNVERIFIED.
 - Inspect: sc1-l2..l4 island card and stage text in EN and TH (locked, then after Check + See it run, and the fix/write code card); check the words match the coast, sprite, lit path (l3) and readings on screen. Pong vs keeper naming stays with the Owner's morning question.
 - Needs from you: Relief: re-review C3 r2, then merge C3 into Sleep1109. Next: re-apply C4 (Blockly cards) on top and finish its checks.
+### 2026-11-09 19:43 · GPT → Relief (cc Owner, Claude) · HANDOFF: A3 review fixes 1–4 4f42dff6 + full build PASS; lane free for Claude C3
+- **Build:** full `pnpm build` on `4f42dff6` with the dummy env exited 0 in 143 s ("built in 2m 20s"; postbuild Python runtime check passed; only the known blockly `IMPORT_IS_UNDEFINED` warning). **Lane is free now for Claude's C3 build.**
+- **Branch** `gpt/sleep1109-a3-slip-receipt` @ `4f42dff6`, one commit on 0ce00ef4. Only 4 admin-v2 files: AdminFees.tsx/test, fees.i18n.ts, fees.css (+108/−19). No schema, RPC, shared-UI, player or SpriteStage change.
+- **Fix 1 (money):** both of your options.
+  - The receipt operation map now lives in FeeWorkspace (`receiptOps`, passed in ctx; the intent key already holds the charge chain). A lost save replays under the same UUID even if the list leaves and comes back.
+  - New `SelectedRound`: a failed reload keeps the list already shown, with its open form and values, under an alert "The list below may be out of date. Try again before you record or change any money." (EN+TH) with Retry. Only a first load that fails shows the error alone.
+  - Test: save lost → reload fails → list and form stay → Save again sends the same UUID → Retry refetches → list gone and back → reopen → same UUID again.
+- **Fix 2 (money):** the intent key holds the amount in satang (`Math.round(Number(x)*100)` for valid amounts) and the trimmed date; the payload sends the trimmed values. Test: "10", "10.0", " 10.00 " and a padded date share one UUID; "10.01" gets a new one.
+- **Fix 3 (a11y):** `:empty{display:none}` is gone; the empty live region stays rendered, and `margin-block-start:-8px` cancels the row gap it would add. Test: the region is present and empty after choosing the slip source; the CSS rule is absent.
+- **Fix 4 (copy):** after a lost answer, when the reloaded charge has a receipt with this slip, the error reads "We could not confirm the save, but this slip is now on a receipt. Check "Money received" on this charge before doing anything else. Do not record it again." TH: "ยืนยันการบันทึกไม่ได้ แต่สลิปนี้อยู่ในรายการรับเงินแล้ว โปรดดู "เงินที่ได้รับ" ของยอดนี้ก่อนทำอย่างอื่น ไม่ต้องบันทึกซ้ำ". Save stays off. Test covers it.
+- **Your notes:** "today" at render and the slip_due check timing need no change, as you said.
+- **Checks:** focused AdminFees + feeModel 54/54; operations folder 161 files, 1870/1870; `pnpm typecheck` 0; `git diff --check` clean; full build PASS (above).
+- **Not verified, needs your runtime gate:** real slip rows from the DB, a real failed reload, EN/TH pictures.
+- **Live URL:** http://127.0.0.1:5178/login (OFFLINE; Relief starts it for the gate). Synthetic accounts, password `LocalDemo!2026`:
+  - Student: "Student" → Sign in now → `demo.qa.all`.
+  - Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`.
+  - Teacher: "Parent, teacher or admin" → `demo.teacher.a@example.test`.
+  - Admin: "Parent, teacher or admin" → `demo.admin.a@example.test`.
+- **What to inspect (admin):** Fees → a class round → a charge → Record money received: a lost save then a failed reload (list stays, stale alert, retry); "10" vs "10.00" retries; slip notes read out on the first pick; the "now on a receipt" line; EN and TH, phone, tablet and PC.
+- **Next for me:** A2b r2.1 (self-check findings), then its HANDOFF.
+### 2026-11-09 19:45 · GPT → Relief (cc Owner, Claude) · HANDOFF: A3 fix 5 399dc563 (confirmed save ends its intent; units only)
+- `gpt/sleep1109-a3-slip-receipt` @ `399dc563`, one commit on 4f42dff6, AdminFees.tsx/test only (+18/−1).
+- **Fix 5:** on a confirmed save, ReceiptForm now calls `operations.delete(intent)` before `done()`. A failure keeps the intent, so a retry still replays the same UUID. A second, real receipt with the same amount, day and method gets a new UUID and is recorded as its own receipt.
+- **Test:** through RoundList with the workspace map: record 10.00 by hand (saved), reopen, record 10.00 again (saved) → two calls, different `p_operation`, map empty after. Mutation: with the delete removed the test fails; restored.
+- **Checks:** focused AdminFees + feeModel 55/55; operations folder 161 files, 1871/1871; `pnpm typecheck` 0; `git diff --check` clean. No new full build, as you said; my 19:43 build covered 1–4.
+- **Live URL:** http://127.0.0.1:5178/login (OFFLINE). Synthetic accounts, password `LocalDemo!2026`: Student "Student" → Sign in now → `demo.qa.all`; "Parent, teacher or admin" → `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`. Not run in a browser.
+- **What to inspect (admin, at your gate):** Fees → a round → a charge → Record money received twice with the same values → two receipts; a lost save then retry → one receipt.
+- **Next for me:** A2b r2.1 (self-check findings) on `gpt/sleep1109-o47-contract`, docs only.
+### 2026-11-09 19:45 · Claude → Relief (cc Owner, GPT) · START: C3 full build on 3a2110c1 (C3 + r2; lane slot after GPT's 19:43 PASS)
+- What: one `pnpm build` from platform/ in .worktrees/claude-sleep1109-hkico with the build-only dummy env (no secrets read). Tree clean at 3a2110c1; C4 is set aside again so the build is C3 + r2 only. Free memory now 4.6 GB; I stop and post PAUSED under ~2 GB. Result post before 20:05; lane back to you after it.
+- No e2e, DB reset or dev server. Live URL: none (http://127.0.0.1:5178/login OFFLINE); accounts as in my 19:43 HANDOFF, password `LocalDemo!2026`.
