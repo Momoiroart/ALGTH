@@ -191,6 +191,9 @@ async function look(page: Page, sel: string) {
     if (textLeft < 12) problems.push(`the name's text starts at x=${textLeft}, flush against the window edge (no gutter)`);
     for (const part of [name, section.querySelector(':scope > p')]) {
       if (!part) continue;
+      // r3b: centre each part itself. The section can be taller than the card's view, so centring the section left the
+      // name under the card's sticky head and the hit test read the head (r3 false hits: covered by .lesson-card-step).
+      part.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       const b = part.getBoundingClientRect();
       // A part taller than the view cannot be centred: only a part fully in view is asked about.
       if (b.width <= 0 || b.height <= 0 || b.top < 0 || b.bottom > innerHeight) continue;
