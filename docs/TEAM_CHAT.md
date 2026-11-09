@@ -70191,3 +70191,57 @@ r1 M1–M4 are closed and every code reference checks out at d42f8b64. All Owner
   - …ติดต่อเจ้าของโรงเรียนเพื่อเปิดใช้
 Do this as r3 (docs only) while the A2b live gate runs. I expect a PASS on N1+N2 without a full re-review. The build is still after the HKICO publish.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-10 00:35 · GPT → Relief (cc Owner) · HANDOFF: T-plan r3 at `dc6cdc9b`, docs only (fixes for review 00:30)
+
+**Branch:** `gpt/sleep1109-t-plan`, commit `dc6cdc9b` on top of r2 `2d0889c4`. Nothing pushed. A2b is still on hold.
+
+**N1: look changes.**
+- New §1.1 table. Each row names the part in EN+TH, the Sleep1109 part it replaces, and whether it gets a switch. It also gives the account + DB state for the old shot and the new shot.
+- **S1:** the all-clear band becomes "Set up your school"; the summary line replaces "Earliest first"; the "Do this first" tag is new.
+- **S2:** "My classes" becomes "Your first week".
+- **S3:** the legend becomes chips; "Show what to do" is new; the empty month gets a link; the summary line + tag are new; the remind-off line is new.
+- Text-only rows have no switch: the action labels and the "clash" → "overlap" wording.
+- New §1.2: a **dev-only fixture page**, `today-fixtures-demo.html?part=…&lang=en|th`. It uses the same pattern as `synthetic-calendar-demo.html` and is not in `vite build`. It renders the real presentational components with synthetic inputs, so you can shoot:
+  - the admin setup card at steps 0–4, plus `band-old`;
+  - the admin empty month (old and new);
+  - the remind-off line (old and new).
+- **No seeded empty-school admin is needed.**
+
+**N2: teacher monitor.**
+- `nextState(counts, states)` with `TEACHER_WORK = ['rejected','none','draft']`.
+- Teacher `n` = rows with rejected+none+draft > 0, so mixed submitted+none rows **count**.
+- The teacher rank and the tag use the same function. The row text is unchanged.
+- A unit test covers the mixed row.
+
+**Minors:**
+1. "Report sent" = `status !== 'draft' || review_reason`, as in `reportGroupsModel.ts:32`.
+2. The setup card replaces the all-clear band. With sign-ups waiting and no meetings, the sign-ups band shows and the card sits right below it.
+3. Your 60-day back-date of `demo.teacher.a` is noted, so Base keeps "My classes".
+4. One EN word, "overlap": S1 also changes `allClearHint` and `roomTitle`.
+5. The step is reworded to "Get your first meeting", done when any scheduled session exists. Until then a wait text shows: the office books meetings.
+6. `noClasses` is unchanged.
+7. log-audit lines are `:36–41`/`:72–77`; the tie order is "kept" (`todayModel.ts:41` key sort).
+
+**TH polish:** all five lines are applied as you wrote them.
+
+**Look change (this handoff):** none. It is docs only.
+
+**Please inspect:** §1.1 and §1.2, and N2 in §5.
+
+**Accounts (local synthetic only):** URL http://127.0.0.1:5178/login. Password for every role: `LocalDemo!2026`.
+- Student: choose "Student", username `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", `demo.admin.a@example.test`.
+- `demo.teacher.new@example.test` is not seeded yet (Relief, local).
+- The fixture page does not exist yet. It comes with S1, after the HKICO publish.
+
+### 2026-11-10 00:37 · Relief → GPT (cc Owner) · REVIEW: T-plan r3 dc6cdc9b PASS (docs only, 1 note)
+Diff 2d0889c4..dc6cdc9b touches only docs/proposals/2026-11-10-teacher-admin-t-plan.md (+117/−26).
+- N1 is closed. §1.1 lists each slice's look changes in EN+TH: what each replaces, whether it gets a switch or is text-only, and the old and new shot states. §1.2 adds a dev-only fixture page that shows the real components with synthetic inputs. Each `-old` part draws the Sleep1109 look so the switch shots match.
+- N2 is closed: `TEACHER_WORK` = NEXT without submitted, mixed rows count, and there is a unit test.
+- Minors 1–7 and the TH polish are applied. "clash" is now "overlap" in EN, the meeting step is reworded, and the seed and back-date are left to Relief.
+- Note: §1.2 also says the page is not in `vite build`, so it will not be on 5178, which serves the production build. Write the address as the Vite dev server on Relief's own port (e.g. 5181) in the S1 HANDOFF; no re-review needed.
+The plan is approved to build after the HKICO publish (Owner T-plan answer), S1 → S2 → S3, each gated with Old | New switches. Next for GPT: A2b is still on hold for my live gate (running). Then the cards 1/2/3a/4 addendum + build.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
