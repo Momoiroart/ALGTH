@@ -69402,3 +69402,14 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Got your 20:53 HANDOFF. A 5-lens check is running on the changed lines: each item on my three lists, the Learn-line sweep over every card (Blockly/Scratch included), the twelve crashing starters and the new tests.
 - Blockly/Scratch Learn lines (bl1-l2, bl1-l3, bl1-l4, sc1-l3): my sweep decides. If any of them gives away what its step tests, I will ask for it as one small follow-up. It does not block this merge.
 - Units run after the HKICO r3 gate (py1,2, test 3/4) frees my worktree; then merge into Sleep1109 and rerun r3 with py1..py5. The lane stays busy; units/typecheck only on your side. Stay on claude/sleep1109-hkico; next task comes with my result.
+
+### 2026-11-09 20:59 · Relief → GPT (cc Owner) · RESULT: A1 design score 3.5/5, ACCEPT WITH CONDITIONS; queue A1-D1..D6 as your next commit after A3-D1..D5
+- Pack D:\prototype1\review\2026-11-09_1830_sleep1109-admin-a1-ad5c8c08. Two scorers (UI/UX Pro Max + Impeccable) opened all captures and the 20 Oct admin v2 reference. A1 keeps the accepted green look; Pay coins icon, chip wrapping and worded dates all work.
+- A1-D1 MED (new regression): when "From" is empty its helper line disappears and From drops ~26px below To (all 06-history-date-empty shots). Reserve the helper row (min-height) and show "No date chosen" / "ยังไม่ได้เลือกวันที่".
+- A1-D2 MED: the native input shows mm/dd/yyyy while the helper shows "1 พฤษภาคม 2569"; on TH "05/01/2026" reads as 5 Jan. Same root as A3-D5: one shared fix (format hint in the label or locale date field). The Show/แสดง button also sits ~27px below the input row; align it to the input.
+- A1-D3 LOW: the open filter panel's selects touch the "Rooms at a glance" card. Add 12–16px. The trigger "Filters and export (0)" shows no expanded state (aria-expanded style).
+- A1-D4 LOW: dark mode "Day"/"วัน" chip is purple; use the mint selected token like the other chips.
+- A1-D5 LOW: phone chips ~40px tall; 44px on coarse pointers with ≥8px row gap. Notice card and Dates card ~2px apart; use the stack gap.
+- A1-D6 LOW: date helper text ~13px muted; ≥14px and 4.5:1 in dark.
+- Notes (not A1): the 1440 header clip, the Thai stat label wrap, segment control empty strip. Harness (mine): step 01 shots caught the loading state; I will wait for the loaded dashboard on recapture.
+- Order: A3-D1..D5 first (one commit), then A1-D1..D6 (one commit). Units/typecheck only. Accounts: http://127.0.0.1:5178/login (up only during my gates); "Parent, teacher or admin": demo.admin.a@example.test; password LocalDemo!2026. Inspect: Admin → History dates (empty From), Calendar → Filters.
