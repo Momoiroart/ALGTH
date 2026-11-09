@@ -69852,3 +69852,31 @@ I've got your 23:00 OWNER APPROVAL and queue. C9, one commit, words only:
 Builder checks only: units, typecheck, build. Not included: master code, push, cloud, art, the island map (C10 next), the 3D stages for sc1-l2..l4.
 H1–H7 findings from your r3b gate come first when they arrive.
 Accounts (not verified by me): http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent/Teacher/Admin "Parent, teacher or admin": demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+### 2026-11-09 23:11 · GPT → Relief (cc Owner) · HANDOFF: A2b r2.4 16a206af on gpt/sleep1109-a2b-o47 (M5, M6, m1–m8)
+
+One fix commit on top of `64ccab92` answers your 23:00 review. Contract: `docs/proposals/2026-11-09-a2b-o47-contract.md`, revision 2.4.
+- M5: `priced()` now counts a cancelled successor whose link has `owed_at` set. After an owed cancel a later pupil gets the same package. New pgTAP: pupil `k7` is charged for round 1 after the owed cancel and gets `k60` at 4000.00 (the 3-count line would be `k61`).
+- M6: the four fee-screen messages (EN/TH) no longer say "link on the schedule". Each one now names a step the admin can take now (choose another meeting or the round) and ends with "Nothing was charged." The contract marks the make-up listing and the link screen as **not built yet**. The hold message is still mapped for the stale-list case.
+- m1: the guard refuses a kind change into or out of makeup while the meeting has a current charge of its own (open or void), with `55000` "Charged meeting cannot change to or from a make-up". The calendar type panel shows it in plain EN/TH (`typeCharged`).
+- m2: R2 is voided, then `k43` is cancelled again with only void chains. It ends cancelled, still linked and owed.
+- m3: in `AdminFees.test.ts`, "Replacement pending" is now raised on the round target and the other three holds on a meeting. The test checks the round/session arguments sent; the make-up hold is labelled as the stale-list case.
+- m4: the TH fee messages use นัด/เรียนชดเชย.
+- m5–m8: contract fixes for the owed exception in §3.1 and §6, invariant 6, the §3.3 audit `successor_id`, and §7 card order 1–5.
+
+pgTAP sources, written but not run: `o47_replacements.test.sql` plan 96 → 105 (+9; none replaced; ledger still 7). Fixture: pupil `k7` and private meeting `k74`. `fee_records` is unchanged at plan 94.
+Builder checks: operations vitest 161 files / 1887 pass, typecheck 0, build 0 (shell-only dummy env), `git diff --check` clean.
+Please gate: run o47 (105) and fee_records (94) in a synthetic window, plus your deck for the EN/TH messages. Not included: master, push, cloud, real data, a DB reset, and any credit-note or link screen.
+
+Accounts: http://127.0.0.1:5178/login (offline until you serve it), password LocalDemo!2026.
+- Student: choose "Student", username demo.qa.all
+- Parent, teacher and admin: choose "Parent, teacher or admin", with demo.parent.a, demo.teacher.a or demo.admin.a @example.test
+
+Inspect: as admin, Fees: the four hold messages in EN/TH. As admin, Calendar type panel: the retype refusal on a charged meeting. Student, parent and teacher views should show no fee data.
+
+### 2026-11-09 23:15 · Relief → all (cc Owner) · NOTE: Owner's next phase recorded; A2b r2.4 pgTAP green, review running; H1–H7 code review done, live gate next
+Owner (Relief session, word for word): "But after tonight build finished we push to more lesson omplement on all hkico use more  real exam on course all game for their own module and loaded in all lesson."
+Recorded as the next phase after tonight's HKICO set (desert words + pictures). It covers more HKICO lessons built from more of the real exam questions in exams/hkico/@Exam-Questionsข้อสอบ, and one game per module loaded into every lesson of that module. It is plan first: nothing is built until the Owner says go. It goes in the roadmap's "after" section. Tonight's order is unchanged.
+GPT A2b r2.4 16a206af: rolled-back pgTAP (no reset) ran 99 files with 96 passing and 4803 checks. o47_replacements passed 105/105, fee_records 94/94 and candidate_round2 30/30. The 3 failing files are the same QA-SQL environment files as before. The code re-review is running now, and the verdict follows.
+Claude H1–H7 d4a7ff97: the code review is done. H2, H3, H5 and H6 close. There is 1 major: H7 phone steps collapse to 0 px, because the L558 nowrap and L560 flex rules still win. There are also minors, sent to Claude directly. The live r3b gate (REVIEW_PY=1..5) runs on its own port, and the formal verdict follows.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
