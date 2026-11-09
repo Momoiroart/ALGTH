@@ -10,7 +10,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(105);
+select plan(108);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e047000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.day(n int,t text default '09:00') returns timestamptz language sql stable as $$ select ((public.bangkok_date(now())+n)::text||' '||t||'+07')::timestamptz $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
@@ -206,6 +206,15 @@ reset role;
 insert into ids select 'R1',chain_id from fee_private.charges where operation_id=pg_temp.k(203);
 select is((select price_id from fee_private.charges where operation_id=pg_temp.k(203)),pg_temp.k(60),
  'the 4-meeting package: k40, k42, k49 and the linked make-up k43; cancelled, unlinked make-up, catch-up and teacher-added do not count');
+-- r2.5 N5: with round 1 charged, a timetabled meeting cannot cross the make-up/catch-up line (it would change the
+-- count for pupils charged later); a retype that stays on one side still works. The linked k43 is exempt (below).
+select pg_temp.as_user(pg_temp.k(2));
+select throws_ok($$select public.set_session_type(pg_temp.k(40),'makeup','regular')$$,'55000',
+ 'Charged round: meeting cannot change to or from a make-up or catch-up','a weekly meeting in a charged round cannot become a make-up');
+select throws_ok($$select public.set_session_type(pg_temp.k(44),'weekly','regular')$$,'55000',
+ 'Charged round: meeting cannot change to or from a make-up or catch-up','a catch-up in a charged round cannot become a weekly meeting');
+select lives_ok($$select public.set_session_type(pg_temp.k(49),'private','regular')$$,'a weekly meeting in a charged round can still become a private one');
+reset role;
 
 -- Invariant 9 and the other guard rules.
 select pg_temp.as_user(pg_temp.k(2));

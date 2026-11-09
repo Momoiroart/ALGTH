@@ -146,6 +146,15 @@ begin
    and c.session_id=old.id and c.is_current) then
    raise exception 'Charged meeting cannot change to or from a make-up' using errcode='55000';
   end if;
+  -- r2.5 N5: a round charge has no session_id, so the lock above misses it. priced() counts a timetabled meeting by
+  -- whether its kind is make-up/catch-up, so crossing that line after the round is charged (open or void chain)
+  -- would price later pupils differently. A linked replacement is exempt: priced() counts it whatever its kind.
+  if orig.id is null and not old.unscheduled
+   and (old.kind in ('makeup','catchup')) is distinct from (new.kind in ('makeup','catchup'))
+   and exists(select 1 from fee_private.charges c where c.org_id=old.org_id and c.class_id=old.class_id
+    and c.round_number=old.round_number and c.session_id is null and c.is_current) then
+   raise exception 'Charged round: meeting cannot change to or from a make-up or catch-up' using errcode='55000';
+  end if;
  end if;
  return new;
 end $$;

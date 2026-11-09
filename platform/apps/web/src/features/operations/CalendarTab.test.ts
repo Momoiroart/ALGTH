@@ -109,7 +109,18 @@ describe('calendar role-view scope', () => {
     const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
     expect(css).toContain('.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }');
     expect(css).toContain('.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] svg { transform:rotate(180deg); }');
-    expect(css).toContain('.ops-page.admin-v2 .admin-calendar-filter-panel:not([hidden]) { margin-block-end:16px; }');
+    // A2b N1: the panel is part of the board header, right after the Filters button and before the branch chips, and
+    // takes its own full-width header row (row 3 from 1280 px), so it opens under its button.
+    const tools = html.indexOf('class="admin-calendar-tools"'), panel = html.indexOf('class="admin-calendar-filter-panel"');
+    const header = html.indexOf('class="school-board-header'), branch = html.indexOf('class="school-board-branch');
+    expect(header).toBeGreaterThan(-1); expect(tools).toBeGreaterThan(header);
+    expect(panel).toBeGreaterThan(tools); expect(branch).toBeGreaterThan(panel);
+    expect(html.match(/class="admin-calendar-filter-panel"/g)).toHaveLength(1);
+    expect(css).toContain('.ops-page.admin-v2 .school-board-header .admin-calendar-filter-panel:not([hidden]) { grid-column:1/-1; min-width:0; margin:4px 0 8px; padding:12px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); }');
+    expect(css).toMatch(/@media\(min-width:1280px\) \{\s*\.ops-page\.admin-v2 \.school-board-header \.admin-calendar-filter-panel:not\(\[hidden\]\) \{ grid-row:3; \}/);
+    expect(css).not.toContain('.admin-calendar-filter-panel:not([hidden]) { margin-block-end:16px; }');
+    // A2b N2: 12px between the date label and its box in the board header.
+    expect(css).toContain('.ops-page.admin-v2 .admin-period-board .school-board-header .calendar-day-controls label { display:flex; align-items:center; gap:12px; white-space:nowrap; }');
     // A1-D4: dark Day/Week/Month chip in the admin toolbar is mint, not the older purple.
     expect(css).toContain(':root[data-theme=dark] .ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options [aria-pressed=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }');
     // A1-D5: phone header rows and branch chips 8px apart, every header control 44px.

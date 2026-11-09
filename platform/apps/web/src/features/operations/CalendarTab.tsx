@@ -342,16 +342,15 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
             {boardCopy.filters} ({Object.values(filters).filter(Boolean).length + (accountStatus ? 1 : 0)})
             <ChevronDown size={18} aria-hidden="true" />
           </button>
-        </div></div>);
+        </div>
+        {/* A2b N1: the open panel opens in the board header, on its own row right under the Filters button. */}
+        <div id={filtersId} className="admin-calendar-filter-panel" hidden={!filtersOpen} onKeyDown={event => {
+          if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
+        }}>{exportToolbar}{filterFields}</div></div>);
 
   return (
     <>
-      {preview && admin ? <>
-          {/* A1-D3: the open panel keeps 16px from the board below it. */}
-          <div id={filtersId} className="admin-calendar-filter-panel" hidden={!filtersOpen} onKeyDown={event => {
-            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
-          }}>{exportToolbar}{filterFields}</div>
-      </> : admin ? <>{exportToolbar}{viewOptions}{filterFields}</>
+      {preview && admin ? null : admin ?<>{exportToolbar}{viewOptions}{filterFields}</>
         // Teachers (M5b): the admin toolbar idea, with the filters behind one button.
         : <div className="admin-v2 teacher-calendar-tools">
           <div className="teacher-calendar-toolbar">{viewOptions}{exportToolbar}

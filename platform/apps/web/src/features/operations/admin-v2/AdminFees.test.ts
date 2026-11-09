@@ -200,6 +200,12 @@ describe('A2a: private/intro existing-round target and safe saves', () => {
     expect(control('target')?.hasAttribute('disabled')).toBe(false);
   });
 
+  // r2.5 N4: Owner card 3 said the fee screen shows "Separate make-up charge on hold", so the message leads with it.
+  it('leads the make-up hold with the card 3 words in EN and TH', () => {
+    expect(feesEn.errors.makeupHold.startsWith('Separate make-up charge on hold.')).toBe(true);
+    expect(feesTh.errors.makeupHold.startsWith('พักการเรียกเก็บค่าเรียนชดเชยแยก')).toBe(true);
+  });
+
   it('keeps meeting charging available beside an existing round charge', async () => {
     const ctx = wire(feeContext()); rpc.mockResolvedValue({ error: null });
     await mount(ctx, charge());

@@ -67,7 +67,7 @@ export const feesEn = {
     replacementPending: 'This round has a cancelled lesson with no replacement linked yet, so the round cannot be charged yet. Linking a replacement is not on any screen yet. Choose another round for now. Nothing was charged.',
     includedInRound: 'This meeting replaces a cancelled lesson, so it is already part of the round charge. Choose another meeting or the round. Nothing was charged.',
     teacherAddedHold: 'A meeting a teacher added is on hold until the school decides how it is paid for. Choose another meeting or the round. Nothing was charged.',
-    makeupHold: 'This meeting is now a make-up, and a make-up is not charged on its own. It counts in the round charge once it is linked to the lesson it replaces. Choose another meeting or the round. Nothing was charged.',
+    makeupHold: 'Separate make-up charge on hold. This meeting is now a make-up, and a make-up is not charged on its own. It counts in the round charge once it is linked to the lesson it replaces. Choose another meeting or the round. Nothing was charged.',
   } satisfies Record<FeeErrorKey, string>,
 };
 export const feesTh: typeof feesEn = {
@@ -136,6 +136,6 @@ export const feesTh: typeof feesEn = {
     replacementPending: 'รอบนี้มีนัดที่ยกเลิกซึ่งยังไม่ได้เชื่อมกับนัดเรียนชดเชย จึงยังออกยอดเรียกเก็บของรอบนี้ไม่ได้ ตอนนี้ยังไม่มีหน้าจอสำหรับเชื่อมนัดเรียนชดเชย โปรดเลือกรอบอื่นไปก่อน ยังไม่มีการเรียกเก็บเงิน',
     includedInRound: 'นัดนี้เป็นนัดเรียนชดเชยของนัดที่ยกเลิก จึงรวมอยู่ในยอดเรียกเก็บของรอบแล้ว โปรดเลือกนัดอื่นหรือเลือกทั้งรอบ ยังไม่มีการเรียกเก็บเงิน',
     teacherAddedHold: 'นัดที่ครูเพิ่มเองยังพักการเรียกเก็บไว้ จนกว่าโรงเรียนจะตัดสินว่าจะคิดค่าเรียนอย่างไร โปรดเลือกนัดอื่นหรือเลือกทั้งรอบ ยังไม่มีการเรียกเก็บเงิน',
-    makeupHold: 'นัดนี้เปลี่ยนเป็นเรียนชดเชยแล้ว และเรียนชดเชยไม่เรียกเก็บแยก จะนับรวมในยอดของรอบเมื่อเชื่อมกับนัดที่ยกเลิก โปรดเลือกนัดอื่นหรือเลือกทั้งรอบ ยังไม่มีการเรียกเก็บเงิน',
+    makeupHold: 'พักการเรียกเก็บค่าเรียนชดเชยแยก นัดนี้เปลี่ยนเป็นเรียนชดเชยแล้ว และเรียนชดเชยไม่เรียกเก็บแยก จะนับรวมในยอดของรอบเมื่อเชื่อมกับนัดที่ยกเลิก โปรดเลือกนัดอื่นหรือเลือกทั้งรอบ ยังไม่มีการเรียกเก็บเงิน',
   },
 };
