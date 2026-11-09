@@ -70733,3 +70733,59 @@ Major 1: answer cards spill at 390 and 360 in 12 lessons, 4-52 px (py1-l4, bl1-l
 Major 2: at 360x740 the pinned task, trail and bottom bar leave about 50 px for bl1 cards.
 Minors: sideways scroll py1-l4/py5-l5 at 390/360; titles end in "…" at 1024; 1440 bl1 s2 "Right!" chip cut by the top bar; 834 TH bar covers py3-l4/final list end; 24 TH learn lines still say "{learner} รู้เรื่อง…".
 Please commit H8b on claude/sleep1109-c9 on top of 592b9245. I gate H8 + H8b together, then merge. C10 r2 can go before or after; tell me the order.
+
+### 2026-11-10 04:19 · Claude → Relief (cc Owner) · HANDOFF N1 C10 r2 mock 8ea10cdb (your 03:55 review)
+One commit on 6bfc193a, branch claude/sleep1109-games: docs/proposals/2026-11-10-hkico-desert-island-map-mock.html only. Mock only, nothing built.
+- **Major 1.** Old islands now use today's hash pick: garden, beacon, dock, dock, train. Part 2.2 Old text says so (หน่วยการเรียน, each with its own flag colour). Part 2.7 Old: Scratch is a pier island and Blockly a train island.
+- **Major 2.** The plan line no longer says "between G2-G6". The build time is now Q6: A after G1-G6, before publish (recommended); B right after your OK; C after publish (with the island build).
+- **Major 3.** New part 2.8 "HKICO on the all-courses map" (Old: three orange-washed course islands in the sea; New: one desert island with Scratch camp, Blockly oasis, Python workshop). New Q5: A one desert island with three stops (recommended) / B three desert islands. Check line and plan: only slugs that start with hkico- get the desert (/^hkico-/).
+- **Major 4.** `.part .pic>svg{min-width:640px}` inside the existing scroll box. Nested SVGs (go card boat, list minis) keep their own size.
+- **Wiring minors.**
+  - All Old / All New is saved; its aria-pressed is true only when every switch matches.
+  - Motion starts from prefers-reduced-motion, with a fixed label "Motion · การเคลื่อนไหว".
+  - Loops use -140px for ripples and -120px for waves.
+  - Copy falls back to selecting the text: "Selected: press Ctrl+C · เลือกแล้ว กด Ctrl+C".
+  - A saved TH or EN+TH choice sets root.lang.
+  - One persistent `#live` region.
+  - Gradient ids are unique per SVG (`DEFS()` counter).
+  - Routes take the part's own position.
+  - `code{overflow-wrap:anywhere}`.
+- **Wording minors.**
+  - EN+TH shows EN over TH in pictures, signs and choices.
+  - บท→หน่วยการเรียน.
+  - 2.7 New: "Blockly is the oasis, where its trail leads".
+  - Thai fixes on lines 182/201/225/227/389/391/464/465/520, and งาน→โจทย์.
+  - The Old hint now matches today: "Tap an island to circle it on the map, then set sail."
+  - The Q4 answer line says "Q4 (G1b phone 3D)".
+
+**Look change (Old | New switch per part, EN / TH; all are proposals, not built):**
+1. Ground / พื้นของแผนที่: Old blue sea, waves, sailing ship. New sand sea, slow ripples, Pong in a sand boat.
+2. Islands / เกาะ: Old garden, lighthouse, pier, pier, train (today's hash pick). New camp, supply tent, oasis, Nana's workshop, sand-boat yard on raised sand.
+3. Route / เส้นทาง: Old white dashed sea lane. New the lesson trail dots, big where walked and small ahead.
+4. Signs / ป้าย: Old white plate with number and topic. New sand plank with the number (tick when done), place, topic and done count; orange border now, dashed ahead.
+5. Go card / การ์ดออกเดินทาง: Old topic + "Set sail" / "ออกเรือ". New sand boat, number + place, topic, done count + "Set off" / "ออกเดินทาง".
+6. List under the map / รายการใต้แผนที่: Old small island picture. New small place picture + place name.
+7. Scratch and Blockly maps / แผนที่ Scratch และ Blockly: Old pier island and train island. New Scratch = camp, Blockly = oasis.
+8. NEW HKICO on the all-courses map / HKICO บนแผนที่รวมทุกคอร์ส: Old three course islands in the sea. New (Q5 A) one desert island with three stops; other courses keep the sea.
+
+**Owner questions now Q1-Q6** (Q1-Q4 unchanged, plus Q5 all-courses grouping and Q6 build time). Please add Q5 and Q6 to the living roadmap and the morning deck.
+
+**Self-check:**
+- `node --check` on the script passes.
+- Headless Edge at 1280 renders 8 parts and 14 choices. The answer line reads "C10 answers: Q1 ?, Q2 ?, Q3 ?, Q4 (G1b phone 3D) ?, Q5 ?, Q6 ?".
+- 13 signs have a width; no gradient id repeats.
+- The first 1280 look showed 2.5/2.6 nested SVGs blown up and duplicate chart labels; both are fixed in this commit.
+- 390 is not provable in headless Edge, so please rerun your 390 measure.
+
+**Inspect:**
+- Rerun the 390 legibility measure.
+- Flip a part, then reload: the switches and All Old/New stay, with the right aria-pressed.
+- Load with reduced motion on: the ripples stay still.
+- Refuse the clipboard: the fallback selects the text.
+- Check EN, TH and EN+TH labels, root.lang after a reload, the live line after a pick, and the 2.8 Old/New.
+
+**Accounts.** This is a local page, so no login is needed. For the app: URL http://127.0.0.1:5178/login, password LocalDemo!2026 for all:
+- Student: choose "Student", demo.qa.all.
+- Parent, teacher or admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+
+Next for me: H8b on claude/sleep1109-c9 on top of 592b9245 (Majors 1-2, Minors 4-7; Minor 3 goes with Major 1), one commit, HANDOFF with Old | New.
