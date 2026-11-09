@@ -35,6 +35,7 @@ import { island3d } from './components/scenes/islandGate.ts';
 import { useMedia } from './components/useMedia.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
+import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
@@ -42,6 +43,7 @@ import type { PyLook, PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pys
 import type { SpriteRun } from './blocks/sprite.ts';
 import { worldOf } from './blocks/world.ts';
 import type { BlockProgram } from './blocks/run.ts';
+import type { BlockRunResult } from './blocks/program.ts';
 import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type Saved } from './pysteps/draft.ts';
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
 import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
@@ -89,6 +91,7 @@ const savedBlocks = (code: string) => { try { return JSON.parse(code) as BlockPr
 const BlockView = lazy(() => import('./blocks/BlockView.tsx').then(module => ({ default: module.BlockView })));
 // A Scratch lesson's stage once its run is seen: where the sprite stopped and what its pen drew.
 const SpriteStage = lazy(() => import('./blocks/SpriteStage.tsx').then(module => ({ default: module.SpriteStage })));
+const HkicoStage = lazy(() => import('./pysteps/HkicoStage.tsx').then(module => ({ default: module.HkicoStage })));
 /** A chunk that fails to load (offline) says so instead of blanking the lesson. */
 class TaskBoundary extends Component<{ fallback: ReactNode; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
@@ -637,40 +640,80 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The challenge and the final's paper steps have a program but no recorded runner (it would show the answer): once the
   // step is answered right (or its answer shown, or looked back at), See it run traces it in Python and the cast acts it
   // out line by line like any runner (Relief 06:28 P1 2: "at the challenge one too").
-  const [seenRun, setSeenRun] = useState<{ id: string; code: string; steps: readonly PyRunnerStep[]; input: readonly string[]; error: boolean; stopped?: { line: number | null; text: string }; stage?: SpriteRun } | null>(null);
-  const [seenAt, setSeenAt] = useState(0); const [seeing, setSeeing] = useState(false); const [layout3d, setLayout3d] = useState<MeadowLayout>();
+  const [seenRun, setSeenRun] = useState<{ id: string; view: string; code: string; steps: readonly PyRunnerStep[]; input: readonly string[]; error: boolean; stopped?: { line: number | null; text: string }; stage?: SpriteRun; blocks?: BlockProgram; result?: BlockRunResult } | null>(null);
+  const [seenAt, setSeenAt] = useState(0); const [seeingView, setSeeingView] = useState<string | null>(null); const [layout3d, setLayout3d] = useState<MeadowLayout>();
+  const replayView = `${lesson.id}:${token}`;
+  const pendingReplay = useRef<string | null>(null);
+  const mounted = useRef(false); const lessonRef = useRef(lesson.id); lessonRef.current = lesson.id;
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
+  const [replayError, setReplayError] = useState<string | null>(null);
+  const seeing = seeingView === replayView;
+  // A look-back runner starts at its end without emitting onStep. After the first manual
+  // move, its own index is authoritative, including a rewind to zero. The frame belongs to the
+  // runner's own identity (its key), not the view token: Answer again and See my last round keep
+  // the mounted runner on its line, so the stage must stay on that line too (Relief 18:57 C1 #1).
+  // A new runner (another step, or past changing, or leaving and coming back) starts from no frame:
+  // the frame is dropped during render when the key changes, before anything commits.
+  const runnerKey = `${lesson.id}:${step?.id}:${past}`;
+  const [runnerFrame, setRunnerFrame] = useState<{ runner: string; at: number }>();
+  const [frameOwner, setFrameOwner] = useState(runnerKey);
+  if (frameOwner !== runnerKey) { setFrameOwner(runnerKey); setRunnerFrame(undefined); }
+  const island = lesson.language === 'scratch' && !isCode ? hkicoIsland(lesson.id) : undefined;
+  const islandAt = runnerFrame?.runner === runnerKey ? runnerFrame.at : past ? Math.max(0, (runnerSteps?.length ?? 1) - 1) : runnerAt;
   // The code step's first run waits for the 3D scene at most HOLD_RUN_MS, then runs on the flat cast (Relief 14:56 #2).
   const [holdOver, setHoldOver] = useState(false);
   useEffect(() => { setHoldOver(false); if (!isCode) return; const timer = setTimeout(() => setHoldOver(true), HOLD_RUN_MS); return () => clearTimeout(timer); }, [isCode, step?.id]);
-  const seenNow = seenRun && seenRun.id === step?.id ? seenRun : null;
+  const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || (past && !again)) && !!seeProgram(programs, step, picked);
+  const seenNow = canSee && seenRun?.view === replayView && seenRun.id === step?.id ? seenRun : null;
   // The blocks drawn for a Blockly step: the runner's, the changed program once a change step's run is seen, else the step's.
-  const shownBlocks = runnerSteps && runnerProgram ? runnerProgram.blocks : (seenNow && programs[`${step?.program}-changed`]?.blocks) || program?.blocks;
-  const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || past) && !!seeProgram(programs, step, picked);
+  const shownBlocks = runnerSteps && runnerProgram ? runnerProgram.blocks : seenNow?.blocks || program?.blocks;
   const seeItRun = async () => {
     const run = step && seeProgram(programs, step, picked);
-    if (!run || !step || !program || seeing) return;
-    setSeeing(true);
+    const current = () => mounted.current && lessonRef.current === lesson.id && viewToken.current === token;
+    if (!canSee || !run || !step || !program || !current() || pendingReplay.current === replayView) return;
+    pendingReplay.current = replayView; setSeeingView(replayView); setReplayError(null);
     try {
       if (program.blocks) {
-        // A Blockly step runs its blocks in the browser: a change step runs its program after the change (<program>-changed).
+        // A change step runs its public program after the change, only after replay authorization.
         const run = programs[`${step.program}-changed`] ?? program;
         if (lesson.language === 'scratch') {
-          const { runSprite, traceSprite } = await import('./blocks/sprite.ts');
-          setSeenAt(0); setSeenRun({ id: step.id, code: run.code, steps: traceSprite(run.blocks!), input: [], error: false, stage: runSprite(run.blocks!) });
+          if (island) {
+            const { runProgram } = await import('./blocks/program.ts');
+            if (!current()) return;
+            const result = runProgram(JSON.stringify(run.blocks), '', 'scratch', true);
+            if (result.kind !== 'ok' || result.traceCut || !result.steps?.length) throw new Error('Replay unavailable');
+            setSeenAt(0); setSeenRun({ id: step.id, view: replayView, code: run.code, steps: result.steps, input: [], error: false, blocks: run.blocks, result });
+          } else {
+            const { runSprite, traceSprite } = await import('./blocks/sprite.ts');
+            if (!current()) return;
+            setSeenAt(0); setSeenRun({ id: step.id, view: replayView, code: run.code, steps: traceSprite(run.blocks!), input: [], error: false, stage: runSprite(run.blocks!), blocks: run.blocks });
+          }
           return;
         }
         const { traceBlocks } = await import('./blocks/run.ts');
-        setSeenAt(0); setSeenRun({ id: step.id, code: run.code, steps: traceBlocks(run.blocks!), input: [], error: false });
+        if (!current()) return;
+        setSeenAt(0); setSeenRun({ id: step.id, view: replayView, code: run.code, steps: traceBlocks(run.blocks!), input: [], error: false, blocks: run.blocks });
         return;
       }
       const { runPython } = await import('./pycode/runtime/client.ts');
+      if (!current()) return;
       // A paper question about an expression's value runs its recorded print form, so the result shows (Relief 07:48 P1 2).
       const result = await runPython(run.code, (run.input ?? []).join('\n'), { trace: true });
+      if (!current()) return;
       const stopped = result.kind === 'error' ? { line: result.line ?? null, text: result.line ? fill(t.errorAt, { n: result.line }) : t.errorPlain } : undefined;
       const steps = seenSteps(result.steps, !!stopped);
-      if (steps?.length) { setSeenAt(0); setSeenRun({ id: step.id, code: run.code, steps, input: run.input ?? [], error: !!stopped, stopped }); }
-    } finally { setSeeing(false); }
+      if (steps?.length) { setSeenAt(0); setSeenRun({ id: step.id, view: replayView, code: run.code, steps, input: run.input ?? [], error: !!stopped, stopped }); }
+      else setReplayError(replayView);
+    } catch {
+      if (current()) setReplayError(replayView);
+    } finally {
+      if (pendingReplay.current === replayView) pendingReplay.current = null;
+      if (current()) setSeeingView(null);
+    }
   };
+  const islandReplay = runnerProgram?.blocks && runnerSteps
+    ? { program: runnerProgram.blocks, steps: runnerSteps, input: runnerProgram.input, at: islandAt }
+    : seenNow?.blocks ? { program: seenNow.blocks, steps: seenNow.steps, input: seenNow.input, result: seenNow.result, at: seenAt } : undefined;
   const replay = showBeat ? { code: runnerProgram!.code, steps: runnerSteps!, at: runnerAt, error: false } : isCode ? codeReplay : seenNow ? { code: seenNow.code, steps: seenNow.steps, at: seenAt, error: seenNow.error } : null;
   const actor = replay ? actorBeat(replay.code, replay.steps, replay.at, replay.error) : { kind: 'idle' as const };
   const line = replay ? { key: `${replay.at}:${actorKey(actor)}`, kind: actor.kind, actor: 'slime' in actor ? actor.slime ?? -1 : -1, ok: actor.kind === 'test' ? actor.ok : undefined, round: actor.round, value: (actor.kind === 'var' || actor.kind === 'error') && actor.name !== undefined && actor.value !== undefined ? signLabel(actor.name, actor.value) : undefined, alt: replay.at % 2 === 1 } : undefined;
@@ -863,8 +906,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               // there for the keyboard (axe scrollable-region-focusable).
               <div className="py-program" {...(layout === 'revise' && !isCode ? { tabIndex: 0, role: 'region', 'aria-label': t.code } : {})}>
                 {/* Blockly: the blocks are the program; the lines below them play a run (and stand in while Blockly loads). */}
-                {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
-                {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
+                {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
+                {island && <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
+                  <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
+                    <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>
+                  </Suspense>
+                </TaskBoundary>}
+                {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
+                {runnerSteps && runnerProgram ? <><LineRunner key={runnerKey} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ runner: runnerKey, at: next }); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
                   : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>
             ) : null}

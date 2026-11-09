@@ -1,0 +1,254 @@
+// Synthetic interaction contracts only. No browser, DB, private keys or real lesson option notes.
+import { document as page, find, reactProps, removeDom, resetDom, settle, type PageElement } from './scratch-dom.test-helper.ts';
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { PyStepsLesson, PyStep } from './pysteps/types.ts';
+import type { IslandReplay } from './pysteps/HkicoStage.tsx';
+import type { PyStepsPlayerProps } from './PyStepsPlayer.tsx';
+
+vi.mock('./pysteps/lessons.ts', async () => {
+  const { program, num } = await import('./blocks/samples.ts');
+  const { runProgram } = await vi.importActual<typeof import('./blocks/program.ts')>('./blocks/program.ts');
+  const blocks = program([], { type: 'sprite_change_x', inputs: { DX: num(13) } }, { type: 'sprite_change_y', inputs: { DY: num(-8) } });
+  const code = 'change x by 13\nchange y by -8\n';
+  return {
+    pyPrograms: {
+      'hkico-sc1-l1': { guess: { code, blocks }, learn: { code, blocks }, final: { code, blocks } },
+      'synthetic-python': { guess: { code: 'print(13)\n' }, learn: { code: 'print(13)\n' }, final: { code: 'print(13)\n' } },
+      'other-python': { guess: { code: 'print(13)\n' }, learn: { code: 'print(13)\n' }, final: { code: 'print(13)\n' } },
+    },
+    pyRunners: { 'hkico-sc1-l1': { learn: runProgram(JSON.stringify(blocks), '', 'scratch', true).steps } },
+  };
+});
+vi.mock('./pysteps/HkicoStage.tsx', async () => {
+  const { createElement } = await import('react');
+  return { HkicoStage: (props: { replay?: IslandReplay }) => createElement('div', { 'data-testid': 'island-contract', ...props }) };
+});
+vi.mock('./blocks/BlockView.tsx', async () => {
+  const { createElement } = await import('react');
+  return { BlockView: () => createElement('div', { 'data-testid': 'blocks' }) };
+});
+vi.mock('./blocks/program.ts', async importOriginal => {
+  const actual = await importOriginal<typeof import('./blocks/program.ts')>();
+  return { ...actual, runProgram: vi.fn(actual.runProgram) };
+});
+vi.mock('./pycode/runtime/client.ts', () => ({ runPython: vi.fn() }));
+vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => false }));
+vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
+vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
+  const { createElement } = await import('react');
+  return { ...(await importOriginal<object>()), Meadow3DView: () => createElement('i') };
+});
+const { PyStepsPlayer } = await import('./PyStepsPlayer.tsx');
+const { runProgram } = await import('./blocks/program.ts');
+const { runPython } = await import('./pycode/runtime/client.ts');
+const actual = await vi.importActual<typeof import('./blocks/program.ts')>('./blocks/program.ts');
+const { islandCopy } = await import('./pysteps/islands-hkico.ts');
+const { pyCopy } = await import('./pysteps/copy.ts');
+const copy = (text: string) => ({ en: text, th: `ทดสอบ ${text}` });
+const choice = (id: string, phase: PyStep['phase']): PyStep => ({
+  id, phase, program: id, points: 1, prompt: copy(`Choose ${id}`),
+  ask: { kind: 'choice', mode: 'output', options: ['alpha', 'beta'].map(id => ({ id, text: copy(id), note: copy('Synthetic feedback') })) },
+});
+const lesson: PyStepsLesson = {
+  format: 'py-steps', id: 'hkico-sc1-l1', module: 'synthetic', order: 1, time: 1, language: 'scratch',
+  title: copy('Synthetic replay'), story: copy('Follow a synthetic route'),
+  steps: [choice('guess', 'predict'), { ...choice('learn', 'learn'), runner: 'learn' }, choice('final', 'challenge')],
+  hints: [copy('First hint'), copy('Second hint')], recap: copy('Recap'), notePrompt: copy('Note'),
+  trap: { line: null, code: '', trap: copy('Synthetic trap'), rule: copy('Synthetic rule'), habit: null },
+};
+const yes = { answer: 'alpha', correct: true, awarded: 0 };
+const draft = (answers: Record<string, object>, at?: string) => JSON.stringify({ v: 1, answers, ...(at ? { at } : {}) });
+const pythonLesson: PyStepsLesson = { ...lesson, id: 'synthetic-python', language: 'python', steps: lesson.steps.map(({ runner: _runner, ...step }) => step) };
+const pythonResult = { kind: 'ok' as const, out: '13\n', error: null, line: null, timedOut: false, truncated: false,
+  steps: [{ line: 1, vars: {}, out: '' }, { line: 0, vars: {}, out: '13\n' }] };
+const deferred = <T,>() => { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; };
+let root: Root | undefined;
+let props: PyStepsPlayerProps;
+const mount = async (extra: Partial<PyStepsPlayerProps> = {}) => {
+  props = { lesson, locale: 'en', ...extra };
+  root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+  await act(async () => { root!.render(createElement(PyStepsPlayer, props)); await settle(); });
+  await act(async () => { await settle(); });
+};
+const button = (label: string) => find(el => el.tagName === 'BUTTON' && el.textContent === label);
+const invoke = async (element: PageElement | null) => {
+  expect(element).not.toBeNull();
+  await act(async () => { reactProps(element).onClick?.({ preventDefault() {} }); await settle(); });
+};
+const click = (label: string) => invoke(button(label));
+const nav = () => invoke(find(el => el.getAttribute('data-testid') === 'hkico-next-task'));
+const previous = () => invoke(find(el => el.getAttribute('class')?.includes('py-tasknav-prev') ?? false));
+const replay = () => reactProps(find(el => el.getAttribute('data-testid') === 'island-contract')).replay as IslandReplay | undefined;
+const select = async () => {
+  await act(async () => { reactProps(find(el => el.tagName === 'INPUT' && reactProps(el).type === 'radio')).onChange(); await settle(); });
+};
+const runnerExists = () => !!find(el => el.getAttribute('class') === 'py-runner');
+const runnerButton = (label: string, other: string) => find(el => el.tagName === 'BUTTON' && el.textContent === label && el.parentElement?.textContent.includes(other) === true);
+const runnerBack = () => invoke(runnerButton(pyCopy.en.back, pyCopy.en.forward));
+// The mounted runner's own line, read from its Back/Next ends (the synthetic route has three lines).
+const runnerLine = () => runnerButton(pyCopy.en.back, pyCopy.en.forward)?.getAttribute('aria-disabled') === 'true' ? 0
+  : runnerButton(pyCopy.en.forward, pyCopy.en.back)?.getAttribute('aria-disabled') === 'true' ? 2 : 1;
+beforeEach(() => {
+  vi.mocked(runProgram).mockReset().mockImplementation(actual.runProgram);
+  vi.mocked(runPython).mockReset().mockResolvedValue(pythonResult);
+  Object.assign(window, { matchMedia: () => ({ matches: true, addEventListener() {}, removeEventListener() {} }) });
+});
+afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); Reflect.deleteProperty(window, 'matchMedia'); });
+afterAll(removeDom);
+
+describe('replay permission and one playback clock', () => {
+  it.each(['en', 'th'] as const)('does not execute a prediction before Check (%s)', async locale => {
+    const check = vi.fn().mockResolvedValue({ correct: true, awarded: 0, tries: 1 });
+    const onComplete = vi.fn();
+    await mount({ locale, onCheckStep: check, onComplete });
+    expect(button(pyCopy[locale].seeItRun)).toBeNull();
+    expect(replay()).toBeUndefined();
+    await select();
+    expect(replay()).toBeUndefined();
+    expect(runProgram).not.toHaveBeenCalled();
+    await click(pyCopy[locale].check);
+    expect(check).toHaveBeenCalledWith('guess', 'alpha');
+    expect(button(pyCopy[locale].seeItRun)).not.toBeNull();
+    expect(replay()).toBeUndefined();
+    await click(pyCopy[locale].seeItRun);
+    expect(runProgram).toHaveBeenCalledTimes(1);
+    expect(replay()?.at).toBe(0);
+    const executed = vi.mocked(runProgram).mock.results[0].value;
+    expect(replay()?.result).toBe(executed);
+    expect(replay()?.steps).toBe(executed.steps);
+    expect(check).toHaveBeenCalledTimes(1);
+    expect(onComplete).not.toHaveBeenCalled();
+  });
+  it('lets public Learn run before Check, requires the end for Check, and follows manual rewind', async () => {
+    const check = vi.fn().mockResolvedValue({ correct: true, awarded: 1, tries: 1 });
+    await mount({ initialCode: draft({ guess: yes }), onCheckStep: check });
+    expect(replay()?.at).toBe(0);
+    await select(); await click(pyCopy.en.check);
+    expect(check).not.toHaveBeenCalled();
+    await click(pyCopy.en.forward);
+    expect(replay()?.at).toBe(1);
+    await click(pyCopy.en.runAll);
+    expect(replay()?.at).toBe(2);
+    await runnerBack(); await runnerBack();
+    expect(replay()?.at).toBe(0);
+    await click(pyCopy.en.runAll); await click(pyCopy.en.check);
+    expect(check).toHaveBeenCalledWith('learn', 'alpha');
+    await nav();
+    expect(replay()).toBeUndefined();
+    expect(button(pyCopy.en.seeItRun)).toBeNull();
+  });
+  it('starts a past public runner at the end, rewinds to zero and resets on revisiting', async () => {
+    await mount({ initialCode: draft({ guess: yes, learn: yes }) });
+    await previous();
+    expect(replay()?.at).toBe(2);
+    await runnerBack(); await runnerBack();
+    expect(replay()?.at).toBe(0);
+    await nav(); await previous();
+    expect(replay()?.at).toBe(2);
+  });
+  it('keeps the stage on the runner line through Answer again and See my last round (Relief 18:57 #1)', async () => {
+    const answers = { guess: yes, learn: yes };
+    await mount({ initialCode: JSON.stringify({ v: 1, answers, prev: { finishedAt: 1, answers, code: {} } }) });
+    await previous();
+    expect(replay()?.at).toBe(2); expect(runnerLine()).toBe(2);
+    await runnerBack();
+    expect(replay()?.at).toBe(1); expect(runnerLine()).toBe(1);
+    await click(pyCopy.en.answerAgain);
+    expect(runnerLine()).toBe(1); expect(replay()?.at).toBe(1);
+    await runnerBack();
+    expect(runnerLine()).toBe(0); expect(replay()?.at).toBe(0);
+    await click(pyCopy.en.seePrev);
+    expect(runnerLine()).toBe(replay()?.at);
+    await click(pyCopy.en.seePrev);
+    expect(runnerLine()).toBe(replay()?.at);
+    await click(pyCopy.en.forward);
+    expect(runnerLine()).toBe(replay()?.at);
+  });
+  it('allows shown answers without claiming a pass', async () => {
+    const teaching = { ...lesson, steps: [choice('learn', 'learn'), choice('final', 'challenge')] };
+    const check = vi.fn(); const onComplete = vi.fn();
+    await mount({ lesson: teaching, initialCode: draft({ learn: { answer: '', correct: false, awarded: 0, shown: true, marked: 'alpha' } }), onCheckStep: check, onComplete });
+    await click(pyCopy.en.seeItRun);
+    expect(replay()).toBeDefined();
+    expect(check).not.toHaveBeenCalled(); expect(onComplete).not.toHaveBeenCalled();
+  });
+  it('hides a seen prediction on Answer again and rejects its stale button handler', async () => {
+    await mount({ initialCode: draft({ guess: yes }) });
+    await previous();
+    const stale = reactProps(button(pyCopy.en.seeItRun)).onClick;
+    await click(pyCopy.en.seeItRun);
+    expect(replay()).toBeDefined();
+    await click(pyCopy.en.answerAgain);
+    expect(replay()).toBeUndefined();
+    expect(button(pyCopy.en.seeItRun)).toBeNull();
+    await act(async () => { stale(); await settle(); });
+    expect(runProgram).toHaveBeenCalledTimes(1);
+    await nav(); await previous();
+    expect(replay()).toBeUndefined();
+    await click(pyCopy.en.seeItRun);
+    expect(replay()?.at).toBe(0);
+  });
+  it('shows localized recovery after a failed run and allows retry', async () => {
+    await mount({ initialCode: draft({ guess: yes }), locale: 'th' });
+    await previous();
+    vi.mocked(runProgram).mockImplementationOnce(() => { throw new Error('synthetic'); });
+    await click(pyCopy.th.seeItRun);
+    expect(replay()).toBeUndefined();
+    expect(page.body.textContent).toContain(islandCopy.th.replayFailed);
+    await click(pyCopy.th.seeItRun);
+    expect(replay()).toBeDefined();
+    expect(page.body.textContent).not.toContain(islandCopy.th.replayFailed);
+  });
+});
+
+describe('async replay cancellation', () => {
+  const openPast = async () => { await mount({ lesson: pythonLesson, initialCode: draft({ guess: yes }) }); await previous(); };
+  it('blocks duplicate requests and discards the result after Answer again', async () => {
+    const pending = deferred<typeof pythonResult>();
+    vi.mocked(runPython).mockReturnValueOnce(pending.promise);
+    await openPast();
+    const start = reactProps(button(pyCopy.en.seeItRun)).onClick;
+    await act(async () => { start(); start(); await settle(); });
+    expect(runPython).toHaveBeenCalledTimes(1);
+    await click(pyCopy.en.answerAgain);
+    await act(async () => { pending.resolve(pythonResult); await settle(); });
+    expect(runnerExists()).toBe(false);
+    expect(button(pyCopy.en.seeItRun)).toBeNull();
+  });
+  it('ignores an old completion without clearing the newer request on the same step', async () => {
+    const old = deferred<typeof pythonResult>(); const next = deferred<typeof pythonResult>();
+    vi.mocked(runPython).mockReturnValueOnce(old.promise).mockReturnValueOnce(next.promise);
+    await openPast(); await click(pyCopy.en.seeItRun);
+    await nav(); await previous(); await click(pyCopy.en.seeItRun);
+    expect(runPython).toHaveBeenCalledTimes(2);
+    await act(async () => { old.resolve(pythonResult); await settle(); });
+    expect(runnerExists()).toBe(false);
+    expect(button(pyCopy.en.seeItRun)?.getAttribute('aria-disabled')).toBe('true');
+    await click(pyCopy.en.seeItRun);
+    expect(runPython).toHaveBeenCalledTimes(2);
+    await act(async () => { next.resolve(pythonResult); await settle(); });
+    expect(runnerExists()).toBe(true);
+  });
+  it('ignores a completion after lesson identity changes', async () => {
+    const pending = deferred<typeof pythonResult>(); vi.mocked(runPython).mockReturnValueOnce(pending.promise);
+    await openPast(); await click(pyCopy.en.seeItRun);
+    await act(async () => { root!.render(createElement(PyStepsPlayer, { ...props, lesson: { ...pythonLesson, id: 'other-python' } })); await settle(); });
+    await act(async () => { pending.resolve(pythonResult); await settle(); });
+    expect(runnerExists()).toBe(false);
+  });
+  it('keeps the island recovery copy to the island path (Relief 18:57 #2a)', async () => {
+    vi.mocked(runPython).mockRejectedValueOnce(new Error('synthetic'));
+    await openPast(); await click(pyCopy.en.seeItRun);
+    expect(runnerExists()).toBe(false);
+    expect(page.body.textContent).not.toContain(islandCopy.en.replayFailed);
+    expect(button(pyCopy.en.seeItRun)?.getAttribute('aria-disabled')).toBeNull();
+  });
+  it('ignores completion after unmount', async () => {
+    const pending = deferred<typeof pythonResult>(); vi.mocked(runPython).mockReturnValueOnce(pending.promise);
+    await openPast(); await click(pyCopy.en.seeItRun);
+    await act(async () => { root!.unmount(); root = undefined; pending.resolve(pythonResult); await settle(); });
+    expect(page.body.textContent).toBe('');
+  });
+});

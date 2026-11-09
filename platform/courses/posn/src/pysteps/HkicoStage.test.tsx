@@ -1,0 +1,140 @@
+// Component contract only: fake DOM and renderer stub, not a visual/3D/Lite gate.
+import { document as page, find, reactProps, removeDom, resetDom, settle } from '../scratch-dom.test-helper.ts';
+import { act, createElement } from 'react';
+import { flushSync } from 'react-dom';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { num, program } from '../blocks/samples.ts';
+import type { Locale } from '../types.ts';
+import type { BlockRunResult } from '../blocks/program.ts';
+import type { IslandReplay } from './HkicoStage.tsx';
+
+vi.mock('../blocks/Stage3DSlot.tsx', async () => {
+  const { createElement } = await import('react');
+  return { DesertStage: (props: object) => createElement('div', { 'data-testid': 'stage-contract', ...props }) };
+});
+vi.mock('../blocks/program.ts', async importOriginal => {
+  const actual = await importOriginal<typeof import('../blocks/program.ts')>();
+  return { ...actual, runProgram: vi.fn(actual.runProgram) };
+});
+const actual = await vi.importActual<typeof import('../blocks/program.ts')>('../blocks/program.ts');
+const { runProgram } = await import('../blocks/program.ts');
+const { HkicoStage } = await import('./HkicoStage.tsx');
+const { islandCopy, hkicoIsland } = await import('./islands-hkico.ts');
+const blocks = program([], { type: 'sprite_change_x', inputs: { DX: num(13) } }, { type: 'sprite_change_y', inputs: { DY: num(-8) } });
+const run = actual.runProgram(JSON.stringify(blocks), '', 'scratch', true);
+const replay = { program: blocks, steps: run.steps!, at: 0 };
+let root: Root | undefined;
+const render = async (next?: IslandReplay, locale: Locale = 'en', lesson = 'hkico-sc1-l1') => {
+  root ??= createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+  await act(async () => { root!.render(createElement(HkicoStage, { lesson, locale, replay: next })); await settle(); });
+};
+const stage = () => find(el => el.getAttribute('data-testid') === 'stage-contract');
+beforeEach(() => { vi.mocked(runProgram).mockReset().mockImplementation(actual.runProgram); });
+afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); });
+afterAll(removeDom);
+
+describe('HKICO stage presentation boundary', () => {
+  it.each(['en', 'th'] as const)('does not execute or render a hidden route (%s)', async locale => {
+    await render(undefined, locale);
+    expect(runProgram).not.toHaveBeenCalled();
+    expect(stage()).toBeNull();
+    expect(page.body.textContent).toContain(hkicoIsland('hkico-sc1-l1')!.locked[locale]);
+    expect(page.body.textContent).not.toContain('x:');
+  });
+  it('does nothing for an unregistered lesson even with a replay', async () => {
+    await render(replay, 'en', 'unregistered');
+    expect(runProgram).not.toHaveBeenCalled();
+    expect(page.body.textContent).toBe('');
+  });
+  it('forwards exact frames and ended state, rewinds without re-executing, and adds no goal or grading', async () => {
+    await render(replay);
+    expect(runProgram).toHaveBeenCalledTimes(1);
+    expect(reactProps(stage()).run).toEqual(run.frames![0]);
+    expect(reactProps(stage()).ended).toBe(false);
+    expect(reactProps(stage()).goal).toBeUndefined();
+    expect(reactProps(stage()).onCheck).toBeUndefined();
+    await render({ ...replay, at: 2 });
+    expect(reactProps(stage()).run).toEqual(run.frames![2]);
+    expect(reactProps(stage()).ended).toBe(true);
+    expect(page.body.textContent).toContain('x: 13, y: -8');
+    await render({ ...replay, at: 1 }, 'th');
+    expect(reactProps(stage()).run).toEqual(run.frames![1]);
+    expect(reactProps(stage()).ended).toBe(false);
+    expect(page.body.textContent).toContain(islandCopy.th.before);
+    expect(runProgram).toHaveBeenCalledTimes(1);
+    await render(replay);
+    expect(page.body.textContent).not.toContain(islandCopy.en.change);
+    await render();
+    expect(stage()).toBeNull();
+    expect(page.body.textContent).not.toContain('x:');
+  });
+  it.each(['error', 'cut', 'misaligned'] as const)('shows recovery instead of a successful route for %s', async fault => {
+    const broken: BlockRunResult = fault === 'error' ? { ...run, kind: 'error', error: 'synthetic failure' }
+      : fault === 'cut' ? { ...run, traceCut: true }
+      : { ...run, steps: run.steps!.map(step => ({ ...step, line: 99 })) };
+    vi.mocked(runProgram).mockReturnValueOnce(broken);
+    await render(replay, 'th');
+    expect(stage()).toBeNull();
+    expect(page.body.textContent).toContain(islandCopy.th.unavailable);
+  });
+  it('uses the supplied authorized result by reference without executing again, including rewind', async () => {
+    await render({ ...replay, result: run, at: 2 });
+    expect(reactProps(stage()).run).toBe(run.frames![2]);
+    expect(reactProps(stage()).ended).toBe(true);
+    await render({ ...replay, result: run, at: 0 }, 'th');
+    expect(reactProps(stage()).run).toBe(run.frames![0]);
+    expect(reactProps(stage()).ended).toBe(false);
+    expect(runProgram).not.toHaveBeenCalled();
+    await render();
+    expect(stage()).toBeNull();
+    expect(page.body.textContent).not.toContain('x:');
+  });
+  it.each(['error', 'cut', 'misaligned'] as const)('does not rerun a supplied %s result to disguise failure', async fault => {
+    const broken: BlockRunResult = fault === 'error' ? { ...run, kind: 'error', error: 'synthetic failure' }
+      : fault === 'cut' ? { ...run, traceCut: true }
+      : { ...run, steps: run.steps!.map(step => ({ ...step, line: 99 })) };
+    await render({ ...replay, result: broken }, 'th');
+    expect(stage()).toBeNull();
+    expect(page.body.textContent).toContain(islandCopy.th.unavailable);
+    expect(runProgram).not.toHaveBeenCalled();
+  });
+  it('cancels a pending public-run import when an authorized result replaces it', async () => {
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await act(async () => {
+      flushSync(() => root!.render(createElement(HkicoStage, { lesson: 'hkico-sc1-l1', locale: 'en', replay })));
+      flushSync(() => root!.render(createElement(HkicoStage, { lesson: 'hkico-sc1-l1', locale: 'en', replay: { ...replay, result: run, at: 2 } })));
+      await settle();
+    });
+    expect(runProgram).not.toHaveBeenCalled();
+    expect(reactProps(stage()).run).toBe(run.frames![2]);
+  });
+  it('recovers from execution failure when a different public program is supplied', async () => {
+    vi.mocked(runProgram).mockImplementationOnce(() => { throw new Error('synthetic'); });
+    await render(replay);
+    expect(page.body.textContent).toContain(islandCopy.en.unavailable);
+    const next = program([], { type: 'sprite_change_x', inputs: { DX: num(4) } });
+    const nextRun = actual.runProgram(JSON.stringify(next), '', 'scratch', true);
+    await render({ program: next, steps: nextRun.steps!, at: 1 });
+    expect(reactProps(stage()).run.sprite.x).toBe(4);
+  });
+  it('cancels the import continuation when authorization is removed before it resolves', async () => {
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await act(async () => {
+      flushSync(() => root!.render(createElement(HkicoStage, { lesson: 'hkico-sc1-l1', locale: 'en', replay })));
+      flushSync(() => root!.render(createElement(HkicoStage, { lesson: 'hkico-sc1-l1', locale: 'en' })));
+      await settle();
+    });
+    expect(runProgram).not.toHaveBeenCalled();
+    expect(stage()).toBeNull();
+  });
+  it('cancels the import continuation on unmount', async () => {
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await act(async () => {
+      flushSync(() => root!.render(createElement(HkicoStage, { lesson: 'hkico-sc1-l1', locale: 'en', replay })));
+      root!.unmount(); root = undefined;
+      await settle();
+    });
+    expect(runProgram).not.toHaveBeenCalled();
+  });
+});
