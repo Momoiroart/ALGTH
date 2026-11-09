@@ -9,6 +9,8 @@ export interface HkicoIsland {
   mission: Copy;
   locked: Copy;
   learn: Copy;
+  /** C2: the island's story line above a fix or write code step; the step's own task text still says what to do. */
+  code?: Readonly<Record<'fix' | 'write', Copy>>;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -25,6 +27,16 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     learn: {
       en: 'Compare x and y before and after a block. Use Check to check your answer; watching the route does not pass the task.',
       th: 'เปรียบเทียบ x และ y ก่อนและหลังแต่ละบล็อก ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูเส้นทางอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'Pong is the sprite on this stage. Pong’s route stops in the wrong place: run the blocks and watch where Pong walks and stops.',
+        th: 'ป๋องคือตัวละครบนเวทีนี้ เส้นทางของป๋องไปหยุดผิดที่ ลองรันบล็อกแล้วดูว่าป๋องเดินไปหยุดที่ไหน',
+      },
+      write: {
+        en: 'Pong is the sprite on this stage. Now plan Pong’s route yourself: when you run your blocks, Pong walks them on the stage.',
+        th: 'ป๋องคือตัวละครบนเวทีนี้ ตอนนี้ลองวางเส้นทางให้ป๋องเอง เมื่อรันบล็อก ป๋องจะเดินตามบล็อกของเราบนเวที',
+      },
     },
   },
 };

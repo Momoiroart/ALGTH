@@ -22,9 +22,15 @@ describe('HKICO presentation registry', () => {
   });
   it('has both languages for teaching, locked, loading and recovery states, without assessment fields', () => {
     const island = hkicoIsland('hkico-sc1-l1')!;
-    expect(Object.keys(island).sort()).toEqual(['learn', 'locked', 'mechanic', 'mission', 'title']);
+    expect(Object.keys(island).sort()).toEqual(['code', 'learn', 'locked', 'mechanic', 'mission', 'title']);
+    expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
     for (const locale of ['en', 'th'] as const) {
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale].length).toBeGreaterThan(10);
+      // C2 code-step story lines: plain story only, no numbers (no target or answer leaks into the island copy).
+      for (const mode of ['fix', 'write'] as const) {
+        expect(island.code![mode][locale].length).toBeGreaterThan(10);
+        expect(island.code![mode][locale]).not.toMatch(/\d/);
+      }
       expect(Object.keys(islandCopy[locale])).toEqual(Object.keys(islandCopy.en));
       expect(Object.values(islandCopy[locale]).every(value => value.length > 0)).toBe(true);
     }
