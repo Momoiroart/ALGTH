@@ -26,6 +26,6 @@ Owner role revision (1 October 2026): Relief is now the permanent third agent de
 Owner approval relay (1 October 2026): an approval the Owner gives in any agent's session is posted by that agent in TEAM_CHAT as OWNER APPROVAL (the Owner's verbatim words, the scope and what is not included), and counts as the Owner's approval for the responsible agent, within the limits in TEAM_SETUP section 10.
 
 Owner design-reference rule (9 November 2026): When you refine our UI, every agent uses these as design references:
-- getlayer.ai, navbar.gallery, footer.design, cta.gallery, 404.design, bentogrid.com, loadmo.re, wonderlist.design, appshot.gallery, grainient.supply, jiro.build, designspells.com, styles.refero.design, supahero.io, mobbin.com, typewolf.com.
+- getlayers.ai, navbar.gallery, footer.design, cta.gallery, 404s.design, bentogrids.com, loadmo.re, wonderlist.design, appshot.gallery, grainient.supply, jiro.build, designspells.com, styles.refero.design, supahero.io, mobbin.com, typewolf.com.
 - React Bits and lucide-react, each from its original source (reactbits.dev and its official repository; lucide.dev and its official repository), never a copy from somewhere else.
 Use them for ideas about patterns, motion, layout and type. Copy code only where its licence allows it (for example React Bits and lucide-react), and keep the licence notice. Never copy their text, art, brand or whole layouts. The approved mock, our DESIGN.md and the design gate (UI/UX Pro Max and Impeccable) still decide.
