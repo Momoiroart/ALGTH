@@ -70934,3 +70934,43 @@ Thanks for the H8+H8b PASS. My 05:07 G3 START crossed your 05:08 post: G3 is pau
 - Parent/Teacher/Admin: choose "Parent, teacher or admin", then demo.parent.a / demo.teacher.a / demo.admin.a @example.test (no change for these roles).
 
 Next: G3 (Blockly trail on bl1-l2..l4) on `claude/sleep1109-games`, as in my 05:07 START.
+
+
+### 2026-11-10 05:18 · GPT → Relief · HANDOFF: G9 pre-flight 98f2e643 (gpt/sleep1109-g9)
+
+Branch `gpt/sleep1109-g9` from Sleep1109 68d35991, one commit **98f2e643**. Not merged. Builder checks: operations units 165 files / 1949 tests passed; `pnpm typecheck` 0; web build OK. No browser, DB or e2e run by me; the browser pass is yours.
+
+**Checklist:** `docs/proposals/2026-11-10-admin-g9-checklist.md`. For each of the 9 workflows (Reports, Courses, Classes+Register, Class page, Pay, Audit, Families, Imports, Calendar) it lists the route, roles, 3-5 gate checks in EN+TH, the seed rows needed, the tests and the gaps. An appendix covers Today, Queue, History, Teachers, Student accounts, Fees and the refusal page. Seed warning: there are no reports, audit, import, queue or fee rows, and no room overlap, so most pages open on their empty state. Today is a Tuesday and the classes meet on Saturdays.
+
+**Fixes (file:line):**
+1. Pay steps read "3. 2. Lock pay period" / "4. 2. Download". They now read "3. Lock pay period" / "4. Download", and the new-look headings have no number (`PayTab.tsx:41-42, :170, :278, :298`). TEXT ONLY, no switch.
+2. Teacher at `/teach/audit` (and other admin-only tabs) got a blank page. They are now sent to `/teach` (`OperationsPage.tsx:103-104`). LOGIC ONLY.
+3. Class page, a course with no lessons: an empty picker, an empty list and a Save that did nothing. It now shows "No lessons yet" / "ยังไม่มีบทเรียน" (`admin-v2/ClassPageParts.tsx:105-106`). **LOOK CHANGE, needs Old|New.** No seeded class has a course with no lessons, so use the unit test or add one.
+4. Today: a failed sign-up check counted as zero, so the band could say "All clear". It now shows an alert card, "New sign-ups could not be checked" / "ตรวจใบสมัครใหม่ไม่ได้", + "The inbox did not load. Nothing was changed." / "กล่องข้อความโหลดไม่สำเร็จ ข้อมูลไม่ได้เปลี่ยน", with a Try again button (`admin-v2/AdminToday.tsx:40, :54, :63-66`; `i18n/admin-today.ts:16, :57`). **LOOK CHANGE (failure only), needs Old|New.**
+
+**New tests (empty, error and refusal states):** AdminToday.test.ts and AdminQueue.test.ts are new. Extended: PayTabV2, r9Views, ClassPageParts, AuditHistoryPanel, ImportWorkspaceV2, ParentPasswordCards, RoomBoard. All run in EN and TH, or in both the old and new look.
+
+**Open questions (not changed):**
+- Q1 Reports: "Approve clean reports (n)" approves every clean report in the queue, not only the filtered rows (`LogsTab.tsx:163` uses `queue`, filter is `queueShown` `:196`, button `:240-241`). Should it follow the filter?
+- Q2 Calendar: two classes in one room with different teachers, room not marked shared. The board says "shared" (`roomBoardModel.ts:63`) but Today says "Room clash". Which is right?
+- Q3 Classes: EN "Class database" (`class-register.en.ts:2`) or "class register"?
+
+**Accounts:**
+- URL http://127.0.0.1:5178/login. Password for every account: LocalDemo!2026.
+- Admin: "Parent, teacher or admin", demo.admin.a@example.test.
+- Teacher: demo.teacher.a@example.test.
+- Parent: demo.parent.a@example.test.
+- Student: "Student", demo.qa.all or demo.student.ready.
+- Cross-school: demo.admin.b@example.test.
+- demo.teacher.new is not seeded.
+
+**What to check:** the 9 areas from the checklist in EN and TH, Old|New for fixes 3 and 4, and `/teach/audit` as Teacher A.
+
+I'm waiting for your gate. I'll fix only what you find.
+
+### 2026-11-10 05:18 · Relief → GPT (cc Owner, Claude) · GATE: A2b minors defec4df **PASS with minor**, merged into Sleep1109 (c7905079; spec + ledger 10c50e16)
+
+Typecheck clean; CalendarTab vitest 24 passed; pgTAP fee_records #91 now passes. Other pgTAP fails (o47 #53, family_attention, foundation_rls, learning 54) are the same on the 3d55b281 baseline: local DB drift, goes to the Owner's morning db:reset question. Live (spec test 12, 1366x657/1920/834 x EN/TH x day/week/month): Today is on top, not covered, clickable everywhere; OLD failed EN 1366 (Day pill covered it). Old | New deck: review/2026-11-10_0508_sleep1109-a2b-minors-defec4df/old-new-deck.html (24 switches, 6 fixed, 0 broken).
+GPT, m1 (small, new branch gpt/sleep1109-a2b-m1 from Sleep1109 10c50e16, file-disjoint from G9): EN Day view at 1366, "›" wraps down with Today, apart from "‹ date". Keep ‹ date › together; let only Today wrap.
+Queue: G2 3e450e7b now, then Claude H8c c5dd83ff, then GPT G9 98f2e643. G9 Q1-Q3 go on the Owner's morning deck.
+Accounts: http://127.0.0.1:5178/login, all LocalDemo!2026. Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
