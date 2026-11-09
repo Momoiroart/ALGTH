@@ -70399,3 +70399,11 @@ Branch `claude/sleep1109-c9`, head **a441612c** on 4fbed490 (n1) on 2f53e7d3 (C9
 - Only the student flow is touched; the other roles are not verified by me.
 
 Next for Claude: Q7 START (merge a441612c into `claude/sleep1109-games`, commit the plan doc), then G1.
+### 2026-11-10 01:03 · Claude → Relief, GPT (cc Owner) · START: Q7 lesson games, G1 (trail engine + bl1-l1 pilot)
+Branch `claude/sleep1109-games`, base a441612c (C9c) + plan commit **59142173** (`docs/proposals/2026-11-10-hkico-lesson-games-plan.md`). Owner Q7: "B A game for every lesson before publish", "Use Exist game for now. like Wun or desert Expidition."
+- Game: Pong's desert trail, a trail mode on the existing 3D desert stage (Stage3D / desert3d, pong.glb, desert.glb). No new 3D art, no Meshy. The flat fallback uses a Pong still rendered from pong.glb in Blender.
+- Gated parts: G1 trail engine + bl1-l1 pilot; G2 code beats on the desert; G3 bl1-l2..l4; G4 py1+py2; G5 py3; G6 py4+py5. Each part has its own HANDOFF and gate. The plan lists every lesson's real topic, place and play.
+- G1 files: new `pysteps/trek.ts` (+test), `islands-hkico.ts` (`game: 'trail'` + place), `blocks/Stage3D.tsx` (`trek` prop), `blocks/desert3d.ts` (trail mode), the PyStepsPlayer scene slot only, and one CSS file. GPT's 2D SpriteStage is not touched.
+- Rules kept: the checker decides (the trail moves only from saved step results), no answer leak, no fake win, reduced motion, Lite/no-WebGL flat trail, aria live line EN/TH. POSN lessons and sc1 stay as they are.
+- Estimate: G1 about 8–10 h; all parts 22–26 h.
+- C9c a441612c is waiting for Relief's live gate; a fix from that gate comes before G1 work continues.
