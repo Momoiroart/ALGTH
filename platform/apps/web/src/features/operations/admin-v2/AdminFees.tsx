@@ -347,7 +347,9 @@ export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done
         ...ctx.failure, showFailureMessage: false, reloadOnFailure: true,
         failureMessage: reason => { const key = feeErrorKey(reason); failure = key ? copy.errors[key] : copy.receiptSaveError; return failure; },
       });
-      if (ok) { done(); return; }
+      // A confirmed save ends its intent: a second, real receipt with the same values is new money and needs a new UUID,
+      // or the server would replay the first and record nothing. A failure keeps the UUID for the retry.
+      if (ok) { operations.delete(intent); done(); return; }
       setError(failure);
     } catch { setError(failure); }
     finally { inFlight.current = false; setPending(false); }

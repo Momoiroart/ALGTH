@@ -479,6 +479,21 @@ describe('A3: money received from a hand-typed amount or an accepted slip', () =
     expect(receipts()[4].p_operation).not.toBe(sent[0].p_operation);
   });
 
+  it('a confirmed save ends its intent: the same values saved again are a second receipt with a new operation', async () => {
+    const ctx = { ...context(), receiptOps: new Map<string, string>() }; backend([]);
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(RoundList, {
+      round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges: [charge({ amount: 20, due: 20 })] }, classId: 'c1', roundNumber: 1, ctx: ctx as never }) })));
+    const button = (label: string) => reactProps(elements().find(e => e.tagName === 'BUTTON' && e.textContent === label) ?? null).onClick();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await act(async () => button(feesEn.recordReceipt)); await pick('manual'); await change('amount', '10.00'); await submit();
+      expect(named('amount')).toBeNull();
+    }
+    expect(receipts()).toHaveLength(2); expect(receipts()[1]).toMatchObject({ p_amount: '10.00', p_received_on: receipts()[0].p_received_on });
+    expect(receipts()[1].p_operation).not.toBe(receipts()[0].p_operation); expect(ctx.receiptOps.size).toBe(0);
+  });
+
   it('keeps the slip notes live region rendered while empty, so its first note is read out', async () => {
     backend([slip()]); await mount(context(), charge({ session_id: 'meeting-a', round_number: null }));
     await pick('slip');
