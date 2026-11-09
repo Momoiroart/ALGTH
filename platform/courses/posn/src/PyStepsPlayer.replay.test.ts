@@ -364,7 +364,7 @@ describe('C5 HKICO Python board card (presentation only)', () => {
   const card = () => find(el => /^hkico-island hkico-island-(card|code)$/.test(el.getAttribute('class') ?? ''));
   const heading = () => find(el => el.tagName === 'H3' && el.parentElement === card());
   const line = () => find(el => el.tagName === 'P' && el.parentElement === card())?.textContent ?? null;
-  it.each(['en', 'th'] as const)('names the Beacon on a prediction: locked before Check, the mission once the run opens, no stage (%s)', async locale => {
+  it.each(['en', 'th'] as const)('names the camp on a prediction: locked before Check, the mission once the run opens, no stage (%s)', async locale => {
     const check = vi.fn().mockResolvedValue({ correct: true, awarded: 0, tries: 1 });
     await mount({ lesson: pyLesson, locale, onCheckStep: check });
     expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-card');

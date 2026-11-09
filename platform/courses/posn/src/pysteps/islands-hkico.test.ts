@@ -49,7 +49,7 @@ const result = runProgram(JSON.stringify(route), '', 'scratch', true);
 
 const scratch = { 'hkico-sc1-l1': 'coordinates', 'hkico-sc1-l2': 'heading', 'hkico-sc1-l3': 'repeat', 'hkico-sc1-l4': 'variables' } as const;
 const lessons = Object.keys(scratch) as (keyof typeof scratch)[];
-// C4: Blockly has no sprite; its own runner and boxes are the lighthouse keeper's board.
+// C4: Blockly has no sprite; its own runner and boxes are Pong's board at camp (C9: Pong's desert expedition).
 const blockly = { 'hkico-bl1-l1': hkicoBl1L1, 'hkico-bl1-l2': hkicoBl1L2, 'hkico-bl1-l3': hkicoBl1L3, 'hkico-bl1-l4': hkicoBl1L4 } as const;
 // C5: HKICO Python modules one and two; the line runner and its boxes are the board, at each module's own place.
 const python = {
@@ -57,20 +57,23 @@ const python = {
   'hkico-py1-l5': hkicoPy1L5, 'hkico-py1-final': hkicoPy1Final,
   'hkico-py2-l1': hkicoPy2L1, 'hkico-py2-l2': hkicoPy2L2, 'hkico-py2-l3': hkicoPy2L3, 'hkico-py2-l4': hkicoPy2L4,
   'hkico-py2-final': hkicoPy2Final,
-  // C6: modules three (night watch at the Beacon) and four (the Beacon workshop).
+  // C6: modules three (night watch at the oasis) and four (Nana's workshop).
   'hkico-py3-l1': hkicoPy3L1, 'hkico-py3-l2': hkicoPy3L2, 'hkico-py3-l3': hkicoPy3L3, 'hkico-py3-l4': hkicoPy3L4,
   'hkico-py3-l5': hkicoPy3L5, 'hkico-py3-final': hkicoPy3Final,
   'hkico-py4-l1': hkicoPy4L1, 'hkico-py4-l2': hkicoPy4L2, 'hkico-py4-l3': hkicoPy4L3, 'hkico-py4-l4': hkicoPy4L4,
   'hkico-py4-l5': hkicoPy4L5, 'hkico-py4-final': hkicoPy4Final,
-  // C7: module five, the island shipyard (classes).
+  // C7: module five, the sand-boat yard (classes).
   'hkico-py5-l1': hkicoPy5L1, 'hkico-py5-l2': hkicoPy5L2, 'hkico-py5-l3': hkicoPy5L3, 'hkico-py5-l4': hkicoPy5L4,
   'hkico-py5-l5': hkicoPy5L5, 'hkico-py5-final': hkicoPy5Final,
 } as const;
 const place = {
-  'hkico-py-operators': ['Beacon', 'ประภาคาร'], 'hkico-py-collections': ['Dock', 'ท่าเรือ'],
-  'hkico-py-loops': ['Beacon', 'ประภาคาร'], 'hkico-py-functions': ['workshop', 'โรงช่าง'],
-  'hkico-py-classes': ['shipyard', 'อู่ต่อเรือ'],
+  'hkico-py-operators': ['camp', 'แคมป์'], 'hkico-py-collections': ['supply tent', 'เต็นท์เสบียง'],
+  'hkico-py-loops': ['oasis', 'โอเอซิส'], 'hkico-py-functions': ['workshop', 'โรงช่าง'],
+  'hkico-py-classes': ['sand-boat yard', 'อู่เรือทราย'],
 } as const;
+// C9 (Owner, Relief 23:00): every card tells Pong's desert expedition; the old coast story is gone from all of them.
+const oldCoastEn = /Beacon|lighthouse|Dock|shipyard|Wun|keeper/;
+const oldCoastTh = /ประภาคาร|ท่าเรือ|อู่ต่อเรือ|วุ้น|ผู้ดูแล/;
 const registered = [...lessons, ...Object.keys(blockly), ...Object.keys(python)];
 // A lesson with no code step (a module final) has no code lines; every other island has both.
 const codeModes = (id: string) => (python[id as keyof typeof python] ?? blockly[id as keyof typeof blockly])?.steps
@@ -99,18 +102,12 @@ describe('HKICO presentation registry', () => {
     const lines = [island.title, island.locked, island.mission, island.learn, island.code!.fix, island.code!.write];
     for (const line of lines) expect(line.en).not.toMatch(/sprite|stage|character/i);
     for (const line of lines) expect(line.th).not.toMatch(/ตัวละคร|เวที/);
-    // C4 fix (Relief 20:06 C4-1): the title shows in every card state, a look back included, so it names the lighthouse
-    // keeper. T2 (Relief 20:29): the story lines (mission, fix, write) each name the keeper on their own. The locked and
-    // learn lines are short how-to hints shown only under that title, so they are not asked to repeat the name.
-    expect(island.title.en).toContain('lighthouse keeper');
-    expect(island.title.th).toContain('ผู้ดูแลประภาคาร');
-    for (const line of [island.mission, island.code!.fix, island.code!.write]) {
-      expect(line.en).toContain('lighthouse keeper');
-      expect(line.th).toContain('ผู้ดูแลประภาคาร');
-    }
-    for (const line of lines) {
-      expect(line.en).not.toMatch(/(?<!lighthouse )keeper/);
-      expect(line.th).not.toMatch(/ผู้ดูแล(?!ประภาคาร)/);
+    // C4 fix (Relief 20:06 C4-1): the title shows in every card state, a look back included, so it names the board's
+    // owner, Pong (C9). T2 (Relief 20:29): the story lines (mission, fix, write) each name Pong on their own. The locked
+    // and learn lines are short how-to hints shown only under that title, so they are not asked to repeat the name.
+    for (const line of [island.title, island.mission, island.code!.fix, island.code!.write]) {
+      expect(line.en).toContain('Pong');
+      expect(line.th).toContain('ป๋อง');
     }
     // C4-4: a code line tells the same story in both languages (the 'number test' is การทดสอบตัวเลข).
     if (id === 'hkico-bl1-l4') {
@@ -132,25 +129,19 @@ describe('HKICO presentation registry', () => {
     for (const line of lines) expect(line.en).not.toMatch(/sprite|stage|character/i);
     for (const line of lines) expect(line.th).not.toMatch(/ตัวละคร|เวที/);
     // The card is set in the lesson's own module place. The title shows in every card state (the first one seen, a look
-    // back included), so the title itself names the place (C4 fix, Relief 20:06), and so does the mission. A person named
-    // after the place (the lighthouse keeper, the dock workers) does not count as the place (Relief 20:29 c4fix-1).
+    // back included), so the title itself names the place (C4 fix, Relief 20:06), and so does the mission (C9: the five
+    // desert places of Pong's expedition).
     const [en, th] = place[lesson.module as keyof typeof place];
-    const placeOnly = (text: string) => text.replaceAll('ผู้ดูแลประภาคาร', '').replaceAll('คนงานท่าเรือ', '');
     expect(island.title.en).toContain(en);
-    expect(placeOnly(island.title.th)).toContain(th);
     expect(island.mission.en).toContain(en);
-    expect(placeOnly(island.mission.th)).toContain(th);
-    // C6-8 (Relief 20:41): the workshop is the Beacon workshop, so a functions card names the Beacon too. In Thai, the
-    // night watch and the workshop cards set the scene with a place phrase (at, in, up on, on the lighthouse), not
-    // only "the lighthouse's" (C6-17).
+    // C6-17: in Thai the card sets the scene with a place phrase (at, in, on the place), not only "the place's".
+    for (const line of [island.title, island.mission]) expect(line.th).toMatch(new RegExp(`(ที่|ใน|บน)${th}`));
+    // C6-8 (Relief 20:41), C9: the workshop is Nana's workshop, so a functions card names Nana too.
     if (lesson.module === 'hkico-py-functions') {
       for (const line of [island.title, island.mission]) {
-        expect(line.en).toContain('Beacon');
-        expect(placeOnly(line.th)).toContain('ประภาคาร');
+        expect(line.en).toContain('Nana');
+        expect(line.th).toContain('นานา');
       }
-    }
-    if (lesson.module === 'hkico-py-loops' || lesson.module === 'hkico-py-functions') {
-      for (const line of [island.title, island.mission]) expect(placeOnly(line.th)).toMatch(/(ที่|ใน|ขึ้น|บน)ประภาคาร/);
     }
     // C5-1 (Relief 20:29): a final says plainly that what was learned at the place comes together in this lesson.
     if (id.endsWith('-final')) {
@@ -158,9 +149,16 @@ describe('HKICO presentation registry', () => {
       expect(island.mission.th).toContain('มารวมอยู่ในบทนี้');
       expect(island.mission.th).not.toContain('มารวมกันที่นี่');
     }
-    // The keeper is always the lighthouse keeper, as on the Scratch and Blockly cards.
-    for (const line of lines) expect(line.en).not.toMatch(/(?<!lighthouse )keeper/);
-    for (const line of lines) expect(line.th).not.toMatch(/ผู้ดูแล(?!ประภาคาร)/);
+  });
+  it('tells Pong’s desert expedition on every card, with none of the old coast story left (C9)', () => {
+    for (const id of registered) {
+      const island = hkicoIsland(id)!;
+      const lines = [island.title, island.mission, island.locked, island.learn, ...Object.values(island.code ?? {})];
+      for (const line of lines) {
+        expect(line.en).not.toMatch(oldCoastEn);
+        expect(line.th).not.toMatch(oldCoastTh);
+      }
+    }
   });
   // C7-1 (Relief 20:36): the py5-l3 Learn line only says where to look. It never says a change reaches every object, which
   // would back a wrong sentence on that step; C7-2: the py5-l4 Learn line does not send the child to a special method.
@@ -268,20 +266,20 @@ describe('HKICO presentation registry', () => {
       expect(hkicoIsland(other)!.title.th).not.toBe(island.title.th);
     }
   });
-  it.each(lessons.filter(id => id !== 'hkico-sc1-l1'))('%s promises only what its island stage draws and names its keeper (C3 r2)', id => {
+  it.each(lessons.filter(id => id !== 'hkico-sc1-l1'))('%s promises only what its island stage draws and names Pong (C3 r2, C9)', id => {
     const island = hkicoIsland(id)!;
     const lines = (locale: 'en' | 'th') => [island.title, island.mission, island.locked, island.learn, island.code!.fix, island.code!.write].map(text => text[locale]);
     // No goal or step reaches this stage, so no dock, lamp to walk round or number cards appear on it.
     for (const line of lines('en')) expect(line).not.toMatch(/dock|lamp|card/i);
     for (const line of lines('th')) expect(line).not.toMatch(/ท่าเรือ|ตะเกียง|การ์ด/);
-    // The sprite is introduced as the lighthouse keeper's wherever a card or locked stage line can be the first one seen.
+    // The sprite is introduced as Pong's wherever a card or locked stage line can be the first one seen.
     for (const key of ['title', 'mission', 'locked'] as const) {
-      expect(island[key].en).toContain('lighthouse keeper’s');
-      expect(island[key].th).toContain('ผู้ดูแลประภาคาร');
+      expect(island[key].en).toContain('Pong’s');
+      expect(island[key].th).toContain('ป๋อง');
     }
     for (const mode of ['fix', 'write'] as const) {
-      expect(island.code![mode].en).toContain('lighthouse keeper’s sprite');
-      expect(island.code![mode].th).toContain('ตัวละครของผู้ดูแลประภาคาร');
+      expect(island.code![mode].en).toContain('Pong’s sprite');
+      expect(island.code![mode].th).toContain('ตัวละครของป๋อง');
     }
   });
 });

@@ -19,10 +19,10 @@ export interface HkicoIsland {
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
     mechanic: 'coordinates',
-    title: { en: 'Pong’s coordinate expedition', th: 'ป๋องสำรวจพิกัด' },
+    title: { en: 'Pong’s desert expedition', th: 'ป๋องออกสำรวจทะเลทราย' },
     mission: {
-      en: 'Help Pong read the route. Each block changes the position or reports it. Follow the replay one block at a time.',
-      th: 'ช่วยป๋องอ่านเส้นทาง แต่ละบล็อกจะเปลี่ยนตำแหน่งหรือบอกตำแหน่ง ลองดูการทำงานทีละบล็อก',
+      en: 'Pong sets out from camp across the desert. Help Pong read the route: each block changes the position or reports it. Follow the replay one block at a time.',
+      th: 'ป๋องออกเดินทางจากแคมป์ข้ามทะเลทราย ช่วยป๋องอ่านเส้นทาง แต่ละบล็อกจะเปลี่ยนตำแหน่งหรือบอกตำแหน่ง ลองดูการทำงานทีละบล็อก',
     },
     locked: {
       en: 'Predict from the blocks, then Check. Open the replay when it becomes available to follow the route.',
@@ -34,28 +34,29 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'Pong is the sprite on this stage. Pong’s route stops in the wrong place: run the blocks and watch where Pong walks and stops.',
-        th: 'ป๋องคือตัวละครบนเวทีนี้ เส้นทางของป๋องไปหยุดผิดที่ ลองรันบล็อกแล้วดูว่าป๋องเดินไปหยุดที่ไหน',
+        en: 'Pong is the sprite on this stage. Pong’s route across the sand stops in the wrong place: run the blocks and watch where Pong walks and stops.',
+        th: 'ป๋องคือตัวละครบนเวทีนี้ เส้นทางข้ามผืนทรายของป๋องไปหยุดผิดที่ ลองรันบล็อกแล้วดูว่าป๋องเดินไปหยุดที่ไหน',
       },
       write: {
-        en: 'Pong is the sprite on this stage. Now plan Pong’s route yourself: when you run your blocks, Pong walks them on the stage.',
-        th: 'ป๋องคือตัวละครบนเวทีนี้ ตอนนี้ลองวางเส้นทางให้ป๋องเอง เมื่อรันบล็อก ป๋องจะเดินตามบล็อกของเราบนเวที',
+        en: 'Pong is the sprite on this stage. Now plan Pong’s desert route yourself: when you run your blocks, Pong walks them on the stage.',
+        th: 'ป๋องคือตัวละครบนเวทีนี้ ตอนนี้ลองวางเส้นทางในทะเลทรายให้ป๋องเอง เมื่อรันบล็อก ป๋องจะเดินตามบล็อกของเราบนเวที',
       },
     },
   },
-  // C3: the other Scratch lessons keep their own 2D worlds on the Beacon's coast (world.ts) and their own story's keeper.
-  // C3 r2: the island stage gets no goal or step, so this copy promises only what it draws: the coast and lighthouse,
-  // the lighthouse keeper's sprite, its walk (lit on 'path'), and the position and direction readings.
+  // C3: the other Scratch lessons keep their own 2D worlds (world.ts); C9 (Owner 9 Nov) tells them as Pong's desert trip.
+  // C3 r2: the island stage gets no goal or step, so this copy promises only what it draws: Pong's sprite, its walk
+  // (lit on 'path'), and the position and direction readings. C9: it names the trail, not the scenery, because the 2D
+  // stage still draws its own world until it gets a desert one.
   'hkico-sc1-l2': {
     mechanic: 'heading',
-    title: { en: 'The lighthouse keeper’s coast walk', th: 'ทางเดินเลียบชายฝั่งของผู้ดูแลประภาคาร' },
+    title: { en: 'Pong’s trail walk', th: 'ป๋องเดินตามเส้นทาง' },
     mission: {
-      en: 'Follow the lighthouse keeper’s sprite along the coast. ‘move’ walks the way it points, and each turn changes where it points. Follow the replay one block at a time.',
-      th: 'ตามตัวละครของผู้ดูแลประภาคารเดินเลียบชายฝั่ง ‘move’ พาเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็เปลี่ยน ลองดูการทำงานทีละบล็อก',
+      en: 'Follow Pong’s sprite along the expedition trail. ‘move’ walks the way it points, and each turn changes where it points. Follow the replay one block at a time.',
+      th: 'ตามตัวละครของป๋องเดินไปตามเส้นทางสำรวจ ‘move’ พาเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็เปลี่ยน ลองดูการทำงานทีละบล็อก',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, watch which way the lighthouse keeper’s sprite points before each move.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าตัวละครของผู้ดูแลประภาคารหันไปทางไหนก่อนเดินแต่ละครั้ง',
+      en: 'Predict from the blocks, then Check. When the replay opens, watch which way Pong’s sprite points before each move.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าตัวละครของป๋องหันไปทางไหนก่อนเดินแต่ละครั้ง',
     },
     learn: {
       en: 'Compare the direction before and after each turn, and the position after each move. Use Check to check your answer; watching the walk does not pass the task.',
@@ -63,25 +64,25 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper’s sprite should walk out along the coast and come back, but one turn sends it the wrong way: run the blocks and watch where it points after the turn.',
-        th: 'ตัวละครของผู้ดูแลประภาคารควรเดินเลียบชายฝั่งออกไปแล้วเดินกลับมา แต่มีการหมุนครั้งหนึ่งที่ทำให้หันผิดทาง ลองรันบล็อกแล้วดูว่าหลังหมุนตัวละครหันไปทางไหน',
+        en: 'Pong’s sprite should walk out along the trail and come back, but one turn sends it the wrong way: run the blocks and watch where it points after the turn.',
+        th: 'ตัวละครของป๋องควรเดินไปตามเส้นทางแล้วเดินกลับมา แต่มีการหมุนครั้งหนึ่งที่ทำให้หันผิดทาง ลองรันบล็อกแล้วดูว่าหลังหมุนตัวละครหันไปทางไหน',
       },
       write: {
-        en: 'Now steer the lighthouse keeper’s sprite yourself: point it, walk, turn and walk again. When you run your blocks, it walks them along the coast.',
-        th: 'ตอนนี้ลองบังคับตัวละครของผู้ดูแลประภาคารเอง หันทิศ เดิน หมุน แล้วเดินอีกครั้ง เมื่อรันบล็อก ตัวละครจะเดินตามบล็อกของเราเลียบชายฝั่ง',
+        en: 'Now steer Pong’s sprite yourself: point it, walk, turn and walk again. When you run your blocks, it walks them along the trail.',
+        th: 'ตอนนี้ลองบังคับตัวละครของป๋องเอง หันทิศ เดิน หมุน แล้วเดินอีกครั้ง เมื่อรันบล็อก ตัวละครจะเดินตามบล็อกของเราไปตามเส้นทาง',
       },
     },
   },
   'hkico-sc1-l3': {
     mechanic: 'repeat',
-    title: { en: 'The lighthouse keeper’s lit path', th: 'ทางเดินสว่างของผู้ดูแลประภาคาร' },
+    title: { en: 'Pong’s glowing trail', th: 'รอยทางเรืองแสงของป๋อง' },
     mission: {
-      en: 'Wherever the lighthouse keeper’s sprite walks, the path lights up behind it. Watch the blocks inside ‘repeat’ run again on every round. Follow the replay one block at a time.',
-      th: 'ตัวละครของผู้ดูแลประภาคารเดินไปทางไหน ทางเดินข้างหลังก็สว่างขึ้น ลองดูบล็อกข้างใน ‘repeat’ ทำงานซ้ำในทุกรอบ ดูการทำงานทีละบล็อก',
+      en: 'Wherever Pong’s sprite walks, the path lights up behind it. Watch the blocks inside ‘repeat’ run again on every round. Follow the replay one block at a time.',
+      th: 'ตัวละครของป๋องเดินไปทางไหน ทางเดินข้างหลังก็สว่างขึ้น ลองดูบล็อกข้างใน ‘repeat’ ทำงานซ้ำในทุกรอบ ดูการทำงานทีละบล็อก',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, count each round of ‘repeat’ as the lighthouse keeper’s sprite walks it.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองนับรอบของ ‘repeat’ ขณะที่ตัวละครของผู้ดูแลประภาคารเดิน',
+      en: 'Predict from the blocks, then Check. When the replay opens, count each round of ‘repeat’ as Pong’s sprite walks it.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองนับรอบของ ‘repeat’ ขณะที่ตัวละครของป๋องเดิน',
     },
     learn: {
       en: 'Count the rounds, and watch which blocks run in each one. Use Check to check your answer; watching the walk does not pass the task.',
@@ -89,25 +90,25 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper’s sprite should walk a whole square and come back to where it started, but it stops short: run the blocks and count the corners it turns.',
-        th: 'ตัวละครของผู้ดูแลประภาคารควรเดินครบรอบสี่เหลี่ยมแล้วกลับมาที่เดิม แต่หยุดก่อนครบ ลองรันบล็อกแล้วนับว่าตัวละครเลี้ยวไปกี่มุม',
+        en: 'Pong’s sprite should walk a whole square and come back to where it started, but it stops short: run the blocks and count the corners it turns.',
+        th: 'ตัวละครของป๋องควรเดินครบรอบสี่เหลี่ยมแล้วกลับมาที่เดิม แต่หยุดก่อนครบ ลองรันบล็อกแล้วนับว่าตัวละครเลี้ยวไปกี่มุม',
       },
       write: {
-        en: 'Now use ‘repeat’ to give the lighthouse keeper’s sprite a pattern to walk. When you run your blocks, it walks every round and the path lights up behind it.',
-        th: 'ตอนนี้ลองใช้ ‘repeat’ สร้างรูปแบบให้ตัวละครของผู้ดูแลประภาคารเดิน เมื่อรันบล็อก ตัวละครจะเดินครบทุกรอบ และทางเดินข้างหลังจะสว่างขึ้น',
+        en: 'Now use ‘repeat’ to give Pong’s sprite a pattern to walk. When you run your blocks, it walks every round and the path lights up behind it.',
+        th: 'ตอนนี้ลองใช้ ‘repeat’ สร้างรูปแบบให้ตัวละครของป๋องเดิน เมื่อรันบล็อก ตัวละครจะเดินครบทุกรอบ และทางเดินข้างหลังจะสว่างขึ้น',
       },
     },
   },
   'hkico-sc1-l4': {
     mechanic: 'variables',
-    title: { en: 'The lighthouse keeper’s numbers at dusk', th: 'ตัวเลขยามพลบค่ำของผู้ดูแลประภาคาร' },
+    title: { en: 'Pong’s numbers at dusk', th: 'ตัวเลขยามพลบค่ำของป๋อง' },
     mission: {
-      en: 'Variables keep numbers for the blocks that move the lighthouse keeper’s sprite. Watch each block use a variable’s value at the moment it runs.',
-      th: 'ตัวแปรเก็บตัวเลขไว้ให้บล็อกที่สั่งตัวละครของผู้ดูแลประภาคารหยิบไปใช้ ลองดูว่าแต่ละบล็อกใช้ค่าในตัวแปรตอนที่บล็อกนั้นทำงาน',
+      en: 'Variables keep numbers for the blocks that move Pong’s sprite. Watch each block use a variable’s value at the moment it runs.',
+      th: 'ตัวแปรเก็บตัวเลขไว้ให้บล็อกที่สั่งตัวละครของป๋องหยิบไปใช้ ลองดูว่าแต่ละบล็อกใช้ค่าในตัวแปรตอนที่บล็อกนั้นทำงาน',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, watch which variable each block that moves the lighthouse keeper’s sprite uses.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าบล็อกที่สั่งตัวละครของผู้ดูแลประภาคารแต่ละอันใช้ค่าจากตัวแปรไหน',
+      en: 'Predict from the blocks, then Check. When the replay opens, watch which variable each block that moves Pong’s sprite uses.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าบล็อกที่สั่งตัวละครของป๋องแต่ละอันใช้ค่าจากตัวแปรไหน',
     },
     learn: {
       en: 'Compare a variable’s value with what the sprite does next. Use Check to check your answer; watching the walk does not pass the task.',
@@ -115,26 +116,27 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'A variable should send the lighthouse keeper’s sprite up, but the sprite does not walk up: run the blocks and watch which way the variable points it.',
-        th: 'ค่าในตัวแปรควรพาตัวละครของผู้ดูแลประภาคารเดินขึ้นบน แต่ตัวละครไม่ได้เดินขึ้น ลองรันบล็อกแล้วดูว่าตัวแปรทำให้ตัวละครหันไปทางไหน',
+        en: 'A variable should send Pong’s sprite up, but the sprite does not walk up: run the blocks and watch which way the variable points it.',
+        th: 'ค่าในตัวแปรควรพาตัวละครของป๋องเดินขึ้นบน แต่ตัวละครไม่ได้เดินขึ้น ลองรันบล็อกแล้วดูว่าตัวแปรทำให้ตัวละครหันไปทางไหน',
       },
       write: {
-        en: 'Now set the variables yourself and let the blocks that move the lighthouse keeper’s sprite use them. When you run your blocks, the sprite moves by the numbers in your variables.',
-        th: 'ตอนนี้ลองตั้งค่าตัวแปรเอง แล้วให้บล็อกที่สั่งตัวละครของผู้ดูแลประภาคารหยิบไปใช้ เมื่อรันบล็อก ตัวละครจะเคลื่อนที่ตามตัวเลขในตัวแปรของเรา',
+        en: 'Now set the variables yourself and let the blocks that move Pong’s sprite use them. When you run your blocks, the sprite moves by the numbers in your variables.',
+        th: 'ตอนนี้ลองตั้งค่าตัวแปรเอง แล้วให้บล็อกที่สั่งตัวละครของป๋องหยิบไปใช้ เมื่อรันบล็อก ตัวละครจะเคลื่อนที่ตามตัวเลขในตัวแปรของเรา',
       },
     },
   },
-  // C4: Blockly has no sprite. Each lesson's own runner and its boxes are the lighthouse keeper's board at the Beacon.
+  // C4: Blockly has no sprite. Each lesson's own runner and its boxes are the board; C9 (Owner 9 Nov): it is Pong's
+  // board at camp on the desert expedition.
   'hkico-bl1-l1': {
     mechanic: 'board',
-    title: { en: 'The lighthouse keeper’s signal board', th: 'กระดานสัญญาณของผู้ดูแลประภาคาร' },
+    title: { en: 'Pong’s camp board', th: 'กระดานที่แคมป์ของป๋อง' },
     mission: {
-      en: 'Watch the lighthouse keeper’s signal board: each block sets, changes or prints a box, one at a time from the top. Follow the run one block at a time.',
-      th: 'ดูกระดานสัญญาณของผู้ดูแลประภาคาร แต่ละบล็อกตั้งค่า เปลี่ยนค่า หรือพิมพ์ค่าในกล่อง ทีละอันจากบนลงล่าง ลองดูการทำงานทีละบล็อก',
+      en: 'Watch Pong’s board at camp: each block sets, changes or prints a box, one at a time from the top. Follow the run one block at a time.',
+      th: 'ดูกระดานที่แคมป์ของป๋อง แต่ละบล็อกตั้งค่า เปลี่ยนค่า หรือพิมพ์ค่าในกล่อง ทีละอันจากบนลงล่าง ลองดูการทำงานทีละบล็อก',
     },
     locked: {
-      en: 'Predict from the blocks what the signal board shows, then Check. When the run opens, watch the board one block at a time.',
-      th: 'คาดเดาจากบล็อกว่ากระดานสัญญาณจะแสดงอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูกระดานทีละบล็อก',
+      en: 'Predict from the blocks what the camp board shows, then Check. When the run opens, watch the board one block at a time.',
+      th: 'คาดเดาจากบล็อกว่ากระดานที่แคมป์จะแสดงอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูกระดานทีละบล็อก',
     },
     learn: {
       en: 'Compare each box before and after a block. Use Check to check your answer; watching the board does not pass the task.',
@@ -142,21 +144,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper’s score should get its bonus, but the board prints the wrong score: run the blocks and watch which box each block changes.',
-        th: 'คะแนนของผู้ดูแลประภาคารควรได้โบนัสเพิ่ม แต่กระดานพิมพ์คะแนนผิด ลองรันบล็อกแล้วดูว่าแต่ละบล็อกเปลี่ยนค่าในกล่องไหน',
+        en: 'Pong’s score should get its bonus, but the board prints the wrong score: run the blocks and watch which box each block changes.',
+        th: 'คะแนนของป๋องควรได้โบนัสเพิ่ม แต่กระดานพิมพ์คะแนนผิด ลองรันบล็อกแล้วดูว่าแต่ละบล็อกเปลี่ยนค่าในกล่องไหน',
       },
       write: {
-        en: 'Now build the lighthouse keeper’s signal board yourself: print a box, change it, and print it again. When you run your blocks, the board shows each value.',
-        th: 'ตอนนี้ลองสร้างกระดานสัญญาณของผู้ดูแลประภาคารเอง พิมพ์ค่าในกล่อง เปลี่ยนค่า แล้วพิมพ์อีกครั้ง เมื่อรันบล็อก กระดานจะแสดงค่าแต่ละค่าออกมา',
+        en: 'Now build Pong’s camp board yourself: print a box, change it, and print it again. When you run your blocks, the board shows each value.',
+        th: 'ตอนนี้ลองสร้างกระดานที่แคมป์ของป๋องเอง พิมพ์ค่าในกล่อง เปลี่ยนค่า แล้วพิมพ์อีกครั้ง เมื่อรันบล็อก กระดานจะแสดงค่าแต่ละค่าออกมา',
       },
     },
   },
   'hkico-bl1-l2': {
     mechanic: 'board',
-    title: { en: 'The lighthouse keeper’s lamp oil', th: 'น้ำมันตะเกียงของผู้ดูแลประภาคาร' },
+    title: { en: 'Pong’s water from the oasis', th: 'น้ำจากโอเอซิสของป๋อง' },
     mission: {
-      en: 'The lighthouse keeper shares out lamp oil with math blocks. Watch the inside block work out its value first, then the block around it.',
-      th: 'ผู้ดูแลประภาคารแบ่งน้ำมันตะเกียงด้วยบล็อกคณิตศาสตร์ ลองดูว่าบล็อกข้างในคิดค่าเสร็จก่อน แล้วบล็อกที่ครอบอยู่จึงคิดต่อ',
+      en: 'Pong shares out water from the oasis with math blocks. Watch the inside block work out its value first, then the block around it.',
+      th: 'ป๋องแบ่งน้ำจากโอเอซิสด้วยบล็อกคณิตศาสตร์ ลองดูว่าบล็อกข้างในคิดค่าเสร็จก่อน แล้วบล็อกที่ครอบอยู่จึงคิดต่อ',
     },
     locked: {
       en: 'Predict each share from the blocks, then Check. When the run opens, watch the value each math block gives.',
@@ -168,21 +170,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper wants a fair average of the oil, but the board prints the wrong share: run the blocks and watch the value each math block gives.',
-        th: 'ผู้ดูแลประภาคารอยากได้ค่าเฉลี่ยของน้ำมันที่ถูกต้อง แต่กระดานพิมพ์ส่วนแบ่งผิด ลองรันบล็อกแล้วดูว่าบล็อกคณิตศาสตร์แต่ละอันให้ค่าอะไร',
+        en: 'Pong wants a fair average of the water, but the board prints the wrong share: run the blocks and watch the value each math block gives.',
+        th: 'ป๋องอยากได้ค่าเฉลี่ยของน้ำที่ถูกต้อง แต่กระดานพิมพ์ส่วนแบ่งผิด ลองรันบล็อกแล้วดูว่าบล็อกคณิตศาสตร์แต่ละอันให้ค่าอะไร',
       },
       write: {
-        en: 'Now share out the lighthouse keeper’s time yourself with math blocks: whole hours, then the minutes left over. When you run your blocks, the board prints each part.',
-        th: 'ตอนนี้ลองแบ่งเวลาของผู้ดูแลประภาคารเองด้วยบล็อกคณิตศาสตร์ ชั่วโมงเต็มก่อน แล้วตามด้วยนาทีที่เหลือ เมื่อรันบล็อก กระดานจะพิมพ์แต่ละส่วนออกมา',
+        en: 'Now share out Pong’s walking time yourself with math blocks: whole hours, then the minutes left over. When you run your blocks, the board prints each part.',
+        th: 'ตอนนี้ลองแบ่งเวลาเดินทางของป๋องเองด้วยบล็อกคณิตศาสตร์ ชั่วโมงเต็มก่อน แล้วตามด้วยนาทีที่เหลือ เมื่อรันบล็อก กระดานจะพิมพ์แต่ละส่วนออกมา',
       },
     },
   },
   'hkico-bl1-l3': {
     mechanic: 'board',
-    title: { en: 'The lighthouse keeper’s messages for ships', th: 'ข้อความถึงเรือของผู้ดูแลประภาคาร' },
+    title: { en: 'Pong’s messages along the trail', th: 'ข้อความระหว่างทางของป๋อง' },
     mission: {
-      en: 'The lighthouse keeper writes messages for passing ships with text blocks. Watch each block join, count or cut the words.',
-      th: 'ผู้ดูแลประภาคารเขียนข้อความถึงเรือด้วยบล็อกข้อความ ลองดูว่าแต่ละบล็อกต่อคำ นับตัวอักษร หรือตัดคำอย่างไร',
+      en: 'Pong writes messages for passing caravans with text blocks. Watch each block join, count or cut the words.',
+      th: 'ป๋องเขียนข้อความถึงกองคาราวานที่ผ่านมาด้วยบล็อกข้อความ ลองดูว่าแต่ละบล็อกต่อคำ นับตัวอักษร หรือตัดคำอย่างไร',
     },
     locked: {
       en: 'Predict the message from the blocks, then Check. When the run opens, watch the message change one block at a time.',
@@ -194,21 +196,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper’s message should reach the ship with a space between each word, but it does not come out right: run the blocks and watch what each join adds.',
-        th: 'ข้อความของผู้ดูแลประภาคารควรส่งถึงเรือโดยมีช่องว่างคั่นทุกคำ แต่ข้อความออกมาไม่ถูก ลองรันบล็อกแล้วดูว่าการต่อคำแต่ละครั้งเพิ่มอะไรเข้าไป',
+        en: 'Pong’s message should reach the caravan with a space between each word, but it does not come out right: run the blocks and watch what each join adds.',
+        th: 'ข้อความของป๋องควรส่งถึงกองคาราวานโดยมีช่องว่างคั่นทุกคำ แต่ข้อความออกมาไม่ถูก ลองรันบล็อกแล้วดูว่าการต่อคำแต่ละครั้งเพิ่มอะไรเข้าไป',
       },
       write: {
-        en: 'Now write the lighthouse keeper’s word check yourself: the first letter of a word, then how many letters it has. When you run your blocks, the board prints both.',
-        th: 'ตอนนี้ลองต่อบล็อกตรวจคำให้ผู้ดูแลประภาคารเอง หยิบตัวอักษรตัวแรกของคำ แล้วตามด้วยจำนวนตัวอักษร เมื่อรันบล็อก กระดานจะพิมพ์ทั้งสองอย่างออกมา',
+        en: 'Now write Pong’s word check yourself: the first letter of a word, then how many letters it has. When you run your blocks, the board prints both.',
+        th: 'ตอนนี้ลองต่อบล็อกตรวจคำให้ป๋องเอง หยิบตัวอักษรตัวแรกของคำ แล้วตามด้วยจำนวนตัวอักษร เมื่อรันบล็อก กระดานจะพิมพ์ทั้งสองอย่างออกมา',
       },
     },
   },
   'hkico-bl1-l4': {
     mechanic: 'board',
-    title: { en: 'The lighthouse keeper’s lamp at dusk', th: 'ตะเกียงยามพลบค่ำของผู้ดูแลประภาคาร' },
+    title: { en: 'Pong’s sandstorm check at dusk', th: 'ป๋องเช็กพายุทรายยามพลบค่ำ' },
     mission: {
-      en: 'At dusk the lighthouse keeper picks a lamp with true or false tests. Watch what each test answers, and which way the ‘if’ takes.',
-      th: 'ตอนพลบค่ำ ผู้ดูแลประภาคารเลือกตะเกียงด้วยการทดสอบที่ตอบ true หรือ false ลองดูคำตอบของแต่ละการทดสอบ และดูว่า ‘if’ เลือกทางไหน',
+      en: 'At dusk Pong checks for a sandstorm with true or false tests. Watch what each test answers, and which way the ‘if’ takes.',
+      th: 'ตอนพลบค่ำ ป๋องเช็กพายุทรายด้วยการทดสอบที่ตอบ true หรือ false ลองดูคำตอบของแต่ละการทดสอบ และดูว่า ‘if’ เลือกทางไหน',
     },
     locked: {
       en: 'Predict which way the blocks go, then Check. When the run opens, watch each test answer true or false.',
@@ -220,28 +222,29 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper’s number test should say even or odd, but it picks the wrong word: run the blocks and watch what the test answers.',
-        th: 'การทดสอบตัวเลขของผู้ดูแลประภาคารควรบอกว่าเป็นเลขคู่หรือเลขคี่ แต่เลือกคำผิด ลองรันบล็อกแล้วดูว่าการทดสอบตอบอะไรออกมา',
+        en: 'Pong’s number test should say even or odd, but it picks the wrong word: run the blocks and watch what the test answers.',
+        th: 'การทดสอบตัวเลขของป๋องควรบอกว่าเป็นเลขคู่หรือเลขคี่ แต่เลือกคำผิด ลองรันบล็อกแล้วดูว่าการทดสอบตอบอะไรออกมา',
       },
       write: {
-        en: 'Now build the lighthouse keeper’s age test yourself with compare and logic blocks. When you run your blocks, the board prints the way your ‘if’ takes.',
-        th: 'ตอนนี้ลองสร้างการทดสอบอายุให้ผู้ดูแลประภาคารเองด้วยบล็อกเปรียบเทียบและบล็อกตรรกะ เมื่อรันบล็อก กระดานจะพิมพ์ทางที่ ‘if’ ของเราเลือก',
+        en: 'Now build Pong’s age test yourself with compare and logic blocks. When you run your blocks, the board prints the way your ‘if’ takes.',
+        th: 'ตอนนี้ลองสร้างการทดสอบอายุให้ป๋องเองด้วยบล็อกเปรียบเทียบและบล็อกตรรกะ เมื่อรันบล็อก กระดานจะพิมพ์ทางที่ ‘if’ ของเราเลือก',
       },
     },
   },
   // C5: HKICO Python has no sprite either. Each lesson's own line runner and its boxes are the board, and the card uses
-  // the lesson's own story people and places: Wun and the lighthouse keeper at the Beacon (module one), Wun and the
-  // dock workers at the Dock (module two). A module final has no code step, so its card has no code lines.
+  // the places of Pong's desert expedition (C9, Owner 9 Nov): camp (module one), the supply tent (module two), the
+  // oasis (module three), Nana's workshop (module four) and the sand-boat yard (module five), with Pong and Nana.
+  // A module final has no code step, so its card has no code lines.
   'hkico-py1-l1': {
     mechanic: 'board',
-    title: { en: 'Counting with the lamp at the Beacon', th: 'นับด้วยตะเกียงที่ประภาคาร' },
+    title: { en: 'Counting water at camp', th: 'นับน้ำที่แคมป์' },
     mission: {
-      en: 'Wun counts with the lighthouse keeper’s lamp at the Beacon: ‘/’ shares out exactly, ‘//’ counts whole groups and ‘%’ keeps what is left. Follow the run one line at a time.',
-      th: 'ที่ประภาคาร วุ้นนับด้วยตะเกียงของผู้ดูแลประภาคาร ‘/’ แบ่งได้ละเอียด ‘//’ นับกลุ่มเต็ม และ ‘%’ เก็บเศษที่เหลือ ลองดูการทำงานทีละบรรทัด',
+      en: 'Pong counts water bottles with Nana at camp: ‘/’ shares out exactly, ‘//’ counts whole groups and ‘%’ keeps what is left. Follow the run one line at a time.',
+      th: 'ที่แคมป์ ป๋องนับขวดน้ำกับนานา ‘/’ แบ่งได้ละเอียด ‘//’ นับกลุ่มเต็ม และ ‘%’ เก็บเศษที่เหลือ ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
-      en: 'Predict from the code what the lamp counts, then Check. When the run opens, watch each box one line at a time.',
-      th: 'คาดเดาจากโค้ดว่าตะเกียงจะนับได้เท่าไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+      en: 'Predict from the code what the count gives, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าจะนับได้เท่าไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
     },
     learn: {
       en: 'Compare each box before and after a line, and notice which operator gives each value. Use Check to check your answer; watching the run does not pass the task.',
@@ -249,21 +252,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon clock should turn minutes into whole hours and the minutes left over, but the output is not right: run the program and watch which operator gives each value.',
-        th: 'นาฬิกาประภาคารควรเปลี่ยนนาทีเป็นชั่วโมงเต็มและนาทีที่เหลือ แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าตัวดำเนินการไหนให้ค่าแต่ละค่า',
+        en: 'The camp clock should turn minutes into whole hours and the minutes left over, but the output is not right: run the program and watch which operator gives each value.',
+        th: 'นาฬิกาที่แคมป์ควรเปลี่ยนนาทีเป็นชั่วโมงเต็มและนาทีที่เหลือ แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าตัวดำเนินการไหนให้ค่าแต่ละค่า',
       },
       write: {
-        en: 'Now write it yourself: at the Beacon, help Wun add up all the digits of a number. Run your program and compare its output with the task.',
-        th: 'ตอนนี้ลองเขียนเอง ที่ประภาคาร ช่วยวุ้นบวกเลขโดดทุกตัวของจำนวนหนึ่ง แล้วรันโปรแกรมและเทียบผลลัพธ์กับโจทย์',
+        en: 'Now write it yourself: at camp, help Pong add up all the digits of a number. Run your program and compare its output with the task.',
+        th: 'ตอนนี้ลองเขียนเอง ที่แคมป์ ช่วยป๋องบวกเลขโดดทุกตัวของจำนวนหนึ่ง แล้วรันโปรแกรมและเทียบผลลัพธ์กับโจทย์',
       },
     },
   },
   'hkico-py1-l2': {
     mechanic: 'board',
-    title: { en: 'When the Beacon lights', th: 'ประภาคารจะส่องแสงเมื่อไร' },
+    title: { en: 'When the lantern lights at camp', th: 'ตะเกียงที่แคมป์จะติดเมื่อไร' },
     mission: {
-      en: 'The Beacon lights only when the lighthouse keeper’s checks say True. Wun reads each check aloud: watch what each comparison gives, one line at a time.',
-      th: 'ประภาคารจะส่องแสงก็ต่อเมื่อการตรวจของผู้ดูแลประภาคารได้ True วุ้นอ่านการตรวจแต่ละข้อออกเสียง ลองดูว่าการเปรียบเทียบแต่ละอันให้ค่าอะไร ทีละบรรทัด',
+      en: 'The lantern at camp lights only when Nana’s checks say True. Pong reads each check aloud: watch what each comparison gives, one line at a time.',
+      th: 'ตะเกียงที่แคมป์จะติดก็ต่อเมื่อการตรวจของนานาได้ True ป๋องอ่านการตรวจแต่ละข้อออกเสียง ลองดูว่าการเปรียบเทียบแต่ละอันให้ค่าอะไร ทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code whether each check says True or False, then Check. When the run opens, watch each check one line at a time.',
@@ -275,21 +278,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon should light for every ship between the two marks, but the program stops with an error: run it, read what happens, and watch what each part of the check gives.',
-        th: 'ประภาคารควรส่องแสงให้เรือทุกลำที่อยู่ระหว่างเส้นทั้งสอง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าการตรวจแต่ละส่วนให้ค่าอะไร',
+        en: 'The lantern should light for every camel between the two marks, but the program stops with an error: run it, read what happens, and watch what each part of the check gives.',
+        th: 'ตะเกียงควรติดให้อูฐทุกตัวที่อยู่ระหว่างเส้นทั้งสอง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าการตรวจแต่ละส่วนให้ค่าอะไร',
       },
       write: {
-        en: 'Now write Wun’s leap year check yourself. Run your program and compare its True or False with the task.',
-        th: 'ตอนนี้ลองเขียนการตรวจปีอธิกสุรทินของวุ้นเอง แล้วรันโปรแกรมและเทียบ True หรือ False ที่ได้กับโจทย์',
+        en: 'Now write Pong’s leap year check yourself. Run your program and compare its True or False with the task.',
+        th: 'ตอนนี้ลองเขียนการตรวจปีอธิกสุรทินของป๋องเอง แล้วรันโปรแกรมและเทียบ True หรือ False ที่ได้กับโจทย์',
       },
     },
   },
   'hkico-py1-l3': {
     mechanic: 'board',
-    title: { en: 'The Beacon’s row of signal lamps', th: 'แถวตะเกียงสัญญาณของประภาคาร' },
+    title: { en: 'Signal lamps in a row at camp', th: 'แถวตะเกียงสัญญาณที่แคมป์' },
     mission: {
-      en: 'The Beacon sends its signal as a row of lamps, each on or off: a number in base two. Wun reads the lamps and flips them with ‘^’. Follow the run one line at a time.',
-      th: 'ประภาคารส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด แถวตะเกียงนี้คือจำนวนในฐานสอง วุ้นอ่านแถวตะเกียงและสลับด้วย ‘^’ ลองดูการทำงานทีละบรรทัด',
+      en: 'At camp, Nana sends a signal as a row of lamps, each on or off: a number in base two. Pong reads the lamps and flips them with ‘^’. Follow the run one line at a time.',
+      th: 'ที่แคมป์ นานาส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด แถวตะเกียงนี้คือจำนวนในฐานสอง ป๋องอ่านแถวตะเกียงและสลับด้วย ‘^’ ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which lamps are on, then Check. When the run opens, watch each box one line at a time.',
@@ -301,25 +304,25 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon should show two signals made from the same two rows of lamps, but the output is not right: run the program and compare the lamps one by one.',
-        th: 'ประภาคารควรแสดงสัญญาณสองแบบจากแถวตะเกียงสองแถวเดียวกัน แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วเทียบตะเกียงทีละดวง',
+        en: 'The camp should show two signals made from the same two rows of lamps, but the output is not right: run the program and compare the lamps one by one.',
+        th: 'ที่แคมป์ควรแสดงสัญญาณสองแบบจากแถวตะเกียงสองแถวเดียวกัน แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วเทียบตะเกียงทีละดวง',
       },
       write: {
-        en: 'Now flip the Beacon’s lamps yourself: a second row says which lamps to flip. Run your program and read the new row of lamps.',
-        th: 'ตอนนี้ลองสลับตะเกียงของประภาคารเอง อีกแถวหนึ่งบอกว่าต้องสลับดวงไหน แล้วรันโปรแกรมและอ่านแถวตะเกียงใหม่',
+        en: 'Now flip the camp lamps yourself: a second row says which lamps to flip. Run your program and read the new row of lamps.',
+        th: 'ตอนนี้ลองสลับตะเกียงที่แคมป์เอง อีกแถวหนึ่งบอกว่าต้องสลับดวงไหน แล้วรันโปรแกรมและอ่านแถวตะเกียงใหม่',
       },
     },
   },
   'hkico-py1-l4': {
     mechanic: 'board',
-    title: { en: 'Signal words on the Beacon wall', th: 'คำสัญญาณบนผนังประภาคาร' },
+    title: { en: 'Signal words on the board at camp', th: 'คำสัญญาณบนกระดานที่แคมป์' },
     mission: {
-      en: 'The lighthouse keeper paints signal words on the Beacon wall. Wun watches ‘+’ join words, ‘*’ repeat them and input() hand over text. Follow the run one line at a time.',
-      th: 'ผู้ดูแลประภาคารทาสีคำสัญญาณบนผนังประภาคาร วุ้นดูว่า ‘+’ ต่อคำ ‘*’ ทำซ้ำคำ และ input() ให้ข้อความออกมา ลองดูการทำงานทีละบรรทัด',
+      en: 'Nana paints signal words on a board at camp. Pong watches ‘+’ join words, ‘*’ repeat them and input() hand over text. Follow the run one line at a time.',
+      th: 'นานาทาสีคำสัญญาณบนกระดานที่แคมป์ ป๋องดูว่า ‘+’ ต่อคำ ‘*’ ทำซ้ำคำ และ input() ให้ข้อความออกมา ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
-      en: 'Predict from the code what gets painted on the wall, then Check. When the run opens, watch the text in each box one line at a time.',
-      th: 'คาดเดาจากโค้ดว่าบนผนังจะมีคำอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูข้อความในกล่องทีละบรรทัด',
+      en: 'Predict from the code what gets painted on the board, then Check. When the run opens, watch the text in each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าบนกระดานจะมีคำอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูข้อความในกล่องทีละบรรทัด',
     },
     learn: {
       en: 'Compare the text in each box before and after a line, and notice whether a box holds text or a number. Use Check to check your answer; watching the run does not pass the task.',
@@ -327,21 +330,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper wants a word painted again and again, then its length, but the program stops with an error: run it, read what happens, and watch what each line hands over.',
-        th: 'ผู้ดูแลประภาคารอยากทาสีคำเดิมซ้ำหลายครั้ง แล้วบอกความยาว แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าแต่ละบรรทัดให้อะไรออกมา',
+        en: 'Nana wants a word painted again and again, then its length, but the program stops with an error: run it, read what happens, and watch what each line hands over.',
+        th: 'นานาอยากทาสีคำเดิมซ้ำหลายครั้ง แล้วบอกความยาว แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าแต่ละบรรทัดให้อะไรออกมา',
       },
       write: {
-        en: 'Now paint a name on the Beacon wall yourself: the surname in capitals, then the first name. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองทาสีชื่อบนผนังประภาคารเอง นามสกุลเป็นตัวพิมพ์ใหญ่ แล้วตามด้วยชื่อ แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now paint a name on the camp board yourself: the surname in capitals, then the first name. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองทาสีชื่อบนกระดานที่แคมป์เอง นามสกุลเป็นตัวพิมพ์ใหญ่ แล้วตามด้วยชื่อ แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py1-l5': {
     mechanic: 'board',
-    title: { en: 'Flags on the Beacon mast', th: 'ธงบนเสาประภาคาร' },
+    title: { en: 'Flags on the pole at camp', th: 'ธงบนเสาที่แคมป์' },
     mission: {
-      en: 'Signal flags hang in a row on the Beacon mast, numbered from zero. Wun picks one flag, a run of flags and every second flag. Follow the run one line at a time.',
-      th: 'ธงสัญญาณแขวนเรียงกันบนเสาประภาคาร เริ่มนับจากศูนย์ วุ้นเลือกธงหนึ่งผืน ธงหลายผืนติดกัน และธงเว้นผืน ลองดูการทำงานทีละบรรทัด',
+      en: 'Signal flags hang in a row on the pole at camp, numbered from zero. Pong picks one flag, a run of flags and every second flag. Follow the run one line at a time.',
+      th: 'ธงสัญญาณแขวนเรียงกันบนเสาที่แคมป์ เริ่มนับจากศูนย์ ป๋องเลือกธงหนึ่งผืน ธงหลายผืนติดกัน และธงเว้นผืน ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which flags each line picks, then Check. When the run opens, watch each box one line at a time.',
@@ -353,8 +356,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'Wun wants the first flags and the last flags on the mast, but the output is not right: run the program and watch which flags each slice picks.',
-        th: 'วุ้นอยากได้ธงชุดแรกและธงชุดท้ายบนเสา แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าการตัดแต่ละครั้งเลือกธงผืนไหน',
+        en: 'Pong wants the first flags and the last flags on the pole, but the output is not right: run the program and watch which flags each slice picks.',
+        th: 'ป๋องอยากได้ธงชุดแรกและธงชุดท้ายบนเสา แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าการตัดแต่ละครั้งเลือกธงผืนไหน',
       },
       write: {
         en: 'Now read the row of flags backwards yourself, and check whether it reads the same both ways. Run your program and compare it with the task.',
@@ -364,10 +367,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-final': {
     mechanic: 'board',
-    title: { en: 'Exam day at the Beacon', th: 'วันสอบที่ประภาคาร' },
+    title: { en: 'Exam day at camp', th: 'วันสอบที่แคมป์' },
     mission: {
-      en: 'Everything learned at the Beacon comes together in this lesson: division, checks, lamps, signal words and flags. Wun reads each question line by line before choosing.',
-      th: 'ทุกเรื่องที่เรียนที่ประภาคารมารวมอยู่ในบทนี้ ทั้งการหาร การตรวจ แถวตะเกียง คำสัญญาณ และธง วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+      en: 'Everything learned at camp comes together in this lesson: division, checks, lamps, signal words and flags. Pong reads each question line by line before choosing.',
+      th: 'ทุกเรื่องที่เรียนที่แคมป์มารวมอยู่ในบทนี้ ทั้งการหาร การตรวจ แถวตะเกียง คำสัญญาณ และธง ป๋องอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
     },
     locked: {
       en: 'Work each question out from the code, line by line, on paper first. Then pick your answer and Check.',
@@ -380,10 +383,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l1': {
     mechanic: 'board',
-    title: { en: 'Loading crates at the Dock', th: 'ขนลังสินค้าที่ท่าเรือ' },
+    title: { en: 'Loading crates at the supply tent', th: 'ขนลังที่เต็นท์เสบียง' },
     mission: {
-      en: 'Wun loads cargo at the Dock. The crates stand in a row, each with a place numbered from zero. Watch how each list method changes the row, one line at a time.',
-      th: 'วุ้นขนสินค้าที่ท่าเรือ ลังวางเรียงเป็นแถว แต่ละใบมีเลขตำแหน่งที่เริ่มจากศูนย์ ลองดูว่าเมธอดของลิสต์แต่ละอันเปลี่ยนแถวลังอย่างไร ทีละบรรทัด',
+      en: 'Pong loads supplies at the supply tent. The crates stand in a row, each with a place numbered from zero. Watch how each list method changes the row, one line at a time.',
+      th: 'ป๋องขนเสบียงที่เต็นท์เสบียง ลังวางเรียงเป็นแถว แต่ละใบมีเลขตำแหน่งที่เริ่มจากศูนย์ ลองดูว่าเมธอดของลิสต์แต่ละอันเปลี่ยนแถวลังอย่างไร ทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which crates are in the row, then Check. When the run opens, watch the list one line at a time.',
@@ -395,8 +398,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Dock’s list of crates should get one more crate at the end, but the program stops with an error: run it, read what happens, and watch the list after each line.',
-        th: 'ลิสต์ลังของท่าเรือควรมีลังเพิ่มอีกใบที่ท้ายแถว แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูลิสต์หลังแต่ละบรรทัด',
+        en: 'The supply tent’s list of crates should get one more crate at the end, but the program stops with an error: run it, read what happens, and watch the list after each line.',
+        th: 'ลิสต์ลังของเต็นท์เสบียงควรมีลังเพิ่มอีกใบที่ท้ายแถว แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูลิสต์หลังแต่ละบรรทัด',
       },
       write: {
         en: 'Now read the crate labels yourself: the first word, the last word and the words in between. Run your program and compare it with the task.',
@@ -406,13 +409,13 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l2': {
     mechanic: 'board',
-    title: { en: 'Two workers, one cargo list at the Dock', th: 'คนงานสองคนกับลิสต์สินค้าเดียวที่ท่าเรือ' },
+    title: { en: 'Two workers, one supply list at the supply tent', th: 'คนงานสองคนกับลิสต์เสบียงเดียวที่เต็นท์เสบียง' },
     mission: {
-      en: 'Two workers at the Dock share one cargo list. When one changes it, the other sees the change too. Watch which names show the same list, one line at a time.',
-      th: 'ที่ท่าเรือ คนงานสองคนใช้ลิสต์สินค้าร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย ลองดูว่าชื่อไหนแสดงลิสต์เดียวกัน ทีละบรรทัด',
+      en: 'Two workers at the supply tent share one supply list. When one changes it, the other sees the change too. Watch which names show the same list, one line at a time.',
+      th: 'ที่เต็นท์เสบียง คนงานสองคนใช้ลิสต์เสบียงร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย ลองดูว่าชื่อไหนแสดงลิสต์เดียวกัน ทีละบรรทัด',
     },
     locked: {
-      en: 'Predict from the code what each dock worker’s list holds, then Check. When the run opens, watch both names one line at a time.',
+      en: 'Predict from the code what each worker’s list holds, then Check. When the run opens, watch both names one line at a time.',
       th: 'คาดเดาจากโค้ดว่าลิสต์ของคนงานแต่ละคนมีอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูทั้งสองชื่อทีละบรรทัด',
     },
     learn: {
@@ -421,21 +424,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Dock wants the words in A-Z order and then as they were typed, but the output is not right: run the program and watch both lists after each line.',
-        th: 'ท่าเรืออยากได้คำเรียงตาม A-Z แล้วตามด้วยคำตามลำดับที่พิมพ์ แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูทั้งสองลิสต์หลังแต่ละบรรทัด',
+        en: 'Nana wants the words in A-Z order and then as they were typed, but the output is not right: run the program and watch both lists after each line.',
+        th: 'นานาอยากได้คำเรียงตาม A-Z แล้วตามด้วยคำตามลำดับที่พิมพ์ แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูทั้งสองลิสต์หลังแต่ละบรรทัด',
       },
       write: {
-        en: 'Now help the dock workers yourself: the first and last word in A-Z order, then every word from Z to A. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองช่วยคนงานท่าเรือเอง คำแรกและคำสุดท้ายตามลำดับ A-Z แล้วตามด้วยทุกคำจาก Z ถึง A แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now help the supply tent workers yourself: the first and last word in A-Z order, then every word from Z to A. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองช่วยคนงานที่เต็นท์เสบียงเอง คำแรกและคำสุดท้ายตามลำดับ A-Z แล้วตามด้วยทุกคำจาก Z ถึง A แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py2-l3': {
     mechanic: 'board',
-    title: { en: 'Sealed crates and the Dock tally board', th: 'ลังปิดผนึกกับกระดานนับของที่ท่าเรือ' },
+    title: { en: 'Sealed crates and the tally board at the supply tent', th: 'ลังปิดผนึกกับกระดานนับของที่เต็นท์เสบียง' },
     mission: {
-      en: 'At the Dock, some crates are sealed like a tuple, and the tally board is a set that lists each kind of crate once. Follow the run one line at a time.',
-      th: 'ที่ท่าเรือ ลังบางใบปิดผนึกไว้เหมือนทูเพิล และกระดานนับของเป็นเซตที่เขียนสินค้าแต่ละชนิดไว้ครั้งเดียว ลองดูการทำงานทีละบรรทัด',
+      en: 'At the supply tent, some crates are sealed like a tuple, and the tally board is a set that lists each kind of crate once. Follow the run one line at a time.',
+      th: 'ที่เต็นท์เสบียง ลังบางใบปิดผนึกไว้เหมือนทูเพิล และกระดานนับของเป็นเซตที่เขียนเสบียงแต่ละชนิดไว้ครั้งเดียว ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what the tally board lists, then Check. When the run opens, watch each box one line at a time.',
@@ -447,8 +450,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Dock counts the kinds of crates and looks for one name on the tally board, but the program stops with an error: run it, read what happens, and watch the tally board.',
-        th: 'ท่าเรือนับชนิดของลัง และหาชื่อหนึ่งบนกระดานนับของ แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูกระดานนับของ',
+        en: 'Nana counts the kinds of crates and looks for one name on the tally board, but the program stops with an error: run it, read what happens, and watch the tally board.',
+        th: 'นานานับชนิดของลัง และหาชื่อหนึ่งบนกระดานนับของ แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูกระดานนับของ',
       },
       write: {
         en: 'Now fill the tally board yourself: the different names in A-Z order, then how many names were repeats. Run your program and compare it with the task.',
@@ -458,10 +461,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l4': {
     mechanic: 'board',
-    title: { en: 'Crate labels and counts at the Dock', th: 'ป้ายลังกับจำนวนลังที่ท่าเรือ' },
+    title: { en: 'Crate labels and counts at the supply tent', th: 'ป้ายลังกับจำนวนลังที่เต็นท์เสบียง' },
     mission: {
-      en: 'Every crate at the Dock gets a label: the label is the key and the number of crates is the value. Watch each key get its value, one line at a time.',
-      th: 'ลังทุกใบที่ท่าเรือมีป้าย ป้ายคือคีย์ และจำนวนลังคือค่า ลองดูทีละบรรทัดว่าแต่ละคีย์ได้ค่าอะไร',
+      en: 'Every crate at the supply tent gets a label: the label is the key and the number of crates is the value. Watch each key get its value, one line at a time.',
+      th: 'ลังทุกใบที่เต็นท์เสบียงมีป้าย ป้ายคือคีย์ และจำนวนลังคือค่า ลองดูทีละบรรทัดว่าแต่ละคีย์ได้ค่าอะไร',
     },
     locked: {
       en: 'Predict from the code what each label counts, then Check. When the run opens, watch the dictionary one line at a time.',
@@ -473,8 +476,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Dock wants a count for every crate label in A-Z order, but the output is not right: run the program and watch each count after each line.',
-        th: 'ท่าเรืออยากได้จำนวนของป้ายลังทุกป้ายเรียงตาม A-Z แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูจำนวนหลังแต่ละบรรทัด',
+        en: 'Pong wants a count for every crate label in A-Z order, but the output is not right: run the program and watch each count after each line.',
+        th: 'ป๋องอยากได้จำนวนของป้ายลังทุกป้ายเรียงตาม A-Z แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูจำนวนหลังแต่ละบรรทัด',
       },
       write: {
         en: 'Now count the crate labels yourself and look one label up, even one that is not there. Run your program and compare it with the task.',
@@ -484,10 +487,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-final': {
     mechanic: 'board',
-    title: { en: 'Exam day at the Dock', th: 'วันสอบที่ท่าเรือ' },
+    title: { en: 'Exam day at the supply tent', th: 'วันสอบที่เต็นท์เสบียง' },
     mission: {
-      en: 'Everything learned at the Dock comes together in this lesson: lists, tuples, sets and dictionaries. Wun reads each question line by line before choosing.',
-      th: 'ทุกเรื่องที่เรียนที่ท่าเรือมารวมอยู่ในบทนี้ ทั้งลิสต์ ทูเพิล เซต และดิกชันนารี วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+      en: 'Everything learned at the supply tent comes together in this lesson: lists, tuples, sets and dictionaries. Pong reads each question line by line before choosing.',
+      th: 'ทุกเรื่องที่เรียนที่เต็นท์เสบียงมารวมอยู่ในบทนี้ ทั้งลิสต์ ทูเพิล เซต และดิกชันนารี ป๋องอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
     },
     locked: {
       en: 'Work each question out from the code, line by line, on paper first. Then pick your answer and Check.',
@@ -498,14 +501,14 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'ไล่ค่าในกล่องทีละบรรทัดบนกระดาษก่อนเลือกคำตอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การอ่านโค้ดซ้ำอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
   },
-  // C6: module three is Wun's night watch at the Beacon (loops, round by round); module four is the Beacon workshop
+  // C6: module three is Pong's night watch at the oasis (loops, round by round); module four is Nana's workshop
   // (functions as little machines). Same board card as C5: the line runner and its boxes, no stage.
   'hkico-py3-l1': {
     mechanic: 'board',
-    title: { en: 'Night watch rounds at the Beacon', th: 'รอบเฝ้ายามกลางคืนที่ประภาคาร' },
+    title: { en: 'Night watch rounds at the oasis', th: 'รอบเฝ้ายามกลางคืนที่โอเอซิส' },
     mission: {
-      en: 'On night watch at the Beacon, Wun flashes the lamp in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
-      th: 'ตอนเฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ลูป ลองดูการทำงานทีละบรรทัด และดูค่าในกล่องรอบที่เปลี่ยนไป',
+      en: 'On night watch at the oasis, Pong flashes a lantern in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
+      th: 'ตอนเฝ้ายามกลางคืนที่โอเอซิส ป๋องกะพริบตะเกียงเป็นรอบ ๆ และ range นับรอบให้ลูป ลองดูการทำงานทีละบรรทัด และดูค่าในกล่องรอบที่เปลี่ยนไป',
     },
     locked: {
       en: 'Predict from the code what the program does, then Check. When the run opens, watch each box one line at a time.',
@@ -517,21 +520,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon should count down before the lamp turns on, but the program stops with an error: run it, read what happens, and watch which rounds the loop really makes.',
-        th: 'ประภาคารควรนับถอยหลังก่อนเปิดไฟ แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าลูปทำงานรอบไหนบ้างจริง ๆ',
+        en: 'Pong should count down before the lantern turns on, but the program stops with an error: run it, read what happens, and watch which rounds the loop really makes.',
+        th: 'ป๋องควรนับถอยหลังก่อนจุดตะเกียง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าลูปทำงานรอบไหนบ้างจริง ๆ',
       },
       write: {
-        en: 'Now write it yourself: Wun calls out a word round by round, each time after the round’s number. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนเอง วุ้นขานคำหนึ่งคำทีละรอบ โดยมีหมายเลขรอบนำหน้าทุกครั้ง แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write it yourself: Pong calls out a word round by round, each time after the round’s number. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนเอง ป๋องขานคำหนึ่งคำทีละรอบ โดยมีหมายเลขรอบนำหน้าทุกครั้ง แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py3-l2': {
     mechanic: 'board',
-    title: { en: 'The Beacon watch that lasts all night', th: 'การเฝ้ายามทั้งคืนที่ประภาคาร' },
+    title: { en: 'The watch that lasts all night at the oasis', th: 'การเฝ้ายามทั้งคืนที่โอเอซิส' },
     mission: {
-      en: 'Wun keeps watch at the Beacon while the night lasts: a while loop checks its condition before every round and keeps a running total. Follow the run one line at a time.',
-      th: 'วุ้นเฝ้ายามตลอดคืนที่ประภาคาร ลูป while ตรวจเงื่อนไขก่อนทุกรอบ และเก็บผลรวมสะสมไว้ ลองดูการทำงานทีละบรรทัด',
+      en: 'Pong keeps watch at the oasis while the night lasts: a while loop checks its condition before every round and keeps a running total. Follow the run one line at a time.',
+      th: 'ป๋องเฝ้ายามตลอดคืนที่โอเอซิส ลูป while ตรวจเงื่อนไขก่อนทุกรอบ และเก็บผลรวมสะสมไว้ ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what the program does, then Check. When the run opens, watch the condition and each box one line at a time.',
@@ -543,21 +546,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon counts the ships and adds them up until the night ends, but the output is not right: run the program and watch the count and the total after each round.',
-        th: 'ประภาคารนับเรือและรวมค่าไปจนจบคืน แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูจำนวนและผลรวมหลังแต่ละรอบ',
+        en: 'Pong counts the camels that come to drink and adds them up until the night ends, but the output is not right: run the program and watch the count and the total after each round.',
+        th: 'ป๋องนับอูฐที่มากินน้ำและรวมค่าไปจนจบคืน แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูจำนวนและผลรวมหลังแต่ละรอบ',
       },
       write: {
-        en: 'Now write Wun’s halving watch yourself: keep halving while the number is big enough, and count the halvings. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนการเฝ้าแบบแบ่งครึ่งของวุ้นเอง แบ่งครึ่งไปเรื่อย ๆ ตราบที่จำนวนยังใหญ่พอ และนับจำนวนครั้ง แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write Pong’s halving watch yourself: keep halving while the number is big enough, and count the halvings. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการเฝ้าแบบแบ่งครึ่งของป๋องเอง แบ่งครึ่งไปเรื่อย ๆ ตราบที่จำนวนยังใหญ่พอ และนับจำนวนครั้ง แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py3-l3': {
     mechanic: 'board',
-    title: { en: 'Ships and fog on the Beacon watch', th: 'เรือกับหมอกระหว่างเฝ้ายามที่ประภาคาร' },
+    title: { en: 'Caravans and dust on the watch at the oasis', th: 'กองคาราวานกับฝุ่นระหว่างเฝ้ายามที่โอเอซิส' },
     mission: {
-      en: 'Wun watches the sea from the Beacon: break ends the watch at once, and continue skips one round and goes on. Follow the run one line at a time.',
-      th: 'วุ้นเฝ้ามองทะเลอยู่บนประภาคาร break เลิกเฝ้าทันที ส่วน continue ข้ามรอบนั้นแล้วเฝ้าต่อ ลองดูการทำงานทีละบรรทัด',
+      en: 'Pong watches the dunes from the oasis: break ends the watch at once, and continue skips one round and goes on. Follow the run one line at a time.',
+      th: 'ป๋องเฝ้ามองเนินทรายอยู่ที่โอเอซิส break เลิกเฝ้าทันที ส่วน continue ข้ามรอบนั้นแล้วเฝ้าต่อ ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which rounds print, then Check. When the run opens, watch each line one at a time.',
@@ -569,21 +572,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon reads ship names until the closing word and skips the notes, but the list is not right: run the program and watch which lines each round reaches.',
-        th: 'ประภาคารอ่านชื่อเรือจนถึงคำปิดท้าย และข้ามบันทึก แต่ลิสต์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าแต่ละรอบทำงานถึงบรรทัดไหน',
+        en: 'Pong reads caravan names until the closing word and skips the notes, but the list is not right: run the program and watch which lines each round reaches.',
+        th: 'ป๋องอ่านชื่อกองคาราวานจนถึงคำปิดท้าย และข้ามบันทึก แต่ลิสต์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าแต่ละรอบทำงานถึงบรรทัดไหน',
       },
       write: {
-        en: 'Now write Wun’s search yourself: try one number after another and stop at the first one that divides. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนการค้นหาของวุ้นเอง ลองทีละจำนวน และหยุดที่จำนวนแรกที่หารลงตัว แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write Pong’s search yourself: try one number after another and stop at the first one that divides. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการค้นหาของป๋องเอง ลองทีละจำนวน และหยุดที่จำนวนแรกที่หารลงตัว แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py3-l4': {
     mechanic: 'board',
-    title: { en: 'The Beacon’s dawn report', th: 'รายงานตอนเช้าที่ประภาคาร' },
+    title: { en: 'The dawn report at the oasis', th: 'รายงานตอนเช้าที่โอเอซิส' },
     mission: {
-      en: 'At dawn Wun writes the Beacon report: if the watch ended early with break, the report says so; if the whole loop ran, the else line runs. Follow the run one line at a time.',
-      th: 'ตอนเช้าวุ้นเขียนรายงานที่ประภาคาร ถ้าเลิกเฝ้าก่อนด้วย break รายงานก็บอกแบบนั้น ถ้าลูปทำงานครบ บรรทัด else จะทำงาน ลองดูการทำงานทีละบรรทัด',
+      en: 'At dawn Pong writes the watch report at the oasis: if the watch ended early with break, the report says so; if the whole loop ran, the else line runs. Follow the run one line at a time.',
+      th: 'ตอนเช้าป๋องเขียนรายงานการเฝ้ายามที่โอเอซิส ถ้าเลิกเฝ้าก่อนด้วย break รายงานก็บอกแบบนั้น ถ้าลูปทำงานครบ บรรทัด else จะทำงาน ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code whether the else line runs, then Check. When the run opens, watch each line one at a time.',
@@ -595,21 +598,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon checks a ship number for a divisor, but the report is not right: run the program and watch when the loop ends and whether else runs.',
-        th: 'ประภาคารตรวจหาตัวหารของหมายเลขเรือ แต่รายงานออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าลูปจบเมื่อไร และ else ทำงานหรือไม่',
+        en: 'Pong checks a camel’s number for a divisor, but the report is not right: run the program and watch when the loop ends and whether else runs.',
+        th: 'ป๋องตรวจหาตัวหารของหมายเลขอูฐ แต่รายงานออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าลูปจบเมื่อไร และ else ทำงานหรือไม่',
       },
       write: {
-        en: 'Now write Wun’s vowel search yourself, with the loop’s else for a word with no vowel. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนการหาสระของวุ้นเอง โดยใช้ else ของลูปสำหรับคำที่ไม่มีสระ แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write Pong’s vowel search yourself, with the loop’s else for a word with no vowel. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการหาสระของป๋องเอง โดยใช้ else ของลูปสำหรับคำที่ไม่มีสระ แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py3-l5': {
     mechanic: 'board',
-    title: { en: 'Floor by floor up the Beacon', th: 'ไล่ขึ้นประภาคารทีละชั้น' },
+    title: { en: 'Floor by floor up the stone tower at the oasis', th: 'ไล่ขึ้นหอคอยหินที่โอเอซิสทีละชั้น' },
     mission: {
-      en: 'The Beacon has floors, and every floor has windows. Wun checks floor by floor and, on each floor, every window: a loop inside a loop. Follow the run one line at a time.',
-      th: 'ที่ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ้นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูปซ้อนอยู่ในลูป ลองดูการทำงานทีละบรรทัด',
+      en: 'The stone tower at the oasis has floors, and every floor has windows. Pong checks floor by floor and, on each floor, every window: a loop inside a loop. Follow the run one line at a time.',
+      th: 'หอคอยหินที่โอเอซิสมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง ป๋องตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูปซ้อนอยู่ในลูป ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what the two loops print, then Check. When the run opens, watch both loop boxes one line at a time.',
@@ -621,21 +624,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The Beacon should list the window numbers floor by floor, but the output is not right: run the program and watch the floor box and the window box.',
-        th: 'ประภาคารควรทำลิสต์หมายเลขหน้าต่างทีละชั้น แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องชั้นและกล่องหน้าต่าง',
+        en: 'Pong should list the tower’s window numbers floor by floor, but the output is not right: run the program and watch the floor box and the window box.',
+        th: 'ป๋องควรทำลิสต์หมายเลขหน้าต่างทีละชั้น แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องชั้นและกล่องหน้าต่าง',
       },
       write: {
-        en: 'Now build Wun’s staircase of numbers yourself, one line for each step. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองสร้างบันไดตัวเลขของวุ้นเอง หนึ่งบรรทัดต่อหนึ่งขั้น แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now build Pong’s staircase of numbers yourself, one line for each step. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองสร้างบันไดตัวเลขของป๋องเอง หนึ่งบรรทัดต่อหนึ่งขั้น แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py3-final': {
     mechanic: 'board',
-    title: { en: 'Loop exam at the Beacon', th: 'สอบเรื่องลูปที่ประภาคาร' },
+    title: { en: 'Loop exam at the oasis', th: 'สอบเรื่องลูปที่โอเอซิส' },
     mission: {
-      en: 'Every loop learned on the night watch at the Beacon comes together in this lesson: for, while, break, continue, else and loops inside loops. Wun reads each question line by line before choosing.',
-      th: 'ลูปทุกแบบที่เรียนตอนเฝ้ายามที่ประภาคารมารวมอยู่ในบทนี้ ทั้ง for while break continue else และลูปซ้อนลูป วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+      en: 'Every loop learned on the night watch at the oasis comes together in this lesson: for, while, break, continue, else and loops inside loops. Pong reads each question line by line before choosing.',
+      th: 'ลูปทุกแบบที่เรียนตอนเฝ้ายามที่โอเอซิสมารวมอยู่ในบทนี้ ทั้ง for while break continue else และลูปซ้อนลูป ป๋องอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
     },
     locked: {
       en: 'Work each question out from the code, line by line, on paper first. Then pick your answer and Check.',
@@ -648,10 +651,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l1': {
     mechanic: 'board',
-    title: { en: 'Recipe cards in the Beacon workshop', th: 'การ์ดสูตรในโรงช่างที่ประภาคาร' },
+    title: { en: 'Recipe cards in Nana’s workshop', th: 'การ์ดสูตรในโรงช่างของนานา' },
     mission: {
-      en: 'In the Beacon workshop, Wun writes a recipe card for a little machine with def. The machine works only when it is called, and return hands its result back. Follow the run one line at a time.',
-      th: 'ในโรงช่างที่ประภาคาร วุ้นเขียนการ์ดสูตรของเครื่องจักรเล็ก ๆ ด้วย def เครื่องจะทำงานก็ต่อเมื่อถูกเรียกใช้ และ return ส่งผลลัพธ์กลับมา ลองดูการทำงานทีละบรรทัด',
+      en: 'In Nana’s workshop, Pong writes a recipe card for a little machine with def. The machine works only when it is called, and return hands its result back. Follow the run one line at a time.',
+      th: 'ในโรงช่างของนานา ป๋องเขียนการ์ดสูตรของเครื่องจักรเล็ก ๆ ด้วย def เครื่องจะทำงานก็ต่อเมื่อถูกเรียกใช้ และ return ส่งผลลัพธ์กลับมา ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what the machine hands back, then Check. When the run opens, watch the call and each box one line at a time.',
@@ -674,10 +677,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l2': {
     mechanic: 'board',
-    title: { en: 'Knobs on the machines in the Beacon workshop', th: 'ปุ่มหมุนบนเครื่องในโรงช่างที่ประภาคาร' },
+    title: { en: 'Knobs on the machines in Nana’s workshop', th: 'ปุ่มหมุนบนเครื่องในโรงช่างของนานา' },
     mission: {
-      en: 'In the Beacon workshop each machine has knobs with a usual setting, its default. Wun turns a knob by its name only when needed, and some machines hand back two parts at once. Follow the run one line at a time.',
-      th: 'ในโรงช่างที่ประภาคาร เครื่องแต่ละเครื่องมีปุ่มหมุนที่ตั้งค่าปกติไว้แล้ว คือค่าเริ่มต้น วุ้นหมุนปุ่มหมุนโดยเรียกชื่อเฉพาะเมื่อจำเป็น และบางเครื่องส่งชิ้นงานกลับมาสองชิ้นพร้อมกัน ลองดูการทำงานทีละบรรทัด',
+      en: 'In Nana’s workshop each machine has knobs with a usual setting, its default. Pong turns a knob by its name only when needed, and some machines hand back two parts at once. Follow the run one line at a time.',
+      th: 'ในโรงช่างของนานา เครื่องแต่ละเครื่องมีปุ่มหมุนที่ตั้งค่าปกติไว้แล้ว คือค่าเริ่มต้น ป๋องหมุนปุ่มหมุนโดยเรียกชื่อเฉพาะเมื่อจำเป็น และบางเครื่องส่งชิ้นงานกลับมาสองชิ้นพร้อมกัน ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which setting each knob gets, then Check. When the run opens, watch each box one line at a time.',
@@ -693,17 +696,17 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
         th: 'เครื่องคิดราคาของโรงช่างใช้ส่วนลดปกติ เว้นแต่จะเรียกชื่อส่วนลดอื่น แต่ราคาออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าเครื่องได้ส่วนลดแบบไหน',
       },
       write: {
-        en: 'Now build Wun’s stats machine yourself: it hands back two values at once. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองสร้างเครื่องสถิติของวุ้นเอง เครื่องนี้ส่งค่ากลับมาสองค่าพร้อมกัน แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now build Pong’s stats machine yourself: it hands back two values at once. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองสร้างเครื่องสถิติของป๋องเอง เครื่องนี้ส่งค่ากลับมาสองค่าพร้อมกัน แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py4-l3': {
     mechanic: 'board',
-    title: { en: 'Drawers and shared lists in the Beacon workshop', th: 'ลิ้นชักกับลิสต์ที่ใช้ร่วมกันในโรงช่างที่ประภาคาร' },
+    title: { en: 'Drawers and shared lists in Nana’s workshop', th: 'ลิ้นชักกับลิสต์ที่ใช้ร่วมกันในโรงช่างของนานา' },
     mission: {
-      en: 'In the Beacon workshop each machine has its own drawer of names. A name made inside a machine stays in its drawer, but a list handed to a machine is the same list, so the machine can change it. Follow the run one line at a time.',
-      th: 'ในโรงช่างที่ประภาคาร เครื่องแต่ละเครื่องมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้ ลองดูการทำงานทีละบรรทัด',
+      en: 'In Nana’s workshop each machine has its own drawer of names. A name made inside a machine stays in its drawer, but a list handed to a machine is the same list, so the machine can change it. Follow the run one line at a time.',
+      th: 'ในโรงช่างของนานา เครื่องแต่ละเครื่องมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้ ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which names and lists change, then Check. When the run opens, watch each box one line at a time.',
@@ -715,8 +718,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'Wun logs the lamp flashes in the workshop, but the program stops with an error: run it, read what happens, and watch the list box and the total box after each call.',
-        th: 'วุ้นจดการกะพริบของตะเกียงในโรงช่าง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูกล่องลิสต์และกล่องผลรวมหลังการเรียกใช้แต่ละครั้ง',
+        en: 'Pong logs the water drops from the workshop tap, but the program stops with an error: run it, read what happens, and watch the list box and the total box after each call.',
+        th: 'ป๋องจดหยดน้ำจากก๊อกในโรงช่าง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูกล่องลิสต์และกล่องผลรวมหลังการเรียกใช้แต่ละครั้ง',
       },
       write: {
         en: 'Now build the workshop’s doubling machine yourself: it changes the list it is given and hands nothing back. Run your program and compare it with the task.',
@@ -726,10 +729,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l4': {
     mechanic: 'board',
-    title: { en: 'The conveyor belt in the Beacon workshop', th: 'สายพานในโรงช่างที่ประภาคาร' },
+    title: { en: 'The conveyor belt in Nana’s workshop', th: 'สายพานในโรงช่างของนานา' },
     mission: {
-      en: 'On the Beacon workshop belt, a lambda is a tiny tool with no name: map uses it on every part, filter keeps the parts it says yes to, and sorted lines them up by its measure. Follow the run one line at a time.',
-      th: 'บนสายพานของโรงช่างที่ประภาคาร lambda คือเครื่องมือจิ๋วที่ไม่มีชื่อ map ใช้เครื่องมือนั้นกับชิ้นงานทุกชิ้น filter เก็บชิ้นที่เครื่องมือตอบว่าใช่ และ sorted เรียงชิ้นงานตามค่าที่เครื่องมือวัดได้ ลองดูการทำงานทีละบรรทัด',
+      en: 'On the belt in Nana’s workshop, a lambda is a tiny tool with no name: map uses it on every part, filter keeps the parts it says yes to, and sorted lines them up by its measure. Follow the run one line at a time.',
+      th: 'บนสายพานในโรงช่างของนานา lambda คือเครื่องมือจิ๋วที่ไม่มีชื่อ map ใช้เครื่องมือนั้นกับชิ้นงานทุกชิ้น filter เก็บชิ้นที่เครื่องมือตอบว่าใช่ และ sorted เรียงชิ้นงานตามค่าที่เครื่องมือวัดได้ ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what the program does, then Check. When the run opens, watch each box one line at a time.',
@@ -752,10 +755,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l5': {
     mechanic: 'board',
-    title: { en: 'Crates inside crates in the Beacon workshop', th: 'ลังซ้อนลังในโรงช่างที่ประภาคาร' },
+    title: { en: 'Crates inside crates in Nana’s workshop', th: 'ลังซ้อนลังในโรงช่างของนานา' },
     mission: {
-      en: 'In the Beacon workshop the crates are nested. To count them, Wun opens one and asks the same question about the smaller crate inside, until the last crate is empty: a function that calls itself. Follow the run one line at a time.',
-      th: 'ในโรงช่างที่ประภาคารมีลังซ้อนกัน เพื่อจะนับลัง วุ้นเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า คือฟังก์ชันที่เรียกตัวเอง ลองดูการทำงานทีละบรรทัด',
+      en: 'In Nana’s workshop the crates are nested. To count them, Pong opens one and asks the same question about the smaller crate inside, until the last crate is empty: a function that calls itself. Follow the run one line at a time.',
+      th: 'ในโรงช่างของนานามีลังซ้อนกัน เพื่อจะนับลัง ป๋องเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า คือฟังก์ชันที่เรียกตัวเอง ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what the first call hands back, then Check. When the run opens, watch each call one line at a time.',
@@ -778,10 +781,10 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-final': {
     mechanic: 'board',
-    title: { en: 'Function exam in the Beacon workshop', th: 'สอบเรื่องฟังก์ชันในโรงช่างที่ประภาคาร' },
+    title: { en: 'Function exam in Nana’s workshop', th: 'สอบเรื่องฟังก์ชันในโรงช่างของนานา' },
     mission: {
-      en: 'Every machine built in the Beacon workshop comes together in this lesson: def and return, defaults, scope, lambda and recursion. Wun reads each question line by line before choosing.',
-      th: 'เครื่องทุกเครื่องที่สร้างในโรงช่างที่ประภาคารมารวมอยู่ในบทนี้ ทั้ง def และ return ค่าเริ่มต้น ขอบเขตตัวแปร lambda และการเรียกตัวเอง วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+      en: 'Every machine built in Nana’s workshop comes together in this lesson: def and return, defaults, scope, lambda and recursion. Pong reads each question line by line before choosing.',
+      th: 'เครื่องทุกเครื่องที่สร้างในโรงช่างของนานามารวมอยู่ในบทนี้ ทั้ง def และ return ค่าเริ่มต้น ขอบเขตตัวแปร lambda และการเรียกตัวเอง ป๋องอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
     },
     locked: {
       en: 'Work each question out from the code, line by line, on paper first. Then pick your answer and Check.',
@@ -792,14 +795,14 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'ไล่การเรียกใช้แต่ละครั้งและค่าที่ส่งกลับบนกระดาษก่อนเลือกคำตอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การอ่านโค้ดซ้ำอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
   },
-  // C7: module five is the island shipyard (classes): a class is the shipyard's plan, and each boat built from it is an
+  // C7: module five is the sand-boat yard (classes): a class is the yard's plan, and each boat built from it is an
   // object with its own boxes. Same board card as C5 and C6: the line runner and its boxes, no stage.
   'hkico-py5-l1': {
     mechanic: 'board',
-    title: { en: 'Boat plans at the shipyard', th: 'แบบเรือที่อู่ต่อเรือ' },
+    title: { en: 'Boat plans at the sand-boat yard', th: 'แบบเรือที่อู่เรือทราย' },
     mission: {
-      en: 'At the island shipyard, a class is the plan for a boat. Each boat built from it is an object, and __init__ gives it its own name and other values. Follow the run one line at a time.',
-      th: 'ที่อู่ต่อเรือบนเกาะ class คือแบบของเรือ เรือแต่ละลำที่สร้างจากแบบคือออบเจกต์ และ __init__ ใส่ชื่อและค่าอื่นให้เรือลำนั้นเอง ลองดูการทำงานทีละบรรทัด',
+      en: 'At the sand-boat yard, a class is the plan for a boat. Each boat built from it is an object, and __init__ gives it its own name and other values. Follow the run one line at a time.',
+      th: 'ที่อู่เรือทราย class คือแบบของเรือ เรือแต่ละลำที่สร้างจากแบบคือออบเจกต์ และ __init__ ใส่ชื่อและค่าอื่นให้เรือลำนั้นเอง ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what each boat holds after each line, then Check. When the run opens, watch each box one line at a time.',
@@ -811,21 +814,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The shipyard works out the sail cloth for a new boat, but the program stops with an error: run it, read which line fails, and watch what __init__ stores on the boat.',
-        th: 'อู่ต่อเรือคำนวณผ้าใบสำหรับเรือลำใหม่ แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าบรรทัดไหนผิดพลาด และดูว่า __init__ เก็บอะไรไว้ในเรือ',
+        en: 'The sand-boat yard works out the sail cloth for a new boat, but the program stops with an error: run it, read which line fails, and watch what __init__ stores on the boat.',
+        th: 'อู่เรือทรายคำนวณผ้าใบสำหรับเรือลำใหม่ แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าบรรทัดไหนผิดพลาด และดูว่า __init__ เก็บอะไรไว้ในเรือ',
       },
       write: {
-        en: 'Now write the shipyard’s crate plan yourself: a class whose __init__ stores the rows and columns. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนแบบลังของอู่ต่อเรือเอง เป็น class ที่ __init__ เก็บจำนวนแถวและคอลัมน์ไว้ แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write the sand-boat yard’s crate plan yourself: a class whose __init__ stores the rows and columns. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนแบบลังของอู่เรือทรายเอง เป็น class ที่ __init__ เก็บจำนวนแถวและคอลัมน์ไว้ แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py5-l2': {
     mechanic: 'board',
-    title: { en: 'The shipyard fleet list', th: 'ลิสต์กองเรือของอู่ต่อเรือ' },
+    title: { en: 'The fleet list at the sand-boat yard', th: 'ลิสต์กองเรือที่อู่เรือทราย' },
     mission: {
-      en: 'At the island shipyard, a method is something a boat can do, and it works on that boat through self. Many boats can wait in one list, the fleet. Follow the run one line at a time.',
-      th: 'ที่อู่ต่อเรือบนเกาะ เมธอดคือสิ่งที่เรือทำได้ และทำงานกับเรือลำนั้นผ่าน self เรือหลายลำรออยู่ในลิสต์เดียวกันได้ คือกองเรือ ลองดูการทำงานทีละบรรทัด',
+      en: 'At the sand-boat yard, a method is something a boat can do, and it works on that boat through self. Many boats can wait in one list, the fleet. Follow the run one line at a time.',
+      th: 'ที่อู่เรือทราย เมธอดคือสิ่งที่เรือทำได้ และทำงานกับเรือลำนั้นผ่าน self เรือหลายลำรออยู่ในลิสต์เดียวกันได้ คือกองเรือ ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what each method call changes, then Check. When the run opens, watch each box one line at a time.',
@@ -837,21 +840,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'Wun keeps the shipyard coins in a purse with a put method, but the program stops with an error: run it, read which call fails, and watch the purse box after each call.',
-        th: 'วุ้นเก็บเหรียญของอู่ต่อเรือไว้ในกระเป๋าที่มีเมธอด put แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าการเรียกครั้งไหนผิดพลาด และดูกล่องกระเป๋าหลังการเรียกแต่ละครั้ง',
+        en: 'Pong keeps the yard’s coins in a purse with a put method, but the program stops with an error: run it, read which call fails, and watch the purse box after each call.',
+        th: 'ป๋องเก็บเหรียญของอู่เรือทรายไว้ในกระเป๋าที่มีเมธอด put แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าการเรียกครั้งไหนผิดพลาด และดูกล่องกระเป๋าหลังการเรียกแต่ละครั้ง',
       },
       write: {
-        en: 'Now finish the shipyard program yourself: look through the fleet list and find the longest boat. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนโปรแกรมของอู่ต่อเรือให้เสร็จเอง ไล่ดูลิสต์กองเรือแล้วหาเรือที่ยาวที่สุด แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now finish the yard’s program yourself: look through the fleet list and find the longest boat. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนโปรแกรมของอู่เรือทรายให้เสร็จเอง ไล่ดูลิสต์กองเรือแล้วหาเรือที่ยาวที่สุด แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py5-l3': {
     mechanic: 'board',
-    title: { en: 'The shipyard’s shared ticket counter', th: 'ตัวนับตั๋วที่ใช้ร่วมกันของอู่ต่อเรือ' },
+    title: { en: 'The shared ticket counter at the sand-boat yard', th: 'ตัวนับตั๋วที่ใช้ร่วมกันที่อู่เรือทราย' },
     mission: {
-      en: 'At the island shipyard, a class attribute is one box the whole plan shares, like a ticket counter, and an instance attribute belongs to one object only. Follow the run one line at a time.',
-      th: 'ที่อู่ต่อเรือบนเกาะ แอตทริบิวต์ของคลาสคือกล่องเดียวที่เก็บไว้กับแบบเรือ เหมือนตัวนับตั๋วที่ใช้ร่วมกัน ส่วนแอตทริบิวต์ของออบเจกต์เป็นของออบเจกต์ตัวนั้นตัวเดียว ลองดูการทำงานทีละบรรทัด',
+      en: 'At the sand-boat yard, a class attribute is one box the whole plan shares, like a ticket counter, and an instance attribute belongs to one object only. Follow the run one line at a time.',
+      th: 'ที่อู่เรือทราย แอตทริบิวต์ของคลาสคือกล่องเดียวที่เก็บไว้กับแบบเรือ เหมือนตัวนับตั๋วที่ใช้ร่วมกัน ส่วนแอตทริบิวต์ของออบเจกต์เป็นของออบเจกต์ตัวนั้นตัวเดียว ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which boxes are shared and which belong to one object, then Check. When the run opens, watch each box one line at a time.',
@@ -863,21 +866,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The shipyard’s ferry office gives each ticket the next number, but the numbers and the total are not right: run the program and watch the shared counter box.',
-        th: 'สำนักงานเรือข้ามฟากของอู่ต่อเรือให้หมายเลขถัดไปกับตั๋วแต่ละใบ แต่หมายเลขและยอดรวมออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องตัวนับที่ใช้ร่วมกัน',
+        en: 'The yard’s ticket office gives each ticket the next number, but the numbers and the total are not right: run the program and watch the shared counter box.',
+        th: 'ห้องขายตั๋วของอู่เรือทรายให้หมายเลขถัดไปกับตั๋วแต่ละใบ แต่หมายเลขและยอดรวมออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องตัวนับที่ใช้ร่วมกัน',
       },
       write: {
-        en: 'Now write the shipyard vote yourself: every vote adds to the counts the class shares. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนการโหวตของอู่ต่อเรือเอง ทุกโหวตเพิ่มค่าในตัวนับที่คลาสใช้ร่วมกัน แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write the yard’s vote yourself: every vote adds to the counts the class shares. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการโหวตของอู่เรือทรายเอง ทุกโหวตเพิ่มค่าในตัวนับที่คลาสใช้ร่วมกัน แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py5-l4': {
     mechanic: 'board',
-    title: { en: 'Name plates and matching parts at the shipyard', th: 'ป้ายชื่อกับชิ้นส่วนที่เข้าคู่กันที่อู่ต่อเรือ' },
+    title: { en: 'Name plates and matching parts at the sand-boat yard', th: 'ป้ายชื่อกับชิ้นส่วนที่เข้าคู่กันที่อู่เรือทราย' },
     mission: {
-      en: 'At the island shipyard, special methods teach an object how to act: __str__ writes its name plate for print, and __eq__ decides when two objects count as equal. Follow the run one line at a time.',
-      th: 'ที่อู่ต่อเรือบนเกาะ เมธอดพิเศษสอนออบเจกต์ว่าต้องทำอย่างไร __str__ เขียนป้ายชื่อให้ print ใช้ และ __eq__ ตัดสินว่าเมื่อไรออบเจกต์สองชิ้นนับว่าเท่ากัน ลองดูการทำงานทีละบรรทัด',
+      en: 'At the sand-boat yard, special methods teach an object how to act: __str__ writes its name plate for print, and __eq__ decides when two objects count as equal. Follow the run one line at a time.',
+      th: 'ที่อู่เรือทราย เมธอดพิเศษสอนออบเจกต์ว่าต้องทำอย่างไร __str__ เขียนป้ายชื่อให้ print ใช้ และ __eq__ ตัดสินว่าเมื่อไรออบเจกต์สองชิ้นนับว่าเท่ากัน ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code what print shows and which objects count as equal, then Check. When the run opens, watch each line one at a time.',
@@ -889,21 +892,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The shipyard’s fraction plate should print a top and a bottom with a slash, but the program stops with an error: run it, read what happens, and watch what __str__ hands back.',
-        th: 'ป้ายเศษส่วนของอู่ต่อเรือควรพิมพ์ตัวเศษกับตัวส่วนคั่นด้วยเครื่องหมายทับ แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่า __str__ ส่งอะไรกลับมา',
+        en: 'The sand-boat yard’s fraction plate should print a top and a bottom with a slash, but the program stops with an error: run it, read what happens, and watch what __str__ hands back.',
+        th: 'ป้ายเศษส่วนของอู่เรือทรายควรพิมพ์ตัวเศษกับตัวส่วนคั่นด้วยเครื่องหมายทับ แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่า __str__ ส่งอะไรกลับมา',
       },
       write: {
-        en: 'Now write the shipyard’s matching pair yourself, with an __eq__ that does not care about order. Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนคู่ชิ้นส่วนของอู่ต่อเรือเอง โดยมี __eq__ ที่ไม่สนใจลำดับ แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write the sand-boat yard’s matching pair yourself, with an __eq__ that does not care about order. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนคู่ชิ้นส่วนของอู่เรือทรายเอง โดยมี __eq__ ที่ไม่สนใจลำดับ แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py5-l5': {
     mechanic: 'board',
-    title: { en: 'Ferries built from boat plans at the shipyard', th: 'เรือข้ามฟากที่ต่อจากแบบเรือที่อู่ต่อเรือ' },
+    title: { en: 'Passenger boats built from boat plans at the sand-boat yard', th: 'เรือโดยสารที่ต่อจากแบบเรือที่อู่เรือทราย' },
     mission: {
-      en: 'At the island shipyard, a ferry is a boat with seats: the child class takes everything from its parent plan, and super() lets the parent set up its part first. Follow the run one line at a time.',
-      th: 'ที่อู่ต่อเรือบนเกาะ เรือข้ามฟากคือเรือที่มีที่นั่ง คลาสลูกได้ทุกอย่างจากแบบของคลาสแม่ และ super() ให้คลาสแม่จัดเตรียมส่วนของตัวเองก่อน ลองดูการทำงานทีละบรรทัด',
+      en: 'At the sand-boat yard, a passenger boat is a boat with seats: the child class takes everything from its parent plan, and super() lets the parent set up its part first. Follow the run one line at a time.',
+      th: 'ที่อู่เรือทราย เรือโดยสารคือเรือที่มีที่นั่ง คลาสลูกได้ทุกอย่างจากแบบของคลาสแม่ และ super() ให้คลาสแม่จัดเตรียมส่วนของตัวเองก่อน ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which plan each method comes from, then Check. When the run opens, watch each box one line at a time.',
@@ -915,21 +918,21 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The shipyard’s ferry is a boat that also has seats, but the program stops with an error: run it, read what happens, and watch which __init__ runs.',
-        th: 'เรือข้ามฟากของอู่ต่อเรือคือเรือที่มีที่นั่งด้วย แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านสิ่งที่เกิดขึ้น และดูว่า __init__ ตัวไหนทำงาน',
+        en: 'The yard’s passenger boat is a boat that also has seats, but the program stops with an error: run it, read what happens, and watch which __init__ runs.',
+        th: 'เรือโดยสารของอู่เรือทรายคือเรือที่มีที่นั่งด้วย แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านสิ่งที่เกิดขึ้น และดูว่า __init__ ตัวไหนทำงาน',
       },
       write: {
-        en: 'Now write the shipyard’s square plan yourself, as a child of the rectangle plan whose __init__ uses super(). Run your program and compare it with the task.',
-        th: 'ตอนนี้ลองเขียนแบบสี่เหลี่ยมจัตุรัสของอู่ต่อเรือเอง เป็นคลาสลูกของแบบสี่เหลี่ยมผืนผ้า ที่ __init__ ใช้ super() แล้วรันโปรแกรมและเทียบกับโจทย์',
+        en: 'Now write the sand-boat yard’s square plan yourself, as a child of the rectangle plan whose __init__ uses super(). Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนแบบสี่เหลี่ยมจัตุรัสของอู่เรือทรายเอง เป็นคลาสลูกของแบบสี่เหลี่ยมผืนผ้า ที่ __init__ ใช้ super() แล้วรันโปรแกรมและเทียบกับโจทย์',
       },
     },
   },
   'hkico-py5-final': {
     mechanic: 'board',
-    title: { en: 'Class exam at the shipyard', th: 'สอบเรื่องคลาสที่อู่ต่อเรือ' },
+    title: { en: 'Class exam at the sand-boat yard', th: 'สอบเรื่องคลาสที่อู่เรือทราย' },
     mission: {
-      en: 'Every plan learned at the island shipyard comes together in this lesson: classes, methods, shared boxes, special methods and inheritance. Wun reads each question line by line before choosing.',
-      th: 'แบบเรือทุกแบบที่เรียนที่อู่ต่อเรือบนเกาะมารวมอยู่ในบทนี้ ทั้งคลาส เมธอด กล่องที่ใช้ร่วมกัน เมธอดพิเศษ และการสืบทอดคลาส วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+      en: 'Every plan learned at the sand-boat yard comes together in this lesson: classes, methods, shared boxes, special methods and inheritance. Pong reads each question line by line before choosing.',
+      th: 'แบบเรือทุกแบบที่เรียนที่อู่เรือทรายมารวมอยู่ในบทนี้ ทั้งคลาส เมธอด กล่องที่ใช้ร่วมกัน เมธอดพิเศษ และการสืบทอดคลาส ป๋องอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
     },
     locked: {
       en: 'Work each question out from the code, object by object, on paper first. Then pick your answer and Check.',
