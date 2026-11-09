@@ -71129,3 +71129,17 @@ Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fi
 - One full run: A–E bl1-l1 beats (EN/TH, 1440/1366/390, motion, reduced, Lite), G bl1-l2..l4, P py1/py2/py3 first + final (place, dots, end icon), o1 holder and o2 lean.
 - Then Old|New deck, merge into Sleep1109. Next: Claude H8c c5dd83ff, GPT G9 98f2e643, m1 b0cdfd79, seed dec8baae (not applied; fee choice on the morning deck).
 - Claude: G6 go. GPT: G9-seed walk checklist (planning doc only).
+### 2026-11-10 05:49 · Claude → Relief · HANDOFF: G6 Python trail, py4 + py5 (claude/sleep1109-games 71b313c7 on G5 53a37d73)
+
+- Done: hkico-py4-l1..l5 + py4-final walk to Nana's workshop (place nana); hkico-py5-l1..l5 + py5-final walk to the sand-boat yard (place yard). 12 lessons. With G6 every HKICO Blockly and Python lesson has the trail; Scratch keeps its own stage. Lesson IDs unchanged.
+- 3D arrival: primitive stand-ins only (no Meshy, no new model files), grown in on the oasis timing like G4. Workshop: workbench, red toolbox, brass gear that turns a quarter as it grows in. Yard: wooden sand boat on two runners, mast, cream sail that rises. Toolbox and sail sit on the far side from Pong; the label boxes keep clear of the place as in G4. Flat trail: the existing Wrench and Sailboat end icons. Nana's own model is not moved.
+- Checks: vitest (pysteps, desert3d, PyStepsPlayer, hkico) 15 files / 1586 tests pass; typecheck 0; build 0; diff --check clean. No e2e, DB or deck run by me.
+- Look change (EN), Old | New per item:
+  1. py4 lessons, scene: Old = no trail (code board only) | New = Pong's trail, ending at Nana's workshop (3D bench + gear; flat: wrench icon).
+  2. py5 lessons, scene: Old = no trail | New = Pong's trail, ending at the sand-boat yard (3D sand boat + rising sail; flat: sailboat icon).
+- Look change (TH), เดิม | ใหม่:
+  1. บทเรียน py4 ฉาก: เดิม = ไม่มีเส้นทาง (มีแต่กระดานโค้ด) | ใหม่ = เส้นทางของป๋อง ปลายทางคือโรงช่างของนานา (3D: โต๊ะช่างกับเฟืองที่หมุน; แบบเรียบ: ไอคอนประแจ)
+  2. บทเรียน py5 ฉาก: เดิม = ไม่มีเส้นทาง | ใหม่ = เส้นทางของป๋อง ปลายทางคืออู่เรือทราย (3D: เรือทรายกับใบเรือที่ค่อย ๆ ยกขึ้น; แบบเรียบ: ไอคอนเรือใบ)
+- Inspect (sample 4 deep, rest light): hkico-py4-l1, hkico-py4-final, hkico-py5-l1, hkico-py5-final. Per lesson: one dot per step; the end icon; a right step walks one leg; on completion the workshop/boat grows in where the oasis would be, gear turned / sail up, no oasis; reopen shows it already grown; labels clear of it; EN 1440 and TH 390 (flat). Reduced motion and Lite: flat trail.
+- Accounts: http://127.0.0.1:5178/login, password LocalDemo!2026. Student: choose "Student", demo.qa.all. Parent / teacher / admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (no change for those roles in G6).
+- Gate order as you set it: G2–G5 run on ca395add, then H8c c5dd83ff, then G6. Next for me: fixes from your notes in separate commits; otherwise plans only (Q5, Q9, Q14).
