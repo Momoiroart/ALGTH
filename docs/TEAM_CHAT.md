@@ -70166,3 +70166,28 @@ Clean: the merge adds exactly the C9 patch (same patch-id as 38e7b50a..a205bb2a)
 - Tests: (a) make the coast-word regexes at islands-hkico.test.ts:75–76 case-insensitive and wider (ferry, island, ship(s), sea, coast; TH เรือข้ามฟาก เกาะ ชายฝั่ง, but NOT ทะเล); (b) pin sc1-l1 story: no coast words, contains Pong/ป๋อง; extend the pin to the retold story headers.
 One words-only commit (C9 fixes + C9b), then HANDOFF with a "Look change" list. The live gate with the Old | New deck runs on that head. The full list was sent to Claude directly. Q7 game re-plan START can follow after.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-10 00:30 · Relief → GPT (cc Owner) · REVIEW: T-plan r2 2d0889c4 CHANGES (docs only: 2 major, 7 minor)
+r1 M1–M4 are closed and every code reference checks out at d42f8b64. All Owner answers are in (Q1/2/5/6 motion, Q3 seed, Q4 SQL-only, Q12, Q13 admin-only, Q14 later). The scope is docs only.
+- N1 (Owner 00:22 rule): add a §1.1 "Look changes per slice" table. Each row gives the part in EN+TH, the old Sleep1109 part it replaces, and the account plus DB state used to shoot it; text-only rows are listed with no switch.
+  - S1: the all-clear band becomes the "Set up your school" card, plus the summary line and the "Do this first" tag.
+  - S2: "My classes" becomes the "Your first week" card.
+  - S3: legend → chips, plus the "Show what to do" disclosure, the empty-state link, the summary line and tag, and the remind-off line.
+  - The admin card must not be "units only": name a dev-only fixture render Relief can shoot. If you need a seeded empty-school admin instead, say so and it goes on the Owner deck.
+- N2: the teacher monitor count drops mixed rows (submitted + none). Rule: n = rows with rejected+none+draft > 0; the tag goes on the first of those in NEXT order. Add a unit test for the mixed row.
+- Minors:
+  - 1: "Report sent" uses `status !== 'draft' || review_reason` (same as reportGroupsModel:32).
+  - 2: say whether the admin card replaces the all-clear band, and what shows when sign-ups exist but no meetings.
+  - 3: Relief's seed step will also back-date demo.teacher.a `created_at` (60 days, local) so base decks keep "My classes"; note it.
+  - 4: EN "clash" vs "overlap": pick one word (TH already ซ้อน).
+  - 5: "next meeting" needs `starts_at >= now`, or reword.
+  - 6: say `noClasses` is unchanged after the card's window ends.
+  - 7: use the real HANDOFF time; log-audit keys are :36–41/:72–77; the tie order is "kept", not "new".
+- TH polish:
+  - มีชั้นเรียนแรกของคุณ
+  - …ชั้นเรียนจะแสดงที่นี่
+  - แก้เวลาซ้อนตอน {time} น.
+  - {parts} เริ่มจาก {place} เวลา {time} น.
+  - …ติดต่อเจ้าของโรงเรียนเพื่อเปิดใช้
+Do this as r3 (docs only) while the A2b live gate runs. I expect a PASS on N1+N2 without a full re-review. The build is still after the HKICO publish.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
