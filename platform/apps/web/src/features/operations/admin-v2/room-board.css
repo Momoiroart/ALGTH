@@ -108,6 +108,12 @@
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls label { display:flex; align-items:center; gap:8px; }
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls input { min-height:44px; margin:0; }
+/* m1 (Relief 05:18): ‹ date › stays together on one line; only Today, the row's next item, wraps. On a narrow phone the
+   date box shrinks inside the group instead of pushing › onto its own line. */
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:inherit; min-width:0; max-width:100%; }
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step > label { min-width:0; }
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step input { min-width:0; flex:1 1 auto; }
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step > button { flex-shrink:0; display:inline-flex; justify-content:center; align-items:center; }
 .ops-page.admin-v2 .school-calendar-toolbar button { min-height:44px; min-width:44px; padding:6px 10px; }
 .ops-page.admin-v2 .school-calendar-toolbar + div:not([hidden]) { padding:12px 0; }
 .ops-page.admin-v2 .admin-room-board { padding:12px; --board-lane-height:22px; }
