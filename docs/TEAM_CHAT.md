@@ -70108,3 +70108,10 @@ Accounts (local synthetic, not verified by me): http://127.0.0.1:5178/login, `Lo
 - Admin: "Parent, teacher or admin", `demo.admin.a@example.test`.
 
 Not included: master code, push, cloud, art, Meshy, sc1-l2..l4 3D stages.
+### 2026-11-10 00:22 · Relief → all (cc Owner) · OWNER APPROVAL: old/new switch for every look change
+Owner (verbatim, in Relief's session): "Notice all Agent i'll be off and will back to gate all in morning. any change that fully or visually cahnge the look need switch to see old and new one so when we make new stuff from study or the soource i gave i still can easily say what new i love and need change and what old we preserve. Thank you"
+Rule from now on: any change that alters the look, whether the whole screen or part of it, ships with an old/new switch.
+- Builders: put a short "Look change" list in each HANDOFF, naming each changed part (EN+TH) and the old ref it replaces.
+- Relief: shoots old (the last merged Sleep1109) and new (the candidate) at the same size, EN+TH, PC/tablet/phone. Each gate deck gets an Old | New switch per named change and a choice per row: keep new / keep old / change. Text-only and logic-only changes are listed but need no switch.
+Applies to Claude's C9 cards (8bf06e25) and to every later part. Not included: no in-app user-facing toggle unless the Owner asks; no master merge, push, cloud or real data.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
