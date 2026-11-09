@@ -110,8 +110,12 @@ export interface Pose {
  */
 export function createWalker(start: Point, direction = 90, pace = WALK_M_PER_S) {
   let at: Point = start, rest = direction, rate = 1;
+  // Relief 22:14 H2/H3: on the replay's last frame (hurry) a timed leg counts in the lag too, so Pong stands on the end
+  // the reading gives within MAX_LAG_S, never still on the walk in from camp.
+  let hurry = false;
   const queue: Segment[] = []; let into = 0;
   const timed = (leg: Segment) => !leg.hop && leg.seconds !== undefined && leg.seconds > 0;
+  const kept = (leg: Segment) => timed(leg) && !hurry;
   const legSeconds = (leg: Segment) => (leg.hop ? hopOf(leg.from, leg.to).seconds : timed(leg) ? leg.seconds! : metres(leg.from, leg.to) / pace);
   const pose = (): Pose => {
     const leg = queue[0];
@@ -131,12 +135,12 @@ export function createWalker(start: Point, direction = 90, pace = WALK_M_PER_S) 
     walk(legs: readonly Segment[], facing: number) { queue.push(...legs); rest = facing; },
     /** Advances by `dt` seconds; true while he still has somewhere to go. */
     step(dt: number) {
-      // The lag counts the replay's own legs only: a timed leg keeps its time however much queues up behind it.
-      const left = queue.reduce((sum, leg, i) => sum + (timed(leg) ? 0 : legSeconds(leg) - (i === 0 ? into : 0)), 0);
+      // The lag counts the replay's own legs only: a timed leg keeps its time however much queues up behind it (unless hurry).
+      const left = queue.reduce((sum, leg, i) => sum + (kept(leg) ? 0 : legSeconds(leg) - (i === 0 ? into : 0)), 0);
       rate = left > MAX_LAG_S ? left / MAX_LAG_S : 1;
-      let time = dt; // real seconds; a leg's own seconds pass `rate` times faster (1 on a timed leg)
+      let time = dt; // real seconds; a leg's own seconds pass `rate` times faster (1 on a kept timed leg)
       while (queue.length && time > 0) {
-        const leg = queue[0]!; const k = timed(leg) ? 1 : rate; const need = (legSeconds(leg) - into) / k;
+        const leg = queue[0]!; const k = kept(leg) ? 1 : rate; const need = (legSeconds(leg) - into) / k;
         if (time >= need) { time -= need; at = queue.shift()!.to; into = 0; } else { into += time * k; time = 0; }
       }
       if (!queue.length) rate = 1;
@@ -155,7 +159,10 @@ export function createWalker(start: Point, direction = 90, pace = WALK_M_PER_S) 
      * How much faster than his pace Pong walks right now (1, or more while a quick replay queues legs; on a timed leg, its
      * own speed over his pace), so the walk clip keeps his feet planted.
      */
-    get rate() { const leg = queue[0]; return leg && timed(leg) ? metres(leg.from, leg.to) / leg.seconds! / pace : rate; },
+    get rate() { const leg = queue[0]; return leg && timed(leg) ? (metres(leg.from, leg.to) / leg.seconds! / pace) * (hurry ? rate : 1) : rate; },
+    /** True on the replay's last frame: every queued leg, the walk in too, keeps within MAX_LAG_S. */
+    get hurry() { return hurry; },
+    set hurry(on: boolean) { hurry = on; },
     get pace() { return pace; },
     set pace(value: number) { if (value > 0) { const leg = queue[0]; into = leg && !leg.hop && !timed(leg) ? (into * pace) / value : into; pace = value; } },
     get busy() { return queue.length > 0; },

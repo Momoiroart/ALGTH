@@ -109,12 +109,14 @@ html[data-lite] .sprite-stage-winstar{display:inline}
 .block-editor{isolation:isolate}
 /* Stage FIX (Relief 20:41 #7, the stage mock): the Scratch look's category column, white and the full height, a coloured
    circle above each name (12px, the readable floor, where the mock has 10px); the chosen one has a tint and a bar. */
-.block-editor[data-look=scratch] .blocklyToolbox{box-sizing:border-box;width:64px;height:100% !important;padding:4px 0;background:#fff;border-right:1px solid #e6e1d6}
+/* Relief r3 H5 (9 Nov 22:14, "Operator / s", "รูป / ลักษณ์"): a name is never broken; the column is as wide as its
+   longest name (64px at least) and Blockly measures it (offsetWidth) when it places the field. */
+.block-editor[data-look=scratch] .blocklyToolbox{box-sizing:border-box;width:auto;min-width:64px;height:100% !important;padding:4px 0;background:#fff;border-right:1px solid #e6e1d6}
 .block-editor[data-look=scratch] .blocklyToolboxCategoryContainer{outline:none}
-.block-editor[data-look=scratch] .blocklyToolboxCategory{display:block;height:auto;margin:0;padding:6px 2px;line-height:normal;white-space:normal;border-radius:0;cursor:pointer}
+.block-editor[data-look=scratch] .blocklyToolboxCategory{display:block;height:auto;margin:0;padding:6px 6px;line-height:normal;white-space:nowrap;border-radius:0;cursor:pointer}
 .block-editor[data-look=scratch] .blocklyTreeRowContentContainer{display:flex;flex-direction:column;align-items:center;gap:3px}
 .block-editor[data-look=scratch] .scratch-cat-dot{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .15)}
-.block-editor[data-look=scratch] .blocklyToolboxCategoryLabel{padding:0;font:600 12px/1.2 var(--font-sans,system-ui,sans-serif);color:#575e75;text-align:center;overflow-wrap:anywhere;cursor:pointer}
+.block-editor[data-look=scratch] .blocklyToolboxCategoryLabel{padding:0;font:600 12px/1.2 var(--font-sans,system-ui,sans-serif);color:#575e75;text-align:center;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;cursor:pointer}
 .block-editor[data-look=scratch] .blocklyToolboxCategory:hover{background:#f4f6fb}
 .block-editor[data-look=scratch] .blocklyToolboxSelected,.block-editor[data-look=scratch] .blocklyToolboxSelected:hover{background:#eaf2ff;box-shadow:inset 3px 0 0 #4c97ff}
 .block-editor[data-look=scratch] .blocklyToolboxSelected .blocklyToolboxCategoryLabel{color:#1d3f80;font-weight:800}
