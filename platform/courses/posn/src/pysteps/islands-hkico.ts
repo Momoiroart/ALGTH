@@ -17,7 +17,8 @@ export interface HkicoIsland {
    * C5: a module final has no code step, so it has no code lines. */
   code?: Readonly<Record<'fix' | 'write', Copy>>;
   /** Q7 (Owner 10 Nov 00:14): the lesson's game. trail: Pong's desert trail (pysteps/trek.ts) in the lesson scene, ending
-   * at `place`. Switched on lesson by lesson, each part gated (G1: bl1-l1; G3: bl1-l2 to bl1-l4, all on the oasis trail). */
+   * at `place`. Switched on lesson by lesson, each part gated (G1: bl1-l1; G3: bl1-l2 to bl1-l4, all on the oasis trail;
+   * G4: Python module 1 to camp, module 2 to the supply tent). */
   game?: 'trail';
   place?: TrekPlace;
 }
@@ -246,6 +247,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // A module final has no code step, so its card has no code lines.
   'hkico-py1-l1': {
     mechanic: 'board',
+    game: 'trail', place: 'camp',
     title: { en: 'Counting water at camp', th: 'นับน้ำที่แคมป์' },
     mission: {
       en: 'Pong counts water bottles with Nana at camp: ‘/’ shares out exactly, ‘//’ counts whole groups and ‘%’ keeps what is left. Follow the run one line at a time.',
@@ -272,6 +274,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l2': {
     mechanic: 'board',
+    game: 'trail', place: 'camp',
     title: { en: 'When the lantern lights at camp', th: 'ตะเกียงที่แคมป์จะติดเมื่อไร' },
     mission: {
       en: 'The lantern at camp lights only when Nana’s checks say True. Pong reads each check aloud: watch what each comparison gives, one line at a time.',
@@ -298,6 +301,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l3': {
     mechanic: 'board',
+    game: 'trail', place: 'camp',
     title: { en: 'Signal lamps in a row at camp', th: 'แถวตะเกียงสัญญาณที่แคมป์' },
     mission: {
       en: 'At camp, Nana sends a signal as a row of lamps, each on or off: a number in base two. Pong reads the lamps and flips them with ‘^’. Follow the run one line at a time.',
@@ -324,6 +328,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l4': {
     mechanic: 'board',
+    game: 'trail', place: 'camp',
     title: { en: 'Signal words on the camp sign', th: 'คำสัญญาณบนป้ายที่แคมป์' },
     mission: {
       en: 'Nana paints signal words on a sign at camp. Pong watches ‘+’ join words, ‘*’ repeat them and input() hand over text. Follow the run one line at a time.',
@@ -350,6 +355,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l5': {
     mechanic: 'board',
+    game: 'trail', place: 'camp',
     title: { en: 'Flags on the pole at camp', th: 'ธงบนเสาที่แคมป์' },
     mission: {
       en: 'Signal flags hang in a row on the pole at camp, numbered from zero. Pong picks one flag, a run of flags and every second flag. Follow the run one line at a time.',
@@ -376,6 +382,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-final': {
     mechanic: 'board',
+    game: 'trail', place: 'camp',
     title: { en: 'Exam day at camp', th: 'วันสอบที่แคมป์' },
     mission: {
       en: 'Everything learned at camp comes together in this lesson: division, checks, lamps, signal words and flags. Pong reads each question line by line before choosing.',
@@ -392,6 +399,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l1': {
     mechanic: 'board',
+    game: 'trail', place: 'tent',
     title: { en: 'Loading crates at the supply tent', th: 'ขนลังที่เต็นท์เสบียง' },
     mission: {
       en: 'Pong loads crates at the supply tent. The crates stand in a row, each with a place numbered from zero. Watch how each list method changes the row, one line at a time.',
@@ -418,6 +426,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l2': {
     mechanic: 'board',
+    game: 'trail', place: 'tent',
     title: { en: 'Two helpers, one list at the supply tent', th: 'ผู้ช่วยสองคนกับลิสต์เดียวที่เต็นท์เสบียง' },
     mission: {
       en: 'Two workers at the supply tent share one supply list. When one changes it, the other sees the change too. Watch which names show the same list, one line at a time.',
@@ -444,6 +453,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l3': {
     mechanic: 'board',
+    game: 'trail', place: 'tent',
     title: { en: 'Sealed crates and the tally board at the supply tent', th: 'ลังปิดผนึกกับกระดานนับของที่เต็นท์เสบียง' },
     mission: {
       en: 'At the supply tent, some crates are sealed like a tuple, and the tally board is a set that lists each kind of crate once. Follow the run one line at a time.',
@@ -470,6 +480,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l4': {
     mechanic: 'board',
+    game: 'trail', place: 'tent',
     title: { en: 'Crate labels and counts at the supply tent', th: 'ป้ายลังกับจำนวนลังที่เต็นท์เสบียง' },
     mission: {
       en: 'Every crate at the supply tent gets a label: the label is the key and the number of crates is the value. Watch each key get its value, one line at a time.',
@@ -496,6 +507,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-final': {
     mechanic: 'board',
+    game: 'trail', place: 'tent',
     title: { en: 'Exam day at the supply tent', th: 'วันสอบที่เต็นท์เสบียง' },
     mission: {
       en: 'Everything learned at the supply tent comes together in this lesson: lists, tuples, sets and dictionaries. Pong reads each question line by line before choosing.',

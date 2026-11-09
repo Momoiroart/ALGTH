@@ -5,7 +5,7 @@
 // over the canvas, placed after every drawn frame (no React render per frame) so that no two ever overlap (Owner 31 Oct
 // 19:17 item 8). Screen readers get the same caption as the 2D stage.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
-import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark, type TrailLeg } from './desert3d.ts';
+import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark, type TrailArrival, type TrailLeg } from './desert3d.ts';
 import { DESERT_COPY, missLabel, nanaLine, oasisState, pongChip, shown, stageActing, type OasisState } from './scratch3d.ts';
 import { stageText, stageTextTh, type SpriteStage } from './SpriteStage.tsx';
 import { still } from '../components/scenes/beat.ts';
@@ -249,7 +249,11 @@ function mark(el: HTMLElement | null, box: Box | null) {
  * Q7 G1 trail mode (pysteps/TrailStage.tsx): Pong's footprint trail on a Blockly or Python lesson. The scene hides the
  * ruler, the coordinate lines and the cross (desert3d.ts); this stage drops Nana's x-line, the chip and the view toggle.
  */
-export interface StageTrail { dots: readonly Point[]; legs: readonly TrailLeg[] }
+export interface StageTrail {
+  dots: readonly Point[]; legs: readonly TrailLeg[];
+  /** G4: what stands at the trail's end (the oasis when none: camp a lantern, tent the supply tent). */
+  place?: TrailArrival;
+}
 
 /** Q7 G2: where the 3D Pong stands (his head point and screen box, canvas px), on the canvas, after a settled frame. */
 export type PongAt = (head: Anchor, body: Box | null, canvas: HTMLCanvasElement) => void;

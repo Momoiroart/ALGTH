@@ -404,12 +404,28 @@ describe('exact runtime frame selection', () => {
   });
 });
 
-describe('Q7 lesson games (G1: bl1-l1; G3: every Blockly lesson)', () => {
-  it('gives every Blockly lesson Pong’s trail ending at the oasis, and no Scratch or Python lesson a game yet', () => {
+// G4: Python module one walks to camp, module two to the supply tent (the module cards' own places).
+const py1 = Object.keys(python).filter(id => id.startsWith('hkico-py1-'));
+const py2 = Object.keys(python).filter(id => id.startsWith('hkico-py2-'));
+const trailed = Object.fromEntries(Object.entries(python).filter(([id]) => py1.includes(id) || py2.includes(id)));
+
+describe('Q7 lesson games (G1: bl1-l1; G3: every Blockly lesson; G4: Python modules 1 and 2)', () => {
+  it('gives every Blockly lesson Pong’s trail ending at the oasis, and no Scratch or later Python lesson a game yet', () => {
     for (const lesson of Object.keys(blockly)) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'oasis' });
-    for (const lesson of ['hkico-sc1-l1', 'hkico-sc1-l4', 'hkico-py1-l1', 'hkico-py5-final']) {
+    for (const lesson of ['hkico-sc1-l1', 'hkico-sc1-l4', 'hkico-py3-l1', 'hkico-py4-final', 'hkico-py5-final']) {
       expect(hkicoIsland(lesson)?.game).toBeUndefined();
     }
+  });
+  it('walks every Python module 1 lesson to camp and every module 2 lesson to the supply tent (G4)', () => {
+    expect(py1).toHaveLength(6); expect(py2).toHaveLength(5);
+    for (const lesson of py1) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'camp' });
+    for (const lesson of py2) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'tent' });
+  });
+  it.each(Object.entries(trailed))('%s walks one trail leg per step, all ahead before any answer (G4)', (_id, lesson) => {
+    const state = trekState(lesson.steps, {}, false);
+    expect(state.legs).toHaveLength(lesson.steps.length);
+    expect(state.legs.every(leg => leg === 'ahead')).toBe(true);
+    expect(trekFrame(state).dots).toHaveLength(lesson.steps.length + 2);
   });
   it('gives every trail lesson a place, and POSN lessons nothing', () => {
     for (const lesson of registered) {

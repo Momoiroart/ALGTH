@@ -11,7 +11,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRe
 import { Package, Sailboat, Tent, TreePalm, Wrench, type LucideIcon } from 'lucide-react';
 import { Guard } from '../blocks/Stage3DSlot.tsx';
 import { want3d } from '../blocks/scratch3d.ts';
-import type { Anchor, Box } from '../blocks/desert3d.ts';
+import type { Anchor, Box, TrailArrival } from '../blocks/desert3d.ts';
 import type { Locale } from '../types.ts';
 import { trekFrame, trekPlace, type TrekPlace, type TrekState } from './trek.ts';
 import { anchorMoved, castAnchor, stillAnchor, type TrekAnchor, type TrekBeat } from './trekBeat.ts';
@@ -109,10 +109,16 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
   }, [measure]);
   // The frame by content: a new render with the same results sends nothing new to the scene (no walk starts again).
   const key = JSON.stringify(state);
+  // G4: the 3D desert ends a trail to the camp or the supply tent at its own landmark; every other place keeps the oasis
+  // (nana and the yard until G6).
+  const arrival: TrailArrival = place === 'camp' || place === 'tent' ? place : 'oasis';
   const stage = useMemo(() => {
     const frame = trekFrame(JSON.parse(key) as TrekState);
-    return { run: { sprite: frame.sprite, strokes: [], walks: frame.walks }, goal: frame.goal, ended: frame.ended, trail: { dots: frame.dots, legs: frame.legs } };
-  }, [key]);
+    return {
+      run: { sprite: frame.sprite, strokes: [], walks: frame.walks }, goal: frame.goal, ended: frame.ended,
+      trail: { dots: frame.dots, legs: frame.legs, place: arrival },
+    };
+  }, [key, arrival]);
   const live = three && roomy;
   // A new step or a switch of trail (3D to flat) can move Pong without a walk: measure him again (the 3D sends his own).
   useLayoutEffect(() => { if (!live) measure(); }, [key, live, measure]);
