@@ -945,13 +945,13 @@
   ],
   "evidence": [
    {
-    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q1.png",
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-q1.png",
     "caption_en": "The three choices, each with its own sketch. A (sand sea) is the recommended one.",
     "caption_th": "ตัวเลือก 3 แบบ แต่ละแบบมีภาพร่างของตัวเอง แบบ A (ทะเลทรายแทนทะเล) คือแบบที่แนะนำ",
-    "what_it_shows": "Mock 6bfc193a part 3, Q1 card at 1440: A Sand sea (Recommended), B One dune road, C Flat paper map, EN and TH lines."
+    "what_it_shows": "Mock 8ea10cdb part 3, Q1 card at 1440: A Sand sea (Recommended), B One dune road, C Flat paper map, EN and TH lines."
    },
    {
-    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-map-new.png",
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-map-new.png",
     "caption_en": "New (sketch): the HKICO Python map as a sand sea, with five desert places and Pong in a sand boat.",
     "caption_th": "แบบใหม่ (ภาพร่าง): แผนที่ HKICO Python เป็นทะเลทราย มีสถานที่ในทะเลทราย 5 แห่ง และป๋องนั่งเรือทราย",
     "what_it_shows": "Mock part 1, switch on New, PC 1200 frame."
@@ -964,12 +964,12 @@
    }
   ],
   "where_to_look": [
-   "Open the mock: D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 3 has the 4 questions with a picture per choice.",
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 2.8 shows HKICO on the all-courses map; part 3 has the 6 questions with a picture per choice.",
    "To see today's real map: open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026, then Learn > HKICO Python (route /learn/courses?course=d1000000-0000-4000-8000-000000000005)."
   ],
   "source_refs": [
-   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
-   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+   "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
+   "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
   "why_en": "You asked for the whole of HKICO in its own game-island look. Claude drew the HKICO map in the desert of Pong's lessons. The build of the map (C10b) starts only after you pick a world here and say OK to the mock."
  },
@@ -995,10 +995,10 @@
   ],
   "evidence": [
    {
-    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q2.png",
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-q2.png",
     "caption_en": "The two sign choices: a long sign with place, topic and done count, or the topic only.",
     "caption_th": "ป้าย 2 แบบ: ป้ายยาวที่มีสถานที่ หัวข้อ และจำนวนที่ทำเสร็จ หรือป้ายที่มีแค่หัวข้อ",
-    "what_it_shows": "Mock 6bfc193a part 3, Q2 card at 1440."
+    "what_it_shows": "Mock 8ea10cdb part 3, Q2 card at 1440."
    },
    {
     "image_path": "D:\\prototype1\\review\\2026-11-10_0405_sleep1109-c10-oldmap-1d02c5eb\\desktop\\th-23-hkico-python-map-1440-map.png",
@@ -1008,12 +1008,12 @@
    }
   ],
   "where_to_look": [
-   "Open the mock: D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 3 has the 4 questions with a picture per choice.",
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 2.8 shows HKICO on the all-courses map; part 3 has the 6 questions with a picture per choice.",
    "To see today's real map: open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026, then Learn > HKICO Python (route /learn/courses?course=d1000000-0000-4000-8000-000000000005)."
   ],
   "source_refs": [
-   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
-   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+   "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
+   "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
   "why_en": "The new signs are longer. On a phone a long sign takes more room, so the team asks before building it."
  },
@@ -1039,10 +1039,10 @@
   ],
   "evidence": [
    {
-    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q3.png",
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-q3.png",
     "caption_en": "The two ways to travel: Pong in a sand boat, or Pong on foot with a backpack.",
     "caption_th": "การเดินทาง 2 แบบ: ป๋องนั่งเรือทราย หรือป๋องเดินเท้าพร้อมเป้",
-    "what_it_shows": "Mock 6bfc193a part 3, Q3 card at 1440."
+    "what_it_shows": "Mock 8ea10cdb part 3, Q3 card at 1440."
    },
    {
     "image_path": "D:\\prototype1\\review\\2026-11-10_0405_sleep1109-c10-oldmap-1d02c5eb\\desktop\\en-04-hkico-python-map-390-map.png",
@@ -1052,12 +1052,12 @@
    }
   ],
   "where_to_look": [
-   "Open the mock: D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 3 has the 4 questions with a picture per choice.",
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 2.8 shows HKICO on the all-courses map; part 3 has the 6 questions with a picture per choice.",
    "To see today's real map: open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026, then Learn > HKICO Python (route /learn/courses?course=d1000000-0000-4000-8000-000000000005)."
   ],
   "source_refs": [
-   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
-   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+   "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
+   "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
   "why_en": "If you pick the dune road (16b) or the paper map (16c), the boat choice may change; the team will ask again only if your answers clash."
  },
@@ -1095,10 +1095,10 @@
     "what_it_shows": "G1b live run A, lesson marked complete on demo.qa.all, Done view, 390x844, English, camp sign \"Camp\" visible."
    },
    {
-    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q4.png",
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-q4.png",
     "caption_en": "The two choices for phones, side by side.",
     "caption_th": "ตัวเลือก 2 แบบสำหรับมือถือ วางเทียบกัน",
-    "what_it_shows": "Mock 6bfc193a part 3, Q4 card at 1440."
+    "what_it_shows": "Mock 8ea10cdb part 3, Q4 card at 1440."
    }
   ],
   "where_to_look": [
@@ -1109,9 +1109,111 @@
   "source_refs": [
    "G1b plan item 6 (flat band at phone width)",
    "D:\\prototype1\\review\\2026-11-10_0345_sleep1109-g1b-trail-da212c13 rows 03, 07, 24-27",
-   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
-   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+   "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
+   "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
   "why_en": "The G1b plan put a flat trail on phones. The live check found that the finished-lesson page still shows a small 3D scene on phones, so the plan and the build differ in one place. Your answer decides which one is right."
+ },
+ {
+  "decision": 20,
+  "question_en": "HKICO island map (C10): how does HKICO sit on the all-courses map?",
+  "question_th": "แผนที่เกาะ HKICO (C10): HKICO ควรอยู่บนแผนที่รวมทุกคอร์สแบบไหน",
+  "options": [
+   {
+    "key": "20a",
+    "label_en": "One desert island with three stops",
+    "label_th": "เกาะทะเลทรายเกาะเดียว มี 3 จุดแวะ",
+    "effect_en": "Matches \"an island per exam\": the Scratch camp, the Blockly oasis and the Python workshop sit on one HKICO island. The all-courses map has to group the three courses. This is the team's suggestion.",
+    "recommended": true
+   },
+   {
+    "key": "20b",
+    "label_en": "Three desert islands",
+    "label_th": "เกาะทะเลทราย 3 เกาะ",
+    "effect_en": "One island per course, as today, in desert colours. The smallest build.",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-q5.png",
+    "caption_en": "The two choices: one desert island with three stops, or three desert islands.",
+    "caption_th": "ตัวเลือก 2 แบบ: เกาะทะเลทรายเกาะเดียวที่มี 3 จุดแวะ หรือเกาะทะเลทราย 3 เกาะ",
+    "what_it_shows": "Mock 8ea10cdb part 3, Q5 card at 1440."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\r2-2.8-new.png",
+    "caption_en": "New (sketch, choice A): one HKICO island with the Scratch camp, the Blockly oasis and the Python workshop.",
+    "caption_th": "แบบใหม่ (ภาพร่าง แบบ A): เกาะ HKICO เกาะเดียว มีแคมป์ของ Scratch โอเอซิสของ Blockly และโรงช่างของ Python",
+    "what_it_shows": "Mock 8ea10cdb part 2.8, switch on New, 1440."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0405_sleep1109-c10-oldmap-1d02c5eb\\desktop\\en-01-all-courses-1440-map.png",
+    "caption_en": "Old (real screenshot): today's all-courses map, a gridded sea chart with sand-coloured islands. HKICO Python, Blockly and Scratch are three separate islands (tags 4, 5 and 6).",
+    "caption_th": "แบบเก่า (ภาพหน้าจอจริง): แผนที่รวมทุกคอร์สในวันนี้ เป็นแผนที่ทะเลแบบตาราง มีเกาะสีทราย HKICO Python, Blockly และ Scratch เป็นเกาะแยกกัน 3 เกาะ (ป้าย 4, 5 และ 6)",
+    "what_it_shows": "Live candidate 1d02c5eb, demo.qa.all, /learn/courses at 1440x900, English."
+   }
+  ],
+  "where_to_look": [
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 2.8 shows HKICO on the all-courses map; part 3 has the 6 questions with a picture per choice.",
+   "To see today's real all-courses map: open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026, then Learn (route /learn/courses)."
+  ],
+  "source_refs": [
+   "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
+   "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)",
+   "Owner 9 Nov: \"a game/story per lesson, an island per exam\""
+  ],
+  "why_en": "You asked for \"an island per exam\". Today each HKICO course is its own island. One HKICO island keeps the exam together; three islands is less work. Other courses keep the sea either way."
+ },
+ {
+  "decision": 21,
+  "question_en": "HKICO island map (C10): when should the map (C10b) be built?",
+  "question_th": "แผนที่เกาะ HKICO (C10): ควรสร้างแผนที่ (C10b) เมื่อไร",
+  "options": [
+   {
+    "key": "21a",
+    "label_en": "After the game parts G1-G6, before publish",
+    "label_th": "หลังงานเกม G1–G6 ก่อนเผยแพร่",
+    "effect_en": "The games stay first, and children see the desert map from day one. The games plan said \"after publish\", so this moves the map earlier. This is the team's suggestion.",
+    "recommended": true
+   },
+   {
+    "key": "21b",
+    "label_en": "Right after your OK, between game parts",
+    "label_th": "ทันทีหลังคุณตกลง แทรกระหว่างงานเกม",
+    "effect_en": "The map comes soonest; the game parts G2-G6 move back by one task.",
+    "recommended": false
+   },
+   {
+    "key": "21c",
+    "label_en": "After publish, as the games plan said",
+    "label_th": "หลังเผยแพร่ ตามแผนงานเกมเดิม",
+    "effect_en": "No change to the plan. Until then the py5 lessons keep the Nana and tent stand-in for the sand-boat yard.",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-q6.png",
+    "caption_en": "The three timing choices, each shown as a row of tasks with the map task marked.",
+    "caption_th": "ตัวเลือกเวลา 3 แบบ แต่ละแบบแสดงเป็นแถวของงาน โดยมีงานแผนที่ทำเครื่องหมายไว้",
+    "what_it_shows": "Mock 8ea10cdb part 3, Q6 card at 1440."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\c10-map-new.png",
+    "caption_en": "What would be built: the HKICO Python map as a sand sea (sketch).",
+    "caption_th": "สิ่งที่จะสร้าง: แผนที่ HKICO Python แบบทะเลทราย (ภาพร่าง)",
+    "what_it_shows": "Mock 8ea10cdb part 1, switch on New, PC 1200 frame."
+   }
+  ],
+  "where_to_look": [
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 2.8 shows HKICO on the all-courses map; part 3 has the 6 questions with a picture per choice."
+  ],
+  "source_refs": [
+   "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
+   "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)",
+   "Games plan (Owner 31 Oct / 9 Nov): island build after publish"
+  ],
+  "why_en": "You asked that all of HKICO be ready in its own game-island look. The games plan put the island build after publish. Choice A keeps the games first but builds the map before publish."
  }
 ]

@@ -222,6 +222,7 @@ const GROUPS = [
   [15, 15, 'banknote', 'Money rules follow-up (open)', 'กฎเรื่องเงิน ข้อต่อเนื่อง (รอคำตอบ)'],
   [16, 18, 'map-pin', 'HKICO island map (C10, open)', 'แผนที่เกาะ HKICO (C10 รอคำตอบ)'],
   [19, 19, 'route', 'Lesson trail on phones (G1b, open)', 'ทางเดินในบทเรียนบนมือถือ (G1b รอคำตอบ)'],
+  [20, 21, 'map-pin', 'HKICO island map, more (C10 r2, open)', 'แผนที่เกาะ HKICO เพิ่มเติม (C10 r2 รอคำตอบ)'],
 ];
 const grpOf = n => GROUPS.find(([a, b]) => n >= a && n <= b);
 const TOPIC = { 10: 'folder-lock', 11: 'megaphone', 12: 'list-checks', 13: 'users', 14: 'eye-off' };
