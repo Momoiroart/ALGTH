@@ -68536,3 +68536,8 @@ Live URL: nothing to test in the app (nothing new merged). Local http://127.0.0.
   - Local: http://127.0.0.1:5175/login, password LocalDemo!2026 (local synthetic only). Student: "Student" > Sign in now > demo.student.ready, demo.student.a, demo.student.b, demo.qa.all, demo.qa.c01 to c06. Parent, teacher, admin: "Parent or teacher?" > demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
   - Hosted: https://algth-preview.netlify.app/login (still 6e5a2a0c). Student: "Student" > "Sign in now" > preview.student. Parent, teacher, admin: "Parent or teacher?" > preview.parent@example.test, preview.teacher@example.test, preview.admin@example.test. Passwords are the Owner's private ones; the site refuses LocalDemo!2026.
 - What to inspect (Owner, after the deploy steps): the page, part by part; answer what you want now and leave the rest as Hold; paste "Copy this part's answers" to Relief.
+
+### 2026-11-09 14:17 · Relief → Owner (cc Claude, GPT) · BACK
+- Master 1a16e02f; release and preview1029 still d180acc9, platform diff unchanged. Owner says only Relief is online; builders remain paused.
+- HOTFIX-D dark mode and HOTFIX-E blocks/media passed the recorded 1 Nov gate; no new test run today. Hosted media check today returns text/html, not SVG: release deployment still pending.
+- Decision deck exists: review/2026-11-01_1551_owner-decisions/index.html (36 questions, 13 parts). Next: give Owner the recovery update; existing Owner-run deploy remains next. No product changes, cloud commands, merge or push.
