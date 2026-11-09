@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { DesertStage } from '../blocks/Stage3DSlot.tsx';
+import { SpriteStage } from '../blocks/SpriteStage.tsx';
 import type { BlockRunResult } from '../blocks/program.ts';
 import type { BlockProgram } from '../blocks/run.ts';
-import { worldOf } from '../blocks/world.ts';
+import { stage3dOf, worldOf } from '../blocks/world.ts';
 import { shown } from '../blocks/scratch3d.ts';
 import type { Locale } from '../types.ts';
 import type { PyRunnerStep } from './types.ts';
@@ -45,15 +46,18 @@ export function HkicoStage({ lesson, locale, replay }: { lesson: string; locale:
     ? islandFrame(run.frames, run.steps, replay.steps, replay.at) : undefined;
   const previous = frame && replay && replay.at > 0 ? run?.frames?.[replay.at - 1] : undefined;
   const ended = !!frame && replay!.steps[replay!.at].line === 0;
+  // C3: only a lesson with a 3D world (sc1-l1) gets the desert; the others keep their own 2D world, as their code steps do.
+  const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;
   return <section className="hkico-island" aria-label={island.title[locale]} data-mechanic={island.mechanic}>
     <h3>{island.title[locale]}</h3>
     <p>{replay ? island.mission[locale] : island.locked[locale]}</p>
     {!replay ? null : !frame ? <p role="status">{supplied || current ? t.unavailable : t.loading}</p> : <>
-      <DesertStage run={frame} label={island.title[locale]} world={worldOf(lesson)} locale={locale} ended={ended}/>
+      <Stage run={frame} label={island.title[locale]} world={worldOf(lesson)} locale={locale} ended={ended}/>
       <div className="hkico-island-reading">
         <p>{ended ? t.end : t.before}</p>
         <dl>
           <div><dt>{t.position}</dt><dd translate="no">x: {shown(frame.sprite.x)}, y: {shown(frame.sprite.y)}</dd></div>
+          {island.mechanic !== 'coordinates' && <div><dt>{t.direction}</dt><dd translate="no">{shown(frame.sprite.direction)}</dd></div>}
           {previous && <div><dt>{t.change}</dt><dd translate="no">x: {shown(frame.sprite.x - previous.sprite.x)}, y: {shown(frame.sprite.y - previous.sprite.y)}</dd></div>}
         </dl>
       </div>

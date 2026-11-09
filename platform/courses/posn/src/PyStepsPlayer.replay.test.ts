@@ -244,11 +244,20 @@ describe('C2 code-step continuity (presentation only)', () => {
   });
   it.each([
     ['a Python lesson', { ...codeLesson, id: 'synthetic-python', language: 'python' as const }],
-    ['an unregistered Scratch lesson', { ...codeLesson, id: 'hkico-sc1-l2' }],
+    ['an unregistered Scratch lesson', { ...codeLesson, id: 'hkico-sc1-l5' }],
   ])('adds nothing to %s', async (_name, other) => {
     await mount({ lesson: other });
     expect(island()).toBeNull();
     expect(page.body.textContent).not.toContain(sc1.title.en);
+  });
+  it.each(['hkico-sc1-l2', 'hkico-sc1-l3', 'hkico-sc1-l4'])('gives %s its own island name and story on its code steps (C3)', async id => {
+    const own = hkicoIsland(id)!;
+    await mount({ lesson: { ...codeLesson, id }, locale: 'th' });
+    expect(island()?.getAttribute('data-mechanic')).toBe(own.mechanic);
+    expect(island()?.textContent).toContain(own.title.th);
+    expect(island()?.textContent).toContain(own.code!.fix.th);
+    expect(island()?.textContent).not.toContain(sc1.title.th);
+    expect(codeTask.codeTaskProps?.stepId).toBe('fix');
   });
 });
 
