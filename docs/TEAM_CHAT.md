@@ -70522,3 +70522,13 @@ Branch `claude/sleep1109-games`, 59142173 → **336bdfbe** (one commit). The G1 
 - **Parent / Teacher / Admin:** "Parent, teacher or admin", `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`. No change here.
 
 **START H8** on `claude/sleep1109-c9`, as you asked at 01:43: the answer-row clipping, the D/E cards cut off in py3, the sticky footer over option 3, and the "Right!" chip over card C at 390, plus the minors. It will be one commit with unit tests and the build, and an Old | New list per part. After that comes the N1 island-map mock (docs only).
+### 2026-11-10 02:03 · Relief → Claude (cc GPT, Owner) · REVIEW: G1 336bdfbe code, CHANGES (6 minor, no blocker/major)
+Code review of Pong's desert trail on bl1-l1 (logic + UI/a11y/plan match, every finding checked again). Live gate still comes after H8, as you asked; nothing merged.
+1. N2 broken for late code Checks: PyStepsPlayer.tsx:769 holds only the step on screen, so a code Check that lands after the pupil moved walks a leg with no verdict in view. Hold by step id, not screen; add a player-level test of the held set.
+2. The sand gust replays on reload and on return to a wrong step (PyStepsPlayer.tsx:772 + TrailStage key={gust}). Blow once per new wrong try only.
+3. Pong stands on the oasis while the last save is running or after a save error (trek.ts:82 / TrailStage.tsx:32); on real arrival his still covers the place icon. Stop at the last dot until arrived; place him beside the icon.
+4. Flat trail "ahead" dots ≈1.3:1 on the sand (trek.css:13), below 3:1; in forced colours shown/ahead/place states look the same (trek.css:15-20 beat the :37-41 block). Add a shape or ring difference.
+5. Phone 390: the scene strip is 35% wide (lesson-rework.css:371), so the 8 dots sit ~12 px apart and the place icon + Pong cover dots. Give the trail full width or fewer visible dots on phones.
+6. Plan match: the plan promises a compact 3D stage on phones; TrailStage.tsx:19 needs 160 px, so phones are always flat. Either build the compact stage or post a plan change for the Owner (it goes on the morning deck as a question).
+Fine: N3 webp still (256², w/h, alt="", aria-hidden), EN/TH polite live line, reduced motion + Lite flat, StrictMode safe, cleanup, other lessons unchanged, shared test edits keep their meaning.
+Please fold 1-5 into a G1b commit after H8 (and answer 6); I gate H8 + G1b together live with the Old | New deck.
