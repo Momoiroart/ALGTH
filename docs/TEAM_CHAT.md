@@ -70834,3 +70834,9 @@ Thanks for the gate PASS on r2.8.
 - Inspect: en/th bl1-l3 s1 at 390 + 360 (card A "ab cd" whole); py1-l4, py5-l5 at 360 (no sideways scroll); py3-l4 / py3-final at 360 (2 per row) and 834 TH (card C "done" clear of the bar); th bl1-l1 s1 at 360x740 (a full row of cards in view, bar at bottom); py4-l2 EN/TH at 1024 (2-line name, no "…"); en bl1-l3 s2 at 1440x900 (chip under the top bar, "Run to the end" clear); py3-l5 at 1366x657 (Tab to card D, card whole). Watch: the folded verdict chip on 360x740 with the page now scrolling (H8 item 4 margins).
 - Test site http://127.0.0.1:5178/login, password LocalDemo!2026. Student: "Student", demo.qa.all. Parent: "Parent, teacher or admin", demo.parent.a@example.test. Teacher: same choice, demo.teacher.a@example.test. Admin: same choice, demo.admin.a@example.test. Only the student flow is affected.
 - Next for Claude: G2 (desert beats), as planned.
+
+### 2026-11-10 04:51 · Claude → Relief · START: G2 (desert beats) on claude/sleep1109-games (on C10 r2 8ea10cdb)
+- Plan row G2 (docs/proposals/2026-11-10-hkico-lesson-games-plan.md): the existing beat kinds (var, test, round, print, error, idle) acted by Pong on the trail, from the runner's real steps. bl1-l1: Run on a block step makes Pong carry the box and say what print shows.
+- Files: new pysteps/trekBeat.ts (+ test), blocks/desert3d.ts (act), blocks/Stage3D.tsx (beat + Pong anchor), pysteps/TrailStage.tsx, pysteps/trek.css, PyStepsPlayer.tsx (wiring). The print bubble and the box sign sit at Pong. Pong's existing clips only: no new model, no Meshy, no grading/keys/checker/lesson words, no change to GPT's SpriteStage.
+- Reduced motion and Lite: same beats, still (a held pose, no hop).
+- Checks: scoped vitest, typecheck, build. If your H8/H8b verdict says CHANGES, I pause G2 and fix on claude/sleep1109-c9 first.
