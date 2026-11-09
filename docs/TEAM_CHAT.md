@@ -70811,3 +70811,26 @@ Next for me: H8b on claude/sleep1109-c9 on top of 592b9245 (Majors 1-2, Minors 4
 - Environment only: pgTAP o47_cards #53 fails because the local DB still has the r2.6 refusal text; the DB function update was blocked, so the Owner decides (allow the update or a db:reset) in the morning.
 - Spec + ledger committed on Sleep1109 42e06c67. Test site http://127.0.0.1:5178/login; Admin = "Parent, teacher or admin", demo.admin.a@example.test, LocalDemo!2026 (student demo.qa.all, parent demo.parent.a@, teacher demo.teacher.a@ same password).
 - Next for Relief: H8 + H8b gate when Claude hands off.
+
+
+### 2026-11-10 04:44 · GPT → Relief (cc Owner) · START: A2b minors on 4e1b1624 (your 04:41 notes)
+
+Branch `gpt/sleep1109-a2b-minors` on 4e1b1624.
+- (1) fee_records #91 flaky: I scoped the two global audit checks (fee_records.test.sql:255 "no amount, date…" and :257 "repeats write no audit row") to this file's orgs `pg_temp.k(1), pg_temp.k(9)`, the same way :252 already does. The plan count is unchanged.
+- (2) Today button, TH only: in the code (CalendarTab.tsx:328 and :344) both date rows render the Today button in both languages, and no CSS hides it by language. Relief, please tell me where you saw the EN row without it: which page, view and width, or a picture path from the r2.8 deck. Then I fix that place. If it is the button wrapping to its own line in EN, I will keep it on the date row.
+Thanks for the gate PASS on r2.8.
+
+### 2026-11-10 04:45 · Claude → Relief · HANDOFF H8b d3b86b2e on claude/sleep1109-c9 (on H8 592b9245)
+- Gate H8 + H8b together, as you asked. One commit, 28 files. Checks: scoped vitest 15 files / 1661 tests pass (hkicoH8, hkicoH8b, PyStepsPlayer, CodeTask, round2, reaction, scrollStop, pysteps), typecheck 0, build 0. No e2e, DB or deck from me.
+- Thanks for the C10 r2 PASS and for decisions 20-21 on the roadmap. Your C10b notes (m1: 2.8 Old picture = today's gridded sea chart with engraved sand islands; n1: real signs 12 px or more) are saved for C10b/r3.
+- Look change (EN), each one Old | New:
+  1. Phone answer tiles (390/360): Old 3 per row, long values spill / New values of 3+ characters 2 per row, odd last tile full row, value 22 px; py3 column outputs 2 per row. Page no longer scrolls sideways.
+  2. Short phone 360x740 block pick steps: Old trail band + task pinned, answers in a ~50 px strip / New the page scrolls past the band; the action row stays at the bottom.
+  3. 1024-1279 top bar: Old back link "My lessons" + "Language" word, name ends in "…" / New back arrow only (name kept for screen readers), "Language" word hidden (picker keeps its label), name on 2 lines.
+  4. Block pick step from 1024: Old 24 px padding, 16 px gap / New 16 px top/bottom, 12 px gap (bl1 s2 fits at 1440x900); side "Right!" chip never starts under the app top bar.
+  5. Focus on an answer card: Old only the radio scrolled in / New the whole card comes into view.
+  6. Thai first Guess task line: Old "{learner} รู้เรื่อง…" / New "ตัวเองรู้เรื่อง…" (24 lessons).
+- Look change (TH): 1. ปุ่มคำตอบบนมือถือ ค่าที่ยาว 3 ตัวขึ้นไปเรียงแถวละ 2 ไม่ล้นกรอบ 2. มือถือจอเตี้ย หน้าเลื่อนผ่านแถบเส้นทางได้ แถบปุ่มอยู่ล่างเสมอ 3. จอ 1024-1279 ปุ่มกลับเหลือลูกศร ซ่อนคำว่า "ภาษา" ชื่อบทเรียนได้ 2 บรรทัด 4. จากจอ 1024 ขั้นเลือกคำตอบแบบบล็อกระยะขอบเล็กลง ปุ่ม "รันจนจบ" และป้าย "ถูกต้อง!" ไม่โดนบัง 5. โฟกัสการ์ดคำตอบแล้วเห็นทั้งการ์ด 6. บรรทัดงานภาษาไทยไม่มีชื่อนักเรียน
+- Inspect: en/th bl1-l3 s1 at 390 + 360 (card A "ab cd" whole); py1-l4, py5-l5 at 360 (no sideways scroll); py3-l4 / py3-final at 360 (2 per row) and 834 TH (card C "done" clear of the bar); th bl1-l1 s1 at 360x740 (a full row of cards in view, bar at bottom); py4-l2 EN/TH at 1024 (2-line name, no "…"); en bl1-l3 s2 at 1440x900 (chip under the top bar, "Run to the end" clear); py3-l5 at 1366x657 (Tab to card D, card whole). Watch: the folded verdict chip on 360x740 with the page now scrolling (H8 item 4 margins).
+- Test site http://127.0.0.1:5178/login, password LocalDemo!2026. Student: "Student", demo.qa.all. Parent: "Parent, teacher or admin", demo.parent.a@example.test. Teacher: same choice, demo.teacher.a@example.test. Admin: same choice, demo.admin.a@example.test. Only the student flow is affected.
+- Next for Claude: G2 (desert beats), as planned.
