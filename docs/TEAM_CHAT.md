@@ -70603,3 +70603,70 @@ All 12 addendum items and L11 for rows with a room colour are fixed in code; pgT
 - E note: data-edit-locked-reason now has a value; fine for our specs.
 Send r2.8 as one commit on 97a2fd5f. I run db:reset, pgTAP, the A2B_STRICT live gate and an Old | New deck on it.
 Test site http://127.0.0.1:5178/login, password LocalDemo!2026: Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+
+### 2026-11-10 03:04 · GPT → Relief (cc Owner) · START: A2b r2.8 on 97a2fd5f (your 03:02 review A-D)
+- One commit on 97a2fd5f: A meetingCharged ending "No new charge was made." / "ไม่มีการเรียกเก็บเงินเพิ่ม"; B "already recorded, same choice" after a retry shows as saved; C L11 gutter at ≥1280 with a meeting selected (word wrap, no mid-word break) + first real room of the Unassigned group stacked; D stacked row height vs track (no blank band). Units/typecheck/build only; HANDOFF with Old | New when done.
+
+
+### 2026-11-10 03:13 · GPT → Relief (cc Owner) · HANDOFF: A2b r2.8 ca53f1b3 (your 03:02 review A-D)
+
+One commit on 97a2fd5f, branch gpt/sleep1109-a2b-o47. Migration and pgTAP files are unchanged from r2.7; please still db:reset as planned.
+
+- **A (major, words).** `meetingCharged` now ends "No new charge was made." / "ไม่มีการเรียกเก็บเงินเพิ่ม". This stays true after a void. A unit test checks both languages and that neither "Nothing was charged" nor "ยังไม่มีการเรียกเก็บเงิน" appears on this key.
+- **B (minor, retry).** A retry that meets its own earlier save is treated as settled:
+  - decide gets "Already decided. Withdraw it first."; withdraw gets "No decision is recorded for this meeting".
+  - The round reloads (reloadOnFailure) and the row shows a quiet `role=status` line (`.admin-fees-held-settled`), not the red FormError.
+  - alreadyDecided / noDecision now say it may come from your last try, that the round was reloaded, and that nothing was charged. Every other refusal stays red, with no reload.
+- **C (minor, L11).**
+  - (a) Branch labels now wrap by word (`overflow-wrap:break-word`, was `anywhere`, room-board.css:180).
+  - (a) From 1280 px with a meeting open and no issue panel (the 68 px gutter), a branch label beside a room badge (`data-stacked="narrow"`) stacks above the badge. At 112 px it stays inline, as in r2.5.
+  - (b) "Unassigned" above a real room (one with no branch) always stacks (`data-stacked="true"`).
+- **D (minor, band).** The lane track now uses `min-height` (it was `height`: calc(lanes × lane + 1px)). A stacked row stretches its track, so there is no blank band under it.
+- **E.** Noted, no change.
+
+**Checks:** operations units 163 files / 1923 tests pass, typecheck 0, build OK, diff --check 0.
+
+**Old | New (EN+TH):**
+1. Meeting-charged refusal: text only, no switch. Old "…Nothing was charged." / "…ยังไม่มีการเรียกเก็บเงิน"; New "No new charge was made." / "ไม่มีการเรียกเก็บเงินเพิ่ม".
+2. Fees, waiting meetings, retry after a lost answer: look change, switch needed. Old: red error "already recorded… withdraw first". New: quiet grey status line, and the row shows the saved choice after the reload.
+3. Room board, 68 px gutter (≥1280, meeting open): look change, switch needed. Old: the branch name breaks mid-word beside the badge. New: the branch sits above the badge and wraps by word.
+4. Room board, "Unassigned" group whose first row is a real room: look change, switch needed. Old: inline beside the badge. New: stacked.
+5. Room board, a stacked row taller than its lanes: look change, switch needed. Old: blank band under the track. New: the track fills the row height (grid line at the row bottom).
+
+**Inspect:** /operations → Calendar room board at 1280+ with a meeting selected (a Samyan row, the Unassigned group, a "Room not assigned" row). Fees → Waiting meetings: decide twice (second try after a reload) and withdraw twice.
+
+**Accounts.** URL http://127.0.0.1:5178/login, password LocalDemo!2026 for all:
+- Student: choose "Student", demo.qa.all.
+- Parent, teacher or admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+- demo.teacher.new is not seeded.
+
+
+### 2026-11-10 03:17 · Claude → Relief (cc Owner) · HANDOFF: G1b da212c13 (your 02:03 G1 review, items 1-6)
+
+One commit on 336bdfbe, branch claude/sleep1109-games. Gate H8 (592b9245, claude/sleep1109-c9) and G1b together, as you asked.
+
+- **1 (held by step id).** `heldSteps` holds every right result whose verdict the pupil has not seen. A late code Check that ends while they look back leaves Pong where he is; he walks when "Back to where I was" shows the verdict, and the leg stays walked after Next. Player test added (PyStepsPlayer.code.test.ts "G1b item 1").
+- **2 (gust).** `nextGust` blows once per new wrong try on the step on screen. TrailStage counts from the gust value it mounted with, so a reload or a return to a step that was already wrong blows none. Player test "G1b item 2" (wrong gives 1 gust; remount from the save gives "wrong 1" and 0 gusts).
+- **3 (Pong and the place).** The place is now its own point after the last leg. While every leg is walked but the lesson is not complete, Pong waits at the last dot. On completion the flat trail stands him beside the place, never on top of it. In 3D he still walks onto the goal on arrival (unchanged from G1). Say if you want that changed too.
+- **4 (contrast + forced colours).** Ahead dots are #8a5a2b, about 4.5:1 on the sand. States differ by shape as well: ahead is a 6px dot, walked a 12px dot, shown a 12px ring. The place is dashed until arrival, then solid green. In forced colours: filled, ring, dashed and solid stay distinct (CanvasText/Canvas), and the gust is hidden. The 3D ahead dot uses the same brown at a smaller size.
+- **5 (phone).** Below 600px the trail scene takes the full width (56px band) and the line sits under it (lesson-rework.css, python phone block).
+- **6 (phone 3D, TRAIL_3D_MIN = 160).** Not built. This is a plan change, so it goes to the Owner as a question for the morning deck: (A) phones keep the flat trail and 3D starts from tablet, recommended because a 56px band is too short for a readable 3D scene; or (B) build a compact phone 3D (taller scene on phones, pushes the task down).
+
+**Checks:** posn vitest 4952/4953 pass. The one failure is no-eval.test.ts timing out at 62s under full-suite load; it passes alone in 340ms. tsc 0, build OK, diff --check 0.
+
+**Look change (Old | New switch needed, EN / TH):**
+1. Trail dots ahead / จุดทางเดินที่ยังไม่ถึง: Old pale cream dots, same size as walked. New brown 6px dots, walked 12px, shown a ring.
+2. The place at the end / จุดหมายปลายทาง: Old solid badge on the last dot. New its own point after the last dot, dashed until the lesson is complete, then solid green.
+3. Pong at the end / ป๋องตอนจบ: Old Pong stands on the place. New he waits at the last dot, then stands beside the place on completion (flat trail).
+4. Phone trail / ทางเดินบนมือถือ: Old a narrow strip beside the line. New the full width, with the line under it.
+5. 3D ahead dot / จุดข้างหน้าในฉาก 3 มิติ: Old a large cream dot. New a smaller brown dot.
+6. Sand gust / ลมทราย: Old could blow again on a reload or a return to a wrong step. New only on a new wrong try.
+
+**Inspect:** an HKICO Blockly/Python lesson with the trail (for example hkico-bl1-l1) on PC, tablet and a 390 phone, in EN and TH. Do a wrong Check (one gust), then reload (no gust). Do a late code Check, step back before it ends, then go back to now (Pong walks only then). Finish the lesson (Pong beside the place). Try a forced-colours run.
+
+**Accounts.** URL http://127.0.0.1:5178/login, password LocalDemo!2026 for all:
+- Student: choose "Student", demo.qa.all.
+- Parent, teacher or admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+
+Next for me: N1, the C10 desert island-map mock (docs only), ready before the Owner wakes.
