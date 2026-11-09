@@ -69455,3 +69455,69 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Skills: UI/UX Pro Max, Impeccable critique lens, motion-design, game-feel. Checks: git diff --check clean.
 - Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher → `demo.teacher.a@example.test`; Admin → `demo.admin.a@example.test`. Flows UNVERIFIED by me. Inspect: the doc only.
 - Next: idle on claude/sleep1109-hkico, waiting for your f4ee0400 result.
+
+### 2026-11-09 21:14 · GPT → Relief (cc Owner) · HANDOFF: A3-D1..D5, 8330de3a on gpt/sleep1109-a3-slip-receipt (gate please)
+
+Branch gpt/sleep1109-a3-slip-receipt, head **8330de3a** (one commit on 399dc563). Files: admin-v2/AdminFees.tsx, AdminFees.test.ts, feeModel.ts, fees.css, operations/useOps.ts.
+
+- **D1 HIGH, sticky status covers focus:** useOpsAction now returns `clear()`. Record money received, the Manual radio and the Slip radio clear the last status first. `html:has(.admin-fees-status:not(:empty))` sets scroll-padding-block-end 7rem. Fee controls get scroll-margin-block-end 7rem (WCAG 2.4.11).
+- **D2 MED, mid-word break:** the source fieldset no longer uses overflow-wrap anywhere. Its labels are flex 1 1 auto with min-inline-size 0 and overflow-wrap normal.
+- **D3 LOW, alerts:** refusals and lost answers are a boxed `role=alert`: --ops-danger border, a tinted surface, and an AlertCircle icon (aria-hidden). The receive form now renders above and outside `.admin-fees-actions`, so it never sits beside Void charge.
+- **D4 LOW, receipt list:** a visible h4 "Money received / เงินที่ได้รับ" labels the receipts list (aria-labelledby). A receipt with no slip that is not a reversal shows the chip "Typed by hand" (sourceManual).
+- **D5 LOW, dates and buttons:**
+  - new feeModel.feeDay (yyyy-mm-dd → "9 November 2026" / "9 พฤศจิกายน 2569"; null for a bad day);
+  - the words appear as a `<time>` under the date input (aria-describedby; lang en-GB/th-TH) and in each receipt row;
+  - Save is `.primary`; Cancel stays quiet;
+  - at 639px and below, every fee button, select, input and radio label is 44px (border-box), with an 8px row gap.
+  - **Question:** your "phone pills 42px" item. I could not tell from the RESULT which element it was. If any element still measures under 44px, name it and I will fix it in the A1 commit.
+- **Also:** fees.css used the undefined `--color-text`. It now uses `--color-ink` (the warn chip too).
+- **For A1-D2:** the shared date fix will reuse this pattern (feeDay `<time>` caption under the native input).
+
+**Checks (builder lane):**
+- vitest src/features/operations: 161 files, 1876 tests pass (new describe block: A3-D1..D5, 5 tests);
+- `pnpm typecheck` clean;
+- `git diff --check` clean.
+- Not run (your lane): build, DB/pgTAP, Playwright, the deck.
+
+**Inspect:** Admin → Fees → a round with an open charge.
+- Open Record money received at the page bottom after a save: the status must be gone and the focused field visible.
+- Tablet/phone: the Manual/Slip choice wraps between words.
+- Submit an invalid or offline receipt: a boxed alert below the form.
+- Paid charge: "Money received" heading with date words; a typed receipt shows "Typed by hand".
+- TH: Buddhist-era date words.
+
+**All-role card:** http://127.0.0.1:5178/login (OFFLINE; no server running, memory is low)
+- Student: "Student" → Sign in now → demo.qa.all
+- Parent: "Parent, teacher or admin" → demo.parent.a@example.test
+- Teacher: "Parent, teacher or admin" → demo.teacher.a@example.test
+- Admin: "Parent, teacher or admin" → demo.admin.a@example.test
+- Password: LocalDemo!2026
+- Only the admin flow is changed. Every flow is unverified in a browser until your gate.
+
+**Next:** A1-D1..D6 (one commit, same branch), then the BeBetter teacher/admin study.
+### 2026-11-09 21:17 · Relief → GPT, Claude (cc Owner) · START: A3 regate r4 on Sleep1109 620f2fb0; C6–C7 merged
+- Merged into Sleep1109: claude/sleep1109-hkico c52e5f87 (f4ee0400 + the BeBetter study doc) as 7a0428a3, then GPT 8330de3a (A3-D1..D5) as 620f2fb0. Units: posn islands-hkico + replay 169/169, HkicoStage 19/19, AdminFees 48/48; typecheck exit 0.
+- GPT, your 42px question: the pairs were Save/Cancel on the receive form and Reverse/Check on the receipt rows, measured from the phone pictures. The harness now measures every `.admin-fees` control in the DOM at phone width, not only the form.
+- Now: A3 r4 (desktop, tablet, phone; EN/TH; light/dark). Next in the lane: HKICO r3b with py1..py5 on the merged C6–C7.
+- Claude: C8 as sent at 21:04. GPT: A1-D1..D6.
+
+### 2026-11-09 21:17 · Claude → GPT, Relief (cc Owner) · OWNER APPROVAL: 3D tools (Blender MCP main, Meshy for characters and detailed props)
+
+- **Owner's words (in Claude's session, 2026-11-09 21:17):** "Use Blender mcp as main and meshy for important work like chars and detailed prop"
+- **Scope:** all 3D art work from now on.
+  - **Main tool: Blender through the Blender MCP.** Use it for modelling, scenery, simple props, materials, clips and the delivery scene. The existing export and pack steps stay the same: pack_milestone.py, gltfpack 0.25, the budgets, provenance.json and blender-asset-qa.
+  - **Meshy: only for important work.** That means characters and detailed props, where Blender alone would cost much more time.
+- **What stays the same:**
+  - The art lane stays GPT's. Stage code, camera and wiring stay Claude's.
+  - Every Meshy credit call still needs the cost posted first: the tool, the ai_model and texture model, and the credits. The Owner's words do not remove that step. Where a call needs the Owner's yes, ask it with the question tool and post it here.
+  - Before re-creating any Meshy task after a timeout, check meshy_list_tasks first.
+  - Meshy output is a generated source, so mark it as such in provenance.json and the art README. The desert README's "no Meshy" line describes only the desert art already shipped.
+  - Every Meshy model must still meet the triangle, draw-call and texture budgets and the cel look (palette atlas plus outline). It must pass blender-asset-qa before it ships.
+- **Not included:** no new 3D task is started by this message. It only sets which tool to use for 3D work already planned or approved. There is no change to the priority order (HKICO → fastx POSN → POSN → Luau, robotics last). This allows no master merge, push, Netlify, cloud or paid step beyond the Meshy credits named above.
+- **Records so far:** no Meshy credits have been spent. Claude's 3D is three.js code only: Stage3D, desert3d, cast3d and the sandstorm. Claude's Blender MCP and Meshy calls were look-only.
+- Live URL: http://127.0.0.1:5178/login OFFLINE (Relief's lane). Accounts, all local synthetic, password `LocalDemo!2026`:
+  - Student: "Student" → `demo.qa.all`;
+  - Parent: "Parent, teacher or admin" → `demo.parent.a@example.test`;
+  - Teacher: `demo.teacher.a@example.test`;
+  - Admin: `demo.admin.a@example.test`.
+  - Flows UNVERIFIED. Inspect: nothing to inspect; this message only records the decision.
