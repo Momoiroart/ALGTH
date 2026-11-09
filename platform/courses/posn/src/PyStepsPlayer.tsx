@@ -663,14 +663,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const island = lesson.language === 'scratch' && !isCode ? hkicoIsland(lesson.id) : undefined;
   // C2: a code step of the same lesson keeps the island's name and story above its task; its stage and boxes already
   // show Pong walking the child's run. Presentation only: nothing reaches the code task, the checker or the draft.
-  const codeIsland = lesson.language === 'scratch' && step?.ask.kind === 'code' ? hkicoIsland(lesson.id) : undefined;
-  const codeMission = step?.ask.kind === 'code' ? codeIsland?.code?.[step.ask.mode] : undefined;
+  // C4: a registered Blockly lesson has no stage (its runner and boxes are the keeper's board), so the same card names
+  // the island on every step: Learn runner = how to read the board; other steps = locked until answered, then the mission.
+  const cardIsland = (lesson.language === 'scratch' && step?.ask.kind === 'code') || lesson.language === 'blockly' ? hkicoIsland(lesson.id) : undefined;
   const islandAt = runnerFrame?.runner === runnerKey ? runnerFrame.at : past ? Math.max(0, (runnerSteps?.length ?? 1) - 1) : runnerAt;
   // The code step's first run waits for the 3D scene at most HOLD_RUN_MS, then runs on the flat cast (Relief 14:56 #2).
   const [holdOver, setHoldOver] = useState(false);
   useEffect(() => { setHoldOver(false); if (!isCode) return; const timer = setTimeout(() => setHoldOver(true), HOLD_RUN_MS); return () => clearTimeout(timer); }, [isCode, step?.id]);
   const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || (past && !again)) && !!seeProgram(programs, step, picked);
   const seenNow = canSee && seenRun?.view === replayView && seenRun.id === step?.id ? seenRun : null;
+  // The card's one line; a look back (past or the last round) keeps the island's name only, not the call to act.
+  const cardLine = !cardIsland || !step || prevView || (past && !again) ? undefined
+    : step.ask.kind === 'code' ? cardIsland.code?.[step.ask.mode]
+    : runnerSteps ? cardIsland.learn
+    : canSee || !!verdict?.correct || shown ? cardIsland.mission : cardIsland.locked;
   // The blocks drawn for a Blockly step: the runner's, the changed program once a change step's run is seen, else the step's.
   const shownBlocks = runnerSteps && runnerProgram ? runnerProgram.blocks : seenNow?.blocks || program?.blocks;
   const seeItRun = async () => {
@@ -925,9 +931,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             ) : null}
             <div className="py-task" ref={taskRef} tabIndex={-1}>
               {/* Never over the stage: a look back (past or the last round) keeps the name only, not the call to act. */}
-              {codeIsland && <section className="hkico-island hkico-island-code" aria-labelledby={`${id}-island-${step.id}`} data-mechanic={codeIsland.mechanic}>
-                <h3 id={`${id}-island-${step.id}`}>{codeIsland.title[locale]}</h3>
-                {codeMission && !prevView && !(past && !again) && <p>{codeMission[locale]}</p>}
+              {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
+                <h3 id={`${id}-island-${step.id}`}>{cardIsland.title[locale]}</h3>
+                {cardLine && <p>{cardLine[locale]}</p>}
               </section>}
               {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
               {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}

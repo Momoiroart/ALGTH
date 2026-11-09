@@ -6,6 +6,10 @@ import { num, program, set, spriteSamples } from '../blocks/samples.ts';
 import type { BlockProgram } from '../blocks/run.ts';
 import type { PyRunnerStep } from './types.ts';
 import { hkicoIsland, islandCopy, islandFrame } from './islands-hkico.ts';
+import { hkicoBl1L1 } from './hkico-bl1-l1.ts';
+import { hkicoBl1L2 } from './hkico-bl1-l2.ts';
+import { hkicoBl1L3 } from './hkico-bl1-l3.ts';
+import { hkicoBl1L4 } from './hkico-bl1-l4.ts';
 
 const route = program(['x position'], set('x position', num(999)),
   { type: 'sprite_go_to', inputs: { X: num(-12), Y: num(7) } },
@@ -16,6 +20,9 @@ const result = runProgram(JSON.stringify(route), '', 'scratch', true);
 
 const scratch = { 'hkico-sc1-l1': 'coordinates', 'hkico-sc1-l2': 'heading', 'hkico-sc1-l3': 'repeat', 'hkico-sc1-l4': 'variables' } as const;
 const lessons = Object.keys(scratch) as (keyof typeof scratch)[];
+// C4: Blockly has no sprite; its own runner and boxes are the lighthouse keeper's board.
+const blockly = { 'hkico-bl1-l1': hkicoBl1L1, 'hkico-bl1-l2': hkicoBl1L2, 'hkico-bl1-l3': hkicoBl1L3, 'hkico-bl1-l4': hkicoBl1L4 } as const;
+const registered = [...lessons, ...Object.keys(blockly)];
 const micro = (value: number) => Math.round(value * 1e6) / 1e6 + 0;
 const snap = (value: unknown): unknown => typeof value === 'number' ? micro(value)
   : Array.isArray(value) ? value.map(snap)
@@ -24,11 +31,26 @@ const snap = (value: unknown): unknown => typeof value === 'number' ? micro(valu
 describe('HKICO presentation registry', () => {
   it('is explicit and does not turn unknown or prototype names into lessons', () => {
     for (const id of lessons) expect(hkicoIsland(id)?.mechanic).toBe(scratch[id]);
-    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l1', 'hkico-py1-l1', 'constructor', 'toString', '__proto__']) {
+    for (const id of Object.keys(blockly)) expect(hkicoIsland(id)?.mechanic).toBe('board');
+    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l1', 'constructor', 'toString', '__proto__']) {
       expect(hkicoIsland(id)).toBeUndefined();
     }
   });
-  it.each(lessons)('%s has both languages for teaching, locked, loading and recovery states, without assessment fields', id => {
+  it.each(Object.entries(blockly))('%s is a Blockly lesson whose fix and write steps the board card names (C4)', (id, lesson) => {
+    expect(lesson.id).toBe(id);
+    expect(lesson.language).toBe('blockly');
+    const modes = lesson.steps.flatMap(step => step.ask.kind === 'code' ? [step.ask.mode] : []);
+    expect(modes.length).toBeGreaterThan(0);
+    for (const mode of modes) expect(hkicoIsland(id)!.code![mode]).toBeDefined();
+    // The board reads the lesson's own runner: no sprite, so the copy never sends the child to a stage.
+    for (const text of [hkicoIsland(id)!.mission.en, hkicoIsland(id)!.learn.en]) expect(text).not.toMatch(/sprite|stage|character/i);
+    // As on the Scratch islands (C3 r2), the keeper is introduced as the lighthouse keeper on the first card line.
+    const island = hkicoIsland(id)!;
+    expect(`${island.title.en} ${island.mission.en}`).toContain('lighthouse keeper');
+    expect(`${island.title.th} ${island.mission.th}`).toContain('ผู้ดูแลประภาคาร');
+    for (const mode of ['fix', 'write'] as const) expect(island.code![mode].en).not.toMatch(/(?<!lighthouse )keeper/);
+  });
+  it.each(registered)('%s has both languages for teaching, locked, loading and recovery states, without assessment fields', id => {
     const island = hkicoIsland(id)!;
     expect(Object.keys(island).sort()).toEqual(['code', 'learn', 'locked', 'mechanic', 'mission', 'title']);
     expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
@@ -46,7 +68,7 @@ describe('HKICO presentation registry', () => {
     expect(island.learn.en).toContain('does not pass');
     expect(island.locked.th).toContain('ตรวจคำตอบ');
     // Each island has its own name and story, in both languages.
-    for (const other of lessons.filter(other => other !== id)) {
+    for (const other of registered.filter(other => other !== id)) {
       expect(hkicoIsland(other)!.title.en).not.toBe(island.title.en);
       expect(hkicoIsland(other)!.title.th).not.toBe(island.title.th);
     }
