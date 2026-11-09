@@ -120,18 +120,33 @@ async function open(page: Page, lesson: string, query = '') {
   await expect(page.locator('.data-state[data-loading]')).toHaveCount(0, { timeout: 30_000 });
   await guard(settle(page), 20_000, 'settle').catch(() => undefined);
 }
-/** Opens step `index` (0-based) from the lesson map, or the stepper's dots on a narrow screen. */
+/** Opens step `index` (0-based, counting every question) from the lesson map. The map lists phases (Guess, Watch, Try 3,
+ *  Fix, Write, Star), not steps: find the phase holding the step from the chips' counts, open it, then move to the question.
+ *  r2 (20:05): r1 took the n-th open chip as the n-th step, so "step 5" opened Star or nothing and the C2 look back and
+ *  write checks ran on the wrong step (pictures 09/10/16/17). */
 async function toStep(page: Page, index: number) {
-  for (const sel of ['button.py-map-pick', 'button.py-map-dot']) {
-    let picks = page.locator(sel);
-    if (!await picks.first().isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); picks = page.locator(sel); }
-    if (!await picks.nth(index).isVisible().catch(() => false)) continue;
-    await picks.nth(index).click({ timeout: 5_000 }).catch(() => undefined);
-    await page.waitForTimeout(900);
-    await guard(settle(page), 20_000, 'settle').catch(() => undefined);
-    return true;
+  const items = page.locator('nav.py-map > ol > li');
+  if (!await items.first().isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(200); }
+  const counts = await items.locator('.py-map-count').allTextContents().catch(() => [] as string[]);
+  let j = -1, off = 0, acc = 0;
+  for (let i = 0; i < counts.length; i++) {
+    const c = Number(counts[i]!.split('/').pop()) || 1;
+    if (index < acc + c) { j = i; off = index - acc; break; }
+    acc += c;
   }
-  return false;
+  if (j < 0) return false;
+  const pick = items.nth(j).locator('button.py-map-pick');
+  if (!await pick.isVisible().catch(() => false)) return false;
+  await pick.click({ timeout: 5_000 }).catch(() => undefined);
+  await page.waitForTimeout(900);
+  await guard(settle(page), 20_000, 'settle').catch(() => undefined);
+  for (let k = 0; k < 6; k++) {
+    const q = Number(((await items.nth(j).locator('.py-map-count').textContent().catch(() => '')) ?? '').split('/')[0]);
+    if (!q || q - 1 === off) break;
+    if (q - 1 < off) { if (!await nextTask(page)) break; }
+    else { await page.locator('.py-tasknav-prev').first().click({ timeout: 5_000 }).catch(() => undefined); await page.waitForTimeout(900); }
+  }
+  return true;
 }
 const isDisabled = (page: Page, sel: string) => page.locator(sel).first().getAttribute('aria-disabled').then(v => v === 'true', () => true);
 /** Waits until the island reading follows the runner (the route loads lazily). */
@@ -238,16 +253,17 @@ async function passChoice(page: Page) {
   await page.waitForTimeout(700);
   return await right() ? 'shown' : null;
 }
-/** A code step: Check the starter twice, then Show me how, so the lesson opens on. */
+/** A code step: Check the starter three times (Show me how opens after the third wrong Check), then Show me how. */
 async function passCode(page: Page) {
-  for (let k = 0; k < 2 && await isDisabled(page, NEXT_TASK); k++) {
+  for (let k = 0; k < 3 && await isDisabled(page, NEXT_TASK); k++) {
     const check = page.locator('.pc-run-row, .py-bar, .py-actions').getByRole('button', { name: CHECK }).first();
     if (!await check.isEnabled({ timeout: 5_000 }).catch(() => false)) break;
     await check.click({ timeout: 10_000 }).catch(() => undefined);
     await page.locator('.py-tray .py-verdict[data-verdict]').first().waitFor({ timeout: 20_000 }).catch(() => undefined);
     await page.waitForTimeout(1200);
   }
-  const show = page.locator('.pc-show').first();
+  let show = page.locator('.pc-show').first();
+  if (!await show.isVisible().catch(() => false)) show = page.getByRole('button', { name: SHOW_ME }).first();
   if (await isDisabled(page, NEXT_TASK) && await show.isVisible().catch(() => false)) { await show.click().catch(() => undefined); await page.waitForTimeout(1500); }
   return !await isDisabled(page, NEXT_TASK);
 }
@@ -288,7 +304,7 @@ function islandProblems(f: F, want: { mechanic: string; twoD: boolean }) {
 }
 async function axe(run: Run, part: string) {
   const r = await new AxeBuilder({ page: run.page }).include('.py-player').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze().catch(e => ({ violations: [{ id: `axe failed: ${msg(e)}`, nodes: [] }] }));
-  const v = r.violations.map(x => `${x.id} (${x.nodes.length})`);
+  const v = r.violations.map(x => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 3).map(n => n.target.join(' ')).join(' | ')}`);
   run.log({ gate: 'sleep1109-hkico', part, locale: run.locale, what: 'axe', size: `${run.page.viewportSize()!.width}`, ok: v.length === 0, problems: v });
   expect.soft(v, `${run.locale} ${part} axe`).toEqual([]);
   return v;
@@ -415,6 +431,11 @@ async function coast(run: Run, key: keyof typeof COAST, mechanic: string, query 
 async function python(run: Run) {
   const { page, locale } = run;
   await open(page, PY1);
+  // r2 (20:05): the CURRENT answered step keeps its runner by design; the fresh-press rule is for past steps. Move the
+  // current step on first so step 0 becomes a past step (QA account; a progress write here is expected).
+  await toStep(page, 0);
+  if (await isDisabled(page, NEXT_TASK)) await passChoice(page);
+  await nextTask(page);
   for (let k = 0; k < 8; k++) {
     await toStep(page, k);
     const see = page.locator('.trace-btn.py-see-run').first();
