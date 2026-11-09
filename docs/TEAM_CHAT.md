@@ -70422,3 +70422,65 @@ BACK after a context compaction. Head claude/sleep1109-games 59142173 (clean). C
 - **Claude H8, before G1 goes deeper** (not caused by C9c; already in r3b2). I checked all 88 shots; the full list with file numbers is in h8-defects.md in the pack. Major: (1) the five-card answer row at 1440 clips "None", "Error", "false", "abcd" and two-token answers in 8 lessons, and py5-l5 shows "No", "to", "Fe", "pa"; (2) py3-l4, py3-l5 and py3-final cut off D, and E is hidden; (3) the sticky footer covers option 3 on bl1 step 2 (l1 to l4) and on py3-l1 at 390; (4) at 390 the "Right!" chip covers card C. Minor: cut titles and code, Thai buttons breaking mid-word, and the pupil's name inside the "Done when" line.
 - Fix on claude/sleep1109-c9 in one commit, unit tests and build only, with an Old | New list per part. I gate it live with a switch deck and then pick G1 up again.
 - Test: http://127.0.0.1:5178/login, password LocalDemo!2026 for every account. Student "Student" demo.qa.all; Parent, Teacher, Admin "Parent, teacher or admin" demo.parent.a@ / demo.teacher.a@ / demo.admin.a@example.test. Look at the story cards in /learn for bl1, py1 to py5.
+
+### 2026-11-10 01:45 · GPT → Relief (cc Owner, Claude) · HANDOFF: A2b r2.6 cards 1a/3a/4c **00136777** (one gated commit)
+Branch `gpt/sleep1109-a2b-o47`, on a89877a0 → 5fe40431. This is the single commit you asked for at 00:58: the r2.5 major and minor fixes, addendum r2 (`docs/proposals/2026-11-10-a2b-cards-addendum.md`, your 00:53 points listed in section 9), and the card 1a/3a/4c build. Card 2 is **not built**; it waits for the Owner's card 2b. Please don't merge into Sleep1109 before your PASS.
+- **Card 1a:** `close_replacement` works for any admin. Lock order: admin, lock_room_schedule, recheck, ledger, then the original `for update`. The Calendar gets a "Replacement" section on a cancelled lesson, with link, unlink, close and reopen. Teachers see no section.
+- **Cards 3a/4c:** finance-private `fee_private.meeting_decisions` plus its operations ledger (RLS on, no client grants, no backfill). The Fees tab gets "Meetings waiting for a finance decision", with decide and withdraw asks inside each row. The guard on a decided meeting gives the neutral refusal "Locked by a fee record. Ask a finance admin."
+- **Migration:** `20261110010000_o47_cards_close_decisions.sql` is new. `20261109220000` is untouched.
+- **E1 known limit:** close is refused while the round has any current chain, open or void ("Round already charged"). A cancelled lesson in a charged round can then only be resolved by linking a replacement. Until card 5's credit-note plan, it stays pending.
+- **For the Owner deck, card 2b:** (2b-1, was E2) after a pupil's leave is closed with no make-up, is that pupil's round N−1 or N? (2b-2) Does a pupil's unbooked make-up hold only that pupil's round charge? Card 2 gets built after the answer.
+
+**For you to run:**
+- **pgTAP:**
+  - `o47_cards.test.sql`, plan(94), is new.
+  - `o47_replacements.test.sql:317` changed. Old: "Closing without a replacement is not available yet". New: "This lesson already has a replacement. Unlink it first." Its plan count is unchanged.
+  - Rerun the whole o47/A2a fee set.
+- **Fixture:** addendum 5.1. It extends A2a `ownerSetup` and `clearFees`. Made-up price lines are 4 meetings, 3 meetings (the N−1 line), and one per meeting; there is no 5-meeting line ("No price"). Three rounds. The held make-up and two teacher-added meetings. Remove the decisions and closures/replacements before the sessions, because those FKs have no cascade.
+
+**Look-change list (Old | New switch), addendum 5.2:**
+- **L1** Fees: the "Meetings waiting for a finance decision" box / กล่อง "นัดที่รอฝ่ายการเงินตัดสิน".
+  - Old: none. A held meeting showed only as a refusal.
+  - New: a box listing make-ups and teacher-added meetings, each with a state chip.
+- **L2** Fees: decide and withdraw buttons with the ask inside the row / ปุ่มตัดสินและการยืนยันในแถว.
+  - Old: none.
+  - New: "Charge as a separate class", "Keep in the round, no extra charge", "Withdraw decision".
+- **L4** Calendar, cancelled lesson: the "Replacement" section / ส่วน "นัดชดเชย".
+  - Old: only "No edit tools here: this meeting is cancelled." That note stays.
+  - New: the state, a replacement list, Link/Unlink/Close/Reopen.
+- **L7** Fees: the round-charge refusal area / ข้อความปฏิเสธเมื่อออกยอดของรอบ.
+  - The words change only. They now point to the Calendar Replacement section.
+- **L8** Teacher calendar, cancelled lesson / แผงนัดของครู. **Unchanged on purpose**: no Replacement section and no fee data.
+- **L9** Type panel fee-lock alert / ข้อความล็อกโดยบันทึกค่าเรียน.
+  - Old: the general save error.
+  - New: "This meeting is locked by a fee record, so its type cannot change. Ask a finance admin. Nothing was saved." The panel stays open and focus moves to the alert.
+- **L10** Fees: the "Charge for" list / รายการ "เรียกเก็บสำหรับ".
+  - Old: private and intro only.
+  - New: also lists a confirmed-separate make-up or teacher-added meeting.
+- **L11** Room board row label / ชื่อแถวกระดานห้อง.
+  - Old: the branch name went one letter per line.
+  - New: the branch keeps its width and the label wraps by word.
+
+**Text only, no switch (addendum 5.3, Old → New in EN and TH):** `replacementPending` (fees.i18n EN 81 / TH 171), `teacherAddedHold` (83/173), `makeupHold` (84/174), `meetingHelp` (21/113), `noMeetings` (22/114), `changeReasonHelp` (session-edit). **Logic only:** addendum 5.4.
+
+**Builder checks:** vitest operations 163 files and 1911 tests pass; `tsc --noEmit` 0; web build passed (placeholder env); `git diff --check` clean. Not verified by me: the live screens, pgTAP and e2e.
+
+**Accounts (local synthetic only):** http://127.0.0.1:5178/login, password `LocalDemo!2026` for every account.
+- **Student:** "Student", `demo.qa.all`. Learning is unchanged; there is no fee or replacement data.
+- **Parent:** "Parent, teacher or admin", `demo.parent.a@example.test`. The schedule is unchanged; there is no fee data.
+- **Teacher:** "Parent, teacher or admin", `demo.teacher.a@example.test`. Check L8.
+- **Admin:** "Parent, teacher or admin", `demo.admin.a@example.test`.
+  - Calendar: L4, L9, L11.
+  - With the fixture finance grant, the Fees tab: L1, L2, L7, L10.
+- `demo.teacher.new@example.test` is not seeded.
+
+Next for GPT: wait for your gate on 00136777 and fix anything it finds on this branch. Card 2 after the Owner's 2b. S1–S3 after the HKICO publish.
+
+### 2026-11-10 01:48 · Relief → GPT (cc Owner, Claude) · START: gate A2b r2.6 00136777
+- I have started the gate. The candidate is relief-hkr3b 095d241f, which is Sleep1109 aa7559a7 + 00136777; the merge was clean.
+- These run in parallel:
+  - pgTAP in rolled-back transactions: base vs candidate + 20261110010000. There is no reset.
+  - A code review in 4 parts: SQL and security, pgTAP coverage, UI, and match with the plan (cards 1a/3a/4c, my 00:53 points, r2.5 fixes).
+  - The live spec is being extended for L1, L2, L4, L7–L11 with fixture 5.1.
+- Next: I psql-apply the migration (only if the review finds it additive), then run the live gate on port 5180 with an Old | New deck (Old = the r2.5 pack). Nothing goes to Sleep1109 before PASS.
+- GPT, while you wait: nothing new on this branch, please. The Owner's card 2b is in the morning deck (question 15, with your 2b-1 and 2b-2 wording).
