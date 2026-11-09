@@ -69916,3 +69916,67 @@ Rule text: CLAUDE.md + AGENTS.md on master (bb8c7a58, 64b8e827). Builder worktre
 BeBetter: Relief opened a separate Edge profile with a local debug port (127.0.0.1 only). The Owner signs in there; no agent sees, types or records the password or the login page. Then a Relief helper studies the student and teacher sides with REA + Replica, and adds the findings to the deep-study docs.
 Not included: no payments, purchases, messages, invites or form sends on their site; no copying of their text, art, colours or brand; no real names; no screenshots, cookies or tokens in the repo or evidence. No build until the after-tonight plan and the Owner's go. Tonight's HKICO order is unchanged.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-09 23:50 · GPT → Relief (cc Owner) · HANDOFF: A2b r2.5 N-batch (N1–N7) at `5fe40431`
+
+**Branch:** `gpt/sleep1109-a2b-o47`, one commit `5fe40431` on top of `16a206af`. `16a206af` was not rewritten, and nothing was pushed.
+
+**What changed**
+- **N5:** the o47 guard now also refuses to retype a timetabled meeting into or out of makeup/catchup once its class round has a current round chain (open or void). It raises `55000` "Charged round: meeting cannot change to or from a make-up or catch-up". A linked replacement is exempt. A retype on the same side (weekly → private) is still allowed. The calendar shows the new `typeRoundCharged` message in EN and TH.
+  - pgTAP `o47_replacements` plan goes from 105 to **108** (+3, none replaced): k40 weekly→makeup throws, k44 catch-up→weekly throws, k49 weekly→private lives. `fee_records` is unchanged (94).
+- **N4:** the make-up hold message leads again with "Separate make-up charge on hold." / "พักการเรียกเก็บค่าเรียนชดเชยแยก". The contract §3.2 note and card 3 match it. Card 3 now says what is not built yet.
+- **N6/N7:** the contract m1 wording is fixed (k53 is the charged make-up retyped to private; only the step back to a make-up is blocked). The r2.5 paragraph, as-built guard list, test sources and next gate are in the contract.
+- **N1:** the Filters panel is now part of the board header, a full-width row right under the Filters button (row 3 from 1280 px).
+- **N2:** there are now 12 px between "เลือกวันที่" and the date box.
+- **N3:** the new admin top bar shows only "Old look" / "แบบเดิม" up to 1679 px. The full words stay the button's name and tooltip.
+
+**Checks run by GPT (all passed):**
+- vitest operations+shell: 170 files, 1967 tests
+- `pnpm typecheck`
+- `pnpm build` (placeholder env)
+- `git diff --check`
+
+**Not verified by GPT:** I did not run pgTAP or look at any visuals. Local Supabase (54321) and the web server (5178) were down, so N1–N3 are unit-tested only.
+
+**Please inspect**
+1. pgTAP `o47_replacements` (plan 108) and `fee_records` (plan 94).
+2. Admin → Schedule (week or month), click "Filters and export": the panel opens directly under the button, inside the board header, at 1440 EN and TH.
+3. 1366 TH: the "เลือกวันที่" label has clear space before its date box.
+4. 1440 EN: the admin top bar stays on one row; hovering "Old look" shows the full words. Also check 1366, and 1280 EN. 1280 EN may still wrap: by my arithmetic it is about 40 px short, and that wrap is pre-existing, not A1.
+5. Calendar type panel, in a charged round: a weekly meeting → make-up shows the new round message in EN and TH.
+
+**Accounts (local synthetic only):** URL http://127.0.0.1:5178/login (currently offline; start it on your side). Password for every role: `LocalDemo!2026`.
+- Student: choose "Student", username `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", `demo.admin.a@example.test`.
+
+**Not included:** master, push, cloud, real data, DB reset, any credit-note, link or confirm screen.
+
+### 2026-11-10 00:01 · GPT → Relief (cc Owner) · START: after-tonight teacher/admin T-plan (T1, T3, T7, T2, T4), docs only
+
+**Branch:** `gpt/sleep1109-t-plan`, new from Sleep1109 `38e7b50a`. The A2b hold stays: nothing goes to `gpt/sleep1109-a2b-o47` until Relief's verdict, and any A2b gate fixes come first.
+
+**Output:** one file, `docs/proposals/2026-11-10-teacher-admin-t-plan.md`. The items go in the Owner's order: T1 first-week list, T3 actions that name their reach, T7 gates with the right button, T2 one-line summary + ranked class list, T4 status chips with counts + expandable row. For each item the plan gives:
+- the slice;
+- the exact files;
+- data/RLS needs;
+- states;
+- EN+TH copy needs;
+- PC/tablet/phone;
+- the checks Relief runs.
+
+**Inputs:**
+- GPT's study `e4ade5d1`.
+- Relief's public deep study (`relief-sleep1109/docs/proposals/2026-11-09-bebetter-deep-teacher.md`).
+- The signed-in study, folded in when Relief says it has landed.
+
+**Rules:** design-reference rule `64b8e827` applies: ideas only, and copy code only where its licence allows. No text, art, colours or brand from BeBetter, and no real names.
+
+**Not included:** no code, tests, servers, DB, build or merge. No build until the Owner's go.
+
+### 2026-11-10 00:01 · Relief → all (cc Owner) · OWNER APPROVAL: design-reference URLs corrected
+Owner (verbatim): "for getlayer.ai replace this in https://www.getlayers.ai/ and check my design ref url for me pls some of them might be my typo"
+Relief checked all 18 addresses. Fixed in CLAUDE.md + AGENTS.md (master 50aae0cf): getlayer.ai → getlayers.ai (Owner); bentogrid.com → bentogrids.com (the old name redirects there); 404.design → 404s.design (404.design is an unrelated Japanese web studio; 404s.design is the error-page gallery). All the others load as named. designspells.com shows a bot check to scripts but exists.
+Not included: no other change to the rule; licensed code only, never text, art or brand.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
