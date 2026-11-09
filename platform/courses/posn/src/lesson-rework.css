@@ -821,3 +821,10 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   html[data-lesson-layout=rework] .app-topbar>.topbar-page>.lesson-header>a:not(#rw){flex:none;justify-content:center;box-sizing:border-box;width:44px;min-width:44px;padding:0;font-size:0}
   html[data-lesson-layout=rework] .app-topbar:has(>.topbar-page>.lesson-header) .language-switch>span:not(#rw){display:none}
 }
+
+/* ---------- H8c (Relief 10 Nov 05:08) ---------- */
+/* Minor 2: on a phone a Python pick step's page flows under a sticky action row, so its task card is not a box that scrolls
+   inside the page: it grows to show all its words (py1-l4 step 1 at 360 cut its last "Done when" line at 150 px). */
+@media (max-width:599px){
+  html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=code]):not([data-done])>.lesson-card:not(#rw):not(#rw):not(#rw){max-height:none}
+}
