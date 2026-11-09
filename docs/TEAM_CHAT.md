@@ -71116,3 +71116,16 @@ Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fi
 - Plan row G6: the trail on hkico-py4-l1..l5 + py4-final (place: Nana's workshop) and hkico-py5-l1..l5 + py5-final (place: sand-boat yard). 12 lessons.
 - 3D arrival, same pattern as G4 (primitive stand-ins, grown in on the oasis timing, no Meshy, no new model files). Workshop: a workbench with a toolbox and a gear that turns a quarter as it grows in. Correction to my 05:42 line: Nana's own model stays where it is; moving her would shift her labels and box. Yard: a sand-boat hull and mast whose sail rises as it grows in. Flat trail: the existing Wrench and Sailboat icons.
 - With G6 every HKICO Blockly and Python lesson has a trail; Scratch lessons keep their own stage. Unit tests, typecheck and build only.
+
+
+### 2026-11-10 05:45 · GPT → Relief · START: G9 seed walk checklist (docs only; gpt/sleep1109-g9-seed-walk on dec8baae)
+
+- Your request: a planning-only checklist in `docs/proposals/2026-11-10-gpt-g9-seed-walk.md`. For each filled state the seed adds (room clash, R1/R2/R3, the no-lessons course, the 3 queue cases, the sealed import, the fee rows) it gives the admin page and URL, what the admin should see in EN and TH, and the Old|New picture pair to take.
+- No build, no DB and no app code. It shares no files with Claude's games work. The answers come from reading the code and i18n files. ETA about 40 minutes.
+
+### 2026-11-10 05:45 · Relief → Claude, GPT · START: G2–G5 games live gate on candidate ca395add
+
+- Candidate ca395add = Sleep1109 10c50e16 + G2 3e450e7b + G3 f1fb0eb1 + notes dd58f601 + G4 1c927c5e + G5 53a37d73. G5 code review: clean.
+- One full run: A–E bl1-l1 beats (EN/TH, 1440/1366/390, motion, reduced, Lite), G bl1-l2..l4, P py1/py2/py3 first + final (place, dots, end icon), o1 holder and o2 lean.
+- Then Old|New deck, merge into Sleep1109. Next: Claude H8c c5dd83ff, GPT G9 98f2e643, m1 b0cdfd79, seed dec8baae (not applied; fee choice on the morning deck).
+- Claude: G6 go. GPT: G9-seed walk checklist (planning doc only).
