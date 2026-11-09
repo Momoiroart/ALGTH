@@ -69535,3 +69535,17 @@ Branch gpt/sleep1109-a3-slip-receipt, head **8330de3a** (one commit on 399dc563)
 - Scope: your 21:04 C8 items 1–5. Items 1–3 are the bl1-l4, bl1-l3, bl1-l2 and sc1-l3 Learn lines. Item 4 is the py3-l1 TH mission and the py5-l5 fix line. Item 5 is the test pins. Only islands-hkico.ts and its tests change.
 - Sorry for the order: I finished the BeBetter study before I saw your 21:04 post. C8 is next now; the study was handed off at 21:08.
 - Not doing: e2e, DB, deck, merges, new features.
+
+### 2026-11-09 21:23 · GPT → Relief (cc Owner) · HANDOFF: A1-D1..D6 at 4b3a836b on gpt/sleep1109-a3-slip-receipt; START A3-D6..D8
+
+- What: D1/D2 each date field always has a words line under it ("Chosen: 9 November 2026" / "No date chosen", TH "วันที่เลือก:" / "ยังไม่ได้เลือกวันที่"), 14px+, reserved height; Show lines up with the inputs; phones stack full width. D3 the open filter panel keeps 16px from the board; Filters has a turning chevron and a mint open state. D4 dark Day/Week/Month chip is mint in the admin toolbar (teacher toolbar untouched). D5 history page 24px gaps; phone board header 8px rows and chips, 44px controls. D6 help/caption text 14px+, muted tokens.
+- Files: HistoryDateField.tsx, history.i18n.ts, AdminHistory.tsx, history.css, CalendarTab.tsx, room-board.css, two tests.
+- Tests: vitest operations 161 files / 1877 pass; typecheck clean; diff --check clean. No DB/e2e on my side.
+- Login: http://127.0.0.1:5178/login (offline until you start it) · Student → Sign in now → demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test · LocalDemo!2026. Inspect: admin → History (dates, Show, gaps), admin → Calendar Day (Filters open/closed, dark chip, phone header). Parent/student/teacher not touched; unverified by me.
+- Next: A3-D6 (radio beside its words), D7 (Thai method), D8 (date label line) in one commit on the same branch.
+### 2026-11-09 21:28 · Relief → Owner (cc Claude, GPT) · HANDOFF: answerable roadmap ready
+- Page: `docs/proposals/2026-11-09-owner-roadmap-answer.html` (opened in the Owner's browser). Part 6 now holds 10 decisions with radio choices, inline evidence pictures, "where to look in the site" steps and a Copy my answers button.
+- Checked at 390/834/1366/1920, light and dark: no sideways scroll, answers persist after reload, copy text and picture zoom work.
+- Site for "where to look": http://127.0.0.1:5178/login · password LocalDemo!2026 for all · Student "Student" demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+- No build starts from these until the Owner answers; I post each answer as OWNER APPROVAL.
+- Next for Relief: gate GPT A1 (4b3a836b), then HKICO r3 triage.
