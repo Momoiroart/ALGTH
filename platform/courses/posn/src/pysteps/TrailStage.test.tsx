@@ -30,6 +30,16 @@ describe('FlatTrail (Q7 G1: the flat trail for Lite, reduced motion, no WebGL an
     expect(html).toMatch(/class="trek-pong"[^>]*\* 0\.4\)/);
   });
 
+  it('Q7 G2: makes the run line’s move on Pong’s still, mirrored every other line, and none for a quiet line', () => {
+    const state = trekState(steps, {}, false);
+    const acted = (beat?: { key: string; move: 'carry' | 'tilt'; clip: 'hop' | 'pop-point'; alt: boolean }) =>
+      renderToStaticMarkup(createElement(FlatTrail, { state, place: 'oasis', locale: 'en', beat }));
+    expect(acted({ key: '2:var', move: 'carry', clip: 'hop', alt: false })).toMatch(/class="trek-pong"[^>]*data-beat="carry"/);
+    expect(acted({ key: '2:var', move: 'carry', clip: 'hop', alt: false })).not.toContain('data-alt');
+    expect(acted({ key: '3:test', move: 'tilt', clip: 'pop-point', alt: true })).toMatch(/class="trek-pong"[^>]*data-beat="tilt" data-alt="true"/);
+    expect(acted()).not.toContain('data-beat');
+  });
+
   it('never moves Pong for a wrong answer', () => {
     expect(flat({ a: { correct: false } })).toMatch(/class="trek-pong"[^>]*\* 0\)/);
   });

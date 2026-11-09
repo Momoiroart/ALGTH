@@ -39,6 +39,39 @@
 }
 html[data-reduced] .trek-pong{transition:none}
 html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
+/* Q7 G2: Pong acts the run's line (trekBeat.ts, data-beat on the still). Each move is its own shape: carry a hop with the box,
+   nod two small hops, tilt a lean back, lap a turn on the spot, speak a breath, wobble a shake. The moves use the separate
+   translate / rotate / scale properties, so the walk (left, transform) runs on under them; every other line mirrors the move
+   (data-alt). Reduced motion and Motion off: no move; a False test and an error keep a lean (still poses). Graphics Lite
+   keeps them (flat 2D motion, the Lite A rule). */
+.trek-pong{--trek-turn:1;transform-origin:50% 96%}
+.trek-pong[data-alt]{--trek-turn:-1}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-reduced]) .trek-pong[data-beat=carry]{animation:trek-carry .62s cubic-bezier(.33,1,.68,1) both}
+  html:not([data-reduced]) .trek-pong[data-beat=nod]{animation:trek-nod .6s ease-out both}
+  html:not([data-reduced]) .trek-pong[data-beat=tilt]{animation:trek-tilt .7s cubic-bezier(.33,1,.68,1) both}
+  html:not([data-reduced]) .trek-pong[data-beat=lap]{animation:trek-lap .66s cubic-bezier(.65,0,.35,1) both}
+  html:not([data-reduced]) .trek-pong[data-beat=speak]{animation:trek-speak .56s ease-in-out both}
+  html:not([data-reduced]) .trek-pong[data-beat=wobble]{animation:trek-wobble .6s ease-out both}
+}
+@keyframes trek-carry{0%{translate:0 0;scale:1}18%{translate:0 0;scale:1.06 .94}50%{translate:0 -12px;scale:.97 1.04}78%{translate:0 0;scale:1.04 .96}100%{translate:0 0;scale:1}}
+@keyframes trek-nod{0%,50%,100%{translate:0 0}25%,75%{translate:0 -6px}}
+@keyframes trek-tilt{0%{rotate:0deg}30%,70%{rotate:calc(var(--trek-turn) * -10deg)}100%{rotate:calc(var(--trek-turn) * -6deg)}}
+@keyframes trek-lap{0%{scale:1 1;translate:0 0}50%{scale:-1 1;translate:0 -8px}100%{scale:1 1;translate:0 0}}
+@keyframes trek-speak{0%,100%{scale:1}30%{scale:1.07}60%{scale:.98}}
+@keyframes trek-wobble{0%,100%{rotate:0deg}20%{rotate:calc(var(--trek-turn) * -8deg)}40%{rotate:calc(var(--trek-turn) * 8deg)}60%{rotate:calc(var(--trek-turn) * -6deg)}80%{rotate:calc(var(--trek-turn) * 6deg)}}
+/* The still poses: what a False test or an error leaves (and all reduced motion shows). */
+.trek-pong[data-beat=tilt]{rotate:calc(var(--trek-turn) * -6deg)}
+.trek-pong[data-beat=wobble]{rotate:calc(var(--trek-turn) * 6deg)}
+/* G2: the print bubble and the box sign hang on Pong (PyStepsPlayer gives SceneBeat his anchor), not in the chip row: the
+   flat stage's rules (flatCast.css) hide the bubble and line the beats up, so the trail takes them back. A short scene
+   (one row of chips, sceneBeat.css) keeps the row. */
+@container (min-height:151px){
+  .py-scene-flat.trek~.scene-beat .beat-in>.beat-print[data-wun='3d'],
+  .py-scene-flat.trek~.scene-beat-slot>.scene-beat .beat-in>.beat-print[data-wun='3d']{display:flex;position:absolute;max-width:min(46%,16rem)!important}
+  .py-scene-flat.trek~.scene-beat .beat-in>.beat-sign,
+  .py-scene-flat.trek~.scene-beat-slot>.scene-beat .beat-in>.beat-sign{position:absolute;top:max(46px,calc(var(--y) - 14px))}
+}
 /* Forced colours: the system colours replace ours, so the shapes carry the states (small dot, big dot, ring, dashed place,
    solid place). */
 @media (forced-colors:active){

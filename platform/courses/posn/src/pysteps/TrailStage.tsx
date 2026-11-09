@@ -5,12 +5,16 @@
 // (blocks/Stage3D.tsx in trail mode) walks Pong one leg per right step; otherwise, and whenever the 3D fails, the flat
 // trail shows the same trail: a sand band, a dot per leg, the place at the end and Pong's still (our own Blender render of
 // desert-assets/pong.glb, pong-trail.webp). The scene is aria-hidden: the player reads trekLine out in its own live line.
-import { lazy, Suspense, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+// G2: Pong acts the run's line (trekBeat.ts): the 3D desert plays one of his clips, the flat still makes the move; and the
+// trail tells the player where Pong stands (onAnchor), so the print bubble and the box sign hang on him.
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Package, Sailboat, Tent, TreePalm, Wrench, type LucideIcon } from 'lucide-react';
 import { Guard } from '../blocks/Stage3DSlot.tsx';
 import { want3d } from '../blocks/scratch3d.ts';
+import type { Anchor, Box } from '../blocks/desert3d.ts';
 import type { Locale } from '../types.ts';
 import { trekFrame, trekPlace, type TrekPlace, type TrekState } from './trek.ts';
+import { anchorMoved, castAnchor, stillAnchor, type TrekAnchor, type TrekBeat } from './trekBeat.ts';
 import './trek.css';
 
 const Stage3D = lazy(() => import('../blocks/Stage3D.tsx'));
@@ -29,18 +33,28 @@ const ICONS: Readonly<Record<TrekPlace, LucideIcon>> = { camp: Tent, tent: Packa
  * last dot, Pong standing. G1b (Relief 02:03 item 3): Pong waits at the last dot until the lesson is complete, then stands
  * beside the place (trek.css), never over it.
  */
-export function FlatTrail({ state, place, locale }: { state: TrekState; place: TrekPlace; locale: Locale }) {
+export function FlatTrail({ state, place, locale, beat, onStill, onSettle }: {
+  state: TrekState; place: TrekPlace; locale: Locale; beat?: TrekBeat;
+  /** G2: the still, so the trail can measure where Pong stands. */
+  onStill?: (still: HTMLImageElement | null) => void;
+  /** G2: the still has loaded or finished a walk: measure him again. */
+  onSettle?: () => void;
+}) {
   const frame = trekFrame(state), legs = frame.legs.length;
   const Icon = ICONS[place];
   const at = (i: number) => `calc(var(--trek-pad) + (100% - 2 * var(--trek-pad)) * ${i / (legs + 1)})`;
   const stand = state.arrived ? legs + 1 : Math.min(state.walked, legs);
+  // G2: the move (trek.css, data-beat) uses the separate translate / rotate / scale properties, so Pong's walk (his left and
+  // transform) is never cut by it; the still is keyed by the line, so each new line plays its move from the start.
   return (
     <div className="trek-flat" data-arrived={state.arrived || undefined} lang={locale}>
       <span className="trek-path"/>
       <span className="trek-dot" data-leg="start" style={{ left: at(0) }}/>
       {frame.legs.map((leg, i) => <span key={i} className="trek-dot" data-leg={leg} style={{ left: at(i + 1) }}/>)}
       <span className="trek-place" style={{ left: at(legs + 1) }}><Icon size={16} strokeWidth={2.25} aria-hidden="true"/></span>
-      <img className="trek-pong" src={PONG} width={256} height={256} alt="" aria-hidden="true" draggable={false} style={{ left: at(stand) }}/>
+      <img ref={onStill} className="trek-pong" src={PONG} width={256} height={256} alt="" aria-hidden="true" draggable={false} style={{ left: at(stand) }}
+        data-beat={beat?.move} data-alt={beat?.alt || undefined} key={beat?.key ?? 'still'}
+        onLoad={onSettle} onTransitionEnd={onSettle}/>
     </div>
   );
 }
@@ -50,35 +64,67 @@ export function FlatTrail({ state, place, locale }: { state: TrekState; place: T
  * trail, keyed by the count. The count the trail mounts with blows nothing (G1b, Relief 02:03 item 2: no gust on a reload
  * or on a return to a step that was already wrong). Pong never moves for it.
  */
-export function TrailStage({ state, place, locale, label, gust }: { state: TrekState; place: TrekPlace; locale: Locale; label: string; gust: number }) {
+export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }: {
+  state: TrekState; place: TrekPlace; locale: Locale; label: string; gust: number;
+  /** G2: the run's line for Pong to act (trekBeat.ts); none while the line is quiet. */
+  beat?: TrekBeat;
+  /** G2: where Pong stands in the scene (the slot around the trail), sent when he moves 2 px or more; null when the trail goes. */
+  onAnchor?: (anchor: TrekAnchor | null) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [born] = useState(gust);
   const [roomy, setRoomy] = useState(false);
   const [three, setThree] = useState(() => !failed && want3d());
+  // G2: Pong's place, measured against the scene slot (the bubble and the sign are laid out in it, beside the trail).
+  const told = useRef<TrekAnchor | null>(null);
+  const tell = useRef(onAnchor); tell.current = onAnchor;
+  const report = useCallback((anchor: TrekAnchor | null) => {
+    if (!anchorMoved(told.current, anchor)) return;
+    told.current = anchor; tell.current?.(anchor);
+  }, []);
+  const scene = useCallback(() => {
+    const slot = box.current?.parentElement; if (!slot) return null;
+    const r = slot.getBoundingClientRect();
+    return { left: r.left + slot.clientLeft, top: r.top + slot.clientTop };
+  }, []);
+  const still = useRef<HTMLImageElement | null>(null);
+  const measure = useCallback(() => {
+    const img = still.current, at = scene();
+    if (img?.isConnected && at) report(stillAnchor(img.getBoundingClientRect(), at));
+  }, [report, scene]);
+  const onStill = useCallback((img: HTMLImageElement | null) => { still.current = img; if (img) measure(); }, [measure]);
+  const onPong = useCallback((head: Anchor, body: Box | null, canvas: HTMLCanvasElement) => {
+    const at = scene(); if (at) report(castAnchor(head, body, canvas.getBoundingClientRect(), at));
+  }, [report, scene]);
+  useEffect(() => () => tell.current?.(null), []);
   useLayoutEffect(() => {
     const el = box.current; if (!el) return;
-    const fit = () => setRoomy(el.clientHeight >= TRAIL_3D_MIN);
+    const fit = () => { setRoomy(el.clientHeight >= TRAIL_3D_MIN); measure(); };
     fit();
     if (typeof ResizeObserver === 'undefined') return;
     const watch = new ResizeObserver(fit); watch.observe(el);
     return () => watch.disconnect();
-  }, []);
+  }, [measure]);
   // The frame by content: a new render with the same results sends nothing new to the scene (no walk starts again).
   const key = JSON.stringify(state);
   const stage = useMemo(() => {
     const frame = trekFrame(JSON.parse(key) as TrekState);
     return { run: { sprite: frame.sprite, strokes: [], walks: frame.walks }, goal: frame.goal, ended: frame.ended, trail: { dots: frame.dots, legs: frame.legs } };
   }, [key]);
-  const flat = <FlatTrail state={state} place={place} locale={locale}/>;
+  const live = three && roomy;
+  // A new step or a switch of trail (3D to flat) can move Pong without a walk: measure him again (the 3D sends his own).
+  useLayoutEffect(() => { if (!live) measure(); }, [key, live, measure]);
+  const flat = <FlatTrail state={state} place={place} locale={locale} beat={beat} onStill={onStill} onSettle={measure}/>;
   const drop = () => { failed = true; setThree(false); };
   let shown: ReactNode = flat;
-  if (three && roomy) {
+  if (live) {
     shown = <div className="trek-3d"><Guard fallback={flat} onError={drop}><Suspense fallback={flat}>
-      <Stage3D run={stage.run} goal={stage.goal} ended={stage.ended} done={stage.ended} trail={stage.trail} label={label} locale={locale} compact onLost={drop}/>
+      <Stage3D run={stage.run} goal={stage.goal} ended={stage.ended} done={stage.ended} trail={stage.trail} label={label} locale={locale} compact onLost={drop}
+        beat={beat && { key: beat.key, clip: beat.clip }} onPong={onPong}/>
     </Suspense></Guard></div>;
   }
   return (
-    <div ref={box} className="py-scene-flat trek" data-trail={three && roomy ? '3d' : 'flat'} data-place={place}>
+    <div ref={box} className="py-scene-flat trek" data-trail={live ? '3d' : 'flat'} data-place={place}>
       {shown}
       {gust > born && <span key={gust} className="trek-gust"/>}
     </div>

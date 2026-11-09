@@ -835,6 +835,11 @@ export function screenSpan(points: readonly { x: number; z: number }[], y: numbe
 export interface DesertView {
   set(state: DesertState): void;
   bird(on: boolean): void;
+  /**
+   * Q7 G2: Pong acts a run's line on the trail with one of his own clips (trekBeat.ts), once per key. Only while he stands
+   * still with no gesture waiting, and never under reduced motion: a walk, a cheer or a point wins.
+   */
+  act(beat: { key: string; clip: string }): void;
   dispose(): void;
 }
 
@@ -1014,6 +1019,8 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   const onHide = () => { if (away()) settle(); };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onHide);
 
+  // Q7 G2: the last line acted.
+  let acted = '';
   return {
     set(state) {
       desert.set(state);
@@ -1030,6 +1037,13 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       if (away()) settle();
     },
     bird(on) { pitchFrom = pitch; pitchTo = on ? BIRD_PITCH : PLAY_PITCH; swing = 0; animate(); },
+    act(beat) {
+      if (disposed || beat.key === acted) return;
+      acted = beat.key;
+      if (reduced || !cast.pong || desert.pose().moving || gesture.pong) return;
+      // A one-shot clip goes back to idle by itself (cast3d.ts); the idle ticks advance it between busy frames.
+      play('pong', beat.clip); loop.wake();
+    },
     dispose() {
       if (disposed) return;
       disposed = true;
