@@ -37,6 +37,8 @@ import { useScrollStop } from './components/scrollStop.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
+import { TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
+import { trekLine, trekState } from './pysteps/trek.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
@@ -757,7 +759,18 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // meadow from CODE_SCENE too, at the top of its stage column (Owner 31 Oct 19:27); a Scratch code step keeps the badge,
   // its own stage takes the room (HKICO M5).
   const codeScene = useMedia(CODE_SCENE);
-  const on3d = want3d && !failed && (isCode ? codeScene && blocks !== 'scratch' : roomy);
+  // Q7 G1 (Owner 10 Nov 00:14): a registered HKICO Blockly or Python lesson whose island plays the trail shows Pong's desert
+  // trail in this scene in place of Wun's meadow (TrailStage, presentation only). The meadow then never mounts, so a code
+  // step's first run never waits for it.
+  const trailIsland = (lesson.language === 'blockly' || lesson.language === 'python') && cardIsland?.game === 'trail' ? cardIsland : undefined;
+  const trailPlace = trailIsland?.place ?? 'oasis';
+  // A leg moves only after a verdict the pupil sees (Relief 01:09 N2): a right result saved for the open step with no
+  // verdict on screen yet waits. Arrival is the lesson complete: a passed round, or a finished lesson opened again.
+  const held = new Set(!past && step && saved.answers[step.id]?.correct && !verdict ? [step.id] : []);
+  const trek = trailIsland ? trekState(lesson.steps, saved.answers, roundPassed || (completed && finished), held) : undefined;
+  // A wrong verdict on screen blows one gust, keyed by the try so each wrong try blows again.
+  const gust = trailIsland && verdict && !verdict.correct && !shown ? (isCode && step ? saved.wrong[step.id] ?? 0 : wrong) || 1 : 0;
+  const on3d = !trailIsland && want3d && !failed && (isCode ? codeScene && blocks !== 'scratch' : roomy);
   // F1 review: the meadow unmounts on a short-screen code step; ready3d goes with it so going back shows flat Wun until it reloads.
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
 
@@ -893,12 +906,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
-          {!(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
+          {trek && <TrailStage state={trek} place={trailPlace} locale={locale} label={trailLabel(locale, trailPlace)} gust={gust}/>}
+          {!trek && !(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
           {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t} layout={on3d && ready3d ? layout3d : undefined}/>}
           {seenNow && !isCode && <SceneBeat code={seenNow.code} steps={seenNow.steps} at={seenAt} t={t} layout={on3d && ready3d ? layout3d : undefined} error={seenNow.error}/>}
           {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
           {say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
         </div>
+        {trek && <p className="trace-sr" aria-live="polite" lang={locale}>{trekLine(locale, trek, trailPlace)}</p>}
         {/* Party paper on each Right! (R2), outside the scene so nothing clips it; a new right answer starts a new fall. */}
         {cheer > 0 && <PartyPaper key={cheer}/>}
         {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}

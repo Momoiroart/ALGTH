@@ -27,7 +27,8 @@ describe('HKICO r3 fixes (Relief 9 Nov 22:14)', () => {
     expect(walker).toContain('set hurry(on: boolean) { hurry = on; },');
     const desert = read('./blocks/desert3d.ts');
     expect(desert).toContain('export const SETTLE_S = 60, SETTLE_TICKS = 4;');
-    expect(desert).toContain('walker.hurry = !!next.ended && playing;');
+    // Q7 G1: trail mode (Pong's desert trail) never hurries a replay; a Scratch run still does.
+    expect(desert).toContain('walker.hurry = !trailOn && !!next.ended && playing;');
     expect(desert).toContain('while (ticks++ < SETTLE_TICKS && step(SETTLE_S))');
     expect(desert).toContain('const onHide = () => { if (away()) settle(); };');
   });

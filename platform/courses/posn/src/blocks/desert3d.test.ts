@@ -435,3 +435,62 @@ describe('budget and clean-up', () => {
     expect(made.size).toBeGreaterThan(20);
   });
 });
+describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
+  const DOTS: [number, number][] = [[-200, 0], [-120, 40], [-30, 60], [50, 50], [110, 30]];
+  const trail = (walked: number, legs: ('walked' | 'shown' | 'ahead')[], extra: Partial<DesertState> = {}, instant = false): DesertState => {
+    const at = DOTS[walked]!;
+    return {
+      sprite: { x: at[0], y: at[1], direction: 90 }, walks: walked ? [DOTS.slice(1, walked + 1)] : [],
+      goal: { x: 110, y: 30 }, pass: false, notYet: false, trail: { dots: DOTS, legs, instant }, ...extra,
+    };
+  };
+  it('draws no ruler and no cross, a dot per leg end (a ring for a shown leg), and walks one leg at a time', () => {
+    const desert = buildDesert({ ground: false });
+    desert.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead']));
+    expect(desert.marks).toEqual([]); expect(named<THREE.InstancedMesh>(desert, 'ruler').count).toBe(0);
+    expect(named<THREE.InstancedMesh>(desert, 'trail-dots').count).toBe(4); expect(named<THREE.InstancedMesh>(desert, 'trail-rings').count).toBe(0);
+    expect(named(desert, 'trail-dots').renderOrder).toBe(10);
+    expect(desert.pose()).toMatchObject({ x: -200, y: 0, moving: false });
+    // A right step: Pong walks the first leg (never a jump), footprints as he goes.
+    expect(desert.set(trail(1, ['walked', 'ahead', 'ahead', 'ahead']))).toBe(true);
+    expect(desert.pose().moving).toBe(true);
+    settle(desert);
+    expect(desert.pose()).toMatchObject({ x: -120, y: 40, moving: false }); expect(desert.prints).toBeGreaterThan(0);
+    // A shown step: the next leg walks too, its end a ring.
+    desert.set(trail(2, ['walked', 'shown', 'ahead', 'ahead']));
+    expect(desert.pose().moving).toBe(true); settle(desert);
+    expect(desert.pose()).toMatchObject({ x: -30, y: 60 });
+    expect(named<THREE.InstancedMesh>(desert, 'trail-dots').count).toBe(3); expect(named<THREE.InstancedMesh>(desert, 'trail-rings').count).toBe(1);
+    expect(desert.miss).toBe(false); expect(named(desert, 'cross').visible).toBe(false); expect(desert.state).toBe('storm');
+    desert.dispose();
+  });
+  it('clears the place on arrival and cheers; shown at once (reopen) it stands there grown in with no walk and no cheer', () => {
+    const all = ['walked', 'walked', 'walked', 'walked'] as const;
+    const end = (instant: boolean) => trail(4, [...all], { pass: true, ended: true }, instant);
+    const desert = buildDesert({ ground: false });
+    desert.set(trail(3, [...all.slice(0, 3), 'ahead'])); settle(desert);
+    desert.set(end(false)); expect(desert.state).toBe('found');
+    settle(desert);
+    expect(desert.storm.cleared).toBe(true); expect(desert.oasis.visible).toBe(true); expect(desert.cheering).toBe(false);
+    desert.dispose();
+    const again = buildDesert({ ground: false });
+    expect(again.set(end(true))).toBe(false);
+    expect(again.pose()).toMatchObject({ x: 110, y: 30, moving: false });
+    expect(again.storm.cleared).toBe(true); expect(again.oasis.visible).toBe(true); expect(again.grown).toBeCloseTo(1, 9); expect(again.cheering).toBe(false);
+    again.dispose();
+  });
+  it('under reduced motion places Pong at the end of the leg with no walk', () => {
+    const desert = buildDesert({ ground: false, reduced: true });
+    desert.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead']));
+    expect(desert.set(trail(1, ['walked', 'ahead', 'ahead', 'ahead']))).toBe(false);
+    expect(desert.pose()).toMatchObject({ x: -120, y: 40, moving: false });
+    desert.dispose();
+  });
+  it('turns trail mode off again for a Scratch step: the ruler is back and no dots show', () => {
+    const desert = buildDesert({ ground: false });
+    desert.set(trail(1, ['walked', 'ahead', 'ahead', 'ahead'])); settle(desert);
+    start(desert);
+    expect(desert.marks.length).toBeGreaterThan(0); expect(named<THREE.InstancedMesh>(desert, 'trail-dots').count).toBe(0);
+    desert.dispose();
+  });
+});

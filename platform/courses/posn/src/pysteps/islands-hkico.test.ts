@@ -269,7 +269,10 @@ describe('HKICO presentation registry', () => {
   it.each(registered)('%s has both languages for teaching, locked, loading and recovery states, without assessment fields', id => {
     const island = hkicoIsland(id)!;
     const modes = codeModes(id);
-    expect(Object.keys(island).sort()).toEqual(modes.length ? ['code', 'learn', 'locked', 'mechanic', 'mission', 'title'] : ['learn', 'locked', 'mechanic', 'mission', 'title']);
+    // Q7: `game` and `place` are presentation too (the trail's look and where it ends), never an assessment field.
+    const keys = Object.keys(island).filter(key => key !== 'game' && key !== 'place').sort();
+    expect(keys).toEqual(modes.length ? ['code', 'learn', 'locked', 'mechanic', 'mission', 'title'] : ['learn', 'locked', 'mechanic', 'mission', 'title']);
+    if (island.game !== undefined || island.place !== undefined) expect([island.game, typeof island.place]).toEqual(['trail', 'string']);
     if (modes.length) expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
     for (const locale of ['en', 'th'] as const) {
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale].length).toBeGreaterThan(10);
@@ -397,5 +400,21 @@ describe('exact runtime frame selection', () => {
       expect(frame?.sprite.y).toBe(Number(step.vars['y position']));
       expect(frame?.sprite.direction).toBe(Number(step.vars.direction));
     });
+  });
+});
+
+describe('Q7 lesson games (G1: bl1-l1 only)', () => {
+  it('gives bl1-l1 Pong’s trail ending at the oasis, and no other lesson a game yet', () => {
+    expect(hkicoIsland('hkico-bl1-l1')).toMatchObject({ game: 'trail', place: 'oasis' });
+    for (const lesson of ['hkico-sc1-l1', 'hkico-sc1-l4', 'hkico-bl1-l2', 'hkico-bl1-l4', 'hkico-py1-l1', 'hkico-py5-final']) {
+      expect(hkicoIsland(lesson)?.game).toBeUndefined();
+    }
+  });
+  it('gives every trail lesson a place, and POSN lessons nothing', () => {
+    for (const lesson of ['hkico-bl1-l1']) {
+      const island = hkicoIsland(lesson);
+      if (island?.game === 'trail') expect(['camp', 'tent', 'oasis', 'nana', 'yard']).toContain(island.place);
+    }
+    expect(hkicoIsland('posn-py1-l1')).toBeUndefined();
   });
 });
