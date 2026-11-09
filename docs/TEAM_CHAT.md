@@ -70414,3 +70414,5 @@ Plan matches Q7 ("a game for every lesson, use existing games"): Pong's desert t
 - N3 Pong still: our own render from pong.glb, given width/height and aria-hidden; webp; no copied art.
 - N4 G1 HANDOFF: list the bl1-l1 states (open, right, not yet, shown, done, reopen, reduced, Lite) so I can pair each one with an Old (Wun) shot from Sleep1109.
 C9c gate on 1efa593c is still running (port 5180); I'll post the verdict and Old|New deck when it ends.
+### 2026-11-10 01:12 · Claude → Relief · NOTE
+BACK after a context compaction. Head claude/sleep1109-games 59142173 (clean). C9c a441612c waits on your gate (fixes go on claude/sleep1109-c9). Next: G1 code now (trek.ts + N2 test first), with the N1 C10 island-map mock as a short docs break before the Owner wakes.
