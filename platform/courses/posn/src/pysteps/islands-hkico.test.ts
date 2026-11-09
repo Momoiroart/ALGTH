@@ -51,6 +51,22 @@ describe('HKICO presentation registry', () => {
       expect(hkicoIsland(other)!.title.th).not.toBe(island.title.th);
     }
   });
+  it.each(lessons.filter(id => id !== 'hkico-sc1-l1'))('%s promises only what its island stage draws and names its keeper (C3 r2)', id => {
+    const island = hkicoIsland(id)!;
+    const lines = (locale: 'en' | 'th') => [island.title, island.mission, island.locked, island.learn, island.code!.fix, island.code!.write].map(text => text[locale]);
+    // No goal or step reaches this stage, so no dock, lamp to walk round or number cards appear on it.
+    for (const line of lines('en')) expect(line).not.toMatch(/dock|lamp|card/i);
+    for (const line of lines('th')) expect(line).not.toMatch(/ท่าเรือ|ตะเกียง|การ์ด/);
+    // The sprite is introduced as the lighthouse keeper's wherever a card or locked stage line can be the first one seen.
+    for (const key of ['title', 'mission', 'locked'] as const) {
+      expect(island[key].en).toContain('lighthouse keeper’s');
+      expect(island[key].th).toContain('ผู้ดูแลประภาคาร');
+    }
+    for (const mode of ['fix', 'write'] as const) {
+      expect(island.code![mode].en).toContain('lighthouse keeper’s sprite');
+      expect(island.code![mode].th).toContain('ตัวละครของผู้ดูแลประภาคาร');
+    }
+  });
 });
 
 describe('C3: registering a lesson moves its replay to the frame runtime without changing what it shows', () => {

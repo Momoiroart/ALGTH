@@ -41,16 +41,18 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
   },
   // C3: the other Scratch lessons keep their own 2D worlds on the Beacon's coast (world.ts) and their own story's keeper.
+  // C3 r2: the island stage gets no goal or step, so this copy promises only what it draws: the coast and lighthouse,
+  // the lighthouse keeper's sprite, its walk (lit on 'path'), and the position and direction readings.
   'hkico-sc1-l2': {
     mechanic: 'heading',
-    title: { en: 'The keeper’s walk to the dock', th: 'ทางเดินไปท่าเรือของผู้ดูแล' },
+    title: { en: 'The lighthouse keeper’s coast walk', th: 'ทางเดินเลียบชายฝั่งของผู้ดูแลประภาคาร' },
     mission: {
-      en: 'Follow the keeper’s sprite to the dock. ‘move’ walks the way it points, and each turn changes where it points. Follow the replay one block at a time.',
-      th: 'ตามตัวละครของผู้ดูแลไปที่ท่าเรือ ‘move’ พาเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็เปลี่ยน ลองดูการทำงานทีละบล็อก',
+      en: 'Follow the lighthouse keeper’s sprite along the coast. ‘move’ walks the way it points, and each turn changes where it points. Follow the replay one block at a time.',
+      th: 'ตามตัวละครของผู้ดูแลประภาคารเดินเลียบชายฝั่ง ‘move’ พาเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็เปลี่ยน ลองดูการทำงานทีละบล็อก',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, watch which way the sprite points before each move.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าตัวละครหันไปทางไหนก่อนเดินแต่ละครั้ง',
+      en: 'Predict from the blocks, then Check. When the replay opens, watch which way the lighthouse keeper’s sprite points before each move.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าตัวละครของผู้ดูแลประภาคารหันไปทางไหนก่อนเดินแต่ละครั้ง',
     },
     learn: {
       en: 'Compare the direction before and after each turn, and the position after each move. Use Check to check your answer; watching the walk does not pass the task.',
@@ -58,25 +60,25 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The keeper’s sprite should walk out and come back, but one turn sends it the wrong way: run the blocks and watch where it points after the turn.',
-        th: 'ตัวละครของผู้ดูแลควรเดินออกไปแล้วเดินกลับมา แต่มีการหมุนครั้งหนึ่งที่ทำให้หันผิดทาง ลองรันบล็อกแล้วดูว่าหลังหมุนตัวละครหันไปทางไหน',
+        en: 'The lighthouse keeper’s sprite should walk out along the coast and come back, but one turn sends it the wrong way: run the blocks and watch where it points after the turn.',
+        th: 'ตัวละครของผู้ดูแลประภาคารควรเดินเลียบชายฝั่งออกไปแล้วเดินกลับมา แต่มีการหมุนครั้งหนึ่งที่ทำให้หันผิดทาง ลองรันบล็อกแล้วดูว่าหลังหมุนตัวละครหันไปทางไหน',
       },
       write: {
-        en: 'Now steer the keeper’s sprite yourself: point it, walk, turn and walk again. When you run your blocks, the sprite walks them by the dock.',
-        th: 'ตอนนี้ลองบังคับตัวละครของผู้ดูแลเอง หันทิศ เดิน หมุน แล้วเดินอีกครั้ง เมื่อรันบล็อก ตัวละครจะเดินตามบล็อกของเราข้างท่าเรือ',
+        en: 'Now steer the lighthouse keeper’s sprite yourself: point it, walk, turn and walk again. When you run your blocks, it walks them along the coast.',
+        th: 'ตอนนี้ลองบังคับตัวละครของผู้ดูแลประภาคารเอง หันทิศ เดิน หมุน แล้วเดินอีกครั้ง เมื่อรันบล็อก ตัวละครจะเดินตามบล็อกของเราเลียบชายฝั่ง',
       },
     },
   },
   'hkico-sc1-l3': {
     mechanic: 'repeat',
-    title: { en: 'The lit path round the lamp', th: 'ทางเดินสว่างรอบตะเกียง' },
+    title: { en: 'The lighthouse keeper’s lit path', th: 'ทางเดินสว่างของผู้ดูแลประภาคาร' },
     mission: {
-      en: 'Every walk round the lamp lights the path. Watch the blocks inside ‘repeat’ run again on every round. Follow the replay one block at a time.',
-      th: 'ทุกครั้งที่เดินรอบตะเกียง ทางเดินจะสว่างขึ้น ลองดูบล็อกข้างใน ‘repeat’ ทำงานซ้ำในทุกรอบ ดูการทำงานทีละบล็อก',
+      en: 'Wherever the lighthouse keeper’s sprite walks, the path lights up behind it. Watch the blocks inside ‘repeat’ run again on every round. Follow the replay one block at a time.',
+      th: 'ตัวละครของผู้ดูแลประภาคารเดินไปทางไหน ทางเดินข้างหลังก็สว่างขึ้น ลองดูบล็อกข้างใน ‘repeat’ ทำงานซ้ำในทุกรอบ ดูการทำงานทีละบล็อก',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, count each round of the repeat as the sprite walks it.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองนับรอบของ repeat ขณะที่ตัวละครเดิน',
+      en: 'Predict from the blocks, then Check. When the replay opens, count each round of ‘repeat’ as the lighthouse keeper’s sprite walks it.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองนับรอบของ ‘repeat’ ขณะที่ตัวละครของผู้ดูแลประภาคารเดิน',
     },
     learn: {
       en: 'Count the rounds: the same blocks run again each time. Use Check to check your answer; watching the walk does not pass the task.',
@@ -84,25 +86,25 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The keeper’s sprite should walk a whole square round the lamp and come back, but it stops short: run the blocks and count the corners it turns.',
-        th: 'ตัวละครของผู้ดูแลควรเดินครบรอบสี่เหลี่ยมรอบตะเกียงแล้วกลับมาที่เดิม แต่หยุดก่อนครบ ลองรันบล็อกแล้วนับว่าตัวละครเลี้ยวไปกี่มุม',
+        en: 'The lighthouse keeper’s sprite should walk a whole square and come back to where it started, but it stops short: run the blocks and count the corners it turns.',
+        th: 'ตัวละครของผู้ดูแลประภาคารควรเดินครบรอบสี่เหลี่ยมแล้วกลับมาที่เดิม แต่หยุดก่อนครบ ลองรันบล็อกแล้วนับว่าตัวละครเลี้ยวไปกี่มุม',
       },
       write: {
-        en: 'Now build the keeper’s sprite a pattern with repeat. When you run your blocks, the sprite walks every round and lights the path.',
-        th: 'ตอนนี้ลองสร้างรูปแบบซ้ำให้ตัวละครของผู้ดูแลด้วย repeat เมื่อรันบล็อก ตัวละครจะเดินครบทุกรอบและทางเดินจะสว่างขึ้น',
+        en: 'Now use ‘repeat’ to give the lighthouse keeper’s sprite a pattern to walk. When you run your blocks, it walks every round and the path lights up behind it.',
+        th: 'ตอนนี้ลองใช้ ‘repeat’ สร้างรูปแบบให้ตัวละครของผู้ดูแลประภาคารเดิน เมื่อรันบล็อก ตัวละครจะเดินครบทุกรอบ และทางเดินข้างหลังจะสว่างขึ้น',
       },
     },
   },
   'hkico-sc1-l4': {
     mechanic: 'variables',
-    title: { en: 'The keeper’s number cards', th: 'การ์ดตัวเลขของผู้ดูแล' },
+    title: { en: 'The lighthouse keeper’s numbers at dusk', th: 'ตัวเลขยามพลบค่ำของผู้ดูแลประภาคาร' },
     mission: {
-      en: 'The keeper’s cards keep numbers in variables, and the sprite blocks use them. Watch each block use a card’s value at the moment it runs.',
-      th: 'การ์ดของผู้ดูแลเก็บตัวเลขไว้ในตัวแปร และบล็อกของตัวละครหยิบไปใช้ ลองดูว่าแต่ละบล็อกใช้ค่าบนการ์ดในตอนที่บล็อกนั้นทำงาน',
+      en: 'Variables keep numbers for the blocks that move the lighthouse keeper’s sprite. Watch each block use a variable’s value at the moment it runs.',
+      th: 'ตัวแปรเก็บตัวเลขไว้ให้บล็อกที่สั่งตัวละครของผู้ดูแลประภาคารหยิบไปใช้ ลองดูว่าแต่ละบล็อกใช้ค่าในตัวแปรตอนที่บล็อกนั้นทำงาน',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, watch which card value each sprite block uses.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าบล็อกของตัวละครแต่ละอันใช้ค่าจากการ์ดใบไหน',
+      en: 'Predict from the blocks, then Check. When the replay opens, watch which variable each block that moves the lighthouse keeper’s sprite uses.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าบล็อกที่สั่งตัวละครของผู้ดูแลประภาคารแต่ละอันใช้ค่าจากตัวแปรไหน',
     },
     learn: {
       en: 'Compare a variable’s value with what the sprite does next. Use Check to check your answer; watching the walk does not pass the task.',
@@ -110,12 +112,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'A number card should send the keeper’s sprite up, but the sprite does not walk up: run the blocks and watch which way the card points it.',
-        th: 'การ์ดตัวเลขควรพาตัวละครของผู้ดูแลเดินขึ้นบน แต่ตัวละครไม่ได้เดินขึ้น ลองรันบล็อกแล้วดูว่าการ์ดทำให้ตัวละครหันไปทางไหน',
+        en: 'A variable should send the lighthouse keeper’s sprite up, but the sprite does not walk up: run the blocks and watch which way the variable points it.',
+        th: 'ค่าในตัวแปรควรพาตัวละครของผู้ดูแลประภาคารเดินขึ้นบน แต่ตัวละครไม่ได้เดินขึ้น ลองรันบล็อกแล้วดูว่าตัวแปรทำให้ตัวละครหันไปทางไหน',
       },
       write: {
-        en: 'Now fill the keeper’s number cards yourself and let the sprite blocks use them. When you run your blocks, the sprite moves by the numbers on your cards.',
-        th: 'ตอนนี้ลองใส่ตัวเลขบนการ์ดของผู้ดูแลเอง แล้วให้บล็อกของตัวละครหยิบไปใช้ เมื่อรันบล็อก ตัวละครจะเคลื่อนที่ตามตัวเลขบนการ์ดของเรา',
+        en: 'Now set the variables yourself and let the blocks that move the lighthouse keeper’s sprite use them. When you run your blocks, the sprite moves by the numbers in your variables.',
+        th: 'ตอนนี้ลองตั้งค่าตัวแปรเอง แล้วให้บล็อกที่สั่งตัวละครของผู้ดูแลประภาคารหยิบไปใช้ เมื่อรันบล็อก ตัวละครจะเคลื่อนที่ตามตัวเลขในตัวแปรของเรา',
       },
     },
   },
