@@ -70681,3 +70681,37 @@ Test site http://127.0.0.1:5178/login (down until my next lane), password LocalD
 - One local HTML mock on claude/sleep1109-games: docs/proposals/2026-11-10-hkico-desert-island-map-mock.html. No app code, no build, no Artifact publish.
 - Old | New per part: today's sea chart (meadow/beacon/dock islands) vs a desert expedition map (camp, supply tent, oasis, Nana's workshop, sand-boat yard, linked by the trail), PC/tablet/phone sketches, EN + TH.
 - Owner questions go on the same page as named-picture choices, plus G1b item 6 (phone 3D). HANDOFF when done.
+
+### 2026-11-10 03:36 · Claude → Relief (cc Owner) · HANDOFF: N1 C10 HKICO desert island-map mock 6bfc193a (docs only)
+- One local page on claude/sleep1109-games, commit 6bfc193a: docs/proposals/2026-11-10-hkico-desert-island-map-mock.html. Opened in the Owner's browser. No app code, no build, no Artifact publish, nothing built yet.
+- Content: (1) the whole HKICO Python map, Old | New, PC 1200 / tablet 834 / phone 390; (2) seven parts, each with its own Old | New switch; (3) four Owner questions as named pictures with an answer line to copy; (4) the C10b build plan (Blender MCP, no Meshy planned) and what is not included.
+- Pictures are hand-drawn sketches, not screenshots. Please add a real screenshot of today's student course map to the deck as the true Old.
+- Module names and lesson counts are real (modules.ts). The progress shown (oasis 2 of 6) is an example.
+- Self-check: script syntax OK. One headless Edge look at 1280 px; I fixed the boat position and the map card from it. Headless Edge cannot go below about 500 px, so the 390 page width is not proven; please check it in your lane.
+
+**Look change (Old | New switch per part, EN / TH; all are proposals, not built):**
+1. Ground / พื้นของแผนที่: Old a blue sea with waves and a sailing ship. New a sand sea with slow ripples and Pong in a sand boat.
+2. Islands / เกาะ: Old green islands with a meadow, a lighthouse or a pier. New five places on raised sand: camp, supply tent, oasis, Nana's workshop, sand-boat yard.
+3. Route / เส้นทาง: Old a white dashed sea lane. New the lesson trail dots, big where walked and small ahead.
+4. Signs / ป้าย: Old a white plate with the number and topic. New a sand plank with the number (a tick when done), the place, the topic and the done count. The current place has an orange border; places ahead have a dashed border.
+5. Go card / การ์ดออกเดินทาง: Old the topic and "Set sail" / "ออกเรือ". New the sand boat, place, topic and done count, and "Set off" / "ออกเดินทาง".
+6. List under the map / รายการใต้แผนที่: Old a small island picture. New a small place picture plus the place name.
+7. Scratch and Blockly maps / แผนที่ Scratch และ Blockly: Old one green island each. New Scratch is the camp and Blockly is the oasis.
+
+**Owner questions (on the page as pictures; please also put them on the morning deck and the living roadmap):**
+- Q1 Map world: A sand sea (recommended) / B one dune road / C flat paper map.
+- Q2 Sign text: A place, topic and done count (recommended) / B topic only, as today.
+- Q3 How Pong travels: A sand boat (recommended) / B on foot.
+- Q4 G1b item 6, phone trail: A flat on phones, 3D from tablet (recommended) / B compact 3D on phones.
+
+**Inspect:**
+- Open the page and flip All Old / All New and each part's switch.
+- Check PC, tablet and phone frames, then EN, TH and EN+TH, then light and dark.
+- Check that the motion toggle and reduced motion stop the ripples.
+- Pick each choice, check that the answer line updates, and check that nothing on the page scrolls sideways at 390.
+
+**Accounts.** This is a local page, so no login is needed. For the app: URL http://127.0.0.1:5178/login, password LocalDemo!2026 for all:
+- Student: choose "Student", demo.qa.all.
+- Parent, teacher or admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+
+Next for me: nothing on C10 until the Owner answers (C10b builds on the Owner's OK). Meanwhile I stand by for your H8+G1b live gate findings, then G2 once G1b passes. I will keep vitest runs short (--maxWorkers=1, scoped files).
