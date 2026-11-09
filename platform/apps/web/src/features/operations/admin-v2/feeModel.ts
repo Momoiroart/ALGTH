@@ -32,7 +32,9 @@ export function feeMeetings(classId: string, round: number, studentId: string,
   const imported = new Set(data.teaching_logs.filter(log => log.status === 'imported').map(log => log.session_id));
   // Void and paid chains still reserve their target; they must not get another Raise action.
   const charged = new Set(charges.filter(c => c.student_id === studentId).map(c => c.session_id));
-  return data.sessions.filter(s => s.class_id === classId && s.round_number === round && s.status === 'scheduled'
+  // A teacher-recorded extra meeting copies the class's kind and current round, but it is not booked: fee_private.priced
+  // leaves it out of the round count, so it is not a chargeable meeting either.
+  return data.sessions.filter(s => s.class_id === classId && s.round_number === round && s.status === 'scheduled' && !s.unscheduled
     && (s.kind === 'private' || s.kind === 'intro') && !imported.has(s.id) && !charged.has(s.id)
     && typeof s.starts_at === 'string' && typeof s.ends_at === 'string' && feeMeetingTime(s.starts_at, s.ends_at, 'en'))
     .map(s => ({ id: String(s.id), kind: s.kind as FeeMeeting['kind'], startsAt: s.starts_at as string, endsAt: s.ends_at as string }))

@@ -97,7 +97,7 @@ function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect
         : !openList.data ? <p role="status">{copy.loading}</p>
         : !openList.data.length ? <p className="ops-muted">{copy.openEmpty}</p>
         : <ul className="admin-fees-open">{openList.data.map(c => <li key={c.chain_id}>
-            <span><strong>{c.display_name}</strong><small>{feeTargetLabel(c, ctx)}</small></span>
+            <span><strong>{c.display_name}</strong><small data-session={c.session_id ?? undefined}>{feeTargetLabel(c, ctx)}</small></span>
             <span className="admin-fees-money">{copy.due} {feeMoney(c.due, ctx.locale)}</span>
             <span className="admin-fees-chip" data-state={c.state}>{copy.state[c.state]}</span>
           </li>)}</ul>}
@@ -177,7 +177,7 @@ export function feeTargetLabel(chain: Pick<FeeChain, 'class_id' | 'round_number'
     ? feeMeetingTime(session.starts_at, session.ends_at, locale) : null;
   const round = session && Number.isInteger(session.round_number) ? ` · ${copy.round(session.round_number)}` : '';
   const kind = session?.kind === 'private' || session?.kind === 'intro' ? ` · ${copy.meetingKinds[session.kind as 'private' | 'intro']}` : '';
-  return `${classroom}${round} · ${copy.meetingCharge}${kind} · ${when ? `${when} (${copy.bangkokTime})` : copy.meetingUnavailable(chain.session_id)}`;
+  return `${classroom}${round} · ${copy.meetingCharge}${kind} · ${when ? `${when} (${copy.bangkokTime})` : copy.meetingUnavailable}`;
 }
 
 export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessionCharges, ctx }: {
@@ -217,7 +217,6 @@ export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessio
     finally { inFlight.current = false; setPending(false); }
   }}>
     <p id={`${id}-help`} className="ops-muted">{copy.meetingHelp}</p>
-    {!meetings.length && <p className="ops-muted">{copy.noMeetings}</p>}
     <label className="admin-fees-target">{copy.targetLabel}<select name="target" value={target} required disabled={busy}
       aria-describedby={`${id}-help${error ? ` ${id}-error` : ''}`} aria-invalid={!!error}
       onChange={event => { if (!inFlight.current && !busy) { setTarget(event.target.value); setError(''); } }}>
@@ -240,7 +239,7 @@ function ChargeCard({ chain, label, ctx }: { chain: FeeChain; label: string; ctx
   const reversed = reversedIds(chain.receipts), money = (value: number) => feeMoney(value, locale);
   return <div className="admin-fees-charge">
     <div className="admin-fees-head">
-      <span>{label}{chain.discount_code ? ` · ${copy.discount(chain.discount_code)}` : ''}</span>
+      <span data-session={chain.session_id ?? undefined}>{label}{chain.discount_code ? ` · ${copy.discount(chain.discount_code)}` : ''}</span>
       <span className="admin-fees-chip" data-state={chain.state}>{copy.state[chain.state]}</span>
     </div>
     <dl className="admin-fees-sums">

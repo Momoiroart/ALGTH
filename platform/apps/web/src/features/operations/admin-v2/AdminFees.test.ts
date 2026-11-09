@@ -106,7 +106,22 @@ describe('A2a: private/intro existing-round target and safe saves', () => {
     expect(label).toContain(ctx.copy.meetingCharge); expect(label).toContain(ctx.copy.meetingKinds.private);
     expect(label).toContain(locale === 'en' ? '9 November 2026 · 09:00–10:00' : '9 พฤศจิกายน 2569 · 09:00–10:00');
     expect(label).toContain(ctx.copy.bangkokTime);
-    expect(feeTargetLabel(charge({ session_id: 'missing', round_number: null }), ctx as never)).toContain(ctx.copy.meetingUnavailable('missing'));
+    const missing = feeTargetLabel(charge({ session_id: 'missing-uuid', round_number: null }), ctx as never);
+    expect(missing).toContain(ctx.copy.meetingUnavailable); expect(missing).not.toContain('missing-uuid');
+  });
+
+  it('keeps an unlisted meeting id out of visible text, only in a data attribute', () => {
+    const html = renderToStaticMarkup(createElement(RoundList, { round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: false }],
+      charges: [charge({ id: 'gone', chain_id: 'gone', session_id: 'gone-uuid', round_number: null })] }, classId: 'c1', roundNumber: 1, ctx: feeContext() as never }));
+    expect(html).toContain('data-session="gone-uuid"'); expect(html.replace(/data-session="[^"]*"/g, '')).not.toContain('gone-uuid');
+    expect(html).toContain(feesEn.meetingUnavailable);
+  });
+
+  it('shows no empty-meetings line while the round charge can still be raised', async () => {
+    const ctx = feeContext(); ctx.data.sessions = [];
+    await mount(ctx);
+    expect(form()).not.toBeNull(); expect(dom.document.body.textContent).not.toContain(feesEn.noMeetings);
+    expect(elementsIn(control('target')!).filter(e => e.tagName === 'OPTION').map(e => reactProps(e).value)).toEqual(['', 'round']);
   });
 
   it('requires an explicit target, keeps both paths and exposes no typed amount', async () => {

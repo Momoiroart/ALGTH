@@ -36,6 +36,12 @@ it('offers only uncharged private/intro meetings in the selected existing round,
   expect(data.sessions[0].id).toBe('later');
 });
 
+it('never offers a teacher-recorded extra meeting, even when it copies private/intro and the current round', () => {
+  const data = { sessions: [meeting, { ...meeting, id: 'extra', unscheduled: true }, { ...meeting, id: 'extra-intro', kind: 'intro', unscheduled: true },
+    { ...meeting, id: 'booked', unscheduled: false }], teaching_logs: [] };
+  expect(feeMeetings('k', 1, 's1', data, []).map(s => s.id)).toEqual(['booked', 'm1']);
+});
+
 it('formats exact Bangkok times and Thai Buddhist dates, including midnight spans', () => {
   expect(feeMeetingTime(meeting.starts_at, meeting.ends_at, 'en')).toBe('9 November 2026 · 09:00–10:00');
   expect(feeMeetingTime(meeting.starts_at, meeting.ends_at, 'th')).toBe('9 พฤศจิกายน 2569 · 09:00–10:00');
