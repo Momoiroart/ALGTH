@@ -17,7 +17,7 @@ import { feesEn, feesTh } from './fees.i18n';
 const round = { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil A', choice: false }, { student_id: 's2', display_name: 'Synthetic Pupil B', choice: false }], charges: [] };
 const render = (initialAsk: string | null, copy: typeof feesEn = feesEn) => renderToStaticMarkup(createElement(RoundList, {
   round, classId: 'c1', roundNumber: 1, initialAsk,
-  ctx: { copy, action: { busy: false, message: '', run: vi.fn() } } as never,
+  ctx: { copy, action: { busy: false, message: '', run: vi.fn(), clear: vi.fn() } } as never,
 }));
 
 describe('Y1: Fees Withdraw asks inside the row', () => {
@@ -58,7 +58,7 @@ describe('O32: Withdraw is a danger action', () => {
   it('a second OK while a withdraw is on its way does nothing', async () => {
     for (const busy of [true, false]) {
       const run = vi.fn(async () => {}), root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
-      await act(async () => { root.render(createElement(RoundList, { round, classId: 'c1', roundNumber: 1, initialAsk: 's2', ctx: { copy: feesEn, action: { busy, message: '', run } } as never })); });
+      await act(async () => { root.render(createElement(RoundList, { round, classId: 'c1', roundNumber: 1, initialAsk: 's2', ctx: { copy: feesEn, action: { busy, message: '', run, clear: vi.fn() } } as never })); });
       const form = elementsIn(dom.document.body).find(element => element.tagName === 'FORM') ?? null;
       // While busy the danger OK looks held (aria-disabled), not a live red button that does nothing.
       const ok = elementsIn(dom.document.body).find(element => element.tagName === 'BUTTON' && element.getAttribute('type') === 'submit');
@@ -76,7 +76,7 @@ const charge = (over: Partial<FeeChain> = {}): FeeChain => ({ id: 'charge', chai
 const feeContext = (locale: 'en' | 'th' = 'en') => ({ copy: locale === 'en' ? feesEn : feesTh, locale,
   setup: { method: [], reversal: [], differs: [], notices: [], discounts: ['DEMO'] }, org: 'org', canCorrect: false,
   data: { classes: [{ id: 'c1', code: 'DEMO-1' }], sessions: [session, { ...session, id: 'meeting-b', kind: 'intro', starts_at: '2026-11-09T04:00:00Z', ends_at: '2026-11-09T05:00:00Z' }], teaching_logs: [] },
-  action: { busy: false, message: '', run: vi.fn<ReturnType<typeof useOpsAction>['run']>(async () => false) }, failure: {} });
+  action: { busy: false, message: '', run: vi.fn<ReturnType<typeof useOpsAction>['run']>(async () => false), clear: vi.fn() }, failure: {} });
 
 describe('A2a: private/intro existing-round target and safe saves', () => {
   let root: Root | undefined;
@@ -516,5 +516,86 @@ describe('A3: money received from a hand-typed amount or an accepted slip', () =
     const alert = elements().find(e => e.getAttribute('role') === 'alert');
     expect(alert?.textContent).toBe(feesEn.receiptSlipRecorded); expect(save()?.hasAttribute('disabled')).toBe(true);
     expect(feesEn.receiptSlipRecorded).toContain(feesEn.receipts); expect(feesTh.receiptSlipRecorded).toContain(feesTh.receipts);
+  });
+});
+
+describe('A3-D1..D5 (Relief 20:47): status, wrapping, alerts, receipt list, dates and buttons', () => {
+  let root: Root | undefined, query: QueryClient;
+  afterEach(async () => { await act(async () => root?.unmount()); root = undefined; query?.clear(); resetDom(); rpc.mockReset(); });
+  const elements = () => elementsIn(dom.document.body);
+  const button = (label: string) => elements().find(e => e.tagName === 'BUTTON' && e.textContent === label) ?? null;
+  const radio = (value: string) => elements().find(e => e.tagName === 'INPUT' && reactProps(e).type === 'radio' && reactProps(e).value === value) ?? null;
+  const css = readFileSync(new URL('./fees.css', import.meta.url), 'utf8');
+  const typed = { id: 'r1', amount: 10, received_on: '2026-11-09', method: 'cash', slip_id: null, reverses: null, reason: null, recorded_at: '2026-11-09T05:00:00Z', check_result: null, check_reason: null };
+  const list = (charges: FeeChain[], ctx = feeContext()) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient(), children: createElement(RoundList, {
+    round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges }, classId: 'c1', roundNumber: 1, ctx: ctx as never }) }));
+
+  it('D1: opening the receive form and picking a source or slip clears the sticky status; focus is kept clear of it', async () => {
+    const ctx = feeContext(); rpc.mockResolvedValue({ data: [], error: null });
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(RoundList, {
+      round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges: [charge()] }, classId: 'c1', roundNumber: 1, ctx: ctx as never }) })));
+    await act(async () => reactProps(button(feesEn.recordReceipt)).onClick());
+    expect(ctx.action.clear).toHaveBeenCalledTimes(1);
+    await act(async () => reactProps(radio('manual')).onChange());
+    await act(async () => reactProps(radio('slip')).onChange());
+    expect(ctx.action.clear).toHaveBeenCalledTimes(3);
+    expect(css).toMatch(/html:has\(\.admin-fees-status:not\(:empty\)\)\s*\{\s*scroll-padding-block-end:/);
+    expect(css).toMatch(/\.admin-fees :is\(input, select, button, textarea\)\s*\{\s*scroll-margin-block-end:/);
+  });
+
+  it('D2: the source choices wrap between words, not inside one', () => {
+    expect(css).not.toMatch(/\.admin-fees-receive > fieldset[^{]*\{[^}]*overflow-wrap:\s*anywhere/);
+    expect(css).toMatch(/\.admin-fees-receive > fieldset label\s*\{[^}]*min-inline-size:\s*0;[^}]*overflow-wrap:\s*normal/);
+  });
+
+  it('D3: a refusal is a boxed alert with an icon, below the form and away from Void charge', async () => {
+    const ctx = { ...feeContext(), canCorrect: true };
+    rpc.mockResolvedValue({ data: [], error: null });
+    ctx.action.run.mockImplementation(async (...args: unknown[]) => { (args[2] as { failureMessage: (e: unknown) => string }).failureMessage(new Error('synthetic transport')); return false; });
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(RoundList, {
+      round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges: [charge()] }, classId: 'c1', roundNumber: 1, ctx: ctx as never }) })));
+    await act(async () => reactProps(button(feesEn.recordReceipt)).onClick());
+    await act(async () => reactProps(radio('manual')).onChange());
+    await act(async () => { await reactProps(elements().find(e => e.tagName === 'FORM' && (e.getAttribute('class') ?? '').includes('admin-fees-receive')) ?? null).onSubmit({ preventDefault() {} }); });
+    const alert = elements().find(e => e.getAttribute('role') === 'alert')!;
+    expect(alert.getAttribute('class')).toBe('admin-fees-form-error'); expect(alert.textContent).toBe(feesEn.receiptSaveError);
+    expect(elements().find(e => e.tagName.toUpperCase() === 'SVG' && alert.contains(e))?.getAttribute('aria-hidden')).toBe('true');
+    // The form is not inside the action row that holds Void charge (this test DOM has no closest, so walk the parents).
+    const up = (e: typeof alert | null | undefined) => { const out: typeof alert[] = []; for (let at = e?.parentElement; at; at = at.parentElement) out.push(at as typeof alert); return out; };
+    expect(up(alert).some(e => (e.getAttribute('class') ?? '').split(' ').includes('admin-fees-actions'))).toBe(false);
+    expect(up(button(feesEn.voidCharge)).some(e => e.tagName === 'FORM')).toBe(false);
+    expect(css).toMatch(/\.admin-fees-form-error\s*\{[^}]*border:\s*1px solid var\(--ops-danger\)/);
+  });
+
+  it('D4: money received has a visible heading over its rows, and a typed receipt says so', () => {
+    const html = list([charge({ received: 10, due: 0, state: 'paid', receipts: [typed] })]);
+    expect(html).toMatch(new RegExp(`<h4 id="([^"]+)" class="admin-fees-receipts-title">${feesEn.receipts}</h4><ul class="admin-fees-receipts" aria-labelledby="\\1">`));
+    expect(html).toContain(`<span class="admin-fees-chip">${feesEn.sourceManual}</span>`);
+    expect(html).not.toContain(feesEn.fromSlip);
+    expect(list([charge()])).not.toContain('admin-fees-receipts-title');
+  });
+
+  it('D5: dates read in words in the rows and under the date field, in both languages; Save is the primary button', async () => {
+    expect(list([charge({ receipts: [typed] })])).toContain('<time dateTime="2026-11-09">9 November 2026</time>');
+    expect(list([charge({ receipts: [typed] })], feeContext('th'))).toContain('<time dateTime="2026-11-09">9 พฤศจิกายน 2569</time>');
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    const ctx = feeContext(), chain = charge();
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(ReceiptForm, {
+      chain, label: feeTargetLabel(chain, ctx as never), pupilCharges: [chain], done: vi.fn(), ctx: ctx as never }) })));
+    await act(async () => reactProps(radio('manual')).onChange());
+    const date = elements().find(e => e.tagName === 'INPUT' && reactProps(e).name === 'date')!;
+    const time = elements().find(e => e.tagName === 'TIME')!;
+    expect(time.getAttribute('dateTime')).toBe(bangkokToday()); expect(reactProps(date)['aria-describedby']).toContain(time.getAttribute('id'));
+    expect(reactProps(date).lang).toBe('en-GB');
+    await act(async () => reactProps(date).onChange({ target: { value: '' } }));
+    expect(elements().some(e => e.tagName === 'TIME')).toBe(false);
+    const submit = elements().find(e => e.tagName === 'BUTTON' && e.getAttribute('type') === 'submit')!;
+    expect(submit.getAttribute('class')).toBe('primary'); expect(button(feesEn.cancel)?.getAttribute('class')).toBe('admin-fees-quiet');
+    expect(css).toMatch(/@media \(max-width: 639px\)\s*\{[^}]*min-block-size:\s*44px/);
   });
 });

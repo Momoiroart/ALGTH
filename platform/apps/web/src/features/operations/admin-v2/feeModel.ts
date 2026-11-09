@@ -70,6 +70,14 @@ export function feeDate(iso: string, locale: 'en' | 'th'): string | null {
     new Intl.DateTimeFormat(language, { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)}`;
 }
 
+/** A yyyy-mm-dd day in words (9 November 2026 / 9 พฤศจิกายน 2569), the way the receipt rows and the date field show it; null otherwise. */
+export function feeDay(day: string, locale: 'en' | 'th'): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const at = new Date(`${day}T00:00:00Z`);
+  if (!Number.isFinite(at.getTime()) || at.toISOString().slice(0, 10) !== day) return null;
+  return new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(at);
+}
+
 /** The admin slip list (list_payment_slips) fields the receipt form reads; the server sends more. */
 export interface FeeSlip { id: string; session_id: string; student_id: string; status: 'submitted' | 'accepted' | 'rejected'; uploaded_at: string;
   check?: { verdict: 'valid' | 'invalid' | 'not_found' | 'not_checked'; amount: number | null; transferred_at: string | null;

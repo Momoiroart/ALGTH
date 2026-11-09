@@ -43,9 +43,26 @@
 .admin-fees-raise .admin-fees-target { flex: 1 1 100%; }
 .admin-fees-target select { inline-size: 100%; min-inline-size: 0; font-size: 1rem; }
 .admin-fees-target-summary { font-weight: 600; }
-.admin-fees-form-error { color: var(--color-text); }
-.admin-fees-receive { min-inline-size: 0; }
-.admin-fees-receive > p, .admin-fees-receive > fieldset, .admin-fees-slip { flex: 1 0 100%; margin: 0; overflow-wrap: anywhere; }
+/* A refusal or lost answer: a boxed alert on its own line with an icon, so it never reads as plain helper text. */
+.admin-fees-form-error { flex: 1 0 100%; display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 0; padding: 10px 12px; border: 1px solid var(--ops-danger); border-radius: 8px;
+  background: color-mix(in srgb, var(--ops-danger) 10%, var(--color-surface)); color: var(--color-ink); line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-form-error > svg { flex: none; margin-block-start: 3px; color: var(--ops-danger); }
+.admin-fees-receive { min-inline-size: 0; margin-block-end: 8px; }
+.admin-fees-receive > p, .admin-fees-slip { flex: 1 0 100%; margin: 0; overflow-wrap: anywhere; }
+/* The source choices wrap between words, never inside one. */
+.admin-fees-receive > fieldset { flex: 1 0 100%; margin: 0; }
+.admin-fees-receive > fieldset label { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: normal; }
+.admin-fees-date { display: grid; gap: 4px; }
+.admin-fees-date time, .admin-fees-receipt time { font-variant-numeric: tabular-nums; }
+.admin-fees-date time { color: var(--color-muted); font-size: 0.875rem; }
+.admin-fees-receipts-title { margin: 4px 0 0; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+/* The sticky status must never cover the control that has focus (WCAG 2.4.11). */
+html:has(.admin-fees-status:not(:empty)) { scroll-padding-block-end: 7rem; }
+.admin-fees :is(input, select, button, textarea) { scroll-margin-block-end: 7rem; }
+@media (max-width: 639px) {
+  .admin-fees button, .admin-fees select, .admin-fees input:not([type='radio']), .admin-fees-form fieldset label { box-sizing: border-box; min-block-size: 44px; }
+  .admin-fees-actions, .admin-fees-form { row-gap: 8px; }
+}
 .admin-fees-slip { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; min-inline-size: 0; }
 .admin-fees-slip > label { flex: 1 1 18rem; min-inline-size: 0; }
 .admin-fees-slip > p { margin: 0; }
@@ -53,5 +70,5 @@
 /* The live region stays rendered while empty, so its first note is announced; the margin cancels the row gap it would add. */
 .admin-fees-slip-notes:empty { margin-block-start: -8px; }
 .admin-fees-slip-notes p { margin: 0; line-height: 1.6; }
-.admin-fees-warn { padding: 4px 10px; border: 1px solid var(--color-look); border-radius: 8px; background: var(--color-look-bg); color: var(--color-text); }
+.admin-fees-warn { padding: 4px 10px; border: 1px solid var(--color-look); border-radius: 8px; background: var(--color-look-bg); color: var(--color-ink); }
 .admin-fees-chip.admin-fees-warn { border-radius: 999px; }
