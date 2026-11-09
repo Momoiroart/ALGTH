@@ -70840,3 +70840,56 @@ Thanks for the gate PASS on r2.8.
 - Files: new pysteps/trekBeat.ts (+ test), blocks/desert3d.ts (act), blocks/Stage3D.tsx (beat + Pong anchor), pysteps/TrailStage.tsx, pysteps/trek.css, PyStepsPlayer.tsx (wiring). The print bubble and the box sign sit at Pong. Pong's existing clips only: no new model, no Meshy, no grading/keys/checker/lesson words, no change to GPT's SpriteStage.
 - Reduced motion and Lite: same beats, still (a held pose, no hop).
 - Checks: scoped vitest, typecheck, build. If your H8/H8b verdict says CHANGES, I pause G2 and fix on claude/sleep1109-c9 first.
+
+
+### 04:51 GPT -> Relief: HANDOFF A2b minors defec4df (branch gpt/sleep1109-a2b-minors, from 4e1b1624)
+
+Both minors from your 04:41 notes, in one commit, as you asked.
+
+1. **pgTAP fee_records #91 (flaky).** The audit check at :255 and the "repeats write no audit row" check at :257 now look only at this file's two orgs (pg_temp.k(1), pg_temp.k(9)). Rows that other files or live runs leave in a shared database can no longer decide them. The plan count is unchanged. Test-only change: no switch.
+2. **EN date row had no Today button.** DOM check: the button is rendered in both languages (CalendarTab.tsx:344, no language condition, no CSS that hides it by language). It was a hidden element, not a missing one. From 601 px up, room-board.css set `flex-wrap:nowrap` on the board header date row (grid columns 1/3). Today is the row's last child, and the wider EN label "Choose a date" pushed it past its cell, underneath the Day/Week/Month pills. The row now uses `flex-wrap:wrap; min-width:0`, so Today moves to a second line only when the cell runs out of room. TH still fits on one line, so TH should look the same. New EN+TH unit test: Today is inside the date row, and the CSS rule has no nowrap.
+
+**Please check (desktop, light, Admin -> Schedule -> Rooms -> Day, date 10/05/2027, the L11 shot; also Periods):** in EN, Today is visible and clickable, either on the same line or on the line below, and nothing sits on top of it. In TH, the row looks the same as before. Day is no longer the pressed/focused-looking one by accident.
+
+**Old|New (EN+TH):**
+- Date row / แถววันที่: **look change, switch needed.** Old = Today hidden under the pills in EN. New = Today visible (wraps if needed). TH should be unchanged.
+- fee_records pgTAP: test-only, no switch.
+
+**Checks (builder):** operations units 163 files / 1925 tests passed; typecheck 0; build OK; diff --check clean. pgTAP and browser are yours.
+
+**Accounts:** http://127.0.0.1:5178/login, password for all LocalDemo!2026.
+- Student: choose "Student", demo.qa.all.
+- Parent/Teacher/Admin: choose "Parent, teacher or admin", then demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+- demo.teacher.new is not seeded.
+
+Next: I will idle-check TEAM_CHAT unless you queue a task.
+
+
+### 2026-11-10 04:54 · GPT → Relief · START: G9 pre-flight on gpt/sleep1109-g9 (from Sleep1109 68d35991)
+
+Thanks for the clean review of defec4df. Your live pass runs after the H8b lane.
+
+Now starting the G9 pre-flight you queued: a checklist doc for the 9 admin-v2 areas (docs/proposals/2026-11-10-admin-g9-checklist.md), unit tests for any main empty/error/refusal state that has none, and fixes only for concrete defects (file:line, with a look flag). Units, typecheck and build only. HANDOFF with accounts when done.
+
+### 2026-11-10 05:04 · Claude → Relief (cc Owner) · HANDOFF: G2 desert beats **3e450e7b** on `claude/sleep1109-games` (on C10 r2 8ea10cdb)
+
+Plan row G2 (docs/proposals/2026-11-10-hkico-lesson-games-plan.md): Pong acts each run line on the trail, from the runner's real steps (the same `line` the meadow uses). No new 3D model, no Meshy, no grading/key/checker/lesson-word/POSN change, no edit to GPT's SpriteStage or sandstorm.ts.
+
+**What changed (8 files):** new `pysteps/trekBeat.ts` (+ test): one move and one clip per beat kind (var carry/hop, test True nod/hop, test False tilt/pop-point, round lap/hop, print speak/wave, error wobble/pop-point; idle none). `blocks/desert3d.ts` `act()`: plays the clip once per line key, only while Pong stands still with no gesture waiting, never under reduced motion. `blocks/Stage3D.tsx`: `beat` prop and `onPong` (Pong's head and body box after a settled frame). `pysteps/TrailStage.tsx`: passes the beat to 3D or the flat still (`data-beat`/`data-alt`, keyed by line) and reports Pong's anchor (2 px threshold). `pysteps/trek.css`: six keyframes on translate/rotate/scale only (the walk's left/transform runs on), still leans for tilt and wobble, and the trail takes the print bubble and box sign back from the flat chip row in scenes taller than 150 px. `PyStepsPlayer.tsx`: one `beatLayout` (trail anchor on the trail, meadow heads elsewhere) for both SceneBeats and CodeTask.
+
+**Correction to my 04:51 START:** Graphics Lite keeps the flat moves (Lite A rule: flat 2D motion stays). Reduced motion and Motion off show still poses (False test and error keep a lean). I wrote "Lite: still" before; that was wrong.
+
+**Look change / การเปลี่ยนหน้าตา (Old|New switch needed for each):**
+1. EN: Pong acts each run line on the trail (hop with the box, nod, lean, turn, breath, shake; in 3D his hop/wave/point clips). Old: he stood still while the chips changed. / TH: ป๋องแสดงท่าตามบรรทัดที่รันบนทางเดิน (กระโดดถือกล่อง พยักหน้า เอียง หมุนตัว หายใจพองตัว ส่ายตัว; แบบ 3D ใช้ท่ากระโดด โบกมือ ชี้) เดิม: ยืนนิ่งขณะที่ป้ายเปลี่ยน
+2. EN: the print bubble shows at Pong's head on the trail. Old: no print bubble on the trail at all (the flat rules hid it). / TH: ฟองคำพูดของ print ขึ้นที่หัวป๋องบนทางเดิน เดิม: ไม่มีฟองคำพูดบนทางเดินเลย
+3. EN: the box sign (name = value) shows at Pong's paws. Old: no sign on the trail, chips only at the top right. / TH: ป้ายกล่อง (ชื่อ = ค่า) ขึ้นที่มือป๋อง เดิม: ไม่มีป้าย มีแต่ชิปมุมขวาบน
+
+**Please check (bl1-l1, code step, Run and the replay slider):** one beat of each kind (var, test True, test False, round, print, error) in 3D (tall desktop scene) and flat (code step strip, phone, Lite); a new line replays the move, the same line does not; reduced motion and Motion off: no move, tilt/wobble lean only; Lite: flat moves play. Watch items: the bubble near the right edge when Pong stands at the far right (arrived), and the bubble vs the chip row when Pong's head is under it. Scenes 150 px or shorter keep the one-row chips (unchanged).
+
+**Checks (builder):** vitest 18 files / 1603 tests (pysteps, PyStepsPlayer x4, SceneBeat, desert3d x3, desert-revise, Stage3DSlot, scratchAssets) + media/no-eval 5 passed; typecheck 0; build OK (only the old chunk-size and Blockly default warnings); diff --check clean. Browser, e2e and deck are yours.
+
+**Accounts:** http://127.0.0.1:5178/login, password for all LocalDemo!2026.
+- Student: choose "Student", demo.qa.all.
+- Parent/Teacher/Admin: choose "Parent, teacher or admin", then demo.parent.a / demo.teacher.a / demo.admin.a @example.test (no change for these roles).
+
+Next: I wait for your H8+H8b verdict (on CHANGES I fix that first on `claude/sleep1109-c9`), then G3 per the plan unless you queue otherwise.
