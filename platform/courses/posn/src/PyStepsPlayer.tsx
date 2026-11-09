@@ -37,6 +37,8 @@ import { useScrollStop } from './components/scrollStop.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
+import { TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
+import { heldSteps, nextGust, trekLine, trekState, type GustTrack } from './pysteps/trek.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
@@ -220,6 +222,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [wrong, setWrong] = useState(first.view.wrong);
   // The answer was shown on this step ("Show me how").
   const [shown, setShown] = useState(first.view.shown);
+  // Q7 G1b (Relief 02:03 item 1): the steps whose right verdict the pupil has seen (or that were right when the lesson
+  // opened). Pong's trail holds back any other right step, by id (trek.ts heldSteps).
+  const [seenRight, setSeenRight] = useState<ReadonlySet<string>>(() => new Set(lesson.steps.filter(each => first.draft.answers[each.id]?.correct).map(each => each.id)));
+  // The trail's gust count (trek.ts nextGust).
+  const gustTrack = useRef<GustTrack | undefined>(undefined);
   // A hint or a code step's model opened on this step, and a code step's Run going: the new look's Wun encourages / watches.
   const [hinted, setHinted] = useState(false); const [codeRunning, setCodeRunning] = useState(false);
   // How far the line runner is on this step: Check waits until it reaches the end (§4).
@@ -616,6 +623,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const coding = (each: PyStep) => CODING.includes(each.phase) || each.ask.kind === 'code';
     const carried = codeOnly ? lesson.steps.filter(each => !coding(each) && saved.answers[each.id]?.correct) : [];
     const answers = Object.fromEntries(carried.map(each => [each.id, { ...saved.answers[each.id]!, awarded: 0 }]));
+    setSeenRight(new Set(carried.map(each => each.id)));
     const start = codeOnly ? Math.max(0, lesson.steps.findIndex(coding)) : 0;
     persist({ ...emptyDraft(), answers, seen: saved.seen, prev: { finishedAt: Date.now(), answers: saved.answers, code: saved.code } }, attempts, start); setAt(start); setView(start); setLive(false); setPrevView(false); setAgain(false); stash.current = null; left.current = null; openStep(stepView(undefined, emptyDraft())); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
   };
@@ -757,7 +765,25 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // meadow from CODE_SCENE too, at the top of its stage column (Owner 31 Oct 19:27); a Scratch code step keeps the badge,
   // its own stage takes the room (HKICO M5).
   const codeScene = useMedia(CODE_SCENE);
-  const on3d = want3d && !failed && (isCode ? codeScene && blocks !== 'scratch' : roomy);
+  // Q7 G1 (Owner 10 Nov 00:14): a registered HKICO Blockly or Python lesson whose island plays the trail shows Pong's desert
+  // trail in this scene in place of Wun's meadow (TrailStage, presentation only). The meadow then never mounts, so a code
+  // step's first run never waits for it.
+  const trailIsland = (lesson.language === 'blockly' || lesson.language === 'python') && cardIsland?.game === 'trail' ? cardIsland : undefined;
+  const trailPlace = trailIsland?.place ?? 'oasis';
+  // A leg moves only after a verdict the pupil sees (Relief 01:09 N2; G1b, Relief 02:03 item 1: held by step id, so a late
+  // code Check that ends while the pupil looks back waits too). The right verdict on screen counts as seen at once, so
+  // Pong walks in the same frame. Arrival is the lesson complete: a passed round, or a finished lesson opened again.
+  const rightSeen = trailIsland && step && !prevView && verdict?.correct && !seenRight.has(step.id) ? new Set([...seenRight, step.id]) : seenRight;
+  const trek = trailIsland ? trekState(lesson.steps, saved.answers, roundPassed || (completed && finished), heldSteps(lesson.steps, saved.answers, rightSeen)) : undefined;
+  // G1b (Relief 02:03 item 2): one gust per NEW wrong try on the step on screen (trek.ts nextGust); a reload or a return to
+  // a step that was already wrong blows none. nextGust is idempotent for the same step and tries, so a repeated render
+  // never blows twice.
+  const tries = trailIsland && step && verdict && !verdict.correct && !shown ? (isCode ? saved.wrong[step.id] ?? 0 : wrong) || 1 : 0;
+  gustTrack.current = nextGust(gustTrack.current, step?.id, tries);
+  const gust = gustTrack.current.n;
+  // The right verdict seen stays seen when the pupil moves on (the verdict leaves the screen, the leg stays walked).
+  useEffect(() => { if (rightSeen !== seenRight) setSeenRight(rightSeen); }, [rightSeen, seenRight]);
+  const on3d = !trailIsland && want3d && !failed && (isCode ? codeScene && blocks !== 'scratch' : roomy);
   // F1 review: the meadow unmounts on a short-screen code step; ready3d goes with it so going back shows flat Wun until it reloads.
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
 
@@ -893,12 +919,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
         <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
           {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
-          {!(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
+          {trek && <TrailStage state={trek} place={trailPlace} locale={locale} label={trailLabel(locale, trailPlace)} gust={gust}/>}
+          {!trek && !(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
           {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t} layout={on3d && ready3d ? layout3d : undefined}/>}
           {seenNow && !isCode && <SceneBeat code={seenNow.code} steps={seenNow.steps} at={seenAt} t={t} layout={on3d && ready3d ? layout3d : undefined} error={seenNow.error}/>}
           {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
           {say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
         </div>
+        {trek && <p className="trace-sr" aria-live="polite" lang={locale}>{trekLine(locale, trek, trailPlace)}</p>}
         {/* Party paper on each Right! (R2), outside the scene so nothing clips it; a new right answer starts a new fall. */}
         {cheer > 0 && <PartyPaper key={cheer}/>}
         {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}

@@ -1,6 +1,7 @@
 import type { Copy } from '../types.ts';
 import type { StageFrame } from '../blocks/program.ts';
 import type { PyRunnerStep } from './types.ts';
+import type { TrekPlace } from './trek.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -15,6 +16,10 @@ export interface HkicoIsland {
   /** C2: the island's story line above a fix or write code step; the step's own task text still says what to do.
    * C5: a module final has no code step, so it has no code lines. */
   code?: Readonly<Record<'fix' | 'write', Copy>>;
+  /** Q7 (Owner 10 Nov 00:14): the lesson's game. trail: Pong's desert trail (pysteps/trek.ts) in the lesson scene, ending
+   * at `place`. Switched on lesson by lesson, each part gated (G1: bl1-l1 only). */
+  game?: 'trail';
+  place?: TrekPlace;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -129,6 +134,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // board at camp on the desert expedition.
   'hkico-bl1-l1': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Pong’s camp board', th: 'กระดานที่แคมป์ของป๋อง' },
     mission: {
       en: 'Watch Pong’s board at camp: each block sets, changes or prints a box, one at a time from the top. Follow the run one block at a time.',

@@ -153,7 +153,8 @@ it('desert C0 by source: quiet until the child runs (c0b), 44 px view buttons on
   expect(engine).toContain('const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;');
   expect(engine).toContain('compact={compact} quiet={quiet}/>');
   // The small copy is aria-hidden and shows no view toggle.
-  expect(stage3d).toContain('{!compact && <div ref={views} className="stage3d-views"');
+  // (Q7 G1: nor does the lesson scene's trail.)
+  expect(stage3d).toContain('{!compact && !trail && <div ref={views} className="stage3d-views"');
 });
 
 // The block editor cannot load outside a browser, so the ribbon and the over-blocks card are read from the source; what

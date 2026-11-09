@@ -496,6 +496,11 @@ html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=cod
   html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-scene[data-three]:has(>.py-say)::before{flex-basis:35%}
   html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-scene>.py-say:not(#rw){max-height:80px;margin:8px 8px 8px 0;padding:4px 8px;font-size:15px;line-height:1.3}
   html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=code]):not([data-done])>.py-scene>.py-scene-flat .trace-wun:not(#rw){transform:scale(1.4)}
+  /* Q7 G1b (Relief 02:03 item 5): on a phone Pong's trail takes the strip's full width (at 35% its dots stood 12 px apart at
+     390), a 56 px band over Wun's line; Blockly and Python alike. */
+  html[data-lesson-layout=rework] .py-player:not([data-done]):not([data-kind=code])>.py-scene:has(>.trek):not(#rw):not(#rw){display:flex;flex-direction:row;flex-wrap:wrap;max-height:none}
+  html[data-lesson-layout=rework] .py-player:not([data-done]):not([data-kind=code])>.py-scene>.py-scene-flat.trek:not(#rw):not(#rw){flex:0 0 100%;height:56px;min-height:56px}
+  html[data-lesson-layout=rework] .py-player:not([data-done]):not([data-kind=code])>.py-scene:has(>.trek)>.py-say:not(#rw):not(#rw){flex:1 1 100%;margin:0 8px 8px}
   /* Check and Next: 110 x 48 each. */
   html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-tasknav-check .trace-btn:not(#rw){min-width:110px;min-height:48px}
   html[data-lesson-layout=rework] .py-player[data-layout]:not([data-blocks]) .py-bar .py-tasknav>.py-tasknav-next:not(#rw){min-width:110px;min-height:48px}

@@ -5,7 +5,7 @@
 // over the canvas, placed after every drawn frame (no React render per frame) so that no two ever overlap (Owner 31 Oct
 // 19:17 item 8). Screen readers get the same caption as the 2D stage.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
-import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark } from './desert3d.ts';
+import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark, type TrailLeg } from './desert3d.ts';
 import { DESERT_COPY, missLabel, nanaLine, oasisState, pongChip, shown, stageActing, type OasisState } from './scratch3d.ts';
 import { stageText, stageTextTh, type SpriteStage } from './SpriteStage.tsx';
 import { still } from '../components/scenes/beat.ts';
@@ -245,7 +245,15 @@ function mark(el: HTMLElement | null, box: Box | null) {
   if (box) el.setAttribute('data-box', `${box.x} ${box.y} ${box.w} ${box.h}`); else el.removeAttribute('data-box');
 }
 
-export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet, quiet, ended, compact, onLost }: StageProps & { onLost: () => void }) {
+/**
+ * Q7 G1 trail mode (pysteps/TrailStage.tsx): Pong's footprint trail on a Blockly or Python lesson. The scene hides the
+ * ruler, the coordinate lines and the cross (desert3d.ts); this stage drops Nana's x-line, the chip and the view toggle.
+ */
+export interface StageTrail { dots: readonly Point[]; legs: readonly TrailLeg[] }
+
+export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet: wrong, quiet, ended, compact, onLost, trail }: StageProps & { onLost: () => void; trail?: StageTrail }) {
+  // A trail never shows the Scratch miss: a wrong answer leaves Pong where he stands (TrailStage gusts the sand instead).
+  const notYet = trail ? false : wrong;
   const t = DESERT_COPY[locale];
   // Relief 22:14 H2 (m1, FIX-V 1 Nov 00:07, Owner 19:17 item 6): on the quiet first look (the fix step's run on open) Pong
   // walks in to where every run starts and waits there, as the 2D desert shows him; the boxes, the chip and the caption all
@@ -266,6 +274,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   const missTag = useRef<HTMLSpanElement>(null), numbers = useRef<HTMLDivElement>(null), chip = useRef<HTMLSpanElement>(null), views = useRef<HTMLDivElement>(null);
   const pongBox = useRef<HTMLSpanElement>(null), nanaBox = useRef<HTMLSpanElement>(null), oasisBox = useRef<HTMLSpanElement>(null), crossBox = useRef<HTMLSpanElement>(null);
   const desert = useRef<DesertView | null>(null);
+  // A trail on a scene's first frame shows at once (a reopen or a new step stands Pong where he is, with no walk or cheer).
+  const fresh = useRef(false);
   const lost = useRef(onLost); lost.current = onLost;
   const flags = useRef(seen);
   // The chip's words and the goal (the ruler's own numbers) for the frame callback, and Pong's last drawn pose.
@@ -352,7 +362,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     let made: DesertView | null = null;
     try { made = mountDesert(canvas, { onFrame, onLost: () => lost.current(), reduced: still() }); }
     catch { canvas.remove(); lost.current(); return; }
-    desert.current = made;
+    desert.current = made; fresh.current = true;
     return () => { desert.current = null; relay.current = null; made?.dispose(); canvas.remove(); };
   }, []);
   // A new language rewrites the chip at once (the next frame may be a while off).
@@ -363,8 +373,9 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   // The run frame, the goal and the verdict go to the scene at once (the verdict never waits for Pong).
   useEffect(() => {
     shown3d.current = { walks, pass }; setStalled(was => was && null);
-    desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step, ended: over });
-  }, [sprite, walks, goal, pass, notYet, step, over]);
+    const instant = fresh.current; fresh.current = false;
+    desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step, ended: over, ...(trail && { trail: { ...trail, instant } }) });
+  }, [sprite, walks, goal, pass, notYet, step, over, trail]);
   useEffect(() => { desert.current?.bird(view === 'top'); lastView = view; }, [view]);
 
   // data-acting (stageActing, scratch3d.ts): from this render's own props, so the commit that starts a run already says
@@ -388,7 +399,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   // child's own Run, Owner 31 Oct c0b). Nana gives the oasis's x in the storm at once and keeps it until he stops (Relief
   // 21:16 m3), then speaks again; a wrong stop gets one label under him once he stands on it (Owner 19:17 items 1 and 5).
   const bubble = notYet || quiet ? '' : sprite.saying.slice(0, 40);
-  const nana = nanaLine(seen.settled ? state : 'storm', goalAt, end, locale, notYet);
+  const nana = trail ? '' : nanaLine(seen.settled ? state : 'storm', goalAt, end, locale, notYet);
   const miss = goalAt && state === 'wrong' ? missLabel(goalAt, end, locale) : '';
   const showMiss = !!miss && seen.miss;
   return (
@@ -407,14 +418,14 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
           {showMiss && <span ref={missTag} className="stage3d-pin stage3d-miss" data-miss={miss}>{miss}</span>}
           {bubble && <div ref={pongSays} className="stage3d-pin stage3d-bubble" data-stage-bubble="pong" lang="en">{bubble}</div>}
           {nana && <div ref={nanaSays} className="stage3d-pin stage3d-bubble stage3d-nana" data-stage-bubble={bubble ? undefined : 'nana'}>{nana}</div>}
-          <span ref={chip} className="stage3d-chip"/>
+          {!trail && <span ref={chip} className="stage3d-chip"/>}
         </div>
-        {!compact && <div ref={views} className="stage3d-views" role="group" aria-label={t.view} lang={locale}>
+        {!compact && !trail && <div ref={views} className="stage3d-views" role="group" aria-label={t.view} lang={locale}>
           <button type="button" data-stage-view="3d" aria-pressed={view === '3d'} onClick={() => setView('3d')}>{t.play}</button>
           <button type="button" data-stage-view="top" aria-pressed={view === 'top'} onClick={() => setView('top')}>{t.bird}</button>
         </div>}
       </div>
-      <figcaption className="trace-sr" lang={locale}>{label}: {caption[locale].text({ sprite, strokes })}{goal && `; ${caption[locale].goal} x ${goal.x}, y ${goal.y}, ${caption[locale].direction} ${goal.direction}`}{nana && `; ${nana}`}{showMiss && `; ${miss}`}</figcaption>
+      <figcaption className="trace-sr" lang={locale}>{trail ? label : <>{label}: {caption[locale].text({ sprite, strokes })}{goal && `; ${caption[locale].goal} x ${goal.x}, y ${goal.y}, ${caption[locale].direction} ${goal.direction}`}{nana && `; ${nana}`}{showMiss && `; ${miss}`}</>}</figcaption>
     </figure>
   );
 }

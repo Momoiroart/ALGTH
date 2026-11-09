@@ -28,7 +28,16 @@ export interface DesertState {
   pass: boolean; notYet: boolean; step?: string;
   /** The child's own Run has played to its end (never the first look's replay; oasisState). */
   ended?: boolean;
+  /**
+   * Q7 G1 (Owner 10 Nov 00:14): the lesson's trail game (pysteps/trek.ts). The walks are the trail as far as Pong has walked
+   * and the goal is the trail's end; the grid, the ruler and the cross stay off, and a dot marks the end of every leg
+   * (walked brown, shown a pale ring, ahead a small light dot). dots[0] is the camp; leg i ends at dots[i + 1]. instant:
+   * Pong stands where the trail says with nothing played (a lesson opened again), as under reduced motion.
+   */
+  trail?: { dots: readonly Point[]; legs: readonly TrailLeg[]; instant?: boolean };
 }
+/** How a trail leg shows (pysteps/trek.ts Leg). */
+export type TrailLeg = 'walked' | 'shown' | 'ahead';
 /** A point of the scene on the canvas (CSS px from its top left); `on` is false behind the camera or off the canvas. */
 export interface Anchor { x: number; y: number; on: boolean }
 /** Over Pong's head, over Nana's, over the tent, and the sand at the near edge of the cross in front of Pong (the miss label hangs below it). */
@@ -260,9 +269,11 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const sand = new THREE.Mesh(keep(new THREE.PlaneGeometry(W, D)), paint(new THREE.MeshLambertMaterial({ color: SAND })));
   sand.rotation.x = -Math.PI / 2; sand.name = 'sand'; root.add(sand);
   const gridMap = ground ? gridTexture(low ? 1024 : 2048) : null;
+  /** The numbered grid (off in trail mode: the trail is a path, never a coordinate lesson). */
+  let gridMesh: THREE.Mesh | null = null;
   if (gridMap) {
     textures.push(gridMap);
-    const grid = new THREE.Mesh(flatGeo(new THREE.PlaneGeometry(W, D)), paint(new THREE.MeshBasicMaterial({ map: gridMap, transparent: true, depthWrite: false })));
+    const grid = gridMesh = new THREE.Mesh(flatGeo(new THREE.PlaneGeometry(W, D)), paint(new THREE.MeshBasicMaterial({ map: gridMap, transparent: true, depthWrite: false })));
     grid.position.y = 0.002; grid.name = 'grid'; root.add(grid);
   }
   // The desert beyond: a wide floor a little lower and dunes outside the play area (instanced: one draw call).
@@ -377,6 +388,34 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     }
     ruler.instanceMatrix.needsUpdate = true;
   };
+  // Q7 G1: the trail's leg ends, flat dots on the sand over the storm's dust (renderOrder 10, as the ruler): a filled dot
+  // per walked or ahead leg (its colour per instance) and a ring per shown leg, so a shown leg never reads by colour alone.
+  const dots = many(flatGeo(new THREE.CircleGeometry(1, 20)), paint(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.95, depthWrite: false })), 64);
+  dots.name = 'trail-dots'; dots.renderOrder = 10; root.add(dots);
+  const rings = many(flatGeo(new THREE.RingGeometry(0.62, 1, 24)), paint(new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0.95, depthWrite: false })), 64);
+  rings.name = 'trail-rings'; rings.renderOrder = 10; root.add(rings);
+  // G1b (Relief 02:03 item 4): an ahead dot is a small brown dot, 3:1 or more on the sand, not a pale one; size tells it apart.
+  const WALKED_DOT = new THREE.Color(0x7a4a22), AHEAD_DOT = new THREE.Color(0x8a5a2b);
+  let trailKey = '';
+  /** The dots for the trail now (none outside trail mode). */
+  const drawTrail = (trail: DesertState['trail']) => {
+    const key = trail ? JSON.stringify([trail.dots, trail.legs]) : '';
+    if (key === trailKey) return;
+    trailKey = key; dots.count = 0; rings.count = 0;
+    trail?.legs.forEach((leg, i) => {
+      const spot = trail.dots[i + 1]; if (!spot || dots.count >= dots.instanceMatrix.count) return;
+      const m = toM(spot[0], spot[1]), size = leg === 'ahead' ? 0.035 : 0.07;
+      place.position.set(m.x, 0.022, m.z); place.rotation.set(0, 0, 0); place.scale.setScalar(size); place.updateMatrix();
+      if (leg === 'shown') rings.setMatrixAt(rings.count++, place.matrix);
+      else { dots.setColorAt(dots.count, leg === 'walked' ? WALKED_DOT : AHEAD_DOT); dots.setMatrixAt(dots.count++, place.matrix); }
+    });
+    dots.instanceMatrix.needsUpdate = rings.instanceMatrix.needsUpdate = true;
+    if (dots.instanceColor) dots.instanceColor.needsUpdate = true;
+  };
+  /** Trail mode is on (set by set()): no ruler, no cross, no grid. */
+  let trailOn = false;
+  /** This frame's reveal is cut (reduced motion, or a trail shown at once). */
+  let quick = reduced;
   // The sandstorm over the far side of the track (GPT's sandstorm.ts), thinned round Pong.
   const storm = createSandstorm({ tier, reduced }); storm.group.visible = false; root.add(storm.group);
   let stormKey = '';
@@ -473,7 +512,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     const wrong = WRONG_ENDS[step] ?? [];
     const box = stormOf(goal, wrong), key = `${box.minX},${box.maxX},${box.minY},${box.maxY}`;
     if (key !== stormKey) { stormKey = key; storm.cover(box.minX / CELL, box.maxX / CELL, -box.maxY / CELL, -box.minY / CELL); blown = false; }
-    drawRuler(goal, wrong, state === 'wrong' ? end : undefined);
+    if (trailOn) { ruler.count = 0; marks = []; rulerKey = ''; }
+    else drawRuler(goal, wrong, state === 'wrong' ? end : undefined);
     // The found oasis: its middle past Pong's reach, a little toward the far side, east of him (west near the map's east edge).
     pondR = Math.max(POND_M, 0.8 * Math.max(body.maxX - body.minX, body.maxZ - body.minZ));
     const d = pondR + reach + RIM_M, g = toM(goal[0], goal[1]); radius = d + GRASS_M;
@@ -501,15 +541,15 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   /** The cross shows once Pong stands on the wrong stop (never while he waits at camp: a wrong Check with no Run on screen). */
   const follow = () => {
     const now = walker.pose();
-    miss = state === 'wrong' && !walker.busy && now.x === end[0] && now.y === end[1];
+    miss = !trailOn && state === 'wrong' && !walker.busy && now.x === end[0] && now.y === end[1];
     cross.visible = miss;
   };
   /** Pong has arrived on the found goal: the storm blows away from the goal (cut under reduced motion), the oasis grows in. */
   const arrive = () => {
     if (state !== 'found' || walker.busy || blown || !goal) return;
     blown = true; const g = toM(goal[0], goal[1]);
-    storm.clearFrom(g.x, g.z, reduced ? 0 : BLOW_S);
-    if (reduced) reveal = GROWN_S;
+    storm.clearFrom(g.x, g.z, quick ? 0 : BLOW_S);
+    if (quick) reveal = GROWN_S;
     showFound();
   };
 
@@ -556,12 +596,17 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       // Relief 22:14 H2/H3: once the replay is on its last frame (ended), the walk in from camp hurries with the rest. Relief
       // r3b (c): only when a frame of the run before it was still playing; a last frame shown on its own (a passed step
       // opened again, a saved run) walks in from camp at Pong's own pace.
-      walker.hurry = !!next.ended && playing;
-      playing = run && !next.ended;
+      // Q7 G1 trail mode: a leg walks at Pong's own pace (never hurried), and with nothing to play (instant, reduced motion)
+      // he stands where the trail says.
+      trailOn = !!next.trail; quick = reduced || !!next.trail?.instant;
+      if (gridMesh) gridMesh.visible = !trailOn;
+      drawTrail(next.trail);
+      walker.hurry = !trailOn && !!next.ended && playing;
+      playing = !trailOn && run && !next.ended;
       const lands = legs && legs.length ? legs.at(-1)!.to : prior.at(-1)!.at(-1)!;
       printList = footprints(route, printSpacing, printSway);
       totalWalk = walkingMetres(route.flatMap(walk => walk.slice(1).map((to, k): Segment => ({ from: walk[k]!, to, hop: false }))));
-      if (!legs || lands[0] !== stand[0] || lands[1] !== stand[1]) walker.place(stand, face);
+      if (!legs || lands[0] !== stand[0] || lands[1] !== stand[1] || (trailOn && quick)) walker.place(stand, face);
       else walker.walk(legs, face);
       left = walker.walkLeft();
       before = route;
@@ -573,7 +618,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       if (state === 'found' && was !== 'found') { reveal = 0; blown = false; }
       else if (state !== 'found') { reveal = Infinity; if (blown) storm.reset(); blown = false; }
       const partyNow = state === 'found' && next.pass && !reduced;
-      if (partyNow && !party) cheer = 0; else if (!partyNow) cheer = Infinity;
+      // A trail shown at once keeps the found oasis's end state: grown in, the sparkles up, no cheer played.
+      if (partyNow && !party) cheer = trailOn && quick ? CHEER_S : 0; else if (!partyNow) cheer = Infinity;
       party = partyNow;
       shape(); putPong(); showPrints(); follow(); arrive();
       return walker.busy || blowing() || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S;
@@ -976,7 +1022,8 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       const now = desert.state, next = now === 'found' && state.pass ? 'party' : now;
       if (next !== mood) {
         mood = next;
-        gesture = next === 'party' && !reduced ? { pong: 'wave', nana: 'wave', grown: true } : next === 'wrong' ? { pong: 'pop-point' } : {};
+        // A trail shown at once (a lesson opened again, Q7 G1) stands still: no wave plays.
+        gesture = next === 'party' && !reduced && !state.trail?.instant ?{ pong: 'wave', nana: 'wave', grown: true } : next === 'wrong' ? { pong: 'pop-point' } : {};
         if (!desert.pose().moving) pongClip = '';
       }
       animate();
