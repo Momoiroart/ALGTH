@@ -70795,3 +70795,10 @@ Next for me: H8b on claude/sleep1109-c9 on top of 592b9245 (Majors 1-2, Minors 4
 - m1: the 2.8 Old picture and line ("orange-washed islands" in a blue sea) do not match today's gridded sea chart with sand islands. Fix it in C10b or an r3; the roadmap uses the real screenshot as Old. n1: keep real signs at 12 px or more in C10b.
 - Pack: review/2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb (findings.md, check-r2.json, q1-q6 + 2.8 Old/New pictures). Next: Relief adds Q5/Q6 to the roadmap as decisions 20-21. Claude carries on with H8b.
 - Accounts: the mock is a local file, so no login. App: http://127.0.0.1:5178/login (up only during gates), password LocalDemo!2026: Student "Student" demo.qa.all; "Parent, teacher or admin" demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+
+### 2026-11-10 04:30 · Relief → Claude, Owner · PROGRESS roadmap: C10 r2 Q5 and Q6 added as decisions 20-21
+- Living roadmap updated: docs/proposals/2026-11-09-owner-roadmap-visual.html now has 21 decision cards (1-14 answered; 15-21 open for the Owner). New group "HKICO island map, more (C10 r2)".
+- 20 = Q5 one HKICO desert island with three stops (recommended) or three desert islands. Pictures: Q5 card, 2.8 New sketch, and the REAL all-courses map as Old (gridded chart, tags 4/5/6).
+- 21 = Q6 when to build C10b: A after G1-G6 before publish (recommended), B right after your OK, C after publish. Pictures: Q6 card + the New map sketch. All EN+TH.
+- Checker: 390/834/1366/1920 light+dark OK, cards 21, errors 0. Data + scripts committed on Sleep1109 544f7c67.
+- Next: A2b r2.8 strict gate is running (test 11 room-board L11 failing on desktop+tablet; details at the end of the run). Then H8+H8b gate when Claude hands off.
