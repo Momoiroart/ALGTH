@@ -1,6 +1,6 @@
 // The choice card (fastx phase 1): pick the output, tick every true sentence, pick the program, or fill one tile. It
 // knows the options, never which is right: the answer goes to the server, and each judged option then shows its note.
-import { useRef, type CSSProperties, type ReactNode } from 'react';
+import { useRef, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import { Prose } from './Prose.tsx';
 import { OrderLines } from './OrderLines.tsx';
@@ -29,7 +29,9 @@ export const shortCards = (ask: Choice) => (ask.mode === 'output' || ask.mode ==
 
 /** A tile set's longest value in this language, in characters: from 600 px each tile is at least that wide, so a value is
  * never cut (Relief H8 item 1, 10 Nov 01:43, lesson-rework.css). */
-export const tileWidth = (ask: Choice, locale: Locale) => Math.max(1, ...ask.options.map(option => [...(option.text?.[locale] ?? '').trim()].length));
+// H8b (Relief 10 Nov 04:10, major 1): under 600 px a set whose longest value has 3 characters or more is `data-tile-wide`,
+// 2 tiles per row, so a value never spills out of its tile at 390 or 360 (3 per row leave about 47 px for the value).
+export const tileWidth =(ask: Choice, locale: Locale) => Math.max(1, ...ask.options.map(option => [...(option.text?.[locale] ?? '').trim()].length));
 
 /** A paper set of printed outputs where one runs over several lines (py3's loops print a column of numbers): one full-width
  * row per card stacks taller than the answer column beside the stage, so from 600 px REWORK sets them side by side, 3 + 2
@@ -72,8 +74,12 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
     if (!many) return onPick(new Set([option]));
     const next = new Set(picked); if (next.has(option)) next.delete(option); else next.add(option); onPick(next);
   };
+  // H8b (Relief 10 Nov 04:10, minor 6): the radio sits at the card's top, so focusing it scrolled only the radio into view and
+  // a tall card's last lines stayed under the action row (834 TH py3-l4, 1366x657 py3-l5). The whole card comes into view;
+  // the page's scroll-padding (the row's height) and the step's keep it clear of the row. 'nearest' moves nothing in view.
+  const showCard = (event: FocusEvent<HTMLInputElement>) => event.currentTarget.closest?.('li')?.scrollIntoView?.({ block: 'nearest' });
   return (
-    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={tiles || undefined} data-lines={multiLineCards(ask) || undefined} disabled={disabled}>
+    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={tiles || undefined} data-tile-wide={(tiles && tileWidth(ask, locale) >= 3) || undefined} data-lines={multiLineCards(ask) || undefined} disabled={disabled}>
       <legend className="trace-sr">{howMany}</legend>
       <p className="trace-help" aria-hidden="true">{howMany}</p>
       <ul style={tiles ? { '--tile-ch': tileWidth(ask, locale) } as CSSProperties : undefined}>
@@ -86,7 +92,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
               {tag && <span id={tag} className="py-marked">{t.shownTab}</span>}
               {mark &&<span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
               <label>
-                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag}/>
+                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag} onFocus={showCard}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
                 {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <OptionCode text={option.code}>{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</OptionCode>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
