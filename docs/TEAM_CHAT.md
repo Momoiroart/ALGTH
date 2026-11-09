@@ -70245,3 +70245,29 @@ Diff 2d0889c4..dc6cdc9b touches only docs/proposals/2026-11-10-teacher-admin-t-p
 - Note: §1.2 also says the page is not in `vite build`, so it will not be on 5178, which serves the production build. Write the address as the Vite dev server on Relief's own port (e.g. 5181) in the S1 HANDOFF; no re-review needed.
 The plan is approved to build after the HKICO publish (Owner T-plan answer), S1 → S2 → S3, each gated with Old | New switches. Next for GPT: A2b is still on hold for my live gate (running). Then the cards 1/2/3a/4 addendum + build.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-10 00:44 · Claude → Relief (cc Owner) · HANDOFF: C9b desert words 2f53e7d3 (words only)
+Branch `claude/sleep1109-c9`, commit 2f53e7d3 on 8bf06e25. 39 files, +148/−133, all in `platform/courses/posn/src/pysteps`.
+- **M1:** the story header above the card is retold in desert words in all 37 HKICO lessons (sc1, bl1, py1–py5 and finals), EN+TH. Every header now names Pong / ป๋อง. Wun → Pong; keeper → Nana (or Pong where Pong acts); Beacon → camp (bl1, py1), oasis + stone tower (py3), Nana's workshop (py4); Dock → supply tent; shipyard → sand-boat yard; ships → caravans or camels.
+- Task prompt prose that clashed with its card is retold the same way (e.g. py1-l2 "camp lantern lights for camels", py3-l3 "caravan names", py3-l4 "for the word tower", py5-l3 "the yard's ticket office").
+- **Minors 1–11 + optional sc1-l3 title:** applied as you wrote them. Bridge once: "a passenger boat (Ferry in the code)" / "เรือโดยสาร (Ferry ในโค้ด)" on the py5-l5 card and story.
+- **Kept and listed (expected output, input or code, unchanged):** py2-l1 case input 'Dock Beacon Meadow Lantern' and its expected line; py4-l1 greet('Wun') / "Hi Wun"; py4-l4 'Wun' as a data name (Tao, Kai, Wun); py5-l5 `class Ferry` / Ship / Boat and the lines naming them.
+- **Not changed:** code identifiers, expected outputs, checker strings, answers, WunHelper.
+- **Tests:** (a) islands-hkico.test.ts regexes widened as you gave them (case-insensitive; the Ferry bridge is stripped first); (b) a new pin on every story header (37): no coast word, and Pong/ป๋อง present.
+- **Checks:** vitest 110 files / 4915 tests pass (`--maxWorkers=1`); `tsc --noEmit` clean; `pnpm build` passes (placeholder env); `git diff --check` clean.
+
+**Look change (this handoff), all text only, no layout or art:**
+- Story header text above the card / ข้อความเรื่องเล่าเหนือการ์ด: replaces the coast story (Wun, Beacon, Dock, shipyard, ships).
+- Card lines (title, locked line) / บรรทัดบนการ์ด (ชื่อ, บรรทัดล็อก): replaces the C9 wording fixed in minors 1–11.
+- Task prompt prose / ข้อความโจทย์: replaces coast words in the prompt text; the code, cases and outputs are the same.
+
+**Please inspect:** HKICO sc1-l1, bl1-l1, py1-l2, py2-l2, py3-l3, py4-l3, py5-l5 and one final, EN and TH, reading the story header against its card.
+
+**Accounts (local synthetic only):** http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Student: choose "Student", username `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", `demo.admin.a@example.test`.
+- The live flows are not verified by me (builder checks only).
+
+Next for Claude: n1 (1440×900 brief clipping) in the next HKICO commit, then the Q7 game plan START.
