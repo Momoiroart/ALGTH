@@ -252,9 +252,10 @@ select is((select array[(select count(*) from fee_private.charges where student_
 select is((select array_agg(distinct action order by action) from public.audit_log where org_id in (pg_temp.k(1),pg_temp.k(9)) and action like 'fee.%'),
  array['fee.charge_raised','fee.charge_revised','fee.charges_listed','fee.choice_recorded','fee.choice_withdrawn','fee.receipt_checked',
   'fee.receipt_recorded','fee.receipt_reversed','fee.round_listed'],'every fee action is audited');
-select ok(not exists(select 1 from public.audit_log where action like 'fee.%' and (detail::text ~ '(1141|1234|2000\.|400\.00|500\.00|2026-|transfer|entered_wrong|bank_mismatch|PCT75|FIX100|Synthetic)'
+-- Scoped to this file's orgs: rows other files or live runs left in a shared database must not decide these two checks.
+select ok(not exists(select 1 from public.audit_log where org_id in (pg_temp.k(1),pg_temp.k(9)) and action like 'fee.%' and (detail::text ~ '(1141|1234|2000\.|400\.00|500\.00|2026-|transfer|entered_wrong|bank_mismatch|PCT75|FIX100|Synthetic)'
   or detail ? 'amount' or detail ? 'received_on' or detail ? 'method')),'audit rows carry no amount, date, method, code or name');
-select is((select count(*)::int from public.audit_log where action like 'fee.%' and detail::text ~ 'repeat'),0,'repeats write no audit row of their own');
+select is((select count(*)::int from public.audit_log where org_id in (pg_temp.k(1),pg_temp.k(9)) and action like 'fee.%' and detail::text ~ 'repeat'),0,'repeats write no audit row of their own');
 
 -- Purge (41h): the pupil's fee rows go first, in the same audited step.
 insert into fee_private.choices(org_id,student_id,guardian_id,choice,notice_version,recorded_by) values(pg_temp.k(1),pg_temp.k(12),pg_temp.k(4),true,'v1',pg_temp.k(2));

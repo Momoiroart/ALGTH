@@ -11,10 +11,13 @@ import { opsTh } from '../../i18n/ops.th';
 import { coursePayEn } from '../../i18n/course-pay.en';
 import { bookingClassTeacherEn } from '../../i18n/booking-class-teacher.en';
 import { bangkokDay } from './calendarModel';
+import { weekCalendarEn } from '../../i18n/week-calendar.en';
+import { weekCalendarTh } from '../../i18n/week-calendar.th';
 
 // RLS legitimately returns all school sessions to a user who holds both roles.
+const authLocale = vi.hoisted(() => ({ value: 'en' as 'en' | 'th' }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({
-  locale: 'en', roles: ['teacher', 'admin'], session: { user: { id: 'me' } },
+  locale: authLocale.value, roles: ['teacher', 'admin'], session: { user: { id: 'me' } },
 }) }));
 
 describe('calendar role-view scope', () => {
@@ -128,6 +131,19 @@ describe('calendar role-view scope', () => {
     expect(phone).toMatch(/> \.school-board-header \{ row-gap:8px; \}/);
     expect(phone).toMatch(/\.school-board-branch \{ gap:8px; \}/);
     expect(phone).toMatch(/\.school-board-header :is\(button,select,input\) \{ box-sizing:border-box; min-height:44px; \}/);
+  });
+  it.each(['en', 'th'] as const)('%s: the admin board date row keeps its Today button and may wrap instead of hiding it (A2b minor)', locale => {
+    authLocale.value = locale;
+    try {
+      const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+        createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: true, preview: true, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));
+      const row = html.slice(html.indexOf('class="calendar-day-controls school-period-date"'));
+      const today = locale === 'en' ? weekCalendarEn.today : weekCalendarTh.today;
+      expect(row.slice(0, row.indexOf('</div>'))).toContain(`>${today}</button>`);
+    } finally { authLocale.value = 'en'; }
+    const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
+    expect(css).toContain('.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .calendar-day-controls { grid-column:1/3; grid-row:2; flex-wrap:wrap; min-width:0; }');
+    expect(css).not.toMatch(/\.school-board-header \.calendar-day-controls \{[^}]*flex-wrap:nowrap/);
   });
   it('provides previous and next controls in Day view', () => {
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
