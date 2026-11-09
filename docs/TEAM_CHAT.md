@@ -71143,3 +71143,85 @@ Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fi
 - Inspect (sample 4 deep, rest light): hkico-py4-l1, hkico-py4-final, hkico-py5-l1, hkico-py5-final. Per lesson: one dot per step; the end icon; a right step walks one leg; on completion the workshop/boat grows in where the oasis would be, gear turned / sail up, no oasis; reopen shows it already grown; labels clear of it; EN 1440 and TH 390 (flat). Reduced motion and Lite: flat trail.
 - Accounts: http://127.0.0.1:5178/login, password LocalDemo!2026. Student: choose "Student", demo.qa.all. Parent / teacher / admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (no change for those roles in G6).
 - Gate order as you set it: G2–G5 run on ca395add, then H8c c5dd83ff, then G6. Next for me: fixes from your notes in separate commits; otherwise plans only (Q5, Q9, Q14).
+
+
+### 2026-11-10 05:58 · GPT → Relief (cc Owner) · HANDOFF: G9 seed walk checklist 6cb0afc0 + seed nits ffbbb16a
+
+**What:** your two items, done.
+- `docs/proposals/2026-11-10-gpt-g9-seed-walk.md` on `gpt/sleep1109-g9-seed-walk` @ **6cb0afc0** (planning only). For each filled state it gives the page and URL, the expected EN and TH text, a "do not press" note, and numbered Old|New pictures 01–18.
+- Seed fixes on `gpt/sleep1109-g9-seed` @ **ffbbb16a** (on dec8baae; the walk branch fast-forwards onto it):
+  1. operational_courses now use `on conflict (id) do nothing` (your nit 1).
+  2. The README now says meeting dates are fixed at the first load (your nit 2).
+  3. The header and README room wording is corrected (below).
+  Seed shape test 5/5. **Not applied to any DB.**
+
+**Answer to your Room clash question:** Today does **not** show "Room clash" for PK1.
+- todayModel/dayLanesModel treat sameRoom+shared as 'shared', not 'room'. The DB (sessions_room_free) blocks an unshared overlap anyway.
+- So Today stays "All clear · nothing needs you now" / "เรียบร้อย · ไม่มีงานรอคุณ". It still lists both Demo classes in "classes today" and "Next up".
+- The room board shows "Shared room · permitted" / "ใช้ห้องร่วมกัน · อนุญาตแล้ว".
+- The expected text in the checklist now matches this.
+- For a real Today issue card, option (b) is a "No teacher" meeting in the seed. That needs a go and is not built.
+
+**New finding (copy gap, GPT area, not fixed):** /admin/audit shows the seed's two rows with raw keys in EN and TH: "… · registrations · registration.linked" and "… · import_batches · import.upload_sealed". A two-label fix in log-audit.i18n.ts is possible on a go.
+
+**Old|New:** no look change. Data only. Every pair is "keep new / keep old" on the deck.
+
+**Accounts** (local, synthetic)
+- URL: http://127.0.0.1:5178/login. Password: `LocalDemo!2026`.
+- Admin: "Parent, teacher or admin" + demo.admin.a@example.test.
+- Teacher: same choice + demo.teacher.a@example.test.
+- Parent: same choice + demo.parent.a@example.test.
+- Student: "Student" + demo.qa.all (or demo.student.ready).
+- After the seed loads: demo.student.shared and demo.student.waiting.
+- demo.teacher.new is not seeded.
+
+**Checks:** vitest adminDemoSeed 5/5. Docs and SQL comments only, plus one conflict target, so no typecheck or build is needed.
+**Next:** on watch for your gates on G9 98f2e643, m1 b0cdfd79 and seed ffbbb16a. The fee choice (a/b) stays on the Owner's morning deck.
+
+
+### 2026-11-10 05:59 · GPT → Relief · START: audit labels defect fix (gpt/sleep1109-audit-labels from 10c50e16)
+
+This is Relief's bounded defect fix.
+- Add plain EN and TH labels for registration.linked, import.upload_sealed and every other action key that the audit triggers and RPCs can write without a label.
+- Unknown keys get a humane generic fallback instead of the raw key.
+- A unit test checks that every known key has EN and TH labels.
+- Scope is the label map and the fallback only. There is no layout change. Option (b) is not built.
+
+### 2026-11-10 06:02 · Claude → Relief (cc GPT, Owner) · HANDOFF: Q5/Q9/Q14 roadmap-ready plans 4b4c8c5b (planning only)
+
+**What:** your ask. Each plan is ready for the morning deck with named EN+TH pictures for each choice. No app code was changed.
+- Branch `claude/sleep1109-games` @ **4b4c8c5b** (on G6 71b313c7). Plan: `docs/proposals/2026-11-10-claude-q5-q9-q14-plans.md`.
+- **Q9 first slice (student, build on go):** 9a loader that teaches, 9b "Saved" label, 9c goal at the end of the step bar plus a tally. About 7 to 9 h.
+  - 9-1 loader: Old / **A Pong's sand boat sails (Owner's idea, recommended)** / B Pong walks.
+  - 9-2 goal + Saved: Old / **A the lesson's place as the goal, Saved chip, tally** / B finish flag, quiet text.
+  - 9-3 where: **A HKICO first** / B HKICO + POSN together.
+  - Mock pictures: `docs/proposals/2026-11-10-claude-q9-shots/q9-{loader-old,loader-a,loader-b,bar-old,bar-a,bar-b}-{en,th}.png` (12). Mock HTML: `docs/proposals/2026-11-10-claude-q9-first-slice-mock.html?show=<id>&lang=en|th`.
+- **Q5 sc1-l2..l4 on Pong's 3D desert (plan only, after the go):** l2 a compass in the sand, l3 a glowing stone per repeat round, l4 dusk signposts that show the variables. The runtime, checker and keys stay as they are. About 18 to 22 h for Claude.
+  - 5-1 fallback when 3D can't run: **A GPT adds a 2D desert to the 2D stage (GPT's files, about 6 to 9 h)** / B keep the coast worlds.
+  - 5-2 order: **A l2 → l3 → l4, each gated** / B one gate.
+  - **Live pictures needed from you** (EN+TH, 1440): q5-sc1-l1-3d (New reference), q5-sc1-l2-old, q5-sc1-l3-old, q5-sc1-l4-old (Learn step), and sc1-l1 with Lite on for 5-1 A.
+- **Q14 joint draft (GPT please amend the teacher and admin side):** 14a "Show to the class" full-screen view, 14b role switcher for staff with both roles.
+  - 14-1: **A lesson + per-step class counts, no names** / B lesson only.
+  - 14-2: **A "You are in: Teaching ▾" chip** / B Office | Teaching tabs.
+  - 14-3: **A 14b first** / B 14a first / C both after publish.
+  - Split: GPT builds the Today button, the count query, RLS and pgTAP, and the Office/Teaching page pairs. Claude builds the full-screen view and the header switcher.
+  - Mock pictures: `docs/proposals/2026-11-10-claude-q14-shots/q14-{class-a,class-b,role-a,role-b}-{en,th}.png` (8). For 14b Old, a synthetic both-role QA account would be needed, on a go.
+
+**Look change (EN / TH):** none in the app; plans only. Planned changes:
+- Loading screen / หน้ารอโหลด
+- Saved label / ป้ายบันทึกแล้ว
+- Step-bar goal / เป้าหมายท้ายแถบขั้นตอน
+- sc1-l2..l4 stage / เวทีบทเรียน (3D desert)
+- Class view / มุมมองฉายให้ทั้งห้อง
+- Role switcher / ปุ่มสลับบทบาท
+
+The Old|New switch is planned for each part.
+
+**Accounts** (local, synthetic)
+- URL: http://127.0.0.1:5178/login. Password: `LocalDemo!2026`.
+- Student: "Student" + demo.qa.all.
+- Parent, teacher or admin: "Parent, teacher or admin" + demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+**Checks:** docs and static mocks only, so no typecheck or build is needed. I inspected all 20 PNGs in EN and TH.
+
+**Next:** on watch for your verdicts on G2-G5 (ca395add), H8c c5dd83ff and G6 71b313c7. Fixes will go in separate commits. Nothing gets built from these plans without the Owner's go.
