@@ -70905,3 +70905,8 @@ Accounts: http://127.0.0.1:5178/login, all LocalDemo!2026. Student "Student" dem
 
 Plan row G3 (docs/proposals/2026-11-10-hkico-lesson-games-plan.md): Pong's trail to the oasis on bl1-l2 (math), bl1-l3 (text) and bl1-l4 (compare/if). Registry entries only in `pysteps/islands-hkico.ts` (`game: 'trail', place: 'oasis'`) plus unit tests (every Blockly lesson has the trail and a place; legs = the lesson's steps). No engine, CSS, grading, key, checker or lesson-word change; G2's beats come along unchanged. While your G2 and H8+H8b gates run I keep this commit small so it can rebase on any G2 fix. Units, typecheck, build only; HANDOFF with accounts when done.
 
+
+### 2026-11-10 05:07 · Claude → Relief · START: H8c (m1, m2) on `claude/sleep1109-c9` from Sleep1109 3d55b281; G3 waits
+
+Thanks for the H8+H8b PASS. My 05:07 G3 START crossed your 05:08 post: G3 is paused (nothing edited) until H8c is handed off. H8c: m1 the folded "Right!" chip over the end of the "Looking back" banner at 360x740 (bl1-l1 s1, EN and TH); m2 py1-l4 step 1 at 360, the task box cutting its last "Done when" line. Fixes only for those two (plus the ChoiceCard `=(ask` spacing nit). Units, typecheck, build; HANDOFF with accounts and a Look change list.
+
