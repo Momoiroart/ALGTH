@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { bangkokToday, classRounds, feeDate, feeErrorKey, feeMeetings, feeMeetingTime, feeSlipChoices, feeSlipDefaults, reversedIds, roundRows,
+import { bangkokToday, classRounds, feeDate, feeErrorKey, feeMeetings, feeMeetingTime, feeSlipChoices, feeSlipDefaults, heldMeetings, reversedIds, roundRows,
   type FeeChain, type FeeReceipt, type FeeSlip } from './feeModel';
 
 const chain = (over: Partial<FeeChain>): FeeChain => ({ id: 'c', chain_id: 'c', student_id: 's1', class_id: 'k', round_number: 1, session_id: null, revision: 1,
@@ -66,6 +66,59 @@ it('maps the fee refusals by their fixed text and leaves others to the general m
   expect(feeErrorKey(null)).toBeUndefined();
   expect(feeErrorKey({ message: 'Slip not usable' })).toBe('slipNotUsable');
   expect(feeErrorKey({ message: 'Slip already recorded' })).toBe('slipUsed');
+  // O47 (A2b r2.3) holds: each 55000 refusal has its own screen message.
+  expect(feeErrorKey({ message: 'Replacement pending', code: '55000' })).toBe('replacementPending');
+  expect(feeErrorKey({ message: 'Already included in the round', code: '55000' })).toBe('includedInRound');
+  expect(feeErrorKey({ message: 'Teacher-added meeting on hold', code: '55000' })).toBe('teacherAddedHold');
+  expect(feeErrorKey({ message: 'Separate make-up charge on hold', code: '55000' })).toBe('makeupHold');
+  // Cards 3a and 4c (migration 20261110010000).
+  expect(feeErrorKey({ message: 'Included in the round at no extra charge' })).toBe('includedNoCharge');
+  expect(feeErrorKey({ message: 'Only a private, make-up or intro meeting can be charged separately' })).toBe('separateKinds');
+  expect(feeErrorKey({ message: 'Link it as a replacement in Calendar instead' })).toBe('linkInstead');
+  expect(feeErrorKey({ message: 'Already decided. Withdraw it first.' })).toBe('alreadyDecided');
+  expect(feeErrorKey({ message: 'No decision is recorded for this meeting' })).toBe('noDecision');
+  expect(feeErrorKey({ message: 'Meeting already charged' })).toBe('meetingCharged');
+  for (const message of ['toString', 'constructor', '__proto__']) expect(feeErrorKey({ message })).toBeUndefined();
+});
+
+it('cards 3a and 4c: offers a make-up or teacher-added meeting for a charge only once confirmed separate, and never a linked replacement', () => {
+  const data = { sessions: [meeting,
+    { ...meeting, id: 'makeup', kind: 'makeup', starts_at: '2026-11-11T02:00:00Z', ends_at: '2026-11-11T03:00:00Z' },
+    { ...meeting, id: 'makeup-held', kind: 'makeup' },
+    { ...meeting, id: 'extra', unscheduled: true, starts_at: '2026-11-12T02:00:00Z', ends_at: '2026-11-12T03:00:00Z' },
+    { ...meeting, id: 'extra-included', unscheduled: true },
+    { ...meeting, id: 'linked-private' },
+  ], teaching_logs: [] };
+  const fee = { decisions: [{ session_id: 'makeup', decision: 'separate' as const }, { session_id: 'extra', decision: 'separate' as const },
+    { session_id: 'extra-included', decision: 'included' as const }], linked: ['linked-private'] };
+  expect(feeMeetings('k', 1, 's1', data, [], fee).map(s => s.id)).toEqual(['m1', 'makeup', 'extra']);
+  // Older payloads have no decisions: every held meeting stays out.
+  expect(feeMeetings('k', 1, 's1', data, []).map(s => s.id)).toEqual(['linked-private', 'm1']);
+});
+
+it('cards 3a and 4c: lists held meetings with only the actions decide_meeting_charge allows', () => {
+  const data = { sessions: [meeting,
+    { ...meeting, id: 'makeup', kind: 'makeup', starts_at: '2026-11-09T01:00:00Z' },
+    { ...meeting, id: 'extra-weekly', kind: 'weekly', unscheduled: true },
+    { ...meeting, id: 'extra-private', unscheduled: true },
+    { ...meeting, id: 'decided', kind: 'makeup' }, { ...meeting, id: 'charged', unscheduled: true },
+    { ...meeting, id: 'linked', kind: 'makeup' },
+    { ...meeting, id: 'cancelled', kind: 'makeup', status: 'cancelled' }, { ...meeting, id: 'round-2', kind: 'makeup', round_number: 2 },
+  ] };
+  const fee = { pupils: [], charges: [chain({ id: 'x', session_id: 'charged', status: 'void', round_number: null })],
+    decisions: [{ session_id: 'decided', decision: 'separate' as const }, { session_id: 'charged', decision: 'included' as const }], linked: ['linked'] };
+  const held = heldMeetings('k', 1, data, fee);
+  const view = Object.fromEntries(held.map(h => [h.id, [h.source, h.state, h.canSeparate, h.canInclude, h.canWithdraw, h.charged]]));
+  expect(held[0].id).toBe('makeup');
+  expect(view).toEqual({
+    makeup: ['makeup', 'hold', true, false, false, false],
+    'extra-weekly': ['teacher', 'hold', false, true, false, false],
+    'extra-private': ['teacher', 'hold', true, true, false, false],
+    decided: ['makeup', 'separate', false, false, true, false],
+    charged: ['teacher', 'included', false, false, false, true],
+    linked: ['makeup', 'linked', false, false, false, false],
+  });
+  expect(heldMeetings('k', 1.5, data, fee)).toEqual([]);
 });
 
 const slip = (over: Partial<FeeSlip> = {}): FeeSlip => ({ id: 'slip', session_id: 'm1', student_id: 's1', status: 'accepted', uploaded_at: '2026-11-09T03:00:00Z',

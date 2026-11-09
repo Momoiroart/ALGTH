@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
-import { feeTargetLabel, RaiseForm, ReceiptForm, RoundList, SelectedRound } from './AdminFees';
+import { feeTargetLabel, HeldMeetings, RaiseForm, ReceiptForm, RoundList, SelectedRound } from './AdminFees';
 import { bangkokToday, type FeeChain, type FeeSlip } from './feeModel';
 import type { useOpsAction } from '../useOps';
 
@@ -92,8 +92,9 @@ describe('A2a: private/intro existing-round target and safe saves', () => {
   }
   function wire(ctx: ReturnType<typeof feeContext>) {
     ctx.action.run.mockImplementation(async (...args: unknown[]) => {
-      const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string }];
+      const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string; reloadOnFailure?: boolean }];
       const result = await write();
+      // Same order as runAction: the message first, then reloadOnFailure.
       if (result.error) { options.failureMessage(result.error); return false; }
       return true;
     });
@@ -181,6 +182,31 @@ describe('A2a: private/intro existing-round target and safe saves', () => {
     expect(control('target')?.hasAttribute('disabled')).toBe(false);
   });
 
+  // r2.4 m3: each hold uses the target the server refuses it on. 'Replacement pending' is a round refusal; the
+  // make-up hold is the stale-list case (the meeting was private when the list loaded and became a make-up since).
+  it.each([
+    ['Replacement pending', 'round', feesEn.errors.replacementPending],
+    ['Already included in the round', 'session', feesEn.errors.includedInRound],
+    ['Teacher-added meeting on hold', 'session', feesEn.errors.teacherAddedHold],
+    ['Separate make-up charge on hold', 'session', feesEn.errors.makeupHold],
+  ])('shows the O47 hold "%s" on a %s target in plain words and keeps the target', async (message, kind, text) => {
+    const target = kind === 'round' ? 'round' : session.id;
+    const ctx = wire(feeContext()); rpc.mockResolvedValue({ error: { message, code: '55000' } });
+    await mount(ctx); await change('target', target); await submit();
+    expect(rpc).toHaveBeenCalledWith('raise_fee_charge', expect.objectContaining(kind === 'round'
+      ? { p_round: 1, p_session: null } : { p_round: null, p_session: session.id }));
+    expect(reactProps(control('target')).value).toBe(target);
+    const alert = elements().find(e => e.getAttribute('role') === 'alert')?.textContent;
+    expect(alert).toContain(text); expect(alert).toContain('Nothing was charged.');
+    expect(control('target')?.hasAttribute('disabled')).toBe(false);
+  });
+
+  // r2.5 N4: Owner card 3 said the fee screen shows "Separate make-up charge on hold", so the message leads with it.
+  it('leads the make-up hold with the card 3 words in EN and TH', () => {
+    expect(feesEn.errors.makeupHold.startsWith('Separate make-up charge on hold.')).toBe(true);
+    expect(feesTh.errors.makeupHold.startsWith('พักการเรียกเก็บค่าเรียนชดเชยแยก')).toBe(true);
+  });
+
   it('keeps meeting charging available beside an existing round charge', async () => {
     const ctx = wire(feeContext()); rpc.mockResolvedValue({ error: null });
     await mount(ctx, charge());
@@ -261,8 +287,9 @@ describe('A3: money received from a hand-typed amount or an accepted slip', () =
     const ctx = feeContext(locale);
     (ctx.setup as { method: string[] }).method = ['transfer', 'cash'];
     ctx.action.run.mockImplementation(async (...args: unknown[]) => {
-      const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string }];
+      const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string; reloadOnFailure?: boolean }];
       const result = await write();
+      // Same order as runAction: the message first, then reloadOnFailure.
       if (result.error) { options.failureMessage(result.error); return false; }
       return true;
     });
@@ -629,5 +656,138 @@ describe('A3-D1..D5 (Relief 20:47): status, wrapping, alerts, receipt list, date
     const submit = elements().find(e => e.tagName === 'BUTTON' && e.getAttribute('type') === 'submit')!;
     expect(submit.getAttribute('class')).toBe('primary'); expect(button(feesEn.cancel)?.getAttribute('class')).toBe('admin-fees-quiet');
     expect(css).toMatch(/@media \(max-width: 639px\)\s*\{[^}]*min-block-size:\s*44px/);
+  });
+});
+
+describe('Cards 3a and 4c: meetings waiting for a finance decision', () => {
+  let root: Root | undefined;
+  const reloads: boolean[] = [];
+  afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); rpc.mockReset(); reloads.length = 0; });
+  const elements = () => elementsIn(dom.document.body);
+  const held = [
+    { ...session, id: 'makeup-a', kind: 'makeup' },
+    { ...session, id: 'extra-b', kind: 'weekly', unscheduled: true, starts_at: '2026-11-09T04:00:00Z', ends_at: '2026-11-09T05:00:00Z' },
+    { ...session, id: 'decided-c', kind: 'makeup', starts_at: '2026-11-09T06:00:00Z', ends_at: '2026-11-09T07:00:00Z' },
+  ];
+  const heldRound = { pupils: [], charges: [], decisions: [{ session_id: 'decided-c', decision: 'separate' as const }], linked: [] };
+  const heldContext = (locale: 'en' | 'th' = 'en') => { const ctx = feeContext(locale); ctx.data.sessions = [session, ...held]; return ctx; };
+  const view = (initialAsk: { id: string; choice: 'separate' | 'included' | 'withdraw' } | null = null, locale: 'en' | 'th' = 'en') =>
+    renderToStaticMarkup(createElement(HeldMeetings, { round: heldRound, classId: 'c1', roundNumber: 1, ctx: heldContext(locale) as never, initialAsk }));
+
+  it('lists only held meetings, each with the actions its card allows', () => {
+    const rows = view().split('</li>').slice(0, -1);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toContain('data-held="hold"'); expect(rows[0]).toContain(`>${feesEn.decideSeparate}</button>`);
+    expect(rows[0]).not.toContain(feesEn.decideIncluded); expect(rows[0]).toContain(feesEn.heldSource.makeup);
+    // A teacher-added weekly meeting may only be included in the round (card 4c), never charged separately.
+    expect(rows[1]).toContain(`>${feesEn.decideIncluded}</button>`); expect(rows[1]).not.toContain(feesEn.decideSeparate);
+    expect(rows[1]).toContain(feesEn.heldSource.teacher);
+    expect(rows[2]).toContain('data-held="separate"'); expect(rows[2]).toContain(`>${feesEn.withdrawDecision}</button>`);
+    expect(view()).not.toContain('admin-inline-ask');
+  });
+
+  it('ends every O47 fee refusal by saying nothing was charged, in EN and TH (r2.7 #5)', () => {
+    const keys = ['replacementPending', 'includedInRound', 'teacherAddedHold', 'makeupHold', 'includedNoCharge', 'invalidDecision',
+      'noDecisionNeeded', 'separateKinds', 'linkInstead', 'alreadyDecided', 'noDecision'] as const;
+    for (const key of keys) {
+      expect(feesEn.errors[key].endsWith(' Nothing was charged.')).toBe(true);
+      expect(feesTh.errors[key].endsWith(' ยังไม่มีการเรียกเก็บเงิน')).toBe(true);
+    }
+    // A charged meeting was charged, so its refusal says no NEW charge was made (r2.8 A), never "nothing was charged".
+    expect(feesEn.errors.meetingCharged.endsWith(' No new charge was made.')).toBe(true);
+    expect(feesTh.errors.meetingCharged.endsWith(' ไม่มีการเรียกเก็บเงินเพิ่ม')).toBe(true);
+    expect(feesEn.errors.meetingCharged).not.toContain('Nothing was charged'); expect(feesTh.errors.meetingCharged).not.toContain('ยังไม่มีการเรียกเก็บเงิน');
+    // Card 2 (a pupil's own make-up) waits for the Owner's 2b, so no refusal offers it yet (r2.7 #6).
+    expect(feesEn.errors.linkInstead).not.toMatch(/book|pupil/i); expect(feesTh.errors.linkInstead).not.toContain('รายคน');
+  });
+
+  it.each(['en', 'th'] as const)('keeps the section with its empty-state line when no meeting waits for a decision, in %s', locale => {
+    const copy = locale === 'en' ? feesEn : feesTh;
+    const html = renderToStaticMarkup(createElement(HeldMeetings, { round: { pupils: [], charges: [] }, classId: 'c1', roundNumber: 1, ctx: feeContext(locale) as never }));
+    expect(html).toContain('class="admin-fees-held"'); expect(html).toContain(`>${copy.heldTitle}</h4>`);
+    expect(html).toContain(`>${copy.heldNone}</p>`); expect(html).not.toContain('<ul');
+  });
+
+  it.each(['en', 'th'] as const)('asks first, inside the chosen row only, in %s; withdraw is a danger action', locale => {
+    const copy = locale === 'en' ? feesEn : feesTh;
+    const rows = view({ id: 'decided-c', choice: 'withdraw' }, locale).split('</li>');
+    expect(rows[0]).not.toContain('admin-inline-ask'); expect(rows[1]).not.toContain('admin-inline-ask');
+    expect(rows[2]).toContain('admin-inline-ask'); expect(rows[2]).toContain('class="danger"');
+    expect(rows[2]).toContain('aria-expanded="true"');
+    const separate = view({ id: 'makeup-a', choice: 'separate' }, locale).split('</li>')[0];
+    expect(separate).toContain('admin-inline-ask'); expect(separate).not.toContain('class="danger"');
+    expect(separate).toContain(`>${copy.decideSeparate}</button>`);
+  });
+
+  async function confirm(initialAsk: { id: string; choice: 'separate' | 'included' | 'withdraw' }, again = false) {
+    const ctx = heldContext();
+    ctx.action.run.mockImplementation(async (...args: unknown[]) => {
+      const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string; reloadOnFailure?: boolean }];
+      const result = await write();
+      // Same order as runAction: the message first, then reloadOnFailure.
+      if (result.error) { options.failureMessage(result.error); reloads.push(!!options.reloadOnFailure); return false; }
+      return true;
+    });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(HeldMeetings, { round: heldRound, classId: 'c1', roundNumber: 1, ctx: ctx as never, initialAsk })));
+    const form = elements().find(e => e.tagName === 'FORM') ?? null;
+    await act(async () => { await reactProps(form).onSubmit({ preventDefault() {} }); });
+    if (!again) return;
+    // Ask again in the same row: the second attempt must not reuse the first one's operation.
+    const button = elements().find(e => e.tagName === 'BUTTON' && e.textContent === (initialAsk.choice === 'withdraw' ? feesEn.withdrawDecision : feesEn.decideSeparate));
+    expect(button).toBeTruthy();
+    await act(async () => { reactProps(button ?? null).onClick({ currentTarget: null }); });
+    const again2 = elements().find(e => e.tagName === 'FORM') ?? null;
+    await act(async () => { await reactProps(again2).onSubmit({ preventDefault() {} }); });
+  }
+
+  it('sends a fresh operation on every attempt, so a retry never replays the old one', async () => {
+    rpc.mockResolvedValue({ error: { message: 'boom', code: 'XX000' } });
+    await confirm({ id: 'makeup-a', choice: 'separate' }, true);
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc.mock.calls[1][1].p_operation).not.toBe(rpc.mock.calls[0][1].p_operation);
+  });
+
+  it('records the decision with its own operation and words a refusal in the row', async () => {
+    rpc.mockResolvedValue({ error: { message: 'Only a private, make-up or intro meeting can be charged separately', code: '22023' } });
+    await confirm({ id: 'makeup-a', choice: 'separate' });
+    expect(rpc).toHaveBeenCalledWith('decide_meeting_charge', { p_session: 'makeup-a', p_decision: 'separate', p_operation: expect.any(String) });
+    expect(dom.document.body.textContent).toContain(feesEn.errors.separateKinds);
+    expect(elements().some(e => e.getAttribute('class') === 'admin-fees-form-error')).toBe(true);
+    expect(reloads).toEqual([false]);
+  });
+
+  // r2.8 B: a retry after a lost answer meets its own earlier save. That is not a red error: the data reloads and the row
+  // shows a quiet status saying the decision is already saved (or, after a withdraw, already gone).
+  it.each([
+    ['separate', 'makeup-a', 'Already decided. Withdraw it first.', 'alreadyDecided'],
+    ['withdraw', 'decided-c', 'No decision is recorded for this meeting', 'noDecision'],
+  ] as const)('treats a %s retry that finds its earlier save as settled, reloads, and shows no red error', async (choice, id, message, key) => {
+    rpc.mockResolvedValue({ error: { message, code: '55000' } });
+    await confirm({ id, choice });
+    expect(reloads).toEqual([true]);
+    expect(dom.document.body.textContent).toContain(feesEn.errors[key]);
+    expect(dom.document.body.textContent).not.toContain(message);
+    expect(elements().some(e => e.getAttribute('class') === 'admin-fees-form-error')).toBe(false);
+    expect(elements().some(e => (e.getAttribute('class') ?? '').includes('admin-fees-held-settled') && e.getAttribute('role') === 'status')).toBe(true);
+  });
+
+  it('withdraws a decision with withdraw_meeting_decision', async () => {
+    rpc.mockResolvedValue({ error: null });
+    await confirm({ id: 'decided-c', choice: 'withdraw' });
+    expect(rpc).toHaveBeenCalledWith('withdraw_meeting_decision', { p_session: 'decided-c', p_operation: expect.any(String) });
+    expect(elements().some(e => e.tagName === 'FORM')).toBe(false);
+  });
+
+  it('offers a held meeting for a charge only once it is confirmed separate', async () => {
+    const options = async (fee?: { decisions: { session_id: string; decision: 'separate' | 'included' }[]; linked: string[] }) => {
+      root ??= createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+      await act(async () => root!.render(createElement(RaiseForm, { key: JSON.stringify(fee ?? null), studentId: 's1', classId: 'c1', roundNumber: 1,
+        roundCharge: null, sessionCharges: [], fee, ctx: heldContext() as never })));
+      return elementsIn(elements().find(e => e.tagName === 'SELECT' && reactProps(e).name === 'target')!).filter(e => e.tagName === 'OPTION').map(e => reactProps(e).value);
+    };
+    expect(await options()).toEqual(['', 'round', session.id]);
+    expect(await options({ decisions: heldRound.decisions, linked: [] })).toEqual(['', 'round', session.id, 'decided-c']);
+    expect(await options({ decisions: heldRound.decisions, linked: ['decided-c', session.id] })).toEqual(['', 'round']);
   });
 });

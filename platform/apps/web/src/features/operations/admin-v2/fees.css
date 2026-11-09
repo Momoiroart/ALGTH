@@ -83,3 +83,14 @@ html:has(.admin-fees-status:not(:empty)) { scroll-padding-block-end: 7rem; }
 .admin-fees-slip-notes p { margin: 0; line-height: 1.6; }
 .admin-fees-warn { padding: 4px 10px; border: 1px solid var(--color-look); border-radius: 8px; background: var(--color-look-bg); color: var(--color-ink); }
 .admin-fees-chip.admin-fees-warn { border-radius: 999px; }
+/* L1/L2 (cards 3a and 4c): meetings that wait for a finance decision sit above the pupils, boxed like a charge card. */
+.admin-fees-held { display: grid; gap: 8px; margin-block-start: 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; min-inline-size: 0; }
+.admin-fees-held h4 { margin: 0; font-size: 1rem; line-height: 1.5; }
+.admin-fees-held > p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-held-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.admin-fees-held-list > li { display: grid; gap: 8px; padding-block: 12px; border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.admin-fees-held-list > li > p { margin: 0; }
+.admin-fees-held-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-fees-chip[data-held='hold'] { border-color: var(--color-look); background: var(--color-look-bg); font-weight: 600; }
+.admin-fees-chip[data-held='separate'] { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.admin-fees-chip[data-held='included'], .admin-fees-chip[data-held='linked'] { color: var(--color-muted); }

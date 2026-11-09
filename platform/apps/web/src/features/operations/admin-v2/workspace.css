@@ -76,6 +76,12 @@
   .admin-v2-frame .admin-v2-navigation a { font-size: 14px; padding: 8px; }
   .admin-v2-school-title { font-size: 14px; }
 }
+/* A2b N3: with "Two-step sign-in" beside "Change my password", the new admin top bar no longer fits the long Old look
+   label at 1440 px (EN measured 1330 px of controls in a 1196 px row), so it wrapped onto two rows. Up to 1679 px the
+   switch shows only "Old look" / "แบบเดิม"; the full words stay its name and tooltip (aria-label and title). */
+@media (max-width: 1679px) {
+  .app-frame.admin-v2-admin .app-topbar .account-controls .admin-look-rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 /* Admin phone (Relief 30 Oct, mock redesign-admin-2026-10-25 shell()). The top bar is one 56 px row with the wordmark:
    Help, language and Sign out stay; "Change my password", "Two-step sign-in" and the Old look button move into the More
    sheet (its status line stays in the bar). The menu is four bottom tabs, Today, Schedule, Classes and More, and the

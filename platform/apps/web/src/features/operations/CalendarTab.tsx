@@ -1,5 +1,8 @@
 import { adminBoardEn, adminBoardTh } from '../../i18n/admin-v2';
 import { RoomBoard } from './admin-v2/RoomBoard';
+import { ReplacementPanel } from './admin-v2/ReplacementPanel';
+import { canHaveReplacement } from './admin-v2/replacementModel';
+import { replacementEn, replacementTh } from './admin-v2/replacement.i18n';
 import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
 import './admin-v2/teacher-today.css';
 import { AdminPeriodBoard } from './admin-v2/AdminPeriodBoard';
@@ -38,7 +41,7 @@ import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
 import { RoomManager } from './RoomManager';
-import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, editLockedReason, filterCalendarSessions, filtersEscape, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -155,6 +158,8 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const [dialogError, setDialogError] = useState('');
   // The type panel's own error, shown by its form (Claude 06:21 web #5), not at the top of the dialog.
   const [typeError, setTypeError] = useState('');
+  // A2b r2.5 live: the type panel's open state lives here, so the reload after a refusal never folds it shut over its alert.
+  const [typeOpen, setTypeOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelInvalid, setCancelInvalid] = useState(false);
   const [cancelArmed, setCancelArmed] = useState(false);
@@ -246,10 +251,15 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   // R-M: the own teacher's 'Move this session' panel, or its report check (checking / Retry).
   const minePanel = selected ? moveMinePanel(selected, { userId: auth.session?.user.id, admin, unavailable: !!unavailableText,
     classStatus: data.classes.find((c) => c.id === selected.class_id)?.status }, reportStatus) : null;
+  // Why the edit tools are hidden: a cancelled meeting says so at once; a scheduled one waits for a fresh report answer.
+  const lockedReason = selected ? editLockedReason(selected, now, freshReport(reportStatus)) : null;
   // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
   const [scheduleEditLocked, setEditLocked] = useState(false), [payCaseLocked, setPayCaseLocked] = useState(false);
   const editLocked = scheduleEditLocked || payCaseLocked;
-  useEffect(() => { setTypeError(''); }, [selected?.id]);
+  useEffect(() => { setTypeError(''); setTypeOpen(false); }, [selected?.id]);
+  // A2b r2.5 live: a refusal keeps the type panel open and moves focus to its alert, so it is read at once.
+  const typeErrorElement = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (typeError) requestAnimationFrame(() => typeErrorElement.current?.focus()); }, [typeError]);
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
     // remain open without its content, otherwise it blocks the outside retry.
@@ -342,16 +352,15 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
             {boardCopy.filters} ({Object.values(filters).filter(Boolean).length + (accountStatus ? 1 : 0)})
             <ChevronDown size={18} aria-hidden="true" />
           </button>
-        </div></div>);
+        </div>
+        {/* A2b N1: the open panel opens in the board header, on its own row right under the Filters button. */}
+        <div id={filtersId} className="admin-calendar-filter-panel" hidden={!filtersOpen} onKeyDown={event => {
+          if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
+        }}>{exportToolbar}{filterFields}</div></div>);
 
   return (
     <>
-      {preview && admin ? <>
-          {/* A1-D3: the open panel keeps 16px from the board below it. */}
-          <div id={filtersId} className="admin-calendar-filter-panel" hidden={!filtersOpen} onKeyDown={event => {
-            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
-          }}>{exportToolbar}{filterFields}</div>
-      </> : admin ? <>{exportToolbar}{viewOptions}{filterFields}</>
+      {preview && admin ? null : admin ?<>{exportToolbar}{viewOptions}{filterFields}</>
         // Teachers (M5b): the admin toolbar idea, with the filters behind one button.
         : <div className="admin-v2 teacher-calendar-tools">
           <div className="teacher-calendar-toolbar">{viewOptions}{exportToolbar}
@@ -449,12 +458,19 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
             key={`highest:${selected.id}`} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText || scheduleEditLocked}
             onSaved={() => dialog.current?.close()} onLocked={setPayCaseLocked} />}
           {/* The edit tools are hidden for some meetings; say why, so a missing tool is never a mystery. */}
-          {admin && !unavailableText && freshReport(reportStatus) !== undefined && !canChangeSession(selected, now, freshReport(reportStatus)) &&
-            <p className="ops-flag" role="note" data-edit-locked-reason>{selected.status !== 'scheduled' ? calendarCopy.editLockedCancelled
-              : freshReport(reportStatus) ? calendarCopy.editLockedReport : calendarCopy.editLockedPast}</p>}
+          {/* A cancelled meeting's report is never read, so its reason does not wait for one (r2.7, Relief 02:32 #3). */}
+          {admin && !unavailableText && lockedReason &&
+            <p className="ops-flag" role="note" data-edit-locked-reason={lockedReason}>{lockedReason === 'cancelled' ? calendarCopy.editLockedCancelled
+              : lockedReason === 'report' ? calendarCopy.editLockedReport : calendarCopy.editLockedPast}</p>}
+          {/* Card 1a (L4): a cancelled lesson of a class round waits for its replacement, or is closed without one. */}
+          {admin && !unavailableText && canHaveReplacement(selected) && <ReplacementPanel key={`replacement:${selected.id}`}
+            session={selected} sessions={data.sessions} orgId={String(auth.profile?.org_id ?? '')} locale={auth.locale === 'en' ? 'en' : 'th'}
+            copy={auth.locale === 'en' ? replacementEn : replacementTh} opsCopy={copy} run={run} disabled={!!mutationsDisabled} />}
           {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
-          {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
-            <details className="ops-panel"><summary>{calendarCopy.changeType}</summary>
+          {/* While the report is re-read after a refusal, an open panel stays (disabled) with its alert instead of unmounting. */}
+          {admin && (canChangeSessionType(selected, freshReport(reportStatus)) || (typeOpen && selected.status === 'scheduled' && freshReport(reportStatus) === undefined))
+            && <fieldset disabled={mutationsDisabled || editLocked || freshReport(reportStatus) === undefined} className="ops-workspace">
+            <details className="ops-panel" open={typeOpen} onToggle={event => setTypeOpen(event.currentTarget.open)}><summary>{calendarCopy.changeType}</summary>
               <p className="ops-muted">{calendarCopy.typeHelp}</p>
               <form className="ops-form-grid" key={`${selected.id}:${selected.kind}:${selected.pay_kind}`} onSubmit={(e) => {
                 e.preventDefault(); const form = new FormData(e.currentTarget);
@@ -472,7 +488,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
                 <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue={selected.kind}>{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <label className="ops-field">{copy.payKind}<select name="payKind" defaultValue={selected.pay_kind}>{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <button type="submit">{calendarCopy.saveType}</button>
-                {typeError && <p role="alert" className="ops-flag ops-form-note">{typeError}</p>}
+                {typeError && <p ref={typeErrorElement} tabIndex={-1} role="alert" className="ops-flag ops-form-note">{typeError}</p>}
               </form>
             </details>
           </fieldset>}

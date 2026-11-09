@@ -81,6 +81,14 @@ it('admin phone CSS: one 56 px top bar with the wordmark, account links moved to
   for (const [path, hash] of [['/admin/classes', '#accounts'], ['/admin/classes', '#staff-accounts'], ['/admin/families', ''], ['/admin/history', ''], ['/admin', '']]) expect(adminPhoneMoreRoute(path, hash)).toBe(true);
 });
 
+it('A2b N3: the new admin desktop top bar keeps one row by showing only the short Old look text up to 1679 px', () => {
+  const css = readFileSync(new URL('./workspace.css', import.meta.url), 'utf8');
+  const block = css.slice(css.indexOf('@media (max-width: 1679px) {'));
+  expect(block).toMatch(/^@media \(max-width: 1679px\) \{\s*\.app-frame\.admin-v2-admin \.app-topbar \.account-controls \.admin-look-rest \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\); white-space: nowrap; \}\s*\}/);
+  // Visually hidden, not display:none: the rest of the words stays in the button (its name and tooltip carry it too).
+  expect(block.slice(0, block.indexOf('}'))).not.toContain('display: none');
+});
+
 it('opens More tools for its current destinations including account anchors', () => {
   for (const path of ['/admin', '/admin/courses', '/admin/audit', '/admin/imports', '/admin/fees', '/admin/history']) expect(adminSecondaryRoute(path, '')).toBe(true);
   expect(adminSecondaryRoute('/admin/classes', '#accounts')).toBe(true);
