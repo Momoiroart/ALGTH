@@ -35,3 +35,12 @@
 .admin-fees-open small { color: var(--color-muted); font-size: 0.875rem; }
 .admin-fees-status { position: sticky; bottom: 16px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
 .admin-fees-status:empty { display: none; }
+.admin-fees-selected-round { min-inline-size: 0; }
+.admin-fees-selected-round h3 { margin: 8px 0 0; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-raise { min-inline-size: 0; }
+.admin-fees-raise > p { flex: 1 0 100%; margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-raise label { min-inline-size: 0; max-inline-size: 100%; }
+.admin-fees-raise .admin-fees-target { flex: 1 1 100%; }
+.admin-fees-target select { inline-size: 100%; min-inline-size: 0; font-size: 1rem; }
+.admin-fees-target-summary { font-weight: 600; }
+.admin-fees-form-error { color: var(--color-text); }

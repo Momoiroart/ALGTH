@@ -5,7 +5,7 @@ import { useAuth } from '../../auth/AuthProvider';
 import { getSupabaseClient } from '../../../lib/backend-client';
 import { useOpsAction, useOpsData, type ActionOptions, type OpsData } from '../useOps';
 import { useSharedAdminWorkspace } from './useAdminWorkspace';
-import { bangkokToday, classRounds, feeErrorKey, feeMoney, reversedIds, roundRows, type FeeChain, type FeeReceipt, type FeeRound, type FeeSetup } from './feeModel';
+import { bangkokToday, classRounds, feeErrorKey, feeMeetings, feeMeetingTime, feeMoney, reversedIds, roundRows, type FeeChain, type FeeReceipt, type FeeRound, type FeeSetup } from './feeModel';
 import { classChoices } from './queueModel';
 import { feesEn, feesTh } from './fees.i18n';
 import { InlineAsk } from './InlineAsk';
@@ -85,7 +85,10 @@ function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect
       {classId && !rounds.length && <p className="ops-muted">{copy.noRounds}</p>}
       {pick && (roundList.isError ? <LoadError copy={copy} error={roundList.error} retry={() => void roundList.refetch()} />
         : !roundList.data ? <p role="status">{copy.loading}</p>
-        : <RoundList round={roundList.data} classId={pick.classId} roundNumber={pick.round} ctx={ctx} />)}
+        : <div className="admin-fees-selected-round">
+            <h3>{className(data, pick.classId)} · {copy.round(pick.round)}</h3>
+            <RoundList key={`${pick.classId}/${pick.round}`} round={roundList.data} classId={pick.classId} roundNumber={pick.round} ctx={ctx} />
+          </div>)}
     </section>
     <section className="admin-fees-block" aria-labelledby={`${id}-open`}>
       <h2 id={`${id}-open`}>{copy.openTitle}</h2><p className="ops-muted">{copy.openHelp} {copy.auditNote}</p>
@@ -94,7 +97,7 @@ function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect
         : !openList.data ? <p role="status">{copy.loading}</p>
         : !openList.data.length ? <p className="ops-muted">{copy.openEmpty}</p>
         : <ul className="admin-fees-open">{openList.data.map(c => <li key={c.chain_id}>
-            <span><strong>{c.display_name}</strong><small>{className(data, c.class_id)} · {c.round_number ? copy.round(c.round_number) : copy.meetingCharge}</small></span>
+            <span><strong>{c.display_name}</strong><small data-session={c.session_id ?? undefined}>{feeTargetLabel(c, ctx)}</small></span>
             <span className="admin-fees-money">{copy.due} {feeMoney(c.due, ctx.locale)}</span>
             <span className="admin-fees-chip" data-state={c.state}>{copy.state[c.state]}</span>
           </li>)}</ul>}
@@ -126,9 +129,12 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
         onOk={() => { if (action.busy) return; askFrom.current?.closest('li')?.focus(); setAsking(null); void action.run(write('withdraw_fee_choice', { p_student: pupil.student_id }), copy.withdrawn, ctx.failure); }}
         onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
       {pupil.choice === false && <p className="ops-muted">{copy.noAfterNo}</p>}
-      {pupil.choice === true && (roundCharge ? <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={copy.roundCharge} ctx={ctx} />
-        : <RaiseForm studentId={pupil.student_id} classId={classId} roundNumber={roundNumber} ctx={ctx} />)}
-      {sessionCharges.map(chain => <ChargeCard key={chain.chain_id} chain={chain} label={copy.meetingCharge} ctx={ctx} />)}
+      {pupil.choice === true && <>
+        {roundCharge && <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={feeTargetLabel(roundCharge, ctx)} ctx={ctx} />}
+        <RaiseForm key={`${classId}/${roundNumber}/${pupil.student_id}`} studentId={pupil.student_id} classId={classId} roundNumber={roundNumber}
+          roundCharge={roundCharge} sessionCharges={sessionCharges} ctx={ctx} />
+      </>}
+      {sessionCharges.map(chain => <ChargeCard key={chain.chain_id} chain={chain} label={feeTargetLabel(chain, ctx)} ctx={ctx} />)}
     </li>;
   })}</ul>;
 }
@@ -162,18 +168,69 @@ function ChoiceForm({ studentId, ctx }: { studentId: string; ctx: Ctx }) {
   </form>;
 }
 
-function RaiseForm({ studentId, classId, roundNumber, ctx }: { studentId: string; classId: string; roundNumber: number; ctx: Ctx }) {
-  const { copy, action, setup } = ctx, [operation] = useState(() => crypto.randomUUID());
-  return <form className="admin-fees-form" onSubmit={event => {
+/** Used by both the pupil list and the unpaid list; a meeting never masquerades as a round charge. */
+export function feeTargetLabel(chain: Pick<FeeChain, 'class_id' | 'round_number' | 'session_id'>, ctx: Pick<Ctx, 'data' | 'locale' | 'copy'>): string {
+  const { data, locale, copy } = ctx, classroom = className(data, chain.class_id);
+  if (!chain.session_id) return `${classroom} · ${copy.roundCharge} · ${copy.round(chain.round_number!)}`;
+  const session = data.sessions.find(s => s.id === chain.session_id && s.class_id === chain.class_id);
+  const when = session && typeof session.starts_at === 'string' && typeof session.ends_at === 'string'
+    ? feeMeetingTime(session.starts_at, session.ends_at, locale) : null;
+  const round = session && Number.isInteger(session.round_number) ? ` · ${copy.round(session.round_number)}` : '';
+  const kind = session?.kind === 'private' || session?.kind === 'intro' ? ` · ${copy.meetingKinds[session.kind as 'private' | 'intro']}` : '';
+  return `${classroom}${round} · ${copy.meetingCharge}${kind} · ${when ? `${when} (${copy.bangkokTime})` : copy.meetingUnavailable}`;
+}
+
+export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessionCharges, ctx }: {
+  studentId: string; classId: string; roundNumber: number; roundCharge: FeeChain | null; sessionCharges: FeeChain[]; ctx: Ctx;
+}) {
+  const { copy, action, setup, data } = ctx, id = useId();
+  const [target, setTarget] = useState(''), [discount, setDiscount] = useState('');
+  const [pending, setPending] = useState(false), [error, setError] = useState('');
+  const [saved, setSaved] = useState<string[]>([]);
+  const inFlight = useRef(false), operations = useRef(new Map<string, string>());
+  const meetings = feeMeetings(classId, roundNumber, studentId, data, sessionCharges).filter(s => !saved.includes(s.id));
+  const canRound = !roundCharge && !saved.includes('round');
+  const validTarget = target === 'round' ? canRound : meetings.some(s => s.id === target);
+  const busy = action.busy || pending;
+  const targetLabel = target ? feeTargetLabel({ class_id: classId, round_number: target === 'round' ? roundNumber : null, session_id: target === 'round' ? null : target }, ctx) : '';
+  if (!canRound && !meetings.length) return <p className="ops-muted">{copy.noMeetings}</p>;
+  return <form className="admin-fees-form admin-fees-raise" aria-busy={pending} onSubmit={async event => {
     event.preventDefault();
-    const discount = new FormData(event.currentTarget).get('discount') || null;
-    void action.run(write('raise_fee_charge', { p_student: studentId, p_class: classId, p_round: roundNumber, p_session: null, p_discount: discount, p_operation: operation }),
-      copy.raised, ctx.failure);
+    if (inFlight.current || busy) return;
+    if (!validTarget) { setError(copy.targetChanged); return; }
+    // The server replays by operation UUID, not payload: never reuse it for another intent.
+    const intent = JSON.stringify([studentId, classId, roundNumber, target, discount]);
+    let operation = operations.current.get(intent);
+    if (!operation) { operation = crypto.randomUUID(); operations.current.set(intent, operation); }
+    inFlight.current = true; setPending(true); setError('');
+    let failure = copy.saveError;
+    try {
+      const ok = await action.run(write('raise_fee_charge', { p_student: studentId, p_class: classId,
+        p_round: target === 'round' ? roundNumber : null, p_session: target === 'round' ? null : target,
+        p_discount: discount || null, p_operation: operation }), copy.savedTarget(targetLabel), {
+        ...ctx.failure, showFailureMessage: false,
+        failureMessage: reason => { const key = feeErrorKey(reason); failure = key ? copy.errors[key] : copy.saveError; return failure; },
+      });
+      if (ok) { setSaved(previous => [...previous, target]); setTarget(''); setDiscount(''); }
+      else setError(failure);
+    } catch { setError(failure); }
+    finally { inFlight.current = false; setPending(false); }
   }}>
-    <span className="ops-muted">{copy.noCharge}</span>
-    <label>{copy.discountLabel}<select name="discount" defaultValue=""><option value="">{copy.noDiscount}</option>
+    <p id={`${id}-help`} className="ops-muted">{copy.meetingHelp}</p>
+    <label className="admin-fees-target">{copy.targetLabel}<select name="target" value={target} required disabled={busy}
+      aria-describedby={`${id}-help${error ? ` ${id}-error` : ''}`} aria-invalid={!!error}
+      onChange={event => { if (!inFlight.current && !busy) { setTarget(event.target.value); setError(''); } }}>
+      <option value="" disabled>{copy.choose}</option>
+      {canRound && <option value="round">{copy.roundCharge} · {copy.round(roundNumber)}</option>}
+      {meetings.map(s => <option key={s.id} value={s.id}>{copy.meetingKinds[s.kind]} · {feeMeetingTime(s.startsAt, s.endsAt, ctx.locale)}</option>)}
+    </select></label>
+    {target && <p className="admin-fees-target-summary">{targetLabel}</p>}
+    <label>{copy.discountLabel}<select name="discount" value={discount} disabled={busy} onChange={event => {
+      if (!inFlight.current && !busy) { setDiscount(event.target.value); setError(''); }
+    }}><option value="">{copy.noDiscount}</option>
       {setup.discounts.map(code => <option key={code} value={code}>{code}</option>)}</select></label>
-    <button type="submit" disabled={action.busy}>{copy.raise}</button>
+    <button type="submit" disabled={busy || !validTarget}>{pending ? copy.saving : target && target !== 'round' ? copy.raiseMeeting : copy.raise}</button>
+    {error && <p id={`${id}-error`} className="admin-fees-form-error" role="alert">{error}</p>}
   </form>;
 }
 
@@ -182,7 +239,7 @@ function ChargeCard({ chain, label, ctx }: { chain: FeeChain; label: string; ctx
   const reversed = reversedIds(chain.receipts), money = (value: number) => feeMoney(value, locale);
   return <div className="admin-fees-charge">
     <div className="admin-fees-head">
-      <span>{label}{chain.discount_code ? ` · ${copy.discount(chain.discount_code)}` : ''}</span>
+      <span data-session={chain.session_id ?? undefined}>{label}{chain.discount_code ? ` · ${copy.discount(chain.discount_code)}` : ''}</span>
       <span className="admin-fees-chip" data-state={chain.state}>{copy.state[chain.state]}</span>
     </div>
     <dl className="admin-fees-sums">
