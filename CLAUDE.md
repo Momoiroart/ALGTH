@@ -29,3 +29,13 @@ Owner design-reference rule (9 November 2026): When you refine our UI, every age
 - getlayers.ai, navbar.gallery, footer.design, cta.gallery, 404s.design, bentogrids.com, loadmo.re, wonderlist.design, appshot.gallery, grainient.supply, jiro.build, designspells.com, styles.refero.design, supahero.io, mobbin.com, typewolf.com.
 - React Bits and lucide-react, each from its original source (reactbits.dev and its official repository; lucide.dev and its official repository), never a copy from somewhere else.
 Use them for ideas about patterns, motion, layout and type. Copy code only where its licence allows it (for example React Bits and lucide-react), and keep the licence notice. Never copy their text, art, brand or whole layouts. The approved mock, our DESIGN.md and the design gate (UI/UX Pro Max and Impeccable) still decide.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are local markdown files under `.scratch/<feature>/`; nothing is published to GitHub. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created only when a term or decision is settled. See `docs/agents/domain.md`.
