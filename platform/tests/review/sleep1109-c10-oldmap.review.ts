@@ -25,7 +25,8 @@ for (const locale of ['en', 'th'] as const) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await signIn(page, locale, 'demo.qa.all');
     let n = locale === 'en' ? 0 : 20;
-    const pages = [['all courses', '/learn/courses'], ...COURSES.map(([name, id]) => [`hkico-${name} map`, `/learn?course=${id}`])] as const;
+    // A course's module map lives at /learn/courses?course=<id> (chart scope.test.ts); /learn?course= is not a map route.
+    const pages = [['all courses', '/learn/courses'], ...COURSES.map(([name, id]) => [`hkico-${name} map`, `/learn/courses?course=${id}`])] as const;
     for (const [what, url] of pages) {
       for (const [w, h] of SIZES) {
         await page.setViewportSize({ width: w, height: h });
@@ -39,7 +40,14 @@ for (const locale of ['en', 'th'] as const) {
         n += 1;
         const nn = String(n).padStart(2, '0');
         const file = `desktop/${locale}-${nn}-${what.replace(/[^a-z0-9]+/gi, '-')}-${w}.png`;
-        await page.screenshot({ path: join(dir, file) }).catch(() => undefined);
+        await page.screenshot({ path: join(dir, file), timeout: 30_000 }).catch(e => errors.push(`screenshot: ${String(e).slice(0, 120)}`));
+        // the map itself sits below the heading: a second picture of just the map box
+        const map = page.locator('.module-voyage, .island-chart').first();
+        if (await map.count().catch(() => 0)) {
+          await map.scrollIntoViewIfNeeded({ timeout: 10_000 }).catch(() => undefined);
+          await page.waitForTimeout(1500);
+          await map.screenshot({ path: join(dir, file.replace(/\.png$/, '-map.png')), timeout: 30_000 }).catch(e => errors.push(`map shot: ${String(e).slice(0, 120)}`));
+        }
         appendFileSync(join(dir, 'manifest.jsonl'), `${JSON.stringify({ id: `${locale}-${nn}`, title: `${nn} · Old · ${what} · ${w}x${h} · ${locale === 'en' ? 'English' : 'ไทย'}`, check: `Today's map (Old for C10). Mode ${mode}; islands: ${islands.map(s => s.trim().replace(/\s+/g, ' ')).join(' | ') || 'none listed'}${errors.length ? `; PROBLEM page errors: ${errors.join(' | ')}` : ''}`, project: 'desktop', file })}\n`);
         errors.length = 0;
       }

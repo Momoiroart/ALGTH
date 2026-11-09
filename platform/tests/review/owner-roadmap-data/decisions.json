@@ -915,5 +915,203 @@
    "owner-roadmap-data/decisions.json decision 2 (answered 2c at 00:14)"
   ],
   "why_en": "You chose 2c (per-pupil make-up, may join another group). The build now needs one more rule: while that pupil's make-up is not booked, does their round charge wait, and if the make-up never happens, is the price lowered? GPT builds cards 1a, 3a and 4c now; card 2 waits for this answer."
+ },
+ {
+  "decision": 16,
+  "question_en": "HKICO island map (C10): how should the HKICO map world work?",
+  "question_th": "แผนที่เกาะ HKICO (C10): โลกของแผนที่ HKICO ควรเป็นแบบไหน",
+  "options": [
+   {
+    "key": "16a",
+    "label_en": "Sand sea",
+    "label_th": "ทะเลทรายแทนทะเล",
+    "effect_en": "Islands stay islands; the sea becomes sand and the ship a sand boat. Same 3D map, same buttons. Smallest build. This is the team's suggestion.",
+    "recommended": true
+   },
+   {
+    "key": "16b",
+    "label_en": "One dune road",
+    "label_th": "ถนนเส้นเดียวบนเนินทราย",
+    "effect_en": "No islands: one long road across the dunes with the places as stops. New layout, about twice the work.",
+    "recommended": false
+   },
+   {
+    "key": "16c",
+    "label_en": "Flat paper map",
+    "label_th": "แผนที่กระดาษแบบแบน",
+    "effect_en": "A 2D treasure-map drawing with no 3D. Quick, but loses move, rotate and the boat ride.",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q1.png",
+    "caption_en": "The three choices, each with its own sketch. A (sand sea) is the recommended one.",
+    "caption_th": "ตัวเลือก 3 แบบ แต่ละแบบมีภาพร่างของตัวเอง แบบ A (ทะเลทรายแทนทะเล) คือแบบที่แนะนำ",
+    "what_it_shows": "Mock 6bfc193a part 3, Q1 card at 1440: A Sand sea (Recommended), B One dune road, C Flat paper map, EN and TH lines."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-map-new.png",
+    "caption_en": "New (sketch): the HKICO Python map as a sand sea, with five desert places and Pong in a sand boat.",
+    "caption_th": "แบบใหม่ (ภาพร่าง): แผนที่ HKICO Python เป็นทะเลทราย มีสถานที่ในทะเลทราย 5 แห่ง และป๋องนั่งเรือทราย",
+    "what_it_shows": "Mock part 1, switch on New, PC 1200 frame."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0405_sleep1109-c10-oldmap-1d02c5eb\\desktop\\en-03-hkico-python-map-1440-map.png",
+    "caption_en": "Old (real screenshot): today's HKICO Python map. A pale blue-green sea with five green islands, one per module, joined by dashed routes.",
+    "caption_th": "แบบเก่า (ภาพหน้าจอจริง): แผนที่ HKICO Python ในวันนี้ ทะเลสีฟ้าอมเขียวอ่อน มีเกาะสีเขียว 5 เกาะ (หนึ่งเกาะต่อหนึ่งบท) เชื่อมกันด้วยเส้นประ",
+    "what_it_shows": "Live candidate 1d02c5eb, demo.qa.all, /learn/courses?course=…0005 at 1440x900, English."
+   }
+  ],
+  "where_to_look": [
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 3 has the 4 questions with a picture per choice.",
+   "To see today's real map: open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026, then Learn > HKICO Python (route /learn/courses?course=d1000000-0000-4000-8000-000000000005)."
+  ],
+  "source_refs": [
+   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
+   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+  ],
+  "why_en": "You asked for the whole of HKICO in its own game-island look. Claude drew the HKICO map in the desert of Pong's lessons. The build of the map (C10b) starts only after you pick a world here and say OK to the mock."
+ },
+ {
+  "decision": 17,
+  "question_en": "HKICO island map (C10): what should each place sign say?",
+  "question_th": "แผนที่เกาะ HKICO (C10): ป้ายของแต่ละสถานที่ควรเขียนอะไร",
+  "options": [
+   {
+    "key": "17a",
+    "label_en": "Place, topic and done count",
+    "label_th": "สถานที่ หัวข้อ และจำนวนที่ทำเสร็จ",
+    "effect_en": "Children see where they are and how far they got without opening the list. This is the team's suggestion.",
+    "recommended": true
+   },
+   {
+    "key": "17b",
+    "label_en": "Topic only, as today",
+    "label_th": "หัวข้ออย่างเดียว เหมือนวันนี้",
+    "effect_en": "Shorter signs; the place shows only in the picture and the done count only in the list.",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q2.png",
+    "caption_en": "The two sign choices: a long sign with place, topic and done count, or the topic only.",
+    "caption_th": "ป้าย 2 แบบ: ป้ายยาวที่มีสถานที่ หัวข้อ และจำนวนที่ทำเสร็จ หรือป้ายที่มีแค่หัวข้อ",
+    "what_it_shows": "Mock 6bfc193a part 3, Q2 card at 1440."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0405_sleep1109-c10-oldmap-1d02c5eb\\desktop\\th-23-hkico-python-map-1440-map.png",
+    "caption_en": "Old (real screenshot, Thai): today's signs show a number and the topic only. The done count (for example 0 of 6) is in the list under the map.",
+    "caption_th": "แบบเก่า (ภาพหน้าจอจริง ภาษาไทย): ป้ายในวันนี้มีแค่ลำดับและหัวข้อ ส่วนจำนวนที่ทำเสร็จ (เช่น ทำแล้ว 0 จาก 6) อยู่ในรายการใต้แผนที่",
+    "what_it_shows": "Live candidate 1d02c5eb, demo.qa.all, /learn/courses?course=…0005 at 1440x900, Thai."
+   }
+  ],
+  "where_to_look": [
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 3 has the 4 questions with a picture per choice.",
+   "To see today's real map: open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026, then Learn > HKICO Python (route /learn/courses?course=d1000000-0000-4000-8000-000000000005)."
+  ],
+  "source_refs": [
+   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
+   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+  ],
+  "why_en": "The new signs are longer. On a phone a long sign takes more room, so the team asks before building it."
+ },
+ {
+  "decision": 18,
+  "question_en": "HKICO island map (C10): how does Pong travel between places?",
+  "question_th": "แผนที่เกาะ HKICO (C10): ป๋องเดินทางระหว่างสถานที่อย่างไร",
+  "options": [
+   {
+    "key": "18a",
+    "label_en": "In a sand boat",
+    "label_th": "นั่งเรือทราย",
+    "effect_en": "Fits the sand sea and the sand-boat yard; \"Set off\" rides the boat to the place. This is the team's suggestion.",
+    "recommended": true
+   },
+   {
+    "key": "18b",
+    "label_en": "On foot with a backpack",
+    "label_th": "เดินเท้าพร้อมเป้",
+    "effect_en": "Matches Pong walking the trail inside lessons; slower to watch on long routes.",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q3.png",
+    "caption_en": "The two ways to travel: Pong in a sand boat, or Pong on foot with a backpack.",
+    "caption_th": "การเดินทาง 2 แบบ: ป๋องนั่งเรือทราย หรือป๋องเดินเท้าพร้อมเป้",
+    "what_it_shows": "Mock 6bfc193a part 3, Q3 card at 1440."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0405_sleep1109-c10-oldmap-1d02c5eb\\desktop\\en-04-hkico-python-map-390-map.png",
+    "caption_en": "Old (real screenshot, phone): today's map on a phone. A small boat waits at the first island and dashed sea routes join the islands.",
+    "caption_th": "แบบเก่า (ภาพหน้าจอจริง มือถือ): แผนที่วันนี้บนมือถือ มีเรือลำเล็กจอดอยู่ที่เกาะแรก และมีเส้นทางเรือเป็นเส้นประเชื่อมเกาะ",
+    "what_it_shows": "Live candidate 1d02c5eb, demo.qa.all, /learn/courses?course=…0005 at 390x844, English."
+   }
+  ],
+  "where_to_look": [
+   "Open the mock: D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\mock.html (a local file; double-click it). Part 1 has the Old | New switch and PC / Tablet / Phone buttons; part 3 has the 4 questions with a picture per choice.",
+   "To see today's real map: open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026, then Learn > HKICO Python (route /learn/courses?course=d1000000-0000-4000-8000-000000000005)."
+  ],
+  "source_refs": [
+   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
+   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+  ],
+  "why_en": "If you pick the dune road (16b) or the paper map (16c), the boat choice may change; the team will ask again only if your answers clash."
+ },
+ {
+  "decision": 19,
+  "question_en": "Lesson trail on phones (G1b): flat trail on phones, or a small 3D scene?",
+  "question_th": "ทางเดินในบทเรียนบนมือถือ (G1b): ใช้ทางเดินแบบแบน หรือฉาก 3 มิติขนาดเล็ก",
+  "options": [
+   {
+    "key": "19a",
+    "label_en": "Flat trail on phones, 3D from tablet",
+    "label_th": "มือถือใช้ทางเดินแบบแบน ส่วนแท็บเล็ตขึ้นไปใช้ 3 มิติ",
+    "effect_en": "A short band is too low for a readable 3D scene; the task stays near the top. Phones would also show the flat trail on the lesson's finished page, where today a small 3D scene still shows. This is the team's suggestion.",
+    "recommended": true
+   },
+   {
+    "key": "19b",
+    "label_en": "Compact 3D on phones",
+    "label_th": "3 มิติขนาดเล็กบนมือถือ",
+    "effect_en": "A taller 3D scene on phones; the task moves further down the screen.",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0345_sleep1109-g1b-trail-da212c13\\desktop\\th-03-T-first-trail-390.png",
+    "caption_en": "Today on a phone while learning: the flat trail band under the task, with Pong at the start and the oasis at the end.",
+    "caption_th": "วันนี้บนมือถือระหว่างเรียน: แถบทางเดินแบบแบนใต้โจทย์ ป๋องอยู่จุดเริ่มต้น และโอเอซิสอยู่ปลายทาง",
+    "what_it_shows": "G1b live run, candidate 1d02c5eb, bl1-l1 step 1, 390x844, Thai."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0345_sleep1109-g1b-trail-da212c13\\desktop\\en-27-A-lesson-complete-390.png",
+    "caption_en": "Today on a phone after the lesson is finished: a small 3D scene still shows at the bottom.",
+    "caption_th": "วันนี้บนมือถือหลังเรียนจบ: ยังมีฉาก 3 มิติขนาดเล็กอยู่ด้านล่าง",
+    "what_it_shows": "G1b live run A, lesson marked complete on demo.qa.all, Done view, 390x844, English, camp sign \"Camp\" visible."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\c10-q4.png",
+    "caption_en": "The two choices for phones, side by side.",
+    "caption_th": "ตัวเลือก 2 แบบสำหรับมือถือ วางเทียบกัน",
+    "what_it_shows": "Mock 6bfc193a part 3, Q4 card at 1440."
+   }
+  ],
+  "where_to_look": [
+   "Open http://127.0.0.1:5178/login (local; up only during Relief gates), choose 'Student', sign in as demo.qa.all with password LocalDemo!2026.",
+   "Open the lesson HKICO Blockly 1 lesson 1 (route /learn/lesson/f1600000-0000-4000-8000-000000000101) on a phone-width window (390 px) and look at the brown trail band under the task.",
+   "The G1b deck rows 24-27 show the finished-lesson view: D:\\prototype1\\review\\2026-11-10_0345_sleep1109-g1b-trail-da212c13\\old-new-deck.html"
+  ],
+  "source_refs": [
+   "G1b plan item 6 (flat band at phone width)",
+   "D:\\prototype1\\review\\2026-11-10_0345_sleep1109-g1b-trail-da212c13 rows 03, 07, 24-27",
+   "git 6bfc193a:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games), QS lines 508-522",
+   "D:\\prototype1\\review\\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\\findings.md (Relief review)"
+  ],
+  "why_en": "The G1b plan put a flat trail on phones. The live check found that the finished-lesson page still shows a small 3D scene on phones, so the plan and the build differ in one place. Your answer decides which one is right."
  }
 ]
