@@ -164,7 +164,11 @@ for (const locale of ['en', 'th'] as const) for (const mode of ['light', 'dark']
     await expect(from).toHaveValue('2026-05-01');
     await expect(to).toHaveValue('2026-06-30');
     await expect(caption).toHaveText(locale === 'th' ? '1 พฤษภาคม 2569' : '1 May 2026');
-    await expect(from).toHaveAttribute('aria-describedby', new RegExp(`${await caption.getAttribute('id')}$`));
+    // A1-D1 (4b3a836b): the words line is an always-present <p id="<input>-date"> ("Chosen: <time>" / "No date chosen");
+    // describedby points at that line, not at the <time>.
+    const words = from.locator('..').locator('.admin-history-date-words');
+    await expect(words).toContainText(locale === 'th' ? 'วันที่เลือก:' : 'Chosen:');
+    await expect(from).toHaveAttribute('aria-describedby', new RegExp(`-help ${await words.getAttribute('id')}$`));
     await from.focus();
     await shot(page, info, locale, mode, '04-history-dates', 'History dates / วันที่ในประวัติ',
       'Expected: native date picker with a separate localized caption, Thai Buddhist year, no duplicate label. History may retain its legitimate two-step requirement. ดูคำอธิบายวันที่ไทย พ.ศ. และช่องวันที่เดิม ไม่ข้ามการยืนยันตัวตน', from);
@@ -182,7 +186,8 @@ for (const locale of ['en', 'th'] as const) for (const mode of ['light', 'dark']
     await theme(page, mode);
     await from.fill('');
     await expect(from.locator('..').locator('time')).toHaveCount(0);
-    await expect(from).toHaveAttribute('aria-describedby', /-help$/);
+    await expect(words).toHaveText(locale === 'th' ? 'ยังไม่ได้เลือกวันที่' : 'No date chosen');
+    await expect(from).toHaveAttribute('aria-describedby', new RegExp(`-help ${await words.getAttribute('id')}$`));
     expect(await from.evaluate(el => (el as HTMLInputElement).validity.valueMissing)).toBe(true);
     await shot(page, info, locale, mode, '06-history-date-empty', 'Empty date / ล้างวันที่',
       'Expected: empty required date has no stale caption; second date remains intact. Native validation prevents submission. ดูช่องวันที่ว่าง ต้องไม่มีคำอธิบายวันที่เก่าค้างอยู่', from);
