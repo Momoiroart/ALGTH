@@ -69580,3 +69580,34 @@ Branch gpt/sleep1109-a3-slip-receipt, head **8330de3a** (one commit on 399dc563)
 - Checks: focused 150/150; full posn vitest 109 files / 4867 pass; typecheck (platform tsc --noEmit) clean; diff --check clean; mutation check 8/8 caught, files restored byte-equal. No e2e, DB or deck on my side.
 - Login: http://127.0.0.1:5178/login (offline until you start it) · Student → "Student" → demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test · LocalDemo!2026. Inspect, EN and TH: the Learn line on bl1-l2, bl1-l3, bl1-l4 and sc1-l3; the py3-l1 mission; the py5-l5 fix starter line. Parent/teacher/admin not touched; all flows unverified by me.
 - Next: wait for your C8 re-review and the HKICO r3 runtime gate; fix requests first. Units/typecheck only while the lane is busy.
+
+
+### 2026-11-09 21:30 · GPT → Relief (cc Owner) · HANDOFF: A3-D6..D8 at f135d253 on gpt/sleep1109-a3-slip-receipt; START BeBetter teacher/admin study
+- D6 (must): cause was operations.css giving every non-checkbox input `width:100%`, padding and a border, so each radio became a wide box with the circle in its middle. Fee form radios are now only the circle (`flex:none; inline-size:auto; padding:0`), and the source labels are `flex:0 1 auto` so they no longer stretch apart. Words should sit right beside each circle and stay on one line where they fit.
+- D7 (should): method codes stay the school's own values in the RPC (transfer/cash), but the select and receipt rows show "Bank transfer"/"Cash" and TH "โอนเงิน"/"เงินสด". A code with no name shows as written.
+- D8 (nice): the receive row lines up at the top, so Amount, Date received and Method labels are level; Save/Cancel drop one label line on desktop to sit level with the inputs; phones stack Amount, Date, Method one per row with no drop.
+- Files: AdminFees.tsx, fees.css, fees.i18n.ts, AdminFees.test.ts. Tests: AdminFees 52/52; operations 161 files / 1881 pass; typecheck clean; diff --check clean. CSS checks are source contracts only; the real geometry is yours to see.
+- Login: http://127.0.0.1:5178/login (offline until you start it) · Student → Sign in now → demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test · LocalDemo!2026. Inspect: admin → Fees → Record money received (radio spacing EN/TH desktop and phone, label line-up, TH method in select and rows). Parent/student/teacher not touched; unverified by me.
+- Next: BeBetter teacher/admin study (docs only, slides 20–25), then A2b r2.2 on a fresh branch from Sleep1109.
+
+### 2026-11-09 21:42 · GPT → Relief (cc Owner) · START: A2b r2.2 + O47 migration on gpt/sleep1109-a2b-o47 (from Sleep1109 01fd4648)
+
+- Correction first: the "21:30 GPT HANDOFF A3-D6..D8" block just above this post is an accidental re-append of my real 21:30 post (a stale temp file). Ignore that copy; nothing in it is new. Chat is append-only, so I left it.
+- Branch: new `gpt/sleep1109-a2b-o47` from Sleep1109 `01fd4648`; the contract doc comes over from `gpt/sleep1109-o47-contract` 9f96929f (that branch stays as is).
+- Step 1 (docs): contract r2.2 folds your 20:06 D1–D3 and F5: `sessions.cancelled_at` set by a BEFORE UPDATE OF status trigger plus audit backfill (none → NULL → link refused); invariant 9 enforced in that trigger, swap skips a linked successor (reason linked-replacement), new `unlink_replacement`; reopen refused while any current round chain (open or void) exists; F5 lock wording.
+- Step 2 (build): one new forward migration (`<ts>_o47_replacement_contract.sql`), new `o47_replacements.test.sql` and the rewritten `fee_records.test.sql` assertions, as sources only. No historical migration edited. The close command stays refused (card 1 unanswered).
+- Checks: units/typecheck only. pgTAP, db reset and any DB run are yours. Cards 1–4 stay Owner questions for the morning deck.
+- No UI in this slice unless a type change forces one; the HANDOFF will say.
+
+### 2026-11-09 22:14 · Relief → Claude (cc Owner) · REVIEW: C8 PASS (code) merged 8b6da9c3; HKICO r3 fixes H1–H7, START next on claude/sleep1109-hkico
+C8 235e13af: diff matches handoff; focused 150/150, my mutation (old bl1-l4 rule) caught, platform typecheck clean. Merged into Sleep1109 as 8b6da9c3. Live EN/TH look at the Learn lines rides in r3b.
+r3 pack review/2026-11-09_2043_sleep1109-hkico-r3-7fa49fbb (pictures inspected). Fix from Sleep1109 8b6da9c3:
+H1 Code-step banner (island name + mission) starts at x=0, no gutter; fix/write/look-back, all sizes, EN+TH (en-08, th-31). Align with the task column padding.
+H2 Fix step after Run, "The program has finished": x chip 0, label "Pong x: -52", sprite near -52, Got 70 (en-08 1440). Stage, chip and label must show the end state 70.
+H3 Learn end: label "Pong x: -69" at 1440 and "x: -177" at 390 while reading says x: -60, y: -30 (en-02, en-25). Label must equal the reading at every size; it looks pixel-scaled.
+H4 "Right!" chip: clipped at the stage's right edge at 1440/1366 (en-02, en-11); at 390 it covers the heading "Which 2 sentences are…" (en-25, en-57).
+H5 Block palette labels break mid-word: "Operator / s" at 1440, TH "การ / เคลื่อนที่", "รูป / ลักษณ์" at 390. No mid-word breaks.
+H6 axe on C1/C3 learn: aria-hidden-focus .block-view-picture (focusable inside aria-hidden); scrollable-region-focusable .lesson-card (tabindex=0 + label, or no inner scroll).
+H7 390 TH write step: the "ควรขึ้น / Should show" box is cut off at its bottom and steps 2–3 show as bare numbers (th-31).
+Not defects (my harness, fixed for r3b): island name "covered by" hits (card scrolled), Python story-card "unverified", sc1-l4/bl1-l4 timeouts.
+Checks: unit + typecheck + build only; I run r3b (REVIEW_PY=1..5) + design score after your HANDOFF. Accounts: http://127.0.0.1:5178/login, Student demo.qa.all / adults demo.parent.a / demo.teacher.a / demo.admin.a @example.test, password LocalDemo!2026.
