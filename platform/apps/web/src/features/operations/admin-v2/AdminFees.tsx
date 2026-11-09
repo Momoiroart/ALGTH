@@ -5,7 +5,8 @@ import { useAuth } from '../../auth/AuthProvider';
 import { getSupabaseClient } from '../../../lib/backend-client';
 import { useOpsAction, useOpsData, type ActionOptions, type OpsData } from '../useOps';
 import { useSharedAdminWorkspace } from './useAdminWorkspace';
-import { bangkokToday, classRounds, feeErrorKey, feeMeetings, feeMeetingTime, feeMoney, reversedIds, roundRows, type FeeChain, type FeeReceipt, type FeeRound, type FeeSetup } from './feeModel';
+import { bangkokToday, classRounds, feeDate, feeErrorKey, feeMeetings, feeMeetingTime, feeMoney, feeSlipChoices, feeSlipDefaults, reversedIds, roundRows,
+  type FeeChain, type FeeReceipt, type FeeRound, type FeeSetup, type FeeSlip } from './feeModel';
 import { classChoices } from './queueModel';
 import { feesEn, feesTh } from './fees.i18n';
 import { InlineAsk } from './InlineAsk';
@@ -16,7 +17,7 @@ import './class-page.css';
 import './fees.css';
 
 type Copy = typeof feesEn;
-type Ctx = { copy: Copy; locale: 'en' | 'th'; setup: FeeSetup; canCorrect: boolean; data: OpsData; org: string;
+type Ctx = { copy: Copy; locale: 'en' | 'th'; setup: FeeSetup; canCorrect: boolean; data: OpsData; org: string; uid?: string;
   action: ReturnType<typeof useOpsAction>; failure: ActionOptions };
 
 const read = async <T,>(name: string, args?: Record<string, unknown>) => {
@@ -28,6 +29,10 @@ const write = (name: string, args: Record<string, unknown>) => async () => (awai
 // Each list call writes an audit row, so lists load on request only: never again on focus, a retry or a timer.
 const onRequest = { staleTime: Infinity, refetchOnWindowFocus: false, retry: false } as const;
 const className = (data: OpsData, id: string) => { const c = data.classes.find(x => x.id === id); return c ? String(c.code || c.name) : ''; };
+// One class's payment slips (any status, with the slip check). Loaded only when an admin picks a slip or asks to check:
+// a receipt never refreshes it, so the Reload slips button is the way to see a slip accepted since.
+const slipQuery = (ctx: Pick<Ctx, 'uid'>, classId: string) => ({ queryKey: ['fee-slips', ctx.uid, classId], ...onRequest,
+  queryFn: () => read<FeeSlip[]>('list_payment_slips', { p_session: null, p_class: classId }) });
 
 /** Rule 41 fee screens (Phase B, /admin/fees): one class round's choices, charges and money received, for finance admins. */
 export function AdminFees() {
@@ -68,7 +73,7 @@ function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect
   if (query.isError) return <LoadError copy={copy} retry={() => void query.refetch()} />;
   if (!query.data) return <p role="status">{copy.loading}</p>;
   const data = query.data, rounds = classId ? classRounds(classId, data) : [];
-  const ctx: Ctx = { copy, locale: auth.locale === 'en' ? 'en' : 'th', setup, canCorrect, data, org: String(auth.profile?.org_id ?? ''), action,
+  const ctx: Ctx = { copy, locale: auth.locale === 'en' ? 'en' : 'th', setup, canCorrect, data, org: String(auth.profile?.org_id ?? ''), uid, action,
     failure: { failureMessage: error => { const key = feeErrorKey(error); return key && copy.errors[key]; } } };
   return <>
     <section className="admin-fees-block" aria-labelledby={`${id}-round`}>
@@ -112,7 +117,7 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
   const [asking, setAsking] = useState(initialAsk), askFrom = useRef<HTMLElement | null>(null);
   if (!rows.length) return <p className="ops-muted">{ctx.copy.noPupils}</p>;
   return <ul className="admin-fees-pupils">{rows.map(({ pupil, roundCharge, sessionCharges }) => {
-    const { copy, action } = ctx;
+    const { copy, action } = ctx, pupilCharges = round.charges.filter(c => c.student_id === pupil.student_id);
     return <li key={pupil.student_id} tabIndex={-1}>
       <div className="admin-fees-head">
         <strong>{pupil.display_name}</strong>
@@ -130,11 +135,11 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
         onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
       {pupil.choice === false && <p className="ops-muted">{copy.noAfterNo}</p>}
       {pupil.choice === true && <>
-        {roundCharge && <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={feeTargetLabel(roundCharge, ctx)} ctx={ctx} />}
+        {roundCharge && <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={feeTargetLabel(roundCharge, ctx)} pupilCharges={pupilCharges} ctx={ctx} />}
         <RaiseForm key={`${classId}/${roundNumber}/${pupil.student_id}`} studentId={pupil.student_id} classId={classId} roundNumber={roundNumber}
           roundCharge={roundCharge} sessionCharges={sessionCharges} ctx={ctx} />
       </>}
-      {sessionCharges.map(chain => <ChargeCard key={chain.chain_id} chain={chain} label={feeTargetLabel(chain, ctx)} ctx={ctx} />)}
+      {sessionCharges.map(chain => <ChargeCard key={chain.chain_id} chain={chain} label={feeTargetLabel(chain, ctx)} pupilCharges={pupilCharges} ctx={ctx} />)}
     </li>;
   })}</ul>;
 }
@@ -234,9 +239,12 @@ export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessio
   </form>;
 }
 
-function ChargeCard({ chain, label, ctx }: { chain: FeeChain; label: string; ctx: Ctx }) {
+function ChargeCard({ chain, label, pupilCharges = [chain], ctx }: { chain: FeeChain; label: string; pupilCharges?: FeeChain[]; ctx: Ctx }) {
   const { copy, locale, action, canCorrect } = ctx, [receiving, setReceiving] = useState(false);
+  // Kept here, not in the form: a save whose answer was lost must replay under the same UUID after Cancel and reopen.
+  const operations = useRef(new Map<string, string>());
   const reversed = reversedIds(chain.receipts), money = (value: number) => feeMoney(value, locale);
+  const slipIds = chain.receipts.flatMap(r => r.slip_id && !r.reverses && !reversed.has(r.id) ? [r.slip_id] : []);
   return <div className="admin-fees-charge">
     <div className="admin-fees-head">
       <span data-session={chain.session_id ?? undefined}>{label}{chain.discount_code ? ` · ${copy.discount(chain.discount_code)}` : ''}</span>
@@ -248,11 +256,13 @@ function ChargeCard({ chain, label, ctx }: { chain: FeeChain; label: string; ctx
       <div><dt>{copy.due}</dt><dd>{money(chain.due)}</dd></div>
     </dl>
     {chain.receipts.length > 0 && <ul className="admin-fees-receipts" aria-label={copy.receipts}>
-      {chain.receipts.map(receipt => <ReceiptRow key={receipt.id} receipt={receipt} reversed={reversed.has(receipt.id)} ctx={ctx} />)}
+      {chain.receipts.map(receipt => <ReceiptRow key={receipt.id} receipt={receipt} reversed={reversed.has(receipt.id)} classId={chain.class_id} ctx={ctx} />)}
     </ul>}
     <div className="admin-fees-actions">
-      {chain.status === 'open' && (receiving ? <ReceiptForm chain={chain} done={() => setReceiving(false)} ctx={ctx} />
+      {chain.status === 'open' && (receiving ? <ReceiptForm chain={chain} label={label} pupilCharges={pupilCharges} operations={operations.current}
+        done={() => setReceiving(false)} ctx={ctx} />
         : <button type="button" onClick={() => setReceiving(true)}>{copy.recordReceipt}</button>)}
+      {slipIds.length > 0 && <CheckSlipsButton classId={chain.class_id} slipIds={slipIds} ctx={ctx} />}
       {canCorrect && <ReviseButton key={chain.id} chain={chain} ctx={ctx} busy={action.busy} />}
     </div>
   </div>;
@@ -266,25 +276,127 @@ function ReviseButton({ chain, ctx, busy }: { chain: FeeChain; ctx: Ctx; busy: b
     {voiding ? ctx.copy.voidCharge : ctx.copy.reopen}</button>;
 }
 
-function ReceiptForm({ chain, done, ctx }: { chain: FeeChain; done: () => void; ctx: Ctx }) {
-  const { copy, action, setup } = ctx, [operation] = useState(() => crypto.randomUUID()), today = bangkokToday();
-  return <form className="admin-fees-form" onSubmit={event => {
+/**
+ * Money received on one charge, typed by hand or taken from an accepted slip (A3). Accepting a slip never records money:
+ * this form does, separately, so a failed save is retried here without accepting the slip again. The source is never
+ * preselected; a slip fills amount and date only from a valid check, and the admin can still change both before saving.
+ */
+export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done, ctx }: {
+  chain: FeeChain; label: string; pupilCharges: FeeChain[]; operations?: Map<string, string>; done: () => void; ctx: Ctx;
+}) {
+  const { copy, action, setup, data, locale } = ctx, id = useId(), today = bangkokToday();
+  const [source, setSource] = useState<'' | 'manual' | 'slip'>(''), [slipId, setSlipId] = useState('');
+  const [amount, setAmount] = useState(''), [date, setDate] = useState(''), [method, setMethod] = useState(setup.method[0] ?? '');
+  const [pending, setPending] = useState(false), [error, setError] = useState('');
+  const inFlight = useRef(false), own = useRef(new Map<string, string>()), operations = kept ?? own.current;
+  const slips = useQuery({ ...slipQuery(ctx, chain.class_id), enabled: source === 'slip' });
+  const choices = slips.data ? feeSlipChoices(chain, slips.data, data.sessions, pupilCharges) : [];
+  const slip = choices.find(s => s.id === slipId) ?? null, filled = slip ? feeSlipDefaults(slip, today) : null;
+  const busy = action.busy || pending, locked = () => inFlight.current || busy;
+  const edit = (apply: () => void) => { if (!locked()) { apply(); setError(''); } };
+  const pickSource = (next: 'manual' | 'slip') => edit(() => {
+    setSource(next); setSlipId('');
+    setAmount(next === 'manual' && chain.due > 0 ? chain.due.toFixed(2) : ''); setDate(next === 'manual' ? today : '');
+  });
+  const pickSlip = (next: string) => edit(() => {
+    const picked = choices.find(s => s.id === next), defaults = picked ? feeSlipDefaults(picked, today) : { amount: '', date: '' };
+    setSlipId(next); setAmount(defaults.amount); setDate(defaults.date);
+  });
+  const described = (...ids: string[]) => [...ids, ...(error ? [`${id}-error`] : [])].join(' ') || undefined;
+  const ready = source === 'manual' || (source === 'slip' && !!slip);
+  // Only a refusal about a value marks that field invalid; a lost answer must not push the admin to change correct values.
+  const badValue = error === copy.errors.invalidReceipt;
+  const badSlip = error === copy.errors.slipNotUsable || error === copy.errors.slipUsed || error === copy.slipChanged;
+  const slipHelp = source === 'slip' ? [`${id}-slip-help`] : [];
+  return <form className="admin-fees-form admin-fees-receive" aria-busy={pending} aria-labelledby={`${id}-for`} onSubmit={async event => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    // The amount goes as typed text, so numeric keeps it exactly.
-    void action.run(write('record_fee_receipt', { p_charge: chain.chain_id, p_amount: form.get('amount'), p_received_on: form.get('date'), p_method: form.get('method'),
-      p_slip: null, p_operation: operation }), copy.receiptSaved, ctx.failure).then(ok => { if (ok) done(); });
+    if (locked() || !source) return;
+    if (source === 'slip' && !slip) { setError(copy.slipChanged); return; }
+    // The server replays by operation UUID, not payload: one UUID per intent, the same one again for a retry of it.
+    const intent = JSON.stringify([chain.chain_id, source, source === 'slip' ? slipId : null, amount, date, method]);
+    let operation = operations.get(intent);
+    if (!operation) { operation = crypto.randomUUID(); operations.set(intent, operation); }
+    inFlight.current = true; setPending(true); setError('');
+    let failure = copy.receiptSaveError;
+    try {
+      // The amount goes as typed text, so numeric keeps it exactly; the slip goes only from the slip source.
+      // A failure reloads the round: money that did reach the server shows, and its slip leaves the choices.
+      const ok = await action.run(write('record_fee_receipt', { p_charge: chain.chain_id, p_amount: amount, p_received_on: date, p_method: method,
+        p_slip: source === 'slip' ? slipId : null, p_operation: operation }), copy.receiptSaved, {
+        ...ctx.failure, showFailureMessage: false, reloadOnFailure: true,
+        failureMessage: reason => { const key = feeErrorKey(reason); failure = key ? copy.errors[key] : copy.receiptSaveError; return failure; },
+      });
+      if (ok) { done(); return; }
+      setError(failure);
+    } catch { setError(failure); }
+    finally { inFlight.current = false; setPending(false); }
   }}>
-    <label>{copy.amount}<input name="amount" inputMode="decimal" required pattern="\d+(\.\d{1,2})?"
-      defaultValue={chain.due > 0 ? chain.due.toFixed(2) : ''} autoComplete="off" /></label>
-    <label>{copy.dateLabel}<input type="date" name="date" required min="2020-01-01" max={today} defaultValue={today} /></label>
-    <label>{copy.methodLabel}<select name="method" required>{setup.method.map(code => <option key={code} value={code}>{code}</option>)}</select></label>
-    <button type="submit" disabled={action.busy}>{copy.save}</button>
-    <button type="button" className="admin-fees-quiet" onClick={done}>{copy.cancel}</button>
+    <p id={`${id}-for`} className="admin-fees-target-summary">{copy.moneyFor(label)}</p>
+    <fieldset disabled={busy}><legend>{copy.sourceLegend}</legend>
+      <label><input type="radio" name={`${id}-source`} value="manual" required checked={source === 'manual'} onChange={() => pickSource('manual')} />{copy.sourceManual}</label>
+      <label><input type="radio" name={`${id}-source`} value="slip" checked={source === 'slip'} onChange={() => pickSource('slip')} />{copy.sourceSlip}</label>
+    </fieldset>
+    {source === 'slip' && (slips.isError ? <LoadError copy={copy} error={slips.error} retry={() => void slips.refetch()} />
+      : !slips.data ? <p role="status">{copy.loading}</p>
+      : <div className="admin-fees-slip">
+          {choices.length ? <label className="admin-fees-target">{copy.slipLabel}<select name="slip" value={slipId} required disabled={busy}
+            aria-describedby={described(`${id}-slip-help`)} aria-invalid={badSlip} onChange={event => pickSlip(event.target.value)}>
+            <option value="" disabled>{copy.choose}</option>
+            {/* A slip a save is still using stays listed until the save ends; the submit refuses it if it went away. */}
+            {slipId && !slip && <option value={slipId} disabled>{copy.slipChanged}</option>}
+            {choices.map(s => <option key={s.id} value={s.id}>{copy.slipOption(feeDate(s.uploaded_at, locale) ?? '—',
+              s.check && typeof s.check.amount === 'number' ? feeMoney(s.check.amount, locale) : null)}</option>)}
+          </select></label> : <p className="ops-muted">{copy.noSlips}</p>}
+          <button type="button" className="admin-fees-quiet" disabled={busy || slips.isFetching} onClick={() => void slips.refetch()}>{copy.reloadSlips}</button>
+          {/* Polite: the notes change after a pick while focus stays on the slip list, so they are read out. */}
+          <div id={`${id}-slip-help`} className="admin-fees-slip-notes" aria-live="polite">
+            {filled && <p className="ops-muted">{filled.amount && filled.date ? copy.slipFilled : copy.slipTypeIt}</p>}
+            {slip?.check?.amount_match === false && <p className="admin-fees-warn">{copy.slipAmountDiffers}</p>}
+            {slip?.check?.receiver_match === false && <p className="admin-fees-warn">{copy.slipOtherReceiver}</p>}
+            {slip?.check?.reused_of && <p className="admin-fees-warn">{copy.slipReused}</p>}
+          </div>
+        </div>)}
+    {ready && <>
+      <label>{copy.amount}<input name="amount" inputMode="decimal" required pattern="\d+(\.\d{1,2})?" value={amount} disabled={busy}
+        aria-describedby={described(...slipHelp)} aria-invalid={badValue} onChange={event => edit(() => setAmount(event.target.value))} autoComplete="off" /></label>
+      <label>{copy.dateLabel}<input type="date" name="date" required min="2020-01-01" max={today} value={date} disabled={busy}
+        aria-describedby={described()} aria-invalid={badValue} onChange={event => edit(() => setDate(event.target.value))} /></label>
+      <label>{copy.methodLabel}<select name="method" required value={method} disabled={busy} aria-describedby={described()}
+        onChange={event => edit(() => setMethod(event.target.value))}>
+        {setup.method.map(code => <option key={code} value={code}>{code}</option>)}</select></label>
+    </>}
+    <button type="submit" disabled={busy || !ready}>{pending ? copy.saving : copy.save}</button>
+    <button type="button" className="admin-fees-quiet" disabled={pending} onClick={done}>{copy.cancel}</button>
+    {error && <p id={`${id}-error`} className="admin-fees-form-error" role="alert">{error}</p>}
   </form>;
 }
 
-function ReceiptRow({ receipt, reversed, ctx }: { receipt: FeeReceipt; reversed: boolean; ctx: Ctx }) {
+/** Loads the class's slips on request, so each receipt taken from a slip can show whether that slip was rejected since. */
+function CheckSlipsButton({ classId, slipIds, ctx }: { classId: string; slipIds: string[]; ctx: Ctx }) {
+  const slips = useQuery({ ...slipQuery(ctx, classId), enabled: false }), [checked, setChecked] = useState(false);
+  const list = slips.data, rejected = list ? slipIds.filter(id => list.find(s => s.id === id)?.status === 'rejected').length : 0;
+  const result = checked && !slips.isFetching && !slips.isError && list ? ctx.copy.slipsChecked(rejected) : '';
+  // A failed load must never read as "all fine": it shows the load error and its retry instead of the result.
+  // The status stays mounted, so its later text is announced.
+  return <>
+    <button type="button" className="admin-fees-quiet" disabled={slips.isFetching} onClick={() => { setChecked(true); void slips.refetch(); }}>
+      {slips.isFetching ? ctx.copy.loading : ctx.copy.checkSlips}</button>
+    <span role="status" className={result ? rejected ? 'admin-fees-warn' : 'ops-muted' : undefined}>{result}</span>
+    {checked && !slips.isFetching && slips.isError && <LoadError copy={ctx.copy} error={slips.error} retry={() => void slips.refetch()} />}
+  </>;
+}
+
+/** Reads only slips already loaded; a rejection after the money was recorded never changes the money (correction is Reverse). */
+function SlipNote({ slipId, classId, ctx }: { slipId: string; classId: string; ctx: Ctx }) {
+  const slips = useQuery({ ...slipQuery(ctx, classId), enabled: false });
+  const rejected = slips.data?.find(s => s.id === slipId)?.status === 'rejected';
+  return <>
+    <span className="admin-fees-chip">{ctx.copy.fromSlip}</span>
+    {rejected && <span className="admin-fees-chip admin-fees-warn">{ctx.copy.slipNowRejected}</span>}
+  </>;
+}
+
+function ReceiptRow({ receipt, reversed, classId, ctx }: { receipt: FeeReceipt; reversed: boolean; classId: string; ctx: Ctx }) {
   const { copy, locale, canCorrect } = ctx, [mode, setMode] = useState<'reverse' | 'check' | null>(null);
   const isReversal = !!receipt.reverses;
   return <li>
@@ -292,6 +404,8 @@ function ReceiptRow({ receipt, reversed, ctx }: { receipt: FeeReceipt; reversed:
       <span className="admin-fees-money">{isReversal ? '−' : ''}{feeMoney(receipt.amount, locale)}</span>
       {receipt.received_on && <span>{receipt.received_on}</span>}
       {receipt.method && <span>{receipt.method}</span>}
+      {receipt.slip_id && (isReversal || reversed ? <span className="admin-fees-chip">{copy.fromSlip}</span>
+        : <SlipNote slipId={receipt.slip_id} classId={classId} ctx={ctx} />)}
       {isReversal && <span className="admin-fees-chip">{copy.reversal}{receipt.reason ? ` · ${receipt.reason}` : ''}</span>}
       {reversed && <span className="admin-fees-chip">{copy.reversed}</span>}
       {receipt.check_result && <span className="admin-fees-chip">{receipt.check_result === 'matched' ? copy.matched : copy.differs(receipt.check_reason ?? '')}</span>}

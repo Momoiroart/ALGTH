@@ -1,5 +1,6 @@
 import { expect, it } from 'vitest';
-import { bangkokToday, classRounds, feeErrorKey, feeMeetings, feeMeetingTime, reversedIds, roundRows, type FeeChain, type FeeReceipt } from './feeModel';
+import { bangkokToday, classRounds, feeDate, feeErrorKey, feeMeetings, feeMeetingTime, feeSlipChoices, feeSlipDefaults, reversedIds, roundRows,
+  type FeeChain, type FeeReceipt, type FeeSlip } from './feeModel';
 
 const chain = (over: Partial<FeeChain>): FeeChain => ({ id: 'c', chain_id: 'c', student_id: 's1', class_id: 'k', round_number: 1, session_id: null, revision: 1,
   status: 'open', amount: 10, discount_code: null, received: 0, due: 10, state: 'unpaid', receipts: [], ...over });
@@ -63,4 +64,46 @@ it('maps the fee refusals by their fixed text and leaves others to the general m
   expect(feeErrorKey({ message: 'Already reversed' })).toBe('alreadyReversed');
   expect(feeErrorKey({ message: 'something else' })).toBeUndefined();
   expect(feeErrorKey(null)).toBeUndefined();
+  expect(feeErrorKey({ message: 'Slip not usable' })).toBe('slipNotUsable');
+  expect(feeErrorKey({ message: 'Slip already recorded' })).toBe('slipUsed');
+});
+
+const slip = (over: Partial<FeeSlip> = {}): FeeSlip => ({ id: 'slip', session_id: 'm1', student_id: 's1', status: 'accepted', uploaded_at: '2026-11-09T03:00:00Z',
+  check: { verdict: 'valid', amount: 1500, transferred_at: '2026-11-08T17:30:00Z', amount_match: true, receiver_match: true, reused_of: null }, ...over });
+const rounds = [meeting, { ...meeting, id: 'm2' }, { ...meeting, id: 'own', kind: 'private' }, { ...meeting, id: 'r2', round_number: 2 }, { ...meeting, id: 'k2', class_id: 'other' }];
+
+it('A3: offers a round charge only accepted slips of the same pupil, class and round, leaving meetings with their own open charge', () => {
+  const round = chain({ id: 'r', chain_id: 'r' }), own = chain({ id: 'o', chain_id: 'o', session_id: 'own', round_number: null });
+  const slips = [slip({ id: 'b', uploaded_at: '2026-11-09T04:00:00Z' }), slip({ id: 'a', session_id: 'm2' }),
+    slip({ id: 'submitted', status: 'submitted' }), slip({ id: 'rejected', status: 'rejected' }), slip({ id: 'other-pupil', student_id: 's2' }),
+    slip({ id: 'own-meeting', session_id: 'own' }), slip({ id: 'round-2', session_id: 'r2' }), slip({ id: 'other-class', session_id: 'k2' }),
+    slip({ id: 'unknown-meeting', session_id: 'gone' })];
+  expect(feeSlipChoices(round, slips, rounds, [round, own]).map(s => s.id)).toEqual(['a', 'b']);
+  // A void meeting charge no longer takes its meeting's slips, so the round charge may (as fee_private.slip_due).
+  expect(feeSlipChoices(round, slips, rounds, [round, { ...own, status: 'void' }]).map(s => s.id)).toContain('own-meeting');
+});
+
+it('A3: offers a meeting charge only its own meeting slips, and no slip already on a receipt, reversed or not', () => {
+  const own = chain({ id: 'o', chain_id: 'o', session_id: 'own', round_number: null });
+  const round = chain({ id: 'r', chain_id: 'r', receipts: [{ ...receipt('x'), slip_id: 'used-on-round' }, { ...receipt('y', 'x'), slip_id: null }] });
+  const slips = [slip({ id: 'mine', session_id: 'own' }), slip({ id: 'used-on-round', session_id: 'own' }), slip({ id: 'round', session_id: 'm1' })];
+  expect(feeSlipChoices(own, slips, rounds, [round, own]).map(s => s.id)).toEqual(['mine']);
+});
+
+it('A3: fills amount and Bangkok date only from a valid check with values the server accepts', () => {
+  expect(feeSlipDefaults(slip(), '2026-11-09')).toEqual({ amount: '1500.00', date: '2026-11-09' });
+  for (const verdict of ['invalid', 'not_found', 'not_checked'] as const)
+    expect(feeSlipDefaults(slip({ check: { ...slip().check!, verdict } }), '2026-11-09'), verdict).toEqual({ amount: '', date: '' });
+  expect(feeSlipDefaults(slip({ check: null }), '2026-11-09')).toEqual({ amount: '', date: '' });
+  for (const amount of [0, -5, 10.005, Number.NaN, null])
+    expect(feeSlipDefaults(slip({ check: { ...slip().check!, amount } }), '2026-11-09').amount, String(amount)).toBe('');
+  expect(feeSlipDefaults(slip({ check: { ...slip().check!, amount: 99.9 } }), '2026-11-09').amount).toBe('99.90');
+  for (const transferred_at of ['2026-11-10T00:00:00Z', '2019-12-31T00:00:00Z', 'bad', null])
+    expect(feeSlipDefaults(slip({ check: { ...slip().check!, transferred_at } }), '2026-11-09'), String(transferred_at)).toEqual({ amount: '1500.00', date: '' });
+});
+
+it('A3: names a slip by its Bangkok send time in both languages', () => {
+  expect(feeDate('2026-11-09T03:00:00Z', 'en')).toBe('9 November 2026 · 10:00');
+  expect(feeDate('2026-11-09T03:00:00Z', 'th')).toBe('9 พฤศจิกายน 2569 · 10:00');
+  expect(feeDate('bad', 'en')).toBeNull();
 });

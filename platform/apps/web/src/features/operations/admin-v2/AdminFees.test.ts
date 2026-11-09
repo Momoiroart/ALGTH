@@ -5,8 +5,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
-import { feeTargetLabel, RaiseForm, RoundList } from './AdminFees';
-import type { FeeChain } from './feeModel';
+import { feeTargetLabel, RaiseForm, ReceiptForm, RoundList } from './AdminFees';
+import { bangkokToday, type FeeChain, type FeeSlip } from './feeModel';
 import type { useOpsAction } from '../useOps';
 
 const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
@@ -239,5 +239,204 @@ describe('A2a: private/intro existing-round target and safe saves', () => {
       classId: 'c1', roundNumber: 1, ctx: feeContext() as never,
     }) }));
     expect(html).not.toContain('name="target"'); expect(html).not.toContain('name="discount"'); query.clear();
+  });
+});
+
+describe('A3: money received from a hand-typed amount or an accepted slip', () => {
+  let root: Root | undefined, query: QueryClient;
+  afterEach(async () => { await act(async () => root?.unmount()); root = undefined; query?.clear(); resetDom(); rpc.mockReset(); });
+  const elements = () => elementsIn(dom.document.body);
+  const text = () => dom.document.body.textContent ?? '';
+  const named = (name: string) => elements().find(e => (e.tagName === 'SELECT' || e.tagName === 'INPUT') && reactProps(e).name === name) ?? null;
+  const radio = (value: string) => elements().find(e => e.tagName === 'INPUT' && reactProps(e).type === 'radio' && reactProps(e).value === value) ?? null;
+  const save = () => elements().find(e => e.tagName === 'BUTTON' && e.getAttribute('type') === 'submit') ?? null;
+  const flush = () => act(async () => { for (let i = 0; i < 5; i++) await new Promise(resolve => setTimeout(resolve, 0)); });
+  const pick = async (value: string) => { await act(async () => reactProps(radio(value)).onChange()); await flush(); };
+  const change = async (name: string, value: string) => act(async () => reactProps(named(name)).onChange({ target: { value } }));
+  const submit = async () => act(async () => { await reactProps(elements().find(e => e.tagName === 'FORM') ?? null).onSubmit({ preventDefault() {} }); });
+  const receipts = () => rpc.mock.calls.filter(call => call[0] === 'record_fee_receipt').map(call => call[1]);
+  const slip = (over: Partial<FeeSlip> = {}): FeeSlip => ({ id: 'slip-a', session_id: 'meeting-a', student_id: 's1', status: 'accepted', uploaded_at: '2026-11-09T03:00:00Z',
+    check: { verdict: 'valid', amount: 10, transferred_at: '2026-11-08T17:30:00Z', amount_match: true, receiver_match: true, reused_of: null }, ...over });
+  function context(locale: 'en' | 'th' = 'en') {
+    const ctx = feeContext(locale);
+    (ctx.setup as { method: string[] }).method = ['transfer', 'cash'];
+    ctx.action.run.mockImplementation(async (...args: unknown[]) => {
+      const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string }];
+      const result = await write();
+      if (result.error) { options.failureMessage(result.error); return false; }
+      return true;
+    });
+    return ctx;
+  }
+  function backend(slips: FeeSlip[], receipt: () => Promise<{ error: unknown }> = async () => ({ error: null })) {
+    rpc.mockImplementation((name: string) => name === 'list_payment_slips' ? Promise.resolve({ data: slips, error: null }) : receipt());
+  }
+  async function mount(ctx = context(), chain = charge(), done = vi.fn()) {
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(ReceiptForm, {
+      chain, label: feeTargetLabel(chain, ctx as never), pupilCharges: [chain], done, ctx: ctx as never }) })));
+    return done;
+  }
+
+  it('asks where the money came from first, with nothing preselected and nothing to save', async () => {
+    backend([]); await mount();
+    expect(text()).toContain(feesEn.moneyFor('DEMO-1 · Round charge · Round 1'));
+    expect([radio('manual'), radio('slip')].map(r => reactProps(r).checked)).toEqual([false, false]);
+    expect(named('amount')).toBeNull(); expect(save()?.hasAttribute('disabled')).toBe(true);
+    await submit(); expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('a hand-typed receipt sends no slip and loads no slip list', async () => {
+    const ctx = context(); backend([]); const done = await mount(ctx);
+    await pick('manual');
+    expect(reactProps(named('amount')).value).toBe('10.00'); expect(reactProps(named('date')).value).toBe(bangkokToday());
+    await change('method', 'cash'); await submit();
+    expect(rpc.mock.calls.map(call => call[0])).toEqual(['record_fee_receipt']);
+    expect(receipts()[0]).toEqual({ p_charge: 'charge', p_amount: '10.00', p_received_on: bangkokToday(), p_method: 'cash', p_slip: null, p_operation: expect.any(String) });
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('takes an accepted slip of this charge, fills from a valid check, and sends that slip', async () => {
+    backend([slip(), slip({ id: 'other-meeting', session_id: 'meeting-b' }), slip({ id: 'other-pupil', student_id: 's2' }), slip({ id: 'held', status: 'submitted' })]);
+    const chain = charge({ session_id: 'meeting-a', round_number: null }), done = await mount(context(), chain);
+    await pick('slip');
+    expect(rpc).toHaveBeenCalledWith('list_payment_slips', { p_session: null, p_class: 'c1' });
+    expect(elementsIn(named('slip')!).filter(e => e.tagName === 'OPTION').map(e => reactProps(e).value)).toEqual(['', 'slip-a']);
+    expect(text()).toContain(feesEn.slipOption('9 November 2026 · 10:00', '10.00'));
+    expect(named('amount')).toBeNull();
+    await change('slip', 'slip-a');
+    expect(reactProps(named('amount')).value).toBe('10.00'); expect(reactProps(named('date')).value).toBe('2026-11-09');
+    expect(text()).toContain(feesEn.slipFilled);
+    await submit();
+    expect(receipts()[0]).toMatchObject({ p_charge: 'charge', p_amount: '10.00', p_received_on: '2026-11-09', p_method: 'transfer', p_slip: 'slip-a' });
+    expect(done).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the values and the same operation after a refusal or a lost answer; a changed value is a new request', async () => {
+    let answer: () => Promise<{ error: unknown }> = async () => ({ error: { message: 'Slip already recorded' } });
+    const ctx = context(); backend([slip()], () => answer()); const done = await mount(ctx);
+    await pick('slip'); await change('slip', 'slip-a'); await submit();
+    const alert = elements().find(e => e.getAttribute('role') === 'alert');
+    expect(alert?.textContent).toBe(feesEn.errors.slipUsed);
+    expect(reactProps(named('slip')).value).toBe('slip-a'); expect(reactProps(named('amount')).value).toBe('10.00');
+    expect(reactProps(named('amount'))['aria-describedby']).toContain(alert?.getAttribute('id'));
+    // A slip refusal marks the slip, not the correct amount; the failure reloads the round so money that did arrive shows.
+    expect(reactProps(named('slip'))['aria-invalid']).toBe(true); expect(reactProps(named('amount'))['aria-invalid']).toBe(false);
+    expect(ctx.action.run.mock.calls[0][2]).toMatchObject({ showFailureMessage: false, reloadOnFailure: true });
+    answer = () => Promise.reject(new Error('synthetic transport')); await submit();
+    expect(text()).toContain(feesEn.receiptSaveError);
+    expect([reactProps(named('slip'))['aria-invalid'], reactProps(named('amount'))['aria-invalid'], reactProps(named('date'))['aria-invalid']]).toEqual([false, false, false]);
+    expect(receipts()[1]).toEqual(receipts()[0]);
+    await change('amount', '9.50'); await submit();
+    expect(receipts()[2]).toMatchObject({ p_amount: '9.50', p_slip: 'slip-a' });
+    expect(receipts()[2].p_operation).not.toBe(receipts()[0].p_operation);
+    expect(done).not.toHaveBeenCalled();
+  });
+
+  it('replays a lost hand-typed save under the same operation after Cancel and reopen, so it is never recorded twice', async () => {
+    const ctx = context(); backend([], async () => ({ error: { message: 'synthetic transport' } }));
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(RoundList, {
+      round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges: [charge()] }, classId: 'c1', roundNumber: 1, ctx: ctx as never }) })));
+    const button = (label: string) => reactProps(elements().find(e => e.tagName === 'BUTTON' && e.textContent === label) ?? null).onClick();
+    for (let attempt = 0; attempt < 2; attempt++) {
+      await act(async () => button(feesEn.recordReceipt));
+      await pick('manual'); await submit();
+      expect(text()).toContain(feesEn.receiptSaveError);
+      await act(async () => button(feesEn.cancel));
+    }
+    expect(receipts()).toHaveLength(2); expect(receipts()[1]).toEqual(receipts()[0]);
+  });
+
+  it('says what a slip status check found, and never reads a failed check as fine', async () => {
+    const ctx = context();
+    const paid = charge({ received: 10, due: 0, state: 'paid', status: 'void', receipts: [{ id: 'r1', amount: 10, received_on: '2026-11-09', method: 'transfer', slip_id: 'slip-a',
+      reverses: null, reason: null, recorded_at: '2026-11-09T05:00:00Z', check_result: null, check_reason: null }] });
+    let list: () => Promise<{ data: unknown; error: unknown }> = async () => ({ data: null, error: { message: 'synthetic load failure' } });
+    rpc.mockImplementation(() => list());
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(RoundList, {
+      round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges: [paid] }, classId: 'c1', roundNumber: 1, ctx: ctx as never }) })));
+    const status = () => elements().find(e => e.getAttribute('role') === 'status' && e.tagName === 'SPAN') ?? null;
+    const check = async () => { await act(async () => reactProps(elements().find(e => e.tagName === 'BUTTON' && e.textContent === feesEn.checkSlips) ?? null).onClick()); await flush(); };
+    expect(status()?.textContent).toBe('');
+    await check();
+    expect(text()).toContain(feesEn.loadError); expect(status()?.textContent).toBe('');
+    list = async () => ({ data: [slip()], error: null }); await check();
+    expect(status()?.textContent).toBe(feesEn.slipsChecked(0)); expect(text()).not.toContain(feesEn.loadError);
+    list = async () => ({ data: [slip({ status: 'rejected' })], error: null }); await check();
+    expect(status()?.textContent).toBe(feesEn.slipsChecked(1)); expect(text()).toContain(feesEn.slipNowRejected);
+    expect(feesTh.slipsChecked(2)).toContain('2 ใบ');
+  });
+
+  it('reads the slip notes out after a pick and ties them to the amount', async () => {
+    backend([slip()]); await mount(context(), charge({ session_id: 'meeting-a', round_number: null }));
+    await pick('slip'); await change('slip', 'slip-a');
+    const notes = elements().find(e => e.getAttribute('aria-live') === 'polite');
+    expect(notes?.textContent).toContain(feesEn.slipFilled);
+    expect(reactProps(named('amount'))['aria-describedby']).toContain(notes?.getAttribute('id'));
+  });
+
+  it('blocks a second save while one is on its way', async () => {
+    let finish!: (result: { error: null }) => void;
+    backend([], () => new Promise(resolve => { finish = resolve; })); await mount();
+    await pick('manual');
+    let first!: Promise<void>;
+    await act(async () => {
+      const onSubmit = reactProps(elements().find(e => e.tagName === 'FORM') ?? null).onSubmit;
+      first = onSubmit({ preventDefault() {} }); await onSubmit({ preventDefault() {} });
+    });
+    expect(receipts()).toHaveLength(1); expect(named('amount')?.hasAttribute('disabled')).toBe(true);
+    expect(text()).toContain(feesEn.saving);
+    await act(async () => { finish({ error: null }); await first; });
+  });
+
+  it('warns about a slip check that does not fit, and asks for typing when the check is not valid', async () => {
+    backend([slip({ check: { verdict: 'valid', amount: 12, transferred_at: '2026-11-08T17:30:00Z', amount_match: false, receiver_match: false, reused_of: 'older' } }),
+      slip({ id: 'slip-b', check: { verdict: 'not_found', amount: 10, transferred_at: '2026-11-08T17:30:00Z', amount_match: null, receiver_match: null, reused_of: null } })]);
+    await mount(context(), charge({ session_id: 'meeting-a', round_number: null }));
+    await pick('slip'); await change('slip', 'slip-a');
+    for (const warning of [feesEn.slipAmountDiffers, feesEn.slipOtherReceiver, feesEn.slipReused]) expect(text()).toContain(warning);
+    await change('slip', 'slip-b');
+    expect(text()).toContain(feesEn.slipTypeIt); expect(text()).not.toContain(feesEn.slipAmountDiffers);
+    expect(reactProps(named('amount')).value).toBe(''); expect(reactProps(named('date')).value).toBe('');
+  });
+
+  it('says when no slip is free, offers a reload, and has nothing to save', async () => {
+    backend([slip({ status: 'rejected' })]); await mount();
+    await pick('slip');
+    expect(text()).toContain(feesEn.noSlips); expect(named('slip')).toBeNull(); expect(save()?.hasAttribute('disabled')).toBe(true);
+    backend([slip()]);
+    await act(async () => reactProps(elements().find(e => e.tagName === 'BUTTON' && e.textContent === feesEn.reloadSlips) ?? null).onClick()); await flush();
+    expect(rpc.mock.calls.filter(call => call[0] === 'list_payment_slips')).toHaveLength(2);
+    expect(elementsIn(named('slip')!).filter(e => e.tagName === 'OPTION').map(e => reactProps(e).value)).toEqual(['', 'slip-a']);
+  });
+
+  it('speaks Thai, including the slip refusals', async () => {
+    backend([slip()], async () => ({ error: { message: 'Slip not usable' } })); await mount(context('th'));
+    expect(text()).toContain(feesTh.sourceLegend); expect(text()).toContain(feesTh.sourceSlip);
+    await pick('slip');
+    expect(text()).toContain(feesTh.slipOption('9 พฤศจิกายน 2569 · 10:00', '10.00'));
+    await change('slip', 'slip-a'); expect(text()).toContain(feesTh.slipFilled);
+    await submit(); expect(text()).toContain(feesTh.errors.slipNotUsable);
+  });
+
+  it('marks money from a slip, and warns once that slip was rejected later without touching the money', () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: Infinity } } });
+    const paid = charge({ received: 10, due: 0, state: 'paid', receipts: [{ id: 'r1', amount: 10, received_on: '2026-11-09', method: 'transfer', slip_id: 'slip-a',
+      reverses: null, reason: null, recorded_at: '2026-11-09T05:00:00Z', check_result: null, check_reason: null }] });
+    const html = (slips?: FeeSlip[]) => {
+      client.clear(); if (slips) client.setQueryData(['fee-slips', undefined, 'c1'], slips);
+      return renderToStaticMarkup(createElement(QueryClientProvider, { client, children: createElement(RoundList, {
+        round: { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges: [paid] }, classId: 'c1', roundNumber: 1, ctx: feeContext() as never }) }));
+    };
+    expect(html()).toContain(feesEn.fromSlip); expect(html()).toContain(feesEn.checkSlips);
+    expect(html([slip()])).not.toContain(feesEn.slipNowRejected);
+    const rejected = html([slip({ status: 'rejected' })]);
+    expect(rejected).toContain(feesEn.slipNowRejected); expect(rejected).toContain(feesEn.state.paid);
+    expect(feesTh.slipNowRejected).toContain('กลับยอด'); client.clear();
   });
 });
