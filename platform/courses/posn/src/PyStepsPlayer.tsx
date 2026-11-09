@@ -665,7 +665,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // show Pong walking the child's run. Presentation only: nothing reaches the code task, the checker or the draft.
   // C4: a registered Blockly lesson has no stage (its runner and boxes are the keeper's board), so the same card names
   // the island on every step: Learn runner = how to read the board; other steps = locked until answered, then the mission.
-  const cardIsland = (lesson.language === 'scratch' && step?.ask.kind === 'code') || lesson.language === 'blockly' ? hkicoIsland(lesson.id) : undefined;
+  // C5: a registered HKICO Python lesson gets the same card; its line runner and boxes are the board. Card only: the
+  // runner, the checker and the Python runtime are unchanged, and an unregistered Python lesson gets nothing.
+  const cardIsland = (lesson.language === 'scratch' && step?.ask.kind === 'code') || lesson.language === 'blockly' || lesson.language === 'python'
+    ? hkicoIsland(lesson.id) : undefined;
   const islandAt = runnerFrame?.runner === runnerKey ? runnerFrame.at : past ? Math.max(0, (runnerSteps?.length ?? 1) - 1) : runnerAt;
   // The code step's first run waits for the 3D scene at most HOLD_RUN_MS, then runs on the flat cast (Relief 14:56 #2).
   const [holdOver, setHoldOver] = useState(false);

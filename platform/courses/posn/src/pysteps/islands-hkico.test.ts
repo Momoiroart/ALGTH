@@ -10,6 +10,17 @@ import { hkicoBl1L1 } from './hkico-bl1-l1.ts';
 import { hkicoBl1L2 } from './hkico-bl1-l2.ts';
 import { hkicoBl1L3 } from './hkico-bl1-l3.ts';
 import { hkicoBl1L4 } from './hkico-bl1-l4.ts';
+import { hkicoPy1L1 } from './hkico-py1-l1.ts';
+import { hkicoPy1L2 } from './hkico-py1-l2.ts';
+import { hkicoPy1L3 } from './hkico-py1-l3.ts';
+import { hkicoPy1L4 } from './hkico-py1-l4.ts';
+import { hkicoPy1L5 } from './hkico-py1-l5.ts';
+import { hkicoPy1Final } from './hkico-py1-final.ts';
+import { hkicoPy2L1 } from './hkico-py2-l1.ts';
+import { hkicoPy2L2 } from './hkico-py2-l2.ts';
+import { hkicoPy2L3 } from './hkico-py2-l3.ts';
+import { hkicoPy2L4 } from './hkico-py2-l4.ts';
+import { hkicoPy2Final } from './hkico-py2-final.ts';
 
 const route = program(['x position'], set('x position', num(999)),
   { type: 'sprite_go_to', inputs: { X: num(-12), Y: num(7) } },
@@ -22,7 +33,18 @@ const scratch = { 'hkico-sc1-l1': 'coordinates', 'hkico-sc1-l2': 'heading', 'hki
 const lessons = Object.keys(scratch) as (keyof typeof scratch)[];
 // C4: Blockly has no sprite; its own runner and boxes are the lighthouse keeper's board.
 const blockly = { 'hkico-bl1-l1': hkicoBl1L1, 'hkico-bl1-l2': hkicoBl1L2, 'hkico-bl1-l3': hkicoBl1L3, 'hkico-bl1-l4': hkicoBl1L4 } as const;
-const registered = [...lessons, ...Object.keys(blockly)];
+// C5: HKICO Python modules one and two; the line runner and its boxes are the board, at each module's own place.
+const python = {
+  'hkico-py1-l1': hkicoPy1L1, 'hkico-py1-l2': hkicoPy1L2, 'hkico-py1-l3': hkicoPy1L3, 'hkico-py1-l4': hkicoPy1L4,
+  'hkico-py1-l5': hkicoPy1L5, 'hkico-py1-final': hkicoPy1Final,
+  'hkico-py2-l1': hkicoPy2L1, 'hkico-py2-l2': hkicoPy2L2, 'hkico-py2-l3': hkicoPy2L3, 'hkico-py2-l4': hkicoPy2L4,
+  'hkico-py2-final': hkicoPy2Final,
+} as const;
+const place = { 'hkico-py-operators': ['Beacon', 'ประภาคาร'], 'hkico-py-collections': ['Dock', 'ท่าเรือ'] } as const;
+const registered = [...lessons, ...Object.keys(blockly), ...Object.keys(python)];
+// A lesson with no code step (a module final) has no code lines; every other island has both.
+const codeModes = (id: string) => (python[id as keyof typeof python] ?? blockly[id as keyof typeof blockly])?.steps
+  .flatMap(step => step.ask.kind === 'code' ? [step.ask.mode] : []) ?? ['fix', 'write'];
 const micro = (value: number) => Math.round(value * 1e6) / 1e6 + 0;
 const snap = (value: unknown): unknown => typeof value === 'number' ? micro(value)
   : Array.isArray(value) ? value.map(snap)
@@ -31,8 +53,8 @@ const snap = (value: unknown): unknown => typeof value === 'number' ? micro(valu
 describe('HKICO presentation registry', () => {
   it('is explicit and does not turn unknown or prototype names into lessons', () => {
     for (const id of lessons) expect(hkicoIsland(id)?.mechanic).toBe(scratch[id]);
-    for (const id of Object.keys(blockly)) expect(hkicoIsland(id)?.mechanic).toBe('board');
-    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l1', 'constructor', 'toString', '__proto__']) {
+    for (const id of [...Object.keys(blockly), ...Object.keys(python)]) expect(hkicoIsland(id)?.mechanic).toBe('board');
+    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l6', 'hkico-py2-l5', 'hkico-py3-l1', 'hkico-py1', 'constructor', 'toString', '__proto__']) {
       expect(hkicoIsland(id)).toBeUndefined();
     }
   });
@@ -50,15 +72,37 @@ describe('HKICO presentation registry', () => {
     expect(`${island.title.th} ${island.mission.th}`).toContain('ผู้ดูแลประภาคาร');
     for (const mode of ['fix', 'write'] as const) expect(island.code![mode].en).not.toMatch(/(?<!lighthouse )keeper/);
   });
+  it.each(Object.entries(python))('%s is an HKICO Python lesson whose card names its own place and code steps (C5)', (id, lesson) => {
+    expect(lesson.id).toBe(id);
+    expect(lesson.language).toBe('python');
+    const island = hkicoIsland(id)!;
+    const modes = codeModes(id);
+    // A module final has no code step and so no code lines; a lesson has a line for each of its code steps, and no more.
+    if (id.endsWith('-final')) expect(modes).toEqual([]);
+    else expect(modes.length).toBeGreaterThan(0);
+    expect(Object.keys(island.code ?? {}).sort()).toEqual([...modes].sort());
+    // The line runner is the board: no sprite, so the copy never sends the child to a stage.
+    for (const text of [island.mission.en, island.learn.en]) expect(text).not.toMatch(/sprite|stage|character/i);
+    for (const text of [island.mission.th, island.learn.th]) expect(text).not.toMatch(/ตัวละคร|เวที/);
+    // The card is set in the lesson's own module place, the Beacon or the Dock, from its first line.
+    const [en, th] = place[lesson.module as keyof typeof place];
+    expect(`${island.title.en} ${island.mission.en}`).toContain(en);
+    expect(`${island.title.th} ${island.mission.th}`).toContain(th);
+    // The keeper is always the lighthouse keeper, as on the Scratch and Blockly cards.
+    const lines = [island.title, island.mission, island.locked, island.learn, ...Object.values(island.code ?? {})];
+    for (const line of lines) expect(line.en).not.toMatch(/(?<!lighthouse )keeper/);
+    for (const line of lines) expect(line.th).not.toMatch(/ผู้ดูแล(?!ประภาคาร)/);
+  });
   it.each(registered)('%s has both languages for teaching, locked, loading and recovery states, without assessment fields', id => {
     const island = hkicoIsland(id)!;
-    expect(Object.keys(island).sort()).toEqual(['code', 'learn', 'locked', 'mechanic', 'mission', 'title']);
-    expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
+    const modes = codeModes(id);
+    expect(Object.keys(island).sort()).toEqual(modes.length ? ['code', 'learn', 'locked', 'mechanic', 'mission', 'title'] : ['learn', 'locked', 'mechanic', 'mission', 'title']);
+    if (modes.length) expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
     for (const locale of ['en', 'th'] as const) {
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale].length).toBeGreaterThan(10);
       // Plain story only, no numbers: no target, end place or answer leaks into the island copy (C2, C3).
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale]).not.toMatch(/\d/);
-      for (const mode of ['fix', 'write'] as const) {
+      for (const mode of modes) {
         expect(island.code![mode][locale].length).toBeGreaterThan(10);
         expect(island.code![mode][locale]).not.toMatch(/\d/);
       }
