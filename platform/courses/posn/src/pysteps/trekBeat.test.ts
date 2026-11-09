@@ -66,6 +66,9 @@ describe('the beats hang on Pong', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*html:not\(\[data-reduced\]\) \.trek-pong\[data-beat=carry\]/);
     expect(css).toContain('.trek-pong[data-beat=tilt]{rotate:');
     expect(css).toContain('.trek-pong[data-beat=wobble]{rotate:');
+    // Relief G2 note o2: a move with a still lean ends on it, so the animation's fill keeps the lean (tilt -6deg, wobble 6deg).
+    expect(css).toMatch(/@keyframes trek-tilt\{.*100%\{rotate:calc\(var\(--trek-turn\) \* -6deg\)\}\}/);
+    expect(css).toMatch(/@keyframes trek-wobble\{.*80%,100%\{rotate:calc\(var\(--trek-turn\) \* 6deg\)\}\}/);
     // The trail takes back the bubble and the sign from the flat stage's chip row, in a scene taller than one row.
     expect(css).toContain(".py-scene-flat.trek~.scene-beat .beat-in>.beat-print[data-wun='3d']");
     expect(css).toContain('.py-scene-flat.trek~.scene-beat-slot>.scene-beat .beat-in>.beat-sign{position:absolute');

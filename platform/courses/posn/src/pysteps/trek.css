@@ -23,9 +23,10 @@
 .trek-flat[data-arrived] .trek-place{border-style:solid;border-color:#2f7a3a;background:#e9f6e4;color:#1f5a29}
 /* Pong stands on the path (his feet sit 4% above the still's bottom edge), as tall as the band allows. On arrival he stands
    beside the place, his right edge clear of it, not over it. */
-.trek-pong{position:absolute;bottom:calc(100% - var(--trek-y) - 2px);height:min(82%,132px);width:auto;transform:translateX(-50%);
-  transition:left .6s cubic-bezier(.33,1,.68,1),transform .6s cubic-bezier(.33,1,.68,1);user-select:none;pointer-events:none}
-.trek-flat[data-arrived] .trek-pong{transform:translateX(calc(-100% - 16px))}
+.trek-pong-at{position:absolute;bottom:calc(100% - var(--trek-y) - 2px);height:min(82%,132px);transform:translateX(-50%);
+  transition:left .6s cubic-bezier(.33,1,.68,1),transform .6s cubic-bezier(.33,1,.68,1);pointer-events:none}
+.trek-pong{display:block;height:100%;width:auto;user-select:none;pointer-events:none}
+.trek-flat[data-arrived] .trek-pong-at{transform:translateX(calc(-100% - 16px))}
 /* A wrong verdict: one sand gust over the trail; Pong stays where he is. */
 .trek-gust{position:absolute;inset:0;pointer-events:none;opacity:0;
   background:linear-gradient(100deg,transparent 0%,rgba(214,170,100,.0) 30%,rgba(214,170,100,.55) 50%,rgba(214,170,100,0) 70%,transparent 100%);
@@ -34,10 +35,10 @@
 @keyframes trek-gust-still{from{opacity:.7}to{opacity:0}}
 /* Reduced motion and Motion off: Pong is placed, not walked; the gust is a short fade with no sweep. */
 @media (prefers-reduced-motion:reduce){
-  .trek-pong{transition:none}
+  .trek-pong-at{transition:none}
   .trek-gust{transform:none;animation:none}
 }
-html[data-reduced] .trek-pong{transition:none}
+html[data-reduced] .trek-pong-at{transition:none}
 html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
 /* Q7 G2: Pong acts the run's line (trekBeat.ts, data-beat on the still). Each move is its own shape: carry a hop with the box,
    nod two small hops, tilt a lean back, lap a turn on the spot, speak a breath, wobble a shake. The moves use the separate
@@ -59,7 +60,8 @@ html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
 @keyframes trek-tilt{0%{rotate:0deg}30%,70%{rotate:calc(var(--trek-turn) * -10deg)}100%{rotate:calc(var(--trek-turn) * -6deg)}}
 @keyframes trek-lap{0%{scale:1 1;translate:0 0}50%{scale:-1 1;translate:0 -8px}100%{scale:1 1;translate:0 0}}
 @keyframes trek-speak{0%,100%{scale:1}30%{scale:1.07}60%{scale:.98}}
-@keyframes trek-wobble{0%,100%{rotate:0deg}20%{rotate:calc(var(--trek-turn) * -8deg)}40%{rotate:calc(var(--trek-turn) * 8deg)}60%{rotate:calc(var(--trek-turn) * -6deg)}80%{rotate:calc(var(--trek-turn) * 6deg)}}
+/* Relief G2 note o2: the wobble ends on its still lean (6deg), as the tilt ends on its -6deg, so the fill keeps the pose. */
+@keyframes trek-wobble{0%{rotate:0deg}20%{rotate:calc(var(--trek-turn) * -8deg)}40%{rotate:calc(var(--trek-turn) * 8deg)}60%{rotate:calc(var(--trek-turn) * -6deg)}80%,100%{rotate:calc(var(--trek-turn) * 6deg)}}
 /* The still poses: what a False test or an error leaves (and all reduced motion shows). */
 .trek-pong[data-beat=tilt]{rotate:calc(var(--trek-turn) * -6deg)}
 .trek-pong[data-beat=wobble]{rotate:calc(var(--trek-turn) * 6deg)}

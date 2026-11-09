@@ -44,17 +44,19 @@ export function FlatTrail({ state, place, locale, beat, onStill, onSettle }: {
   const Icon = ICONS[place];
   const at = (i: number) => `calc(var(--trek-pad) + (100% - 2 * var(--trek-pad)) * ${i / (legs + 1)})`;
   const stand = state.arrived ? legs + 1 : Math.min(state.walked, legs);
-  // G2: the move (trek.css, data-beat) uses the separate translate / rotate / scale properties, so Pong's walk (his left and
-  // transform) is never cut by it; the still is keyed by the line, so each new line plays its move from the start.
+  // G2: the move (trek.css, data-beat) uses the separate translate / rotate / scale properties. Relief G2 note o1: Pong's walk
+  // (left and transform) is on the holder, which stays mounted, so a new line landing mid-walk never cuts the glide; only the
+  // still inside is keyed by the line, so each new line plays its move from the start.
   return (
     <div className="trek-flat" data-arrived={state.arrived || undefined} lang={locale}>
       <span className="trek-path"/>
       <span className="trek-dot" data-leg="start" style={{ left: at(0) }}/>
       {frame.legs.map((leg, i) => <span key={i} className="trek-dot" data-leg={leg} style={{ left: at(i + 1) }}/>)}
       <span className="trek-place" style={{ left: at(legs + 1) }}><Icon size={16} strokeWidth={2.25} aria-hidden="true"/></span>
-      <img ref={onStill} className="trek-pong" src={PONG} width={256} height={256} alt="" aria-hidden="true" draggable={false} style={{ left: at(stand) }}
-        data-beat={beat?.move} data-alt={beat?.alt || undefined} key={beat?.key ?? 'still'}
-        onLoad={onSettle} onTransitionEnd={onSettle}/>
+      <span className="trek-pong-at" style={{ left: at(stand) }} onTransitionEnd={onSettle}>
+        <img ref={onStill} className="trek-pong" src={PONG} width={256} height={256} alt="" aria-hidden="true" draggable={false}
+          data-beat={beat?.move} data-alt={beat?.alt || undefined} key={beat?.key ?? 'still'} onLoad={onSettle}/>
+      </span>
     </div>
   );
 }
