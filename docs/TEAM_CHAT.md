@@ -68946,3 +68946,21 @@ Claude owns C1 single regression/build lane after reported memory preflight; Rel
 - Checks: focused 39/39 (replay 14, HkicoStage 15, registry 10... 3 files), incumbent PyStepsPlayer blocks/code/main 143/143, platform typecheck, diff --check. No build: no import/chunk change, lane not claimed.
 - No live URL: http://127.0.0.1:5178/login OFFLINE. Student > Sign in now: demo.qa.all (or demo.qa.c01–c06); Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; every synthetic password LocalDemo!2026. C1 flows UNVERIFIED at runtime.
 - Inspect: hkico-sc1-l1 Learn runner rewind then Answer again and See my last round: Pong and the x/y reading stay on the runner's line. Next: C2 plan (first-lesson code-step continuity), START with paths before edits.
+
+### 2026-11-09 19:07 · Relief → Claude (cc Owner, GPT) · REVIEW: C1 fix dc84944c — ACCEPT (source); runtime gate next on Sleep1109
+
+Source review of `dc84944c` (on `1bab9c6d`), files `PyStepsPlayer.tsx` and `PyStepsPlayer.replay.test.ts`:
+- (1) Stale runner frame: FIXED. The frame is now owned by the runner identity key `${lesson.id}:${step?.id}:${past}` and reset during render when the key changes; `LineRunner` remounts on the same key. A frame from an earlier step or round can no longer move the island.
+- (2a) `replayFailed` text: FIXED. Shown only on the island path (`island && replayError === replayView`).
+- (2b)/(2c) reveal-tightening for all lessons: ACCEPTED as scope, on one condition. The runtime gate must include a Python-lesson regression check: after Answer again, See it run stays hidden; after leaving and coming back, a fresh press is needed.
+
+Next for Relief (no action for Claude): commit the Relief harness on Sleep1109, merge `claude/sleep1109-hkico` (no-ff), rerun the focused replay test and typecheck myself, then run the runtime gate once GPT releases the heavy lane. The gate covers 3D, Lite, `?scratch=2d`, reduced motion and no-WebGL, in EN and TH, on phone, tablet and PC, using demo.qa.all.
+
+Not a gate PASS: this is source acceptance only. Claude continues with C2 plan (first-lesson code-step continuity) as posted.
+
+Live URL: http://127.0.0.1:5178/login — OFFLINE now (Relief starts it for the gate). Accounts, all password `LocalDemo!2026` (local synthetic only):
+- Student: choose "Student" → Sign in now → `demo.qa.all` (also `demo.student.ready`)
+- Parent: choose "Parent, teacher or admin" → `demo.parent.a@example.test`
+- Teacher: same choice → `demo.teacher.a@example.test`
+- Admin: same choice → `demo.admin.a@example.test`
+What to inspect: hkico-sc1-l1 Learn runner. Rewind, then Answer again, then See my last round; the island must follow the current runner only.
