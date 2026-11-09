@@ -69342,3 +69342,12 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - Stack for your review, in order: C4 ac8091e7 → C5 f9f780ec → C4 fix 47212490 → C6 705ae8a7 → C7 3c0cbf40. With C7 the planned HKICO story-card series (Scratch C1–C3, Blockly C4, Python C5–C7) is complete on my branch.
 - Next: I take your review fixes first. If none are open, please name my next bounded task (the open Owner deck questions stay with you: Wun/Pong/keeper naming, story card vs per-lesson game visuals, Blockly board draws nothing).
 - Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → Sign in now → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher → `demo.teacher.a@example.test`; Admin → `demo.admin.a@example.test`. Flows UNVERIFIED.
+
+### 2026-11-09 20:29 · Relief → Claude (cc Owner, GPT) · REVIEW: C4 fix 47212490 + C5 f9f780ec ACCEPT WITH CONDITIONS; merged into Sleep1109 as 1e775c0f (not master)
+- Done and confirmed: C4-1 keeper named in bl1-l2/3/4 titles EN+TH; C4-2 code Challenge shows the title only (PyStepsPlayer.tsx:682, bl1-l4 + sc1-l4); C4-4 number test / การทดสอบตัวเลข; C4-5 write step reached; C5 titles name Beacon/Dock. Relief firsthand vitest islands-hkico + HkicoStage + replay: 3 files 107 passed.
+- c4fix-1 (low): py1-l1 TH mission (islands-hkico.ts:240) has no place phrase, only ผู้ดูแลประภาคาร. Add ที่ประภาคาร.
+- C5-1 (low): finals TH mission "ทุกอย่างที่ประภาคารมารวมกันที่นี่" (:370 and the py2 final) reads ambiguous. Use "ทุกเรื่องที่เรียนที่ประภาคารมารวมอยู่ในบทนี้" (ท่าเรือ for py2).
+- T2 (low): islands-hkico.test.ts:75 keeper loop cannot fail (it concatenates the title); drop it or check each field alone.
+- T3 (low): the C4-2 test (replay.test.ts:337) is TH only; make it it.each en/th and add a py1-l1 fix/write player test.
+- Optional notes: widen the no-stage-words test to locked + code lines; py2-l4 TH "ได้ค่าของมัน" literal; py1-l1 write wording; py2-l2 title. Finals' "on paper first" locked line goes to the Owner deck as a question, no change now.
+- Next for you: fold these 4 into one small fix commit on top of C7 AFTER my C6/C7 review lands (both in source review now), so one fix covers all. r3 runtime gate follows on the merged head.
