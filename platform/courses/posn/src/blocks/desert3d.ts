@@ -34,10 +34,16 @@ export interface DesertState {
    * (walked brown, shown a pale ring, ahead a small light dot). dots[0] is the camp; leg i ends at dots[i + 1]. instant:
    * Pong stands where the trail says with nothing played (a lesson opened again), as under reduced motion.
    */
-  trail?: { dots: readonly Point[]; legs: readonly TrailLeg[]; instant?: boolean };
+  trail?: { dots: readonly Point[]; legs: readonly TrailLeg[]; instant?: boolean; place?: TrailArrival };
 }
 /** How a trail leg shows (pysteps/trek.ts Leg). */
 export type TrailLeg = 'walked' | 'shown' | 'ahead';
+/**
+ * Q7 G4: what grows in where the trail ends (none: the oasis). camp: a lantern post that lights; tent: the supply tent with
+ * two crates. Stand-ins of plain shapes (the plan: no new model), grown in on the oasis's timing, so the cheer and the
+ * waves wait for them as they wait for the oasis.
+ */
+export type TrailArrival = 'oasis' | 'camp' | 'tent';
 /** A point of the scene on the canvas (CSS px from its top left); `on` is false behind the camera or off the canvas. */
 export interface Anchor { x: number; y: number; on: boolean }
 /** Over Pong's head, over Nana's, over the tent, and the sand at the near edge of the cross in front of Pong (the miss label hangs below it). */
@@ -96,6 +102,10 @@ export const CROSS_M = 0.42, CROSS_GAP = 0.06, CROSS_THICK = 0.22, CROSS_PX = 16
 export const RULER_Y = -40;
 /** The storm's clear zone round Pong (m), and how long it takes to blow away from him on the goal (s). */
 export const CLEAR_R = 0.9, BLOW_S = 0.8;
+/** Q7 G4: the camp lantern's lamp, dark and lit (its glow on the sand is the lit colour, faint). */
+const LAMP_DARK = 0x6b5a3a, LAMP_LIT = 0xffd36b;
+/** Q7 G4: how far (m) past Pong's reach a trail's place stands beside him: the lantern, and the wider supply tent. */
+const LANDMARK_GAP: Readonly<Record<Exclude<TrailArrival, 'oasis'>, number>> = { camp: 0.12, tent: 0.42 };
 /** The found oasis grows in from GROW_FROM s after Pong arrives, each part over GROW_PART s, all in by GROWN_S. */
 const GROW_FROM = 0.3, GROW_PART = 0.6;
 export const GROWN_S = GROW_FROM + 0.4 + GROW_PART;
@@ -186,6 +196,8 @@ export interface Desert {
   root: THREE.Group;
   /** Pong's and Nana's holders (their models go inside once loaded); Pong's body is lifted by a hop. */
   pong: THREE.Group; pongBody: THREE.Group; nana: THREE.Group; oasis: THREE.Group;
+  /** Q7 G4: a trail's place other than the oasis (TrailArrival), beside Pong at the trail's end; hidden until it grows in. */
+  landmark: THREE.Group;
   toon(color: number): THREE.MeshToonMaterial;
   /** Applies a new state; returns true when something now animates. */
   set(state: DesertState): boolean;
@@ -350,6 +362,36 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const SPARKS = 8;
   const sparks = many(keep(new THREE.OctahedronGeometry(0.048)), paint(new THREE.MeshBasicMaterial({ color: 0xfff7b0, transparent: true })), SPARKS); sparks.name = 'sparkles'; oasis.add(sparks);
 
+  // Q7 G4: a trail's other places (TrailArrival), plain shapes beside Pong at the trail's end, grown in as the oasis would be.
+  const landmark = new THREE.Group(); landmark.name = 'trail-place'; landmark.visible = false; root.add(landmark);
+  const mesh = (geometry: THREE.BufferGeometry, material: THREE.Material, name: string, x: number, y: number, z = 0) => {
+    const made = new THREE.Mesh(keep(geometry), material); made.position.set(x, y, z); made.name = name; return made;
+  };
+  // Camp: a lantern post, its lamp dark until Pong arrives, then lit warm with a glow on the sand under it.
+  const lantern = new THREE.Group(); lantern.name = 'lantern'; landmark.add(lantern);
+  const wood = toon(0x5a3e1e), iron = toon(0x3d2a14);
+  const lampMat = paint(new THREE.MeshBasicMaterial({ color: LAMP_DARK }));
+  const glowMat = paint(new THREE.MeshBasicMaterial({ color: LAMP_LIT, transparent: true, opacity: 0, depthWrite: false }));
+  const glow = new THREE.Mesh(flatGeo(new THREE.CircleGeometry(0.34, 24)), glowMat); glow.position.set(0.13, 0.004, 0); glow.name = 'lantern-glow'; glow.renderOrder = 10;
+  lantern.add(
+    mesh(new THREE.CylinderGeometry(0.022, 0.028, 0.72, 6), wood, 'lantern-post', 0, 0.36),
+    mesh(new THREE.BoxGeometry(0.17, 0.022, 0.022), wood, 'lantern-arm', 0.075, 0.71),
+    mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.09, 8), lampMat, 'lantern-lamp', 0.13, 0.6),
+    mesh(new THREE.ConeGeometry(0.07, 0.06, 6), iron, 'lantern-cap', 0.13, 0.675),
+    mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.018, 6), iron, 'lantern-base', 0.13, 0.55),
+    glow,
+  );
+  // The supply tent: a teal canvas tent (the camp's own tent is orange) and two crates of supplies beside it.
+  const supplies = new THREE.Group(); supplies.name = 'supply-tent'; landmark.add(supplies);
+  const canvasTent = mesh(new THREE.ConeGeometry(0.4, 0.58, 4), toon(0x3f7f86), 'supply-canvas', 0, 0.29); canvasTent.rotation.y = Math.PI / 4;
+  const crateMat = toon(0xa8743f);
+  const crates = new THREE.Group(); crates.name = 'supply-crates'; crates.position.set(0.36, 0, 0.2);
+  const lower = mesh(new THREE.BoxGeometry(0.17, 0.15, 0.17), crateMat, 'crate', 0, 0.075); lower.rotation.y = 0.3;
+  const upper = mesh(new THREE.BoxGeometry(0.13, 0.12, 0.13), crateMat, 'crate', 0.02, 0.21); upper.rotation.y = -0.2;
+  crates.add(lower, upper); supplies.add(canvasTent, mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.16, 5), wood, 'supply-pole', 0, 0.62), crates);
+  /** The trail's place now (set() reads it from the trail; the oasis outside trail mode). */
+  let arrival: TrailArrival = 'oasis';
+
   // A wrong stop: a red cross on the sand just in front of Pong (drawCross). The sand ruler: a dark line along the track
   // with a tick every RULER_TICK steps. Both are transparent (three draws every opaque mesh before every transparent one)
   // at renderOrder 10, so they draw after the storm's dust (transparent, renderOrder 0 and 1, never writing depth) and read
@@ -490,7 +532,15 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   };
   /** The found oasis now: grown in as far as `reveal` has got, and on a pass the sparkles rising once it is all in. */
   const showFound = () => {
-    oasis.visible = state === 'found' && reveal !== Infinity && reveal > GROW_FROM;
+    const shown = state === 'found' && reveal !== Infinity && reveal > GROW_FROM, own = trailOn && arrival !== 'oasis';
+    oasis.visible = shown && !own;
+    // Q7 G4: a trail's own place grows in instead (the oasis's timing), the lantern's lamp lighting once it stands.
+    landmark.visible = shown && own;
+    lantern.visible = arrival === 'camp'; supplies.visible = arrival === 'tent';
+    landmark.scale.setScalar(Math.max(1e-3, grownBy(0)));
+    crates.scale.setScalar(Math.max(1e-3, grownBy(0.2)));
+    const lit = Math.min(1, Math.max(0, grownBy(0.3)));
+    lampMat.color.setHex(LAMP_DARK).lerp(new THREE.Color(LAMP_LIT), lit); glowMat.opacity = 0.32 * lit;
     const water = Math.max(1e-3, grownBy(0)) * (pondR / radius), green = Math.max(1e-3, grownBy(0.1));
     pool.scale.set(radius, 1, radius); pond.scale.set(water, 1, water); grass.scale.set(green, 1, green);
     placePalms(side, radius, p => grownBy(0.2 + 0.1 * p));
@@ -519,6 +569,10 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     const d = pondR + reach + RIM_M, g = toM(goal[0], goal[1]); radius = d + GRASS_M;
     side = g.x + d + radius > W / 2 - 0.2 ? -1 : 1;
     oasis.position.set(g.x + side * d * Math.cos(BEARING), 0, g.z - d * Math.sin(BEARING));
+    // Q7 G4: a trail's own place stands beside Pong on the oasis's side, a little behind him, clear of his reach.
+    // The lamp hangs toward Pong; the crates stand on the tent's far side from him.
+    if (arrival !== 'oasis') landmark.position.set(g.x + side * (reach + LANDMARK_GAP[arrival]), 0, g.z - 0.18);
+    lantern.rotation.y = side > 0 ? Math.PI : 0; crates.position.x = 0.36 * side;
     drawCross();
     showFound();
   };
@@ -554,7 +608,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   };
 
   return {
-    root, pong, pongBody, nana, oasis, toon, storm,
+    root, pong, pongBody, nana, oasis, landmark, toon, storm,
     get state() { return state; },
     get radius() { return radius; },
     get grown() { return grownBy(0.4); },
@@ -599,6 +653,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       // Q7 G1 trail mode: a leg walks at Pong's own pace (never hurried), and with nothing to play (instant, reduced motion)
       // he stands where the trail says.
       trailOn = !!next.trail; quick = reduced || !!next.trail?.instant;
+      arrival = next.trail?.place ?? 'oasis';
       if (gridMesh) gridMesh.visible = !trailOn;
       drawTrail(next.trail);
       walker.hurry = !trailOn && !!next.ended && playing;
@@ -835,6 +890,11 @@ export function screenSpan(points: readonly { x: number; z: number }[], y: numbe
 export interface DesertView {
   set(state: DesertState): void;
   bird(on: boolean): void;
+  /**
+   * Q7 G2: Pong acts a run's line on the trail with one of his own clips (trekBeat.ts), once per key. Only while he stands
+   * still with no gesture waiting, and never under reduced motion: a walk, a cheer or a point wins.
+   */
+  act(beat: { key: string; clip: string }): void;
   dispose(): void;
 }
 
@@ -907,7 +967,9 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       boxes: {
         pong: cast.pong ? screenBox(boxes.pong, desert.pongBody, camera, width, height) : null,
         nana: cast.nana ? screenBox(boxes.nana, desert.nana, camera, width, height) : null,
-        oasis: desert.oasis.visible && desert.grown > 0 ? screenDisc(desert.radius, desert.oasis, camera, width, height) : null,
+        // G4: a trail to the camp or the supply tent ends at its landmark, so the labels keep clear of that instead.
+        oasis: desert.grown <= 0 ? null : desert.oasis.visible ? screenDisc(desert.radius, desert.oasis, camera, width, height)
+          : desert.landmark.visible ? screenDisc(0.5, desert.landmark, camera, width, height) : null,
         cross: screenSpan(desert.crossCorners, 0.021, camera, width, height),
       },
       // The live chip: where Pong stands now, walking or not (Owner 19:17 item 3).
@@ -1014,6 +1076,8 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   const onHide = () => { if (away()) settle(); };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onHide);
 
+  // Q7 G2: the last line acted.
+  let acted = '';
   return {
     set(state) {
       desert.set(state);
@@ -1030,6 +1094,13 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       if (away()) settle();
     },
     bird(on) { pitchFrom = pitch; pitchTo = on ? BIRD_PITCH : PLAY_PITCH; swing = 0; animate(); },
+    act(beat) {
+      if (disposed || beat.key === acted) return;
+      acted = beat.key;
+      if (reduced || !cast.pong || desert.pose().moving || gesture.pong) return;
+      // A one-shot clip goes back to idle by itself (cast3d.ts); the idle ticks advance it between busy frames.
+      play('pong', beat.clip); loop.wake();
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

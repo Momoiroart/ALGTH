@@ -5,7 +5,7 @@
 // over the canvas, placed after every drawn frame (no React render per frame) so that no two ever overlap (Owner 31 Oct
 // 19:17 item 8). Screen readers get the same caption as the 2D stage.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
-import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark, type TrailLeg } from './desert3d.ts';
+import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark, type TrailArrival, type TrailLeg } from './desert3d.ts';
 import { DESERT_COPY, missLabel, nanaLine, oasisState, pongChip, shown, stageActing, type OasisState } from './scratch3d.ts';
 import { stageText, stageTextTh, type SpriteStage } from './SpriteStage.tsx';
 import { still } from '../components/scenes/beat.ts';
@@ -249,9 +249,16 @@ function mark(el: HTMLElement | null, box: Box | null) {
  * Q7 G1 trail mode (pysteps/TrailStage.tsx): Pong's footprint trail on a Blockly or Python lesson. The scene hides the
  * ruler, the coordinate lines and the cross (desert3d.ts); this stage drops Nana's x-line, the chip and the view toggle.
  */
-export interface StageTrail { dots: readonly Point[]; legs: readonly TrailLeg[] }
+export interface StageTrail {
+  dots: readonly Point[]; legs: readonly TrailLeg[];
+  /** G4: what stands at the trail's end (the oasis when none: camp a lantern, tent the supply tent). */
+  place?: TrailArrival;
+}
 
-export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet: wrong, quiet, ended, compact, onLost, trail }: StageProps & { onLost: () => void; trail?: StageTrail }) {
+/** Q7 G2: where the 3D Pong stands (his head point and screen box, canvas px), on the canvas, after a settled frame. */
+export type PongAt = (head: Anchor, body: Box | null, canvas: HTMLCanvasElement) => void;
+
+export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet: wrong, quiet, ended, compact, onLost, trail, beat, onPong }: StageProps & { onLost: () => void; trail?: StageTrail; beat?: { key: string; clip: string }; onPong?: PongAt }) {
   // A trail never shows the Scratch miss: a wrong answer leaves Pong where he stands (TrailStage gusts the sand instead).
   const notYet = trail ? false : wrong;
   const t = DESERT_COPY[locale];
@@ -277,6 +284,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   // A trail on a scene's first frame shows at once (a reopen or a new step stands Pong where he is, with no walk or cheer).
   const fresh = useRef(false);
   const lost = useRef(onLost); lost.current = onLost;
+  const pongAt = useRef(onPong); pongAt.current = onPong;
   const flags = useRef(seen);
   // The chip's words and the goal (the ruler's own numbers) for the frame callback, and Pong's last drawn pose.
   const lang = useRef(locale); lang.current = locale;
@@ -354,6 +362,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       arrange(frame);
       mark(pongBox.current, frame.boxes.pong); mark(nanaBox.current, frame.boxes.nana); mark(oasisBox.current, frame.boxes.oasis); mark(crossBox.current, frame.boxes.cross);
       drawnAt.current = performance.now();
+      // Q7 G2: the trail's beats hang on Pong once he stands (a walk's frames would lay them out every frame).
+      if (frame.settled && frame.anchors.pong.on) pongAt.current?.(frame.anchors.pong, frame.boxes.pong, canvas);
       const on = shown3d.current;
       const now: Seen = { prints: frame.prints > 0, settled: frame.settled, miss: frame.miss, cheering: frame.cheering, walks: on?.walks ?? null, pass: on?.pass ?? null };
       // A React render only when a flag changes (or the scene first draws a new run frame or verdict), never per frame.
@@ -377,6 +387,9 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step, ended: over, ...(trail && { trail: { ...trail, instant } }) });
   }, [sprite, walks, goal, pass, notYet, step, over, trail]);
   useEffect(() => { desert.current?.bird(view === 'top'); lastView = view; }, [view]);
+  // Q7 G2: a new line of the run, acted by Pong (after the frame above, so a walk that starts now wins).
+  const beatKey = beat?.key, beatClip = beat?.clip;
+  useEffect(() => { if (beatKey && beatClip) desert.current?.act({ key: beatKey, clip: beatClip }); }, [beatKey, beatClip]);
 
   // data-acting (stageActing, scratch3d.ts): from this render's own props, so the commit that starts a run already says
   // 'walk'; the scene's frames then carry it to 'cheer' (a pass on the found oasis) and to none. Still poses never act.

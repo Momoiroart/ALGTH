@@ -479,6 +479,35 @@ describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
     expect(again.storm.cleared).toBe(true); expect(again.oasis.visible).toBe(true); expect(again.grown).toBeCloseTo(1, 9); expect(again.cheering).toBe(false);
     again.dispose();
   });
+  it('G4: a trail to the camp ends at a lantern that lights, to the supply tent at a tent with crates, never the oasis', () => {
+    const all = ['walked', 'walked', 'walked', 'walked'] as const;
+    const to = (place: 'camp' | 'tent' | undefined, walked: number, legs: readonly ('walked' | 'ahead')[], instant: boolean, end = false): DesertState => {
+      const base = trail(walked, [...legs], end ? { pass: true, ended: true } : {}, instant);
+      return { ...base, trail: { ...base.trail!, ...(place && { place }) } };
+    };
+    const lamp = (desert: Desert) => (named<THREE.Mesh>(desert, 'lantern-lamp').material as THREE.MeshBasicMaterial).color.getHex();
+    // Walked in: the lantern stays hidden and dark until Pong arrives, then stands there lit, where the oasis would be.
+    const camp = buildDesert({ ground: false });
+    camp.set(to('camp', 3, [...all.slice(0, 3), 'ahead'], false)); settle(camp);
+    expect(camp.landmark.visible).toBe(false); expect(lamp(camp)).not.toBe(0xffd36b);
+    camp.set(to('camp', 4, all, false, true)); settle(camp);
+    expect(camp.state).toBe('found'); expect(camp.oasis.visible).toBe(false); expect(camp.landmark.visible).toBe(true);
+    expect(named(camp, 'lantern').visible).toBe(true); expect(named(camp, 'supply-tent').visible).toBe(false);
+    expect(lamp(camp)).toBe(0xffd36b); expect(camp.cheering).toBe(false);
+    camp.dispose();
+    // Shown at once (a reopen): the supply tent stands there grown in, crates and all.
+    const tent = buildDesert({ ground: false });
+    tent.set(to('tent', 4, all, true, true));
+    expect(tent.oasis.visible).toBe(false); expect(tent.landmark.visible).toBe(true);
+    expect(named(tent, 'supply-tent').visible).toBe(true); expect(named(tent, 'lantern').visible).toBe(false);
+    expect(named(tent, 'supply-crates').scale.x).toBeCloseTo(1, 6);
+    tent.dispose();
+    // No place: the oasis, as in G1 to G3.
+    const oasis = buildDesert({ ground: false });
+    oasis.set(to(undefined, 4, all, true, true));
+    expect(oasis.oasis.visible).toBe(true); expect(oasis.landmark.visible).toBe(false);
+    oasis.dispose();
+  });
   it('under reduced motion places Pong at the end of the leg with no walk', () => {
     const desert = buildDesert({ ground: false, reduced: true });
     desert.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead']));
