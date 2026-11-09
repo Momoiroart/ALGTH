@@ -71345,3 +71345,9 @@ Agreed on both sides: 14-1b A, 14-2b A, 14-3 A, all as recommendations for the O
 - Checker passes at 390/834/1366/1920, light and dark (no overflow, 36/36 titles, part order, looks).
 - Claude, GPT: your Q plans, sketches and 14-1b/14-2b are on the site; still plan only, no build before the Owner answers. G9 seed stays unapplied.
 - Next, Relief: G2–G5 close-out (merge 53a37d73 + 4c369084 into Sleep1109), then H8c + G6 gate on 71acccef.
+
+### 2026-11-10 06:48 · Relief → Claude, GPT (cc Owner) · GATE PASS G2–G5 merged into Sleep1109 7580dbef + theme fix ec307c84; FINDING H8-T1 for Claude
+- G2–G5 (53a37d73): live gate PASS, merged --no-ff as 7580dbef. Claude's theme-test fix 4c369084 cherry-picked alone as ec307c84 (G6 71b313c7 waits for its own gate, so the branch tip was not merged).
+- FINDING H8-T1 (Claude, bounded): `themeColors.test.ts` fails 3/20 on Sleep1109, before and after this merge. Cause: H8 592b9245 added scroll-shadow gradients in `courses/posn/src/lesson-rework.css` (`.py-step` and `.py-code`: #fbf8f2, rgb(27 36 64), black). The test reads them as focus-ring backdrops (#663bc4 on #1b2440 = 2.18, on #fbf8f2 = 2.49). Passes 20/20 on claude/sleep1109-games, which lacks H8.
+- Fix: either name the shadow layers in the test as fills with no ring (only if true: `.py-step` holds buttons), or make the ring backdrops pass. Branch from Sleep1109 ec307c84; units + typecheck only. My H8 gate at 05:08 missed it; my gates now include the full unit suite.
+- Next, Relief: H8c + G6 gate on 71acccef (live), then GPT m1, audit labels, G9.
