@@ -1184,3 +1184,55 @@ for (const locale of ['en', 'th'] as const) {
     } finally { cleanup(); }
   });
 }
+
+// Test 12 (A2b minors, GPT defec4df): the board header date row keeps its Today button in sight and clickable, EN and
+// TH, Day (room board) and Week/Month (period board), every project. Before defec4df the row was nowrap and in EN the
+// wider "Choose a date" label pushed Today (the last child) under the Day/Week/Month pills. Soft checks only, so the
+// same test also takes the Old pictures on the build without the fix. Run: REVIEW_TOPIC=sleep1109-a2b-today.
+for (const locale of ['en', 'th'] as const) {
+  test(`A2b 12 board date row Today ${locale} light`, async ({ page }, info) => {
+    test.skip(process.env.REVIEW_TOPIC !== 'sleep1109-a2b-today' || !['desktop', 'wide', 'school-laptop', 'tablet'].includes(info.project.name));
+    test.setTimeout(240_000);
+    expect(new URL(String(info.project.use.baseURL)).hostname).toBe('127.0.0.1');
+    const theme: Theme = 'light';
+    const wc = locale === 'en' ? weekCalendarEn : weekCalendarTh;
+    cleanup();
+    try {
+    setup51();
+    if (info.project.name === 'desktop') await page.setViewportSize({ width: 1366, height: 657 });
+    await page.emulateMedia({ colorScheme: theme });
+    await pinAdminLook(page, 'on');
+    await signIn(page, locale);
+    await page.goto(`/admin/calendar?class=${classId}`);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+    await page.locator('input[type=date][data-calendar-anchor]:visible').first().fill(meetingDay(ids51.r1w1));
+    for (const view of ['day', 'week', 'month'] as const) {
+      await page.locator('.calendar-view-options button:visible').filter({ hasText: exactly(wc[view]) }).first().click();
+      await page.waitForTimeout(400);
+      const row = page.locator('.calendar-day-controls:visible').first();
+      await expect(row).toBeVisible();
+      const today = row.locator('button').filter({ hasText: exactly(wc.today) });
+      await expect(today).toHaveCount(1);
+      await today.scrollIntoViewIfNeeded();
+      const m = await today.evaluate(el => {
+        const r = el.getBoundingClientRect(), rowBox = el.parentElement!.getBoundingClientRect();
+        const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const pills = document.querySelector('.calendar-view-options')?.getBoundingClientRect();
+        const overlap = pills ? Math.max(0, Math.min(r.right, pills.right) - Math.max(r.left, pills.left)) * Math.max(0, Math.min(r.bottom, pills.bottom) - Math.max(r.top, pills.top)) : 0;
+        const kids = [...el.parentElement!.children].map(c => Math.round(c.getBoundingClientRect().top));
+        return { box: [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)], onTop: !!hit && (hit === el || el.contains(hit)),
+          hit: hit && !(hit === el || el.contains(hit)) ? `${hit.tagName.toLowerCase()}.${String(hit.className).split(' ')[0]} "${(hit.textContent ?? '').trim().slice(0, 20)}"` : null,
+          overlap: Math.round(overlap), inRow: r.right <= rowBox.right + 1 && r.left >= rowBox.left - 1, rows: new Set(kids).size, rowWidth: Math.round(rowBox.width), rowHeight: Math.round(rowBox.height) };
+      });
+      const clickable = await today.click({ trial: true, timeout: 3_000 }).then(() => true, () => false);
+      record({ project: info.project.name, locale, theme, step: `today-${view}`, viewport: page.viewportSize(), clickable, ...m });
+      expect.soft(m.onTop, `Today on top in ${view} (hit: ${m.hit})`).toBe(true);
+      expect.soft(m.overlap, `Today does not overlap the Day/Week/Month pills in ${view}`).toBe(0);
+      expect.soft(m.inRow, `Today inside its date row in ${view}`).toBe(true);
+      expect.soft(clickable, `Today clickable in ${view}`).toBe(true);
+      await shot(page, info, locale, theme, `32-today-${view}`, `Board date row keeps Today visible (${view})`,
+        `Where: demo.admin.a → Admin → Calendar → ${wc[view]} (${info.project.name}, ${page.viewportSize()?.width}px). Expected: the "${wc.today}" button is fully visible at the end of the date row (or on the line below it when space runs out), not under the ${wc.day}/${wc.week}/${wc.month} pills, and it can be clicked.`, 'calendar', SCOPE51);
+    }
+    } finally { cleanup(); }
+  });
+}
