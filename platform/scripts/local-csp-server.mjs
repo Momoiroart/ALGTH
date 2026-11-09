@@ -18,7 +18,10 @@ import { headersFor } from './cloud-build.mjs';
 const require = createRequire(import.meta.url);
 const root = fileURLToPath(new URL('../', import.meta.url));
 const web = fileURLToPath(new URL('../apps/web/', import.meta.url));
-const out = join(tmpdir(), 'algth-csp-dist');
+// An isolated gate may name its own temp build; never accept a path/traversal here.
+const buildTag = process.env.CSP_BUILD_TAG || 'algth-csp-dist';
+if (!/^[a-z0-9][a-z0-9-]{0,119}$/i.test(buildTag)) throw new Error('Invalid CSP build tag');
+const out = join(tmpdir(), buildTag);
 const port = Number(process.env.PW_PORT || 5178);
 const cli = fileURLToPath(new URL('./dist/supabase.js', `file:///${require.resolve('supabase/package.json').replaceAll('\\', '/')}`));
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8',
