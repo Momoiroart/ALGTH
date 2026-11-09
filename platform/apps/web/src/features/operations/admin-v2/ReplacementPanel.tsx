@@ -32,7 +32,7 @@ export function ReplacementPanel({ session, sessions, orgId, locale, copy, opsCo
     },
   });
   const [choice, setChoice] = useState(''), [asking, setAsking] = useState<'close' | 'unlink' | null>(null);
-  const [error, setError] = useState(''), [busy, setBusy] = useState(false);
+  const [error, setError] = useState(''), [busy, setBusy] = useState(false), [done, setDone] = useState('');
   const operations = useRef(new Map<string, string>());
   const section = useRef<HTMLElement>(null), alert = useRef<HTMLParagraphElement>(null), askFrom = useRef<HTMLButtonElement | null>(null);
   useEffect(() => { if (error) alert.current?.focus(); }, [error]);
@@ -47,7 +47,7 @@ export function ReplacementPanel({ session, sessions, orgId, locale, copy, opsCo
     if (!operation) { operation = crypto.randomUUID(); operations.current.set(key, operation); }
     const name = { link: 'link_replacement', unlink: 'unlink_replacement', close: 'close_replacement', reopen: 'reopen_replacement' }[intent];
     // The pressed button is disabled while the write runs (and may then go away), so focus waits on the section.
-    section.current?.focus(); setError(''); setBusy(true);
+    section.current?.focus(); setError(''); setDone(''); setBusy(true);
     try {
       const ok = await run(async () => {
         const result = await rpc(name, { ...args, p_operation: operation });
@@ -57,7 +57,8 @@ export function ReplacementPanel({ session, sessions, orgId, locale, copy, opsCo
         }
         return result;
       }, success, { showFailureMessage: false, reloadOnFailure: true });
-      if (ok) { operations.current.delete(key); setChoice(''); section.current?.focus(); }
+      // The page's own message sits behind the open dialog, so the success is said here too, where the admin is.
+      if (ok) { operations.current.delete(key); setChoice(''); setDone(success); section.current?.focus(); }
       else setError(value => value || opsCopy.saveError);
     } finally {
       setBusy(false);
@@ -77,7 +78,7 @@ export function ReplacementPanel({ session, sessions, orgId, locale, copy, opsCo
   const lesson = label(session), locked = disabled || busy || query.isFetching;
   // A choice that left the list after a re-read (linked elsewhere, cancelled) is no choice.
   const picked = state.kind === 'pending' && state.candidates.some(meeting => meeting.id === choice) ? choice : '';
-  const ask = (which: 'close' | 'unlink') => (event: { currentTarget: HTMLButtonElement }) => { askFrom.current = event.currentTarget; setAsking(which); setError(''); };
+  const ask = (which: 'close' | 'unlink') => (event: { currentTarget: HTMLButtonElement }) => { askFrom.current = event.currentTarget; setAsking(which); setError(''); setDone(''); };
   return <section ref={section} tabIndex={-1} className="admin-replacement" data-replacement={state.kind} aria-labelledby={`${id}-title`} aria-busy={busy || undefined}>
     <div className="admin-replacement-head">
       {heading}
@@ -128,5 +129,7 @@ export function ReplacementPanel({ session, sessions, orgId, locale, copy, opsCo
         onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
     </>}
     {error && <p ref={alert} tabIndex={-1} role="alert" className="ops-flag ops-form-note">{error}</p>}
+    {/* Always in the page, so a screen reader hears the text when it arrives (r2.7, Relief 02:32 #4). */}
+    <p role="status" className="admin-replacement-done" data-replacement-done={done ? '' : undefined}>{done}</p>
   </section>;
 }

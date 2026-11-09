@@ -106,7 +106,7 @@ begin
    raise exception 'Only a private, make-up or intro meeting can be charged separately' using errcode='22023'; end if;
  elsif t.kind='makeup' then
   if p_decision='included' then
-   raise exception 'Link it as a replacement or book a pupil''s make-up instead' using errcode='22023'; end if;
+   raise exception 'Link it as a replacement in Calendar instead' using errcode='22023'; end if;
  else
   raise exception 'No decision is needed for this meeting' using errcode='55000';
  end if;

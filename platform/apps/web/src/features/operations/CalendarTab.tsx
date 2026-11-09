@@ -41,7 +41,7 @@ import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
 import { RoomManager } from './RoomManager';
-import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, editLockedReason, filterCalendarSessions, filtersEscape, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -251,6 +251,8 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   // R-M: the own teacher's 'Move this session' panel, or its report check (checking / Retry).
   const minePanel = selected ? moveMinePanel(selected, { userId: auth.session?.user.id, admin, unavailable: !!unavailableText,
     classStatus: data.classes.find((c) => c.id === selected.class_id)?.status }, reportStatus) : null;
+  // Why the edit tools are hidden: a cancelled meeting says so at once; a scheduled one waits for a fresh report answer.
+  const lockedReason = selected ? editLockedReason(selected, now, freshReport(reportStatus)) : null;
   // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
   const [scheduleEditLocked, setEditLocked] = useState(false), [payCaseLocked, setPayCaseLocked] = useState(false);
   const editLocked = scheduleEditLocked || payCaseLocked;
@@ -456,9 +458,10 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
             key={`highest:${selected.id}`} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText || scheduleEditLocked}
             onSaved={() => dialog.current?.close()} onLocked={setPayCaseLocked} />}
           {/* The edit tools are hidden for some meetings; say why, so a missing tool is never a mystery. */}
-          {admin && !unavailableText && freshReport(reportStatus) !== undefined && !canChangeSession(selected, now, freshReport(reportStatus)) &&
-            <p className="ops-flag" role="note" data-edit-locked-reason>{selected.status !== 'scheduled' ? calendarCopy.editLockedCancelled
-              : freshReport(reportStatus) ? calendarCopy.editLockedReport : calendarCopy.editLockedPast}</p>}
+          {/* A cancelled meeting's report is never read, so its reason does not wait for one (r2.7, Relief 02:32 #3). */}
+          {admin && !unavailableText && lockedReason &&
+            <p className="ops-flag" role="note" data-edit-locked-reason={lockedReason}>{lockedReason === 'cancelled' ? calendarCopy.editLockedCancelled
+              : lockedReason === 'report' ? calendarCopy.editLockedReport : calendarCopy.editLockedPast}</p>}
           {/* Card 1a (L4): a cancelled lesson of a class round waits for its replacement, or is closed without one. */}
           {admin && !unavailableText && canHaveReplacement(selected) && <ReplacementPanel key={`replacement:${selected.id}`}
             session={selected} sessions={data.sessions} orgId={String(auth.profile?.org_id ?? '')} locale={auth.locale === 'en' ? 'en' : 'th'}

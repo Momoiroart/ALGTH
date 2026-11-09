@@ -163,7 +163,7 @@ const refusals: Record<string, FeeErrorKey> = {
   // Cards 3a and 4c (migration 20261110010000): finance decisions and the charge they allow or stop.
   'Included in the round at no extra charge': 'includedNoCharge', 'Invalid decision': 'invalidDecision',
   'No decision is needed for this meeting': 'noDecisionNeeded', 'Only a private, make-up or intro meeting can be charged separately': 'separateKinds',
-  'Link it as a replacement or book a pupil\'s make-up instead': 'linkInstead', 'Already decided. Withdraw it first.': 'alreadyDecided',
+  'Link it as a replacement in Calendar instead': 'linkInstead', 'Already decided. Withdraw it first.': 'alreadyDecided',
   'No decision is recorded for this meeting': 'noDecision', 'Meeting already charged': 'meetingCharged',
 };
 export type FeeErrorKey = 'off' | 'denied' | 'noChoice' | 'choiceExists' | 'invalidChoice' | 'noPrice' | 'unknownDiscount' | 'discountTooBig'

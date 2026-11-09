@@ -84,7 +84,9 @@ type HeldAsk = { id: string; choice: 'separate' | 'included' | 'withdraw' };
 /**
  * L1/L2 (cards 3a and 4c): the round's make-ups on the timetable and teacher-added meetings, which wait for a named finance
  * admin's decision before any charge; old meetings are never billed on their own. Each decision asks first, inside the row.
- * One operation UUID per intent, dropped once it succeeds, so a later withdraw-then-decide never replays the old answer.
+ * Every confirmed attempt sends a fresh operation UUID, so a retry or a later withdraw-then-decide never replays an old answer;
+ * the server's per-meeting lock and state checks keep a double press from recording twice. With nothing held, the section
+ * still shows and says so, so a finance admin can tell "nothing waits" from "not loaded".
  */
 export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = null }: {
   round: FeeRound; classId: string; roundNumber: number; ctx: Ctx; initialAsk?: HeldAsk | null;
@@ -92,14 +94,10 @@ export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = nu
   const { copy, action, locale, data } = ctx, id = useId();
   const [asking, setAsking] = useState<HeldAsk | null>(initialAsk), askFrom = useRef<HTMLElement | null>(null);
   const [error, setError] = useState<{ id: string; text: string } | null>(null);
-  const operations = useRef(new Map<string, string>());
   const held = heldMeetings(classId, roundNumber, data, round);
-  if (!held.length) return null;
   const label = (m: HeldMeeting) => `${copy.heldKinds[m.kind] ?? m.kind} · ${feeMeetingTime(m.startsAt, m.endsAt, locale) ?? copy.meetingUnavailable}`;
   const decide = async (m: HeldMeeting, choice: HeldAsk['choice']) => {
-    const intent = JSON.stringify([m.id, choice]);
-    let operation = operations.current.get(intent);
-    if (!operation) { operation = crypto.randomUUID(); operations.current.set(intent, operation); }
+    const operation = crypto.randomUUID();
     let failure = copy.decideError;
     setError(null);
     const ok = await action.run(choice === 'withdraw'
@@ -109,7 +107,7 @@ export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = nu
       ...ctx.failure, showFailureMessage: false,
       failureMessage: reason => { const key = feeErrorKey(reason); failure = key ? copy.errors[key] : copy.decideError; return failure; },
     });
-    if (ok) operations.current.delete(intent); else setError({ id: m.id, text: failure });
+    if (!ok) setError({ id: m.id, text: failure });
   };
   const ask = (m: HeldMeeting, choice: HeldAsk['choice']) => (event: MouseEvent<HTMLButtonElement>) => {
     askFrom.current = event.currentTarget; setAsking({ id: m.id, choice }); setError(null);
@@ -117,7 +115,8 @@ export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = nu
   return <section className="admin-fees-held" aria-labelledby={`${id}-held`}>
     <h4 id={`${id}-held`}>{copy.heldTitle}</h4>
     <p className="ops-muted">{copy.heldHelp}</p>
-    <ul className="admin-fees-held-list">{held.map(m => {
+    {!held.length && <p className="ops-muted admin-fees-held-none">{copy.heldNone}</p>}
+    {held.length > 0 && <ul className="admin-fees-held-list">{held.map(m => {
       const text = label(m), open = asking?.id === m.id ? asking : null;
       return <li key={m.id} data-session={m.id} data-held={m.state} tabIndex={-1}>
         <div className="admin-fees-head">
@@ -139,7 +138,7 @@ export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = nu
           onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
         {error?.id === m.id && <FormError id={`${id}-${m.id}-error`} text={error.text} />}
       </li>;
-    })}</ul>
+    })}</ul>}
   </section>;
 }
 

@@ -215,10 +215,14 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
         <div className="admin-room-sheet" ref={sheet}>
           <div className="admin-room-axis"><span>{text[lens]}</span><div>{hours.map(minute => <span key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }}>{clock(minute)}</span>)}</div></div>
           <div className="school-board-heat"><span>{text.issues}</span><div>{bins.map(bin => <button type="button" key={bin.start} disabled={!bin.issues.length} aria-label={`${clock(bin.start)}–${clock(bin.start + 30)}: ${bin.issues.length} ${text.issueCount}`} title={`${clock(bin.start)}: ${bin.issues.length} ${text.issueCount}`} data-active={bin.issues.length > 0} data-urgent={bin.issues.length > 0} onClick={event => { origin.current = event.currentTarget; setIssueId(bin.issues[0].id); }}>{bin.issues.length || '·'}</button>)}</div></div>
-          {rows.map((row, index) => <div key={row.id}>
-            <div className="admin-room-row"><div className="admin-room-name">
-              {lens === 'rooms' && (index === 0 || row.branch.key !== rows[index - 1].branch.key) && <h3 className="admin-room-branch" title={branchName(row.branch) || denseCopy.unassigned}>{branchName(row.branch) || denseCopy.unassigned}</h3>}
-              {lens === 'rooms' && row.id !== '__unassigned' ? <RoomColour room={input.rooms.find(room => room.id === row.id)} /> : <span className="admin-room-label">{row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</span>}</div>
+          {rows.map((row, index) => {
+            const branchHere = lens === 'rooms' && (index === 0 || row.branch.key !== rows[index - 1].branch.key);
+            const plainLabel = lens !== 'rooms' || row.id === '__unassigned';
+            return <div key={row.id}>
+            {/* L11 (r2.7): only a row with a branch label and a plain label stacks the two (data-stacked); others keep their look. */}
+            <div className="admin-room-row"><div className="admin-room-name" data-stacked={branchHere && plainLabel ? 'true' : undefined}>
+              {branchHere && <h3 className="admin-room-branch" title={branchName(row.branch) || denseCopy.unassigned}>{branchName(row.branch) || denseCopy.unassigned}</h3>}
+              {plainLabel ? <span className="admin-room-label">{row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</span> : <RoomColour room={input.rooms.find(room => room.id === row.id)} />}</div>
               <div className="admin-room-track" style={{ height: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 1px)` }}>
                 {hours.map(minute => <span aria-hidden="true" className="admin-room-tick" key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }} />)}
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} data-review={!isActionableIssue(selected)} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
@@ -233,7 +237,8 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
                 </button>)}
                 {candidate && compareEntry && lens === 'rooms' && candidate.room.id === row.id && <div className="school-board-ghost" role="img" aria-label={`${compareCopy.preview}: ${name(compareEntry)}, ${candidate.room.name}, ${compareEntry.startTime}–${compareEntry.endTime}. ${compareCopy.provisional}`} style={{ left: `${(previewStart - board.start) / (board.end - board.start) * 100}%`, width: `${(previewEnd - previewStart) / (board.end - board.start) * 100}%`, top: `calc(${row.meetings.length ? row.lanes : 0} * var(--board-lane-height) + 4px)` }}><strong>{compareCopy.preview}</strong><span>{name(compareEntry)}</span></div>}
               </div></div>
-          </div>)}
+          </div>;
+          })}
           {lines.length > 0 && <div className="school-board-links" aria-hidden="true">{lines.map(({ link, x, top, height }) =>
             <span key={link.id} className="school-board-link" data-reason={link.reason} data-approved={link.approved} style={{ left: x, top, height }}><em>{reasonIcon(link)}{lineLabel(link)}</em></span>)}</div>}
         </div>

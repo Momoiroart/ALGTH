@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, editLockedReason, filterCalendarSessions, filtersEscape, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -164,6 +164,15 @@ describe('changing a session (move-then-report)', () => {
     expect(freshReport({ isSuccess: true, isFetching: true, data: null })).toBeUndefined();
     expect(freshReport({ isSuccess: false, isFetching: false, data: undefined })).toBeUndefined();
     expect(canChangeSession(past, now, freshReport({ isSuccess: true, isFetching: true, data: null }))).toBe(false);
+  });
+  it('names why the edit tools are hidden; a cancelled meeting never waits for its (unread) report (r2.7 #3)', () => {
+    expect(editLockedReason({ ...past, status: 'cancelled' }, now, undefined)).toBe('cancelled');
+    expect(editLockedReason({ ...future, status: 'cancelled' }, now, undefined)).toBe('cancelled');
+    expect(editLockedReason(past, now, undefined)).toBeUndefined();
+    expect(editLockedReason(past, now, 'submitted')).toBe('report');
+    expect(editLockedReason(future, now, 'approved')).toBe('report');
+    expect(editLockedReason(past, now, null)).toBeNull();
+    expect(editLockedReason(future, now, null)).toBeNull();
   });
   it('lets the type change until the report is approved, and waits for a fresh check (R-T)', () => {
     expect(canChangeSessionType(past, null)).toBe(true);

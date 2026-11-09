@@ -97,7 +97,7 @@ The r1 tables, states, commands, host rules, guard additions, fee changes and te
 
 | Meeting | `'separate'` | `'included'` |
 |---|---|---|
-| Timetabled `makeup` of a class round, scheduled, not linked (card 3a) | Allowed | Refused: "Link it as a replacement or book a pupil's make-up instead" |
+| Timetabled `makeup` of a class round, scheduled, not linked (card 3a) | Allowed | Refused: "Link it as a replacement in Calendar instead" (r2.7: card 2's per-pupil make-up is no longer named) |
 | Teacher-added (`unscheduled`) private, make-up or intro (card 4c) | Allowed | Allowed |
 | Teacher-added of another kind (group, weekly, intensive, catch-up) | Refused: "Only a private, make-up or intro meeting can be charged separately" | Allowed |
 | Anything else (an ordinary meeting, a linked successor, a cancelled meeting, or a meeting with no class round) | Refused: "No decision is needed for this meeting" | Same |
@@ -173,7 +173,10 @@ Every value is made up (rule 41g). Use one synthetic course and class, with `dem
 | L8 | Teacher calendar panel, cancelled lesson | แผงรายละเอียดนัดของครู (คาบที่ยกเลิก) | The cancelled meeting panel with no admin tools | **Unchanged on purpose.** The teacher gets no "Replacement" section and no fee or decision data. The picture proves this. | `demo.teacher.a`, Calendar: the same cancelled lesson in round 1 |
 | L9 | Calendar type panel: the fee-lock alert | แผงเปลี่ยนประเภทคาบ: ข้อความล็อกโดยบันทึกค่าเรียน | The general save error | "This meeting is locked by a fee record, so its type cannot change. Ask a finance admin. Nothing was saved." The panel stays open and focus moves to the alert (r2.5 fix). | `demo.admin.a`, Calendar: the make-up confirmed as separate → Change type → Save |
 | L10 | Fee screen: the "Charge for" list in Raise | หน้าค่าเรียน: รายการ "เรียกเก็บสำหรับ" | Private and intro meetings only. Make-up and teacher-added meetings were never listed. | The list also offers a make-up or teacher-added meeting **once it is confirmed separate**. A linked replacement or an "included" meeting is never offered. The help text changes (see 5.3). | The same account, round 1, before and after "Charge as a separate class" |
-| L11 | Room board: the row label beside a branch name (r2.5 live fix) | กระดานห้อง: ชื่อแถวข้างชื่อสาขา | "Room not assigned" or a teacher name squeezed the branch label to one letter per line | The branch label keeps its width, and the row label wraps by word in the space left | `demo.admin.a`, Calendar, Rooms view, a branch with an unassigned meeting, at tablet width |
+| L11 | Room board: the row label beside a branch name (r2.5 live fix; r2.7 narrowed) | กระดานห้อง: ชื่อแถวข้างชื่อสาขา | r2.6: the rule hit the first row of every branch; "Unassigned branch" broke mid-word; a long one-word teacher name ran out of the 112px gutter | r2.7: only a row that carries both a branch name and a plain label ("Room not assigned") stacks the branch above the label (`data-stacked`). Room rows keep their r2.5 look. Both words wrap by word, and a long teacher name breaks inside the 112px gutter | `demo.admin.a`, Calendar, Rooms view, a branch with an unassigned meeting, at tablet width; Teachers view with a long teacher name |
+| L1b (r2.7) | Fee screen: the held box when nothing waits | หน้าค่าเรียน: กล่องนัดที่รอตัดสินเมื่อไม่มีนัดรอ | r2.6: no box at all (the empty state never showed) | The box stays, with its title and "No meeting in this round waits for a decision." / "รอบนี้ไม่มีนัดที่รอการตัดสิน" | `demo.admin.a` with the grant, Fees tab, round 2 of the fixture |
+| L4a (r2.7) | Calendar meeting panel: the "No edit tools here" note on a cancelled or closed lesson | แผงรายละเอียดนัด: ข้อความ "ไม่มีเครื่องมือแก้ไข" บนคาบที่ยกเลิกหรือปิดแล้ว | r2.6: the note never showed on a cancelled lesson (it waited for a report that is never read for cancelled meetings) | "No edit tools here: this meeting is cancelled." / "ไม่มีเครื่องมือแก้ไข: คาบนี้ถูกยกเลิกแล้ว" above the Replacement section; the report and started notes are unchanged | `demo.admin.a`, Calendar: the cancelled lessons of rounds 1 and 2 |
+| L4b (r2.7) | Calendar meeting panel: the success line of Link, Unlink, Close and Reopen | แผงรายละเอียดนัด: ข้อความสำเร็จของเชื่อม เลิกเชื่อม ปิด และเปิดใหม่ | r2.6: the success text went to the page message behind the open dialog | A green-bordered line inside the Replacement section says the same success text (a status line, so screen readers hear it). A new attempt clears it. The page message is unchanged | `demo.admin.a`, Calendar: round 2's closed lesson → Reopen |
 
 Removed from r1's list (card 2, not built): L3, L5, L6a and L6b.
 
@@ -188,6 +191,9 @@ Removed from r1's list (card 2, not built): L3, L5, L6a and L6b.
 | `noMeetings` (EN 22 / TH 114) | EN: "No uncharged private or intro meetings are available in this round." | EN: "No uncharged meeting is available in this round." · TH: "ไม่มีนัดที่ยังไม่ได้ออกยอดเรียกเก็บในรอบนี้" |
 | `changeReasonHelp` (`session-edit.en.ts:2`, `.th.ts:3`; r2.5 minor) | EN: "Shown in meeting history. Up to 500 characters." · TH: "แสดงในประวัติคาบเรียน ไม่เกิน 500 ตัวอักษร" | EN: "Shown in meeting history." · TH: "แสดงในประวัติคาบเรียน" (the field's own limit already stops the typing) |
 
+| r2.7: `errors.invalidDecision`, `noDecisionNeeded`, `separateKinds`, `alreadyDecided`, `noDecision`, `meetingCharged` (`fees.i18n.ts` EN 86-92 / TH) | The same sentences without an ending | Each now ends with " Nothing was charged." / " ยังไม่มีการเรียกเก็บเงิน" (addendum 5.3 promise; unit-tested for all 12 O47 fee refusals) |
+| r2.7: `errors.linkInstead` | EN: "…link it as the replacement of a cancelled lesson, or book a pupil's make-up instead." · TH: "…ให้เชื่อมเป็นนัดชดเชยของนัดที่ยกเลิก หรือจองเรียนชดเชยรายคนแทน" | EN: "A make-up on the timetable cannot be kept in the round from here. In Calendar, link it as the replacement of a cancelled lesson. Nothing was charged." · TH: "เรียนชดเชยในตารางรวมในรอบจากหน้านี้ไม่ได้ ในปฏิทิน ให้เชื่อมเป็นนัดชดเชยของนัดที่ยกเลิก ยังไม่มีการเรียกเก็บเงิน" (card 2 is not built) |
+
 New keys (no old text): the held* and decide* keys in `fees.i18n.ts`, the new `errors` keys (`includedNoCharge`, `invalidDecision`, `noDecisionNeeded`, `separateKinds`, `linkInstead`, `alreadyDecided`, `noDecision`, `meetingCharged`), `typeFeeLocked` in `calendar.en.ts`/`calendar.th.ts`, and `replacement.i18n.ts`. Every replacement error ends with "Nothing was saved." / "ระบบยังไม่ได้บันทึก", and every fee refusal ends with "Nothing was charged." / "ยังไม่มีการเรียกเก็บเงิน" (unit-tested).
 
 The Thai keeps the screen's own words: นัด (meeting), เรียนชดเชย (make-up), เรียกเก็บ (charge), เชื่อม (link) and ทดลองเรียน (intro). The English says "intro", never "trial".
@@ -200,6 +206,9 @@ The Thai keeps the screen's own words: นัด (meeting), เรียนช�
 - `useOps` reads `sessions.cancelled_at`, already granted to signed-in users, so the link list offers only meetings booked after the cancel.
 - `feeErrorKey` and `replacementErrorKey` map only their own keys, so a message such as "toString" falls back to the general text.
 - The mobile room-board agenda button carries `data-session` (r2.5, for the gate spec). The type panel stays open after a refusal (r2.5, shown in L9).
+- r2.7: every confirmed decide or withdraw sends a fresh operation UUID, so a retry after a lost answer is a new request, never a silent replay that says "Decision recorded"; the server's per-meeting lock and state checks stop a double record.
+- r2.7: the server message for a timetabled make-up marked "included" is now "Link it as a replacement in Calendar instead" (migration 20261110010000 edited in place, not yet merged; Relief needs a db reset). `feeModel` maps the new text to `linkInstead`.
+- r2.7: `editLockedReason` in `calendarModel.ts` decides the note: a cancelled meeting never waits for its report.
 
 ## 6. Engineering decisions (Relief's verdict at 00:53)
 
@@ -216,7 +225,7 @@ The Thai keeps the screen's own words: นัด (meeting), เรียนช�
 
 ## 7. Tests (GPT wrote them; Relief runs the pgTAP, e2e and deck)
 
-- **New pgTAP:** `o47_cards.test.sql` with `plan(94)`. It covers:
+- **New pgTAP:** `o47_cards.test.sql` with `plan(101)` (r2.7; was 94). It covers:
   - **Card 1:**
     - close works for an admin with fees off, and is refused for a teacher or another school;
     - it is refused on a row that cannot be linked, on a linked original, on a closed original, and when the round is charged (open and void);
@@ -245,7 +254,7 @@ The Thai keeps the screen's own words: นัด (meeting), เรียนช�
   - new `replacementModel.test.ts`: eligibility, candidates, states, read tolerance, error keys and endings;
   - new `ReplacementPanel.test.ts`: loading, pending in EN and TH, none, linked, owed, closed, and a cancelled successor.
 
-  Result: 163 files and 1911 tests pass. `pnpm typecheck` passes, and the web build passes, including the postbuild check.
+  Result (r2.7): 163 files and 1920 tests pass. `pnpm typecheck` passes, and the web build passes, including the postbuild check.
 - **Relief's deck:** L1, L2, L4 and L7–L11 with an Old | New switch where the look changed, in EN and TH at PC, tablet and phone sizes, using the fixture in 5.1.
 
 ## 8. Accounts for the gate (local synthetic only)
@@ -275,3 +284,21 @@ The Thai keeps the screen's own words: นัด (meeting), เรียนช�
 | EN "intro", not "trial" | 3.2 table, 5.3 |
 | TH ยังไม่มีการเรียกเก็บเงิน, ลบรายการลา, เชื่อม | 5.3. ลบรายการลา is for card 2's "withdraw leave" and is used when card 2 is built. |
 | E1 known limit; E4 also bars another pupil's private meeting | 1.3; section 2 |
+## 10. r2.7 fix list (Relief 02:32, on 00136777)
+
+| # | Relief's minor | r2.7 fix | Shown as |
+|---|---|---|---|
+| 1 | `AdminFees.tsx:97` returns null, so the held box's empty state never shows | The box always renders; with nothing held it says `heldNone` | L1b (Old/New) |
+| 2 | `:112` keeps a stale operation UUID after a lost answer, so a retry replays and still says "Decision recorded" | A fresh UUID per confirmed attempt (unit: two attempts send two different `p_operation`) | 5.4 (logic) |
+| 3 | The L4 note never shows on a cancelled or closed lesson | `editLockedReason`: a cancelled meeting is "cancelled" at once, without waiting for a report | L4a (Old/New) |
+| 4 | Replacement success text sits behind the modal | A status line inside the Replacement section repeats it; a new attempt clears it | L4b (Old/New) |
+| 5 | 7 new refusals lack "Nothing was charged." | Added in EN and TH; one unit checks all 12 O47 fee refusals | 5.3 (text) |
+| 6 | `linkInstead` names the unbuilt card 2 make-up | Dropped in EN, TH and the server message | 5.3, 3.2 row, 5.4 |
+| 7 | The L11 rule hits the first row of every branch | Only a row with both a branch name and a plain label stacks (`data-stacked`) | L11 (Old/New) |
+| 8 | "Unassigned branch" breaks mid-word | The branch name and label wrap by word (`overflow-wrap: break-word`) | L11 |
+| 9 | A long one-word teacher name overflows the 112px gutter | The label is `flex: 1 1 0; min-width: 0; max-width: 100%`, so it breaks inside the gutter | L11 |
+| 10 | pgTAP t37 reads `fee_private.charges` as the user, so t38 is vacuous | The chain ID is read as postgres into a setting, then voided as the admin | 7 |
+| 11 | Missing pgTAP: void-withdraw, withdraw operation conflict, link after reopen, round-less decide | Added: closed lesson refuses link; link after reopen; round-less make-up "No decision is needed" (both choices); a voided meeting charge keeps its decision; a withdraw operation reused on another meeting is a conflict. `plan(101)` | 7 |
+| 12 | Addendum | This section, the 3.2 row, 5.2-5.4 and section 7 | — |
+
+Relief: the migration message changed in place, so `pnpm db:reset` before pgTAP.

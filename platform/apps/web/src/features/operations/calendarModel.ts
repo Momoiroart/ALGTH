@@ -110,6 +110,16 @@ export function canChangeSession(session: Row, now: number, report: 'submitted' 
   return new Date(session.starts_at).getTime() > now || report === null;
 }
 
+/** Why an admin sees no edit tools on a meeting, or null when the tools show. A cancelled meeting (with or without a
+ *  replacement, open or closed) says so at once: its report is never read. For a scheduled one the reason waits for a
+ *  fresh report answer (undefined while unknown), so a stale or loading read never shows the wrong reason. */
+export function editLockedReason(session: Row, now: number, report: 'submitted' | 'approved' | null | undefined): 'cancelled' | 'report' | 'past' | null | undefined {
+  if (session.status !== 'scheduled') return 'cancelled';
+  if (report === undefined) return undefined;
+  if (canChangeSession(session, now, report)) return null;
+  return report ? 'report' : 'past';
+}
+
 /** R-T (MIGRATION_PLAN 7.3): a meeting's type can change until its report is approved (approval sets the pay); a
  *  submitted report can still change. `report` as for canChangeSession: unknown (undefined) keeps the panel closed. */
 export function canChangeSessionType(session: Row, report: 'submitted' | 'approved' | null | undefined): boolean {

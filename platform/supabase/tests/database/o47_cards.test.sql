@@ -7,10 +7,12 @@
 -- withdraw and its charged refusal, link refused on a 'separate' make-up, the neutral guard), the fee-round read, the
 -- admin calendar read list_class_replacements (links with owed flag, closures, teacher and other school), no
 -- backfill, grants and IDs-only audit for close and the three decision actions. Card 2 is not built (waits for card 2b).
+-- r2.7 adds: the void chain is read as postgres before the admin voids it; link after reopen; a round-less make-up needs
+-- no decision; a voided meeting charge still keeps its decision; a withdraw operation reused on another meeting conflicts.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(94);
+select plan(101);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e047c00-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.day(n int,t text default '09:00') returns timestamptz language sql stable as $$ select ((public.bangkok_date(now())+n)::text||' '||t||'+07')::timestamptz $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
@@ -64,7 +66,9 @@ update public.sessions set status='cancelled',cancel_reason='Synthetic cancellat
 -- Booked after the cancellations (the same transaction time qualifies, D1).
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number,status) values
  (pg_temp.k(44),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(26),pg_temp.day(26,'10:30'),'makeup',1,'scheduled'),
- (pg_temp.k(58),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(65),pg_temp.day(65,'10:30'),'makeup',4,'scheduled');
+ (pg_temp.k(58),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(65),pg_temp.day(65,'10:30'),'makeup',4,'scheduled'),
+ -- A timetabled make-up outside any round (the class has no current round, so it stays round-less).
+ (pg_temp.k(50),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(70),pg_temp.day(70,'10:30'),'makeup',null,'scheduled');
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number,unscheduled,created_by) values
  (pg_temp.k(53),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(66),pg_temp.day(66,'10:30'),'private',4,true,pg_temp.k(3)),
  (pg_temp.k(54),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(67),pg_temp.day(67,'10:30'),'intro',4,true,pg_temp.k(3)),
@@ -140,20 +144,28 @@ select pg_temp.as_user(pg_temp.k(2));
 select is(public.close_replacement(pg_temp.k(46),pg_temp.k(105))->>'repeat','false','k46 in round 2 is closed');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),2,null,null,pg_temp.k(201))$$,'22023','No price',
  'one meeting left and no 1-meeting line: refused, never guessed');
+select throws_ok($$select public.link_replacement(pg_temp.k(46),pg_temp.k(45),pg_temp.k(110))$$,'55000','This lesson was closed without a replacement. Reopen it first.',
+ 'a closed lesson cannot be linked');
 select is(public.reopen_replacement(pg_temp.k(46),pg_temp.k(106))->>'repeat','false','the closed lesson is reopened');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),2,null,null,pg_temp.k(202))$$,'55000','Replacement pending',
  'after reopening, the round waits again');
+select is(public.link_replacement(pg_temp.k(46),pg_temp.k(45),pg_temp.k(110))->>'repeat','false',
+ 'and the reopened lesson can be linked again (r2.7 #11: k45 replaces k46)');
 
 -- E1: close is refused while the round has a current chain, open or void.
 select lives_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),3,null,null,pg_temp.k(203))$$,'round 3 is charged');
 select lives_ok($$select public.cancel_session(pg_temp.k(48),'Synthetic cancellation')$$,'a lesson of the charged round is cancelled');
 select throws_ok($$select public.close_replacement(pg_temp.k(48),pg_temp.k(107))$$,'55000','Round already charged','close is refused with the open chain');
-select lives_ok($$select public.revise_fee_charge((select chain_id from fee_private.charges where operation_id=pg_temp.k(203)),'void',null,pg_temp.k(204))$$,
+-- r2.7 #10: the chain is read as postgres (a signed-in user cannot read fee_private.charges), then voided as the admin.
+reset role;
+select set_config('o47c.chain3',(select chain_id::text from fee_private.charges where operation_id=pg_temp.k(203)),true);
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.revise_fee_charge(current_setting('o47c.chain3')::uuid,'void',null,pg_temp.k(204))$$,
  'the round 3 charge is voided');
 select throws_ok($$select public.close_replacement(pg_temp.k(48),pg_temp.k(108))$$,'55000','Round already charged','and still refused with the void chain');
 reset role;
-select is((select count(*)::int from public.session_replacement_operations where org_id=pg_temp.k(1)),4,
- 'the replacement ledger holds two closes, one link and one reopen (refused calls left none)');
+select is((select count(*)::int from public.session_replacement_operations where org_id=pg_temp.k(1)),5,
+ 'the replacement ledger holds two closes, two links and one reopen (refused calls left none)');
 
 -- Cards 3a and 4c: who may decide.
 select pg_temp.as_user(pg_temp.k(8));
@@ -174,9 +186,13 @@ update fee_private.settings set enabled=true where org_id=pg_temp.k(1);
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select public.decide_meeting_charge(pg_temp.k(52),'maybe',pg_temp.k(500))$$,'22023','Invalid decision','an unknown decision is refused');
 select throws_ok($$select public.decide_meeting_charge(pg_temp.k(56),'separate',pg_temp.k(500))$$,'55000','No decision is needed for this meeting','an ordinary weekly meeting needs none');
+select throws_ok($$select public.decide_meeting_charge(pg_temp.k(50),'separate',pg_temp.k(500))$$,'55000','No decision is needed for this meeting',
+ 'a make-up outside any round needs none (r2.7 #11)');
+select throws_ok($$select public.decide_meeting_charge(pg_temp.k(50),'included',pg_temp.k(500))$$,'55000','No decision is needed for this meeting',
+ 'and is not told to link instead');
 select throws_ok($$select public.decide_meeting_charge(pg_temp.k(44),'separate',pg_temp.k(500))$$,'55000','No decision is needed for this meeting','a linked replacement needs none');
 select throws_ok($$select public.decide_meeting_charge(pg_temp.k(51),'separate',pg_temp.k(500))$$,'55000','No decision is needed for this meeting','a cancelled make-up needs none');
-select throws_ok($$select public.decide_meeting_charge(pg_temp.k(58),'included',pg_temp.k(500))$$,'22023','Link it as a replacement or book a pupil''s make-up instead',
+select throws_ok($$select public.decide_meeting_charge(pg_temp.k(58),'included',pg_temp.k(500))$$,'22023','Link it as a replacement in Calendar instead',
  'a timetabled make-up cannot be marked included (card 3a)');
 select throws_ok($$select public.decide_meeting_charge(pg_temp.k(55),'separate',pg_temp.k(500))$$,'22023','Only a private, make-up or intro meeting can be charged separately',
  'a teacher-added weekly meeting cannot be charged separately');
@@ -198,6 +214,12 @@ reset role;
 select is((select price_id from fee_private.charges where operation_id=pg_temp.k(205)),pg_temp.k(62),'at the meeting line');
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select public.withdraw_meeting_decision(pg_temp.k(52),pg_temp.k(502))$$,'55000','Meeting already charged','a charged meeting keeps its decision');
+reset role;
+select set_config('o47c.chain52',(select chain_id::text from fee_private.charges where operation_id=pg_temp.k(205)),true);
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.revise_fee_charge(current_setting('o47c.chain52')::uuid,'void',null,pg_temp.k(210))$$,'the k52 charge is voided');
+select throws_ok($$select public.withdraw_meeting_decision(pg_temp.k(52),pg_temp.k(502))$$,'55000','Meeting already charged',
+ 'a voided charge still keeps the decision (r2.7 #11)');
 select is(public.decide_meeting_charge(pg_temp.k(58),'separate',pg_temp.k(503))->>'repeat','false','k58 is confirmed as separate too');
 select throws_ok($$select public.link_replacement(pg_temp.k(57),pg_temp.k(58),pg_temp.k(109))$$,'55000','Confirmed as a separate paid class. Withdraw that first.',
  'a separate make-up cannot also be linked as a replacement');
@@ -218,6 +240,8 @@ select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),nul
  'an included meeting takes no charge');
 select is(public.withdraw_meeting_decision(pg_temp.k(59),pg_temp.k(507))->>'repeat','false','the decision is withdrawn');
 select is(public.withdraw_meeting_decision(pg_temp.k(59),pg_temp.k(507))->>'repeat','true','the same withdraw again is a repeat');
+select throws_ok($$select public.withdraw_meeting_decision(pg_temp.k(52),pg_temp.k(507))$$,'40001','Operation ID already used',
+ 'the withdraw operation ID with another meeting is a conflict (r2.7 #11)');
 select throws_ok($$select public.withdraw_meeting_decision(pg_temp.k(59),pg_temp.k(508))$$,'55000','No decision is recorded for this meeting','nothing left to withdraw');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(59),null,pg_temp.k(209))$$,'55000','Teacher-added meeting on hold',
  'after the withdraw, the meeting is on hold again');
@@ -246,9 +270,10 @@ select throws_ok($$select public.list_fee_round(pg_temp.k(30),4)$$,'42501','Fina
 
 -- The calendar read of card 1: links (with the owed flag) and closures of one class, for any admin, IDs only.
 select is(public.list_class_replacements(pg_temp.k(30)),
- jsonb_build_object('links',jsonb_build_array(jsonb_build_object('original_id',pg_temp.k(42),'successor_id',pg_temp.k(44),'owed',false)),
+ jsonb_build_object('links',jsonb_build_array(jsonb_build_object('original_id',pg_temp.k(42),'successor_id',pg_temp.k(44),'owed',false),
+   jsonb_build_object('original_id',pg_temp.k(46),'successor_id',pg_temp.k(45),'owed',false)),
   'closures',jsonb_build_array(pg_temp.k(41))),
- 'an admin without a finance grant reads the class''s link and closure (the reopened k46 is not closed)');
+ 'an admin without a finance grant reads the class''s links and closure (the reopened k46 is linked, not closed)');
 select pg_temp.as_user(pg_temp.k(3));
 select throws_ok($$select public.list_class_replacements(pg_temp.k(30))$$,'42501','Admin required','a teacher cannot read replacements');
 select pg_temp.as_user(pg_temp.k(10));

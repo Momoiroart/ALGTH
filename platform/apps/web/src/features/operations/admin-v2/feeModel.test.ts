@@ -74,7 +74,7 @@ it('maps the fee refusals by their fixed text and leaves others to the general m
   // Cards 3a and 4c (migration 20261110010000).
   expect(feeErrorKey({ message: 'Included in the round at no extra charge' })).toBe('includedNoCharge');
   expect(feeErrorKey({ message: 'Only a private, make-up or intro meeting can be charged separately' })).toBe('separateKinds');
-  expect(feeErrorKey({ message: 'Link it as a replacement or book a pupil\'s make-up instead' })).toBe('linkInstead');
+  expect(feeErrorKey({ message: 'Link it as a replacement in Calendar instead' })).toBe('linkInstead');
   expect(feeErrorKey({ message: 'Already decided. Withdraw it first.' })).toBe('alreadyDecided');
   expect(feeErrorKey({ message: 'No decision is recorded for this meeting' })).toBe('noDecision');
   expect(feeErrorKey({ message: 'Meeting already charged' })).toBe('meetingCharged');

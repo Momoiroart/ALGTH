@@ -1,6 +1,8 @@
-import { createElement } from 'react';
+import { dom, resetDom, removeDom, elementsIn, reactProps, settle } from '../payDialogTestDom';
+import { act, createElement } from 'react';
+import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { ReplacementPanel } from './ReplacementPanel';
 import { replacementEn, replacementTh } from './replacement.i18n';
@@ -8,7 +10,9 @@ import { opsEn } from '../../../i18n/ops.en';
 import { opsTh } from '../../../i18n/ops.th';
 import type { ClassReplacements } from './replacementModel';
 
-vi.mock('../../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ rpc: vi.fn() }) }));
+const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+vi.mock('../../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ rpc }) }));
+afterAll(removeDom);
 
 const lesson = { id: 'o', class_id: 'k', round_number: 1, kind: 'weekly', status: 'cancelled', unscheduled: false,
   cancelled_at: '2026-11-09T02:00:00Z', created_at: '2026-10-01T00:00:00Z', starts_at: '2026-11-10T02:00:00Z', ends_at: '2026-11-10T03:00:00Z' };
@@ -57,5 +61,32 @@ describe('Card 1a (L4): the Replacement section of a cancelled lesson', () => {
 
   it('shows nothing for a cancelled replacement: its original lesson carries the link', () => {
     expect(view({ links: [{ original_id: 'x', successor_id: 'o', owed: true }], closures: [] })).toBe('');
+  });
+
+  it('keeps an empty status line ready, so the success can be heard inside the dialog', () => {
+    expect(view({ links: [], closures: ['o'] })).toContain('<p role="status" class="admin-replacement-done"></p>');
+  });
+
+  it.each(['en', 'th'] as const)('says the success inside the section after Reopen, in %s; a new attempt clears it (r2.7 #4)', async locale => {
+    const copy = locale === 'en' ? replacementEn : replacementTh;
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    client.setQueryData(['class-replacements', 'org', 'k'], { links: [], closures: ['o'] });
+    rpc.mockImplementation(async (name: string) => name === 'list_class_replacements'
+      ? { data: { links: [], closures: ['o'] }, error: null } : { data: null, error: null });
+    const run = vi.fn(async (fn: () => PromiseLike<{ error: unknown }>) => !(await fn()).error);
+    const root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root.render(createElement(QueryClientProvider, { client }, createElement(ReplacementPanel, {
+      session: lesson, sessions: [lesson, makeup], orgId: 'org', locale, copy, opsCopy: locale === 'en' ? opsEn : opsTh, run, disabled: false }))));
+    const status = () => elementsIn(dom.document.body).find(e => e.tagName === 'P' && e.getAttribute('role') === 'status');
+    const reopen = () => elementsIn(dom.document.body).find(e => e.tagName === 'BUTTON' && e.textContent === copy.reopen);
+    await act(async () => { reactProps(reopen()!).onClick(); await settle(); });
+    expect(rpc).toHaveBeenCalledWith('reopen_replacement', { p_original: 'o', p_operation: expect.any(String) });
+    expect(run).toHaveBeenCalledWith(expect.any(Function), copy.reopenedDone, expect.anything());
+    expect(status()?.textContent).toBe(copy.reopenedDone);
+    rpc.mockImplementation(async (name: string) => name === 'list_class_replacements'
+      ? { data: { links: [], closures: ['o'] }, error: null } : { data: null, error: { code: 'XX000', message: 'boom' } });
+    await act(async () => { reactProps(reopen()!).onClick(); await settle(); });
+    expect(status()?.textContent).toBe('');
+    await act(async () => root.unmount()); resetDom(); rpc.mockReset();
   });
 });

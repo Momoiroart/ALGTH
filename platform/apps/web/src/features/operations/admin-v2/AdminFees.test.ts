@@ -683,8 +683,22 @@ describe('Cards 3a and 4c: meetings waiting for a finance decision', () => {
     expect(view()).not.toContain('admin-inline-ask');
   });
 
-  it('shows nothing when no meeting in the round waits for a decision', () => {
-    expect(renderToStaticMarkup(createElement(HeldMeetings, { round: { pupils: [], charges: [] }, classId: 'c1', roundNumber: 1, ctx: feeContext() as never }))).toBe('');
+  it('ends every O47 fee refusal by saying nothing was charged, in EN and TH (r2.7 #5)', () => {
+    const keys = ['replacementPending', 'includedInRound', 'teacherAddedHold', 'makeupHold', 'includedNoCharge', 'invalidDecision',
+      'noDecisionNeeded', 'separateKinds', 'linkInstead', 'alreadyDecided', 'noDecision', 'meetingCharged'] as const;
+    for (const key of keys) {
+      expect(feesEn.errors[key].endsWith(' Nothing was charged.')).toBe(true);
+      expect(feesTh.errors[key].endsWith(' ยังไม่มีการเรียกเก็บเงิน')).toBe(true);
+    }
+    // Card 2 (a pupil's own make-up) waits for the Owner's 2b, so no refusal offers it yet (r2.7 #6).
+    expect(feesEn.errors.linkInstead).not.toMatch(/book|pupil/i); expect(feesTh.errors.linkInstead).not.toContain('รายคน');
+  });
+
+  it.each(['en', 'th'] as const)('keeps the section with its empty-state line when no meeting waits for a decision, in %s', locale => {
+    const copy = locale === 'en' ? feesEn : feesTh;
+    const html = renderToStaticMarkup(createElement(HeldMeetings, { round: { pupils: [], charges: [] }, classId: 'c1', roundNumber: 1, ctx: feeContext(locale) as never }));
+    expect(html).toContain('class="admin-fees-held"'); expect(html).toContain(`>${copy.heldTitle}</h4>`);
+    expect(html).toContain(`>${copy.heldNone}</p>`); expect(html).not.toContain('<ul');
   });
 
   it.each(['en', 'th'] as const)('asks first, inside the chosen row only, in %s; withdraw is a danger action', locale => {
@@ -698,7 +712,7 @@ describe('Cards 3a and 4c: meetings waiting for a finance decision', () => {
     expect(separate).toContain(`>${copy.decideSeparate}</button>`);
   });
 
-  async function confirm(initialAsk: { id: string; choice: 'separate' | 'included' | 'withdraw' }) {
+  async function confirm(initialAsk: { id: string; choice: 'separate' | 'included' | 'withdraw' }, again = false) {
     const ctx = heldContext();
     ctx.action.run.mockImplementation(async (...args: unknown[]) => {
       const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string }];
@@ -710,7 +724,21 @@ describe('Cards 3a and 4c: meetings waiting for a finance decision', () => {
     await act(async () => root!.render(createElement(HeldMeetings, { round: heldRound, classId: 'c1', roundNumber: 1, ctx: ctx as never, initialAsk })));
     const form = elements().find(e => e.tagName === 'FORM') ?? null;
     await act(async () => { await reactProps(form).onSubmit({ preventDefault() {} }); });
+    if (!again) return;
+    // Ask again in the same row: the second attempt must not reuse the first one's operation.
+    const button = elements().find(e => e.tagName === 'BUTTON' && e.textContent === (initialAsk.choice === 'withdraw' ? feesEn.withdrawDecision : feesEn.decideSeparate));
+    expect(button).toBeTruthy();
+    await act(async () => { reactProps(button ?? null).onClick({ currentTarget: null }); });
+    const again2 = elements().find(e => e.tagName === 'FORM') ?? null;
+    await act(async () => { await reactProps(again2).onSubmit({ preventDefault() {} }); });
   }
+
+  it('sends a fresh operation on every attempt, so a retry never replays the old one', async () => {
+    rpc.mockResolvedValue({ error: { message: 'boom', code: 'XX000' } });
+    await confirm({ id: 'makeup-a', choice: 'separate' }, true);
+    expect(rpc).toHaveBeenCalledTimes(2);
+    expect(rpc.mock.calls[1][1].p_operation).not.toBe(rpc.mock.calls[0][1].p_operation);
+  });
 
   it('records the decision with its own operation and words a refusal in the row', async () => {
     rpc.mockResolvedValue({ error: { message: 'Already decided. Withdraw it first.', code: '55000' } });
