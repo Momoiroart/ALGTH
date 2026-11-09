@@ -58,6 +58,8 @@ import './lesson-revise.css';
 import './lesson-rework.css';
 // REWORK's motion (Relief 31 Oct 07:02): its own sheet, so lesson-rework.css keeps no @keyframes.
 import './lesson-rework-motion.css';
+// C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
+import './pysteps/hkico-stage.css';
 import { useLessonLayout } from './lessonLayout.ts';
 import { reworkCopy } from './lessonReworkCopy.ts';
 export { mathPieces } from './components/HintBody.tsx';
@@ -659,6 +661,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [frameOwner, setFrameOwner] = useState(runnerKey);
   if (frameOwner !== runnerKey) { setFrameOwner(runnerKey); setRunnerFrame(undefined); }
   const island = lesson.language === 'scratch' && !isCode ? hkicoIsland(lesson.id) : undefined;
+  // C2: a code step of the same lesson keeps the island's name and story above its task; its stage and boxes already
+  // show Pong walking the child's run. Presentation only: nothing reaches the code task, the checker or the draft.
+  const codeIsland = lesson.language === 'scratch' && step?.ask.kind === 'code' ? hkicoIsland(lesson.id) : undefined;
+  const codeMission = step?.ask.kind === 'code' ? codeIsland?.code?.[step.ask.mode] : undefined;
   const islandAt = runnerFrame?.runner === runnerKey ? runnerFrame.at : past ? Math.max(0, (runnerSteps?.length ?? 1) - 1) : runnerAt;
   // The code step's first run waits for the 3D scene at most HOLD_RUN_MS, then runs on the flat cast (Relief 14:56 #2).
   const [holdOver, setHoldOver] = useState(false);
@@ -918,6 +924,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               </div>
             ) : null}
             <div className="py-task" ref={taskRef} tabIndex={-1}>
+              {/* Never over the stage: a look back (past or the last round) keeps the name only, not the call to act. */}
+              {codeIsland && <section className="hkico-island hkico-island-code" aria-labelledby={`${id}-island-${step.id}`} data-mechanic={codeIsland.mechanic}>
+                <h3 id={`${id}-island-${step.id}`}>{codeIsland.title[locale]}</h3>
+                {codeMission && !prevView && !(past && !again) && <p>{codeMission[locale]}</p>}
+              </section>}
               {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
               {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
               {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}

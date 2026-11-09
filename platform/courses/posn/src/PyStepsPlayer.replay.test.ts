@@ -34,6 +34,13 @@ vi.mock('./blocks/program.ts', async importOriginal => {
   return { ...actual, runProgram: vi.fn(actual.runProgram) };
 });
 vi.mock('./pycode/runtime/client.ts', () => ({ runPython: vi.fn() }));
+// C2: the block editors are a stub that keeps the props it was given (the editors are tested in blocks/engine.test.ts).
+const codeTask = globalThis as { codeTaskProps?: Record<string, unknown> };
+vi.mock('./blocks/engine.tsx', async () => {
+  const { createElement } = await import('react');
+  const stub = (props: Record<string, unknown>) => { (globalThis as { codeTaskProps?: unknown }).codeTaskProps = props; return createElement('div', { 'data-testid': 'code-task' }, `task ${String(props.stepId)}`); };
+  return { BlocklyCodeTask: stub, ScratchCodeTask: stub };
+});
 vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => false }));
 vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
 vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
@@ -44,7 +51,7 @@ const { PyStepsPlayer } = await import('./PyStepsPlayer.tsx');
 const { runProgram } = await import('./blocks/program.ts');
 const { runPython } = await import('./pycode/runtime/client.ts');
 const actual = await vi.importActual<typeof import('./blocks/program.ts')>('./blocks/program.ts');
-const { islandCopy } = await import('./pysteps/islands-hkico.ts');
+const { islandCopy, hkicoIsland } = await import('./pysteps/islands-hkico.ts');
 const { pyCopy } = await import('./pysteps/copy.ts');
 const copy = (text: string) => ({ en: text, th: `ทดสอบ ${text}` });
 const choice = (id: string, phase: PyStep['phase']): PyStep => ({
@@ -200,6 +207,48 @@ describe('replay permission and one playback clock', () => {
     await click(pyCopy.th.seeItRun);
     expect(replay()).toBeDefined();
     expect(page.body.textContent).not.toContain(islandCopy.th.replayFailed);
+  });
+});
+
+describe('C2 code-step continuity (presentation only)', () => {
+  const codeStep = (id: string, mode: 'fix' | 'write'): PyStep => ({ id, phase: mode, points: 2, prompt: copy(`Code ${id}`),
+    ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: [] }], skeleton: `plan ${id} ___` } });
+  const codeLesson: PyStepsLesson = { ...lesson, steps: [codeStep('fix', 'fix'), codeStep('write', 'write'), choice('final', 'challenge')] };
+  const island = () => find(el => el.getAttribute('class') === 'hkico-island hkico-island-code');
+  const sc1 = hkicoIsland('hkico-sc1-l1')!;
+  beforeEach(() => { delete codeTask.codeTaskProps; });
+  it.each(['en', 'th'] as const)('names the island and its fix then write story above the code task (%s)', async locale => {
+    await mount({ lesson: codeLesson, locale });
+    const heading = find(el => el.tagName === 'H3' && el.parentElement === island());
+    expect(heading?.textContent).toBe(sc1.title[locale]);
+    expect(island()?.getAttribute('aria-labelledby')).toBe(heading?.getAttribute('id'));
+    expect(island()?.textContent).toContain(sc1.code!.fix[locale]);
+    expect(island()?.textContent).not.toContain(sc1.code!.write[locale]);
+    // The island never reaches the task: the same step, starter and props as before C2, and no island stage on a code step.
+    expect(codeTask.codeTaskProps?.stepId).toBe('fix');
+    expect(codeTask.codeTaskProps?.code).toBe('starter fix');
+    expect(Object.keys(codeTask.codeTaskProps ?? {}).some(key => /island|mission/i.test(key))).toBe(false);
+    expect(find(el => el.getAttribute('data-testid') === 'island-contract')).toBeNull();
+    await act(async () => { root?.unmount(); await settle(); }); root = undefined; resetDom();
+    await mount({ lesson: codeLesson, locale, initialCode: draft({ fix: yes }) });
+    expect(codeTask.codeTaskProps?.stepId).toBe('write');
+    expect(island()?.textContent).toContain(sc1.code!.write[locale]);
+    expect(island()?.textContent).not.toContain(sc1.code!.fix[locale]);
+  });
+  it('keeps the name but not the call to act on a finished step looked back at', async () => {
+    await mount({ lesson: codeLesson, initialCode: draft({ fix: yes, write: yes }) });
+    await previous();
+    expect(codeTask.codeTaskProps?.stepId).toBe('write');
+    expect(island()?.textContent).toContain(sc1.title.en);
+    expect(island()?.textContent).not.toContain(sc1.code!.write.en);
+  });
+  it.each([
+    ['a Python lesson', { ...codeLesson, id: 'synthetic-python', language: 'python' as const }],
+    ['an unregistered Scratch lesson', { ...codeLesson, id: 'hkico-sc1-l2' }],
+  ])('adds nothing to %s', async (_name, other) => {
+    await mount({ lesson: other });
+    expect(island()).toBeNull();
+    expect(page.body.textContent).not.toContain(sc1.title.en);
   });
 });
 
