@@ -4,7 +4,8 @@
 // Text-only or logic-only rows are listed without a switch.
 // Usage: node tests/review/old-new-deck.mjs <spec.json> <out.html>
 // spec: { title, titleTh, oldLabel, newLabel, intro?, introTh?, accounts?: [[role, choice, user]], password?, url?,
-//         rows: [{ id, part, partTh, where?, whereTh?, kind?: 'switch'|'text', old?, new?, size?, lang?, oldText?, newText?, note? }] }
+//         rows: [{ id, part, partTh, where?, whereTh?, kind?: 'switch'|'text'|'new', old?, new?, size?, lang?, oldText?, newText?, note?,
+//                  flag?, flagTh? (defect callout), more?: [{ path, label, labelTh? }] (other sizes/languages, inline under a disclosure) }] }
 // Image paths are absolute local files; the deck is a local file opened in the Owner's browser (never published).
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
@@ -35,7 +36,9 @@ ${r.where ? `<p class="where">Where to look: ${esc(r.where)}${r.whereTh ? ` · <
   const pick = `<fieldset class="pick"><legend>Your choice · คุณเลือก</legend>
 ${[['new', 'Keep new', 'ใช้แบบใหม่'], ['old', 'Keep old', 'ใช้แบบเดิม'], ['change', 'Change', 'ให้แก้']].filter(([v]) => !(r.kind === 'new' && v === 'old')).map(([v, en, th]) => `<label><input type="radio" name="c-${esc(r.id)}" value="${v}"> ${en} · <span class="th">${th}</span></label>`).join('')}
 <textarea data-note="${esc(r.id)}" rows="2" placeholder="What to change (optional) · อยากให้แก้อะไร (ไม่บังคับ)"></textarea></fieldset>`;
-  return `<section class="row" id="r-${esc(r.id)}" data-id="${esc(r.id)}" data-part="${esc(r.part)}">${head}${body}${r.note ? `<p class="small">${esc(r.note)}</p>` : ''}${pick}</section>`;
+  const flag = r.flag ? `<p class="flag" role="note"><strong>Defect found · พบข้อบกพร่อง:</strong> ${esc(r.flag)}${r.flagTh ? `<br><span class="th">${esc(r.flagTh)}</span>` : ''}</p>` : '';
+  const more = r.more?.length ? `<details class="more"><summary>All sizes and languages (${r.more.length}) · <span class="th">ทุกขนาดและทุกภาษา</span></summary><div class="grid">${r.more.map(m => `<figure>${img(m.path, m.label)}<figcaption>${esc(m.label)}${m.labelTh ? ` · <span class="th">${esc(m.labelTh)}</span>` : ''}</figcaption></figure>`).join('')}</div></details>` : '';
+  return `<section class="row" id="r-${esc(r.id)}" data-id="${esc(r.id)}" data-part="${esc(r.part)}">${head}${flag}${body}${r.note ? `<p class="small">${esc(r.note)}</p>` : ''}${more}${pick}</section>`;
 };
 
 const acc = spec.accounts?.length ? `<details class="acc"><summary>Test site and accounts · เว็บทดสอบและบัญชี</summary><p>${esc(spec.url || 'http://127.0.0.1:5178/login')} · password / รหัสผ่าน <code>${esc(spec.password || 'LocalDemo!2026')}</code></p>
@@ -58,13 +61,17 @@ h2{font-size:20px;margin:0}.where{margin:4px 0 0}.meta,.small{color:var(--mute);
 .stage{position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#0001}
 .layer img{display:block;width:100%;height:auto}.layer .tag{position:absolute;top:8px}.old .tag{left:8px}.new .tag{right:8px}
 .layer.new{position:absolute;inset:0;clip-path:inset(0 0 0 calc(100% - var(--p)))}.layer.new img{height:100%;object-fit:contain}
-.sw[data-mode=old] .layer.new{display:none}.sw[data-mode=cmp] .stage::after{content:"";position:absolute;top:0;bottom:0;left:calc(100% - var(--p));width:3px;background:var(--accent);pointer-events:none}
+.sw[data-mode=old] .layer.new{display:none}.sw[data-mode=new] .layer.old{position:absolute;inset:0;visibility:hidden}.sw[data-mode=new] .layer.new{position:relative;clip-path:none}.sw[data-mode=new] .layer.new img{height:auto}.sw[data-mode=cmp] .stage::after{content:"";position:absolute;top:0;bottom:0;left:calc(100% - var(--p));width:3px;background:var(--accent);pointer-events:none}
 .stage input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:ew-resize}
 .textrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}.textrow>div{min-width:0;border:1px solid var(--line);border-radius:10px;padding:10px}.textrow .small{grid-column:1/-1}
 @media (max-width:640px){.textrow{grid-template-columns:1fr}}
 .newonly{display:grid;gap:8px;margin-top:12px;justify-items:start}.newonly img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:10px}
 .pick{border:1px solid var(--line);border-radius:10px;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .pick label{min-height:44px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}.pick textarea{flex-basis:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.flag{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--old-bg);color:var(--ink);border-left:4px solid var(--old)}
+.more{margin-top:12px}.more summary{min-height:44px;display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600}
+.more .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}.more figure{margin:0;min-width:0}
+.more img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:8px}.more figcaption{font-size:14px;color:var(--mute);margin-top:4px}
 .miss{padding:40px;color:var(--old);background:var(--old-bg)}
 .bar{position:sticky;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px max(16px,env(safe-area-inset-left));display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:center}
 .bar button{font:600 15px system-ui;min-height:44px;padding:10px 16px;border-radius:10px;border:0;background:var(--accent);color:var(--card);cursor:pointer}
