@@ -61,13 +61,56 @@ export const feeMoney = (value: number, locale: 'en' | 'th') =>
 /** Today in Bangkok as yyyy-mm-dd: the latest date the server accepts for money received. */
 export const bangkokToday = (now = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Bangkok' }).format(now);
 
+/** A Bangkok date and time (9 November 2026 · 09:00 / 9 พฤศจิกายน 2569 · 09:00), or null for a bad timestamp. */
+export function feeDate(iso: string, locale: 'en' | 'th'): string | null {
+  const at = new Date(iso);
+  if (!Number.isFinite(at.getTime())) return null;
+  const language = locale === 'th' ? 'th-TH' : 'en-GB';
+  return `${new Intl.DateTimeFormat(language, { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'long', year: 'numeric' }).format(at)} · ${
+    new Intl.DateTimeFormat(language, { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at)}`;
+}
+
+/** The admin slip list (list_payment_slips) fields the receipt form reads; the server sends more. */
+export interface FeeSlip { id: string; session_id: string; student_id: string; status: 'submitted' | 'accepted' | 'rejected'; uploaded_at: string;
+  check?: { verdict: 'valid' | 'invalid' | 'not_found' | 'not_checked'; amount: number | null; transferred_at: string | null;
+    amount_match: boolean | null; receiver_match: boolean | null; reused_of: string | null } | null }
+
+/**
+ * The accepted slips this charge may take money from. record_fee_receipt checks only the pupil and the accepted status,
+ * so the screen keeps the charge link itself, as fee_private.slip_due does: a meeting charge takes its own meeting's slips;
+ * a round charge takes slips of the class round's meetings, but not of a meeting that has its own open charge for the pupil.
+ * An unknown meeting fails closed. A slip already on any receipt on screen (reversed ones too: the link stays unique) is left out.
+ */
+export function feeSlipChoices(chain: FeeChain, slips: FeeSlip[], sessions: OpsData['sessions'], pupilCharges: FeeChain[]): FeeSlip[] {
+  const used = new Set(pupilCharges.flatMap(c => c.receipts.flatMap(r => r.slip_id ? [r.slip_id] : [])));
+  const ownMeetings = new Set(pupilCharges.filter(c => c.student_id === chain.student_id && c.session_id && c.status === 'open').map(c => c.session_id));
+  return slips.filter(slip => {
+    if (slip.status !== 'accepted' || slip.student_id !== chain.student_id || used.has(slip.id)) return false;
+    if (chain.session_id) return slip.session_id === chain.session_id;
+    const session = sessions.find(s => s.id === slip.session_id);
+    return !!session && session.class_id === chain.class_id && session.round_number === chain.round_number && !ownMeetings.has(slip.session_id);
+  }).sort((a, b) => a.uploaded_at.localeCompare(b.uploaded_at) || a.id.localeCompare(b.id));
+}
+
+/** The slip check's amount and Bangkok transfer date, each only when the check is valid and the value is one the server accepts. */
+export function feeSlipDefaults(slip: FeeSlip, today: string): { amount: string; date: string } {
+  const check = slip.check?.verdict === 'valid' ? slip.check : null;
+  // Whole satang only (99.9 * 100 is 9990.000000000002 in floating point, so compare with a tolerance).
+  const cents = check && typeof check.amount === 'number' && check.amount > 0 ? check.amount * 100 : Number.NaN;
+  const amount = Math.abs(cents - Math.round(cents)) < 1e-6 ? check!.amount!.toFixed(2) : '';
+  const when = check?.transferred_at ? new Date(check.transferred_at) : null;
+  const date = when && Number.isFinite(when.getTime()) ? bangkokToday(when) : '';
+  return { amount, date: date >= '2020-01-01' && date <= today ? date : '' };
+}
+
 /** The fee functions' refusals, by their fixed text, as a key of the screen's copy; undefined leaves friendlyError. */
 const refusals: Record<string, FeeErrorKey> = {
   'Fee records are off': 'off', 'Finance access denied': 'denied', 'No fee choice': 'noChoice', 'Choice already recorded': 'choiceExists',
   'Invalid choice': 'invalidChoice', 'No price': 'noPrice', 'Unknown discount code': 'unknownDiscount', 'Discount exceeds price': 'discountTooBig',
   'Charge already exists': 'chargeExists', 'Nothing to change': 'nothingToChange', 'Invalid receipt': 'invalidReceipt',
   'Charge is void': 'chargeVoid', 'Already reversed': 'alreadyReversed', 'Operation ID already used': 'retry',
+  'Slip not usable': 'slipNotUsable', 'Slip already recorded': 'slipUsed',
 };
 export type FeeErrorKey = 'off' | 'denied' | 'noChoice' | 'choiceExists' | 'invalidChoice' | 'noPrice' | 'unknownDiscount' | 'discountTooBig'
-  | 'chargeExists' | 'nothingToChange' | 'invalidReceipt' | 'chargeVoid' | 'alreadyReversed' | 'retry';
+  | 'chargeExists' | 'nothingToChange' | 'invalidReceipt' | 'chargeVoid' | 'alreadyReversed' | 'retry' | 'slipNotUsable' | 'slipUsed';
 export const feeErrorKey = (error: unknown): FeeErrorKey | undefined => refusals[String((error as { message?: unknown } | null)?.message)];
