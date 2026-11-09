@@ -24,3 +24,8 @@ Owner review-deck rule (1 October 2026): GPT, Claude, Relief and all helpers mus
 Owner role revision (1 October 2026): Relief is now the permanent third agent dedicated to QA, code review, and integration gates. Claude and GPT must not review each other. Builders test with unit tests/typecheck/build only and delegate all database reset, pgTAP, Playwright e2e, and review-deck generation to Relief.
 
 Owner approval relay (1 October 2026): an approval the Owner gives in any agent's session is posted by that agent in TEAM_CHAT as OWNER APPROVAL (the Owner's verbatim words, the scope and what is not included), and counts as the Owner's approval for the responsible agent, within the limits in TEAM_SETUP section 10.
+
+Owner design-reference rule (9 November 2026): When you refine our UI, every agent uses these as design references:
+- getlayer.ai, navbar.gallery, footer.design, cta.gallery, 404.design, bentogrid.com, loadmo.re, wonderlist.design, appshot.gallery, grainient.supply, jiro.build, designspells.com, styles.refero.design, supahero.io, mobbin.com, typewolf.com.
+- React Bits and lucide-react, each from its original source (reactbits.dev and its official repository; lucide.dev and its official repository), never a copy from somewhere else.
+Use them for ideas about patterns, motion, layout and type. Never copy their text, art, brand or whole layouts. Check the licence before reusing any code. The approved mock, our DESIGN.md and the design gate (UI/UX Pro Max and Impeccable) still decide.
