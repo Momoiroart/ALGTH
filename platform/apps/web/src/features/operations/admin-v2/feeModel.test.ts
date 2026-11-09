@@ -66,6 +66,11 @@ it('maps the fee refusals by their fixed text and leaves others to the general m
   expect(feeErrorKey(null)).toBeUndefined();
   expect(feeErrorKey({ message: 'Slip not usable' })).toBe('slipNotUsable');
   expect(feeErrorKey({ message: 'Slip already recorded' })).toBe('slipUsed');
+  // O47 (A2b r2.3) holds: each 55000 refusal has its own screen message.
+  expect(feeErrorKey({ message: 'Replacement pending', code: '55000' })).toBe('replacementPending');
+  expect(feeErrorKey({ message: 'Already included in the round', code: '55000' })).toBe('includedInRound');
+  expect(feeErrorKey({ message: 'Teacher-added meeting on hold', code: '55000' })).toBe('teacherAddedHold');
+  expect(feeErrorKey({ message: 'Separate make-up charge on hold', code: '55000' })).toBe('makeupHold');
 });
 
 const slip = (over: Partial<FeeSlip> = {}): FeeSlip => ({ id: 'slip', session_id: 'm1', student_id: 's1', status: 'accepted', uploaded_at: '2026-11-09T03:00:00Z',

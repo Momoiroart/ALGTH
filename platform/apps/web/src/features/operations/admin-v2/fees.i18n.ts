@@ -64,6 +64,10 @@ export const feesEn = {
     retry: 'This form was already used. Close it and open it again.',
     slipNotUsable: 'This slip is not an accepted slip of this pupil any more. Reload slips and choose again.',
     slipUsed: 'This slip is already recorded as money received.',
+    replacementPending: 'A cancelled lesson in this round has no replacement linked yet. Link its replacement on the schedule, then raise the round charge.',
+    includedInRound: 'This meeting replaces a cancelled lesson, so it is already part of the round charge.',
+    teacherAddedHold: 'A meeting a teacher added is on hold. It cannot be charged until the school decides how it is paid for.',
+    makeupHold: 'Separate make-up charge on hold. Link this make-up to the lesson it replaces, or wait until it is confirmed as a separate paid class.',
   } satisfies Record<FeeErrorKey, string>,
 };
 export const feesTh: typeof feesEn = {
@@ -129,5 +133,9 @@ export const feesTh: typeof feesEn = {
     retry: 'ฟอร์มนี้ถูกใช้ไปแล้ว โปรดปิดแล้วเปิดใหม่',
     slipNotUsable: 'สลิปนี้ไม่ใช่สลิปที่ยอมรับแล้วของนักเรียนคนนี้แล้ว โปรดโหลดสลิปใหม่แล้วเลือกอีกครั้ง',
     slipUsed: 'สลิปนี้ถูกบันทึกเป็นเงินที่ได้รับแล้ว',
+    replacementPending: 'รอบนี้มีคาบที่ยกเลิกและยังไม่ได้เชื่อมคาบเรียนแทน โปรดเชื่อมคาบเรียนแทนในตารางเรียนก่อน แล้วจึงออกยอดเรียกเก็บของรอบ',
+    includedInRound: 'นัดนี้เป็นคาบเรียนแทนคาบที่ยกเลิก จึงรวมอยู่ในยอดเรียกเก็บของรอบแล้ว',
+    teacherAddedHold: 'นัดที่ครูเพิ่มเองยังพักการเรียกเก็บไว้ จนกว่าโรงเรียนจะตัดสินว่าจะคิดค่าเรียนอย่างไร',
+    makeupHold: 'พักการเรียกเก็บค่าเรียนชดเชยแยกไว้ก่อน โปรดเชื่อมคาบชดเชยนี้กับคาบที่ยกเลิก หรือรอให้ยืนยันว่าเป็นคาบที่เก็บเงินแยก',
   },
 };

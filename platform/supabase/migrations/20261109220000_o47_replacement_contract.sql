@@ -2,7 +2,9 @@
 -- round's price; a replacement meeting booked for it in the same round does, once. An admin links the replacement
 -- (successor) to the cancelled lesson (original). Until every cancelled lesson of a round is linked, the round cannot
 -- be charged (fail closed). Closing a cancelled lesson without a replacement waits for the Owner (card 1) and is
--- refused for now. No historical migration is edited; the functions below are re-created with the marked changes only.
+-- refused for now. Owner 22:38: an unlinked make-up is not charged on its own (card 3), and a replacement cancelled
+-- after its round was charged is marked owed (card 5). No historical migration is edited; the functions below are
+-- re-created with the marked changes only.
 
 -- D1: when a meeting was cancelled. Set by the guard trigger below on every status change; old rows are filled from the
 -- generic audit rows (write_audit: entity 'sessions', detail.after.status). A cancelled meeting with no such row keeps
@@ -26,6 +28,8 @@ update public.sessions s set cancelled_at=f.created_at from first_cancel f
 alter table public.sessions enable trigger user;
 
 alter table public.sessions add constraint sessions_cancelled_at_check check (status='cancelled' or cancelled_at is null);
+-- Readable like status: candidate_round2 gives authenticated a column list on sessions, so a new column needs its own grant.
+grant select(cancelled_at) on public.sessions to authenticated;
 
 -- The link: one replacement per cancelled lesson and one cancelled lesson per replacement. Deleting a linked meeting
 -- (or its class) fails on the foreign key rather than losing the link silently.
@@ -36,6 +40,9 @@ create table public.session_replacements (
  operation_id uuid not null,
  linked_by uuid not null,
  linked_at timestamptz not null default now(),
+ -- Owner 22:38 (card 5, "Allow cancel + credit note"): set when the replacement is cancelled after its round was
+ -- charged. The link and the charge stay; the lesson is owed, to be rebooked or credited later (no screen yet).
+ owed_at timestamptz,
  primary key (org_id,original_id),
  unique (org_id,successor_id),
  check (original_id<>successor_id),
@@ -96,10 +103,25 @@ begin
  if new.status is distinct from old.status then
   if new.status='cancelled' then
    if orig.id is not null then
-    raise exception 'This meeting replaces a cancelled lesson. Unlink it before cancelling.' using errcode='55000';
+    -- Owner 22:38 (card 5, "Allow cancel + credit note"): once the round is charged (open or void chain) the link
+    -- cannot be undone, so the cancel goes ahead, the round charge stays as it is and the replacement is marked owed.
+    -- Before the round is charged the link can still be undone, so the admin unlinks first.
+    if exists(select 1 from fee_private.charges c where c.org_id=orig.org_id and c.class_id=orig.class_id
+     and c.round_number=orig.round_number and c.is_current) then
+     update public.session_replacements set owed_at=now() where org_id=old.org_id and successor_id=old.id;
+     insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+      values(old.org_id,auth.uid(),'session.replacement_owed','sessions',orig.id::text,
+       jsonb_build_object('session_id',orig.id,'successor_id',old.id));
+    else
+     raise exception 'This meeting replaces a cancelled lesson. Unlink it before cancelling.' using errcode='55000';
+    end if;
    end if;
    new.cancelled_at:=now();
   else
+   if orig.id is not null then
+    -- A restored replacement is taught after all, so it is no longer owed.
+    update public.session_replacements set owed_at=null where org_id=old.org_id and successor_id=old.id and owed_at is not null;
+   end if;
    if is_original then
     raise exception 'This lesson has a replacement. Unlink the replacement before restoring the lesson.' using errcode='55000';
    end if;
@@ -441,7 +463,8 @@ revoke all on function fee_private.priced(uuid,uuid,integer,uuid,uuid,text) from
 -- meeting (p_session), exactly one. The amount is worked out here, never typed. Needs the guardian's current yes.
 -- O47: takes the scheduling lock (after the replay check), so a link or cancel cannot slip between the check and the
 -- price; a round with a pending cancelled lesson is refused; a session target must be a booked, admin-scheduled meeting
--- that is not linked as a replacement (that one is already in the round). Body as in 20261023213000_fee_records.sql
+-- that is not linked as a replacement (that one is already in the round) and not an unlinked make-up (card 3, on
+-- hold). Body as in 20261023213000_fee_records.sql
 -- otherwise; the new lines are marked.
 create or replace function public.raise_fee_charge(p_student uuid, p_class uuid, p_round integer, p_session uuid, p_discount text, p_operation uuid)
 returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
@@ -462,6 +485,9 @@ begin
   if t.unscheduled then raise exception 'Teacher-added meeting on hold' using errcode='55000'; end if;
   if exists(select 1 from public.session_replacements r where r.org_id=org and r.successor_id=t.id) then
    raise exception 'Already included in the round' using errcode='55000'; end if;
+  -- Owner card 3 (22:38, "Hold until linked"): an unlinked make-up is not charged on its own. It stays on hold until
+  -- an admin links it as a replacement or confirms it as a separate paid class (that confirmation is a later plan).
+  if t.kind='makeup' then raise exception 'Separate make-up charge on hold' using errcode='55000'; end if;
  elsif public.o47_round_pending(org,p_class,p_round) then                                                  -- new (O47)
   raise exception 'Replacement pending' using errcode='55000';
  end if;

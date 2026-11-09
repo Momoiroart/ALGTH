@@ -1,13 +1,15 @@
--- O47 replacements (A2b contract r2.2): entirely synthetic school, people, classes, prices and dates; transaction
--- rollback. Relief executes. Covers: the cancellation time (D1), linking and its refusals, replay, the round price
--- counting a linked replacement once, the pending refusal, invariant 9 in the sessions guard (cancel, type change,
--- restore, re-round, the schedule swap and the urgent-class decline; D2), unlink, close (refused until card 1) and
--- reopen (D3), grants and IDs-only audit. Not covered here: the audit backfill of old rows and two-connection races
--- (Relief's separate harness).
+-- O47 replacements (A2b contract r2.3): entirely synthetic school, people, classes, prices and dates; transaction
+-- rollback. Relief executes. Covers: the cancellation time (D1) and its column grant, linking and its refusals
+-- (including cancelled catch-up and teacher-added originals), replay, the round price counting a linked replacement
+-- once, the pending refusal, the make-up hold (card 3), the teacher-added hold (Amend 1), invariant 9 in the sessions
+-- guard (cancel, type change, restore, re-round, the schedule swap and the urgent-class decline; D2), the owed
+-- replacement after a charged round (card 5), linking a swap's new meeting, unlink, close (refused until card 1) and
+-- reopen (D3) with an open and a void chain, keys, grants and IDs-only audit. Not covered here: the audit backfill of
+-- old rows and two-connection races (Relief's separate harness).
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(79);
+select plan(96);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e047000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.day(n int,t text default '09:00') returns timestamptz language sql stable as $$ select ((public.bangkok_date(now())+n)::text||' '||t||'+07')::timestamptz $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
@@ -69,7 +71,17 @@ update public.sessions set status='cancelled',cancel_reason='Synthetic cancellat
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number,created_at) values
  (pg_temp.k(49),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(27),pg_temp.day(27,'10:30'),'weekly',1,'2026-01-01 00:00Z');
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number,unscheduled,created_by) values
- (pg_temp.k(52),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(23),pg_temp.day(23,'10:00'),'makeup',1,true,pg_temp.k(3));
+ (pg_temp.k(52),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(23),pg_temp.day(23,'10:00'),'makeup',1,true,pg_temp.k(3)),
+ -- k59: a private meeting a teacher added (round 2), for the Amend 1 hold on a type other than make-up.
+ (pg_temp.k(59),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(46),pg_temp.day(46,'10:00'),'private',2,true,pg_temp.k(3));
+-- Class k(31), round 2: catch-up k56 and teacher-added weekly k57, both cancelled now; make-up k58 booked after them.
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number) values
+ (pg_temp.k(56),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),pg_temp.day(40,'15:00'),pg_temp.day(40,'16:30'),'catchup',2);
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number,unscheduled,created_by) values
+ (pg_temp.k(57),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),pg_temp.day(47,'15:00'),pg_temp.day(47,'16:30'),'weekly',2,true,pg_temp.k(3));
+update public.sessions set status='cancelled' where id in (pg_temp.k(56),pg_temp.k(57));
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number) values
+ (pg_temp.k(58),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),pg_temp.day(54,'15:00'),pg_temp.day(54,'16:30'),'makeup',2);
 -- k47 stands for a meeting cancelled before O47 with no audit row: the backfill left it without a time.
 alter table public.sessions disable trigger a0_o47_replacement_guard;
 update public.sessions set cancelled_at=null where id=pg_temp.k(47);
@@ -106,6 +118,15 @@ select ok(has_function_privilege('authenticated','public.link_replacement(uuid,u
 select ok(not has_function_privilege('anon','public.link_replacement(uuid,uuid,uuid)','execute'),'anon cannot');
 select ok(not has_function_privilege('authenticated','public.o47_round_pending(uuid,uuid,integer)','execute'),'the pending check is private');
 select has_trigger('public','sessions','a0_o47_replacement_guard','the guard trigger is on sessions');
+select ok(has_column_privilege('authenticated','public.sessions','cancelled_at','select'),'signed-in users can read the cancellation time, like the status');
+select col_is_pk('public','session_replacements',array['org_id','original_id'],'a cancelled lesson has one replacement (primary key)');
+select col_is_unique('public','session_replacements',array['org_id','successor_id'],'a meeting replaces one lesson (unique)');
+select ok(has_function_privilege('authenticated','public.unlink_replacement(uuid,uuid)','execute')
+ and has_function_privilege('authenticated','public.close_replacement(uuid,uuid)','execute')
+ and has_function_privilege('authenticated','public.reopen_replacement(uuid,uuid)','execute'),'signed-in users call unlink, close and reopen (each checks the admin)');
+select ok(not (has_function_privilege('anon','public.unlink_replacement(uuid,uuid)','execute')
+ or has_function_privilege('anon','public.close_replacement(uuid,uuid)','execute')
+ or has_function_privilege('anon','public.reopen_replacement(uuid,uuid)','execute')),'anon calls none of them');
 
 -- D1: the cancellation time.
 select ok((select cancelled_at is not null from public.sessions where id=pg_temp.k(41)),'cancelling a meeting stamps the time');
@@ -133,12 +154,20 @@ select throws_ok($$select public.link_replacement(pg_temp.k(40),pg_temp.k(43),pg
 select throws_ok($$select public.link_replacement(pg_temp.k(51),pg_temp.k(43),pg_temp.k(100))$$,'22023','Only a cancelled lesson can be replaced','a cancelled make-up is not replaced');
 select throws_ok($$select public.link_replacement(pg_temp.k(41),pg_temp.k(49),pg_temp.k(100))$$,'22023','The replacement must be booked after the lesson was cancelled','a meeting booked before the cancellation is refused');
 select throws_ok($$select public.link_replacement(pg_temp.k(47),pg_temp.k(48),pg_temp.k(100))$$,'22023','The replacement must be booked after the lesson was cancelled','a legacy cancellation without a time is refused (fail closed)');
+select throws_ok($$select public.link_replacement(pg_temp.k(56),pg_temp.k(58),pg_temp.k(100))$$,'22023','Only a cancelled lesson can be replaced','a cancelled catch-up is not replaced');
+select throws_ok($$select public.link_replacement(pg_temp.k(57),pg_temp.k(58),pg_temp.k(100))$$,'22023','Only a cancelled lesson can be replaced','a cancelled teacher-added meeting is not replaced');
 
--- Pending round; a make-up already charged on its own cannot become the replacement.
+-- Pending round; card 3 holds an unlinked make-up; a make-up charged on its own earlier cannot become the replacement.
 select is(public.record_fee_choice(pg_temp.k(6),pg_temp.k(5),true,'v1')->>'repeat','false','the guardian''s yes is recorded');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),1,null,null,pg_temp.k(200))$$,'55000','Replacement pending','a round with an unlinked cancelled lesson is refused');
-select lives_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(53),null,pg_temp.k(201))$$,'an unlinked make-up keeps its own meeting charge');
-select throws_ok($$select public.link_replacement(pg_temp.k(41),pg_temp.k(53),pg_temp.k(100))$$,'55000','Already charged as a separate meeting','a make-up charged on its own cannot be linked');
+select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(53),null,pg_temp.k(201))$$,'55000','Separate make-up charge on hold',
+ 'an unlinked make-up is not charged on its own (card 3)');
+reset role;
+-- k53 stands for a make-up charged on its own before card 3 was answered (a legacy row).
+insert into fee_private.charges(id,org_id,chain_id,student_id,class_id,session_id,price_id,amount,status,revision,operation_id,recorded_by)
+ values(pg_temp.k(205),pg_temp.k(1),pg_temp.k(205),pg_temp.k(6),pg_temp.k(30),pg_temp.k(53),pg_temp.k(62),500.00,'open',1,pg_temp.k(201),pg_temp.k(2));
+select pg_temp.as_user(pg_temp.k(2));
+select throws_ok($$select public.link_replacement(pg_temp.k(41),pg_temp.k(53),pg_temp.k(100))$$,'55000','Already charged as a separate meeting','a make-up charged on its own earlier cannot be linked');
 
 -- Link, replay and duplicates.
 select is(public.link_replacement(pg_temp.k(41),pg_temp.k(43),pg_temp.k(101))->>'repeat','false','the make-up is linked as the replacement');
@@ -159,6 +188,7 @@ select is((select array_agg(k order by k) from public.audit_log a, jsonb_object_
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(43),null,pg_temp.k(202))$$,'55000','Already included in the round','a linked replacement takes no meeting charge');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(52),null,pg_temp.k(202))$$,'55000','Teacher-added meeting on hold','a teacher-added meeting stays on hold');
+select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(59),null,pg_temp.k(202))$$,'55000','Teacher-added meeting on hold','a teacher-added private meeting is on hold too (Amend 1)');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(51),null,pg_temp.k(202))$$,'P0002','Not found','a cancelled meeting takes no meeting charge');
 select lives_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),1,null,null,pg_temp.k(203))$$,'with every cancelled lesson linked or closed the round is charged');
 reset role;
@@ -168,7 +198,6 @@ select is((select price_id from fee_private.charges where operation_id=pg_temp.k
 
 -- Invariant 9 and the other guard rules.
 select pg_temp.as_user(pg_temp.k(2));
-select throws_ok($$select public.cancel_session(pg_temp.k(43),'Synthetic cancellation')$$,'55000','This meeting replaces a cancelled lesson. Unlink it before cancelling.','a linked replacement cannot be cancelled');
 select throws_ok($$select public.set_session_type(pg_temp.k(43),'catchup','CUD')$$,'55000',
  'A replacement keeps the type of the lesson it replaces, or is a make-up. Unlink it before changing its type.','a replacement cannot become a catch-up');
 select lives_ok($$select public.set_session_type(pg_temp.k(43),'weekly','regular')$$,'it may take the type of the lesson it replaces');
@@ -180,22 +209,49 @@ select throws_ok($$update public.sessions set status='scheduled' where id=pg_tem
 select throws_ok($$update public.sessions set round_number=2 where id=pg_temp.k(43)$$,'55000',
  'This meeting is linked as a replacement. Unlink it before moving it to another class or round.','a replacement cannot move to another round');
 
--- D2/D3: unlink is refused while a current round charge exists, open or void.
+-- D2/D3: unlink and reopen are refused while a current round charge exists, open or void.
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select public.unlink_replacement(pg_temp.k(43),pg_temp.k(300))$$,'55000','Round already charged','unlink is refused while the round charge is open');
+select throws_ok($$select public.reopen_replacement(pg_temp.k(55),pg_temp.k(401))$$,'55000','Round already charged','reopen is refused while the round charge is open');
+
+-- Card 5 (Owner 22:38): a replacement cancelled after its round was charged is owed; the link and the charge stay.
+select lives_ok($$select public.cancel_session(pg_temp.k(43),'Synthetic cancellation')$$,'a linked replacement in a charged round can be cancelled');
+reset role;
+select ok((select status='cancelled' from public.sessions where id=pg_temp.k(43))
+ and (select owed_at is not null from public.session_replacements where successor_id=pg_temp.k(43) and original_id=pg_temp.k(41)),
+ 'the replacement is cancelled, still linked and marked owed');
+select ok(not public.o47_round_pending(pg_temp.k(1),pg_temp.k(30),1)
+ and (select array_agg(amount::text||'/'||status) from fee_private.charges where chain_id=pg_temp.id('R1'))=array['4000.00/open'],
+ 'the round is not pending again and its charge is unchanged');
+select is((select array_agg(k order by k) from public.audit_log a, jsonb_object_keys(a.detail) k
+  where a.action='session.replacement_owed' and a.entity_id=pg_temp.k(41)::text),array['session_id','successor_id'],
+ 'one owed audit row, with IDs only');
+select pg_temp.as_user(pg_temp.k(2));
+select throws_ok($$select public.link_replacement(pg_temp.k(43),pg_temp.k(42),pg_temp.k(100))$$,'22023','Only a cancelled lesson can be replaced','an owed replacement is not itself replaced');
+reset role;
+update public.sessions set status='scheduled',cancel_reason=null where id=pg_temp.k(43);
+select ok((select owed_at is null from public.session_replacements where successor_id=pg_temp.k(43)),'restoring the replacement clears the owed mark');
+select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$select public.revise_fee_charge(pg_temp.id('R1'),'void',null,pg_temp.k(204))$$,'the round charge is voided');
 select throws_ok($$select public.unlink_replacement(pg_temp.k(43),pg_temp.k(300))$$,'55000','Round already charged','and still refused with the void chain');
 
 -- D2: the schedule swap keeps a linked replacement.
 select is(public.link_replacement(pg_temp.k(70),pg_temp.k(71),pg_temp.k(104))->>'repeat','false','k71 replaces k70');
+select throws_ok($$select public.cancel_session(pg_temp.k(71),'Synthetic cancellation')$$,'55000','This meeting replaces a cancelled lesson. Unlink it before cancelling.',
+ 'before its round is charged, a linked replacement is unlinked first, not cancelled');
 insert into plans values('swap',pg_temp.preview(32,45));
 select is((select x->>'reason' from plans, jsonb_array_elements(p->'skipped') x where label='swap' and x->>'id'=pg_temp.k(71)::text),'linked-replacement',
  'the preview skips the linked replacement and says why');
-select lives_ok($$select pg_temp.save(400,32,45,(select p from plans where label='swap'))$$,'the swap is saved');
+insert into plans select 'saved',pg_temp.save(400,32,45,(select p from plans where label='swap'));
+select is((select jsonb_array_length(p->'session_ids') from plans where label='saved'),1,'the swap is saved and books one new meeting');
 reset role;
 select ok((select status='scheduled' from public.sessions where id=pg_temp.k(71))
  and exists(select 1 from public.session_replacements where successor_id=pg_temp.k(71)),'after the swap the replacement is booked and still linked');
 select ok((select status='cancelled' and cancelled_at is not null from public.sessions where id=pg_temp.k(72)),'the swap cancelled the ordinary meeting and stamped the time');
+insert into ids select 'swap-new',(p->'session_ids'->>0)::uuid from plans where label='saved';
+select pg_temp.as_user(pg_temp.k(2));
+select is(public.link_replacement(pg_temp.k(72),pg_temp.id('swap-new'),pg_temp.k(106))->>'repeat','false',
+ 'the meeting the swap booked can replace the meeting it cancelled (same transaction time)');
 
 -- Unlink.
 select pg_temp.as_user(pg_temp.k(2));
@@ -225,12 +281,13 @@ select pg_temp.as_user(pg_temp.k(3));
 select throws_ok($$select public.close_replacement(pg_temp.k(54),pg_temp.k(400))$$,'42501','Admin required','a teacher cannot close');
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select public.close_replacement(pg_temp.k(54),pg_temp.k(400))$$,'55000','Closing without a replacement is not available yet','closing waits for the Owner');
-select throws_ok($$select public.reopen_replacement(pg_temp.k(55),pg_temp.k(401))$$,'55000','Round already charged','reopen is refused while a round chain exists (void here)');
+select throws_ok($$select public.reopen_replacement(pg_temp.k(55),pg_temp.k(405))$$,'55000','Round already charged','reopen is refused while a round chain exists (void here)');
 select throws_ok($$select public.link_replacement(pg_temp.k(55),pg_temp.k(40),pg_temp.k(402))$$,'55000','This lesson was closed without a replacement. Reopen it first.','a closed lesson cannot be linked');
 reset role;
 select throws_ok($$update public.sessions set status='scheduled' where id=pg_temp.k(55)$$,'55000',
  'This lesson was closed without a replacement. Reopen it before restoring the lesson.','a closed lesson cannot be restored');
 select ok(not public.o47_round_pending(pg_temp.k(1),pg_temp.k(32),2),'a closed lesson does not hold its round');
+select ok(not public.o47_round_pending(pg_temp.k(1),pg_temp.k(31),2),'a cancelled catch-up or teacher-added meeting does not hold its round');
 select pg_temp.as_user(pg_temp.k(2));
 select is(public.reopen_replacement(pg_temp.k(73),pg_temp.k(403))->>'repeat','false','a closed lesson in an uncharged round is reopened');
 select is(public.reopen_replacement(pg_temp.k(73),pg_temp.k(403))->>'repeat','true','the same reopen again is a repeat');
@@ -240,8 +297,8 @@ select ok(public.o47_round_pending(pg_temp.k(1),pg_temp.k(32),2),'after reopenin
 select is((select array_agg(k order by k) from public.audit_log a, jsonb_object_keys(a.detail) k
   where a.action='session.replacement_reopened' and a.entity_id=pg_temp.k(73)::text),array['operation_id','session_id'],
  'one reopen audit row, with IDs only');
-select is((select count(*)::int from public.session_replacement_operations where org_id=pg_temp.k(1)),6,
- 'the ledger holds each first operation once: four links, one unlink, one reopen (refused calls left none)');
+select is((select count(*)::int from public.session_replacement_operations where org_id=pg_temp.k(1)),7,
+ 'the ledger holds each first operation once: five links, one unlink, one reopen (refused calls left none)');
 
 select * from finish();
 rollback;

@@ -118,7 +118,11 @@ const refusals: Record<string, FeeErrorKey> = {
   'Charge already exists': 'chargeExists', 'Nothing to change': 'nothingToChange', 'Invalid receipt': 'invalidReceipt',
   'Charge is void': 'chargeVoid', 'Already reversed': 'alreadyReversed', 'Operation ID already used': 'retry',
   'Slip not usable': 'slipNotUsable', 'Slip already recorded': 'slipUsed',
+  // O47 (A2b r2.3): replacement and make-up holds from raise_fee_charge.
+  'Replacement pending': 'replacementPending', 'Already included in the round': 'includedInRound',
+  'Teacher-added meeting on hold': 'teacherAddedHold', 'Separate make-up charge on hold': 'makeupHold',
 };
 export type FeeErrorKey = 'off' | 'denied' | 'noChoice' | 'choiceExists' | 'invalidChoice' | 'noPrice' | 'unknownDiscount' | 'discountTooBig'
-  | 'chargeExists' | 'nothingToChange' | 'invalidReceipt' | 'chargeVoid' | 'alreadyReversed' | 'retry' | 'slipNotUsable' | 'slipUsed';
+  | 'chargeExists' | 'nothingToChange' | 'invalidReceipt' | 'chargeVoid' | 'alreadyReversed' | 'retry' | 'slipNotUsable' | 'slipUsed'
+  | 'replacementPending' | 'includedInRound' | 'teacherAddedHold' | 'makeupHold';
 export const feeErrorKey = (error: unknown): FeeErrorKey | undefined => refusals[String((error as { message?: unknown } | null)?.message)];

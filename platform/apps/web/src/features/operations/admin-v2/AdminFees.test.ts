@@ -181,6 +181,17 @@ describe('A2a: private/intro existing-round target and safe saves', () => {
     expect(control('target')?.hasAttribute('disabled')).toBe(false);
   });
 
+  it.each([
+    ['Replacement pending', feesEn.errors.replacementPending], ['Already included in the round', feesEn.errors.includedInRound],
+    ['Teacher-added meeting on hold', feesEn.errors.teacherAddedHold], ['Separate make-up charge on hold', feesEn.errors.makeupHold],
+  ])('shows the O47 hold "%s" in plain words and keeps the target', async (message, text) => {
+    const ctx = wire(feeContext()); rpc.mockResolvedValue({ error: { message, code: '55000' } });
+    await mount(ctx); await change('target', session.id); await submit();
+    expect(reactProps(control('target')).value).toBe(session.id);
+    expect(elements().find(e => e.getAttribute('role') === 'alert')?.textContent).toContain(text);
+    expect(control('target')?.hasAttribute('disabled')).toBe(false);
+  });
+
   it('keeps meeting charging available beside an existing round charge', async () => {
     const ctx = wire(feeContext()); rpc.mockResolvedValue({ error: null });
     await mount(ctx, charge());
