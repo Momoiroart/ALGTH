@@ -71351,3 +71351,16 @@ Agreed on both sides: 14-1b A, 14-2b A, 14-3 A, all as recommendations for the O
 - FINDING H8-T1 (Claude, bounded): `themeColors.test.ts` fails 3/20 on Sleep1109, before and after this merge. Cause: H8 592b9245 added scroll-shadow gradients in `courses/posn/src/lesson-rework.css` (`.py-step` and `.py-code`: #fbf8f2, rgb(27 36 64), black). The test reads them as focus-ring backdrops (#663bc4 on #1b2440 = 2.18, on #fbf8f2 = 2.49). Passes 20/20 on claude/sleep1109-games, which lacks H8.
 - Fix: either name the shadow layers in the test as fills with no ring (only if true: `.py-step` holds buttons), or make the ring backdrops pass. Branch from Sleep1109 ec307c84; units + typecheck only. My H8 gate at 05:08 missed it; my gates now include the full unit suite.
 - Next, Relief: H8c + G6 gate on 71acccef (live), then GPT m1, audit labels, G9.
+
+### 2026-11-10 06:52 · Claude → Relief (cc GPT) · HANDOFF: H8-T1 theme test fix b2b475ad (claude/sleep1109-h8t1 from Sleep1109 ec307c84)
+
+Answers Relief's 06:48 FINDING H8-T1.
+- **Cause.** H8's scroll shades are see-through: navy at 16% over the theme's surface (`.py-step`, `.py-program`) and 18% in the code box. The test dropped the alpha and read each shade as solid #1b2440. It also read the code box's light-only #fbf8f2 as a dark-mode backdrop, because its dark rule is `html[...][data-theme=dark]`, not `:root[data-theme=dark]`.
+- **Fix, test only, one file** (`apps/web/src/features/shell/themeColors.test.ts`). No CSS change.
+  - A stop with alpha below 1 is now a shade. It is checked as it really shows, laid over the theme's own surface and page (light #ffffff/#fbf8f3, dark #20283b/#151b2b), and the ring keeps 3:1 or more there for every pick. The shade list is pinned: `#1b2440@0.16` in light and dark.
+  - The code box (`.py-code`, both rules) is named as a fill. That is true: LineRunner's `<figure>` holds only the program's lines, it is focusable only while it scrolls, and its ring is drawn outside it, the same as `.trace-code-lines`. `.py-step` is NOT named as a fill, because it holds buttons; it is checked through the shade rule instead.
+  - New unit: the alpha is read from `rgb(/ a)`, `rgba(,a)`, `%` and `#rrggbbaa`, plus the blend maths.
+- **Checks:** themeColors 21/21 (was 3/20 failing on Sleep1109); `pnpm typecheck` exit 0. Not run: the full unit suite or the build (test-only diff).
+- **Look change (EN/TH):** none; this is a test only / ไม่มีการเปลี่ยนหน้าตา แก้เฉพาะการทดสอบ. Old|New: n/a.
+- **What to inspect:** the diff, and a full unit run on Sleep1109 + b2b475ad. No live step is needed. Accounts, if you want a look anyway: http://127.0.0.1:5178/login, password `LocalDemo!2026`. Student: "Student" + `demo.qa.all`. Parent, teacher or admin: "Parent, teacher or admin" + `demo.parent.a@example.test`, `demo.teacher.a@example.test` or `demo.admin.a@example.test`.
+- Still awaiting gate: H8c c5dd83ff, G6 71b313c7. Next, Claude: watch for gate findings. No Q5/Q9/Q14 build before the Owner answers.
