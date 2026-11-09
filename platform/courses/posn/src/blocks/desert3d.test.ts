@@ -508,6 +508,31 @@ describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
     expect(oasis.oasis.visible).toBe(true); expect(oasis.landmark.visible).toBe(false);
     oasis.dispose();
   });
+  it('G6: a trail to Nana ends at her workshop with a gear that turns, to the yard at a sand boat whose sail rises', () => {
+    const all = ['walked', 'walked', 'walked', 'walked'] as const;
+    const to = (place: 'nana' | 'yard', walked: number, legs: readonly ('walked' | 'ahead')[], instant: boolean, end = false): DesertState => {
+      const base = trail(walked, [...legs], end ? { pass: true, ended: true } : {}, instant);
+      return { ...base, trail: { ...base.trail!, place } };
+    };
+    const others = (desert: Desert, own: string) => ['lantern', 'supply-tent', 'workshop', 'boat-yard']
+      .filter(name => name !== own).map(name => named(desert, name).visible);
+    // Walked in: the workshop stays hidden, its gear unturned, until Pong arrives; then it stands there, the gear turned a quarter.
+    const nana = buildDesert({ ground: false });
+    nana.set(to('nana', 3, [...all.slice(0, 3), 'ahead'], false)); settle(nana);
+    expect(nana.landmark.visible).toBe(false); expect(named(nana, 'workshop-gear').rotation.y).toBe(0);
+    nana.set(to('nana', 4, all, false, true)); settle(nana);
+    expect(nana.state).toBe('found'); expect(nana.oasis.visible).toBe(false); expect(nana.landmark.visible).toBe(true);
+    expect(named(nana, 'workshop').visible).toBe(true); expect(others(nana, 'workshop')).toEqual([false, false, false]);
+    expect(named(nana, 'workshop-gear').rotation.y).toBeCloseTo(Math.PI / 2, 6);
+    nana.dispose();
+    // Shown at once (a reopen): the boat stands there with its sail all the way up.
+    const yard = buildDesert({ ground: false });
+    yard.set(to('yard', 4, all, true, true));
+    expect(yard.oasis.visible).toBe(false); expect(yard.landmark.visible).toBe(true);
+    expect(named(yard, 'boat-yard').visible).toBe(true); expect(others(yard, 'boat-yard')).toEqual([false, false, false]);
+    expect(named(yard, 'boat-sail').scale.y).toBeCloseTo(1, 6);
+    yard.dispose();
+  });
   it('under reduced motion places Pong at the end of the leg with no walk', () => {
     const desert = buildDesert({ ground: false, reduced: true });
     desert.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead']));
