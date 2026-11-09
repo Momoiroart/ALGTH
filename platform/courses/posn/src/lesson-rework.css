@@ -86,8 +86,13 @@ html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([dat
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-card-steps:not(#rw){gap:4px 16px}
   /* Relief r3 H7 (9 Nov 22:14, th-31 390): a long first step squeezed steps 2-3 to their numbers, and the card's 150px cut
      "Should show" off at its foot. On a phone a code step's steps go one per line, the card grows to the task it holds (at
-     most 280px or 38% of the screen, then it scrolls), and the program it should show wraps inside its box. */
-  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-steps>li:not(#rw):not(#rw){flex:1 1 100%}
+     most 280px or 38% of the screen, then it scrolls), and the program it should show wraps inside its box.
+     Relief r3b H7 (9 Nov 23:15): the shared phone card rules below (nowrap, flex:1 1 0, later steps' words read out only)
+     carry two #rw, so these carry three: the steps wrap, each step still to do takes its own line with its words, and the
+     done ones keep their ticks on one line. */
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card .lesson-card-steps:not(#rw):not(#rw):not(#rw){flex-wrap:wrap;row-gap:4px}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card .lesson-card-steps>li:not([data-done]):not(#rw):not(#rw):not(#rw){flex:1 1 100%}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card .lesson-card-steps>li:not([data-done]) .lesson-card-step:not(#rw):not(#rw):not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;white-space:normal}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card:not(#rw):not(#rw){max-height:min(280px,38dvh)}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-goal-slot .pc-goal>*:not(#rw){min-width:0;max-width:100%}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card-goal-slot .pc-goal code:not(#rw):not(#rw){box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
@@ -209,8 +214,9 @@ html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded]:not(#rw):not(#rw):not(#rw){right:12px}
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded] .py-tray-toggle:not(#rw):not(#rw):not(#rw){border-right:2px solid currentColor;border-radius:16px}
 @media (max-width:599px){
-  html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded]:not(#rw):not(#rw):not(#rw){top:auto;right:8px;bottom:calc(100dvh - var(--tray-foot,100dvh) + 12px)}
-  html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]):has(.py-tray[data-drawer][data-folded])>.py-step:not(#rw):not(#rw){padding-bottom:80px}
+  /* Relief r3b minor: HKICO block lessons only (the Python phone tab is unchanged); a browser without dvh keeps the vh line. */
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind]:not([data-done]) .py-tray[data-drawer][data-folded]:not(#rw):not(#rw):not(#rw){top:auto;right:8px;bottom:calc(100vh - var(--tray-foot,100vh) + 12px);bottom:calc(100dvh - var(--tray-foot,100dvh) + 12px)}
+  html[data-lesson-layout=rework] .py-player[data-blocks][data-kind]:not([data-done]):has(.py-tray[data-drawer][data-folded])>.py-step:not(#rw):not(#rw){padding-bottom:80px}
 }
 /* A Scratch stage acts first (the Owner 31 Oct 14:30, "no celebrating motion"): while Pong walks to the oasis and cheers
    (Stage3D marks its figure data-acting) the open drawer waits past the screen's edge with only its grip showing, still a
@@ -245,6 +251,10 @@ html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([dat
    (24px; 12px on a phone) on a fix, write or look-back step; only the blocks run edge to edge. */
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task>.hkico-island:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task>.py-review-cases:not(#rw){padding-inline:24px}
 @media (max-width:599px){html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task>.hkico-island:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task>.py-review-cases:not(#rw){padding-inline:12px}}
+/* Relief r3b minor: a tablet's card keeps 16px at its sides (Must 3 below), so the island and case line do too; on a phone the
+   note row over the blocks (a look back's past note) keeps the card's 12px. */
+@media (min-width:600px) and (max-width:1023px){html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task>.hkico-island:not(#rw),html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task>.py-review-cases:not(#rw){padding-inline:16px}}
+@media (max-width:599px){html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-top:has(>:not(.py-heading):not(.pc-rail):not(.py-past[data-welcome])):not(#rw){padding:12px}}
 /* Must 1 (Relief 31 Oct 08:36): the field fills the step and never goes under its own size (min-height auto all the way
    down, so on a short window the step scrolls to it rather than the field shrinking to nothing). */
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-task:not(#rw){display:flex;flex:1 1 0;flex-direction:column;gap:0;min-height:auto}

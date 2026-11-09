@@ -393,6 +393,10 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   let pondR = POND_M, radius = POND_M + 0.2 + RIM_M + GRASS_M, side = 1;
   /** The red cross is in front of Pong; the storm has been told to blow away. */
   let miss = false, blown = false;
+  /** The frame shown before was a run still playing (not its last frame): only then does its last frame hurry Pong on. */
+  let playing = false;
+  /** The storm is still blowing off the found goal (BLOW_S): Pong's show is not over until it has gone. */
+  const blowing = () => state === 'found' && blown && !storm.cleared;
   /**
    * Seconds since Pong arrived on the found goal (Infinity unless found): the storm blows away from him in BLOW_S, the
    * oasis grows in from GROW_FROM (the water, then the grass, then each palm, GROW_PART each with a little overshoot), all
@@ -549,8 +553,11 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
         const metres = Math.hypot(first.to[0] - first.from[0], first.to[1] - first.from[1]) / CELL;
         legs = [{ ...first, seconds: Math.min(WALK_IN_S, metres / walker.pace) }, ...legs.slice(1)];
       }
-      // Relief 22:14 H2/H3: once the replay is on its last frame (ended), the walk in from camp hurries with the rest.
-      walker.hurry = !!next.ended;
+      // Relief 22:14 H2/H3: once the replay is on its last frame (ended), the walk in from camp hurries with the rest. Relief
+      // r3b (c): only when a frame of the run before it was still playing; a last frame shown on its own (a passed step
+      // opened again, a saved run) walks in from camp at Pong's own pace.
+      walker.hurry = !!next.ended && playing;
+      playing = run && !next.ended;
       const lands = legs && legs.length ? legs.at(-1)!.to : prior.at(-1)!.at(-1)!;
       printList = footprints(route, printSpacing, printSway);
       totalWalk = walkingMetres(route.flatMap(walk => walk.slice(1).map((to, k): Segment => ({ from: walk[k]!, to, hop: false }))));
@@ -569,7 +576,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       if (partyNow && !party) cheer = 0; else if (!partyNow) cheer = Infinity;
       party = partyNow;
       shape(); putPong(); showPrints(); follow(); arrive();
-      return walker.busy || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S;
+      return walker.busy || blowing() || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S;
     },
     tick(dt) {
       if (walker.busy) walker.step(dt);
@@ -586,7 +593,9 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       const turning = Math.abs(want - pong.rotation.y) > 0.01;
       if (!turning) pong.rotation.y = want;
       showPrints(); follow();
-      return walker.busy || turning || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S;
+      // Relief r3b (d): the storm's blow counts as acting, so a stage settled off screen never leaves it to play over a grown
+      // oasis (a found stop that is not a pass has no cheer to keep the settle going).
+      return walker.busy || turning || blowing() || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S;
     },
     // Relief 19:49: the storm drifts only while it shows (never a draw every frame for nothing).
     idle(dt) { return storm.group.visible && !storm.cleared && storm.update(dt); },
