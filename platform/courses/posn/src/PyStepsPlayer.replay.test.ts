@@ -85,7 +85,11 @@ const select = async () => {
   await act(async () => { reactProps(find(el => el.tagName === 'INPUT' && reactProps(el).type === 'radio')).onChange(); await settle(); });
 };
 const runnerExists = () => !!find(el => el.getAttribute('class') === 'py-runner');
-const runnerBack = () => invoke(find(el => el.tagName === 'BUTTON' && el.textContent === pyCopy.en.back && el.parentElement?.textContent.includes(pyCopy.en.forward) === true));
+const runnerButton = (label: string, other: string) => find(el => el.tagName === 'BUTTON' && el.textContent === label && el.parentElement?.textContent.includes(other) === true);
+const runnerBack = () => invoke(runnerButton(pyCopy.en.back, pyCopy.en.forward));
+// The mounted runner's own line, read from its Back/Next ends (the synthetic route has three lines).
+const runnerLine = () => runnerButton(pyCopy.en.back, pyCopy.en.forward)?.getAttribute('aria-disabled') === 'true' ? 0
+  : runnerButton(pyCopy.en.forward, pyCopy.en.back)?.getAttribute('aria-disabled') === 'true' ? 2 : 1;
 beforeEach(() => {
   vi.mocked(runProgram).mockReset().mockImplementation(actual.runProgram);
   vi.mocked(runPython).mockReset().mockResolvedValue(pythonResult);
@@ -143,6 +147,24 @@ describe('replay permission and one playback clock', () => {
     expect(replay()?.at).toBe(0);
     await nav(); await previous();
     expect(replay()?.at).toBe(2);
+  });
+  it('keeps the stage on the runner line through Answer again and See my last round (Relief 18:57 #1)', async () => {
+    const answers = { guess: yes, learn: yes };
+    await mount({ initialCode: JSON.stringify({ v: 1, answers, prev: { finishedAt: 1, answers, code: {} } }) });
+    await previous();
+    expect(replay()?.at).toBe(2); expect(runnerLine()).toBe(2);
+    await runnerBack();
+    expect(replay()?.at).toBe(1); expect(runnerLine()).toBe(1);
+    await click(pyCopy.en.answerAgain);
+    expect(runnerLine()).toBe(1); expect(replay()?.at).toBe(1);
+    await runnerBack();
+    expect(runnerLine()).toBe(0); expect(replay()?.at).toBe(0);
+    await click(pyCopy.en.seePrev);
+    expect(runnerLine()).toBe(replay()?.at);
+    await click(pyCopy.en.seePrev);
+    expect(runnerLine()).toBe(replay()?.at);
+    await click(pyCopy.en.forward);
+    expect(runnerLine()).toBe(replay()?.at);
   });
   it('allows shown answers without claiming a pass', async () => {
     const teaching = { ...lesson, steps: [choice('learn', 'learn'), choice('final', 'challenge')] };
@@ -215,6 +237,13 @@ describe('async replay cancellation', () => {
     await act(async () => { root!.render(createElement(PyStepsPlayer, { ...props, lesson: { ...pythonLesson, id: 'other-python' } })); await settle(); });
     await act(async () => { pending.resolve(pythonResult); await settle(); });
     expect(runnerExists()).toBe(false);
+  });
+  it('keeps the island recovery copy to the island path (Relief 18:57 #2a)', async () => {
+    vi.mocked(runPython).mockRejectedValueOnce(new Error('synthetic'));
+    await openPast(); await click(pyCopy.en.seeItRun);
+    expect(runnerExists()).toBe(false);
+    expect(page.body.textContent).not.toContain(islandCopy.en.replayFailed);
+    expect(button(pyCopy.en.seeItRun)?.getAttribute('aria-disabled')).toBeNull();
   });
   it('ignores completion after unmount', async () => {
     const pending = deferred<typeof pythonResult>(); vi.mocked(runPython).mockReturnValueOnce(pending.promise);

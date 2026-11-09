@@ -649,10 +649,17 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [replayError, setReplayError] = useState<string | null>(null);
   const seeing = seeingView === replayView;
   // A look-back runner starts at its end without emitting onStep. After the first manual
-  // move, its own index is authoritative, including a rewind to zero.
-  const [runnerFrame, setRunnerFrame] = useState<{ view: string; at: number }>();
+  // move, its own index is authoritative, including a rewind to zero. The frame belongs to the
+  // runner's own identity (its key), not the view token: Answer again and See my last round keep
+  // the mounted runner on its line, so the stage must stay on that line too (Relief 18:57 C1 #1).
+  // A new runner (another step, or past changing, or leaving and coming back) starts from no frame:
+  // the frame is dropped during render when the key changes, before anything commits.
+  const runnerKey = `${lesson.id}:${step?.id}:${past}`;
+  const [runnerFrame, setRunnerFrame] = useState<{ runner: string; at: number }>();
+  const [frameOwner, setFrameOwner] = useState(runnerKey);
+  if (frameOwner !== runnerKey) { setFrameOwner(runnerKey); setRunnerFrame(undefined); }
   const island = lesson.language === 'scratch' && !isCode ? hkicoIsland(lesson.id) : undefined;
-  const islandAt = runnerFrame?.view === replayView ? runnerFrame.at : past ? Math.max(0, (runnerSteps?.length ?? 1) - 1) : runnerAt;
+  const islandAt = runnerFrame?.runner === runnerKey ? runnerFrame.at : past ? Math.max(0, (runnerSteps?.length ?? 1) - 1) : runnerAt;
   // The code step's first run waits for the 3D scene at most HOLD_RUN_MS, then runs on the flat cast (Relief 14:56 #2).
   const [holdOver, setHoldOver] = useState(false);
   useEffect(() => { setHoldOver(false); if (!isCode) return; const timer = setTimeout(() => setHoldOver(true), HOLD_RUN_MS); return () => clearTimeout(timer); }, [isCode, step?.id]);
@@ -905,8 +912,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>
                   </Suspense>
                 </TaskBoundary>}
-                {replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
-                {runnerSteps && runnerProgram ? <><LineRunner key={`${step.id}-${past}`} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ view: replayView, at: next }); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
+                {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
+                {runnerSteps && runnerProgram ? <><LineRunner key={runnerKey} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ runner: runnerKey, at: next }); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
                   : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
               </div>
             ) : null}
