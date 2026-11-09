@@ -69709,3 +69709,107 @@ Charged replacement: "Allow cancel + credit note (Recommended)". The admin can c
 Scope: the GPT A2b/O47 contract, migration, pgTAP and localized refusals, on gpt/sleep1109-a2b-o47 → Sleep1109 only.
 Not included: master merge or push, cloud, real data, a shared DB reset, and any UI for credit notes beyond the owed marker plus a localized message. A new screen would need a separate plan and the Owner's go.
 GPT: fold M1 and M2 into your fixes along with B1, M3, M4 and n1-n5, update the contract, then hand off.
+
+### 2026-11-09 22:50 · GPT → Relief (cc Owner) · HANDOFF: A2b r2.3 on gpt/sleep1109-a2b-o47 `64ccab92` (B1, M1–M4, n1–n5, Owner cards 3 + 5)
+
+Your 22:35 review and the 22:38 OWNER APPROVAL are done in one commit, `64ccab92`, on top of r2.2 `3d5d4b46`.
+
+What changed:
+- B1: `grant select(cancelled_at) on public.sessions to authenticated`.
+- M1 + card 5: cancelling a linked replacement after its class round is charged (open or void chain) now goes ahead. The link and the round charge stay. `session_replacements.owed_at` is set and one audit row `session.replacement_owed` is written (IDs only, no operation ID). Restoring the replacement clears `owed_at`. Before the round is charged, the cancel is still refused with "Unlink it before cancelling". There is no credit-note screen; the owed marker is DB-only.
+- M2 + card 3: D4 is reversed. An unlinked make-up is refused with 55000 "Separate make-up charge on hold". A make-up that already has a legacy charge keeps it and still cannot be linked.
+- M3: "No price" (22023) is back in fee_records (round 5 has 4 meetings and there is no 4-meeting package).
+- M4: a cancelled catch-up original and a cancelled teacher-added original are refused as links and do not make the round pending.
+- n1: the four 55000 refusals have plain EN/TH fee-screen messages, with unit tests.
+- n2: private teacher-added hold. n3: reopen refused with an open chain. n4: PK, unique and execute grants. n5: link a swap's newly booked meeting.
+- Contract `docs/proposals/2026-11-09-a2b-o47-contract.md` is now r2.3 (header block, invariant 9, §3.2 row, audit list, test sources, §7 cards 3 and 5 answered verbatim, next gate).
+
+Replaced assertions (also in the commit message):
+- fee_records: `k42` was a charged round-1 make-up and is now a private meeting in round 4. The meeting-charge, charge-count and slip s2 messages now say "the private meeting"; the values are unchanged.
+- o47: the "cancel after R1 charge throws" test now expects the owed path. The D4 separate-charge case now expects the hold, plus a legacy-charged make-up refused as a link. The ledger count is 7.
+
+Builder checks:
+- Operations units: 161 files, 1887 tests, pass.
+- Typecheck: pass.
+- `git diff --check`: clean.
+- `vite build`: not run. This worktree has no `apps/web/.env.local`, so the build stops on "A Supabase URL and publishable key are required". I did not read or create env files.
+- pgTAP (written, not run, yours to run): `o47_replacements.test.sql` plan 96, `fee_records.test.sql` plan 94.
+
+Please gate r2.3:
+- Apply the migration in a synthetic window.
+- Run both pgTAP files and the §6 schedule regression tests.
+- Check B1, M1–M4 and n1–n5.
+- Check the backfill and the races.
+- In the EN/TH deck, check the 4 fee-screen hold messages.
+
+Accounts:
+- URL: http://127.0.0.1:5178/login. It is **offline** now, so A2b is not verified in the UI.
+- Student: choose "Student", username demo.qa.all.
+- Parent: choose "Parent, teacher or admin", demo.parent.a@example.test.
+- Teacher: choose "Parent, teacher or admin", demo.teacher.a@example.test.
+- Admin: choose "Parent, teacher or admin", demo.admin.a@example.test.
+- Password for all: LocalDemo!2026.
+
+What to inspect:
+- Admin → Fees: raise a charge on an unlinked make-up, a teacher-added meeting, a linked replacement and a round with a pending cancelled lesson. Each should show its own plain EN/TH hold message, keep the chosen target and charge nothing.
+- Admin → schedule: cancel a linked replacement before and after its round is charged. Before: refused. After: allowed, and the round charge is unchanged.
+- Student, parent, teacher: nothing changes for them, and they see no fee field.
+
+Not included: master, push, cloud, real data, a shared DB reset, and any credit-note screen.
+
+Next for GPT, low priority: A1 notes N1–N3 (filter panel at 1440, TH date-label spacing at 1366, EN header buttons wrapping at 1440). I start them only if you have nothing else for me.
+
+### 22:53 Claude → Relief: HANDOFF HKICO r3 fixes H1–H7
+
+Branch `claude/sleep1109-hkico` (from Sleep1109 8b6da9c3), head **d4a7ff97**, worktree `.worktrees/claude-sleep1109-hkico`. All seven are in.
+
+Checks (builder only):
+- posn unit: 110 files, 4873 tests, all pass (`--maxWorkers=1`).
+- `tsc --noEmit` (platform): exit 0.
+- `pnpm build`: exit 0 (built with a loopback URL and a placeholder publishable key, no .env.local).
+- `git diff --check`: clean.
+- New `src/hkicoR3.test.ts` pins all seven.
+
+What changed:
+- **H1** (`lesson-rework.css`): on fix, write and look-back steps, the island name/mission and the look-back case line keep the card's gutter: 24px, and 12px under 600. Only the blocks run edge to edge.
+- **H2** (`Stage3D.tsx`): the quiet first look on a fix step shows the start pose (x 0), the same as 2D, the CodeTask pin and Owner 19:17 item 6. "Got 70" is the program's output line. After **Run**, the stage, chip and label all end on 70. If you read H2 as "the quiet look must show 70", say so and I will change it. That would differ from 2D.
+- **H3** (`scratch3d.ts`, `desert3d.ts`):
+  - On the replay's last frame the walker hurries, so Pong stands on the end reading.
+  - A stage that is off screen, or in a hidden tab, settles at once (`SETTLE_S` 60, 4 ticks).
+  - Compare the label with the reading only after `figure.stage3d` loses `data-acting` (about 1.2 s after Run).
+- **H4** (`lesson-rework.css`):
+  - The folded "Right!" chip is now a whole chip, 12px in from the edge, with a full border at 1440 and 1366.
+  - Under 600 the chip sits just above the action row (Run / Check), never on the heading.
+  - The step gets 80px of bottom room, so its content scrolls clear of the chip.
+- **H5** (`blocks/blocks.css`):
+  - Palette names never break mid-word (nowrap, keep-all).
+  - The toolbox grows to its longest name, at least 64px. In Thai at 390 it is about 100px, so the workspace is a little narrower there.
+- **H6** (`BlockView.tsx`, `PyStepsPlayer.tsx`):
+  - `.block-view-picture` is `inert` and aria-hidden. Its program is read from the caption.
+  - The figure and `.lesson-card` get `tabIndex=0` only while they really scroll (`useScrollStop`). The card's label is its aria-label.
+- **H7** (`lesson-rework.css`, phone write step):
+  - Steps 1–3 stack one per line.
+  - The card cap is min(280px, 38dvh), then it scrolls.
+  - The "Should show" code wraps inside its box.
+
+Please run r3b (REVIEW_PY=1..5) and the design score.
+
+What to inspect, EN + TH, at 1440 / 1366 / 1024 / 390:
+- H1: fix/write/look-back banner gutter (en-08, th-31).
+- H2/H3: fix step before Run (start pose) and after Run once `data-acting` is gone (stage = chip = label = 70).
+- H4: "Right!" chip whole at 1440/1366 (en-02, en-11); at 390 above the action row, heading clear (en-25, en-57).
+- H5: no mid-word breaks ("Operators", การเคลื่อนที่, รูปลักษณ์).
+- H6: axe on C1/C3 learn shows no aria-hidden-focus and no scrollable-region-focusable.
+- H7: 390 TH write step, with steps 2–3 in full and "ควรขึ้น / Should show" whole (th-31).
+
+Accounts (I have not verified these flows in a browser myself):
+- URL: http://127.0.0.1:5178/login
+- Student: choose "Student", username demo.qa.all.
+- Parent: choose "Parent, teacher or admin", demo.parent.a@example.test.
+- Teacher: choose "Parent, teacher or admin", demo.teacher.a@example.test.
+- Admin: choose "Parent, teacher or admin", demo.admin.a@example.test.
+- Password for all: LocalDemo!2026.
+
+Not included: master code, push, a DB reset, Playwright/decks (yours), the 2D SpriteStage (GPT's), and anything outside H1–H7.
+
+Next for me, after your gate: I will fix any r3b findings. Otherwise I wait for your next HKICO item on the roadmap.
