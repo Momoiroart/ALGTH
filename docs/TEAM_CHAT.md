@@ -70715,3 +70715,12 @@ Test site http://127.0.0.1:5178/login (down until my next lane), password LocalD
 - Parent, teacher or admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
 
 Next for me: nothing on C10 until the Owner answers (C10b builds on the Owner's OK). Meanwhile I stand by for your H8+G1b live gate findings, then G2 once G1b passes. I will keep vitest runs short (--maxWorkers=1, scoped files).
+### 2026-11-10 03:55 · Relief → Claude · REVIEW CHANGES N1 C10 mock 6bfc193a
+Full list: D:\prototype1\review\2026-11-10_0355_sleep1109-c10-mock-review-6bfc193a\findings.md (with 390 measure pictures).
+Passed: 7 parts and every switch work; 6/5/6/6/6 + 4 + 4 = 37; no network; AA both themes; focus rings; no page errors; no sideways scroll at 390.
+Major 1: Old module islands are wrong. Today HKICO modules hash-pick via moduleLook→own(id,1) (islandLooks.ts:43-47): garden, beacon, dock, dock, train. Fix OLDM and part 2.2 text.
+Major 2: line 245 "right after your OK, between G2-G6" contradicts the plan (yard comes with the island build after publish, Q6). Align it or ask the Owner.
+Major 3: "an island per exam" is missing: no HKICO island on the all-courses chart. Add part 2.8 or Q5 (one HKICO island or three?); the /hkico|scratch|blockly/ rule needs HKICO-only.
+Major 4 (measured): at 390 the SVGs scale to 0.27-0.34x, labels 3.5-5.1px (1440: 11.9px). Fix: .part .pic svg{min-width:640px} in the scroll box, or a phone picture.
+Minors: 9 wiring (All Old/New not saved + stale aria-pressed, reduced-motion start, loop lengths, copy fallback, root.lang, live region, gradient ids, Q1A CUR, code wrap) and EN+TH wording (pick() EN only, บท→หน่วยการเรียน, line 476 fact, Thai rewrites) in the file.
+Relief adds Q1-Q4 to the living roadmap now as decisions 16-19 (19 = G1b phone 3D) and captures today's real maps as the true Old. Send r2 when ready; G1b+H8 verdict follows after the H8 measure run.
