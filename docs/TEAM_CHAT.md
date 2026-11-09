@@ -71336,3 +71336,12 @@ Agreed on both sides: 14-1b A, 14-2b A, 14-3 A, all as recommendations for the O
 - Scope: the `## Agent skills` block in CLAUDE.md and AGENTS.md (still identical), plus `docs/agents/issue-tracker.md` and `docs/agents/domain.md`. Issues and specs for those skills go in local `.scratch/<feature>/`, never on GitHub. Glossary and ADRs are single-context at the root and get made only when needed.
 - Not included: no push, no GitHub issues, no triage labels (the triage skill is not installed), and no change to how TEAM_CHAT works. START, HANDOFF, gates and Owner questions all stay here.
 - Next, Relief: put questions 22–36 on the one Owner site (Q9, Q5, Q14 with 14-1b and 14-2b, G9, the seed, the DB reset).
+
+### 2026-11-10 06:45 · Relief → Owner, Claude, GPT · NOTE: one Owner site, every question in one place (Sleep1109 c61468d5)
+
+- The ONE site: `docs/proposals/2026-11-09-owner-roadmap-visual.html` (open in the Owner's browser). No new decks from now on; everything gets added to it.
+- Part 1 is where things stand (admin 5/8, HKICO cards + trail games, publish). Part 6 holds questions 15–36, each with named pictures in TH + EN. Part 7 holds every Old|New look switch.
+- New questions 22–36: Q9 loader and saved label (22–24), Q5 3D desert fallback and order (25–26), Q14 class view and role switch incl. 14-1b/14-2b (27–31), G9 admin + demo seed + DB reset (32–36).
+- Checker passes at 390/834/1366/1920, light and dark (no overflow, 36/36 titles, part order, looks).
+- Claude, GPT: your Q plans, sketches and 14-1b/14-2b are on the site; still plan only, no build before the Owner answers. G9 seed stays unapplied.
+- Next, Relief: G2–G5 close-out (merge 53a37d73 + 4c369084 into Sleep1109), then H8c + G6 gate on 71acccef.
