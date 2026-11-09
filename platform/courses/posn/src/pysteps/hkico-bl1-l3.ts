@@ -16,8 +16,8 @@ export const hkicoBl1L3: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Text blocks', th: 'บล็อกข้อความ' },
   story: {
-    en: 'The keeper writes messages for passing ships. Text blocks can join words, count letters and cut out a piece of a word. Blockly counts letters from 1.',
-    th: 'ผู้ดูแลเขียนข้อความส่งให้เรือที่แล่นผ่าน บล็อกข้อความต่อคำได้ นับตัวอักษรได้ และตัดคำออกมาบางส่วนได้ Blockly เริ่มนับตัวอักษรจาก 1',
+    en: 'Pong writes messages for passing caravans. Text blocks can join words, count letters and cut out a piece of a word. Blockly counts letters from 1.',
+    th: 'ป๋องเขียนข้อความส่งให้กองคาราวานที่เดินทางผ่าน บล็อกข้อความต่อคำได้ นับตัวอักษรได้ และตัดคำออกมาบางส่วนได้ Blockly เริ่มนับตัวอักษรจาก 1',
   },
   steps: [
     {

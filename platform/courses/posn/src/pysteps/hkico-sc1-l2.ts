@@ -16,8 +16,8 @@ export const hkicoSc1L2: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'Direction, move and turn', th: 'ทิศทาง การเดิน และการหมุน' },
   story: {
-    en: 'The keeper\'s sprite starts in the middle, pointing right. \'move\' walks it the way it points. Each turn changes where it points.',
-    th: 'ตัวละครของผู้ดูแลเริ่มที่กลางเวที หันไปทางขวา \'move\' พาตัวละครเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็จะเปลี่ยน',
+    en: 'Pong, the sprite, starts in the middle, pointing right. \'move\' walks it the way it points. Each turn changes where it points.',
+    th: 'ป๋องซึ่งเป็นตัวละคร (sprite) เริ่มที่กลางเวที หันไปทางขวา \'move\' พาตัวละครเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็จะเปลี่ยน',
   },
   steps: [
     {

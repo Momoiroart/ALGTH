@@ -14,8 +14,8 @@ export const hkicoPy4L3: PyStepsLesson = {
   language: 'python',
   title: { en: 'Scope and changing a list', th: 'ขอบเขตตัวแปรและการแก้ลิสต์' },
   story: {
-    en: 'Each machine in the workshop has its own drawer of names. A name put in the drawer inside a machine stays there; but a list handed to a machine is the same list, so the machine can change it.',
-    th: 'เครื่องแต่ละเครื่องในโรงช่างมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งไว้ในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ (list: รายการของหลายค่า) ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้',
+    en: 'Pong sees that each machine in the workshop has its own drawer of names. A name put in the drawer inside a machine stays there; but a list handed to a machine is the same list, so the machine can change it.',
+    th: 'ป๋องเห็นว่าเครื่องแต่ละเครื่องในโรงช่างมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งไว้ในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ (list: รายการของหลายค่า) ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้',
   },
   steps: [
     {
@@ -196,8 +196,8 @@ export const hkicoPy4L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: Wun logs lamp flashes. Read whole numbers, one per line, until 0. The function log(n) must keep every number in the list seen and add it to total. At the end print how many numbers were logged and their total.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3, 4 and 0, and the screen shows 2 7.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses scope and changing a list.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: วุ้นจดบันทึกการกะพริบไฟ รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ฟังก์ชัน log(n) ต้องเก็บทุกตัวไว้ในลิสต์ seen และบวกเข้า total ตอนจบให้พิมพ์จำนวนตัวเลขที่บันทึกและผลรวม\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3, 4 และ 0 แล้วจอขึ้น 2 7\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
+        en: 'Fix the program. It should do this: Pong logs the water drops from the workshop tap. Read whole numbers, one per line, until 0. The function log(n) must keep every number in the list seen and add it to total. At the end print how many numbers were logged and their total.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3, 4 and 0, and the screen shows 2 7.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses scope and changing a list.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องจดจำนวนหยดน้ำจากก๊อกในโรงช่าง รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ฟังก์ชัน log(n) ต้องเก็บทุกตัวไว้ในลิสต์ seen และบวกเข้า total ตอนจบให้พิมพ์จำนวนตัวเลขที่บันทึกและผลรวม\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3, 4 และ 0 แล้วจอขึ้น 2 7\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
       },
       hint: {
         en: 'Press \'Run\' and read the error: assigning to a name inside a function makes it local. Which name should change the list itself, and which name needs the global line?',

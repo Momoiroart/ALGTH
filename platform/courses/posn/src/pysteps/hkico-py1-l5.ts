@@ -14,8 +14,8 @@ export const hkicoPy1L5: PyStepsLesson = {
   language: 'python',
   title: { en: 'Indexing and slicing', th: 'ดัชนีและการตัดข้อความ' },
   story: {
-    en: 'Signal flags hang in a row on the Beacon mast, numbered from 0. Wun picks one flag, a run of flags, every second flag, and finally reads the row backwards.',
-    th: 'ธงสัญญาณแขวนเรียงกันบนเสาประภาคาร เริ่มนับจาก 0 วุ้นเลือกธงหนึ่งผืน ธงหลายผืนติดกัน ธงเว้นผืน และสุดท้ายอ่านแถวธงย้อนกลับ',
+    en: 'Signal flags hang in a row on the camp pole, numbered from 0. Pong picks one flag, a run of flags, every second flag, and finally reads the row backwards.',
+    th: 'ธงสัญญาณแขวนเรียงกันบนเสาที่แคมป์ เริ่มนับจาก 0 ป๋องเลือกธงหนึ่งผืน ธงหลายผืนติดกัน ธงเว้นผืน และสุดท้ายอ่านแถวธงย้อนกลับ',
   },
   steps: [
     {

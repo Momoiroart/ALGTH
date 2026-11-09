@@ -34,12 +34,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'Pong is the sprite on this stage. Pong’s route across the sand stops in the wrong place: run the blocks and watch where Pong walks and stops.',
-        th: 'ป๋องคือตัวละครบนเวทีนี้ เส้นทางข้ามผืนทรายของป๋องไปหยุดผิดที่ ลองรันบล็อกแล้วดูว่าป๋องเดินไปหยุดที่ไหน',
+        en: 'Pong is the sprite (a character on the stage). Pong’s route across the sand stops in the wrong place: run the blocks and watch where Pong walks and stops.',
+        th: 'ป๋องคือตัวละคร (sprite) บนเวทีนี้ เส้นทางข้ามผืนทรายของป๋องไปหยุดผิดที่ ลองรันบล็อกแล้วดูว่าป๋องเดินไปหยุดที่ไหน',
       },
       write: {
-        en: 'Pong is the sprite on this stage. Now plan Pong’s desert route yourself: when you run your blocks, Pong walks them on the stage.',
-        th: 'ป๋องคือตัวละครบนเวทีนี้ ตอนนี้ลองวางเส้นทางในทะเลทรายให้ป๋องเอง เมื่อรันบล็อก ป๋องจะเดินตามบล็อกของเราบนเวที',
+        en: 'Pong is the sprite (a character on the stage). Now plan Pong’s desert route yourself: when you run your blocks, Pong walks them on the stage.',
+        th: 'ป๋องคือตัวละคร (sprite) บนเวทีนี้ ตอนนี้ลองวางเส้นทางในทะเลทรายให้ป๋องเอง เมื่อรันบล็อก ป๋องจะเดินตามบล็อกของเราบนเวที',
       },
     },
   },
@@ -75,7 +75,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-sc1-l3': {
     mechanic: 'repeat',
-    title: { en: 'Pong’s glowing trail', th: 'รอยทางเรืองแสงของป๋อง' },
+    title: { en: 'Pong’s glowing trail', th: 'รอยทางที่สว่างขึ้นของป๋อง' },
     mission: {
       en: 'Wherever Pong’s sprite walks, the path lights up behind it. Watch the blocks inside ‘repeat’ run again on every round. Follow the replay one block at a time.',
       th: 'ตัวละครของป๋องเดินไปทางไหน ทางเดินข้างหลังก็สว่างขึ้น ลองดูบล็อกข้างใน ‘repeat’ ทำงานซ้ำในทุกรอบ ดูการทำงานทีละบล็อก',
@@ -155,7 +155,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-bl1-l2': {
     mechanic: 'board',
-    title: { en: 'Pong’s water from the oasis', th: 'น้ำจากโอเอซิสของป๋อง' },
+    title: { en: 'Pong’s water from the oasis', th: 'ป๋องแบ่งน้ำจากโอเอซิส' },
     mission: {
       en: 'Pong shares out water from the oasis with math blocks. Watch the inside block work out its value first, then the block around it.',
       th: 'ป๋องแบ่งน้ำจากโอเอซิสด้วยบล็อกคณิตศาสตร์ ลองดูว่าบล็อกข้างในคิดค่าเสร็จก่อน แล้วบล็อกที่ครอบอยู่จึงคิดต่อ',
@@ -184,7 +184,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     title: { en: 'Pong’s messages along the trail', th: 'ข้อความระหว่างทางของป๋อง' },
     mission: {
       en: 'Pong writes messages for passing caravans with text blocks. Watch each block join, count or cut the words.',
-      th: 'ป๋องเขียนข้อความถึงกองคาราวานที่ผ่านมาด้วยบล็อกข้อความ ลองดูว่าแต่ละบล็อกต่อคำ นับตัวอักษร หรือตัดคำอย่างไร',
+      th: 'ป๋องเขียนข้อความถึงกองคาราวานที่เดินทางผ่านด้วยบล็อกข้อความ ลองดูว่าแต่ละบล็อกต่อคำ นับตัวอักษร หรือตัดคำอย่างไร',
     },
     locked: {
       en: 'Predict the message from the blocks, then Check. When the run opens, watch the message change one block at a time.',
@@ -279,7 +279,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     code: {
       fix: {
         en: 'The lantern should light for every camel between the two marks, but the program stops with an error: run it, read what happens, and watch what each part of the check gives.',
-        th: 'ตะเกียงควรติดให้อูฐทุกตัวที่อยู่ระหว่างเส้นทั้งสอง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าการตรวจแต่ละส่วนให้ค่าอะไร',
+        th: 'ตะเกียงควรสว่างขึ้นสำหรับอูฐทุกตัวที่อยู่ระหว่างเส้นทั้งสอง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูว่าการตรวจแต่ละส่วนให้ค่าอะไร',
       },
       write: {
         en: 'Now write Pong’s leap year check yourself. Run your program and compare its True or False with the task.',
@@ -304,8 +304,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The camp should show two signals made from the same two rows of lamps, but the output is not right: run the program and compare the lamps one by one.',
-        th: 'ที่แคมป์ควรแสดงสัญญาณสองแบบจากแถวตะเกียงสองแถวเดียวกัน แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วเทียบตะเกียงทีละดวง',
+        en: 'Nana should show two signals made from the same two rows of lamps, but the output is not right: run the program and compare the lamps one by one.',
+        th: 'นานาควรแสดงสัญญาณสองแบบจากแถวตะเกียงสองแถวเดียวกัน แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วเทียบตะเกียงทีละดวง',
       },
       write: {
         en: 'Now flip the camp lamps yourself: a second row says which lamps to flip. Run your program and read the new row of lamps.',
@@ -315,14 +315,14 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l4': {
     mechanic: 'board',
-    title: { en: 'Signal words on the board at camp', th: 'คำสัญญาณบนกระดานที่แคมป์' },
+    title: { en: 'Signal words on the camp sign', th: 'คำสัญญาณบนป้ายที่แคมป์' },
     mission: {
-      en: 'Nana paints signal words on a board at camp. Pong watches ‘+’ join words, ‘*’ repeat them and input() hand over text. Follow the run one line at a time.',
-      th: 'นานาทาสีคำสัญญาณบนกระดานที่แคมป์ ป๋องดูว่า ‘+’ ต่อคำ ‘*’ ทำซ้ำคำ และ input() ให้ข้อความออกมา ลองดูการทำงานทีละบรรทัด',
+      en: 'Nana paints signal words on a sign at camp. Pong watches ‘+’ join words, ‘*’ repeat them and input() hand over text. Follow the run one line at a time.',
+      th: 'นานาทาสีคำสัญญาณบนป้ายที่แคมป์ ป๋องดูว่า ‘+’ ต่อคำ ‘*’ ทำซ้ำคำ และ input() ให้ข้อความออกมา ลองดูการทำงานทีละบรรทัด',
     },
     locked: {
-      en: 'Predict from the code what gets painted on the board, then Check. When the run opens, watch the text in each box one line at a time.',
-      th: 'คาดเดาจากโค้ดว่าบนกระดานจะมีคำอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูข้อความในกล่องทีละบรรทัด',
+      en: 'Predict from the code what gets painted on the sign, then Check. When the run opens, watch the text in each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าบนป้ายจะมีคำอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูข้อความในกล่องทีละบรรทัด',
     },
     learn: {
       en: 'Compare the text in each box before and after a line, and notice whether a box holds text or a number. Use Check to check your answer; watching the run does not pass the task.',
@@ -385,8 +385,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     mechanic: 'board',
     title: { en: 'Loading crates at the supply tent', th: 'ขนลังที่เต็นท์เสบียง' },
     mission: {
-      en: 'Pong loads supplies at the supply tent. The crates stand in a row, each with a place numbered from zero. Watch how each list method changes the row, one line at a time.',
-      th: 'ป๋องขนเสบียงที่เต็นท์เสบียง ลังวางเรียงเป็นแถว แต่ละใบมีเลขตำแหน่งที่เริ่มจากศูนย์ ลองดูว่าเมธอดของลิสต์แต่ละอันเปลี่ยนแถวลังอย่างไร ทีละบรรทัด',
+      en: 'Pong loads crates at the supply tent. The crates stand in a row, each with a place numbered from zero. Watch how each list method changes the row, one line at a time.',
+      th: 'ป๋องขนลังที่เต็นท์เสบียง ลังวางเรียงเป็นแถว แต่ละใบมีเลขตำแหน่งที่เริ่มจากศูนย์ ลองดูว่าเมธอดของลิสต์แต่ละอันเปลี่ยนแถวลังอย่างไร ทีละบรรทัด',
     },
     locked: {
       en: 'Predict from the code which crates are in the row, then Check. When the run opens, watch the list one line at a time.',
@@ -409,7 +409,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l2': {
     mechanic: 'board',
-    title: { en: 'Two workers, one supply list at the supply tent', th: 'คนงานสองคนกับลิสต์เสบียงเดียวที่เต็นท์เสบียง' },
+    title: { en: 'Two helpers, one list at the supply tent', th: 'ผู้ช่วยสองคนกับลิสต์เดียวที่เต็นท์เสบียง' },
     mission: {
       en: 'Two workers at the supply tent share one supply list. When one changes it, the other sees the change too. Watch which names show the same list, one line at a time.',
       th: 'ที่เต็นท์เสบียง คนงานสองคนใช้ลิสต์เสบียงร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย ลองดูว่าชื่อไหนแสดงลิสต์เดียวกัน ทีละบรรทัด',
@@ -508,7 +508,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     title: { en: 'Night watch rounds at the oasis', th: 'รอบเฝ้ายามกลางคืนที่โอเอซิส' },
     mission: {
       en: 'On night watch at the oasis, Pong flashes a lantern in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
-      th: 'ตอนเฝ้ายามกลางคืนที่โอเอซิส ป๋องกะพริบตะเกียงเป็นรอบ ๆ และ range นับรอบให้ลูป ลองดูการทำงานทีละบรรทัด และดูค่าในกล่องรอบที่เปลี่ยนไป',
+      th: 'ตอนเฝ้ายามกลางคืนที่โอเอซิส ป๋องส่งสัญญาณไฟจากตะเกียงเป็นรอบ ๆ และ range นับรอบให้ลูป ลองดูการทำงานทีละบรรทัด และดูค่าในกล่องรอบที่เปลี่ยนไป',
     },
     locked: {
       en: 'Predict from the code what the program does, then Check. When the run opens, watch each box one line at a time.',
@@ -625,7 +625,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     code: {
       fix: {
         en: 'Pong should list the tower’s window numbers floor by floor, but the output is not right: run the program and watch the floor box and the window box.',
-        th: 'ป๋องควรทำลิสต์หมายเลขหน้าต่างทีละชั้น แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องชั้นและกล่องหน้าต่าง',
+        th: 'ป๋องควรทำลิสต์หมายเลขหน้าต่างของหอคอยทีละชั้น แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องชั้นและกล่องหน้าต่าง',
       },
       write: {
         en: 'Now build Pong’s staircase of numbers yourself, one line for each step. Run your program and compare it with the task.',
@@ -719,7 +719,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     code: {
       fix: {
         en: 'Pong logs the water drops from the workshop tap, but the program stops with an error: run it, read what happens, and watch the list box and the total box after each call.',
-        th: 'ป๋องจดหยดน้ำจากก๊อกในโรงช่าง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูกล่องลิสต์และกล่องผลรวมหลังการเรียกใช้แต่ละครั้ง',
+        th: 'ป๋องจดจำนวนหยดน้ำจากก๊อกในโรงช่าง แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านว่าเกิดอะไรขึ้น และดูกล่องลิสต์และกล่องผลรวมหลังการเรียกใช้แต่ละครั้ง',
       },
       write: {
         en: 'Now build the workshop’s doubling machine yourself: it changes the list it is given and hands nothing back. Run your program and compare it with the task.',
@@ -918,8 +918,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The yard’s passenger boat is a boat that also has seats, but the program stops with an error: run it, read what happens, and watch which __init__ runs.',
-        th: 'เรือโดยสารของอู่เรือทรายคือเรือที่มีที่นั่งด้วย แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านสิ่งที่เกิดขึ้น และดูว่า __init__ ตัวไหนทำงาน',
+        en: 'The yard’s passenger boat (Ferry in the code) is a boat that also has seats, but the program stops with an error: run it, read what happens, and watch which __init__ runs.',
+        th: 'เรือโดยสาร (Ferry ในโค้ด) ของอู่เรือทรายคือเรือที่มีที่นั่งด้วย แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านสิ่งที่เกิดขึ้น และดูว่า __init__ ตัวไหนทำงาน',
       },
       write: {
         en: 'Now write the sand-boat yard’s square plan yourself, as a child of the rectangle plan whose __init__ uses super(). Run your program and compare it with the task.',

@@ -14,8 +14,8 @@ export const hkicoPy5L3: PyStepsLesson = {
   language: 'python',
   title: { en: 'Class attributes and instance attributes', th: 'แอตทริบิวต์ของคลาสและของออบเจกต์' },
   story: {
-    en: 'The shipyard has one big board on the wall that every boat shares: how many boats were built. Each boat also has its own logbook. Wun learns which writing goes on the shared board and which goes in a logbook.',
-    th: 'อู่ต่อเรือมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง วุ้นเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
+    en: 'The sand-boat yard has one big board on the wall that every boat shares: how many boats were built. Each boat also has its own logbook. Pong learns which writing goes on the shared board and which goes in a logbook.',
+    th: 'อู่เรือทรายมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง ป๋องเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
   },
   steps: [
     {
@@ -203,8 +203,8 @@ export const hkicoPy5L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The ferry office gives every Ticket the next number: 1, 2, 3, ... Read n, then n names, one per line. Print each name with its ticket number, then Total: and how many tickets were made.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 2, Kite and Swan, and the screen shows Kite 1, Swan 2 and Total: 2 on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses class attributes and instance attributes.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ห้องขายตั๋วเรือข้ามฟากให้ Ticket ทุกใบได้เลขถัดไป: 1, 2, 3, ... รับ n แล้วรับชื่ออีก n ชื่อ บรรทัดละชื่อ พิมพ์ชื่อแต่ละชื่อพร้อมเลขตั๋ว แล้วพิมพ์ Total: ตามด้วยจำนวนตั๋วที่ออกทั้งหมด\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 2, Kite และ Swan แล้วจอขึ้น Kite 1, Swan 2 และ Total: 2 รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+        en: 'Fix the program. It should do this: The yard\'s ticket office gives every Ticket the next number: 1, 2, 3, ... Read n, then n names, one per line. Print each name with its ticket number, then Total: and how many tickets were made.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 2, Kite and Swan, and the screen shows Kite 1, Swan 2 and Total: 2 on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses class attributes and instance attributes.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ห้องขายตั๋วของอู่เรือทรายให้ Ticket ทุกใบได้เลขถัดไป: 1, 2, 3, ... รับ n แล้วรับชื่ออีก n ชื่อ บรรทัดละชื่อ พิมพ์ชื่อแต่ละชื่อพร้อมเลขตั๋ว แล้วพิมพ์ Total: ตามด้วยจำนวนตั๋วที่ออกทั้งหมด\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 2, Kite และ Swan แล้วจอขึ้น Kite 1, Swan 2 และ Total: 2 รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
       },
       hint: {
         en: 'Press \'Run\' with the example. Is the counter written on the class or on each ticket? And which lines run once for every name?',

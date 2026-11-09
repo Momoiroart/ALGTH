@@ -14,8 +14,8 @@ export const hkicoPy5L1: PyStepsLesson = {
   language: 'python',
   title: { en: 'class, __init__ and attributes', th: 'class, __init__ และแอตทริบิวต์' },
   story: {
-    en: 'The island shipyard. Wun uses class to draw one blueprint for a boat. Every boat built from it gets its own name plate and cargo hold, and __init__ writes them in.',
-    th: 'อู่ต่อเรือบนเกาะ วุ้นใช้ class วาดพิมพ์เขียวเรือไว้ 1 แบบ เรือทุกลำที่ต่อจากพิมพ์เขียวนี้จะได้ป้ายชื่อและช่องเก็บของเป็นของตัวเอง โดยมี __init__ เป็นคนเขียนให้',
+    en: 'The sand-boat yard. Pong uses class to draw one blueprint for a boat. Every boat built from it gets its own name plate and cargo hold, and __init__ writes them in.',
+    th: 'อู่เรือทราย ป๋องใช้ class วาดพิมพ์เขียวเรือไว้ 1 แบบ เรือทุกลำที่ต่อจากพิมพ์เขียวนี้จะได้ป้ายชื่อและช่องเก็บของเป็นของตัวเอง โดยมี __init__ เป็นคนเขียนให้',
   },
   steps: [
     {

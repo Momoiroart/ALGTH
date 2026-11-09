@@ -14,8 +14,8 @@ export const hkicoPy3L4: PyStepsLesson = {
   language: 'python',
   title: { en: 'Loops with else', th: 'ลูปที่มี else' },
   story: {
-    en: 'At dawn Wun writes the report. If the watch ended early because a ship came, the report says so; if the whole night passed, the else line says: no ship seen.',
-    th: 'ตอนเช้าวุ้นเขียนรายงาน ถ้าเลิกเฝ้าก่อนเพราะมีเรือมา รายงานก็บอกแบบนั้น ถ้าผ่านไปทั้งคืน บรรทัด else จะบอกว่า ไม่พบเรือ',
+    en: 'At dawn Pong writes the report. If the watch ended early because a caravan came, the report says so; if the whole night passed, the else line says: no caravan seen.',
+    th: 'ตอนเช้าป๋องเขียนรายงาน ถ้าเลิกเฝ้าก่อนเพราะมีกองคาราวานมา รายงานก็บอกแบบนั้น ถ้าผ่านไปทั้งคืน บรรทัด else จะบอกว่า ไม่พบกองคาราวาน',
   },
   steps: [
     {
@@ -174,8 +174,8 @@ export const hkicoPy3L4: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon checks ship numbers. Read a whole number n (3 or more). If a number from 2 to n - 1 divides n, print divisible by and the first such number; if none does, print prime.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 7 and the screen shows prime.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses loops with else.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารตรวจหมายเลขเรือ รับจำนวนเต็ม n (3 ขึ้นไป) ถ้ามีตัวเลขตั้งแต่ 2 ถึง n - 1 ที่หาร n ลงตัว ให้พิมพ์ divisible by ตามด้วยตัวเลขตัวแรกที่หารลงตัว ถ้าไม่มีเลย ให้พิมพ์ prime\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 7 แล้วจอขึ้น prime\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูปที่มี else',
+        en: 'Fix the program. It should do this: Pong checks caravan numbers. Read a whole number n (3 or more). If a number from 2 to n - 1 divides n, print divisible by and the first such number; if none does, print prime.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 7 and the screen shows prime.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses loops with else.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องตรวจหมายเลขกองคาราวาน รับจำนวนเต็ม n (3 ขึ้นไป) ถ้ามีตัวเลขตั้งแต่ 2 ถึง n - 1 ที่หาร n ลงตัว ให้พิมพ์ divisible by ตามด้วยตัวเลขตัวแรกที่หารลงตัว ถ้าไม่มีเลย ให้พิมพ์ prime\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 7 แล้วจอขึ้น prime\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูปที่มี else',
       },
       hint: {
         en: 'Press \'Run\' with 7: prime comes out again and again. Where must else stand to run once, after the loop? What stops the loop at the first divisor?',
@@ -196,8 +196,8 @@ export const hkicoPy3L4: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a word. Find the first vowel (a, e, i, o or u): print its position and the letter, like 1 o for the word dock, and stop looking. If the word has no vowel, print no vowel (use the loop\'s else).\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter rhythm and the screen shows no vowel.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses loops with else.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ หาสระตัวแรก (a, e, i, o หรือ u) แล้วพิมพ์ตำแหน่งและตัวอักษรนั้น เช่น 1 o สำหรับคำว่า dock แล้วเลิกหา ถ้าคำนั้นไม่มีสระเลย ให้พิมพ์ no vowel (ใช้ else ของลูป)\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน rhythm แล้วจอขึ้น no vowel\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลูปที่มี else',
+        en: 'Write a program. Read a word. Find the first vowel (a, e, i, o or u): print its position and the letter, like 1 o for the word tower, and stop looking. If the word has no vowel, print no vowel (use the loop\'s else).\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter rhythm and the screen shows no vowel.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses loops with else.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ หาสระตัวแรก (a, e, i, o หรือ u) แล้วพิมพ์ตำแหน่งและตัวอักษรนั้น เช่น 1 o สำหรับคำว่า tower แล้วเลิกหา ถ้าคำนั้นไม่มีสระเลย ให้พิมพ์ no vowel (ใช้ else ของลูป)\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน rhythm แล้วจอขึ้น no vowel\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลูปที่มี else',
       },
       hint: {
         en: 'Loop over the positions with range(len(w)); w[i] in \'aeiou\' tests for a vowel. break when found; the loop\'s else prints no vowel.',

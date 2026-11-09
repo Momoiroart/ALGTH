@@ -14,8 +14,8 @@ export const hkicoPy3L3: PyStepsLesson = {
   language: 'python',
   title: { en: 'break and continue', th: 'break และ continue' },
   story: {
-    en: 'Wun watches the sea. At the first ship the watch ends (break); a foggy minute is skipped and the watch goes on (continue).',
-    th: 'วุ้นเฝ้ามองทะเล พอเห็นเรือลำแรกก็เลิกเฝ้า (break) ส่วนนาทีที่มีหมอกก็ข้ามไปแล้วเฝ้าต่อ (continue)',
+    en: 'Pong watches the desert. At the first caravan the watch ends (break); a dusty minute is skipped and the watch goes on (continue).',
+    th: 'ป๋องเฝ้ามองทะเลทราย พอเห็นกองคาราวานกองแรกก็เลิกเฝ้า (break) ส่วนนาทีที่มีฝุ่นก็ข้ามไปแล้วเฝ้าต่อ (continue)',
   },
   steps: [
     {
@@ -189,8 +189,8 @@ export const hkicoPy3L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon reads ship names, one per line, until the word end. A line that starts with # is a note: skip it. Print a list of the ship names.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter Gull, #late, Tern and end, and the screen shows [\'Gull\', \'Tern\'].\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses break and continue.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารรับชื่อเรือทีละบรรทัดจนเจอคำว่า end บรรทัดที่ขึ้นต้นด้วย # เป็นบันทึก ให้ข้ามไป แล้วพิมพ์ลิสต์ชื่อเรือ\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน Gull, #late, Tern และ end แล้วจอขึ้น [\'Gull\', \'Tern\']\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ break และ continue',
+        en: 'Fix the program. It should do this: Pong reads caravan names, one per line, until the word end. A line that starts with # is a note: skip it. Print a list of the caravan names.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter Gull, #late, Tern and end, and the screen shows [\'Gull\', \'Tern\'].\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses break and continue.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องรับชื่อกองคาราวานทีละบรรทัดจนเจอคำว่า end บรรทัดที่ขึ้นต้นด้วย # เป็นบันทึก ให้ข้ามไป แล้วพิมพ์ลิสต์ชื่อกองคาราวาน\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน Gull, #late, Tern และ end แล้วจอขึ้น [\'Gull\', \'Tern\']\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ break และ continue',
       },
       hint: {
         en: 'Press \'Run\' with the example. break ends the whole loop; continue skips to the next round. Which one fits end, and which fits a note?',

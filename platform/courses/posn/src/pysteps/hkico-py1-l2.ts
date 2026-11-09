@@ -14,8 +14,8 @@ export const hkicoPy1L2: PyStepsLesson = {
   language: 'python',
   title: { en: 'True, False and comparisons', th: 'จริง เท็จ และการเปรียบเทียบ' },
   story: {
-    en: 'The Beacon only lights when the keeper\'s checks say True. Wun reads each check aloud: equal or not, between two numbers, and what Python counts as empty.',
-    th: 'ประภาคารจะส่องแสงก็ต่อเมื่อการตรวจของผู้ดูแลได้ True วุ้นอ่านการตรวจแต่ละข้อออกเสียง: เท่ากันหรือไม่ อยู่ระหว่างสองจำนวนไหม และ Python นับอะไรว่าว่างเปล่า',
+    en: 'The camp lantern only lights when Nana\'s checks say True. Pong reads each check aloud: equal or not, between two numbers, and what Python counts as empty.',
+    th: 'ตะเกียงที่แคมป์จะสว่างก็ต่อเมื่อการตรวจของนานาได้ True ป๋องอ่านการตรวจแต่ละข้อออกเสียง: เท่ากันหรือไม่ อยู่ระหว่างสองจำนวนไหม และ Python นับอะไรว่าว่างเปล่า',
   },
   steps: [
     {
@@ -250,8 +250,8 @@ export const hkicoPy1L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon lights for ships between two marks. Read lo, then hi, then x (whole numbers, lo <= hi). Print True if x is from lo to hi, both ends included, else False.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 13, 18 and 18, and the screen shows True.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses True, False and comparisons.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารส่องแสงให้เรือที่อยู่ระหว่างสองหลัก รับค่า lo แล้วตามด้วย hi และ x (จำนวนเต็ม lo <= hi) พิมพ์ True ถ้า x อยู่ตั้งแต่ lo ถึง hi โดยนับปลายทั้งสองข้างด้วย ถ้าไม่ใช่ให้พิมพ์ False\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 13, 18 และ 18 แล้วจอขึ้น True\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ค่าจริง เท็จ และการเปรียบเทียบ',
+        en: 'Fix the program. It should do this: The camp lantern lights for camels between two marks. Read lo, then hi, then x (whole numbers, lo <= hi). Print True if x is from lo to hi, both ends included, else False.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 13, 18 and 18, and the screen shows True.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses True, False and comparisons.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ตะเกียงที่แคมป์สว่างให้อูฐที่อยู่ระหว่างสองหลัก รับค่า lo แล้วตามด้วย hi และ x (จำนวนเต็ม lo <= hi) พิมพ์ True ถ้า x อยู่ตั้งแต่ lo ถึง hi โดยนับปลายทั้งสองข้างด้วย ถ้าไม่ใช่ให้พิมพ์ False\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 13, 18 และ 18 แล้วจอขึ้น True\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ค่าจริง เท็จ และการเปรียบเทียบ',
       },
       task: {
         chip: { en: 'Fix · a range check', th: 'แก้บั๊ก · เช็กช่วงตัวเลข' },

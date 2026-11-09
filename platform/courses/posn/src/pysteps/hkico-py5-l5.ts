@@ -14,8 +14,8 @@ export const hkicoPy5L5: PyStepsLesson = {
   language: 'python',
   title: { en: 'Inheritance and super()', th: 'การสืบทอดคลาสและ super()' },
   story: {
-    en: 'A ferry is a boat with seats; a barge is a boat that carries more. Wun writes their blueprints on top of the boat blueprint, keeping what a boat does and changing only what is new.',
-    th: 'เรือข้ามฟากคือเรือที่มีที่นั่ง เรือบรรทุกคือเรือที่บรรทุกได้มากกว่า วุ้นเขียนพิมพ์เขียวของเรือทั้งสองต่อจากพิมพ์เขียวเรือ เก็บสิ่งที่เรือทำได้ไว้ และเปลี่ยนเฉพาะส่วนที่ใหม่',
+    en: 'A passenger boat (Ferry in the code) is a boat with seats; a barge is a boat that carries more. Pong writes their blueprints on top of the boat blueprint, keeping what a boat does and changing only what is new.',
+    th: 'เรือโดยสาร (Ferry ในโค้ด) คือเรือที่มีที่นั่ง เรือบรรทุกคือเรือที่บรรทุกได้มากกว่า ป๋องเขียนพิมพ์เขียวของเรือทั้งสองต่อจากพิมพ์เขียวเรือ เก็บสิ่งที่เรือทำได้ไว้ และเปลี่ยนเฉพาะส่วนที่ใหม่',
   },
   steps: [
     {
@@ -79,8 +79,8 @@ export const hkicoPy5L5: PyStepsLesson = {
             id: 'a',
             text: { en: 'super().__init__(name) runs Boat\'s __init__, which sets self.name.', th: 'super().__init__(name) เรียก __init__ ของ Boat และ __init__ นั้นตั้งค่า self.name' },
             note: {
-              en: 'Ferry\'s __init__ hands name to the parent, and Boat\'s __init__ stores it on the ferry.',
-              th: '__init__ ของ Ferry ส่ง name ให้คลาสแม่ แล้ว __init__ ของ Boat เก็บไว้ในเรือข้ามฟาก',
+              en: 'Ferry\'s __init__ hands name to the parent, and Boat\'s __init__ stores it on the Ferry.',
+              th: '__init__ ของ Ferry ส่ง name ให้คลาสแม่ แล้ว __init__ ของ Boat เก็บไว้ในออบเจกต์ Ferry',
             },
           },
           {

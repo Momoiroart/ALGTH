@@ -14,8 +14,8 @@ export const hkicoPy2L2: PyStepsLesson = {
   language: 'python',
   title: { en: 'List traps: same list, sort and sorted', th: 'กับดักของลิสต์: ลิสต์เดียวกัน sort และ sorted' },
   story: {
-    en: 'Two dock workers share one cargo list. When one of them changes it, the other sees the change too: it is the same list with two names.',
-    th: 'คนงานท่าเรือ 2 คนใช้ลิสต์สินค้า (list: รายการของหลายค่า) ร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย เพราะเป็นลิสต์เดียวกันที่มี 2 ชื่อ',
+    en: 'At the supply tent, Pong watches two helpers share one supply list. When one of them changes it, the other sees the change too: it is the same list with two names.',
+    th: 'ที่เต็นท์เสบียง ป๋องดูผู้ช่วย 2 คนใช้ลิสต์เสบียง (list: รายการของหลายค่า) ร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย เพราะเป็นลิสต์เดียวกันที่มี 2 ชื่อ',
   },
   steps: [
     {

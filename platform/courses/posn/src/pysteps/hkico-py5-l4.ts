@@ -14,8 +14,8 @@ export const hkicoPy5L4: PyStepsLesson = {
   language: 'python',
   title: { en: '__str__, comparing objects, special methods', th: '__str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ' },
   story: {
-    en: 'Every boat gets a painted name plate, so print shows a real name. Wun also teaches the boats what "equal", "smaller" and "plus" mean, with special methods whose names start and end with two underscores.',
-    th: 'เรือทุกลำได้ป้ายชื่อที่ทาสีไว้ print จึงแสดงชื่อจริง วุ้นยังสอนเรือว่า "เท่ากัน" "เล็กกว่า" และ "บวก" หมายถึงอะไร ด้วยเมธอดพิเศษ (special method: เมธอดที่ Python เรียกให้เอง) ที่ชื่อขึ้นต้นและลงท้ายด้วยขีดล่าง 2 ตัว',
+    en: 'Every boat gets a painted name plate, so print shows a real name. Pong also teaches the boats what "equal", "smaller" and "plus" mean, with special methods whose names start and end with two underscores.',
+    th: 'เรือทุกลำได้ป้ายชื่อที่ทาสีไว้ print จึงแสดงชื่อจริง ป๋องยังสอนเรือว่า "เท่ากัน" "เล็กกว่า" และ "บวก" หมายถึงอะไร ด้วยเมธอดพิเศษ (special method: เมธอดที่ Python เรียกให้เอง) ที่ชื่อขึ้นต้นและลงท้ายด้วยขีดล่าง 2 ตัว',
   },
   steps: [
     {

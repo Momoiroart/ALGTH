@@ -16,8 +16,8 @@ export const hkicoBl1L2: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Math blocks', th: 'บล็อกคณิตศาสตร์' },
   story: {
-    en: 'Today the keeper shares out lamp oil. Blockly\'s math blocks can divide and give decimals, find the remainder, and round numbers. When one block sits inside another, the inside block is worked out first.',
-    th: 'วันนี้ผู้ดูแลแบ่งน้ำมันตะเกียง บล็อกคณิตศาสตร์ของ Blockly หารได้ละเอียดถึงทศนิยม หาเศษได้ และปัดเศษได้ ถ้าบล็อกหนึ่งซ้อนอยู่ในอีกบล็อก คอมพิวเตอร์จะคิดบล็อกข้างในก่อน',
+    en: 'Today Pong shares out water from the oasis. Blockly\'s math blocks can divide and give decimals, find the remainder, and round numbers. When one block sits inside another, the inside block is worked out first.',
+    th: 'วันนี้ป๋องแบ่งน้ำจากโอเอซิส บล็อกคณิตศาสตร์ของ Blockly หารได้ละเอียดถึงทศนิยม หาเศษได้ และปัดเศษได้ ถ้าบล็อกหนึ่งซ้อนอยู่ในอีกบล็อก คอมพิวเตอร์จะคิดบล็อกข้างในก่อน',
   },
   steps: [
     {

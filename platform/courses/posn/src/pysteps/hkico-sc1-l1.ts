@@ -16,8 +16,8 @@ export const hkicoSc1L1: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'x and y on the stage', th: 'x และ y บนเวที' },
   story: {
-    en: 'Pong sets out from camp across the desert toward the oasis, training for the HKICO Scratch paper on the way, while Nana waits at camp. On Pong\'s stage, a sprite (a character on the stage) follows the blocks from the top down. (0, 0) is the middle of the stage. x goes right and y goes up.',
-    th: 'ป๋องออกเดินทางจากแคมป์ข้ามทะเลทรายไปยังโอเอซิส และฝึกทำข้อสอบ HKICO Scratch ไประหว่างทาง ส่วนนานารออยู่ที่แคมป์ บนเวทีของป๋อง ตัวละคร (sprite) จะทำตามบล็อกจากบนลงล่าง (0, 0) คือกลางเวที x ไปทางขวา และ y ขึ้นไปด้านบน',
+    en: 'Pong sets out from camp across the desert toward the oasis, training for the HKICO Scratch paper on the way, while Nana waits at camp. Pong is the sprite (a character on the stage) and follows the blocks from the top down. (0, 0) is the middle of the stage. x goes right and y goes up.',
+    th: 'ป๋องออกเดินทางจากแคมป์ข้ามทะเลทรายไปยังโอเอซิส และฝึกทำข้อสอบ HKICO Scratch ไประหว่างทาง ส่วนนานารออยู่ที่แคมป์ ป๋องคือตัวละคร (sprite) บนเวที และจะทำตามบล็อกจากบนลงล่าง (0, 0) คือกลางเวที x ไปทางขวา และ y ขึ้นไปด้านบน',
   },
   steps: [
     {

@@ -14,8 +14,8 @@ export const hkicoPy4L2: PyStepsLesson = {
   language: 'python',
   title: { en: 'Default and keyword arguments, several return values', th: 'ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า' },
   story: {
-    en: 'At the workshop each machine has knobs with a usual setting. Wun turns a knob only when the usual setting is not right, and some machines hand back two parts at once.',
-    th: 'ในโรงช่าง เครื่องแต่ละเครื่องมีปุ่มที่ตั้งค่าปกติไว้แล้ว วุ้นหมุนปุ่มเฉพาะเมื่อค่าปกติไม่เหมาะ และบางเครื่องส่งชิ้นงานกลับมา 2 ชิ้นพร้อมกัน',
+    en: 'At the workshop each machine has knobs with a usual setting. Pong turns a knob only when the usual setting is not right, and some machines hand back two parts at once.',
+    th: 'ในโรงช่าง เครื่องแต่ละเครื่องมีปุ่มที่ตั้งค่าปกติไว้แล้ว ป๋องหมุนปุ่มเฉพาะเมื่อค่าปกติไม่เหมาะ และบางเครื่องส่งชิ้นงานกลับมา 2 ชิ้นพร้อมกัน',
   },
   steps: [
     {

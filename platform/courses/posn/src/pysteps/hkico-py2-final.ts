@@ -14,8 +14,8 @@ export const hkicoPy2Final: PyStepsLesson = {
   language: 'python',
   title: { en: 'Module 2 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 2: ข้อสอบ HKICO จริง' },
   story: {
-    en: 'Exam day at the Dock. Five real HKICO questions on lists, tuples, sets and dictionaries, each with five cards A to E.',
-    th: 'วันสอบที่ท่าเรือ ข้อสอบ HKICO จริง 5 ข้อ เรื่องลิสต์ (list) ทูเพิล (tuple) เซต (set) และดิกชันนารี (dictionary) แต่ละข้อมีตัวเลือก A ถึง E',
+    en: 'Exam day for Pong at the supply tent. Five real HKICO questions on lists, tuples, sets and dictionaries, each with five cards A to E.',
+    th: 'วันสอบของป๋องที่เต็นท์เสบียง ข้อสอบ HKICO จริง 5 ข้อ เรื่องลิสต์ (list) ทูเพิล (tuple) เซต (set) และดิกชันนารี (dictionary) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {

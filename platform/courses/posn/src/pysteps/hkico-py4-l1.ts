@@ -14,8 +14,8 @@ export const hkicoPy4L1: PyStepsLesson = {
   language: 'python',
   title: { en: 'def, calling and return', th: 'def การเรียกใช้ และ return' },
   story: {
-    en: 'The Beacon workshop. Wun writes a recipe card for a little machine with def; the machine works only when it is called, and return hands its result back.',
-    th: 'โรงช่างที่ประภาคาร วุ้นเขียนการ์ดสูตรเครื่องจักรเล็ก ๆ ด้วย def เครื่องจะทำงานก็ต่อเมื่อเราเรียกใช้ และ return ส่งผลลัพธ์กลับมา',
+    en: 'Nana’s workshop. Pong writes a recipe card for a little machine with def; the machine works only when it is called, and return hands its result back.',
+    th: 'โรงช่างของนานา ป๋องเขียนการ์ดสูตรเครื่องจักรเล็ก ๆ ด้วย def เครื่องจะทำงานก็ต่อเมื่อเราเรียกใช้ และ return ส่งผลลัพธ์กลับมา',
   },
   steps: [
     {

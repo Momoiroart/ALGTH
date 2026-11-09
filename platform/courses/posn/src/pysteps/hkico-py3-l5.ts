@@ -14,8 +14,8 @@ export const hkicoPy3L5: PyStepsLesson = {
   language: 'python',
   title: { en: 'Nested loops', th: 'ลูปซ้อนลูป' },
   story: {
-    en: 'The Beacon has floors, and every floor has windows. Wun checks floor by floor; on each floor, every window: a loop inside a loop.',
-    th: 'ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ้นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) ซ้อนอยู่ในลูป',
+    en: 'The stone tower at the oasis has floors, and every floor has windows. Pong checks floor by floor; on each floor, every window: a loop inside a loop.',
+    th: 'หอคอยหินที่โอเอซิสมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง ป๋องตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) ซ้อนอยู่ในลูป',
   },
   steps: [
     {
@@ -191,8 +191,8 @@ export const hkicoPy3L5: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon has n floors with n windows each, and window c on floor r has the number r * c. Read n and print one list per floor, floor 1 first, each with windows 1 to n.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows [1, 2, 3], [2, 4, 6] and [3, 6, 9] on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses nested loops.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารมี n ชั้น ชั้นละ n หน้าต่าง หน้าต่าง c ของชั้น r มีหมายเลข r * c รับ n แล้วพิมพ์ลิสต์ชั้นละ 1 ลิสต์ เริ่มจากชั้น 1 แต่ละลิสต์มีหน้าต่าง 1 ถึง n\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น [1, 2, 3], [2, 4, 6] และ [3, 6, 9] รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูปซ้อนลูป',
+        en: 'Fix the program. It should do this: The tower has n floors with n windows each, and window c on floor r has the number r * c. Read n and print one list per floor, floor 1 first, each with windows 1 to n.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows [1, 2, 3], [2, 4, 6] and [3, 6, 9] on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses nested loops.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: หอคอยมี n ชั้น ชั้นละ n หน้าต่าง หน้าต่าง c ของชั้น r มีหมายเลข r * c รับ n แล้วพิมพ์ลิสต์ชั้นละ 1 ลิสต์ เริ่มจากชั้น 1 แต่ละลิสต์มีหน้าต่าง 1 ถึง n\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น [1, 2, 3], [2, 4, 6] และ [3, 6, 9] รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูปซ้อนลูป',
       },
       hint: {
         en: 'Press \'Run\' with 3. Every floor should start with an empty list: where must that empty list be made? And the inner range must reach n.',

@@ -16,8 +16,8 @@ export const hkicoSc1L3: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'Repeat', th: 'การทำซ้ำด้วย repeat' },
   story: {
-    en: 'The keeper\'s sprite walks the same path round the lamp every night. \'repeat\' runs the blocks inside it again and again. That keeps the program short.',
-    th: 'ตัวละครของผู้ดูแลเดินเส้นทางเดิมรอบตะเกียงทุกคืน \'repeat\' จะทำบล็อกข้างในซ้ำหลายรอบ โปรแกรมจึงสั้นลง',
+    en: 'Pong, the sprite, walks the same path round the lantern every night. \'repeat\' runs the blocks inside it again and again. That keeps the program short.',
+    th: 'ป๋องซึ่งเป็นตัวละคร (sprite) เดินเส้นทางเดิมรอบตะเกียงทุกคืน \'repeat\' จะทำบล็อกข้างในซ้ำหลายรอบ โปรแกรมจึงสั้นลง',
   },
   steps: [
     {

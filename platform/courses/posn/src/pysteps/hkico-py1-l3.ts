@@ -14,8 +14,8 @@ export const hkicoPy1L3: PyStepsLesson = {
   language: 'python',
   title: { en: 'Binary, hex and bit operators', th: 'เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต' },
   story: {
-    en: 'The Beacon sends its signal as a row of lamps, on or off: a number in base 2. Wun learns to read the lamps, flip them with ^, and why ~ makes a number negative.',
-    th: 'ประภาคารส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด แถวตะเกียงนี้ก็คือจำนวนในฐานสอง วุ้นฝึกอ่านแถวตะเกียง สลับด้วย ^ และดูว่าทำไม ~ ทำให้จำนวนติดลบ',
+    en: 'The camp sends its signal as a row of lamps, on or off: a number in base 2. Pong learns to read the lamps, flip them with ^, and why ~ makes a number negative.',
+    th: 'แคมป์ส่งสัญญาณเป็นแถวตะเกียงที่เปิดหรือปิด แถวตะเกียงนี้ก็คือจำนวนในฐานสอง ป๋องฝึกอ่านแถวตะเกียง สลับด้วย ^ และดูว่าทำไม ~ ทำให้จำนวนติดลบ',
   },
   steps: [
     {
@@ -259,8 +259,8 @@ export const hkicoPy1L3: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. The Beacon\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin().\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 10 and 6, and the screen shows 0b1100.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses binary, hex and bit operators.',
-        th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของประภาคารคือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin()\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 10 และ 6 แล้วจอขึ้น 0b1100\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
+        en: 'Write a program. The camp\'s lamps are the bits of a. Read a, then b (whole numbers, 0 or more): b says which lamps to flip. Print the new lamps with bin().\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 10 and 6, and the screen shows 0b1100.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses binary, hex and bit operators.',
+        th: '{learner} ช่วยเขียนโปรแกรม ตะเกียงของแคมป์คือบิตของ a รับค่า a แล้วตามด้วย b (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) b บอกว่าต้องสลับตะเกียงดวงไหน พิมพ์แถวตะเกียงใหม่ด้วย bin()\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 10 และ 6 แล้วจอขึ้น 0b1100\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้เลขฐานสอง ฐานสิบหก และตัวดำเนินการบิต',
       },
       task: {
         chip: { en: 'Write · flip the lamps', th: 'เขียนเอง · สลับหลอดไฟ' },

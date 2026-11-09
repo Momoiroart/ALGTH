@@ -14,8 +14,8 @@ export const hkicoPy2L1: PyStepsLesson = {
   language: 'python',
   title: { en: 'Lists: positions, slices and methods', th: 'ลิสต์: ตำแหน่ง การตัด และเมธอด' },
   story: {
-    en: 'Wun loads cargo at the Dock. The crates stand in a row, and every crate has a place number that starts at 0.',
-    th: 'วุ้นขนสินค้าที่ท่าเรือ ลังสินค้าวางเรียงเป็นแถว และลังแต่ละใบมีเลขตำแหน่งที่เริ่มจาก 0',
+    en: 'Pong loads crates at the supply tent. The crates stand in a row, and every crate has a place number that starts at 0.',
+    th: 'ป๋องขนลังที่เต็นท์เสบียง ลังวางเรียงเป็นแถว และลังแต่ละใบมีเลขตำแหน่งที่เริ่มจาก 0',
   },
   steps: [
     {
@@ -215,8 +215,8 @@ export const hkicoPy2L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Dock keeps a list of crates. Read one line of crate names separated by spaces. Add the crate rope at the end, then print the list, how many crates there are now, and the first crate.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter box net oar and the screen shows [\'box\', \'net\', \'oar\', \'rope\'] 4 box.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses list positions, slices and methods.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ท่าเรือมีลิสต์ชื่อลังสินค้า รับข้อความ 1 บรรทัดที่มีชื่อลังคั่นด้วยช่องว่าง เพิ่มลัง rope ต่อท้าย แล้วพิมพ์ลิสต์ จำนวนลังตอนนี้ และลังแรก\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน box net oar แล้วจอขึ้น [\'box\', \'net\', \'oar\', \'rope\'] 4 box\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ตำแหน่ง การตัด และเมธอดของลิสต์',
+        en: 'Fix the program. It should do this: The supply tent keeps a list of crates. Read one line of crate names separated by spaces. Add the crate rope at the end, then print the list, how many crates there are now, and the first crate.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter box net oar and the screen shows [\'box\', \'net\', \'oar\', \'rope\'] 4 box.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses list positions, slices and methods.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: เต็นท์เสบียงมีลิสต์ชื่อลัง รับข้อความ 1 บรรทัดที่มีชื่อลังคั่นด้วยช่องว่าง เพิ่มลัง rope ต่อท้าย แล้วพิมพ์ลิสต์ จำนวนลังตอนนี้ และลังแรก\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน box net oar แล้วจอขึ้น [\'box\', \'net\', \'oar\', \'rope\'] 4 box\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ตำแหน่ง การตัด และเมธอดของลิสต์',
       },
       hint: {
         en: 'Press \'Run\' with box net oar and read the error. append changes the list itself and gives back None. Positions start at 0.',

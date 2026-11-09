@@ -14,8 +14,8 @@ export const hkicoPy1L1: PyStepsLesson = {
   language: 'python',
   title: { en: 'Division, remainder and power', th: 'การหาร เศษ และการยกกำลัง' },
   story: {
-    en: 'Wun is training for the HKICO paper at the Beacon. Today the keeper\'s lamp counts in three ways: / shares out exactly, // counts whole groups, and % keeps what is left.',
-    th: 'วุ้นฝึกทำข้อสอบ HKICO ที่ประภาคาร วันนี้ตะเกียงของผู้ดูแลนับได้ 3 แบบ: / แบ่งได้ละเอียดเป๊ะ // นับกลุ่มเต็ม และ % เก็บเศษที่เหลือ',
+    en: 'Pong is training for the HKICO paper at camp. Today Pong counts water in three ways: / shares out exactly, // counts whole groups, and % keeps what is left.',
+    th: 'ป๋องฝึกทำข้อสอบ HKICO ที่แคมป์ วันนี้ป๋องนับน้ำได้ 3 แบบ: / แบ่งได้ละเอียดเป๊ะ // นับกลุ่มเต็ม และ % เก็บเศษที่เหลือ',
   },
   steps: [
     {
@@ -236,8 +236,8 @@ export const hkicoPy1L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon clock counts minutes. Read m (a whole number, 0 or more). Print the hours and the minutes left over, as two whole numbers.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 135 and the screen shows 2 15.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses division, remainder and power.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: นาฬิกาประภาคารนับเป็นนาที รับค่า m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมง และนาทีที่เหลือ เป็นจำนวนเต็ม 2 ค่า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 135 แล้วจอขึ้น 2 15\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้การหาร เศษ และการยกกำลัง',
+        en: 'Fix the program. It should do this: The camp clock counts minutes. Read m (a whole number, 0 or more). Print the hours and the minutes left over, as two whole numbers.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 135 and the screen shows 2 15.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses division, remainder and power.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: นาฬิกาที่แคมป์นับเป็นนาที รับค่า m (จำนวนเต็ม ตั้งแต่ 0 ขึ้นไป) แล้วพิมพ์จำนวนชั่วโมง และนาทีที่เหลือ เป็นจำนวนเต็ม 2 ค่า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 135 แล้วจอขึ้น 2 15\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้การหาร เศษ และการยกกำลัง',
       },
       task: {
         chip: { en: 'Fix · hours and minutes', th: 'แก้บั๊ก · ชั่วโมงกับนาที' },

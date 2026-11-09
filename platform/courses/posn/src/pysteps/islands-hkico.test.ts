@@ -6,6 +6,10 @@ import { num, program, set, spriteSamples } from '../blocks/samples.ts';
 import type { BlockProgram } from '../blocks/run.ts';
 import type { PyRunnerStep } from './types.ts';
 import { hkicoIsland, islandCopy, islandFrame } from './islands-hkico.ts';
+import { hkicoSc1L1 } from './hkico-sc1-l1.ts';
+import { hkicoSc1L2 } from './hkico-sc1-l2.ts';
+import { hkicoSc1L3 } from './hkico-sc1-l3.ts';
+import { hkicoSc1L4 } from './hkico-sc1-l4.ts';
 import { hkicoBl1L1 } from './hkico-bl1-l1.ts';
 import { hkicoBl1L2 } from './hkico-bl1-l2.ts';
 import { hkicoBl1L3 } from './hkico-bl1-l3.ts';
@@ -49,6 +53,7 @@ const result = runProgram(JSON.stringify(route), '', 'scratch', true);
 
 const scratch = { 'hkico-sc1-l1': 'coordinates', 'hkico-sc1-l2': 'heading', 'hkico-sc1-l3': 'repeat', 'hkico-sc1-l4': 'variables' } as const;
 const lessons = Object.keys(scratch) as (keyof typeof scratch)[];
+const stories = { 'hkico-sc1-l1': hkicoSc1L1, 'hkico-sc1-l2': hkicoSc1L2, 'hkico-sc1-l3': hkicoSc1L3, 'hkico-sc1-l4': hkicoSc1L4 } as const;
 // C4: Blockly has no sprite; its own runner and boxes are Pong's board at camp (C9: Pong's desert expedition).
 const blockly = { 'hkico-bl1-l1': hkicoBl1L1, 'hkico-bl1-l2': hkicoBl1L2, 'hkico-bl1-l3': hkicoBl1L3, 'hkico-bl1-l4': hkicoBl1L4 } as const;
 // C5: HKICO Python modules one and two; the line runner and its boxes are the board, at each module's own place.
@@ -72,8 +77,11 @@ const place = {
   'hkico-py-classes': ['sand-boat yard', 'อู่เรือทราย'],
 } as const;
 // C9 (Owner, Relief 23:00): every card tells Pong's desert expedition; the old coast story is gone from all of them.
-const oldCoastEn = /Beacon|lighthouse|Dock|shipyard|Wun|keeper/;
-const oldCoastTh = /ประภาคาร|ท่าเรือ|อู่ต่อเรือ|วุ้น|ผู้ดูแล/;
+// C9b (Relief 00:29): widened to every coast word; not ทะเล, which sits inside ทะเลทราย (desert). The one bridge from the
+// passenger boat to the Ferry class in the code is allowed.
+const oldCoastEn = /beacon|lighthouse|\bdock|shipyard|\bwun\b|keeper|ferry|island|\bships?\b|\bsea\b|coast/i;
+const oldCoastTh = /ประภาคาร|ท่าเรือ|อู่ต่อเรือ|วุ้น|ผู้ดูแล|เรือข้ามฟาก|เกาะ|ชายฝั่ง/;
+const unbridged = (text: string) => text.replace('(Ferry in the code)', '').replace('(Ferry ในโค้ด)', '');
 const registered = [...lessons, ...Object.keys(blockly), ...Object.keys(python)];
 // A lesson with no code step (a module final) has no code lines; every other island has both.
 const codeModes = (id: string) => (python[id as keyof typeof python] ?? blockly[id as keyof typeof blockly])?.steps
@@ -155,10 +163,17 @@ describe('HKICO presentation registry', () => {
       const island = hkicoIsland(id)!;
       const lines = [island.title, island.mission, island.locked, island.learn, ...Object.values(island.code ?? {})];
       for (const line of lines) {
-        expect(line.en).not.toMatch(oldCoastEn);
-        expect(line.th).not.toMatch(oldCoastTh);
+        expect(unbridged(line.en)).not.toMatch(oldCoastEn);
+        expect(unbridged(line.th)).not.toMatch(oldCoastTh);
       }
     }
+  });
+  // C9b (Relief 00:29): the story header above each lesson's card tells the same desert story and names Pong.
+  it.each(Object.entries({ ...stories, ...blockly, ...python }))('%s story header is desert words and names Pong (C9b)', (_, lesson) => {
+    expect(unbridged(lesson.story.en)).not.toMatch(oldCoastEn);
+    expect(unbridged(lesson.story.th)).not.toMatch(oldCoastTh);
+    expect(lesson.story.en).toContain('Pong');
+    expect(lesson.story.th).toContain('ป๋อง');
   });
   // C7-1 (Relief 20:36): the py5-l3 Learn line only says where to look. It never says a change reaches every object, which
   // would back a wrong sentence on that step; C7-2: the py5-l4 Learn line does not send the child to a special method.
