@@ -14,8 +14,8 @@ export const hkicoPy2L4: PyStepsLesson = {
   language: 'python',
   title: { en: 'Dictionaries', th: 'ดิกชันนารี' },
   story: {
-    en: 'Every crate gets a label: the label is the key and the number of crates is the value. One label, one value.',
-    th: 'ลังทุกใบมีป้าย ป้ายคือคีย์ (key: ชื่อที่ใช้หาค่า) และจำนวนลังคือค่า ป้ายหนึ่งมีค่าเดียว',
+    en: 'Pong gives every crate a label: the label is the key and the number of crates is the value. One label, one value.',
+    th: 'ป๋องติดป้ายให้ลังทุกใบ ป้ายคือคีย์ (key: ชื่อที่ใช้หาค่า) และจำนวนลังคือค่า ป้ายหนึ่งมีค่าเดียว',
   },
   steps: [
     {

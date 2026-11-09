@@ -14,8 +14,8 @@ export const hkicoPy3L2: PyStepsLesson = {
   language: 'python',
   title: { en: 'while loops and running totals', th: 'ลูป while และผลรวมสะสม' },
   story: {
-    en: 'The Beacon keeps watch while the night lasts. A while loop checks its condition before every round and stops when the condition is False.',
-    th: 'ประภาคารเฝ้ายามตลอดคืน ลูป while (ลูป คือส่วนที่ทำซ้ำเป็นรอบ ๆ) ตรวจเงื่อนไขก่อนทุกรอบ และหยุดเมื่อเงื่อนไขเป็น False',
+    en: 'Pong keeps watch at the oasis while the night lasts. A while loop checks its condition before every round and stops when the condition is False.',
+    th: 'ป๋องเฝ้ายามที่โอเอซิสตลอดคืน ลูป while (ลูป คือส่วนที่ทำซ้ำเป็นรอบ ๆ) ตรวจเงื่อนไขก่อนทุกรอบ และหยุดเมื่อเงื่อนไขเป็น False',
   },
   steps: [
     {
@@ -181,8 +181,8 @@ export const hkicoPy3L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: read whole numbers, one per line, until a 0 (the 0 is not a ship). Print how many numbers came before the 0 and their total.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 4, 6 and 0, and the screen shows 2 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses while loops and running totals.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับจำนวนเต็มทีละบรรทัดจนเจอ 0 (0 ไม่ใช่เรือ) แล้วพิมพ์จำนวนตัวเลขที่มาก่อน 0 และผลรวมของตัวเลขเหล่านั้น\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 4, 6 และ 0 แล้วจอขึ้น 2 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูป while และผลรวมสะสม',
+        en: 'Fix the program. It should do this: read whole numbers, one per line, until a 0 (the 0 is not a caravan). Print how many numbers came before the 0 and their total.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 4, 6 and 0, and the screen shows 2 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses while loops and running totals.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับจำนวนเต็มทีละบรรทัดจนเจอ 0 (0 ไม่ใช่กองคาราวาน) แล้วพิมพ์จำนวนตัวเลขที่มาก่อน 0 และผลรวมของตัวเลขเหล่านั้น\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 4, 6 และ 0 แล้วจอขึ้น 2 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูป while และผลรวมสะสม',
       },
       hint: {
         en: 'Press \'Run\' with 4, 6 and 0. How many numbers came before the 0? total = x keeps only the newest number.',

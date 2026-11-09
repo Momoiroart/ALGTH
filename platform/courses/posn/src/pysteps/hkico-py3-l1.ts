@@ -14,8 +14,8 @@ export const hkicoPy3L1: PyStepsLesson = {
   language: 'python',
   title: { en: 'for loops and range', th: 'ลูป for และ range' },
   story: {
-    en: 'Night watch at the Beacon. Wun flashes the lamp in rounds, and range counts the rounds: it starts at 0 and stops before its end.',
-    th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
+    en: 'Night watch at the oasis. Pong signals with the lantern in rounds, and range counts the rounds: it starts at 0 and stops before its end.',
+    th: 'เฝ้ายามกลางคืนที่โอเอซิส ป๋องส่งสัญญาณไฟจากตะเกียงเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
   },
   steps: [
     {
@@ -201,8 +201,8 @@ export const hkicoPy3L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon counts down before the lamp turns on. Read a whole number n. Print n, n - 1, ..., 1, each on its own line, then Go!.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows 3, 2, 1 and Go! on four lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses for loops and range.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารนับถอยหลังก่อนเปิดไฟ รับจำนวนเต็ม n แล้วพิมพ์ n, n - 1, ..., 1 บรรทัดละตัว จากนั้นพิมพ์ Go!\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น 3, 2, 1 และ Go! รวม 4 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูป for และ range',
+        en: 'Fix the program. It should do this: Pong counts down before the lantern turns on. Read a whole number n. Print n, n - 1, ..., 1, each on its own line, then Go!.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows 3, 2, 1 and Go! on four lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses for loops and range.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องนับถอยหลังก่อนเปิดตะเกียง รับจำนวนเต็ม n แล้วพิมพ์ n, n - 1, ..., 1 บรรทัดละตัว จากนั้นพิมพ์ Go!\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น 3, 2, 1 และ Go! รวม 4 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูป for และ range',
       },
       hint: {
         en: 'Press \'Run\' with 3 and read the error. input() gives text, and range needs whole numbers. range stops before its end: which end lets 1 be printed?',

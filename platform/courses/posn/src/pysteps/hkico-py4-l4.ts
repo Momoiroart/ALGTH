@@ -14,8 +14,8 @@ export const hkicoPy4L4: PyStepsLesson = {
   language: 'python',
   title: { en: 'lambda, map, filter and sorted', th: 'lambda, map, filter และ sorted' },
   story: {
-    en: 'The workshop conveyor belt. A lambda is a tiny tool with no name; map uses it on every part on the belt, filter keeps the parts it says yes to, and sorted lines the parts up by the tool\'s measure.',
-    th: 'สายพานของโรงช่าง lambda คือเครื่องมือจิ๋วที่ไม่มีชื่อ map ใช้เครื่องมือนั้นกับชิ้นงานทุกชิ้นบนสายพาน filter เก็บชิ้นที่เครื่องมือตอบว่าใช่ และ sorted เรียงชิ้นงานตามค่าที่เครื่องมือวัดได้',
+    en: 'Pong works at the workshop conveyor belt. A lambda is a tiny tool with no name; map uses it on every part on the belt, filter keeps the parts it says yes to, and sorted lines the parts up by the tool\'s measure.',
+    th: 'ป๋องทำงานที่สายพานของโรงช่าง lambda คือเครื่องมือจิ๋วที่ไม่มีชื่อ map ใช้เครื่องมือนั้นกับชิ้นงานทุกชิ้นบนสายพาน filter เก็บชิ้นที่เครื่องมือตอบว่าใช่ และ sorted เรียงชิ้นงานตามค่าที่เครื่องมือวัดได้',
   },
   steps: [
     {

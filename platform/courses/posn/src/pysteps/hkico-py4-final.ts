@@ -14,8 +14,8 @@ export const hkicoPy4Final: PyStepsLesson = {
   language: 'python',
   title: { en: 'Module 4 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 4: ข้อสอบ HKICO จริง' },
   story: {
-    en: 'Exam day at the Beacon. Five real HKICO questions on functions, each with five cards A to E.',
-    th: 'วันสอบที่ประภาคาร ข้อสอบ HKICO จริง 5 ข้อ เรื่องฟังก์ชัน (function) แต่ละข้อมีตัวเลือก A ถึง E',
+    en: 'Exam day for Pong in Nana’s workshop. Five real HKICO questions on functions, each with five cards A to E.',
+    th: 'วันสอบของป๋องที่โรงช่างของนานา ข้อสอบ HKICO จริง 5 ข้อ เรื่องฟังก์ชัน (function) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {

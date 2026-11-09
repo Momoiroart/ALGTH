@@ -14,8 +14,8 @@ export const hkicoPy5L2: PyStepsLesson = {
   language: 'python',
   title: { en: 'Methods and objects in a list', th: 'เมธอดและออบเจกต์ในลิสต์' },
   story: {
-    en: 'Every boat in the shipyard can do things: sail, take on crew, count its trips. Wun writes these jobs inside the blueprint as methods, and lines the boats up in a list.',
-    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว วุ้นเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด (method: งานที่เขียนไว้ในคลาส) แล้วเรียงเรือไว้ในลิสต์',
+    en: 'Every boat in the sand-boat yard can do things: sail, take on crew, count its trips. Pong writes these jobs inside the blueprint as methods, and lines the boats up in a list.',
+    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว ป๋องเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด (method: งานที่เขียนไว้ในคลาส) แล้วเรียงเรือไว้ในลิสต์',
   },
   steps: [
     {
@@ -186,8 +186,8 @@ export const hkicoPy5L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: Wun keeps coins in a purse. Read whole numbers, one per line, until 0: each number is put in the purse (a negative number takes coins out). Use the class Purse and its method put, then print the coins left in the purse.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 5, 8, -3 and 0, and the screen shows 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses methods and objects in a list.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: วุ้นเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 แล้วใส่ทุกตัวลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 5, 8, -3 และ 0 แล้วจอขึ้น 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
+        en: 'Fix the program. It should do this: Pong keeps coins in a purse. Read whole numbers, one per line, until 0: each number is put in the purse (a negative number takes coins out). Use the class Purse and its method put, then print the coins left in the purse.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 5, 8, -3 and 0, and the screen shows 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses methods and objects in a list.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 แล้วใส่ทุกตัวลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 5, 8, -3 และ 0 แล้วจอขึ้น 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
       },
       hint: {
         en: 'Press \'Run\' and read the error. When a method is called on an object, what does Python pass in first? Then: outside the class, which object holds the coins?',

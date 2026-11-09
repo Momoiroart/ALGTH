@@ -16,8 +16,8 @@ export const hkicoBl1L1: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Variables: set, change and print', th: 'ตัวแปร: set, change และ print' },
   story: {
-    en: 'Wun is training for the HKICO Blockly paper at the Beacon. The keeper\'s signal board is made of blocks. They run one at a time, from the top down.',
-    th: 'วุ้นฝึกทำข้อสอบ HKICO Blockly ที่ประภาคาร กระดานสัญญาณของผู้ดูแลสร้างจากบล็อก บล็อกจะทำงานทีละอัน จากบนลงล่าง',
+    en: 'Pong is training for the HKICO Blockly paper at camp. The camp board is made of blocks. They run one at a time, from the top down.',
+    th: 'ป๋องฝึกทำข้อสอบ HKICO Blockly ที่แคมป์ กระดานที่แคมป์สร้างจากบล็อก บล็อกจะทำงานทีละอัน จากบนลงล่าง',
   },
   steps: [
     {
@@ -346,8 +346,8 @@ export const hkicoBl1L1: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'Fix the blocks. The keeper\'s score s gets 5 bonus points: read s (a whole number) and print the new score.\nYou have 4 blocks: they read s, set bonus to 5, use a \'change … by\' block, and print s.\nYou\'re done when the example works: we enter 10, so the screen should show 15.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use \'change … by\' to update a score.',
-        th: 'แก้บล็อกให้ถูก คะแนน s ของผู้ดูแลได้โบนัสเพิ่ม 5 คะแนน รับค่า s (ให้คนพิมพ์จำนวนเต็มเข้ามา) แล้วพิมพ์คะแนนใหม่\nบนจอมีบล็อก 4 อัน: บล็อกรับค่า s, บล็อกตั้ง bonus เป็น 5, บล็อก \'change … by\' และบล็อกพิมพ์ s\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 10 จอควรขึ้น 15\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ \'change … by\' เพิ่มคะแนน',
+        en: 'Fix the blocks. Pong\'s score s gets 5 bonus points: read s (a whole number) and print the new score.\nYou have 4 blocks: they read s, set bonus to 5, use a \'change … by\' block, and print s.\nYou\'re done when the example works: we enter 10, so the screen should show 15.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use \'change … by\' to update a score.',
+        th: 'แก้บล็อกให้ถูก คะแนน s ของป๋องได้โบนัสเพิ่ม 5 คะแนน รับค่า s (ให้คนพิมพ์จำนวนเต็มเข้ามา) แล้วพิมพ์คะแนนใหม่\nบนจอมีบล็อก 4 อัน: บล็อกรับค่า s, บล็อกตั้ง bonus เป็น 5, บล็อก \'change … by\' และบล็อกพิมพ์ s\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 10 จอควรขึ้น 15\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ \'change … by\' เพิ่มคะแนน',
       },
       task: {
         chip: { en: 'Fix · change by', th: 'แก้บั๊ก · change by' },

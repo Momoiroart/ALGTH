@@ -14,8 +14,8 @@ export const hkicoPy3Final: PyStepsLesson = {
   language: 'python',
   title: { en: 'Module 3 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 3: ข้อสอบ HKICO จริง' },
   story: {
-    en: 'Exam day at the Beacon. Five real HKICO questions on loops, each with five cards A to E.',
-    th: 'วันสอบที่ประภาคาร ข้อสอบ HKICO จริง 5 ข้อ เรื่องลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) แต่ละข้อมีตัวเลือก A ถึง E',
+    en: 'Exam day for Pong at the oasis. Five real HKICO questions on loops, each with five cards A to E.',
+    th: 'วันสอบของป๋องที่โอเอซิส ข้อสอบ HKICO จริง 5 ข้อ เรื่องลูป (loop: ส่วนที่ทำซ้ำเป็นรอบ ๆ) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {

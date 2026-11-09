@@ -14,8 +14,8 @@ export const hkicoPy2L3: PyStepsLesson = {
   language: 'python',
   title: { en: 'Tuples and sets', th: 'ทูเพิลและเซต' },
   story: {
-    en: 'Some crates are sealed: a tuple cannot be changed once it is packed. The tally board is a set: it lists each kind of crate once.',
-    th: 'ลังบางใบปิดผนึกไว้แล้ว เหมือนทูเพิล (tuple: ชุดค่าที่แก้ไม่ได้) ที่แพ็กแล้วเปลี่ยนไม่ได้ ส่วนกระดานนับของเป็นเซต (set: กลุ่มของที่ไม่ซ้ำกัน) กระดานนี้เขียนสินค้าแต่ละชนิดไว้แค่ครั้งเดียว',
+    en: 'Pong finds that some crates are sealed: a tuple cannot be changed once it is packed. The tally board is a set: it lists each kind of crate once.',
+    th: 'ป๋องพบว่าลังบางใบปิดผนึกไว้แล้ว เหมือนทูเพิล (tuple: ชุดค่าที่แก้ไม่ได้) ที่แพ็กแล้วเปลี่ยนไม่ได้ ส่วนกระดานนับของเป็นเซต (set: กลุ่มของที่ไม่ซ้ำกัน) กระดานนี้เขียนของแต่ละชนิดไว้แค่ครั้งเดียว',
   },
   steps: [
     {
@@ -201,8 +201,8 @@ export const hkicoPy2L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Dock counts kinds of crates. Read one line of crate names. Print how many different names there are, and whether oar is one of them (True or False).\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter oar net oar and the screen shows 2 True.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses tuples and sets.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ท่าเรือนับชนิดของลัง รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์จำนวนชื่อที่ไม่ซ้ำกัน และ oar เป็นหนึ่งในชื่อเหล่านั้นหรือไม่ (True หรือ False)\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน oar net oar แล้วจอขึ้น 2 True\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ทูเพิลและเซต',
+        en: 'Fix the program. It should do this: The supply tent counts kinds of crates. Read one line of crate names. Print how many different names there are, and whether oar is one of them (True or False).\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter oar net oar and the screen shows 2 True.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses tuples and sets.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: เต็นท์เสบียงนับชนิดของลัง รับข้อความ 1 บรรทัดที่มีชื่อลัง แล้วพิมพ์จำนวนชื่อที่ไม่ซ้ำกัน และ oar เป็นหนึ่งในชื่อเหล่านั้นหรือไม่ (True หรือ False)\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน oar net oar แล้วจอขึ้น 2 True\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ทูเพิลและเซต',
       },
       hint: {
         en: 'Press \'Run\' with oar net oar and read the error: line 2 tries to put the whole list into a set as one item. Which count leaves out the repeats?',

@@ -14,8 +14,8 @@ export const hkicoPy4L5: PyStepsLesson = {
   language: 'python',
   title: { en: 'Recursion', th: 'การเรียกตัวเอง (recursion)' },
   story: {
-    en: 'Nested crates in the workshop. To count the crates, Wun opens one and asks the same question about the smaller crate inside, until the last crate is empty.',
-    th: 'ลังซ้อนกันในโรงช่าง เพื่อจะนับลัง วุ้นเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า',
+    en: 'Nested crates in the workshop. To count the crates, Pong opens one and asks the same question about the smaller crate inside, until the last crate is empty.',
+    th: 'ลังซ้อนกันในโรงช่าง เพื่อจะนับลัง ป๋องเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า',
   },
   steps: [
     {
