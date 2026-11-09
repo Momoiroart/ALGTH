@@ -1,4 +1,4 @@
--- O47 (A2b contract r2.2, docs/proposals/2026-11-09-a2b-o47-contract.md): a cancelled lesson does not count towards a
+-- O47 (A2b contract r2.4, docs/proposals/2026-11-09-a2b-o47-contract.md): a cancelled lesson does not count towards a
 -- round's price; a replacement meeting booked for it in the same round does, once. An admin links the replacement
 -- (successor) to the cancelled lesson (original). Until every cancelled lesson of a round is linked, the round cannot
 -- be charged (fail closed). Closing a cancelled lesson without a replacement waits for the Owner (card 1) and is
@@ -139,6 +139,12 @@ begin
   end if;
   if orig.id is not null and new.kind not in (orig.kind,'makeup') then
    raise exception 'A replacement keeps the type of the lesson it replaces, or is a make-up. Unlink it before changing its type.' using errcode='55000';
+  end if;
+  -- Card 3: a make-up is never charged on its own. A meeting with a current charge of its own (open or void) cannot
+  -- become a make-up or stop being one, so a retype cannot slip a charge past the hold (r2.4 m1).
+  if 'makeup' in (old.kind,new.kind) and exists(select 1 from fee_private.charges c where c.org_id=old.org_id
+   and c.session_id=old.id and c.is_current) then
+   raise exception 'Charged meeting cannot change to or from a make-up' using errcode='55000';
   end if;
  end if;
  return new;
@@ -425,7 +431,9 @@ revoke all on function public.plan_class_schedule_swap(uuid,date,integer[],text,
 -- first meeting in the class (or of the session); the line is the newest one in force then for the class's operational
 -- course, unless p_price keeps an earlier line (a revision). A round takes only a line whose number of meetings equals
 -- the meetings counted in it: booked lessons that are not cancelled, plus a make-up linked as a replacement (once).
--- Unlinked make-ups, catch-ups, teacher-added meetings and cancelled lessons do not count (O47).
+-- Unlinked make-ups, catch-ups, teacher-added meetings and cancelled lessons do not count (O47). A replacement that was
+-- cancelled after the round was charged and is owed (card 5) still counts, so a pupil charged later in the round gets
+-- the same package as the pupils charged before the cancel (r2.4 M5).
 -- No such line: refused, never guessed. A percent is rounded half up to 0.01, once.
 -- Body as in 20261023213000_fee_records.sql; only the count changed.
 create or replace function fee_private.priced(p_org uuid, p_class uuid, p_round integer, p_session uuid, p_price uuid, p_code text,
@@ -434,8 +442,10 @@ language plpgsql stable security definer set search_path=pg_catalog as $$
 declare on_day date; booked integer; base numeric; d fee_private.discounts;
 begin
  select (min(s.starts_at) at time zone 'Asia/Bangkok')::date,
-   count(*) filter (where s.status='scheduled' and not s.unscheduled and (s.kind not in ('makeup','catchup')
+   count(*) filter (where (s.status='scheduled' and not s.unscheduled and (s.kind not in ('makeup','catchup')
     or exists(select 1 from public.session_replacements r where r.org_id=s.org_id and r.successor_id=s.id)))
+    or (s.status='cancelled' and exists(select 1 from public.session_replacements r
+     where r.org_id=s.org_id and r.successor_id=s.id and r.owed_at is not null)))
   into on_day, booked from public.sessions s
   where s.org_id=p_org and s.class_id=p_class and (case when p_session is null then s.round_number=p_round else s.id=p_session end);
  if on_day is null then raise exception 'Not found' using errcode='P0002'; end if;

@@ -1,15 +1,16 @@
--- O47 replacements (A2b contract r2.3): entirely synthetic school, people, classes, prices and dates; transaction
+-- O47 replacements (A2b contract r2.4): entirely synthetic school, people, classes, prices and dates; transaction
 -- rollback. Relief executes. Covers: the cancellation time (D1) and its column grant, linking and its refusals
 -- (including cancelled catch-up and teacher-added originals), replay, the round price counting a linked replacement
 -- once, the pending refusal, the make-up hold (card 3), the teacher-added hold (Amend 1), invariant 9 in the sessions
 -- guard (cancel, type change, restore, re-round, the schedule swap and the urgent-class decline; D2), the owed
--- replacement after a charged round (card 5), linking a swap's new meeting, unlink, close (refused until card 1) and
+-- replacement after a charged round (card 5) with an open and a void chain, a later pupil's round price after it, the
+-- make-up retype lock on a charged meeting, linking a swap's new meeting, unlink, close (refused until card 1) and
 -- reopen (D3) with an open and a void chain, keys, grants and IDs-only audit. Not covered here: the audit backfill of
 -- old rows and two-connection races (Relief's separate harness).
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(96);
+select plan(105);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e047000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.day(n int,t text default '09:00') returns timestamptz language sql stable as $$ select ((public.bangkok_date(now())+n)::text||' '||t||'+07')::timestamptz $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
@@ -24,27 +25,29 @@ create function pg_temp.preview(c int,d int) returns jsonb language sql as $$
 create function pg_temp.save(req int,c int,d int,expected jsonb) returns jsonb language sql as $$
  select public.save_class_schedule_swap(pg_temp.k(req),pg_temp.k(c),public.bangkok_date(now())+d,array[0,1,2,3,4,5,6],'13:00',60,pg_temp.k(4),pg_temp.k(21),null,false,null,'Synthetic schedule change',expected,true) $$;
 
--- k(2) admin with a correcting finance grant, k(8) second admin, k(3) and k(4) teachers, k(5) parent of k(6),
--- k(10) another school's admin.
+-- k(2) admin with a correcting finance grant, k(8) second admin, k(3) and k(4) teachers, k(5) parent of k(6) and of
+-- k(7) (a second pupil of the fee class, r2.4 M5), k(10) another school's admin.
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic replacement school'),(pg_temp.k(9),'Synthetic foreign replacement school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
- select pg_temp.k(n),'authenticated','authenticated','o47-'||n||'@example.test','{}','{}',now(),now() from unnest(array[2,3,4,5,6,8,10]) n;
+ select pg_temp.k(n),'authenticated','authenticated','o47-'||n||'@example.test','{}','{}',now(),now() from unnest(array[2,3,4,5,6,7,8,10]) n;
 insert into public.profiles(id,org_id,display_name,status) values
  (pg_temp.k(2),pg_temp.k(1),'Synthetic admin','active'),(pg_temp.k(3),pg_temp.k(1),'Synthetic teacher A','active'),
  (pg_temp.k(4),pg_temp.k(1),'Synthetic teacher B','active'),(pg_temp.k(5),pg_temp.k(1),'Synthetic parent','active'),
  (pg_temp.k(6),pg_temp.k(1),'Synthetic pupil','active'),(pg_temp.k(8),pg_temp.k(1),'Synthetic second admin','active'),
- (pg_temp.k(10),pg_temp.k(9),'Synthetic foreign admin','active');
+ (pg_temp.k(7),pg_temp.k(1),'Synthetic second pupil','active'),(pg_temp.k(10),pg_temp.k(9),'Synthetic foreign admin','active');
 insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(2),pg_temp.k(1),'admin'),(pg_temp.k(3),pg_temp.k(1),'teacher'),
  (pg_temp.k(4),pg_temp.k(1),'teacher'),(pg_temp.k(5),pg_temp.k(1),'parent'),(pg_temp.k(6),pg_temp.k(1),'student'),
- (pg_temp.k(8),pg_temp.k(1),'admin'),(pg_temp.k(10),pg_temp.k(9),'admin');
-insert into public.student_profiles(user_id,org_id,username) values(pg_temp.k(6),pg_temp.k(1),'synthetic.o47.pupil');
-insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values(pg_temp.k(1),pg_temp.k(5),pg_temp.k(6),now());
+ (pg_temp.k(7),pg_temp.k(1),'student'),(pg_temp.k(8),pg_temp.k(1),'admin'),(pg_temp.k(10),pg_temp.k(9),'admin');
+insert into public.student_profiles(user_id,org_id,username) values(pg_temp.k(6),pg_temp.k(1),'synthetic.o47.pupil'),
+ (pg_temp.k(7),pg_temp.k(1),'synthetic.o47.pupil2');
+insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values(pg_temp.k(1),pg_temp.k(5),pg_temp.k(6),now()),
+ (pg_temp.k(1),pg_temp.k(5),pg_temp.k(7),now());
 insert into public.operational_courses(id,org_id,name,kind) values(pg_temp.k(20),pg_temp.k(1),'Synthetic replacement course','local');
 -- k(30) fee class, k(31) another class, k(32) schedule-swap class, k(33) urgent class waiting for review.
 insert into public.classes(id,org_id,name,teacher_id,status,branch,needs_admin_review)
  select pg_temp.k(n),pg_temp.k(1),'Synthetic replacement class '||n,pg_temp.k(3),'active','Samyan',n=33 from generate_series(30,33) n;
 insert into public.class_operational_courses(org_id,class_id,course_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(20));
-insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(6));
+insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(6)),(pg_temp.k(1),pg_temp.k(30),pg_temp.k(7));
 insert into public.rooms(id,org_id,name,branch,allow_shared) values(pg_temp.k(21),pg_temp.k(1),'SY2','Samyan',false);
 select set_config('request.jwt.claim.sub',pg_temp.k(2)::text,true);
 
@@ -64,6 +67,8 @@ insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind
  (pg_temp.k(55),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(38),pg_temp.day(38,'10:30'),'weekly',1,'cancelled'),
  (pg_temp.k(45),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(45),pg_temp.day(45,'10:30'),'weekly',2,'scheduled'),
  (pg_temp.k(50),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(90),pg_temp.day(90,'10:30'),'weekly',3,'scheduled'),
+ -- k74: a private meeting in round 2, charged on its own below for the make-up retype lock (r2.4 m1).
+ (pg_temp.k(74),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),pg_temp.day(52),pg_temp.day(52,'10:00'),'private',2,'scheduled'),
  (pg_temp.k(46),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),pg_temp.day(17,'15:00'),pg_temp.day(17,'16:30'),'weekly',1,'scheduled'),
  (pg_temp.k(47),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),pg_temp.day(24,'15:00'),pg_temp.day(24,'16:30'),'weekly',1,'cancelled'),
  (pg_temp.k(48),pg_temp.k(1),pg_temp.k(31),pg_temp.k(3),pg_temp.day(31,'15:00'),pg_temp.day(31,'16:30'),'weekly',1,'scheduled');
@@ -168,6 +173,12 @@ insert into fee_private.charges(id,org_id,chain_id,student_id,class_id,session_i
  values(pg_temp.k(205),pg_temp.k(1),pg_temp.k(205),pg_temp.k(6),pg_temp.k(30),pg_temp.k(53),pg_temp.k(62),500.00,'open',1,pg_temp.k(201),pg_temp.k(2));
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select public.link_replacement(pg_temp.k(41),pg_temp.k(53),pg_temp.k(100))$$,'55000','Already charged as a separate meeting','a make-up charged on its own earlier cannot be linked');
+-- r2.4 m1: a retype cannot take a charge past card 3, in either direction.
+select throws_ok($$select public.set_session_type(pg_temp.k(53),'private','regular')$$,'55000','Charged meeting cannot change to or from a make-up',
+ 'a charged make-up cannot become a private meeting');
+select lives_ok($$select public.raise_fee_charge(pg_temp.k(6),pg_temp.k(30),null,pg_temp.k(74),null,pg_temp.k(208))$$,'a private meeting is charged on its own');
+select throws_ok($$select public.set_session_type(pg_temp.k(74),'makeup','regular')$$,'55000','Charged meeting cannot change to or from a make-up',
+ 'a charged private meeting cannot become a make-up');
 
 -- Link, replay and duplicates.
 select is(public.link_replacement(pg_temp.k(41),pg_temp.k(43),pg_temp.k(101))->>'repeat','false','the make-up is linked as the replacement');
@@ -228,12 +239,26 @@ select is((select array_agg(k order by k) from public.audit_log a, jsonb_object_
  'one owed audit row, with IDs only');
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select public.link_replacement(pg_temp.k(43),pg_temp.k(42),pg_temp.k(100))$$,'22023','Only a cancelled lesson can be replaced','an owed replacement is not itself replaced');
+-- r2.4 M5: a pupil charged after the owed cancel gets the same package as the pupil charged before it.
+select is(public.record_fee_choice(pg_temp.k(7),pg_temp.k(5),true,'v1')->>'repeat','false','the second pupil''s guardian says yes');
+select lives_ok($$select public.raise_fee_charge(pg_temp.k(7),pg_temp.k(30),1,null,null,pg_temp.k(206))$$,'the second pupil''s round is charged after the owed cancel');
 reset role;
+insert into ids select 'R2',chain_id from fee_private.charges where operation_id=pg_temp.k(206);
+select is((select price_id::text||'/'||amount::text from fee_private.charges where operation_id=pg_temp.k(206)),pg_temp.k(60)::text||'/4000.00',
+ 'the owed replacement still counts: the 4-meeting package, as for the first pupil');
 update public.sessions set status='scheduled',cancel_reason=null where id=pg_temp.k(43);
 select ok((select owed_at is null from public.session_replacements where successor_id=pg_temp.k(43)),'restoring the replacement clears the owed mark');
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$select public.revise_fee_charge(pg_temp.id('R1'),'void',null,pg_temp.k(204))$$,'the round charge is voided');
 select throws_ok($$select public.unlink_replacement(pg_temp.k(43),pg_temp.k(300))$$,'55000','Round already charged','and still refused with the void chain');
+-- r2.4 m2: with only void round chains left, a cancelled replacement is still owed (card 5), not refused.
+select lives_ok($$select public.revise_fee_charge(pg_temp.id('R2'),'void',null,pg_temp.k(207))$$,'the second pupil''s round charge is voided too');
+select lives_ok($$select public.cancel_session(pg_temp.k(43),'Synthetic cancellation')$$,'with only void round chains, a linked replacement can be cancelled');
+reset role;
+select ok((select status='cancelled' from public.sessions where id=pg_temp.k(43))
+ and (select owed_at is not null from public.session_replacements where successor_id=pg_temp.k(43) and original_id=pg_temp.k(41)),
+ 'it is cancelled, still linked and marked owed with the void chains');
+select pg_temp.as_user(pg_temp.k(2));
 
 -- D2: the schedule swap keeps a linked replacement.
 select is(public.link_replacement(pg_temp.k(70),pg_temp.k(71),pg_temp.k(104))->>'repeat','false','k71 replaces k70');

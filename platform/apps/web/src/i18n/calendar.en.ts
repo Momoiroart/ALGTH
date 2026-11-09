@@ -33,6 +33,7 @@ export const calendarEn = {
   changeType: 'Change the session type',
   sessionTypePay: 'Session type · pay type',
   typeIlMinutes: 'IL is paid for 60-minute meetings only. Change the meeting’s end time first. Nothing was saved.',
+  typeCharged: 'This meeting already has a fee charge, so it cannot become a make-up or stop being one. Keep its current type. Nothing was saved.',
   typeHelp: 'Possible until the report is approved: approval sets the pay. For an intro lesson, a make-up, a catch-up day or an individual lesson set up as a regular meeting.',
   saveType: 'Save the session type',
   typeApproved: 'This meeting’s report is approved, so its type cannot change. Nothing was saved.',

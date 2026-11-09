@@ -181,14 +181,22 @@ describe('A2a: private/intro existing-round target and safe saves', () => {
     expect(control('target')?.hasAttribute('disabled')).toBe(false);
   });
 
+  // r2.4 m3: each hold uses the target the server refuses it on. 'Replacement pending' is a round refusal; the
+  // make-up hold is the stale-list case (the meeting was private when the list loaded and became a make-up since).
   it.each([
-    ['Replacement pending', feesEn.errors.replacementPending], ['Already included in the round', feesEn.errors.includedInRound],
-    ['Teacher-added meeting on hold', feesEn.errors.teacherAddedHold], ['Separate make-up charge on hold', feesEn.errors.makeupHold],
-  ])('shows the O47 hold "%s" in plain words and keeps the target', async (message, text) => {
+    ['Replacement pending', 'round', feesEn.errors.replacementPending],
+    ['Already included in the round', 'session', feesEn.errors.includedInRound],
+    ['Teacher-added meeting on hold', 'session', feesEn.errors.teacherAddedHold],
+    ['Separate make-up charge on hold', 'session', feesEn.errors.makeupHold],
+  ])('shows the O47 hold "%s" on a %s target in plain words and keeps the target', async (message, kind, text) => {
+    const target = kind === 'round' ? 'round' : session.id;
     const ctx = wire(feeContext()); rpc.mockResolvedValue({ error: { message, code: '55000' } });
-    await mount(ctx); await change('target', session.id); await submit();
-    expect(reactProps(control('target')).value).toBe(session.id);
-    expect(elements().find(e => e.getAttribute('role') === 'alert')?.textContent).toContain(text);
+    await mount(ctx); await change('target', target); await submit();
+    expect(rpc).toHaveBeenCalledWith('raise_fee_charge', expect.objectContaining(kind === 'round'
+      ? { p_round: 1, p_session: null } : { p_round: null, p_session: session.id }));
+    expect(reactProps(control('target')).value).toBe(target);
+    const alert = elements().find(e => e.getAttribute('role') === 'alert')?.textContent;
+    expect(alert).toContain(text); expect(alert).toContain('Nothing was charged.');
     expect(control('target')?.hasAttribute('disabled')).toBe(false);
   });
 

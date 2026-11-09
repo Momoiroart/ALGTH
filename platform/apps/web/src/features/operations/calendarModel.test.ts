@@ -176,6 +176,8 @@ describe('changing a session (move-then-report)', () => {
       expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, fallback)).toBe(copy.typeApproved);
       expect(typeErrorText({ message: 'Pay period is locked' }, copy, fallback)).toBe(copy.typeLocked);
       expect(typeErrorText({ code: '42501', message: 'Session unavailable' }, copy, fallback)).toBe(copy.sessionChanged);
+      expect(typeErrorText({ code: '55000', message: 'Charged meeting cannot change to or from a make-up' }, copy, fallback)).toBe(copy.typeCharged);
+      expect(copy.typeCharged).not.toBe('');
       expect(typeErrorText({ code: '22023', message: 'Invalid session type' }, copy, fallback)).toBe('fallback');
     }
   });
@@ -289,8 +291,9 @@ describe("R-T wiring (Claude 06:21 web #5, #6)", () => {
     expect(sessionTypeArgs('s1', form)).toEqual({ p_session: 's1', p_kind: 'intro', p_pay_kind: 'IL' });
   });
   it('words the IL refusal, and keeps the other refusals', () => {
-    const copy = { typeApproved: 'a', typeLocked: 'b', sessionChanged: 'c', typeIlMinutes: 'd' };
+    const copy = { typeApproved: 'a', typeLocked: 'b', sessionChanged: 'c', typeIlMinutes: 'd', typeCharged: 'e' };
     expect(typeErrorText({ code: '22023', message: 'IL needs 60 minutes' }, copy, () => 'x')).toBe('d');
+    expect(typeErrorText({ code: '55000', message: 'Charged meeting cannot change to or from a make-up' }, copy, () => 'x')).toBe('e');
     expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, () => 'x')).toBe('a');
     expect(typeErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
   });

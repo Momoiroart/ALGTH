@@ -147,11 +147,11 @@ export const sessionTypeArgs = (sessionId: string, form: { get(name: string): un
   ({ p_session: sessionId, p_kind: String(form.get('kind') ?? ''), p_pay_kind: String(form.get('payKind') ?? '') });
 
 /** set_session_type's refusals, as the type panel words them; anything else falls back to the caller's wording. */
-export function typeErrorText(error: { code?: string; message?: string }, copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged' | 'typeIlMinutes', string>,
+export function typeErrorText(error: { code?: string; message?: string }, copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged' | 'typeIlMinutes' | 'typeCharged', string>,
   fallback: (error: { code?: string; message?: string }) => string): string {
   const known: Record<string, string> = {
     'Session has an approved log': copy.typeApproved, 'Pay period is locked': copy.typeLocked, 'Session unavailable': copy.sessionChanged,
-    'IL needs 60 minutes': copy.typeIlMinutes,
+    'IL needs 60 minutes': copy.typeIlMinutes, 'Charged meeting cannot change to or from a make-up': copy.typeCharged,
   };
   return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
 }
