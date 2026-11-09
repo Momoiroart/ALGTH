@@ -6,7 +6,7 @@ The files in this folder add synthetic demo rows to a **local** database. They a
 | File | Adds |
 | --- | --- |
 | `course-catalog-demo.sql` | Demo course catalog classes and courses |
-| `admin-filled-states-demo.sql` | Filled admin pages (G9): a shared-room clash, three reports to review, a course with no lessons, queue entries, a sealed import, audit rows and fee rows |
+| `admin-filled-states-demo.sql` | Filled admin pages (G9): one room shared by two classes ("Shared room · permitted"; not a Today issue), three reports to review, a course with no lessons, queue entries, a sealed import, audit rows and fee rows |
 
 ## How to load
 
@@ -24,6 +24,9 @@ Each file runs in one transaction and uses fixed ids with `on conflict do nothin
   change counts that those tests expect.
 - Undo only with `pnpm db:reset`. Import batches cannot be deleted and the audit log is append-only.
 - A dry run inside a rolled-back transaction still moves sequences (the audit log identity). Reset afterwards.
+- Meeting dates are fixed at the first load: 16:00 Bangkok on the load day's weekday, two weeks back to one week ahead.
+  A rerun on another day adds nothing, so the "today" pair stays on the first load's weekday. To move it, reset and load
+  again on the day you want.
 
 ## Accounts added by `admin-filled-states-demo.sql`
 

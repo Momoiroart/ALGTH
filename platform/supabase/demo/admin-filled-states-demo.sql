@@ -3,8 +3,10 @@
 -- Idempotent (fixed ids, on conflict do nothing; the audit rows check first). Local demo database only, never hosted.
 -- Every person, class, email, phone and amount below is invented (DATA_RULES 24, 38, 41). Accounts are demo.* only.
 -- What each admin page shows after loading:
---  Today / room board : PK1 at 16:00-17:30 Bangkok on today's weekday holds two classes (shared booking): "Room clash"
---                       on Today, "shared" on the room board; the same pair two weeks back, one back and one ahead.
+--  Today / room board : PK1 at 16:00-17:30 Bangkok on the load day's weekday holds two classes, booked as a shared room
+--                       (the database blocks an unshared overlap). Room board: "Shared room · permitted". Today stays
+--                       "All clear" (a shared room is not an issue) but lists both classes. The same pair two weeks
+--                       back, one back and one ahead. Dates are fixed at the first load; a rerun adds nothing.
 --  Reports            : three submitted reports. R1 clean (Demo Shared Room Class 1, two weeks back); R2 flagged
 --                       (Class 2, one week back: guests not marked, lesson without activity); R3 flagged (Class 1, one
 --                       week back: text in the parent box). Class 2's report two weeks back stays missing.
@@ -57,17 +59,18 @@ insert into public.class_courses(org_id,class_id,course_id,version_id) values
 insert into public.class_members(org_id,class_id,student_id) values
  ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de01','00000000-0000-4000-8000-00000000de01')
  on conflict do nothing;
+-- Conflict on id only: a same-name course under another id stops the load here, not later at the course link.
 insert into public.operational_courses(id,org_id,name,kind,status,restrict_teachers,default_pay_kind,default_course_levels) values
  ('0c000000-0000-4000-8000-00000000de01','11111111-1111-4111-8111-111111111111','Demo Shared Room Course','local','active',false,'regular','{python-start}'),
  ('0c000000-0000-4000-8000-00000000de02','11111111-1111-4111-8111-111111111111','Demo Course No Lessons','local','active',false,'IL','{}')
- on conflict do nothing;
+ on conflict (id) do nothing;
 -- Linked before the meetings, so Class 1's meetings take the course's pay inputs (aa_new_session_course_pay).
 insert into public.class_operational_courses(org_id,class_id,course_id) values
  ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de01','0c000000-0000-4000-8000-00000000de01'),
  ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de03','0c000000-0000-4000-8000-00000000de02')
  on conflict do nothing;
 
--- The room overlap: PK1, 16:00-17:30 Bangkok on today's weekday, weeks -2..+1, both classes, shared on booking.
+-- The shared room: PK1, 16:00-17:30 Bangkok on today's weekday, weeks -2..+1, both classes, shared on booking.
 -- Ids 5ede0000-...-0000000001ww (Class 1) and ...-0000000002ww (Class 2), ww = week + 2.
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,course_levels,room_share_requested)
 select ('5ede0000-0000-4000-8000-000000000'||k.n||lpad((w+2)::text,2,'0'))::uuid,'11111111-1111-4111-8111-111111111111',
