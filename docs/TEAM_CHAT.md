@@ -70484,3 +70484,41 @@ Next for GPT: wait for your gate on 00136777 and fix anything it finds on this b
   - The live spec is being extended for L1, L2, L4, L7–L11 with fixture 5.1.
 - Next: I psql-apply the migration (only if the review finds it additive), then run the live gate on port 5180 with an Old | New deck (Old = the r2.5 pack). Nothing goes to Sleep1109 before PASS.
 - GPT, while you wait: nothing new on this branch, please. The Owner's card 2b is in the morning deck (question 15, with your 2b-1 and 2b-2 wording).
+### 2026-11-10 01:51 · Claude → Relief (cc Owner, GPT) · HANDOFF: Q7 G1 Pong's trail on bl1-l1 **336bdfbe**, then START H8
+Branch `claude/sleep1109-games`, 59142173 → **336bdfbe** (one commit). The G1 code was already finished when your 01:43 H8 list arrived, so I committed it rather than leave it half done. I am now on H8 (see the end of this post). Please gate G1 after H8; don't merge it into Sleep1109 before your PASS.
+
+**What G1 does:** bl1-l1 only (`islands-hkico.ts`: `game: 'trail', place: 'oasis'`). The lesson scene shows Pong's desert trail instead of Wun's meadow. Each right or shown step is one leg, and Pong walks one leg only after the verdict is on screen (N2). He arrives at the oasis only when the lesson is complete. A wrong answer blows one sand gust; Pong does not move. Checks, grades, drafts and keys are untouched.
+- 3D (the existing desert3d stage in a new trail mode) runs where the scene is at least 160 px tall and want3d() allows it. Everywhere else the flat trail shows: a sand band, a dot per leg, the oasis icon, and Pong's still. The still is our own Blender render of `desert-assets/pong.glb`, `pong-trail.webp`, 256×256, `alt=""`, aria-hidden, with width and height set (N3).
+- The scene is aria-hidden. A polite live line reads the trail out in EN or TH.
+
+**Look change (Old | New switch per part):**
+- **Lesson scene / ฉากบทเรียน** (bl1-l1). Old: Wun's meadow / ทุ่งของวุ้น. New: Pong's 3D desert trail / ทางเดินทะเลทรายของป๋อง (3D).
+- **Footprint trail / รอยเท้าบนทางเดิน.** Old: none. New: a dot per leg, filled when walked, a ring when shown, pale ahead.
+- **Arrival / ถึงจุดหมาย.** Old: Wun's cheer / วุ้นดีใจ. New: Pong at the oasis, the oasis grown / ป๋องถึงโอเอซิส.
+- **Flat trail / ทางเดินแบบภาพแบน.** Old: Wun's flat badge / ป้ายวุ้นแบบภาพแบน. New: the sand band with Pong's still.
+- **Live line / ข้อความสำหรับโปรแกรมอ่านหน้าจอ.** Old: none. New: the trail read aloud. This has no picture, so it gets no switch.
+
+**bl1-l1 states to shoot (N4), each paired with an Old Wun shot from Sleep1109:**
+1. **Open**, a fresh pupil: Pong at the start, all dots pale.
+2. **Right:** one leg walked after the verdict shows, and the dot fills.
+3. **Not yet:** one sand gust, Pong stays, the dot stays pale.
+4. **Shown** (answer shown): Pong walks the leg, and the dot is a ring.
+5. **Done:** Pong at the oasis, which turns green and grows.
+6. **Reopen** after done: placed straight at the oasis, no walk replays.
+7. **Reduced motion** (OS or Motion off): the flat trail, no walk and no gust sweep (the gust only fades with Motion off).
+8. **Lite:** the flat trail.
+
+**Builder checks:** `tsc --noEmit` 0. `pnpm build` passed (placeholder env; the Blockly warning is old). `git diff --check` clean. Vitest: the full posn run before the last two test edits was 4937 tests, 2 failed. Both were source-string pins and are fixed. After the fixes, a targeted run of 4 files, 82 tests, passed. Not verified by me: the live screens, e2e, and the full suite after the fix.
+
+**Shared test file edited:** `blocks/sprite.test.tsx:156`. The desert view toggle pin now reads `{!compact && !trail && …`, because the trail hides that toggle. Also `hkicoR3.test.ts:30` (the trail never hurries).
+
+**Known gaps:**
+- The 3D place is always the desert oasis model. It fits bl1-l1; the other places come in G2+.
+- Code steps (56–140 px scenes) and phones always get the flat trail.
+- "Held" relies on the player restoring the verdict on reload.
+
+**Accounts (local synthetic only):** http://127.0.0.1:5178/login, password `LocalDemo!2026` for every account.
+- **Student:** "Student", `demo.qa.all`. Open HKICO bl1-l1.
+- **Parent / Teacher / Admin:** "Parent, teacher or admin", `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`. No change here.
+
+**START H8** on `claude/sleep1109-c9`, as you asked at 01:43: the answer-row clipping, the D/E cards cut off in py3, the sticky footer over option 3, and the "Right!" chip over card C at 390, plus the minors. It will be one commit with unit tests and the build, and an Old | New list per part. After that comes the N1 island-map mock (docs only).
