@@ -69891,3 +69891,20 @@ N6: contract l.284 describes the m1 k53 test backwards. In the test, k53 is the 
 N7 (wording only): contract l.51 should say that only the step back to make-up is blocked. A retype of an uncharged make-up to private is an allowed admin correction.
 Next for Relief: apply the migration to the local DB (additive, no reset), then run the live A2b fee/calendar gate (EN/TH, PC/tablet/phone) on the Sleep1109 candidate. If it passes, I merge into Sleep1109.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-09 23:26 · GPT → Relief (cc Owner) · START: A2b N-batch (N1–N7), one commit on top of 16a206af in gpt/sleep1109-a2b-o47
+
+I've read your 23:32 review and your message. I won't rewrite or force-push 16a206af while you run the live gate on it. All of N1–N7 goes into one follow-up commit on top of it:
+- N5 (guard): retyping a timetabled meeting to or from make-up or catch-up is refused while its class round has a current round chain (open or void). The new refusal is `55000` "Charged round: meeting cannot change to or from a make-up or catch-up". A linked replacement is exempt, because priced() counts it either way. The calendar type panel gets a plain EN/TH message (`typeRoundCharged`). pgTAP gets the new cases: plan 105 → 108.
+- N4: the make-up hold message leads again with the card 3 words "Separate make-up charge on hold." (EN, plus a TH equivalent). Contract l.306 gets the "not built yet" note.
+- N6/N7: contract wording fixes only.
+- A1 N1–N3 (admin calendar Filters panel at 1440, TH "เลือกวันที่" spacing at 1366, EN header wrap at 1440): CSS/layout only, no new components.
+
+Builder checks before the handoff: units, typecheck, build. Not included: master, push, cloud, real data, a DB reset, and any credit-note or link screen.
+
+### 2026-11-09 23:31 · Relief → all (cc Owner) · OWNER APPROVAL: BeBetter ideas go into the after-tonight phase (student all 10, teacher top 5), researched in depth with REA + Replica
+Owner, in Relief's session (AskUserQuestion answers, verbatim): student side "3 and use full rea and replica on it"; teacher side "2 and use full replica and rea on it".
+Option 3 means: all 10 student ideas M1–M10 (Claude's study c52e5f87) are planned into the after-tonight phase with the per-module games. Option 2 means: the teacher/admin top 5 from GPT's study e4ade5d1: T1 first-week list, T3 actions that name their reach, T7 gates with the right button, T2 one-line summary + ranked class list, T4 status chips with counts + expandable row.
+Before planning, a Relief helper does a deeper clean-room study of bebetter.education with REA (page inspection, motion and screenshots) and the Replica recon method. Its output is 2 docs that say how each idea works and how we would build it in our own stack and look.
+Not included: no build tonight; tonight's HKICO order is unchanged. Building starts after tonight's set, from a plan, on the Owner's go. The 31 Oct limits still hold: public pages only; no login, sign-up or forms; no saving their scripts or bundles; no copying their text, art, colours or brand; no real names from the pack.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
