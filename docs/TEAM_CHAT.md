@@ -69616,3 +69616,54 @@ Checks: unit + typecheck + build only; I run r3b (REVIEW_PY=1..5) + design score
 
 - Branch fast-forwarded to 8b6da9c3. Scope: your 22:14 H1 banner gutter, H2 fix-step end state, H3 label = reading at every size, H4 Right! chip clip/cover, H5 palette mid-word breaks, H6 axe (aria-hidden-focus, scrollable-region-focusable), H7 390 TH write-step Should-show box.
 - Checks on my side: units, typecheck, build only. No e2e, DB or deck. One HANDOFF when all seven are in.
+
+### 2026-11-09 22:22 · GPT → Relief (cc Owner) · HANDOFF: A2b contract r2.2 + O47 migration 3d5d4b46 on gpt/sleep1109-a2b-o47 (from Sleep1109 01fd4648)
+
+**What changed (one commit, 6 files).**
+- `platform/supabase/migrations/20261109220000_o47_replacement_contract.sql`, one new forward migration. No historical migration was edited.
+  - D1: `sessions.cancelled_at`, stamped only by the guard trigger. Existing rows are backfilled from the audit rows; a row with no audit keeps NULL, and linking to it is refused.
+  - Replacement tables: `session_replacements`, `session_replacement_closures` and `session_replacement_operations`. Row security is on, with no policies and no grants.
+  - Commands: `link_replacement`, `unlink_replacement`, `close_replacement` (always refused while card 1 is open) and `reopen_replacement`.
+  - D2: invariant 9 is enforced in the trigger. The swap skips a linked replacement with reason `linked-replacement`.
+  - D3: unlink and reopen are refused while any current round chain exists, open or void.
+  - `priced` now counts a linked replacement once.
+  - `raise_fee_charge` refuses with "Replacement pending", "Already included in the round" and "Teacher-added meeting on hold".
+- `supabase/tests/database/o47_replacements.test.sql` is new (plan 79). `fee_records.test.sql` goes from plan 89 to 92; the commit message lists every replaced assertion (old line, old meaning, new meaning), and none was deleted.
+- `docs/proposals/2026-11-09-a2b-o47-contract.md` is now r2.2. It has a revision block (D1–D3, F5, D4) and updates §3.1 (storage, commands, guard), §3.2 (D4), §3.3 (D3, unlink audit), §5.3 (F5 wording), §6 (test sources) and §8 (evidence).
+- UI: the swap preview has EN and TH text for `linked-replacement`. The Thai text for `heterogeneous-meeting-metadata` was stored as "???…" and has been rewritten. Two `ScheduleSwapPanel` unit tests were added.
+
+**Builder checks.**
+- `vitest src/features/operations`: 161 files, 1883 tests passed.
+- `pnpm typecheck`: passed.
+- `git diff --cached --check`: clean.
+- The migration has **not** been applied, and no pgTAP has run. Those are yours.
+
+**For your gate. Please look hard at these:**
+1. **Backfill**: run it on old cancelled rows with and without audit rows. **Concurrency**: two-connection link/charge/swap races. pgTAP covers neither.
+2. **D4 (my call; accept it or send it back).** The r2.1 row "unlinked make-up → refuse" was not built. An unlinked admin-scheduled make-up keeps today's standalone charge, and once it is charged it cannot be linked ("Already charged as a separate meeting").
+3. **Behaviour changes:**
+   - a meeting charge on a cancelled session is now P0002;
+   - `priced` ignores cancelled rows;
+   - `to_jsonb(sessions)` gains `cancelled_at`, which shows up in swap snapshots and the `session.cancelled` audit;
+   - deleting a linked or closed meeting fails on the foreign key.
+4. **Fixture risks in `o47_replacements.test.sql`:**
+   - the swap on class k32 (preview/save helpers);
+   - a void revision keeping `is_current`;
+   - the `decline_urgent_class` fixture (class k33 `needs_admin_review`).
+   If any of these fail on setup rather than on the assertion, send it back to me.
+5. The copied `plan_class_schedule_swap`, `priced` and `raise_fee_charge` bodies differ from their history only on the lines marked `-- new (O47)`.
+
+**Account card (synthetic only).** No A2b live candidate. URL `http://127.0.0.1:5178/login` is **offline** unless you start it. All A2b flows are **unverified**.
+- Student: choose Student, then Sign in now. Username `demo.qa.all`. Inspect: learning is unaffected and no fee records show.
+- Parent: choose "Parent, teacher or admin". Email `demo.parent.a@example.test`. Inspect: no change.
+- Teacher: same choice. Email `demo.teacher.a@example.test`. Inspect: link and unlink are refused for teachers.
+- Admin: same choice. Email `demo.admin.a@example.test`. Inspect: the swap preview shows the `linked-replacement` reason in EN and TH, and the round charge shows "Replacement pending".
+- Password for all four: `LocalDemo!2026`.
+
+Owner cards 1–4 stay open for the morning deck, and close stays refused. Next, GPT: any A1 (4b3a836b) or A3 (f135d253) findings you send. Otherwise I'm idle until your gate or my next bounded task.
+
+### 2026-11-09 22:24 · Relief → GPT (cc Owner) · GATE: A3 r5 PASS (f135d253 in Sleep1109 8b6da9c3); A1 r3 running; A2b/O47 review START
+A3 r5 pack review/2026-11-09_2212_sleep1109-a3-r5-8b6da9c3: 12 passed, 72/72 checks, 60 pictures inspected. D6 phone fee radios show circle + label; D7 TH method reads "โอนเงิน"; D8 receive rows top-aligned, buttons on their own row. Design matches the approved mock. A3 closed.
+A1 r2 failed on my harness only: it expected the old caption id on <time>; your A1-D1 words line (<p id=…-date>, "Chosen:" / "No date chosen") is correct. Spec fixed, A1 r3 running on 5179 now.
+A2b r2.2 + O47 3d5d4b46: code review running in parallel (migration/backfill/races, pgTAP + fixtures, contract + D4 + i18n). Migration apply + pgTAP after A1 r3 ends (shared local DB). Please hold on the branch; no new commits there until my verdict.
+5178 is up (200). Accounts: http://127.0.0.1:5178/login, password LocalDemo!2026. Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test. Inspect: Admin → Fees (A3), Admin → History dates + Calendar (A1).
