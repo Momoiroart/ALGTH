@@ -51,12 +51,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     mechanic: 'heading',
     title: { en: 'Pong’s trail walk', th: 'ป๋องเดินตามเส้นทาง' },
     mission: {
-      en: 'Follow Pong’s sprite along the expedition trail. ‘move’ walks the way it points, and each turn changes where it points. Follow the replay one block at a time.',
-      th: 'ตามตัวละครของป๋องเดินไปตามเส้นทางสำรวจ ‘move’ พาเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็เปลี่ยน ลองดูการทำงานทีละบล็อก',
+      en: 'Follow Pong, the sprite, along the expedition trail. ‘move’ walks Pong the way it points, and each turn changes where it points. Follow the replay one block at a time.',
+      th: 'ตามป๋อง (sprite) เดินไปตามเส้นทางสำรวจ ‘move’ พาเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็เปลี่ยน ลองดูการทำงานทีละบล็อก',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, watch which way Pong’s sprite points before each move.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าตัวละครของป๋องหันไปทางไหนก่อนเดินแต่ละครั้ง',
+      en: 'Predict from the blocks, then Check. When the replay opens, watch which way Pong, the sprite, points before each move.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าป๋อง (sprite) หันไปทางไหนก่อนเดินแต่ละครั้ง',
     },
     learn: {
       en: 'Compare the direction before and after each turn, and the position after each move. Use Check to check your answer; watching the walk does not pass the task.',
@@ -64,12 +64,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'Pong’s sprite should walk out along the trail and come back, but one turn sends it the wrong way: run the blocks and watch where it points after the turn.',
-        th: 'ตัวละครของป๋องควรเดินไปตามเส้นทางแล้วเดินกลับมา แต่มีการหมุนครั้งหนึ่งที่ทำให้หันผิดทาง ลองรันบล็อกแล้วดูว่าหลังหมุนตัวละครหันไปทางไหน',
+        en: 'Pong, the sprite, should walk out along the trail and come back, but one turn sends Pong the wrong way: run the blocks and watch where Pong points after the turn.',
+        th: 'ป๋อง (sprite) ควรเดินไปตามเส้นทางแล้วเดินกลับมา แต่มีการหมุนครั้งหนึ่งที่ทำให้หันผิดทาง ลองรันบล็อกแล้วดูว่าหลังหมุนป๋องหันไปทางไหน',
       },
       write: {
-        en: 'Now steer Pong’s sprite yourself: point it, walk, turn and walk again. When you run your blocks, it walks them along the trail.',
-        th: 'ตอนนี้ลองบังคับตัวละครของป๋องเอง หันทิศ เดิน หมุน แล้วเดินอีกครั้ง เมื่อรันบล็อก ตัวละครจะเดินตามบล็อกของเราไปตามเส้นทาง',
+        en: 'Now steer Pong, the sprite, yourself: point, walk, turn and walk again. When you run your blocks, Pong walks them along the trail.',
+        th: 'ตอนนี้ลองบังคับป๋อง (sprite) เอง หันทิศ เดิน หมุน แล้วเดินอีกครั้ง เมื่อรันบล็อก ป๋องจะเดินตามบล็อกของเราไปตามเส้นทาง',
       },
     },
   },
@@ -77,12 +77,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     mechanic: 'repeat',
     title: { en: 'Pong’s glowing trail', th: 'รอยทางที่สว่างขึ้นของป๋อง' },
     mission: {
-      en: 'Wherever Pong’s sprite walks, the path lights up behind it. Watch the blocks inside ‘repeat’ run again on every round. Follow the replay one block at a time.',
-      th: 'ตัวละครของป๋องเดินไปทางไหน ทางเดินข้างหลังก็สว่างขึ้น ลองดูบล็อกข้างใน ‘repeat’ ทำงานซ้ำในทุกรอบ ดูการทำงานทีละบล็อก',
+      en: 'Wherever Pong, the sprite, walks, the path lights up behind Pong. Watch the blocks inside ‘repeat’ run again on every round. Follow the replay one block at a time.',
+      th: 'ป๋อง (sprite) เดินไปทางไหน ทางเดินข้างหลังก็สว่างขึ้น ลองดูบล็อกข้างใน ‘repeat’ ทำงานซ้ำในทุกรอบ ดูการทำงานทีละบล็อก',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, count each round of ‘repeat’ as Pong’s sprite walks it.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองนับรอบของ ‘repeat’ ขณะที่ตัวละครของป๋องเดิน',
+      en: 'Predict from the blocks, then Check. When the replay opens, count each round of ‘repeat’ as Pong, the sprite, walks it.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองนับรอบของ ‘repeat’ ขณะที่ป๋อง (sprite) เดิน',
     },
     learn: {
       en: 'Count the rounds, and watch which blocks run in each one. Use Check to check your answer; watching the walk does not pass the task.',
@@ -90,12 +90,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'Pong’s sprite should walk a whole square and come back to where it started, but it stops short: run the blocks and count the corners it turns.',
-        th: 'ตัวละครของป๋องควรเดินครบรอบสี่เหลี่ยมแล้วกลับมาที่เดิม แต่หยุดก่อนครบ ลองรันบล็อกแล้วนับว่าตัวละครเลี้ยวไปกี่มุม',
+        en: 'Pong, the sprite, should walk a whole square and come back to where it started, but Pong stops short: run the blocks and count the corners Pong turns.',
+        th: 'ป๋อง (sprite) ควรเดินครบรอบสี่เหลี่ยมแล้วกลับมาที่เดิม แต่หยุดก่อนครบ ลองรันบล็อกแล้วนับว่าป๋องเลี้ยวไปกี่มุม',
       },
       write: {
-        en: 'Now use ‘repeat’ to give Pong’s sprite a pattern to walk. When you run your blocks, it walks every round and the path lights up behind it.',
-        th: 'ตอนนี้ลองใช้ ‘repeat’ สร้างรูปแบบให้ตัวละครของป๋องเดิน เมื่อรันบล็อก ตัวละครจะเดินครบทุกรอบ และทางเดินข้างหลังจะสว่างขึ้น',
+        en: 'Now use ‘repeat’ to give Pong, the sprite, a pattern to walk. When you run your blocks, Pong walks every round and the path lights up behind Pong.',
+        th: 'ตอนนี้ลองใช้ ‘repeat’ สร้างรูปแบบให้ป๋อง (sprite) เดิน เมื่อรันบล็อก ป๋องจะเดินครบทุกรอบ และทางเดินข้างหลังจะสว่างขึ้น',
       },
     },
   },
@@ -103,12 +103,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     mechanic: 'variables',
     title: { en: 'Pong’s numbers at dusk', th: 'ตัวเลขยามพลบค่ำของป๋อง' },
     mission: {
-      en: 'Variables keep numbers for the blocks that move Pong’s sprite. Watch each block use a variable’s value at the moment it runs.',
-      th: 'ตัวแปรเก็บตัวเลขไว้ให้บล็อกที่สั่งตัวละครของป๋องหยิบไปใช้ ลองดูว่าแต่ละบล็อกใช้ค่าในตัวแปรตอนที่บล็อกนั้นทำงาน',
+      en: 'Variables keep numbers for the blocks that move Pong, the sprite. Watch each block use a variable’s value at the moment it runs.',
+      th: 'ตัวแปรเก็บตัวเลขไว้ให้บล็อกที่สั่งป๋อง (sprite) หยิบไปใช้ ลองดูว่าแต่ละบล็อกใช้ค่าในตัวแปรตอนที่บล็อกนั้นทำงาน',
     },
     locked: {
-      en: 'Predict from the blocks, then Check. When the replay opens, watch which variable each block that moves Pong’s sprite uses.',
-      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าบล็อกที่สั่งตัวละครของป๋องแต่ละอันใช้ค่าจากตัวแปรไหน',
+      en: 'Predict from the blocks, then Check. When the replay opens, watch which variable each block uses to move Pong, the sprite.',
+      th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าบล็อกที่สั่งป๋อง (sprite) แต่ละอันใช้ค่าจากตัวแปรไหน',
     },
     learn: {
       en: 'Compare a variable’s value with what the sprite does next. Use Check to check your answer; watching the walk does not pass the task.',
@@ -116,12 +116,12 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'A variable should send Pong’s sprite up, but the sprite does not walk up: run the blocks and watch which way the variable points it.',
-        th: 'ค่าในตัวแปรควรพาตัวละครของป๋องเดินขึ้นบน แต่ตัวละครไม่ได้เดินขึ้น ลองรันบล็อกแล้วดูว่าตัวแปรทำให้ตัวละครหันไปทางไหน',
+        en: 'A variable should send Pong, the sprite, up, but Pong does not walk up: run the blocks and watch which way the variable points Pong.',
+        th: 'ค่าในตัวแปรควรพาป๋อง (sprite) เดินขึ้นบน แต่ป๋องไม่ได้เดินขึ้น ลองรันบล็อกแล้วดูว่าตัวแปรทำให้ป๋องหันไปทางไหน',
       },
       write: {
-        en: 'Now set the variables yourself and let the blocks that move Pong’s sprite use them. When you run your blocks, the sprite moves by the numbers in your variables.',
-        th: 'ตอนนี้ลองตั้งค่าตัวแปรเอง แล้วให้บล็อกที่สั่งตัวละครของป๋องหยิบไปใช้ เมื่อรันบล็อก ตัวละครจะเคลื่อนที่ตามตัวเลขในตัวแปรของเรา',
+        en: 'Now set the variables yourself and let the blocks that move Pong, the sprite, use them. When you run your blocks, Pong moves by the numbers in your variables.',
+        th: 'ตอนนี้ลองตั้งค่าตัวแปรเอง แล้วให้บล็อกที่สั่งป๋อง (sprite) หยิบไปใช้ เมื่อรันบล็อก ป๋องจะเคลื่อนที่ตามตัวเลขในตัวแปรของเรา',
       },
     },
   },
@@ -903,7 +903,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l5': {
     mechanic: 'board',
-    title: { en: 'Passenger boats built from boat plans at the sand-boat yard', th: 'เรือโดยสารที่ต่อจากแบบเรือที่อู่เรือทราย' },
+    title: { en: 'Passenger boats built from boat plans at the sand-boat yard (Ferry in the code)', th: 'เรือโดยสารที่ต่อจากแบบเรือที่อู่เรือทราย (Ferry ในโค้ด)' },
     mission: {
       en: 'At the sand-boat yard, a passenger boat is a boat with seats: the child class takes everything from its parent plan, and super() lets the parent set up its part first. Follow the run one line at a time.',
       th: 'ที่อู่เรือทราย เรือโดยสารคือเรือที่มีที่นั่ง คลาสลูกได้ทุกอย่างจากแบบของคลาสแม่ และ super() ให้คลาสแม่จัดเตรียมส่วนของตัวเองก่อน ลองดูการทำงานทีละบรรทัด',

@@ -16,8 +16,8 @@ export const hkicoBl1L4: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Compare, logic and if', th: 'การเปรียบเทียบ ตรรกะ และ if' },
   story: {
-    en: 'At dusk Pong picks which lantern to light. Compare blocks answer true or false. \'and\' and \'or\' join those answers, and \'not\' flips one. \'if … else if … else\' checks each test from the top and runs only the first one that is true.',
-    th: 'ตอนพลบค่ำ ป๋องเลือกว่าจะจุดตะเกียงดวงไหน บล็อกเปรียบเทียบจะตอบออกมาเป็น true หรือ false \'and\' กับ \'or\' เอาคำตอบพวกนี้มารวมกัน ส่วน \'not\' กลับคำตอบ แล้ว \'if … else if … else\' จะเช็กทีละเงื่อนไขจากบนลงล่าง และทำแค่ทางแรกที่เป็นจริง',
+    en: 'At dusk Pong checks for a sandstorm. Compare blocks answer true or false. \'and\' and \'or\' join those answers, and \'not\' flips one. \'if … else if … else\' checks each test from the top and runs only the first one that is true.',
+    th: 'ตอนพลบค่ำ ป๋องเช็กว่าจะมีพายุทรายไหม บล็อกเปรียบเทียบจะตอบออกมาเป็น true หรือ false \'and\' กับ \'or\' เอาคำตอบพวกนี้มารวมกัน ส่วน \'not\' กลับคำตอบ แล้ว \'if … else if … else\' จะเช็กทีละเงื่อนไขจากบนลงล่าง และทำแค่ทางแรกที่เป็นจริง',
   },
   steps: [
     {

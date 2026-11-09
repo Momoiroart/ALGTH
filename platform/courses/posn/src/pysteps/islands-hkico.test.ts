@@ -168,6 +168,16 @@ describe('HKICO presentation registry', () => {
       }
     }
   });
+  // C9c (Relief 4d6c109f): Pong is the sprite, never something Pong owns.
+  it('calls Pong the sprite, not Pong’s sprite (C9c)', () => {
+    for (const id of registered) {
+      const island = hkicoIsland(id)!;
+      for (const line of [island.title, island.mission, island.locked, island.learn, ...Object.values(island.code ?? {})]) {
+        expect(line.en).not.toContain('Pong’s sprite');
+        expect(line.th).not.toContain('ตัวละครของป๋อง');
+      }
+    }
+  });
   // C9b (Relief 00:29): the story header above each lesson's card tells the same desert story and names Pong.
   it.each(Object.entries({ ...stories, ...blockly, ...python }))('%s story header is desert words and names Pong (C9b)', (_, lesson) => {
     expect(unbridged(lesson.story.en)).not.toMatch(oldCoastEn);
@@ -287,14 +297,14 @@ describe('HKICO presentation registry', () => {
     // No goal or step reaches this stage, so no dock, lamp to walk round or number cards appear on it.
     for (const line of lines('en')) expect(line).not.toMatch(/dock|lamp|card/i);
     for (const line of lines('th')) expect(line).not.toMatch(/ท่าเรือ|ตะเกียง|การ์ด/);
-    // The sprite is introduced as Pong's wherever a card or locked stage line can be the first one seen.
+    // Pong is named wherever a card or locked stage line can be the first one seen (C9c: Pong is the sprite).
     for (const key of ['title', 'mission', 'locked'] as const) {
-      expect(island[key].en).toContain('Pong’s');
+      expect(island[key].en).toContain('Pong');
       expect(island[key].th).toContain('ป๋อง');
     }
     for (const mode of ['fix', 'write'] as const) {
-      expect(island.code![mode].en).toContain('Pong’s sprite');
-      expect(island.code![mode].th).toContain('ตัวละครของป๋อง');
+      expect(island.code![mode].en).toContain('Pong, the sprite,');
+      expect(island.code![mode].th).toContain('ป๋อง (sprite)');
     }
   });
 });

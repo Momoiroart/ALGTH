@@ -16,7 +16,7 @@ export const hkicoSc1L4: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'Variables and the sprite', th: 'ตัวแปรกับตัวละคร' },
   story: {
-    en: 'Nana writes numbers on cards for Pong: how far to walk, which way to point, where the lamp is. A variable (a named box for a value) holds a number like that, and the sprite blocks can use it.',
+    en: 'Nana writes numbers on cards for Pong: how far to walk, which way to point, where the lantern is. A variable (a named box for a value) holds a number like that, and the sprite blocks can use it.',
     th: 'นานาเขียนตัวเลขไว้บนการ์ดให้ป๋อง เช่น เดินไกลเท่าไร หันไปทางไหน ตะเกียงอยู่ตรงไหน ตัวแปร (กล่องที่มีชื่อ เอาไว้เก็บค่า) เก็บตัวเลขแบบนี้ไว้ได้ แล้วบล็อกของตัวละครก็หยิบไปใช้ได้',
   },
   steps: [

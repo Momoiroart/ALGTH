@@ -15,7 +15,7 @@ export const hkicoPy2L3: PyStepsLesson = {
   title: { en: 'Tuples and sets', th: 'ทูเพิลและเซต' },
   story: {
     en: 'Pong finds that some crates are sealed: a tuple cannot be changed once it is packed. The tally board is a set: it lists each kind of crate once.',
-    th: 'ป๋องพบว่าลังบางใบปิดผนึกไว้แล้ว เหมือนทูเพิล (tuple: ชุดค่าที่แก้ไม่ได้) ที่แพ็กแล้วเปลี่ยนไม่ได้ ส่วนกระดานนับของเป็นเซต (set: กลุ่มของที่ไม่ซ้ำกัน) กระดานนี้เขียนสินค้าแต่ละชนิดไว้แค่ครั้งเดียว',
+    th: 'ป๋องพบว่าลังบางใบปิดผนึกไว้แล้ว เหมือนทูเพิล (tuple: ชุดค่าที่แก้ไม่ได้) ที่แพ็กแล้วเปลี่ยนไม่ได้ ส่วนกระดานนับของเป็นเซต (set: กลุ่มของที่ไม่ซ้ำกัน) กระดานนี้เขียนของแต่ละชนิดไว้แค่ครั้งเดียว',
   },
   steps: [
     {
