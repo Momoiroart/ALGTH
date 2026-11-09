@@ -1,5 +1,5 @@
 {
-  "asOf": "10 Nov 2026, 01:45",
+  "asOf": "10 Nov 2026, 05:00",
   "sinceFrom": "22:10",
   "branch": "Sleep1109",
   "masterNote": "Nothing merged to master. Only you merge master.",
@@ -34,21 +34,22 @@
     {
       "q": "New admin finished?",
       "q_th": "แอดมินใหม่เสร็จไหม",
-      "verdict": "Not yet",
-      "verdict_th": "ยังไม่เสร็จ",
+      "verdict": "Server rule done; small notes next",
+      "verdict_th": "กฎเซิร์ฟเวอร์ผ่านแล้ว เหลือโน้ตเล็ก",
       "tone": "review",
       "meter": {
-        "done": 4,
+        "done": 5,
         "of": 7,
         "label": "admin items done"
       },
-      "line": "A1 and A3 passed and are closed. A2b (replacement-lesson rule) passed its database checks, but the live check at 00:58 found one major problem: after a refused type change the panel closes, so the refusal is hidden. GPT fixes it in one gated commit together with your card answers."
+      "line": "A1, A2a, A2b and A3 passed and are merged. A2b (replacement-lesson rule) passed its live check at 04:41 and is merged into Sleep1109 (4e1b1624); its Old | New deck is ready. GPT is doing two small notes (a flaky database test, a missing Today button in English). The full 9-area admin check runs next.",
+      "line_th": "A1, A2a, A2b และ A3 ผ่านและรวมแล้ว A2b (กฎคาบชดเชย) ผ่านการตรวจจริงเมื่อ 04:41 และรวมเข้า Sleep1109 แล้ว (4e1b1624) มีเด็ค เก่า | ใหม่ ให้ดู GPT กำลังแก้โน้ตเล็กสองข้อ (เทสต์ฐานข้อมูลที่ไม่นิ่ง และปุ่ม Today ที่หายในภาษาอังกฤษ) ต่อไปคือการตรวจแอดมินครบ 9 ส่วน"
     },
     {
       "q": "Whole HKICO island view finished?",
       "q_th": "เกาะ HKICO ครบทุกบทไหม",
-      "verdict": "Story cards passed; layout fixes next",
-      "verdict_th": "การ์ดเรื่องผ่านแล้ว กำลังแก้เลย์เอาต์",
+      "verdict": "Cards + first game merged; map waits on you",
+      "verdict_th": "การ์ดและเกมแรกรวมแล้ว แผนที่รอคุณ",
       "tone": "review",
       "meter": {
         "done": 37,
@@ -60,7 +61,8 @@
           "label": "lessons with a moving stage"
         }
       },
-      "line": "All 37 story cards now tell Pong's desert expedition. They passed the live check and are merged (01:40); the Old | New deck is ready for you. Next: answer cards that cut off words at 1440 (H8), then a game in every lesson (G1 now). The island map mock is coming for your OK."
+      "line": "All 37 desert story cards are merged. The first lesson game (Pong's trail on bl1-l1, G1 + G1b) passed and is merged (04:05). The answer-card fixes (H8 + H8b) are in the live check now. The island map mock passed Relief's check and waits for your answers (questions 16 to 18, 20 and 21; question 19 is the trail on phones). Claude builds the next game part (G2 desert beats).",
+      "line_th": "การ์ดเรื่องทะเลทรายครบ 37 บทรวมแล้ว เกมบทเรียนแรก (เส้นทางของ Pong ใน bl1-l1, G1 + G1b) ผ่านและรวมแล้ว (04:05) งานแก้การ์ดคำตอบ (H8 + H8b) กำลังตรวจจริง แผนที่เกาะ (mock) ผ่านการตรวจของ Relief และรอคำตอบของคุณ (คำถาม 16 ถึง 18, 20 และ 21 ส่วนคำถาม 19 คือทางเดินบนมือถือ) Claude ทำเกมส่วนต่อไป (G2 จังหวะในทะเลทราย)"
     },
     {
       "q": "Ready to publish?",
@@ -94,7 +96,7 @@
     {
       "label": "Your answers",
       "label_th": "คุณตัดสินใจ",
-      "sub": "14 answered at 00:14; card 2b new",
+      "sub": "14 answered at 00:14; questions 15 to 21 wait",
       "state": "owner"
     },
     {
@@ -141,14 +143,14 @@
           "name": "Replacement-lesson rule: written contract",
           "name_th": "สัญญากฎคาบชดเชย",
           "state": "done",
-          "note": "Accepted. Cards 3 and 5 answered at 22:38; cards 1, 2 and 4 at 00:14. GPT's addendum came back with changes at 00:53. One new question (card 2b, a hold for each pupil) waits for you as question 15."
+          "note": "Accepted. Cards answered at 22:38 and 00:14; cards 1a, 3a and 4c built in r2.6 to r2.8 (merged). One question (card 2b, a hold for each pupil) still waits for you as question 15."
         },
         {
           "code": "A2b-2",
           "name": "Replacement-lesson rule in the server",
           "name_th": "กฎคาบชดเชยในเซิร์ฟเวอร์",
-          "state": "build",
-          "note": "r2.5 (5fe40431): database checks 96 of 99 files (the other 3 also fail without this change, because of old local data). Live check 00:58: changes asked (1 major, 3 minor). GPT is fixing them."
+          "state": "done",
+          "note": "r2.8 (ca53f1b3) passed the live check at 04:41: 186 checks, L11 room label fixed (no word broken across lines). Merged into Sleep1109 (4e1b1624). Old | New deck: 288 changed pictures. Two small notes go to GPT now; one database test needs your OK (allow a function update or a database reset)."
         },
         {
           "code": "A3",
@@ -236,21 +238,21 @@
           "code": "H8",
           "name": "Answer cards that cut off words, footer covering an option",
           "name_th": "การ์ดคำตอบตัดคำ แถบล่างบังตัวเลือก",
-          "state": "build",
-          "note": "Found at 01:45 (already there before C9): at 1440 the 5-card answer row cuts \"None\", \"Error\" and \"false\" in 8 lessons; py3 lists hide option E; the footer covers option 3 on bl1 step 2. Claude fixes before going on with games."
+          "state": "review",
+          "note": "H8 (592b9245) fixed most cut words; the 04:05 check found 2 major and 5 minor left (phone tiles, a footer covering option 3 at 360). H8b (d3b86b2e) fixes them; Relief's live measure at six window sizes, EN + TH, is running now, with an Old | New deck."
         },
         {
           "code": "C10",
           "name": "Island map: pick a lesson from the islands",
           "name_th": "แผนที่เกาะ",
-          "state": "plan",
-          "note": "Mock first, then your OK, then the build. Claude makes the mock before you wake."
+          "state": "owner",
+          "note": "Mock r2 (8ea10cdb) passed Relief's check at 04:26. Your 5 answers (questions 16, 17, 18, 20 and 21: map world, place signs, how Pong travels, the all-courses map, when to build) decide the build. Nothing is built before your OK."
         },
         {
           "code": "Game",
           "name": "A game per module, loaded into every lesson of that module",
           "state": "build",
-          "note": "Plan passed at 01:07: Pong's desert trail, parts G1–G6, existing desert stage, no new art. G1 (trail + bl1-l1) is being built. Each part comes with an Old | New switch.",
+          "note": "Plan passed at 01:07. G1 (trail engine + bl1-l1) and its fixes G1b passed the live check and are merged (04:05), with an Old | New deck. G2 (desert beats) is being built. No new art.",
           "name_th": "เกมละโมดูล ใส่ทุกบทของโมดูลนั้น"
         },
         {
@@ -275,30 +277,30 @@
     {
       "who": "Claude",
       "role": "builder · HKICO",
-      "now": "C9 passed and merged; H8 answer-card fixes, then G1 games",
+      "now": "H8b answer-card fixes in Relief's live check; building G2 desert beats",
       "next": [
-        "H8: answer cards, footer, Right! chip",
-        "G1: trail engine + bl1-l1",
-        "C10: island map mock for your OK"
+        "G2: desert beats for the trail game",
+        "C10 island map build, after your answers",
+        "More game parts G3 to G6"
       ]
     },
     {
       "who": "GPT",
       "role": "builder · admin",
-      "now": "A2b fix commit: refused type change + 3 minors + card answers",
+      "now": "A2b small notes: flaky database test + English Today button",
       "next": [
-        "Addendum r2 (cards 1a, 3a, 4c)",
-        "Teacher/admin S1–S3 after the HKICO publish"
+        "Card 2b after your answer (question 15)",
+        "Teacher/admin S1 to S3 after the HKICO publish"
       ]
     },
     {
       "who": "Relief",
       "role": "checks · merges",
-      "now": "C9 passed and merged; H8 list posted",
+      "now": "Gating H8 + H8b (live measure, Old | New deck)",
       "next": [
-        "Gate A2b fix, merge into Sleep1109",
-        "Gate H8 and G1 with Old | New decks",
-        "Your morning deck"
+        "Gate GPT's A2b notes",
+        "Gate G2 and the next game parts",
+        "Your morning deck with every question"
       ]
     },
     {
@@ -306,9 +308,9 @@
       "role": "Owner",
       "now": "Asleep; you gate when you wake",
       "next": [
-        "Gate the morning deck: keep new / keep old / change per part",
-        "Deploy d180acc9 when ready",
-        "Master merge"
+        "Answer questions 15 to 21 on the deck",
+        "Gate each part: keep new / keep old / change",
+        "Deploy d180acc9; master merge"
       ]
     }
   ],
@@ -442,8 +444,52 @@
       "what": "Relief found answer cards cutting off words (H8); Claude fixes them first"
     },
     {
+      "t": "01:51",
+      "what": "Claude handed in G1: Pong's trail game on bl1-l1 (336bdfbe)"
+    },
+    {
+      "t": "02:03",
+      "what": "G1 code check: 6 small changes asked"
+    },
+    {
+      "t": "02:53",
+      "what": "Claude handed in H8 (592b9245). A2b r2.6 live check: one look problem (room label broken across lines)"
+    },
+    {
+      "t": "03:13",
+      "what": "GPT handed in A2b r2.8 (ca53f1b3)"
+    },
+    {
+      "t": "03:17",
+      "what": "Claude handed in G1b (da212c13)"
+    },
+    {
+      "t": "03:20",
+      "what": "H8 picture run stopped by low memory; Relief measured instead"
+    },
+    {
+      "t": "03:36",
+      "what": "Claude handed in the island map mock (6bfc193a)"
+    },
+    {
+      "t": "04:05",
+      "what": "G1 + G1b game passed the live check and were merged. H8: 2 major + 5 minor left (H8b)"
+    },
+    {
+      "t": "04:26",
+      "what": "Island map mock r2 passed Relief's check; your questions 20 and 21 added (16 to 18 were added at 03:55)"
+    },
+    {
+      "t": "04:41",
+      "what": "A2b r2.8 passed the live check and was merged (4e1b1624). Old | New deck ready"
+    },
+    {
+      "t": "04:45",
+      "what": "Claude handed in H8b (d3b86b2e); GPT started the A2b small notes"
+    },
+    {
       "t": "now",
-      "what": "Claude: H8 then G1. GPT: A2b fix. Relief: gates each one"
+      "what": "Relief: H8 + H8b live check. Claude: G2. GPT: A2b notes"
     }
   ],
   "after": [
