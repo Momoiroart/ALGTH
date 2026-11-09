@@ -182,7 +182,13 @@ describe('changing a session (move-then-report)', () => {
         .toBe(copy.typeRoundCharged);
       expect(copy.typeRoundCharged).not.toBe(copy.typeCharged);
       expect(typeErrorText({ code: '22023', message: 'Invalid session type' }, copy, fallback)).toBe('fallback');
+      // Cards 3a/4c: the neutral fee-record lock, worded without the decision; nothing was saved.
+      expect(typeErrorText({ code: '55000', message: 'Locked by a fee record. Ask a finance admin.' }, copy, fallback)).toBe(copy.typeFeeLocked);
+      expect(copy.typeFeeLocked).toMatch(copy === calendarEn ? /Ask a finance admin\. Nothing was saved\.$/ : /ระบบยังไม่ได้บันทึก$/);
     }
+    // A copy without the key leaves the lock to the general message.
+    const older = { ...calendarEn, typeFeeLocked: undefined };
+    expect(typeErrorText({ message: 'Locked by a fee record. Ask a finance admin.' }, older, fallback)).toBe('fallback');
   });
   it('words the change refusals for a move, in both languages (P3 #2)', () => {
     const fallback = () => 'fallback';

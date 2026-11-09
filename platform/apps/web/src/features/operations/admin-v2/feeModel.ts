@@ -7,7 +7,10 @@ export interface FeeChain { id: string; chain_id: string; student_id: string; cl
   revision: number; status: 'open' | 'void'; amount: number; discount_code: string | null; received: number; due: number; state: FeeState;
   receipts: FeeReceipt[]; display_name?: string }
 export interface FeePupil { student_id: string; display_name: string; choice: boolean | null }
-export interface FeeRound { pupils: FeePupil[]; charges: FeeChain[] }
+/** A named finance admin's decision on a held meeting (cards 3a and 4c, decide_meeting_charge). */
+export type FeeDecision = 'separate' | 'included';
+/** list_fee_round: decisions and linked replacements came with migration 20261110010000; older payloads have neither. */
+export interface FeeRound { pupils: FeePupil[]; charges: FeeChain[]; decisions?: { session_id: string; decision: FeeDecision }[]; linked?: string[] }
 export interface FeeSetup { method: string[]; reversal: string[]; differs: string[]; notices: string[]; discounts: string[] }
 
 /** The rounds the class has meetings in, oldest first. */
@@ -15,7 +18,7 @@ export function classRounds(classId: string, data: Pick<OpsData, 'sessions'>): n
   return [...new Set(data.sessions.filter(s => s.class_id === classId && Number.isInteger(s.round_number)).map(s => s.round_number as number))].sort((a, b) => a - b);
 }
 
-/** Each pupil with the round's own charge and any private, make-up or trial meeting charges of the round. */
+/** Each pupil with the round's own charge and any private, make-up or intro meeting charges of the round. */
 export function roundRows(round: FeeRound) {
   return round.pupils.map(pupil => {
     const mine = round.charges.filter(c => c.student_id === pupil.student_id);
@@ -23,21 +26,57 @@ export function roundRows(round: FeeRound) {
   });
 }
 
-export interface FeeMeeting { id: string; kind: 'private' | 'intro'; startsAt: string; endsAt: string }
+export type FeeMeetingKind = 'private' | 'intro' | 'makeup';
+export interface FeeMeeting { id: string; kind: FeeMeetingKind; startsAt: string; endsAt: string }
+const chargeKinds = new Set<unknown>(['private', 'intro', 'makeup']);
+/** A meeting that is charged on its own only after a finance decision: a teacher-added meeting, or a timetabled make-up. */
+const needsDecision = (s: OpsData['sessions'][number]) => s.unscheduled === true || s.kind === 'makeup';
 
-/** UI eligibility only; the RPC remains authoritative for rights, choice and price. */
+/**
+ * UI eligibility only; the RPC remains authoritative for rights, choice and price. A timetabled private or intro meeting is
+ * chargeable as before; a make-up or a teacher-added private, make-up or intro meeting only once a finance admin confirmed
+ * it as a separate paid class (cards 3a and 4c), and never while it is linked as a replacement (it is in the round then).
+ */
 export function feeMeetings(classId: string, round: number, studentId: string,
-  data: Pick<OpsData, 'sessions' | 'teaching_logs'>, charges: FeeChain[]): FeeMeeting[] {
+  data: Pick<OpsData, 'sessions' | 'teaching_logs'>, charges: FeeChain[], fee: Pick<FeeRound, 'decisions' | 'linked'> = {}): FeeMeeting[] {
   if (!Number.isInteger(round) || round < 1 || round > 9999) return [];
   const imported = new Set(data.teaching_logs.filter(log => log.status === 'imported').map(log => log.session_id));
   // Void and paid chains still reserve their target; they must not get another Raise action.
   const charged = new Set(charges.filter(c => c.student_id === studentId).map(c => c.session_id));
-  // A teacher-recorded extra meeting copies the class's kind and current round, but it is not booked: fee_private.priced
-  // leaves it out of the round count, so it is not a chargeable meeting either.
-  return data.sessions.filter(s => s.class_id === classId && s.round_number === round && s.status === 'scheduled' && !s.unscheduled
-    && (s.kind === 'private' || s.kind === 'intro') && !imported.has(s.id) && !charged.has(s.id)
+  const separate = new Set((fee.decisions ?? []).filter(d => d.decision === 'separate').map(d => d.session_id));
+  const linked = new Set(fee.linked ?? []);
+  return data.sessions.filter(s => s.class_id === classId && s.round_number === round && s.status === 'scheduled'
+    && chargeKinds.has(s.kind) && (needsDecision(s) ? separate.has(String(s.id)) : true) && !linked.has(String(s.id))
+    && !imported.has(s.id) && !charged.has(s.id)
     && typeof s.starts_at === 'string' && typeof s.ends_at === 'string' && feeMeetingTime(s.starts_at, s.ends_at, 'en'))
-    .map(s => ({ id: String(s.id), kind: s.kind as FeeMeeting['kind'], startsAt: s.starts_at as string, endsAt: s.ends_at as string }))
+    .map(s => ({ id: String(s.id), kind: s.kind as FeeMeetingKind, startsAt: s.starts_at as string, endsAt: s.ends_at as string }))
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id.localeCompare(b.id));
+}
+
+export type HeldState = 'hold' | FeeDecision | 'linked';
+export interface HeldMeeting { id: string; kind: string; startsAt: string; endsAt: string; source: 'makeup' | 'teacher'; state: HeldState;
+  canSeparate: boolean; canInclude: boolean; canWithdraw: boolean; charged: boolean }
+
+/**
+ * The round's meetings that wait for, or carry, a finance decision (L1/L2): timetabled make-ups (card 3a: separate only)
+ * and teacher-added meetings (card 4c: separate for private, make-up or intro; included for any kind). A linked
+ * replacement is listed as already in the round, with no action. Mirrors decide_meeting_charge, which stays authoritative.
+ */
+export function heldMeetings(classId: string, round: number, data: Pick<OpsData, 'sessions'>, fee: FeeRound): HeldMeeting[] {
+  if (!Number.isInteger(round)) return [];
+  const decisions = new Map((fee.decisions ?? []).map(d => [d.session_id, d.decision]));
+  const linked = new Set(fee.linked ?? []);
+  // Any current chain on the meeting (open or void) keeps its decision: withdraw_meeting_decision refuses then.
+  const charged = new Set(fee.charges.flatMap(c => c.session_id ? [c.session_id] : []));
+  return data.sessions.filter(s => s.class_id === classId && s.round_number === round && s.status === 'scheduled' && needsDecision(s)
+    && typeof s.starts_at === 'string' && typeof s.ends_at === 'string')
+    .map(s => {
+      const id = String(s.id), teacher = s.unscheduled === true;
+      const state: HeldState = linked.has(id) ? 'linked' : decisions.get(id) ?? 'hold';
+      return { id, kind: String(s.kind), startsAt: s.starts_at as string, endsAt: s.ends_at as string, source: teacher ? 'teacher' as const : 'makeup' as const,
+        state, canSeparate: state === 'hold' && (!teacher || chargeKinds.has(s.kind)), canInclude: state === 'hold' && teacher,
+        canWithdraw: (state === 'separate' || state === 'included') && !charged.has(id), charged: charged.has(id) };
+    })
     .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id.localeCompare(b.id));
 }
 
@@ -121,8 +160,18 @@ const refusals: Record<string, FeeErrorKey> = {
   // O47 (A2b r2.3): replacement and make-up holds from raise_fee_charge.
   'Replacement pending': 'replacementPending', 'Already included in the round': 'includedInRound',
   'Teacher-added meeting on hold': 'teacherAddedHold', 'Separate make-up charge on hold': 'makeupHold',
+  // Cards 3a and 4c (migration 20261110010000): finance decisions and the charge they allow or stop.
+  'Included in the round at no extra charge': 'includedNoCharge', 'Invalid decision': 'invalidDecision',
+  'No decision is needed for this meeting': 'noDecisionNeeded', 'Only a private, make-up or intro meeting can be charged separately': 'separateKinds',
+  'Link it as a replacement or book a pupil\'s make-up instead': 'linkInstead', 'Already decided. Withdraw it first.': 'alreadyDecided',
+  'No decision is recorded for this meeting': 'noDecision', 'Meeting already charged': 'meetingCharged',
 };
 export type FeeErrorKey = 'off' | 'denied' | 'noChoice' | 'choiceExists' | 'invalidChoice' | 'noPrice' | 'unknownDiscount' | 'discountTooBig'
   | 'chargeExists' | 'nothingToChange' | 'invalidReceipt' | 'chargeVoid' | 'alreadyReversed' | 'retry' | 'slipNotUsable' | 'slipUsed'
-  | 'replacementPending' | 'includedInRound' | 'teacherAddedHold' | 'makeupHold';
-export const feeErrorKey = (error: unknown): FeeErrorKey | undefined => refusals[String((error as { message?: unknown } | null)?.message)];
+  | 'replacementPending' | 'includedInRound' | 'teacherAddedHold' | 'makeupHold'
+  | 'includedNoCharge' | 'invalidDecision' | 'noDecisionNeeded' | 'separateKinds' | 'linkInstead' | 'alreadyDecided' | 'noDecision' | 'meetingCharged';
+export const feeErrorKey = (error: unknown): FeeErrorKey | undefined => {
+  const message = String((error as { message?: unknown } | null)?.message);
+  // Own keys only: 'toString' or 'constructor' must not map to Object.prototype members.
+  return Object.hasOwn(refusals, message) ? refusals[message] : undefined;
+};

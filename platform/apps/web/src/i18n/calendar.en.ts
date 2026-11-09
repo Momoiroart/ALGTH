@@ -39,6 +39,7 @@ export const calendarEn = {
   saveType: 'Save the session type',
   typeApproved: 'This meeting’s report is approved, so its type cannot change. Nothing was saved.',
   typeLocked: 'That pay period is closed, so this meeting’s type cannot change. Nothing was saved.',
+  typeFeeLocked: 'This meeting is locked by a fee record, so its type cannot change. Ask a finance admin. Nothing was saved.',
   editLockedReport: 'No edit tools here: a report was already sent for this meeting, so its time, teacher and room are locked.',
   editLockedCancelled: 'No edit tools here: this meeting is cancelled.',
   editLockedPast: 'No edit tools here: this meeting has already started.',

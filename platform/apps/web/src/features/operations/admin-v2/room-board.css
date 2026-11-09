@@ -177,8 +177,11 @@
 /* Branch labels occupy the lane gutter, never a separate full-width row. */
 .ops-page.admin-v2 .admin-room-board .admin-room-name { gap:4px; min-width:0; }
 .ops-page.admin-v2 .admin-room-board .admin-room-name .admin-room-branch {
- min-width:0; flex:1; padding:0; background:transparent; white-space:normal; overflow-wrap:anywhere;
+ min-width:0; flex:0 1 auto; padding:0; background:transparent; white-space:normal; overflow-wrap:anywhere;
 }
+/* A2b r2.5 live: a plain row label ("Room not assigned", a teacher name) wraps by word in the room left after the branch
+   label, so the branch label keeps its width instead of being squeezed to one letter per line. */
+.ops-page.admin-v2 .admin-room-board .admin-room-name .admin-room-label { flex:1 1 0; min-width:min-content; overflow-wrap:normal; }
 .ops-page.admin-v2 .admin-room-board .admin-room-name .room-colour-badge { flex-shrink:0; }
 .ops-page.admin-v2 .admin-room-board .school-board-header .school-board-tools > .school-board-count { font-size:13px; }
 .ops-page.admin-v2 .admin-room-board[lang="th"] :is(.calendar-booking-tag,.school-board-detail small,.school-board-issue-nav button,.room-colour-badge) { font-size:13px; }

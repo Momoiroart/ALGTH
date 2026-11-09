@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useRef, useState, type MouseEvent } from 'react';
 import { Navigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertCircle } from 'lucide-react';
@@ -6,8 +6,8 @@ import { useAuth } from '../../auth/AuthProvider';
 import { getSupabaseClient } from '../../../lib/backend-client';
 import { useOpsAction, useOpsData, type ActionOptions, type OpsData } from '../useOps';
 import { useSharedAdminWorkspace } from './useAdminWorkspace';
-import { bangkokToday, classRounds, feeDate, feeDay, feeErrorKey, feeMeetings, feeMeetingTime, feeMoney, feeSlipChoices, feeSlipDefaults, reversedIds, roundRows,
-  type FeeChain, type FeeReceipt, type FeeRound, type FeeSetup, type FeeSlip } from './feeModel';
+import { bangkokToday, classRounds, feeDate, feeDay, feeErrorKey, feeMeetings, feeMeetingTime, feeMoney, feeSlipChoices, feeSlipDefaults, heldMeetings, reversedIds, roundRows,
+  type FeeChain, type FeeMeetingKind, type FeeReceipt, type FeeRound, type FeeSetup, type FeeSlip, type HeldMeeting } from './feeModel';
 import { classChoices } from './queueModel';
 import { feesEn, feesTh } from './fees.i18n';
 import { InlineAsk } from './InlineAsk';
@@ -74,8 +74,73 @@ export function SelectedRound({ list, title, classId, roundNumber, ctx }: { list
   return <div className="admin-fees-selected-round">
     <h3>{title}</h3>
     {list.isError && <LoadError copy={copy} error={list.error} retry={retry} note={copy.roundStale} />}
+    <HeldMeetings key={`held/${classId}/${roundNumber}`} round={list.data} classId={classId} roundNumber={roundNumber} ctx={ctx} />
     <RoundList key={`${classId}/${roundNumber}`} round={list.data} classId={classId} roundNumber={roundNumber} ctx={ctx} />
   </div>;
+}
+
+type HeldAsk = { id: string; choice: 'separate' | 'included' | 'withdraw' };
+
+/**
+ * L1/L2 (cards 3a and 4c): the round's make-ups on the timetable and teacher-added meetings, which wait for a named finance
+ * admin's decision before any charge; old meetings are never billed on their own. Each decision asks first, inside the row.
+ * One operation UUID per intent, dropped once it succeeds, so a later withdraw-then-decide never replays the old answer.
+ */
+export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = null }: {
+  round: FeeRound; classId: string; roundNumber: number; ctx: Ctx; initialAsk?: HeldAsk | null;
+}) {
+  const { copy, action, locale, data } = ctx, id = useId();
+  const [asking, setAsking] = useState<HeldAsk | null>(initialAsk), askFrom = useRef<HTMLElement | null>(null);
+  const [error, setError] = useState<{ id: string; text: string } | null>(null);
+  const operations = useRef(new Map<string, string>());
+  const held = heldMeetings(classId, roundNumber, data, round);
+  if (!held.length) return null;
+  const label = (m: HeldMeeting) => `${copy.heldKinds[m.kind] ?? m.kind} · ${feeMeetingTime(m.startsAt, m.endsAt, locale) ?? copy.meetingUnavailable}`;
+  const decide = async (m: HeldMeeting, choice: HeldAsk['choice']) => {
+    const intent = JSON.stringify([m.id, choice]);
+    let operation = operations.current.get(intent);
+    if (!operation) { operation = crypto.randomUUID(); operations.current.set(intent, operation); }
+    let failure = copy.decideError;
+    setError(null);
+    const ok = await action.run(choice === 'withdraw'
+      ? write('withdraw_meeting_decision', { p_session: m.id, p_operation: operation })
+      : write('decide_meeting_charge', { p_session: m.id, p_decision: choice, p_operation: operation }),
+    choice === 'withdraw' ? copy.decisionWithdrawn : copy.decided, {
+      ...ctx.failure, showFailureMessage: false,
+      failureMessage: reason => { const key = feeErrorKey(reason); failure = key ? copy.errors[key] : copy.decideError; return failure; },
+    });
+    if (ok) operations.current.delete(intent); else setError({ id: m.id, text: failure });
+  };
+  const ask = (m: HeldMeeting, choice: HeldAsk['choice']) => (event: MouseEvent<HTMLButtonElement>) => {
+    askFrom.current = event.currentTarget; setAsking({ id: m.id, choice }); setError(null);
+  };
+  return <section className="admin-fees-held" aria-labelledby={`${id}-held`}>
+    <h4 id={`${id}-held`}>{copy.heldTitle}</h4>
+    <p className="ops-muted">{copy.heldHelp}</p>
+    <ul className="admin-fees-held-list">{held.map(m => {
+      const text = label(m), open = asking?.id === m.id ? asking : null;
+      return <li key={m.id} data-session={m.id} data-held={m.state} tabIndex={-1}>
+        <div className="admin-fees-head">
+          <strong>{text}</strong>
+          <span className="admin-fees-chip" data-held={m.state}>{copy.heldState[m.state]}</span>
+        </div>
+        <p className="ops-muted">{copy.heldSource[m.source]} · {copy.bangkokTime}</p>
+        {(m.canSeparate || m.canInclude || m.canWithdraw) && <div className="admin-fees-held-actions">
+          {m.canSeparate && <button type="button" disabled={action.busy} aria-expanded={open?.choice === 'separate'} onClick={ask(m, 'separate')}>{copy.decideSeparate}</button>}
+          {m.canInclude && <button type="button" disabled={action.busy} aria-expanded={open?.choice === 'included'} onClick={ask(m, 'included')}>{copy.decideIncluded}</button>}
+          {m.canWithdraw && <button type="button" className="admin-fees-quiet" disabled={action.busy} aria-expanded={open?.choice === 'withdraw'} onClick={ask(m, 'withdraw')}>{copy.withdrawDecision}</button>}
+        </div>}
+        {m.charged && m.state === 'separate' && <p className="ops-muted">{copy.heldCharged}</p>}
+        {open && <InlineAsk danger={open.choice === 'withdraw'} busy={action.busy} cancel={copy.cancel}
+          text={open.choice === 'separate' ? copy.askSeparate(text) : open.choice === 'included' ? copy.askIncluded(text) : copy.askWithdraw(text)}
+          ok={open.choice === 'separate' ? copy.decideSeparate : open.choice === 'included' ? copy.decideIncluded : copy.withdrawDecision}
+          // The ask and its button go away, so focus waits on the row (it keeps its key) instead of dropping to the page.
+          onOk={() => { if (action.busy) return; askFrom.current?.closest('li')?.focus(); setAsking(null); void decide(m, open.choice); }}
+          onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
+        {error?.id === m.id && <FormError id={`${id}-${m.id}-error`} text={error.text} />}
+      </li>;
+    })}</ul>
+  </section>;
 }
 
 function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect: boolean; copy: Copy }) {
@@ -151,7 +216,7 @@ export function RoundList({ round, classId, roundNumber, ctx, initialAsk = null 
       {pupil.choice === true && <>
         {roundCharge && <ChargeCard key={roundCharge.chain_id} chain={roundCharge} label={feeTargetLabel(roundCharge, ctx)} pupilCharges={pupilCharges} ctx={ctx} />}
         <RaiseForm key={`${classId}/${roundNumber}/${pupil.student_id}`} studentId={pupil.student_id} classId={classId} roundNumber={roundNumber}
-          roundCharge={roundCharge} sessionCharges={sessionCharges} ctx={ctx} />
+          roundCharge={roundCharge} sessionCharges={sessionCharges} fee={round} ctx={ctx} />
       </>}
       {sessionCharges.map(chain => <ChargeCard key={chain.chain_id} chain={chain} label={feeTargetLabel(chain, ctx)} pupilCharges={pupilCharges} ctx={ctx} />)}
     </li>;
@@ -195,19 +260,20 @@ export function feeTargetLabel(chain: Pick<FeeChain, 'class_id' | 'round_number'
   const when = session && typeof session.starts_at === 'string' && typeof session.ends_at === 'string'
     ? feeMeetingTime(session.starts_at, session.ends_at, locale) : null;
   const round = session && Number.isInteger(session.round_number) ? ` · ${copy.round(session.round_number)}` : '';
-  const kind = session?.kind === 'private' || session?.kind === 'intro' ? ` · ${copy.meetingKinds[session.kind as 'private' | 'intro']}` : '';
+  const kind = session && (['private', 'intro', 'makeup'] as unknown[]).includes(session.kind) ? ` · ${copy.meetingKinds[session.kind as FeeMeetingKind]}` : '';
   return `${classroom}${round} · ${copy.meetingCharge}${kind} · ${when ? `${when} (${copy.bangkokTime})` : copy.meetingUnavailable}`;
 }
 
-export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessionCharges, ctx }: {
-  studentId: string; classId: string; roundNumber: number; roundCharge: FeeChain | null; sessionCharges: FeeChain[]; ctx: Ctx;
+export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessionCharges, fee, ctx }: {
+  studentId: string; classId: string; roundNumber: number; roundCharge: FeeChain | null; sessionCharges: FeeChain[];
+  fee?: Pick<FeeRound, 'decisions' | 'linked'>; ctx: Ctx;
 }) {
   const { copy, action, setup, data } = ctx, id = useId();
   const [target, setTarget] = useState(''), [discount, setDiscount] = useState('');
   const [pending, setPending] = useState(false), [error, setError] = useState('');
   const [saved, setSaved] = useState<string[]>([]);
   const inFlight = useRef(false), operations = useRef(new Map<string, string>());
-  const meetings = feeMeetings(classId, roundNumber, studentId, data, sessionCharges).filter(s => !saved.includes(s.id));
+  const meetings = feeMeetings(classId, roundNumber, studentId, data, sessionCharges, fee).filter(s => !saved.includes(s.id));
   const canRound = !roundCharge && !saved.includes('round');
   const validTarget = target === 'round' ? canRound : meetings.some(s => s.id === target);
   const busy = action.busy || pending;

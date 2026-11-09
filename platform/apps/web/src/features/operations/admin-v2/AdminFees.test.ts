@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
-import { feeTargetLabel, RaiseForm, ReceiptForm, RoundList, SelectedRound } from './AdminFees';
+import { feeTargetLabel, HeldMeetings, RaiseForm, ReceiptForm, RoundList, SelectedRound } from './AdminFees';
 import { bangkokToday, type FeeChain, type FeeSlip } from './feeModel';
 import type { useOpsAction } from '../useOps';
 
@@ -654,5 +654,88 @@ describe('A3-D1..D5 (Relief 20:47): status, wrapping, alerts, receipt list, date
     const submit = elements().find(e => e.tagName === 'BUTTON' && e.getAttribute('type') === 'submit')!;
     expect(submit.getAttribute('class')).toBe('primary'); expect(button(feesEn.cancel)?.getAttribute('class')).toBe('admin-fees-quiet');
     expect(css).toMatch(/@media \(max-width: 639px\)\s*\{[^}]*min-block-size:\s*44px/);
+  });
+});
+
+describe('Cards 3a and 4c: meetings waiting for a finance decision', () => {
+  let root: Root | undefined;
+  afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); rpc.mockReset(); });
+  const elements = () => elementsIn(dom.document.body);
+  const held = [
+    { ...session, id: 'makeup-a', kind: 'makeup' },
+    { ...session, id: 'extra-b', kind: 'weekly', unscheduled: true, starts_at: '2026-11-09T04:00:00Z', ends_at: '2026-11-09T05:00:00Z' },
+    { ...session, id: 'decided-c', kind: 'makeup', starts_at: '2026-11-09T06:00:00Z', ends_at: '2026-11-09T07:00:00Z' },
+  ];
+  const heldRound = { pupils: [], charges: [], decisions: [{ session_id: 'decided-c', decision: 'separate' as const }], linked: [] };
+  const heldContext = (locale: 'en' | 'th' = 'en') => { const ctx = feeContext(locale); ctx.data.sessions = [session, ...held]; return ctx; };
+  const view = (initialAsk: { id: string; choice: 'separate' | 'included' | 'withdraw' } | null = null, locale: 'en' | 'th' = 'en') =>
+    renderToStaticMarkup(createElement(HeldMeetings, { round: heldRound, classId: 'c1', roundNumber: 1, ctx: heldContext(locale) as never, initialAsk }));
+
+  it('lists only held meetings, each with the actions its card allows', () => {
+    const rows = view().split('</li>').slice(0, -1);
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toContain('data-held="hold"'); expect(rows[0]).toContain(`>${feesEn.decideSeparate}</button>`);
+    expect(rows[0]).not.toContain(feesEn.decideIncluded); expect(rows[0]).toContain(feesEn.heldSource.makeup);
+    // A teacher-added weekly meeting may only be included in the round (card 4c), never charged separately.
+    expect(rows[1]).toContain(`>${feesEn.decideIncluded}</button>`); expect(rows[1]).not.toContain(feesEn.decideSeparate);
+    expect(rows[1]).toContain(feesEn.heldSource.teacher);
+    expect(rows[2]).toContain('data-held="separate"'); expect(rows[2]).toContain(`>${feesEn.withdrawDecision}</button>`);
+    expect(view()).not.toContain('admin-inline-ask');
+  });
+
+  it('shows nothing when no meeting in the round waits for a decision', () => {
+    expect(renderToStaticMarkup(createElement(HeldMeetings, { round: { pupils: [], charges: [] }, classId: 'c1', roundNumber: 1, ctx: feeContext() as never }))).toBe('');
+  });
+
+  it.each(['en', 'th'] as const)('asks first, inside the chosen row only, in %s; withdraw is a danger action', locale => {
+    const copy = locale === 'en' ? feesEn : feesTh;
+    const rows = view({ id: 'decided-c', choice: 'withdraw' }, locale).split('</li>');
+    expect(rows[0]).not.toContain('admin-inline-ask'); expect(rows[1]).not.toContain('admin-inline-ask');
+    expect(rows[2]).toContain('admin-inline-ask'); expect(rows[2]).toContain('class="danger"');
+    expect(rows[2]).toContain('aria-expanded="true"');
+    const separate = view({ id: 'makeup-a', choice: 'separate' }, locale).split('</li>')[0];
+    expect(separate).toContain('admin-inline-ask'); expect(separate).not.toContain('class="danger"');
+    expect(separate).toContain(`>${copy.decideSeparate}</button>`);
+  });
+
+  async function confirm(initialAsk: { id: string; choice: 'separate' | 'included' | 'withdraw' }) {
+    const ctx = heldContext();
+    ctx.action.run.mockImplementation(async (...args: unknown[]) => {
+      const [write, , options] = args as [() => Promise<{ error: unknown }>, string, { failureMessage: (error: unknown) => string }];
+      const result = await write();
+      if (result.error) { options.failureMessage(result.error); return false; }
+      return true;
+    });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => root!.render(createElement(HeldMeetings, { round: heldRound, classId: 'c1', roundNumber: 1, ctx: ctx as never, initialAsk })));
+    const form = elements().find(e => e.tagName === 'FORM') ?? null;
+    await act(async () => { await reactProps(form).onSubmit({ preventDefault() {} }); });
+  }
+
+  it('records the decision with its own operation and words a refusal in the row', async () => {
+    rpc.mockResolvedValue({ error: { message: 'Already decided. Withdraw it first.', code: '55000' } });
+    await confirm({ id: 'makeup-a', choice: 'separate' });
+    expect(rpc).toHaveBeenCalledWith('decide_meeting_charge', { p_session: 'makeup-a', p_decision: 'separate', p_operation: expect.any(String) });
+    expect(dom.document.body.textContent).toContain(feesEn.errors.alreadyDecided);
+    expect(dom.document.body.textContent).not.toContain('Already decided. Withdraw it first.');
+  });
+
+  it('withdraws a decision with withdraw_meeting_decision', async () => {
+    rpc.mockResolvedValue({ error: null });
+    await confirm({ id: 'decided-c', choice: 'withdraw' });
+    expect(rpc).toHaveBeenCalledWith('withdraw_meeting_decision', { p_session: 'decided-c', p_operation: expect.any(String) });
+    expect(elements().some(e => e.tagName === 'FORM')).toBe(false);
+  });
+
+  it('offers a held meeting for a charge only once it is confirmed separate', async () => {
+    const options = async (fee?: { decisions: { session_id: string; decision: 'separate' | 'included' }[]; linked: string[] }) => {
+      root ??= createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+      await act(async () => root!.render(createElement(RaiseForm, { key: JSON.stringify(fee ?? null), studentId: 's1', classId: 'c1', roundNumber: 1,
+        roundCharge: null, sessionCharges: [], fee, ctx: heldContext() as never })));
+      return elementsIn(elements().find(e => e.tagName === 'SELECT' && reactProps(e).name === 'target')!).filter(e => e.tagName === 'OPTION').map(e => reactProps(e).value);
+    };
+    expect(await options()).toEqual(['', 'round', session.id]);
+    expect(await options({ decisions: heldRound.decisions, linked: [] })).toEqual(['', 'round', session.id, 'decided-c']);
+    expect(await options({ decisions: heldRound.decisions, linked: ['decided-c', session.id] })).toEqual(['', 'round']);
   });
 });

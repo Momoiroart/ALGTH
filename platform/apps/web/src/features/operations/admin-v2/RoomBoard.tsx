@@ -218,7 +218,7 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
           {rows.map((row, index) => <div key={row.id}>
             <div className="admin-room-row"><div className="admin-room-name">
               {lens === 'rooms' && (index === 0 || row.branch.key !== rows[index - 1].branch.key) && <h3 className="admin-room-branch" title={branchName(row.branch) || denseCopy.unassigned}>{branchName(row.branch) || denseCopy.unassigned}</h3>}
-              {lens === 'rooms' && row.id !== '__unassigned' ? <RoomColour room={input.rooms.find(room => room.id === row.id)} /> : row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</div>
+              {lens === 'rooms' && row.id !== '__unassigned' ? <RoomColour room={input.rooms.find(room => room.id === row.id)} /> : <span className="admin-room-label">{row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</span>}</div>
               <div className="admin-room-track" style={{ height: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 1px)` }}>
                 {hours.map(minute => <span aria-hidden="true" className="admin-room-tick" key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }} />)}
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} data-review={!isActionableIssue(selected)} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
@@ -240,7 +240,7 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
       </div>
 
       </div>
-      <ol className="admin-room-mobile">{agenda.map(meeting => <li key={meeting.entry.session.id} data-cancelled={meeting.entry.session.status === 'cancelled'}><button type="button" onClick={() => onSelect(meeting.entry.session)}><span>{branchName({ key: meeting.entry.branchKey, name: meeting.entry.branchName }) || denseCopy.unassigned}</span>{label(meeting.entry)}
+      <ol className="admin-room-mobile">{agenda.map(meeting => <li key={meeting.entry.session.id} data-cancelled={meeting.entry.session.status === 'cancelled'}><button type="button" data-session={meeting.entry.session.id} onClick={() => onSelect(meeting.entry.session)}><span>{branchName({ key: meeting.entry.branchKey, name: meeting.entry.branchName }) || denseCopy.unassigned}</span>{label(meeting.entry)}
         {/* Phones have no timeline, so each class carries the reason its line would show. */}
         {links.filter(link => link.entries.some(entry => entry.session.id === meeting.entry.session.id)).map(link => {
           const other = link.entries.find(entry => entry.session.id !== meeting.entry.session.id) ?? link.entries[1];

@@ -1,5 +1,8 @@
 import { adminBoardEn, adminBoardTh } from '../../i18n/admin-v2';
 import { RoomBoard } from './admin-v2/RoomBoard';
+import { ReplacementPanel } from './admin-v2/ReplacementPanel';
+import { canHaveReplacement } from './admin-v2/replacementModel';
+import { replacementEn, replacementTh } from './admin-v2/replacement.i18n';
 import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
 import './admin-v2/teacher-today.css';
 import { AdminPeriodBoard } from './admin-v2/AdminPeriodBoard';
@@ -155,6 +158,8 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const [dialogError, setDialogError] = useState('');
   // The type panel's own error, shown by its form (Claude 06:21 web #5), not at the top of the dialog.
   const [typeError, setTypeError] = useState('');
+  // A2b r2.5 live: the type panel's open state lives here, so the reload after a refusal never folds it shut over its alert.
+  const [typeOpen, setTypeOpen] = useState(false);
   const [cancelReason, setCancelReason] = useState('');
   const [cancelInvalid, setCancelInvalid] = useState(false);
   const [cancelArmed, setCancelArmed] = useState(false);
@@ -249,7 +254,10 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
   const [scheduleEditLocked, setEditLocked] = useState(false), [payCaseLocked, setPayCaseLocked] = useState(false);
   const editLocked = scheduleEditLocked || payCaseLocked;
-  useEffect(() => { setTypeError(''); }, [selected?.id]);
+  useEffect(() => { setTypeError(''); setTypeOpen(false); }, [selected?.id]);
+  // A2b r2.5 live: a refusal keeps the type panel open and moves focus to its alert, so it is read at once.
+  const typeErrorElement = useRef<HTMLParagraphElement>(null);
+  useEffect(() => { if (typeError) requestAnimationFrame(() => typeErrorElement.current?.focus()); }, [typeError]);
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
     // remain open without its content, otherwise it blocks the outside retry.
@@ -451,9 +459,15 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           {admin && !unavailableText && freshReport(reportStatus) !== undefined && !canChangeSession(selected, now, freshReport(reportStatus)) &&
             <p className="ops-flag" role="note" data-edit-locked-reason>{selected.status !== 'scheduled' ? calendarCopy.editLockedCancelled
               : freshReport(reportStatus) ? calendarCopy.editLockedReport : calendarCopy.editLockedPast}</p>}
+          {/* Card 1a (L4): a cancelled lesson of a class round waits for its replacement, or is closed without one. */}
+          {admin && !unavailableText && canHaveReplacement(selected) && <ReplacementPanel key={`replacement:${selected.id}`}
+            session={selected} sessions={data.sessions} orgId={String(auth.profile?.org_id ?? '')} locale={auth.locale === 'en' ? 'en' : 'th'}
+            copy={auth.locale === 'en' ? replacementEn : replacementTh} opsCopy={copy} run={run} disabled={!!mutationsDisabled} />}
           {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
-          {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
-            <details className="ops-panel"><summary>{calendarCopy.changeType}</summary>
+          {/* While the report is re-read after a refusal, an open panel stays (disabled) with its alert instead of unmounting. */}
+          {admin && (canChangeSessionType(selected, freshReport(reportStatus)) || (typeOpen && selected.status === 'scheduled' && freshReport(reportStatus) === undefined))
+            && <fieldset disabled={mutationsDisabled || editLocked || freshReport(reportStatus) === undefined} className="ops-workspace">
+            <details className="ops-panel" open={typeOpen} onToggle={event => setTypeOpen(event.currentTarget.open)}><summary>{calendarCopy.changeType}</summary>
               <p className="ops-muted">{calendarCopy.typeHelp}</p>
               <form className="ops-form-grid" key={`${selected.id}:${selected.kind}:${selected.pay_kind}`} onSubmit={(e) => {
                 e.preventDefault(); const form = new FormData(e.currentTarget);
@@ -471,7 +485,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
                 <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue={selected.kind}>{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <label className="ops-field">{copy.payKind}<select name="payKind" defaultValue={selected.pay_kind}>{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <button type="submit">{calendarCopy.saveType}</button>
-                {typeError && <p role="alert" className="ops-flag ops-form-note">{typeError}</p>}
+                {typeError && <p ref={typeErrorElement} tabIndex={-1} role="alert" className="ops-flag ops-form-note">{typeError}</p>}
               </form>
             </details>
           </fieldset>}

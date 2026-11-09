@@ -148,12 +148,14 @@ export const sessionTypeArgs = (sessionId: string, form: { get(name: string): un
 
 /** set_session_type's refusals, as the type panel words them; anything else falls back to the caller's wording. */
 export function typeErrorText(error: { code?: string; message?: string },
-  copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged' | 'typeIlMinutes' | 'typeCharged' | 'typeRoundCharged', string>,
+  copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged' | 'typeIlMinutes' | 'typeCharged' | 'typeRoundCharged', string> & { typeFeeLocked?: string },
   fallback: (error: { code?: string; message?: string }) => string): string {
   const known: Record<string, string> = {
     'Session has an approved log': copy.typeApproved, 'Pay period is locked': copy.typeLocked, 'Session unavailable': copy.sessionChanged,
     'IL needs 60 minutes': copy.typeIlMinutes, 'Charged meeting cannot change to or from a make-up': copy.typeCharged,
     'Charged round: meeting cannot change to or from a make-up or catch-up': copy.typeRoundCharged,
+    // o47_decision_guard (cards 3a/4c): neutral on purpose, so an admin outside finance never learns the decision itself.
+    ...(copy.typeFeeLocked ? { 'Locked by a fee record. Ask a finance admin.': copy.typeFeeLocked } : {}),
   };
   return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
 }

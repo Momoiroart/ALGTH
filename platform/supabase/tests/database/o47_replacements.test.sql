@@ -4,7 +4,7 @@
 -- once, the pending refusal, the make-up hold (card 3), the teacher-added hold (Amend 1), invariant 9 in the sessions
 -- guard (cancel, type change, restore, re-round, the schedule swap and the urgent-class decline; D2), the owed
 -- replacement after a charged round (card 5) with an open and a void chain, a later pupil's round price after it, the
--- make-up retype lock on a charged meeting, linking a swap's new meeting, unlink, close (refused until card 1) and
+-- make-up retype lock on a charged meeting, linking a swap's new meeting, unlink, close of a linked lesson (card 1 is in o47_cards.test.sql) and
 -- reopen (D3) with an open and a void chain, keys, grants and IDs-only audit. Not covered here: the audit backfill of
 -- old rows and two-connection races (Relief's separate harness).
 begin;
@@ -314,7 +314,7 @@ select ok((select needs_admin_review and declined_at is null from public.classes
 select pg_temp.as_user(pg_temp.k(3));
 select throws_ok($$select public.close_replacement(pg_temp.k(54),pg_temp.k(400))$$,'42501','Admin required','a teacher cannot close');
 select pg_temp.as_user(pg_temp.k(2));
-select throws_ok($$select public.close_replacement(pg_temp.k(54),pg_temp.k(400))$$,'55000','Closing without a replacement is not available yet','closing waits for the Owner');
+select throws_ok($$select public.close_replacement(pg_temp.k(54),pg_temp.k(400))$$,'55000','This lesson already has a replacement. Unlink it first.','a linked lesson cannot be closed (card 1: o47_cards.test.sql)');
 select throws_ok($$select public.reopen_replacement(pg_temp.k(55),pg_temp.k(405))$$,'55000','Round already charged','reopen is refused while a round chain exists (void here)');
 select throws_ok($$select public.link_replacement(pg_temp.k(55),pg_temp.k(40),pg_temp.k(402))$$,'55000','This lesson was closed without a replacement. Reopen it first.','a closed lesson cannot be linked');
 reset role;
