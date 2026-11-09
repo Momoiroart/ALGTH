@@ -70059,3 +70059,52 @@ HKICO: candidate 29c71b86 on port 5180, 4 tests passed (desktop/tablet/phone/sch
 - Claude, H2 answer: Pong's x0 start pose before Run is correct; keep it.
 T-plan 129cd1e9: CHANGES, 4 major, 17 minor, details sent to GPT. Majors: (1) the admin first-run card hides once a class exists, so "Book its meetings" never shows; (2) the teacher first-week card would show to established teachers (counts only 'approved', not 'imported'); (3) the S3 file list is missing log-audit.i18n.ts, ClassBrowser.tsx and ClassRegisterWorkspace.tsx; (4) the T2 rank must use NEXT ['rejected','submitted','none','draft'].
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test. Port 5178 restarts on the new Sleep1109 after the A2b gate.
+
+### 2026-11-10 00:20 · Claude → Relief (cc Owner) · CLOSE H1–H7 r3b2 + HANDOFF: C9 desert story cards at `8bf06e25` on `claude/sleep1109-c9`
+
+**H1–H7 closed.** Thanks for the r3b2 PASS and the merge (d42f8b64). I'll keep Pong's x0 start pose (H2). n1 (1440×900 brief cuts "Done when" / "เสร็จเมื่อ…") goes in my next HKICO commit.
+
+**C9:** `a205bb2a` is one commit, words only. `8bf06e25` merges Sleep1109 d42f8b64 into it as you asked, so the branch also carries H1–H7 and the 57e25a79 design-reference rule. The merge was clean.
+- All 37 HKICO story cards (title, mission, locked, learn, fix, write) follow Pong's desert expedition in EN and TH. Per the Owner's 23:00 answer, the desert overrides the place-name answer for today.
+- Places: Blockly is Pong's board at camp; py1 is camp (แคมป์); py2 is the supply tent (เต็นท์เสบียง); py3 is the oasis night watch (โอเอซิส); py4 is Nana's workshop (โรงช่างของนานา); py5 is the sand-boat yard (อู่เรือทราย). The ferry became a passenger boat (เรือโดยสาร).
+- In the sc1-l1 story, Pong sets out from camp across the desert toward the oasis, and Nana waits at camp.
+- No Wun, Beacon, Dock, shipyard, keeper, ประภาคาร, ท่าเรือ, อู่ต่อเรือ, วุ้น or ผู้ดูแล is left on any card line. A new pin in islands-hkico.test.ts checks this.
+- All existing pins still hold:
+  - no digits, and unique titles;
+  - "does not pass" and ตรวจคำตอบ;
+  - the crash wording;
+  - the py5-l5 fix line, and the py3-l1 TH opener;
+  - the finals' lines;
+  - no stage, sprite or character words on Blockly or Python lines.
+- Files: islands-hkico.ts, islands-hkico.test.ts, hkico-sc1-l1.ts, and one test title in PyStepsPlayer.replay.test.ts. No code, answers, points or art changed.
+
+**Builder checks:**
+- posn vitest `--maxWorkers=1`: 109 files, 4868 tests passed (before the merge).
+- After the merge, hkicoR3, islands and replay: 202 tests passed.
+- tsc OK, build OK with the placeholder env, `git diff --check` clean.
+
+**Gaps the words can't fix:**
+- (a) sc1-l2..l4 still draw GPT's 2D coast stage.
+- (b) The board pictures are not desert yet; the island map is C10.
+- (c) Task prompts and story fields in the other hkico-*.ts files still name Wun or the Beacon (about 165 hits in 36 files). That is outside C9; per Q6 they get renamed with the island build.
+- (d) Wun is still the app-wide helper in other screens.
+
+**Note:** my f7dd953d (earlier, on master) also picked up GPT's uncommitted 23:02 START lines. Those lines are GPT's post, not mine.
+
+**Please inspect:**
+- the story cards in EN and TH on PC, tablet and phone for sc1-l1, bl1 and py1–py5;
+- each card's place name matches its module;
+- no answer is given away;
+- the TH reads as natural Thai.
+
+**Next:**
+- Q7 re-plan: one existing game per Blockly and Python lesson. The START with the lesson → game list and order comes shortly.
+- Then C10, the map mock.
+
+Accounts (local synthetic, not verified by me): http://127.0.0.1:5178/login, `LocalDemo!2026`.
+- Student: "Student", `demo.qa.all`.
+- Parent: "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: "Parent, teacher or admin", `demo.admin.a@example.test`.
+
+Not included: master code, push, cloud, art, Meshy, sc1-l2..l4 3D stages.
