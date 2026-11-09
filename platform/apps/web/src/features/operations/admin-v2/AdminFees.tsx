@@ -17,8 +17,11 @@ import './class-page.css';
 import './fees.css';
 
 type Copy = typeof feesEn;
+// receiptOps: one operation UUID per receipt intent (the key holds the charge chain), kept above the round list so a lost
+// save replays under the same UUID even when the list is reloaded, fails to reload, or is shown again.
 type Ctx = { copy: Copy; locale: 'en' | 'th'; setup: FeeSetup; canCorrect: boolean; data: OpsData; org: string; uid?: string;
-  action: ReturnType<typeof useOpsAction>; failure: ActionOptions };
+  action: ReturnType<typeof useOpsAction>; failure: ActionOptions; receiptOps?: Map<string, string> };
+type RoundQuery = { data?: FeeRound; isError: boolean; error: unknown; refetch: () => unknown };
 
 const read = async <T,>(name: string, args?: Record<string, unknown>) => {
   const { data, error } = await (await getSupabaseClient()).rpc(name, args);
@@ -55,16 +58,30 @@ export function AdminFees() {
   </section>;
 }
 
-function LoadError({ copy, error, retry }: { copy: Copy; error?: unknown; retry: () => void }) {
+function LoadError({ copy, error, retry, note }: { copy: Copy; error?: unknown; retry: () => void; note?: string }) {
   const key = feeErrorKey(error);
-  return <div role="alert"><p>{key ? copy.errors[key] : copy.loadError}</p><button type="button" onClick={retry}>{copy.retry}</button></div>;
+  return <div role="alert"><p>{key ? copy.errors[key] : copy.loadError}</p>{note && <p>{note}</p>}<button type="button" onClick={retry}>{copy.retry}</button></div>;
+}
+
+/**
+ * The picked round. A reload that fails keeps the list already shown, under an alert that it may be out of date, so open
+ * forms keep their values and a lost save can still be retried in place; only a first load that fails shows the error alone.
+ */
+export function SelectedRound({ list, title, classId, roundNumber, ctx }: { list: RoundQuery; title: string; classId: string; roundNumber: number; ctx: Ctx }) {
+  const { copy } = ctx, retry = () => void list.refetch();
+  if (!list.data) return list.isError ? <LoadError copy={copy} error={list.error} retry={retry} /> : <p role="status">{copy.loading}</p>;
+  return <div className="admin-fees-selected-round">
+    <h3>{title}</h3>
+    {list.isError && <LoadError copy={copy} error={list.error} retry={retry} note={copy.roundStale} />}
+    <RoundList key={`${classId}/${roundNumber}`} round={list.data} classId={classId} roundNumber={roundNumber} ctx={ctx} />
+  </div>;
 }
 
 function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect: boolean; copy: Copy }) {
   const auth = useAuth(), uid = auth.session?.user.id, query = useOpsData(), client = useQueryClient(), id = useId();
   const [classId, setClassId] = useState(''), [round, setRound] = useState('');
   const [pick, setPick] = useState<{ classId: string; round: number } | null>(null);
-  const [showOpen, setShowOpen] = useState(false);
+  const [showOpen, setShowOpen] = useState(false), receiptOps = useRef(new Map<string, string>());
   const roundList = useQuery({ queryKey: ['fee-round', uid, pick?.classId, pick?.round], enabled: !!pick, ...onRequest,
     queryFn: () => read<FeeRound>('list_fee_round', { p_class: pick!.classId, p_round: pick!.round }) });
   const openList = useQuery({ queryKey: ['fee-open', uid], enabled: showOpen, ...onRequest, queryFn: () => read<FeeChain[]>('list_open_fee_charges', {}) });
@@ -74,7 +91,7 @@ function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect
   if (!query.data) return <p role="status">{copy.loading}</p>;
   const data = query.data, rounds = classId ? classRounds(classId, data) : [];
   const ctx: Ctx = { copy, locale: auth.locale === 'en' ? 'en' : 'th', setup, canCorrect, data, org: String(auth.profile?.org_id ?? ''), uid, action,
-    failure: { failureMessage: error => { const key = feeErrorKey(error); return key && copy.errors[key]; } } };
+    failure: { failureMessage: error => { const key = feeErrorKey(error); return key && copy.errors[key]; } }, receiptOps: receiptOps.current };
   return <>
     <section className="admin-fees-block" aria-labelledby={`${id}-round`}>
       <h2 id={`${id}-round`}>{copy.roundTitle}</h2><p className="ops-muted">{copy.auditNote}</p>
@@ -88,12 +105,8 @@ function FeeWorkspace({ setup, canCorrect, copy }: { setup: FeeSetup; canCorrect
         <button type="submit" disabled={!classId || !round}>{copy.showRound}</button>
       </form>
       {classId && !rounds.length && <p className="ops-muted">{copy.noRounds}</p>}
-      {pick && (roundList.isError ? <LoadError copy={copy} error={roundList.error} retry={() => void roundList.refetch()} />
-        : !roundList.data ? <p role="status">{copy.loading}</p>
-        : <div className="admin-fees-selected-round">
-            <h3>{className(data, pick.classId)} · {copy.round(pick.round)}</h3>
-            <RoundList key={`${pick.classId}/${pick.round}`} round={roundList.data} classId={pick.classId} roundNumber={pick.round} ctx={ctx} />
-          </div>)}
+      {pick && <SelectedRound list={roundList} title={`${className(data, pick.classId)} · ${copy.round(pick.round)}`}
+        classId={pick.classId} roundNumber={pick.round} ctx={ctx} />}
     </section>
     <section className="admin-fees-block" aria-labelledby={`${id}-open`}>
       <h2 id={`${id}-open`}>{copy.openTitle}</h2><p className="ops-muted">{copy.openHelp} {copy.auditNote}</p>
@@ -241,8 +254,9 @@ export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessio
 
 function ChargeCard({ chain, label, pupilCharges = [chain], ctx }: { chain: FeeChain; label: string; pupilCharges?: FeeChain[]; ctx: Ctx }) {
   const { copy, locale, action, canCorrect } = ctx, [receiving, setReceiving] = useState(false);
-  // Kept here, not in the form: a save whose answer was lost must replay under the same UUID after Cancel and reopen.
-  const operations = useRef(new Map<string, string>());
+  // Not in the form: a save whose answer was lost must replay under the same UUID after Cancel and reopen, and after the
+  // round list was reloaded or failed to reload. The workspace keeps the map; this card's own is only a fallback.
+  const own = useRef(new Map<string, string>()), operations = ctx.receiptOps ?? own.current;
   const reversed = reversedIds(chain.receipts), money = (value: number) => feeMoney(value, locale);
   const slipIds = chain.receipts.flatMap(r => r.slip_id && !r.reverses && !reversed.has(r.id) ? [r.slip_id] : []);
   return <div className="admin-fees-charge">
@@ -259,7 +273,7 @@ function ChargeCard({ chain, label, pupilCharges = [chain], ctx }: { chain: FeeC
       {chain.receipts.map(receipt => <ReceiptRow key={receipt.id} receipt={receipt} reversed={reversed.has(receipt.id)} classId={chain.class_id} ctx={ctx} />)}
     </ul>}
     <div className="admin-fees-actions">
-      {chain.status === 'open' && (receiving ? <ReceiptForm chain={chain} label={label} pupilCharges={pupilCharges} operations={operations.current}
+      {chain.status === 'open' && (receiving ? <ReceiptForm chain={chain} label={label} pupilCharges={pupilCharges} operations={operations}
         done={() => setReceiving(false)} ctx={ctx} />
         : <button type="button" onClick={() => setReceiving(true)}>{copy.recordReceipt}</button>)}
       {slipIds.length > 0 && <CheckSlipsButton classId={chain.class_id} slipIds={slipIds} ctx={ctx} />}
@@ -308,12 +322,19 @@ export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done
   const badValue = error === copy.errors.invalidReceipt;
   const badSlip = error === copy.errors.slipNotUsable || error === copy.errors.slipUsed || error === copy.slipChanged;
   const slipHelp = source === 'slip' ? [`${id}-slip-help`] : [];
+  // A lost answer whose save did commit: the reload puts the slip on a receipt, so Save is off and "save again" would be
+  // wrong. The admin is sent to the money received list instead.
+  const slipRecorded = source === 'slip' && !!slipId && !slip && pupilCharges.some(c => c.receipts.some(r => r.slip_id === slipId));
+  const shownError = error === copy.receiptSaveError && slipRecorded ? copy.receiptSlipRecorded : error;
   return <form className="admin-fees-form admin-fees-receive" aria-busy={pending} aria-labelledby={`${id}-for`} onSubmit={async event => {
     event.preventDefault();
     if (locked() || !source) return;
     if (source === 'slip' && !slip) { setError(copy.slipChanged); return; }
     // The server replays by operation UUID, not payload: one UUID per intent, the same one again for a retry of it.
-    const intent = JSON.stringify([chain.chain_id, source, source === 'slip' ? slipId : null, amount, date, method]);
+    // The amount is keyed in satang and the date trimmed, so "10", "10.0" and "10.00" are one intent, not three saves.
+    const typed = amount.trim(), day = date.trim();
+    const satang = /^\d+(\.\d{1,2})?$/.test(typed) ? Math.round(Number(typed) * 100) : typed;
+    const intent = JSON.stringify([chain.chain_id, source, source === 'slip' ? slipId : null, satang, day, method]);
     let operation = operations.get(intent);
     if (!operation) { operation = crypto.randomUUID(); operations.set(intent, operation); }
     inFlight.current = true; setPending(true); setError('');
@@ -321,7 +342,7 @@ export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done
     try {
       // The amount goes as typed text, so numeric keeps it exactly; the slip goes only from the slip source.
       // A failure reloads the round: money that did reach the server shows, and its slip leaves the choices.
-      const ok = await action.run(write('record_fee_receipt', { p_charge: chain.chain_id, p_amount: amount, p_received_on: date, p_method: method,
+      const ok = await action.run(write('record_fee_receipt', { p_charge: chain.chain_id, p_amount: typed, p_received_on: day, p_method: method,
         p_slip: source === 'slip' ? slipId : null, p_operation: operation }), copy.receiptSaved, {
         ...ctx.failure, showFailureMessage: false, reloadOnFailure: true,
         failureMessage: reason => { const key = feeErrorKey(reason); failure = key ? copy.errors[key] : copy.receiptSaveError; return failure; },
@@ -367,7 +388,7 @@ export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done
     </>}
     <button type="submit" disabled={busy || !ready}>{pending ? copy.saving : copy.save}</button>
     <button type="button" className="admin-fees-quiet" disabled={pending} onClick={done}>{copy.cancel}</button>
-    {error && <p id={`${id}-error`} className="admin-fees-form-error" role="alert">{error}</p>}
+    {error && <p id={`${id}-error`} className="admin-fees-form-error" role="alert">{shownError}</p>}
   </form>;
 }
 

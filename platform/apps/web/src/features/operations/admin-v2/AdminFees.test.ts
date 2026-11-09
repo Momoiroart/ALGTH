@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { readFileSync } from 'node:fs';
-import { feeTargetLabel, RaiseForm, ReceiptForm, RoundList } from './AdminFees';
+import { feeTargetLabel, RaiseForm, ReceiptForm, RoundList, SelectedRound } from './AdminFees';
 import { bangkokToday, type FeeChain, type FeeSlip } from './feeModel';
 import type { useOpsAction } from '../useOps';
 
@@ -438,5 +438,68 @@ describe('A3: money received from a hand-typed amount or an accepted slip', () =
     const rejected = html([slip({ status: 'rejected' })]);
     expect(rejected).toContain(feesEn.slipNowRejected); expect(rejected).toContain(feesEn.state.paid);
     expect(feesTh.slipNowRejected).toContain('กลับยอด'); client.clear();
+  });
+
+  it('save lost + round reload fails + retry gives the same operation; the list stays on screen with its form', async () => {
+    const ctx = { ...context(), receiptOps: new Map<string, string>() };
+    backend([], async () => ({ error: { message: 'synthetic transport' } }));
+    query = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    const shown = { pupils: [{ student_id: 's1', display_name: 'Synthetic Pupil', choice: true }], charges: [charge()] }, refetch = vi.fn();
+    const show = (list: { data?: typeof shown; isError: boolean; error: unknown }) => act(async () => root!.render(createElement(QueryClientProvider, {
+      client: query, children: createElement(SelectedRound, { list: { ...list, refetch }, title: 'DEMO-1 · Round 1', classId: 'c1', roundNumber: 1, ctx: ctx as never }) })));
+    const button = (label: string) => reactProps(elements().find(e => e.tagName === 'BUTTON' && e.textContent === label) ?? null).onClick();
+    await show({ data: shown, isError: false, error: null });
+    await act(async () => button(feesEn.recordReceipt)); await pick('manual'); await submit();
+    expect(text()).toContain(feesEn.receiptSaveError);
+    // The reload after the lost answer fails too: the list, the open form and its values stay, under a stale-list alert.
+    await show({ data: shown, isError: true, error: new Error('synthetic reload failure') });
+    expect(text()).toContain(feesEn.roundStale); expect(text()).toContain(feesEn.receiptSaveError);
+    expect(reactProps(named('amount')).value).toBe('10.00');
+    await submit(); expect(receipts()[1]).toEqual(receipts()[0]);
+    await act(async () => button(feesEn.retry)); expect(refetch).toHaveBeenCalledTimes(1);
+    // A first load that fails shows the error alone; the operation survives the list leaving and coming back.
+    await show({ isError: true, error: new Error('synthetic reload failure') });
+    expect(named('amount')).toBeNull(); expect(text()).toContain(feesEn.loadError); expect(text()).not.toContain(feesEn.roundStale);
+    await show({ data: shown, isError: false, error: null });
+    await act(async () => button(feesEn.recordReceipt)); await pick('manual'); await submit();
+    expect(receipts()).toHaveLength(3); expect(receipts()[2]).toEqual(receipts()[0]);
+    expect(feesTh.roundStale).toContain('ลองอีกครั้ง');
+  });
+
+  it('keys the intent in satang with a trimmed date, so "10", "10.0" and "10.00" replay one operation', async () => {
+    backend([], async () => ({ error: { message: 'synthetic transport' } })); await mount();
+    await pick('manual');
+    for (const typed of ['10', '10.0', ' 10.00 ']) { await change('amount', typed); await submit(); }
+    await change('date', ` ${bangkokToday()} `); await submit();
+    const sent = receipts();
+    expect(new Set(sent.map(r => r.p_operation)).size).toBe(1);
+    expect(sent.map(r => r.p_amount)).toEqual(['10', '10.0', '10.00', '10.00']); expect(sent[3].p_received_on).toBe(bangkokToday());
+    await change('amount', '10.01'); await submit();
+    expect(receipts()[4].p_operation).not.toBe(sent[0].p_operation);
+  });
+
+  it('keeps the slip notes live region rendered while empty, so its first note is read out', async () => {
+    backend([slip()]); await mount(context(), charge({ session_id: 'meeting-a', round_number: null }));
+    await pick('slip');
+    const notes = elements().find(e => e.getAttribute('aria-live') === 'polite');
+    expect(notes).toBeTruthy(); expect(notes?.textContent).toBe('');
+    const css = readFileSync(new URL('./fees.css', import.meta.url), 'utf8');
+    expect(css).not.toMatch(/\.admin-fees-slip-notes:empty\s*\{[^}]*display:\s*none/);
+  });
+
+  it('after a lost slip save that did commit, sends the admin to the money received list instead of "save again"', async () => {
+    const ctx = context(); backend([slip()], async () => { throw new Error('synthetic transport'); });
+    const chain = charge({ session_id: 'meeting-a', round_number: null });
+    await mount(ctx, chain); await pick('slip'); await change('slip', 'slip-a'); await submit();
+    expect(text()).toContain(feesEn.receiptSaveError);
+    // The failure reloads the round: the slip is now on a receipt, so it leaves the choices and Save turns off.
+    const saved = { ...chain, received: 10, due: 0, receipts: [{ id: 'r1', amount: 10, received_on: '2026-11-09', method: 'transfer', slip_id: 'slip-a',
+      reverses: null, reason: null, recorded_at: '2026-11-09T05:00:00Z', check_result: null, check_reason: null }] };
+    await act(async () => root!.render(createElement(QueryClientProvider, { client: query, children: createElement(ReceiptForm, {
+      chain: saved, label: feeTargetLabel(saved, ctx as never), pupilCharges: [saved], done: vi.fn(), ctx: ctx as never }) })));
+    const alert = elements().find(e => e.getAttribute('role') === 'alert');
+    expect(alert?.textContent).toBe(feesEn.receiptSlipRecorded); expect(save()?.hasAttribute('disabled')).toBe(true);
+    expect(feesEn.receiptSlipRecorded).toContain(feesEn.receipts); expect(feesTh.receiptSlipRecorded).toContain(feesTh.receipts);
   });
 });

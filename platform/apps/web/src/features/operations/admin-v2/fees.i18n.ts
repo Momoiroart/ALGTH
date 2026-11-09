@@ -45,6 +45,8 @@ export const feesEn = {
   slipReused: 'This slip picture was sent before.',
   slipChanged: 'This slip can no longer be used for this charge. Reload slips and choose again.',
   receiptSaveError: 'We could not confirm the money was saved. Save again without changing anything; it will not be recorded twice.',
+  receiptSlipRecorded: 'We could not confirm the save, but this slip is now on a receipt. Check "Money received" on this charge before doing anything else. Do not record it again.',
+  roundStale: 'The list below may be out of date. Try again before you record or change any money.',
   fromSlip: 'From a slip', checkSlips: 'Check slip status',
   slipsChecked: (rejected: number) => rejected ? `${rejected === 1 ? 'One slip' : `${rejected} slips`} on this charge ${rejected === 1 ? 'was' : 'were'} rejected later. See the marked money below.`
     : 'Checked: every slip on this charge is still accepted.',
@@ -107,6 +109,8 @@ export const feesTh: typeof feesEn = {
   slipReused: 'รูปสลิปนี้เคยถูกส่งมาแล้ว',
   slipChanged: 'สลิปนี้ใช้กับยอดนี้ไม่ได้แล้ว โปรดโหลดสลิปใหม่แล้วเลือกอีกครั้ง',
   receiptSaveError: 'ยืนยันไม่ได้ว่าบันทึกเงินแล้ว โปรดกดบันทึกอีกครั้งโดยไม่แก้ค่า ระบบจะไม่บันทึกซ้ำ',
+  receiptSlipRecorded: 'ยืนยันการบันทึกไม่ได้ แต่สลิปนี้อยู่ในรายการรับเงินแล้ว โปรดดู "เงินที่ได้รับ" ของยอดนี้ก่อนทำอย่างอื่น ไม่ต้องบันทึกซ้ำ',
+  roundStale: 'รายการด้านล่างอาจไม่ใช่ข้อมูลล่าสุด โปรดกดลองอีกครั้งก่อนบันทึกหรือแก้ยอดเงิน',
   fromSlip: 'จากสลิป', checkSlips: 'ตรวจสถานะสลิป',
   slipsChecked: (rejected: number) => rejected ? `มีสลิป ${rejected} ใบในยอดนี้ถูกปฏิเสธภายหลัง ดูรายการเงินที่มีป้ายเตือนด้านล่าง`
     : 'ตรวจแล้ว สลิปทุกใบในยอดนี้ยังได้รับการยอมรับ',
