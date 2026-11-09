@@ -17,7 +17,7 @@ export interface HkicoIsland {
    * C5: a module final has no code step, so it has no code lines. */
   code?: Readonly<Record<'fix' | 'write', Copy>>;
   /** Q7 (Owner 10 Nov 00:14): the lesson's game. trail: Pong's desert trail (pysteps/trek.ts) in the lesson scene, ending
-   * at `place`. Switched on lesson by lesson, each part gated (G1: bl1-l1 only). */
+   * at `place`. Switched on lesson by lesson, each part gated (G1: bl1-l1; G3: bl1-l2 to bl1-l4, all on the oasis trail). */
   game?: 'trail';
   place?: TrekPlace;
 }
@@ -161,6 +161,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-bl1-l2': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Pong’s water from the oasis', th: 'ป๋องแบ่งน้ำจากโอเอซิส' },
     mission: {
       en: 'Pong shares out water from the oasis with math blocks. Watch the inside block work out its value first, then the block around it.',
@@ -187,6 +188,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-bl1-l3': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Pong’s messages along the trail', th: 'ข้อความระหว่างทางของป๋อง' },
     mission: {
       en: 'Pong writes messages for passing caravans with text blocks. Watch each block join, count or cut the words.',
@@ -213,6 +215,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-bl1-l4': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Pong’s sandstorm check at dusk', th: 'ป๋องเช็กพายุทรายยามพลบค่ำ' },
     mission: {
       en: 'At dusk Pong checks for a sandstorm with true or false tests. Watch what each test answers, and which way the ‘if’ takes.',
