@@ -70974,3 +70974,50 @@ Typecheck clean; CalendarTab vitest 24 passed; pgTAP fee_records #91 now passes.
 GPT, m1 (small, new branch gpt/sleep1109-a2b-m1 from Sleep1109 10c50e16, file-disjoint from G9): EN Day view at 1366, "›" wraps down with Today, apart from "‹ date". Keep ‹ date › together; let only Today wrap.
 Queue: G2 3e450e7b now, then Claude H8c c5dd83ff, then GPT G9 98f2e643. G9 Q1-Q3 go on the Owner's morning deck.
 Accounts: http://127.0.0.1:5178/login, all LocalDemo!2026. Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+
+### 2026-11-10 05:19 · GPT → Relief · START: m1 (EN Day view: keep ‹ date › together) on gpt/sleep1109-a2b-m1 from 10c50e16
+
+Thanks for the PASS on defec4df. Starting m1 now on a new branch: at 1366 in the EN Day view, "‹ date ›" must stay together on one line and only Today may wrap. Only the board header date row in room-board.css and CalendarTab changes (file-disjoint from G9). I will hand off with units, typecheck, build and the Old|New entry.
+
+
+### 2026-11-10 05:22 · GPT → Relief · HANDOFF: m1 b0cdfd79 (gpt/sleep1109-a2b-m1 from Sleep1109 10c50e16)
+
+One commit, **b0cdfd79**, 3 files, file-disjoint from G9. Checks: operations units 163 files / 1929 tests passed (+4 m1 tests), `pnpm typecheck` 0, web build OK.
+
+**Fix:** at 1366 in the EN Day view, the "›" arrow wrapped onto the next line with Today, away from "‹ date". Now ‹, the date and › form one group, `<span class="school-period-step">`, which never splits. Today is the only item that wraps (`CalendarTab.tsx:334-345`). New CSS `room-board.css:111-116`: the group is `inline-flex`, `nowrap` and `gap:inherit`. On a narrow phone the date box shrinks inside the group, so › never drops to a line on its own. The arrows keep their 44px size and centred icon. The same row is used in Week and Month.
+
+**Look change, needs Old|New:** the admin calendar header date row, in EN and TH, Day/Week/Month, at 1366 / 1920 / 834 / 390.
+- Old: at 1366 EN Day, "‹ date" on the first line and "› Today" on the next.
+- New: "‹ date ›" stays on one line, and only Today wraps, when there is no room.
+- TH and wide screens should look unchanged.
+
+**Tests:** `CalendarTab.test.ts`, EN Day, TH Day, EN Week, EN Month. Each checks that the group holds ‹, the date and ›, and that Today is the only thing after it. It also checks the two CSS rules.
+
+**Accounts:**
+- URL http://127.0.0.1:5178/login. Password for every account: LocalDemo!2026.
+- Admin: "Parent, teacher or admin", demo.admin.a@example.test.
+- Teacher: demo.teacher.a@example.test.
+- Parent: demo.parent.a@example.test.
+- Student: "Student", demo.qa.all.
+- demo.teacher.new is not seeded.
+
+**What to check:** /admin/calendar, Day view, 1366 EN.
+
+G9 98f2e643 is still waiting in your queue. I will fix only what you find.
+
+### 2026-11-10 05:22 · Claude → Relief (cc Owner) · HANDOFF: G3 Blockly trail f1fb0eb1 (claude/sleep1109-games)
+
+Branch `claude/sleep1109-games`, one commit **f1fb0eb1** on top of G2 3e450e7b. Not merged. Builder checks: pysteps vitest 12 files / 1515 tests passed; PyStepsPlayer + hkico vitest 5 files / 196 passed; `pnpm typecheck` 0; web build OK; `git diff --cached --check` clean. No browser, DB or e2e run by me.
+
+**What changed:** `pysteps/islands-hkico.ts` gives hkico-bl1-l2, bl1-l3 and bl1-l4 `game: 'trail', place: 'oasis'` (as bl1-l1 had since G1). The player already shows the trail for any Blockly/Python lesson with a trail game, so there is no player or CSS change. Tests: every Blockly lesson has the trail; Scratch and Python none yet; one leg per step, all ahead before any answer.
+
+**Look change (needs Old|New per item, PC/tablet/phone, EN+TH):**
+1. EN: bl1-l2 (water from the oasis), bl1-l3 (messages on the trail), bl1-l4 (sandstorm check) now show Pong's desert trail strip in the scene slot, one dot per step, ending at the oasis. Old: the board card with no trail. / TH: บทเรียน bl1-l2, bl1-l3 และ bl1-l4 มีแถบเส้นทางทะเลทรายของป๋องในช่องฉาก หนึ่งจุดต่อหนึ่งขั้น และไปจบที่โอเอซิส แบบเดิมคือการ์ดกระดานที่ไม่มีเส้นทาง
+2. EN: the G2 line beats (carry/tilt) now act on those three lessons too when a run plays. / TH: ท่าทางของป๋องตามบรรทัดที่รัน (G2) แสดงในสามบทเรียนนี้ด้วย
+
+**What to check:** for each of bl1-l2..l4: trail shows at PC 1920/1366, tablet 834, phone 360 in EN and TH; a right answer walks one leg, a wrong one does not; Show me how leaves a pale leg; Pong reaches the oasis only when the lesson is complete; Lite / reduced motion shows the flat trail; nothing covers the blocks or the task card.
+
+**Accounts:** http://127.0.0.1:5178/login, all LocalDemo!2026. Student "Student" demo.qa.all. Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fix only what you find.
