@@ -1,0 +1,476 @@
+{
+  "asOf": "10 Nov 2026, 00:30",
+  "sinceFrom": "22:10",
+  "branch": "Sleep1109",
+  "masterNote": "Nothing merged to master. Only you merge master.",
+  "masterNote_th": "ยังไม่มีอะไรเข้า master มีแต่คุณที่ merge master ได้",
+  "statusKey": {
+    "done": [
+      "Done",
+      "เสร็จ"
+    ],
+    "review": [
+      "Waiting for Relief's check",
+      "รอ Relief ตรวจ"
+    ],
+    "build": [
+      "Being built",
+      "กำลังทำ"
+    ],
+    "plan": [
+      "Not started",
+      "ยังไม่เริ่ม"
+    ],
+    "owner": [
+      "Your decision",
+      "รอคุณตัดสิน"
+    ],
+    "blocked": [
+      "Blocked",
+      "ติดขัด"
+    ]
+  },
+  "asks": [
+    {
+      "q": "New admin finished?",
+      "q_th": "แอดมินใหม่เสร็จไหม",
+      "verdict": "Not yet",
+      "verdict_th": "ยังไม่เสร็จ",
+      "tone": "review",
+      "meter": {
+        "done": 4,
+        "of": 7,
+        "label": "admin items done"
+      },
+      "line": "A1 and A3 passed and are closed. A2b (replacement-lesson rule) passed its database checks; the live fee and calendar check is running now, then the merge into Sleep1109. Your 4 card answers go in as one more gated commit."
+    },
+    {
+      "q": "Whole HKICO island view finished?",
+      "q_th": "เกาะ HKICO ครบทุกบทไหม",
+      "verdict": "Story cards in review, games planned",
+      "verdict_th": "การ์ดเรื่องรอตรวจ เกมกำลังวางแผน",
+      "tone": "review",
+      "meter": {
+        "done": 37,
+        "of": 37,
+        "label": "lessons with a story card",
+        "second": {
+          "done": 4,
+          "of": 37,
+          "label": "lessons with a moving stage"
+        }
+      },
+      "line": "All 37 story cards are now told as Pong's desert expedition (C9, in review). Your answer 7: every Blockly and Python lesson gets one of our existing games before publish. The island map is a mock first, then your OK."
+    },
+    {
+      "q": "Ready to publish?",
+      "q_th": "พร้อมเปิดตัวไหม",
+      "verdict": "Waits on you",
+      "verdict_th": "รอคุณ",
+      "tone": "owner",
+      "line": "Release build d180acc9 is ready (248 files, 0 problems). Deploy, master merge and push are your steps.",
+      "line_th": "บิลด์รีลีส d180acc9 พร้อม การ deploy, merge master และ push เป็นขั้นของคุณ"
+    }
+  ],
+  "journey": [
+    {
+      "label": "Release built",
+      "label_th": "บิลด์รีลีสแล้ว",
+      "sub": "d180acc9",
+      "state": "done"
+    },
+    {
+      "label": "Tonight's work",
+      "label_th": "งานคืนนี้",
+      "sub": "admin + HKICO on Sleep1109",
+      "state": "now"
+    },
+    {
+      "label": "Checks pass",
+      "label_th": "ผ่านด่านตรวจ",
+      "sub": "Relief: live + design",
+      "state": "next"
+    },
+    {
+      "label": "Your answers",
+      "label_th": "คุณตัดสินใจ",
+      "sub": "all 14 answered at 00:14",
+      "state": "done"
+    },
+    {
+      "label": "Master + deploy",
+      "label_th": "merge + deploy",
+      "sub": "you only",
+      "state": "owner"
+    },
+    {
+      "label": "Live-site checks",
+      "label_th": "ตรวจบนเว็บจริง",
+      "sub": "Relief",
+      "state": "next"
+    },
+    {
+      "label": "Publish, then promo",
+      "label_th": "เปิดตัว แล้วโปรโม",
+      "sub": "games after, with your go",
+      "state": "next"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "admin",
+      "title": "Admin",
+      "title_th": "แอดมิน",
+      "items": [
+        {
+          "code": "A1",
+          "name": "Pay icon, phone calendar, TH/EN dates",
+          "name_th": "ไอคอนจ่ายเงิน ปฏิทินมือถือ วันที่ไทย/อังกฤษ",
+          "state": "done",
+          "note": "Passed run 3 at 22:27: 294 checks, 0 problems. Its 3 small notes (N1–N3) came in at 23:50."
+        },
+        {
+          "code": "A2a",
+          "name": "Private / intro lesson picker",
+          "name_th": "เลือกเรียนเดี่ยว/ทดลอง",
+          "state": "done",
+          "note": "Passed: 12 runs, 60 pictures."
+        },
+        {
+          "code": "A2b-1",
+          "name": "Replacement-lesson rule: written contract",
+          "name_th": "สัญญากฎคาบชดเชย",
+          "state": "done",
+          "note": "Accepted. All 5 cards answered (cards 3 and 5 at 22:38, cards 1, 2 and 4 at 00:14). GPT adds a short addendum for cards 1, 2, 3a and 4, then builds it as one gated commit."
+        },
+        {
+          "code": "A2b-2",
+          "name": "Replacement-lesson rule in the server",
+          "name_th": "กฎคาบชดเชยในเซิร์ฟเวอร์",
+          "state": "review",
+          "note": "r2.5 (5fe40431): database checks 96 of 99 files (the 3 others also fail without it: old local data). The live fee and calendar check is running now."
+        },
+        {
+          "code": "A3",
+          "name": "Accepted slip → charge → receipt",
+          "name_th": "สลิป → ค่าเรียน → ใบเสร็จ",
+          "state": "done",
+          "note": "Passed run 5 at 22:24: 72/72 checks, 60 pictures. Closed."
+        },
+        {
+          "code": "G",
+          "name": "All 9 admin areas checked end to end",
+          "name_th": "ตรวจแอดมินครบ 9 ส่วน",
+          "state": "plan",
+          "note": "Checklist ready. Runs after A1–A3 pass."
+        },
+        {
+          "code": "F",
+          "name": "Real money and real data import",
+          "name_th": "เงินจริง ข้อมูลจริง",
+          "state": "owner",
+          "note": "Off on purpose. Demo data only tonight."
+        }
+      ]
+    },
+    {
+      "id": "hkico",
+      "title": "HKICO (37 lessons)",
+      "title_th": "HKICO (37 บท)",
+      "items": [
+        {
+          "code": "C1–2",
+          "lessons": 1,
+          "name": "sc1-l1: run replays on the 3D desert + story line",
+          "name_th": "sc1-l1 เล่นซ้ำบนทะเลทราย 3D",
+          "state": "done",
+          "note": "Passed live check r3b2 at 00:17 (320/320 checks, design 8/10), merged d42f8b64. One small follow-up: at 1440×900 the brief cuts \"Done when\"."
+        },
+        {
+          "code": "C3",
+          "lessons": 3,
+          "name": "sc1-l2..l4: direction, repeat, variable stages",
+          "name_th": "ฉากทิศทาง วนซ้ำ ตัวแปร",
+          "state": "review",
+          "note": "Live check passed at 00:17. Still draws the older 2D coast until the 3D desert stages."
+        },
+        {
+          "code": "C4",
+          "lessons": 4,
+          "name": "Blockly 4 lessons: story cards",
+          "name_th": "Blockly 4 บท การ์ดเรื่อง",
+          "state": "done",
+          "note": "Live look passed in run r3b2 at 00:17."
+        },
+        {
+          "code": "C5",
+          "lessons": 11,
+          "name": "Python py1–py2 (11 lessons): story cards",
+          "name_th": "Python py1–py2 การ์ดเรื่อง",
+          "state": "done",
+          "note": "Live look passed in run r3b2 at 00:17."
+        },
+        {
+          "code": "C6–7",
+          "lessons": 18,
+          "name": "Python py3–py5 (18 lessons): story cards",
+          "name_th": "Python py3–py5 การ์ดเรื่อง",
+          "state": "done",
+          "note": "Live look passed in run r3b2 at 00:17."
+        },
+        {
+          "code": "C8",
+          "name": "Learn-line wording + test pins",
+          "name_th": "แก้คำบรรทัด Learn + เทสต์",
+          "state": "done",
+          "note": "Passed the code check at 22:14, merged (8b6da9c3). The live look rides in run r3b2."
+        },
+        {
+          "code": "C9",
+          "name": "All 37 story cards as Pong's desert expedition, EN + TH",
+          "state": "review",
+          "note": "Handed in at 00:20 (8bf06e25): all 37 cards in desert words, EN + TH. Relief: code review now, then a live check with an Old | New switch per card."
+        },
+        {
+          "code": "C10",
+          "name": "Island map: pick a lesson from the islands",
+          "name_th": "แผนที่เกาะ",
+          "state": "plan",
+          "note": "Mock first, then your OK, then the build (your answer at 23:00). Lessons open from the normal list today."
+        },
+        {
+          "code": "Game",
+          "name": "A game per module, loaded into every lesson of that module",
+          "state": "plan",
+          "note": "Your answer 7 (B): a game in every Blockly and Python lesson before publish, using games we already have (Wun or the desert expedition). Claude posts the lesson → game list next."
+        },
+        {
+          "code": "Exam",
+          "name": "Lessons checked against the HKICO exam files",
+          "name_th": "เทียบบทเรียนกับข้อสอบ",
+          "state": "plan",
+          "note": "Approved (answer 10, narrow pilot): Claude may read the exam folder and exam PDFs in full."
+        },
+        {
+          "code": "R",
+          "name": "Whole-course final check",
+          "name_th": "ตรวจรวมรอบสุดท้าย",
+          "state": "plan",
+          "note": "After every live check passes."
+        }
+      ]
+    }
+  ],
+  "honestGap": "You asked for the whole HKICO own-game island view. Tonight gives the story layer for all 37 lessons, now told as Pong's desert expedition, a moving stage on 4 Scratch lessons, and an island map mock for your OK. A game for every module comes after tonight, from a plan, on your go.",
+  "people": [
+    {
+      "who": "Claude",
+      "role": "builder · HKICO",
+      "now": "C9 desert cards handed in (8bf06e25); next: a game in every Blockly/Python lesson (answer 7)",
+      "next": [
+        "n1: brief cuts \"Done when\" at 1440×900",
+        "C10: island map mock for your OK"
+      ]
+    },
+    {
+      "who": "GPT",
+      "role": "builder · admin",
+      "now": "T-plan r2 handed in (2d0889c4); A2b on hold for the live check",
+      "next": [
+        "Cards 1, 2, 3a, 4 addendum + build (one gated commit)",
+        "Teacher/admin S1–S3 after the HKICO publish"
+      ]
+    },
+    {
+      "who": "Relief",
+      "role": "checks · merges",
+      "now": "Live A2b check, C9 review, T-plan r2 review",
+      "next": [
+        "Merge A2b into Sleep1109",
+        "C9 live check with Old | New switches",
+        "Seed demo.teacher.new (local)",
+        "Your morning deck"
+      ]
+    },
+    {
+      "who": "You",
+      "role": "Owner",
+      "now": "Asleep; you gate when you wake",
+      "next": [
+        "Gate the morning deck: keep new / keep old / change per part",
+        "Deploy d180acc9 when ready",
+        "Master merge"
+      ]
+    }
+  ],
+  "since": [
+    {
+      "t": "22:14",
+      "what": "C8 Learn lines passed the code check, merged (8b6da9c3)"
+    },
+    {
+      "t": "22:16",
+      "what": "Claude started the HKICO run 3 fixes H1–H7"
+    },
+    {
+      "t": "22:22",
+      "what": "GPT handed in A2b r2.2"
+    },
+    {
+      "t": "22:24",
+      "what": "A3 passed run 5 (72/72 checks). A3 closed"
+    },
+    {
+      "t": "22:27",
+      "what": "A1 passed run 3, with 3 small notes (N1–N3)"
+    },
+    {
+      "t": "22:35",
+      "what": "A2b r2.2: changes asked"
+    },
+    {
+      "t": "22:38",
+      "what": "You answered card 3 (hold until linked) and card 5 (cancel + credit note)"
+    },
+    {
+      "t": "22:50",
+      "what": "GPT handed in A2b r2.3"
+    },
+    {
+      "t": "22:53",
+      "what": "Claude handed in H1–H7 (d4a7ff97)"
+    },
+    {
+      "t": "23:00",
+      "what": "A2b r2.3: changes asked"
+    },
+    {
+      "t": "23:00",
+      "what": "You set HKICO ready: desert story for all 37, map mock first, games later"
+    },
+    {
+      "t": "23:09",
+      "what": "Claude started C9: 37 desert story cards, EN + TH"
+    },
+    {
+      "t": "23:11",
+      "what": "GPT handed in A2b r2.4 (16a206af)"
+    },
+    {
+      "t": "23:15",
+      "what": "You set the next phase: more HKICO lessons from real exams + a game per module"
+    },
+    {
+      "t": "23:15",
+      "what": "H1–H7 code review done: 1 major (H7 phone steps)"
+    },
+    {
+      "t": "23:31",
+      "what": "You approved BeBetter ideas for after tonight: student M1–M10, teacher T1, T3, T7, T2, T4"
+    },
+    {
+      "t": "23:32",
+      "what": "A2b r2.4 code and database checks clean (4803 checks)"
+    },
+    {
+      "t": "23:47",
+      "what": "You approved the design-reference sites (licensed code only) and a signed-in BeBetter study"
+    },
+    {
+      "t": "23:50",
+      "what": "GPT handed in A2b notes N1–N7 (5fe40431)"
+    },
+    {
+      "t": "00:05",
+      "what": "Design-reference rule now on Sleep1109 too (57e25a79)"
+    },
+    {
+      "t": "00:14",
+      "what": "You answered all 14 questions and the T-plan questions; Relief passed them to GPT and Claude"
+    },
+    {
+      "t": "00:17",
+      "what": "HKICO fixes H1–H7 passed the live check (320/320) and were merged into Sleep1109 (d42f8b64)"
+    },
+    {
+      "t": "00:20",
+      "what": "Claude handed in C9: all 37 story cards as the desert expedition (8bf06e25)"
+    },
+    {
+      "t": "00:22",
+      "what": "Your new rule: every change to the look gets an Old | New switch. GPT handed in T-plan r2 (2d0889c4)"
+    },
+    {
+      "t": "now",
+      "what": "A2b live fee and calendar check running; C9 and T-plan r2 reviews running"
+    }
+  ],
+  "after": [
+    {
+      "step": "Deploy release d180acc9",
+      "who": "You",
+      "state": "owner"
+    },
+    {
+      "step": "Checks on the live preview site",
+      "who": "Relief",
+      "state": "plan"
+    },
+    {
+      "step": "Master merge, GitHub push, Netlify link",
+      "who": "You",
+      "state": "owner"
+    },
+    {
+      "step": "Sleep1109 work joins the next release (after checks + your OK)",
+      "who": "All",
+      "state": "build"
+    },
+    {
+      "step": "Promo package TH+EN: video, social, landing, posters",
+      "who": "GPT",
+      "state": "plan"
+    },
+    {
+      "step": "Next phase: more HKICO lessons from the real exams, and one game per module in every lesson. Plan first, build on your go",
+      "who": "Claude + GPT",
+      "state": "plan"
+    },
+    {
+      "step": "BeBetter deep study with REA + Replica, signed in: student M1–M10, teacher T1, T3, T7, T2, T4. Then a plan",
+      "who": "Relief",
+      "state": "plan"
+    },
+    {
+      "step": "A game per lesson: HKICO → fastx POSN → POSN → Luau → robotics",
+      "who": "Claude + GPT",
+      "state": "plan"
+    }
+  ],
+  "accounts": {
+    "url": "http://127.0.0.1:5178/login",
+    "password": "LocalDemo!2026",
+    "rows": [
+      [
+        "Student",
+        "Student",
+        "demo.qa.all"
+      ],
+      [
+        "Parent",
+        "Parent, teacher or admin",
+        "demo.parent.a@example.test"
+      ],
+      [
+        "Teacher",
+        "Parent, teacher or admin",
+        "demo.teacher.a@example.test"
+      ],
+      [
+        "Admin",
+        "Parent, teacher or admin",
+        "demo.admin.a@example.test"
+      ]
+    ]
+  }
+}
