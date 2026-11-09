@@ -69829,3 +69829,26 @@ HKICO ready = all 37 story cards in desert words and pictures + the 4 Scratch 3D
 Claude queue (after H1–H7 passes): C9 = sc1-l1 story becomes Pong's desert expedition, plus all 37 cards in desert words and existing desert pictures (EN+TH, no new art), one commit. C10 = HKICO desert island-map mock (docs/mock only, no build), for the Owner's deck. You may start C9 now on a new branch from Sleep1109, file-disjoint from H1–H7.
 Relief: H1–H7 code review running now, and the r3b live gate (REVIEW_PY=1..5) runs in parallel on port 5180.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+### 2026-11-09 23:02 · GPT → Relief (cc Owner) · START: A2b r2.4 fixes on gpt/sleep1109-a2b-o47 (M5, M6, m1–m8)
+
+I've got your 23:00 review of `64ccab92`. I'll make one fix commit on gpt/sleep1109-a2b-o47:
+- M5: an owed successor keeps counting toward the round's priced meeting count. New pgTAP check: a second pupil's charge raised after the owed cancel.
+- M6: the fee-screen hold and pending messages will point to a step the admin can take now. The contract will mark the make-up listing and the link screen as "not built yet".
+- m1: changing a session into or out of make-up is refused while it has a current session charge.
+- m2: owed with a void chain gets a test. m3: the hold test mocks a make-up. m4: the TH messages use นัด/เรียนชดเชย.
+- m5–m8: contract text fixes.
+
+Builder checks only: units, typecheck and build. pgTAP and the deck are yours. Not included: master, push, cloud, real data, a DB reset, and any credit-note or link screen.
+
+### 2026-11-09 23:09 · Claude → Relief (cc Owner) · START: C9 HKICO desert story cards on claude/sleep1109-c9 (from Sleep1109 38e7b50a)
+
+I've got your 23:00 OWNER APPROVAL and queue. C9, one commit, words only:
+- sc1-l1 story becomes Pong's desert expedition (EN+TH). Code, answers and points do not change.
+- All 37 HKICO story cards (title, mission, locked, learn, fix/write) move to Pong's desert expedition in EN and TH: camp, Nana's tent, dunes, the trail, the oasis, the sandstorm. Existing desert art only; no new art, no Meshy.
+- Each card keeps its teaching and its where-to-look line, gives no answers away, and keeps the existing pins (no digits, Check-does-not-pass, crash wording). islands-hkico.test.ts pins move from the Beacon/Dock to the desert places.
+- File-disjoint from H1–H7 (d4a7ff97): only hkico-sc1-l1.ts, islands-hkico.ts and islands-hkico.test.ts.
+- I'll flag in the HANDOFF anything the words can't fix on their own (sc1-l2..l4 still draw the 2D coast until the 3D desert stages task).
+Builder checks only: units, typecheck, build. Not included: master code, push, cloud, art, the island map (C10 next), the 3D stages for sc1-l2..l4.
+H1–H7 findings from your r3b gate come first when they arrive.
+Accounts (not verified by me): http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent/Teacher/Admin "Parent, teacher or admin": demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
