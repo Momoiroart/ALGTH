@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en" data-lang="both">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HKICO Desert Map</title>
+<style>
+/* Layout: a decision deck. Hero, then the whole map (Old | New, PC/tablet/phone), part-by-part Old | New, the Owner's choices as named pictures, the build plan. */
+:root{
+  --bg:#f6f3ec;--surface:#fffdf8;--surface-2:#efe9dd;--line:#ddd3c1;--line-2:#9c8d74;
+  --text:#22201b;--muted:#5d5648;--accent:#8a5a2b;--accent-ink:#fff;--focus:#2457c5;
+  --owner:#8a5a00;--owner-bg:#fff1d2;--good:#1b6e34;--good-bg:#e3f3e6;--plan:#5d6875;--plan-bg:#eceef1;
+  --old:#2f6f99;--old-bg:#e4f0f7;--new:#8a5a2b;--new-bg:#f6ead6;
+  --shadow:0 8px 24px rgba(60,40,10,.14);color-scheme:light;
+  --font:"Segoe UI Variable Text","Segoe UI","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI","Leelawadee UI","Noto Sans Thai",sans-serif;
+  --mono:ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#14120f;--surface:#1d1a16;--surface-2:#27231d;--line:#3a342b;--line-2:#6f6553;
+  --text:#efe9df;--muted:#b6ab98;--accent:#e0a868;--accent-ink:#1a1206;--focus:#8fb4ff;
+  --owner:#f2c14e;--owner-bg:#3a2c0c;--good:#6fcf8a;--good-bg:#16301f;--plan:#a3adb8;--plan-bg:#262d36;
+  --old:#8cc6ea;--old-bg:#16293a;--new:#e0a868;--new-bg:#33261a;--shadow:0 8px 24px rgba(0,0,0,.5);color-scheme:dark}}
+:root[data-theme=dark]{
+  --bg:#14120f;--surface:#1d1a16;--surface-2:#27231d;--line:#3a342b;--line-2:#6f6553;
+  --text:#efe9df;--muted:#b6ab98;--accent:#e0a868;--accent-ink:#1a1206;--focus:#8fb4ff;
+  --owner:#f2c14e;--owner-bg:#3a2c0c;--good:#6fcf8a;--good-bg:#16301f;--plan:#a3adb8;--plan-bg:#262d36;
+  --old:#8cc6ea;--old-bg:#16293a;--new:#e0a868;--new-bg:#33261a;--shadow:0 8px 24px rgba(0,0,0,.5);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.55 var(--font);font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+h1,h2,h3{margin:0;line-height:1.25;text-wrap:balance;font-family:var(--display)}
+p{margin:0}
+code{font-family:var(--mono);font-size:.92em}
+.skip{position:absolute;left:8px;top:-60px;z-index:50;background:var(--surface);padding:10px 14px;border-radius:8px}
+.skip:focus{top:8px}
+/* bilingual */
+.bi{display:flex;flex-direction:column;min-width:0}
+.bi>.th{color:var(--muted);font-size:max(14px,.92em);line-height:1.7}
+html[data-lang=en] .bi>.th,html[data-lang=en] .sep{display:none}
+html[data-lang=th] .bi>.en,html[data-lang=th] .sep,html[data-lang=th] .bil>.en{display:none}
+html[data-lang=en] .bil>.th{display:none}
+html[data-lang=th] .bi>.th{color:inherit;font-size:1em}
+.sep{color:var(--muted)}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:1320px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.brand{display:flex;gap:10px;align-items:center;font-weight:650;margin-right:auto;min-width:0}
+.brand svg{flex:none}
+.seg{display:inline-flex;gap:6px;flex-wrap:wrap}
+.seg button{min-height:44px;min-width:48px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--text);border-color:var(--text);color:var(--bg)}
+.seg.on button[data-v=old][aria-pressed=true]{background:var(--old);border-color:var(--old);color:#fff}
+.seg.on button[data-v=new][aria-pressed=true]{background:var(--new);border-color:var(--new);color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .seg.on button[aria-pressed=true]{color:#14120f}}
+:root[data-theme=dark] .seg.on button[aria-pressed=true]{color:#14120f}
+/* page */
+main{max-width:1320px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 96px max(16px,env(safe-area-inset-left,0px))}
+section{padding-top:40px}
+.sh{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:baseline;margin-bottom:14px}
+.sh .n{display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--text);color:var(--bg);font-weight:700;flex:none;align-self:center}
+.sh h2{font-size:24px;font-weight:650}
+.lead{max-width:72ch;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:650;white-space:normal;max-width:100%}
+.pill.mock{background:var(--owner-bg);color:var(--owner)}
+.pill.old{background:var(--old-bg);color:var(--old)}
+.pill.new{background:var(--new-bg);color:var(--new)}
+.pill.rec{background:var(--good-bg);color:var(--good)}
+/* hero */
+.hero{padding-top:28px;display:grid;gap:18px}
+.hero h1{font-size:clamp(28px,4vw,42px);font-weight:700;letter-spacing:-.01em}
+.hero h1 .th{font-size:.62em;font-weight:600;letter-spacing:0}
+.facts{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+.fact{padding:14px 16px;display:grid;gap:6px;align-content:start}
+.fact b{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* device frames */
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-bottom:12px}
+.ctl .lbl{font-size:13px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.stage{display:grid;justify-items:center;padding:16px;background:var(--surface-2);border-radius:14px;overflow-x:auto}
+.device{width:100%;background:#fffaf0;color:#2b2116;border-radius:14px;box-shadow:var(--shadow);overflow:hidden;border:1px solid #d8c7a6}
+.device[data-vp=pc]{max-width:1200px}.device[data-vp=tab]{max-width:834px}.device[data-vp=phone]{max-width:390px}
+.device[data-kind=old]{background:#f7fbfd;border-color:#bcd6e6;color:#14303f}
+.dv-head{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 14px}
+.dv-head h3{font-size:18px}
+.dv-head p{font-size:13px;opacity:.78}
+.dv-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;font-size:13px;font-weight:600}
+.fake-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 12px;border-radius:999px;border:1px solid currentColor;font-size:13px;font-weight:650;opacity:.9;white-space:nowrap}
+.world{position:relative}
+.world svg{display:block;width:100%;height:auto}
+.mapcard{position:static;margin:10px 12px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px 10px 8px 12px;border-radius:12px;font-size:14px;max-width:calc(100% - 24px);box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.device[data-kind=old] .mapcard{background:#fff;border:2px solid #2f6f99;color:#14303f}
+.device[data-kind=new] .mapcard{background:#fff5e0;border:2px solid #8a5a2b;color:#3b2412}
+.mapcard>svg{width:34px;height:28px;flex:none}
+.mapcard .go{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;font-weight:700;white-space:nowrap;color:#fff}
+.device[data-kind=old] .go{background:#2f6f99}.device[data-kind=new] .go{background:#8a5a2b}
+.mapcard .t{display:grid;line-height:1.3;min-width:0;flex:1 1 140px}
+.go .bi{flex-direction:row;gap:6px}.go .bi>.th{color:inherit;font-size:inherit;line-height:inherit}html[data-lang=both] .go .bi>.th::before{content:"· "}
+.mapcard .t small{opacity:.75}
+.tools{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:8px 12px;font-size:13px;opacity:.85}
+.list{display:grid;gap:8px;padding:10px 12px 14px;grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.device[data-vp=phone] .list{grid-template-columns:1fr}
+.li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;min-height:52px}
+.device[data-kind=old] .li{background:#fff;border:1px solid #bcd6e6}
+.device[data-kind=new] .li{background:#fff5e0;border:1px solid #d9b97f}
+.li[data-cur=true]{outline:3px solid #f08c3a;outline-offset:-1px}
+.li .tx{display:grid;line-height:1.3;min-width:0;font-size:14px}
+.li .tx small{opacity:.75}
+.li svg{flex:none}
+.expect{margin-top:12px;display:grid;gap:4px;font-size:15px}
+.expect b{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+/* parts */
+.parts{display:grid;gap:16px}
+.part{padding:16px;display:grid;gap:12px}
+.part-h{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.part-h .num{font-family:var(--mono);font-weight:700;color:var(--muted)}
+.part-h h3{font-size:19px;margin-right:auto}
+.part .pic{background:var(--surface-2);border-radius:10px;padding:10px;overflow-x:auto}
+.part .pic svg{display:block;width:100%;height:auto;max-width:980px;margin:0 auto}
+.part .pic .html-pic{max-width:720px;margin:0 auto}
+.rows{display:grid;gap:4px 16px;grid-template-columns:max-content 1fr;font-size:15px}
+.rows dt{font-weight:650;color:var(--muted)}
+.rows dd{margin:0;min-width:0}
+@media (max-width:560px){.rows{grid-template-columns:1fr}.rows dd{margin-bottom:6px}}
+/* questions */
+.qs{display:grid;gap:18px}
+.q{padding:16px;display:grid;gap:12px}
+.q-h{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.q-h .qn{font-family:var(--mono);font-weight:700;color:var(--owner);background:var(--owner-bg);padding:2px 8px;border-radius:6px}
+.q-h h3{font-size:19px}
+.choices{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.choice{display:grid;gap:8px;align-content:start;text-align:left;padding:10px;border:2px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text);font:inherit;cursor:pointer}
+.choice:hover{border-color:var(--line-2)}
+.choice[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.choice .thumb{border-radius:8px;overflow:hidden;background:#f3e3bf}
+.choice .thumb svg{display:block;width:100%;height:auto}
+.choice .name{font-weight:700;font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.choice .why{font-size:14px;color:var(--muted)}
+.picked{font-size:14px;color:var(--muted)}
+.answers{padding:14px 16px;display:grid;gap:10px}
+.answers pre{margin:0;padding:10px 12px;background:var(--surface-2);border-radius:8px;font-family:var(--mono);font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:650;cursor:pointer;justify-self:start}
+/* plan */
+.steps{display:grid;gap:10px;counter-reset:s;padding:0;margin:0;list-style:none}
+.steps li{padding:12px 14px;display:grid;gap:4px;grid-template-columns:36px 1fr}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:var(--plan-bg);color:var(--plan);font-weight:700;grid-row:span 2}
+.steps li b{font-weight:650}
+.steps li span{grid-column:2;color:var(--muted);font-size:15px}
+.cols{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.cols .card{padding:14px 16px}
+.cols ul{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
+footer{max-width:1320px;margin:0 auto;padding:24px max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px));color:var(--muted);font-size:14px}
+/* motion: ripples drift, waves bob; never on reduced motion or when paused */
+@keyframes drift{from{transform:translateX(0)}to{transform:translateX(-60px)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+html[data-motion=on] .rip{animation:drift 14s linear infinite}
+html[data-motion=on] .wave{animation:drift 6s linear infinite}
+html[data-motion=on] .bob{animation:bob 2.6s ease-in-out infinite;transform-box:fill-box}
+@media (prefers-reduced-motion:reduce){.rip,.wave,.bob{animation:none!important}}
+@media (forced-colors:active){.device,.choice,.li,.mapcard{border:1px solid CanvasText}}
+@media (max-width:719px){.top{position:static}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top"><div class="top-in">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#f3e3bf" stroke="#8a5a2b" stroke-width="2"/><path d="M4 16q4-4 9 0t9 0" fill="none" stroke="#8a5a2b" stroke-width="2"/><circle cx="17" cy="9" r="3" fill="#f08c3a"/></svg>
+    <span class="bi"><span class="en">HKICO desert map · mock</span><span class="th" lang="th">แผนที่ทะเลทราย HKICO · แบบร่าง</span></span>
+  </div>
+  <div class="seg" role="group" aria-label="Language"><button type="button" data-lang="en" aria-pressed="false">EN</button><button type="button" data-lang="th" aria-pressed="false">TH</button><button type="button" data-lang="both" aria-pressed="true">EN+TH</button></div>
+  <div class="seg on" role="group" aria-label="Show every picture as"><button type="button" data-all="old" data-v="old" aria-pressed="false">All Old</button><button type="button" data-all="new" data-v="new" aria-pressed="true">All New</button></div>
+  <div class="seg" role="group" aria-label="Motion"><button type="button" id="motion" aria-pressed="true">Motion on</button></div>
+  <div class="seg" role="group" aria-label="Theme"><button type="button" data-theme-set="light" aria-pressed="false">Light</button><button type="button" data-theme-set="dark" aria-pressed="false">Dark</button></div>
+</div></header>
+
+<main id="main">
+<section class="hero" aria-labelledby="h1">
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill mock">Mock only · nothing built · แบบร่างเท่านั้น ยังไม่ได้สร้าง</span><span class="pill new">C10 · Claude · 2026-11-10</span></div>
+  <h1 id="h1"><span class="bi"><span class="en">The HKICO map becomes a desert</span><span class="th" lang="th">แผนที่ HKICO กลายเป็นทะเลทราย</span></span></h1>
+  <p class="lead"><span class="bi"><span class="en">Today every HKICO module is a green island in a blue sea. The lessons already happen in Pong’s desert, so the map should too. This page shows today’s map and the proposed desert map side by side, part by part, then asks you four questions. Nothing is built until you say OK.</span><span class="th" lang="th">ตอนนี้ทุกบทของ HKICO เป็นเกาะสีเขียวกลางทะเลสีฟ้า แต่บทเรียนเกิดในทะเลทรายของป๋องแล้ว แผนที่จึงควรเป็นทะเลทรายด้วย หน้านี้เทียบแผนที่วันนี้กับแผนที่ทะเลทรายที่เสนอทีละส่วน แล้วถามคุณ 4 ข้อ จะยังไม่สร้างอะไรจนกว่าคุณจะตกลง</span></span></p>
+  <div class="facts">
+    <div class="card fact"><b>What you asked · สิ่งที่คุณสั่ง</b><span class="bi"><span class="en">23:00: “Mock first, then build.” HKICO ready = 37 story cards, 4 Scratch desert stages and this island map, all live in EN and TH.</span><span class="th" lang="th">23:00: “ทำแบบร่างก่อน แล้วค่อยสร้าง” HKICO พร้อม = การ์ดเรื่อง 37 ใบ ฉาก Scratch ทะเลทราย 4 ฉาก และแผนที่เกาะนี้ ใช้งานได้จริงทั้ง EN และ TH</span></span></div>
+    <div class="card fact"><b>What you do · สิ่งที่คุณต้องทำ</b><span class="bi"><span class="en">Flip each Old | New switch, then pick one picture in each of the 4 questions in section 3. Copy the answer line into chat.</span><span class="th" lang="th">กดสลับ เก่า | ใหม่ ในแต่ละส่วน แล้วเลือกภาพ 1 ภาพในแต่ละคำถามทั้ง 4 ข้อในส่วนที่ 3 คัดลอกบรรทัดคำตอบไปวางในแชต</span></span></div>
+    <div class="card fact"><b>Pictures · ภาพ</b><span class="bi"><span class="en">Hand-drawn sketches, not screenshots. Relief adds real screenshots of today’s map in the gate deck. Lesson counts and module names are real; the progress (2 of 6 at the oasis) is an example.</span><span class="th" lang="th">ภาพวาดร่าง ไม่ใช่ภาพหน้าจอ Relief จะใส่ภาพหน้าจอจริงของแผนที่วันนี้ในเด็คตรวจ จำนวนบทเรียนและชื่อบทเป็นของจริง ส่วนความคืบหน้า (2 จาก 6 ที่โอเอซิส) เป็นตัวอย่าง</span></span></div>
+  </div>
+</section>
+
+<section id="map" aria-labelledby="map-h">
+  <div class="sh"><span class="n">1</span><h2 id="map-h"><span class="bi"><span class="en">The whole map: HKICO Python</span><span class="th" lang="th">แผนที่ทั้งหมด: HKICO Python</span></span></h2></div>
+  <div class="ctl">
+    <span class="lbl">Screen · หน้าจอ</span>
+    <div class="seg" role="group" aria-label="Screen size" id="vp"><button type="button" data-vp="pc" aria-pressed="true">PC 1200</button><button type="button" data-vp="tab" aria-pressed="false">Tablet 834</button><button type="button" data-vp="phone" aria-pressed="false">Phone 390</button></div>
+    <span class="lbl">Look · หน้าตา</span>
+    <div class="seg on" role="group" aria-label="Old or New map" data-switch="map"><button type="button" data-v="old" aria-pressed="false">Old · เก่า</button><button type="button" data-v="new" aria-pressed="true">New · ใหม่</button></div>
+  </div>
+  <div class="stage"><div id="device" class="device"></div></div>
+  <div class="expect card" style="padding:12px 16px">
+    <b>Where to look · ดูตรงไหน</b>
+    <span class="bi"><span class="en">Old: blue sea, green islands with a meadow, a lighthouse or a pier, a white sea lane, a sailing ship. New: a sand sea with drifting ripples, five desert places on raised sand islands, the brown trail dots from the lessons, Pong in a sand boat, signs that name the place, the topic and the done count. Same buttons in the same places.</span><span class="th" lang="th">เก่า: ทะเลสีฟ้า เกาะสีเขียวที่มีทุ่งหญ้า ประภาคาร หรือท่าเรือ เส้นทางเรือสีขาว เรือใบ ใหม่: ทะเลทรายที่มีลอนทรายเคลื่อนช้า ๆ สถานที่ 5 แห่งบนเนินทราย จุดทางเดินสีน้ำตาลแบบเดียวกับในบทเรียน ป๋องนั่งเรือทราย ป้ายบอกชื่อสถานที่ หัวข้อ และจำนวนที่ทำเสร็จ ปุ่มทุกปุ่มอยู่ที่เดิม</span></span>
+  </div>
+</section>
+
+<section id="parts" aria-labelledby="parts-h">
+  <div class="sh"><span class="n">2</span><h2 id="parts-h"><span class="bi"><span class="en">Part by part, Old | New</span><span class="th" lang="th">ทีละส่วน เก่า | ใหม่</span></span></h2></div>
+  <p class="lead" style="margin-bottom:14px"><span class="bi"><span class="en">Each part has its own switch. Keep new, keep old, or ask for a change, part by part.</span><span class="th" lang="th">แต่ละส่วนมีปุ่มสลับของตัวเอง เลือกได้ทีละส่วนว่าจะใช้แบบใหม่ ใช้แบบเก่า หรือขอแก้</span></span></p>
+  <div class="parts" id="partlist"></div>
+</section>
+
+<section id="ask" aria-labelledby="ask-h">
+  <div class="sh"><span class="n">3</span><h2 id="ask-h"><span class="bi"><span class="en">Your choices: 4 questions</span><span class="th" lang="th">ตัวเลือกของคุณ: 4 คำถาม</span></span></h2></div>
+  <p class="lead" style="margin-bottom:14px"><span class="bi"><span class="en">The recommended picture is marked. Tap a picture to choose it. Your picks stay in this browser only; copy the answer line to send them.</span><span class="th" lang="th">ภาพที่แนะนำมีป้ายกำกับไว้ แตะภาพเพื่อเลือก คำตอบจะเก็บไว้ในเบราว์เซอร์นี้เท่านั้น คัดลอกบรรทัดคำตอบเพื่อส่ง</span></span></p>
+  <div class="qs" id="qlist"></div>
+  <div class="card answers" style="margin-top:16px">
+    <b><span class="bi"><span class="en">Answer line</span><span class="th" lang="th">บรรทัดคำตอบ</span></span></b>
+    <pre id="ansline"></pre>
+    <button type="button" class="btn" id="copy">Copy answer line · คัดลอก</button>
+  </div>
+</section>
+
+<section id="plan" aria-labelledby="plan-h">
+  <div class="sh"><span class="n">4</span><h2 id="plan-h"><span class="bi"><span class="en">After your OK: the build (C10b)</span><span class="th" lang="th">หลังคุณตกลง: งานสร้าง (C10b)</span></span></h2></div>
+  <ol class="steps">
+    <li class="card"><b><span class="bi"><span class="en">Six small 3D models in Blender (Blender MCP)</span><span class="th" lang="th">โมเดล 3 มิติเล็ก ๆ 6 ชิ้นใน Blender (Blender MCP)</span></span></b><span class="bi"><span class="en">Camp, supply tent, oasis, Nana’s workshop, sand-boat yard and Pong’s sand boat. Low-poly, the same cel look and size as today’s meadow, lighthouse and pier. No Meshy planned; if you want a Meshy Pong-in-boat, I post the credit cost first.</span><span class="th" lang="th">แคมป์ เต็นท์เสบียง โอเอซิส โรงช่างของนานา อู่เรือทราย และเรือทรายของป๋อง แบบโพลีต่ำ ลายการ์ตูนและขนาดเท่ากับทุ่งหญ้า ประภาคาร และท่าเรือในวันนี้ ไม่ได้วางแผนใช้ Meshy ถ้าต้องการป๋องในเรือจาก Meshy จะแจ้งราคาเครดิตก่อน</span></span></span></li>
+    <li class="card"><b><span class="bi"><span class="en">The sand sea and the trail</span><span class="th" lang="th">ทะเลทรายและเส้นทาง</span></span></b><span class="bi"><span class="en">Sand ground with slow ripples instead of water, the route drawn with the lesson trail dots, signs with place, topic and done count, and “Set off” in place of “Set sail”. HKICO courses only; POSN and Luau keep the sea.</span><span class="th" lang="th">พื้นทรายที่มีลอนทรายเคลื่อนช้า ๆ แทนน้ำ เส้นทางใช้จุดแบบเดียวกับทางเดินในบทเรียน ป้ายบอกสถานที่ หัวข้อ และจำนวนที่ทำเสร็จ ปุ่ม “ออกเดินทาง” แทน “ออกเรือ” ใช้กับคอร์ส HKICO เท่านั้น POSN และ Luau ยังเป็นทะเล</span></span></span></li>
+    <li class="card"><b><span class="bi"><span class="en">Phone, tablet, reduced motion, forced colours</span><span class="th" lang="th">มือถือ แท็บเล็ต ลดการเคลื่อนไหว และโหมดสีบังคับ</span></span></b><span class="bi"><span class="en">Camera framing per screen, ripples and boat still when motion is reduced, the same keyboard order and the list under the map unchanged in function.</span><span class="th" lang="th">มุมกล้องตามขนาดจอ ลอนทรายและเรือหยุดนิ่งเมื่อลดการเคลื่อนไหว ลำดับคีย์บอร์ดเหมือนเดิม และรายการใต้แผนที่ทำงานเหมือนเดิม</span></span></span></li>
+    <li class="card"><b><span class="bi"><span class="en">Checks and gate</span><span class="th" lang="th">การตรวจและด่านตรวจ</span></span></b><span class="bi"><span class="en">I run unit tests, typecheck and build. Relief gates it with an Old | New deck: PC, tablet and phone, EN and TH, light and dark.</span><span class="th" lang="th">ผมรันยูนิตเทสต์ ตรวจชนิดข้อมูล และบิลด์ Relief ตรวจด้วยเด็ค เก่า | ใหม่ บน PC แท็บเล็ต และมือถือ ทั้ง EN และ TH โหมดสว่างและมืด</span></span></span></li>
+  </ol>
+  <div class="cols" style="margin-top:14px">
+    <div class="card"><b>Files it touches · ไฟล์ที่แก้</b><ul>
+      <li><code>features/student/chart/islandLooks.ts</code> (HKICO look)</li>
+      <li><code>features/student/chart/scene.ts</code> (sand ground, ripples)</li>
+      <li><code>features/student/chart/IslandChart.tsx</code> (sign lines)</li>
+      <li><code>features/student/chart/sea-map.css</code>, i18n strings</li>
+      <li>new <code>.glb</code> models under the web app’s models folder</li>
+    </ul></div>
+    <div class="card"><b>Not included · ไม่รวม</b><ul>
+      <li>No lesson text, story card or Scratch stage change</li>
+      <li>No database, seed or grading change; no new page</li>
+      <li>POSN, Luau and robotics maps stay as they are</li>
+      <li>The no-3D fallback keeps the desert story pictures from H8</li>
+    </ul></div>
+    <div class="card"><b>When · เมื่อไร</b><ul>
+      <li>Right after your OK, between game parts G2–G6</li>
+      <li>It touches other files than the games, so Relief can gate both</li>
+      <li>One bounded task, about the size of one game part</li>
+    </ul></div>
+  </div>
+</section>
+</main>
+<footer>Local proposal page on branch <code>claude/sleep1109-games</code>. Not published. Sketches drawn for this page; no third-party art, text or layout copied.</footer>
+
+<script>
+(() => {
+'use strict';
+const root = document.documentElement;
+const store = { get(k){ try { return localStorage.getItem('c10mock.'+k); } catch { return null; } }, set(k,v){ try { localStorage.setItem('c10mock.'+k, v); } catch {} } };
+const L = () => root.dataset.lang;
+const pick = o => L() === 'th' ? o.th : o.en;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bi = (en, th) => `<span class="bi"><span class="en">${en}</span><span class="th" lang="th">${th}</span></span>`;
+
+// Real HKICO Python modules (courses/posn/src/modules.ts) and lesson counts; progress is an example.
+const P = [
+  { k:'camp', en:'Camp', th:'แคมป์', t:{en:'Operators and strings', th:'ตัวดำเนินการและข้อความ'}, done:6, total:6 },
+  { k:'tent', en:'Supply tent', th:'เต็นท์เสบียง', t:{en:'Lists, tuples, dicts and sets', th:'ลิสต์ ทูเพิล ดิกชันนารี และเซต'}, done:5, total:5 },
+  { k:'oasis', en:'Oasis', th:'โอเอซิส', t:{en:'Loops', th:'ลูป'}, done:2, total:6 },
+  { k:'shop', en:'Nana’s workshop', th:'โรงช่างของนานา', t:{en:'Functions', th:'ฟังก์ชัน'}, done:0, total:6 },
+  { k:'yard', en:'Sand-boat yard', th:'อู่เรือทราย', t:{en:'Classes and objects', th:'คลาสและออบเจกต์'}, done:0, total:6 },
+];
+const CUR = 2;
+const OLDM = ['meadow','beacon','dock'];
+const POS = {
+  pc:{ w:1200, h:560, s:1, p:[[150,420],[385,300],[615,430],[845,280],[1060,410]] },
+  tab:{ w:900, h:640, s:.95, p:[[150,520],[410,445],[680,525],[700,265],[300,220]] },
+  phone:{ w:390, h:780, s:.72, p:[[105,690],[285,575],[105,445],[285,320],[125,190]] },
+};
+
+const DEFS = `<defs>
+ <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#86c9e6"/><stop offset="1" stop-color="#4b9dca"/></linearGradient>
+ <linearGradient id="g-sand" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7e9c8"/><stop offset="1" stop-color="#e8cd99"/></linearGradient>
+ <linearGradient id="g-mesa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4a465"/><stop offset="1" stop-color="#a87640"/></linearGradient>
+</defs>`;
+
+function seaGround(w,h){
+  let o = `<rect width="${w}" height="${h}" fill="url(#g-sea)"/><g class="wave">`;
+  for (let y=36, r=0; y<h; y+=44, r++) for (let x=(r%2)*60-60; x<w+60; x+=120)
+    o += `<path d="M${x} ${y}q15 -7 30 0t30 0" fill="none" stroke="#eaf7ff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>`;
+  return o + '</g>';
+}
+function sandGround(w,h){
+  let o = `<rect width="${w}" height="${h}" fill="url(#g-sand)"/>`;
+  o += `<ellipse cx="${w*.2}" cy="${h*.18}" rx="${w*.28}" ry="${h*.1}" fill="#f9eed4" opacity=".7"/><ellipse cx="${w*.8}" cy="${h*.85}" rx="${w*.3}" ry="${h*.12}" fill="#e2c28a" opacity=".45"/>`;
+  o += `<g class="rip">`;
+  for (let y=30, r=0; y<h; y+=38, r++) for (let x=(r%2)*70-70; x<w+70; x+=140)
+    o += `<path d="M${x} ${y}q35 -9 70 0" fill="none" stroke="#d6b77c" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>`;
+  o += `</g>`;
+  for (let i=0;i<7;i++){ const x=(i*173+60)%w, y=(i*251+90)%h; o += `<ellipse cx="${x}" cy="${y}" rx="7" ry="4" fill="#b58e5a" opacity=".55"/>`; }
+  return o;
+}
+function q(a,b,bend){ const mx=(a[0]+b[0])/2, my=(a[1]+b[1])/2, dx=b[0]-a[0], dy=b[1]-a[1], L=Math.hypot(dx,dy)||1; return [mx - dy/L*bend, my + dx/L*bend]; }
+function route(kind, pts){
+  let o = '';
+  for (let i=0;i<pts.length-1;i++){
+    const a=pts[i], b=pts[i+1], c=q(a,b,i%2?40:-40);
+    if (kind === 'old') { o += `<path d="M${a[0]} ${a[1]+20}Q${c[0]} ${c[1]+20} ${b[0]} ${b[1]+20}" fill="none" stroke="#ffffff" stroke-width="5" stroke-dasharray="14 12" stroke-linecap="round" opacity=".9"/>`; continue; }
+    const len = Math.hypot(b[0]-a[0], b[1]-a[1]); const n = Math.max(4, Math.round(len/26));
+    for (let j=2;j<n-1;j++){ const t=j/n, u=1-t; const x=u*u*a[0]+2*u*t*c[0]+t*t*b[0], y=u*u*(a[1]+20)+2*u*t*(c[1]+20)+t*t*(b[1]+20);
+      o += i < CUR ? `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="#8a5a2b" stroke="#fff8e8" stroke-width="2"/>` : `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3" fill="#8a5a2b"/>`; }
+  }
+  return o;
+}
+function flag(x,y,color,check){ return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y-40}" stroke="#5b3a1c" stroke-width="3"/><path d="M${x} ${y-40}l26 8l-26 8z" fill="${color}"/>${check?`<path d="M${x+4} ${y-32}l4 4l8 -8" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`:''}`; }
+function oldIsland(i,x,y,s){
+  const m = OLDM[i%3];
+  let o = `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="16" rx="80" ry="30" fill="#bfe6f3" opacity=".75"/><ellipse cy="9" rx="68" ry="24" fill="#f0d9a6"/><ellipse cy="2" rx="56" ry="18" fill="#7fbf6a"/>`;
+  if (m==='meadow') o += `<ellipse cx="-12" cy="-6" rx="22" ry="12" fill="#5fa653"/><ellipse cx="18" cy="-4" rx="16" ry="9" fill="#69b25b"/>` + [[-20,-2,'#f4a3c0'],[-6,4,'#fff'],[10,0,'#f6d24a'],[26,6,'#f4a3c0'],[-30,6,'#fff']].map(f=>`<circle cx="${f[0]}" cy="${f[1]}" r="3.5" fill="${f[2]}"/>`).join('');
+  if (m==='beacon') o += `<path d="M-8 2L-6 -52H6L8 2Z" fill="#fff" stroke="#9fb3bf"/><rect x="-7" y="-36" width="14" height="8" fill="#d8453a"/><rect x="-6.5" y="-18" width="13" height="8" fill="#d8453a"/><rect x="-9" y="-62" width="18" height="11" rx="3" fill="#f6d24a" stroke="#9a7b18"/><path d="M-11 -62H11L0 -72Z" fill="#d8453a"/>`;
+  if (m==='dock') o += `<rect x="18" y="0" width="60" height="9" fill="#a0703f"/>${[24,40,56,72].map(px=>`<rect x="${px}" y="8" width="4" height="12" fill="#6b4524"/>`).join('')}<path d="M-30 -4h24v-14h-24z" fill="#c98d55"/><path d="M-34 -18L-18 -30L-2 -18Z" fill="#8e4f2a"/>`;
+  o += flag(-40, -2, '#f08c3a', false);
+  return o + '</g>';
+}
+function newPlace(k,x,y,s,state){
+  let o = `<g transform="translate(${x} ${y}) scale(${s})"><ellipse cy="26" rx="84" ry="24" fill="#8a5a2b" opacity=".16"/><path d="M-74 4v12q74 26 148 0v-12" fill="url(#g-mesa)"/><ellipse cy="4" rx="74" ry="22" fill="#f4e3bc" stroke="#d2ad6d" stroke-width="2"/>`;
+  if (k==='camp') o += `<path d="M-46 6L-26 -34L-6 6Z" fill="#3e8a7e"/><path d="M-26 -34L-20 6H-32Z" fill="#2c6a60"/><path d="M2 8L16 -18L30 8Z" fill="#4c9b8e"/><g transform="translate(40 8)"><path d="M-8 2h16M-6 -2l12 6" stroke="#6b4524" stroke-width="3" stroke-linecap="round"/><path d="M0 -2q-7 -8 0 -18q7 10 0 18z" fill="#f08c3a"/><path d="M0 -3q-3 -4 0 -9q3 5 0 9z" fill="#f6d24a"/></g>`;
+  if (k==='tent') o += `<path d="M-44 8Q-44 -40 -4 -46Q36 -40 36 8Z" fill="#efe6d2" stroke="#a0703f" stroke-width="2"/><path d="M-24 8Q-24 -36 -4 -46M16 8Q16 -36 -4 -46" fill="none" stroke="#d8c7a6" stroke-width="2"/><path d="M-10 8v-20h12v20" fill="#a0703f"/><rect x="34" y="-14" width="20" height="18" fill="#c98d55" stroke="#6b4524"/><rect x="46" y="-26" width="16" height="13" fill="#d9a066" stroke="#6b4524"/><rect x="40" y="-2" width="22" height="10" fill="#b5793f" stroke="#6b4524"/>`;
+  if (k==='oasis') o += `<ellipse cx="10" cy="6" rx="38" ry="12" fill="#4fa3a0"/><ellipse cx="2" cy="3" rx="16" ry="4" fill="#9fd8d3" opacity=".8"/><g class="bob">${[[-38,8,-44],[-22,6,-58]].map(p=>`<path d="M${p[0]} ${p[1]}q-4 -26 4 ${p[2]-p[1]+20}" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>`).join('')}<g fill="#3f7d4a"><path d="M-34 -38q-20 -6 -28 8q14 -8 28 -8z"/><path d="M-34 -38q18 -10 30 4q-16 -6 -30 -4z"/><path d="M-34 -38q-4 -16 10 -22q-8 10 -10 22z"/><path d="M-18 -52q-20 -6 -28 8q14 -8 28 -8z"/><path d="M-18 -52q18 -10 30 4q-16 -6 -30 -4z"/></g></g>`;
+  if (k==='shop') o += `<rect x="-38" y="-26" width="54" height="34" fill="#c98d55" stroke="#6b4524"/><path d="M-44 -24L-11 -48L22 -24Z" fill="#8e4f2a"/><rect x="4" y="-50" width="8" height="16" fill="#6b4524"/><rect x="-18" y="-8" width="12" height="16" fill="#6b4524"/><rect x="-32" y="-16" width="10" height="9" fill="#f6d24a"/><circle cx="36" cy="-12" r="12" fill="none" stroke="#6b7a86" stroke-width="7" stroke-dasharray="4 3"/><circle cx="36" cy="-12" r="7" fill="#8796a1"/><circle cx="36" cy="-12" r="3" fill="#f4e3bc"/>`;
+  if (k==='yard') o += `<path d="M-56 10H56M-56 16H56" stroke="#6b4524" stroke-width="2"/><path d="M-40 -2Q0 14 40 -2L32 -12H-32Z" fill="#a0703f" stroke="#6b4524"/><line x1="0" y1="-12" x2="0" y2="-58" stroke="#5b3a1c" stroke-width="3"/><path d="M2 -56Q28 -36 2 -16Z" fill="#fff8e8" stroke="#c9a46a"/><path d="M4 -40Q16 -36 4 -30" fill="#f08c3a"/><path d="M-62 8L-50 -30L-38 8" fill="none" stroke="#8e4f2a" stroke-width="3"/>`;
+  if (state==='done') o += flag(-58, 0, '#2f8f5b', true);
+  if (state==='cur') o += flag(-58, 0, '#f08c3a', false);
+  return o + '</g>';
+}
+function pong(x,y,s,kind){
+  if (kind==='old') return `<g transform="translate(${x} ${y}) scale(${s})"><g class="bob"><path d="M-24 0Q0 12 24 0L18 -8H-18Z" fill="#7a4a24"/><line x1="0" y1="-8" x2="0" y2="-42" stroke="#5b3a1c" stroke-width="3"/><path d="M2 -40L24 -12H2Z" fill="#fff"/><path d="M-2 -38L-18 -12H-2Z" fill="#f2f2f2"/></g></g>`;
+  return `<g transform="translate(${x} ${y}) scale(${s})"><g class="bob"><path d="M-30 0Q0 12 30 0L24 -8H-24Z" fill="#a0703f" stroke="#6b4524"/><path d="M-30 6h60" stroke="#6b4524" stroke-width="2"/><line x1="8" y1="-8" x2="8" y2="-46" stroke="#5b3a1c" stroke-width="3"/><path d="M10 -44Q34 -26 10 -10Z" fill="#fff8e8" stroke="#c9a46a"/><path d="M12 -30Q22 -27 12 -22" fill="#f08c3a"/><circle cx="-10" cy="-16" r="10" fill="#f2c04e" stroke="#8a5a2b" stroke-width="1.5"/><circle cx="-13" cy="-18" r="1.6" fill="#2b2116"/><circle cx="-6" cy="-18" r="1.6" fill="#2b2116"/><path d="M-13 -12q3 2 6 0" stroke="#2b2116" fill="none" stroke-width="1.4"/></g></g>`;
+}
+// Signs are laid out after render (fitSigns) so EN and TH both fit.
+function sign(kind, i, x, y, compact){
+  const p = P[i], num = i+1, st = i<CUR?'done':i===CUR?'cur':'ahead';
+  if (kind==='old') return `<g class="sign" data-cx="${x}" data-cy="${y}"><rect class="sg" height="38" rx="10" fill="#fff" stroke="#2f6f99" stroke-width="2"/><circle class="sn" r="12" fill="#2f6f99"/><text class="snt" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" dy="5">${num}</text><text class="l1" fill="#14303f" font-size="15" font-weight="650" dy="5">${esc(pick(p.t))}</text><text class="ar" fill="#2f6f99" font-size="16" font-weight="700" dy="5">→</text></g>`;
+  const line1 = L()==='both' ? `${pick(p)} · ${p.th}` : pick(p);
+  const doneTxt = L()==='th' ? `เสร็จ ${p.done}/${p.total}` : `${p.done}/${p.total} done`;
+  const stroke = st==='cur' ? '#f08c3a' : '#8a5a2b';
+  return `<g class="sign" data-cx="${x}" data-cy="${y}" data-two="1"><rect class="sg" height="${compact?46:52}" rx="9" fill="#fff5e0" stroke="${stroke}" stroke-width="${st==='cur'?3.5:2}" ${st==='ahead'?'stroke-dasharray="6 4"':''}/><circle class="sn" r="12" fill="${st==='done'?'#2f8f5b':'#8a5a2b'}"/><text class="snt" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" dy="5">${st==='done'?'✓':num}</text><text class="l1" fill="#3b2412" font-size="${compact?14:15}" font-weight="700" dy="-3">${esc(line1)}</text><text class="l2" fill="#6b4a2a" font-size="13" dy="14">${esc(pick(p.t))} · ${doneTxt}</text></g>`;
+}
+function fitSigns(scope){
+  scope.querySelectorAll('svg').forEach(svg => {
+    if (!svg.getClientRects().length) return;
+    const vb = svg.viewBox.baseVal; const W = vb ? vb.width : 1000;
+    svg.querySelectorAll('g.sign').forEach(g => {
+      const cx = +g.dataset.cx, cy = +g.dataset.cy;
+      const l1 = g.querySelector('.l1'), l2 = g.querySelector('.l2'), ar = g.querySelector('.ar');
+      let tw = 0; try { tw = Math.max(l1.getBBox().width, l2 ? l2.getBBox().width : 0); } catch { tw = 160; }
+      const w = 40 + tw + (ar ? 30 : 14);
+      const left = Math.max(6, Math.min(W - 6 - w, cx - w/2));
+      const rect = g.querySelector('.sg'); const h = +rect.getAttribute('height');
+      rect.setAttribute('x', left); rect.setAttribute('y', cy - h/2); rect.setAttribute('width', w);
+      const c = g.querySelector('.sn'); c.setAttribute('cx', left + 20); c.setAttribute('cy', cy);
+      const n = g.querySelector('.snt'); n.setAttribute('x', left + 20); n.setAttribute('y', cy);
+      l1.setAttribute('x', left + 40); l1.setAttribute('y', cy); if (l2) { l2.setAttribute('x', left + 40); l2.setAttribute('y', cy); }
+      if (ar) { ar.setAttribute('x', left + 40 + tw + 8); ar.setAttribute('y', cy); }
+    });
+  });
+}
+function mapSvg(kind, vp){
+  const V = POS[vp], s = V.s, compact = vp === 'phone';
+  let o = `<svg viewBox="0 0 ${V.w} ${V.h}" role="img" aria-label="${kind==='old'?'Today: five green islands in a blue sea':'Proposed: five desert places in a sand sea'}">${DEFS}`;
+  o += kind==='old' ? seaGround(V.w, V.h) : sandGround(V.w, V.h);
+  o += route(kind, V.p);
+  V.p.forEach((pt,i) => { o += kind==='old' ? oldIsland(i, pt[0], pt[1], s) : newPlace(P[i].k, pt[0], pt[1], s, i<CUR?'done':i===CUR?'cur':'ahead'); });
+  const c = V.p[CUR], b = V.p[CUR-1]; o += pong((c[0]+b[0])/2, (c[1]+b[1])/2 + 30, s, kind);
+  V.p.forEach((pt,i) => { o += sign(kind, i, pt[0], pt[1] - 92*s, compact); });
+  return o + '</svg>';
+}
+function mini(k){ return `<svg width="40" height="34" viewBox="-80 -64 160 100" aria-hidden="true">${newPlace(k,0,0,1,'ahead')}</svg>`; }
+function oldMini(i){ return `<svg width="40" height="34" viewBox="-90 -80 180 120" aria-hidden="true"><rect x="-90" y="-80" width="180" height="120" fill="#86c9e6"/>${oldIsland(i,0,0,1)}</svg>`; }
+
+function device(kind, vp){
+  const t = kind==='old'
+    ? { title:bi('Course map','แผนที่คอร์ส'), guide:bi('Tap an island to sail there.','แตะเกาะเพื่อแล่นเรือไปที่นั่น'), go:bi('Set sail','ออกเรือ') }
+    : { title:bi('Course map','แผนที่คอร์ส'), guide:bi('Tap a place to ride the sand boat there.','แตะสถานที่เพื่อนั่งเรือทรายไปที่นั่น'), go:bi('Set off','ออกเดินทาง') };
+  const p = P[CUR];
+  const cardTitle = kind==='old' ? `<b>${esc(pick(p.t))}</b>` : `<b>${CUR+1} · ${esc(pick(p))}</b><small>${esc(pick(p.t))} · ${p.done}/${p.total}</small>`;
+  const boat = kind==='new' ? `<svg width="34" height="28" viewBox="-34 -50 68 62" aria-hidden="true">${pong(0,0,1,'new').replace(' class="bob"','')}</svg>` : '';
+  const list = P.map((q,i) => `<div class="li" data-cur="${i===CUR}">${kind==='new'?mini(q.k):oldMini(i)}<span class="tx"><b>${kind==='new' ? esc(pick(q))+' · ' : ''}${esc(pick(q.t))}</b><small>${L()==='th'?`เสร็จ ${q.done} จาก ${q.total}`:`Done ${q.done} of ${q.total}`}</small></span></div>`).join('');
+  return `<div class="dv-head"><div><h3>${t.title}</h3><p>${t.guide}</p></div></div>
+   <div class="dv-bar"><span>${bi('Overview','ภาพรวม')}</span><span class="fake-btn">❚❚ ${bi('Pause','หยุด')}</span></div>
+   <div class="world">${mapSvg(kind, vp)}<div class="mapcard">${boat}<span class="t">${cardTitle}</span><span class="go">${t.go} →</span></div></div>
+   <div class="tools"><span>${bi('Drag to move. Pinch or scroll to zoom.','ลากเพื่อเลื่อน จีบนิ้วหรือเลื่อนเพื่อซูม')}</span><span>${bi('Move · Rotate · + −','เลื่อน · หมุน · + −')}</span></div>
+   <div class="list">${list}</div>`;
+}
+
+let VP = store.get('vp') || 'pc';
+let MAPV = store.get('map') || 'new';
+function renderDevice(){
+  const d = document.getElementById('device');
+  d.dataset.vp = VP; d.dataset.kind = MAPV; d.innerHTML = device(MAPV, VP);
+  document.querySelectorAll('#vp button').forEach(b => b.setAttribute('aria-pressed', b.dataset.vp===VP));
+  document.querySelectorAll('[data-switch=map] button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v===MAPV));
+  fitSigns(d);
+}
+
+// Parts: each has an Old and a New picture and its own switch.
+function strip(kind){
+  let o = `<svg viewBox="0 0 1000 220" role="img" aria-label="${kind==='old'?'Today: meadow, lighthouse and pier islands':'Proposed: five desert places'}">${DEFS}`;
+  o += kind==='old' ? seaGround(1000,220) : sandGround(1000,220);
+  for (let i=0;i<5;i++){ const x=100+i*200; o += kind==='old' ? oldIsland(i,x,140,.9) : newPlace(P[i].k,x,140,.9,'ahead');
+    const name = kind==='old' ? (L()==='th'?['ทุ่งหญ้า','ประภาคาร','ท่าเรือ'][i%3]:['meadow','lighthouse','pier'][i%3]) : pick(P[i]);
+    o += `<text x="${x}" y="210" text-anchor="middle" font-size="15" font-weight="700" fill="${kind==='old'?'#0e3550':'#3b2412'}">${esc(name)}</text>`; }
+  return o + '</svg>';
+}
+function routePic(kind){
+  const pts=[[90,80],[330,60],[570,90],[810,60]];
+  let o = `<svg viewBox="0 0 900 170" role="img" aria-label="${kind==='old'?'Today: white dashed sea lane':'Proposed: brown trail dots, walked dots larger'}">${DEFS}${kind==='old'?seaGround(900,170):sandGround(900,170)}${route(kind,pts)}`;
+  pts.forEach((p,i)=>{ o += `<circle cx="${p[0]}" cy="${p[1]+20}" r="14" fill="${kind==='old'?'#7fbf6a':'#f4e3bc'}" stroke="${kind==='old'?'#fff':'#8a5a2b'}" stroke-width="3"/>`; });
+  if (kind==='new') o += `<text x="200" y="150" font-size="15" fill="#3b2412" font-weight="650">${esc(L()==='th'?'ทางที่เดินแล้ว: จุดใหญ่':'Walked: big dots')}</text><text x="640" y="150" font-size="15" fill="#3b2412" font-weight="650">${esc(L()==='th'?'ทางข้างหน้า: จุดเล็ก':'Ahead: small dots')}</text>`;
+  return o + '</svg>';
+}
+function signPic(kind){
+  let o = `<svg viewBox="0 0 980 130" role="img" aria-label="${kind==='old'?'Today: number and module title':'Proposed: done, current and ahead signs'}">${DEFS}${kind==='old'?seaGround(980,130):sandGround(980,130)}`;
+  o += kind==='old' ? [0,2,3].map((i,j)=>sign('old',i,170+j*320,65,false)).join('') : [1,2,3].map((i,j)=>sign('new',i,170+j*320,65,false)).join('');
+  return o + '</svg>';
+}
+function groundPic(kind){
+  return `<svg viewBox="0 0 900 160" role="img" aria-label="${kind==='old'?'Today: blue sea with waves':'Proposed: sand sea with slow ripples and pebbles'}">${DEFS}${kind==='old'?seaGround(900,160):sandGround(900,160)}${pong(450,110,1.3,kind)}</svg>`;
+}
+function onePlace(kind){
+  // Scratch and Blockly have one module each, so their maps show one place.
+  let o = `<svg viewBox="0 0 900 230" role="img" aria-label="${kind==='old'?'Today: one island each':'Proposed: Scratch at the camp, Blockly at the oasis'}">${DEFS}${kind==='old'?seaGround(900,230):sandGround(900,230)}`;
+  const items = [{x:230, k:'camp', i:0, en:'Scratch · Motion and the stage', th:'Scratch · การเคลื่อนที่และเวที', pen:'Camp', pth:'แคมป์'},{x:670, k:'oasis', i:1, en:'Blockly · Values, text and logic', th:'Blockly · ค่า ข้อความ และตรรกะ', pen:'Oasis', pth:'โอเอซิส'}];
+  items.forEach(it => { o += kind==='old' ? oldIsland(it.i,it.x,150,1) : newPlace(it.k,it.x,150,1,'cur');
+    const label = kind==='old' ? pick(it) : `${pick({en:it.pen,th:it.pth})} · ${pick(it)}`;
+    o += `<text x="${it.x}" y="40" text-anchor="middle" font-size="16" font-weight="700" fill="${kind==='old'?'#0e3550':'#3b2412'}">${esc(label)}</text>`; });
+  return o + '</svg>';
+}
+function cardPic(kind){
+  const p = P[CUR];
+  const go = kind==='old' ? bi('Set sail','ออกเรือ') : bi('Set off','ออกเดินทาง');
+  const t = kind==='old' ? `<b>${esc(pick(p.t))}</b>` : `<b>${CUR+1} · ${esc(pick(p))}</b><small>${esc(pick(p.t))} · ${p.done}/${p.total}</small>`;
+  const boat = kind==='new' ? `<svg width="34" height="28" viewBox="-34 -50 68 62" aria-hidden="true">${pong(0,0,1,'new').replace(' class="bob"','')}</svg>` : '';
+  return `<div class="html-pic device" data-kind="${kind}" style="padding:14px;box-shadow:none"><div class="world" style="min-height:70px"><div class="mapcard" style="position:static">${boat}<span class="t">${t}</span><span class="go">${go} →</span></div></div></div>`;
+}
+function listPic(kind){
+  return `<div class="html-pic device" data-kind="${kind}" data-vp="tab" style="box-shadow:none"><div class="list">${P.slice(0,3).map((q,i)=>`<div class="li" data-cur="${i===CUR}">${kind==='new'?mini(q.k):oldMini(i)}<span class="tx"><b>${kind==='new'?esc(pick(q))+' · ':''}${esc(pick(q.t))}</b><small>${L()==='th'?`เสร็จ ${q.done} จาก ${q.total}`:`Done ${q.done} of ${q.total}`}</small></span></div>`).join('')}</div></div>`;
+}
+
+const PARTS = [
+  { id:'ground', en:'The ground', th:'พื้นของแผนที่', pic:groundPic,
+    old:['Blue sea with moving waves; a sailing ship.','ทะเลสีฟ้ามีคลื่น และเรือใบ'],
+    nw:['Sand sea: warm sand, slow ripples, a few pebbles. Pong sits in a sand boat.','ทะเลทราย: ทรายสีอุ่น ลอนทรายเคลื่อนช้า ๆ มีก้อนกรวดเล็กน้อย ป๋องนั่งอยู่ในเรือทราย'],
+    look:['Ripples drift slowly; with reduced motion or Pause they stay still.','ลอนทรายเคลื่อนช้า ๆ ถ้าลดการเคลื่อนไหวหรือกดหยุด จะหยุดนิ่ง'] },
+  { id:'places', en:'The islands become places', th:'เกาะกลายเป็นสถานที่', pic:strip,
+    old:['Each module is a green island with a meadow, a lighthouse or a pier, in turn.','ทุกบทเป็นเกาะสีเขียวที่มีทุ่งหญ้า ประภาคาร หรือท่าเรือ สลับกันไป'],
+    nw:['Each module is the place its lessons happen: camp, supply tent, oasis, Nana’s workshop, sand-boat yard, on a raised sand island.','ทุกบทเป็นสถานที่ที่บทเรียนเกิดขึ้นจริง: แคมป์ เต็นท์เสบียง โอเอซิส โรงช่างของนานา อู่เรือทราย บนเนินทรายที่ยกสูง'],
+    look:['Each place matches the place named in its lesson titles.','สถานที่แต่ละแห่งตรงกับชื่อสถานที่ในชื่อบทเรียน'] },
+  { id:'route', en:'The route between places', th:'เส้นทางระหว่างสถานที่', pic:routePic,
+    old:['A white dashed sea lane.','เส้นทางเรือเป็นเส้นประสีขาว'],
+    nw:['The same brown trail dots as inside the lessons: big dots where you have walked, small dots ahead.','จุดสีน้ำตาลแบบเดียวกับทางเดินในบทเรียน จุดใหญ่คือทางที่เดินแล้ว จุดเล็กคือทางข้างหน้า'],
+    look:['Walked and ahead differ by size and ring, not only colour.','ทางที่เดินแล้วกับทางข้างหน้าต่างกันที่ขนาดและวงขอบ ไม่ใช่แค่สี'] },
+  { id:'signs', en:'Signs', th:'ป้าย', pic:signPic,
+    old:['A white plate: number and the module topic.','ป้ายสีขาว: เลขและหัวข้อของบท'],
+    nw:['A sand-coloured plank: number (a tick when done), place name, topic and done count. The current place has an orange border; places ahead have a dashed border.','ป้ายไม้สีทราย: เลข (เป็นเครื่องหมายถูกเมื่อเสร็จ) ชื่อสถานที่ หัวข้อ และจำนวนที่ทำเสร็จ ที่ที่อยู่ตอนนี้มีขอบสีส้ม ที่ข้างหน้ามีขอบเส้นประ'],
+    look:['Question 2 asks if you want the longer sign.','คำถามข้อ 2 ถามว่าต้องการป้ายแบบยาวขึ้นนี้หรือไม่'] },
+  { id:'card', en:'The go card on the map', th:'การ์ดออกเดินทางบนแผนที่', pic:cardPic,
+    old:['Topic and “Set sail”.','หัวข้อ และปุ่ม “ออกเรือ”'],
+    nw:['Sand boat, place, topic, done count and “Set off”.','เรือทราย สถานที่ หัวข้อ จำนวนที่ทำเสร็จ และปุ่ม “ออกเดินทาง”'],
+    look:['Same position and same action: it opens the lesson list.','ตำแหน่งเดิม ทำงานเหมือนเดิม: เปิดรายการบทเรียน'] },
+  { id:'list', en:'The list under the map', th:'รายการใต้แผนที่', pic:listPic,
+    old:['A small island picture, topic and done count.','ภาพเกาะเล็ก หัวข้อ และจำนวนที่ทำเสร็จ'],
+    nw:['A small place picture, place name, topic and done count.','ภาพสถานที่เล็ก ชื่อสถานที่ หัวข้อ และจำนวนที่ทำเสร็จ'],
+    look:['Same buttons, same order, same keyboard path.','ปุ่มเดิม ลำดับเดิม การใช้คีย์บอร์ดเหมือนเดิม'] },
+  { id:'one', en:'Scratch and Blockly maps', th:'แผนที่ Scratch และ Blockly', pic:onePlace,
+    old:['Each has one module, so one green island.','แต่ละคอร์สมีบทเดียว จึงมีเกาะสีเขียวเกาะเดียว'],
+    nw:['Scratch is the camp, where Pong starts the expedition. Blockly is the oasis, where its first lesson happens.','Scratch คือแคมป์ ที่ป๋องเริ่มออกสำรวจ Blockly คือโอเอซิส ที่บทเรียนแรกเกิดขึ้น'],
+    look:['Only the place changes; the lessons and Scratch stages stay as they are.','เปลี่ยนแค่สถานที่ บทเรียนและฉาก Scratch เหมือนเดิม'] },
+];
+const partState = {};
+function renderParts(){
+  const host = document.getElementById('partlist');
+  host.innerHTML = PARTS.map((p,i) => {
+    const v = partState[p.id] || 'new';
+    return `<article class="card part" id="part-${p.id}">
+      <div class="part-h"><span class="num">2.${i+1}</span><h3>${bi(p.en,p.th)}</h3>
+        <div class="seg on" role="group" aria-label="${esc(p.en)}: Old or New"><button type="button" data-part="${p.id}" data-v="old" aria-pressed="${v==='old'}">Old · เก่า</button><button type="button" data-part="${p.id}" data-v="new" aria-pressed="${v==='new'}">New · ใหม่</button></div></div>
+      <div class="pic">${p.pic(v)}</div>
+      <dl class="rows"><dt><span class="pill old">Old · เก่า</span></dt><dd>${bi(p.old[0],p.old[1])}</dd><dt><span class="pill new">New · ใหม่</span></dt><dd>${bi(p.nw[0],p.nw[1])}</dd><dt>Check · ดู</dt><dd>${bi(p.look[0],p.look[1])}</dd></dl>
+    </article>`; }).join('');
+  fitSigns(host);
+}
+
+// Owner questions, each choice with a named picture.
+function thumbSandSea(){ const V={w:420,h:200}; let o=`<svg viewBox="0 0 420 200" aria-hidden="true">${DEFS}${sandGround(420,200)}`; const pts=[[70,140],[210,80],[350,140]]; o+=route('new',pts); pts.forEach((p,i)=>o+=newPlace(['camp','oasis','yard'][i],p[0],p[1],.75,i<1?'done':i===1?'cur':'ahead')); o+=pong(140,140,.8,'new'); return o+'</svg>'; }
+function thumbRoad(){ let o=`<svg viewBox="0 0 420 200" aria-hidden="true">${DEFS}${sandGround(420,200)}<path d="M-10 170C80 170 90 60 180 70S300 170 430 60" fill="none" stroke="#c9a46a" stroke-width="26" stroke-linecap="round"/><path d="M-10 170C80 170 90 60 180 70S300 170 430 60" fill="none" stroke="#e9d3a4" stroke-width="18" stroke-linecap="round"/>`; [[60,160,'#3e8a7e'],[180,70,'#4fa3a0'],[330,120,'#c98d55']].forEach(p=>o+=`<path d="M${p[0]-16} ${p[1]}l16 -26l16 26z" fill="${p[2]}" stroke="#6b4524"/>`); o+=`<circle cx="120" cy="120" r="9" fill="#f2c04e" stroke="#8a5a2b"/>`; return o+'</svg>'; }
+function thumbPaper(){ let o=`<svg viewBox="0 0 420 200" aria-hidden="true"><rect width="420" height="200" fill="#efe0bd"/><rect x="10" y="10" width="400" height="180" fill="none" stroke="#a0703f" stroke-width="2" stroke-dasharray="2 4"/><path d="M60 150Q140 60 210 110T360 60" fill="none" stroke="#8a5a2b" stroke-width="3" stroke-dasharray="8 7"/>`; [[60,150],[210,110],[360,60]].forEach((p,i)=>o+=`<circle cx="${p[0]}" cy="${p[1]}" r="12" fill="#fff5e0" stroke="#8a5a2b" stroke-width="2"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" font-size="13" font-weight="700" fill="#3b2412">${i+1}</text>`); o+=`<path d="M352 52l16 16M368 52l-16 16" stroke="#c0392b" stroke-width="3"/>`; return o+'</svg>'; }
+function thumbSign(full){ let o=`<svg viewBox="0 0 420 120" aria-hidden="true">${DEFS}${sandGround(420,120)}`;
+  if (full) o += sign('new',2,210,60,false);
+  else o += `<g class="sign" data-cx="210" data-cy="60"><rect class="sg" height="40" rx="9" fill="#fff5e0" stroke="#8a5a2b" stroke-width="2"/><circle class="sn" r="12" fill="#8a5a2b"/><text class="snt" fill="#fff" font-size="14" font-weight="700" text-anchor="middle" dy="5">3</text><text class="l1" fill="#3b2412" font-size="15" font-weight="700" dy="5">${esc(pick(P[2].t))}</text></g>`;
+  return o+'</svg>'; }
+function thumbBoat(){ return `<svg viewBox="0 0 420 160" aria-hidden="true">${DEFS}${sandGround(420,160)}${route('new',[[40,90],[380,70]])}${pong(210,110,1.6,'new')}</svg>`; }
+function thumbWalk(){ return `<svg viewBox="0 0 420 160" aria-hidden="true">${DEFS}${sandGround(420,160)}${route('new',[[40,90],[380,70]])}<g transform="translate(210 100) scale(1.6)"><rect x="-10" y="-20" width="12" height="16" rx="3" fill="#a0703f"/><circle cx="0" cy="-16" r="10" fill="#f2c04e" stroke="#8a5a2b" stroke-width="1.5"/><circle cx="-3" cy="-18" r="1.6" fill="#2b2116"/><circle cx="4" cy="-18" r="1.6" fill="#2b2116"/><path d="M-6 -6l-4 12M6 -6l4 12" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/></g></svg>`; }
+function thumbPhone(three){ let o=`<svg viewBox="0 0 420 220" aria-hidden="true"><rect width="420" height="220" fill="#efe9dd"/><rect x="140" y="8" width="140" height="204" rx="16" fill="#fffaf0" stroke="#5b3a1c" stroke-width="3"/><rect x="152" y="24" width="116" height="10" rx="4" fill="#d8c7a6"/><rect x="152" y="40" width="96" height="8" rx="4" fill="#e6d9bf"/>`;
+  if (three) o += `<rect x="152" y="56" width="116" height="70" rx="8" fill="#e8cd99"/><path d="M160 112q50 -30 100 -10" stroke="#8a5a2b" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round" fill="none"/><circle cx="196" cy="100" r="7" fill="#f2c04e" stroke="#8a5a2b"/><path d="M236 92l10 -16l10 16z" fill="#3e8a7e"/>` + `<rect x="152" y="134" width="116" height="10" rx="4" fill="#d8c7a6"/><rect x="152" y="150" width="90" height="10" rx="4" fill="#e6d9bf"/>`;
+  else o += `<rect x="152" y="56" width="116" height="26" rx="8" fill="#f3e3bf"/>${[0,1,2,3,4,5].map(i=>`<circle cx="${164+i*16}" cy="69" r="${i<3?5:3}" fill="#8a5a2b"/>`).join('')}<circle cx="212" cy="62" r="6" fill="#f2c04e" stroke="#8a5a2b"/><path d="M252 76l8 -12l8 12z" fill="#3e8a7e"/>` + `<rect x="152" y="92" width="116" height="10" rx="4" fill="#d8c7a6"/><rect x="152" y="108" width="90" height="10" rx="4" fill="#e6d9bf"/><rect x="152" y="124" width="116" height="40" rx="6" fill="#efe6d2"/>`;
+  o += `<rect x="152" y="180" width="116" height="20" rx="8" fill="#7a4fd6"/>`; return o+'</svg>'; }
+
+const QS = [
+  { id:'Q1', en:'How should the HKICO map world work?', th:'โลกของแผนที่ HKICO ควรเป็นแบบไหน',
+    c:[ { k:'A', rec:true, pic:thumbSandSea, en:'Sand sea', th:'ทะเลทรายแทนทะเล', why:['Islands stay islands; the sea becomes sand and the ship a sand boat. Same 3D map, same buttons. Smallest build.','เกาะยังเป็นเกาะ ทะเลกลายเป็นทราย เรือกลายเป็นเรือทราย แผนที่ 3 มิติเดิม ปุ่มเดิม งานสร้างน้อยที่สุด'] },
+        { k:'B', pic:thumbRoad, en:'One dune road', th:'ถนนเส้นเดียวบนเนินทราย', why:['No islands: one long road across the dunes with the places as stops. New layout, about twice the work.','ไม่มีเกาะ มีถนนยาวเส้นเดียวข้ามเนินทราย สถานที่เป็นจุดแวะ ต้องวางผังใหม่ งานประมาณ 2 เท่า'] },
+        { k:'C', pic:thumbPaper, en:'Flat paper map', th:'แผนที่กระดาษแบบแบน', why:['A 2D treasure-map drawing with no 3D. Quick, but loses move, rotate and the boat ride.','ภาพแผนที่ขุมทรัพย์ 2 มิติ ไม่มี 3 มิติ ทำได้เร็ว แต่ไม่มีการเลื่อน หมุน และนั่งเรือ'] } ] },
+  { id:'Q2', en:'What should each sign say?', th:'ป้ายแต่ละป้ายควรเขียนอะไร',
+    c:[ { k:'A', rec:true, pic:()=>thumbSign(true), en:'Place, topic and done count', th:'สถานที่ หัวข้อ และจำนวนที่ทำเสร็จ', why:['Children see where they are and how far they got without opening the list.','เด็กเห็นว่าอยู่ที่ไหน และทำไปถึงไหนแล้ว โดยไม่ต้องเปิดรายการ'] },
+        { k:'B', pic:()=>thumbSign(false), en:'Topic only, as today', th:'หัวข้ออย่างเดียว เหมือนวันนี้', why:['Shorter signs; the place shows only in the picture and the done count only in the list.','ป้ายสั้นกว่า สถานที่ดูได้จากภาพเท่านั้น และจำนวนที่ทำเสร็จดูได้จากรายการเท่านั้น'] } ] },
+  { id:'Q3', en:'How does Pong travel between places?', th:'ป๋องเดินทางระหว่างสถานที่อย่างไร',
+    c:[ { k:'A', rec:true, pic:thumbBoat, en:'In a sand boat', th:'นั่งเรือทราย', why:['Fits the sand sea and the sand-boat yard; “Set off” rides the boat to the place.','เข้ากับทะเลทรายและอู่เรือทราย ปุ่ม “ออกเดินทาง” จะพาเรือไปยังสถานที่'] },
+        { k:'B', pic:thumbWalk, en:'On foot with a backpack', th:'เดินเท้าพร้อมเป้', why:['Matches Pong walking the trail inside lessons; slower to watch on long routes.','ตรงกับป๋องที่เดินตามทางในบทเรียน แต่ดูช้ากว่าเมื่อเส้นทางยาว'] } ] },
+  { id:'Q4', en:'Lesson trail on phones (from game part G1b)', th:'ทางเดินในบทเรียนบนมือถือ (จากงานเกม G1b)',
+    c:[ { k:'A', rec:true, pic:()=>thumbPhone(false), en:'Flat trail on phones, 3D from tablet', th:'มือถือใช้ทางเดินแบบแบน 3 มิติเริ่มที่แท็บเล็ต', why:['A 56 px band is too short for a readable 3D scene; the task stays near the top.','แถบสูง 56 พิกเซลเตี้ยเกินไปสำหรับฉาก 3 มิติที่อ่านได้ งานยังอยู่ใกล้ด้านบน'] },
+        { k:'B', pic:()=>thumbPhone(true), en:'Compact 3D on phones', th:'3 มิติขนาดเล็กบนมือถือ', why:['A taller 3D scene on phones; the task moves further down the screen.','ฉาก 3 มิติสูงขึ้นบนมือถือ งานถูกดันลงไปด้านล่างของจอ'] } ] },
+];
+const answers = {};
+QS.forEach(q => { const v = store.get(q.id); if (v) answers[q.id] = v; });
+function renderQs(){
+  const host = document.getElementById('qlist');
+  host.innerHTML = QS.map(q => `<article class="card q" id="q-${q.id}"><div class="q-h"><span class="qn">${q.id}</span><h3>${bi(q.en,q.th)}</h3></div>
+    <div class="choices" role="group" aria-label="${esc(q.en)}">${q.c.map(c => `<button type="button" class="choice" data-q="${q.id}" data-c="${c.k}" aria-pressed="${answers[q.id]===c.k}">
+      <span class="thumb">${c.pic()}</span>
+      <span class="name">${c.k} · ${bi(c.en,c.th)} ${c.rec?'<span class="pill rec">Recommended · แนะนำ</span>':''}</span>
+      <span class="why">${bi(c.why[0],c.why[1])}</span></button>`).join('')}</div>
+    <p class="picked" aria-live="polite">${answers[q.id] ? (L()==='th'?'เลือกแล้ว: ':'Picked: ')+answers[q.id] : (L()==='th'?'ยังไม่ได้เลือก':'Not picked yet')}</p></article>`).join('');
+  fitSigns(host);
+  document.getElementById('ansline').textContent = 'C10 answers: ' + QS.map(q => `${q.id} ${answers[q.id] || '?'}`).join(', ');
+}
+
+function renderAll(){ renderDevice(); renderParts(); renderQs(); }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.lang){ root.dataset.lang = b.dataset.lang; root.lang = b.dataset.lang==='th'?'th':'en'; store.set('lang', b.dataset.lang); document.querySelectorAll('[data-lang]').forEach(x => x.tagName==='BUTTON' && x.setAttribute('aria-pressed', x.dataset.lang===b.dataset.lang)); renderAll(); }
+  else if (b.dataset.vp){ VP = b.dataset.vp; store.set('vp', VP); renderDevice(); }
+  else if (b.closest('[data-switch=map]')){ MAPV = b.dataset.v; store.set('map', MAPV); renderDevice(); }
+  else if (b.dataset.part){ partState[b.dataset.part] = b.dataset.v; renderParts(); }
+  else if (b.dataset.all){ PARTS.forEach(p => partState[p.id] = b.dataset.all); MAPV = b.dataset.all; document.querySelectorAll('[data-all]').forEach(x => x.setAttribute('aria-pressed', x===b)); renderDevice(); renderParts(); }
+  else if (b.dataset.q){ answers[b.dataset.q] = b.dataset.c; store.set(b.dataset.q, b.dataset.c); renderQs(); document.querySelector(`[data-q="${b.dataset.q}"][data-c="${b.dataset.c}"]`)?.focus(); }
+  else if (b.id === 'motion'){ const on = root.dataset.motion !== 'on'; root.dataset.motion = on ? 'on' : 'off'; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Motion on' : 'Motion off'; }
+  else if (b.dataset.themeSet){ const cur = root.dataset.theme === b.dataset.themeSet; if (cur) delete root.dataset.theme; else root.dataset.theme = b.dataset.themeSet; document.querySelectorAll('[data-theme-set]').forEach(x => x.setAttribute('aria-pressed', root.dataset.theme === x.dataset.themeSet)); }
+  else if (b.id === 'copy'){ const t = document.getElementById('ansline').textContent; const done = () => { b.textContent = 'Copied · คัดลอกแล้ว'; setTimeout(() => b.textContent = 'Copy answer line · คัดลอก', 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(done, () => { const r = document.createRange(); r.selectNodeContents(document.getElementById('ansline')); getSelection().removeAllRanges(); getSelection().addRange(r); }); }
+});
+
+const savedLang = store.get('lang'); if (savedLang) { root.dataset.lang = savedLang; document.querySelectorAll('button[data-lang]').forEach(x => x.setAttribute('aria-pressed', x.dataset.lang===savedLang)); }
+root.dataset.motion = 'on';
+renderAll();
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitSigns(document); });
+})();
+</script>
+</body>
+</html>
