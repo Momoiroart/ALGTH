@@ -23,6 +23,33 @@ export function roundRows(round: FeeRound) {
   });
 }
 
+export interface FeeMeeting { id: string; kind: 'private' | 'intro'; startsAt: string; endsAt: string }
+
+/** UI eligibility only; the RPC remains authoritative for rights, choice and price. */
+export function feeMeetings(classId: string, round: number, studentId: string,
+  data: Pick<OpsData, 'sessions' | 'teaching_logs'>, charges: FeeChain[]): FeeMeeting[] {
+  if (!Number.isInteger(round) || round < 1 || round > 9999) return [];
+  const imported = new Set(data.teaching_logs.filter(log => log.status === 'imported').map(log => log.session_id));
+  // Void and paid chains still reserve their target; they must not get another Raise action.
+  const charged = new Set(charges.filter(c => c.student_id === studentId).map(c => c.session_id));
+  return data.sessions.filter(s => s.class_id === classId && s.round_number === round && s.status === 'scheduled'
+    && (s.kind === 'private' || s.kind === 'intro') && !imported.has(s.id) && !charged.has(s.id)
+    && typeof s.starts_at === 'string' && typeof s.ends_at === 'string' && feeMeetingTime(s.starts_at, s.ends_at, 'en'))
+    .map(s => ({ id: String(s.id), kind: s.kind as FeeMeeting['kind'], startsAt: s.starts_at as string, endsAt: s.ends_at as string }))
+    .sort((a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id.localeCompare(b.id));
+}
+
+/** Date-only labels are unsafe here: two private meetings can occur on the same day. */
+export function feeMeetingTime(startsAt: string, endsAt: string, locale: 'en' | 'th'): string | null {
+  const start = new Date(startsAt), end = new Date(endsAt);
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) return null;
+  const language = locale === 'th' ? 'th-TH' : 'en-GB';
+  const date = new Intl.DateTimeFormat(language, { timeZone: 'Asia/Bangkok', day: 'numeric', month: 'long', year: 'numeric' });
+  const time = new Intl.DateTimeFormat(language, { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+  const from = date.format(start), to = date.format(end);
+  return `${from} · ${time.format(start)}–${from === to ? '' : `${to} · `}${time.format(end)}`;
+}
+
 /** A receipt can be reversed or checked while it is not itself a reversal and nothing reverses it yet. */
 export const reversedIds = (receipts: FeeReceipt[]) => new Set(receipts.flatMap(r => r.reverses ? [r.reverses] : []));
 
