@@ -311,15 +311,36 @@ describe('C4 Blockly board card (presentation only)', () => {
     expect(heading()?.textContent).toBe(bl1.title.en);
     expect(line()).toBeNull();
   });
+  const codeStep = (id: string, mode: 'fix' | 'write', phase: PyStep['phase'] = mode): PyStep => ({ id, phase, points: 2, prompt: copy(`Code ${id}`),
+    ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: [] }], skeleton: `plan ${id} ___` } });
   it.each(['en', 'th'] as const)('gives the fix then write story on its code steps without reaching the task (%s)', async locale => {
-    const codeStep = (id: string, mode: 'fix' | 'write'): PyStep => ({ id, phase: mode, points: 2, prompt: copy(`Code ${id}`),
-      ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: [] }], skeleton: `plan ${id} ___` } });
-    await mount({ lesson: { ...blocklyLesson, steps: [codeStep('fix', 'fix'), codeStep('write', 'write'), choice('final', 'challenge')] }, locale });
+    const steps = [codeStep('fix', 'fix'), codeStep('write', 'write'), choice('final', 'challenge')];
+    await mount({ lesson: { ...blocklyLesson, steps }, locale });
     expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
     expect(line()).toBe(bl1.code!.fix[locale]);
     expect(codeTask.codeTaskProps?.stepId).toBe('fix');
     expect(codeTask.codeTaskProps?.code).toBe('starter fix');
     expect(Object.keys(codeTask.codeTaskProps ?? {}).some(key => /island|mission|board/i.test(key))).toBe(false);
+    // C4 fix (Relief 20:06 C4-5): the Write step gets the write line, not the fix line.
+    await act(async () => { root?.unmount(); await settle(); }); root = undefined; resetDom();
+    await mount({ lesson: { ...blocklyLesson, steps }, locale, initialCode: draft({ fix: yes }) });
+    expect(codeTask.codeTaskProps?.stepId).toBe('write');
+    expect(line()).toBe(bl1.code!.write[locale]);
+  });
+  // C4 fix (Relief 20:06 C4-2): a Challenge that writes a program is its own task, so it never shows the Write step's line.
+  it.each([
+    ['hkico-bl1-l4', 'blockly'],
+    ['hkico-sc1-l4', 'scratch'],
+  ] as const)('keeps only the island name on the %s code Challenge, not the Write line', async (id, language) => {
+    const own = hkicoIsland(id)!;
+    const steps = [codeStep('fix', 'fix'), codeStep('write', 'write'), codeStep('final', 'write', 'challenge')];
+    await mount({ lesson: { ...blocklyLesson, id, language, steps }, locale: 'th', initialCode: draft({ fix: yes, write: yes }) });
+    expect(codeTask.codeTaskProps?.stepId).toBe('final');
+    expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
+    expect(heading()?.textContent).toBe(own.title.th);
+    expect(line()).toBeNull();
+    expect(page.body.textContent).not.toContain(own.code!.write.th);
+    expect(page.body.textContent).not.toContain(own.code!.fix.th);
   });
   it.each([
     ['a Python choice step', pythonLesson],

@@ -153,7 +153,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-bl1-l2': {
     mechanic: 'board',
-    title: { en: 'Sharing out the lamp oil', th: 'แบ่งน้ำมันตะเกียง' },
+    title: { en: 'The lighthouse keeper’s lamp oil', th: 'น้ำมันตะเกียงของผู้ดูแลประภาคาร' },
     mission: {
       en: 'The lighthouse keeper shares out lamp oil with math blocks. Watch the inside block work out its value first, then the block around it.',
       th: 'ผู้ดูแลประภาคารแบ่งน้ำมันตะเกียงด้วยบล็อกคณิตศาสตร์ ลองดูว่าบล็อกข้างในคิดค่าเสร็จก่อน แล้วบล็อกที่ครอบอยู่จึงคิดต่อ',
@@ -179,7 +179,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-bl1-l3': {
     mechanic: 'board',
-    title: { en: 'Messages for passing ships', th: 'ข้อความถึงเรือที่แล่นผ่าน' },
+    title: { en: 'The lighthouse keeper’s messages for ships', th: 'ข้อความถึงเรือของผู้ดูแลประภาคาร' },
     mission: {
       en: 'The lighthouse keeper writes messages for passing ships with text blocks. Watch each block join, count or cut the words.',
       th: 'ผู้ดูแลประภาคารเขียนข้อความถึงเรือด้วยบล็อกข้อความ ลองดูว่าแต่ละบล็อกต่อคำ นับตัวอักษร หรือตัดคำอย่างไร',
@@ -205,7 +205,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-bl1-l4': {
     mechanic: 'board',
-    title: { en: 'Which lamp to light at dusk', th: 'จุดตะเกียงดวงไหนตอนพลบค่ำ' },
+    title: { en: 'The lighthouse keeper’s lamp at dusk', th: 'ตะเกียงยามพลบค่ำของผู้ดูแลประภาคาร' },
     mission: {
       en: 'At dusk the lighthouse keeper picks a lamp with true or false tests. Watch what each test answers, and which way the ‘if’ takes.',
       th: 'ตอนพลบค่ำ ผู้ดูแลประภาคารเลือกตะเกียงด้วยการทดสอบที่ตอบ true หรือ false ลองดูคำตอบของแต่ละการทดสอบ และดูว่า ‘if’ เลือกทางไหน',
@@ -220,8 +220,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The lighthouse keeper’s lamp test should say even or odd, but it picks the wrong word: run the blocks and watch what the test answers.',
-        th: 'การทดสอบของผู้ดูแลประภาคารควรบอกว่าเป็นเลขคู่หรือเลขคี่ แต่เลือกคำผิด ลองรันบล็อกแล้วดูว่าการทดสอบตอบอะไรออกมา',
+        en: 'The lighthouse keeper’s number test should say even or odd, but it picks the wrong word: run the blocks and watch what the test answers.',
+        th: 'การทดสอบตัวเลขของผู้ดูแลประภาคารควรบอกว่าเป็นเลขคู่หรือเลขคี่ แต่เลือกคำผิด ลองรันบล็อกแล้วดูว่าการทดสอบตอบอะไรออกมา',
       },
       write: {
         en: 'Now build the lighthouse keeper’s age test yourself with compare and logic blocks. When you run your blocks, the board prints the way your ‘if’ takes.',
@@ -234,7 +234,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // dock workers at the Dock (module two). A module final has no code step, so its card has no code lines.
   'hkico-py1-l1': {
     mechanic: 'board',
-    title: { en: 'Counting with the lighthouse keeper’s lamp', th: 'นับด้วยตะเกียงของผู้ดูแลประภาคาร' },
+    title: { en: 'Counting with the lamp at the Beacon', th: 'นับด้วยตะเกียงที่ประภาคาร' },
     mission: {
       en: 'Wun counts with the lighthouse keeper’s lamp at the Beacon: ‘/’ shares out exactly, ‘//’ counts whole groups and ‘%’ keeps what is left. Follow the run one line at a time.',
       th: 'วุ้นนับด้วยตะเกียงของผู้ดูแลประภาคาร ‘/’ แบ่งได้ละเอียด ‘//’ นับกลุ่มเต็ม และ ‘%’ เก็บเศษที่เหลือ ลองดูการทำงานทีละบรรทัด',
@@ -406,7 +406,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l2': {
     mechanic: 'board',
-    title: { en: 'Two dock workers, one cargo list', th: 'คนงานท่าเรือสองคน ลิสต์สินค้าเดียว' },
+    title: { en: 'Two workers, one cargo list at the Dock', th: 'คนงานท่าเรือสองคน ลิสต์สินค้าเดียว' },
     mission: {
       en: 'Two dock workers at the Dock share one cargo list. When one changes it, the other sees the change too. Watch which names show the same list, one line at a time.',
       th: 'คนงานท่าเรือสองคนใช้ลิสต์สินค้าร่วมกัน พอคนหนึ่งแก้ลิสต์ อีกคนก็เห็นการเปลี่ยนแปลงด้วย ลองดูว่าชื่อไหนแสดงลิสต์เดียวกัน ทีละบรรทัด',
@@ -432,7 +432,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l3': {
     mechanic: 'board',
-    title: { en: 'Sealed crates and the tally board', th: 'ลังปิดผนึกกับกระดานนับของ' },
+    title: { en: 'Sealed crates and the Dock tally board', th: 'ลังปิดผนึกกับกระดานนับของที่ท่าเรือ' },
     mission: {
       en: 'At the Dock, some crates are sealed like a tuple, and the tally board is a set that lists each kind of crate once. Follow the run one line at a time.',
       th: 'ที่ท่าเรือ ลังบางใบปิดผนึกไว้เหมือนทูเพิล และกระดานนับของเป็นเซตที่เขียนสินค้าแต่ละชนิดไว้ครั้งเดียว ลองดูการทำงานทีละบรรทัด',
@@ -458,7 +458,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l4': {
     mechanic: 'board',
-    title: { en: 'Crate labels and counts', th: 'ป้ายลังกับจำนวนลัง' },
+    title: { en: 'Crate labels and counts at the Dock', th: 'ป้ายลังกับจำนวนลังที่ท่าเรือ' },
     mission: {
       en: 'Every crate at the Dock gets a label: the label is the key and the number of crates is the value. Watch each key get its value, one line at a time.',
       th: 'ลังทุกใบที่ท่าเรือมีป้าย ป้ายคือคีย์ และจำนวนลังคือค่า ลองดูแต่ละคีย์ได้ค่าของมัน ทีละบรรทัด',

@@ -65,12 +65,24 @@ describe('HKICO presentation registry', () => {
     expect(modes.length).toBeGreaterThan(0);
     for (const mode of modes) expect(hkicoIsland(id)!.code![mode]).toBeDefined();
     // The board reads the lesson's own runner: no sprite, so the copy never sends the child to a stage.
-    for (const text of [hkicoIsland(id)!.mission.en, hkicoIsland(id)!.learn.en]) expect(text).not.toMatch(/sprite|stage|character/i);
-    // As on the Scratch islands (C3 r2), the keeper is introduced as the lighthouse keeper on the first card line.
     const island = hkicoIsland(id)!;
-    expect(`${island.title.en} ${island.mission.en}`).toContain('lighthouse keeper');
-    expect(`${island.title.th} ${island.mission.th}`).toContain('ผู้ดูแลประภาคาร');
-    for (const mode of ['fix', 'write'] as const) expect(island.code![mode].en).not.toMatch(/(?<!lighthouse )keeper/);
+    for (const text of [island.mission.en, island.learn.en]) expect(text).not.toMatch(/sprite|stage|character/i);
+    for (const text of [island.mission.th, island.learn.th]) expect(text).not.toMatch(/ตัวละคร|เวที/);
+    // C4 fix (Relief 20:06 C4-1): the title shows in every card state, a look back included, so it names the lighthouse
+    // keeper; then each state the card can be seen in first (locked, mission, learn, fix, write) names the keeper with it.
+    expect(island.title.en).toContain('lighthouse keeper');
+    expect(island.title.th).toContain('ผู้ดูแลประภาคาร');
+    for (const line of [island.locked, island.mission, island.learn, island.code!.fix, island.code!.write]) {
+      expect(`${island.title.en} ${line.en}`).toContain('lighthouse keeper');
+      expect(`${island.title.th} ${line.th}`).toContain('ผู้ดูแลประภาคาร');
+      expect(line.en).not.toMatch(/(?<!lighthouse )keeper/);
+      expect(line.th).not.toMatch(/ผู้ดูแล(?!ประภาคาร)/);
+    }
+    // C4-4: a code line tells the same story in both languages (the 'number test' is การทดสอบตัวเลข).
+    if (id === 'hkico-bl1-l4') {
+      expect(island.code!.fix.en).toContain('number test');
+      expect(island.code!.fix.th).toContain('การทดสอบตัวเลข');
+    }
   });
   it.each(Object.entries(python))('%s is an HKICO Python lesson whose card names its own place and code steps (C5)', (id, lesson) => {
     expect(lesson.id).toBe(id);
@@ -84,10 +96,13 @@ describe('HKICO presentation registry', () => {
     // The line runner is the board: no sprite, so the copy never sends the child to a stage.
     for (const text of [island.mission.en, island.learn.en]) expect(text).not.toMatch(/sprite|stage|character/i);
     for (const text of [island.mission.th, island.learn.th]) expect(text).not.toMatch(/ตัวละคร|เวที/);
-    // The card is set in the lesson's own module place, the Beacon or the Dock, from its first line.
+    // The card is set in the lesson's own module place, the Beacon or the Dock. The title shows in every card state
+    // (the first one seen, a look back included), so the title itself names the place (C4 fix, Relief 20:06).
     const [en, th] = place[lesson.module as keyof typeof place];
-    expect(`${island.title.en} ${island.mission.en}`).toContain(en);
-    expect(`${island.title.th} ${island.mission.th}`).toContain(th);
+    expect(island.title.en).toContain(en);
+    expect(island.title.th).toContain(th);
+    expect(island.mission.en).toContain(en);
+    expect(island.mission.th).toContain(th);
     // The keeper is always the lighthouse keeper, as on the Scratch and Blockly cards.
     const lines = [island.title, island.mission, island.locked, island.learn, ...Object.values(island.code ?? {})];
     for (const line of lines) expect(line.en).not.toMatch(/(?<!lighthouse )keeper/);

@@ -676,8 +676,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const canSee = !!step && step.ask.kind === 'choice' && !!program && !runnerSteps && (!!verdict?.correct || shown || (past && !again)) && !!seeProgram(programs, step, picked);
   const seenNow = canSee && seenRun?.view === replayView && seenRun.id === step?.id ? seenRun : null;
   // The card's one line; a look back (past or the last round) keeps the island's name only, not the call to act.
+  // C4 fix (Relief 20:06 C4-2): a code line belongs to its own Fix or Write step. A code step in another phase (a
+  // Challenge that writes a program) is a different task, so it keeps the island's name only.
   const cardLine = !cardIsland || !step || prevView || (past && !again) ? undefined
-    : step.ask.kind === 'code' ? cardIsland.code?.[step.ask.mode]
+    : step.ask.kind === 'code' ? step.phase === step.ask.mode ? cardIsland.code?.[step.ask.mode] : undefined
     : runnerSteps ? cardIsland.learn
     : canSee || !!verdict?.correct || shown ? cardIsland.mission : cardIsland.locked;
   // The blocks drawn for a Blockly step: the runner's, the changed program once a change step's run is seen, else the step's.
