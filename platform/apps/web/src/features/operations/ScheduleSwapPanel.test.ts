@@ -4,7 +4,7 @@ import {createRoot,type Root} from 'react-dom/client';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
 import {afterAll,afterEach,beforeEach,it,expect,vi} from 'vitest';
 import {ScheduleSwapPanel} from './ScheduleSwapPanel';
-import {scheduleSwapEn as copy} from '../../i18n/schedule-swap';
+import {scheduleSwapEn as copy,scheduleSwapTh} from '../../i18n/schedule-swap';
 import type {OpsData} from './useOps';
 const mock=vi.hoisted(()=>({rpc:vi.fn()}));
 vi.mock('../../lib/backend-client',()=>({getSupabaseClient:async()=>({rpc:mock.rpc})}));
@@ -36,3 +36,5 @@ it('offers chosen-date additions for this class before a replacement is prepared
   await click(copy.check);
   expect(link()).toBeNull();
 });
+it('explains a linked replacement kept by the swap instead of showing a conflict',async()=>{const p=preview();p.data.skipped=[{id:'kept',starts_at:'2030-01-02T03:00:00Z',reason:'linked-replacement'}] as never;mock.rpc.mockResolvedValue(p);await mount();await click(copy.check);expect(dom.document.body.textContent).toContain(copy.reasons['linked-replacement']);expect(dom.document.body.textContent).not.toContain(copy.blocked);});
+it('keeps every schedule swap reason in English and Thai without lost characters',()=>{expect(Object.keys(scheduleSwapTh.reasons).sort()).toEqual(Object.keys(copy.reasons).sort());for(const text of Object.values(scheduleSwapTh.reasons))expect(text).not.toMatch(/\?{3}/);});

@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(89);
+select plan(92);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('8e1b5300-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
@@ -41,7 +41,8 @@ insert into public.classes(id,org_id,name,teacher_id,status) values(pg_temp.k(30
 insert into public.class_operational_courses(org_id,class_id,course_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(20));
 insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(30),pg_temp.k(5)),(pg_temp.k(1),pg_temp.k(30),pg_temp.k(7));
 -- Round 1 starts 7 Nov (two weekly meetings, a make-up and a catch-up: 2 booked); round 2 starts 5 Dec (1 booked);
--- round 3 starts 9 Jan (three weekly meetings, one cancelled: 3 booked).
+-- round 3 starts 9 Jan (three weekly meetings, one cancelled, and a replacement booked after the cancellation on 30 Jan:
+-- 3 counted once the replacement is linked; O47).
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number) values
  (pg_temp.k(40),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-07 03:00Z','2026-11-07 04:30Z','weekly',1),
  (pg_temp.k(41),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2026-11-14 03:00Z','2026-11-14 04:30Z','weekly',1),
@@ -52,15 +53,17 @@ insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind
  (pg_temp.k(46),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2027-01-16 03:00Z','2027-01-16 04:30Z','weekly',3),
  (pg_temp.k(47),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2027-01-23 03:00Z','2027-01-23 04:30Z','weekly',3);
 update public.sessions set status='cancelled' where id=pg_temp.k(46);
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,round_number) values
+ (pg_temp.k(48),pg_temp.k(1),pg_temp.k(30),pg_temp.k(3),'2027-01-30 03:00Z','2027-01-30 04:30Z','weekly',3);
 
 -- Owner SQL (41i): codes, notice version, price lines (packages of 2 and 1 meetings, a newer 1-meeting package from
--- 1 Dec, no 3-meeting package), discounts and the grants.
+-- 1 Dec, and a 3-meeting package), discounts and the grants.
 insert into fee_private.notice_versions(org_id,version) values(pg_temp.k(1),'v1');
 insert into fee_private.codes(org_id,kind,code) values(pg_temp.k(1),'method','transfer'),(pg_temp.k(1),'reversal','entered_wrong'),
  (pg_temp.k(1),'differs','bank_mismatch');
 insert into fee_private.prices(id,org_id,course_id,unit,meetings,amount,valid_from) values
  (pg_temp.k(60),pg_temp.k(1),pg_temp.k(20),'round',2,1234.50,'2026-01-01'),(pg_temp.k(61),pg_temp.k(1),pg_temp.k(20),'round',1,2000.00,'2026-12-01'),
- (pg_temp.k(63),pg_temp.k(1),pg_temp.k(20),'round',1,1500.00,'2026-01-01'),
+ (pg_temp.k(63),pg_temp.k(1),pg_temp.k(20),'round',1,1500.00,'2026-01-01'),(pg_temp.k(64),pg_temp.k(1),pg_temp.k(20),'round',3,3000.00,'2026-01-01'),
  (pg_temp.k(62),pg_temp.k(1),pg_temp.k(20),'meeting',null,500.00,'2026-01-01');
 insert into fee_private.discounts(id,org_id,code,kind,value,valid_from) values
  (pg_temp.k(70),pg_temp.k(1),'PCT75','percent',7.5,'2026-01-01'),(pg_temp.k(71),pg_temp.k(1),'FIX100','fixed',100,'2026-01-01'),
@@ -127,7 +130,9 @@ select lives_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),null
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),null,pg_temp.k(41),null,pg_temp.k(98))$$,'P0002',null,'a weekly meeting takes no meeting charge');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),null,pg_temp.k(44),null,pg_temp.k(98))$$,'P0002',null,'a catch-up takes no meeting charge (open question to the Owner)');
 select lives_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),2,null,null,pg_temp.k(102))$$,'a round 2 charge without a code');
-select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),3,null,null,pg_temp.k(103))$$,'22023',null,'no package for the 3 meetings booked in round 3 (the cancelled one counts): refused');
+select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),3,null,null,pg_temp.k(103))$$,'55000','Replacement pending','round 3 has a cancelled lesson with no replacement linked: refused (O47)');
+select lives_ok($$select public.link_replacement(pg_temp.k(46),pg_temp.k(48),pg_temp.k(104))$$,'the 30 Jan meeting is linked as the cancelled lesson''s replacement');
+select lives_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),3,null,null,pg_temp.k(103))$$,'then the round 3 charge is raised');
 select pg_temp.as_user(pg_temp.k(8));
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),1,null,'PCT75',pg_temp.k(100))$$,'40001',null,'another admin reusing an operation ID is a conflict');
 reset role;
@@ -137,9 +142,10 @@ insert into ids select 'R2',chain_id from fee_private.charges where operation_id
 select is((select amount::text from fee_private.charges where operation_id=pg_temp.k(100)),'1141.91','1234.50 less 7.5% rounds half up once: 1141.91');
 select is((select amount::text from fee_private.charges where operation_id=pg_temp.k(101)),'400.00','a meeting price less a fixed code');
 select is((select amount::text from fee_private.charges where operation_id=pg_temp.k(102)),'2000.00','the newest line for the round''s size in force on its first date is used');
-select is((select price_id from fee_private.charges where operation_id=pg_temp.k(100)),pg_temp.k(60),'round 1 takes the 2-meeting package: make-up and catch-up do not count');
+select is((select price_id from fee_private.charges where operation_id=pg_temp.k(100)),pg_temp.k(60),'round 1 takes the 2-meeting package: an unlinked make-up and a catch-up do not count');
+select is((select price_id from fee_private.charges where operation_id=pg_temp.k(103)),pg_temp.k(64),'round 3 takes the 3-meeting package: the cancelled lesson does not count, its replacement counts once');
 select throws_ok($$insert into fee_private.prices(org_id,course_id,unit,amount,valid_from) values(pg_temp.k(1),pg_temp.k(20),'round',100,'2027-01-01')$$,'23514',null,'a round line needs its number of meetings');
-select is((select count(*)::int from fee_private.charges where student_id=pg_temp.k(5)),3,'refused and repeated calls made no rows');
+select is((select count(*)::int from fee_private.charges where student_id=pg_temp.k(5)),4,'refused and repeated calls made no rows (rounds 1, 2, 3 and the make-up)');
 
 -- Receipts (41b/41f): part, full and over payment; repeats count once.
 select pg_temp.as_user(pg_temp.k(2));
@@ -225,7 +231,7 @@ select throws_ok($$select public.record_fee_receipt(pg_temp.id('S'),1,'2026-10-0
 
 -- Withdrawal (41d/41h): the pupil's receipts and charges go, the choice record stays.
 select pg_temp.as_user(pg_temp.k(2));
-select is(public.withdraw_fee_choice(pg_temp.k(5))->'deleted','{"fee_charges": 5, "fee_receipts": 5}'::jsonb,'withdrawal removes every charge row and receipt');
+select is(public.withdraw_fee_choice(pg_temp.k(5))->'deleted','{"fee_charges": 6, "fee_receipts": 5}'::jsonb,'withdrawal removes every charge row and receipt');
 select throws_ok($$select public.raise_fee_charge(pg_temp.k(5),pg_temp.k(30),1,null,null,pg_temp.k(92))$$,'55000',null,'no charge after withdrawal');
 select throws_ok($$select public.withdraw_fee_choice(pg_temp.k(5))$$,'P0002',null,'nothing left to withdraw');
 reset role;
