@@ -1,4 +1,4 @@
-import { test, expect, type Page, type Route, type TestInfo } from '@playwright/test';
+import { test, expect, type Locator, type Page, type Route, type TestInfo } from '@playwright/test';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { openSignIn } from '../support/sign-in';
@@ -87,6 +87,10 @@ async function noRawIds(page: Page, step: string) {
   }, Object.values(ids));
   expect.soft(leaked, `${step}: no raw meeting or slip ID in visible text`).toEqual([]);
 }
+/** Scrolls the part a step is about to the middle of the viewport (scrollIntoViewIfNeeded stops at the first visible pixel). */
+async function center(target: Locator, block: ScrollLogicalPosition = 'center') {
+  await target.evaluate((e, b) => e.scrollIntoView({ block: b, inline: 'nearest' }), block);
+}
 async function shot(page: Page, info: TestInfo, locale: Locale, theme: Theme, id: string, title: string, check: string) {
   await page.mouse.move(0, 0);
   await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
@@ -170,7 +174,7 @@ for (const [locale, theme] of [['en', 'light'], ['th', 'light'], ['en', 'dark'],
       await expect(form).toBeVisible();
       expect(await form.locator('input[type=radio]:checked').count(), '01: no source preselected').toBe(0);
       await expect(form.locator('input[name=amount]')).toHaveCount(0);
-      await form.scrollIntoViewIfNeeded();
+      await center(form);
       await shot(page, info, locale, theme, '01-source-choice', 'Record money received: choose the source',
         `Where: Admin → Fees → "${className}", ${c.round(1)}, Demo Student A, round charge → "${c.recordReceipt}". Expected: "${c.sourceLegend}" with "${c.sourceManual}" and "${c.sourceSlip}", neither chosen; no amount, date or method field yet; Save is off.`);
 
@@ -184,7 +188,8 @@ for (const [locale, theme] of [['en', 'light'], ['th', 'light'], ['en', 'dark'],
       await expect(form.locator('input[name=date]')).not.toHaveValue('');
       await expect(form.locator('.admin-fees-slip-notes')).toContainText(c.slipFilled);
       await expect(form.locator('.admin-fees-slip-notes')).toContainText(c.slipAmountDiffers);
-      await slipSelect.focus();
+      await center(form.locator('.admin-fees-slip-notes'));
+      await slipSelect.evaluate(e => (e as HTMLElement).focus({ preventScroll: true }));
       await shot(page, info, locale, theme, '02-slip-chosen', 'Accepted slip chosen',
         `Expected: the slip list shows one slip "${c.slipOption('…', '1,000.00')}" (made-up); amount 1000.00 and the transfer date are filled; notes read "${c.slipFilled}" and the warning "${c.slipAmountDiffers}" (due 2,345.00). No slip ID visible.`);
 
@@ -195,7 +200,7 @@ for (const [locale, theme] of [['en', 'light'], ['th', 'light'], ['en', 'dark'],
       await restore();
       expect(receipts(), '03: the lost answer still recorded exactly one slip receipt').toBe(`1000.00:${ids.slip}`);
       await expect(form.locator('button[type=submit]')).toBeDisabled();
-      await form.locator('.admin-fees-form-error').scrollIntoViewIfNeeded();
+      await center(form.locator('.admin-fees-form-error'));
       await shot(page, info, locale, theme, '03-slip-lost-answer', 'Slip save, answer lost',
         `Expected: alert "${c.receiptSlipRecorded}"; Save is off (the slip left the list); the charge above shows 1,000.00 received "${c.fromSlip}". Database: exactly one receipt.`);
       await form.getByRole('button', { name: c.cancel, exact: true }).click();
@@ -210,7 +215,7 @@ for (const [locale, theme] of [['en', 'light'], ['th', 'light'], ['en', 'dark'],
       await expect(form.locator('.admin-fees-form-error')).toHaveText(c.receiptSaveError);
       await restore2();
       await expect(form.locator('input[name=amount]')).toHaveValue('500.00');
-      await form.locator('.admin-fees-form-error').scrollIntoViewIfNeeded();
+      await center(form.locator('.admin-fees-form-error'));
       await shot(page, info, locale, theme, '04-typed-lost-answer', 'Typed 500.00, answer lost',
         `Expected: alert "${c.receiptSaveError}"; the typed values stay (500.00, today, transfer); the amount field is NOT marked invalid. Made-up values.`);
       await form.locator('button[type=submit]').click();
@@ -226,7 +231,7 @@ for (const [locale, theme] of [['en', 'light'], ['th', 'light'], ['en', 'dark'],
       expect(receipts(), '05: an equal second receipt is recorded as its own receipt').toBe(`1000.00:${ids.slip},500.00:-,500.00:-`);
       expect(operations(), '05: three receipts, three operations').toBe(3);
       await expect(charge.locator('.admin-fees-receipts > li')).toHaveCount(3);
-      await charge.scrollIntoViewIfNeeded();
+      await center(charge.locator('.admin-fees-receipts'));
       await shot(page, info, locale, theme, '05-three-receipts', 'Slip + two equal typed receipts',
         `Expected: "${c.receipts}" lists 1,000.00 "${c.fromSlip}", then 500.00 and 500.00 typed by hand; the charge sums read received 2,000.00 and due 345.00. Made-up values.`);
       record({ project: info.project.name, locale, theme, step: 'db', receipts: receipts(), operations: operations() });
