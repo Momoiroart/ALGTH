@@ -96,7 +96,7 @@ describe('HKICO presentation registry', () => {
     for (const mode of modes) expect(hkicoIsland(id)!.code![mode]).toBeDefined();
     // The board reads the lesson's own runner: no sprite, so the copy never sends the child to a stage.
     const island = hkicoIsland(id)!;
-    const lines = [island.locked, island.mission, island.learn, island.code!.fix, island.code!.write];
+    const lines = [island.title, island.locked, island.mission, island.learn, island.code!.fix, island.code!.write];
     for (const line of lines) expect(line.en).not.toMatch(/sprite|stage|character/i);
     for (const line of lines) expect(line.th).not.toMatch(/ตัวละคร|เวที/);
     // C4 fix (Relief 20:06 C4-1): the title shows in every card state, a look back included, so it names the lighthouse
@@ -178,13 +178,35 @@ describe('HKICO presentation registry', () => {
   // whose colon only names the two boxes to compare). C6-1, C6-2, C6-3/C6-14 are pinned as regressions.
   it.each(Object.keys(python).filter(id => !id.endsWith('-final')))('%s keeps its Learn line to where to look (C6 sweep)', id => {
     const learn = hkicoIsland(id)!.learn;
+    expect(learn.en).toContain(' Use Check');
     const look = learn.en.slice(0, learn.en.indexOf(' Use Check'));
     expect(look).toMatch(/^(Watch|Compare|Count|Write|Trace)\b/);
     if (id !== 'hkico-py5-l3') expect(look).not.toContain(':');
     expect(learn.th).not.toMatch(/เสมอ|เพราะ/);
-    if (id === 'hkico-py3-l4') expect(`${learn.en} ${learn.th}`).not.toMatch(/skipped|ถูกข้าม/);
-    if (id === 'hkico-py4-l1') expect(`${learn.en} ${learn.th}`).not.toMatch(/not the same|ไม่เหมือน/);
-    if (id === 'hkico-py4-l3') expect(`${learn.en} ${learn.th}`).not.toMatch(/same list|ลิสต์เดียวกัน/);
+    const both = `${learn.en} ${learn.th}`;
+    if (id === 'hkico-py3-l2') expect(both).not.toMatch(/first time|stops|ครั้งแรก|หยุด/);
+    if (id === 'hkico-py3-l3') expect(both).not.toMatch(/leaves the loop|next round|ออกจากลูป|รอบถัดไป/);
+    if (id === 'hkico-py3-l4') expect(both).not.toMatch(/skipped|ถูกข้าม/);
+    if (id === 'hkico-py4-l1') expect(both).not.toMatch(/not the same|ไม่เหมือน/);
+    if (id === 'hkico-py4-l2') expect(both).not.toMatch(/usual setting|not named|ค่าปกติ|ไม่ได้เรียกชื่อ/);
+    if (id === 'hkico-py4-l3') expect(both).not.toMatch(/same list|ลิสต์เดียวกัน/);
+    if (id === 'hkico-py4-l4') expect(both).not.toMatch(/every part|keeps some|only changes the order|ทุกชิ้น|บางชิ้น|แค่ลำดับ/);
+    if (id === 'hkico-py4-l5') expect(both).not.toMatch(/empty crate|one by one|ลังว่าง|ทีละชั้น/);
+  });
+  // C8 (Relief 21:04): the Scratch and Blockly Learn lines also say only where to look, with no rule after a colon.
+  // bl1-l4 no longer gives the else-if rule (C8-1) and bl1-l3 no longer restates the letter-count tick (C8-2).
+  it.each([...lessons, ...Object.keys(blockly)])('%s keeps its Learn line to where to look (C8)', id => {
+    const learn = hkicoIsland(id)!.learn;
+    expect(learn.en).toContain(' Use Check');
+    const look = learn.en.slice(0, learn.en.indexOf(' Use Check'));
+    expect(look).toMatch(/^(Watch|Compare|Count)\b/);
+    expect(look).not.toContain(':');
+    expect(learn.th).not.toMatch(/เสมอ|เพราะ/);
+    const both = `${learn.en} ${learn.th}`;
+    if (id === 'hkico-bl1-l4') expect(both).not.toMatch(/first true|only the first|ทางแรก/);
+    if (id === 'hkico-bl1-l3') expect(both).not.toMatch(/first one|as Blockly|ตัวแรก/);
+    if (id === 'hkico-bl1-l2') expect(both).not.toMatch(/divide, remainder|own value|ให้ค่าต่างกัน/);
+    if (id === 'hkico-sc1-l3') expect(both).not.toMatch(/run again each time|ทำงานซ้ำทุกรอบ/);
   });
   // C6-12 (Relief 20:41) and the sweep: these fix starters stop with an error on their first visible case (found by
   // running each starter once), so their fix line says so instead of "the output is not right".
@@ -196,6 +218,24 @@ describe('HKICO presentation registry', () => {
     expect(fix.en).not.toMatch(/not right/);
     expect(fix.th).toContain('หยุดพร้อมข้อผิดพลาด');
     expect(fix.th).not.toContain('ไม่ถูก');
+  });
+  // C8-5 (Relief 21:04): the converse. A fix starter that does not stop with an error never says it does.
+  it.each(Object.keys(python).filter(id => !id.endsWith('-final') && !crashingStarters.includes(id)))('%s does not claim its fix starter stops with an error (C8)', id => {
+    const fix = hkicoIsland(id)!.code?.fix;
+    if (!fix) return;
+    expect(fix.en).not.toContain('stops with an error');
+    expect(fix.th).not.toContain('หยุดพร้อมข้อผิดพลาด');
+  });
+  // C8-4: the py5-l5 fix line sends the child to run it and read what happens, and leaves the name question to the run.
+  it('keeps the py5-l5 fix line to running and reading what happens (C8)', () => {
+    const fix = hkicoIsland('hkico-py5-l5')!.code!.fix;
+    expect(fix.en).toContain('read what happens');
+    expect(fix.th).toContain('อ่านสิ่งที่เกิดขึ้น');
+    expect(`${fix.en} ${fix.th}`).not.toMatch(/gets a name|ได้ชื่อ/);
+  });
+  // C8-4: the py3-l1 Thai mission opens with the time of the watch, "ตอนเฝ้ายามกลางคืน…".
+  it('opens the py3-l1 Thai mission with the night watch time (C8)', () => {
+    expect(hkicoIsland('hkico-py3-l1')!.mission.th.startsWith('ตอนเฝ้ายามกลางคืน')).toBe(true);
   });
   // C6-15 (Relief 20:41): the module finals use the accepted C5 locked wording.
   it.each(['hkico-py1-final', 'hkico-py2-final', 'hkico-py3-final', 'hkico-py4-final'])('%s locked line works line by line (C6-15)', id => {

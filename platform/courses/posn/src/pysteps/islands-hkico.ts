@@ -84,8 +84,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองนับรอบของ ‘repeat’ ขณะที่ตัวละครของผู้ดูแลประภาคารเดิน',
     },
     learn: {
-      en: 'Count the rounds: the same blocks run again each time. Use Check to check your answer; watching the walk does not pass the task.',
-      th: 'ลองนับรอบดู บล็อกชุดเดิมจะทำงานซ้ำทุกรอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการเดินอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+      en: 'Count the rounds, and watch which blocks run in each one. Use Check to check your answer; watching the walk does not pass the task.',
+      th: 'ลองนับรอบดู และสังเกตว่าบล็อกไหนได้ทำงานในแต่ละรอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการเดินอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
     code: {
       fix: {
@@ -163,8 +163,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'คาดเดาจากบล็อกว่าแต่ละส่วนได้เท่าไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าบล็อกคณิตศาสตร์แต่ละอันให้ค่าอะไร',
     },
     learn: {
-      en: 'Compare the boxes before and after each math block: divide, remainder and round each give their own value. Use Check to check your answer; watching the board does not pass the task.',
-      th: 'เปรียบเทียบค่าในกล่องก่อนและหลังบล็อกคณิตศาสตร์แต่ละอัน การหาร การหาเศษ และการปัดเศษให้ค่าต่างกัน ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูกระดานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+      en: 'Compare the boxes before and after each math block, and see which block gives each value. Use Check to check your answer; watching the board does not pass the task.',
+      th: 'เปรียบเทียบค่าในกล่องก่อนและหลังบล็อกคณิตศาสตร์แต่ละอัน และดูว่าค่าแต่ละค่ามาจากบล็อกไหน ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูกระดานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
     code: {
       fix: {
@@ -189,8 +189,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'คาดเดาจากบล็อกว่าข้อความจะออกมาเป็นอย่างไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูข้อความเปลี่ยนไปทีละบล็อก',
     },
     learn: {
-      en: 'Compare the message before and after each text block, and count letters from the first one, as Blockly does. Use Check to check your answer; watching the board does not pass the task.',
-      th: 'เปรียบเทียบข้อความก่อนและหลังบล็อกข้อความแต่ละอัน และนับตัวอักษรตั้งแต่ตัวแรกแบบที่ Blockly นับ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูกระดานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+      en: 'Compare the message before and after each text block, and see which letters each block takes. Use Check to check your answer; watching the board does not pass the task.',
+      th: 'เปรียบเทียบข้อความก่อนและหลังบล็อกข้อความแต่ละอัน และดูว่าแต่ละบล็อกหยิบตัวอักษรไหนไป ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูกระดานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
     code: {
       fix: {
@@ -215,8 +215,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'คาดเดาจากบล็อกว่าโปรแกรมจะไปทางไหน แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูว่าแต่ละการทดสอบตอบ true หรือ false',
     },
     learn: {
-      en: 'Compare each test’s answer with the way the ‘if’ takes: only the first true test runs its blocks. Use Check to check your answer; watching the board does not pass the task.',
-      th: 'เทียบคำตอบของแต่ละการทดสอบกับทางที่ ‘if’ เลือก มีแค่ทางแรกที่เป็นจริงเท่านั้นที่ได้ทำงาน ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูกระดานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+      en: 'Compare each test’s answer with the way the ‘if’ takes, and notice which blocks run. Use Check to check your answer; watching the board does not pass the task.',
+      th: 'เทียบคำตอบของแต่ละการทดสอบกับทางที่ ‘if’ เลือก และสังเกตว่าบล็อกไหนได้ทำงาน ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูกระดานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
     code: {
       fix: {
@@ -505,7 +505,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     title: { en: 'Night watch rounds at the Beacon', th: 'รอบเฝ้ายามกลางคืนที่ประภาคาร' },
     mission: {
       en: 'On night watch at the Beacon, Wun flashes the lamp in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
-      th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ลูป ลองดูการทำงานทีละบรรทัด และดูค่าในกล่องรอบที่เปลี่ยนไป',
+      th: 'ตอนเฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ลูป ลองดูการทำงานทีละบรรทัด และดูค่าในกล่องรอบที่เปลี่ยนไป',
     },
     locked: {
       en: 'Predict from the code what the program does, then Check. When the run opens, watch each box one line at a time.',
@@ -915,8 +915,8 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
     },
     code: {
       fix: {
-        en: 'The shipyard’s ferry is a boat that also has seats, but the program stops with an error: run it and watch which __init__ runs and whether the ferry gets a name.',
-        th: 'เรือข้ามฟากของอู่ต่อเรือคือเรือที่มีที่นั่งด้วย แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วดูว่า __init__ ตัวไหนทำงาน และเรือข้ามฟากได้ชื่อหรือไม่',
+        en: 'The shipyard’s ferry is a boat that also has seats, but the program stops with an error: run it, read what happens, and watch which __init__ runs.',
+        th: 'เรือข้ามฟากของอู่ต่อเรือคือเรือที่มีที่นั่งด้วย แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านสิ่งที่เกิดขึ้น และดูว่า __init__ ตัวไหนทำงาน',
       },
       write: {
         en: 'Now write the shipyard’s square plan yourself, as a child of the rectangle plan whose __init__ uses super(). Run your program and compare it with the task.',
