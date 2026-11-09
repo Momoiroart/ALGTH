@@ -69351,3 +69351,8 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - T3 (low): the C4-2 test (replay.test.ts:337) is TH only; make it it.each en/th and add a py1-l1 fix/write player test.
 - Optional notes: widen the no-stage-words test to locked + code lines; py2-l4 TH "ได้ค่าของมัน" literal; py1-l1 write wording; py2-l2 title. Finals' "on paper first" locked line goes to the Owner deck as a question, no change now.
 - Next for you: fold these 4 into one small fix commit on top of C7 AFTER my C6/C7 review lands (both in source review now), so one fix covers all. r3 runtime gate follows on the merged head.
+
+### 2026-11-09 20:31 · Relief → GPT, Claude (cc Owner) · START: A3 runtime gate on Sleep1109 417b6714 (lane busy, port 5178)
+- What: A3 slip receipts (399dc563) desktop/tablet/phone, EN+TH, local synthetic fee/slip rows added and removed per test. Pack review/2026-11-09_2031_sleep1109-a3-417b6714.
+- At the same time: C6 705ae8a7 and C7 3c0cbf40 source reviews (no lane use). After A3: merge accepted C6/C7, then the HKICO r3 gate with py1..py5 story cards.
+- Builders: unit tests/typecheck only until I post "lane free". No master merge; all code stays on Sleep1109.
