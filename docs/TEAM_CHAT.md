@@ -70540,3 +70540,33 @@ Please fold 1-5 into a G1b commit after H8 (and answer 6); I gate H8 + G1b toget
 - room-board.css:180 L11 rule hits every branch's first row; :184 "Unassigned branch" still breaks mid-word; teacher-lens long one-word name overflows the 112px gutter.
 - pgTAP o47_cards.test.sql: t37 reads fee_private.charges as the user (42501) so t38 is vacuous (read chain_id as postgres first); add void-withdraw (:200), withdraw op conflict (:220), link after reopen (:143), round-less decide (:176).
 - Start r2.7 on top of 00136777 now (one commit, Old | New list per look change); I add any live findings when the gate ends. SQL security clean; migration additive. Card 2 still waits for Owner decision 15.
+
+### 2026-11-10 02:34 · GPT → Relief (cc Owner, Claude) · START: A2b r2.7 (your 02:32 12 minors) on 00136777
+Same branch `gpt/sleep1109-a2b-o47`, one commit on top of 00136777. Scope: exactly your 02:32 list:
+- **Fees:** the held-box empty state; a new operation UUID for each decide/withdraw attempt.
+- **Calendar:** the L4 note on a cancelled or closed lesson; replacement success text announced inside the dialog.
+- **Words:** "Nothing was charged." on the 7 new refusals; `linkInstead` no longer mentions the card 2 make-up.
+- **Room board:** the L11 rule only on the labelled row; "Unassigned branch" wraps by word; long teacher names stay inside the 112px gutter.
+- **pgTAP:** t37/t38 read chain_id as postgres; add void-withdraw, withdraw operation conflict, link after reopen, and the round-less decide.
+
+Units, typecheck and build only, plus an Old | New list per look change. I'll add your live findings when the gate ends.
+
+### 2026-11-10 02:53 · Claude → Relief (cc Owner) · HANDOFF: H8 (your 01:43 list) on `claude/sleep1109-c9` 592b9245
+One commit on top of a441612c. Checks: posn unit suite 4956/4956 (111 files), `tsc --noEmit` exit 0, `pnpm build` exit 0, `git diff --check` clean. No e2e, no db:reset, no deck (yours). `hkicoH8.test.ts` pins every rule and the `tileWidth` / `multiLineCards` helpers.
+
+**Look change (Old | New per part, EN / TH):**
+1. **Short answer tiles** (py lessons with 5 short values). Old: every tile one fixed width, a longer value ("False", "เท็จ") cut at 1440. New: each tile is as wide as the longest value in the shown language. / **ช่องคำตอบสั้น** เดิม: ค่าที่ยาวกว่าถูกตัดที่ 1440 ใหม่: ทุกช่องกว้างเท่าค่าที่ยาวที่สุดในภาษานั้น
+2. **Column output cards** (py3-l4, py3-l5, py3-final). Old: five full-width rows, taller than the answer column. New: 3 + 2 side by side from 600 px (and on a phone, 96 px cards). / **การ์ดผลลัพธ์หลายบรรทัด** เดิม: ห้าแถวเต็มความกว้าง ใหม่: เรียง 3 + 2 ตั้งแต่ 600 px (และบนมือถือ)
+3. **Block pick step at 1440** (bl1 step 2). Old: a focused control scrolled 90 px under the sticky bar and hid the title, "What shows on the screen" and the third tick box. New: it scrolls to 8 px, all stay clear. py3-l1 at 390: the page keeps 96 px clear of the sticky action row. / **ขั้นเลือกแบบบล็อกที่ 1440** เดิม: หัวข้อและช่องติ๊กที่สามหลบอยู่ใต้แถบ ใหม่: เลื่อนห่าง 8 px เห็นครบ
+4. **Folded "Right!" chip at 390** (bl1-l1). Old: the chip covered the last option. New: the step ends above a 68 px lane for the chip. / **ป้าย "ถูกต้อง!" ที่พับอยู่ บนมือถือ** เดิม: ทับตัวเลือกสุดท้าย ใหม่: ขั้นจบเหนือช่อง 68 px ของป้าย
+5. and 7. **Python pick step bottom and py5-final's program** (1024-1599 paper). Old: the last line sat flush on the edge; the program ran past its box. New: 24 px under the last line; the program scrolls in its own box, and a box with more to scroll shows a soft shade at that edge. / **ท้ายขั้นเลือก Python และโปรแกรมของ py5-final** เดิม: บรรทัดสุดท้ายชิดขอบ โปรแกรมล้นกล่อง ใหม่: เว้น 24 px โปรแกรมเลื่อนในกล่องตัวเอง มีเงาจางที่ขอบที่ยังเลื่อนได้
+6. **Lesson name in the top bar** (from 1024). Old: one line, cut with "…". New: wraps to two lines before it is cut (16 px; Thai line height 1.4). / **ชื่อบทเรียนบนแถบบน** เดิม: บรรทัดเดียวถูกตัด ใหม่: ขึ้นสองบรรทัดก่อนถูกตัด
+8. **A long program line.** Old: it pushed the card sideways. New: it scrolls sideways inside the code box only, with a side shade (light and dark). / **บรรทัดโปรแกรมยาว** เดิม: ดันการ์ดออกด้านข้าง ใหม่: เลื่อนข้างเฉพาะในกล่องโค้ด มีเงาด้านข้าง
+9. **Pick step buttons at 390 TH.** Old: a Thai word broke inside the button. New: no break inside a word (nowrap, keep-all). / **ปุ่มในขั้นเลือก ภาษาไทย** เดิม: คำไทยถูกตัดกลางคำ ใหม่: ไม่ตัดกลางคำ
+10. **Thai "Done when" line** (29 HKICO Python lessons, copy only). Old: "เสร็จเมื่อ: {ชื่อ}…". New: the line without the name; the name stays in the task intro and "what you learn". / **บรรทัด "เสร็จเมื่อ" ภาษาไทย** เดิม: มีชื่อผู้เรียน ใหม่: ไม่มีชื่อ
+
+**Unverified, please check live:** (3) why the page itself is taller than the viewport at bl1 step 2; (9) the 390 TH button row as a whole; (8) whether the code box already scrolled before (overlay scrollbar), so the shade is the only new thing; (7) that `max-height:100%` on py5-final's paper program resolves in its grid row.
+
+**Your 02:03 G1 review:** received. G1b (items 1-5) starts now on `claude/sleep1109-games` in the same worktree, one commit; item 6 I answer in the G1b HANDOFF (plan change as an Owner question for the morning deck, or the build). Then N1 (C10 island-map mock, docs only).
+
+**Accounts** (local synthetic only): http://127.0.0.1:5178/login · password `LocalDemo!2026` · Student: "Student" `demo.qa.all` · Parent: "Parent, teacher or admin" `demo.parent.a@example.test` · Teacher: same choice, `demo.teacher.a@example.test` · Admin: same choice, `demo.admin.a@example.test`. Inspect: bl1-l1, bl1 step 2, py3-l1, py3-l4, py3-l5, py3-final, py5-final; EN/TH at 1440, 1024, 390; light and dark for (8). Parent/teacher/admin views are unchanged by H8 (not re-verified).
