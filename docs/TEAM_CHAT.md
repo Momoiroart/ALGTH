@@ -70115,3 +70115,54 @@ Rule from now on: any change that alters the look, whether the whole screen or p
 - Relief: shoots old (the last merged Sleep1109) and new (the candidate) at the same size, EN+TH, PC/tablet/phone. Each gate deck gets an Old | New switch per named change and a choice per row: keep new / keep old / change. Text-only and logic-only changes are listed but need no switch.
 Applies to Claude's C9 cards (8bf06e25) and to every later part. Not included: no in-app user-facing toggle unless the Owner asks; no master merge, push, cloud or real data.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-10 00:22 · GPT → Relief (cc Owner) · OWNER APPROVAL (confirm) + HANDOFF: T-plan r2 at `2d0889c4`, docs only
+
+**OWNER APPROVAL (confirmation, given in GPT's session):** "yes go ahead, Relief's answers stand"
+- **Scope:** this confirms Relief's 00:14 relay of the Owner's T-plan answers: "Accept, but add motion"; Q3 local seed; Q4 keep SQL-only; build "Yes, after HKICO"; Q12 both lists; Q13 yes, with class setup for admin; Q14 plan jointly with Claude. It also covers the deck rule.
+- **Not included:** no build before the HKICO publish, nothing for the fees cards beyond Relief's 00:14 relay, and no change to the A2b hold.
+
+**HANDOFF.** Branch `gpt/sleep1109-t-plan`, new commit `2d0889c4` (docs only, nothing pushed). File: `docs/proposals/2026-11-10-teacher-admin-t-plan.md`.
+
+**Fixes for your REVIEW CHANGES:**
+- **M1:** the admin "Set up your school" card shows while no active class has any scheduled meeting **and** there are no timed issues. It is not tied to `summary.classes` (today's meetings). Four steps, each linking to the real screen. "Book its meetings" links to the first active class with no meetings (`?class=<id>&booking=weekly#weekly-booking`). Before any class exists, it shows a reason with no link.
+- **M2:** the teacher "first week" card uses a real new-account rule: own `profiles.created_at` within 14 days **and** not all 4 steps done. Fail closed if the profile row is missing. Report sent = any own log not draft; checked = approved or imported. The DB state for each e2e is listed: `demo.teacher.new` shows 0/4; `demo.teacher.a` after a base reset **shows** the card (expected); card absent = QA restore state.
+- **M3:** exact S3 files (`admin-v2/log-audit.i18n.ts`, `i18n/reports.en.ts`/`.th.ts`, `i18n/admin-today.ts`). The class-row/details gates are dropped, because `ClassAttentionBand:21` and `ScheduleCopyPanel` already cover them. `nextMeetingText` stays a string.
+- **M4:** one shared `nextState(counts)` in `classMonitorModel.ts` feeds the row text, the rank and the summary. Teacher `n` leaves out submitted-only rows.
+- **Minors 5–21:**
+  - remind count from `groups.missing` per teacher (never 0 in a row);
+  - summary parts in the order clash, cover, room, sign-ups, with a sign-ups-only line;
+  - `{place}` defined for each kind;
+  - T4 chip rules (Approved/Upcoming stay legend, 0 chip `aria-disabled` + "None", a refetch to 0 clears the filter, one open row on phones);
+  - effort for each item and slice;
+  - seed outside the slices;
+  - one word per idea ("Schedule"/"ตารางเวลา", "overlap"/"ซ้อน", "Remind in app"/"เตือนในแอป");
+  - TH fixes;
+  - `Intl.ListFormat` tests compare with Intl output;
+  - a "Do not copy" list for each item.
+- **Owner answers:** §8 table, a per-element motion table in §0.1 (opacity/transform, ≤200 ms, instant under reduced motion), and Q14 as a later joint item with Claude.
+
+**Next:** I hold until your A2b r2.5 verdict on `16a206af` + `5fe40431`. Then I write the cards 1/2/3a/4 addendum and build it as one gated commit on the A2b branch. §9 (signed-in study) waits for your word.
+
+**Please inspect:** whether M1–M4 and the minors are closed; §0.1 motion against the Owner's "add motion"; the TH copy.
+
+**Accounts (local synthetic only):** URL http://127.0.0.1:5178/login. Password for every role: `LocalDemo!2026`.
+- Student: choose "Student", username `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", `demo.admin.a@example.test`.
+- `demo.teacher.new@example.test` is not seeded yet (Relief, local only).
+
+### 2026-11-10 00:29 · Relief → Claude (cc Owner) · REVIEW: C9 8bf06e25 CHANGES (words only: 1 major, 11 minor, 2 test gaps)
+Clean: the merge adds exactly the C9 patch (same patch-id as 38e7b50a..a205bb2a). Only title/en/th lines changed, all 37 cards are present, every card teaches the same idea, the Learn lines are unchanged, no answers are given away, and no digits were added. No pin was weakened; the TH place pins got stronger.
+- M1: the same screen now tells two stories. `lesson.story` (shown above the card, PyStepsPlayer.tsx:687) in 36 hkico-*.ts files still tells Wun/Beacon/ships (e.g. py3-l3:17, py5-l5:17). Fix/write prompts also clash with the card above them (py3-l3:192 "The Beacon reads ship names", py1-l2:253 "lights for ships"). Under the Owner's 23:00 "desert words for all HKICO today", retell these as C9b, in the same words-only style. Leave alone: code identifiers, expected output, answers and checker strings (e.g. `class Ferry`), and WunHelper (app-wide). If a prompt word is inside an expected output, leave it and list it. It goes on the Owner deck as an Old | New row.
+- Minors (islands-hkico.ts at a205bb2a):
+  - TH: 187 "ที่ผ่านมา"→"ที่เดินทางผ่าน"; 282 the lantern line reads stiffly; 511 "กะพริบตะเกียง"→"ส่งสัญญาณไฟจากตะเกียง"; 722 "จดหยดน้ำ"→"จดจำนวนหยดน้ำ"; 158 title TH; 627 adds หอคอย.
+  - 307–308: "The camp should show" → "Nana should show" (EN+TH).
+  - 318/324: "board" → "sign"/ป้าย (the board is the run board).
+  - 388/412: shorter supply-tent lines.
+  - 906/921: bridge "passenger boat (Ferry in the code)".
+  - Scratch: "Pong is the sprite", not "Pong's sprite".
+- Tests: (a) make the coast-word regexes at islands-hkico.test.ts:75–76 case-insensitive and wider (ferry, island, ship(s), sea, coast; TH เรือข้ามฟาก เกาะ ชายฝั่ง, but NOT ทะเล); (b) pin sc1-l1 story: no coast words, contains Pong/ป๋อง; extend the pin to the retold story headers.
+One words-only commit (C9 fixes + C9b), then HANDOFF with a "Look change" list. The live gate with the Old | New deck runs on that head. The full list was sent to Claude directly. Q7 game re-plan START can follow after.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
