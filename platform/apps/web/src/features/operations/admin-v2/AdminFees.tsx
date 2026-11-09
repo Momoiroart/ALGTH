@@ -1,11 +1,12 @@
 import { useId, useRef, useState } from 'react';
 import { Navigate } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { AlertCircle } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
 import { getSupabaseClient } from '../../../lib/backend-client';
 import { useOpsAction, useOpsData, type ActionOptions, type OpsData } from '../useOps';
 import { useSharedAdminWorkspace } from './useAdminWorkspace';
-import { bangkokToday, classRounds, feeDate, feeErrorKey, feeMeetings, feeMeetingTime, feeMoney, feeSlipChoices, feeSlipDefaults, reversedIds, roundRows,
+import { bangkokToday, classRounds, feeDate, feeDay, feeErrorKey, feeMeetings, feeMeetingTime, feeMoney, feeSlipChoices, feeSlipDefaults, reversedIds, roundRows,
   type FeeChain, type FeeReceipt, type FeeRound, type FeeSetup, type FeeSlip } from './feeModel';
 import { classChoices } from './queueModel';
 import { feesEn, feesTh } from './fees.i18n';
@@ -181,7 +182,7 @@ function ChoiceForm({ studentId, ctx }: { studentId: string; ctx: Ctx }) {
       <label><input type="radio" name="answer" value="no" />{copy.no}</label>
     </fieldset>
     <label>{copy.noticeLabel}<select name="notice" required>{setup.notices.map(v => <option key={v} value={v}>{v}</option>)}</select></label>
-    <button type="submit" disabled={action.busy}>{copy.save}</button>
+    <button type="submit" className="primary" disabled={action.busy}>{copy.save}</button>
     <button type="button" className="admin-fees-quiet" onClick={() => setOpen(false)}>{copy.cancel}</button>
   </form>;
 }
@@ -248,12 +249,17 @@ export function RaiseForm({ studentId, classId, roundNumber, roundCharge, sessio
     }}><option value="">{copy.noDiscount}</option>
       {setup.discounts.map(code => <option key={code} value={code}>{code}</option>)}</select></label>
     <button type="submit" disabled={busy || !validTarget}>{pending ? copy.saving : target && target !== 'round' ? copy.raiseMeeting : copy.raise}</button>
-    {error && <p id={`${id}-error`} className="admin-fees-form-error" role="alert">{error}</p>}
+    {error && <FormError id={`${id}-error`} text={error} />}
   </form>;
 }
 
+/** A refusal or a lost answer inside a fee form: a boxed alert with an icon, on its own line under the form's buttons. */
+function FormError({ id, text }: { id: string; text: string }) {
+  return <p id={id} className="admin-fees-form-error" role="alert"><AlertCircle aria-hidden="true" size={18} /><span>{text}</span></p>;
+}
+
 function ChargeCard({ chain, label, pupilCharges = [chain], ctx }: { chain: FeeChain; label: string; pupilCharges?: FeeChain[]; ctx: Ctx }) {
-  const { copy, locale, action, canCorrect } = ctx, [receiving, setReceiving] = useState(false);
+  const { copy, locale, action, canCorrect } = ctx, [receiving, setReceiving] = useState(false), id = useId();
   // Not in the form: a save whose answer was lost must replay under the same UUID after Cancel and reopen, and after the
   // round list was reloaded or failed to reload. The workspace keeps the map; this card's own is only a fallback.
   const own = useRef(new Map<string, string>()), operations = ctx.receiptOps ?? own.current;
@@ -269,13 +275,18 @@ function ChargeCard({ chain, label, pupilCharges = [chain], ctx }: { chain: FeeC
       <div><dt>{copy.received}</dt><dd>{money(chain.received)}</dd></div>
       <div><dt>{copy.due}</dt><dd>{money(chain.due)}</dd></div>
     </dl>
-    {chain.receipts.length > 0 && <ul className="admin-fees-receipts" aria-label={copy.receipts}>
-      {chain.receipts.map(receipt => <ReceiptRow key={receipt.id} receipt={receipt} reversed={reversed.has(receipt.id)} classId={chain.class_id} ctx={ctx} />)}
-    </ul>}
+    {/* A visible heading: the lost-save alert sends the admin to "Money received" by name. */}
+    {chain.receipts.length > 0 && <>
+      <h4 id={`${id}-receipts`} className="admin-fees-receipts-title">{copy.receipts}</h4>
+      <ul className="admin-fees-receipts" aria-labelledby={`${id}-receipts`}>
+        {chain.receipts.map(receipt => <ReceiptRow key={receipt.id} receipt={receipt} reversed={reversed.has(receipt.id)} classId={chain.class_id} ctx={ctx} />)}
+      </ul>
+    </>}
+    {/* The form sits above the action row, so its alerts never land beside Void charge. */}
+    {chain.status === 'open' && receiving && <ReceiptForm chain={chain} label={label} pupilCharges={pupilCharges} operations={operations}
+      done={() => setReceiving(false)} ctx={ctx} />}
     <div className="admin-fees-actions">
-      {chain.status === 'open' && (receiving ? <ReceiptForm chain={chain} label={label} pupilCharges={pupilCharges} operations={operations}
-        done={() => setReceiving(false)} ctx={ctx} />
-        : <button type="button" onClick={() => setReceiving(true)}>{copy.recordReceipt}</button>)}
+      {chain.status === 'open' && !receiving && <button type="button" onClick={() => { action.clear(); setReceiving(true); }}>{copy.recordReceipt}</button>}
       {slipIds.length > 0 && <CheckSlipsButton classId={chain.class_id} slipIds={slipIds} ctx={ctx} />}
       {canCorrect && <ReviseButton key={chain.id} chain={chain} ctx={ctx} busy={action.busy} />}
     </div>
@@ -308,14 +319,17 @@ export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done
   const slip = choices.find(s => s.id === slipId) ?? null, filled = slip ? feeSlipDefaults(slip, today) : null;
   const busy = action.busy || pending, locked = () => inFlight.current || busy;
   const edit = (apply: () => void) => { if (!locked()) { apply(); setError(''); } };
+  // Picking a source or a slip grows the form under the sticky page status; an old status there would cover the new fields.
   const pickSource = (next: 'manual' | 'slip') => edit(() => {
-    setSource(next); setSlipId('');
+    action.clear(); setSource(next); setSlipId('');
     setAmount(next === 'manual' && chain.due > 0 ? chain.due.toFixed(2) : ''); setDate(next === 'manual' ? today : '');
   });
   const pickSlip = (next: string) => edit(() => {
     const picked = choices.find(s => s.id === next), defaults = picked ? feeSlipDefaults(picked, today) : { amount: '', date: '' };
-    setSlipId(next); setAmount(defaults.amount); setDate(defaults.date);
+    action.clear(); setSlipId(next); setAmount(defaults.amount); setDate(defaults.date);
   });
+  // The native date field follows the browser's own format (often mm/dd/yyyy); the day is also shown in words, as in the rows.
+  const day = feeDay(date.trim(), locale);
   const described = (...ids: string[]) => [...ids, ...(error ? [`${id}-error`] : [])].join(' ') || undefined;
   const ready = source === 'manual' || (source === 'slip' && !!slip);
   // Only a refusal about a value marks that field invalid; a lost answer must not push the admin to change correct values.
@@ -382,15 +396,19 @@ export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done
     {ready && <>
       <label>{copy.amount}<input name="amount" inputMode="decimal" required pattern="\d+(\.\d{1,2})?" value={amount} disabled={busy}
         aria-describedby={described(...slipHelp)} aria-invalid={badValue} onChange={event => edit(() => setAmount(event.target.value))} autoComplete="off" /></label>
-      <label>{copy.dateLabel}<input type="date" name="date" required min="2020-01-01" max={today} value={date} disabled={busy}
-        aria-describedby={described()} aria-invalid={badValue} onChange={event => edit(() => setDate(event.target.value))} /></label>
+      <div className="admin-fees-date">
+        <label>{copy.dateLabel}<input type="date" name="date" required min="2020-01-01" max={today} value={date} disabled={busy}
+          lang={locale === 'th' ? 'th-TH' : 'en-GB'} aria-describedby={described(...(day ? [`${id}-day`] : []))} aria-invalid={badValue}
+          onChange={event => edit(() => setDate(event.target.value))} /></label>
+        {day && <time id={`${id}-day`} dateTime={date.trim()}>{day}</time>}
+      </div>
       <label>{copy.methodLabel}<select name="method" required value={method} disabled={busy} aria-describedby={described()}
         onChange={event => edit(() => setMethod(event.target.value))}>
         {setup.method.map(code => <option key={code} value={code}>{code}</option>)}</select></label>
     </>}
-    <button type="submit" disabled={busy || !ready}>{pending ? copy.saving : copy.save}</button>
+    <button type="submit" className="primary" disabled={busy || !ready}>{pending ? copy.saving : copy.save}</button>
     <button type="button" className="admin-fees-quiet" disabled={pending} onClick={done}>{copy.cancel}</button>
-    {error && <p id={`${id}-error`} className="admin-fees-form-error" role="alert">{shownError}</p>}
+    {error && <FormError id={`${id}-error`} text={shownError} />}
   </form>;
 }
 
@@ -425,8 +443,9 @@ function ReceiptRow({ receipt, reversed, classId, ctx }: { receipt: FeeReceipt; 
   return <li>
     <span className="admin-fees-receipt">
       <span className="admin-fees-money">{isReversal ? '−' : ''}{feeMoney(receipt.amount, locale)}</span>
-      {receipt.received_on && <span>{receipt.received_on}</span>}
+      {receipt.received_on && <time dateTime={receipt.received_on}>{feeDay(receipt.received_on, locale) ?? receipt.received_on}</time>}
       {receipt.method && <span>{receipt.method}</span>}
+      {!receipt.slip_id && !isReversal && <span className="admin-fees-chip">{copy.sourceManual}</span>}
       {receipt.slip_id && (isReversal || reversed ? <span className="admin-fees-chip">{copy.fromSlip}</span>
         : <SlipNote slipId={receipt.slip_id} classId={classId} ctx={ctx} />)}
       {isReversal && <span className="admin-fees-chip">{copy.reversal}{receipt.reason ? ` · ${receipt.reason}` : ''}</span>}

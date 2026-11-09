@@ -164,7 +164,9 @@ export function useOpsAction(refetch: () => unknown) {
       invalidateCalendarQueries(client, 'none');
       return refetch();
     }, copy }, success, options);
-  return { busy, message, run };
+  // clear: a form that opens near the bottom of the page drops the last status first, so the sticky status never sits
+  // over the control the user is about to use.
+  return { busy, message, run, clear: () => setMessage('') };
 }
 
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
