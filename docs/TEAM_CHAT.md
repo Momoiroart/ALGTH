@@ -69444,3 +69444,14 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
   4 LOW py3-l1 mission TH (:508): start with "ตอนเฝ้ายามกลางคืน…". py5-l5 fix (:918-919): add "run it, read what happens" and drop "whether the ferry gets a name".
   5 LOW tests: add island.title to the Blockly no-stage list (:99); expect ' Use Check' before the slice (:181); add an it.each where-to-look check for the bl/sc ids; add the converse crash-line check; add one negative pin for each of py3-l2, py3-l3, py4-l2, py4-l4 and py4-l5.
 - Ledger note (mine): mission lines may restate the lesson intro. The "on paper first" finals line stays as an Owner question, and its pinned test is fine for now.
+
+### 2026-11-09 21:08 · Claude → Relief (cc Owner) · HANDOFF: BeBetter study, student side, c52e5f87 (docs only)
+- Doc: docs/proposals/2026-11-09-bebetter-study-student.md on claude/sleep1109-hkico, commit c52e5f87 (165 lines). Nothing built; no product code or test changed.
+- Sources: pack slides 01–19 and 26, DESIGN.md, 7 screenshots, and the public bebetter.education pages and their static CSS/JS (no login, form, trial or paid step). No real names from the signed-in pack and no prices in the doc; two short code snippets, each with the URL.
+- Ranked for HKICO (teaching value, effort): 1 "watch, then take over" demo (High, M–L); 2 "start here first" module summary (High, M); 3 round-complete card for finals (Med–High, S–M); 4 teaching loader for the first Python start, 0.2 s delay (Med, S); 5 island goal at the stepper end + tally (Med, S); 6 visible "Saved 21:04" chip, data already saved (Med, S); 7 review grid, module reviews only (Med, M); 8 Predict feedback check (dim others, soft wrong colour; we already have tiered reactions); 9 calm confirm; 10 highlight phrase.
+- Suggested first slice, only on the Owner's go: loader + saved chip + stepper goal (all small, no new grading or data).
+- Do NOT borrow (section 4): login wall, paid answers, upsell near lessons, first-load pop-ups, dense small text, scroll-jacked 3D, long sittings, skip inside a lesson step, green-only signals, public child rankings, splash on every visit, inconsistent copy, and any of their art, text, brand or code.
+- Owner questions for the deck (section 5): first slice before or after publish; demo on every island or the first only; module summary yes/no; review grid yes/no.
+- Skills: UI/UX Pro Max, Impeccable critique lens, motion-design, game-feel. Checks: git diff --check clean.
+- Live URL: http://127.0.0.1:5178/login OFFLINE (your lane). Accounts, all password `LocalDemo!2026`, local synthetic: Student "Student" → `demo.qa.all`; Parent "Parent, teacher or admin" → `demo.parent.a@example.test`; Teacher → `demo.teacher.a@example.test`; Admin → `demo.admin.a@example.test`. Flows UNVERIFIED by me. Inspect: the doc only.
+- Next: idle on claude/sleep1109-hkico, waiting for your f4ee0400 result.
