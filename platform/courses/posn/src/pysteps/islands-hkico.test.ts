@@ -33,6 +33,12 @@ import { hkicoPy4L3 } from './hkico-py4-l3.ts';
 import { hkicoPy4L4 } from './hkico-py4-l4.ts';
 import { hkicoPy4L5 } from './hkico-py4-l5.ts';
 import { hkicoPy4Final } from './hkico-py4-final.ts';
+import { hkicoPy5L1 } from './hkico-py5-l1.ts';
+import { hkicoPy5L2 } from './hkico-py5-l2.ts';
+import { hkicoPy5L3 } from './hkico-py5-l3.ts';
+import { hkicoPy5L4 } from './hkico-py5-l4.ts';
+import { hkicoPy5L5 } from './hkico-py5-l5.ts';
+import { hkicoPy5Final } from './hkico-py5-final.ts';
 
 const route = program(['x position'], set('x position', num(999)),
   { type: 'sprite_go_to', inputs: { X: num(-12), Y: num(7) } },
@@ -56,10 +62,14 @@ const python = {
   'hkico-py3-l5': hkicoPy3L5, 'hkico-py3-final': hkicoPy3Final,
   'hkico-py4-l1': hkicoPy4L1, 'hkico-py4-l2': hkicoPy4L2, 'hkico-py4-l3': hkicoPy4L3, 'hkico-py4-l4': hkicoPy4L4,
   'hkico-py4-l5': hkicoPy4L5, 'hkico-py4-final': hkicoPy4Final,
+  // C7: module five, the island shipyard (classes).
+  'hkico-py5-l1': hkicoPy5L1, 'hkico-py5-l2': hkicoPy5L2, 'hkico-py5-l3': hkicoPy5L3, 'hkico-py5-l4': hkicoPy5L4,
+  'hkico-py5-l5': hkicoPy5L5, 'hkico-py5-final': hkicoPy5Final,
 } as const;
 const place = {
   'hkico-py-operators': ['Beacon', 'ประภาคาร'], 'hkico-py-collections': ['Dock', 'ท่าเรือ'],
   'hkico-py-loops': ['Beacon', 'ประภาคาร'], 'hkico-py-functions': ['workshop', 'โรงช่าง'],
+  'hkico-py-classes': ['shipyard', 'อู่ต่อเรือ'],
 } as const;
 const registered = [...lessons, ...Object.keys(blockly), ...Object.keys(python)];
 // A lesson with no code step (a module final) has no code lines; every other island has both.
@@ -74,7 +84,7 @@ describe('HKICO presentation registry', () => {
   it('is explicit and does not turn unknown or prototype names into lessons', () => {
     for (const id of lessons) expect(hkicoIsland(id)?.mechanic).toBe(scratch[id]);
     for (const id of [...Object.keys(blockly), ...Object.keys(python)]) expect(hkicoIsland(id)?.mechanic).toBe('board');
-    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l6', 'hkico-py2-l5', 'hkico-py3-l6', 'hkico-py4-l6', 'hkico-py5-l1', 'hkico-py1', 'constructor', 'toString', '__proto__']) {
+    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l6', 'hkico-py2-l5', 'hkico-py3-l6', 'hkico-py4-l6', 'hkico-py5-l6', 'hkico-py6-l1', 'hkico-py1', 'constructor', 'toString', '__proto__']) {
       expect(hkicoIsland(id)).toBeUndefined();
     }
   });

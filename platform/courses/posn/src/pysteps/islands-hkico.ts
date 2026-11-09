@@ -792,6 +792,154 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'ไล่การเรียกใช้แต่ละครั้งและค่าที่ส่งกลับบนกระดาษก่อนเลือกคำตอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การอ่านโค้ดซ้ำอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
   },
+  // C7: module five is the island shipyard (classes): a class is the shipyard's plan, and each boat built from it is an
+  // object with its own boxes. Same board card as C5 and C6: the line runner and its boxes, no stage.
+  'hkico-py5-l1': {
+    mechanic: 'board',
+    title: { en: 'Boat plans at the shipyard', th: 'แบบเรือที่อู่ต่อเรือ' },
+    mission: {
+      en: 'At the island shipyard, a class is the plan for a boat. Each boat built from it is an object, and __init__ gives it its own name and length. Follow the run one line at a time.',
+      th: 'ที่อู่ต่อเรือบนเกาะ class คือแบบของเรือ เรือแต่ละลำที่สร้างจากแบบคือออบเจกต์ และ __init__ ใส่ชื่อและความยาวให้เรือลำนั้นเอง ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code what each boat holds after each line, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าเรือแต่ละลำเก็บค่าอะไรไว้หลังแต่ละบรรทัด แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch self in __init__: each new boat gets its own boxes, and changing one boat leaves the others as they were. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดู self ใน __init__ เรือที่สร้างใหม่แต่ละลำได้กล่องของตัวเอง และการแก้เรือลำหนึ่งไม่ทำให้ลำอื่นเปลี่ยน ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The shipyard works out the sail cloth for a new boat, but the output is not right: run the program and watch what __init__ stores on the boat.',
+        th: 'อู่ต่อเรือคำนวณผ้าใบสำหรับเรือลำใหม่ แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่า __init__ เก็บอะไรไว้ในเรือ',
+      },
+      write: {
+        en: 'Now write the shipyard’s crate plan yourself: a class whose __init__ stores the rows and columns. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนแบบลังของอู่ต่อเรือเอง เป็น class ที่ __init__ เก็บจำนวนแถวและคอลัมน์ไว้ แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py5-l2': {
+    mechanic: 'board',
+    title: { en: 'The shipyard fleet list', th: 'ลิสต์กองเรือของอู่ต่อเรือ' },
+    mission: {
+      en: 'At the island shipyard, a method is something a boat can do, and it works on that boat through self. Many boats can wait in one list, the fleet. Follow the run one line at a time.',
+      th: 'ที่อู่ต่อเรือบนเกาะ เมธอดคือสิ่งที่เรือทำได้ และทำงานกับเรือลำนั้นผ่าน self เรือหลายลำรออยู่ในลิสต์เดียวกันได้ คือกองเรือ ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code what each method call changes, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าการเรียกเมธอดแต่ละครั้งเปลี่ยนอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch which object self is at each call: the method changes only the boat it was called on. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูว่าในการเรียกแต่ละครั้ง self คือออบเจกต์ไหน เมธอดเปลี่ยนเฉพาะเรือที่ถูกเรียกใช้ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'Wun keeps the shipyard coins in a purse with a put method, but the coins left are not right: run the program and watch the purse box after each call.',
+        th: 'วุ้นเก็บเหรียญของอู่ต่อเรือไว้ในกระเป๋าที่มีเมธอด put แต่เหรียญที่เหลือออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องกระเป๋าหลังการเรียกแต่ละครั้ง',
+      },
+      write: {
+        en: 'Now finish the shipyard program yourself: look through the fleet list and find the longest boat. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนโปรแกรมของอู่ต่อเรือให้เสร็จเอง ไล่ดูลิสต์กองเรือแล้วหาเรือที่ยาวที่สุด แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py5-l3': {
+    mechanic: 'board',
+    title: { en: 'The shipyard’s shared ticket counter', th: 'ตัวนับตั๋วที่ใช้ร่วมกันของอู่ต่อเรือ' },
+    mission: {
+      en: 'At the island shipyard, a class attribute is one box the whole plan shares, like a ticket counter, and an instance attribute belongs to one object only. Follow the run one line at a time.',
+      th: 'ที่อู่ต่อเรือบนเกาะ แอตทริบิวต์ของคลาสคือกล่องเดียวที่ทั้งแบบใช้ร่วมกัน เหมือนตัวนับตั๋ว ส่วนแอตทริบิวต์ของออบเจกต์เป็นของออบเจกต์นั้นเท่านั้น ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code which boxes are shared and which belong to one object, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่ากล่องไหนใช้ร่วมกัน และกล่องไหนเป็นของออบเจกต์เดียว แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Compare the class box with each object’s box: changing it through the class name changes it for everyone. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'เปรียบเทียบกล่องของคลาสกับกล่องของแต่ละออบเจกต์ การแก้ผ่านชื่อคลาสทำให้ค่าเปลี่ยนสำหรับทุกออบเจกต์ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The shipyard’s ferry office gives each ticket the next number, but the numbers and the total are not right: run the program and watch the shared counter box.',
+        th: 'สำนักงานเรือข้ามฟากของอู่ต่อเรือให้หมายเลขถัดไปกับตั๋วแต่ละใบ แต่หมายเลขและยอดรวมออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องตัวนับที่ใช้ร่วมกัน',
+      },
+      write: {
+        en: 'Now write the shipyard vote yourself: every vote adds to the counts the class shares. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการโหวตของอู่ต่อเรือเอง ทุกโหวตเพิ่มค่าในตัวนับที่คลาสใช้ร่วมกัน แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py5-l4': {
+    mechanic: 'board',
+    title: { en: 'Name plates and matching parts at the shipyard', th: 'ป้ายชื่อกับชิ้นส่วนที่เข้าคู่กันที่อู่ต่อเรือ' },
+    mission: {
+      en: 'At the island shipyard, special methods teach an object how to act: __str__ writes its name plate for print, and __eq__ decides when two objects count as equal. Follow the run one line at a time.',
+      th: 'ที่อู่ต่อเรือบนเกาะ เมธอดพิเศษสอนออบเจกต์ว่าต้องทำอย่างไร __str__ เขียนป้ายชื่อให้ print ใช้ และ __eq__ ตัดสินว่าเมื่อไรออบเจกต์สองชิ้นนับว่าเท่ากัน ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code what print shows and which objects count as equal, then Check. When the run opens, watch each line one at a time.',
+      th: 'คาดเดาจากโค้ดว่า print จะแสดงอะไร และออบเจกต์ไหนนับว่าเท่ากัน แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch the run jump into the special method when print or == is used: Python calls it for you. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูการทำงานกระโดดเข้าไปในเมธอดพิเศษเมื่อใช้ print หรือ == เพราะ Python เรียกเมธอดนั้นให้เอง ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The shipyard’s fraction plate should print a top and a bottom with a slash, but the output is not right: run the program and watch what __str__ hands back.',
+        th: 'ป้ายเศษส่วนของอู่ต่อเรือควรพิมพ์ตัวเศษกับตัวส่วนคั่นด้วยเครื่องหมายทับ แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่า __str__ ส่งอะไรกลับมา',
+      },
+      write: {
+        en: 'Now write the shipyard’s matching pair yourself, with an __eq__ that does not care about order. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนคู่ชิ้นส่วนของอู่ต่อเรือเอง โดยมี __eq__ ที่ไม่สนใจลำดับ แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py5-l5': {
+    mechanic: 'board',
+    title: { en: 'Ferries built from boat plans at the shipyard', th: 'เรือข้ามฟากที่ต่อจากแบบเรือที่อู่ต่อเรือ' },
+    mission: {
+      en: 'At the island shipyard, a ferry is a boat with seats: the child class takes everything from its parent plan, and super() lets the parent set up its part first. Follow the run one line at a time.',
+      th: 'ที่อู่ต่อเรือบนเกาะ เรือข้ามฟากคือเรือที่มีที่นั่ง คลาสลูกได้ทุกอย่างจากแบบของคลาสแม่ และ super() ให้คลาสแม่จัดเตรียมส่วนของตัวเองก่อน ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code which plan each method comes from, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าเมธอดแต่ละอันมาจากแบบไหน แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch the run go into the parent’s __init__ at super() and come back to the child. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูการทำงานเข้าไปใน __init__ ของคลาสแม่ตอน super() แล้วกลับมาที่คลาสลูก ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The shipyard’s ferry is a boat that also has seats, but its info line is not right: run the program and watch what super() sets up on the ferry.',
+        th: 'เรือข้ามฟากของอู่ต่อเรือคือเรือที่มีที่นั่งด้วย แต่บรรทัดข้อมูลออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่า super() จัดเตรียมอะไรให้เรือข้ามฟาก',
+      },
+      write: {
+        en: 'Now write the shipyard’s square plan yourself, as a child of the rectangle plan that uses super(). Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนแบบสี่เหลี่ยมจัตุรัสของอู่ต่อเรือเอง เป็นคลาสลูกของแบบสี่เหลี่ยมผืนผ้าที่ใช้ super() แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py5-final': {
+    mechanic: 'board',
+    title: { en: 'Class exam at the shipyard', th: 'สอบเรื่องคลาสที่อู่ต่อเรือ' },
+    mission: {
+      en: 'Every plan from the island shipyard comes together here: classes, methods, shared boxes, special methods and inheritance. Wun reads each question line by line before choosing.',
+      th: 'แบบทุกแบบจากอู่ต่อเรือบนเกาะมารวมกันที่นี่ ทั้งคลาส เมธอด กล่องที่ใช้ร่วมกัน เมธอดพิเศษ และการสืบทอดคลาส วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+    },
+    locked: {
+      en: 'Work each question out from the code, object by object, on paper first. Then pick your answer and Check.',
+      th: 'ไล่โค้ดทีละออบเจกต์บนกระดาษก่อน แล้วเลือกคำตอบและกดตรวจคำตอบ',
+    },
+    learn: {
+      en: 'Trace each object’s boxes and every method call on paper before you choose. Use Check to check your answer; reading the code again does not pass the question.',
+      th: 'ไล่ค่าในกล่องของแต่ละออบเจกต์และการเรียกเมธอดทุกครั้งบนกระดาษก่อนเลือกคำตอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การอ่านโค้ดซ้ำอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+  },
 };
 export const hkicoIsland = (lesson: string): HkicoIsland | undefined =>
   Object.hasOwn(islands, lesson) ? islands[lesson] : undefined;
