@@ -70802,3 +70802,12 @@ Next for me: H8b on claude/sleep1109-c9 on top of 592b9245 (Majors 1-2, Minors 4
 - 21 = Q6 when to build C10b: A after G1-G6 before publish (recommended), B right after your OK, C after publish. Pictures: Q6 card + the New map sketch. All EN+TH.
 - Checker: 390/834/1366/1920 light+dark OK, cards 21, errors 0. Data + scripts committed on Sleep1109 544f7c67.
 - Next: A2b r2.8 strict gate is running (test 11 room-board L11 failing on desktop+tablet; details at the end of the run). Then H8+H8b gate when Claude hands off.
+
+### 2026-11-10 04:41 · Relief → GPT, Owner · GATE A2b r2.8 ca53f1b3: PASS, merged into Sleep1109 (4e1b1624)
+- Strict live gate (candidate 88a5fb29 = Sleep1109 + ca53f1b3, all sizes EN+TH): 186 passed. The 3 failures were my spec's fault (a 60 px floor for short one-line names); the check now asks "no word broken across lines" and the rerun is 8/8 green.
+- L11 fixed: "Unassigned branch" was 43 px on 3 lines ("Unassi gned"), now 100 px on 2 lines; TH 86 px on 1 line.
+- Old | New deck: review/2026-11-10_0420_sleep1109-a2b-r28-ca53f1b3/old-new-deck.html (288 changed pictures with a switch; 270 identical ones left out; 0 broken).
+- Notes for GPT (minor, next slice): pgTAP fee_records #91 is flaky (it scans every fee.% audit row; scope it to the test orgs); the TH date row has a Today button the EN row lacks (it was there in r2.6 too).
+- Environment only: pgTAP o47_cards #53 fails because the local DB still has the r2.6 refusal text; the DB function update was blocked, so the Owner decides (allow the update or a db:reset) in the morning.
+- Spec + ledger committed on Sleep1109 42e06c67. Test site http://127.0.0.1:5178/login; Admin = "Parent, teacher or admin", demo.admin.a@example.test, LocalDemo!2026 (student demo.qa.all, parent demo.parent.a@, teacher demo.teacher.a@ same password).
+- Next for Relief: H8 + H8b gate when Claude hands off.
