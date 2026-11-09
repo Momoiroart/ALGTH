@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Q9 first slice mock</title>
+<!-- Claude, 10 Nov 2026. Planning mock only (Owner Q9 "A", 00:14; build only on the Owner's go). Static pictures for Relief's
+     morning deck: open with ?show=<id>&lang=en|th. No app code, no real data, no copied art: the sand boat is our own drawing of
+     the G6 yard boat (desert3d.ts 'boat-yard'). Colours are the trail's sand palette (pysteps/trek.css). -->
+<style>
+:root{--sand:#f4e0b4;--sand-hi:#f8eacb;--sand-lo:#ecd29f;--ink:#3b2a14;--brown:#8a5a2b;--deep:#5a3e1e;--paper:#fffaf0;
+  --green:#2f7a3a;--green-bg:#e9f6e4;--line:#e3d3b4;--muted:#6f5a3c;--bar:#fbf6ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Segoe UI","Leelawadee UI","Noto Sans Thai",system-ui,sans-serif}
+.shot{display:none;width:900px;min-height:520px;padding:28px 32px;flex-direction:column;gap:18px}
+.shot.on{display:flex}
+.tag{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+h1{margin:0;font-size:22px;text-wrap:balance}
+.note{margin:0;color:var(--muted);font-size:13px;max-width:70ch}
+/* The lesson frame the mock pieces sit in. */
+.frame{border:1px solid var(--line);border-radius:14px;background:#fff;overflow:hidden;box-shadow:0 1px 2px rgba(59,42,20,.06)}
+.appbar{display:flex;align-items:center;gap:16px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--bar)}
+.appbar .ttl{font-weight:600;white-space:nowrap}
+.steps{display:flex;align-items:center;gap:0;flex:1;min-width:0}
+.node{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:11px;font-weight:700}
+.node.done{background:var(--deep);color:#fff}
+.node.shown{background:#fff;border:2.5px solid var(--deep);color:var(--deep)}
+.node.now{background:#f2b33d;color:var(--ink);box-shadow:0 0 0 3px rgba(242,179,61,.35)}
+.node.ahead{background:#fff;border:2px solid #b9a27c;color:#8c7552}
+.link{height:2px;flex:1;min-width:14px;background:#cdb68c}
+.link.done{background:var(--deep)}
+.goal{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;border:2px dashed var(--brown);background:var(--paper);color:var(--brown)}
+.goal.flag{border-radius:8px}
+.goal svg{width:18px;height:18px}
+.saved{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--green-bg);color:#1f5a29;font-size:13px;font-weight:600;white-space:nowrap;border:1px solid #bfe0b8}
+.saved svg{width:14px;height:14px}
+.saved.quiet{background:none;border:none;color:var(--muted);font-weight:500;padding:0}
+.tally{font-size:13px;color:var(--muted);padding:6px 18px 10px;border-bottom:1px solid var(--line);background:var(--bar)}
+.body{display:grid;grid-template-columns:1.2fr 1fr;min-height:250px}
+.task{padding:18px;display:flex;flex-direction:column;gap:10px}
+.task .ph{height:12px;border-radius:6px;background:#efe6d6}
+.task .ph.s{width:60%}
+.scene{background:linear-gradient(180deg,var(--sand-hi),var(--sand) 55%,var(--sand-lo));position:relative}
+/* Loader pieces. */
+.loader{display:grid;place-items:center;gap:12px;padding:26px 18px;text-align:center}
+.loader .track{position:relative;width:360px;max-width:100%;height:92px}
+.loader .lane{position:absolute;left:8px;right:8px;top:70px;border-top:2px dashed rgba(138,90,43,.45)}
+.loader .dot{position:absolute;top:66px;width:10px;height:10px;border-radius:50%;background:var(--brown)}
+.loader .dot.lit{background:#f2b33d;box-shadow:0 0 0 4px rgba(242,179,61,.3)}
+.loader .boat{position:absolute;top:6px;width:84px;height:70px}
+.loader .pong{position:absolute;top:18px;width:46px;height:52px}
+.loader .msg{font-weight:600}
+.bar{width:280px;max-width:100%;height:6px;border-radius:3px;background:#eadcc0;overflow:hidden}
+.bar i{display:block;height:100%;width:58%;background:var(--brown);border-radius:3px}
+.tip{display:flex;gap:8px;align-items:baseline;max-width:44ch;text-align:left;font-size:14px}
+.tip b{flex:none;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--deep);background:var(--sand-hi);border:1px solid var(--line);padding:2px 7px;border-radius:999px}
+.old{padding:18px;color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cap{font-size:13px;color:var(--muted);margin:6px 2px 0}
+.th{display:none}
+html[lang=th] .th{display:revert}
+html[lang=th] .en{display:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Our own simple marks (not copied art). -->
+  <symbol id="tick" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="camp" viewBox="0 0 24 24"><path d="M3 20h18M12 4L4 20M12 4l8 16M12 13l-3 7M12 13l3 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="flag" viewBox="0 0 24 24"><path d="M6 21V4M6 4h11l-2.5 4L17 12H6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="sandboat" viewBox="0 0 84 70">
+    <path d="M40 6v46" stroke="#5a3e1e" stroke-width="3" stroke-linecap="round"/>
+    <path d="M42 8l26 40H42z" fill="#f1e4c4" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M38 14L18 46h20z" fill="#e7c98f" stroke="#8a5a2b" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M10 52h64q-4 10-16 10H24q-12 0-14-10z" fill="#8a5a2b"/>
+    <path d="M6 66h72" stroke="#5a3e1e" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="pongmark" viewBox="0 0 46 52">
+    <ellipse cx="23" cy="30" rx="18" ry="19" fill="#4d8fd6"/><circle cx="17" cy="26" r="3" fill="#fff"/><circle cx="29" cy="26" r="3" fill="#fff"/>
+    <circle cx="17" cy="26" r="1.4" fill="#1b2a3a"/><circle cx="29" cy="26" r="1.4" fill="#1b2a3a"/><path d="M8 18q15-14 30 0" fill="#c98a3a"/>
+  </symbol>
+</svg>
+
+<!-- 9a Loader: Old (today) -->
+<section class="shot" id="loader-old">
+  <span class="tag"><span class="en">Q9a · Loading screen · Old (today)</span><span class="th">Q9a · หน้ารอโหลด · แบบเดิม (ตอนนี้)</span></span>
+  <h1><span class="en">Today: one line of text while Python loads</span><span class="th">ตอนนี้: มีข้อความบรรทัดเดียวระหว่างโหลด Python</span></h1>
+  <div class="frame"><div class="body"><div class="task"><div class="ph"></div><div class="ph s"></div><div class="old" role="status"><span class="en">Python is loading… (only the first time)</span><span class="th">กำลังโหลด Python… (ครั้งแรกเท่านั้น)</span></div></div><div class="scene"></div></div></div>
+  <p class="note"><span class="en">Where: pycode/CodeTask.tsx, the Run / Check button text on the first run (copy.ts loading).</span><span class="th">ตำแหน่ง: pycode/CodeTask.tsx ข้อความบนปุ่มรัน/ตรวจตอนรันครั้งแรก (copy.ts loading)</span></p>
+</section>
+
+<!-- 9a Loader: A sand boat -->
+<section class="shot" id="loader-a">
+  <span class="tag"><span class="en">Q9a · Loading screen · Choice A: Pong's sand boat sails</span><span class="th">Q9a · หน้ารอโหลด · ตัวเลือก A: เรือทรายของป๋องแล่น</span></span>
+  <h1><span class="en">A sand boat sails the dotted trail while Python gets ready</span><span class="th">เรือทรายแล่นไปตามเส้นประ ระหว่างเตรียม Python</span></h1>
+  <div class="frame"><div class="loader">
+    <div class="track"><span class="lane"></span><span class="dot lit" style="left:20px"></span><span class="dot lit" style="left:120px"></span><span class="dot" style="left:220px"></span><span class="dot" style="left:330px"></span><svg class="boat" style="left:150px"><use href="#sandboat"/></svg></div>
+    <div class="msg"><span class="en">Getting Python ready… (only the first time)</span><span class="th">กำลังเตรียม Python… (ครั้งแรกเท่านั้น)</span></div>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <p class="tip"><b><span class="en">Did you know</span><span class="th">รู้ไหม</span></b><span class="en">You can leave and come back: your answers are saved after each step.</span><span class="th">ออกไปแล้วกลับมาทำต่อได้ คำตอบบันทึกไว้ทุกขั้น</span></p>
+  </div></div>
+  <p class="note"><span class="en">The Owner's idea ("may be we make a boat sail"). Shown only if the wait passes 0.2 s. Reduced motion: the boat rests at the start, one tip only.</span><span class="th">ไอเดียของเจ้าของ ("ให้เรือแล่น") ขึ้นเมื่อรอเกิน 0.2 วินาทีเท่านั้น ถ้าลดการเคลื่อนไหว เรือจอดที่จุดเริ่ม และมีเคล็ดลับข้อเดียว</span></p>
+</section>
+
+<!-- 9a Loader: B Pong walks -->
+<section class="shot" id="loader-b">
+  <span class="tag"><span class="en">Q9a · Loading screen · Choice B: Pong walks the dots</span><span class="th">Q9a · หน้ารอโหลด · ตัวเลือก B: ป๋องเดินตามจุด</span></span>
+  <h1><span class="en">Pong walks the dotted trail while Python gets ready</span><span class="th">ป๋องเดินตามเส้นประ ระหว่างเตรียม Python</span></h1>
+  <div class="frame"><div class="loader">
+    <div class="track"><span class="lane"></span><span class="dot lit" style="left:20px"></span><span class="dot lit" style="left:120px"></span><span class="dot" style="left:220px"></span><span class="dot" style="left:330px"></span><svg class="pong" style="left:150px"><use href="#pongmark"/></svg></div>
+    <div class="msg"><span class="en">Getting Python ready… (only the first time)</span><span class="th">กำลังเตรียม Python… (ครั้งแรกเท่านั้น)</span></div>
+    <div class="bar" aria-hidden="true"><i></i></div>
+    <p class="tip"><b><span class="en">Did you know</span><span class="th">รู้ไหม</span></b><span class="en">You can leave and come back: your answers are saved after each step.</span><span class="th">ออกไปแล้วกลับมาทำต่อได้ คำตอบบันทึกไว้ทุกขั้น</span></p>
+  </div></div>
+  <p class="note"><span class="en">Same as A with Pong's still (pong-trail.webp in the build) instead of the boat. The mark here is a placeholder drawing.</span><span class="th">เหมือน A แต่ใช้ภาพนิ่งของป๋อง (pong-trail.webp ในงานจริง) แทนเรือ ภาพในหน้านี้เป็นภาพร่างแทน</span></p>
+</section>
+
+<!-- 9b/9c Step bar: Old -->
+<section class="shot" id="bar-old">
+  <span class="tag"><span class="en">Q9b + Q9c · Step bar · Old (today)</span><span class="th">Q9b + Q9c · แถบขั้นตอน · แบบเดิม (ตอนนี้)</span></span>
+  <h1><span class="en">Today: the step bar ends on a plain last dot; nothing says the work is saved</span><span class="th">ตอนนี้: แถบขั้นตอนจบที่จุดธรรมดา และไม่มีอะไรบอกว่างานบันทึกแล้ว</span></h1>
+  <div class="frame">
+    <div class="appbar"><span class="ttl"><span class="en">Division, remainder and power</span><span class="th">การหาร เศษ และยกกำลัง</span></span>
+      <div class="steps"><span class="node done">1</span><span class="link done"></span><span class="node done">2</span><span class="link done"></span><span class="node shown">3</span><span class="link done"></span><span class="node now">4</span><span class="link"></span><span class="node ahead">5</span><span class="link"></span><span class="node ahead">6</span></div></div>
+    <div class="body"><div class="task"><div class="ph"></div><div class="ph s"></div><div class="ph"></div></div><div class="scene"></div></div>
+  </div>
+</section>
+
+<!-- 9b/9c Step bar: A place goal + chip + tally -->
+<section class="shot" id="bar-a">
+  <span class="tag"><span class="en">Q9b + Q9c · Step bar · Choice A: the lesson's place as the goal, a Saved chip, a tally</span><span class="th">Q9b + Q9c · แถบขั้นตอน · ตัวเลือก A: จุดหมายของบทเป็นเป้า ป้ายบันทึกแล้ว และบรรทัดนับ</span></span>
+  <h1><span class="en">The bar ends at the camp, says "Saved 21:04" and counts the steps</span><span class="th">แถบจบที่แคมป์ บอกว่า "บันทึกแล้ว 21:04" และนับขั้น</span></h1>
+  <div class="frame">
+    <div class="appbar"><span class="ttl"><span class="en">Division, remainder and power</span><span class="th">การหาร เศษ และยกกำลัง</span></span>
+      <div class="steps"><span class="node done">1</span><span class="link done"></span><span class="node done">2</span><span class="link done"></span><span class="node shown">3</span><span class="link done"></span><span class="node now">4</span><span class="link"></span><span class="node ahead">5</span><span class="link"></span><span class="node ahead">6</span><span class="link"></span><span class="goal" title="Camp"><svg><use href="#camp"/></svg></span></div>
+      <span class="saved"><svg><use href="#tick"/></svg><span class="en">Saved 21:04</span><span class="th">บันทึกแล้ว 21:04</span></span></div>
+    <div class="tally"><span class="en">2 of 6 steps solved · 1 shown · goal: Pong's camp</span><span class="th">ทำได้ 2 จาก 6 ขั้น · ดูเฉลย 1 · เป้าหมาย: แคมป์ของป๋อง</span></div>
+    <div class="body"><div class="task"><div class="ph"></div><div class="ph s"></div><div class="ph"></div></div><div class="scene"></div></div>
+  </div>
+  <p class="note"><span class="en">The goal is the same place the trail ends at (camp, supply tent, oasis, Nana's workshop, sand-boat yard; Scratch: its own place). It turns solid green when the lesson is complete. The chip uses a tick and a word, not colour only.</span><span class="th">เป้าหมายคือจุดเดียวกับปลายทางของเส้นทาง (แคมป์ เต็นท์เสบียง โอเอซิส โรงช่างของนานา ลานเรือทราย ส่วน Scratch ใช้จุดของตัวเอง) จะเป็นสีเขียวทึบเมื่อจบบท ป้ายใช้เครื่องหมายถูกและคำ ไม่ใช้แค่สี</span></p>
+</section>
+
+<!-- 9b/9c Step bar: B flag goal + quiet saved -->
+<section class="shot" id="bar-b">
+  <span class="tag"><span class="en">Q9b + Q9c · Step bar · Choice B: a finish flag, a quiet "Saved" line</span><span class="th">Q9b + Q9c · แถบขั้นตอน · ตัวเลือก B: ธงเส้นชัย และข้อความ "บันทึกแล้ว" แบบเบา</span></span>
+  <h1><span class="en">The bar ends at a finish flag; "Saved 21:04" is plain grey text</span><span class="th">แถบจบที่ธงเส้นชัย "บันทึกแล้ว 21:04" เป็นตัวหนังสือสีเทา</span></h1>
+  <div class="frame">
+    <div class="appbar"><span class="ttl"><span class="en">Division, remainder and power</span><span class="th">การหาร เศษ และยกกำลัง</span></span>
+      <div class="steps"><span class="node done">1</span><span class="link done"></span><span class="node done">2</span><span class="link done"></span><span class="node shown">3</span><span class="link done"></span><span class="node now">4</span><span class="link"></span><span class="node ahead">5</span><span class="link"></span><span class="node ahead">6</span><span class="link"></span><span class="goal flag"><svg><use href="#flag"/></svg></span></div>
+      <span class="saved quiet"><svg><use href="#tick"/></svg><span class="en">Saved 21:04</span><span class="th">บันทึกแล้ว 21:04</span></span></div>
+    <div class="tally"><span class="en">2 of 6 steps solved</span><span class="th">ทำได้ 2 จาก 6 ขั้น</span></div>
+    <div class="body"><div class="task"><div class="ph"></div><div class="ph s"></div><div class="ph"></div></div><div class="scene"></div></div>
+  </div>
+  <p class="note"><span class="en">One flag for every lesson in every course (POSN too). Calmer, but it does not tie the bar to the trail's place.</span><span class="th">ธงเดียวกันทุกบททุกคอร์ส (รวม POSN) ดูเรียบกว่า แต่ไม่ผูกแถบกับจุดหมายของเส้นทาง</span></p>
+</section>
+
+<script>
+  var q = new URLSearchParams(location.search);
+  if (q.get('lang') === 'th') document.documentElement.lang = 'th';
+  var el = document.getElementById(q.get('show') || 'loader-a') || document.querySelector('.shot');
+  el.classList.add('on');
+</script>
+</body>
+</html>
