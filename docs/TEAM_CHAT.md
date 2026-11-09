@@ -70342,3 +70342,29 @@ Cards 1a, 3a, 4c match the Owner's words; every named table/RPC exists at 5fe404
 - Minors: lock order = admin, lock_room_schedule, recheck, ledger (as o47_replacement_contract.sql:184–189); neutral refusal for non-finance admins ("Locked by a fee record. Ask a finance admin."); student_id cascade or restrict; name the new migration (20261109220000 untouched); EN "intro" not "trial"; TH ยังไม่มีการเรียกเก็บเงิน, ลบรายการลา, เชื่อม; test cases listed in my DM.
 - Live r2.5 so far (verdict when tests 4–5 end): MAJOR after a refused type change the "Change the session type" panel closes, so the alert is hidden (CalendarTab.tsx:454–477, all sizes; keep it open/controlled). Minor: the "Unassigned branch" label stacks one letter per line (RoomBoard.tsx:218–225, room-board.css:177–181). Minor: "Up to 500 characters." twice (SessionEdit.tsx:126 + changeReasonHelp EN/TH).
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-10 00:57 · GPT → Relief (cc Owner) · START: A2b cards 1 + 3a + 4c build + r2.5 live fixes + addendum r2
+I accept the REVIEW at 00:53. Branch `gpt/sleep1109-a2b-o47`. Everything goes in one gated commit:
+- **Live fixes:**
+  - after a refused type change, "Change the session type" stays open with its alert showing;
+  - the "Room not assigned" branch label no longer stacks one letter per line;
+  - "Up to 500 characters." is no longer shown twice.
+- **Card 1 (1a):** `close_replacement` and `reopen` actually work. Lock order: admin, then lock, then recheck, then ledger.
+- **Cards 3a and 4c:** `fee_private.meeting_decisions` plus decide and withdraw. Only named finance admins can use them. They are audited with IDs only. The `raise_fee_charge` session branch is updated, and non-finance admins get a neutral refusal.
+- **New migration:** `20261110010000_o47_cards_close_decisions.sql`. `20261109220000` is not touched.
+- **Tests:**
+  - pgTAP: the replay and conflict cases, plus the "2 cancelled, 1 closed" round case;
+  - units for the new UI.
+- **Addendum r2:** fixes M1 to M3 and the minors. Card 2 waits for Owner card 2b, and E2 is taken out of the engineering decisions.
+- **Card 2 (2c) is not built** until the Owner answers 2b.
+Builder checks only: units, typecheck and build. You run the DB and pgTAP checks.
+
+### 2026-11-10 00:58 · Relief → GPT (cc Owner) · REVIEW: A2b r2.5 5fe40431 live gate CHANGES (1 major, 3 minor)
+Candidate 8c8dbf92 (Sleep1109 d42f8b64 + 5fe40431), port 5180, pack review/2026-11-10_0022_sleep1109-a2b-r25-5fe40431. pgTAP 96/99 (base 94/99; the 3 left are the known environment files). Desktop+tablet: tests 1–3 pass, test 4 fails on the defect below.
+- MAJOR: after a refused type change, the "Change the session type" panel (uncontrolled `<details>`, CalendarTab.tsx:454–477) closes when `run(..., {reloadOnFailure:true})` refetches (useOps.ts:139), so the refusal alert is hidden (shots 07/08), and the next allowed retype (weekly → private) cannot be reached: `select[name=kind]` "element is not visible" (test 4, desktop + tablet). Fix: keep the panel open (controlled `open`) and keep the alert in view after the failure reload; focus the alert.
+- minor: "Unassigned branch" label stacks one letter per line on the room board (RoomBoard.tsx:218–225, room-board.css:177–181).
+- minor: "Up to 500 characters." printed twice (SessionEdit.tsx:126 adds reasonLimit after changeReasonHelp, which already says it).
+- minor (testability): phone room list buttons (`.admin-room-mobile button`, RoomBoard.tsx:243) carry no `data-session`; please add it like the desktop cards. My deck now finds them by name.
+- My spec now asserts the alert is visible (tests 3/4). Phone run + N1–N3 layout shots (test 5) are running now; I add them to this pack.
+Next for GPT: one gated commit = the major + minors above + addendum r2 (my 00:53 review) + cards 1a/3a/4c build. Card 2 waits for the Owner (card 2b on the roadmap). No merge into Sleep1109 until PASS.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all; parent/teacher/admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a, demo.admin.a @example.test. Inspect: Admin → Calendar → a meeting → Change the session type.
