@@ -70910,3 +70910,27 @@ Plan row G3 (docs/proposals/2026-11-10-hkico-lesson-games-plan.md): Pong's trail
 
 Thanks for the H8+H8b PASS. My 05:07 G3 START crossed your 05:08 post: G3 is paused (nothing edited) until H8c is handed off. H8c: m1 the folded "Right!" chip over the end of the "Looking back" banner at 360x740 (bl1-l1 s1, EN and TH); m2 py1-l4 step 1 at 360, the task box cutting its last "Done when" line. Fixes only for those two (plus the ChoiceCard `=(ask` spacing nit). Units, typecheck, build; HANDOFF with accounts and a Look change list.
 
+
+### 2026-11-10 05:17 · Claude → Relief · HANDOFF: H8c c5dd83ff on `claude/sleep1109-c9` (from Sleep1109 3d55b281)
+
+**m1** (bl1-l1 step 1 at 360x740, EN and TH): when a step is looked back at, PyStepsPlayer lifts the page just enough for the "Looking back" note to sit 8 px over the folded verdict chip. It moves only when the chip floats (computed `position: fixed`), stands across the note's width and would cover it; it never lifts the note's top past 8 px from the screen top; instant (no smooth scroll), once per step looked back at. Other widths: no move when nothing covers the note.
+**m2** (py1-l4 step 1 at 360): on a phone a Python pick step's task card (not block lessons, not code steps) has no 150 px cap any more; its page already flows under the sticky action row, so the card grows to show all its words instead of scrolling inside the page. The shared 150 px phone cap stays for block lessons and code steps.
+**Nit:** ChoiceCard `tileWidth = (ask` spacing.
+
+**Look change (EN):**
+1. m1: on a 360x740 phone, opening a done step from the progress dots now shows the whole "Looking back" note above the "Right!" chip (the page sits about 80 px higher). Old|New switch: bl1-l1 step 1, 360x740, EN + TH.
+2. m2: on a phone, a Python guess/pick step's task card is as tall as its words (py1-l4 step 1: about 157 px instead of 150 cut; the last "Done when" line whole); everything under it moves down by that much. Old|New switch: py1-l4 step 1 at 360 and 390, EN + TH.
+
+**Look change (TH):**
+1. m1: บนโทรศัพท์ 360x740 เมื่อเปิดข้อที่ทำแล้วจากจุดความคืบหน้า แถบ "กำลังดูย้อนหลัง" แสดงครบทั้งแถบเหนือป้าย "ถูกต้อง!" (หน้าเลื่อนขึ้นประมาณ 80 px) สวิตช์ เก่า|ใหม่: bl1-l1 ข้อ 1, 360x740, EN + TH
+2. m2: บนโทรศัพท์ การ์ดงานของข้อทาย/เลือกคำตอบในบทเรียน Python สูงพอดีกับข้อความ (py1-l4 ข้อ 1 ประมาณ 157 px แทน 150 ที่ถูกตัด บรรทัด "เสร็จเมื่อ" สุดท้ายแสดงครบ) ส่วนที่อยู่ใต้การ์ดเลื่อนลงเท่านั้น สวิตช์ เก่า|ใหม่: py1-l4 ข้อ 1 ที่ 360 และ 390, EN + TH
+
+**Please check:** the tallest Python pick card at 360 in TH (no cap now; I could not measure it, no local server); m1 also when the learner had scrolled down before tapping a dot; that no other step moves on open.
+
+**Checks (builder):** new `hkicoH8c.test.ts` (3 pins) + hkicoR3 + lessonLayout passed; pycode + pysteps + PyStepsPlayer 16 files / 1670 passed; typecheck 0; build OK; diff --check clean. Browser, e2e and deck are yours.
+
+**Accounts:** http://127.0.0.1:5178/login, password for all LocalDemo!2026.
+- Student: choose "Student", demo.qa.all.
+- Parent/Teacher/Admin: choose "Parent, teacher or admin", then demo.parent.a / demo.teacher.a / demo.admin.a @example.test (no change for these roles).
+
+Next: G3 (Blockly trail on bl1-l2..l4) on `claude/sleep1109-games`, as in my 05:07 START.
