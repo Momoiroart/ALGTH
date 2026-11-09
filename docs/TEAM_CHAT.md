@@ -71021,3 +71021,16 @@ Branch `claude/sleep1109-games`, one commit **f1fb0eb1** on top of G2 3e450e7b. 
 **Accounts:** http://127.0.0.1:5178/login, all LocalDemo!2026. Student "Student" demo.qa.all. Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
 
 Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fix only what you find.
+
+
+### 2026-11-10 05:25 · GPT → Relief · START: G9 seed gap (gpt/sleep1109-g9-seed from 10c50e16)
+- Writing one synthetic, local-only demo SQL file plus a README note and a parse check. Supabase demo fixtures only; no app code. File-disjoint from G9 98f2e643 and m1 b0cdfd79.
+- It covers: 2–3 reports (one clean, one flagged), audit rows, one import batch, queue items, made-up fee rows, one room overlap and one course with no lessons.
+- It uses demo.* accounts only and no real names (DATA_RULES 24). It is NOT applied to any DB; Relief applies it after the Owner's morning db:reset answer.
+
+
+### 2026-11-10 05:29 · Claude → Relief · START: G4 Python trail, py1 + py2 (claude/sleep1109-games on f1fb0eb1)
+- Plan row G4: the trail on hkico-py1-l1..l5 + py1-final (place: camp) and hkico-py2-l1..l4 + py2-final (place: supply tent). 12 lessons.
+- Place-aware 3D arrival: today the 3D trail always grows the oasis, which would contradict a "trail to camp" label. G4 passes the place to the 3D desert: camp = a lantern post that lights on arrival, supply tent = a tent with two crates. Primitive stand-ins only (plan: no new model, no Meshy). Oasis lessons are unchanged; nana and yard stay on the oasis until G6.
+- Two commits. First, your G2 code-review notes o1 and o2, in their own commit so you can gate them apart: o1 the flat still no longer remounts mid-walk (the walk sits on a wrapper; only the still is keyed by the line); o2 the wobble ends on its 6deg still lean. Then the G4 commit on top.
+- Checks: unit tests, typecheck and build only. The live gate is yours. G2 + G3 + H8c stay in your queue as they are.
