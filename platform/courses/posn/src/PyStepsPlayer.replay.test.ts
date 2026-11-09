@@ -400,7 +400,7 @@ describe('C5 HKICO Python board card (presentation only)', () => {
   });
   it.each([
     ['an unregistered Python lesson', pythonLesson],
-    ['a later, unregistered HKICO Python lesson', { ...pythonLesson, id: 'hkico-py3-l1' }],
+    ['a later, unregistered HKICO Python lesson', { ...pythonLesson, id: 'hkico-py5-l1' }],
   ])('adds no card to %s', async (_name, other) => {
     await mount({ lesson: other });
     expect(card()).toBeNull();

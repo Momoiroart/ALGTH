@@ -498,6 +498,300 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
       th: 'ไล่ค่าในกล่องทีละบรรทัดบนกระดาษก่อนเลือกคำตอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การอ่านโค้ดซ้ำอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
     },
   },
+  // C6: module three is Wun's night watch at the Beacon (loops, round by round); module four is the Beacon workshop
+  // (functions as little machines). Same board card as C5: the line runner and its boxes, no stage.
+  'hkico-py3-l1': {
+    mechanic: 'board',
+    title: { en: 'Night watch rounds at the Beacon', th: 'รอบเฝ้ายามกลางคืนที่ประภาคาร' },
+    mission: {
+      en: 'On night watch at the Beacon, Wun flashes the lamp in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
+      th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ลูป ลองดูการทำงานทีละบรรทัด และดูค่าในกล่องรอบที่เปลี่ยนไป',
+    },
+    locked: {
+      en: 'Predict from the code what each round prints, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าแต่ละรอบจะพิมพ์อะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch where range starts and where it stops: compare the loop box on each round. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูว่า range เริ่มที่ไหนและหยุดที่ไหน เทียบค่าในกล่องของลูปในแต่ละรอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The Beacon should count down before the lamp turns on, but the output is not right: run the program and watch which rounds the loop really makes.',
+        th: 'ประภาคารควรนับถอยหลังก่อนเปิดไฟ แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าลูปทำงานรอบไหนบ้างจริง ๆ',
+      },
+      write: {
+        en: 'Now write it yourself: Wun calls out a word round by round, each time after the round’s number. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนเอง วุ้นขานคำหนึ่งคำทีละรอบ โดยมีหมายเลขรอบนำหน้าทุกครั้ง แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py3-l2': {
+    mechanic: 'board',
+    title: { en: 'The Beacon watch that lasts all night', th: 'การเฝ้ายามทั้งคืนของประภาคาร' },
+    mission: {
+      en: 'The Beacon keeps watch while the night lasts: a while loop checks its condition before every round and keeps a running total. Follow the run one line at a time.',
+      th: 'ประภาคารเฝ้ายามตลอดคืน ลูป while ตรวจเงื่อนไขก่อนทุกรอบ และเก็บผลรวมสะสมไว้ ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code how many rounds the loop makes, then Check. When the run opens, watch the condition and each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าลูปจะทำงานกี่รอบ แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูเงื่อนไขและค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch the condition at the top of each round: the loop stops the first time it is False. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูเงื่อนไขที่ต้นรอบแต่ละรอบ ลูปจะหยุดในครั้งแรกที่เงื่อนไขเป็น False ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The Beacon counts the ships and adds them up until the night ends, but the output is not right: run the program and watch the count and the total after each round.',
+        th: 'ประภาคารนับเรือและรวมค่าไปจนจบคืน แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูจำนวนและผลรวมหลังแต่ละรอบ',
+      },
+      write: {
+        en: 'Now write Wun’s halving watch yourself: keep halving while the number is big enough, and count the halvings. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการเฝ้าแบบแบ่งครึ่งของวุ้นเอง แบ่งครึ่งไปเรื่อย ๆ ตราบที่จำนวนยังใหญ่พอ และนับจำนวนครั้ง แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py3-l3': {
+    mechanic: 'board',
+    title: { en: 'Ships and fog on the Beacon watch', th: 'เรือกับหมอกระหว่างเฝ้ายามที่ประภาคาร' },
+    mission: {
+      en: 'Wun watches the sea from the Beacon: break ends the watch at once, and continue skips one round and goes on. Follow the run one line at a time.',
+      th: 'วุ้นเฝ้ามองทะเลจากประภาคาร break เลิกเฝ้าทันที ส่วน continue ข้ามรอบนั้นแล้วเฝ้าต่อ ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code which rounds print and where the loop stops, then Check. When the run opens, watch each line one at a time.',
+      th: 'คาดเดาจากโค้ดว่ารอบไหนจะพิมพ์ และลูปจะหยุดที่ไหน แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch the line the run jumps to after break and after continue: one leaves the loop, the other starts the next round. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูว่าหลัง break และหลัง continue การทำงานกระโดดไปบรรทัดไหน อันหนึ่งออกจากลูป อีกอันเริ่มรอบถัดไป ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The Beacon reads ship names until the closing word and skips the notes, but the list is not right: run the program and watch which lines each round reaches.',
+        th: 'ประภาคารอ่านชื่อเรือจนถึงคำปิดท้าย และข้ามบันทึก แต่ลิสต์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าแต่ละรอบทำงานถึงบรรทัดไหน',
+      },
+      write: {
+        en: 'Now write Wun’s search yourself: try one number after another and stop at the first one that divides. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการค้นหาของวุ้นเอง ลองทีละจำนวน และหยุดที่จำนวนแรกที่หารลงตัว แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py3-l4': {
+    mechanic: 'board',
+    title: { en: 'The Beacon’s dawn report', th: 'รายงานตอนเช้าของประภาคาร' },
+    mission: {
+      en: 'At dawn Wun writes the Beacon report: if the watch ended early with break, the report says so; if the whole loop ran, the else line runs. Follow the run one line at a time.',
+      th: 'ตอนเช้าวุ้นเขียนรายงานของประภาคาร ถ้าเลิกเฝ้าก่อนด้วย break รายงานก็บอกแบบนั้น ถ้าลูปทำงานครบ บรรทัด else จะทำงาน ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code whether the else line runs, then Check. When the run opens, watch each line one at a time.',
+      th: 'คาดเดาจากโค้ดว่าบรรทัด else จะทำงานหรือไม่ แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch how the loop ends: after break the else line is skipped, and after the last round it runs. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูว่าลูปจบแบบไหน หลัง break บรรทัด else จะถูกข้าม และหลังรอบสุดท้ายบรรทัด else จะทำงาน ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The Beacon checks a ship number for a divisor, but the report is not right: run the program and watch when the loop ends and whether else runs.',
+        th: 'ประภาคารตรวจหาตัวหารของหมายเลขเรือ แต่รายงานออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าลูปจบเมื่อไร และ else ทำงานหรือไม่',
+      },
+      write: {
+        en: 'Now write Wun’s vowel search yourself, with the loop’s else for a word with no vowel. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนการหาสระของวุ้นเอง โดยใช้ else ของลูปสำหรับคำที่ไม่มีสระ แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py3-l5': {
+    mechanic: 'board',
+    title: { en: 'Floor by floor up the Beacon', th: 'ไล่ขึ้นประภาคารทีละชั้น' },
+    mission: {
+      en: 'The Beacon has floors, and every floor has windows. Wun checks floor by floor and, on each floor, every window: a loop inside a loop. Follow the run one line at a time.',
+      th: 'ประภาคารมีหลายชั้น และแต่ละชั้นมีหลายหน้าต่าง วุ้นตรวจทีละชั้น และในแต่ละชั้นก็ตรวจทุกหน้าต่าง คือลูปซ้อนอยู่ในลูป ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code what the two loops print, then Check. When the run opens, watch both loop boxes one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าลูปทั้งสองจะพิมพ์อะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องของลูปทั้งสองทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch both loop boxes: the inner loop runs all its rounds before the outer loop moves on. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูค่าในกล่องของลูปทั้งสอง ลูปในทำงานครบทุกรอบก่อนที่ลูปนอกจะไปต่อ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The Beacon should list the window numbers floor by floor, but the output is not right: run the program and watch the floor box and the window box.',
+        th: 'ประภาคารควรทำลิสต์หมายเลขหน้าต่างทีละชั้น แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องชั้นและกล่องหน้าต่าง',
+      },
+      write: {
+        en: 'Now build Wun’s staircase of numbers yourself, one line for each step. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองสร้างบันไดตัวเลขของวุ้นเอง หนึ่งบรรทัดต่อหนึ่งขั้น แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py3-final': {
+    mechanic: 'board',
+    title: { en: 'Loop exam at the Beacon', th: 'สอบเรื่องลูปที่ประภาคาร' },
+    mission: {
+      en: 'Every loop from the Beacon watch comes together here: for, while, break, continue, else and loops inside loops. Wun reads each question line by line before choosing.',
+      th: 'ลูปทุกแบบจากการเฝ้ายามที่ประภาคารมารวมกันที่นี่ ทั้ง for while break continue else และลูปซ้อนลูป วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+    },
+    locked: {
+      en: 'Work each question out from the code, round by round, on paper first. Then pick your answer and Check.',
+      th: 'ไล่โค้ดทีละรอบบนกระดาษก่อน แล้วเลือกคำตอบและกดตรวจคำตอบ',
+    },
+    learn: {
+      en: 'Trace each loop box round by round on paper before you choose. Use Check to check your answer; reading the code again does not pass the question.',
+      th: 'ไล่ค่าในกล่องของลูปทีละรอบบนกระดาษก่อนเลือกคำตอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การอ่านโค้ดซ้ำอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+  },
+  'hkico-py4-l1': {
+    mechanic: 'board',
+    title: { en: 'Recipe cards in the Beacon workshop', th: 'การ์ดสูตรในโรงช่างที่ประภาคาร' },
+    mission: {
+      en: 'In the Beacon workshop, Wun writes a recipe card for a little machine with def. The machine works only when it is called, and return hands its result back. Follow the run one line at a time.',
+      th: 'ในโรงช่างที่ประภาคาร วุ้นเขียนการ์ดสูตรของเครื่องจักรเล็ก ๆ ด้วย def เครื่องจะทำงานก็ต่อเมื่อถูกเรียกใช้ และ return ส่งผลลัพธ์กลับมา ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code what the machine hands back, then Check. When the run opens, watch the call and each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าเครื่องจะส่งอะไรกลับมา แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูการเรียกใช้และค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch the run jump into the machine at the call and back out at return: printing a value is not the same as handing it back. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูการทำงานกระโดดเข้าไปในเครื่องตอนเรียกใช้ และออกมาตอน return การพิมพ์ค่าไม่เหมือนกับการส่งค่ากลับ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The workshop’s squaring machine should hand its result back to the program, but the output is not right: run the program and watch what the call gives back.',
+        th: 'เครื่องยกกำลังสองของโรงช่างควรส่งผลลัพธ์กลับให้โปรแกรม แต่ผลลัพธ์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าการเรียกใช้ส่งอะไรกลับมา',
+      },
+      write: {
+        en: 'Now build the workshop’s perimeter machine yourself and call it. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองสร้างเครื่องหาเส้นรอบรูปของโรงช่างเองและเรียกใช้ จากนั้นรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py4-l2': {
+    mechanic: 'board',
+    title: { en: 'Knobs on the workshop machines', th: 'ปุ่มหมุนบนเครื่องในโรงช่าง' },
+    mission: {
+      en: 'In the Beacon workshop each machine has knobs with a usual setting, its default. Wun turns a knob by its name only when needed, and some machines hand back two parts at once. Follow the run one line at a time.',
+      th: 'ในโรงช่างที่ประภาคาร เครื่องแต่ละเครื่องมีปุ่มหมุนที่ตั้งค่าปกติไว้แล้ว คือค่าเริ่มต้น วุ้นหมุนปุ่มหมุนโดยเรียกชื่อเฉพาะเมื่อจำเป็น และบางเครื่องส่งชิ้นงานกลับมาสองชิ้นพร้อมกัน ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code which setting each knob gets, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าปุ่มหมุนแต่ละอันได้ค่าอะไร แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch each knob’s box when the machine starts: a knob that is not named keeps its usual setting. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูค่าในกล่องของปุ่มหมุนแต่ละอันตอนเครื่องเริ่มทำงาน ปุ่มหมุนที่ไม่ได้เรียกชื่อจะใช้ค่าปกติ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The workshop’s price machine uses its usual discount unless another one is named, but the price is not right: run the program and watch which discount the machine gets.',
+        th: 'เครื่องคิดราคาของโรงช่างใช้ส่วนลดปกติ เว้นแต่จะเรียกชื่อส่วนลดอื่น แต่ราคาออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าเครื่องได้ส่วนลดแบบไหน',
+      },
+      write: {
+        en: 'Now build Wun’s stats machine yourself: it hands back two values at once. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองสร้างเครื่องสถิติของวุ้นเอง เครื่องนี้ส่งค่ากลับมาสองค่าพร้อมกัน แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py4-l3': {
+    mechanic: 'board',
+    title: { en: 'Drawers and shared lists in the workshop', th: 'ลิ้นชักกับลิสต์ที่ใช้ร่วมกันในโรงช่าง' },
+    mission: {
+      en: 'In the Beacon workshop each machine has its own drawer of names. A name made inside a machine stays in its drawer, but a list handed to a machine is the same list, so the machine can change it. Follow the run one line at a time.',
+      th: 'ในโรงช่างที่ประภาคาร เครื่องแต่ละเครื่องมีลิ้นชักชื่อของตัวเอง ชื่อที่ตั้งในเครื่องจะอยู่ในลิ้นชักนั้น แต่ลิสต์ที่ส่งให้เครื่องเป็นลิสต์เดียวกัน เครื่องจึงแก้ลิสต์นั้นได้ ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code which names and lists change, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าชื่อและลิสต์ไหนเปลี่ยนไป แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Compare the list box outside the machine before and after the call: it is the same list. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'เปรียบเทียบกล่องลิสต์นอกเครื่องก่อนและหลังการเรียกใช้ เพราะเป็นลิสต์เดียวกัน ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'Wun logs the lamp flashes in the workshop, but the count and the total are not right: run the program and watch the list box and the total box after each call.',
+        th: 'วุ้นจดการกะพริบของตะเกียงในโรงช่าง แต่จำนวนและผลรวมออกมาไม่ถูก ลองรันโปรแกรมแล้วดูกล่องลิสต์และกล่องผลรวมหลังการเรียกใช้แต่ละครั้ง',
+      },
+      write: {
+        en: 'Now build the workshop’s doubling machine yourself: it changes the list it is given and hands nothing back. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองสร้างเครื่องคูณสองของโรงช่างเอง เครื่องนี้แก้ลิสต์ที่ได้รับโดยไม่ส่งค่ากลับ แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py4-l4': {
+    mechanic: 'board',
+    title: { en: 'The workshop conveyor belt', th: 'สายพานของโรงช่าง' },
+    mission: {
+      en: 'On the Beacon workshop belt, a lambda is a tiny tool with no name: map uses it on every part, filter keeps the parts it says yes to, and sorted lines them up by its measure. Follow the run one line at a time.',
+      th: 'บนสายพานของโรงช่างที่ประภาคาร lambda คือเครื่องมือจิ๋วที่ไม่มีชื่อ map ใช้เครื่องมือนั้นกับชิ้นงานทุกชิ้น filter เก็บชิ้นที่เครื่องมือตอบว่าใช่ และ sorted เรียงชิ้นงานตามค่าที่เครื่องมือวัดได้ ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code which parts come off the belt and in what order, then Check. When the run opens, watch each box one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าชิ้นงานไหนออกจากสายพาน และเรียงแบบไหน แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูค่าในกล่องทีละบรรทัด',
+    },
+    learn: {
+      en: 'Compare the parts before and after each tool: map changes every part, filter keeps some, and sorted only changes the order. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'เปรียบเทียบชิ้นงานก่อนและหลังเครื่องมือแต่ละอัน map เปลี่ยนทุกชิ้น filter เก็บบางชิ้น และ sorted เปลี่ยนแค่ลำดับ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The belt should keep the even parts and square them, in the order they came, but the list is not right: run the program and watch what each tool does to the parts.',
+        th: 'สายพานควรเก็บชิ้นงานที่เป็นเลขคู่และยกกำลังสอง ตามลำดับที่เข้ามา แต่ลิสต์ออกมาไม่ถูก ลองรันโปรแกรมแล้วดูว่าเครื่องมือแต่ละอันทำอะไรกับชิ้นงาน',
+      },
+      write: {
+        en: 'Now line the parts up yourself with sorted and a lambda that measures each one. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเรียงชิ้นงานเองด้วย sorted และ lambda ที่วัดค่าของแต่ละชิ้น แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py4-l5': {
+    mechanic: 'board',
+    title: { en: 'Crates inside crates in the workshop', th: 'ลังซ้อนลังในโรงช่าง' },
+    mission: {
+      en: 'In the Beacon workshop the crates are nested. To count them, Wun opens one and asks the same question about the smaller crate inside, until the last crate is empty: a function that calls itself. Follow the run one line at a time.',
+      th: 'ในโรงช่างที่ประภาคารมีลังซ้อนกัน เพื่อจะนับลัง วุ้นเปิดลังหนึ่งใบแล้วถามคำถามเดิมกับลังที่เล็กกว่าข้างใน จนถึงลังใบสุดท้ายที่ว่างเปล่า คือฟังก์ชันที่เรียกตัวเอง ลองดูการทำงานทีละบรรทัด',
+    },
+    locked: {
+      en: 'Predict from the code what the first call hands back, then Check. When the run opens, watch each call one line at a time.',
+      th: 'คาดเดาจากโค้ดว่าการเรียกครั้งแรกจะส่งอะไรกลับมา แล้วกดตรวจคำตอบ เมื่อเปิดดูการทำงานได้แล้ว ลองดูการเรียกแต่ละครั้งทีละบรรทัด',
+    },
+    learn: {
+      en: 'Watch the calls go down to the empty crate, then hand their values back up one by one. Use Check to check your answer; watching the run does not pass the task.',
+      th: 'ดูการเรียกที่ลงไปจนถึงลังว่าง แล้วส่งค่ากลับขึ้นมาทีละชั้น ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การดูการทำงานอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+    code: {
+      fix: {
+        en: 'The workshop adds up the crates with a function that calls itself, but the sum is not right: run the program and watch each call and what it hands back.',
+        th: 'โรงช่างบวกจำนวนลังด้วยฟังก์ชันที่เรียกตัวเอง แต่ผลรวมออกมาไม่ถูก ลองรันโปรแกรมแล้วดูการเรียกแต่ละครั้งและค่าที่ส่งกลับ',
+      },
+      write: {
+        en: 'Now write the digit counter yourself as a function that calls itself. Run your program and compare it with the task.',
+        th: 'ตอนนี้ลองเขียนเครื่องนับจำนวนหลักเองเป็นฟังก์ชันที่เรียกตัวเอง แล้วรันโปรแกรมและเทียบกับโจทย์',
+      },
+    },
+  },
+  'hkico-py4-final': {
+    mechanic: 'board',
+    title: { en: 'Function exam in the Beacon workshop', th: 'สอบเรื่องฟังก์ชันในโรงช่างที่ประภาคาร' },
+    mission: {
+      en: 'Every machine from the Beacon workshop comes together here: def and return, defaults, scope, lambda and recursion. Wun reads each question line by line before choosing.',
+      th: 'เครื่องทุกเครื่องจากโรงช่างที่ประภาคารมารวมกันที่นี่ ทั้ง def และ return ค่าเริ่มต้น ขอบเขตตัวแปร lambda และการเรียกตัวเอง วุ้นอ่านโจทย์ทีละบรรทัดก่อนเลือกคำตอบ',
+    },
+    locked: {
+      en: 'Work each question out from the code, call by call, on paper first. Then pick your answer and Check.',
+      th: 'ไล่โค้ดทีละการเรียกใช้บนกระดาษก่อน แล้วเลือกคำตอบและกดตรวจคำตอบ',
+    },
+    learn: {
+      en: 'Trace each call and the value it hands back on paper before you choose. Use Check to check your answer; reading the code again does not pass the question.',
+      th: 'ไล่การเรียกใช้แต่ละครั้งและค่าที่ส่งกลับบนกระดาษก่อนเลือกคำตอบ ใช้ปุ่มตรวจคำตอบเพื่อตรวจงาน การอ่านโค้ดซ้ำอย่างเดียวไม่ได้ทำให้ผ่านข้อนี้',
+    },
+  },
 };
 export const hkicoIsland = (lesson: string): HkicoIsland | undefined =>
   Object.hasOwn(islands, lesson) ? islands[lesson] : undefined;

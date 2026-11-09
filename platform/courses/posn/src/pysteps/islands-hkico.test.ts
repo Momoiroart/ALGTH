@@ -21,6 +21,18 @@ import { hkicoPy2L2 } from './hkico-py2-l2.ts';
 import { hkicoPy2L3 } from './hkico-py2-l3.ts';
 import { hkicoPy2L4 } from './hkico-py2-l4.ts';
 import { hkicoPy2Final } from './hkico-py2-final.ts';
+import { hkicoPy3L1 } from './hkico-py3-l1.ts';
+import { hkicoPy3L2 } from './hkico-py3-l2.ts';
+import { hkicoPy3L3 } from './hkico-py3-l3.ts';
+import { hkicoPy3L4 } from './hkico-py3-l4.ts';
+import { hkicoPy3L5 } from './hkico-py3-l5.ts';
+import { hkicoPy3Final } from './hkico-py3-final.ts';
+import { hkicoPy4L1 } from './hkico-py4-l1.ts';
+import { hkicoPy4L2 } from './hkico-py4-l2.ts';
+import { hkicoPy4L3 } from './hkico-py4-l3.ts';
+import { hkicoPy4L4 } from './hkico-py4-l4.ts';
+import { hkicoPy4L5 } from './hkico-py4-l5.ts';
+import { hkicoPy4Final } from './hkico-py4-final.ts';
 
 const route = program(['x position'], set('x position', num(999)),
   { type: 'sprite_go_to', inputs: { X: num(-12), Y: num(7) } },
@@ -39,8 +51,16 @@ const python = {
   'hkico-py1-l5': hkicoPy1L5, 'hkico-py1-final': hkicoPy1Final,
   'hkico-py2-l1': hkicoPy2L1, 'hkico-py2-l2': hkicoPy2L2, 'hkico-py2-l3': hkicoPy2L3, 'hkico-py2-l4': hkicoPy2L4,
   'hkico-py2-final': hkicoPy2Final,
+  // C6: modules three (night watch at the Beacon) and four (the Beacon workshop).
+  'hkico-py3-l1': hkicoPy3L1, 'hkico-py3-l2': hkicoPy3L2, 'hkico-py3-l3': hkicoPy3L3, 'hkico-py3-l4': hkicoPy3L4,
+  'hkico-py3-l5': hkicoPy3L5, 'hkico-py3-final': hkicoPy3Final,
+  'hkico-py4-l1': hkicoPy4L1, 'hkico-py4-l2': hkicoPy4L2, 'hkico-py4-l3': hkicoPy4L3, 'hkico-py4-l4': hkicoPy4L4,
+  'hkico-py4-l5': hkicoPy4L5, 'hkico-py4-final': hkicoPy4Final,
 } as const;
-const place = { 'hkico-py-operators': ['Beacon', 'ประภาคาร'], 'hkico-py-collections': ['Dock', 'ท่าเรือ'] } as const;
+const place = {
+  'hkico-py-operators': ['Beacon', 'ประภาคาร'], 'hkico-py-collections': ['Dock', 'ท่าเรือ'],
+  'hkico-py-loops': ['Beacon', 'ประภาคาร'], 'hkico-py-functions': ['workshop', 'โรงช่าง'],
+} as const;
 const registered = [...lessons, ...Object.keys(blockly), ...Object.keys(python)];
 // A lesson with no code step (a module final) has no code lines; every other island has both.
 const codeModes = (id: string) => (python[id as keyof typeof python] ?? blockly[id as keyof typeof blockly])?.steps
@@ -54,7 +74,7 @@ describe('HKICO presentation registry', () => {
   it('is explicit and does not turn unknown or prototype names into lessons', () => {
     for (const id of lessons) expect(hkicoIsland(id)?.mechanic).toBe(scratch[id]);
     for (const id of [...Object.keys(blockly), ...Object.keys(python)]) expect(hkicoIsland(id)?.mechanic).toBe('board');
-    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l6', 'hkico-py2-l5', 'hkico-py3-l1', 'hkico-py1', 'constructor', 'toString', '__proto__']) {
+    for (const id of ['unknown', 'hkico-sc1-l5', 'hkico-bl1-l5', 'hkico-py1-l6', 'hkico-py2-l5', 'hkico-py3-l6', 'hkico-py4-l6', 'hkico-py5-l1', 'hkico-py1', 'constructor', 'toString', '__proto__']) {
       expect(hkicoIsland(id)).toBeUndefined();
     }
   });
