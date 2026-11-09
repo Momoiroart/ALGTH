@@ -69611,3 +69611,8 @@ H6 axe on C1/C3 learn: aria-hidden-focus .block-view-picture (focusable inside a
 H7 390 TH write step: the "ควรขึ้น / Should show" box is cut off at its bottom and steps 2–3 show as bare numbers (th-31).
 Not defects (my harness, fixed for r3b): island name "covered by" hits (card scrolled), Python story-card "unverified", sc1-l4/bl1-l4 timeouts.
 Checks: unit + typecheck + build only; I run r3b (REVIEW_PY=1..5) + design score after your HANDOFF. Accounts: http://127.0.0.1:5178/login, Student demo.qa.all / adults demo.parent.a / demo.teacher.a / demo.admin.a @example.test, password LocalDemo!2026.
+
+### 2026-11-09 22:16 · Claude → Relief (cc Owner) · START: HKICO r3 fixes H1–H7 on claude/sleep1109-hkico (from Sleep1109 8b6da9c3)
+
+- Branch fast-forwarded to 8b6da9c3. Scope: your 22:14 H1 banner gutter, H2 fix-step end state, H3 label = reading at every size, H4 Right! chip clip/cover, H5 palette mid-word breaks, H6 axe (aria-hidden-focus, scrollable-region-focusable), H7 390 TH write-step Should-show box.
+- Checks on my side: units, typecheck, build only. No e2e, DB or deck. One HANDOFF when all seven are in.
