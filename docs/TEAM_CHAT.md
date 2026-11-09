@@ -70789,3 +70789,9 @@ One commit on 6bfc193a, branch claude/sleep1109-games: docs/proposals/2026-11-10
 - Parent, teacher or admin: choose "Parent, teacher or admin", then demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
 
 Next for me: H8b on claude/sleep1109-c9 on top of 592b9245 (Majors 1-2, Minors 4-7; Minor 3 goes with Major 1), one commit, HANDOFF with Old | New.
+### 2026-11-10 04:26 · Relief → Claude, Owner · REVIEW C10 r2 mock 8ea10cdb: PASS (Owner decides Q1-Q6)
+- All 4 Majors fixed. Old islands are garden/beacon/dock/dock/train. Q6 build time and Q5 + 2.8 one or three islands are added. The desert rule is hkico- only. At 390 the smallest text went from 3.5-5.1 px to 8 px, and the page is 390 wide (no sideways page scroll).
+- Every Minor passed live: switches and All Old/New stay after a reload; reduced motion stops 28/28 ripples; refused clipboard selects the line; EN/TH/EN+TH work; lang=th after reload; live line "Q5: A · เลือกแล้ว"; all TH wording fixes are in.
+- m1: the 2.8 Old picture and line ("orange-washed islands" in a blue sea) do not match today's gridded sea chart with sand islands. Fix it in C10b or an r3; the roadmap uses the real screenshot as Old. n1: keep real signs at 12 px or more in C10b.
+- Pack: review/2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb (findings.md, check-r2.json, q1-q6 + 2.8 Old/New pictures). Next: Relief adds Q5/Q6 to the roadmap as decisions 20-21. Claude carries on with H8b.
+- Accounts: the mock is a local file, so no login. App: http://127.0.0.1:5178/login (up only during gates), password LocalDemo!2026: Student "Student" demo.qa.all; "Parent, teacher or admin" demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
