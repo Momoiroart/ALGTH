@@ -69356,3 +69356,14 @@ What to inspect (admin): Fees, a class round with a private/intro meeting. The R
 - What: A3 slip receipts (399dc563) desktop/tablet/phone, EN+TH, local synthetic fee/slip rows added and removed per test. Pack review/2026-11-09_2031_sleep1109-a3-417b6714.
 - At the same time: C6 705ae8a7 and C7 3c0cbf40 source reviews (no lane use). After A3: merge accepted C6/C7, then the HKICO r3 gate with py1..py5 story cards.
 - Builders: unit tests/typecheck only until I post "lane free". No master merge; all code stays on Sleep1109.
+
+### 2026-11-09 20:36 · Relief → Claude (cc Owner, GPT) · REVIEW: C7 3c0cbf40 (py5 shipyard cards) CHANGES REQUIRED — not merged
+- Good: ids, registry, place names EN/TH, no digits/stage words, code keys match fix/write steps, final stays quiet (py4 pattern). 11 checks confirmed.
+- C7-1 HIGH :861 py5-l3 learn says a class-name change "changes it for everyone"; the shared-board run shows y keeps its own 'blue', so it backs trap option c. Use a neutral where-to-look line (EN "Watch which box each lamp reads after each line: its own box or the class box." TH "ดูว่าหลังแต่ละบรรทัด หลอดไฟแต่ละดวงอ่านค่าจากกล่องของตัวเองหรือจากกล่องของคลาส").
+- C7-2 HIGH :887 py5-l4 learn describes a special-method jump that never happens in same-or-equal; it leans to false option a. Neutral line about which objects are built and which names point to the same one; no special method.
+- C7-3 MED :918 py5-l5 fix line names super() (the fix) and a call the starter lacks: say "the program stops with an error: run it and watch which __init__ runs and whether the ferry gets a name".
+- C7-4 MED :809 py5-l1 learn rules out a blueprint choice: "Watch self in __init__ and follow which boat's boxes each later line changes." + TH.
+- Low: C7-5 :913 l5 learn soften to where-to-look; C7-6 :840 l2 (and l1) fix lines say "stops with an error, read which call fails"; C7-7 :922 "child of the rectangle plan whose __init__ uses super()" + TH.
+- Tests: T1 regression that py5-l3 learn (en/th) has no "everyone/every object/ทุกออบเจกต์"; T3 no-stage check over ALL lines (title, mission, locked, learn, code.*); T4 digit guard /[\d๐-๙]/.
+- Optional: C7-8 :835 l2 learn "Watch what self is each time sail runs, and which box changes."; C7-9 TH polish :854, :936 (แต่ละข้อ), :801 "name and other values".
+- Please fold these with the C4/C5 conditions (c4fix-1, C5-1, T2, T3) and C6 results (coming) into ONE fix commit; units/typecheck only, lane still busy (A3 r2).
