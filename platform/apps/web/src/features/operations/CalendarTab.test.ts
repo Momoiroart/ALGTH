@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -98,9 +99,24 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('Filters and export');
     expect(html).toMatch(/aria-controls="([^"]+)"/);
-    expect(html).toMatch(/<div id="[^"]+" hidden="">/);
+    expect(html).toMatch(/<div id="[^"]+" class="admin-calendar-filter-panel" hidden="">/);
     expect(html).toContain('Export this day');
+    // A1-D3: a chevron (hidden from screen readers) sits inside the Filters button and turns while the panel is open.
+    const chevron = html.match(/Filters and export.{0,40}?(<svg[^>]*>)/)?.[1] ?? '';
+    expect(chevron).toContain('lucide-chevron-down'); expect(chevron).toContain('aria-hidden="true"');
     expect(renderPreview(false)).not.toContain('Filters and export');
+    expect(renderPreview(false)).not.toContain('admin-calendar-filter-panel');
+    const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
+    expect(css).toContain('.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }');
+    expect(css).toContain('.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] svg { transform:rotate(180deg); }');
+    expect(css).toContain('.ops-page.admin-v2 .admin-calendar-filter-panel:not([hidden]) { margin-block-end:16px; }');
+    // A1-D4: dark Day/Week/Month chip in the admin toolbar is mint, not the older purple.
+    expect(css).toContain(':root[data-theme=dark] .ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options [aria-pressed=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }');
+    // A1-D5: phone header rows and branch chips 8px apart, every header control 44px.
+    const phone = css.slice(css.indexOf('/* A1-D5'));
+    expect(phone).toMatch(/> \.school-board-header \{ row-gap:8px; \}/);
+    expect(phone).toMatch(/\.school-board-branch \{ gap:8px; \}/);
+    expect(phone).toMatch(/\.school-board-header :is\(button,select,input\) \{ box-sizing:border-box; min-height:44px; \}/);
   });
   it('provides previous and next controls in Day view', () => {
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },

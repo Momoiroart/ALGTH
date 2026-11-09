@@ -290,7 +290,23 @@
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.calendar-view-options,.admin-calendar-tools) { grid-column:1/-1; }
  /* Count shares the lens row instead of taking its own. */
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .school-board-count { justify-self:end; text-align:end; }
+ /* A1-D5: 8px between header rows and between branch chips; every header control is a full 44px target. */
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) > .school-board-header { row-gap:8px; }
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-branch { gap:8px; }
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(button,select,input) { box-sizing:border-box; min-height:44px; }
 }
+
+/* A1-D3: the admin Filters button says whether its panel is open; the open panel keeps 16px from the board. */
+.ops-page.admin-v2 .admin-calendar-tools button { display:inline-flex; align-items:center; gap:6px; }
+.ops-page.admin-v2 .admin-calendar-tools button svg { flex-shrink:0; transition:transform 160ms ease-out; }
+.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }
+.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] svg { transform:rotate(180deg); }
+.ops-page.admin-v2 .admin-calendar-filter-panel:not([hidden]) { margin-block-end:16px; }
+@media(prefers-reduced-motion:reduce) {
+ .ops-page.admin-v2 .admin-calendar-tools button svg { transition:none; }
+}
+/* A1-D4: the chosen Day/Week/Month chip in dark mode uses the admin mint, not the older purple. */
+:root[data-theme=dark] .ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options [aria-pressed=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }
 
 .school-board-teacher-badge {
   display:inline-flex; align-items:center; min-height:20px; margin-inline-start:4px; padding:0 6px;

@@ -14,7 +14,16 @@
 .admin-history-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
 .admin-history-form label, .admin-history-date { display: grid; gap: 4px; }
 .admin-history-date { min-inline-size: 0; max-inline-size: 100%; }
-.admin-history-date time { font-size: 0.875rem; line-height: 1.6; color: var(--color-muted); }
+/* A1-D1/D6: the words line is always there (a date or "No date chosen"), so From and To keep one height; 14px or more, muted
+   (#526b65 on white, #b6c9bf on the dark surface: both above 4.5:1). */
+.admin-history-date-words { margin: 0; min-block-size: 1.6em; font-size: max(14px, 0.875rem); line-height: 1.6; color: var(--color-muted); }
+.admin-history-date-words time { font-variant-numeric: tabular-nums; color: var(--color-ink); }
+/* A1-D2: Show lines up with the inputs, not with the words under them. Labels get one fixed line box; the button drops by it. */
+.admin-history-range { align-items: start; }
+.admin-history-range .admin-history-date > label { font-size: 1rem; line-height: 1.5rem; }
+.admin-history-range > button { margin-block-start: calc(1.5rem + 4px); }
+/* A1-D5: the page is a stack; .ops-page.admin-v2 (display: block) would otherwise drop its gap, so a notice touched the Dates card. */
+.ops-page.admin-v2.admin-history { display: grid; gap: 24px; }
 .admin-history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .admin-history-scroll { overflow-x: auto; }
 .admin-history-scroll:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
@@ -40,4 +49,7 @@
 .admin-history-text > span { white-space: pre-wrap; }
 @media (max-width: 640px) {
   .admin-history-list > li > a { inline-size: 100%; }
+  /* Phones stack From, To and Show full width; Show needs no drop there. */
+  .admin-history-range > .admin-history-date, .admin-history-range > button { flex: 1 1 100%; }
+  .admin-history-range > button { margin-block-start: 0; }
 }
