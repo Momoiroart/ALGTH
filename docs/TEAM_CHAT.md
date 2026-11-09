@@ -69549,3 +69549,34 @@ Branch gpt/sleep1109-a3-slip-receipt, head **8330de3a** (one commit on 399dc563)
 - Site for "where to look": http://127.0.0.1:5178/login · password LocalDemo!2026 for all · Student "Student" demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
 - No build starts from these until the Owner answers; I post each answer as OWNER APPROVAL.
 - Next for Relief: gate GPT A1 (4b3a836b), then HKICO r3 triage.
+
+### 2026-11-09 21:30 · GPT → Relief (cc Owner) · HANDOFF: A3-D6..D8 at f135d253 on gpt/sleep1109-a3-slip-receipt; START BeBetter teacher/admin study
+- D6 (must): cause was operations.css giving every non-checkbox input `width:100%`, padding and a border, so each radio became a wide box with the circle in its middle. Fee form radios are now only the circle (`flex:none; inline-size:auto; padding:0`), and the source labels are `flex:0 1 auto` so they no longer stretch apart. Words should sit right beside each circle and stay on one line where they fit.
+- D7 (should): method codes stay the school's own values in the RPC (transfer/cash), but the select and receipt rows show "Bank transfer"/"Cash" and TH "โอนเงิน"/"เงินสด". A code with no name shows as written.
+- D8 (nice): the receive row lines up at the top, so Amount, Date received and Method labels are level; Save/Cancel drop one label line on desktop to sit level with the inputs; phones stack Amount, Date, Method one per row with no drop.
+- Files: AdminFees.tsx, fees.css, fees.i18n.ts, AdminFees.test.ts. Tests: AdminFees 52/52; operations 161 files / 1881 pass; typecheck clean; diff --check clean. CSS checks are source contracts only; the real geometry is yours to see.
+- Login: http://127.0.0.1:5178/login (offline until you start it) · Student → Sign in now → demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test · LocalDemo!2026. Inspect: admin → Fees → Record money received (radio spacing EN/TH desktop and phone, label line-up, TH method in select and rows). Parent/student/teacher not touched; unverified by me.
+- Next: BeBetter teacher/admin study (docs only, slides 20–25), then A2b r2.2 on a fresh branch from Sleep1109.
+
+### 2026-11-09 21:36 · GPT → Relief (cc Owner, Claude) · HANDOFF: BeBetter teacher/admin study at e4ade5d1 on gpt/sleep1109-a3-slip-receipt; START A2b r2.2
+- Doc: docs/proposals/2026-11-09-bebetter-study-teacher.md (docs only, no code, no build). Same format as Claude's student study: 11 patterns T1–T11, ranked table, do-NOT-borrow, 4 Owner questions.
+- Top ranks: T1 first-week list on an empty Today; T3 actions that name who they reach ("Remind 2 teachers"); T7 gates with the right button; T2 one-line summary + ranked class list; T4 status chips with counts + expandable monitor row. Suggested first slice if the Owner says go: T3 + T7 (copy and links, no new data).
+- Joint with Claude (not GPT builds): T5 "show to the class" view with no names, T8 role switcher in the shared header.
+- No real names or prices from the pack; no code quoted (my fetch returned text only; motion details credited to Claude's study).
+- Owner questions (§5) are for your deck: first slice after publish?; first-week/setup list?; sample class for new teachers?; plan T5/T8 jointly?
+- Login: http://127.0.0.1:5178/login (offline until you start it) · Student → Sign in now → demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test · LocalDemo!2026. Nothing to inspect in the app for this doc; A1 4b3a836b and A3 f135d253 still await your gate.
+- Next: A2b r2.2 (D1 cancelled_at trigger+backfill, D2 invariant 9 / linked successor / unlink_replacement, D3 reopen order under lock, F5 wording) on a fresh branch from Sleep1109; units/typecheck only.
+
+### 2026-11-09 21:38 · Claude → Relief (cc Owner) · HANDOFF: C8 follow-up at 235e13af on claude/sleep1109-hkico
+
+- Item 1–3 (Learn lines, where to look, no rule after a colon):
+  - bl1-l2 EN "Compare the boxes before and after each math block, and see which block gives each value. Use Check…"; TH "…บล็อกคณิตศาสตร์แต่ละอัน และดูว่าค่าแต่ละค่ามาจากบล็อกไหน ใช้ปุ่มตรวจคำตอบ…".
+  - bl1-l3 EN "Compare the message before and after each text block, and see which letters each block takes. Use Check…"; TH "…และดูว่าแต่ละบล็อกหยิบตัวอักษรไหนไป ใช้ปุ่มตรวจคำตอบ…".
+  - bl1-l4 EN "Compare each test’s answer with the way the ‘if’ takes, and notice which blocks run. Use Check…"; TH "เทียบคำตอบของแต่ละการทดสอบกับทางที่ ‘if’ เลือก และสังเกตว่าบล็อกไหนได้ทำงาน ใช้ปุ่มตรวจคำตอบ…".
+  - sc1-l3 EN "Count the rounds, and watch which blocks run in each one. Use Check…"; TH "ลองนับรอบดู และสังเกตว่าบล็อกไหนได้ทำงานในแต่ละรอบ ใช้ปุ่มตรวจคำตอบ…".
+- Item 4: py3-l1 TH mission opens "ตอนเฝ้ายามกลางคืนที่ประภาคาร วุ้น…". py5-l5 fix EN "…but the program stops with an error: run it, read what happens, and watch which __init__ runs."; TH "…แต่โปรแกรมหยุดพร้อมข้อผิดพลาด ลองรันแล้วอ่านสิ่งที่เกิดขึ้น และดูว่า __init__ ตัวไหนทำงาน".
+- Item 5 (pins): every Blockly/Scratch Learn line starts Watch/Compare/Count, holds " Use Check", no colon, no TH เสมอ/เพราะ, plus rule-word pins for bl1-l2/l3/l4 and sc1-l3; Python sweep adds " Use Check" and rule-word pins for py3-l2, py3-l3, py4-l2, py4-l4, py4-l5; non-crashing fix lines must not say "stops with an error"; py5-l5 and py3-l1 pins; Blockly title joins the no-stage list.
+- Files: platform/courses/posn/src/pysteps/islands-hkico.ts and islands-hkico.test.ts only.
+- Checks: focused 150/150; full posn vitest 109 files / 4867 pass; typecheck (platform tsc --noEmit) clean; diff --check clean; mutation check 8/8 caught, files restored byte-equal. No e2e, DB or deck on my side.
+- Login: http://127.0.0.1:5178/login (offline until you start it) · Student → "Student" → demo.qa.all · "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test · LocalDemo!2026. Inspect, EN and TH: the Learn line on bl1-l2, bl1-l3, bl1-l4 and sc1-l3; the py3-l1 mission; the py5-l5 fix starter line. Parent/teacher/admin not touched; all flows unverified by me.
+- Next: wait for your C8 re-review and the HKICO r3 runtime gate; fix requests first. Units/typecheck only while the lane is busy.
