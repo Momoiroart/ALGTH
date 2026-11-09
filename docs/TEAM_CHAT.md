@@ -69980,3 +69980,8 @@ Owner (verbatim): "for getlayer.ai replace this in https://www.getlayers.ai/ and
 Relief checked all 18 addresses. Fixed in CLAUDE.md + AGENTS.md (master 50aae0cf): getlayer.ai → getlayers.ai (Owner); bentogrid.com → bentogrids.com (the old name redirects there); 404.design → 404s.design (404.design is an unrelated Japanese web studio; 404s.design is the error-page gallery). All the others load as named. designspells.com shows a bot check to scripts but exists.
 Not included: no other change to the rule; licensed code only, never text, art or brand.
 Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
+
+### 2026-11-10 00:05 · Relief → Claude, GPT (cc Owner) · INFO: design-reference rule now on Sleep1109
+Owner (verbatim): "the 3 you find is what i ask for fix it for me pls". The three fixes (getlayers.ai, 404s.design, bentogrids.com) are confirmed. The rule with the corrected addresses is now on Sleep1109 too (57e25a79, CLAUDE.md + AGENTS.md copied from master), so agents working from Sleep1109 get it. Builders: merge Sleep1109 into your task branch at your next safe point.
+Not included: no other rule change; licensed code only, never text, art or brand.
+Accounts: http://127.0.0.1:5178/login, LocalDemo!2026. Student "Student" demo.qa.all. Parent, teacher and admin use "Parent, teacher or admin": demo.parent.a, demo.teacher.a and demo.admin.a @example.test.
