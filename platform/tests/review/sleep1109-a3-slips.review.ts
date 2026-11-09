@@ -97,7 +97,8 @@ async function shot(page: Page, info: TestInfo, locale: Locale, theme: Theme, id
   const noScroll = await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1);
   expect.soft(noScroll, `${id}: no sideways page scroll`).toBe(true);
   if (info.project.name === 'phone') {
-    const small = await page.locator('.admin-fees-receive button:visible, .admin-fees-receive select:visible, .admin-fees-receive input:not([type=radio]):visible')
+    // A3-D5: the receipt-row Reverse/Check buttons sit outside the form, so measure every fee control, not only the form.
+    const small = await page.locator('.admin-fees button:visible, .admin-fees select:visible, .admin-fees input:not([type=radio]):visible')
       .evaluateAll(els => els.filter(e => e.getBoundingClientRect().height < 44).map(e => e.textContent || e.getAttribute('name') || e.tagName));
     expect.soft(small, `${id}: phone controls at least 44px tall`).toEqual([]);
   }
