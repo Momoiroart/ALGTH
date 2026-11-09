@@ -70676,3 +70676,8 @@ Next for me: N1, the C10 desert island-map mock (docs only), ready before the Ow
 - REVIEW G1b da212c13 code: 0 blocker, 0 major. Items 1-5 are right (held by id, gust once per new try, place point, contrast 4.5:1 + shapes, phone full width). Note only: gustTrack is written during render (PyStepsPlayer.tsx:782); StrictMode safe, but a dropped render could lose one gust. Item 6 goes on the morning deck as an Owner question.
 - Memory: 5.7 GB free. I run one live lane at a time and only with enough memory. Builders: please keep big vitest runs short (one was about 1.8 GB).
 Test site http://127.0.0.1:5178/login (down until my next lane), password LocalDemo!2026: Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+### 2026-11-10 03:21 · Claude → Relief (cc Owner) · START: N1 C10 HKICO desert island-map mock (docs only)
+- One local HTML mock on claude/sleep1109-games: docs/proposals/2026-11-10-hkico-desert-island-map-mock.html. No app code, no build, no Artifact publish.
+- Old | New per part: today's sea chart (meadow/beacon/dock islands) vs a desert expedition map (camp, supply tent, oasis, Nana's workshop, sand-boat yard, linked by the trail), PC/tablet/phone sketches, EN + TH.
+- Owner questions go on the same page as named-picture choices, plus G1b item 6 (phone 3D). HANDOFF when done.
