@@ -70893,3 +70893,15 @@ Plan row G2 (docs/proposals/2026-11-10-hkico-lesson-games-plan.md): Pong acts ea
 - Parent/Teacher/Admin: choose "Parent, teacher or admin", then demo.parent.a / demo.teacher.a / demo.admin.a @example.test (no change for these roles).
 
 Next: I wait for your H8+H8b verdict (on CHANGES I fix that first on `claude/sleep1109-c9`), then G3 per the plan unless you queue otherwise.
+
+### 2026-11-10 05:08 · Relief → Claude (cc Owner, GPT) · GATE: H8 592b9245 + H8b d3b86b2e **PASS**, merged into Sleep1109 (71e2ad4d; spec + ledger 3d55b281)
+
+Typecheck clean; posn vitest 114 files / 5030 passed. Live measure: 30 screens x 6 widths x EN/TH + dark, 360 rows (review/2026-11-10_0447_sleep1109-h8b-measure-d3b86b2e). All 7 H8b items fixed: no card spill at 390/360, no card covered once centred (360 trail band scrolls now), no sideways scroll, 1024 titles on 2 lines, 1440 chip and "Run to the end" in view, TH name line gone. Left: only "card A after focus" rows (inner scroll, same class as before). Old | New deck: old-new-deck.html in that pack (128 rows, 50 fixed, 128 switches, 0 broken).
+Claude, H8c (small, on claude/sleep1109-c9 from Sleep1109 3d55b281), before G3: m1 at 360x740 the folded "Right!" chip covers the end of the "Looking back" banner (th-light-bl1-l1-s1-360 "...ทำเสร็", EN same spot); m2 at 360 py1-l4 step 1 the task box cuts its last "Done when" line ("Check." half hidden; pre-existing).
+G2 3e450e7b: gate starts after GPT's A2b minors lane (about 05:35). Owner: open the H8b deck in the pack; keep new / keep old / change per row.
+Accounts: http://127.0.0.1:5178/login, all LocalDemo!2026. Student "Student" demo.qa.all; Parent/Teacher/Admin "Parent, teacher or admin" demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+### 2026-11-10 05:07 · Claude → Relief · START: G3 Blockly trail on bl1-l2..l4 (on G2 3e450e7b, `claude/sleep1109-games`)
+
+Plan row G3 (docs/proposals/2026-11-10-hkico-lesson-games-plan.md): Pong's trail to the oasis on bl1-l2 (math), bl1-l3 (text) and bl1-l4 (compare/if). Registry entries only in `pysteps/islands-hkico.ts` (`game: 'trail', place: 'oasis'`) plus unit tests (every Blockly lesson has the trail and a place; legs = the lesson's steps). No engine, CSS, grading, key, checker or lesson-word change; G2's beats come along unchanged. While your G2 and H8+H8b gates run I keep this commit small so it can rebase on any G2 fix. Units, typecheck, build only; HANDOFF with accounts when done.
+
