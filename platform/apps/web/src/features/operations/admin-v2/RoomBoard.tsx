@@ -219,11 +219,12 @@ export function RoomBoard({ toolbar, input, dataCurrent = false, unavailableText
             const branchHere = lens === 'rooms' && (index === 0 || row.branch.key !== rows[index - 1].branch.key);
             const plainLabel = lens !== 'rooms' || row.id === '__unassigned';
             return <div key={row.id}>
-            {/* L11 (r2.7): only a row with a branch label and a plain label stacks the two (data-stacked); others keep their look. */}
-            <div className="admin-room-row"><div className="admin-room-name" data-stacked={branchHere && plainLabel ? 'true' : undefined}>
+            {/* L11 (r2.7/r2.8): a branch label stacks above a plain label, and above an "Unassigned" room badge (data-stacked=true).
+                Beside any other room badge it stays inline at 112px and stacks only in the 68px gutter (data-stacked=narrow). */}
+            <div className="admin-room-row"><div className="admin-room-name" data-stacked={branchHere ? (plainLabel || !branchName(row.branch) ? 'true' : 'narrow') : undefined}>
               {branchHere && <h3 className="admin-room-branch" title={branchName(row.branch) || denseCopy.unassigned}>{branchName(row.branch) || denseCopy.unassigned}</h3>}
               {plainLabel ? <span className="admin-room-label">{row.name || (lens === 'rooms' ? copy.unassignedRoom : copy.unassignedTeacher)}</span> : <RoomColour room={input.rooms.find(room => room.id === row.id)} />}</div>
-              <div className="admin-room-track" style={{ height: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 1px)` }}>
+              <div className="admin-room-track" style={{ minHeight: `calc(${row.lanes + (candidate && lens === 'rooms' && candidate.room.id === row.id && row.meetings.length ? 1 : 0)} * var(--board-lane-height) + 1px)` }}>
                 {hours.map(minute => <span aria-hidden="true" className="admin-room-tick" key={minute} style={{ left: `${(minute - board.start) / (board.end - board.start) * 100}%` }} />)}
                 {selected && row.meetings.some(m => selectedIds.has(m.entry.session.id)) && <span aria-hidden="true" className="school-board-overlap" data-cover={selected.kind === 'cover'} data-review={!isActionableIssue(selected)} style={{ left: `${(selected.start - board.start) / (board.end - board.start) * 100}%`, width: `${(selected.end - selected.start) / (board.end - board.start) * 100}%` }} />}
                 {row.meetings.map(meeting => <button type="button" key={meeting.entry.session.id} className="admin-room-meeting" data-session={meeting.entry.session.id} data-travel={travelIds.has(meeting.entry.session.id)} data-cancelled={meeting.entry.session.status === 'cancelled'} data-issue={clashes.has(meeting.entry.session.id)} data-review={affected.has(meeting.entry.session.id) && !clashes.has(meeting.entry.session.id)} data-selected={selectedIds.has(meeting.entry.session.id)} aria-label={fullLabel(meeting.entry)} title={fullLabel(meeting.entry)}

@@ -133,7 +133,7 @@ describe('room board presentation', () => {
     const sessions = [...input.sessions, { ...input.sessions[0], id: 'roomless', room_id: null }];
     const rooms = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, sessions }, onSelect: () => {} }));
     const names = rooms.match(/<div class="admin-room-name"[^>]*>/g) ?? [];
-    expect([...names].sort()).toEqual(['<div class="admin-room-name" data-stacked="true">', '<div class="admin-room-name">']);
+    expect([...names].sort()).toEqual(['<div class="admin-room-name" data-stacked="narrow">', '<div class="admin-room-name" data-stacked="true">']);
     expect(rooms.match(/<h3 class="admin-room-branch"/g)).toHaveLength(2);
     const stacked = rooms.slice(rooms.indexOf('data-stacked="true"'));
     expect(stacked).toMatch(/^data-stacked="true"><h3 class="admin-room-branch"[^>]*>[^<]+<\/h3><span class="admin-room-label">[^<]+<\/span><\/div>/);
@@ -142,11 +142,23 @@ describe('room board presentation', () => {
     expect(teachers).not.toContain('admin-room-branch');
     expect(teachers).toContain('<span class="admin-room-label">Demo Tutor</span>');
   });
+  it('stacks "Unassigned" above a real room that has no branch, and lets the track grow with a stacked row (r2.8 L11)', () => {
+    const rooms = [...input.rooms, { id: 'loose', name: 'LX1', branch: '', colour: '#16A34A' }];
+    const sessions = [...input.sessions, { ...input.sessions[0], id: 'loose-meeting', room_id: 'loose' }];
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, rooms, sessions }, onSelect: () => {} }));
+    const loose = html.split('<div class="admin-room-row">').slice(1).map(row => row.slice(0, row.indexOf('admin-room-track'))).find(name => name.includes('LX1')) ?? '';
+    expect(loose).toMatch(/^<div class="admin-room-name" data-stacked="true"><h3 class="admin-room-branch"/);
+    expect(html).toMatch(/class="admin-room-track" style="min-height:calc\(/);
+    expect(html).not.toMatch(/class="admin-room-track" style="height:/);
+  });
   it('lets a long label wrap by word inside the gutter instead of widening it (r2.7 L11)', () => {
     const css = readFileSync(new URL('./room-board.css', import.meta.url), 'utf8').replace(/\s+/g, ' ');
     const label = css.match(/\.admin-room-name \.admin-room-label \{([^}]*)\}/)?.[1] ?? '';
     expect(label).toContain('min-width:0;'); expect(label).toContain('overflow-wrap:break-word;'); expect(label).not.toContain('min-content');
     expect(css).toMatch(/\.admin-room-name\[data-stacked="true"\] \{[^}]*flex-direction:column;/);
+    expect(css).toMatch(/\.school-board-layout:not\(\[data-has-panel=true\]\) \.admin-room-name\[data-stacked="narrow"\] \{[^}]*flex-direction:column;/);
+    const branch = css.match(/\.admin-room-name \.admin-room-branch \{([^}]*)\}/)?.[1] ?? '';
+    expect(branch).toContain('overflow-wrap:break-word;'); expect(branch).not.toContain('anywhere');
   });
   it('names the class, teacher and time in keyboard-operable meeting buttons', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, { input, onSelect: () => {} }));

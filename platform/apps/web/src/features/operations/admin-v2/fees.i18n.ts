@@ -87,9 +87,9 @@ export const feesEn = {
     noDecisionNeeded: 'This meeting does not need a decision. Reload the round. Nothing was charged.',
     separateKinds: 'Only a private, make-up or intro meeting can be charged separately. Keep it in the round instead. Nothing was charged.',
     linkInstead: 'A make-up on the timetable cannot be kept in the round from here. In Calendar, link it as the replacement of a cancelled lesson. Nothing was charged.',
-    alreadyDecided: 'A decision is already recorded for this meeting. Withdraw it first. Nothing was charged.',
-    noDecision: 'No decision is recorded for this meeting. Reload the round. Nothing was charged.',
-    meetingCharged: 'This meeting has been charged, so its decision cannot be withdrawn. Nothing was charged.',
+    alreadyDecided: 'A decision is already saved for this meeting, perhaps from your last try. The round has been reloaded to show it; to change it, withdraw it first. Nothing was charged.',
+    noDecision: 'This meeting has no decision now, perhaps your last try already withdrew it. The round has been reloaded to show it. Nothing was charged.',
+    meetingCharged: 'This meeting has been charged, so its decision cannot be withdrawn. No new charge was made.',
   } satisfies Record<FeeErrorKey, string>,
 };
 export const feesTh: typeof feesEn = {
@@ -177,8 +177,8 @@ export const feesTh: typeof feesEn = {
     noDecisionNeeded: 'นัดนี้ไม่ต้องตัดสิน โปรดโหลดรอบใหม่ ยังไม่มีการเรียกเก็บเงิน',
     separateKinds: 'เก็บเงินแยกได้เฉพาะเรียนเดี่ยว เรียนชดเชย หรือทดลองเรียน โปรดเลือกรวมในรอบแทน ยังไม่มีการเรียกเก็บเงิน',
     linkInstead: 'เรียนชดเชยในตารางรวมในรอบจากหน้านี้ไม่ได้ ในปฏิทิน ให้เชื่อมเป็นนัดชดเชยของนัดที่ยกเลิก ยังไม่มีการเรียกเก็บเงิน',
-    alreadyDecided: 'นัดนี้มีการตัดสินแล้ว โปรดถอนการตัดสินเดิมก่อน ยังไม่มีการเรียกเก็บเงิน',
-    noDecision: 'นัดนี้ยังไม่มีการตัดสิน โปรดโหลดรอบใหม่ ยังไม่มีการเรียกเก็บเงิน',
-    meetingCharged: 'นัดนี้ออกยอดเรียกเก็บแล้ว จึงถอนการตัดสินไม่ได้ ยังไม่มีการเรียกเก็บเงิน',
+    alreadyDecided: 'นัดนี้บันทึกการตัดสินไว้แล้ว อาจมาจากการลองครั้งก่อน ระบบโหลดรอบใหม่ให้เห็นแล้ว หากต้องการเปลี่ยน โปรดถอนการตัดสินเดิมก่อน ยังไม่มีการเรียกเก็บเงิน',
+    noDecision: 'ตอนนี้นัดนี้ไม่มีการตัดสิน อาจถูกถอนไปแล้วจากการลองครั้งก่อน ระบบโหลดรอบใหม่ให้เห็นแล้ว ยังไม่มีการเรียกเก็บเงิน',
+    meetingCharged: 'นัดนี้ออกยอดเรียกเก็บแล้ว จึงถอนการตัดสินไม่ได้ ไม่มีการเรียกเก็บเงินเพิ่ม',
   },
 };

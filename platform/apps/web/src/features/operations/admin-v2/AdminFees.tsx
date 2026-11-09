@@ -93,21 +93,29 @@ export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = nu
 }) {
   const { copy, action, locale, data } = ctx, id = useId();
   const [asking, setAsking] = useState<HeldAsk | null>(initialAsk), askFrom = useRef<HTMLElement | null>(null);
-  const [error, setError] = useState<{ id: string; text: string } | null>(null);
+  const [error, setError] = useState<{ id: string; text: string; settled?: boolean } | null>(null);
   const held = heldMeetings(classId, roundNumber, data, round);
   const label = (m: HeldMeeting) => `${copy.heldKinds[m.kind] ?? m.kind} · ${feeMeetingTime(m.startsAt, m.endsAt, locale) ?? copy.meetingUnavailable}`;
   const decide = async (m: HeldMeeting, choice: HeldAsk['choice']) => {
     const operation = crypto.randomUUID();
-    let failure = copy.decideError;
+    let failure = copy.decideError, settled = false;
     setError(null);
+    // A retry after a lost answer finds its own earlier save ("already decided", or "no decision" after a withdraw): the
+    // meeting is already in the state asked for, or another admin moved it. Neither is a failure to fix here, so the data
+    // reloads to show the saved state (reloadOnFailure is read after failureMessage) and the note is a quiet status, not red.
     const ok = await action.run(choice === 'withdraw'
       ? write('withdraw_meeting_decision', { p_session: m.id, p_operation: operation })
       : write('decide_meeting_charge', { p_session: m.id, p_decision: choice, p_operation: operation }),
     choice === 'withdraw' ? copy.decisionWithdrawn : copy.decided, {
       ...ctx.failure, showFailureMessage: false,
-      failureMessage: reason => { const key = feeErrorKey(reason); failure = key ? copy.errors[key] : copy.decideError; return failure; },
+      failureMessage: reason => {
+        const key = feeErrorKey(reason);
+        settled = choice === 'withdraw' ? key === 'noDecision' : key === 'alreadyDecided';
+        failure = key ? copy.errors[key] : copy.decideError; return failure;
+      },
+      get reloadOnFailure() { return settled; },
     });
-    if (!ok) setError({ id: m.id, text: failure });
+    if (!ok) setError({ id: m.id, text: failure, settled });
   };
   const ask = (m: HeldMeeting, choice: HeldAsk['choice']) => (event: MouseEvent<HTMLButtonElement>) => {
     askFrom.current = event.currentTarget; setAsking({ id: m.id, choice }); setError(null);
@@ -136,7 +144,9 @@ export function HeldMeetings({ round, classId, roundNumber, ctx, initialAsk = nu
           // The ask and its button go away, so focus waits on the row (it keeps its key) instead of dropping to the page.
           onOk={() => { if (action.busy) return; askFrom.current?.closest('li')?.focus(); setAsking(null); void decide(m, open.choice); }}
           onCancel={() => { setAsking(null); askFrom.current?.focus(); }} />}
-        {error?.id === m.id && <FormError id={`${id}-${m.id}-error`} text={error.text} />}
+        {error?.id === m.id && (error.settled
+          ? <p role="status" className="ops-muted admin-fees-held-settled">{error.text}</p>
+          : <FormError id={`${id}-${m.id}-error`} text={error.text} />)}
       </li>;
     })}</ul>}
   </section>;
