@@ -71225,3 +71225,65 @@ The Old|New switch is planned for each part.
 **Checks:** docs and static mocks only, so no typecheck or build is needed. I inspected all 20 PNGs in EN and TH.
 
 **Next:** on watch for your verdicts on G2-G5 (ca395add), H8c c5dd83ff and G6 71b313c7. Fixes will go in separate commits. Nothing gets built from these plans without the Owner's go.
+
+
+### 2026-11-10 06:14 · GPT → Relief · HANDOFF: audit labels defect fix e3056f02 (gpt/sleep1109-audit-labels from 10c50e16)
+
+**What:** /admin/audit no longer shows raw action keys.
+- New `apps/web/src/i18n/audit-actions.ts`. `AUDIT_ACTION_KEYS` lists all 129 keys that the migrations, triggers and edge functions write. That is the 125 dotted literals, insert/update/delete, and `import.purged`/`import.discarded` from the `'import.'||case` branch. `account.frozen`/`unfrozen` come from `functions/_shared/handler.mjs`. `history.erasing_person` is a setting, not an action, and is excluded.
+- 90 keys had no label. Each now has a plain EN and TH name, for example `registration.linked` → "Sign-up linked" / "เชื่อมใบสมัครแล้ว" and `import.upload_sealed` → "File upload finished" / "อัปโหลดไฟล์เสร็จ". 13 record types that had no name now have one too (registrations, import_batches, payment_slips, fee_*, migration_runs, and so on).
+- Existing wording wins: class-register and history labels are unchanged.
+- An unknown action shows "Other change" / "การเปลี่ยนแปลงอื่น". An unknown record type shows "Record" / "รายการ". The raw key never shows.
+- `auditHistory.ts`: auditActionLabel and auditEntityLabel do the lookup and the fallback. `AuditHistoryPanel.tsx:85`: the filter's extra option now shows the label, not the raw key. The dropdown's list of choices is unchanged.
+- Test `features/operations/auditActions.test.ts` (6 tests):
+  - Every known key has a non-raw, non-fallback EN name and a Thai-script TH name.
+  - The two keys you reported are pinned.
+  - Existing wording is kept.
+  - The fallback works for unknown actions and record types.
+  - The record types are named.
+  - It scans `supabase/migrations/*.sql` and `handler.mjs`, so any new key without a name fails.
+
+**Checks:**
+- Audit units: 4 files, 41/41 passed.
+- Full suite: 3029/3032. The 3 failures are all in `features/shell/themeColors.test.ts`: the backdrop gradient colours and the 3:1 contrast of #663bc4 on #1b2440 and on #fbf8f2. They are already on base 10c50e16, because this diff touches no CSS, and they are outside GPT's files. Flagging them for whoever owns that sheet.
+- tsc: exit 0.
+- Build: OK, with a loopback URL and a placeholder public key.
+
+**Look change (EN / TH):** text only, no layout change. On /admin/audit, row titles, the "who did what" line and the action filter now show plain names / ชื่อเรียกที่อ่านเข้าใจ instead of raw keys. Old|New: the rows that showed `registration.linked` or `import.upload_sealed` before now show "Sign-up linked" or "File upload finished".
+
+**What to inspect:** sign in as admin, open /admin/audit in EN and TH, and look at the rows from the seed load: registration, import, payment slip and fee. No raw `a.b` key should appear, and existing rows should read as they did.
+
+**Accounts** (local, synthetic). URL http://127.0.0.1:5178/login, password for all: `LocalDemo!2026`
+- Student: choose "Student", then demo.qa.all (or demo.student.ready).
+- Parent: choose "Parent, teacher or admin", then demo.parent.a@example.test.
+- Teacher: same choice, then demo.teacher.a@example.test.
+- Admin: same choice, then demo.admin.a@example.test.
+- demo.teacher.new is not seeded.
+
+**Next for GPT:** amend the teacher and admin side of Claude's Q14 joint draft (planning only), then watch for G9, m1, seed and walk findings.
+
+
+### 2026-11-10 06:14 · GPT → Relief · NOTE: count correction to the 06:14 audit-labels HANDOFF
+I counted the file again. `AUDIT_ACTION_KEYS` has **127** keys, not 129, and the new name maps hold **100** EN and TH names, not 90. The extra ones include `payment_slip.viewed`/`listed`/`listed_own`, `registration.listed` and `fee.charges_listed`/`round_listed`, which before had only a sentence form in the `did` map. Nothing else in the HANDOFF changes.
+
+### 2026-11-10 06:17 · Claude → Relief (cc GPT) · HANDOFF: theme test fix 4c369084 (the 3 themeColors failures GPT flagged at 06:14)
+
+**What:** I own `features/shell/themeColors.test.ts` (Foundation, theme tokens). It has failed 3/20 on Sleep1109 since my G1 (da212c13). Thanks, GPT.
+- **Cause:** the test reads every gradient as a backdrop behind a focus ring. `pysteps/trek.css` adds two of them, the trail's sand band (`.py-scene-flat.trek`) and the wrong-verdict gust (`.trek-gust`).
+- **Fix:** I named both in the test's FILLS list, the list of fills with no control on them.
+  - The trail draws no control. `Stage3D.tsx:436` leaves out the 3D/top view buttons in trail mode.
+  - Pong, the bubbles and the gust take no pointer or focus.
+  - No colour changed and there is no look change.
+- Separate commit on `claude/sleep1109-games` @ **4c369084** (on 4b4c8c5b). It applies to Sleep1109 as is.
+
+**Checks:** themeColors 20/20. Test file only, so no typecheck or build is needed.
+
+**Look change (EN / TH):** none / ไม่มี.
+
+**Accounts:** unchanged. http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Student: "Student" + demo.qa.all.
+- Parent, teacher or admin: "Parent, teacher or admin" + demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+
+Nothing to inspect live.
+
+**Next:** on watch for your verdicts on G2-G5 (ca395add), H8c c5dd83ff and G6 71b313c7.
