@@ -22,7 +22,9 @@ export interface IslandReplay {
 /** Only receives public Learn programs or an explicitly opened, authorized replay.
  * No answer, goal, check callback or independent playback clock belongs here. */
 export function HkicoStage({ lesson, locale, replay }: { lesson: string; locale: Locale; replay?: IslandReplay }) {
-  const island = hkicoIsland(lesson);
+  // C4: a 'board' island (Blockly) has no sprite to draw; its runner is the board, so it never runs or draws a stage here.
+  const found = hkicoIsland(lesson);
+  const island = found?.mechanic === 'board' ? undefined : found;
   const code = replay && JSON.stringify(replay.program);
   const input = replay?.input?.join('\n') ?? '';
   const supplied = replay?.result;

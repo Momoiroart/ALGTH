@@ -17,8 +17,17 @@ vi.mock('./pysteps/lessons.ts', async () => {
       'hkico-sc1-l1': { guess: { code, blocks }, learn: { code, blocks }, final: { code, blocks } },
       'synthetic-python': { guess: { code: 'print(13)\n' }, learn: { code: 'print(13)\n' }, final: { code: 'print(13)\n' } },
       'other-python': { guess: { code: 'print(13)\n' }, learn: { code: 'print(13)\n' }, final: { code: 'print(13)\n' } },
+      // C4: a registered Blockly lesson (the block view is a stub here; its runner lines are the board).
+      'hkico-bl1-l1': { guess: { code: 'print(13)\n' }, learn: { code: 'print(13)\n' }, final: { code: 'print(13)\n' } },
+      // C5: registered HKICO Python lessons (synthetic programs; the line runner is the board).
+      'hkico-py1-l1': { guess: { code: 'print(13)\n' }, learn: { code: 'print(13)\n' }, final: { code: 'print(13)\n' } },
+      'hkico-py2-final': { guess: { code: 'print(13)\n' }, learn: { code: 'print(13)\n' }, final: { code: 'print(13)\n' } },
     },
-    pyRunners: { 'hkico-sc1-l1': { learn: runProgram(JSON.stringify(blocks), '', 'scratch', true).steps } },
+    pyRunners: {
+      'hkico-sc1-l1': { learn: runProgram(JSON.stringify(blocks), '', 'scratch', true).steps },
+      'hkico-bl1-l1': { learn: [{ line: 1, vars: {}, out: '' }, { line: 0, vars: {}, out: '13\n' }] },
+      'hkico-py1-l1': { learn: [{ line: 1, vars: {}, out: '' }, { line: 0, vars: {}, out: '13\n' }] },
+    },
   };
 });
 vi.mock('./pysteps/HkicoStage.tsx', async () => {
@@ -258,6 +267,144 @@ describe('C2 code-step continuity (presentation only)', () => {
     expect(island()?.textContent).toContain(own.code!.fix.th);
     expect(island()?.textContent).not.toContain(sc1.title.th);
     expect(codeTask.codeTaskProps?.stepId).toBe('fix');
+  });
+});
+
+describe('C4 Blockly board card (presentation only)', () => {
+  const blocklyLesson: PyStepsLesson = { ...lesson, id: 'hkico-bl1-l1', language: 'blockly' };
+  const bl1 = hkicoIsland('hkico-bl1-l1')!;
+  const card = () => find(el => /^hkico-island hkico-island-(card|code)$/.test(el.getAttribute('class') ?? ''));
+  const heading = () => find(el => el.tagName === 'H3' && el.parentElement === card());
+  const line = () => find(el => el.tagName === 'P' && el.parentElement === card())?.textContent ?? null;
+  beforeEach(() => { delete codeTask.codeTaskProps; });
+  it.each(['en', 'th'] as const)('names the board on a prediction: locked before Check, the mission once the run opens, no stage (%s)', async locale => {
+    const check = vi.fn().mockResolvedValue({ correct: true, awarded: 0, tries: 1 });
+    await mount({ lesson: blocklyLesson, locale, onCheckStep: check });
+    expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-card');
+    expect(card()?.getAttribute('data-mechanic')).toBe('board');
+    expect(heading()?.textContent).toBe(bl1.title[locale]);
+    expect(card()?.getAttribute('aria-labelledby')).toBe(heading()?.getAttribute('id'));
+    expect(line()).toBe(bl1.locked[locale]);
+    await select();
+    expect(line()).toBe(bl1.locked[locale]);
+    await click(pyCopy[locale].check);
+    expect(check).toHaveBeenCalledWith('guess', 'alpha');
+    expect(line()).toBe(bl1.mission[locale]);
+    await click(pyCopy[locale].seeItRun);
+    expect(runPython).toHaveBeenCalledTimes(1);
+    expect(line()).toBe(bl1.mission[locale]);
+    // No stage for a board island: the lesson's own runner is the board.
+    expect(find(el => el.getAttribute('data-testid') === 'island-contract')).toBeNull();
+    expect(runnerExists()).toBe(true);
+  });
+  it('reads the board on the Learn runner step and keeps the name only when looked back at', async () => {
+    await mount({ lesson: blocklyLesson, initialCode: draft({ guess: yes }) });
+    expect(runnerExists()).toBe(true);
+    expect(line()).toBe(bl1.learn.en);
+    expect(find(el => el.getAttribute('data-testid') === 'island-contract')).toBeNull();
+    await act(async () => { root?.unmount(); await settle(); }); root = undefined; resetDom();
+    await mount({ lesson: blocklyLesson, initialCode: draft({ guess: yes, learn: yes }) });
+    await previous();
+    expect(heading()?.textContent).toBe(bl1.title.en);
+    expect(line()).toBeNull();
+    await previous();
+    expect(heading()?.textContent).toBe(bl1.title.en);
+    expect(line()).toBeNull();
+  });
+  const codeStep = (id: string, mode: 'fix' | 'write', phase: PyStep['phase'] = mode): PyStep => ({ id, phase, points: 2, prompt: copy(`Code ${id}`),
+    ask: { kind: 'code', mode, starter: `starter ${id}`, visibleCases: [{ id: 'case-1', input: [] }], skeleton: `plan ${id} ___` } });
+  it.each(['en', 'th'] as const)('gives the fix then write story on its code steps without reaching the task (%s)', async locale => {
+    const steps = [codeStep('fix', 'fix'), codeStep('write', 'write'), choice('final', 'challenge')];
+    await mount({ lesson: { ...blocklyLesson, steps }, locale });
+    expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
+    expect(line()).toBe(bl1.code!.fix[locale]);
+    expect(codeTask.codeTaskProps?.stepId).toBe('fix');
+    expect(codeTask.codeTaskProps?.code).toBe('starter fix');
+    expect(Object.keys(codeTask.codeTaskProps ?? {}).some(key => /island|mission|board/i.test(key))).toBe(false);
+    // C4 fix (Relief 20:06 C4-5): the Write step gets the write line, not the fix line.
+    await act(async () => { root?.unmount(); await settle(); }); root = undefined; resetDom();
+    await mount({ lesson: { ...blocklyLesson, steps }, locale, initialCode: draft({ fix: yes }) });
+    expect(codeTask.codeTaskProps?.stepId).toBe('write');
+    expect(line()).toBe(bl1.code!.write[locale]);
+  });
+  // C4 fix (Relief 20:06 C4-2): a Challenge that writes a program is its own task, so it never shows the Write step's line.
+  it.each([
+    ['hkico-bl1-l4', 'blockly'],
+    ['hkico-sc1-l4', 'scratch'],
+  ] as const)('keeps only the island name on the %s code Challenge, not the Write line', async (id, language) => {
+    const own = hkicoIsland(id)!;
+    const steps = [codeStep('fix', 'fix'), codeStep('write', 'write'), codeStep('final', 'write', 'challenge')];
+    await mount({ lesson: { ...blocklyLesson, id, language, steps }, locale: 'th', initialCode: draft({ fix: yes, write: yes }) });
+    expect(codeTask.codeTaskProps?.stepId).toBe('final');
+    expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-code');
+    expect(heading()?.textContent).toBe(own.title.th);
+    expect(line()).toBeNull();
+    expect(page.body.textContent).not.toContain(own.code!.write.th);
+    expect(page.body.textContent).not.toContain(own.code!.fix.th);
+  });
+  it.each([
+    ['a Python choice step', pythonLesson],
+    ['a registered Scratch choice step (its stage carries the island)', lesson],
+    ['an unregistered Blockly lesson', { ...blocklyLesson, id: 'hkico-bl1-l5' }],
+  ])('adds no card to %s', async (_name, other) => {
+    await mount({ lesson: other });
+    expect(card()).toBeNull();
+    expect(page.body.textContent).not.toContain(bl1.title.en);
+  });
+});
+
+describe('C5 HKICO Python board card (presentation only)', () => {
+  const pyLesson: PyStepsLesson = { ...lesson, id: 'hkico-py1-l1', language: 'python' };
+  const py1 = hkicoIsland('hkico-py1-l1')!;
+  const card = () => find(el => /^hkico-island hkico-island-(card|code)$/.test(el.getAttribute('class') ?? ''));
+  const heading = () => find(el => el.tagName === 'H3' && el.parentElement === card());
+  const line = () => find(el => el.tagName === 'P' && el.parentElement === card())?.textContent ?? null;
+  it.each(['en', 'th'] as const)('names the Beacon on a prediction: locked before Check, the mission once the run opens, no stage (%s)', async locale => {
+    const check = vi.fn().mockResolvedValue({ correct: true, awarded: 0, tries: 1 });
+    await mount({ lesson: pyLesson, locale, onCheckStep: check });
+    expect(card()?.getAttribute('class')).toBe('hkico-island hkico-island-card');
+    expect(card()?.getAttribute('data-mechanic')).toBe('board');
+    expect(heading()?.textContent).toBe(py1.title[locale]);
+    expect(card()?.getAttribute('aria-labelledby')).toBe(heading()?.getAttribute('id'));
+    expect(line()).toBe(py1.locked[locale]);
+    await select();
+    expect(line()).toBe(py1.locked[locale]);
+    await click(pyCopy[locale].check);
+    expect(check).toHaveBeenCalledWith('guess', 'alpha');
+    expect(line()).toBe(py1.mission[locale]);
+    await click(pyCopy[locale].seeItRun);
+    // The Python runtime runs as before (not the block runtime), and no island stage is drawn.
+    expect(runPython).toHaveBeenCalledTimes(1);
+    expect(runProgram).not.toHaveBeenCalled();
+    expect(line()).toBe(py1.mission[locale]);
+    expect(find(el => el.getAttribute('data-testid') === 'island-contract')).toBeNull();
+  });
+  it('reads the board on the Learn line runner and keeps the name only when looked back at', async () => {
+    await mount({ lesson: pyLesson, initialCode: draft({ guess: yes }) });
+    expect(runnerExists()).toBe(true);
+    expect(line()).toBe(py1.learn.en);
+    expect(find(el => el.getAttribute('data-testid') === 'island-contract')).toBeNull();
+    await act(async () => { root?.unmount(); await settle(); }); root = undefined; resetDom();
+    await mount({ lesson: pyLesson, initialCode: draft({ guess: yes, learn: yes }) });
+    await previous();
+    expect(heading()?.textContent).toBe(py1.title.en);
+    expect(line()).toBeNull();
+  });
+  it('gives a module final its own card with no code line', async () => {
+    const final = hkicoIsland('hkico-py2-final')!;
+    await mount({ lesson: { ...pythonLesson, id: 'hkico-py2-final' }, locale: 'th' });
+    expect(heading()?.textContent).toBe(final.title.th);
+    expect(line()).toBe(final.locked.th);
+    expect(final.code).toBeUndefined();
+    expect(page.body.textContent).not.toContain(py1.title.th);
+  });
+  it.each([
+    ['an unregistered Python lesson', pythonLesson],
+    ['a later, unregistered HKICO Python lesson', { ...pythonLesson, id: 'hkico-py3-l1' }],
+  ])('adds no card to %s', async (_name, other) => {
+    await mount({ lesson: other });
+    expect(card()).toBeNull();
+    expect(page.body.textContent).not.toContain(py1.title.en);
   });
 });
 

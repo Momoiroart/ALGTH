@@ -51,6 +51,13 @@ describe('HKICO stage presentation boundary', () => {
     expect(runProgram).not.toHaveBeenCalled();
     expect(page.body.textContent).toBe('');
   });
+  it.each(['hkico-bl1-l1', 'hkico-bl1-l4'])('draws no stage and runs nothing for the board island %s (C4)', async lesson => {
+    expect(hkicoIsland(lesson)?.mechanic).toBe('board');
+    await render(replay, 'th', lesson);
+    await render({ ...replay, result: run, at: 2 }, 'en', lesson);
+    expect(runProgram).not.toHaveBeenCalled();
+    expect(page.body.textContent).toBe('');
+  });
   it('forwards exact frames and ended state, rewinds without re-executing, and adds no goal or grading', async () => {
     await render(replay);
     expect(runProgram).toHaveBeenCalledTimes(1);
