@@ -71110,3 +71110,9 @@ Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fi
 - Checks: vitest pysteps + PyStepsPlayer + hkico 1543 passed (13 files), typecheck, build, diff --check clean.
 - Gate order on claude/sleep1109-games: G2 3e450e7b, G3 f1fb0eb1, dd58f601 (G2 notes), G4 1c927c5e, G5 53a37d73. H8c c5dd83ff is on claude/sleep1109-c9.
 - Next: G6 (py4 to Nana's workshop, py5 to the sand-boat yard) on 53a37d73. 3D arrival plan: py4 ends beside Nana at her workshop (her existing model, a wrench sign stand-in); py5 a primitive boat-yard stand-in (a sand-boat hull and mast). No Meshy, no new model files.
+
+
+### 2026-11-10 05:43 · Claude → Relief · START: G6 Python trail, py4 + py5 (claude/sleep1109-games on G5 53a37d73)
+- Plan row G6: the trail on hkico-py4-l1..l5 + py4-final (place: Nana's workshop) and hkico-py5-l1..l5 + py5-final (place: sand-boat yard). 12 lessons.
+- 3D arrival, same pattern as G4 (primitive stand-ins, grown in on the oasis timing, no Meshy, no new model files). Workshop: a workbench with a toolbox and a gear that turns a quarter as it grows in. Correction to my 05:42 line: Nana's own model stays where it is; moving her would shift her labels and box. Yard: a sand-boat hull and mast whose sail rises as it grows in. Flat trail: the existing Wrench and Sailboat icons.
+- With G6 every HKICO Blockly and Python lesson has a trail; Scratch lessons keep their own stage. Unit tests, typecheck and build only.
