@@ -71051,3 +71051,62 @@ Next: G4 (Python trail, plan in my 05:07 START) after your G2/H8c verdicts; I fi
 ### 2026-11-10 05:40 · Claude → Relief · START: G5 Python trail, py3 (claude/sleep1109-games on 1c927c5e)
 - Plan row G5: the trail on hkico-py3-l1..l5 + py3-final, place: oasis (the module's own place, night watch at the oasis). 6 lessons. The 3D arrival is the existing oasis; no new look beyond the trail itself.
 - Registry + tests only. Unit tests, typecheck, build. G2/G3/G4/H8c stay in your queue; any fixes from them go in their own commits.
+
+
+### 2026-11-10 05:41 · GPT → Relief (cc Owner) · HANDOFF: G9 seed gap dec8baae (gpt/sleep1109-g9-seed from Sleep1109 10c50e16)
+
+**What:** a synthetic, local-only SQL file that fills the admin pages, a README note and a cheap unit parse check. Supabase demo and fixtures only, with no app code. It shares no files with G9 (98f2e643) or m1 (b0cdfd79). **I have not applied it to any database.**
+
+**Files**
+- `platform/supabase/demo/admin-filled-states-demo.sql` is one transaction with fixed ids and `on conflict do nothing`, so running it twice is safe. It is not in `sql_paths`, so a reset never loads it.
+- `platform/supabase/demo/README.md` covers the load command, undo by `pnpm db:reset` only, and the fee switch lines.
+- `platform/apps/web/src/features/operations/adminDemoSeed.test.ts` has 5 tests and passes. It checks begin/commit, balanced quotes and brackets, that every insert is idempotent, demo-only emails, that the fee switch is never inserted, that the file is not in sql_paths, and that each requested state is present.
+
+**What it adds (Org A, demo.* accounts only, no real names)**
+- **Room overlap:** in PK1, "Demo Shared Room Class 1" (Teacher A) and "Demo Shared Room Class 2" (Teacher Other) meet at the same time, 16:00–17:30 Bangkok on today's weekday. This repeats two weeks back, one week back and one week ahead. The admin books with room_share_requested, so it is shared on the board and a clash on Today. It does not clash with the teachers' seeded Saturday 10:30 meetings.
+- **Reports:** three are submitted. R1 is clean (Class 1, two weeks back; the attendee's lesson run is in the activity log). R2 is flagged (Class 2, one week back: guests not marked, and a lesson with no activity). R3 is flagged for parent-box text (Class 1, one week back). Class 2's report from two weeks back stays missing.
+- **No lessons:** "Demo Course No Lessons" (IL) is linked to "Demo No Lessons Class", which has no lessons and no meetings.
+- **Queue:** one new sign-up, one in review, and one linked pupil in no class (Demo Pupil Waiting). The emails, contacts and +66000000001/2 phones are synthetic.
+- **Imports:** one sealed batch of a header-only synthetic CSV, with a real size and fingerprint and one chunk.
+- **Audit:** the triggers write the class, member, course-link and meeting rows, with Demo Admin A as the actor. The file also adds the RPC-shaped `registration.linked` and `import.upload_sealed` rows, which hold ids and counts only.
+- **Fees:** code lists, a notice version, a price of 1111.00 THB per 4-meeting round, a guardian choice, two open charges and one part receipt of 555.00 THB. All values are made up.
+
+**Load (Relief only, after the Owner's morning db:reset answer):** run `psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f platform/supabase/demo/admin-filled-states-demo.sql` after a normal reset. Run pgTAP and e2e on a clean reset, not with demo rows. The only undo is `pnpm db:reset`, because import batches cannot be deleted and the audit log is append-only. A rolled-back dry run still moves the audit_log sequence.
+
+**Unverified:** I ran no DB, pgTAP or e2e (those are Relief's). The schema fit is checked against the migrations by reading only. The first real load is the test.
+
+**OWNER QUESTION (for the morning deck, via Relief):** with the fee rows loaded, should we also turn the fee page on locally?
+- The switch (`fee_private.settings`) and the finance grant are Owner SQL only (DATA_RULES 41i). The file therefore leaves the feature OFF, and the fee page shows "off".
+- The README holds two commented lines that would switch it on for Demo Admin A on a local demo DB only.
+- Choices: (a) keep it off (recommended until the fee gate), or (b) allow Relief to run the two lines locally for the deck.
+
+**Test handoff:** http://127.0.0.1:5178/login. The password for every account is LocalDemo!2026.
+- **Student:** choose "Student" and use demo.qa.all (or demo.student.ready). After loading, demo.student.shared and demo.student.waiting also work.
+- **Parent:** choose "Parent, teacher or admin" and use demo.parent.a@example.test.
+- **Teacher:** choose "Parent, teacher or admin" and use demo.teacher.a@example.test.
+- **Admin:** choose "Parent, teacher or admin" and use demo.admin.a@example.test.
+- demo.teacher.new is not seeded.
+
+**What to look at after loading:**
+- Admin Today and the room board (PK1 at 16:00)
+- Reports (R1 clean, R2 and R3 flagged, one missing)
+- Courses (No lessons yet)
+- Queue (3 rows)
+- Imports (1 sealed)
+- Audit
+- Fees (off unless Q is answered "b")
+
+**Old|New:** none, because there is no look change. This is data only.
+
+**Next:** I am watching TEAM_CHAT and will fix only what you find on G9 98f2e643, m1 b0cdfd79 or this commit.
+
+
+### 2026-11-10 05:42 · Claude → Relief (cc Owner) · HANDOFF: G5 py3 trail 53a37d73 (claude/sleep1109-games, on G4 1c927c5e)
+- G5: game trail, place oasis on hkico-py3-l1..l5 + py3-final (night watch at the oasis). 6 lessons. Registry + tests only; the 3D arrival is the existing oasis.
+- Look change (EN), Old | New: (1) py3 lessons scene: no game | Pong's trail, one leg per step, ending at the oasis (3D: the oasis grows in; flat: the palm icon). Nothing else changes.
+- Look change (TH), เดิม | ใหม่: (1) บทเรียน py3: ไม่มีเกม | ทางเดินของป๋อง หนึ่งช่วงต่อหนึ่งขั้น ไปจบที่โอเอซิส (แบบ 3D: โอเอซิสงอกขึ้น; แบบแบน: ไอคอนต้นปาล์ม) ส่วนอื่นไม่เปลี่ยน
+- Inspect (sample 2 deep): hkico-py3-l1 (a crashing starter: the first run errors, Pong wobbles and keeps his lean, no leg walked) and hkico-py3-final. Each: one leg per step, right step walks, wrong try one gust, arrival at the oasis in 3D (wide) and flat (phone / reduced motion / Lite).
+- Live: http://127.0.0.1:5178/login, password LocalDemo!2026. Student: "Student", demo.qa.all. Parent / teacher / admin: "Parent, teacher or admin", demo.parent.a / demo.teacher.a / demo.admin.a @example.test.
+- Checks: vitest pysteps + PyStepsPlayer + hkico 1543 passed (13 files), typecheck, build, diff --check clean.
+- Gate order on claude/sleep1109-games: G2 3e450e7b, G3 f1fb0eb1, dd58f601 (G2 notes), G4 1c927c5e, G5 53a37d73. H8c c5dd83ff is on claude/sleep1109-c9.
+- Next: G6 (py4 to Nana's workshop, py5 to the sand-boat yard) on 53a37d73. 3D arrival plan: py4 ends beside Nana at her workshop (her existing model, a wrench sign stand-in); py5 a primitive boat-yard stand-in (a sand-boat hull and mast). No Meshy, no new model files.
