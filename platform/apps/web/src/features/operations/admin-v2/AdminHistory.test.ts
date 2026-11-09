@@ -43,6 +43,10 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: lists months, archive
     copy.ofTotal(copy.unknown, '4'), copy.matchedLine('2', '0', '1'), copy.kind.group]) expect(html).toContain(text);
   expect(html).toContain(`href="/admin/history?from=2026-05-01&amp;to=2026-06-30&amp;meeting=${M}"`);
   expect(html).toContain(`class=${K}`);
+  expect(html).toContain(locale === 'th' ? '1 พฤษภาคม 2569' : '1 May 2026');
+  expect(html).toContain(locale === 'th' ? '30 มิถุนายน 2569' : '30 June 2026');
+  expect(html).toMatch(/name="from"[^>]*value="2026-05-01"/);
+  expect(html).toMatch(/name="to"[^>]*value="2026-06-30"/);
   expect(html).not.toContain(copy.more); // next is null
   expect(html).not.toMatch(/<(input|button)[^>]*(edit|approve|submit-log)/i);
 });

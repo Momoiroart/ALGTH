@@ -12,7 +12,9 @@
 .admin-history-quiet { background: transparent; border: 1px solid var(--color-border); border-radius: 8px; padding-inline: 12px; color: inherit; }
 .admin-history-note a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: var(--color-primary); }
 .admin-history-form { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
-.admin-history-form label { display: grid; gap: 4px; }
+.admin-history-form label, .admin-history-date { display: grid; gap: 4px; }
+.admin-history-date { min-inline-size: 0; max-inline-size: 100%; }
+.admin-history-date time { font-size: 0.875rem; line-height: 1.6; color: var(--color-muted); }
 .admin-history-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .admin-history-scroll { overflow-x: auto; }
 .admin-history-scroll:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }

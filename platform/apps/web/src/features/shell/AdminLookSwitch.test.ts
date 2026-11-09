@@ -118,6 +118,12 @@ describe('Y3: the Old look / New look switch in the top bar', () => {
     workspace.enabled = false;
     expect(renderToStaticMarkup(tree('/admin'))).toContain('lucide-layout-dashboard');
   });
+  it('admin Pay uses a currency-neutral icon while teacher Income is unchanged', () => {
+    const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
+    expect(shell).toContain("{ to: '/admin/pay', label: schoolCopy.pay, icon: Coins }");
+    expect(shell).toContain("to: '/teach/income', label: operationsCopy.tabs.pay, icon: Receipt");
+    expect(shell).toContain('import.meta.env.DEV && <footer'); // Already excluded from production.
+  });
   it('the shell no longer shows the one-time "switch is now in the top bar" tip (Relief 30 Oct)', () => {
     const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
     expect(shell).not.toContain('AdminLookHint');

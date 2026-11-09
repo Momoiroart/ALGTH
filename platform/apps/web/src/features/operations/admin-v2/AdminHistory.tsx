@@ -9,6 +9,7 @@ import { bangkokToday } from './feeModel';
 import { bangkokTime, defaultRange, historyErrorKey, MAX_SEARCH, nextCursor, PAGE_SIZE, shownCount, validId, validRange,
   type ClassCursor, type HistoryClass, type HistoryMeeting, type HistoryMeetingDetail, type MeetingCursor, type MonthCount, type Page, type Preview } from './historyModel';
 import { historyEn, historyTh } from './history.i18n';
+import { HistoryDateField } from './HistoryDateField';
 import '../operations.css';
 import './workspace.css';
 import './history.css';
@@ -69,8 +70,8 @@ function Browse({ ctx }: { ctx: Ctx }) {
         setRangeError(!validRange(nextFrom, nextTo));
         if (validRange(nextFrom, nextTo)) setParams(href(params, { from: nextFrom, to: nextTo, class: null, code: null }));
       }}>
-        <label>{copy.from}<input type="date" name="from" required min="2000-01-01" max="2099-12-31" defaultValue={from} aria-describedby={`${id}-help`} /></label>
-        <label>{copy.to}<input type="date" name="to" required min="2000-01-01" max="2099-12-31" defaultValue={to} aria-describedby={`${id}-help`} /></label>
+        <HistoryDateField name="from" label={copy.from} initialValue={from} locale={ctx.locale} helpId={`${id}-help`} />
+        <HistoryDateField name="to" label={copy.to} initialValue={to} locale={ctx.locale} helpId={`${id}-help`} />
         <button type="submit" className="primary">{copy.show}</button>
       </form>
       <p id={`${id}-help`} className="ops-muted">{copy.rangeHelp}</p>

@@ -286,6 +286,8 @@
  }
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.school-board-title,.school-board-branch,.calendar-day-controls) { grid-column:1/-1; }
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.school-board-lens,.calendar-view-options,.admin-calendar-tools,.school-board-count) { grid-column:auto; }
+ /* Keep the view group and filter label out of competing half-width cells on phones. */
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.calendar-view-options,.admin-calendar-tools) { grid-column:1/-1; }
  /* Count shares the lens row instead of taking its own. */
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .school-board-count { justify-self:end; text-align:end; }
 }

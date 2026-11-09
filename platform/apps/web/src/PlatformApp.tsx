@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Inbox, ChevronDown, Ellipsis, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Coins, Inbox, ChevronDown, Ellipsis, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
 import { RoleGate } from './features/auth/RoleGate';
@@ -169,7 +169,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     { to: '/admin/families', label: schoolCopy.families, icon: Heart },
     { to: '/admin/classes#staff-accounts', label: schoolCopy.teachers, icon: GraduationCap, active: location.pathname === '/admin/classes' && location.hash === '#staff-accounts' },
     { to: '/admin/logs', label: schoolCopy.reports, icon: ClipboardList },
-    { to: '/admin/pay', label: schoolCopy.pay, icon: Receipt },
+    { to: '/admin/pay', label: schoolCopy.pay, icon: Coins },
     { to: '/admin/queue', label: schoolCopy.queue, icon: Inbox },
     { to: '/admin/courses', label: adminCopy.catalog, icon: BookOpen },
     { to: '/admin/audit', label: operationsCopy.tabs.audit, icon: FileClock },
