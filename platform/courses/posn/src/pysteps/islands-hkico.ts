@@ -18,7 +18,7 @@ export interface HkicoIsland {
   code?: Readonly<Record<'fix' | 'write', Copy>>;
   /** Q7 (Owner 10 Nov 00:14): the lesson's game. trail: Pong's desert trail (pysteps/trek.ts) in the lesson scene, ending
    * at `place`. Switched on lesson by lesson, each part gated (G1: bl1-l1; G3: bl1-l2 to bl1-l4, all on the oasis trail;
-   * G4: Python module 1 to camp, module 2 to the supply tent). */
+   * G4: Python module 1 to camp, module 2 to the supply tent; G5: module 3 to the oasis). */
   game?: 'trail';
   place?: TrekPlace;
 }
@@ -526,6 +526,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // (functions as little machines). Same board card as C5: the line runner and its boxes, no stage.
   'hkico-py3-l1': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Night watch rounds at the oasis', th: 'รอบเฝ้ายามกลางคืนที่โอเอซิส' },
     mission: {
       en: 'On night watch at the oasis, Pong flashes a lantern in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
@@ -552,6 +553,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l2': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'The watch that lasts all night at the oasis', th: 'การเฝ้ายามทั้งคืนที่โอเอซิส' },
     mission: {
       en: 'Pong keeps watch at the oasis while the night lasts: a while loop checks its condition before every round and keeps a running total. Follow the run one line at a time.',
@@ -578,6 +580,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l3': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Caravans and dust on the watch at the oasis', th: 'กองคาราวานกับฝุ่นระหว่างเฝ้ายามที่โอเอซิส' },
     mission: {
       en: 'Pong watches the dunes from the oasis: break ends the watch at once, and continue skips one round and goes on. Follow the run one line at a time.',
@@ -604,6 +607,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l4': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'The dawn report at the oasis', th: 'รายงานตอนเช้าที่โอเอซิส' },
     mission: {
       en: 'At dawn Pong writes the watch report at the oasis: if the watch ended early with break, the report says so; if the whole loop ran, the else line runs. Follow the run one line at a time.',
@@ -630,6 +634,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l5': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Floor by floor up the stone tower at the oasis', th: 'ไล่ขึ้นหอคอยหินที่โอเอซิสทีละชั้น' },
     mission: {
       en: 'The stone tower at the oasis has floors, and every floor has windows. Pong checks floor by floor and, on each floor, every window: a loop inside a loop. Follow the run one line at a time.',
@@ -656,6 +661,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-final': {
     mechanic: 'board',
+    game: 'trail', place: 'oasis',
     title: { en: 'Loop exam at the oasis', th: 'สอบเรื่องลูปที่โอเอซิส' },
     mission: {
       en: 'Every loop learned on the night watch at the oasis comes together in this lesson: for, while, break, continue, else and loops inside loops. Pong reads each question line by line before choosing.',
