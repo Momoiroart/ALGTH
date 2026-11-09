@@ -297,6 +297,17 @@ describe('A3: money received from a hand-typed amount or an accepted slip', () =
     expect(done).toHaveBeenCalledTimes(1);
   });
 
+  it('A3-D7: names the method in Thai while sending the school code; an unnamed code shows as written', async () => {
+    const ctx = context('th'); (ctx.setup as { method: string[] }).method = ['transfer', 'cash', 'school_card'];
+    backend([]); await mount(ctx);
+    await pick('manual');
+    const options = elementsIn(named('method')!).filter(e => e.tagName === 'OPTION');
+    expect(options.map(e => reactProps(e).value)).toEqual(['transfer', 'cash', 'school_card']);
+    expect(options.map(e => e.textContent)).toEqual(['โอนเงิน', 'เงินสด', 'school_card']);
+    await change('method', 'cash'); await submit();
+    expect(receipts()[0]).toMatchObject({ p_method: 'cash' });
+  });
+
   it('takes an accepted slip of this charge, fills from a valid check, and sends that slip', async () => {
     backend([slip(), slip({ id: 'other-meeting', session_id: 'meeting-b' }), slip({ id: 'other-pupil', student_id: 's2' }), slip({ id: 'held', status: 'submitted' })]);
     const chain = charge({ session_id: 'meeting-a', round_number: null }), done = await mount(context(), chain);
@@ -548,6 +559,27 @@ describe('A3-D1..D5 (Relief 20:47): status, wrapping, alerts, receipt list, date
   it('D2: the source choices wrap between words, not inside one', () => {
     expect(css).not.toMatch(/\.admin-fees-receive > fieldset[^{]*\{[^}]*overflow-wrap:\s*anywhere/);
     expect(css).toMatch(/\.admin-fees-receive > fieldset label\s*\{[^}]*min-inline-size:\s*0;[^}]*overflow-wrap:\s*normal/);
+  });
+
+  // Source contracts only: the real geometry (circle beside its words, labels level) is Relief's browser gate.
+  it('A3-D6: a source radio is only its circle, beside its words; the choices do not grow apart', () => {
+    expect(css).toMatch(/\.admin-fees-form fieldset input\[type='radio'\]\s*\{[^}]*flex:\s*none;[^}]*inline-size:\s*auto;[^}]*padding:\s*0/);
+    expect(css).toMatch(/\.admin-fees-receive > fieldset label\s*\{\s*flex:\s*0 1 auto;/);
+    expect(css).not.toMatch(/\.admin-fees-receive > fieldset label\s*\{[^}]*flex:\s*1/);
+  });
+
+  it('A3-D8: Amount, Date received and Method labels line up at the top; phones stack them with no button drop', () => {
+    expect(css).toMatch(/\.admin-fees-receive\s*\{\s*align-items:\s*start;\s*\}/);
+    expect(css).toMatch(/\.admin-fees-receive > button\s*\{\s*margin-block-start:\s*calc\(1\.5rem \+ 4px\);/);
+    const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
+    expect(phone).toMatch(/\.admin-fees-receive > label, \.admin-fees-receive > \.admin-fees-date\s*\{\s*flex:\s*1 1 100%;/);
+    expect(phone).toMatch(/\.admin-fees-receive > button\s*\{\s*margin-block-start:\s*0;/);
+  });
+
+  it('A3-D7: a typed-by-hand receipt row names its method in Thai', () => {
+    const html = list([charge({ received: 10, due: 0, receipts: [typed] })], feeContext('th'));
+    expect(html).toContain(`<span>${feesTh.methodNames.cash}</span>`);
+    expect(html).not.toContain('<span>cash</span>');
   });
 
   it('D3: a refusal is a boxed alert with an icon, below the form and away from Void charge', async () => {

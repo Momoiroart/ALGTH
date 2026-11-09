@@ -21,7 +21,7 @@ import { ClassDetailsPanel } from './ClassDetailsPanel';
 import { SessionChangeNoticePanel } from './SessionChangeNoticePanel';
 import { SessionSlips } from './slips/SessionSlips';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { BookingClassTeacher } from './BookingClassTeacher';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -340,13 +340,15 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           <button ref={filtersToggle} type="button" aria-expanded={filtersOpen} aria-controls={filtersId}
             onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>
             {boardCopy.filters} ({Object.values(filters).filter(Boolean).length + (accountStatus ? 1 : 0)})
+            <ChevronDown size={18} aria-hidden="true" />
           </button>
         </div></div>);
 
   return (
     <>
       {preview && admin ? <>
-          <div id={filtersId} hidden={!filtersOpen} onKeyDown={event => {
+          {/* A1-D3: the open panel keeps 16px from the board below it. */}
+          <div id={filtersId} className="admin-calendar-filter-panel" hidden={!filtersOpen} onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); closeFilters(); }
           }}>{exportToolbar}{filterFields}</div>
       </> : admin ? <>{exportToolbar}{viewOptions}{filterFields}</>

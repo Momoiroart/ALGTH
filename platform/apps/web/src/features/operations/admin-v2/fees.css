@@ -51,7 +51,15 @@
 .admin-fees-receive > p, .admin-fees-slip { flex: 1 0 100%; margin: 0; overflow-wrap: anywhere; }
 /* The source choices wrap between words, never inside one. */
 .admin-fees-receive > fieldset { flex: 1 0 100%; margin: 0; }
-.admin-fees-receive > fieldset label { flex: 1 1 auto; min-inline-size: 0; overflow-wrap: normal; }
+.admin-fees-receive > fieldset label { flex: 0 1 auto; min-inline-size: 0; overflow-wrap: normal; }
+/* A3-D6: operations.css gives every non-checkbox input width 100%, padding and a border, which turned each radio into a
+   wide box with the circle in its middle, far from its words. A radio is only its circle, right beside its words. */
+.admin-fees-form fieldset input[type='radio'] { flex: none; inline-size: auto; min-inline-size: 0; margin: 0; padding: 0; accent-color: var(--color-primary); }
+/* A3-D8: the date's words line sits under its input, so the row lines up at the top (labels, then inputs) and the
+   buttons drop by one label line to sit level with the inputs. */
+.admin-fees-receive { align-items: start; }
+.admin-fees-receive > label, .admin-fees-receive > .admin-fees-date > label { line-height: 1.5rem; }
+.admin-fees-receive > button { margin-block-start: calc(1.5rem + 4px); }
 .admin-fees-date { display: grid; gap: 4px; }
 .admin-fees-date time, .admin-fees-receipt time { font-variant-numeric: tabular-nums; }
 .admin-fees-date time { color: var(--color-muted); font-size: 0.875rem; }
@@ -62,6 +70,9 @@ html:has(.admin-fees-status:not(:empty)) { scroll-padding-block-end: 7rem; }
 @media (max-width: 639px) {
   .admin-fees button, .admin-fees select, .admin-fees input:not([type='radio']), .admin-fees-form fieldset label { box-sizing: border-box; min-block-size: 44px; }
   .admin-fees-actions, .admin-fees-form { row-gap: 8px; }
+  /* Phones stack Amount, Date and Method one per row, so Save and Cancel share their own row and need no drop. */
+  .admin-fees-receive > label, .admin-fees-receive > .admin-fees-date { flex: 1 1 100%; }
+  .admin-fees-receive > button { margin-block-start: 0; }
 }
 .admin-fees-slip { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; min-inline-size: 0; }
 .admin-fees-slip > label { flex: 1 1 18rem; min-inline-size: 0; }

@@ -64,7 +64,7 @@ function Browse({ ctx }: { ctx: Ctx }) {
     {denied && <LoadError copy={copy} error={months.error} retry={() => void months.refetch()} />}
     <section className="admin-history-block" aria-labelledby={`${id}-range`}>
       <h2 id={`${id}-range`}>{copy.rangeTitle}</h2>
-      <form key={`${from}/${to}`} className="admin-history-form" onSubmit={event => {
+      <form key={`${from}/${to}`} className="admin-history-form admin-history-range" onSubmit={event => {
         event.preventDefault();
         const form = new FormData(event.currentTarget), nextFrom = String(form.get('from')), nextTo = String(form.get('to'));
         setRangeError(!validRange(nextFrom, nextTo));

@@ -27,6 +27,8 @@ export const feesEn = {
   amount: 'Amount', received: 'Received', due: 'Due', discount: (code: string) => `Discount ${code}`,
   state: { void: 'Void', over_paid: 'Over-paid', paid: 'Paid', unpaid: 'Unpaid', part_paid: 'Part paid' } satisfies Record<FeeState, string>,
   recordReceipt: 'Record money received', dateLabel: 'Date received', methodLabel: 'Method', receiptSaved: 'Money received recorded.',
+  // The school's method codes (A3-D7); a code without a name here is shown as written.
+  methodNames: { transfer: 'Bank transfer', cash: 'Cash' } as Record<string, string>,
   receipts: 'Money received', reversal: 'Reversal', reversed: 'Reversed', matched: 'Matched', differs: (reason: string) => `Differs: ${reason}`,
   voidCharge: 'Void charge', reopen: 'Reopen charge', chargeChanged: 'Charge updated.',
   reverse: 'Reverse', reasonLabel: 'Reason', reverseSaved: 'Receipt reversed.',
@@ -91,6 +93,7 @@ export const feesTh: typeof feesEn = {
   amount: 'ยอด', received: 'ได้รับแล้ว', due: 'ค้างชำระ', discount: (code: string) => `ส่วนลด ${code}`,
   state: { void: 'ยกเลิกแล้ว', over_paid: 'ชำระเกิน', paid: 'ชำระครบ', unpaid: 'ยังไม่ชำระ', part_paid: 'ชำระบางส่วน' },
   recordReceipt: 'บันทึกเงินที่ได้รับ', dateLabel: 'วันที่ได้รับ', methodLabel: 'วิธีชำระ', receiptSaved: 'บันทึกเงินที่ได้รับแล้ว',
+  methodNames: { transfer: 'โอนเงิน', cash: 'เงินสด' },
   receipts: 'เงินที่ได้รับ', reversal: 'รายการกลับยอด', reversed: 'กลับยอดแล้ว', matched: 'ตรงกัน', differs: (reason: string) => `ไม่ตรง: ${reason}`,
   voidCharge: 'ยกเลิกยอดเรียกเก็บ', reopen: 'เปิดยอดเรียกเก็บอีกครั้ง', chargeChanged: 'แก้ไขยอดเรียกเก็บแล้ว',
   reverse: 'กลับยอด', reasonLabel: 'เหตุผล', reverseSaved: 'กลับยอดแล้ว',

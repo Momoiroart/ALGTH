@@ -404,7 +404,7 @@ export function ReceiptForm({ chain, label, pupilCharges, operations: kept, done
       </div>
       <label>{copy.methodLabel}<select name="method" required value={method} disabled={busy} aria-describedby={described()}
         onChange={event => edit(() => setMethod(event.target.value))}>
-        {setup.method.map(code => <option key={code} value={code}>{code}</option>)}</select></label>
+        {setup.method.map(code => <option key={code} value={code}>{copy.methodNames[code] ?? code}</option>)}</select></label>
     </>}
     <button type="submit" className="primary" disabled={busy || !ready}>{pending ? copy.saving : copy.save}</button>
     <button type="button" className="admin-fees-quiet" disabled={pending} onClick={done}>{copy.cancel}</button>
@@ -444,7 +444,7 @@ function ReceiptRow({ receipt, reversed, classId, ctx }: { receipt: FeeReceipt; 
     <span className="admin-fees-receipt">
       <span className="admin-fees-money">{isReversal ? '−' : ''}{feeMoney(receipt.amount, locale)}</span>
       {receipt.received_on && <time dateTime={receipt.received_on}>{feeDay(receipt.received_on, locale) ?? receipt.received_on}</time>}
-      {receipt.method && <span>{receipt.method}</span>}
+      {receipt.method && <span>{copy.methodNames[receipt.method] ?? receipt.method}</span>}
       {!receipt.slip_id && !isReversal && <span className="admin-fees-chip">{copy.sourceManual}</span>}
       {receipt.slip_id && (isReversal || reversed ? <span className="admin-fees-chip">{copy.fromSlip}</span>
         : <SlipNote slipId={receipt.slip_id} classId={classId} ctx={ctx} />)}
