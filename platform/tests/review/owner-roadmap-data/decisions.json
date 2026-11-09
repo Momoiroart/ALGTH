@@ -1215,5 +1215,797 @@
    "Games plan (Owner 31 Oct / 9 Nov): island build after publish"
   ],
   "why_en": "You asked that all of HKICO be ready in its own game-island look. The games plan put the island build after publish. Choice A keeps the games first but builds the map before publish."
+ },
+ {
+  "decision": 22,
+  "question_en": "Lesson loading screen (Q9, plan): what should a child see while Python gets ready?",
+  "question_th": "หน้ารอโหลดบทเรียน (Q9 แผน): ระหว่างรอ Python พร้อม เด็กควรเห็นอะไร",
+  "short": [
+   "Loading screen: boat or walk",
+   "หน้ารอโหลด: เรือหรือเดิน"
+  ],
+  "options": [
+   {
+    "key": "22a",
+    "label_en": "Pong's sand boat sails the dotted trail",
+    "label_th": "เรือทรายของป๋องแล่นไปตามเส้นประ",
+    "effect_en": "Your idea: a small sand boat moves along the trail while a bar fills, with one \"Did you know\" tip. It shows only when the wait passes 0.2 s. With reduced motion the boat rests at the start.",
+    "effect_th": "ไอเดียของคุณ: เรือทรายลำเล็กแล่นไปตามเส้นทางขณะแถบโหลดเต็มขึ้น พร้อมเกร็ดความรู้ 1 ข้อ",
+    "more_th": "จะขึ้นเฉพาะเมื่อรอนานเกิน 0.2 วินาที ถ้าเครื่องตั้งให้ลดการเคลื่อนไหว เรือจะจอดอยู่ที่จุดเริ่ม",
+    "recommended": true
+   },
+   {
+    "key": "22b",
+    "label_en": "Pong walks the dotted trail",
+    "label_th": "ป๋องเดินไปตามเส้นประ",
+    "effect_en": "Same screen, but Pong walks instead of a boat sailing. Same 0.2 s rule and the same reduced-motion rest.",
+    "effect_th": "หน้าจอเหมือนกัน แต่เป็นป๋องเดินแทนเรือแล่น",
+    "more_th": "ใช้กฎ 0.2 วินาทีเหมือนกัน และหยุดนิ่งเหมือนกันเมื่อตั้งค่าลดการเคลื่อนไหว",
+    "recommended": false
+   },
+   {
+    "key": "22c",
+    "label_en": "Keep the old one line of text",
+    "label_th": "คงข้อความบรรทัดเดียวแบบเดิม",
+    "effect_en": "No change: the child sees one line, \"Getting Python ready…\", and nothing moves.",
+    "effect_th": "ไม่เปลี่ยน เด็กเห็นข้อความบรรทัดเดียว \"กำลังเตรียม Python…\" และไม่มีอะไรขยับ",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-loader-a-en.png",
+    "caption_en": "Choice A: the sand boat sails the dotted trail while a bar fills; one \"Did you know\" tip (sketch).",
+    "caption_th": "ตัวเลือก A: เรือทรายแล่นไปตามเส้นประขณะแถบโหลดเต็มขึ้น มีเกร็ดความรู้ 1 ข้อ (ภาพร่าง)",
+    "what_it_shows": "Claude Q9 plan mock 4b4c8c5b, loader choice A, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-loader-a-th.png",
+    "caption_en": "Choice A in Thai.",
+    "caption_th": "ตัวเลือก A ภาษาไทย",
+    "what_it_shows": "Same mock, TH."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-loader-b-en.png",
+    "caption_en": "Choice B: Pong walks the trail instead (sketch).",
+    "caption_th": "ตัวเลือก B: ป๋องเดินไปตามเส้นทางแทน (ภาพร่าง)",
+    "what_it_shows": "Loader choice B, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-loader-old-en.png",
+    "caption_en": "OLD, what children see today: one line of text.",
+    "caption_th": "แบบเดิม ที่เด็กเห็นตอนนี้: ข้อความบรรทัดเดียว",
+    "what_it_shows": "Loader as built today, redrawn for comparison, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-loader-old-th.png",
+    "caption_en": "OLD in Thai.",
+    "caption_th": "แบบเดิม ภาษาไทย",
+    "what_it_shows": "Loader today, TH."
+   }
+  ],
+  "where_to_look": [
+   "Plan only: nothing is built yet. Claude's plan is on claude/sleep1109-games, commit 4b4c8c5b. Look change if built: loading screen / หน้ารอโหลด."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b (Q9 plan)",
+   "TEAM_CHAT 2026-11-10 Claude HANDOFF Q5/Q9/Q14 plans"
+  ],
+  "why_en": "The first Python lesson can wait a few seconds the first time. A moving boat on the trail tells the child the lesson is coming, and uses your own idea. About 7-9 h of work for all of Q9.",
+  "why_th": "บทเรียน Python ครั้งแรกอาจต้องรอสักครู่ เรือที่แล่นบนเส้นทางบอกเด็กว่าบทเรียนกำลังมา และเป็นไอเดียของคุณเอง งาน Q9 ทั้งหมดใช้ราว 7–9 ชั่วโมง"
+ },
+ {
+  "decision": 23,
+  "question_en": "Step bar (Q9, plan): what is the end of the bar, and how does it say your work is saved?",
+  "question_th": "แถบขั้นตอน (Q9 แผน): ปลายแถบคืออะไร และบอกอย่างไรว่างานบันทึกแล้ว",
+  "short": [
+   "Step bar goal + Saved label",
+   "เป้าหมายท้ายแถบ + ป้ายบันทึก"
+  ],
+  "options": [
+   {
+    "key": "23a",
+    "label_en": "The lesson's place as the goal, a green \"Saved\" chip, a tally with \"shown\"",
+    "label_th": "สถานที่ของบทเรียนเป็นเป้าหมาย ป้าย \"บันทึกแล้ว\" สีเขียว และบรรทัดนับที่รวม \"ดูเฉลย\"",
+    "effect_en": "The bar ends at the lesson's own place (camp, supply tent, oasis, Nana's workshop, sand-boat yard), next to a green \"Saved 21:04\" chip with a tick. A line under it counts \"2 of 6 steps solved · 1 shown\".",
+    "effect_th": "แถบจบที่สถานที่ของบทเรียนนั้น (แคมป์ เต็นท์เสบียง โอเอซิส โรงงานของนานา ลานเรือทราย) ข้างป้าย \"บันทึกแล้ว 21:04\" สีเขียวมีเครื่องหมายถูก",
+    "more_th": "บรรทัดใต้แถบนับว่า \"ทำได้ 2 จาก 6 ขั้น · ดูเฉลย 1\" เมื่อจบบทเรียน เป้าหมายจะเป็นสีเขียวเต็ม ป้ายใช้เครื่องหมายถูกและคำ ไม่ใช้สีอย่างเดียว",
+    "recommended": true
+   },
+   {
+    "key": "23b",
+    "label_en": "One finish flag, a quiet grey \"Saved\" line, a tally without \"shown\"",
+    "label_th": "ธงเส้นชัยเดียว บรรทัด \"บันทึกแล้ว\" สีเทา และบรรทัดนับที่ไม่รวม \"ดูเฉลย\"",
+    "effect_en": "Every lesson ends at the same flag. \"Saved\" is a small grey line, and the tally counts only solved steps.",
+    "effect_th": "ทุกบทเรียนจบที่ธงเดียวกัน \"บันทึกแล้ว\" เป็นบรรทัดสีเทาเล็ก ๆ และนับเฉพาะขั้นที่ทำได้",
+    "recommended": false
+   },
+   {
+    "key": "23c",
+    "label_en": "Keep the old bar",
+    "label_th": "คงแถบแบบเดิม",
+    "effect_en": "No change: the bar ends at a plain last dot and nothing says the work is saved.",
+    "effect_th": "ไม่เปลี่ยน แถบจบที่จุดสุดท้ายธรรมดา และไม่มีอะไรบอกว่างานบันทึกแล้ว",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-bar-a-en.png",
+    "caption_en": "Choice A: the bar ends at Pong's camp, a green \"Saved 21:04\" chip, and \"2 of 6 steps solved · 1 shown\" (sketch).",
+    "caption_th": "ตัวเลือก A: แถบจบที่แคมป์ของป๋อง ป้ายเขียว \"บันทึกแล้ว 21:04\" และ \"ทำได้ 2 จาก 6 ขั้น · ดูเฉลย 1\" (ภาพร่าง)",
+    "what_it_shows": "Claude Q9 plan mock, bar choice A, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-bar-a-th.png",
+    "caption_en": "Choice A in Thai.",
+    "caption_th": "ตัวเลือก A ภาษาไทย",
+    "what_it_shows": "Same mock, TH."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-bar-b-en.png",
+    "caption_en": "Choice B: one finish flag and a quiet grey \"Saved\" line (sketch).",
+    "caption_th": "ตัวเลือก B: ธงเส้นชัยเดียวและบรรทัด \"บันทึกแล้ว\" สีเทา (ภาพร่าง)",
+    "what_it_shows": "Bar choice B, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-bar-old-en.png",
+    "caption_en": "OLD, the bar today: a plain last dot, nothing says saved.",
+    "caption_th": "แบบเดิม แถบตอนนี้: จุดสุดท้ายธรรมดา ไม่มีอะไรบอกว่าบันทึกแล้ว",
+    "what_it_shows": "Bar as built today, redrawn for comparison, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-bar-old-th.png",
+    "caption_en": "OLD in Thai.",
+    "caption_th": "แบบเดิม ภาษาไทย",
+    "what_it_shows": "Bar today, TH."
+   }
+  ],
+  "where_to_look": [
+   "Plan only: nothing is built yet. Claude's plan is on claude/sleep1109-games, commit 4b4c8c5b. Look change if built: Saved label / ป้ายบันทึกแล้ว, step-bar goal / เป้าหมายท้ายแถบขั้นตอน, tally line / บรรทัดนับขั้น."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b (Q9 plan)"
+  ],
+  "why_en": "Children and parents asked \"did it save?\". A goal they know from the story, plus a clear Saved chip, answers that on every step.",
+  "why_th": "เด็กและผู้ปกครองสงสัยว่า \"บันทึกหรือยัง\" เป้าหมายที่รู้จักจากเรื่องเล่า และป้ายบันทึกแล้วที่ชัดเจน ตอบคำถามนี้ได้ทุกขั้น"
+ },
+ {
+  "decision": 24,
+  "question_en": "Q9 (plan): which lessons get the new loading screen and step bar first?",
+  "question_th": "Q9 (แผน): บทเรียนไหนได้หน้ารอโหลดและแถบขั้นตอนแบบใหม่ก่อน",
+  "short": [
+   "Q9: where it goes first",
+   "Q9: ใส่ที่ไหนก่อน"
+  ],
+  "options": [
+   {
+    "key": "24a",
+    "label_en": "HKICO first, all 37 lessons; POSN later on its own go",
+    "label_th": "HKICO ก่อน ครบ 37 บท ส่วน POSN ทำทีหลังเมื่อคุณสั่ง",
+    "effect_en": "Matches your order (HKICO first). POSN keeps today's look until you say go for it.",
+    "effect_th": "ตรงกับลำดับของคุณ (HKICO ก่อน) POSN ใช้แบบเดิมไปจนกว่าคุณสั่ง",
+    "recommended": true
+   },
+   {
+    "key": "24b",
+    "label_en": "HKICO and POSN together",
+    "label_th": "HKICO และ POSN พร้อมกัน",
+    "effect_en": "Both courses change at once. More lessons to check in one gate, so HKICO ready comes later.",
+    "effect_th": "เปลี่ยนทั้งสองคอร์สพร้อมกัน มีบทเรียนต้องตรวจมากขึ้นในรอบเดียว HKICO จึงพร้อมช้าลง",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q9-bar-a-en.png",
+    "caption_en": "What would go into the lessons: choice A of question 23 (sketch).",
+    "caption_th": "สิ่งที่จะใส่ในบทเรียน: ตัวเลือก A ของข้อ 23 (ภาพร่าง)",
+    "what_it_shows": "Q9 bar mock A, EN."
+   }
+  ],
+  "where_to_look": [
+   "Plan only. Owner priority order (27 Oct): HKICO, then fastx POSN, then POSN, then Luau, robotics last."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b (Q9 plan)",
+   "Owner priority order, 27 Oct"
+  ],
+  "why_en": "You asked that all HKICO be ready first. Doing HKICO alone keeps that gate small.",
+  "why_th": "คุณขอให้ HKICO พร้อมก่อน ทำเฉพาะ HKICO ทำให้รอบตรวจเล็กลง"
+ },
+ {
+  "decision": 25,
+  "question_en": "Scratch 3D desert for sc1-l2 to l4 (Q5, plan): what does a child see if 3D can't run on their device?",
+  "question_th": "ทะเลทราย 3D ของ Scratch บท sc1-l2 ถึง l4 (Q5 แผน): ถ้าเครื่องเปิด 3D ไม่ได้ เด็กจะเห็นอะไร",
+  "short": [
+   "Scratch 3D: fallback look",
+   "Scratch 3D: ภาพสำรอง"
+  ],
+  "options": [
+   {
+    "key": "25a",
+    "label_en": "GPT adds a 2D desert look",
+    "label_th": "GPT ทำภาพทะเลทรายแบบ 2D เพิ่ม",
+    "effect_en": "A child without 3D still sees the desert story (compass, glowing stones, dusk signposts) in 2D. GPT adds about 6-9 h.",
+    "effect_th": "เด็กที่เปิด 3D ไม่ได้ยังเห็นเรื่องทะเลทราย (เข็มทิศ หินเรืองแสง ป้ายยามเย็น) แบบ 2D",
+    "more_th": "GPT ใช้เวลาเพิ่มราว 6–9 ชั่วโมง",
+    "recommended": true
+   },
+   {
+    "key": "25b",
+    "label_en": "Keep the 2D coast worlds",
+    "label_th": "คงโลกชายฝั่งแบบ 2D เดิม",
+    "effect_en": "Without 3D the child sees today's coast with the lighthouse, so the story jumps from desert to coast.",
+    "effect_th": "ถ้าไม่มี 3D เด็กเห็นชายฝั่งกับประภาคารแบบตอนนี้ เรื่องจึงกระโดดจากทะเลทรายไปชายฝั่ง",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0110_sleep1109-hkico-c9c-a441612c\\desktop\\en-02-C1-learn-step-island-1440.png",
+    "caption_en": "The look l2 to l4 would get: sc1-l1 today, Pong's desert expedition with the 3D / Bird's-eye switch (live, 1440).",
+    "caption_th": "หน้าตาที่ l2 ถึง l4 จะได้: sc1-l1 ตอนนี้ การสำรวจทะเลทรายของป๋อง มีปุ่มสลับ 3D / มุมนก (หน้าจริง 1440)",
+    "what_it_shows": "Gate pack C9c a441612c, desktop shot 02, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0110_sleep1109-hkico-c9c-a441612c\\desktop\\th-02-C1-learn-step-island-1440.png",
+    "caption_en": "The same sc1-l1 desert in Thai.",
+    "caption_th": "ทะเลทราย sc1-l1 เดียวกัน ภาษาไทย",
+    "what_it_shows": "Same, TH."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0110_sleep1109-hkico-c9c-a441612c\\desktop\\en-32-C3 l2-island-1440.png",
+    "caption_en": "OLD: sc1-l2 today, Pong's trail walk on the 2D coast with a lighthouse (live, 1440).",
+    "caption_th": "แบบเดิม: sc1-l2 ตอนนี้ ป๋องเดินบนชายฝั่ง 2D มีประภาคาร (หน้าจริง 1440)",
+    "what_it_shows": "Gate pack C9c a441612c, desktop shot 32, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0110_sleep1109-hkico-c9c-a441612c\\desktop\\th-32-C3 l2-island-1440.png",
+    "caption_en": "OLD sc1-l2 in Thai.",
+    "caption_th": "แบบเดิม sc1-l2 ภาษาไทย",
+    "what_it_shows": "Same, TH."
+   }
+  ],
+  "where_to_look": [
+   "1. Open http://127.0.0.1:5178/login, choose 'Student' and sign in as demo.qa.all.",
+   "Open HKICO Scratch lesson sc1-l1 (desert, 3D) and sc1-l2 (coast, 2D) and compare. Plan only: the new desert for l2 to l4 is not built."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b (Q5 plan)",
+   "review/2026-11-10_0110_sleep1109-hkico-c9c-a441612c"
+  ],
+  "why_en": "HKICO ready means the 4 Scratch 3D desert stages. Today only sc1-l1 has it. Claude needs about 18-22 h for l2 to l4.",
+  "why_th": "HKICO พร้อม หมายถึงด่าน Scratch ทะเลทราย 3D ครบ 4 ด่าน ตอนนี้มีแค่ sc1-l1 Claude ต้องใช้ราว 18–22 ชั่วโมงสำหรับ l2 ถึง l4"
+ },
+ {
+  "decision": 26,
+  "question_en": "Scratch 3D desert (Q5, plan): build l2, l3 and l4 one at a time, or all in one gate?",
+  "question_th": "ทะเลทราย 3D ของ Scratch (Q5 แผน): สร้าง l2 l3 l4 ทีละบท หรือรวมตรวจรอบเดียว",
+  "short": [
+   "Scratch 3D: order",
+   "Scratch 3D: ลำดับ"
+  ],
+  "options": [
+   {
+    "key": "26a",
+    "label_en": "One lesson at a time: l2, then l3, then l4",
+    "label_th": "ทีละบท: l2 แล้ว l3 แล้ว l4",
+    "effect_en": "You see each new desert (compass, glowing stones, dusk signposts) as soon as it passes its gate, and a fix in l2 helps l3 and l4.",
+    "effect_th": "คุณเห็นทะเลทรายใหม่แต่ละบท (เข็มทิศ หินเรืองแสง ป้ายยามเย็น) ทันทีที่ผ่านการตรวจ และสิ่งที่แก้ใน l2 ช่วย l3 กับ l4",
+    "recommended": true
+   },
+   {
+    "key": "26b",
+    "label_en": "All three in one gate",
+    "label_th": "ทั้งสามบทในการตรวจรอบเดียว",
+    "effect_en": "One bigger check at the end. Faster if nothing needs fixing, slower if one problem repeats in all three.",
+    "effect_th": "ตรวจครั้งใหญ่ครั้งเดียวตอนท้าย เร็วกว่าถ้าไม่มีอะไรต้องแก้ ช้ากว่าถ้าปัญหาเดียวกันเกิดทั้งสามบท",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0110_sleep1109-hkico-c9c-a441612c\\desktop\\en-02-C1-learn-step-island-1440.png",
+    "caption_en": "The finished sc1-l1 desert: the bar each new lesson must meet (live, 1440).",
+    "caption_th": "ทะเลทราย sc1-l1 ที่เสร็จแล้ว: มาตรฐานที่บทใหม่ต้องถึง (หน้าจริง 1440)",
+    "what_it_shows": "Gate pack C9c a441612c, desktop shot 02, EN."
+   }
+  ],
+  "where_to_look": [
+   "Plan only. sc1-l2: compass. sc1-l3: glowing stones. sc1-l4: dusk signposts."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b (Q5 plan)"
+  ],
+  "why_en": "Small gates find problems early, before they are copied into the next lesson.",
+  "why_th": "การตรวจรอบเล็กเจอปัญหาเร็ว ก่อนที่จะถูกลอกไปบทถัดไป"
+ },
+ {
+  "decision": 27,
+  "question_en": "Show to the class (Q14, plan): what does the teacher's full-screen class view show?",
+  "question_th": "ฉายให้ทั้งห้อง (Q14 แผน): หน้าเต็มจอของครูแสดงอะไร",
+  "short": [
+   "Class view: counts or not",
+   "มุมมองฉาย: มีตัวเลขหรือไม่"
+  ],
+  "options": [
+   {
+    "key": "27a",
+    "label_en": "The lesson plus how many finished each step",
+    "label_th": "บทเรียน พร้อมจำนวนคนที่ทำแต่ละขั้นเสร็จ",
+    "effect_en": "One dark full-screen page: the goal, the steps, and counts like \"9 / 12\" per step. Never a name, face or answer. Arrow keys move, Esc closes.",
+    "effect_th": "หน้าเต็มจอสีเข้ม: เป้าหมาย ขั้นตอน และตัวเลขแต่ละขั้น เช่น \"9 / 12\" ไม่มีชื่อ หน้า หรือคำตอบของเด็กเลย",
+    "more_th": "กดลูกศรเพื่อเลื่อนขั้น กด Esc เพื่อปิด ใช้จำนวนคน ไม่ใช้เปอร์เซ็นต์",
+    "recommended": true
+   },
+   {
+    "key": "27b",
+    "label_en": "The lesson only, no numbers",
+    "label_th": "บทเรียนอย่างเดียว ไม่มีตัวเลข",
+    "effect_en": "The same page without counts. Safer to show, but the teacher can't see who is still on step 1.",
+    "effect_th": "หน้าเดียวกันแต่ไม่มีตัวเลข ฉายได้ปลอดภัยกว่า แต่ครูไม่รู้ว่ายังมีคนติดอยู่ขั้น 1 กี่คน",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-class-a-en.png",
+    "caption_en": "Choice A: goal, trail and \"11 / 12, 9 / 12, 5 / 12, 2 / 12\" per step, no names (sketch).",
+    "caption_th": "ตัวเลือก A: เป้าหมาย เส้นทาง และตัวเลขแต่ละขั้น \"11 / 12, 9 / 12, 5 / 12, 2 / 12\" ไม่มีชื่อ (ภาพร่าง)",
+    "what_it_shows": "Q14 plan mock, class view A, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-class-a-th.png",
+    "caption_en": "Choice A in Thai.",
+    "caption_th": "ตัวเลือก A ภาษาไทย",
+    "what_it_shows": "Same, TH."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-class-b-en.png",
+    "caption_en": "Choice B: the lesson only, no numbers (sketch).",
+    "caption_th": "ตัวเลือก B: บทเรียนอย่างเดียว ไม่มีตัวเลข (ภาพร่าง)",
+    "what_it_shows": "Class view B, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0508_sleep1109-a2b-today-old-3d55b281\\desktop\\32-today-day-en-light.png",
+    "caption_en": "OLD: there is no class view today; this is the Today page the teacher has now (live).",
+    "caption_th": "แบบเดิม: ตอนนี้ยังไม่มีมุมมองฉาย นี่คือหน้าวันนี้ที่ครูมีอยู่ (หน้าจริง)",
+    "what_it_shows": "Pack a2b-today-old 3d55b281, Today day view, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0508_sleep1109-a2b-today-old-3d55b281\\desktop\\32-today-day-th-light.png",
+    "caption_en": "OLD Today page in Thai.",
+    "caption_th": "หน้าวันนี้แบบเดิม ภาษาไทย",
+    "what_it_shows": "Same, TH."
+   }
+  ],
+  "where_to_look": [
+   "Plan only (Claude 4b4c8c5b, GPT 6ddb2b8d). Look change if built: class view / มุมมองฉายให้ทั้งห้อง."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b (Q14 plan)",
+   "gpt/sleep1109-q14-amend 0b0fa2ea + 6ddb2b8d"
+  ],
+  "why_en": "From the BeBetter study: teachers project the lesson. Counts help them wait for the class without naming anyone. About 10-12 h.",
+  "why_th": "จากการศึกษา BeBetter: ครูฉายบทเรียนขึ้นจอ ตัวเลขช่วยให้ครูรอทั้งห้องได้โดยไม่ต้องเอ่ยชื่อใคร ใช้เวลาราว 10–12 ชั่วโมง"
+ },
+ {
+  "decision": 28,
+  "question_en": "Class view counts (Q14-1b, plan): what if a class has fewer than 4 pupils?",
+  "question_th": "ตัวเลขในมุมมองฉาย (Q14-1b แผน): ถ้าห้องมีเด็กไม่ถึง 4 คน",
+  "short": [
+   "Small class: hide counts",
+   "ห้องเล็ก: ซ่อนตัวเลข"
+  ],
+  "options": [
+   {
+    "key": "28a",
+    "label_en": "Hide the counts under 4 pupils",
+    "label_th": "ซ่อนตัวเลขเมื่อมีเด็กไม่ถึง 4 คน",
+    "effect_en": "In a tiny class \"1 / 2\" points at one child, so the server sends no numbers at all. The page shows the lesson only.",
+    "effect_th": "ในห้องเล็ก \"1 / 2\" ชี้ตัวเด็กได้ ระบบจึงไม่ส่งตัวเลขออกมาเลย หน้าจอแสดงแค่บทเรียน",
+    "more_th": "ตัดสินที่เซิร์ฟเวอร์ ตัวเลขไม่ออกจากฐานข้อมูล และมีชุดทดสอบตรวจว่าไม่มีแถวตัวเลขส่งกลับมา",
+    "recommended": true
+   },
+   {
+    "key": "28b",
+    "label_en": "Always show the counts",
+    "label_th": "แสดงตัวเลขเสมอ",
+    "effect_en": "Counts show in every class, even with 2 pupils.",
+    "effect_th": "แสดงตัวเลขทุกห้อง แม้มีเด็กแค่ 2 คน",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-class-a-en.png",
+    "caption_en": "The counts this rule would hide in a class under 4 (sketch).",
+    "caption_th": "ตัวเลขที่กฎนี้จะซ่อนในห้องที่มีไม่ถึง 4 คน (ภาพร่าง)",
+    "what_it_shows": "Q14 class view mock A, EN."
+   }
+  ],
+  "where_to_look": [
+   "Plan only: GPT amendment on gpt/sleep1109-q14-amend, commits 0b0fa2ea and 6ddb2b8d (docs/proposals/2026-11-10-gpt-q14-teacher-admin-amend.md)."
+  ],
+  "source_refs": [
+   "gpt/sleep1109-q14-amend 6ddb2b8d point 1"
+  ],
+  "why_en": "Children's privacy. Claude and GPT both pick A.",
+  "why_th": "เพื่อความเป็นส่วนตัวของเด็ก Claude และ GPT เลือก A ทั้งคู่"
+ },
+ {
+  "decision": 29,
+  "question_en": "Role switcher (Q14, plan): how does a person who is both admin and teacher switch?",
+  "question_th": "ปุ่มสลับบทบาท (Q14 แผน): คนที่เป็นทั้งแอดมินและครูจะสลับอย่างไร",
+  "short": [
+   "Role switch: chip or tabs",
+   "สลับบทบาท: ป้ายหรือแท็บ"
+  ],
+  "options": [
+   {
+    "key": "29a",
+    "label_en": "A \"You are in: Teaching ▾\" chip with a menu",
+    "label_th": "ป้าย \"คุณอยู่ที่: สอน ▾\" พร้อมเมนู",
+    "effect_en": "The header names the area you are in; the menu lists only your own roles. Switching keeps the matching page when one exists.",
+    "effect_th": "แถบบนบอกว่าคุณอยู่ส่วนไหน เมนูมีเฉพาะบทบาทของคุณ สลับแล้วไปหน้าที่ตรงกันถ้ามี",
+    "more_th": "เห็นเฉพาะบัญชีที่มีทั้งสองบทบาท คนอื่นไม่เห็นอะไรใหม่ ใช้เครื่องหมายถูกและคำบอกส่วนที่อยู่ ไม่ใช้สีอย่างเดียว",
+    "recommended": true
+   },
+   {
+    "key": "29b",
+    "label_en": "Two tabs: Office and Teaching",
+    "label_th": "สองแท็บ: สำนักงาน และ สอน",
+    "effect_en": "Two tabs always on the header. Easy to see, but they take space on phones.",
+    "effect_th": "มีสองแท็บบนแถบบนตลอด เห็นง่าย แต่กินพื้นที่บนมือถือ",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-role-a-en.png",
+    "caption_en": "Choice A: \"You are in Teaching\" chip, menu with Teaching and Office (sketch).",
+    "caption_th": "ตัวเลือก A: ป้าย \"คุณอยู่ที่ สอน\" เมนูมี สอน กับ สำนักงาน (ภาพร่าง)",
+    "what_it_shows": "Q14 plan mock, role switcher A, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-role-a-th.png",
+    "caption_en": "Choice A in Thai.",
+    "caption_th": "ตัวเลือก A ภาษาไทย",
+    "what_it_shows": "Same, TH."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-role-b-en.png",
+    "caption_en": "Choice B: two tabs, Office and Teaching (sketch).",
+    "caption_th": "ตัวเลือก B: สองแท็บ สำนักงาน และ สอน (ภาพร่าง)",
+    "what_it_shows": "Role switcher B, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-09_2232_sleep1109-a1-r3-8b6da9c3\\desktop\\01-admin-navigation-en-light.png",
+    "caption_en": "OLD: the admin header today has no switcher (live).",
+    "caption_th": "แบบเดิม: แถบบนของแอดมินตอนนี้ไม่มีปุ่มสลับ (หน้าจริง)",
+    "what_it_shows": "Pack a1-r3 8b6da9c3, admin navigation, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-09_2232_sleep1109-a1-r3-8b6da9c3\\desktop\\01-admin-navigation-th-light.png",
+    "caption_en": "OLD admin header in Thai.",
+    "caption_th": "แถบบนแอดมินแบบเดิม ภาษาไทย",
+    "what_it_shows": "Same, TH."
+   }
+  ],
+  "where_to_look": [
+   "Plan only (Claude 4b4c8c5b, GPT 6ddb2b8d). Look change if built: role switcher / ปุ่มสลับบทบาท."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b (Q14 plan)",
+   "gpt/sleep1109-q14-amend 6ddb2b8d points 3-4"
+  ],
+  "why_en": "Some staff teach and run the office. Today they must sign out to switch. About 5-7 h for Claude and 3-5 h for GPT.",
+  "why_th": "พนักงานบางคนทั้งสอนและดูแลสำนักงาน ตอนนี้ต้องออกจากระบบเพื่อสลับ Claude ใช้ราว 5–7 ชั่วโมง GPT ราว 3–5 ชั่วโมง"
+ },
+ {
+  "decision": 30,
+  "question_en": "Role switcher (Q14-2b, plan): what if the person has unsaved work when they switch?",
+  "question_th": "ปุ่มสลับบทบาท (Q14-2b แผน): ถ้ามีงานที่ยังไม่บันทึกตอนกดสลับ",
+  "short": [
+   "Switch with unsaved work",
+   "สลับตอนมีงานยังไม่บันทึก"
+  ],
+  "options": [
+   {
+    "key": "30a",
+    "label_en": "The page's own \"leave without saving?\" guard",
+    "label_th": "ใช้ตัวเตือน \"ออกโดยไม่บันทึก?\" ของหน้านั้น",
+    "effect_en": "The switcher is a normal link, so each page's existing leave warning asks first. The admin code step still applies.",
+    "effect_th": "ปุ่มสลับเป็นลิงก์ธรรมดา หน้าที่มีงานค้างจะเตือนก่อนออกตามที่มีอยู่แล้ว",
+    "more_th": "ขั้นใส่รหัสแอดมินยังมีเหมือนเดิม แล้วพากลับมาหน้าที่ตรงกัน",
+    "recommended": true
+   },
+   {
+    "key": "30b",
+    "label_en": "Grey out the switcher while a draft is open",
+    "label_th": "ปุ่มสลับเป็นสีเทาขณะมีร่างเปิดอยู่",
+    "effect_en": "No warning: the switcher can't be pressed until the draft is saved or closed.",
+    "effect_th": "ไม่มีคำเตือน กดปุ่มสลับไม่ได้จนกว่าจะบันทึกหรือปิดร่าง",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-role-a-en.png",
+    "caption_en": "The switcher this rule is about (choice A of question 29, sketch).",
+    "caption_th": "ปุ่มสลับที่กฎนี้พูดถึง (ตัวเลือก A ของข้อ 29 ภาพร่าง)",
+    "what_it_shows": "Q14 role switcher mock A, EN."
+   }
+  ],
+  "where_to_look": [
+   "Plan only: docs/proposals/2026-11-10-gpt-q14-teacher-admin-amend.md on gpt/sleep1109-q14-amend (6ddb2b8d)."
+  ],
+  "source_refs": [
+   "gpt/sleep1109-q14-amend 6ddb2b8d point 4"
+  ],
+  "why_en": "No one should lose a half-typed report by switching. Claude and GPT both pick A.",
+  "why_th": "ไม่ควรมีใครเสียรายงานที่พิมพ์ค้างไว้เพราะกดสลับ Claude และ GPT เลือก A ทั้งคู่"
+ },
+ {
+  "decision": 31,
+  "question_en": "Q14 (plan): which part comes first, the role switcher (14b) or the class view (14a)?",
+  "question_th": "Q14 (แผน): ทำส่วนไหนก่อน ปุ่มสลับบทบาท (14b) หรือมุมมองฉาย (14a)",
+  "short": [
+   "Q14: order",
+   "Q14: ลำดับ"
+  ],
+  "options": [
+   {
+    "key": "31a",
+    "label_en": "Role switcher (14b) first",
+    "label_th": "ปุ่มสลับบทบาท (14b) ก่อน",
+    "effect_en": "The smaller part (about 5-7 h) ships first and helps staff every day; the class view follows.",
+    "effect_th": "ส่วนที่เล็กกว่า (ราว 5–7 ชั่วโมง) เสร็จก่อนและช่วยพนักงานทุกวัน แล้วค่อยทำมุมมองฉาย",
+    "recommended": true
+   },
+   {
+    "key": "31b",
+    "label_en": "Class view (14a) first",
+    "label_th": "มุมมองฉาย (14a) ก่อน",
+    "effect_en": "Teachers get the projector page first (about 10-12 h); the switcher waits.",
+    "effect_th": "ครูได้หน้าฉายก่อน (ราว 10–12 ชั่วโมง) ปุ่มสลับรอไปก่อน",
+    "recommended": false
+   },
+   {
+    "key": "31c",
+    "label_en": "Both after publish",
+    "label_th": "ทั้งสองอย่างหลังเผยแพร่",
+    "effect_en": "Nothing from Q14 before publish, so the team stays on HKICO.",
+    "effect_th": "ไม่ทำ Q14 ก่อนเผยแพร่ ทีมทำ HKICO ต่อ",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-role-a-en.png",
+    "caption_en": "14b, the role switcher (sketch).",
+    "caption_th": "14b ปุ่มสลับบทบาท (ภาพร่าง)",
+    "what_it_shows": "Q14 role mock A, EN."
+   },
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0640_q-plan-mocks\\q14-class-a-en.png",
+    "caption_en": "14a, the class view (sketch).",
+    "caption_th": "14a มุมมองฉายให้ทั้งห้อง (ภาพร่าง)",
+    "what_it_shows": "Q14 class mock A, EN."
+   }
+  ],
+  "where_to_look": [
+   "Plan only. Owner priority: HKICO first; Q14 is teacher/admin work."
+  ],
+  "source_refs": [
+   "claude/sleep1109-games 4b4c8c5b",
+   "gpt/sleep1109-q14-amend 6ddb2b8d"
+  ],
+  "why_en": "Builders must never be idle, but HKICO comes first. This sets where Q14 fits.",
+  "why_th": "ทีมสร้างต้องมีงานทำเสมอ แต่ HKICO มาก่อน ข้อนี้กำหนดว่า Q14 อยู่ตรงไหน"
+ },
+ {
+  "decision": 32,
+  "question_en": "Admin reports (G9 Q1): should \"Approve clean reports (n)\" approve only the rows the filter shows?",
+  "question_th": "รายงานฝั่งแอดมิน (G9 ข้อ 1): ปุ่ม \"อนุมัติรายงานที่เรียบร้อย (n)\" ควรอนุมัติเฉพาะแถวที่ตัวกรองแสดงไหม",
+  "short": [
+   "Approve button follows filter",
+   "ปุ่มอนุมัติตามตัวกรอง"
+  ],
+  "options": [
+   {
+    "key": "32a",
+    "label_en": "Yes, only the rows on screen",
+    "label_th": "ใช่ เฉพาะแถวที่เห็นบนจอ",
+    "effect_en": "The number on the button matches what the admin sees. Rows hidden by the filter are not touched.",
+    "effect_th": "ตัวเลขบนปุ่มตรงกับที่แอดมินเห็น แถวที่ถูกตัวกรองซ่อนจะไม่ถูกแตะ",
+    "recommended": true
+   },
+   {
+    "key": "32b",
+    "label_en": "No, keep approving the whole queue",
+    "label_th": "ไม่ อนุมัติทั้งคิวเหมือนเดิม",
+    "effect_en": "Today's behaviour: one press approves every clean report, even ones the filter hides.",
+    "effect_th": "แบบตอนนี้ กดครั้งเดียวอนุมัติรายงานที่เรียบร้อยทั้งหมด รวมที่ตัวกรองซ่อนไว้",
+    "recommended": false
+   }
+  ],
+  "evidence": [],
+  "where_to_look": [
+   "Open http://127.0.0.1:5178/login (local). Choose 'Parent, teacher or admin' and sign in as demo.admin.a@example.test.",
+   "Go to Reports, set a filter, and read the number on \"Approve clean reports (n)\". Code: LogsTab.tsx:163 uses the whole queue; the filter is queueShown at :196; the button is at :240."
+  ],
+  "source_refs": [
+   "gpt G9 98f2e643 HANDOFF, open question Q1"
+  ],
+  "why_en": "A button that approves rows you can't see can approve the wrong reports. The team suggests A (Relief's pick, as the safer default; GPT left it open).",
+  "why_th": "ปุ่มที่อนุมัติแถวที่มองไม่เห็นอาจอนุมัติรายงานผิด ทีมแนะนำ A (Relief เลือกเพราะปลอดภัยกว่า GPT ยังไม่ได้เลือก)"
+ },
+ {
+  "decision": 33,
+  "question_en": "Admin classes page (G9 Q3): what should the English title say?",
+  "question_th": "หน้าห้องเรียนฝั่งแอดมิน (G9 ข้อ 3): ชื่อหน้าภาษาอังกฤษควรเป็นอะไร",
+  "short": [
+   "Classes page EN title",
+   "ชื่อหน้าห้องเรียน (อังกฤษ)"
+  ],
+  "options": [
+   {
+    "key": "33a",
+    "label_en": "\"Class register\"",
+    "label_th": "\"Class register\" (ทะเบียนห้องเรียน)",
+    "effect_en": "Plain school words that staff already use. The code file is already called class-register.",
+    "effect_th": "คำธรรมดาที่โรงเรียนใช้อยู่แล้ว และไฟล์โค้ดก็ชื่อ class-register อยู่แล้ว",
+    "recommended": true
+   },
+   {
+    "key": "33b",
+    "label_en": "\"Class database\"",
+    "label_th": "\"Class database\" (ฐานข้อมูลห้องเรียน)",
+    "effect_en": "Today's title. It sounds technical to office staff.",
+    "effect_th": "ชื่อตอนนี้ ฟังดูเป็นภาษาเทคนิคสำหรับพนักงานสำนักงาน",
+    "recommended": false
+   }
+  ],
+  "evidence": [],
+  "where_to_look": [
+   "Open http://127.0.0.1:5178/login (local). Choose 'Parent, teacher or admin' and sign in as demo.admin.a@example.test.",
+   "Open Classes and read the page title. Code: class-register.en.ts:2. The Thai title does not change."
+  ],
+  "source_refs": [
+   "gpt G9 98f2e643 HANDOFF, open question Q3"
+  ],
+  "why_en": "A one-word copy change; only the English title moves.",
+  "why_th": "เปลี่ยนคำเดียว เปลี่ยนเฉพาะชื่อภาษาอังกฤษ"
+ },
+ {
+  "decision": 34,
+  "question_en": "Admin Today demo (G9 Q2): should the local demo data include a \"No teacher\" meeting so Today shows a real problem card?",
+  "question_th": "ข้อมูลทดลองหน้าวันนี้ของแอดมิน (G9 ข้อ 2): ควรเพิ่มคาบ \"ไม่มีครู\" ในข้อมูลทดลอง เพื่อให้หน้าวันนี้แสดงการ์ดปัญหาจริงไหม",
+  "short": [
+   "Demo: add a \"No teacher\" class",
+   "ข้อมูลทดลอง: เพิ่มคาบไม่มีครู"
+  ],
+  "options": [
+   {
+    "key": "34a",
+    "label_en": "Yes, add one \"No teacher\" meeting",
+    "label_th": "ใช่ เพิ่มคาบ \"ไม่มีครู\" 1 คาบ",
+    "effect_en": "Today then shows a real problem card you can check. Demo accounts only, local DB only. GPT adds it to the seed.",
+    "effect_th": "หน้าวันนี้จะแสดงการ์ดปัญหาจริงให้คุณตรวจได้ ใช้บัญชีทดลองและฐานข้อมูลในเครื่องเท่านั้น",
+    "more_th": "GPT เพิ่มลงในชุดข้อมูลทดลอง",
+    "recommended": true
+   },
+   {
+    "key": "34b",
+    "label_en": "No, keep \"All clear\"",
+    "label_th": "ไม่ คงหน้า \"เรียบร้อย\"",
+    "effect_en": "Two classes share a room, which is allowed, so Today stays \"All clear · nothing needs you now\" and the problem card is never seen live.",
+    "effect_th": "สองห้องใช้ห้องร่วมกันซึ่งอนุญาตแล้ว หน้าวันนี้จึงขึ้น \"เรียบร้อย · ไม่มีงานรอคุณ\" และไม่เห็นการ์ดปัญหาบนหน้าจริง",
+    "recommended": false
+   }
+  ],
+  "evidence": [
+   {
+    "image_path": "D:\\prototype1\\review\\2026-11-10_0508_sleep1109-a2b-today-old-3d55b281\\desktop\\32-today-day-en-light.png",
+    "caption_en": "The admin Today page now: with the current demo data it has no problem card to show (live).",
+    "caption_th": "หน้าวันนี้ของแอดมินตอนนี้: ข้อมูลทดลองปัจจุบันไม่มีการ์ดปัญหาให้แสดง (หน้าจริง)",
+    "what_it_shows": "Pack a2b-today-old 3d55b281, Today day view, EN."
+   }
+  ],
+  "where_to_look": [
+   "Open http://127.0.0.1:5178/login (local). Choose 'Parent, teacher or admin' and sign in as demo.admin.a@example.test.",
+   "Open Today. The room board shows \"Shared room · permitted\"."
+  ],
+  "source_refs": [
+   "GPT reply to Relief Room clash question (TEAM_CHAT 2026-11-10)",
+   "seed ffbbb16a (not applied)"
+  ],
+  "why_en": "We can't gate a problem card that never appears. Your earlier \"Room clash\" worry is answered: shared rooms are allowed, so Today is right to say All clear.",
+  "why_th": "เราตรวจการ์ดปัญหาที่ไม่เคยขึ้นไม่ได้ ส่วนเรื่อง \"ห้องชน\" ตอบแล้ว: การใช้ห้องร่วมกันอนุญาต หน้าวันนี้จึงถูกที่บอกว่าเรียบร้อย"
+ },
+ {
+  "decision": 35,
+  "question_en": "Fee page on the local demo (seed): with demo fee rows loaded, should the fee page be turned on locally?",
+  "question_th": "หน้าค่าเรียนในเครื่องทดลอง (ข้อมูลทดลอง): เมื่อโหลดค่าเรียนทดลองแล้ว ควรเปิดหน้าค่าเรียนในเครื่องไหม",
+  "short": [
+   "Demo fee page on or off",
+   "หน้าค่าเรียนทดลอง เปิดหรือปิด"
+  ],
+  "options": [
+   {
+    "key": "35a",
+    "label_en": "Keep it off until the fee gate",
+    "label_th": "ปิดไว้จนถึงรอบตรวจค่าเรียน",
+    "effect_en": "The fee page shows \"off\". The switch stays Owner-only SQL, as the data rules say.",
+    "effect_th": "หน้าค่าเรียนขึ้นว่า \"ปิด\" สวิตช์ยังเป็น SQL ที่เฉพาะคุณสั่งได้ ตามกฎข้อมูล",
+    "recommended": true
+   },
+   {
+    "key": "35b",
+    "label_en": "Let Relief run the two README lines locally",
+    "label_th": "ให้ Relief รัน 2 บรรทัดใน README ในเครื่อง",
+    "effect_en": "The fee page turns on for Demo Admin A on the local demo DB only, so the deck can show it. Made-up amounts, no real money.",
+    "effect_th": "เปิดหน้าค่าเรียนให้ Demo Admin A ในฐานข้อมูลทดลองในเครื่องเท่านั้น เพื่อให้ภาพตรวจแสดงได้ ยอดเงินเป็นตัวเลขสมมติ",
+    "recommended": false
+   }
+  ],
+  "evidence": [],
+  "where_to_look": [
+   "Seed file platform/supabase/demo/admin-filled-states-demo.sql and its README on GPT's seed branch (ffbbb16a). Not applied to any DB yet."
+  ],
+  "source_refs": [
+   "GPT seed HANDOFF ffbbb16a, OWNER QUESTION",
+   "DATA_RULES 41i"
+  ],
+  "why_en": "Turning on fees is an Owner-only switch, even on a local demo.",
+  "why_th": "การเปิดหน้าค่าเรียนเป็นสวิตช์ที่เฉพาะคุณสั่งได้ แม้ในเครื่องทดลอง"
+ },
+ {
+  "decision": 36,
+  "question_en": "Local database (seed + pgTAP): may Relief reset the local demo database and load the demo seed?",
+  "question_th": "ฐานข้อมูลในเครื่อง (ข้อมูลทดลอง + pgTAP): Relief รีเซ็ตฐานข้อมูลทดลองในเครื่องและโหลดข้อมูลทดลองได้ไหม",
+  "short": [
+   "Local DB reset + demo seed",
+   "รีเซ็ตฐานข้อมูลในเครื่อง + ข้อมูลทดลอง"
+  ],
+  "options": [
+   {
+    "key": "36a",
+    "label_en": "Yes: reset, run the checks, then load the seed",
+    "label_th": "ได้: รีเซ็ต ตรวจ แล้วโหลดข้อมูลทดลอง",
+    "effect_en": "Relief runs pnpm db:reset, runs pgTAP on the clean DB (this clears the 4 old drift failures), then loads the demo seed for the admin deck. Local only; the only undo is another reset.",
+    "effect_th": "Relief รัน pnpm db:reset ตรวจ pgTAP บนฐานข้อมูลสะอาด (แก้ข้อผิดพลาดเก่า 4 ข้อที่มาจากฐานข้อมูลไม่ตรง) แล้วโหลดข้อมูลทดลองสำหรับภาพตรวจแอดมิน",
+    "more_th": "ทำในเครื่องเท่านั้น วิธีย้อนกลับมีทางเดียวคือรีเซ็ตอีกครั้ง",
+    "recommended": true
+   },
+   {
+    "key": "36b",
+    "label_en": "Reset and check only, no seed",
+    "label_th": "รีเซ็ตและตรวจเท่านั้น ไม่โหลดข้อมูลทดลอง",
+    "effect_en": "The checks get clean, but the admin pages stay mostly empty in the deck.",
+    "effect_th": "ผลตรวจสะอาด แต่หน้าแอดมินในภาพตรวจยังว่างเกือบทั้งหมด",
+    "recommended": false
+   },
+   {
+    "key": "36c",
+    "label_en": "Wait: touch nothing yet",
+    "label_th": "รอก่อน ยังไม่แตะอะไร",
+    "effect_en": "The 4 drift failures stay (o47 #53, family_attention, foundation_rls, learning 54) and the filled admin pages can't be gated.",
+    "effect_th": "ข้อผิดพลาด 4 ข้อยังอยู่ และยังตรวจหน้าแอดมินที่มีข้อมูลไม่ได้",
+    "recommended": false
+   }
+  ],
+  "evidence": [],
+  "where_to_look": [
+   "Local Supabase only, via pnpm db:reset, then the 127.0.0.1 bind check. Seed: platform/supabase/demo/admin-filled-states-demo.sql (GPT ffbbb16a)."
+  ],
+  "source_refs": [
+   "GPT A2b HANDOFF: o47 #53 drift, Owner decides",
+   "GPT seed HANDOFF ffbbb16a"
+  ],
+  "why_en": "The database update was blocked overnight, so the reset waits for you. It wipes only local synthetic demo data.",
+  "why_th": "การอัปเดตฐานข้อมูลถูกกันไว้เมื่อคืน การรีเซ็ตจึงรอคุณ จะล้างเฉพาะข้อมูลทดลองในเครื่อง"
  }
 ]

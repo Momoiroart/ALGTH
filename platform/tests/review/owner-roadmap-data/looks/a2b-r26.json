@@ -1,0 +1,3075 @@
+{
+ "title": "A2b r2.6 fees and calendar, Old | New",
+ "titleTh": "A2b r2.6 ค่าเรียนและปฏิทิน เทียบแบบเดิม | แบบใหม่",
+ "oldLabel": "r2.5 5fe40431 (10 Nov 00:22)",
+ "newLabel": "r2.6 00136777",
+ "intro": "One row per admin part. Rows with a switch changed since r2.5: flip Old, New or Compare. Rows marked NEW PART did not exist before. Open \"All sizes and languages\" for Thai, phone, tablet and dark pictures. Verdict: CHANGES, one major (row 31), so this is not merged yet.",
+ "introTh": "หนึ่งแถวต่อหนึ่งส่วนของหน้าผู้ดูแล แถวที่มีปุ่มสลับคือส่วนที่เปลี่ยนจาก r2.5 กด เดิม ใหม่ หรือ เทียบ แถวที่เขียนว่า ส่วนใหม่ คือหน้าที่ไม่เคยมี เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ แท็บเล็ต และโหมดมืด ผลตรวจ: ต้องแก้ มีปัญหาใหญ่ 1 ข้อ (แถว 31) จึงยังไม่รวมเข้า Sleep1109",
+ "url": "http://127.0.0.1:5178/login",
+ "password": "LocalDemo!2026",
+ "accounts": [
+  [
+   "Student",
+   "Student",
+   "demo.qa.all"
+  ],
+  [
+   "Parent",
+   "Parent, teacher or admin",
+   "demo.parent.a@example.test"
+  ],
+  [
+   "Teacher",
+   "Parent, teacher or admin",
+   "demo.teacher.a@example.test"
+  ],
+  [
+   "Admin",
+   "Parent, teacher or admin",
+   "demo.admin.a@example.test"
+  ]
+ ],
+ "rows": [
+  {
+   "id": "01-makeup-not-offered",
+   "part": "Unlinked make-up not offered",
+   "partTh": "ไม่เสนอคาบชดเชยที่ยังไม่ผูก",
+   "where": "Admin → Fees → \"A2b O47 class (synthetic)\", Round 1, Demo Student A.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\01-makeup-not-offered-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\01-makeup-not-offered-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Fees → \"A2b O47 class (synthetic)\", Round 1, Demo Student A. Expected: the target list holds \"Round charge · Round 1\" and Private 14 Sep 2027 09:00–10:00 (Bangkok) only; the make-up on 15 Sep 2027 is NOT offered; focus ring on the target. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\01-makeup-not-offered-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\01-makeup-not-offered-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\01-makeup-not-offered-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\01-makeup-not-offered-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\01-makeup-not-offered-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\01-makeup-not-offered-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\01-makeup-not-offered-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\01-makeup-not-offered-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\01-makeup-not-offered-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\01-makeup-not-offered-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\01-makeup-not-offered-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\01-makeup-not-offered-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\01-makeup-not-offered-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\01-makeup-not-offered-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\01-makeup-not-offered-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\01-makeup-not-offered-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\01-makeup-not-offered-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\01-makeup-not-offered-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\01-makeup-not-offered-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "02-makeup-hold",
+   "part": "Retyped make-up refused",
+   "partTh": "ปฏิเสธการเปลี่ยนประเภทคาบชดเชย",
+   "where": "Expected: a boxed alert with an icon under the Raise button reads \"Separate make-up charge on hold. This make-up waits for a finance decision. Decide it under \"Meetings waiting for a finance decision\" above, or link it as a replacement in Calendar. Nothing was charged.\"; no new charge card; the status line does not claim a saved charge. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\02-makeup-hold-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\02-makeup-hold-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: a boxed alert with an icon under the Raise button reads \"Separate make-up charge on hold. This make-up waits for a finance decision. Decide it under \"Meetings waiting for a finance decision\" above, or link it as a replacement in Calendar. Nothing was charged.\"; no new charge card; the status line does not claim a saved charge. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\02-makeup-hold-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\02-makeup-hold-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\02-makeup-hold-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\02-makeup-hold-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\02-makeup-hold-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\02-makeup-hold-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\02-makeup-hold-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\02-makeup-hold-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\02-makeup-hold-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\02-makeup-hold-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\02-makeup-hold-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\02-makeup-hold-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\02-makeup-hold-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\02-makeup-hold-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\02-makeup-hold-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\02-makeup-hold-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\02-makeup-hold-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\02-makeup-hold-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\02-makeup-hold-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "03-round-pupil1",
+   "part": "Round charged for pupil 1",
+   "partTh": "เก็บค่ารอบของนักเรียนคนที่ 1",
+   "where": "Admin → Fees → \"A2b O47 class (synthetic)\", Round 1.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\03-round-pupil1-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\03-round-pupil1-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Fees → \"A2b O47 class (synthetic)\", Round 1. Expected: Demo Student A has one Round charge card, Unpaid, 3,150.00 (3-meeting line: two weekly lessons + the linked make-up); the target list offered the round only. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\03-round-pupil1-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\03-round-pupil1-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\03-round-pupil1-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\03-round-pupil1-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\03-round-pupil1-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\03-round-pupil1-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\03-round-pupil1-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\03-round-pupil1-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\03-round-pupil1-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\03-round-pupil1-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\03-round-pupil1-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\03-round-pupil1-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\03-round-pupil1-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\03-round-pupil1-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\03-round-pupil1-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\03-round-pupil1-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\03-round-pupil1-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\03-round-pupil1-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\03-round-pupil1-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "04-cancel-armed",
+   "part": "Cancel the linked make-up",
+   "partTh": "ยกเลิกคาบชดเชยที่ผูกไว้",
+   "where": "Admin → Calendar → 22 Sep 2027 09:00–10:00, the Make-up meeting.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\04-cancel-armed-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\04-cancel-armed-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Calendar → 22 Sep 2027 09:00–10:00, the Make-up meeting. Expected: reason filled; the button now reads \"Confirm cancellation\" with its help line; no ID of the meeting in view. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\04-cancel-armed-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\04-cancel-armed-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\04-cancel-armed-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\04-cancel-armed-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\04-cancel-armed-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\04-cancel-armed-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\04-cancel-armed-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\04-cancel-armed-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\04-cancel-armed-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\04-cancel-armed-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\04-cancel-armed-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\04-cancel-armed-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\04-cancel-armed-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\04-cancel-armed-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\04-cancel-armed-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\04-cancel-armed-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\04-cancel-armed-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\04-cancel-armed-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\04-cancel-armed-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "05-cancelled",
+   "part": "Linked make-up cancelled",
+   "partTh": "ยกเลิกคาบชดเชยที่ผูกไว้แล้ว",
+   "where": "Expected: the cancel went through (no \"Confirm cancellation\" error); the make-up on 22 Sep shows as Cancelled on the calendar. The round charge of Demo Student A is unchanged (SQL check). Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\05-cancelled-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\05-cancelled-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: the cancel went through (no \"Confirm cancellation\" error); the make-up on 22 Sep shows as Cancelled on the calendar. The round charge of Demo Student A is unchanged (SQL check). Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\05-cancelled-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\05-cancelled-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\05-cancelled-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\05-cancelled-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\05-cancelled-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\05-cancelled-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\05-cancelled-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\05-cancelled-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\05-cancelled-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\05-cancelled-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\05-cancelled-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\05-cancelled-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\05-cancelled-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\05-cancelled-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\05-cancelled-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\05-cancelled-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\05-cancelled-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\05-cancelled-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\05-cancelled-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "06-round-pupil2",
+   "part": "Round charged for pupil 2 after the cancel",
+   "partTh": "เก็บค่ารอบของนักเรียนคนที่ 2 หลังยกเลิก",
+   "where": "Expected: A2b Second Pupil (synthetic) has one Round charge card, Unpaid, 3,150.00, the same as Demo Student A (not 2,100.00); no error alert. Made-up values. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\06-round-pupil2-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\06-round-pupil2-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: A2b Second Pupil (synthetic) has one Round charge card, Unpaid, 3,150.00, the same as Demo Student A (not 2,100.00); no error alert. Made-up values. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\06-round-pupil2-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\06-round-pupil2-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\06-round-pupil2-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\06-round-pupil2-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\06-round-pupil2-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\06-round-pupil2-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\06-round-pupil2-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\06-round-pupil2-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\06-round-pupil2-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\06-round-pupil2-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\06-round-pupil2-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\06-round-pupil2-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\06-round-pupil2-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\06-round-pupil2-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\06-round-pupil2-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\06-round-pupil2-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\06-round-pupil2-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\06-round-pupil2-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\06-round-pupil2-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "07-type-charged",
+   "part": "Charged meeting kept its type",
+   "partTh": "คาบที่เก็บเงินแล้วคงประเภทเดิม",
+   "where": "Admin → Calendar → 14 Sep 2027 09:00–10:00, the Private meeting → \"Change the session type\".",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\07-type-charged-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\07-type-charged-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Calendar → 14 Sep 2027 09:00–10:00, the Private meeting → \"Change the session type\". Expected: after choosing Make-up and \"Save the session type\", the panel stays open with the alert \"This meeting already has a fee charge, so it cannot become a make-up or stop being one. Keep its current type. Nothing was saved.\"; nothing was saved. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\07-type-charged-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\07-type-charged-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\07-type-charged-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\07-type-charged-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\07-type-charged-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\07-type-charged-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\07-type-charged-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\07-type-charged-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\07-type-charged-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\07-type-charged-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\07-type-charged-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\07-type-charged-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\07-type-charged-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\07-type-charged-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\07-type-charged-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\07-type-charged-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\07-type-charged-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\07-type-charged-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\07-type-charged-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "08-type-round-charged",
+   "part": "Charged round keeps the meeting type",
+   "partTh": "รอบที่เก็บเงินแล้วคงประเภทคาบ",
+   "where": "Admin → Calendar → 28 Sep 2027 09:00–10:00 (Bangkok), the Weekly meeting (meeting 3 of round 1) → \"Change the session type\". The round already has its round charge (made-up 3,150.00), no charge of the meeting's own.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\08-type-round-charged-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\08-type-round-charged-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Calendar → 28 Sep 2027 09:00–10:00 (Bangkok), the Weekly meeting (meeting 3 of round 1) → \"Change the session type\". The round already has its round charge (made-up 3,150.00), no charge of the meeting's own. Expected: after choosing Make-up and \"Save the session type\", the panel stays open with the alert \"This meeting’s class round already has a fee charge, so it cannot become a make-up or catch-up, or stop being one: that would change what the round costs. Keep its current type. Nothing was saved.\" (the round message, not the per-meeting one); nothing was saved. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\08-type-round-charged-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\08-type-round-charged-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\08-type-round-charged-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\08-type-round-charged-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\08-type-round-charged-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\08-type-round-charged-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\08-type-round-charged-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\08-type-round-charged-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\08-type-round-charged-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\08-type-round-charged-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\08-type-round-charged-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\08-type-round-charged-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\08-type-round-charged-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\08-type-round-charged-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\08-type-round-charged-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\08-type-round-charged-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\08-type-round-charged-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\08-type-round-charged-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\08-type-round-charged-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "09-type-same-side",
+   "part": "Same-side retype still saves",
+   "partTh": "เปลี่ยนประเภทฝั่งเดียวกันยังบันทึกได้",
+   "where": "the same meeting, reopened after \"Save the session type\" with Private.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\09-type-same-side-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: the same meeting, reopened after \"Save the session type\" with Private. Expected: the dialog closed on save; reopened, \"Change the session type\" shows Private with focus on it and no alert. Weekly → private stays on the same side of the make-up/catch-up line, so the charged round allows it. Evidence: Local synthetic demo stack on the freshly built CSP candidate; owner fee SQL with made-up values and the replacement link made in SQL as the admin, all removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\09-type-same-side-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\09-type-same-side-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\09-type-same-side-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\09-type-same-side-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\09-type-same-side-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\09-type-same-side-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\09-type-same-side-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\09-type-same-side-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\09-type-same-side-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\09-type-same-side-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\09-type-same-side-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\09-type-same-side-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\09-type-same-side-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\09-type-same-side-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\09-type-same-side-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\09-type-same-side-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\09-type-same-side-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\09-type-same-side-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\09-type-same-side-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "10-topbar-old-look",
+   "part": "Admin top bar",
+   "partTh": "แถบบนของผู้ดูแล",
+   "where": "Admin → Calendar, top bar (1440×900).",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\10-topbar-old-look-1440-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\10-topbar-old-look-1440-en-light.png",
+   "size": "Desktop 1440 1440 · EN · light · คอมพิวเตอร์ 1440 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Calendar, top bar (1440×900). Expected: the look switch (focused) shows only \"Old look\" with its icon; its name and tooltip are the full \"Old look: return to the old admin workspace\"; the account controls (password, two-step sign-in, the switch, language, sign out) stay on one row. Evidence: Local synthetic admin account; live sign-in and reads only, no SQL fixture. Desktop browser emulation at the stated viewport, light theme; not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\10-topbar-old-look-1280-en-light.png",
+     "label": "Desktop 1440 1280 · EN · light",
+     "labelTh": "คอมพิวเตอร์ 1440 1280 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\10-topbar-old-look-1440-th-light.png",
+     "label": "Desktop 1440 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\10-topbar-old-look-1366-th-light.png",
+     "label": "Desktop 1440 1366 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 1366 · ไทย · โหมดสว่าง"
+    }
+   ]
+  },
+  {
+   "id": "11-filters-under-button",
+   "part": "Filters open in the board header",
+   "partTh": "ตัวกรองเปิดในหัวตาราง",
+   "where": "Admin → Calendar → Day, Filters pressed (1440×900).",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\11-filters-under-button-1440-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\11-filters-under-button-1440-en-light.png",
+   "size": "Desktop 1440 1440 · EN · light · คอมพิวเตอร์ 1440 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Calendar → Day, Filters pressed (1440×900). Expected: the filter panel is a boxed, full-width row inside the board header, directly under the row with the Filters button (button tinted, arrow turned up), not above the header; the board starts at least 16 px below the panel; first filter focused. Evidence: Local synthetic admin account; live sign-in and reads only, no SQL fixture. Desktop browser emulation at the stated viewport, light theme; not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\11-filters-under-button-1280-en-light.png",
+     "label": "Desktop 1440 1280 · EN · light",
+     "labelTh": "คอมพิวเตอร์ 1440 1280 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\11-filters-under-button-1440-th-light.png",
+     "label": "Desktop 1440 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\11-filters-under-button-1366-th-light.png",
+     "label": "Desktop 1440 1366 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 1366 · ไทย · โหมดสว่าง"
+    }
+   ]
+  },
+  {
+   "id": "12-date-label-gap",
+   "part": "Date label spacing",
+   "partTh": "ระยะห่างป้ายวันที่",
+   "where": "Admin → Calendar → Day, board header date control (1440×900).",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\12-date-label-gap-1440-th-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\12-date-label-gap-1440-th-light.png",
+   "size": "Desktop 1440 1440 · TH · light · คอมพิวเตอร์ 1440 1440 · ไทย · โหมดสว่าง",
+   "note": "Where: Admin → Calendar → Day, board header date control (1440×900). Expected: \"เลือกวันที่\" then a clear 12 px space, then the date box (focused); the label stays on one line and does not touch the box. Evidence: Local synthetic admin account; live sign-in and reads only, no SQL fixture. Desktop browser emulation at the stated viewport, light theme; not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\12-date-label-gap-1366-th-light.png",
+     "label": "Desktop 1440 1366 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 1366 · ไทย · โหมดสว่าง"
+    }
+   ]
+  },
+  {
+   "id": "13-L1-held-box",
+   "part": "L1 Meetings waiting for a finance decision",
+   "partTh": "L1 คาบที่รอการตัดสินเรื่องเงิน",
+   "where": "Admin → Fees → \"A2b O47 class (synthetic)\", Round 1.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\13-L1-held-box-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Fees → \"A2b O47 class (synthetic)\", Round 1. Expected: the box \"Meetings waiting for a finance decision\" lists four meetings by date — Private 6 Oct and Weekly 7 Oct 2027 (added by the teacher), Make-up 14 Oct and 15 Oct 2027 (timetabled) — each with the chip \"Waiting for a decision\". The teacher-added weekly offers only \"Keep in the round, no extra charge\"; the timetabled make-ups offer only \"Charge as a separate class\"; the teacher-added private offers both. The cancelled lesson of 12 Oct is not listed. No held meeting is in the Charge for list. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "flag": "Known defect: when nothing is held, the \"nothing waiting\" message never shows. In GPT's r2.7 fix list.",
+   "flagTh": "ข้อบกพร่องที่ทราบแล้ว: เมื่อไม่มีคาบรอ ข้อความ \"ไม่มีรายการรอ\" ไม่แสดง อยู่ในรายการแก้ r2.7 ของ GPT",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\13-L1-held-box-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\13-L1-held-box-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\13-L1-held-box-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\13-L1-held-box-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\13-L1-held-box-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\13-L1-held-box-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\13-L1-held-box-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\13-L1-held-box-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\13-L1-held-box-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\13-L1-held-box-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\13-L1-held-box-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\13-L1-held-box-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\13-L1-held-box-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\13-L1-held-box-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\13-L1-held-box-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\13-L1-held-box-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\13-L1-held-box-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\13-L1-held-box-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\13-L1-held-box-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "14-L2-ask-in-row",
+   "part": "L2 Decision asked inside the row",
+   "partTh": "L2 ถามการตัดสินในแถว",
+   "where": "Expected: under the Private 6 Oct 2027 row, an in-row question (not a browser pop-up) with \"Charge as a separate class\" and \"Cancel\"; focus on \"Cancel\"; the row chip still reads \"Waiting for a decision\"; nothing is saved yet (SQL check). Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\14-L2-ask-in-row-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: under the Private 6 Oct 2027 row, an in-row question (not a browser pop-up) with \"Charge as a separate class\" and \"Cancel\"; focus on \"Cancel\"; the row chip still reads \"Waiting for a decision\"; nothing is saved yet (SQL check). Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\14-L2-ask-in-row-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\14-L2-ask-in-row-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\14-L2-ask-in-row-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\14-L2-ask-in-row-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\14-L2-ask-in-row-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\14-L2-ask-in-row-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\14-L2-ask-in-row-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\14-L2-ask-in-row-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\14-L2-ask-in-row-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\14-L2-ask-in-row-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\14-L2-ask-in-row-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\14-L2-ask-in-row-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\14-L2-ask-in-row-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\14-L2-ask-in-row-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\14-L2-ask-in-row-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\14-L2-ask-in-row-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\14-L2-ask-in-row-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\14-L2-ask-in-row-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\14-L2-ask-in-row-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "15-L2-separate",
+   "part": "L2 Confirmed as a separate paid class",
+   "partTh": "L2 ยืนยันเป็นคาบจ่ายแยก",
+   "where": "Expected: the Private 6 Oct 2027 row's chip reads \"Separate paid class\" and offers only \"Withdraw decision\"; the status line says \"Decision recorded.\". Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\15-L2-separate-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: the Private 6 Oct 2027 row's chip reads \"Separate paid class\" and offers only \"Withdraw decision\"; the status line says \"Decision recorded.\". Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\15-L2-separate-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\15-L2-separate-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\15-L2-separate-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\15-L2-separate-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\15-L2-separate-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\15-L2-separate-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\15-L2-separate-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\15-L2-separate-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\15-L2-separate-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\15-L2-separate-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\15-L2-separate-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\15-L2-separate-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\15-L2-separate-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\15-L2-separate-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\15-L2-separate-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\15-L2-separate-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\15-L2-separate-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\15-L2-separate-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\15-L2-separate-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "16-L2-withdrawn",
+   "part": "L2 Decision withdrawn",
+   "partTh": "L2 ถอนการตัดสิน",
+   "where": "Expected: after \"Withdraw decision\" and its in-row question, the row is back to \"Waiting for a decision\" with both choices; the status line says \"Decision withdrawn.\". Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\16-L2-withdrawn-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: after \"Withdraw decision\" and its in-row question, the row is back to \"Waiting for a decision\" with both choices; the status line says \"Decision withdrawn.\". Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\16-L2-withdrawn-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\16-L2-withdrawn-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\16-L2-withdrawn-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\16-L2-withdrawn-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\16-L2-withdrawn-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\16-L2-withdrawn-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\16-L2-withdrawn-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\16-L2-withdrawn-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\16-L2-withdrawn-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\16-L2-withdrawn-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\16-L2-withdrawn-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\16-L2-withdrawn-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\16-L2-withdrawn-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\16-L2-withdrawn-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\16-L2-withdrawn-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\16-L2-withdrawn-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\16-L2-withdrawn-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\16-L2-withdrawn-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\16-L2-withdrawn-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "17-L2-included",
+   "part": "L2 Kept in the round",
+   "partTh": "L2 นับรวมในรอบ",
+   "where": "Expected: the Private 6 Oct 2027 row's chip reads \"In the round, no extra charge\"; only \"Withdraw decision\" is offered. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\17-L2-included-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: the Private 6 Oct 2027 row's chip reads \"In the round, no extra charge\"; only \"Withdraw decision\" is offered. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\17-L2-included-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\17-L2-included-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\17-L2-included-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\17-L2-included-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\17-L2-included-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\17-L2-included-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\17-L2-included-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\17-L2-included-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\17-L2-included-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\17-L2-included-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\17-L2-included-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\17-L2-included-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\17-L2-included-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\17-L2-included-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\17-L2-included-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\17-L2-included-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\17-L2-included-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\17-L2-included-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\17-L2-included-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "18-L2-double-click-once",
+   "part": "L2 Double click records once",
+   "partTh": "L2 กดสองครั้งบันทึกครั้งเดียว",
+   "where": "Expected: after a double click on \"Charge as a separate class\" in the question of the Make-up 15 Oct 2027 row, the chip reads \"Separate paid class\" and no refusal (\"Already decided\") shows; SQL: one decision, one operation, one audit row. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\18-L2-double-click-once-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: after a double click on \"Charge as a separate class\" in the question of the Make-up 15 Oct 2027 row, the chip reads \"Separate paid class\" and no refusal (\"Already decided\") shows; SQL: one decision, one operation, one audit row. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\18-L2-double-click-once-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\18-L2-double-click-once-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\18-L2-double-click-once-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\18-L2-double-click-once-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\18-L2-double-click-once-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\18-L2-double-click-once-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\18-L2-double-click-once-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\18-L2-double-click-once-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\18-L2-double-click-once-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\18-L2-double-click-once-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\18-L2-double-click-once-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\18-L2-double-click-once-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\18-L2-double-click-once-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\18-L2-double-click-once-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\18-L2-double-click-once-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\18-L2-double-click-once-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\18-L2-double-click-once-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\18-L2-double-click-once-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\18-L2-double-click-once-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "19-L10-charge-for",
+   "part": "L10 Charge for lists the separate make-up",
+   "partTh": "L10 รายการ เก็บเงินสำหรับ แสดงคาบชดเชยแยก",
+   "where": "Demo Student A, \"Charge for\" (focused).",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\19-L10-charge-for-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Demo Student A, \"Charge for\" (focused). Expected: the list now offers the Make-up 15 Oct 2027 09:00–10:00 (confirmed separate) besides the round; not the meeting kept in the round, the waiting teacher-added weekly or the waiting make-up of 14 Oct. Nothing is raised. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\19-L10-charge-for-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\19-L10-charge-for-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\19-L10-charge-for-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\19-L10-charge-for-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\19-L10-charge-for-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\19-L10-charge-for-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\19-L10-charge-for-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\19-L10-charge-for-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\19-L10-charge-for-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\19-L10-charge-for-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\19-L10-charge-for-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\19-L10-charge-for-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\19-L10-charge-for-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\19-L10-charge-for-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\19-L10-charge-for-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\19-L10-charge-for-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\19-L10-charge-for-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\19-L10-charge-for-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\19-L10-charge-for-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "20-L7-round-refusal",
+   "part": "L7 Round refused: replacement pending",
+   "partTh": "L7 ปฏิเสธการเก็บรอบ: ยังรอคาบแทน",
+   "where": "Expected: \"Raise round charge\" for the round gives a boxed alert: \"This round has a cancelled lesson with no replacement linked yet, so the round cannot be charged yet. In Calendar, open the cancelled lesson and use its Replacement section to link a replacement or close it without one. Nothing was charged.\" — it sends the admin to the calendar's \"Replacement\" section; no charge card. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\20-L7-round-refusal-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: \"Raise round charge\" for the round gives a boxed alert: \"This round has a cancelled lesson with no replacement linked yet, so the round cannot be charged yet. In Calendar, open the cancelled lesson and use its Replacement section to link a replacement or close it without one. Nothing was charged.\" — it sends the admin to the calendar's \"Replacement\" section; no charge card. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\20-L7-round-refusal-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\20-L7-round-refusal-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\20-L7-round-refusal-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\20-L7-round-refusal-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\20-L7-round-refusal-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\20-L7-round-refusal-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\20-L7-round-refusal-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\20-L7-round-refusal-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\20-L7-round-refusal-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\20-L7-round-refusal-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\20-L7-round-refusal-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\20-L7-round-refusal-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\20-L7-round-refusal-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\20-L7-round-refusal-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\20-L7-round-refusal-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\20-L7-round-refusal-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\20-L7-round-refusal-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\20-L7-round-refusal-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\20-L7-round-refusal-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "21-L4-pending",
+   "part": "L4 Replacement: waiting",
+   "partTh": "L4 คาบแทน: กำลังรอ",
+   "where": "Admin → Calendar → 12 Oct 2027 09:00–10:00, the cancelled Weekly lesson.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\21-L4-pending-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Calendar → 12 Oct 2027 09:00–10:00, the cancelled Weekly lesson. Expected: a \"Replacement\" section with the chip \"Waiting for a replacement\" and its help; \"Replacement meeting\" (focused) offers only the Make-up of 14 Oct 2027 (booked after the cancel; the make-up of 15 Oct, booked before, is not offered); \"Link replacement\" and \"Close without a replacement\". The note \"No edit tools here: this meeting is cancelled.\" should show above it (look row L4). Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\21-L4-pending-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\21-L4-pending-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\21-L4-pending-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\21-L4-pending-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\21-L4-pending-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\21-L4-pending-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\21-L4-pending-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\21-L4-pending-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\21-L4-pending-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\21-L4-pending-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\21-L4-pending-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\21-L4-pending-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\21-L4-pending-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\21-L4-pending-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\21-L4-pending-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\21-L4-pending-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\21-L4-pending-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\21-L4-pending-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\21-L4-pending-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "22-L4-linked",
+   "part": "L4 Replacement linked",
+   "partTh": "L4 ผูกคาบแทนแล้ว",
+   "where": "Expected: the chip reads \"Replaced by\", then the Make-up 14 Oct 2027 09:00–10:00; one \"Unlink replacement\" button; no ID in view. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\22-L4-linked-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: the chip reads \"Replaced by\", then the Make-up 14 Oct 2027 09:00–10:00; one \"Unlink replacement\" button; no ID in view. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\22-L4-linked-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\22-L4-linked-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\22-L4-linked-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\22-L4-linked-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\22-L4-linked-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\22-L4-linked-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\22-L4-linked-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\22-L4-linked-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\22-L4-linked-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\22-L4-linked-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\22-L4-linked-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\22-L4-linked-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\22-L4-linked-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\22-L4-linked-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\22-L4-linked-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\22-L4-linked-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\22-L4-linked-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\22-L4-linked-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\22-L4-linked-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "23-L4-unlink-ask",
+   "part": "L4 Unlink asked first",
+   "partTh": "L4 ถามก่อนเลิกผูก",
+   "where": "Expected: an in-section question \"Unlink …? This lesson will wait for a replacement again.\" (with the make-up's date), \"Unlink replacement\" and \"Cancel\" (focused); still linked. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\23-L4-unlink-ask-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: an in-section question \"Unlink …? This lesson will wait for a replacement again.\" (with the make-up's date), \"Unlink replacement\" and \"Cancel\" (focused); still linked. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\23-L4-unlink-ask-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\23-L4-unlink-ask-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\23-L4-unlink-ask-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\23-L4-unlink-ask-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\23-L4-unlink-ask-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\23-L4-unlink-ask-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\23-L4-unlink-ask-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\23-L4-unlink-ask-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\23-L4-unlink-ask-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\23-L4-unlink-ask-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\23-L4-unlink-ask-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\23-L4-unlink-ask-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\23-L4-unlink-ask-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\23-L4-unlink-ask-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\23-L4-unlink-ask-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\23-L4-unlink-ask-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\23-L4-unlink-ask-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\23-L4-unlink-ask-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\23-L4-unlink-ask-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "24-L4-closed",
+   "part": "L4 Closed without a replacement",
+   "partTh": "L4 ปิดโดยไม่มีคาบแทน",
+   "where": "Expected: after \"Close without a replacement\" and its question, the chip reads \"Closed without a replacement\" with \"The round counts one lesson fewer. Reopen it to link a replacement instead.\" and a \"Reopen\" button; no link form. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\24-L4-closed-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: after \"Close without a replacement\" and its question, the chip reads \"Closed without a replacement\" with \"The round counts one lesson fewer. Reopen it to link a replacement instead.\" and a \"Reopen\" button; no link form. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "flag": "Known defect: the note on a closed or cancelled lesson never shows. In GPT's r2.7 fix list.",
+   "flagTh": "ข้อบกพร่องที่ทราบแล้ว: หมายเหตุบนบทเรียนที่ปิดหรือยกเลิกไม่แสดง อยู่ในรายการแก้ r2.7 ของ GPT",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\24-L4-closed-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\24-L4-closed-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\24-L4-closed-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\24-L4-closed-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\24-L4-closed-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\24-L4-closed-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\24-L4-closed-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\24-L4-closed-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\24-L4-closed-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\24-L4-closed-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\24-L4-closed-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\24-L4-closed-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\24-L4-closed-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\24-L4-closed-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\24-L4-closed-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\24-L4-closed-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\24-L4-closed-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\24-L4-closed-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\24-L4-closed-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "25-L4-reopened",
+   "part": "L4 Reopened",
+   "partTh": "L4 เปิดใหม่",
+   "where": "Expected: after \"Reopen\", the section is back to \"Waiting for a replacement\" with the make-up of 14 Oct offered again; the status line says \"Lesson reopened.\". Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\25-L4-reopened-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: after \"Reopen\", the section is back to \"Waiting for a replacement\" with the make-up of 14 Oct offered again; the status line says \"Lesson reopened.\". Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\25-L4-reopened-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\25-L4-reopened-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\25-L4-reopened-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\25-L4-reopened-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\25-L4-reopened-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\25-L4-reopened-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\25-L4-reopened-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\25-L4-reopened-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\25-L4-reopened-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\25-L4-reopened-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\25-L4-reopened-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\25-L4-reopened-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\25-L4-reopened-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\25-L4-reopened-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\25-L4-reopened-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\25-L4-reopened-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\25-L4-reopened-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\25-L4-reopened-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\25-L4-reopened-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "26-round2-three-line",
+   "part": "Closed lesson: round 2 on the 3-meeting price",
+   "partTh": "บทเรียนที่ปิด: รอบ 2 ใช้ราคา 3 คาบ",
+   "where": "Admin → Fees → \"A2b O47 class (synthetic)\", Round 2 (4 lessons in Nov 2027, the one of 9 Nov closed without a replacement).",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\26-round2-three-line-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Fees → \"A2b O47 class (synthetic)\", Round 2 (4 lessons in Nov 2027, the one of 9 Nov closed without a replacement). Expected: Demo Student A has one Round charge card, Unpaid, 3,000.00 (made-up 3-meeting line), not 4,000.00. Above the pupils, \"No meeting in this round waits for a decision.\" (look row L1 empty state). Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\26-round2-three-line-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\26-round2-three-line-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\26-round2-three-line-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\26-round2-three-line-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\26-round2-three-line-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\26-round2-three-line-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\26-round2-three-line-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\26-round2-three-line-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\26-round2-three-line-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\26-round2-three-line-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\26-round2-three-line-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\26-round2-three-line-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\26-round2-three-line-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\26-round2-three-line-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\26-round2-three-line-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\26-round2-three-line-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\26-round2-three-line-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\26-round2-three-line-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\26-round2-three-line-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "27-round3-no-price",
+   "part": "Closed lesson: round 3 has no 5-meeting price",
+   "partTh": "บทเรียนที่ปิด: รอบ 3 ไม่มีราคา 5 คาบ",
+   "where": "Round 3 (6 lessons in Dec 2027, the one of 7 Dec closed).",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\27-round3-no-price-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Round 3 (6 lessons in Dec 2027, the one of 7 Dec closed). Expected: \"Raise round charge\" gives the alert \"No price is set for the selected round or meeting. Ask the school owner to set it, then try again.\"; no charge card (there is no 5-meeting line). Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\27-round3-no-price-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\27-round3-no-price-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\27-round3-no-price-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\27-round3-no-price-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\27-round3-no-price-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\27-round3-no-price-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\27-round3-no-price-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\27-round3-no-price-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\27-round3-no-price-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\27-round3-no-price-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\27-round3-no-price-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\27-round3-no-price-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\27-round3-no-price-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\27-round3-no-price-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\27-round3-no-price-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\27-round3-no-price-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\27-round3-no-price-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\27-round3-no-price-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\27-round3-no-price-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "28-r25-reason-limit-once",
+   "part": "r2.5 Reason limit said once",
+   "partTh": "r2.5 แจ้งจำกัดความยาวเหตุผลครั้งเดียว",
+   "where": "Admin → Calendar → 15 Oct 2027 09:00–10:00, the Make-up meeting → change panel.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\28-r25-reason-limit-once-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: Admin → Calendar → 15 Oct 2027 09:00–10:00, the Make-up meeting → change panel. Expected: under the change reason, \"Up to 500 characters.\" appears once (not twice), followed by the no-names line; the cancel reason line also says it once. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\28-r25-reason-limit-once-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\28-r25-reason-limit-once-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\28-r25-reason-limit-once-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\28-r25-reason-limit-once-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\28-r25-reason-limit-once-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\28-r25-reason-limit-once-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\28-r25-reason-limit-once-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\28-r25-reason-limit-once-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\28-r25-reason-limit-once-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\28-r25-reason-limit-once-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\28-r25-reason-limit-once-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\28-r25-reason-limit-once-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\28-r25-reason-limit-once-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\28-r25-reason-limit-once-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\28-r25-reason-limit-once-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\28-r25-reason-limit-once-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\28-r25-reason-limit-once-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\28-r25-reason-limit-once-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\28-r25-reason-limit-once-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "29-L9-type-fee-locked",
+   "part": "L9 Fee record locks the type",
+   "partTh": "L9 บันทึกค่าเรียนล็อกประเภทคาบ",
+   "where": "Expected: after choosing Weekly and \"Save the session type\", \"Change the session type\" stays open with the focused alert \"This meeting is locked by a fee record, so its type cannot change. Ask a finance admin. Nothing was saved.\" (it never names the finance decision); the type is still Make-up. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\29-L9-type-fee-locked-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Expected: after choosing Weekly and \"Save the session type\", \"Change the session type\" stays open with the focused alert \"This meeting is locked by a fee record, so its type cannot change. Ask a finance admin. Nothing was saved.\" (it never names the finance decision); the type is still Make-up. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\29-L9-type-fee-locked-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\29-L9-type-fee-locked-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\29-L9-type-fee-locked-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\29-L9-type-fee-locked-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\29-L9-type-fee-locked-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\29-L9-type-fee-locked-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\29-L9-type-fee-locked-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\29-L9-type-fee-locked-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\29-L9-type-fee-locked-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\29-L9-type-fee-locked-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\29-L9-type-fee-locked-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\29-L9-type-fee-locked-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\29-L9-type-fee-locked-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\29-L9-type-fee-locked-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\29-L9-type-fee-locked-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\29-L9-type-fee-locked-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\29-L9-type-fee-locked-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\29-L9-type-fee-locked-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\29-L9-type-fee-locked-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "30-L8-teacher-no-replacement",
+   "part": "L8 Teacher sees no Replacement section",
+   "partTh": "L8 ครูไม่เห็นส่วนคาบแทน",
+   "where": "demo.teacher.a → Teach → Calendar → 12 Oct 2027 09:00–10:00, the cancelled Weekly lesson.",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "new",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\30-L8-teacher-no-replacement-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Where: demo.teacher.a → Teach → Calendar → 12 Oct 2027 09:00–10:00, the cancelled Weekly lesson. Expected: the meeting details show it as cancelled with no \"Replacement\" section, no link/close buttons and no fee words (round charge, finance decision). Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\30-L8-teacher-no-replacement-en-dark.png",
+     "label": "Desktop 1440 · EN · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\30-L8-teacher-no-replacement-th-light.png",
+     "label": "Desktop 1440 · TH · light",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\30-L8-teacher-no-replacement-th-dark.png",
+     "label": "Desktop 1440 · TH · dark",
+     "labelTh": "คอมพิวเตอร์ 1440 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\30-L8-teacher-no-replacement-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\30-L8-teacher-no-replacement-en-dark.png",
+     "label": "School laptop 1366 · EN · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\30-L8-teacher-no-replacement-th-light.png",
+     "label": "School laptop 1366 · TH · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\30-L8-teacher-no-replacement-th-dark.png",
+     "label": "School laptop 1366 · TH · dark",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\30-L8-teacher-no-replacement-en-light.png",
+     "label": "Wide 1920 · EN · light",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\30-L8-teacher-no-replacement-en-dark.png",
+     "label": "Wide 1920 · EN · dark",
+     "labelTh": "จอกว้าง 1920 · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\30-L8-teacher-no-replacement-th-light.png",
+     "label": "Wide 1920 · TH · light",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\wide\\30-L8-teacher-no-replacement-th-dark.png",
+     "label": "Wide 1920 · TH · dark",
+     "labelTh": "จอกว้าง 1920 · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\30-L8-teacher-no-replacement-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\30-L8-teacher-no-replacement-en-dark.png",
+     "label": "Tablet · EN · dark",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\30-L8-teacher-no-replacement-th-light.png",
+     "label": "Tablet · TH · light",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\30-L8-teacher-no-replacement-th-dark.png",
+     "label": "Tablet · TH · dark",
+     "labelTh": "แท็บเล็ต · ไทย · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\30-L8-teacher-no-replacement-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\30-L8-teacher-no-replacement-en-dark.png",
+     "label": "Phone · EN · dark",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดมืด"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\30-L8-teacher-no-replacement-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\30-L8-teacher-no-replacement-th-dark.png",
+     "label": "Phone · TH · dark",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดมืด"
+    }
+   ]
+  },
+  {
+   "id": "31-L11-room-label",
+   "part": "L11 Room board label keeps the branch width",
+   "partTh": "L11 ป้ายตารางห้องคงความกว้างสาขา",
+   "where": "Admin → Calendar → Day, 5 Oct 2027 (room board at 1366px).",
+   "whereTh": "ดูภาพด้านล่าง เปิด \"ทุกขนาดและทุกภาษา\" เพื่อดูภาษาไทย โทรศัพท์ และโหมดมืด",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0022_sleep1109-a2b-r25-5fe40431\\desktop\\11-filters-under-button-1440-en-light.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\desktop\\31-L11-room-label-en-light.png",
+   "size": "Desktop 1440 · EN · light · คอมพิวเตอร์ 1440 · อังกฤษ · โหมดสว่าง",
+   "note": "Old picture: the same room board in the r2.5 filters shot (desktop 1440, EN). Where: Admin → Calendar → Day, 5 Oct 2027 (room board at 1366px). Expected: the branch name stays readable at full width (over 60 px, not squeezed by the room label) and the unassigned-room label takes at most two lines; the meeting sits in its row on the timeline. Evidence: Local synthetic demo stack on the freshly built CSP candidate; addendum 5.1 fixture (made-up prices 4,000.00 / 3,000.00 / 500.00, synthetic class and meetings) seeded in SQL and removed after each test. Browser emulation, not hosted or physical-device evidence.",
+   "flag": "Major look regression. Desktop, tablet and school laptop: \"Unassigned branch\" breaks mid-word, \"Room not assigned\" takes 3 lines, branch cells squeezed to 39-49 px (r2.5 kept about 105 px). Sent back to GPT for r2.7.",
+   "flagTh": "ปัญหาหน้าตาถดถอยระดับใหญ่ บนคอมพิวเตอร์ แท็บเล็ต และโน้ตบุ๊กโรงเรียน: คำว่า \"Unassigned branch\" ถูกตัดกลางคำ \"Room not assigned\" ยาว 3 บรรทัด ช่องชื่อสาขาแคบเหลือ 39-49 px (r2.5 กว้างราว 105 px) ส่งกลับให้ GPT แก้ใน r2.7",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\school-laptop\\31-L11-room-label-en-light.png",
+     "label": "School laptop 1366 · EN · light",
+     "labelTh": "โน้ตบุ๊กโรงเรียน 1366 · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\tablet\\31-L11-room-label-en-light.png",
+     "label": "Tablet · EN · light",
+     "labelTh": "แท็บเล็ต · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\31-L11-room-label-en-light.png",
+     "label": "Phone · EN · light",
+     "labelTh": "โทรศัพท์ · อังกฤษ · โหมดสว่าง"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0230_sleep1109-a2b-r26-00136777\\phone\\31-L11-room-label-th-light.png",
+     "label": "Phone · TH · light",
+     "labelTh": "โทรศัพท์ · ไทย · โหมดสว่าง"
+    }
+   ]
+  }
+ ]
+}

@@ -136,9 +136,10 @@ export function client(KEY, N, Q, ASOF, S) {
     $('ring-t').textContent = done + '/' + N;
     document.querySelector('.r-fg').style.strokeDashoffset = String(C * (1 - done / N));
     var mc = $('mv-c'); if (mc) mc.textContent = done + '/' + N;
-    $('out').value = lines.join('\n');
+    $('out').value = lines.join('\n') + (window.__looksText ? '\n' + window.__looksText() : ''); // part 7 Old|New picks
   }
   upd();
+  window.__rmUpd = upd;
   var m0 = /^#d(\d+)$/.exec(location.hash);
   show(m0 && byN[m0[1]] ? m0[1] : (order.filter(function (n) { return !byN[n].classList.contains('ok'); })[0] || order[0]), false);
   if (location.hash === '#login') openLogin();
@@ -184,6 +185,7 @@ export function client(KEY, N, Q, ASOF, S) {
       if (t) { t.value = ''; t.style.height = ''; var lab = t.closest('.note'); if (lab) lab.hidden = true; }
       var nb = a.querySelector('.addnote'); if (nb) nb.hidden = false;
     });
+    if (window.__looksClear) window.__looksClear();
     upd(); say('Cleared · ล้างแล้ว');
   });
   all('.cpy').forEach(function (b) {

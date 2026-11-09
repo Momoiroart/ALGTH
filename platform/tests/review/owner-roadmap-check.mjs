@@ -6,6 +6,33 @@ import { chromium } from '@playwright/test';
 const [, , PAGE, OUT] = process.argv;
 mkdirSync(OUT, { recursive: true });
 const url = pathToFileURL(PAGE).href;
+// part 7 "Check the new looks": open the first check's changed parts, flip Old / Compare / New, answer the check and one part,
+// then the count, the copy text and the 44 px targets of the section. Rows are inflated from a <template> on first open.
+async function looks(p) {
+  const g = p.locator('#p8 article.look').first();
+  if (!await g.count()) return { ok: true, line: 'looks=none' };
+  const gid = await g.getAttribute('data-g'), code = await g.getAttribute('data-code');
+  await g.locator('details.lk-rows[data-rows=changed] > summary').click();
+  const row = g.locator('.lr').first();
+  await row.waitFor({ state: 'visible' });
+  const modes = [];
+  if (await row.locator('.sw').count()) for (const v of ['old', 'cmp', 'new']) {
+    await row.locator(`.lseg button[data-v=${v}]`).click();
+    modes.push(await row.locator('.sw').evaluate(s => s.dataset.mode + (s.querySelector('input[type=range]').hidden ? '' : '+range')));
+  }
+  await g.locator(`input[data-g="${gid}"][value=new]`).check();
+  await row.locator('input[value=change]').check();
+  await row.locator('textarea[data-rnote]').fill('looks note');
+  const r = await p.evaluate(() => ({
+    count: document.getElementById('lk-count').textContent, out: document.getElementById('out').value,
+    gate: (document.querySelector('#p8 article.look input[data-g][value=change]') || {}).checked,
+    t44: [...document.querySelectorAll('#p8 button, #p8 summary, #p8 .gopt, #p8 .lpick label, #p8 .lk-index a')]
+      .filter(el => { const b = el.getBoundingClientRect(); return b.width && b.height && b.height < 43.5; }).map(el => el.tagName + '.' + el.className + ' ' + Math.round(el.getBoundingClientRect().height)),
+  }));
+  const modeOk = !modes.length || modes.join() === 'old,cmp+range,new';
+  const ok = modeOk && r.count.startsWith('1 of') && r.gate && r.out.includes('NEW LOOKS') && r.out.includes(code) && r.out.includes('looks note') && !r.t44.length;
+  return { ok, line: `looks=${ok ? 'OK' : 'FAIL'} modes=${modes.join('/')} count="${r.count}" gate->change=${r.gate} t44=${r.t44.length}${r.t44.length ? JSON.stringify(r.t44.slice(0, 4)) : ''}` };
+}
 const browser = await chromium.launch();
 let fail = 0;
 for (const [w, h] of [[390, 844], [834, 1112], [1366, 768], [1920, 1080]]) for (const scheme of ['light', 'dark']) {
@@ -74,7 +101,13 @@ for (const [w, h] of [[390, 844], [834, 1112], [1366, 768], [1920, 1080]]) for (
     const jump = Object.fromEntries([...document.querySelectorAll('#jump option')].filter(o => /^p\d$/.test(o.value)).map(o => [o.value, +o.textContent.split(' ')[0]]));
     return { inOrder: shown.every((s, i) => s.n === i + 1), matches: shown.every(s => jump[s.id] === s.n), list: shown.map(s => s.id + '=' + s.n).join(',') };
   });
+  const lk = await looks(p);
+  if (!lk.ok) fail++;
+  console.log(`  ${w} ${scheme} ${lk.line}`);
+  if (await p.locator('#p8 .lr').count()) { await p.locator('#p8 .lr').first().evaluate(e => e.scrollIntoView({ block: 'start' })); await p.waitForTimeout(300); await p.screenshot({ path: `${OUT}/looks-${w}-${scheme}.png` }); }
   await p.reload();
+  const lkKept = await p.locator('#lk-count').textContent().catch(() => '1 of');
+  if (!lkKept.startsWith('1 of')) { fail++; console.log(`  FAIL looks answer not kept after reload: "${lkKept}"`); }
   const kept = await p.locator('#done-count').textContent();
   await show(n2);
   await p.locator(`#d${n2} .zoom`).first().click();
@@ -89,6 +122,8 @@ for (const [w, h] of [[390, 844], [834, 1112], [1366, 768], [1920, 1080]]) for (
   await p.locator('#clear').click(); await p.locator('#clear').click();
   const cleared = await p.locator('#done-count').textContent();
   if (!cleared.startsWith(`${own} of ${r.cards}`)) { fail++; console.log(`  FAIL clear left "${cleared}", want ${own} (Owner answers stay)`); }
+  const lkCleared = await p.locator('#lk-count').textContent().catch(() => '0 of');
+  if (!lkCleared.startsWith('0 of')) { fail++; console.log(`  FAIL clear left looks "${lkCleared}"`); }
   await p.locator('#p6').scrollIntoViewIfNeeded();
   await p.locator(`#d${n2}`).evaluate(e => e.scrollIntoView({ block: 'start' }));
   await p.screenshot({ path: `${OUT}/d${n2}-${w}-${scheme}.png` });

@@ -9,6 +9,7 @@ import { chromium } from '@playwright/test';
 import { TH, LEAD, WHY, SHORT } from './owner-roadmap-visual-th.mjs';
 import { CSS } from './owner-roadmap-visual-css.mjs';
 import { client } from './owner-roadmap-visual-client.mjs';
+import { loadLooks, looksSection } from './owner-roadmap-visual-looks.mjs';
 
 // Defaults: the committed data folder next to this file, and the Owner page in docs/proposals. Positional args still override.
 import { fileURLToPath } from 'node:url';
@@ -133,6 +134,7 @@ const SECS = [
   ['p3', 'kanban', 'Work tracks', 'งานแต่ละสาย'],
   ['p4', 'users', 'Who does what', 'ใครทำอะไร'],
   ['p6', 'message-square', 'Your decisions', 'คำถามที่รอคุณตัดสิน'],
+  ['p8', 'toggle', 'Check the new looks, Old | New', 'ดูหน้าตาใหม่ เทียบเดิม | ใหม่'],
   ['p7', 'flag', 'After tonight', 'หลังคืนนี้'],
 ];
 const secNo = id => SECS.findIndex(s => s[0] === id) + 1;
@@ -140,6 +142,9 @@ if (secNo('p6') !== 6) throw new Error('part 6 must stay "Your decisions": the j
 const secHead = id => { const [, icn, en, th] = SECS[secNo(id) - 1]; return `<div class="sh"><span class="n">${secNo(id)}</span>${ic(icn)}<h2>${bil(en, th)}</h2></div>`; };
 const CHEV = ic('chevron-down', 'chev');
 const CTA = `<a class="btn primary" href="#p6">${bil('Answer now', 'ตอบเลย')}${ic('arrow-right')}</a>`;
+// part 7: every Old|New gate in one place (owner-roadmap-data/looks.json + looks/*.json); pictures stay file:// links, lazy
+const LOOKS = looksSection(loadLooks(here('./owner-roadmap-data/looks.json')), { esc, bi, bil, ic, CHEV, chip, head: secHead });
+for (const g of loadLooks(here('./owner-roadmap-data/looks.json'))) if (g.missing.length) console.warn('LOOKS MISSING', g.id, g.missing.length, g.missing[0]);
 const tr = id => R.tracks.find(t => t.id === id) || { items: [] };
 const ADMIN = tr('admin'), HK = tr('hkico');
 
@@ -154,13 +159,13 @@ const tileHk = a => {
   const sq = groups.map(g => `<div class="lg"><span class="sq">${Array.from({ length: g.n }, () => `<i${k++ < mv ? ' class="mv"' : ''}></i>`).join('')}</span><span class="cd">${esc(g.code)} · ${g.n}</span></div>`).join('');
   return `<div class="lgrid" role="img" aria-label="${esc(`${a.meter.done} of ${a.meter.of} ${a.meter.label}; ${mv} of ${a.meter.of} ${a.meter.second?.label || ''}`)}">${sq}</div>
   <ul class="legend"><li><i></i><b>${a.meter.done}/${a.meter.of}</b>${bil('story card', 'การ์ดเรื่อง')}</li><li><i class="mv"></i><b>${mv}/${a.meter.of}</b>${bil('moving stage', 'ฉากเคลื่อนไหว')}</li>
-  <li><i class="no"></i><b>0</b>${bil('games, no island map yet', 'เกม ยังไม่มีแผนที่เกาะ')}</li></ul>`;
+  <li><i class="no"></i>${a.meter.third ? bx(a.meter.third.label, a.meter.third.label_th) : `<b>0</b>${bil('games, no island map yet', 'เกม ยังไม่มีแผนที่เกาะ')}`}</li></ul>`;
 };
 const tilePub = a => {
   const h = (a.line.match(/\b([0-9a-f]{7,10})\b/) || [])[1], f = (a.line.match(/(\d+) files/) || [])[1], pr = (a.line.match(/(\d+) problems/) || [])[1];
   const mine = R.after.filter(x => x.who === 'You');
   return `${h ? `<div class="stats"><div><b>${esc(h)}</b>${bi('release build', 'บิลด์รีลีส')}</div><div><b>${esc(f ?? '–')}</b>${bi('files', 'ไฟล์')}</div><div><b>${esc(pr ?? '–')}</b>${bi('problems', 'ปัญหา')}</div></div>` : ''}
-  <ul class="ylist">${mine.map(x => `<li>${ic('user-check')}${tbi(x.step)}</li>`).join('')}</ul>`;
+  <ul class="ylist">${mine.map(x => `<li>${ic('user-check')}${bx(x.step, x.step_th)}</li>`).join('')}</ul>`;
 };
 const TILEVIZ = [tileAdmin, tileHk, tilePub];
 const TICON = { review: 'eye', owner: 'user-check', done: 'check-circle', build: 'hammer', plan: 'circle-dashed', blocked: 'octagon-x' };
@@ -171,7 +176,7 @@ const tiles = R.asks.map((a, i) => `<article class="card tile s-${a.tone}">
   <details class="more"><summary>${bil('Details', 'รายละเอียด')}${CHEV}</summary><p>${bx(a.line, a.line_th)}</p></details>
 </article>`).join('');
 // newest 8 lines stay open; older ones fold into "Earlier" above them so the column does not tower over the tiles
-const tlLi = s => `<li><time>${s.t === 'now' ? bil('now', 'ตอนนี้') : esc(s.t)}</time>${tbi(s.what)}</li>`;
+const tlLi = s => `<li><time>${s.t === 'now' ? bil('now', 'ตอนนี้') : esc(s.t)}</time>${bx(s.what, s.what_th)}</li>`;
 const SHOWN = 8, older = R.since.slice(0, Math.max(0, R.since.length - SHOWN)), newer = R.since.slice(older.length);
 const since = `<div class="card since" id="p5"><h3><span class="n">${secNo('p5')}</span>${bil(...SINCE)}</h3>${older.length ? `<details class="tl-more"><summary>${bil(`Earlier (${older.length})`, `ก่อนหน้า (${older.length})`)}${ic('chevron-down', 'chev')}</summary><ol class="tl">${older.map(tlLi).join('')}</ol></details>` : ''}<ol class="tl">${newer.map(tlLi).join('')}</ol></div>`;
 
@@ -180,14 +185,15 @@ const youP = R.people.find(p => p.who === 'You') || { next: [] };
 const MV_IC = ['package', 'git-merge'];
 const moves = `<div class="card moves" role="region" aria-labelledby="mv-h"><h2 class="mv-h" id="mv-h">${ic('compass')}${bi('Your next moves', 'สิ่งที่คุณต้องทำต่อ')}</h2>
   <div class="mvi main"><span class="mi">${ic('message-square')}</span><span class="mt">${OWN ? bi(`Answer the ${OPEN} open decisions`, `ตอบคำถามที่เหลือ ${OPEN} ข้อ`) : bi(`Answer the ${N} decisions`, `ตอบคำถาม ${N} ข้อ`)}</span><span id="mv-c">0/${N}</span>${CTA}</div>
-  ${youP.next.slice(0, 2).map((x, i) => `<div class="mvi"><span class="mi">${ic(MV_IC[i] || 'flag')}</span>${tbi(x, 'mt')}</div>`).join('')}</div>`;
+  ${LOOKS.n ? `<div class="mvi main"><span class="mi">${ic('toggle')}</span><span class="mt">${bi(`Check the new looks: ${LOOKS.n} checks, keep new or old`, `ดูหน้าตาใหม่ ${LOOKS.n} รอบ เลือกใช้แบบใหม่หรือแบบเดิม`)}</span><span id="mv-lk">0/${LOOKS.n}</span><a class="btn primary" href="#p8">${bil('Look now', 'ดูเลย')}${ic('arrow-right')}</a></div>` : ''}
+  ${youP.next.slice(0, 2).map((x, i) => `<div class="mvi"><span class="mi">${ic(MV_IC[i] || 'flag')}</span>${bx(x, (youP.next_th || [])[i], 'mt')}</div>`).join('')}</div>`;
 
 // ---------- journey, tracks, people, after ----------
 const youN = Math.max(0, R.journey.findIndex(j => j.state === 'now'));
 const JICON = ['package', 'hammer', 'shield-check', 'user-check', 'git-merge', 'globe', 'megaphone'];
 const journey = `<ol class="journey">${R.journey.map((j, i) => {
   const tag = j.state === 'now' ? bil('We are here', 'เราอยู่ตรงนี้') : j.state === 'owner' ? bil('You', 'คุณ') : '';
-  const sub = /part 6/i.test(j.sub) ? CTA : tbi(j.sub);
+  const sub = /part 6/i.test(j.sub) ? CTA : bx(j.sub, j.sub_th);
   return `<li class="j-${j.state}"${i === youN ? ' aria-current="step"' : ''}><span class="jn">${ic(j.state === 'done' ? 'check' : JICON[i] || 'circle-dashed')}</span>
   <span class="jtx"><span class="jl">${bx(j.label, j.label_th)}</span><span class="js">${sub}</span></span>${tag ? `<span class="jt">${tag}</span>` : ''}</li>`;
 }).join('')}</ol>`;
@@ -197,7 +203,7 @@ const track = t => {
   const by = Object.fromEntries(ORDER.map(s => [s, t.items.filter(it => it.state === s)]));
   const stack = ORDER.filter(s => by[s].length).map(s => `<span class="s-${s}${s === 'blocked' ? ' hatch' : ''}" style="flex:${by[s].length}" title="${esc(ST[s][0])}: ${by[s].length}">${ic(SICON[s])}${by[s].length}</span>`).join('');
   const cols = ORDER.filter(s => by[s].length).map(s => `<div class="col"><div class="col-h">${chip(s)}<span class="cnt">${by[s].length}</span></div>
-  ${by[s].map(it => `<details class="item${s === 'blocked' ? ' hatch' : ''}"><summary><span class="code">${esc(it.code)}</span><span class="nm">${bx(it.name, it.name_th)}</span>${CHEV}</summary>${tbi(it.note, 'inote')}</details>`).join('')}</div>`).join('');
+  ${by[s].map(it => `<details class="item${s === 'blocked' ? ' hatch' : ''}"><summary><span class="code">${esc(it.code)}</span><span class="nm">${bx(it.name, it.name_th)}</span>${CHEV}</summary>${bx(it.note, it.note_th, 'inote')}</details>`).join('')}</div>`).join('');
   return `<article class="card track" id="t-${esc(t.id)}"><div class="track-h"><h3>${bx(t.title, t.title_th)}</h3></div>
   <div class="stack" role="img" aria-label="${esc(ORDER.filter(s => by[s].length).map(s => `${by[s].length} ${ST[s][0]}`).join(', '))}">${stack}</div>
   <div class="board">${cols}</div></article>`;
@@ -205,13 +211,13 @@ const track = t => {
 
 const people = R.people.map(p => `<article class="card person${p.who === 'You' ? ' you' : ''}">
   <div class="ph"><span class="av" aria-hidden="true">${esc(p.who[0])}</span><div><b>${p.who === 'You' ? bil('You', 'คุณ') : esc(p.who)}</b><span class="role">${tbil(p.role)}</span></div></div>
-  <div><span class="lbl">${bil('Now', 'ตอนนี้')}</span><div class="now">${p.now === 'Answer part 6' ? CTA : tbi(p.now)}</div></div>
-  <div><span class="lbl">${bil('Next', 'ถัดไป')}</span><ul class="nx">${p.next.map(x => `<li>${tbi(x)}</li>`).join('')}</ul></div>
+  <div><span class="lbl">${bil('Now', 'ตอนนี้')}</span><div class="now">${p.now === 'Answer part 6' ? CTA : bx(p.now, p.now_th)}</div></div>
+  <div><span class="lbl">${bil('Next', 'ถัดไป')}</span><ul class="nx">${p.next.map((x, i) => `<li>${bx(x, (p.next_th || [])[i])}</li>`).join('')}</ul></div>
 </article>`).join('');
 
 const WHO_IC = { You: 'user-check', Relief: 'shield-check', GPT: 'hammer', Claude: 'hammer', All: 'users', 'Claude + GPT': 'users' };
 const WHO_TH = { You: 'คุณ', All: TH.All || 'ทุกคน' };
-const after = `<ol class="after">${R.after.map((x, i) => `<li class="card"><span class="an">${i + 1}</span><div class="at">${tbi(x.step, 'st')}<span class="tags">${chip(x.state)}<span class="who">${ic(WHO_IC[x.who] || 'users')}${WHO_TH[x.who] ? bil(x.who, WHO_TH[x.who]) : esc(x.who)}</span></span></div></li>`).join('')}</ol>`;
+const after = `<ol class="after">${R.after.map((x, i) => `<li class="card"><span class="an">${i + 1}</span><div class="at">${bx(x.step, x.step_th, 'st')}<span class="tags">${chip(x.state)}<span class="who">${ic(WHO_IC[x.who] || 'users')}${WHO_TH[x.who] ? bil(x.who, WHO_TH[x.who]) : esc(x.who)}</span></span></div></li>`).join('')}</ol>`;
 
 // ---------- part 6: decisions, one at a time ----------
 const GROUPS = [
@@ -223,9 +229,13 @@ const GROUPS = [
   [16, 18, 'map-pin', 'HKICO island map (C10, open)', 'แผนที่เกาะ HKICO (C10 รอคำตอบ)'],
   [19, 19, 'route', 'Lesson trail on phones (G1b, open)', 'ทางเดินในบทเรียนบนมือถือ (G1b รอคำตอบ)'],
   [20, 21, 'map-pin', 'HKICO island map, more (C10 r2, open)', 'แผนที่เกาะ HKICO เพิ่มเติม (C10 r2 รอคำตอบ)'],
+  [22, 24, 'clock', 'Lesson loading + saved label (Q9 plan, open)', 'หน้ารอโหลดและป้ายบันทึก (Q9 แผน รอคำตอบ)'],
+  [25, 26, 'compass', 'Scratch 3D desert l2 to l4 (Q5 plan, open)', 'ด่าน Scratch ทะเลทราย 3D บท l2 ถึง l4 (Q5 แผน รอคำตอบ)'],
+  [27, 31, 'users', 'Class view + role switch (Q14 plan, open)', 'มุมมองฉายและปุ่มสลับบทบาท (Q14 แผน รอคำตอบ)'],
+  [32, 36, 'layout-dashboard', 'Admin checks + local demo data (G9, seed, open)', 'งานแอดมินและข้อมูลทดลอง (G9 ข้อมูลทดลอง รอคำตอบ)'],
 ];
 const grpOf = n => GROUPS.find(([a, b]) => n >= a && n <= b);
-const TOPIC = { 10: 'folder-lock', 11: 'megaphone', 12: 'list-checks', 13: 'users', 14: 'eye-off' };
+const TOPIC = { 10: 'folder-lock', 11: 'megaphone', 12: 'list-checks', 13: 'users', 14: 'eye-off', 32: 'check-circle', 33: 'languages', 34: 'clock', 35: 'banknote', 36: 'rotate-ccw' };
 const LOGIN_RE = [/^Open http:\/\/127\.0\.0\.1:5178\/login \(local/, /^Choose 'Parent, teacher or admin' and sign in as /, /^Pick "Student", then "Sign in now"/, /^Note: the local site /, /^1\. Open http:\/\/127\.0\.0\.1:5178\/login, choose 'Student'/];
 const roleOf = s => /admin\.a@/.test(s) ? 'Admin' : /teacher\.a@/.test(s) ? 'Teacher' : /parent/.test(s) ? 'Parent' : /demo\.qa\.all|'Student'|"Student"/.test(s) ? 'Student' : '';
 const steps = d => {
@@ -257,11 +267,11 @@ const evidence = d => {
 
 const option = (d, o, i) => {
   const [lead, rest] = splitLead(o.effect_en);
-  const k = o.key.length > 3 ? String.fromCharCode(65 + i) : o.key, lt = LEAD[`${d.decision}:${o.key}`];
+  const k = o.key.length > 3 ? String.fromCharCode(65 + i) : o.key, lt = LEAD[`${d.decision}:${o.key}`] || o.effect_th;
   return `<div class="ocard"><label class="opt"><input type="radio" class="vh" name="d${d.decision}" value="${esc(o.key)}" data-k="${esc(k)}" data-label="${esc(o.label_en)}" data-label-th="${esc(o.label_th)}">
   <span class="okey"><b>${esc(k)}</b>${ic('check')}</span>
   <span class="ob"><span class="ol">${bi(o.label_en, o.label_th)}</span>${o.recommended ? `<span class="tpick">${ic('star')}${bil('Team pick', 'ทีมแนะนำ')}</span>` : ''}${lead ? (lt ? bi(lead, lt, 'oe') : `<span class="oe">${esc(lead)} ${ENONLY}</span>`) : ''}</span></label>
-  ${rest ? `<details class="more"><summary>${bil('More', 'เพิ่มเติม')}${CHEV}</summary><p class="mb">${esc(rest)} ${ENONLY}</p></details>` : ''}</div>`;
+  ${rest ? `<details class="more"><summary>${bil('More', 'เพิ่มเติม')}${CHEV}</summary><p class="mb">${o.more_th ? bi(rest, o.more_th) : `${esc(rest)} ${ENONLY}`}</p></details>` : ''}</div>`;
 };
 
 // a question the Owner already answered in TEAM_CHAT: show the answer, time and verbatim words instead of radios (nothing stored)
@@ -272,7 +282,7 @@ const owned = d => {
     <p class="ow-h">${ic('check-circle')}${bil(`You answered at ${a.when}`, `คุณตอบแล้ว ${a.when}`)}</p>
     ${o ? `<p class="ow-pick"><span class="okey"><b>${esc(okey(d, o))}</b></span>${bi(o.label_en, o.label_th, 'ol')}</p>` : ''}
     <p class="ow-w"><span class="lbl">${bil('Your words', 'คำของคุณ')}</span><q>${esc(a.words)}</q></p>
-    ${a.note_en ? `<p class="ow-note">${esc(a.note_en)} ${ENONLY}</p>` : ''}
+    ${a.note_en ? `<p class="ow-note">${a.note_th ? bi(a.note_en, a.note_th) : `${esc(a.note_en)} ${ENONLY}`}</p>` : ''}
     <details class="more"><summary>${bil('Options we offered', 'ตัวเลือกที่เสนอ')}${CHEV}</summary><ul class="ow-opts">${d.options.map(x => `<li${x === o ? ' class="pick"' : ''}><b>${esc(okey(d, x))}</b>${bi(x.label_en, x.label_th)}</li>`).join('')}</ul></details>
   </div>`;
 };
@@ -292,7 +302,7 @@ const decision = d => {
     <button type="button" class="btn ghost addnote" aria-controls="note${n}">${ic('plus')}${bil('Add a note', 'เพิ่มหมายเหตุ')}</button>
     <label class="note" id="note${n}" hidden><span>${bil('Note (optional)', 'หมายเหตุ (ไม่บังคับ)')}</span><textarea rows="2" data-note="${n}"></textarea></label>`}
     <div class="discs">
-      ${d.why_en ? `<details><summary>${ic('info')}${bil('Why it matters', 'ทำไมสำคัญ')}${CHEV}</summary><div class="body">${WHY[n] ? bi(d.why_en, WHY[n]) : `<p>${esc(d.why_en)} ${ENONLY}</p>`}</div></details>` : ''}
+      ${d.why_en ? `<details><summary>${ic('info')}${bil('Why it matters', 'ทำไมสำคัญ')}${CHEV}</summary><div class="body">${WHY[n] || d.why_th ? bi(d.why_en, WHY[n] || d.why_th) : `<p>${esc(d.why_en)} ${ENONLY}</p>`}</div></details>` : ''}
       ${d.where_to_look?.length ? `<details><summary>${ic('map-pin')}${bil('See it yourself', 'เปิดดูเอง')} ${ENONLY}${CHEV}</summary><div class="body"><ol class="steps">${steps(d)}</ol></div></details>` : ''}
       ${d.source_refs?.length ? `<details><summary>${ic('file-text')}${bil('Sources', 'ที่มา')}${CHEV}</summary><div class="body"><ul class="src">${d.source_refs.map(s => `<li><code>${esc(s)}</code></li>`).join('')}</ul></div></details>` : ''}
     </div>
@@ -309,7 +319,7 @@ const login = `<details class="card login" id="login"><summary>${ic('log-in')}${
   <p class="small muted" style="margin-top:8px">${bi('Option details after the first line and the "See it yourself" steps are in English only for now.', 'รายละเอียดตัวเลือกหลังบรรทัดแรก และขั้นตอน "เปิดดูเอง" ยังเป็นภาษาอังกฤษเท่านั้น')}</p>
 </div></details>`;
 
-const rrow = d => { const n = d.decision, s = SHORT[n] || [d.question_en, d.question_th];
+const rrow = d => { const n = d.decision, s = SHORT[n] || d.short || [d.question_en, d.question_th];
   return `<a class="rrow" href="#d${n}" data-jump="${n}"><span class="rn">${n}</span>${bi(s[0], s[1], 'rt')}<span class="rk">${ic('check')}<b></b></span><span class="vh">, not answered · ยังไม่ตอบ</span></a>`; };
 const railGroups = [...GROUPS.map(([a, b, icn, en, th]) => [D.filter(d => d.decision >= a && d.decision <= b), icn, en, th]), [D.filter(d => !grpOf(d.decision)), 'list-checks', 'Other questions', 'คำถามอื่น']];
 const rail = `<nav class="rail card" aria-label="All questions · คำถามทั้งหมด">${railGroups.filter(([ds]) => ds.length).map(([ds, icn, en, th]) => `<h3>${ic(icn)}${bil(en, th)}</h3>${ds.map(rrow).join('')}`).join('')}</nav>`;
@@ -349,7 +359,7 @@ const html = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owner Roadmap</title>
 <script>document.documentElement.classList.add('js')</script>
-<style>${CSS}</style>
+<style>${CSS}${LOOKS.css}</style>
 </head>
 <body>
 <a class="skip" href="#p6">Skip to your decisions · ข้ามไปที่คำถาม</a>
@@ -370,6 +380,7 @@ ${SPRITE}
   <section id="p3">${secHead('p3')}${R.tracks.map(track).join('')}</section>
   <section id="p4">${secHead('p4')}<div class="people">${people}</div></section>
   ${p6}
+  ${LOOKS.html}
   <section id="p7">${secHead('p7')}${after}</section>
 </main>
 <footer>${bi(`Built from roadmap-data.json and decisions.json, as of ${R.asOf}. Synthetic demo data only.`, `สร้างจากไฟล์ข้อมูล ณ ${R.asOf} ใช้ข้อมูลทดลองเท่านั้น`)}</footer>
@@ -379,7 +390,8 @@ ${mbar}
   <p id="big-cap"><b id="big-n"></b> <span class="bi"><span class="en" id="cap-en"></span><span class="th" lang="th" id="cap-th"></span></span></p>
   <button type="button" class="btn" id="big-next" aria-label="Next picture · ภาพถัดไป">${ic('chevron-right')}</button>
   <button type="button" class="btn" id="big-close">${ic('x')}${bil('Close', 'ปิด')}</button></div></dialog>
-<script>(${client.toString()})(${JSON.stringify(KEY)}, ${N}, ${JSON.stringify(Q).replace(/</g, '\\u003c')}, ${JSON.stringify(R.asOf)}, ${JSON.stringify(Object.fromEntries(D.map(d => [d.decision, SHORT[d.decision] || [d.question_en, d.question_th]]))).replace(/</g, '\\u003c')});</script>
+<script>${LOOKS.js.replace(/<\/script/gi, '<\\/script')}</script>
+<script>(${client.toString()})(${JSON.stringify(KEY)}, ${N}, ${JSON.stringify(Q).replace(/</g, '\\u003c')}, ${JSON.stringify(R.asOf)}, ${JSON.stringify(Object.fromEntries(D.map(d => [d.decision, SHORT[d.decision] || d.short || [d.question_en, d.question_th]]))).replace(/</g, '\\u003c')});</script>
 </body>
 </html>`;
 writeFileSync(OUT, html);
