@@ -158,6 +158,11 @@ for (const [locale, theme] of [['en', 'light'], ['th', 'light'], ['en', 'dark'],
       await row.getByRole('button', { name: c.raise, exact: true }).click();
       const charge = row.locator('.admin-fees-charge').first();
       await expect(charge).toBeVisible();
+      // The 41e trigger works out amount_match when a check is stored; the check above was stored before the charge, so
+      // it reads "not checked". Store it again now, as "Check again" would, so the trigger compares 1000.00 with 2345.00.
+      runLocalSql(`update slip_private.slip_checks set amount=amount where slip_id='${ids.slip}'`);
+      expect(readLocalSql(`select coalesce(amount_match::text,'null') from slip_private.slip_checks where slip_id='${ids.slip}'`),
+        'setup: the re-stored check compares the slip with the open round charge').toBe('false');
 
       // 01 the form before a source is chosen: nothing preselected, no amount fields.
       await charge.getByRole('button', { name: c.recordReceipt, exact: true }).click();
