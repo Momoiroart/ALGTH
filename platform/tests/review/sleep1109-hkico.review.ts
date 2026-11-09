@@ -16,6 +16,11 @@ import { capture } from './support';
 //  C3  sc1-l2..l4: the island h3, a 2D coast stage (no 3D canvas), a Direction row, the runner map consistent, See it
 //      run's final line (x, y, direction) not clashing with the step text, the code banner naming its own island.
 //  Variants: ?scratch=2d, prefers-reduced-motion and dark at 1440 and 390; axe on each island.
+//  r3 (9 Nov 20:3x): the C2 fix step is now really passed (edit -30 to -50, Check), so the write and look-back rows run
+//      on their own steps; every island/banner is scrolled into view with the verdict tray folded, and the browser is
+//      asked what sits on top of it and where its text starts (cover + gutter). New: C4-6 story cards on bl1-l1..l4 and
+//      py1..py4 (REVIEW_PY) l1..l5 + finals at 1440 (steps 1-2) and 390 (l1 of each course, step 1); C4-2 the bl1-l4 and
+//      sc1-l4 code Challenge cards show the name only (logged as not verified when the Challenge is still locked).
 // Sizes 1440x900, 1366x657, 834x1112, 390x844. Every check is soft: a PROBLEM line in checks.jsonl and on the picture.
 // Run from platform/: $env:REVIEW_TOPIC='sleep1109-hkico'; $env:REVIEW_DIR='<pack>'; $env:PW_PORT='5178';
 //   npx playwright test --config=playwright.sleep1109.config.ts --workers=1 --project=desktop
@@ -29,8 +34,13 @@ const CHECK = /^(Check|ตรวจ)/;
 const TRY_AGAIN = /^(Try again|ลองอีกครั้ง)/;
 const SHOW_ME = /^(Show me how|ให้ดูวิธี|ดูวิธี)/;
 const ANSWER_AGAIN = /^(Answer again|ตอบอีกครั้ง)/;
-const ISLAND = 'section.hkico-island:not(.hkico-island-code)';
+const ISLAND = 'section.hkico-island:not(.hkico-island-code):not(.hkico-island-card)';
 const CODE_ISLAND = 'section.hkico-island.hkico-island-code';
+// C4/C5 (r3): a Blockly or Python lesson's story card on a non-code step; a code step keeps the code class.
+const CARD = 'section.hkico-island.hkico-island-card, section.hkico-island.hkico-island-code';
+const BOARD = { l1: 'f1600000-0000-4000-8000-000000000101', l2: 'f1600000-0000-4000-8000-000000000102', l3: 'f1600000-0000-4000-8000-000000000103', l4: 'f1600000-0000-4000-8000-000000000104' } as const;
+// Board islands draw no stage, so their card never talks about one (C4-5).
+const NO_STAGE_WORDS = /\b(sprite|stage|character)\b|ตัวละคร|เวที/i;
 const RUNNER = 'section.py-runner';
 const BACK = '.py-runner-controls .trace-btn:not(.primary) >> nth=0';
 const NEXT_LINE = '.py-runner-controls .trace-btn.primary';
@@ -60,7 +70,8 @@ const facts = (page: Page) => page.evaluate(sel => {
   const player = document.querySelector('.py-player');
   return {
     W: innerWidth, scrollX: Math.max(0, document.documentElement.scrollWidth - innerWidth),
-    kind: player?.getAttribute('data-kind') ?? null, done: !!document.querySelector('.py-map-pick[aria-current="step"][data-done]'),
+    kind: player?.getAttribute('data-kind') ?? null, phase: document.querySelector('.py-step')?.getAttribute('data-phase') ?? null,
+    at: text(document.querySelector('.py-map-pick[aria-current="step"]')) || null, done:!!document.querySelector('.py-map-pick[aria-current="step"][data-done]'),
     verdict: document.querySelector('.py-tray .py-verdict[data-verdict]')?.getAttribute('data-verdict') ?? null,
     island: island && seen(island) ? {
       label: island.getAttribute('aria-label'), mechanic: island.getAttribute('data-mechanic'), h3: text(island.querySelector('h3')),
@@ -73,12 +84,14 @@ const facts = (page: Page) => page.evaluate(sel => {
       runAll: controls.length > 2 } : null,
     code: code && seen(code) ? { h3: text(code.querySelector('h3')), mission: text(code.querySelector(':scope > p')) || null, box: box(code), inTask: !!code.closest('.py-task'),
       over: stageEls.map(el => ({ what: el.className.toString().split(' ')[0] || el.tagName.toLowerCase(), box: box(el) })).filter(s => s.box) } : null,
+    card: (() => { const c = document.querySelector(sel.CARD); return c && seen(c) ? { cls: c.className.toString(), mechanic: c.getAttribute('data-mechanic'), h3: text(c.querySelector('h3')), line: text(c.querySelector(':scope > p')) || null, box: box(c), inTask: !!c.closest('.py-task') } : null; })(),
+    stageShown: [...document.querySelectorAll('[data-stage3d] canvas, .sprite-stage')].some(el => seen(el)),
     seeRun: !!document.querySelector('.trace-btn.py-see-run'),
     // Every 3D stage canvas on the page, and any 2D stage outside the small preview.
     canvases: document.querySelectorAll('[data-stage3d] canvas').length,
     errorCard: text(document.querySelector('.data-state[role="alert"]')) || null,
   };
-}, { ISLAND, CODE_ISLAND, RUNNER });
+}, { ISLAND, CODE_ISLAND, CARD, RUNNER });
 type F = Awaited<ReturnType<typeof facts>>;
 type Box = { x: number; y: number; w: number; h: number };
 const overlaps = (a: Box, b: Box) => a.x < b.x + b.w - 1 && b.x < a.x + a.w - 1 && a.y < b.y + b.h - 1 && b.y < a.y + a.h - 1;
@@ -155,6 +168,39 @@ async function islandReady(page: Page) {
   await page.waitForTimeout(250);
 }
 
+/** r3: folds an open verdict tray (r2 picture 56: the 390 sheet covered the whole view) so the island is in the picture. */
+async function foldTray(page: Page) {
+  const open = page.locator('.py-tray-toggle[aria-expanded="true"]').first();
+  if (await open.isVisible().catch(() => false)) { await open.click({ timeout: 5_000 }).catch(() => undefined); await page.waitForTimeout(400); }
+}
+/** r3: scrolls `sel` to the middle of the view (r2 pictures 02/04: the island sat below the fold), then asks the browser
+ *  what is on top at the centre of its name and its line, and where the name's text starts. Problems: covered by another
+ *  element, or the text flush against the window edge (r2 pictures 08/38: the code banner at x=0, no gutter). */
+async function look(page: Page, sel: string) {
+  const el = page.locator(sel).first();
+  if (!await el.isVisible().catch(() => false)) return { problems: [] as string[], x: null as number | null };
+  await el.evaluate(n => n.scrollIntoView({ block: 'center', inline: 'nearest' })).catch(() => undefined);
+  await page.waitForTimeout(300);
+  return el.evaluate(section => {
+    const problems: string[] = [];
+    const name = section.querySelector('h3');
+    const r = (name ?? section).getBoundingClientRect();
+    const range = document.createRange();
+    if (name?.firstChild) range.selectNodeContents(name);
+    const textLeft = Math.round(name?.firstChild ? range.getBoundingClientRect().left : r.left);
+    if (textLeft < 12) problems.push(`the name's text starts at x=${textLeft}, flush against the window edge (no gutter)`);
+    for (const part of [name, section.querySelector(':scope > p')]) {
+      if (!part) continue;
+      const b = part.getBoundingClientRect();
+      // A part taller than the view cannot be centred: only a part fully in view is asked about.
+      if (b.width <= 0 || b.height <= 0 || b.top < 0 || b.bottom > innerHeight) continue;
+      const hit = document.elementFromPoint(Math.min(innerWidth - 1, Math.max(0, b.left + Math.min(b.width / 2, 40))), b.top + b.height / 2);
+      if (hit && !section.contains(hit)) problems.push(`the ${part === name ? 'name' : 'line'} is covered by ${hit.tagName.toLowerCase()}.${hit.className.toString().split(' ').slice(0, 2).join('.')}`);
+    }
+    return { problems, x: textLeft };
+  }).catch(e => ({ problems: [`look failed: ${String(e).slice(0, 120)}`], x: null }));
+}
+
 /** C1 core: forward map, back map and Run to the end, checked against each other and against the blocks. */
 async function runnerMap(run: Run, part: string, mechanic: string) {
   const { page } = run;
@@ -165,8 +211,11 @@ async function runnerMap(run: Run, part: string, mechanic: string) {
   }
   for (let k = 0; k < 40 && !await isDisabled(page, BACK); k++) { await page.locator(BACK).click({ timeout: 5_000 }).catch(() => undefined); await page.waitForTimeout(150); }
   await islandReady(page);
+  await foldTray(page);
+  const seenIsland = await look(page, ISLAND);
   const forward: Frame[] = [frameOf(await facts(page))];
-  await record(run, part, 'runner start', 'the runner at its first line, the island reading "Before this block" with a Position row and no Change row', [
+  await record(run, part, 'runner start', 'the runner at its first line, the island reading "Before this block" with a Position row and no Change row; the island in view, nothing on top of it', [
+    ...seenIsland.problems,
     ...(forward[0]!.pos ? [] : ['no Position row at the start']), ...(forward[0]!.change ? ['a Change row at the first frame'] : []),
     ...(mechanic !== 'coordinates' && !forward[0]!.dir ? ['no Direction row on a coast island'] : []), ...(mechanic === 'coordinates' && forward[0]!.dir ? ['a Direction row on sc1-l1'] : []),
   ]);
@@ -174,7 +223,7 @@ async function runnerMap(run: Run, part: string, mechanic: string) {
     await page.locator(NEXT_LINE).click({ timeout: 5_000 }).catch(() => undefined);
     await page.waitForTimeout(250);
     forward.push(frameOf(await facts(page)));
-    if (k === 2) await record(run, part, 'runner middle', 'the reading follows the highlighted line: Position, and Change since the previous frame', []);
+    if (k === 2) { await look(page, ISLAND); await record(run, part, 'runner middle', 'the reading follows the highlighted line: Position, and Change since the previous frame', []); }
   }
   // Each frame: Change = this Position minus the previous one; a block's numbers show on the next frame.
   forward.forEach((f, k) => {
@@ -193,6 +242,7 @@ async function runnerMap(run: Run, part: string, mechanic: string) {
     if (k > 0 && prev && f.i === prev.i && f.now === prev.now) problems.push(`frame ${k}: Next line did not move the runner`);
   });
   const end = forward.at(-1)!;
+  await look(page, ISLAND);
   await record(run, part, 'runner end', 'the last frame: the reading says "End of this run", the Position matches the last block', [
     ...problems, ...(/(End of this run|เมื่อรอบนี้ทำงานจบ)/.test(end.head) ? [] : [`end heading "${end.head}"`]),
   ], { frames: forward.length, forward });
@@ -215,6 +265,7 @@ async function runnerMap(run: Run, part: string, mechanic: string) {
     const f = frameOf(await facts(page));
     if (f.i !== end.i || JSON.stringify(f.pos) !== JSON.stringify(end.pos) || f.dir !== end.dir) backProblems.push(`Run to the end: line ${f.i} pos ${JSON.stringify(f.pos)} dir ${f.dir}; Next line to the end gave line ${end.i} pos ${JSON.stringify(end.pos)} dir ${end.dir}`);
   } else backProblems.push('no Run to the end button');
+  await look(page, ISLAND);
   await record(run, part, 'back and run to end', 'Back from the end shows each forward reading again; Run to the end from the start lands on the same end reading', backProblems);
   return forward;
 }
@@ -253,19 +304,44 @@ async function passChoice(page: Page) {
   await page.waitForTimeout(700);
   return await right() ? 'shown' : null;
 }
-/** A code step: Check the starter three times (Show me how opens after the third wrong Check), then Show me how. */
-async function passCode(page: Page) {
-  for (let k = 0; k < 3 && await isDisabled(page, NEXT_TASK); k++) {
-    const check = page.locator('.pc-run-row, .py-bar, .py-actions').getByRole('button', { name: CHECK }).first();
-    if (!await check.isEnabled({ timeout: 5_000 }).catch(() => false)) break;
-    await check.click({ timeout: 10_000 }).catch(() => undefined);
-    await page.locator('.py-tray .py-verdict[data-verdict]').first().waitFor({ timeout: 20_000 }).catch(() => undefined);
-    await page.waitForTimeout(1200);
+async function checkCode(page: Page) {
+  const check = page.locator('.pc-run-row, .py-bar, .py-actions').getByRole('button', { name: CHECK }).first();
+  if (!await check.isEnabled({ timeout: 5_000 }).catch(() => false)) return false;
+  await check.click({ timeout: 10_000 }).catch(() => undefined);
+  await page.locator('.py-tray .py-verdict[data-verdict]').first().waitFor({ timeout: 20_000 }).catch(() => undefined);
+  await page.waitForTimeout(1200);
+  return true;
+}
+/** r3: sets one number field of the Scratch blocks (the field's shown text `from`) to `to`, as a child would. */
+async function editField(page: Page, from: string, to: string) {
+  const fields = page.locator('.blocklyEditableField, .blocklyEditableText'); // Blockly 13 / older name
+  const texts = await fields.evaluateAll(els => els.map(el => (el.textContent ?? '').replace(/−/g, '-').replace(/\s+/g, '')));
+  const i = texts.indexOf(from);
+  if (i < 0) return `no block field showing ${from} (fields: ${texts.slice(0, 8).join(', ')})`;
+  await fields.nth(i).click({ timeout: 5_000 }).catch(() => undefined);
+  const input = page.locator('.blocklyHtmlInput').first();
+  if (!await input.isVisible({ timeout: 3_000 }).catch(() => false)) return `the ${from} field did not open an editor`;
+  await input.fill(to);
+  await input.press('Enter');
+  await page.waitForTimeout(500);
+  const now = await fields.evaluateAll(els => els.map(el => (el.textContent ?? '').replace(/−/g, '-').replace(/\s+/g, '')));
+  return now.includes(to) ? null : `the field still shows ${now[i]}`;
+}
+/** A code step. r3 (20:2x): r2 only pressed Check three times and looked for Show me how, which sits in the lightbulb
+ *  popover and only SHOWS the model program; Next stays locked, so every later C2 record ran on the fix step. Now: make the
+ *  child's change (`fix`), Check; if still locked, Check up to three times, open the lightbulb and press Show me how
+ *  (recorded as not passed). Returns null when Next opens, else the reason. */
+async function passCode(page: Page, fix?: { from: string; to: string }) {
+  let why: string | null = null;
+  if (fix && await isDisabled(page, NEXT_TASK)) { why = await editField(page, fix.from, fix.to); await checkCode(page); }
+  for (let k = 0; k < 3 && await isDisabled(page, NEXT_TASK); k++) if (!await checkCode(page)) break;
+  if (await isDisabled(page, NEXT_TASK)) {
+    const bulb = page.locator('.lesson-hint-btn[aria-expanded="false"]').first();
+    if (await bulb.isVisible().catch(() => false)) { await bulb.click().catch(() => undefined); await page.waitForTimeout(500); }
+    const show = page.locator('.pc-show').first();
+    if (await show.isVisible().catch(() => false)) { await show.click().catch(() => undefined); await page.waitForTimeout(1500); }
   }
-  let show = page.locator('.pc-show').first();
-  if (!await show.isVisible().catch(() => false)) show = page.getByRole('button', { name: SHOW_ME }).first();
-  if (await isDisabled(page, NEXT_TASK) && await show.isVisible().catch(() => false)) { await show.click().catch(() => undefined); await page.waitForTimeout(1500); }
-  return !await isDisabled(page, NEXT_TASK);
+  return await isDisabled(page, NEXT_TASK) ? why ?? 'the code step did not pass (Next still locked)' : null;
 }
 async function nextTask(page: Page) {
   const next = page.locator(NEXT_TASK).first();
@@ -274,6 +350,17 @@ async function nextTask(page: Page) {
   await page.waitForTimeout(900);
   await guard(settle(page), 20_000, 'settle').catch(() => undefined);
   return true;
+}
+
+/** r3: C2 banner record with the banner scrolled into view, the cover check and the gutter check. */
+async function banner(run: Run, part: string, what: string, expected: string, lookBack: boolean, title?: string, wantPhase?: string, extra: string[] = []) {
+  const seenBanner = await look(run.page, CODE_ISLAND);
+  const f = await facts(run.page);
+  await record(run, part, what, `${expected}; nothing on top of the banner and its text clear of the window edge`, [
+    ...extra, ...bannerProblems(f, lookBack, title), ...seenBanner.problems,
+    ...(wantPhase && f.phase !== wantPhase ? [`on the ${f.phase} step (${f.at}), not the ${wantPhase} step`] : []),
+  ], { code: f.code, phase: f.phase, at: f.at, textX: seenBanner.x });
+  return f;
 }
 
 /** C2: the banner sits in the task with its name; never over the stage; a look back hides the mission. */
@@ -315,15 +402,19 @@ async function lessonOne(run: Run) {
   const { page, locale } = run;
   await open(page, L1);
   await toStep(page, 0);
+  await foldTray(page);
+  const v0 = await look(page, ISLAND);
   const s0 = await facts(page);
   await record(run, 'C1', 'predict step island', 'the sc1-l1 island on the first step: its name, the locked line (no route before the step is answered), no reading',
-    [...(s0.island ? [] : ['no island']), ...(s0.island?.rows.length ? ['a reading before any runner'] : [])]);
+    [...(s0.island ? [] : ['no island']), ...(s0.island?.rows.length ? ['a reading before any runner'] : []), ...v0.problems]);
   const p0 = await passChoice(page);
   if (!await nextTask(page)) await toStep(page, 1);
   await islandReady(page);
+  await foldTray(page);
+  const v1 = await look(page, ISLAND);
   const s1 = await facts(page);
   await record(run, 'C1', 'learn step island', 'the Learn step: the desert island stage, the reading beside the runner, the help line, no Direction row on sc1-l1',
-    [...islandProblems(s1, { mechanic: 'coordinates', twoD: false }), ...(p0 ? [] : ['the predict step did not open the next step'])]);
+    [...islandProblems(s1, { mechanic: 'coordinates', twoD: false }), ...(p0 ? [] : ['the predict step did not open the next step']), ...v1.problems]);
   await axe(run, 'C1 learn');
   const map = await runnerMap(run, 'C1', 'coordinates');
   const passed = await passChoice(page);
@@ -352,18 +443,18 @@ async function lessonOne(run: Run) {
   await toStep(page, 2);
   for (let s = 2; s <= 4; s++) { await passChoice(page); if (!await nextTask(page)) await toStep(page, s + 1); }
   await page.waitForTimeout(800);
-  const fix = await facts(page);
   const title = s1.island?.h3;
-  await record(run, 'C2', 'fix step banner', 'the island name and the fix mission above the task, inside the task column, never over the stage or the top bar', bannerProblems(fix, false, title), { code: fix.code });
-  await passCode(page);
+  const fixDone = !!(await facts(page)).done;
+  await banner(run, 'C2', 'fix step banner', 'the island name and the fix mission above the task, inside the task column, never over the stage or the top bar', fixDone, title, 'fix');
+  // The sc1-l1 fix: the starter goes to x 100 and changes x by -30 (says 70); the task asks for 50.
+  const failed = fixDone ? null : await passCode(page, { from: '-30', to: '-50' });
   if (!await nextTask(page)) await toStep(page, 6);
   await page.waitForTimeout(800);
   const write = await facts(page);
-  await record(run, 'C2', 'write step banner', 'the island name and the write mission above the task, never over the stage', bannerProblems(write, false, title), { code: write.code });
+  await banner(run, 'C2', 'write step banner', 'the island name and the write mission above the task, never over the stage', !!write.done, title, 'write', failed ? [`fix step: ${failed}`] : []);
   await page.locator('.py-tasknav-prev').first().click({ timeout: 5_000 }).catch(() => undefined);
   await page.waitForTimeout(900);
-  const back = await facts(page);
-  await record(run, 'C2', 'look back at fix', 'a look back at the fix step: the island name stays, the mission is hidden', bannerProblems(back, true, title), { code: back.code });
+  await banner(run, 'C2', 'look back at fix', 'a look back at the fix step: the island name stays, the mission is hidden', true, title, 'fix');
   return title;
 }
 
@@ -373,14 +464,15 @@ async function lessonOneAgain(run: Run, title?: string) {
   await open(page, L1);
   await toStep(page, 1);
   await islandReady(page);
+  await foldTray(page);
+  const v = await look(page, ISLAND);
   const f = await facts(page);
-  await record(run, 'C1', 'learn step island', 'the Learn step island and reading at this size, no sideways scroll, the reading not clipped', islandProblems(f, { mechanic: 'coordinates', twoD: false }));
+  await record(run, 'C1', 'learn step island', 'the Learn step island and reading at this size, no sideways scroll, the reading not clipped', [...islandProblems(f, { mechanic: 'coordinates', twoD: false }), ...v.problems]);
   await runnerMap(run, 'C1', 'coordinates');
   await toStep(page, 5);
-  await record(run, 'C2', 'look back at fix', 'the fix step looked back at: name only, never over the stage', bannerProblems(await facts(page), true, title));
+  await banner(run, 'C2', 'look back at fix', 'the fix step looked back at: name only, never over the stage', true, title, 'fix');
   await toStep(page, 6);
-  const w = await facts(page);
-  await record(run, 'C2', 'write step banner', 'the write step: name and mission, never over the stage', bannerProblems(w, !!w.done, title));
+  await banner(run, 'C2', 'write step banner', 'the write step: name and mission, never over the stage', !!(await facts(page)).done, title, 'write');
 }
 
 /** C3: one coast island. The Learn runner map, See it run's last line, and the code banner naming this island. */
@@ -392,9 +484,11 @@ async function coast(run: Run, key: keyof typeof COAST, mechanic: string, query 
   await toStep(page, idx);
   for (let k = 0; k < 8 && !await page.locator(RUNNER).first().isVisible().catch(() => false); k++) { idx = k; await toStep(page, k); }
   await islandReady(page);
+  await foldTray(page);
+  const v = await look(page, ISLAND);
   const f = await facts(page);
   await record(run, `C3 ${key}`, `island${query ? ` ${query}` : ''}`, `the ${key} island: its name (h3 = section label), the 2D coast stage and no 3D canvas, Position and Direction rows, plain copy that promises only what is drawn`,
-    islandProblems(f, { mechanic, twoD: true }), { island: f.island });
+    [...islandProblems(f, { mechanic, twoD: true }), ...v.problems], { island: f.island });
   if (!full) return;
   await axe(run, `C3 ${key}`);
   await runnerMap(run, `C3 ${key}`, mechanic);
@@ -423,8 +517,72 @@ async function coast(run: Run, key: keyof typeof COAST, mechanic: string, query 
   for (const k of [5, 6]) {
     await toStep(page, k);
     const c = await facts(page);
-    if (c.kind === 'code') await record(run, `C3 ${key}`, `code banner step ${k + 1}`, 'the code step banner names this island, inside the task, never over the stage', bannerProblems(c, !!c.done, f.island?.h3), { code: c.code });
+    if (c.kind === 'code') await banner(run, `C3 ${key}`, `code banner step ${k + 1}`, 'the code step banner names this island, inside the task, never over the stage', !!c.done, f.island?.h3);
   }
+}
+
+/** C4/C5/C6 (r3): the story card on a Blockly or Python lesson, on the first two steps. The card sits in the task, has a
+ *  name, nothing covers it, its text has a gutter, it never talks about a stage, and a Blockly lesson draws no stage. */
+async function storyCard(run: Run, key: string, id: string, kind: 'blockly' | 'python', steps: number[]) {
+  const { page } = run;
+  await open(page, id);
+  for (const s of steps) {
+    if (!await toStep(page, s)) { run.log({ gate: 'sleep1109-hkico', part: `C4-6 ${key}`, locale: run.locale, what: `story card step ${s + 1}`, unverified: 'the step could not be opened from the map' }); continue; }
+    await foldTray(page);
+    const v = await look(page, CARD);
+    const f = await facts(page);
+    const words = `${f.card?.h3 ?? ''} ${f.card?.line ?? ''}`;
+    await record(run, `C4-6 ${key}`, `story card step ${s + 1}`, `the ${key} story card: its name inside the task, the line for this step, no talk of a sprite, stage or character${kind === 'blockly' ? ', and no stage drawn' : ''}; nothing on top of it, its text clear of the window edge`, [
+      ...(f.errorCard ? [`error card: ${f.errorCard}`] : []),
+      ...(f.card ? [] : ['no story card on this step']),
+      ...(f.card && !f.card.inTask ? ['the card is not inside .py-task'] : []),
+      ...(f.card && !f.card.h3 ? ['the card has no name'] : []),
+      ...(NO_STAGE_WORDS.test(words) ? [`the card talks about a stage: "${words.slice(0, 90)}"`] : []),
+      ...(kind === 'blockly' && f.stageShown ? ['a stage is drawn on a Blockly lesson'] : []),
+      ...(f.scrollX ? [`sideways scroll ${f.scrollX}px`] : []),
+      ...v.problems,
+    ], { card: f.card, phase: f.phase, at: f.at, textX: v.x });
+  }
+}
+/** C4-2: on a code Challenge (bl1-l4, sc1-l4) the card shows its name only, never the fix or write line. The Challenge is
+ *  the last map chip; if it is still locked for this account the check is logged as not verified, not passed. */
+async function challengeCard(run: Run, key: string, id: string) {
+  const { page } = run;
+  await open(page, id);
+  const items = page.locator('nav.py-map > ol > li');
+  const counts = await items.locator('.py-map-count').allTextContents().catch(() => [] as string[]);
+  const last = counts.reduce((a, c) => a + (Number(c.split('/').pop()) || 1), 0) - 1;
+  const lastChip = ((await items.last().locator('button.py-map-pick').textContent().catch(() => '')) ?? '').trim().replace(/\s+/g, ' ');
+  await toStep(page, last);
+  await foldTray(page);
+  const v = await look(page, CARD);
+  const f = await facts(page);
+  if (!lastChip || f.at !== lastChip || f.kind !== 'code') {
+    run.log({ gate: 'sleep1109-hkico', part: `C4-2 ${key}`, locale: run.locale, what: 'challenge card', unverified: `the Challenge code step was not reached (at "${f.at}", kind ${f.kind}, last chip "${lastChip}")` });
+    return;
+  }
+  await record(run, `C4-2 ${key}`, 'challenge card', `the ${key} code Challenge: the card shows the island name only, no fix or write line`, [
+    ...(f.card ? [] : ['no card on the Challenge']), ...(f.card?.line ? [`the Challenge card shows a line: "${f.card.line.slice(0, 90)}"`] : []), ...v.problems,
+  ], { card: f.card, phase: f.phase, at: f.at });
+}
+/** Python courses with story cards on this candidate (C5 py1/py2, C6 py3/py4; C7 py5 joins with REVIEW_PY=1,2,3,4,5). */
+const PY_COURSES = (process.env.REVIEW_PY ?? '1,2,3,4').split(',').map(Number).filter(Boolean);
+const pyId = (m: number, l: number) => `f1500000-0000-4000-8000-000000000${m}0${l}`;
+async function cards(run: Run) {
+  const width = run.page.viewportSize()!.width;
+  const wide = width >= 1000;
+  const list: [string, string, 'blockly' | 'python'][] = [
+    ...(Object.entries(BOARD) as [string, string][]).map(([k, id]) => [`bl1-${k}`, id, 'blockly'] as [string, string, 'blockly']),
+    ...PY_COURSES.flatMap(m => [1, 2, 3, 4, 5, 6].map(l => [`py${m}-${l === 6 ? 'final' : `l${l}`}`, pyId(m, l), 'python'] as [string, string, 'python'])),
+  ];
+  for (const [key, id, kind] of list) {
+    // 390: one lesson per course is enough to see the card at phone width.
+    if (!wide && !/-l1$/.test(key)) continue;
+    await guard(storyCard(run, key, id, kind, wide ? [0, 1] : [0]), 3 * 60_000, `${key} at ${width}`)
+      .catch(e => { run.log({ gate: 'sleep1109-hkico', part: `C4-6 ${key}`, locale: run.locale, size: width, skipped: msg(e) }); expect.soft(msg(e), `${key} ${width}`).toBe(''); });
+  }
+  if (wide) for (const [key, id] of [['bl1-l4', BOARD.l4], ['sc1-l4', COAST.l4]] as const)
+    await guard(challengeCard(run, key, id), 3 * 60_000, `${key} challenge`).catch(e => run.log({ gate: 'sleep1109-hkico', part: `C4-2 ${key}`, locale: run.locale, skipped: msg(e) }));
 }
 
 /** Python sample: See it run on a past choice step brings up a runner; Answer again hides it; leaving and coming back needs a fresh press. */
@@ -461,7 +619,7 @@ for (const locale of ['en', 'th'] as const) {
   test(`Sleep1109 HKICO islands C1 + C2 + C3, four sizes, ${locale}`, async ({ browser }, info) => {
     test.skip(process.env.REVIEW_TOPIC !== 'sleep1109-hkico');
     test.skip(info.project.name !== 'desktop', 'one project: this spec sets its own sizes');
-    test.setTimeout(45 * 60_000);
+    test.setTimeout(80 * 60_000);
     const context = await browser.newContext({ baseURL: info.project.use.baseURL, locale: locale === 'th' ? 'th-TH' : 'en-GB' });
     const run = await watched(context, info, locale);
     await run.page.setViewportSize({ width: 1440, height: 900 });
@@ -477,6 +635,9 @@ for (const locale of ['en', 'th'] as const) {
     }
     await run.page.setViewportSize({ width: 1440, height: 900 });
     await guard(python(run), 4 * 60_000, 'python').catch(e => run.log({ gate: 'sleep1109-hkico', part: 'Python', locale, skipped: msg(e) }));
+    // r3: C4/C5/C6 story cards, numbered from 100 so the pictures sort after C1-C3.
+    run.n = Math.max(run.n, 99);
+    for (const [width, height] of [[1440, 900], [390, 844]] as const) { await run.page.setViewportSize({ width, height }); await cards(run); }
     await context.close();
   });
 
@@ -498,13 +659,15 @@ for (const locale of ['en', 'th'] as const) {
           await open(run.page, L1, query);
           await toStep(run.page, 1);
           await islandReady(run.page);
+          await foldTray(run.page);
+          const v = await look(run.page, ISLAND);
           const f = await facts(run.page);
           const twoD = name !== 'dark';
           await record(run, `C1 ${name}`, 'learn step island', `${name}: the sc1-l1 island ${twoD ? 'on the 2D stage, no 3D canvas' : 'in the dark theme, text readable'}, the reading present`,
-            [...islandProblems(f, { mechanic: 'coordinates', twoD }), ...(f.island?.rows.length ? [] : ['no reading'])]);
+            [...islandProblems(f, { mechanic: 'coordinates', twoD }), ...(f.island?.rows.length ? [] : ['no reading']), ...v.problems]);
           if (name === 'dark') await axe(run, 'C1 dark');
           await toStep(run.page, 5);
-          await record(run, `C2 ${name}`, 'fix step banner', `${name}: the fix step banner, never over the stage`, bannerProblems(await facts(run.page), true));
+          await banner(run, `C2 ${name}`, 'fix step banner', `${name}: the fix step banner, never over the stage`, true, undefined, 'fix');
           await coast(run, 'l3', MECH.l3, query, false);
         })(), 6 * 60_000, `${name} at ${width}`).catch(e => { run.log({ gate: 'sleep1109-hkico', part: name, locale, size: width, skipped: msg(e) }); expect.soft(msg(e), `${name} ${width}`).toBe(''); });
       }
