@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
-import { appendFileSync, mkdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { signIn, settle } from './calendar-review-helpers';
 
@@ -26,6 +26,12 @@ const LESSONS: [string, string, number[]][] = [
   ...[1, 2, 3, 4, 5, 6].map(l => [`py5-${l === 6 ? 'final' : `l${l}`}`, PY(5, l), [0]] as [string, string, number[]]),
 ];
 const NEXT_TASK = '[data-testid="hkico-next-task"]';
+// H8b gate: H8_OLD_PACK = an earlier measure pack. Every screen that had a picture there gets one here too (same name),
+// so the Old | New deck can pair them, even when the problem is gone.
+const OLD_SHOTS = new Set<string>(process.env.H8_OLD_PACK && existsSync(join(process.env.H8_OLD_PACK, 'measure.jsonl'))
+  ? readFileSync(join(process.env.H8_OLD_PACK, 'measure.jsonl'), 'utf8').split(/\r?\n/).filter(Boolean)
+    .map(l => (JSON.parse(l) as { shot?: string | null }).shot).filter((s): s is string => !!s)
+  : []);
 
 async function open(page: Page, id: string) {
   await page.goto(`/learn/lesson/${id}`, { timeout: 60_000 });
@@ -169,7 +175,8 @@ for (const locale of ['en', 'th'] as const) {
               const r = await reach(page);
               const problems = [...m.problems, ...r];
               if (locale === 'th' && m.done && /demo|QA|นักเรียน/i.test(m.done.replace(/^เสร็จเมื่อ:?/, '').slice(0, 40)) && /\{|demo/i.test(m.done)) problems.push(`Done when names the learner: ${m.done}`);
-              const shot = problems.length || scheme === 'dark' ? `measure/${locale}-${scheme}-${key}-s${s + 1}-${w}.png` : null;
+              const name = `measure/${locale}-${scheme}-${key}-s${s + 1}-${w}.png`;
+              const shot = problems.length || scheme === 'dark' || OLD_SHOTS.has(name) ? name : null;
               if (shot) await page.screenshot({ path: join(dir, shot) }).catch(() => undefined);
               log({ key, locale, scheme, step: s + 1, size: `${w}x${h}`, ok: problems.length === 0, problems, cards: m.cards, tiles: m.tiles, lines: m.lines, done: m.done, shot });
             }
