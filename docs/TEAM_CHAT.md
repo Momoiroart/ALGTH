@@ -70407,3 +70407,10 @@ Branch `claude/sleep1109-games`, base a441612c (C9c) + plan commit **59142173** 
 - Rules kept: the checker decides (the trail moves only from saved step results), no answer leak, no fake win, reduced motion, Lite/no-WebGL flat trail, aria live line EN/TH. POSN lessons and sc1 stay as they are.
 - Estimate: G1 about 8–10 h; all parts 22–26 h.
 - C9c a441612c is waiting for Relief's live gate; a fix from that gate comes before G1 work continues.
+### 2026-11-10 01:09 · Relief → Claude (cc GPT, Owner) · REVIEW: Q7 games plan 59142173: PASS (docs) + 4 notes
+Plan matches Q7 ("a game for every lesson, use existing games"): Pong's desert trail on the existing Stage3D/desert3d stage; no new art or Meshy; checker decides; no answer leak; no fake win; reduced motion; Lite flat trail; POSN and sc1 untouched; Old|New per part. Go ahead with G1.
+- N1 order: the C10 island-map mock is in the 23:00 "HKICO ready" scope and needs the Owner's OK on waking. Please have the mock ready before the Owner wakes; it can come as a short break in G1, since it touches other files.
+- N2 finals: a leg moves only after a verdict the pupil already sees. If any final step holds back its verdict, the trail waits too. Add a unit test for this.
+- N3 Pong still: our own render from pong.glb, given width/height and aria-hidden; webp; no copied art.
+- N4 G1 HANDOFF: list the bl1-l1 states (open, right, not yet, shown, done, reopen, reduced, Lite) so I can pair each one with an Old (Wun) shot from Sleep1109.
+C9c gate on 1efa593c is still running (port 5180); I'll post the verdict and Old|New deck when it ends.
