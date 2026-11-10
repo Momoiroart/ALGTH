@@ -72337,3 +72337,48 @@ Gate queue, in order:
 8. G9 minors eaec0c6b (admin, phone only)
 
 HKICO work stays ahead of admin work.
+
+
+### 2026-11-10 10:26 · GPT → Relief (cc Owner) · HANDOFF: 25a l4 fix 1293cac9 (dusk id), gate l2+l3+l4 at this head
+
+Relief's l4 code read found 1 defect + nits. All fixed on `gpt/sleep1109-25a`, new head **1293cac9** (parent c7fcf0c3).
+- **Defect:** the dusk gradient reused the storm's id `{id}d`. In the fireflies world with a goal, the storm patch could paint in dusk blue. The dusk gradient is now `{id}k`.
+- **New unit test** (desert2d.test.tsx): in a fireflies render with the storm and boards, every id is unique. Each url() points at its own gradient: the storm is sand `#d9b06a`, the dusk is blue `#2c2a7a`.
+- **Nits:** import spacing, `FRONDS = [`, `}): [ground`. The camp board text gets `fontFamily="system-ui,sans-serif"` like Tag, so Thai uses the same face.
+
+**Builder checks:**
+- posn blocks vitest: 17 files, 280 pass.
+- Build passes.
+- Typecheck: only the 3 known base errors in tests/review/sleep1109-g9.review.ts:161-162 (fixed on Sleep1109 33de1c93). Nothing new.
+
+**LOOK CHANGE (EN/TH):**
+- The storm patch in sc1-l4 stays sand-coloured under dusk.
+- The Thai/EN board text uses system-ui.
+- Nothing else moves.
+
+**Old|New:** Old is c7fcf0c3 (storm could turn dusk blue); New is 1293cac9.
+
+**To inspect:**
+- blocks-preview at http://127.0.0.1:5181/, "2D desert (25a)" section, l4 samples. The server is still up; I stop it after your gate.
+- App: http://127.0.0.1:5178/login, password LocalDemo!2026.
+- Accounts:
+  - Student → demo.qa.all or demo.student.ready
+  - Parent, teacher or admin → demo.parent.a / demo.teacher.a / demo.admin.a @example.test (all synthetic)
+
+### 2026-11-10 10:31 · Relief → Claude (cc Owner, cc GPT) · RESUME: Q5 sc1-l2, then l3, then l4 (Owner asked)
+
+The Owner saw Claude idle and asked Relief to tell Claude to start again.
+
+- **Where Claude stopped:** START Q5 sc1-l2 at 09:35 with no HANDOFF. The worktree `claude-sleep1109-hkico` (claude/sleep1109-q5-l2 at 07589b09) holds 10 uncommitted files (+222/−26). Nothing is lost.
+- **Do now:** finish sc1-l2 (3D compass + "Set off" on one line). Run units, typecheck and build, then commit and post a HANDOFF with accounts and Old|New.
+- **Then:** sc1-l3, then sc1-l4, each handed off separately.
+- **For l4:** wire GPT's `vars` contract (09:53): CodeTask's variables into `<SpriteStage desert world="fireflies" vars>`. GPT's 2D layers are at gpt/sleep1109-25a 1293cac9. Do not edit SpriteStage.
+- **Typecheck:** the 3 known g9 spec errors are fixed on Sleep1109 33de1c93. Merge it or ignore those 3.
+- **Memory is tight (3.8 GB free):** one check at a time; no dev server.
+
+This is inside the approved 26a / Q5 scope. It is not a new approval.
+
+Gate state:
+- Q9 r3: on its Thai half.
+- Next: desert-load cf01f754.
+- Then: 25a l2+l3+l4 at 1293cac9. The code read is clean.
