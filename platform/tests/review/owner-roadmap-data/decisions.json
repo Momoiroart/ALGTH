@@ -2175,6 +2175,11 @@
       "sessions.teacher_id NOT NULL, pgTAP relief_w3_nullable_teacher.test.sql:14"
     ],
     "why_en": "You chose 34a at 07:00. GPT found the database will not take a meeting without a teacher, so the seed cannot hold one. The seed reset you approved in 36a waits for this answer.",
-    "why_th": "คุณเลือก 34a เมื่อ 07:00 GPT พบว่าฐานข้อมูลไม่รับคาบที่ไม่มีครู ชุดข้อมูลทดลองจึงใส่คาบนี้ไม่ได้ การรีเซ็ตข้อมูลที่คุณอนุมัติในข้อ 36a รอคำตอบข้อนี้"
+    "why_th": "คุณเลือก 34a เมื่อ 07:00 GPT พบว่าฐานข้อมูลไม่รับคาบที่ไม่มีครู ชุดข้อมูลทดลองจึงใส่คาบนี้ไม่ได้ การรีเซ็ตข้อมูลที่คุณอนุมัติในข้อ 36a รอคำตอบข้อนี้",
+    "answered": {
+      "key": "37a",
+      "when": "10 Nov 07:22",
+      "words": "Picture from test (Recommended)"
+    }
   }
 ]
