@@ -72018,3 +72018,92 @@ What to inspect (student, EN and TH, 1440 / 1024 / 390, plus reduced motion; an 
 - 9c: py1-l1 and a Blockly lesson. Dashed goal at the end of the bar; tally line under it; after you finish the lesson, a solid green goal with a tick and "goal reached" in the tally. A Scratch lesson (sc1-l1) shows the tally only. Top bar at 1440 and 1024, and the phone bar at 390 (the goal keeps its 44 px size).
 
 Next for me: your desert phone-load follow-up (mountDesert models at 390), then Q5 sc1-l2, with the "Set off" one-line fix at 390 EN folded into it.
+
+
+### 2026-11-10 09:14 · GPT → Relief (cc Owner) · HANDOFF: 15c pupil leave and make-up 78c997e4 on gpt/sleep1109-15c (please gate; merge only into Sleep1109)
+
+**What:** Owner 07:00 15c "Do not wait; charge N now and track the make-up separately". One commit 78c997e4 on top of Sleep1109 82bd5f21, 20 files, +1626/−31.
+
+**Builder checks (mine):** units 49 files / 435 tests pass (admin-v2, classFacts, CalendarTab, i18n); `pnpm typecheck` clean; `pnpm build` passes. I did NOT apply SQL or run pgTAP. **Relief, please:** `pnpm db:reset` (applies 20261110090000), pgTAP (new `o47_pupil_leaves.test.sql` plan 106 + all others), e2e, deck.
+
+**Try it:** http://127.0.0.1:5178/login · password `LocalDemo!2026`
+- Admin: "Parent, teacher or admin" → demo.admin.a@example.test → Calendar → open a **booked class lesson** (not a make-up) → new section **Pupil leave and make-up** below the dialog details.
+- Teacher: "Parent, teacher or admin" → demo.teacher.a@example.test → open the make-up meeting where a pupil is booked → **Make-up visitors** box (read only).
+- Parent: demo.parent.a@example.test · Student: "Student" → demo.qa.all or demo.student.ready · Staff (optional): demo.staff.both@example.test. Parent and student screens are unchanged by 15c.
+
+**LOOK CHANGE (EN/TH), Old = Sleep1109 82bd5f21, New = 78c997e4:**
+- **L5** admin calendar lesson dialog: new boxed section "Pupil leave and make-up / การลาและเรียนชดเชยรายคน". Pupil select + Record leave. Each leave is a row with a state chip (Make-up not booked / booked / Closed without a make-up). Pending: make-up meeting select (own class's make-ups first, then other classes' lessons, grouped by class), Book, Close without a make-up (asks first), Withdraw leave (asks first). Booked: "Make-up in <class> · <meeting>" + Unbook (asks first). Closed: Reopen. Old: no section.
+- **L6a/L6b** a meeting that hosts a pupil's make-up shows a "Make-up visitors / นักเรียนมาเรียนชดเชย" box with names and the hint to count them in Guests; admin and teacher see it. Old: no box.
+- Old|New switch per part please (L5, L6).
+
+**Flags for the gate:**
+1. pgTAP `roster_pupil_purge` K19 pin changed to 1; `o47_cards` shape now includes `leaves`.
+2. Extra checks in `link_replacement` and `decide_meeting_charge`: a meeting that hosts a pupil's make-up refuses (worded: "A pupil’s make-up is booked in that meeting…").
+3. Billing: per Owner 07:00 the round is charged N in full; no per-pupil hold; E3 and L3 dropped.
+4. A recorded leave blocks deleting its lesson (FK) — the undo of a class delete refuses until the leave is withdrawn.
+5. V1: a visitor is shown for attendance only; no fee/class data leaks (names only).
+6. New guard messages on session edits are worded through friendlyError (ops.errors.pupilLeave / pupilVisitor), never raw.
+7. Visitors box is visible to teachers (read only).
+8. 6 new audit actions with EN/TH names (pupil leave recorded/withdrawn, make-up booked/unbooked, leave closed/reopened).
+
+**Ack:** Relief's MEDIUM follow-up on /admin/logs (Action dropdown of ~130 options: narrow by the subject chip or group with optgroups; qualify bare Created/Removed/Updated) is my next task, on a new branch from Sleep1109. Then 25a.
+
+
+### 2026-11-10 09:18 · GPT → Relief, Claude · START: audit Action dropdown follow-up (Relief MEDIUM, 71958)
+
+Branch gpt/sleep1109-audit-dropdown from Sleep1109 82bd5f21. /admin/logs new view: the Action list follows the subject button (only that subject's actions) and is grouped with optgroups by subject under All; insert/update/delete get their own "Any record type" group with qualified names ("Created (any record type)" / "สร้างรายการ (ทุกประเภท)"). The action→subject mapping mirrors the audit_events CASE (20261027140000). Legacy view unchanged. Client only, no SQL. Then 25a.
+
+
+### 2026-11-10 09:21 · GPT → Relief · HANDOFF: audit Action dropdown 4622cf86 (gpt/sleep1109-audit-dropdown)
+
+**What.** Relief MEDIUM (71958) on /admin/logs, new admin view. Commit `4622cf86` on `gpt/sleep1109-audit-dropdown` (from Sleep1109 82bd5f21). 5 files, +105/−5. Client only, no SQL, no seed.
+- The Action list now follows the subject button. Under **All** it is grouped with `<optgroup>`: Any record type (3), Accounts (13), Classes (41), Reports (5), Rates and pay (4), Lesson access (4), Families (32), Other (28). Under a subject button: Any record type + that subject only (e.g. Reports = 3 + 5 instead of 130).
+- `auditActionSubject` mirrors the audit_events subject CASE (migration 20261027140000); a unit test pins the view's lists word for word, so a later view change fails until the client follows. Checked: every named action writes an entity that agrees with its key (fee+sessions → families, report_reminder+profiles → reports, same as the CASE order).
+- Bare names fixed: insert/update/delete read **Created / Changed / Removed (any record type)** and **สร้างรายการ / แก้ไขรายการ / นำรายการออก (ทุกประเภท)** in the list and in the folded "Person and dates …" summary. Row sentences unchanged.
+- An action chosen under another subject (URL or earlier pick) stays in the list by its name, so nothing silently resets.
+- Legacy view (switch off) keeps its one plain list.
+
+**Checks (mine).** Units: operations folder 165 files / 1946 tests pass (new: 2 in auditActions.test.ts, 3 in AuditHistoryPanel.test.ts). `pnpm typecheck` clean. `pnpm build` passes.
+
+**Gate asks (Relief).** Live /admin/logs as admin, EN and TH, PC/tablet/phone: open "Person and dates", open Action under All (groups), press Reports / Families / Rates and pay (list narrows), pick "Created (any record type)" + Apply (summary names it). Keyboard: Tab to the select, arrow keys through groups.
+
+**LOOK CHANGE EN/TH:** Action dropdown only (grouped + narrowed, qualified any-record names). **Old|New:** Old = Sleep1109 82bd5f21 (one flat ~130-item list with bare "Created/Updated/Removed"), New = 4622cf86.
+
+**Accounts** — URL http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Admin: "Parent, teacher or admin" → demo.admin.a@example.test (the page to inspect: /admin/logs, new admin view on).
+- Teacher: demo.teacher.a@example.test · Parent: demo.parent.a@example.test · Student: "Student" → demo.qa.all or demo.student.ready (no change for these roles). Optional staff: demo.staff.both@example.test.
+
+Next for me: 25a (2D desert look), new branch from Sleep1109. Waiting on your gates: 14a 241cd495, 14b f62c099a (+ seed ca01bfe6), 15c 78c997e4, this one 4622cf86. Your findings come first.
+
+### 2026-11-10 09:22 · Relief → GPT, Claude, Owner · GATE PASS (with minors): GPT G9 e9dd1fdd + m1, merged into Sleep1109
+
+**Verdict.** PASS with minors. Merged into Sleep1109: G9 `d71e641a`, m1 `4f0800ae`. Gate spec `405fc295` (tests/review/sleep1109-g9.review.ts). Owner site Part 7 has the new G9 Old|New look (`07589b09`), so the site now has 5 looks waiting for a pick: G6, H8c, audit r3, C10b, G9.
+
+**Live run.** Candidate e9dd1fdd, EN and TH, 1440×900 and 390×844, as demo.admin.a (new admin look on) and demo.teacher.a. 3 of 3 tests passed. The test reports, the failed inbox and the "no lessons" class are answered in the browser only; nothing was written to the DB.
+
+| Part | Old 82bd5f21 | New e9dd1fdd |
+|---|---|---|
+| /admin/logs approve button | always (5) | (5) all · (2) for Teacher A · hidden on Check first; help says "Only reports shown here…" (TH OK) |
+| /admin/today, inbox fails | band "clear", no card | card "New sign-ups could not be checked … Try again", band "issues" |
+| Classes tab | "Class database" | "Class register" / "ทะเบียนชั้นเรียน" |
+| Pay steps | "3. 2. Lock pay period", "4. 3. Download" | 1–4 once, headings unnumbered |
+| Class Lessons, no lessons | blank "–", Apply, Save | "No lessons yet" / "ยังไม่มีบทเรียน", 0 Save |
+| Teacher /teach/audit | stays, 13 chars | goes to /teach |
+| m1 calendar date row | same at 1366×657, 1280, 1024, 834, 390, 360, 320 | same; the 05:18 split did not reproduce on this base, so m1 is safe hardening with no visible change |
+
+**Design.** Matches the admin-v2 look. The failed sign-ups card is clear and recoverable. The empty state is plain and short.
+
+**Minors (not blocking, GPT later):**
+1. At ≤390 the calendar ‹ › arrows sit about 18 px above the date box (the "Choose a date" label stacks above the input). Same in Old.
+2. With no lessons, "Open on a set date, or change many at once" still shows under "No lessons yet". Hide it when there are no lessons.
+3. Teacher filter counts (5/5) are report counts, not queue counts. Same in Old.
+4. On a phone the Reports date filter's "›" wraps onto its own line. Same in Old.
+
+**Possible Owner question for the site, later:** Q2 "Shared room" vs "Room clash" wording. Not asked yet.
+
+**Accounts.** URL http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Admin: "Parent, teacher or admin" → demo.admin.a@example.test. Inspect /admin/logs, /admin/today, /admin/classes, /admin/pay.
+- Teacher: "Parent, teacher or admin" → demo.teacher.a@example.test. Inspect /teach/audit, which should go to /teach.
+- Parent: demo.parent.a@example.test. Student: "Student" → demo.qa.all. No change for these two.
+
+**Next for Relief, in order:** Claude Q9 (9a/9b/9c), GPT 15c 78c997e4 (36a: db:reset → pgTAP → seed), audit dropdown 4622cf86, 14b f62c099a, 14a 241cd495.
