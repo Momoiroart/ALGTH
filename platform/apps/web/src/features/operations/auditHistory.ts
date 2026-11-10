@@ -2,7 +2,7 @@ import { historyEn } from '../../i18n/history.en';
 import { historyTh } from '../../i18n/history.th';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
-import { auditActionNamesEn, auditActionNamesTh, auditEntityNamesEn, auditEntityNamesTh, auditFallbackEn, auditFallbackTh } from '../../i18n/audit-actions';
+import { AUDIT_ACTION_KEYS, auditActionNamesEn,auditActionNamesTh, auditEntityNamesEn, auditEntityNamesTh, auditFallbackEn, auditFallbackTh } from '../../i18n/audit-actions';
 import type { Row } from './useOps';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { bangkokDay } from './calendarModel';
@@ -25,6 +25,12 @@ export function auditMeetingTitle(sessionId: string, data: HistoryData & { sessi
 }
 export const auditActionLabel = (action: string, locale: 'en' | 'th') =>
   auditActionLabels(locale)[action] ?? (locale === 'en' ? auditActionNamesEn : auditActionNamesTh)[action] ?? (locale === 'en' ? auditFallbackEn : auditFallbackTh).action;
+/** The Action filter: every action the app writes or names, by its plain name, in name order. */
+export function auditActionOptions(locale: 'en' | 'th') {
+  const keys = new Set<string>([...AUDIT_ACTION_KEYS, ...Object.keys(auditActionLabels(locale))]);
+  const collator = new Intl.Collator(locale === 'en' ? 'en-GB' : 'th-TH');
+  return [...keys].map(value => ({ value, label: auditActionLabel(value, locale) })).sort((a, b) => collator.compare(a.label, b.label));
+}
 export function readableAuditEvent(event: Row, data: HistoryData, locale: 'en' | 'th') {
   const copy = historyCopy(locale), detail = event.detail ?? {};
   const before = detail.from ?? detail.before ?? event.before;
