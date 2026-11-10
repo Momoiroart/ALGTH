@@ -90,6 +90,11 @@
   .admin-v2 .admin-audit > .admin-audit-help { order: 5; }
   .admin-v2 .admin-audit > .admin-audit-pager { order: 6; }
   .admin-v2 .admin-audit-line a { display: inline-flex; align-items: center; min-height: 44px; }
+  /* G9 minor 4 (Relief): the five date buttons do not fit one phone line, so "›" wrapped alone. "All dates" takes its own
+     line and ‹ 1–15 · 16–31 › always share the next, full width, every target still 44 px. */
+  .admin-v2 .admin-report-filters .admin-report-dates { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px; inline-size: 100%; box-sizing: border-box; }
+  .admin-v2 .admin-report-dates > button { justify-content: center; padding-inline: 8px; white-space: nowrap; }
+  .admin-v2 .admin-report-dates > button:first-child { grid-column: 1 / -1; }
 }
 /* Card 13: Copy reminder inside a Not written row. */
 .admin-v2 .report-reminder { display: grid; gap: 8px; min-inline-size: 0; }

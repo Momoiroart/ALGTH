@@ -20,7 +20,7 @@ export function ReportFilterButtons({ filter, onChange, teachers, today, locale 
   // Review fix F2: new dates start from all teachers, so a teacher with nothing in them is never kept hidden.
   const pick = (period: Period | undefined) => onChange({ period });
   return <div className="admin-report-filters">
-    <div className="admin-segments" role="group" aria-label={lp.dates}>
+    <div className="admin-segments admin-report-dates" role="group" aria-label={lp.dates}>
       <button type="button" aria-pressed={!filter.period} onClick={() => pick(undefined)}>{lp.allDates}</button>
       <button type="button" aria-label={lp.earlier} onClick={() => pick(shiftPeriod(shown, -1))}><ChevronLeft size={18} aria-hidden="true" /></button>
       {halves.map(p => <button key={p.start} type="button" aria-pressed={filter.period?.start === p.start} onClick={() => pick(p)}>{periodLabel(p, locale)}</button>)}

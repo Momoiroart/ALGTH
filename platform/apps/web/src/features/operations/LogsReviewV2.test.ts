@@ -1,4 +1,5 @@
 import { dom, elementsIn, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -91,6 +92,19 @@ describe('new admin view class log review', () => {
     const html = renderToStaticMarkup(createElement(ReportFilterButtons, { filter: { teacherId: 'gone' }, onChange: () => {}, teachers: [], today: '2026-10-26', locale: 'en' }));
     expect(html).toContain(`>${logPageEn.allTeachers}</button>`);
     expect(renderToStaticMarkup(createElement(ReportFilterButtons, { filter: {}, onChange: () => {}, teachers: [], today: '2026-10-26', locale: 'en' }))).not.toContain(logPageEn.allTeachers);
+  });
+
+  it('keeps ‹ 1–15 · 16–31 › on one phone line, with "All dates" on its own line above (G9 minor 4)', () => {
+    const html = renderToStaticMarkup(createElement(ReportFilterButtons, { filter: {}, onChange: () => {}, teachers: [], today: '2026-10-26', locale: 'en' }));
+    const dates = html.match(/<div class="admin-segments admin-report-dates" role="group" aria-label="[^"]+">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    // Order: All dates, ‹, the two halves, ›: five buttons, "All dates" first.
+    expect(dates.match(/<button/g)).toHaveLength(5);
+    expect(dates).toMatch(new RegExp(`^<button[^>]*>${logPageEn.allDates}</button><button[^>]*aria-label="${logPageEn.earlier}"`));
+    expect(dates).toMatch(new RegExp(`aria-label="${logPageEn.later}"[^>]*>(?:(?!<button).)*</button>$`, 's'));
+    const css = readFileSync(new URL('./admin-v2/log-audit.css', import.meta.url), 'utf8');
+    const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
+    expect(phone).toContain('.admin-v2 .admin-report-filters .admin-report-dates { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px;');
+    expect(phone).toContain('.admin-v2 .admin-report-dates > button:first-child { grid-column: 1 / -1; }');
   });
 
   it('never counts a report with feedback for parents as clean (review fix F1)', async () => {

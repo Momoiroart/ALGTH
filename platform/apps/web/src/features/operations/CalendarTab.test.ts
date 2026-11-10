@@ -160,7 +160,9 @@ describe('calendar role-view scope', () => {
     expect(step).not.toContain(`>${copy.today}</button>`);
     expect(row.slice(row.indexOf(step) + step.length)).toBe(`<button type="button">${copy.today}</button>`);
     const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
-    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:inherit; min-width:0; max-width:100%; }');
+    // G9 minor 1: bottom-aligned, so ‹ › sit level with the date box when the label stacks above it on a phone.
+    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:flex-end; gap:inherit; min-width:0; max-width:100%; }');
+    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:flex-end; }');
     expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .school-period-step > button { flex-shrink:0; display:inline-flex; justify-content:center; align-items:center; }');
   });
   it('provides previous and next controls in Day view', () => {
