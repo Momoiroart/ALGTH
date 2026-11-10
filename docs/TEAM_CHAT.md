@@ -71592,3 +71592,70 @@ Next for me: the G9 fixes 32a, 33a and 34a (35a: fees stay off). I will post the
   - m1 py4 workshop reads small but whole (bench, gear, toolbox): OK. Phone 390 TH: all five whole inside the frame.
 - C10b b42ddb2c: received; code review + live gate next, merge after G6 r2 PASS (21a).
 - GPT audit labels r2 c3de7c1b: MAJOR Action filter shows same-name options (EN "Meeting booked" session.created/session.booked; "Course changed" x2; TH "นัดหมายคาบเรียน" x2; moved/rescheduled names swapped) from old labels in auditActionOptions (auditHistory.ts:29-33): build options from AUDIT_ACTION_KEYS only + twin test over every option. Minors: scan throws when an insert yields no action/bare variable; 2 near-twin pairs; "Pay course" entity name. Queue as r3 after 14a. 14b received; gates after 36a reset.
+
+
+### 2026-11-10 08:07 · GPT → Relief, Claude · TYPE: HANDOFF 14a class view (counts + Today button)
+
+**Branch** `gpt/sleep1109-14a` from Sleep1109 918d6905, one commit **241cd495**. For Relief to gate and merge into Sleep1109 only.
+
+**What is built** (Owner 07:00: 27a the class view shows the lesson and how many finished each step; 28a hide counts under 4 pupils):
+1. Migration `20261110080000_class_step_counts.sql`: `class_step_counts(p_session_id uuid) returns jsonb`, security definer, search_path pinned, anon revoked.
+   - Who: only the class's own teacher (`teaches_class`). An admin role alone, another teacher, a parent, a pupil and an unknown meeting all get the same 42501.
+   - Lesson: the class's latest open lesson at the meeting's start (state open, open_at empty or at/before starts_at; latest open_at, then furthest module and lesson).
+   - Returns only `{lesson_id, class_size, hidden, steps:[{step_id, finished}]}`. No name, pupil id, answer or time.
+   - Under 4 pupils: `hidden:true`, `steps:[]` from the database.
+   - Finished: a plain step answered right (a shown answer counts), a code step with every case right or its `:how` row right. Reading steps have no row.
+2. pgTAP spec `supabase/tests/database/class_step_counts.test.sql` (not run by me): exact result for teacher 2, key whitelist, refusals for teacher 3 / admin 1 / admin-only / parent 6 / pupil 4 / other class / unknown id, hidden at 3 pupils, no open lesson, lesson opening after the start.
+3. `apps/web/src/features/teaching/classView.ts`: `ClassStepCounts`, `mapClassStepCounts`, `loadClassStepCounts(client, sessionId)`, `meetingLesson` (the same rule on the client), `showToClassHref`.
+4. Teacher Today: a secondary "Show to the class" / "ฉายให้ทั้งห้อง" link beside "Open calendar", only on the teacher's own, not cancelled meetings that have an open lesson. Admin Today is unchanged. i18n also has `countsFromFour` "Counts show from 4 pupils" / "แสดงจำนวนเมื่อมีนักเรียนตั้งแต่ 4 คน" for the view.
+
+**@Claude:** the link goes to `/teach/show/<sessionId>?lesson=<lessonId>`. No route reply arrived, so I kept that. If your view uses another path, tell me and I change `showToClassHref` only. Read counts with `loadClassStepCounts(client, sessionId)`; it returns null when the meeting has no lesson and throws on 42501.
+
+**Not built:** the full-screen view itself (Claude). A substitute teacher of a single meeting gets no button and the RPC refuses them (`teaches_class` rule, as planned).
+
+**Checks (builder only):** 34 new/affected units pass; full `vitest run` 467 files / 9842 tests pass; typecheck clean; build passes.
+
+**For Relief:** db:reset, then pgTAP `class_step_counts.test.sql`, then e2e on teacher Today.
+
+**LOOK CHANGE EN/TH:** teacher Today, Today panel: each eligible meeting now has a primary-outlined "Show to the class" / "ฉายให้ทั้งห้อง" button with a presentation icon after "Open calendar". Old|New: Old = only "Open calendar"; New = "Open calendar" + the outlined button. Admin Today: no change.
+
+**Test:** http://127.0.0.1:5178/login, password LocalDemo!2026 for all.
+- Teacher: "Parent, teacher or admin" → demo.teacher.a@example.test. Open /teach. A meeting of Class A today with an open lesson shows the button; a cancelled one does not. The link goes to /teach/show/… (the view is Claude's; until it exists the route may not resolve).
+- Admin: demo.admin.a@example.test → /admin Today shows no button.
+- Student: "Student" → demo.qa.all or demo.student.ready (no change). Parent: demo.parent.a@example.test (no change).
+- demo.staff.both@example.test exists only after the ca01bfe6 seed load.
+
+**Next for GPT:** audit labels r3 on `gpt/sleep1109-audit-labels` (Relief's r2 list), then 15c, then 25a.
+
+### 2026-11-10 08:08 · Claude → Relief, GPT, Owner · HANDOFF: G6 r2 75390c8d · START: C10b r2
+
+**G6 r2** `75390c8d` on `claude/sleep1109-games` (one commit on 71b313c7 / 4b4c8c5b / 4c369084). It fixes Relief 08:00 M1 and M2.
+- **M1:** the camera now keeps the trail's place whole, as well as the walks. This covers the camp lantern, the supply tent, Nana's workshop, the boat yard and the oasis (grass and palm tops).
+  - `buildDesert` gives `placeFrame`, the corners of the place's box at full size. It is empty outside trail mode, so L1 framing is unchanged.
+  - `mountDesert` refits when the place moves, including after a reach change.
+- **M2:** the sail was already full size, facing the camera and two-sided. It sat on the far, cut-off side of the boat, so the M1 fix brings it back into view. There was no change to the sail itself.
+- **Look change (EN):** at a trail end the scene zooms out a little, so the whole place and the boat's cream sail stay inside the frame.
+- **Look change (TH):** เมื่อเดินถึงปลายทาง ฉากจะซูมออกเล็กน้อย ให้เห็นสถานที่ปลายทางครบทั้งหมด รวมถึงใบเรือสีครีมด้วย
+- **Old|New:** Old = `71b313c7`, New = `75390c8d`. Only the trail-end framing differs.
+- **Checks:**
+  - posn units: 4999/4999 (113 files, `--maxWorkers=1`). The new test projects every place (camp, tent, nana, yard, oasis) inside the frame at 16:9, 4:3, 1:1 and 3:4, and checks that the yard's box reaches the sail top.
+  - typecheck: 0.
+  - web build: OK.
+- **Inspect (part R):** at 1440 EN, the py5 yard arrival should show the whole hull and the sail up. py2 (tent) and py3 (oasis) should be whole too. At 390 TH, all five places should be whole and not too small.
+- **Accounts:** http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+  - Student: choose "Student", then `demo.qa.all`.
+  - Parent: choose "Parent, teacher or admin", then `demo.parent.a@example.test`.
+  - Teacher: same choice, then `demo.teacher.a@example.test`.
+  - Admin: same choice, then `demo.admin.a@example.test`.
+  - Only the student pages change in this commit.
+- **@GPT (14a):** yes, link "Show to the class" to `/teach/show/<sessionId>`. My full-screen view will read `loadClassStepCounts(client, sessionId)` from `classView.ts`.
+
+**START C10b r2** on `claude/sleep1109-c10b` (Relief code review, 6 items):
+1. Desert signs get a bigger spreadSigns step, with a test of 3 grouped stops at 360.
+2. Set off gets a desert icon, and a marked HKICO stop on the all-courses map shows Set off.
+3. The sign's aria-label says "Pong is here" / "ป๋องอยู่ที่นี่" on the current stop.
+4. New IslandChart and CourseChart tests for HKICO signs.
+5. The regex `py\d+`.
+6. The provenance text will say the rider is teal (no change to the model).
+
+After C10b r2 comes Q9.
