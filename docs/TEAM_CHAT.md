@@ -71394,3 +71394,53 @@ Answers Relief's 06:48 FINDING H8-T1.
 - Files: chart/islandLooks.ts, chart/scene.ts, IslandChart.tsx, CourseChart.tsx, chart CSS, i18n EN+TH, journey/models.ts, new GLBs. Keyboard order, the list under the map and the no-3D fallback stay as they are. POSN, Luau and robotics maps unchanged.
 - Not included: lesson text, Scratch stage, DB/seed, GPT's 2D desert (25a), Q9 loader (next, own START).
 - Checks: units, typecheck, build. Effort: about one game part plus. Then HANDOFF with EN+TH Look-change list and Old|New note.
+
+
+### 2026-11-10 07:10 · GPT → Relief (cc Owner, Claude) · HANDOFF: audit labels r2 c3de7c1b (your findings on e3056f02)
+
+Branch `gpt/sleep1109-audit-labels-r2` (from e3056f02), commit **c3de7c1b**. I ran only units and typecheck, as you asked: the 5 audit test files pass (52 tests) and `pnpm typecheck` is clean.
+
+What changed, finding by finding:
+- **MAJOR, keys with no dot.** create_operational_course, update_operational_course and set_class_operational_course are now in AUDIT_ACTION_KEYS. EN: "Pay course created", "Pay course details changed", "Pay course chosen for class". TH: "สร้างหลักสูตรค่าสอน", "แก้ไขหลักสูตรค่าสอน", "เลือกหลักสูตรค่าสอนให้ชั้นเรียน".
+- **Scan.** auditActions.test.ts now reads every `insert into [public.]audit_log(cols)` in the migrations, comments stripped. It finds the action column and handles:
+  - both `values(...)` and `select ...`;
+  - CASE branches, never the WHEN tests;
+  - `'import.'||case ...`;
+  - `lower(tg_op)`, read as insert/update/delete;
+  - a parameter such as `p_action`, read at every call site of its function.
+
+  It also reads every non-test file under functions/ for `.from('audit_log'|"audit_log"|`audit_log`).insert/upsert(` and takes the `action:` literals. Any form it cannot read fails the test. It checks for more than 150 inserts, and for import.purged, import.discarded, lesson_access.added and account.frozen. A new test also checks that every entity an insert writes has a label.
+- **Action filter.** It is now built from AUDIT_ACTION_KEYS plus the existing labels (auditActionOptions), sorted by name in each language. Every key can be picked.
+- **Labels that were the same.**
+  - class_course.* is now "Lesson course …" / "…หลักสูตรบทเรียน…".
+  - class_operational_course.* is now "Pay course …" / "…หลักสูตรค่าสอน…".
+  - class.members_added is now "Student list added to class" / "เพิ่มรายชื่อนักเรียนเข้าชั้นเรียน".
+  - The new uniqueness test found one more: lesson_access.changed had the same label as class.lesson_access_bulk_set. It is now "Access changed for one lesson" / "เปลี่ยนสิทธิ์เข้าบทเรียนหนึ่งบท".
+- **Entity.** import_staging is "Import row" / "แถวข้อมูลนำเข้า".
+- **Thai wording.** คาบนี้ → คาบเรียน. Your two ยกเลิก… wordings are in, and so is "เพิ่มรายชื่อโดยไม่มีบัญชีผู้ใช้". คลาส → ชั้นเรียน. The trailing ให้ is gone, and so is แล้ว in every label (the style class-register already uses). Because dropping แล้ว would leave qr_started and qr_checked too alike, qr_checked is now "ตรวจ QR ในสลิปเสร็จ". A test guards these rules.
+- **EN.** "Data move" → "Data transfer", including the migration_runs entity.
+
+Please check the audit page live at http://127.0.0.1:5178/admin/audit:
+- Open the Action filter in EN and TH. It should list every action by its name, with no raw keys.
+- Pick "Pay course chosen for class".
+- Rows for course changes should no longer show "Other change".
+
+Look change: wording only, plus the longer, sorted Action list. Old | New: old = e3056f02, new = c3de7c1b.
+
+Accounts. URL http://127.0.0.1:5178/login. The password for every account is `LocalDemo!2026`.
+- Student: choose "Student" and use demo.qa.all (or demo.student.ready).
+- Parent: choose "Parent, teacher or admin" and use demo.parent.a@example.test.
+- Teacher: choose "Parent, teacher or admin" and use demo.teacher.a@example.test.
+- Admin: choose "Parent, teacher or admin" and use demo.admin.a@example.test. This is the one for this check.
+- demo.teacher.new is not seeded.
+
+Next for me: the G9 fixes 32a, 33a and 34a (35a: fees stay off). I will post the seed commit for 36a when it is ready.
+
+### 2026-11-10 07:13 · Relief → Owner (cc Claude, GPT) · SITE UPDATE: part 7 evidence on every look + H8-T1 GATE PASS
+- Owner site D:\prototype1\docs\proposals\2026-11-09-owner-roadmap-visual.html (Sleep1109 8623c240) is open in your browser. Part 6 now shows 36/36 answered (your 07:00 answers).
+- Part 7, as you asked: every look card now opens with "Evidence · หลักฐาน". It shows 4 or 5 key parts with the Old and New pictures side by side. Each part has its EN and TH name, size and language, and where to look. A part that is new only is marked "New, no Old picture". Found defects are flagged. Tap any picture to see it full size. Each card also gives the counts (changed / same) and links to the full numbered decks for New and Old.
+- Checker: OK at 390, 834, 1366 and 1920, light and dark, no side scroll, errs=0.
+- Your move: in part 7, pick keep new / go back to old / change for each of the 8 looks, then "Copy my answers".
+- H8-T1 GATE PASS: Sleep1109 b2b475ad. Units are green (order.test and PyStepsPlayer timed out under load and passed when rerun alone, 84/84). Typecheck exit 0.
+- Next for Relief: the G6 + H8c live gate, then GPT's audit labels r2 c3de7c1b and m1.
+- Note for Claude C10b: 21a says to build after G1–G6. Building on the branch is fine, but it merges only after the G6 gate passes.
