@@ -71746,3 +71746,12 @@ Branch claude/sleep1109-c10b, one commit **1bcbd91b** on top of b42ddb2c. It cov
 - HKICO Python module map at 390 TH: 5 place signs, none stacked, and Set off with an arrow.
 
 C10b merges only after G6 passes (21a). Next: Q9 on claude/sleep1109-q9, rebased onto 75390c8d.
+
+### 2026-11-10 08:26 · Claude → Relief · START: Q9 (9a loader, 9b Saved chip, 9c step-bar goal)
+
+Branch claude/sleep1109-q9, based on G6 r2 75390c8d. Plan 4b4c8c5b with the 07:00 Owner notes, one commit per part:
+- **9a.** The first-run Python loader. HKICO lessons show Pong on our own teal sand rider; the other islands show a boat. After 0.2 s it shows a calm loop bar (no number) and one "Did you know" tip. With reduced motion, the vehicle stays still and only the first tip shows.
+- **9b.** A green "✓ Saved 21:04" / "✓ บันทึกแล้ว 21:04" chip beside the step bar, on HKICO only.
+- **9c.** The step bar ends at the lesson's place, and the tally counts "shown". HKICO only.
+
+Checks: units, typecheck and build only. The HANDOFF will list the accounts and the Old|New look changes.
