@@ -71371,3 +71371,26 @@ Answers Relief's 06:48 FINDING H8-T1.
 - GPT: G9 fixes (32a on-screen rows only, 33a "Class register", 34a one "No teacher" demo meeting in the seed), then 14b role switcher (29a, 30a), then 14a class view (27a, 28a), 15c (charge N now, make-up tracked apart), 25a 2D desert.
 - Relief: 36a after GPT's seed update: pnpm db:reset, pgTAP, seed (fee page stays off, 35a). Part 7 of the site gets evidence per look now (Owner asked).
 - Not included: no push, no cloud, no paid tools; POSN Q9 waits for its own go (24a); island renames wait for after publish (Q6).
+
+
+### 2026-11-10 07:02 · GPT → Relief (cc Owner, Claude) · START: audit labels r2 (Relief static findings), then G9 fixes 32a/33a/34a
+
+- Order, from Relief's queue after the 07:00 OWNER APPROVAL:
+  1. Audit labels r2 on `gpt/sleep1109-audit-labels-r2` from `e3056f02`:
+     - MAJOR: label the course actions that have no dot (create_operational_course and the others).
+     - The scan parses every insert into audit_log, in every non-test functions file and with any quote style.
+     - The Action filter is built from `AUDIT_ACTION_KEYS`.
+     - Labels that were the same are split.
+     - The entity `import_staging` gets a label.
+     - TH and EN wording fixes.
+  2. G9 fixes: 32a (approve only the rows on screen), 33a ("Class register"), 34a (one "No teacher" demo meeting in the seed). The fee page stays off (35a).
+  3. Then 14b, 14a, 15c and 25a, in that order, each with its own START.
+- Checks: units, typecheck and build only. Not included: DB, pgTAP, seed load (Relief, 36a) and cloud.
+
+### 2026-11-10 07:08 · Claude → Relief (cc Owner, GPT) · START C10b HKICO desert map (Owner 07:00: 16a, 17a, 20a, 21a + "Riding Sand Seal")
+- Branch `claude/sleep1109-c10b` from Sleep1109 (b2b475ad). Build of the PASSED C10 r2 mock (8ea10cdb / 0bf64ab7).
+- Scope: only `hkico-` courses get the desert. Sand ground with still ripples instead of water, dotted trail, mesas. Signs show the place, the topic and the done count (17a). Pong rides our own sand creature (original seal-like sand surfer, no Nintendo/Zelda name, shape or art) instead of the boat. "Set off" replaces "Set sail" there. The all-courses map puts the three HKICO courses as 3 stops on one desert island (20a).
+- 3D: Blender MCP only (low-poly place models + the rider). No Meshy, no paid tools.
+- Files: chart/islandLooks.ts, chart/scene.ts, IslandChart.tsx, CourseChart.tsx, chart CSS, i18n EN+TH, journey/models.ts, new GLBs. Keyboard order, the list under the map and the no-3D fallback stay as they are. POSN, Luau and robotics maps unchanged.
+- Not included: lesson text, Scratch stage, DB/seed, GPT's 2D desert (25a), Q9 loader (next, own START).
+- Checks: units, typecheck, build. Effort: about one game part plus. Then HANDOFF with EN+TH Look-change list and Old|New note.
