@@ -1,7 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { AUDIT_ACTION_KEYS, AUDIT_LEGACY_ACTION_KEYS, auditActionNamesEn, auditActionNamesTh, auditFallbackEn, auditFallbackTh } from '../../i18n/audit-actions';
-import { auditActionLabel, auditActionOptions, auditEntityLabel } from './auditHistory';
+import { auditActionGroups, auditActionLabel, auditActionOptions, auditActionSubject, auditEntityLabel, auditSubjects } from './auditHistory';
+import { auditPageEn, auditPageTh } from './admin-v2/log-audit.i18n';
 
 // ---- A small reader for every audit_log insert the database and the edge functions write. ----
 // It reads the column list, finds the `action` (and `entity`) value of each insert, and turns that value into keys:
@@ -244,6 +245,42 @@ describe('audit action labels', () => {
       const labels = options.map(option => option.label);
       expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, locale === 'en' ? 'en-GB' : 'th-TH')));
     }
+  });
+
+  it('puts each action under the subject the audit_events view gives it (Relief follow-up, 10 Nov)', () => {
+    const view = readFileSync(new URL('migrations/20261027140000_audit_events_view.sql', supabase), 'utf8');
+    // The view's lists, word for word, so a change there fails here until the client copy follows.
+    for (const line of ["split_part(a.action, '.', 1) = 'lesson_access' or a.action = 'class.lesson_access_bulk_set'",
+      "when a.action in ('teaching_log.pay_recalculated', 'teaching_log.mixed_pay_allocated',\n      'operational_course.pay_defaults_changed', 'session.pay_courses_changed')",
+      "split_part(a.action, '.', 1) in ('teaching_log', 'report_reminder')", "split_part(a.action, '.', 1) in ('registration', 'parent', 'fee', 'payment_slip') then 'families'",
+      "split_part(a.action, '.', 1) in ('account', 'staff', 'person')", "split_part(a.action, '.', 1) in ('class', 'class_course', 'class_member', 'class_operational_course',\n      'session', 'sessions', 'room', 'algth', 'schedule')"])
+      expect(view.replace(/\r\n/g, '\n'), line).toContain(line);
+    expect(Object.fromEntries(['class.lesson_access_bulk_set', 'lesson_access.added', 'teaching_log.pay_recalculated', 'session.pay_courses_changed',
+      'teaching_log.approved', 'report_reminder.asked', 'fee.receipt_recorded', 'parent.direct_linked', 'account.frozen', 'staff.last_day_set',
+      'class.created', 'session.cancelled', 'sessions.generated', 'room.created', 'schedule.notice_released', 'import.purged', 'create_operational_course', 'insert']
+      .map(key => [key, auditActionSubject(key)]))).toEqual({
+      'class.lesson_access_bulk_set': 'lessons', 'lesson_access.added': 'lessons', 'teaching_log.pay_recalculated': 'pay', 'session.pay_courses_changed': 'pay',
+      'teaching_log.approved': 'reports', 'report_reminder.asked': 'reports', 'fee.receipt_recorded': 'families', 'parent.direct_linked': 'families',
+      'account.frozen': 'accounts', 'staff.last_day_set': 'accounts', 'class.created': 'classes', 'session.cancelled': 'classes', 'sessions.generated': 'classes',
+      'room.created': 'classes', 'schedule.notice_released': 'classes', 'import.purged': 'other', 'create_operational_course': 'other', insert: undefined });
+  });
+
+  it('groups the new view\'s Action filter by subject, narrows it to the chosen subject, and never shows a bare "Created"', () => {
+    for (const [locale, ap] of [['en', auditPageEn], ['th', auditPageTh]] as const) {
+      const all = auditActionGroups(locale, undefined, ap.anyRecord);
+      expect(all.map(group => group.subject)).toEqual(['any', ...auditSubjects, 'other']);
+      expect(all.flatMap(group => group.options.map(option => option.value)).sort(), `${locale}: every current action once`).toEqual([...AUDIT_ACTION_KEYS].sort());
+      expect(all[0].options).toEqual([{ value: 'insert', label: ap.anyRecord.insert }, { value: 'update', label: ap.anyRecord.update }, { value: 'delete', label: ap.anyRecord.delete }]);
+      const bare = ['insert', 'update', 'delete'].map(key => auditActionLabel(key, locale));
+      expect(all.flatMap(group => group.options.map(option => option.label)).filter(label => bare.includes(label))).toEqual([]);
+      for (const group of all.slice(1)) for (const option of group.options) expect(auditActionSubject(option.value), option.value).toBe(group.subject);
+      for (const subject of auditSubjects) {
+        const narrowed = auditActionGroups(locale, subject, ap.anyRecord);
+        expect(narrowed.map(group => group.subject)).toEqual(['any', subject]);
+        expect(narrowed[1].options).toEqual(all.find(group => group.subject === subject)!.options);
+      }
+    }
+    expect(auditActionGroups('en', undefined, auditPageEn.anyRecord).map(group => group.options.length)).toEqual([3, 13, 41, 5, 4, 4, 32, 28]);
   });
 
   it('reads every audit_log insert in the migrations and edge functions', () => {
