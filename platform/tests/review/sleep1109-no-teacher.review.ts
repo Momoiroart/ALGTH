@@ -60,6 +60,7 @@ for (const locale of ['en', 'th'] as const) {
   test(`37a No-teacher card on Today (${locale})`, async ({ page }, info) => {
     test.skip(process.env.REVIEW_TOPIC !== topic || info.project.name !== 'desktop');
     test.setTimeout(10 * 60_000);
+    mkdirSync(dir(), { recursive: true });
     const errors: string[] = [];
     page.on('pageerror', e => errors.push(String(e.message).slice(0, 200)));
     const writes: string[] = [];
@@ -125,8 +126,12 @@ for (const locale of ['en', 'th'] as const) {
       if (!(await card.count())) problems.push('no "No teacher" card');
       const sideways = await page.evaluate(() => Math.max(0, document.documentElement.scrollWidth - innerWidth));
       if (sideways) problems.push(`sideways ${sideways}px`);
+      // Audit r3 (GPT keepCodesWhole): a class code on a Today card stays on one line.
+      const codes = await page.locator('.school-today-code').evaluateAll(els => els.map(el => ({ text: (el.textContent ?? '').trim(), lines: el.getClientRects().length })));
+      const split = codes.filter(code => code.lines > 1);
+      if (split.length) problems.push(`class code split over lines: ${split.map(code => code.text).join(', ')}`);
       if (await card.count()) await card.first().scrollIntoViewIfNeeded({ timeout: 5_000 }).catch(() => undefined);
-      log({ part: 'N', locale, picked, band: await page.locator('.school-today-band').first().getAttribute('data-state', { timeout: 5_000 }).catch(() => null),
+      log({ part: 'N', locale, size: `${size.width}x${size.height}`, codes, picked, band: await page.locator('.school-today-band').first().getAttribute('data-state', { timeout: 5_000 }).catch(() => null),
         cardText: (await card.allInnerTexts()).join(' | ').replace(/\s+/g, ' ').slice(0, 300), writesAnswered: [...writes] });
       writes.length = 0;
       await shot(page, info, locale, 'n1-today-no-teacher', 'Today with one meeting that has no teacher (shown in the browser only, no data change)',
