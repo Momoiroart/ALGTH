@@ -1,5 +1,29 @@
 [
   {
+    "id": "g9",
+    "file": "looks/g9.json",
+    "code": "G9",
+    "when": "10 Nov 09:25",
+    "state": "done",
+    "title_en": "Admin fixes: approve count, failed sign-ups card, no lessons, pay steps, Class register",
+    "title_th": "งานแก้แอดมิน: จำนวนบนปุ่มอนุมัติ การ์ดสมัครใหม่ ยังไม่มีบทเรียน ขั้นตอนค่าสอน ทะเบียนชั้นเรียน",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 (d71e641a, m1 4f0800ae). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้ว (d71e641a, m1 4f0800ae) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "G9-en-logs-teacher-1440",
+      "G9-en-today-1440",
+      "G9-en-nolessons-1440",
+      "G9-en-pay-1440"
+    ],
+    "proof": [
+      [
+        "Live robot run on the local site, EN and TH, 1440 and 390, 3 of 3 tests ok; the calendar date row checked at 7 widths, same as before; nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง ไทยและอังกฤษ 1440 และ 390 ผ่าน 3 จาก 3 ชุด ตรวจแถววันที่ในปฏิทิน 7 ขนาดจอ เหมือนเดิม ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "admin"
+  },
+  {
     "id": "audit-r3",
     "file": "looks/audit-r3.json",
     "code": "Audit r3",
