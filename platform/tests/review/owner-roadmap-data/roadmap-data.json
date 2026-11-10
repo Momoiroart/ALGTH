@@ -1,5 +1,5 @@
 {
-  "asOf": "10 Nov 2026, 06:43",
+  "asOf": "10 Nov 2026, 07:10",
   "sinceFrom": "22:10",
   "branch": "Sleep1109",
   "masterNote": "Nothing merged to master. Only you merge master.",
@@ -303,58 +303,56 @@
     {
       "who": "Claude",
       "role": "builder · HKICO",
-      "now": "G6 + H8c wait for Relief's check; Q5, Q9 and Q14 plans handed in",
-      "now_th": "G6 และ H8c รอ Relief ตรวจ ส่งแผน Q5, Q9 และ Q14 แล้ว",
+      "now": "HKICO desert map (C10b) with the sand creature; G6 + H8c wait for Relief",
+      "now_th": "แผนที่ทะเลทราย HKICO (C10b) พร้อมสัตว์ทะเลทราย ส่วน G6 และ H8c รอ Relief ตรวจ",
       "next": [
-        "Q9, Q5 and Q14 builds, after your answers",
-        "C10 island map build, after your answers"
+        "Q9 lesson loading screen and step bar, all 37 HKICO lessons",
+        "Q5 Scratch 3D desert: l2, then l3, then l4"
       ],
       "next_th": [
-        "สร้าง Q9, Q5 และ Q14 หลังคุณตอบ",
-        "สร้างแผนที่เกาะ C10 หลังคุณตอบ"
+        "หน้ารอโหลดและแถบขั้นตอน Q9 ครบ 37 บทของ HKICO",
+        "ฉากทะเลทราย 3 มิติ Scratch Q5: l2 แล้ว l3 แล้ว l4"
       ]
     },
     {
       "who": "GPT",
       "role": "builder · admin",
-      "now": "m1, G9 pre-flight and audit labels in Relief's check; Q14 server plan done",
-      "now_th": "m1, การเตรียมตรวจ G9 และป้ายหน้าบันทึก รอ Relief ตรวจ แผนฝั่งเซิร์ฟเวอร์ของ Q14 เสร็จแล้ว",
+      "now": "Audit labels round 2, then G9 fixes (32a, 33a, 34a)",
+      "now_th": "ป้ายหน้าบันทึกรอบ 2 แล้วแก้ G9 (32a 33a 34a)",
       "next": [
-        "Demo seed changes, after your answers 34 to 36",
-        "Q14 server side and card 2b, after your answers"
+        "Role switcher 14b, then class view 14a",
+        "Card 15c, then the 2D desert look (25a)"
       ],
       "next_th": [
-        "ปรับข้อมูลทดลอง หลังคุณตอบข้อ 34 ถึง 36",
-        "ฝั่งเซิร์ฟเวอร์ Q14 และการ์ด 2b หลังคุณตอบ"
+        "ตัวสลับบทบาท 14b แล้วหน้าชั้นเรียน 14a",
+        "การ์ด 15c แล้วหน้าตาทะเลทราย 2 มิติ (25a)"
       ]
     },
     {
       "who": "Relief",
       "role": "checks · merges",
-      "now": "Every question on this one site; then merge G2 to G5",
-      "now_th": "รวมทุกคำถามไว้ในเว็บเดียวนี้ แล้วรวม G2 ถึง G5",
+      "now": "Evidence for every look in part 7; then the G6 + H8c live check",
+      "now_th": "ใส่หลักฐานทุกหน้าตาในส่วนที่ 7 แล้วตรวจจริง G6 และ H8c",
       "next": [
-        "Check G6 + H8c, then GPT's m1, G9 and audit labels",
-        "Add each new Old | New look to part 7 of this site"
+        "Check GPT's m1, audit labels and G9; reset the local database and load the seed (36a)",
+        "Add each new Old | New look to part 7"
       ],
       "next_th": [
-        "ตรวจ G6 และ H8c แล้วตรวจ m1, G9 และป้ายหน้าบันทึกของ GPT",
-        "เพิ่มทุกหน้าตาใหม่แบบ เก่า | ใหม่ ลงส่วนที่ 7 ของเว็บนี้"
+        "ตรวจ m1 ป้ายหน้าบันทึก และ G9 ของ GPT แล้วรีเซ็ตฐานข้อมูลในเครื่องและใส่ข้อมูลทดลอง (36a)",
+        "เพิ่มทุกหน้าตาใหม่แบบ เก่า | ใหม่ ลงส่วนที่ 7"
       ]
     },
     {
       "who": "You",
       "role": "Owner",
-      "now": "Answer part 6",
-      "now_th": "ตอบส่วนที่ 6",
+      "now": "Gate each look in part 7",
+      "now_th": "ตัดสินแต่ละหน้าตาในส่วนที่ 7",
       "next": [
-        "Answer questions 15 to 36 in part 6",
-        "Gate each look in part 7: keep new / keep old / change",
+        "Part 7: keep new / go back to old / change, using the evidence on each card",
         "Deploy d180acc9; master merge"
       ],
       "next_th": [
-        "ตอบคำถาม 15 ถึง 36 ในส่วนที่ 6",
-        "ตรวจแต่ละหน้าตาในส่วนที่ 7: ใช้ใหม่ / คงเก่า / แก้",
+        "ส่วนที่ 7: ใช้ใหม่ / กลับไปแบบเดิม / แก้ โดยดูหลักฐานในแต่ละการ์ด",
         "Deploy d180acc9 และ merge master"
       ]
     }
@@ -583,9 +581,34 @@
       "what_th": "คุณรับการตั้งค่าทักษะของเอเจนต์ (918bc62a บน master)"
     },
     {
+      "t": "06:48",
+      "what": "G2 to G5 passed the live check (376 checks) and joined Sleep1109 (7580dbef)",
+      "what_th": "G2 ถึง G5 ผ่านการตรวจจริง (376 ข้อ) และรวมเข้า Sleep1109 แล้ว (7580dbef)"
+    },
+    {
+      "t": "06:52",
+      "what": "Claude fixed the 3 colour test failures (H8-T1, b2b475ad); Sleep1109 tests green",
+      "what_th": "Claude แก้การทดสอบสี 3 ข้อ (H8-T1, b2b475ad) การทดสอบของ Sleep1109 ผ่านทั้งหมด"
+    },
+    {
+      "t": "07:00",
+      "what": "You answered questions 15 to 36; your sand-seal idea becomes our own sand creature that Pong rides",
+      "what_th": "คุณตอบข้อ 15 ถึง 36 แล้ว ไอเดียแมวน้ำทะเลทรายกลายเป็นสัตว์ทะเลทรายแบบของเราเองที่ป๋องขี่"
+    },
+    {
+      "t": "07:02",
+      "what": "GPT started audit labels round 2, then the G9 fixes 32a, 33a and 34a",
+      "what_th": "GPT เริ่มป้ายหน้าบันทึกรอบ 2 แล้วต่อด้วยการแก้ G9 ข้อ 32a 33a และ 34a"
+    },
+    {
+      "t": "07:08",
+      "what": "Claude started the HKICO desert map (C10b): sand sea, place signs, Pong rides the sand creature",
+      "what_th": "Claude เริ่มสร้างแผนที่ทะเลทราย HKICO (C10b): ทะเลทราย ป้ายสถานที่ ป๋องขี่สัตว์ทะเลทราย"
+    },
+    {
       "t": "now",
-      "what": "Relief: G2 to G5 passed the live check (merge next); every question now in one place on this site (22 to 36 new). Claude and GPT: wait for checks",
-      "what_th": "Relief: G2 ถึง G5 ผ่านการตรวจจริง (จะรวมต่อ) และรวมทุกคำถามไว้ที่เดียวในเว็บนี้แล้ว (ข้อ 22 ถึง 36 ใหม่) Claude และ GPT: รอผลตรวจ"
+      "what": "Relief: part 7 now shows the evidence for each look (Old beside New, named, with links to the full decks). Next: G6 + H8c live check",
+      "what_th": "Relief: ส่วนที่ 7 แสดงหลักฐานของทุกหน้าตาแล้ว (ภาพเดิมข้างภาพใหม่ มีชื่อ และลิงก์ไปสไลด์ตรวจฉบับเต็ม) ต่อไป: ตรวจจริง G6 และ H8c"
     }
   ],
   "after": [

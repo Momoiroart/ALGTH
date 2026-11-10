@@ -4,7 +4,7 @@
 // so the page stays small; rows whose Old and New pictures are byte-identical go under "No change" and need no answer.
 // Answers: a pick per gate (keep new / keep old / change some) and, optionally, per row. Stored in this browser under LKEY,
 // and added to "Copy my answers" through window.__looksText (the main client calls it).
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -26,8 +26,32 @@ export function loadLooks(indexPath) {
       const sameText = row.kind === 'text' && row.oldText === row.newText;
       (ident || sameText ? same : changed).push(row);
     });
-    return { ...g, spec, changed, same, missing };
+    return { ...g, spec, changed, same, missing, key: keyRows(g.key, changed), packs: packsOf(spec.rows) };
   });
+}
+
+// Evidence shown open on each check (Owner 10 Nov 07:00: "Gave me the Evidense too"): a few named Old | New pairs side by side,
+// picked in looks.json "key" (row id, or a list of words the row's part/size/lang must all contain), else picked here for
+// variety (a flagged row first, then EN wide, TH wide, EN phone, TH phone). Plus links to the full numbered review decks.
+const rowText = r => `${r.part} ${r.size || ''} ${r.lang || ''}`;
+function keyRows(sel, changed) {
+  const pics = changed.filter(r => r.kind !== 'text');
+  const find = s => typeof s === 'string' ? pics.find(r => r.id === s) : pics.find(r => s.every(w => rowText(r).includes(w)));
+  const out = (sel || []).map(find).filter(Boolean);
+  if (out.length) return [...new Set(out)];
+  const th = r => /\bTH\b|ไทย/.test(rowText(r)), ph = r => /\b3[69]0\b|phone/.test(rowText(r));
+  const picks = [pics.find(r => r.flag), ...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([t, p]) => pics.find(r => !r.flag && th(r) === !!t && ph(r) === !!p))];
+  return [...new Set(picks.filter(Boolean))].slice(0, 4);
+}
+function packsOf(rows) {
+  const dirOf = p => (p && p.match(/^(.*?[\\/]review[\\/][^\\/]+)/) || [])[1];
+  const pack = dir => {
+    const html = existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.html')) : [];
+    const deck = ['index.html', 'deck.html', 'old-new.html'].find(f => html.includes(f)) || html[0];
+    return { dir, name: dir.split(/[\\/]/).pop(), deck: deck ? join(dir, deck) : null };
+  };
+  const uniq = k => [...new Set(rows.map(r => dirOf(r[k])).filter(Boolean))].map(pack);
+  return { new: uniq('new'), old: uniq('old') };
 }
 
 export function looksSection(G, h) {
@@ -51,6 +75,19 @@ export function looksSection(G, h) {
 <textarea data-rnote="${esc(key)}" rows="2" placeholder="What to change (optional) · อยากให้แก้อะไร (ไม่บังคับ)" aria-label="Note for part ${r.n} · หมายเหตุส่วนที่ ${r.n}"></textarea></fieldset>`;
     return `<section class="lr" data-key="${esc(key)}" data-part="${esc(r.part)}">${headH}${flag}${body}${r.note ? `<p class="lr-note">${esc(r.note)}</p>` : ''}${more}${pick}</section>`;
   };
+  const evPic = (p, miss, tag, alt) => `<a class="ev-im" href="${miss || !p ? '#' : esc(fileUrl(p))}" target="_blank" rel="noopener" aria-label="${esc(`${alt}: open full size · เปิดภาพเต็ม`)}">${tag}${img(p, miss, alt)}</a>`;
+  const evRow = r => {
+    const one = r.kind === 'new' || !r.old;
+    return `<figure class="ev"><figcaption><span class="lr-n">${r.n}</span><span class="ev-t">${bi(r.part, r.partTh)}${r.where ? `<span class="lr-w">${bi(r.where, r.whereTh)}</span>` : ''}</span></figcaption>
+${r.flag ? `<p class="lk-flag" role="note">${ic('flag')}<span>${bi('Defect found: ' + r.flag, r.flagTh ? 'พบข้อบกพร่อง: ' + r.flagTh : '')}</span></p>` : ''}
+<div class="ev-pair${one ? ' one' : ''}">${one ? '' : evPic(r.old, r.oldMissing, `<span class="tag k-old">${bil('Old', 'เดิม')}</span>`, r.part + ' (old)')}${evPic(r.new, r.newMissing, `<span class="tag k-new">${bil(one ? 'New, no Old picture' : 'New', one ? 'ใหม่ ไม่มีภาพเดิม' : 'ใหม่')}</span>`, r.part + ' (new)')}</div></figure>`;
+  };
+  const packLi = (p, en, th) => `<li>${ic('folder')}<span>${bil(en, th)} <code>${esc(p.name)}</code>${p.deck ? ` · <a href="${esc(fileUrl(p.deck))}" target="_blank" rel="noopener">${bil('open the full numbered deck', 'เปิดสไลด์ตรวจฉบับเต็ม')}</a>` : ''}</span></li>`;
+  const evidenceBlock = g => !g.key.length ? '' : `<section class="lk-ev" aria-label="Evidence · หลักฐาน"><h4>${ic('camera')}${bil(`Evidence: ${g.key.length} key parts, Old beside New`, `หลักฐาน: ${g.key.length} ส่วนสำคัญ เดิมข้างใหม่`)}</h4>
+<p class="ev-how">${bil('Tap a picture to open it full size. Every other part is under "See the changed parts" below.', 'แตะภาพเพื่อเปิดขนาดเต็ม ส่วนอื่นทั้งหมดอยู่ใน "ดูส่วนที่เปลี่ยน" ด้านล่าง')}</p>
+<div class="ev-list">${g.key.map(evRow).join('')}</div>
+<ul class="ev-src">${(g.proof || []).map(([en, th]) => `<li>${ic('check-circle')}<span>${bi(en, th)}</span></li>`).join('')}<li>${ic('list-checks')}<span>${bil(`${g.spec.rows.length} pictures compared: ${g.changed.length} changed, ${g.same.length} the same${g.missing.length ? `, ${g.missing.length} missing` : ''}`, `เทียบภาพ ${g.spec.rows.length} ภาพ: เปลี่ยน ${g.changed.length} เหมือนเดิม ${g.same.length}${g.missing.length ? ` หาย ${g.missing.length}` : ''}`)}</span></li>
+${g.packs.new.map(p => packLi(p, 'New pictures from', 'ภาพใหม่จาก')).join('')}${g.packs.old.filter(p => !g.packs.new.some(q => q.dir === p.dir)).map(p => packLi(p, 'Old pictures from', 'ภาพเดิมจาก')).join('')}</ul></section>`;
   const gate = g => {
     const s = g.spec, nch = g.changed.length, nsame = g.same.length, nflag = g.changed.filter(r => r.flag).length;
     const pickG = `<fieldset class="gpick"><legend>${bil('Your answer for this whole check', 'คำตอบของคุณสำหรับรอบนี้ทั้งหมด')}</legend>
@@ -62,6 +99,7 @@ export function looksSection(G, h) {
 <p class="lk-meta">${chip(g.state)}<span class="pill">${ic('clock')}${esc(g.when)}</span><span class="lk-ans" data-ans="${esc(g.id)}">${ic('circle-dashed')}${bil('Not answered', 'ยังไม่ตอบ')}</span></p></div></header>
 <p class="lk-v">${bi(g.verdict_en, g.verdict_th)}</p>
 <ul class="lk-stats"><li><b>${nch}</b>${bil('parts changed', 'ส่วนที่เปลี่ยน')}</li><li><b>${nsame}</b>${bil('no change', 'ไม่เปลี่ยน')}</li>${nflag ? `<li class="fl"><b>${nflag}</b>${bil('defects flagged', 'ข้อบกพร่องที่พบ')}</li>` : ''}<li class="lk-ol"><span class="tag k-old">${bil('Old', 'เดิม')}</span><span>${esc(s.oldLabel)}</span></li><li class="lk-ol"><span class="tag k-new">${bil('New', 'ใหม่')}</span><span>${esc(s.newLabel)}</span></li></ul>
+${evidenceBlock(g)}
 ${s.intro ? `<details class="more lk-intro"><summary>${bil('What this check covered', 'รอบนี้ตรวจอะไร')}${CHEV}</summary><div class="body">${bi(s.intro, s.introTh)}</div></details>` : ''}
 ${pickG}
 ${nch ? `<details class="lk-rows" data-rows="changed"><summary>${ic('toggle')}${bil(`See the ${nch} changed parts, Old | New`, `ดู ${nch} ส่วนที่เปลี่ยน เดิม | ใหม่`)}${CHEV}</summary><div class="lk-body"></div>${tpl(g.changed)}</details>` : ''}
@@ -138,6 +176,17 @@ const LCSS = `
 .lpick{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
 .lpick label{display:inline-flex;gap:6px;align-items:center;min-height:44px;cursor:pointer}.lpick input{width:18px;height:18px;accent-color:var(--owner-fill)}
 .lpick textarea{flex-basis:100%}
+.lk-ev{display:grid;gap:12px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--surface-2);min-width:0}
+.lk-ev h4{display:flex;gap:8px;align-items:center;font-size:16px;margin:0}.ev-how{font-size:14px;color:var(--muted);margin:0}
+.ev-list{display:grid;gap:16px;min-width:0}
+.ev{margin:0;display:grid;gap:8px;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px}
+.ev figcaption{display:flex;gap:10px;align-items:flex-start;min-width:0}.ev-t{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.ev-pair{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}.ev-pair.one{grid-template-columns:minmax(0,1fr)}
+.ev-im{position:relative;display:block;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface-2);min-height:44px}
+.ev-im img{display:block;width:100%;height:auto}.ev-im .tag{position:absolute;top:8px;left:8px;border:1px solid var(--line-2)}
+.ev-im:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.ev-src{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.ev-src li{display:flex;gap:8px;align-items:flex-start;min-width:0}
+.ev-src li>span{min-width:0;overflow-wrap:anywhere}.ev-src code{font-size:12px}
 `;
 
 // browser side (no build step): inflate rows on first open, Old/New/Compare switch, picks, storage, copy text

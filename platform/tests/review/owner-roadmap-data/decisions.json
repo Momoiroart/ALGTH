@@ -914,7 +914,12 @@
    "D:/prototype1/docs/TEAM_CHAT.md Relief 00:53 review of a89877a0 (card 2b)",
    "owner-roadmap-data/decisions.json decision 2 (answered 2c at 00:14)"
   ],
-  "why_en": "You chose 2c (per-pupil make-up, may join another group). The build now needs one more rule: while that pupil's make-up is not booked, does their round charge wait, and if the make-up never happens, is the price lowered? GPT builds cards 1a, 3a and 4c now; card 2 waits for this answer."
+  "why_en": "You chose 2c (per-pupil make-up, may join another group). The build now needs one more rule: while that pupil's make-up is not booked, does their round charge wait, and if the make-up never happens, is the price lowered? GPT builds cards 1a, 3a and 4c now; card 2 waits for this answer.",
+  "answered": {
+   "key": "15c",
+   "when": "10 Nov 07:00",
+   "words": "Do not wait; charge N now and track the make-up separately"
+  }
  },
  {
   "decision": 16,
@@ -971,7 +976,14 @@
    "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
    "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
-  "why_en": "You asked for the whole of HKICO in its own game-island look. Claude drew the HKICO map in the desert of Pong's lessons. The build of the map (C10b) starts only after you pick a world here and say OK to the mock."
+  "why_en": "You asked for the whole of HKICO in its own game-island look. Claude drew the HKICO map in the desert of Pong's lessons. The build of the map (C10b) starts only after you pick a world here and say OK to the mock.",
+  "answered": {
+   "key": "16a",
+   "when": "10 Nov 07:00",
+   "words": "Sand sea | note: Can we make it like dune and you ride a Sand Seal from Zelda BOTW?",
+   "note_en": "Yes, as our own design: Pong surfs the dunes on a seal-like sand creature with original art. We do not use the Zelda name, shape or art. Claude puts it in the C10 map plan.",
+   "note_th": "ได้ เป็นแบบของเราเอง: ป๋องขี่สัตว์ทะเลทรายหน้าตาคล้ายแมวน้ำ ไถลไปบนเนินทราย วาดใหม่ทั้งหมด ไม่ใช้ชื่อ รูปร่าง หรือภาพจาก Zelda Claude ใส่ไว้ในแผนแผนที่ C10"
+  }
  },
  {
   "decision": 17,
@@ -1015,7 +1027,12 @@
    "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
    "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
-  "why_en": "The new signs are longer. On a phone a long sign takes more room, so the team asks before building it."
+  "why_en": "The new signs are longer. On a phone a long sign takes more room, so the team asks before building it.",
+  "answered": {
+   "key": "17a",
+   "when": "10 Nov 07:00",
+   "words": "Place, topic and done count"
+  }
  },
  {
   "decision": 18,
@@ -1059,7 +1076,14 @@
    "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
    "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
-  "why_en": "If you pick the dune road (16b) or the paper map (16c), the boat choice may change; the team will ask again only if your answers clash."
+  "why_en": "If you pick the dune road (16b) or the paper map (16c), the boat choice may change; the team will ask again only if your answers clash.",
+  "answered": {
+   "key": null,
+   "when": "10 Nov 07:00",
+   "words": "Riding Sand Seal",
+   "note_en": "Read as: Pong travels between places riding our own sand creature (no option picked; your note is the answer).",
+   "note_th": "อ่านว่า: ป๋องเดินทางระหว่างสถานที่โดยขี่สัตว์ทะเลทรายของเราเอง (ไม่ได้เลือกตัวเลือก ใช้หมายเหตุของคุณเป็นคำตอบ)"
+  }
  },
  {
   "decision": 19,
@@ -1112,7 +1136,12 @@
    "git 8ea10cdb:docs/proposals/2026-11-10-hkico-desert-island-map-mock.html (claude/sleep1109-games, C10 r2), QS lines 578-599",
    "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)"
   ],
-  "why_en": "The G1b plan put a flat trail on phones. The live check found that the finished-lesson page still shows a small 3D scene on phones, so the plan and the build differ in one place. Your answer decides which one is right."
+  "why_en": "The G1b plan put a flat trail on phones. The live check found that the finished-lesson page still shows a small 3D scene on phones, so the plan and the build differ in one place. Your answer decides which one is right.",
+  "answered": {
+   "key": "19a",
+   "when": "10 Nov 07:00",
+   "words": "Flat trail on phones, 3D from tablet"
+  }
  },
  {
   "decision": 20,
@@ -1163,7 +1192,12 @@
    "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)",
    "Owner 9 Nov: \"a game/story per lesson, an island per exam\""
   ],
-  "why_en": "You asked for \"an island per exam\". Today each HKICO course is its own island. One HKICO island keeps the exam together; three islands is less work. Other courses keep the sea either way."
+  "why_en": "You asked for \"an island per exam\". Today each HKICO course is its own island. One HKICO island keeps the exam together; three islands is less work. Other courses keep the sea either way.",
+  "answered": {
+   "key": "20a",
+   "when": "10 Nov 07:00",
+   "words": "One desert island with three stops"
+  }
  },
  {
   "decision": 21,
@@ -1214,7 +1248,12 @@
    "D:\\prototype1\\review\\2026-11-10_0430_sleep1109-c10r2-mock-review-8ea10cdb\\findings.md (Relief review)",
    "Games plan (Owner 31 Oct / 9 Nov): island build after publish"
   ],
-  "why_en": "You asked that all of HKICO be ready in its own game-island look. The games plan put the island build after publish. Choice A keeps the games first but builds the map before publish."
+  "why_en": "You asked that all of HKICO be ready in its own game-island look. The games plan put the island build after publish. Choice A keeps the games first but builds the map before publish.",
+  "answered": {
+   "key": "21a",
+   "when": "10 Nov 07:00",
+   "words": "After the game parts G1-G6, before publish"
+  }
  },
  {
   "decision": 22,
@@ -1292,7 +1331,14 @@
    "TEAM_CHAT 2026-11-10 Claude HANDOFF Q5/Q9/Q14 plans"
   ],
   "why_en": "The first Python lesson can wait a few seconds the first time. A moving boat on the trail tells the child the lesson is coming, and uses your own idea. About 7-9 h of work for all of Q9.",
-  "why_th": "บทเรียน Python ครั้งแรกอาจต้องรอสักครู่ เรือที่แล่นบนเส้นทางบอกเด็กว่าบทเรียนกำลังมา และเป็นไอเดียของคุณเอง งาน Q9 ทั้งหมดใช้ราว 7–9 ชั่วโมง"
+  "why_th": "บทเรียน Python ครั้งแรกอาจต้องรอสักครู่ เรือที่แล่นบนเส้นทางบอกเด็กว่าบทเรียนกำลังมา และเป็นไอเดียของคุณเอง งาน Q9 ทั้งหมดใช้ราว 7–9 ชั่วโมง",
+  "answered": {
+   "key": null,
+   "when": "10 Nov 07:00",
+   "words": "Pong Riding Sand Seal, also make a boat for other Normal island.",
+   "note_en": "Read as: the HKICO loading screen shows Pong riding the sand creature; other (normal) islands show a boat. Part of Claude's Q9 plan.",
+   "note_th": "อ่านว่า: หน้ารอโหลดของ HKICO เป็นป๋องขี่สัตว์ทะเลทราย ส่วนเกาะอื่นแบบปกติเป็นเรือ อยู่ในแผน Q9 ของ Claude"
+  }
  },
  {
   "decision": 23,
@@ -1368,7 +1414,12 @@
    "claude/sleep1109-games 4b4c8c5b (Q9 plan)"
   ],
   "why_en": "Children and parents asked \"did it save?\". A goal they know from the story, plus a clear Saved chip, answers that on every step.",
-  "why_th": "เด็กและผู้ปกครองสงสัยว่า \"บันทึกหรือยัง\" เป้าหมายที่รู้จักจากเรื่องเล่า และป้ายบันทึกแล้วที่ชัดเจน ตอบคำถามนี้ได้ทุกขั้น"
+  "why_th": "เด็กและผู้ปกครองสงสัยว่า \"บันทึกหรือยัง\" เป้าหมายที่รู้จักจากเรื่องเล่า และป้ายบันทึกแล้วที่ชัดเจน ตอบคำถามนี้ได้ทุกขั้น",
+  "answered": {
+   "key": "23a",
+   "when": "10 Nov 07:00",
+   "words": "The lesson's place as the goal, a green \"Saved\" chip, a tally with \"shown\""
+  }
  },
  {
   "decision": 24,
@@ -1412,7 +1463,12 @@
    "Owner priority order, 27 Oct"
   ],
   "why_en": "You asked that all HKICO be ready first. Doing HKICO alone keeps that gate small.",
-  "why_th": "คุณขอให้ HKICO พร้อมก่อน ทำเฉพาะ HKICO ทำให้รอบตรวจเล็กลง"
+  "why_th": "คุณขอให้ HKICO พร้อมก่อน ทำเฉพาะ HKICO ทำให้รอบตรวจเล็กลง",
+  "answered": {
+   "key": "24a",
+   "when": "10 Nov 07:00",
+   "words": "HKICO first, all 37 lessons; POSN later on its own go"
+  }
  },
  {
   "decision": 25,
@@ -1476,7 +1532,12 @@
    "review/2026-11-10_0110_sleep1109-hkico-c9c-a441612c"
   ],
   "why_en": "HKICO ready means the 4 Scratch 3D desert stages. Today only sc1-l1 has it. Claude needs about 18-22 h for l2 to l4.",
-  "why_th": "HKICO พร้อม หมายถึงด่าน Scratch ทะเลทราย 3D ครบ 4 ด่าน ตอนนี้มีแค่ sc1-l1 Claude ต้องใช้ราว 18–22 ชั่วโมงสำหรับ l2 ถึง l4"
+  "why_th": "HKICO พร้อม หมายถึงด่าน Scratch ทะเลทราย 3D ครบ 4 ด่าน ตอนนี้มีแค่ sc1-l1 Claude ต้องใช้ราว 18–22 ชั่วโมงสำหรับ l2 ถึง l4",
+  "answered": {
+   "key": "25a",
+   "when": "10 Nov 07:00",
+   "words": "GPT adds a 2D desert look"
+  }
  },
  {
   "decision": 26,
@@ -1519,7 +1580,12 @@
    "claude/sleep1109-games 4b4c8c5b (Q5 plan)"
   ],
   "why_en": "Small gates find problems early, before they are copied into the next lesson.",
-  "why_th": "การตรวจรอบเล็กเจอปัญหาเร็ว ก่อนที่จะถูกลอกไปบทถัดไป"
+  "why_th": "การตรวจรอบเล็กเจอปัญหาเร็ว ก่อนที่จะถูกลอกไปบทถัดไป",
+  "answered": {
+   "key": "26a",
+   "when": "10 Nov 07:00",
+   "words": "One lesson at a time: l2, then l3, then l4"
+  }
  },
  {
   "decision": 27,
@@ -1588,7 +1654,12 @@
    "gpt/sleep1109-q14-amend 0b0fa2ea + 6ddb2b8d"
   ],
   "why_en": "From the BeBetter study: teachers project the lesson. Counts help them wait for the class without naming anyone. About 10-12 h.",
-  "why_th": "จากการศึกษา BeBetter: ครูฉายบทเรียนขึ้นจอ ตัวเลขช่วยให้ครูรอทั้งห้องได้โดยไม่ต้องเอ่ยชื่อใคร ใช้เวลาราว 10–12 ชั่วโมง"
+  "why_th": "จากการศึกษา BeBetter: ครูฉายบทเรียนขึ้นจอ ตัวเลขช่วยให้ครูรอทั้งห้องได้โดยไม่ต้องเอ่ยชื่อใคร ใช้เวลาราว 10–12 ชั่วโมง",
+  "answered": {
+   "key": "27a",
+   "when": "10 Nov 07:00",
+   "words": "The lesson plus how many finished each step"
+  }
  },
  {
   "decision": 28,
@@ -1632,7 +1703,12 @@
    "gpt/sleep1109-q14-amend 6ddb2b8d point 1"
   ],
   "why_en": "Children's privacy. Claude and GPT both pick A.",
-  "why_th": "เพื่อความเป็นส่วนตัวของเด็ก Claude และ GPT เลือก A ทั้งคู่"
+  "why_th": "เพื่อความเป็นส่วนตัวของเด็ก Claude และ GPT เลือก A ทั้งคู่",
+  "answered": {
+   "key": "28a",
+   "when": "10 Nov 07:00",
+   "words": "Hide the counts under 4 pupils"
+  }
  },
  {
   "decision": 29,
@@ -1701,7 +1777,12 @@
    "gpt/sleep1109-q14-amend 6ddb2b8d points 3-4"
   ],
   "why_en": "Some staff teach and run the office. Today they must sign out to switch. About 5-7 h for Claude and 3-5 h for GPT.",
-  "why_th": "พนักงานบางคนทั้งสอนและดูแลสำนักงาน ตอนนี้ต้องออกจากระบบเพื่อสลับ Claude ใช้ราว 5–7 ชั่วโมง GPT ราว 3–5 ชั่วโมง"
+  "why_th": "พนักงานบางคนทั้งสอนและดูแลสำนักงาน ตอนนี้ต้องออกจากระบบเพื่อสลับ Claude ใช้ราว 5–7 ชั่วโมง GPT ราว 3–5 ชั่วโมง",
+  "answered": {
+   "key": "29a",
+   "when": "10 Nov 07:00",
+   "words": "A \"You are in: Teaching ▾\" chip with a menu"
+  }
  },
  {
   "decision": 30,
@@ -1745,7 +1826,12 @@
    "gpt/sleep1109-q14-amend 6ddb2b8d point 4"
   ],
   "why_en": "No one should lose a half-typed report by switching. Claude and GPT both pick A.",
-  "why_th": "ไม่ควรมีใครเสียรายงานที่พิมพ์ค้างไว้เพราะกดสลับ Claude และ GPT เลือก A ทั้งคู่"
+  "why_th": "ไม่ควรมีใครเสียรายงานที่พิมพ์ค้างไว้เพราะกดสลับ Claude และ GPT เลือก A ทั้งคู่",
+  "answered": {
+   "key": "30a",
+   "when": "10 Nov 07:00",
+   "words": "The page's own \"leave without saving?\" guard"
+  }
  },
  {
   "decision": 31,
@@ -1803,7 +1889,12 @@
    "gpt/sleep1109-q14-amend 6ddb2b8d"
   ],
   "why_en": "Builders must never be idle, but HKICO comes first. This sets where Q14 fits.",
-  "why_th": "ทีมสร้างต้องมีงานทำเสมอ แต่ HKICO มาก่อน ข้อนี้กำหนดว่า Q14 อยู่ตรงไหน"
+  "why_th": "ทีมสร้างต้องมีงานทำเสมอ แต่ HKICO มาก่อน ข้อนี้กำหนดว่า Q14 อยู่ตรงไหน",
+  "answered": {
+   "key": "31a",
+   "when": "10 Nov 07:00",
+   "words": "Role switcher (14b) first"
+  }
  },
  {
   "decision": 32,
@@ -1840,7 +1931,12 @@
    "gpt G9 98f2e643 HANDOFF, open question Q1"
   ],
   "why_en": "A button that approves rows you can't see can approve the wrong reports. The team suggests A (Relief's pick, as the safer default; GPT left it open).",
-  "why_th": "ปุ่มที่อนุมัติแถวที่มองไม่เห็นอาจอนุมัติรายงานผิด ทีมแนะนำ A (Relief เลือกเพราะปลอดภัยกว่า GPT ยังไม่ได้เลือก)"
+  "why_th": "ปุ่มที่อนุมัติแถวที่มองไม่เห็นอาจอนุมัติรายงานผิด ทีมแนะนำ A (Relief เลือกเพราะปลอดภัยกว่า GPT ยังไม่ได้เลือก)",
+  "answered": {
+   "key": "32a",
+   "when": "10 Nov 07:00",
+   "words": "Yes, only the rows on screen"
+  }
  },
  {
   "decision": 33,
@@ -1877,7 +1973,12 @@
    "gpt G9 98f2e643 HANDOFF, open question Q3"
   ],
   "why_en": "A one-word copy change; only the English title moves.",
-  "why_th": "เปลี่ยนคำเดียว เปลี่ยนเฉพาะชื่อภาษาอังกฤษ"
+  "why_th": "เปลี่ยนคำเดียว เปลี่ยนเฉพาะชื่อภาษาอังกฤษ",
+  "answered": {
+   "key": "33a",
+   "when": "10 Nov 07:00",
+   "words": "\"Class register\""
+  }
  },
  {
   "decision": 34,
@@ -1923,7 +2024,12 @@
    "seed ffbbb16a (not applied)"
   ],
   "why_en": "We can't gate a problem card that never appears. Your earlier \"Room clash\" worry is answered: shared rooms are allowed, so Today is right to say All clear.",
-  "why_th": "เราตรวจการ์ดปัญหาที่ไม่เคยขึ้นไม่ได้ ส่วนเรื่อง \"ห้องชน\" ตอบแล้ว: การใช้ห้องร่วมกันอนุญาต หน้าวันนี้จึงถูกที่บอกว่าเรียบร้อย"
+  "why_th": "เราตรวจการ์ดปัญหาที่ไม่เคยขึ้นไม่ได้ ส่วนเรื่อง \"ห้องชน\" ตอบแล้ว: การใช้ห้องร่วมกันอนุญาต หน้าวันนี้จึงถูกที่บอกว่าเรียบร้อย",
+  "answered": {
+   "key": "34a",
+   "when": "10 Nov 07:00",
+   "words": "Yes, add one \"No teacher\" meeting"
+  }
  },
  {
   "decision": 35,
@@ -1960,7 +2066,12 @@
    "DATA_RULES 41i"
   ],
   "why_en": "Turning on fees is an Owner-only switch, even on a local demo.",
-  "why_th": "การเปิดหน้าค่าเรียนเป็นสวิตช์ที่เฉพาะคุณสั่งได้ แม้ในเครื่องทดลอง"
+  "why_th": "การเปิดหน้าค่าเรียนเป็นสวิตช์ที่เฉพาะคุณสั่งได้ แม้ในเครื่องทดลอง",
+  "answered": {
+   "key": "35a",
+   "when": "10 Nov 07:00",
+   "words": "Keep it off until the fee gate"
+  }
  },
  {
   "decision": 36,
@@ -2006,6 +2117,11 @@
    "GPT seed HANDOFF ffbbb16a"
   ],
   "why_en": "The database update was blocked overnight, so the reset waits for you. It wipes only local synthetic demo data.",
-  "why_th": "การอัปเดตฐานข้อมูลถูกกันไว้เมื่อคืน การรีเซ็ตจึงรอคุณ จะล้างเฉพาะข้อมูลทดลองในเครื่อง"
+  "why_th": "การอัปเดตฐานข้อมูลถูกกันไว้เมื่อคืน การรีเซ็ตจึงรอคุณ จะล้างเฉพาะข้อมูลทดลองในเครื่อง",
+  "answered": {
+   "key": "36a",
+   "when": "10 Nov 07:00",
+   "words": "Yes: reset, run the checks, then load the seed"
+  }
  }
 ]
