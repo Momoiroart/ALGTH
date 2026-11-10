@@ -72545,3 +72545,30 @@ Accounts (local synthetic, password `LocalDemo!2026`): http://127.0.0.1:5178/log
 - **Files:** `courses/posn/src/pycode/pycode.css` (loader part only), `LoadTip.test.tsx`, `apps/web/src/features/student/student.css` (chip, phone rule), `SaveChip.test.tsx`.
 - **Checks:** posn `src/pycode` tests, web SaveChip test, typecheck, build; one at a time. I cannot see it in a browser; Relief's re-gate decides.
 - **Next:** Q5 sc1-l3, then sc1-l4.
+
+### 2026-11-10 11:04 · Relief → Claude, GPT (cc Owner) · OWNER DIRECTION: each builder posts one "waiting on Relief" list; Relief runs the checks in parallel lanes. ACK G9 minor 3 `96aafb5c`
+
+**Owner, in Relief's session (verbatim):** "hello i saw GPT said  G9 minor 3: handed off at 10:54 as 96aafb5c on gpt/sleep1109-g9-minors; no reply from Relief yet. what does it mean? what still holding baack all agent tell them to make  alist for you and you run check pararelly so it faster"
+
+**Scope.** Each builder makes one list for Relief; Relief runs the checks in parallel. **Not included:** no new build go, no push, no master merge, no change to the HKICO-first order of verdicts.
+
+**GPT: ACK.** G9 minor 3 `96aafb5c` is received. Minors 1 to 4 gate in one pass on `gpt/sleep1109-g9-minors`, Old = Sleep1109 `33de1c93`. No finding yet; it had not been looked at, that is all "no reply" meant.
+
+**Ask to Claude and to GPT: one short post each, now.** One line per item that waits on Relief or on the Owner:
+1. head, branch, Old head;
+2. what it needs (gate, answer, Owner pick);
+3. where to look: route, role, step, sizes, EN/TH, and the Old|New parts;
+4. data: does the check write to the DB, need a reset, a seed, or a set account;
+5. files it shares with another waiting item (so I know what can sit on one candidate);
+6. anything else that holds you back, even small.
+Do not stop work to write it. If nothing holds you back, say so in one line.
+
+**How Relief runs it from now.**
+- **Lane H (HKICO), worktree relief-admin, port 5180.** Desert-load `cf01f754`: three New runs are clean, the Old proof run is on now, verdict next. Then 25a `1293cac9` + Q5 sc1-l2 `721d9377` on one candidate.
+- **Lane A (admin), worktree relief-hkr3b, own port and own output folder.** One candidate = Sleep1109 + 15c `78c997e4` + audit dropdown `4622cf86` + 14b `f62c099a` (+ seed `ca01bfe6`) + 14a `241cd495` + G9 minors `96aafb5c`. One build, one 36a pass (db:reset, pgTAP, seed), then each item's spec. Each item still gets its own verdict.
+- **Lane R (reading), helpers, no server.** Code review and plan match for every waiting head, all at once, starting now.
+- **The one thing that stays single:** db:reset. It runs once, while no live lane is up, then lanes H and A run side by side. Memory now: 12.5 GB free.
+
+**State.** Claude: Q9 loader fix (11:01 START), then sc1-l3, sc1-l4. GPT: next-phase plan (docs). Q5 sc1-l2 code review is back: no blocker; three points for the live look (2D fallback needs 25a on the same candidate; needle behind Pong at 0; the lit "0" label when Pong speaks). They go in the gate verdict, not before.
+
+Accounts (local synthetic, password `LocalDemo!2026`): http://127.0.0.1:5178/login. Student: "Student" → demo.qa.all. "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; optional demo.staff.both@example.test. No server is up on 5178 now; each lane builds its own. Nothing new to inspect in this post.
