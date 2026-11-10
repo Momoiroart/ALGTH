@@ -1,0 +1,114 @@
+{
+  "title": "Admin audit history: one plain name per action, Old | New",
+  "titleTh": "ประวัติการเปลี่ยนแปลงของแอดมิน: หนึ่งชื่อต่อหนึ่งการกระทำ เก่า | ใหม่",
+  "oldLabel": "Old (Sleep1109 1de36a29, 08:41)",
+  "newLabel": "New (audit r3 7ff707de, 08:47)",
+  "intro": "On Audit history, the Change type list now offers every kind of change by a plain name, each name once. Before, it offered 30 choices, two names stood for two different changes (\"Course changed\", \"Meeting booked\"), and three older record types were offered as if they were current. A link to an older record now says \"(older record)\". The list pictures are the whole list drawn as a page, because a phone list cannot be photographed open. What you see on the site now is New. Old is no longer there; it comes back only if you pick keep old. Flip the switch to compare. Pick keep new, keep old, or change.",
+  "introTh": "ในหน้าประวัติการเปลี่ยนแปลง รายการประเภทการเปลี่ยนแปลงตอนนี้มีทุกประเภทด้วยชื่อที่อ่านเข้าใจ ชื่อละหนึ่งครั้ง แบบเก่ามี 30 ตัวเลือก มีสองชื่อที่ใช้กับการเปลี่ยนแปลงสองแบบ (\"เปลี่ยนหลักสูตร\" และ \"นัดหมายคาบเรียน\") และมีประเภทบันทึกเก่า 3 แบบที่แสดงเหมือนยังใช้อยู่ ลิงก์ไปบันทึกเก่าตอนนี้เขียนว่า \"(บันทึกเก่า)\" รูปรายการคือรายการทั้งหมดที่วาดเป็นหน้า เพราะถ่ายรูปรายการที่เปิดอยู่ไม่ได้ ตอนนี้บนเว็บเป็นแบบใหม่ แบบเก่าไม่มีแล้ว จะกลับมาก็ต่อเมื่อคุณเลือก ใช้แบบเดิม กดสลับเพื่อเทียบ เลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+  "url": "http://127.0.0.1:5178/login",
+  "password": "LocalDemo!2026",
+  "accounts": [
+    [
+      "Student",
+      "Student",
+      "demo.qa.all"
+    ],
+    [
+      "Parent",
+      "Parent, teacher or admin",
+      "demo.parent.a@example.test"
+    ],
+    [
+      "Teacher",
+      "Parent, teacher or admin",
+      "demo.teacher.a@example.test"
+    ],
+    [
+      "Admin",
+      "Parent, teacher or admin",
+      "demo.admin.a@example.test"
+    ]
+  ],
+  "rows": [
+    {
+      "id": "AU-en-list-1440",
+      "part": "Audit · Change type list, every choice · computer 1440 · English",
+      "partTh": "ประวัติ · รายการประเภทการเปลี่ยนแปลงทั้งหมด · จอคอม 1440 · ภาษาอังกฤษ",
+      "where": "Admin demo.admin.a → More tools → Audit history → Change type list",
+      "whereTh": "แอดมิน demo.admin.a › เครื่องมือเพิ่มเติม › ประวัติการเปลี่ยนแปลง › รายการประเภทการเปลี่ยนแปลง",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0841_sleep1109-audit-r3-old-1de36a29\\desktop\\en-01-filter-1440-options.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0847_sleep1109-audit-r3-df71ac2c\\desktop\\en-01-filter-1440-options.png",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: every kind of change once, by a plain name; no older-only types. Old: 30 choices; \"Course changed\" and \"Meeting booked\" each stand for two different changes; 3 older types offered. New: 130 choices, each name once, none older-only.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0841_sleep1109-audit-r3-old-1de36a29\\desktop\\en-01-filter-1440.png",
+          "label": "Old, whole screen",
+          "labelTh": "เก่า ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0847_sleep1109-audit-r3-df71ac2c\\desktop\\en-01-filter-1440.png",
+          "label": "New, whole screen",
+          "labelTh": "ใหม่ ทั้งหน้าจอ"
+        }
+      ]
+    },
+    {
+      "id": "AU-th-list-390",
+      "part": "Audit · Change type list, every choice · phone 390 · Thai",
+      "partTh": "ประวัติ · รายการประเภทการเปลี่ยนแปลงทั้งหมด · มือถือ 390 · ภาษาไทย",
+      "where": "Admin demo.admin.a → More tools → Audit history → Change type list",
+      "whereTh": "แอดมิน demo.admin.a › เครื่องมือเพิ่มเติม › ประวัติการเปลี่ยนแปลง › รายการประเภทการเปลี่ยนแปลง",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0841_sleep1109-audit-r3-old-1de36a29\\desktop\\th-13-filter-390-options.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0847_sleep1109-audit-r3-df71ac2c\\desktop\\th-13-filter-390-options.png",
+      "size": "390 · TH · ไทย",
+      "note": "Expected: the same in Thai. Old: \"เปลี่ยนหลักสูตร\" and \"นัดหมายคาบเรียน\" each stand for two different changes. New: each Thai name once.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0841_sleep1109-audit-r3-old-1de36a29\\desktop\\th-13-filter-390.png",
+          "label": "Old, whole screen",
+          "labelTh": "เก่า ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0847_sleep1109-audit-r3-df71ac2c\\desktop\\th-13-filter-390.png",
+          "label": "New, whole screen",
+          "labelTh": "ใหม่ ทั้งหน้าจอ"
+        }
+      ]
+    },
+    {
+      "id": "AU-en-older-1440",
+      "part": "Audit · link to an older record · computer 1440 · English",
+      "partTh": "ประวัติ · ลิงก์ไปบันทึกเก่า · จอคอม 1440 · ภาษาอังกฤษ",
+      "where": "Admin demo.admin.a → /admin/audit?action=session.booked (a link to an older record type)",
+      "whereTh": "แอดมิน demo.admin.a › /admin/audit?action=session.booked (ลิงก์ไปประเภทบันทึกเก่า)",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0841_sleep1109-audit-r3-old-1de36a29\\desktop\\en-02-older-key-link-1440.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0847_sleep1109-audit-r3-df71ac2c\\desktop\\en-02-older-key-link-1440.png",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: the chosen type reads \"Meeting booked (older record)\". Old: \"Meeting booked\", the same as the current type. New: as expected.",
+      "more": []
+    },
+    {
+      "id": "AU-th-older-390",
+      "part": "Audit · link to an older record · phone 390 · Thai",
+      "partTh": "ประวัติ · ลิงก์ไปบันทึกเก่า · มือถือ 390 · ภาษาไทย",
+      "where": "Admin demo.admin.a → /admin/audit?action=session.booked",
+      "whereTh": "แอดมิน demo.admin.a › /admin/audit?action=session.booked",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0841_sleep1109-audit-r3-old-1de36a29\\desktop\\th-14-older-key-link-390.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0847_sleep1109-audit-r3-df71ac2c\\desktop\\th-14-older-key-link-390.png",
+      "size": "390 · TH · ไทย",
+      "note": "Expected: \"จองคาบเรียน (บันทึกเก่า)\". Old: \"นัดหมายคาบเรียน\", the same as another type. New: as expected.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0849_sleep1109-no-teacher-audit-r3-df71ac2c-b\\desktop\\n1-today-no-teacher-th-390-card.png",
+          "label": "Also in this change: Today card, class code kept on one line (New)",
+          "labelTh": "อยู่ในงานนี้ด้วย: การ์ดหน้าวันนี้ รหัสชั้นเรียนอยู่บรรทัดเดียว (ใหม่)"
+        }
+      ]
+    }
+  ]
+}

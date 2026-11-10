@@ -1,0 +1,116 @@
+{
+  "title": "HKICO maps: place signs on phones and the Set off button, Old | New",
+  "titleTh": "แผนที่ HKICO: ป้ายสถานที่บนมือถือ และปุ่มออกเดินทาง เก่า | ใหม่",
+  "oldLabel": "Old (Sleep1109 1de36a29, 08:35)",
+  "newLabel": "New (C10b r3 fe21912a, 08:48)",
+  "intro": "On the map of places, signs no longer cover each other on phones, and no sign is pushed off the top of the map. HKICO desert places now say \"Set off\" / \"ออกเดินทาง\" with an arrow; sea islands keep \"Set sail\" with the boat. The current place reads out \"Pong is here\". The computer look (1440) is the same as the approved C10 mock. What you see on the site now is New. Old is no longer there; it comes back only if you pick keep old. Flip the switch to compare. Pick keep new, keep old, or change.",
+  "introTh": "บนแผนที่สถานที่ ป้ายไม่ทับกันบนมือถือแล้ว และไม่มีป้ายหลุดออกด้านบนของแผนที่ สถานที่ทะเลทราย HKICO ตอนนี้เขียนว่า \"ออกเดินทาง\" พร้อมลูกศร ส่วนเกาะในทะเลยังเป็น \"ออกเรือ\" กับรูปเรือ สถานที่ปัจจุบันอ่านออกเสียงว่า \"ป๋องอยู่ที่นี่\" หน้าจอคอม (1440) เหมือนแบบร่าง C10 ที่อนุมัติแล้ว ตอนนี้บนเว็บเป็นแบบใหม่ แบบเก่าไม่มีแล้ว จะกลับมาก็ต่อเมื่อคุณเลือก ใช้แบบเดิม กดสลับเพื่อเทียบ เลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+  "url": "http://127.0.0.1:5178/login",
+  "password": "LocalDemo!2026",
+  "accounts": [
+    [
+      "Student",
+      "Student",
+      "demo.qa.all"
+    ],
+    [
+      "Parent",
+      "Parent, teacher or admin",
+      "demo.parent.a@example.test"
+    ],
+    [
+      "Teacher",
+      "Parent, teacher or admin",
+      "demo.teacher.a@example.test"
+    ],
+    [
+      "Admin",
+      "Parent, teacher or admin",
+      "demo.admin.a@example.test"
+    ]
+  ],
+  "rows": [
+    {
+      "id": "CB-en-py-390",
+      "part": "HKICO Python map · phone 390 · English",
+      "partTh": "แผนที่ HKICO Python · มือถือ 390 · ภาษาอังกฤษ",
+      "where": "Student demo.qa.all → Learn → HKICO Python → the map of places",
+      "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO Python › แผนที่สถานที่",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0835_sleep1109-c10b-old-1de36a29\\desktop\\en-05-hkico-python-map-390-map.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0848_sleep1109-c10b-r3-92c7702d\\desktop\\en-05-hkico-python-map-390-map.png",
+      "size": "390 · EN · อังกฤษ",
+      "note": "Expected: all 5 signs readable, none covering another. Old: Camp and Supply tent overlap (27%), Oasis and Workshop overlap (25%); the right sign covers the left one's arrow. New: all apart.",
+      "more": []
+    },
+    {
+      "id": "CB-th-py-360",
+      "part": "HKICO Python map · small phone 360 · Thai",
+      "partTh": "แผนที่ HKICO Python · มือถือเล็ก 360 · ภาษาไทย",
+      "where": "Student demo.qa.all → Learn → HKICO Python → the map of places",
+      "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO Python › แผนที่สถานที่",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0835_sleep1109-c10b-old-1de36a29\\desktop\\th-36-hkico-python-map-360-map.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0848_sleep1109-c10b-r3-92c7702d\\desktop\\th-36-hkico-python-map-360-map.png",
+      "size": "360 · TH · ไทย",
+      "note": "Expected: the same at 360 in Thai. Old: overlaps of 37% and 35%. New: all apart.",
+      "more": []
+    },
+    {
+      "id": "CB-th-all-360",
+      "part": "All courses map · small phone 360 · Thai",
+      "partTh": "แผนที่ทุกหลักสูตร · มือถือเล็ก 360 · ภาษาไทย",
+      "where": "Student demo.qa.all → Learn → All courses map",
+      "whereTh": "นักเรียน demo.qa.all › เรียน › แผนที่ทุกหลักสูตร",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0835_sleep1109-c10b-old-1de36a29\\desktop\\th-33-all-courses-360-map.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0848_sleep1109-c10b-r3-92c7702d\\desktop\\th-33-all-courses-360-map.png",
+      "size": "360 · TH · ไทย",
+      "note": "Expected: all 6 signs inside the map, none covering another. Old: two overlaps, and sign 2 (POSN code tracing) is pushed above the top of the map. New: all inside and apart.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0835_sleep1109-c10b-old-1de36a29\\desktop\\en-02-all-courses-390-map.png",
+          "label": "Old, phone 390 English",
+          "labelTh": "เก่า มือถือ 390 ภาษาอังกฤษ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0848_sleep1109-c10b-r3-92c7702d\\desktop\\en-02-all-courses-390-map.png",
+          "label": "New, phone 390 English",
+          "labelTh": "ใหม่ มือถือ 390 ภาษาอังกฤษ"
+        }
+      ]
+    },
+    {
+      "id": "CB-en-btn-390",
+      "part": "All courses map · the button on a marked place · phone 390 · English",
+      "partTh": "แผนที่ทุกหลักสูตร · ปุ่มบนสถานที่ที่เลือก · มือถือ 390 · ภาษาอังกฤษ",
+      "where": "Student demo.qa.all → Learn → All courses map → tap a place",
+      "whereTh": "นักเรียน demo.qa.all › เรียน › แผนที่ทุกหลักสูตร › แตะสถานที่",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0835_sleep1109-c10b-old-1de36a29\\desktop\\en-02-all-courses-390-sea-button.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0848_sleep1109-c10b-r3-92c7702d\\desktop\\en-02-all-courses-390-desert-button.png",
+      "size": "390 · EN · อังกฤษ",
+      "note": "Expected: an HKICO desert place shows \"Set off\" with an arrow. Old: every place, desert or sea, showed \"Set sail\" with a boat (Old picture: the Luau island, which looked the same as HKICO did). New: the HKICO Blockly place shows \"Set off\" with an arrow; sea islands still show \"Set sail\".",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0848_sleep1109-c10b-r3-92c7702d\\desktop\\en-02-all-courses-390-sea-button.png",
+          "label": "New, a sea island keeps Set sail",
+          "labelTh": "ใหม่ เกาะในทะเลยังเป็น ออกเรือ"
+        }
+      ]
+    },
+    {
+      "id": "CB-en-py-1440",
+      "part": "HKICO Python map · computer 1440 · English (no change)",
+      "partTh": "แผนที่ HKICO Python · จอคอม 1440 · ภาษาอังกฤษ (ไม่เปลี่ยน)",
+      "where": "Student demo.qa.all → Learn → HKICO Python → the map of places",
+      "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO Python › แผนที่สถานที่",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0835_sleep1109-c10b-old-1de36a29\\desktop\\en-04-hkico-python-map-1440-map.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0848_sleep1109-c10b-r3-92c7702d\\desktop\\en-04-hkico-python-map-1440-map.png",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: the computer look stays as the approved C10 mock. Old and New: the same.",
+      "more": []
+    }
+  ]
+}

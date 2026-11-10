@@ -1,5 +1,53 @@
 [
   {
+    "id": "audit-r3",
+    "file": "looks/audit-r3.json",
+    "code": "Audit r3",
+    "when": "10 Nov 08:55",
+    "state": "done",
+    "title_en": "Admin audit history: one plain name per change",
+    "title_th": "ประวัติการเปลี่ยนแปลงของแอดมิน: หนึ่งชื่อต่อหนึ่งการเปลี่ยนแปลง",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 at 08:55 (324cf33e). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้วเวลา 08:55 (324cf33e) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "AU-en-list-1440",
+      "AU-th-list-390",
+      "AU-en-older-1440",
+      "AU-th-older-390"
+    ],
+    "proof": [
+      [
+        "Live robot run on the local site, EN and TH, 1440 and 390: 8 of 8 checks ok; class code check on Today 4 of 4 ok; nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง ไทยและอังกฤษ 1440 และ 390 ผ่าน 8 จาก 8 ข้อ ตรวจรหัสชั้นเรียนหน้าวันนี้ผ่าน 4 จาก 4 ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "admin"
+  },
+  {
+    "id": "c10b",
+    "file": "looks/c10b.json",
+    "code": "C10b",
+    "when": "10 Nov 08:56",
+    "state": "done",
+    "title_en": "HKICO maps: signs apart on phones, Set off button",
+    "title_th": "แผนที่ HKICO: ป้ายไม่ทับกันบนมือถือ ปุ่มออกเดินทาง",
+    "verdict_en": "Relief gate PASS (third try), merged into Sleep1109 at 08:56 (9f83c68d). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน (ครั้งที่สาม) รวมเข้า Sleep1109 แล้วเวลา 08:56 (9f83c68d) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "CB-en-py-390",
+      "CB-th-all-360",
+      "CB-en-btn-390",
+      "CB-en-py-1440"
+    ],
+    "proof": [
+      [
+        "Live robot run on the local site, EN and TH, 1440, 390 and 360, all courses and the 3 HKICO maps: 24 of 24 checks ok; nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง ไทยและอังกฤษ 1440 390 และ 360 แผนที่ทุกหลักสูตรและแผนที่ HKICO 3 แผนที่ ผ่าน 24 จาก 24 ข้อ ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "hkico"
+  },
+  {
     "id": "g6",
     "file": "looks/g6.json",
     "code": "G6",
