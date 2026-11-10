@@ -99,6 +99,18 @@
 @container(max-width:850px){.module-voyage[data-selected=true] .module-voyage-world{--voyage-height:540px}.module-introduction{padding:24px 28px}}
 @container(max-width:500px){.module-voyage-world,.module-voyage[data-selected=true] .module-voyage-world{--voyage-height:570px}.module-voyage-markers button{max-width:145px;font-size:.72rem;gap:5px;padding:8px 10px}.voyage-drag-hint{left:14px;bottom:76px;max-width:calc(100% - 28px);font-size:.72rem}.voyage-camera-controls{right:12px;bottom:12px}.module-island-choice,.course-chart-choice{flex:1 1 100%;min-height:48px}}
 @media(prefers-reduced-motion:reduce){.module-voyage-markers button{transition:none}}
+/* C10b desert signs (17a): place, topic, done count. Where Pong is now has a thick orange edge; ahead is dashed; done gets a tick. */
+.module-voyage-markers .desert-sign{background:#fff5e0;border:2px solid #8a5a2b;color:#3f2c17}
+.module-voyage-markers .desert-sign:hover{background:#fffaf0}
+.module-voyage-markers .desert-sign[data-sign-state=current]{border:3.5px solid #f08c3a}
+.module-voyage-markers .desert-sign[data-sign-state=ahead]{border-style:dashed}
+.desert-sign-text{display:flex;flex-direction:column;min-width:0}
+.desert-sign-place{font-size:.68rem;font-weight:800;letter-spacing:.03em;color:#8a5a2b}
+.desert-sign-count{display:inline-flex;align-items:center;gap:3px;font-size:.68rem;font-weight:700;color:#5d4a32}
+.desert-sign[data-sign-state=done] .desert-sign-count{color:#2f6f4a}
+.module-voyage-world[data-ground=sand] .voyage-explore-tools{background:#e2c48c}
+@container(max-width:500px){.desert-sign-place,.desert-sign-count{font-size:.62rem}}
+@media(forced-colors:active){.module-voyage-markers .desert-sign{border-color:CanvasText}}
 /* Controls occupy their own shoreline strip, never a destination's hit area. */
 .module-voyage-world{--voyage-tools-height:84px}
 .module-voyage-markers{bottom:var(--voyage-tools-height)}

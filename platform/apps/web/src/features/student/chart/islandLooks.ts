@@ -5,9 +5,16 @@
 // Presentation only: never access, progress or completion.
 import type { ModelName } from '../../auth/journey/models';
 import type { LearningScene } from './learningScenes';
+import type { DesertModel, DesertPlace } from './desertPlaces';
 
 /** The islands drawn for one stop, a colour wash over them (a new course's own colour), and its flag. */
-export type IslandLook = { models: readonly ModelName[]; tint?: string; flag: string };
+export type IslandLook = { models: readonly (ModelName | DesertModel)[]; tint?: string; flag: string };
+
+/** C10b: a desert stop is its own place, no wash; its flag says done (green), where Pong is now (orange) or ahead (sand). */
+export const DESERT_FLAGS = { done: '#2f8f5b', current: '#f08c3a', ahead: '#c98a4b' } as const;
+export function desertLook(place: DesertPlace, state: { done: boolean; current: boolean }): IslandLook {
+  return { models: [place], flag: state.done ? DESERT_FLAGS.done : state.current ? DESERT_FLAGS.current : DESERT_FLAGS.ahead };
+}
 
 /** The exam list's families, first match wins (course slugs, lower case). POSN Python (posn-python) is Python's family,
  * so Python comes before POSN; HKICO Python stays HKICO's. */

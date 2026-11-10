@@ -4,8 +4,11 @@ import { antialiasFor, pageQuality, createRenderLoop, type RenderLoop, type Tier
 import { loadModels, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from '../dock/life';
-import { atlasPositions, clusterSpot, detailedIslands, pathPoint, type ChartView } from './model';
+import { clusterSpot, detailedIslands, pathPoint, unitPositions, type ChartView } from './model';
 import { learningGuide } from './learningScenes';
+import { isDesertModel, type DesertModel } from './desertPlaces';
+import { loadDesertModels } from './desertModels';
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { celShade, lookRenderer, pageLook, softRamp, stylizeScene } from '@algorithmics/stage3d/look';
 import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -21,18 +24,20 @@ export type ChartScene = { update(view: ChartView): void; setPaused(paused: bool
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void,
   /** paper: the overview drawn as the sea chart (the course chart); the module chart marks and sails on the live sea. */
-  options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void } = {}): ChartScene {
+  /** desert (C10b, HKICO): the ground is still sand with ripples and mesas, the route a brown trail, no sea life. */
+  options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void; desert?: boolean } = {}): ChartScene {
+  const ground = options.desert ? '#e8cf9c' : '#92bfcb';
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor('#92bfcb');
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor(ground);
   // The cel look (?look=cel, the Owner 13 Oct): AgX colour, the soft toon and the living world on the map (the orbit stays).
   const style = pageLook(); lookRenderer(renderer, style);
   const ramp = style === 'cel' ? softRamp() : null; const made: { dispose(): void }[] = []; let living: LivingWorld | undefined;
   // The sea map (cel): the overview is drawn as a parchment chart seen from above (seaChartPass); choosing an island tilts
   // the camera down into the live sea as the ink fades. mapTilt 1 is the chart, 0 the sea.
   let composer: EffectComposer | null = null, chart: ReturnType<typeof seaChartPass> | null = null, mapTilt = ramp && options.paper !== false ? 1 : 0, tiltToken = 0;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(ground);
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
   if (ramp && options.paper !== false) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new OutputPass()); chart = seaChartPass(); composer.addPass(chart); }
   const target = new THREE.Vector3(), destination = new THREE.Vector3(), panOffset = new THREE.Vector3();
@@ -53,22 +58,38 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   Object.assign(light.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:40});
   const fill = new THREE.DirectionalLight('#c9e2ff', .4); fill.position.set(9,5,-6);
   scene.add(light,light.target,fill,new THREE.HemisphereLight('#e3f0ff', '#68776a', .45));
-  const waterGeo = new THREE.PlaneGeometry(600, 600), waterMat = new THREE.MeshBasicMaterial({ color: '#92bfcb', toneMapped: false });
-  const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; water.name = 'chart-sea'; scene.add(water);
+  const waterGeo = new THREE.PlaneGeometry(600, 600), waterMat = new THREE.MeshBasicMaterial({ color: ground, toneMapped: false });
+  // The desert's sand keeps the sea plane's colour (so it meets the sky colour), with still wind ripples drawn once.
+  const ripples = options.desert ? sandRipples() : null;
+  if (ripples) waterMat.map = ripples;
+  const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; water.name = options.desert ? 'chart-sand' : 'chart-sea'; scene.add(water);
   const markerGeo = new THREE.SphereGeometry(.1, 8, 6), stoneGeo = new THREE.CylinderGeometry(.12, .16, .08, 8);
   const lit = new THREE.MeshBasicMaterial({ color: '#ffe8a6' }), dark = new THREE.MeshStandardMaterial({ color: '#667f85' }), open = new THREE.MeshStandardMaterial({ color: '#fff2d4' });
-  const routeMat = new THREE.LineDashedMaterial({ color: '#e6f2e9', dashSize: .22, gapSize: .28 });
+  const routeMat = options.desert ? new THREE.LineDashedMaterial({ color: '#8a5a2b', dashSize: .16, gapSize: .2 }) : new THREE.LineDashedMaterial({ color: '#e6f2e9', dashSize: .22, gapSize: .28 });
   const route = new THREE.Line(new THREE.BufferGeometry(), routeMat); scene.add(route);
   const islands = new THREE.Group(), boat = new THREE.Group(), actor = new THREE.Group(); scene.add(islands, boat, actor);
+  // Desert dressing: flat-topped mesas on a ring beyond the stops (placed in layout), and the sand island a group shares (20a).
+  const mesaGeo = new THREE.CylinderGeometry(1, 1.35, 1, 7), mesaMat = new THREE.MeshStandardMaterial({ color: '#c98f55', flatShading: true, roughness: 1 });
+  const mesas = options.desert ? [2.6, 1.6, 3.2, 2, 2.8, 1.8].map((height, k) => {
+    const mesa = new THREE.Mesh(mesaGeo, mesaMat); mesa.scale.set(1.4 + (k % 3) * .5, height, 1.2 + ((k + 1) % 3) * .45); mesa.name = 'chart-mesa'; scene.add(mesa); return mesa;
+  }) : [];
+  const padGeo = new THREE.CylinderGeometry(6, 6.4, .3, 48), padMat = new THREE.MeshStandardMaterial({ color: '#e2c48c', roughness: 1 });
+  const pad = new THREE.Mesh(padGeo, padMat); pad.name = 'chart-sand-island'; pad.visible = false; pad.receiveShadow = true; pad.userData.plain = true; scene.add(pad);
   const islandName = (unit: ChartView['units'][number]): ModelName => ['meadow', 'garden', 'train'].includes(unit.scene ?? '') ? unit.scene as ModelName : 'dock';
-  const islandNames = [...new Set(initial.units.flatMap(unit => unit.cluster ?? [islandName(unit)]))];
+  const allNames = [...new Set(initial.units.flatMap(unit => unit.cluster ?? [islandName(unit)]))];
+  const islandNames = allNames.filter(name => !isDesertModel(name)) as ModelName[];
+  const desertNames = allNames.filter(isDesertModel);
+  // Pong rides the sand creature to a desert stop and sails the boat to a sea stop; a map loads only the one(s) it shows.
+  const needsBoat = !options.desert && initial.units.some(unit => unit.ground !== 'sand');
+  const needsRider = !!options.desert || initial.units.some(unit => unit.ground === 'sand');
   const guideNames: ModelName[] = [...new Set(initial.units.flatMap(unit => unit.scene === 'garden' ? ['tumtum', 'mok'] as const : learningGuide(unit.scene ?? 'unknown') ? [learningGuide(unit.scene ?? 'unknown')!] : []))] as ModelName[];
-  const requested = [...islandNames, 'boat', ...guideNames] as ModelName[];
+  const requested = [...islandNames, ...(needsBoat ? ['boat'] : []), ...guideNames] as ModelName[];
+  const desertRequested: DesertModel[] = [...desertNames, ...(needsRider ? ['rider' as const] : [])];
   const earnedRequests: ReturnType<typeof requestEarnedCompanion>[] = [];
   // A stop's own colour (islandLooks.ts): its islands under a light wash, each tinted model made once and cloned per layout.
   const tintedModels = new Map<string, THREE.Object3D>(), tintMaterials: THREE.Material[] = [];
-  const islandModel = (name: ModelName, tint?: string) => {
-    const base = islandAssets[islandNames.indexOf(name)]!; if (!tint) return base;
+  const islandModel = (name: ModelName | DesertModel, tint?: string) => {
+    const base = islandAssets.get(name) ?? islandAssets.values().next().value!; if (!tint) return base;
     const key = `${name}:${tint}`; let made = tintedModels.get(key);
     if (!made) {
       made = base.clone(true); const wash = new THREE.Color(tint); const copies = new Map<THREE.Material, THREE.Material>();
@@ -89,20 +110,23 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   };
   const freeGeometry = () => {
     tintMaterials.forEach(each => each.dispose()); flagMats.forEach(each => each.dispose()); poleGeo.dispose(); poleMat.dispose(); pennantGeo.dispose();
-    for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open]) item.dispose();
+    for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open, mesaGeo, mesaMat, padGeo, padMat]) item.dispose();
+    ripples?.dispose();
   };
   const request = (() => {
     try { return loadModels(renderer, requested); }
     catch (error) { freeGeometry(); environment?.dispose(); light.shadow.dispose(); renderer.forceContextLoss(); renderer.dispose(); throw error; }
   })();
+  const desertRequest = desertRequested.length ? loadDesertModels(desertRequested) : null;
   let loop: RenderLoop | undefined, disposed = false, paused = false, time = 0, view = initial;
-  let islandAssets: THREE.Object3D[] = [];
+  const islandAssets = new Map<string, THREE.Object3D>();
+  let ship: THREE.Object3D | undefined, rider: THREE.Object3D | undefined;
   const guides = new Map<string, { root: THREE.Object3D; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; wave?: THREE.AnimationAction; activity?: THREE.AnimationAction; stage: THREE.Group; nextAction: number; phase: string; groundY:number; facing:number }>();
   const islandGroups = new Map<string, THREE.Object3D>();
   let settledSelection: string | null = null, lastSettled: string | undefined;
   let lifeTick = 0;
   let boatY = 0, tier: Tier = 'medium', generation = 0, cameraGeneration = 0, lastBeat = -1;
-  let positions = atlasPositions(view.units.length), moving = false;
+  let positions = unitPositions(view.units), moving = false;
   const detailedNow = () => !view.selected && view.units.length <= 3 ? new Set(view.units.map(unit => unit.id)) : detailedIslands(view.units, view.selected, tier === 'low');
   const finishArrival = () => {
     settledSelection = view.selected; layout();
@@ -161,7 +185,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const wide = (view.units.find(unit => unit.id === view.selected)?.cluster?.length ?? 1) > 1 ? 1.9 : 1;
     zoomTo = focused ? halfHeight / Math.max(2.35, 3.05 / aspect) / wide : 1;
     if (!animate || !loop || paused) {
-      moving = false; target.copy(destination); camera.zoom = zoomTo; camera.updateProjectionMatrix(); applyCamera(); if (islandAssets.length) finishArrival(); loop?.wake(); return;
+      moving = false; target.copy(destination); camera.zoom = zoomTo; camera.updateProjectionMatrix(); applyCamera(); if (islandAssets.size) finishArrival(); loop?.wake(); return;
     }
     const start = target.clone(), zoomStart = camera.zoom;
     let elapsed = 0; moving = true;
@@ -179,18 +203,28 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const continueMove = moving;
     aspect = width / Math.max(1, height); columns = width < 500 ? 2 : 3;
     if (composer && chart) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(width, height); const ratio = renderer.getPixelRatio(); chart.uniforms.resolution!.value.set(width * ratio, height * ratio); }
-    positions = atlasPositions(view.units.length, columns, aspect);
+    positions = unitPositions(view.units, columns, aspect);
     layout(); frameView(continueMove);
   };
   const timeout = setTimeout(stop, 20_000);
   function stop() { if (!disposed) { failed(); dispose(); } }
   function layout() {
-    if (!islandAssets.length || disposed) return;
+    if (!islandAssets.size || disposed) return;
     islands.clear(); islandGroups.clear(); pennants.length = 0; ++generation;
     // Overview keeps the 120k geometry budget; shadow passes are reserved for the focused island.
     renderer.shadowMap.enabled = tier !== 'low' && !!view.selected && settledSelection === view.selected;
     light.position.set(destination.x-8,15,destination.z+10); light.target.position.copy(destination);
-    positions = atlasPositions(view.units.length, columns, aspect);
+    positions = unitPositions(view.units, columns, aspect);
+    // 20a: one sand island under each group's stops; mesas stand on a ring just beyond every stop.
+    const shown = (unit: ChartView['units'][number]) => !view.selected || settledSelection !== view.selected || unit.id === view.selected;
+    new Set(view.units.map(unit => unit.group).filter(Boolean)).forEach(key => {
+      const members = view.units.flatMap((unit, index) => unit.group === key ? [{ unit, point: positions[index]! }] : []);
+      if (members.length < 2) return;
+      const sand = pad.clone(); sand.visible = members.some(({ unit }) => shown(unit));
+      sand.position.set(members[0]!.point.slot.x, -.2, members[0]!.point.slot.z); islands.add(sand);
+    });
+    const reach = Math.max(9, ...positions.map(point => Math.hypot(point.x, point.z) + 7));
+    mesas.forEach((mesa, k) => { const turn = .4 + k * Math.PI * 2 / mesas.length; mesa.position.set(Math.cos(turn) * reach, mesa.scale.y / 2 - .3, Math.sin(turn) * reach * .8); });
     const detailed = detailedNow();
     const points: THREE.Vector3[] = [];
     boat.visible = false; actor.visible = !view.selected ? tier !== 'low' : settledSelection === view.selected;
@@ -199,9 +233,10 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const placed = new Set<string>();
     const lamps: THREE.Mesh[] = [];
     view.units.forEach((unit, index) => {
-      const { x, z } = positions[index]!;
-      const group = new THREE.Group(); group.position.set(x, 0, z); islands.add(group); islandGroups.set(unit.id,group);
-      group.visible = !view.selected || settledSelection !== view.selected || unit.id === view.selected;
+      const { x, z, scale } = positions[index]!;
+      // A grouped stop (20a) is drawn smaller on its shared island: its islands, lamp, flag and path together.
+      const group = new THREE.Group(); group.position.set(x, 0, z); group.scale.setScalar(scale); islands.add(group); islandGroups.set(unit.id,group);
+      group.visible = shown(unit);
       if (detailed.has(unit.id)) {
         // POSN scenes follow the same module topic as the player. Luau/unknown modules
         // use the neutral dock rather than claiming they contain a garden or train.
@@ -215,8 +250,13 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
         if (unit.flag) { const flag = flagFor(unit.flag); flag.position.set(-1.7, 0, -1.2); group.add(flag); }
         if (view.changed?.completed.includes(unit.id) || view.changed?.opened.includes(unit.id)) lamps.push(lamp);
       }
-      points.push(new THREE.Vector3(x, .03, z + 1.9));
-      if (unit.current && !view.selected) { boat.visible = true; boat.position.set(x - 1.6, .05, z + 1.4); boatY = .05; }
+      points.push(new THREE.Vector3(x, .03, z + 1.9 * scale));
+      if (unit.current && !view.selected) {
+        // Pong's ride: the sand creature at a desert stop, the boat at a sea stop.
+        const sand = unit.ground === 'sand' || !!options.desert;
+        if (ship) ship.visible = !sand; if (rider) rider.visible = sand;
+        boat.visible = !!(sand ? rider : ship); boat.position.set(x - 1.6 * scale, .05, z + 1.4 * scale); boatY = .05;
+      }
       if (unit.id === view.selected) {
         view.path.forEach((node, i) => {
           const point = pathPoint(i), stone = new THREE.Mesh(stoneGeo, node.done ? lit : node.locked ? dark : open);
@@ -234,7 +274,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
             // foreground row. Keep people and props in the same metre scale.
             const native = name==='wun' ? [-.8,.27,1.2,2.05] : name==='tumtum' ? [-.7,.27,1.7,2.1] : name==='tao' ? [-.45,.27,2.7,2] : [1.2,.9,1.2,1.25];
             const home = unit.cluster ? (unit.cluster.includes(unit.scene as ModelName) ? unit.scene as ModelName : unit.cluster[0]!) : islandName(unit);
-            const island = islandAssets[islandNames.indexOf(home)]!, spot = clusterSpot(unit.cluster?.length ?? 1, Math.max(0, unit.cluster?.indexOf(home) ?? 0));
+            const island = islandModel(home), spot = clusterSpot(unit.cluster?.length ?? 1, Math.max(0, unit.cluster?.indexOf(home) ?? 0));
             island.updateMatrix();
             guide.stage.position.set(native[0]!,native[1]!,native[2]!).applyMatrix4(island.matrix).multiplyScalar(spot.scale).add(new THREE.Vector3(x+spot.x,0,z+spot.z));
             guide.stage.scale.setScalar(spot.scale*island.scale.x*native[3]!/(name==='mok'?1.25:1.75));
@@ -292,15 +332,17 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     guides.forEach(({root,mixer})=>{mixer.stopAllAction();mixer.uncacheRoot(root);});
     light.shadow.dispose(); environment?.dispose(); living?.dispose(); made.forEach(each => each.dispose()); ramp?.dispose(); composer?.dispose();
     earnedRequests.forEach(item => item.dispose());
-    freeGeometry(); request.dispose(); loop?.dispose();
+    freeGeometry(); request.dispose(); desertRequest?.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); } canvas.remove();
   }
   resize(canvas.clientWidth || 640, canvas.clientHeight || 450);
   host.appendChild(canvas);
-  request.promise.then(async models => {
+  Promise.all([request.promise, desertRequest?.promise ?? Promise.resolve({} as Partial<Record<DesertModel, GLTF>>)]).then(async ([models, desert]) => {
     if (disposed) return; clearTimeout(timeout);
-    islandAssets = islandNames.map(name => {
-      const island = models[name].scene; island.traverse(object=>{if(object instanceof THREE.Mesh) {
+    const sources: [string, THREE.Object3D][] = [...islandNames.map(name => [name, models[name].scene] as [string, THREE.Object3D]),
+      ...desertNames.map(name => [name, desert[name]!.scene] as [string, THREE.Object3D])];
+    for (const [name, island] of sources) {
+      island.traverse(object=>{if(object instanceof THREE.Mesh) {
         object.castShadow=true;object.receiveShadow=true;
         for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
           if (!(material instanceof THREE.MeshStandardMaterial)) continue;
@@ -311,9 +353,15 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
         }
       }});
       const size = new THREE.Box3().setFromObject(island).getSize(new THREE.Vector3());
-      island.scale.multiplyScalar(4.7 / Math.max(.01, size.x, size.z)); island.position.y = 0; island.rotation.y = -Math.PI / 4; return island;
-    });
-    const ship = models.boat.scene; fitHeight(ship, .8); boat.add(ship);
+      island.scale.multiplyScalar(4.7 / Math.max(.01, size.x, size.z)); island.position.y = 0; island.rotation.y = -Math.PI / 4; islandAssets.set(name, island);
+    }
+    if (needsBoat) { ship = (models as Partial<Record<ModelName, GLTF>>).boat!.scene; fitHeight(ship, .8); ship.name = 'chart-ship'; boat.add(ship); }
+    if (needsRider && desert.rider) {
+      // Pong on the sand creature (art/desert-map-r1): it faces +x, like the boat's heading on the map.
+      rider = desert.rider.scene; fitHeight(rider, 1.05); rider.name = 'chart-rider';
+      rider.traverse(object => { if (object instanceof THREE.Mesh) { object.castShadow = true; object.receiveShadow = true; } });
+      boat.add(rider);
+    }
     for (const name of guideNames) {
       const asset=models[name], root=asset.scene;
       if (initial.units.some(unit => unit.earned?.includes(name as Companion))) {
@@ -338,13 +386,20 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     tier = loop.tier; renderer.shadowMap.enabled = tier !== 'low';
     if (ramp) {
       // Restyle the island and guide models themselves (the layout clones share their materials), then the sea and the life.
-      const holding = new THREE.Group(); holding.add(...islandAssets); scene.add(holding);
+      const held = [...islandAssets.values()];
+      const holding = new THREE.Group(); holding.add(...held); scene.add(holding);
       made.push(...stylizeScene(scene, color => { const toon = celShade(new THREE.MeshToonMaterial({ color, gradientMap: ramp })); made.push(toon); return toon; }, false, false));
-      holding.remove(...islandAssets); holding.removeFromParent(); water.visible = false;
-      const spots = atlasPositions(view.units.length, columns, aspect); const reach = Math.max(8, ...spots.map(point => Math.hypot(point.x, point.z) + 4));
-      living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, overhead: true,
-        keepClear: (x, z) => spots.some(point => Math.hypot(point.x - x, point.z - z) < 4.4), still: matchMedia('(prefers-reduced-motion: reduce)').matches });
-      scene.add(living.group);
+      holding.remove(...held); holding.removeFromParent();
+      if (options.desert) {
+        // The desert keeps its sand (no sea life, no painted sea sky): the ground meets the sky colour, as on the sea map.
+        scene.background = new THREE.Color(ground);
+      } else {
+        water.visible = false;
+        const spots = unitPositions(view.units, columns, aspect); const reach = Math.max(8, ...spots.map(point => Math.hypot(point.x, point.z) + 4));
+        living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, overhead: true,
+          keepClear: (x, z) => spots.some(point => Math.hypot(point.x - x, point.z - z) < 4.4), still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+        scene.add(living.group);
+      }
     }
     layout(); frameView(); loop.idle(paused ? null : life); loop.probe();
   }).catch(stop);
@@ -377,4 +432,20 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     resetCamera() { if (!disposed && !moving) { azimuth=0; elevation=0; panOffset.set(0,0,0); applyCamera(); loop?.wake(); } },
     setPaused(value) { paused = value; loop?.idle(value ? null : life); if (value && moving) frameView(); }, dispose,
   };
+}
+
+/** C10b: still wind ripples on the sand, a light tile multiplied over the ground colour (none where 2D canvas is missing). */
+function sandRipples(): THREE.CanvasTexture | null {
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
+  const g = canvas.getContext('2d'); if (!g) return null;
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(150, 96, 44, .2)'; g.lineWidth = 2.2; g.lineCap = 'round';
+  for (let row = 0; row < 6; row++) {
+    const y = 10 + row * 21; g.beginPath();
+    // Whole sine periods across the tile, so the ripples run on unbroken from tile to tile.
+    for (let x = 0; x <= 128; x += 4) { const at = y + Math.sin((x / 128) * Math.PI * 4 + row) * 3.5; if (x) g.lineTo(x, at); else g.moveTo(x, at); }
+    g.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas); texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.repeat.set(60, 60);
+  texture.colorSpace = THREE.SRGBColorSpace; return texture;
 }

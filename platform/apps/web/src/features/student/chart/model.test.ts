@@ -84,10 +84,79 @@ describe('signPlace and signWidth (Relief 30 Oct 12:59: a phone sign at x 85% ra
     expect(signPlace({ x: 120, y: 10 }).left).toBe('100%');
   });
   it('measures a sign against the map it is on, so phone signs are spread as the wide signs they are', () => {
-    expect(signWidth(360)).toBeCloseTo(40.3, 1);
-    expect(signWidth(1280)).toBeCloseTo(18, 0);
+    // C10b r3: sign / (map - sign), the gap signPlace really leaves (145 / 215 at 360, 230 / 1050 at 1280)
+    expect(signWidth(360)).toBeCloseTo(145 / 215 * 100, 5);
+    expect(signWidth(1280)).toBeCloseTo(230 / 1050 * 100, 5);
+    expect(signWidth(200)).toBe(100); expect(signWidth(145)).toBe(100);
     expect(signWidth(0)).toBe(18);
     const phone = spreadSigns([{ id: 'a', x: 30, y: 40 }, { id: 'b', x: 60, y: 42 }], signWidth(360));
     expect(Math.abs(phone[1]!.y - phone[0]!.y)).toBeGreaterThanOrEqual(10);
+  });
+});
+import { desertSignStep } from './model';
+describe('desertSignStep (C10b r2, Relief: three HKICO stops grouped on one desert island stacked on a phone)', () => {
+  it('is a three-line desert sign in % of the map it is on, with a floor, a cap and a fallback', () => {
+    expect(desertSignStep(570, 360)).toBeCloseTo(100 / 570 * 100 + 1, 5); // phone: up to 100px, Thai wraps more
+    expect(desertSignStep(700, 1280)).toBeCloseTo(80 / 700 * 100 + 1, 5); // desktop: about 80px
+    expect(desertSignStep(0, 360)).toBe(16);
+    expect(desertSignStep(200, 360)).toBe(30);
+    expect(desertSignStep(4000, 1920)).toBe(10);
+  });
+  it('keeps the three grouped HKICO stops on a 360 x 570 phone map a full desert sign apart, inside the limit', () => {
+    const step = desertSignStep(570, 360), sand = new Set(['scratch', 'blockly', 'python']);
+    // Grouped stops sit within about 2 world units of each other, so their signs land close and overlap in x.
+    const stops = [{ id: 'scratch', x: 44, y: 40 }, { id: 'blockly', x: 56, y: 43 }, { id: 'python', x: 50, y: 47 }, { id: 'posn', x: 52, y: 20 }];
+    const out = spreadSigns(stops, signWidth(360), point => sand.has(point.id) ? step : 10);
+    expect(out.map(sign => sign.id)).toEqual(['scratch', 'blockly', 'python', 'posn']);
+    const ys = out.filter(sign => sand.has(sign.id)).map(sign => sign.y).sort((a, b) => a - b);
+    for (let i = 1; i < ys.length; i++) expect((ys[i]! - ys[i - 1]!) / 100 * 570).toBeGreaterThanOrEqual(100);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(82);
+    expect(out.find(sign => sign.id === 'posn')!.y).toBe(20); // a sea island clear of them keeps its place
+    // The old 10% step left them 57px apart: shorter than one three-line sign.
+    const old = spreadSigns(stops, signWidth(360)).filter(sign => sand.has(sign.id)).map(sign => sign.y).sort((a, b) => a - b);
+    expect((old[1]! - old[0]!) / 100 * 570).toBeLessThan(100);
+  });
+  it('lifts a pile of tall signs pushed past the limit as one, so they stay a desert sign apart', () => {
+    const step = desertSignStep(570, 360);
+    const ys = spreadSigns([{ id: 'a', x: 50, y: 70 }, { id: 'b', x: 52, y: 72 }, { id: 'c', x: 48, y: 75 }], signWidth(360), step).map(sign => sign.y).sort((a, b) => a - b);
+    expect(ys[1]! - ys[0]!).toBeGreaterThanOrEqual(step - 1e-9); expect(ys[2]! - ys[1]!).toBeGreaterThanOrEqual(step - 1e-9);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(82);
+  });
+});
+
+describe('C10b r3 (Relief 08:42: phone signs still overlapped; the lift pushed a sign above the map)', () => {
+  // A sign's left edge in px under signPlace: x% of (map - sign).
+  const leftPx = (x: number, map: number, sign: number) => x / 100 * (map - sign);
+  const apart = (a: { x: number; y: number }, b: { x: number; y: number }, map: number, high: number, sign: number, tall: number) =>
+    Math.abs(leftPx(a.x, map, sign) - leftPx(b.x, map, sign)) >= sign || Math.abs(a.y - b.y) / 100 * high >= tall - 1e-6;
+  it('HKICO Python map at 390 (358 x 766, 145px signs): Camp/Supply tent and Oasis/Workshop on one row are pushed apart', () => {
+    const step = desertSignStep(766, 358);
+    // th-35: anchors about 20.7% and 70.9%, 50 apart, more than the old 40.5% width but only 107px apart in px
+    expect(Math.abs(leftPx(70.9, 358, 145) - leftPx(20.7, 358, 145))).toBeLessThan(145);
+    const rows = [{ id: 'camp', x: 20.7, y: 30 }, { id: 'tent', x: 70.9, y: 30 }, { id: 'oasis', x: 20.7, y: 52 }, { id: 'nana', x: 70.9, y: 52 }, { id: 'yard', x: 46, y: 70 }];
+    const out = spreadSigns(rows, signWidth(358), step);
+    expect(out.map(sign => sign.id)).toEqual(rows.map(row => row.id));
+    for (let i = 0; i < out.length; i++) for (let k = i + 1; k < out.length; k++) expect(apart(out[i]!, out[k]!, 358, 766, 145, 100)).toBe(true);
+    for (const sign of out) { expect(sign.y).toBeGreaterThanOrEqual(0); expect(sign.y).toBeLessThanOrEqual(82); }
+    // the old width (145 / 358) let the pair through untouched
+    expect(spreadSigns(rows.slice(0, 2), (145 / 358) * 100, step).map(sign => sign.y)).toEqual([30, 30]);
+  });
+  it('all-courses map at 360: a pile lifted past the limit stops at the map top, then spreads down to the limit', () => {
+    const column = Array.from({ length: 10 }, (_, at) => ({ id: `s${at}`, x: 40 + (at % 3) * 5, y: 30 + at }));
+    const out = spreadSigns(column, signWidth(328), 10);
+    const ys = out.map(sign => sign.y).sort((a, b) => a - b);
+    // ten one-line signs from 30% need 30..120: lifted 30 to the top (0%), still 8 over, so spread evenly 0..82
+    expect(ys[0]).toBeCloseTo(0, 9);
+    expect(ys[ys.length - 1]).toBeCloseTo(82, 9);
+    for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBeCloseTo(82 / 9, 9);
+    expect(out.map(sign => sign.id)).toEqual(column.map(sign => sign.id));
+    // a pile that fits keeps its full step: lifted only as far as the top allows
+    const fits = spreadSigns([{ id: 'a', x: 50, y: 5 }, { id: 'b', x: 50, y: 70 }, { id: 'c', x: 52, y: 72 }, { id: 'd', x: 48, y: 75 }], signWidth(328), 16).map(sign => sign.y).sort((a, b) => a - b);
+    expect(fits[0]).toBeGreaterThanOrEqual(0); expect(fits[3]).toBeLessThanOrEqual(82 + 1e-9);
+    for (let i = 1; i < 4; i++) expect(fits[i]! - fits[i - 1]!).toBeGreaterThanOrEqual(16 - 1e-9);
+  });
+  it('signs already apart in px keep their place exactly (the 1440 look does not move)', () => {
+    const wide = [{ id: 'a', x: 10, y: 40 }, { id: 'b', x: 40, y: 40 }, { id: 'c', x: 70, y: 40 }];
+    expect(spreadSigns(wide, signWidth(1400), 12)).toEqual(wide);
   });
 });
