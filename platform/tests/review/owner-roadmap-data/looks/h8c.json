@@ -1,0 +1,86 @@
+{
+ "title": "HKICO H8c: phone story-card leftovers, Old | New",
+ "titleTh": "HKICO H8c: จุดที่เหลือของการ์ดบนมือถือ เก่า | ใหม่",
+ "oldLabel": "Old (H8b d3b86b2e, 04:47)",
+ "newLabel": "New (H8c c5dd83ff, 07:17)",
+ "intro": "Two small phone fixes after H8b. 1) When you look back at a done step, the \"Right!\" chip no longer covers the \"Looking back\" note and its button. 2) On Python 1 lesson 4 the task card is no longer cut. The New Python picture also shows the desert trail from G2–G5 (already accepted). Flip the switch to compare. Pick keep new, keep old, or change.",
+ "introTh": "แก้เล็ก ๆ บนมือถือ 2 จุดหลัง H8b 1) เมื่อย้อนดูขั้นที่ทำเสร็จแล้ว ป้าย \"ถูกต้อง!\" ไม่บังข้อความ \"กำลังดูย้อนหลัง\" และปุ่มของมันแล้ว 2) Python 1 บทที่ 4 การ์ดงานไม่ถูกตัดแล้ว ภาพ Python แบบใหม่ยังแสดงเส้นทางทะเลทรายจาก G2–G5 (ยอมรับแล้ว) กดสลับเพื่อเทียบ เลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+ "url": "http://127.0.0.1:5178/login",
+ "password": "LocalDemo!2026",
+ "accounts": [
+  [
+   "Student",
+   "Student",
+   "demo.qa.all"
+  ],
+  [
+   "Parent",
+   "Parent, teacher or admin",
+   "demo.parent.a@example.test"
+  ],
+  [
+   "Teacher",
+   "Parent, teacher or admin",
+   "demo.teacher.a@example.test"
+  ],
+  [
+   "Admin",
+   "Parent, teacher or admin",
+   "demo.admin.a@example.test"
+  ]
+ ],
+ "rows": [
+  {
+   "id": "H-en-lookback",
+   "part": "H8c · Looking back note · phone 360 · English",
+   "partTh": "H8c · ข้อความดูย้อนหลัง · มือถือ 360 · ภาษาอังกฤษ",
+   "where": "Student demo.qa.all → Learn → HKICO → Blocks 1 lesson 1, step 1 after it is done, phone 360",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › บล็อก 1 บทที่ 1 ขั้นที่ 1 หลังทำเสร็จ มือถือ 360",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0447_sleep1109-h8b-measure-d3b86b2e\\measure\\en-light-bl1-l1-s1-360.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\H-en-bl1-l1-s1-lookback-360.png",
+   "size": "360 · EN · อังกฤษ",
+   "note": "Expected: the \"Looking back: this step is already done.\" note and its \"Back to where I was\" button are fully readable; the \"Right!\" chip sits below them. Old: the chip covers the right end of the note. New: as expected.",
+   "more": []
+  },
+  {
+   "id": "H-th-lookback",
+   "part": "H8c · Looking back note · phone 360 · Thai",
+   "partTh": "H8c · ข้อความดูย้อนหลัง · มือถือ 360 · ภาษาไทย",
+   "where": "Student demo.qa.all → Learn → HKICO → Blocks 1 lesson 1, step 1 after it is done, phone 360",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › บล็อก 1 บทที่ 1 ขั้นที่ 1 หลังทำเสร็จ มือถือ 360",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0447_sleep1109-h8b-measure-d3b86b2e\\measure\\th-light-bl1-l1-s1-360.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\H-th-bl1-l1-s1-lookback-360.png",
+   "size": "360 · TH · ไทย",
+   "note": "Expected: \"กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว\" and the button \"กลับไปข้อที่ทำอยู่\" are fully readable. Old: the \"ถูกต้อง!\" chip covers the end of the note. New: as expected.",
+   "more": []
+  },
+  {
+   "id": "H-en-card",
+   "part": "H8c · Python 1 lesson 4 task card · phone 360 · English",
+   "partTh": "H8c · การ์ดงาน Python 1 บทที่ 4 · มือถือ 360 · ภาษาอังกฤษ",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 1 lesson 4, step 1, phone 360",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 1 บทที่ 4 ขั้นที่ 1 มือถือ 360",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0447_sleep1109-h8b-measure-d3b86b2e\\measure\\en-light-py1-l4-s1-360.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\H-en-py1-l4-s1-card-360.png",
+   "size": "360 · EN · อังกฤษ",
+   "note": "Expected: the task card ends with the full \"Done when … pressed Check.\" line. Old: the last line is cut (\"Check\" half hidden). New: the full line shows.",
+   "more": []
+  },
+  {
+   "id": "H-th-card",
+   "part": "H8c · Python 1 lesson 4 task card · phone 360 · Thai",
+   "partTh": "H8c · การ์ดงาน Python 1 บทที่ 4 · มือถือ 360 · ภาษาไทย",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 1 lesson 4, step 1, phone 360",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 1 บทที่ 4 ขั้นที่ 1 มือถือ 360",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0447_sleep1109-h8b-measure-d3b86b2e\\measure\\th-light-py1-l4-s1-360.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\H-th-py1-l4-s1-card-360.png",
+   "size": "360 · TH · ไทย",
+   "note": "Expected: the Thai task card shows every line, nothing cut. New: as expected.",
+   "more": []
+  }
+ ]
+}

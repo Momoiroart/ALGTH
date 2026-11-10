@@ -1,5 +1,47 @@
 [
   {
+    "id": "g6",
+    "file": "looks/g6.json",
+    "code": "G6",
+    "when": "10 Nov 08:19",
+    "state": "done",
+    "title_en": "Desert trail: the whole place shows when Pong arrives",
+    "title_th": "เส้นทางทะเลทราย: เห็นสถานที่ครบเมื่อป๋องเดินไปถึง",
+    "verdict_en": "Relief gate PASS (second try), merged into Sleep1109 at 08:19 (7207694b). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน (ครั้งที่สอง) รวมเข้า Sleep1109 แล้วเวลา 08:19 (7207694b) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "R-en-py5-final-arrive-1440",
+      "R-en-py3-final-arrive-1440",
+      "R-th-py3-final-arrive-390",
+      "R-th-py5-final-arrive-390"
+    ],
+    "proof": [
+      [
+        "Live robot run (part R) on the local site, twice: all checks ok, nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง 2 รอบ ผ่านทุกข้อ ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "hkico"
+  },
+  {
+    "id": "h8c",
+    "file": "looks/h8c.json",
+    "code": "H8c",
+    "when": "10 Nov 07:39",
+    "state": "done",
+    "title_en": "Story cards on the phone: last two leftovers fixed",
+    "title_th": "การ์ดเรื่องบนมือถือ: แก้จุดที่เหลือ 2 จุดสุดท้าย",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 at 07:39 (918d6905). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้วเวลา 07:39 (918d6905) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "H-en-lookback",
+      "H-th-lookback",
+      "H-en-card",
+      "H-th-card"
+    ],
+    "area": "hkico"
+  },
+  {
     "id": "g2g5",
     "file": "looks/g2g5.json",
     "code": "G2-G5",

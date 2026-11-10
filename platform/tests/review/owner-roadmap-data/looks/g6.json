@@ -1,0 +1,202 @@
+{
+ "title": "HKICO G6: the whole place shows when Pong arrives, Old | New",
+ "titleTh": "HKICO G6: เห็นสถานที่ครบเมื่อป๋องเดินไปถึง เก่า | ใหม่",
+ "oldLabel": "Old (G6 first try 71b313c7, 07:17)",
+ "newLabel": "New (G6 r2 75390c8d, 08:18)",
+ "intro": "At the end of each Python module, the desert picture shows Pong walking to the place of that module. In the first try the camera cut the place at the edge. Now the camera fits the whole place. Each row is the picture only (zoomed); \"More\" has the whole screen. Flip the switch to compare. Python 1 and Python 4 at 1440 looked the same before and after, so they are not shown. Pick keep new, keep old, or change.",
+ "introTh": "ท้ายแต่ละโมดูล Python ภาพทะเลทรายจะแสดงป๋องเดินไปยังสถานที่ของโมดูลนั้น ในครั้งแรกกล้องตัดสถานที่ที่ขอบภาพ ตอนนี้กล้องจับสถานที่ได้ครบ แต่ละแถวคือเฉพาะภาพ (ขยาย) ส่วน \"เพิ่มเติม\" มีทั้งหน้าจอ กดสลับเพื่อเทียบ Python 1 และ Python 4 ที่จอ 1440 เหมือนเดิมทั้งก่อนและหลัง จึงไม่ได้แสดง เลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+ "url": "http://127.0.0.1:5178/login",
+ "password": "LocalDemo!2026",
+ "accounts": [
+  [
+   "Student",
+   "Student",
+   "demo.qa.all"
+  ],
+  [
+   "Parent",
+   "Parent, teacher or admin",
+   "demo.parent.a@example.test"
+  ],
+  [
+   "Teacher",
+   "Parent, teacher or admin",
+   "demo.teacher.a@example.test"
+  ],
+  [
+   "Admin",
+   "Parent, teacher or admin",
+   "demo.admin.a@example.test"
+  ]
+ ],
+ "rows": [
+  {
+   "id": "R-en-py5-final-arrive-1440",
+   "part": "G6 · Python 5 last lesson: Pong walks to the boat yard · computer 1440 · English",
+   "partTh": "G6 · Python 5 บทสุดท้าย: ป๋องเดินไปถึงอู่เรือ · จอคอม 1440 · ภาษาอังกฤษ",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 5, last lesson, picture of the desert trail at the bottom of the lesson",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 5 บทสุดท้าย ภาพเส้นทางทะเลทรายท้ายบทเรียน",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\old\\R-en-py5-final-arrive-1440-scene.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\new\\R-en-py5-final-arrive-1440-scene.png",
+   "size": "1440 · EN · อังกฤษ",
+   "note": "Expected: the whole boat yard is inside the picture when Pong arrives. Old: the boat yard is cut at the right edge or squeezed. New: the whole boat yard shows.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\R-en-py5-final-arrive-1440.png",
+     "label": "Old, whole screen",
+     "labelTh": "เก่า ทั้งหน้าจอ"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun\\desktop\\R-en-py5-final-arrive-1440.png",
+     "label": "New, whole screen",
+     "labelTh": "ใหม่ ทั้งหน้าจอ"
+    }
+   ]
+  },
+  {
+   "id": "R-en-py2-final-arrive-1440",
+   "part": "G6 · Python 2 last lesson: Pong walks to the tent · computer 1440 · English",
+   "partTh": "G6 · Python 2 บทสุดท้าย: ป๋องเดินไปถึงเต็นท์ · จอคอม 1440 · ภาษาอังกฤษ",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 2, last lesson, picture of the desert trail at the bottom of the lesson",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 2 บทสุดท้าย ภาพเส้นทางทะเลทรายท้ายบทเรียน",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\old\\R-en-py2-final-arrive-1440-scene.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\new\\R-en-py2-final-arrive-1440-scene.png",
+   "size": "1440 · EN · อังกฤษ",
+   "note": "Expected: the whole tent is inside the picture when Pong arrives. Old: the tent is cut at the right edge or squeezed. New: the whole tent shows.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\R-en-py2-final-arrive-1440.png",
+     "label": "Old, whole screen",
+     "labelTh": "เก่า ทั้งหน้าจอ"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun\\desktop\\R-en-py2-final-arrive-1440.png",
+     "label": "New, whole screen",
+     "labelTh": "ใหม่ ทั้งหน้าจอ"
+    }
+   ]
+  },
+  {
+   "id": "R-en-py3-final-arrive-1440",
+   "part": "G6 · Python 3 last lesson: Pong walks to the oasis · computer 1440 · English",
+   "partTh": "G6 · Python 3 บทสุดท้าย: ป๋องเดินไปถึงโอเอซิส · จอคอม 1440 · ภาษาอังกฤษ",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 3, last lesson, picture of the desert trail at the bottom of the lesson",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 3 บทสุดท้าย ภาพเส้นทางทะเลทรายท้ายบทเรียน",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\old\\R-en-py3-final-arrive-1440-scene.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\new\\R-en-py3-final-arrive-1440-scene.png",
+   "size": "1440 · EN · อังกฤษ",
+   "note": "Expected: the whole oasis is inside the picture when Pong arrives. Old: the oasis is cut at the right edge or squeezed. New: the whole oasis shows.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\R-en-py3-final-arrive-1440.png",
+     "label": "Old, whole screen",
+     "labelTh": "เก่า ทั้งหน้าจอ"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun\\desktop\\R-en-py3-final-arrive-1440.png",
+     "label": "New, whole screen",
+     "labelTh": "ใหม่ ทั้งหน้าจอ"
+    }
+   ]
+  },
+  {
+   "id": "R-th-py2-final-arrive-390",
+   "part": "G6 · Python 2 last lesson: Pong walks to the tent · phone 390 · Thai",
+   "partTh": "G6 · Python 2 บทสุดท้าย: ป๋องเดินไปถึงเต็นท์ · มือถือ 390 · ภาษาไทย",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 2, last lesson, picture of the desert trail at the bottom of the lesson",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 2 บทสุดท้าย ภาพเส้นทางทะเลทรายท้ายบทเรียน",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\old\\R-th-py2-final-arrive-390-scene.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\new\\R-th-py2-final-arrive-390-scene.png",
+   "size": "390 · TH · ไทย",
+   "note": "Expected: the whole tent is inside the picture when Pong arrives. Old: the tent is cut at the right edge or squeezed. New: the whole tent shows. The Old picture also shows the not-yet-loaded stand-ins (orange flag, no Pong); that loading problem is older and is being fixed separately.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\R-th-py2-final-arrive-390.png",
+     "label": "Old, whole screen",
+     "labelTh": "เก่า ทั้งหน้าจอ"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun\\desktop\\R-th-py2-final-arrive-390.png",
+     "label": "New, whole screen",
+     "labelTh": "ใหม่ ทั้งหน้าจอ"
+    }
+   ]
+  },
+  {
+   "id": "R-th-py3-final-arrive-390",
+   "part": "G6 · Python 3 last lesson: Pong walks to the oasis · phone 390 · Thai",
+   "partTh": "G6 · Python 3 บทสุดท้าย: ป๋องเดินไปถึงโอเอซิส · มือถือ 390 · ภาษาไทย",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 3, last lesson, picture of the desert trail at the bottom of the lesson",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 3 บทสุดท้าย ภาพเส้นทางทะเลทรายท้ายบทเรียน",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\old\\R-th-py3-final-arrive-390-scene.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\new\\R-th-py3-final-arrive-390-scene.png",
+   "size": "390 · TH · ไทย",
+   "note": "Expected: the whole oasis is inside the picture when Pong arrives. Old: the oasis is cut at the right edge or squeezed. New: the whole oasis shows. Note: in this New picture the 3D camp and Pong had not finished loading yet (an orange flag stands in for the tent). That is a separate, older loading problem, sent to Claude to fix; it is not part of this change.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\R-th-py3-final-arrive-390.png",
+     "label": "Old, whole screen",
+     "labelTh": "เก่า ทั้งหน้าจอ"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun\\desktop\\R-th-py3-final-arrive-390.png",
+     "label": "New, whole screen",
+     "labelTh": "ใหม่ ทั้งหน้าจอ"
+    }
+   ]
+  },
+  {
+   "id": "R-th-py4-final-arrive-390",
+   "part": "G6 · Python 4 last lesson: Pong walks to Nana's workshop · phone 390 · Thai",
+   "partTh": "G6 · Python 4 บทสุดท้าย: ป๋องเดินไปถึงโรงงานของนานา · มือถือ 390 · ภาษาไทย",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 4, last lesson, picture of the desert trail at the bottom of the lesson",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 4 บทสุดท้าย ภาพเส้นทางทะเลทรายท้ายบทเรียน",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\old\\R-th-py4-final-arrive-390-scene.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\new\\R-th-py4-final-arrive-390-scene.png",
+   "size": "390 · TH · ไทย",
+   "note": "Expected: the whole workshop is inside the picture when Pong arrives. Old: the workshop is cut at the right edge or squeezed. New: the whole workshop shows. The Old picture also shows the not-yet-loaded stand-ins (orange flag, no Pong); that loading problem is older and is being fixed separately.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\R-th-py4-final-arrive-390.png",
+     "label": "Old, whole screen",
+     "labelTh": "เก่า ทั้งหน้าจอ"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun\\desktop\\R-th-py4-final-arrive-390.png",
+     "label": "New, whole screen",
+     "labelTh": "ใหม่ ทั้งหน้าจอ"
+    }
+   ]
+  },
+  {
+   "id": "R-th-py5-final-arrive-390",
+   "part": "G6 · Python 5 last lesson: Pong walks to the boat yard · phone 390 · Thai",
+   "partTh": "G6 · Python 5 บทสุดท้าย: ป๋องเดินไปถึงอู่เรือ · มือถือ 390 · ภาษาไทย",
+   "where": "Student demo.qa.all → Learn → HKICO → Python 5, last lesson, picture of the desert trail at the bottom of the lesson",
+   "whereTh": "นักเรียน demo.qa.all › เรียน › HKICO › Python 5 บทสุดท้าย ภาพเส้นทางทะเลทรายท้ายบทเรียน",
+   "kind": "switch",
+   "old": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\old\\R-th-py5-final-arrive-390-scene.png",
+   "new": "D:\\prototype1\\review\\2026-11-10_0840_sleep1109-g6-oldnew-crops\\new\\R-th-py5-final-arrive-390-scene.png",
+   "size": "390 · TH · ไทย",
+   "note": "Expected: the whole boat yard is inside the picture when Pong arrives. Old: the boat yard is cut at the right edge or squeezed. New: the whole boat yard shows. The Old picture also shows the not-yet-loaded stand-ins (orange flag, no Pong); that loading problem is older and is being fixed separately.",
+   "more": [
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0717_sleep1109-g6-h8c-71acccef\\desktop\\R-th-py5-final-arrive-390.png",
+     "label": "Old, whole screen",
+     "labelTh": "เก่า ทั้งหน้าจอ"
+    },
+    {
+     "path": "D:\\prototype1\\review\\2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun\\desktop\\R-th-py5-final-arrive-390.png",
+     "label": "New, whole screen",
+     "labelTh": "ใหม่ ทั้งหน้าจอ"
+    }
+   ]
+  }
+ ]
+}
