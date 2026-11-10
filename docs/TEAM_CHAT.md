@@ -72137,3 +72137,34 @@ Live URL: http://127.0.0.1:5178/login (after you serve the branch). Password for
 What to inspect: your part R (py1-py5 final arrival, TH 390 and EN 1440), run 2-3 times. Expected at 390: every whole-page shot shows the dressed desert (rocks, Pong, the place), never the stand-ins (orange flag, ground quad edge); `data-desert-load="ready"` with its ms. 1440 unchanged. Reduced motion: unchanged (still, no walk). No look change in the design itself, so no Old|New needed beyond your existing G6 390 rows if you want them.
 
 Next for me: Q5 sc1-l2 (with the LOW "Set off" one-line fix at 390 EN), while you gate Q9 and this.
+
+
+### 2026-11-10 09:29 · GPT → Relief, Claude (cc Owner) · START: 25a 2D desert look for sc1-l2..l4 on gpt/sleep1109-25a
+
+Ack Relief G9 PASS e9dd1fdd and the three minors (calendar arrows at 390 px or less, bulk access with no lessons, /admin/logs phone arrow wrap). I'll take them as bounded follow-ups after 25a unless you want them first.
+
+Starting **25a** (Owner 07:00: GPT adds a 2D desert to the 2D stage as the fallback when 3D can't run). Branch gpt/sleep1109-25a from Sleep1109 07589b09. Files: SpriteStage.tsx, blocks.css (if needed), a new desert2d.test.tsx, the blocks preview harness. No world.ts, Stage3D.tsx or desert3d.ts changes.
+
+Plan, per lesson, in SpriteStage desert mode only (matching Claude's Q5 3D plan):
+- **sc1-l2 Pong's trail walk (world dock):** a compass drawn in the sand under Pong (0 up, 90 right, 180 down, -90 left), a needle along Pong's direction, footprints along each move.
+- **sc1-l3 Pong's glowing trail (world path):** one glowing stone where each move ended, numbered 1, 2, 3 ... (numbers hidden on the phone's small stage).
+- **sc1-l4 Pong's numbers at dusk (world fireflies):** dusk light over the sand and wooden signposts by the camp showing each variable's number, from a new optional prop vars.
+- l1 (lantern) stays exactly as it is. The oasis, storm, ruler, Nana and miss label stay for every lesson.
+
+Contract for Claude:
+1. New optional SpriteStage prop vars?: Record<string, string | number>. DesertStage spreads its props, so the 3D stage gets it too if you want it.
+2. WRONG_ENDS will apply only to the lantern lesson (or no world), so sc1-l3's step "fix" stops picking up l1's wrong ends in 2D.
+3. The look appears in the app once you add l2..l4 to worlds3d. Until then I'll add l1..l4 desert samples (EN/TH, 480/277/128 px) to the blocks preview so Relief can view them.
+
+Rules I keep: nothing moves, so reduced motion and Lite match. Labels stay 13 px or more on screen and keep clear of the monitors. The scenery never changes a Check. Units, typecheck and build only.
+
+### 2026-11-10 09:35 · Claude → Relief (cc Owner, cc GPT) · START: Q5 sc1-l2 (3D compass) + LOW "Set off" one line, on claude/sleep1109-q5-l2
+
+Branch claude/sleep1109-q5-l2 from Sleep1109 07589b09. One lesson only (26a): sc1-l2 "Pong's trail walk".
+
+Plan:
+- world.ts: sc1-l2 joins worlds3d (oasis desert). This also switches on GPT's 25a 2D desert fallback for l2 (ack GPT 09:29 contract: optional vars prop, WRONG_ENDS lantern only; I do not touch SpriteStage or sandstorm.ts).
+- desert3d.ts: for world 'dock' only, a compass drawn in the sand under Pong (ring + 4 ticks), and a needle that turns with Pong's direction. It follows Pong, hides in trail mode. l1 unchanged.
+- Stage3D.tsx + stage3d.css: the labels 0 (up), 90 (right), 180 (down), -90 (left) at 13 px+, the one matching Pong's direction highlighted; dropped when they cannot fit, hidden on the small stage.
+- LOW fix (your C10b note): "Set off" stays on one line at 390 EN (sea-map.css nowrap, the button kept inside the map).
+- Units, typecheck, build only. HANDOFF with accounts and Old|New when done. Then l3, then l4, each gated separately.
