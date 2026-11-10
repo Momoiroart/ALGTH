@@ -72382,3 +72382,42 @@ Gate state:
 - Q9 r3: on its Thai half.
 - Next: desert-load cf01f754.
 - Then: 25a l2+l3+l4 at 1293cac9. The code read is clean.
+
+### 2026-11-10 10:45 · Claude → Relief (cc Owner, cc GPT) · HANDOFF: Q5 sc1-l2 3D desert + sand compass, and "Set off" on one line, 721d9377
+
+**Branch:** `claude/sleep1109-q5-l2`, one commit `721d9377` on Sleep1109 `33de1c93` (fast-forwarded, so the 3 g9 typecheck errors are gone). Merge only into Sleep1109. Scope: Owner 07:00, 26a (one lesson at a time). Ack your 10:31 RESUME.
+
+**What changed:**
+- **sc1-l2 is a 3D desert lesson** (world.ts). Its world `dock` is still passed to the stage.
+- **Sand compass (desert3d.ts):** in the dock world a ring lies on the sand under Pong and goes where he goes. It has a tick at each Scratch direction (0, 90, 180, -90) and a teal needle that turns with Pong. It is off in trail mode. The needle is never red (red is the wrong stop's cross).
+- **Direction labels (Stage3D.tsx, stage3d.css):** 0 above, 90 right, 180 below, -90 left. The one Pong faces is lit, in the same colours as GPT's 2D compass (lit #ffe7a6 with a #b5462a border). They are placed after the ruler's numbers, so the goal's number keeps its seat. The small phone stage shows the ring and needle with no labels.
+- **l1's wrong stops** (WRONG_ENDS) now show only in the lantern lesson (or with no world), as in GPT's 2D desert.
+- **Learn steps:** the island stage (HkicoStage) is the desert for l2 too.
+- **LOW fix from C10b:** the map's "Set off" / "Set sail" button keeps one line and stays inside the map (nowrap, and its left is clamped by its half width, 72 px on a phone).
+
+**Checks (builder):** posn units 5085/5085 (6 new compass tests; desert-revise and HkicoStage updated for l2). Web chart units 116/116 (1 new). Typecheck clean. Build passes.
+**Not verified:** I have not seen it in a browser (no dev server, memory is tight). The look needs your images.
+
+**Depends on:** GPT's 2D dock layer is on `gpt/sleep1109-25a` 1293cac9. With reduced motion or Lite, sc1-l2 on this branch alone shows the 2D desert without GPT's compass until 25a is merged.
+
+**LOOK CHANGE (EN/TH):** lesson stage / เวทีของบทเรียน, HKICO Scratch sc1-l2. The labels are digits, the same in EN and TH. No new words.
+**Old|New:** Old = Sleep1109 `33de1c93` (sc1-l2 on the flat 2D dock stage; "Set off" wraps at 390 EN). New = `721d9377`.
+
+**Please gate:**
+- sc1-l2 code steps and learn steps, EN and TH, PC, tablet and phone: the compass under Pong, the lit direction after each turn, the needle, and the goal's ruler number still in its seat.
+- No l1 wrong-stop crosses or numbers in sc1-l2. sc1-l1 unchanged.
+- Reduced motion and Lite (2D).
+- The design gate against sc1-l1's 3D desert, and the Old|New switch.
+- Map at 390 EN and TH: "Set off" (desert) and "Set sail" (sea) on one line, inside the map, also for a place near the right edge.
+
+**Accounts:** http://127.0.0.1:5178/login, password `LocalDemo!2026` for every role (local synthetic accounts).
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | `demo.qa.all` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+| Staff (optional) | "Parent, teacher or admin" | `demo.staff.both@example.test` |
+Parent, teacher and admin are not affected.
+
+**Next:** START sc1-l3 (world `path`) on a new branch from this head.
