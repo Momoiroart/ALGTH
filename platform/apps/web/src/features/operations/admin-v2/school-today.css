@@ -34,6 +34,8 @@
 .school-today-issue strong { display: flex; gap: 8px; align-items: flex-start; }
 .school-today-issue strong svg { flex-shrink: 0; margin-top: 3px; color: var(--today-risk); }
 .school-today-issue > span { color: var(--color-muted); font-size: 14px; }
+/* A class code ("C-00000001") stays on one line rather than breaking at its hyphen. */
+.school-today-code { white-space: nowrap; }
 .school-today-issue a { justify-self: start; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 8px; background: var(--color-primary); color: var(--color-on-primary); font-weight: 600; text-decoration: none; }
 .school-today-issue a:hover { filter: brightness(1.08); }
 .school-today-band details { margin-top: 12px; }
