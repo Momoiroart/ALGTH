@@ -15,9 +15,10 @@ import { CAST, OASIS_ART, SCENERY, SCENERY_NODES, modelFor } from './scratchAsse
 import { createSandstorm } from './sandstorm.ts';
 import {
   CELL, HALF_H, HALF_W, PALMS, RULER_TICK, WRONG_ENDS, createWalker, headingY, oasisState, pathBetween, rulerOf,
-  shortTurn, stormOf, toM, walkPace, walkTimeScale, type Footprint, type OasisState, type Segment,
+  shortTurn, stormOf, toM, walkPace, walkTimeScale, wrapDirection, type Footprint, type OasisState, type Segment,
 } from './scratch3d.ts';
 import type { Point } from './sprite.ts';
+import type { World } from './world.ts';
 
 type Walks = readonly (readonly Point[])[];
 /** What the stage shows, from SpriteStage's own props (Stage3D.tsx). */
@@ -35,6 +36,11 @@ export interface DesertState {
    * Pong stands where the trail says with nothing played (a lesson opened again), as under reduced motion.
    */
   trail?: { dots: readonly Point[]; legs: readonly TrailLeg[]; instant?: boolean; place?: TrailArrival };
+  /**
+   * Q5 (Owner 07:00, 26a): the lesson's world (world.ts). 'dock' (sc1-l2, Pong's trail walk) draws a compass in the sand
+   * under Pong whose needle turns with him; l1's wrong stops (WRONG_ENDS) stay with the lantern lesson (or no world).
+   */
+  world?: World;
 }
 /** How a trail leg shows (pysteps/trek.ts Leg). */
 export type TrailLeg = 'walked' | 'shown' | 'ahead';
@@ -53,6 +59,8 @@ export type AnchorName = 'pong' | 'nana' | 'camp' | 'feet';
 export interface Box { x: number; y: number; w: number; h: number }
 /** A number of the sand ruler: its axis, its value (Scratch steps) and where its tick meets the line on the canvas. */
 export interface RulerMark { axis: 'x' | 'y'; value: number; at: Anchor }
+/** Q5: a direction of the sand compass (0, 90, 180 or -90), where its tick ends on the canvas, and whether Pong faces it now. */
+export interface CompassMark { value: CompassDirection; at: Anchor; on: boolean }
 /** What the HTML overlay needs after each drawn frame. */
 export interface DesertFrame {
   anchors: Record<AnchorName, Anchor>;
@@ -62,6 +70,8 @@ export interface DesertFrame {
   pose: { x: number; y: number };
   /** The sand ruler's numbers. */
   ruler: RulerMark[];
+  /** Q5: the sand compass's directions (none unless the world is 'dock', and none in trail mode). */
+  compass: CompassMark[];
   /** Footprints shown on the sand. */
   prints: number;
   /** Pong has arrived (the cross and the miss label show only then). */
@@ -101,6 +111,17 @@ const POND_M = 0.45, GRASS_M = 0.3, RIM_M = 0.08, BEARING = (25 * Math.PI) / 180
 export const CROSS_M = 0.42, CROSS_GAP = 0.06, CROSS_THICK = 0.22, CROSS_PX = 16;
 /** The sand ruler: the x line RULER_Y Scratch steps south of the track (clear of the found oasis and of the miss label). */
 export const RULER_Y = -40;
+/**
+ * Q5 (sc1-l2, world 'dock'): the sand compass under Pong, a ring COMPASS_PAD m past his reach (never under COMPASS_MIN m
+ * across its radius) with a tick at each of Scratch's four directions, and a teal needle along where he faces. Its ink is
+ * the ruler's; the needle is never red (red is the wrong stop's cross).
+ */
+export const COMPASS_MIN = 0.42, COMPASS_PAD = 0.18, COMPASS_TICK = 1.25;
+export type CompassDirection = 0 | 90 | 180 | -90;
+export const COMPASS_DIRECTIONS: readonly CompassDirection[] = [0, 90, 180, -90];
+const NEEDLE = 0x1f6f8b;
+/** A Scratch direction's way on the sand (m, x east and z south): 0 is up the map (-z), 90 is east (+x). */
+const compassWay = (value: number) => ({ x: Math.sin((value * Math.PI) / 180), z: -Math.cos((value * Math.PI) / 180) });
 /** The storm's clear zone round Pong (m), and how long it takes to blow away from him on the goal (s). */
 export const CLEAR_R = 0.9, BLOW_S = 0.8;
 /** Q7 G4: the camp lantern's lamp, dark and lit (its glow on the sand is the lit colour, faint). */
@@ -239,6 +260,10 @@ export interface Desert {
   /** The sandstorm (GPT's sandstorm.ts); the ruler's numbers on the sand (m). */
   readonly storm: ReturnType<typeof createSandstorm>;
   readonly marks: readonly { axis: 'x' | 'y'; value: number; x: number; z: number }[];
+  /** Q5: the sand compass's tick ends (m) and whether Pong faces each now; none while it is off. */
+  readonly compassMarks: readonly { value: CompassDirection; x: number; z: number; on: boolean }[];
+  /** Q5: the compass's ring radius (m) and the needle's heading (radians about Y, as Pong's). */
+  readonly compass: { on: boolean; radius: number; heading: number };
   /** Puts GPT's scenery in place of the stand-ins (each a scene clone; art/desert-oasis/README.md). */
   dress(scenery: Scenery): void;
   /** True once dress() has put the art in. */
@@ -453,6 +478,31 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     place.position.set((ax + bx) / 2, y, (az + bz) / 2); place.rotation.set(0, Math.atan2(-(bz - az), bx - ax), 0); place.scale.set(length, 1, width); place.updateMatrix();
     mesh.setMatrixAt(mesh.count++, place.matrix);
   };
+  // Q5 (sc1-l2, world 'dock'): the sand compass. The ring and its four ticks (one draw call for the ticks) lie flat under
+  // Pong and go where he goes (putPong), never turning; the needle is Pong's own child on the sand, so it turns with him. All
+  // are transparent at renderOrder 10, as the ruler, so they read through the storm's dust. Built at a radius of 1, then
+  // scaled to the ring's radius (sizeCompass).
+  const compass = new THREE.Group(); compass.name = 'compass'; compass.visible = false; root.add(compass);
+  const compassInk = paint(new THREE.MeshBasicMaterial({ color: RULER_INK, transparent: true, opacity: 0.85, depthWrite: false }));
+  const compassRing = new THREE.Mesh(flatGeo(new THREE.RingGeometry(0.9, 1, low ? 32 : 48)), compassInk);
+  compassRing.position.y = 0.024; compassRing.name = 'compass-ring'; compassRing.renderOrder = 10;
+  const compassTicks = many(unit, compassInk, COMPASS_DIRECTIONS.length); compassTicks.name = 'compass-ticks'; compassTicks.renderOrder = 10;
+  COMPASS_DIRECTIONS.forEach((value, i) => {
+    const way = compassWay(value), mid = (1 + COMPASS_TICK) / 2;
+    place.position.set(way.x * mid, 0.024, way.z * mid); place.rotation.set(0, Math.atan2(-way.z, way.x), 0); place.scale.set(COMPASS_TICK - 0.95, 1, 0.08); place.updateMatrix();
+    compassTicks.setMatrixAt(i, place.matrix);
+  });
+  compassTicks.count = COMPASS_DIRECTIONS.length; compassTicks.instanceMatrix.needsUpdate = true;
+  compass.add(compassRing, compassTicks);
+  // The needle: an arrow on the sand from just past Pong's body to inside the ring, along his own +Z (where he faces). Drawn
+  // in the shape's x-y plane with its tip at -y, which flatGeo turns to +z.
+  const needleShape = new THREE.Shape([new THREE.Vector2(-0.16, -0.5), new THREE.Vector2(0, -0.86), new THREE.Vector2(0.16, -0.5), new THREE.Vector2(0, -0.58)]);
+  const needle = new THREE.Mesh(flatGeo(new THREE.ShapeGeometry(needleShape)), paint(new THREE.MeshBasicMaterial({ color: NEEDLE, transparent: true, opacity: 0.95, depthWrite: false, side: THREE.DoubleSide })));
+  needle.position.y = 0.026; needle.name = 'compass-needle'; needle.renderOrder = 10; needle.visible = false; pong.add(needle);
+  /** The compass shows (world 'dock', outside trail mode); its ring's radius (m). */
+  let compassOn = false, compassR = COMPASS_MIN;
+  const sizeCompass = () => { compassR = Math.max(COMPASS_MIN, reach + COMPASS_PAD); compass.scale.setScalar(compassR); needle.scale.setScalar(compassR); };
+  const showCompass = () => { compass.visible = needle.visible = compassOn; };
   let marks: { axis: 'x' | 'y'; value: number; x: number; z: number }[] = []; let rulerKey = '';
   /** The ruler for the step (rulerOf): the x line RULER_Y south of the track, and a goal off the x axis's short y line. */
   const drawRuler = (goal: Point, wrong: readonly Point[], stop?: Point) => {
@@ -564,6 +614,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const putPong = () => {
     const now = walker.pose(), m = toM(now.x, now.y), c = cheerPose(cheer);
     pong.position.set(m.x, 0, m.z); pongBody.position.y = now.lift + c.lift; pongBody.rotation.y = c.spin;
+    compass.position.set(m.x, 0, m.z);
     const y = 1 - c.squash, xz = 1 / Math.sqrt(y); pongBody.scale.set(xz, y, xz);
     storm.keepClear(m.x, m.z, CLEAR_R);
     return now;
@@ -606,11 +657,15 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     sparks.instanceMatrix.needsUpdate = true;
   };
   let step = '';
+  /** Q5: the lesson's world (DesertState.world). */
+  let world: World | undefined;
   /** The scene for the goal and state now: the storm's cover and the ruler for the step, the oasis's spot, the cross. */
   const shape = () => {
     storm.group.visible = !!goal;
     if (!goal) { oasis.visible = false; ruler.count = 0; marks = []; rulerKey = ''; return; }
-    const wrong = WRONG_ENDS[step] ?? [];
+    // Q5: WRONG_ENDS are l1's wrong stops, keyed by step; sc1-l2 has a fix and a write step too, so they stay with the
+    // lantern lesson (or no world given), as GPT's 2D desert does.
+    const wrong = (!world || world === 'lantern' ? WRONG_ENDS[step] : undefined) ?? [];
     const box = stormOf(goal, wrong), key = `${box.minX},${box.maxX},${box.minY},${box.maxY}`;
     if (key !== stormKey) { stormKey = key; storm.cover(box.minX / CELL, box.maxX / CELL, -box.maxY / CELL, -box.minY / CELL); blown = false; }
     if (trailOn) { ruler.count = 0; marks = []; rulerKey = ''; }
@@ -709,6 +764,15 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       return cross.visible;
     },
     get marks() { return marks; },
+    get compassMarks() {
+      if (!compassOn) return [];
+      const facing = wrapDirection(walker.pose().facing);
+      return COMPASS_DIRECTIONS.map(value => {
+        const way = compassWay(value);
+        return { value, x: compass.position.x + way.x * compassR * COMPASS_TICK, z: compass.position.z + way.z * compassR * COMPASS_TICK, on: Math.abs(facing - value) < 0.5 };
+      });
+    },
+    get compass() { return { on: compassOn, radius: compassR, heading: pong.rotation.y }; },
     set(next) {
       // Owner 31 Oct 14:30 (oasis far off, walk toward it): the route is camp, then the run's walks (sprite.ts: each run
       // starts at 0, 0); with no run on screen Pong waits at camp facing the far side. The caption and checks keep the
@@ -750,7 +814,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       before = route;
       const was = state;
       state = oasisState({ goal: next.goal, at: next.sprite, pass: next.pass, notYet: next.notYet, ended: next.ended });
-      goal = next.goal ? [next.goal.x, next.goal.y] : null; step = next.step ?? '';
+      goal = next.goal ? [next.goal.x, next.goal.y] : null; step = next.step ?? ''; world = next.world;
+      compassOn = world === 'dock' && !trailOn; sizeCompass(); showCompass();
       // Found: the reveal starts once Pong arrives (arrive); any other state puts the full storm back at once and hides the
       // oasis. A pass on it adds the cheer and the sparkles once it has grown in.
       if (state === 'found' && was !== 'found') { reveal = 0; blown = false; }
@@ -790,7 +855,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       const most = Math.max(-box.minX, box.maxX, -box.minZ, box.maxZ);
       if (!(most > 0 && Number.isFinite(most))) return;
       reach = most; body = box;
-      shape(); follow();
+      sizeCompass(); shape(); follow();
     },
     get dressed() { return dressed; },
     dress(scenery) {
@@ -1066,6 +1131,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       // The live chip: where Pong stands now, walking or not (Owner 19:17 item 3).
       pose: { x: Math.round(pose.x), y: Math.round(pose.y) },
       ruler: desert.marks.map(mark => ({ axis: mark.axis, value: mark.value, at: project(new THREE.Vector3(mark.x, 0, mark.z)) })),
+      compass: desert.compassMarks.map(mark => ({ value: mark.value, on: mark.on, at: project(new THREE.Vector3(mark.x, 0.024, mark.z)) })),
       prints: desert.prints, settled: desert.settled, miss: desert.miss, cheering: desert.cheering,
     };
   };

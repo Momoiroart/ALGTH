@@ -5,7 +5,7 @@
 // over the canvas, placed after every drawn frame (no React render per frame) so that no two ever overlap (Owner 31 Oct
 // 19:17 item 8). Screen readers get the same caption as the 2D stage.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
-import { mountDesert, type Anchor, type Box, type DesertFrame, type DesertView, type RulerMark, type TrailArrival, type TrailLeg } from './desert3d.ts';
+import { mountDesert, type Anchor, type Box, type CompassMark, type DesertFrame, type DesertView, type RulerMark, type TrailArrival, type TrailLeg } from './desert3d.ts';
 import { DESERT_COPY, missLabel, nanaLine, oasisState, pongChip, shown, stageActing, type OasisState } from './scratch3d.ts';
 import { stageText, stageTextTh, type SpriteStage } from './SpriteStage.tsx';
 import { still } from '../components/scenes/beat.ts';
@@ -32,11 +32,11 @@ const SEEN_KEYS = ['prints', 'settled', 'miss', 'cheering', 'walks', 'pass'] as 
 export const STALL_MS = 1200;
 
 /**
- * How a label sits on its anchor: centred above it (the bubbles, the camp tag), centred below it, to its right, or at the
- * canvas' top over it (the small stage's Nana line, under the chip: Desert F1, Relief 31 Oct 22:18, so the band below
- * keeps room for the goal's number on the sand).
+ * How a label sits on its anchor: centred above it (the bubbles, the camp tag), centred below it, to its right, to its left
+ * (Q5: the compass's -90), or at the canvas' top over it (the small stage's Nana line, under the chip: Desert F1, Relief
+ * 31 Oct 22:18, so the band below keeps room for the goal's number on the sand).
  */
-type Seat = 'above' | 'below' | 'right' | 'top';
+type Seat = 'above' | 'below' | 'right' | 'left' | 'top';
 /**
  * reach: the farthest (px) the label may move from its seat (any move up to 160 when unset). along: the farthest it may sit
  * from its seat along its ruler (x for a number below its tick, y for one to its right), a move to keep it on the stage
@@ -75,12 +75,13 @@ const nudges = (alongX: number, alongY: number) => {
   for (let dy = -160; dy <= 160; dy += 4) for (let dx = -160; dx <= 160; dx += 4) if (Math.hypot(dx, dy) <= 160) out.push([dx, dy]);
   return out.sort((a, b) => Math.hypot(a[0] * alongX, a[1] * alongY) - Math.hypot(b[0] * alongX, b[1] * alongY));
 };
-const NUDGES: Record<Seat, readonly [number, number][]> = { above: nudges(1.5, 1), below: nudges(3, 1), right: nudges(1, 3), top: nudges(1.5, 1) };
+const NUDGES: Record<Seat, readonly [number, number][]> = { above: nudges(1.5, 1), below: nudges(3, 1), right: nudges(1, 3), left: nudges(1, 3), top: nudges(1.5, 1) };
 /** Where a label w x h wants to be on its anchor. */
 function seatOf(at: Anchor, w: number, h: number, seat: Seat): Box {
   if (seat === 'above') return { x: at.x - w / 2, y: at.y - h, w, h };
   if (seat === 'top') return { x: at.x - w / 2, y: EDGE, w, h };
   if (seat === 'below') return { x: at.x - w / 2, y: at.y + 6, w, h };
+  if (seat === 'left') return { x: at.x - 8 - w, y: at.y - h / 2, w, h };
   return { x: at.x + 8, y: at.y - h / 2, w, h };
 }
 const inside = (box: Box, width: number, height: number): Box => ({
@@ -239,6 +240,32 @@ function rulerLabels(host: HTMLElement | null, all: readonly RulerMark[], goal: 
   return marks.map((mark, i) => ({ own: own(mark), label: { el: host.children[i] as HTMLElement, at: mark.at, seat: mark.axis === 'x' ? 'below' : 'right', reach, along } as Label }))
     .sort((a, b) => Number(b.own) - Number(a.own)).map(each => each.label);
 }
+/** Q5: how far (px) a compass direction may move from its tick to clear the labels before it, or it gives way. */
+export const COMPASS_REACH = 24;
+/** Q5: each compass direction's seat past its tick end: 0 above (up the map), 180 below, 90 right, -90 left. */
+const COMPASS_SEAT: Record<CompassMark['value'], Seat> = { 0: 'above', 180: 'below', 90: 'right', '-90': 'left' };
+/**
+ * Q5 (sc1-l2): the sand compass's directions as labels in `host` (made once), each past its tick, the one Pong faces now
+ * marked data-on. None on a small stage (the phone strip has no room round Pong) or while the compass is off.
+ */
+export function compassLabels(host: HTMLElement | null, all: readonly CompassMark[], small = false): Label[] {
+  if (!host) return [];
+  const marks = small ? [] : all;
+  const key = marks.map(mark => mark.value).join(' ');
+  if (host.dataset.marks !== key) {
+    host.replaceChildren(...marks.map(mark => {
+      const el = document.createElement('span'); el.className = 'stage3d-pin stage3d-compass-mark';
+      el.dataset.value = String(mark.value); el.textContent = shown(mark.value);
+      return el;
+    }));
+    host.dataset.marks = key;
+  }
+  return marks.map((mark, i) => {
+    const el = host.children[i] as HTMLElement;
+    if (el.hasAttribute('data-on') !== mark.on) el.toggleAttribute('data-on', mark.on);
+    return { el, at: mark.at, seat: COMPASS_SEAT[mark.value], reach: COMPASS_REACH };
+  });
+}
 /** Writes a screen box as data-box="x y w h" (CSS px from the canvas' top left), or removes it. */
 function mark(el: HTMLElement | null, box: Box | null) {
   if (!el) return;
@@ -258,7 +285,7 @@ export interface StageTrail {
 /** Q7 G2: where the 3D Pong stands (his head point and screen box, canvas px), on the canvas, after a settled frame. */
 export type PongAt = (head: Anchor, body: Box | null, canvas: HTMLCanvasElement) => void;
 
-export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet: wrong, quiet, ended, compact, onLost, trail, beat, onPong }: StageProps & { onLost: () => void; trail?: StageTrail; beat?: { key: string; clip: string }; onPong?: PongAt }) {
+export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet: wrong, quiet, ended, compact, world, onLost, trail, beat, onPong }: StageProps & { onLost: () => void; trail?: StageTrail; beat?: { key: string; clip: string }; onPong?: PongAt }) {
   // A trail never shows the Scratch miss: a wrong answer leaves Pong where he stands (TrailStage gusts the sand instead).
   const notYet = trail ? false : wrong;
   const t = DESERT_COPY[locale];
@@ -278,7 +305,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
 
   const figure = useRef<HTMLElement>(null), sizer = useRef<SVGSVGElement>(null), layer = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   const pongSays = useRef<HTMLDivElement>(null), nanaSays = useRef<HTMLDivElement>(null), camp = useRef<HTMLSpanElement>(null);
-  const missTag = useRef<HTMLSpanElement>(null), numbers = useRef<HTMLDivElement>(null), chip = useRef<HTMLSpanElement>(null), views = useRef<HTMLDivElement>(null);
+  const missTag = useRef<HTMLSpanElement>(null), numbers = useRef<HTMLDivElement>(null), directions = useRef<HTMLDivElement>(null), chip = useRef<HTMLSpanElement>(null), views = useRef<HTMLDivElement>(null);
   const pongBox = useRef<HTMLSpanElement>(null), nanaBox = useRef<HTMLSpanElement>(null), oasisBox = useRef<HTMLSpanElement>(null), crossBox = useRef<HTMLSpanElement>(null);
   const desert = useRef<DesertView | null>(null);
   // A trail on a scene's first frame shows at once (a reopen or a new step stands Pong where he is, with no walk or cheer).
@@ -344,6 +371,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
         { el: camp.current, at: small ? { ...frame.anchors.camp, on: false } : frame.anchors.camp, seat: 'above', clear: off },
         // A ruler number keeps MISS_GAP beside the miss label on its row (Relief 1 Nov 03:43 item 3), or takes another row.
         ...rulerLabels(numbers.current, frame.ruler, aim.current, small).map(each => ({ ...each, clear: off, apart: { from: tag, gap: MISS_GAP } })),
+        // Q5: the compass's directions round Pong come last, so the goal's ruler number keeps its seat (as on GPT's 2D desert).
+        ...compassLabels(directions.current, frame.compass, small).map(each => ({ ...each, clear: off })),
       ];
       const avoid = [...monitors, ...dodge([chip.current, views.current], monitors, width), ...(cross ? [cross] : [])];
       const { key, at } = fitted(tag, rooms, missAt, again => place(labels(kept), [], width, height, again ? '' : laid, avoid));
@@ -384,8 +413,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   useEffect(() => {
     shown3d.current = { walks, pass }; setStalled(was => was && null);
     const instant = fresh.current; fresh.current = false;
-    desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step, ended: over, ...(trail && { trail: { ...trail, instant } }) });
-  }, [sprite, walks, goal, pass, notYet, step, over, trail]);
+    desert.current?.set({ sprite, walks, goal, pass, notYet: !!notYet, step, ended: over, world, ...(trail && { trail: { ...trail, instant } }) });
+  }, [sprite, walks, goal, pass, notYet, step, over, trail, world]);
   useEffect(() => { desert.current?.bird(view === 'top'); lastView = view; }, [view]);
   // Q7 G2: a new line of the run, acted by Pong (after the frame above, so a walk that starts now wins).
   const beatKey = beat?.key, beatClip = beat?.clip;
@@ -416,7 +445,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   const miss = goalAt && state === 'wrong' ? missLabel(goalAt, end, locale) : '';
   const showMiss = !!miss && seen.miss;
   return (
-    <figure ref={figure} className="sprite-stage stage3d" translate="no" dir="ltr" data-stage3d="oasis" data-view={view}
+    <figure ref={figure} className="sprite-stage stage3d" translate="no" dir="ltr" data-stage3d="oasis" data-world={world} data-view={view}
       data-pass={pass || undefined} data-mood={mood ?? (cheer ? 'proud' : 'ready')} data-footprints={seen.prints || undefined} data-acting={acting}>
       <svg ref={sizer} className="stage3d-sizer" viewBox="-240 -180 480 360" aria-hidden="true" focusable="false"/>
       <div ref={layer} className="stage3d-layer">
@@ -427,6 +456,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
           <span ref={oasisBox} className="stage3d-actor" data-oasis={state}/>
           <span ref={crossBox} className="stage3d-actor" data-actor="cross"/>
           <div ref={numbers} className="stage3d-ruler"/>
+          <div ref={directions} className="stage3d-ruler stage3d-compass"/>
           <span ref={camp} className="stage3d-pin stage3d-tag">{t.camp}</span>
           {showMiss && <span ref={missTag} className="stage3d-pin stage3d-miss" data-miss={miss}>{miss}</span>}
           {bubble && <div ref={pongSays} className="stage3d-pin stage3d-bubble" data-stage-bubble="pong" lang="en">{bubble}</div>}

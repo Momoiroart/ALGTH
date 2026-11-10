@@ -18,7 +18,10 @@
 .sea-map-circle{fill:none;stroke:var(--sea-mark);stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;animation:sea-map-draw 520ms ease-out both}
 .sea-map-course{fill:none;stroke:var(--sea-mark);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 9;opacity:.9}
 @keyframes sea-map-draw{from{stroke-dashoffset:100}}
-.sea-map-sail{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+/* Relief C10b LOW (390 EN): one line always (nowrap, its own width), its centre kept --sail-half from either side of the map. */
+.sea-map-sail{--sail-half:150px;position:absolute;left:clamp(var(--sail-half),var(--sail-x,50%),calc(100% - var(--sail-half)));
+  transform:translate(-50%,-50%);pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  white-space:nowrap;width:max-content;
   padding:8px 16px;border:2px solid var(--sea-rim-dark);border-radius:999px;background:var(--sea-mark);color:#fff7ea;font-weight:800;font-size:.95rem;
   cursor:pointer;box-shadow:0 4px 0 #6e1d10,0 8px 16px #2b1a0d40}
 .sea-map-sail-to{font-weight:600;opacity:.9;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -26,6 +29,6 @@
 .module-voyage-world[data-sea-map=true] .module-voyage-markers button{background:#f6ead0;border-color:var(--sea-rim-dark);color:var(--sea-ink);z-index:2}
 .module-voyage-markers button[aria-pressed=true]{border-color:#b3361f;box-shadow:0 0 0 2px #b3361f}
 .sea-map-ink{--sea-ink:#4a3320;--sea-mark:#b3361f;--sea-rim-dark:#4b301a}
-@container(max-width:500px){.sea-map-compass{width:58px;height:58px;left:18px;bottom:64px}.sea-map-sail-to{display:none}}
+@container(max-width:500px){.sea-map-compass{width:58px;height:58px;left:18px;bottom:64px}.sea-map-sail-to{display:none}.sea-map-sail{--sail-half:72px}}
 @media(prefers-reduced-motion:reduce){.sea-map-circle{animation:none}}
 @media(forced-colors:active){.sea-map-sail{border:1px solid CanvasText}}

@@ -23,6 +23,10 @@
 /* The sand ruler's numbers (Owner 19:17 item 2): dark ink on a near-solid pale chip, 13 px at least, so they read through
    the storm; x numbers sit below the line, y numbers to its right (Stage3D.tsx places them). */
 .stage3d-ruler{position:absolute;inset:0}
+/* Q5 (sc1-l2): the sand compass's directions, the one Pong faces lit, in the same colours as the 2D desert's (GPT 25a). */
+.stage3d-compass-mark{padding:.05em .4em;border:1.5px solid #8a6a3c;border-radius:6px;background:rgba(255,250,240,.95);color:#3d2508;
+  font-size:clamp(13px,3cqw,15px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+.stage3d-compass-mark[data-on]{border:2.5px solid #b5462a;background:#ffe7a6}
 .stage3d-mark{padding:.05em .4em;border-radius:6px;background:rgba(255,251,240,.94);color:#3d2508;
   font-size:clamp(13px,3cqw,16px);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;box-shadow:0 1px 0 rgba(61,37,8,.3)}
 /* A wrong stop's one label under Pong (item 5): how far off, in the cross's red. */
@@ -60,6 +64,7 @@
 }
 @media (forced-colors:active){
   .stage3d-views button[aria-pressed=true]{border:2px solid CanvasText}
-  .stage3d-bubble,.stage3d-tag,.stage3d-mark,.stage3d-chip{border:1px solid CanvasText}
+  .stage3d-bubble,.stage3d-tag,.stage3d-mark,.stage3d-chip,.stage3d-compass-mark{border:1px solid CanvasText}
+  .stage3d-compass-mark[data-on]{border:3px solid Highlight}
   .stage3d-miss{border-color:Mark}
 }

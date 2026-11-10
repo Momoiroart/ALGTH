@@ -30,6 +30,16 @@ describe('the sea map (the Owner 13 Oct: "a sea map for kids to select where to 
     expect(html).toContain('Set sail'); expect(html).toContain('POSN');
   });
 
+  it('keeps Set sail on one line and inside the map, even by the edge (Relief C10b LOW, 390 EN)', async () => {
+    expect(render('posn')).toMatch(/class="sea-map-sail" style="--sail-x:70%;top:40%"/);
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(new URL('./sea-map.css', import.meta.url), 'utf8');
+    const sail = css.match(/\.sea-map-sail\{[^}]*\}/)?.[0] ?? '';
+    expect(sail).toContain('white-space:nowrap'); expect(sail).toContain('width:max-content');
+    expect(sail).toContain('left:clamp(var(--sail-half),var(--sail-x,50%),calc(100% - var(--sail-half)))');
+    expect(css).toMatch(/@container\(max-width:500px\)\{[^\n]*\.sea-map-sail\{--sail-half:72px\}/);
+  });
+
   it('draws the dashed course only from where the boat is to a different island', () => {
     expect(render('posn', 'luau')).toContain('class="sea-map-course"');
     expect(render('posn', 'posn')).not.toContain('class="sea-map-course"');

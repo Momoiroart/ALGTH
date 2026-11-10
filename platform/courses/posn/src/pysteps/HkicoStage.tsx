@@ -48,7 +48,7 @@ export function HkicoStage({ lesson, locale, replay }: { lesson: string; locale:
     ? islandFrame(run.frames, run.steps, replay.steps, replay.at) : undefined;
   const previous = frame && replay && replay.at > 0 ? run?.frames?.[replay.at - 1] : undefined;
   const ended = !!frame && replay!.steps[replay!.at].line === 0;
-  // C3: only a lesson with a 3D world (sc1-l1) gets the desert; the others keep their own 2D world, as their code steps do.
+  // C3: only a lesson with a 3D world (sc1-l1, and sc1-l2 from Q5) gets the desert; the others keep their own 2D world, as their code steps do.
   const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;
   return <section className="hkico-island" aria-label={island.title[locale]} data-mechanic={island.mechanic}>
     <h3>{island.title[locale]}</h3>

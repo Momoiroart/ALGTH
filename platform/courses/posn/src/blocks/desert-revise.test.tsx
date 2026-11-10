@@ -159,7 +159,9 @@ describe('R2: a reduced-motion Run shows the run\'s end at once, and a pass neve
     expect(await stage(50)).toContain('data-oasis="storm"');
     motion(true);
     expect(await stage(50, { quiet: true })).toContain('data-oasis="storm"');
-    expect(await stage(50, { lesson: 'hkico-sc1-l2' })).not.toBe(await stage(50, { lesson: 'hkico-sc1-l2', at: 2 }));
+    // Q5: sc1-l2 is a desert lesson now (it shows its end at once, as l1); sc1-l3 still keeps its own 2D world.
+    expect(await stage(50, { lesson: 'hkico-sc1-l2' })).toBe(await stage(50, { lesson: 'hkico-sc1-l2', at: 2 }));
+    expect(await stage(50, { lesson: 'hkico-sc1-l3' })).not.toBe(await stage(50, { lesson: 'hkico-sc1-l3', at: 2 }));
   });
 
   it('follows the child\'s own step once they move the replay (the run and its first step are kept apart)', () => {
@@ -174,7 +176,10 @@ describe('R2: a reduced-motion Run shows the run\'s end at once, and a pass neve
     expect(source).toContain("endFirst: look === 'scratch' ? lesson => !!stage3dOf(lesson) : undefined,");
     const { stage3dOf } = await import('./Stage3DSlot.tsx');
     expect(!!stage3dOf('hkico-sc1-l1')).toBe(true);
-    expect(!!stage3dOf('hkico-sc1-l2')).toBe(false);
+    // Q5 (26a, one lesson at a time): sc1-l2 joins the desert; sc1-l3 and sc1-l4 wait for their own go.
+    expect(!!stage3dOf('hkico-sc1-l2')).toBe(true);
+    expect(!!stage3dOf('hkico-sc1-l3')).toBe(false);
+    expect(!!stage3dOf('hkico-sc1-l4')).toBe(false);
   });
 });
 
