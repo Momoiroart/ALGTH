@@ -41,6 +41,7 @@ import { AdminWorkspaceContext, useAdminWorkspace } from './features/operations/
 import { adminHubEn, adminHubTh } from './i18n/admin-hub';
 import { opsEn } from './i18n/ops.en';
 import { opsTh } from './i18n/ops.th';
+import { areaOf } from './features/operations/areaPairs';
 import { PageTourProvider, TourHelp } from './features/shell/PageTour';
 
 // The Luau runtime, editor and 3D world load only when a lesson opens.
@@ -96,7 +97,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // (the top-bar link passes it), else the staff home space.
   // O52: so do the two-step section and the sign-in code page.
   const accountPage = [STAFF_PASSWORD_PATH, TWO_STEP_PATH, ADMIN_CODE_PATH].includes(location.pathname);
-  const activeRole: Role = accountPage ? (staffReturn(location.state, auth.roles).startsWith('/admin') ? 'admin' : staffReturn(location.state, auth.roles).startsWith('/family') ? 'parent' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
+  // Owner 14b: Office vs Teaching comes from one helper (areaOf), shared with the area switcher.
+  const activeRole: Role = accountPage ? (areaOf(staffReturn(location.state, auth.roles)) === 'office' ? 'admin' : staffReturn(location.state, auth.roles).startsWith('/family') ? 'parent' : 'teacher') : areaOf(location.pathname) === 'office' ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
   const adminWorkspace = useAdminWorkspace(auth.session?.user.id, activeRole === 'admin' && auth.roles.includes('admin') && !auth.codeNeeded);
   const adminCopy = language === 'en' ? adminHubEn : adminHubTh;
   const operationsCopy = language === 'en' ? opsEn : opsTh;
