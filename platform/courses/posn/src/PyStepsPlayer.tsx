@@ -454,6 +454,23 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const frame = requestAnimationFrame(() => { const gap = top.getBoundingClientRect().top - 8; if (Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior: 'auto' }); });
     return () => cancelAnimationFrame(frame);
   }, [pane]);
+  // H8c m1 (Relief 10 Nov 05:08): on a short phone the folded verdict chip floats over the page's foot, where the "Looking
+  // back" note of a step looked back at can open (bl1-l1 step 1 at 360x740: its words ran under "Right!"). The page goes up
+  // just enough for the note to sit 8 px over the chip, never so far that its top leaves the screen.
+  const pastRef = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    const note = pastRef.current, player = playerRef.current;
+    if (!review || !note || !player || typeof window.scrollBy !== 'function' || typeof requestAnimationFrame !== 'function') return;
+    const frame = requestAnimationFrame(() => {
+      const chip = player.querySelector<HTMLElement>('.py-tray[data-folded]');
+      if (!chip || getComputedStyle(chip).position !== 'fixed') return;
+      const box = note.getBoundingClientRect(), over = chip.getBoundingClientRect();
+      if (over.left >= box.right || over.right <= box.left) return;
+      const lift = Math.min(box.bottom + 8 - over.top, box.top - 8);
+      if (lift > 1) window.scrollBy({ top: lift, behavior: 'auto' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [review, view]);
   // Card 6 M2: a new step slides in from the side it comes from (on, from the right; back, from the left); still devices
   // (Lite, calm, reduced motion) show it at once. From 1024 a code step has no box of its own (display:contents, its
   // columns sit in the player's grid), so its columns slide instead (Relief 27 Oct 11:41).
@@ -948,7 +965,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 {!railTask && !cardIntro && introAgain}
               </div>
               {!railTask && welcomeBox}
-              {review && <p className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
+              {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
               {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
               {!railTask && taskText}
               {!railTask && introCard}

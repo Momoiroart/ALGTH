@@ -31,7 +31,7 @@ export const shortCards = (ask: Choice) => (ask.mode === 'output' || ask.mode ==
  * never cut (Relief H8 item 1, 10 Nov 01:43, lesson-rework.css). */
 // H8b (Relief 10 Nov 04:10, major 1): under 600 px a set whose longest value has 3 characters or more is `data-tile-wide`,
 // 2 tiles per row, so a value never spills out of its tile at 390 or 360 (3 per row leave about 47 px for the value).
-export const tileWidth =(ask: Choice, locale: Locale) => Math.max(1, ...ask.options.map(option => [...(option.text?.[locale] ?? '').trim()].length));
+export const tileWidth = (ask: Choice, locale: Locale) => Math.max(1, ...ask.options.map(option => [...(option.text?.[locale] ?? '').trim()].length));
 
 /** A paper set of printed outputs where one runs over several lines (py3's loops print a column of numbers): one full-width
  * row per card stacks taller than the answer column beside the stage, so from 600 px REWORK sets them side by side, 3 + 2
