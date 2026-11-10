@@ -1,4 +1,5 @@
 import { dom, elementsIn, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -93,6 +94,19 @@ describe('new admin view class log review', () => {
     expect(renderToStaticMarkup(createElement(ReportFilterButtons, { filter: {}, onChange: () => {}, teachers: [], today: '2026-10-26', locale: 'en' }))).not.toContain(logPageEn.allTeachers);
   });
 
+  it('keeps ‹ 1–15 · 16–31 › on one phone line, with "All dates" on its own line above (G9 minor 4)', () => {
+    const html = renderToStaticMarkup(createElement(ReportFilterButtons, { filter: {}, onChange: () => {}, teachers: [], today: '2026-10-26', locale: 'en' }));
+    const dates = html.match(/<div class="admin-segments admin-report-dates" role="group" aria-label="[^"]+">([\s\S]*?)<\/div>/)?.[1] ?? '';
+    // Order: All dates, ‹, the two halves, ›: five buttons, "All dates" first.
+    expect(dates.match(/<button/g)).toHaveLength(5);
+    expect(dates).toMatch(new RegExp(`^<button[^>]*>${logPageEn.allDates}</button><button[^>]*aria-label="${logPageEn.earlier}"`));
+    expect(dates).toMatch(new RegExp(`aria-label="${logPageEn.later}"[^>]*>(?:(?!<button).)*</button>$`, 's'));
+    const css = readFileSync(new URL('./admin-v2/log-audit.css', import.meta.url), 'utf8');
+    const phone = css.slice(css.indexOf('@media (max-width: 639px)'));
+    expect(phone).toContain('.admin-v2 .admin-report-filters .admin-report-dates { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr) 44px;');
+    expect(phone).toContain('.admin-v2 .admin-report-dates > button:first-child { grid-column: 1 / -1; }');
+  });
+
   it('never counts a report with feedback for parents as clean (review fix F1)', async () => {
     const value = data(['clean', 'family']);
     value.teaching_logs[1].parent_feedback = 'Synthetic class feedback';
@@ -130,6 +144,33 @@ describe('new admin view class log review', () => {
     await act(async () => { reactProps(bulk()).onClick(); await settle(); });
     const approved = mock.rpc.mock.calls.filter(([name]) => name === 'review_teaching_log').map(([, args]) => (args as { p_log: string }).p_log);
     expect(approved).toEqual(['clean']);
+  });
+
+  it('shows on each teacher button the rows the list shows for that teacher, under the group chosen (G9 minor 3)', async () => {
+    const value = data(['clean', 'flagged', 'clean-b']);
+    value.profiles.push({ id: 'other', display_name: 'Demo Other Teacher' });
+    value.sessions[2].teacher_id = 'other'; value.teaching_logs[2].author_id = 'other';
+    // Demo Teacher also has two meetings with no report: one "not written" row, not two.
+    value.sessions.push(meeting('none-a'), { ...meeting('none-b'), starts_at: '2000-01-02T09:00:00+07:00' });
+    mock.rpc.mockImplementation(async (_name: string, args: { p_log: string }) => ({ data: { matches: args.p_log !== 'flagged', flags: args.p_log === 'flagged' ? ['demo-flag'] : [] }, error: null }));
+    const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/admin/logs'] }, createElement(LogsTab, { data: value, run: async () => true, admin: true, preview: true })))); await settle(); });
+    await act(async () => { await settle(); });
+    const teacherButtons = () => elementsIn(dom.document.body).filter(e => e.tagName === 'BUTTON' && /^Demo (Other )?Teacher\d+$/.test(e.textContent)).map(e => e.textContent);
+    const rows = () => cards().length + elementsIn(dom.document.body).filter(e => ['write', 'sent-back'].includes(e.getAttribute('data-kind') ?? '')).length;
+    // All: Demo Teacher has 2 waiting + 1 not-written row = 3 (the old number was 4, one per meeting).
+    expect(teacherButtons()).toEqual(['Demo Other Teacher1', 'Demo Teacher3']);
+    // "To check": Demo Other Teacher's clean report is not listed; the button stays, at 0.
+    await act(async () => { reactProps(button(logPageEn.groups.check)).onClick(); await settle(); });
+    expect(teacherButtons()).toEqual(['Demo Other Teacher0', 'Demo Teacher2']);
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === 'Demo Teacher2')!).onClick(); await settle(); });
+    expect(rows()).toBe(2);
+    await act(async () => { reactProps(button(logPageEn.groups.clean)).onClick(); await settle(); });
+    expect(teacherButtons()).toEqual(['Demo Other Teacher1', 'Demo Teacher2']);
+    expect(rows()).toBe(2);
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === 'Demo Other Teacher1')!).onClick(); await settle(); });
+    expect(rows()).toBe(1);
   });
 
   it('leaves the legacy admin view unchanged with the switch off', async () => {

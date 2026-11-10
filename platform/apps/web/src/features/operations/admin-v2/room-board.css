@@ -105,12 +105,14 @@
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options,
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls,
 .ops-page.admin-v2 .school-calendar-toolbar .admin-calendar-tools { margin:0; padding:0; }
-.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+/* G9 minor 1 (Relief): on a phone the "Choose a date" label stacks above its box, so ‹ ›, Today and the box line up on
+   their bottom edge, not on the label's middle. Where the label sits beside the box everything is 44 px tall, as before. */
+.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:flex-end; }
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls label { display:flex; align-items:center; gap:8px; }
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls input { min-height:44px; margin:0; }
 /* m1 (Relief 05:18): ‹ date › stays together on one line; only Today, the row's next item, wraps. On a narrow phone the
    date box shrinks inside the group instead of pushing › onto its own line. */
-.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:inherit; min-width:0; max-width:100%; }
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:flex-end; gap:inherit; min-width:0; max-width:100%; }
 .ops-page.admin-v2 .school-calendar-toolbar .school-period-step > label { min-width:0; }
 .ops-page.admin-v2 .school-calendar-toolbar .school-period-step input { min-width:0; flex:1 1 auto; }
 .ops-page.admin-v2 .school-calendar-toolbar .school-period-step > button { flex-shrink:0; display:inline-flex; justify-content:center; align-items:center; }

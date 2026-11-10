@@ -15,6 +15,7 @@ import { classBrowserTh } from '../../i18n/class-browser.th';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { NO_TEACHER } from './classBrowserModel';
+import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
 
 // ClassesTab reads the staff pending list with react-query (C4), inside the app's QueryClientProvider as here.
 const renderWithQuery = (node: ReactElement) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, node));
@@ -294,6 +295,14 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(html).not.toContain('role="tablist"');
     expect(html).toContain('class="ops-class-jump"');
     expect(html).not.toContain('admin-row-menu');
+  });
+  it('hides "Open on a set date, or change many at once" when the class has no lessons (G9 minor 2), in EN and TH', () => {
+    const en = render(true, '/admin/classes?class=ours#lesson-access', 'en', true);
+    expect(en).toContain(classPageEn.noLessons);
+    expect(en).not.toContain(classPageEn.timedOpen);
+    const th = render(true, '/admin/classes?class=ours#lesson-access', 'th', true);
+    expect(th).toContain(classPageTh.noLessons);
+    expect(th).not.toContain(classPageTh.timedOpen);
   });
   const rowOf = (html: string, name: string) => {
     const start = html.indexOf(`<th scope="row">${name}`);

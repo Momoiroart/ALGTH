@@ -40,7 +40,22 @@ export function missingByTeacher(missing: Row[]) {
   return [...byTeacher].map(([teacherId, sessions]) => ({ teacherId, sessions }));
 }
 
-export const daysSince = (at: unknown, now: number) => {
+/**
+ * G9 minor 3: the number on each teacher's filter button is the rows the list shows once that teacher is chosen:
+ * the waiting reports listed (`listed`: the group chosen, less a report opened above the list), one "not written" row
+ * however many meetings it holds, and the sent-back reports. A teacher with waiting reports only in the other group keeps
+ * the button at 0, so nothing hides behind a missing button.
+ */
+export function teacherRowCounts(waiting: Row[], listed: (log: Row) => boolean, missing: Row[], back: Row[]) {
+  const counts = new Map<string, number>();
+  const add = (id: string, rows = 1) => counts.set(id, (counts.get(id) ?? 0) + rows);
+  for (const l of waiting) add(l.author_id, listed(l) ? 1 : 0);
+  for (const { teacherId } of missingByTeacher(missing)) add(teacherId);
+  for (const l of back) add(l.author_id);
+  return counts;
+}
+
+export const daysSince =(at: unknown, now: number) => {
   const time = typeof at === 'string' ? Date.parse(at) : NaN;
   return Number.isFinite(time) ? Math.max(0, Math.floor((now - time) / 86_400_000)) : null;
 };

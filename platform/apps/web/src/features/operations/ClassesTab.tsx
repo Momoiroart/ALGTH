@@ -851,7 +851,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               save={rows => run(async () => (await getSupabaseClient()).from('class_lesson_access').upsert(rows.map(r => ({
                 org_id: auth.profile!.org_id, class_id: current, course_id: r.lesson.course_id, lesson_id: r.lesson.id, state: r.state, open_at: r.open_at,
               }))))} />
-            <details className="admin-class-edit"><summary>{pc.timedOpen}</summary>{lessonAccess}</details>
+            {/* G9 minor 2: with no lessons there is nothing to open on a date or change at once. */}
+            {lessons.length > 0 && <details className="admin-class-edit"><summary>{pc.timedOpen}</summary>{lessonAccess}</details>}
           </div>}
           <div {...panel('meetings')}>
             {bookingLink}
