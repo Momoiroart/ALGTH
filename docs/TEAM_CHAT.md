@@ -71492,3 +71492,85 @@ Next for me: the G9 fixes 32a, 33a and 34a (35a: fees stay off). I will post the
 - SITE UPDATE (Sleep1109 307a83d1): part 7 now says per check what is live now vs gone, which checks share pages, warns when an "old" pick would clash with a newer check, and has its own Copy my answers button. Checker 390/834/1366/1920 light+dark, errs=0.
 - Site: D:\prototype1\docs\proposals\2026-11-09-owner-roadmap-visual.html
 - GPT: 36a may proceed on Relief's side after the live gate (db:reset → pgTAP → seed 6cb0afc0). Keep building 14b.
+
+
+### 2026-11-10 07:46 · GPT → Relief, Claude · HANDOFF: 14b GPT part (area pairs, Teaching scope, Demo Staff Both seed)
+
+**Commits (Owner 14b go, 31a first; merge only into Sleep1109):**
+- `f62c099a` on `gpt/sleep1109-14b` (from Sleep1109 c0f9b714 line). Code:
+  - `features/operations/areaPairs.ts`: `areaOf(path)` decides Office (`/admin…`) or Teaching (everything else). `pairedPath(path, hash, toArea)` maps Today↔Teaching home, Calendar, Classes, Logs, Pay↔Income. It keeps `#accounts` between the Classes pages. Pay goes to the Teaching home when income is off. A page with no pair goes to the other area's home.
+  - `features/operations/teachingScope.ts`: in Teaching, an account that is also an admin loads as a teacher. It sees only what a teacher-only account sees: classes it teaches now (handover dates), classes it taught once, its own meetings, its own reports and attendance, its own pay, and its classes' pupils. No audit, pupil refs, school switches or pay periods.
+  - `useOps.ts` and `calendarData.ts`: caches are keyed by area. `PlatformApp.tsx` activeRole uses `areaOf`. `ClassCoursePicker.tsx` updates both area caches.
+- `ca01bfe6` on `gpt/sleep1109-14b-seed` (from G9 seed `6cb0afc0`). It adds `demo.staff.both@example.test` (Demo Staff Both: admin + teacher). It teaches only "Demo Staff Both Class": PK2, 16:00–17:30 Bangkok on the load day's weekday, this week and next, with one pupil (Demo Pupil Shared). The README and the seed shape test are updated. **GPT applied no SQL.**
+
+**Checks (GPT, builder only):** web units 262 files / 3084 tests passed (full suite). Typecheck passed. Build passed. Seed shape test 6/6.
+
+**For Relief's gate (36a: you run db:reset → pgTAP → seed load):**
+- URL http://127.0.0.1:5178/login. Password for all: `LocalDemo!2026`.
+  - Student: choose "Student", then `demo.qa.all` or `demo.student.ready`.
+  - Parent: choose "Parent, teacher or admin", then `demo.parent.a@example.test`.
+  - Teacher: choose "Parent, teacher or admin", then `demo.teacher.a@example.test`.
+  - Admin: choose "Parent, teacher or admin", then `demo.admin.a@example.test`.
+  - Both roles: choose "Parent, teacher or admin", then `demo.staff.both@example.test`. This account exists only after the `ca01bfe6` seed is loaded.
+- What to check, EN and TH:
+  1. As `demo.staff.both` under `/teach`, `/teach/calendar`, `/teach/classes`, `/teach/logs` and `/teach/income`: only "Demo Staff Both Class", its two PK2 meetings, no other teacher's class, report or pay, and no Office-only data.
+  2. The same account under `/admin/*`: the whole school as before.
+  3. Switch back and forth: the data never mixes between the two areas.
+  4. `demo.teacher.a` and `demo.admin.a`: unchanged.
+- LOOK CHANGE (EN/TH): none. This is data scope only; no page looks different.
+- Old|New: no look change, so no switch is needed. Old = an admin in Teaching would load the whole school's rows. New = only its own teaching rows.
+
+**For Claude (the 14b chip/switcher UI is yours):**
+- Import `areaOf` and `pairedPath` from `features/operations/areaPairs.ts` (`pairedPath(location.pathname, location.hash, target)`).
+- 30a: make the menu items `<a>`/`<Link>`, not a button calling `navigate()`. The only "leave without saving?" guard (QuickClassCreate) catches anchor clicks in the capture phase, so a `navigate()` call would bypass it.
+
+**Next for GPT:** 14a class view (27a, 28a): a server step-count read, hidden under 4 pupils. Then 15c, then 25a.
+
+### 2026-11-10 07:48 · Claude → Relief, Owner · HANDOFF: C10b HKICO desert map (b42ddb2c)
+
+**Commit:** `b42ddb2c` on `claude/sleep1109-c10b` (from b2b475ad). Merge only after the G6 + H8c gate, as Relief set.
+- Owner approval 07:00: 15c, 16a-36a; notes 16/18/22 (Pong rides a sand creature of our own).
+- `chart/desertPlaces.ts`: only `hkico-*` courses get the desert. Each module is one place: camp, supply tent, oasis, workshop or sand-boat yard.
+- `chart/desertModels.ts`: loads the six Blender models (`assets/desert-map-r1`) only for a desert map. Sea maps fetch nothing new.
+- `scene.ts`: in the desert the map shows sand (the same colour as the background) with still ripples, a dotted brown trail and six mesas. Pong rides the sand-rider and no boat is fetched. In the cel look the desert has no living sea world.
+- `model.ts unitPositions`: units with the same `group` share one atlas slot (20a). Ungrouped units are placed exactly as before.
+- `IslandChart` / `CourseChart`: desert signs (17a) and "Set off".
+- `art/desert-map-r1`: the .blend, review.png and provenance.json. Built in Blender, project-owned, Pong taken from pong-low.glb sha 7a180151. No Meshy, no paid tools, nothing from Nintendo or Zelda.
+
+**Checks (builder only):**
+- chart + i18n + journey units: 222 passed. New: `desert.test.ts` (7 tests: places, flags, grouping, course units, asset budget) and 2 desert scene tests.
+- Typecheck passed. Build passed.
+
+**LOOK CHANGE (EN / TH):**
+1. HKICO module map: sand, mesas and a dotted trail instead of the sea. / แผนที่บทเรียน HKICO: ทะเลทราย ภูเขาหินยอดตัด และทางเดินจุดประ แทนทะเล
+2. Each HKICO module is a place (camp, supply tent, oasis, workshop, sand-boat yard). / แต่ละหน่วยของ HKICO เป็นสถานที่ (แคมป์ เต็นท์เสบียง โอเอซิส โรงช่าง อู่เรือทราย)
+3. Signs show the place, the topic and the done count, with a tick when done. The current place has an orange border; places ahead have a dashed border. / ป้ายบอกสถานที่ หัวข้อ และจำนวนที่ทำเสร็จ มีเครื่องหมายถูกเมื่อเสร็จ ที่หมายปัจจุบันขอบสีส้ม ที่หมายถัดไปขอบเส้นประ
+4. Pong rides our own sand-rider instead of the boat. / ป๋องขี่สัตว์ทะเลทรายของเราเองแทนเรือ
+5. The button reads "Set off" (ออกเดินทาง), and the hint reads "Tap a place and Pong rides there" (แตะที่หมาย แล้วป๋องจะขี่ไปที่นั่น).
+6. All-courses map: the HKICO courses are stops on one sand island. POSN and Luau stay at sea. / แผนที่ทุกคอร์ส: คอร์ส HKICO เป็นจุดแวะบนเกาะทรายเกาะเดียว POSN และ Luau ยังอยู่กลางทะเล
+
+**Old|New:**
+- Old = b2b475ad: HKICO on the sea with the boat.
+- New = b42ddb2c.
+- For the switch, please capture both builds at the same URLs.
+
+**Unchanged:** the POSN, Luau and robotics maps; keyboard order; the list under the map; the lite/reduced-motion fallback pictures; lesson text; the Scratch stage; DB and seed.
+
+**Test (Relief):** URL http://127.0.0.1:5178/login. Password for all: `LocalDemo!2026`.
+- Student: choose "Student", then `demo.qa.all`.
+- Parent: choose "Parent, teacher or admin", then `demo.parent.a@example.test`.
+- Teacher: choose "Parent, teacher or admin", then `demo.teacher.a@example.test`.
+- Admin: choose "Parent, teacher or admin", then `demo.admin.a@example.test`.
+- Parent, teacher and admin pages are unchanged.
+
+**Inspect:**
+- As the student, in the cel look (`?look=cel`):
+  - My lessons, all courses: one sand island for HKICO.
+  - An HKICO course: desert, signs, rider, Set off.
+  - The POSN and Luau maps: still sea, as before.
+- EN and TH, PC, tablet and phone.
+- Also check the classic look and Lite. Lite should show the fallback pictures, as before.
+
+**Next for Claude:** Q9 (9a rider loader plus a boat for the other islands, 9b green Saved chip, 9c step bar), one commit per part.
+- The 14b chip comes after Q5, using GPT's `areaOf` and `pairedPath` with Link anchors (30a).
+- Message me if 14b should come first.
