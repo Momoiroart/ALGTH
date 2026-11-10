@@ -157,7 +157,7 @@ for (const locale of ['en', 'th'] as const) {
       await approve.waitFor({ timeout: 20_000 }).catch(() => undefined);
       const count = async () => { const txt = (await approve.count()) ? (await approve.innerText()).trim() : ''; return { txt, n: txt ? Number(t.approve.exec(txt)?.[1] ?? NaN) : 0 }; };
       const help = async () => (await review.locator('.admin-log-clean-help').count()) ? (await review.locator('.admin-log-clean-help').innerText()).trim() : '';
-      const reports = fake ?? [];
+      const reports: Row[] = (fake as Row[] | null) ?? [];
       const teachers = [...new Set(reports.map(r => r.author_id))];
       const cleanOf = (id?: string) => reports.filter(r => evidence.get(r.id) && (!id || r.author_id === id)).length;
       const nameOf = (id: string) => String(seen.profiles.find(p => p.id === id)?.display_name ?? '');
