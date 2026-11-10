@@ -11,6 +11,8 @@ import { workflowEn } from '../../../i18n/workflow.en';
 import { workflowTh } from '../../../i18n/workflow.th';
 import { teacherTodayEn, teacherTodayTh } from './teacher-today.i18n';
 import { TodayAgenda } from './TodayAgenda';
+import { hasClassTeacherAccess } from '../classTeacherAccess';
+import { meetingLesson, showToClassHref } from '../../teaching/classView';
 import './school-today.css';
 import './teacher-today.css';
 
@@ -58,7 +60,8 @@ export function TeacherToday({ data, me, now, locale, displayName, daySessions, 
     </section>}
     <ScheduleChangesCard id={`${id}-changes`} changes={changes} failed={changesFailed} locale={locale} />
     <Panel id={`${id}-today`} title={t.today} action={<Link to="/teach/calendar">{t.calendar}</Link>}>
-      <TodayAgenda sessions={daySessions} data={data} locale={locale} base="/teach" />
+      <TodayAgenda sessions={daySessions} data={data} locale={locale} base="/teach"
+        showToClass={{ href: session => showToClassFor(session, data, me), label: copy.showToClass }} />
     </Panel>
     <div className="school-today-grid">
       <Panel id={`${id}-reports`} title={copy.reports} action={<Link to="/teach/logs">{copy.openReports}</Link>}>
@@ -85,7 +88,17 @@ export function TeacherToday({ data, me, now, locale, displayName, daySessions, 
   </section>;
 }
 
-const CHANGE_ICONS: Record<ScheduleChangeKind, LucideIcon> = { cancelled: CalendarX, moved: CalendarClock, room: DoorOpen, new: CalendarPlus, given: UserMinus };
+/** 14a: a meeting gets "Show to the class" when it is not cancelled, its class is the teacher's own (the server's
+ *  teaches_class rule; a substitute of one meeting is not covered) and the class has an open lesson for it. */
+export function showToClassFor(session: Row, data: OpsData, me: string | undefined): string | null {
+  if (session.status === 'cancelled') return null;
+  const classroom = data.classes.find(row => row.id === session.class_id);
+  if (!classroom || !hasClassTeacherAccess(classroom, me)) return null;
+  const lesson = meetingLesson(session, data);
+  return lesson ? showToClassHref(String(session.id), lesson) : null;
+}
+
+const CHANGE_ICONS:Record<ScheduleChangeKind, LucideIcon> = { cancelled: CalendarX, moved: CalendarClock, room: DoorOpen, new: CalendarPlus, given: UserMinus };
 const CHANGES_SHOWN = 5;
 
 /** Card o28-changes: each changed meeting with its old and new side and a link to that day; informs, so it never

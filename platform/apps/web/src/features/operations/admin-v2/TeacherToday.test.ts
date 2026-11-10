@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import type { OpsData, Row } from '../useOps';
-import { TeacherToday } from './TeacherToday';
+import { TeacherToday, showToClassFor } from './TeacherToday';
 import { teacherTodayEn as copy, teacherTodayTh } from './teacher-today.i18n';
 import type { ScheduleChange } from './scheduleChangesModel';
 
@@ -109,5 +109,40 @@ describe('teacher home (school look)', () => {
       expect(html).toContain(teacherTodayTh.changeKind.room);
       expect(html.indexOf(teacherTodayTh.noRoom)).toBeLessThan(html.indexOf('Room 2'));
     });
+  });
+});
+
+describe('"Show to the class" on teacher Today (14a)', () => {
+  const lessonData = (): OpsData => ({
+    ...data([]),
+    classes: [{ id: 'c1', org_id: 'o', name: 'Synthetic A', status: 'active', teacher_id: 't1' }, { id: 'c2', org_id: 'o', name: 'Synthetic B', status: 'active', teacher_id: 'other' }],
+    lessons: [{ id: 'L1', org_id: 'o', course_id: 'k', module_id: 'm1', sort_order: 1 }],
+    modules: [{ id: 'm1', org_id: 'o', course_id: 'k', sort_order: 1 }],
+    class_lesson_access: [{ org_id: 'o', class_id: 'c1', lesson_id: 'L1', state: 'open', open_at: null }, { org_id: 'o', class_id: 'c2', lesson_id: 'L1', state: 'open', open_at: null }],
+  } as unknown as OpsData);
+  const meeting = (id: string, class_id: string, more: Row = {}): Row =>
+    ({ id, org_id: 'o', class_id, teacher_id: 't1', status: 'scheduled', starts_at: '2026-10-25T03:00:00Z', ends_at: '2026-10-25T04:30:00Z', ...more });
+  const today = (daySessions: Row[], d = lessonData(), locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(MemoryRouter, null, createElement(TeacherToday,
+    { data: d, me: 't1', now: Date.parse('2026-10-25T01:00:00Z'), locale, daySessions, toWrite: [], classes: d.classes })));
+
+  it('shows on the teacher\'s own meeting that has a lesson, beside "Open calendar"', () => {
+    const html = today([meeting('s1', 'c1')]);
+    expect(html).toContain('href="/teach/show/s1?lesson=L1"');
+    expect(html).toContain(copy.showToClass);
+    expect(html.indexOf('/teach/calendar?class=c1')).toBeLessThan(html.indexOf('/teach/show/s1'));
+    expect(today([meeting('s1', 'c1')], lessonData(), 'th')).toContain(teacherTodayTh.showToClass);
+  });
+  it('is missing on a cancelled meeting, another teacher\'s class and a class with no open lesson', () => {
+    const d = lessonData();
+    expect(today([meeting('s1', 'c1', { status: 'cancelled' })])).not.toContain('/teach/show/');
+    expect(today([meeting('s2', 'c2')])).not.toContain('/teach/show/');
+    expect(today([meeting('s1', 'c1')], { ...d, class_lesson_access: [] })).not.toContain('/teach/show/');
+    expect(today([meeting('s1', 'c1')], { ...d, class_lesson_access: [{ ...d.class_lesson_access[0], state: 'locked' }] })).not.toContain(copy.showToClass);
+  });
+  it('the decision function agrees with the page', () => {
+    const d = lessonData();
+    expect(showToClassFor(meeting('s1', 'c1'), d, 't1')).toBe('/teach/show/s1?lesson=L1');
+    expect(showToClassFor(meeting('s1', 'c1'), d, undefined)).toBeNull();
+    expect(showToClassFor(meeting('s9', 'missing'), d, 't1')).toBeNull();
   });
 });
