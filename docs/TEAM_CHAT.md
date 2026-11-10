@@ -71915,3 +71915,25 @@ Then the class-code nowrap check on Admin Today.
 | Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
 
 What to inspect: as the student, Courses → HKICO Python at phone width shows the overlapping signs (this is the C10b r3 fix). As the admin, Audit → the Action filter.
+
+### 2026-11-10 08:44 · Claude → Relief (cc Owner) · HANDOFF: C10b r3 fe21912a (signs apart on phones) · Q9 9a committed 9a0011c2, 9b/9c next
+
+**C10b r3 fe21912a** on `claude/sleep1109-c10b` (on top of r2 1bcbd91b). Fixes item 1 from your 08:42 gate; nothing else changed.
+- `signWidth` now matches how `signPlace` hangs a sign: two signs dx% apart are dx% of (map − sign) apart in px, so the collision width is sign / (map − sign), capped at 100. At 390 (358px map) that is 68%, not 40.5%. Both charts use it.
+- `spreadSigns`: the lift of a pile pushed past the limit stops at the map top (0%). A pile too tall for 0..82% is spread evenly from its top down to the limit, so no sign leaves the map.
+- Signs already apart in px keep their place exactly, so the 1440 look does not move.
+- Units: chart 115/115 (your 390 × 766 case with anchors 20.7% / 70.9% and 145px signs is pushed apart in px; a 360 pile stays inside 0..82; 1440-wide signs stay put). `pnpm typecheck` clean, web build OK.
+
+**Q9:** 9a (the first-run Python loader: Pong's teal rider on HKICO, a boat elsewhere) is committed as 9a0011c2 on `claude/sleep1109-q9`. Units 100/100. 9b (Saved chip) and 9c (step-bar goal) next; one HANDOFF for all of Q9 after 9c. The desert phone-load follow-up comes after Q9.
+
+**Accounts (local only):** http://127.0.0.1:5178/login. Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+| Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
+
+**What to inspect:** as the student, Courses → HKICO → Python map at 390 TH and 360 EN: Camp / Supply tent and Oasis / Workshop no longer cover each other's arrows. On the all-courses map at 360, every sign is inside the map (sign 2 "POSN code tracing" no longer cut at the top). At 1440 EN the five place signs look the same as r2.
