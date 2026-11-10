@@ -34,7 +34,7 @@ describe('Card 1a (L4): the Replacement section of a cancelled lesson', () => {
 
   it.each(['en', 'th'] as const)('pending in %s: offers the booked make-up and the close action, with no question yet', locale => {
     const copy = locale === 'en' ? replacementEn : replacementTh, ops = locale === 'en' ? opsEn : opsTh;
-    const html = view({ links: [], closures: [] }, locale);
+    const html = view({ links: [], closures: [], leaves: [] }, locale);
     expect(html).toContain('data-replacement="pending"'); expect(html).toContain(copy.pending); expect(html).toContain(copy.pendingHelp);
     expect(html).toContain('<option value="m">'); expect(html).toContain(ops.kinds.makeup);
     expect(html).toContain(`>${copy.link}</button>`); expect(html).toContain(`>${copy.close}</button>`);
@@ -42,37 +42,37 @@ describe('Card 1a (L4): the Replacement section of a cancelled lesson', () => {
   });
 
   it('pending with no booked meeting: says how to get one', () => {
-    const html = view({ links: [{ original_id: 'x', successor_id: 'm', owed: false }], closures: [] });
+    const html = view({ links: [{ original_id: 'x', successor_id: 'm', owed: false }], closures: [], leaves: [] });
     expect(html).toContain(replacementEn.none); expect(html).not.toContain('<select');
   });
 
   it('linked: names the replacement and offers Unlink; owed hides Unlink and explains', () => {
-    const linked = view({ links: [{ original_id: 'o', successor_id: 'm', owed: false }], closures: [] });
+    const linked = view({ links: [{ original_id: 'o', successor_id: 'm', owed: false }], closures: [], leaves: [] });
     expect(linked).toContain('data-replacement="linked"'); expect(linked).toContain('data-successor="m"');
     expect(linked).toContain(`>${replacementEn.unlink}</button>`); expect(linked).not.toContain(replacementEn.owed);
-    const owed = view({ links: [{ original_id: 'o', successor_id: 'm', owed: true }], closures: [] });
+    const owed = view({ links: [{ original_id: 'o', successor_id: 'm', owed: true }], closures: [], leaves: [] });
     expect(owed).toContain(replacementEn.owed); expect(owed).not.toContain(`>${replacementEn.unlink}</button>`);
   });
 
   it('closed: explains the shorter round and offers Reopen', () => {
-    const html = view({ links: [], closures: ['o'] });
+    const html = view({ links: [], closures: ['o'], leaves: [] });
     expect(html).toContain('data-replacement="closed"'); expect(html).toContain(replacementEn.closedHelp); expect(html).toContain(`>${replacementEn.reopen}</button>`);
   });
 
   it('shows nothing for a cancelled replacement: its original lesson carries the link', () => {
-    expect(view({ links: [{ original_id: 'x', successor_id: 'o', owed: true }], closures: [] })).toBe('');
+    expect(view({ links: [{ original_id: 'x', successor_id: 'o', owed: true }], closures: [], leaves: [] })).toBe('');
   });
 
   it('keeps an empty status line ready, so the success can be heard inside the dialog', () => {
-    expect(view({ links: [], closures: ['o'] })).toContain('<p role="status" class="admin-replacement-done"></p>');
+    expect(view({ links: [], closures: ['o'], leaves: [] })).toContain('<p role="status" class="admin-replacement-done"></p>');
   });
 
   it.each(['en', 'th'] as const)('says the success inside the section after Reopen, in %s; a new attempt clears it (r2.7 #4)', async locale => {
     const copy = locale === 'en' ? replacementEn : replacementTh;
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-    client.setQueryData(['class-replacements', 'org', 'k'], { links: [], closures: ['o'] });
+    client.setQueryData(['class-replacements', 'org', 'k'], { links: [], closures: ['o'], leaves: [] });
     rpc.mockImplementation(async (name: string) => name === 'list_class_replacements'
-      ? { data: { links: [], closures: ['o'] }, error: null } : { data: null, error: null });
+      ? { data: { links: [], closures: ['o'], leaves: [] }, error: null } : { data: null, error: null });
     const run = vi.fn(async (fn: () => PromiseLike<{ error: unknown }>) => !(await fn()).error);
     const root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
     await act(async () => root.render(createElement(QueryClientProvider, { client }, createElement(ReplacementPanel, {
@@ -84,7 +84,7 @@ describe('Card 1a (L4): the Replacement section of a cancelled lesson', () => {
     expect(run).toHaveBeenCalledWith(expect.any(Function), copy.reopenedDone, expect.anything());
     expect(status()?.textContent).toBe(copy.reopenedDone);
     rpc.mockImplementation(async (name: string) => name === 'list_class_replacements'
-      ? { data: { links: [], closures: ['o'] }, error: null } : { data: null, error: { code: 'XX000', message: 'boom' } });
+      ? { data: { links: [], closures: ['o'], leaves: [] }, error: null } : { data: null, error: { code: 'XX000', message: 'boom' } });
     await act(async () => { reactProps(reopen()!).onClick(); await settle(); });
     expect(status()?.textContent).toBe('');
     await act(async () => root.unmount()); resetDom(); rpc.mockReset();

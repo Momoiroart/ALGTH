@@ -3,6 +3,9 @@ import { RoomBoard } from './admin-v2/RoomBoard';
 import { ReplacementPanel } from './admin-v2/ReplacementPanel';
 import { canHaveReplacement } from './admin-v2/replacementModel';
 import { replacementEn, replacementTh } from './admin-v2/replacement.i18n';
+import { PupilLeavePanel, SessionVisitors } from './admin-v2/PupilLeavePanel';
+import { canHaveLeave } from './admin-v2/pupilLeaveModel';
+import { pupilLeaveEn, pupilLeaveTh } from './admin-v2/pupilLeave.i18n';
 import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
 import './admin-v2/teacher-today.css';
 import { AdminPeriodBoard } from './admin-v2/AdminPeriodBoard';
@@ -418,6 +421,9 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
+          {/* 15c (L6): pupils who join this meeting for a make-up, for its admin or teacher (the server checks who may see). */}
+          {!unavailableText && (admin || auth.roles.includes('teacher')) && <SessionVisitors key={`visitors:${selected.id}`} session={selected}
+            orgId={String(auth.profile?.org_id ?? '')} copy={auth.locale === 'en' ? pupilLeaveEn : pupilLeaveTh} />}
           {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText || editLocked} />}
           {admin && <SessionSlips key={selected.id} sessionId={selected.id}/>}
           {admin && !selected.unscheduled && <SessionChangeNoticePanel key={`notice:${selected.id}`} sessionId={selected.id} disabled={mutationsDisabled || !!unavailableText || editLocked} />}
@@ -466,6 +472,11 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
           {admin && !unavailableText && canHaveReplacement(selected) && <ReplacementPanel key={`replacement:${selected.id}`}
             session={selected} sessions={data.sessions} orgId={String(auth.profile?.org_id ?? '')} locale={auth.locale === 'en' ? 'en' : 'th'}
             copy={auth.locale === 'en' ? replacementEn : replacementTh} opsCopy={copy} run={run} disabled={!!mutationsDisabled} />}
+          {/* 15c (L5, card 2): one pupil's leave from a booked class lesson, and the pupil's make-up. */}
+          {admin && !unavailableText && canHaveLeave(selected) && <PupilLeavePanel key={`leave:${selected.id}`}
+            session={selected} sessions={data.sessions} members={data.class_members ?? []} profiles={data.profiles} classLabel={id => className(id) || '—'}
+            orgId={String(auth.profile?.org_id ?? '')} locale={auth.locale === 'en' ? 'en' : 'th'} copy={auth.locale === 'en' ? pupilLeaveEn : pupilLeaveTh}
+            opsCopy={copy} run={run} disabled={!!mutationsDisabled} now={now} />}
           {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
           {/* While the report is re-read after a refusal, an open panel stays (disabled) with its alert instead of unmounting. */}
           {admin && (canChangeSessionType(selected, freshReport(reportStatus)) || (typeOpen && selected.status === 'scheduled' && freshReport(reportStatus) === undefined))

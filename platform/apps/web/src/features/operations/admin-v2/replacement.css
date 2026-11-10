@@ -18,4 +18,12 @@
 .admin-replacement-quiet { background: transparent; border: 1px solid var(--color-border); color: inherit; }
 /* L4b (r2.7): the success line inside the dialog. Empty, it stays in the accessibility tree but takes no room or gap. */
 .admin-replacement-done { padding: 4px 10px; border: 1px solid var(--color-primary); border-radius: 8px; background: var(--color-primary-soft); color: var(--color-ink); }
+/* 15c (L5): each pupil's leave is a row inside the section; (L6) the make-up visitors of a meeting. */
+.admin-leave-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-leave-item { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; min-inline-size: 0; }
+.admin-leave-item[data-leave='pending'] { border-inline-start: 3px solid var(--color-look); }
+.admin-leave-visitors { display: grid; gap: 4px; margin-block: 12px; padding: 12px; border: 1px solid var(--color-primary); border-radius: 8px; background: var(--color-primary-soft); color: var(--color-ink); overflow-wrap: anywhere; }
+.admin-leave-visitors h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
+.admin-leave-visitors ul { margin: 0; padding-inline-start: 1.25rem; line-height: 1.6; }
+.admin-leave-visitors p { margin: 0; line-height: 1.6; }
 .admin-replacement-done:empty { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

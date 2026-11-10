@@ -1,7 +1,13 @@
 import type { Row } from '../useOps';
 
-/** list_class_replacements' answer: the class's replacement links (with the owed flag) and its closed lessons. */
-export interface ClassReplacements { links: { original_id: string; successor_id: string; owed: boolean }[]; closures: string[] }
+/** One pupil's leave from a class lesson (15c, card 2), as list_class_replacements reports it. */
+export interface PupilLeave {
+  id: string; student_id: string; display_name: string | null; original_id: string; host_id: string | null;
+  state: 'pending' | 'booked' | 'closed' | 'superseded'; marked_present: boolean;
+}
+
+/** list_class_replacements' answer: the class's replacement links (with the owed flag), its closed lessons and its pupils' leaves. */
+export interface ClassReplacements { links: { original_id: string; successor_id: string; owed: boolean }[]; closures: string[]; leaves: PupilLeave[] }
 
 export type ReplacementState =
   | { kind: 'pending'; candidates: Row[] }
@@ -43,13 +49,19 @@ export function replacementState(original: Row, sessions: Row[], replacements: C
   return { kind: 'pending', candidates: replacementCandidates(original, sessions, replacements) };
 }
 
-/** A tolerant read of the RPC's JSON: anything unexpected is treated as no links and no closures. */
+const leaveStates: readonly PupilLeave['state'][] = ['pending', 'booked', 'closed', 'superseded'];
+
+/** A tolerant read of the RPC's JSON: anything unexpected is treated as no links, no closures and no leaves. */
 export function readReplacements(value: unknown): ClassReplacements {
-  const v = (value ?? {}) as { links?: unknown; closures?: unknown };
+  const v = (value ?? {}) as { links?: unknown; closures?: unknown; leaves?: unknown };
   const links = Array.isArray(v.links) ? v.links.filter((l): l is ClassReplacements['links'][number] =>
     !!l && typeof l.original_id === 'string' && typeof l.successor_id === 'string').map(l => ({ ...l, owed: l.owed === true })) : [];
   const closures = Array.isArray(v.closures) ? v.closures.filter((c): c is string => typeof c === 'string') : [];
-  return { links, closures };
+  const leaves = Array.isArray(v.leaves) ? v.leaves.filter((l): l is PupilLeave => !!l && typeof l.id === 'string'
+    && typeof l.student_id === 'string' && typeof l.original_id === 'string' && leaveStates.includes(l.state))
+    .map(l => ({ id: l.id, student_id: l.student_id, display_name: typeof l.display_name === 'string' ? l.display_name : null,
+      original_id: l.original_id, host_id: typeof l.host_id === 'string' ? l.host_id : null, state: l.state, marked_present: l.marked_present === true })) : [];
+  return { links, closures, leaves };
 }
 
 export const replacementErrors = {
@@ -66,6 +78,7 @@ export const replacementErrors = {
   'This lesson is already closed': 'alreadyClosed',
   'This lesson is not closed': 'notClosed',
   'Round already charged': 'roundCharged',
+  'A pupil\'s make-up is booked in this meeting. Unbook it first.': 'visitorBooked',
   'Not found': 'changed',
   'Session unavailable': 'changed',
 } as const;

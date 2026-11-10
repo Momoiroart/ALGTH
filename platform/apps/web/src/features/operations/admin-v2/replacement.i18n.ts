@@ -39,6 +39,7 @@ export const replacementEn = {
     notClosed: 'This lesson is not closed. Refresh the calendar. Nothing was saved.',
     roundCharged: 'The round is already charged, so its count of lessons cannot change. Nothing was saved.',
     changed: 'This lesson or its replacement has changed. Refresh the calendar. Nothing was saved.',
+    visitorBooked: 'A pupil’s make-up is booked in that meeting. Unbook it first, or choose another meeting. Nothing was saved.',
   } satisfies Record<ReplacementErrorKey, string>,
 };
 export type ReplacementCopy = typeof replacementEn;
@@ -81,5 +82,6 @@ export const replacementTh: ReplacementCopy = {
     notClosed: 'คาบนี้ยังไม่ได้ปิด โปรดโหลดปฏิทินใหม่ ระบบยังไม่ได้บันทึก',
     roundCharged: 'รอบนี้เรียกเก็บค่าเรียนแล้ว จึงเปลี่ยนจำนวนคาบของรอบไม่ได้ ระบบยังไม่ได้บันทึก',
     changed: 'คาบนี้หรือนัดชดเชยมีการเปลี่ยนแปลง โปรดโหลดปฏิทินใหม่ ระบบยังไม่ได้บันทึก',
+    visitorBooked: 'มีนักเรียนจองเรียนชดเชยในนัดนั้นอยู่ ให้ยกเลิกการจองก่อน หรือเลือกนัดอื่น ระบบยังไม่ได้บันทึก',
   },
 };

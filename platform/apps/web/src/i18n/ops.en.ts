@@ -145,6 +145,8 @@ export const opsEn = {
     teacherNotAllowed: 'Choose an active teacher for this class. Nothing was saved.',
     removeCourses: 'Remove this class’s courses first, then switch it to learn.algonova.id. Nothing was saved.',
     cleanup: 'Account setup needs an administrator to check it. Do not try again until the incomplete account has been checked.',
+    pupilLeave: 'A pupil has leave recorded for this lesson. Withdraw the leave in Pupil leave and make-up first. Nothing was saved.',
+    pupilVisitor: 'A pupil’s make-up is booked in this meeting. Unbook it in that pupil’s missed lesson first. Nothing was saved.',
   },
   // Calendar
   upcoming: 'Upcoming sessions',
