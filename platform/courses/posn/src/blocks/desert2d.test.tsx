@@ -16,7 +16,9 @@ const compassTags = (html: string) => [...html.matchAll(/data-compass="(-?\d+)"(
 const stoneTags = (html: string) => [...html.matchAll(/data-stone="(\d+)"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
   .map(m => ({ n: Number(m[1]), box: m.slice(2).map(Number) as Rect }));
 const stoneSpots = (html: string) => [...html.matchAll(/<g transform="translate\((-?[\d.]+) (-?[\d.]+)\)"><circle r="22"/g)].map(m => [Number(m[1]), Number(m[2])]);
-const allTags = (html: string) => [...html.matchAll(/data-(?:miss|ruler|nana|compass|stone)="[^"]+"(?: data-facing="true")?><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+const signs = (html: string) => [...html.matchAll(/data-sign="([^"]+)"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+  .map(m => ({ line: m[1], box: m.slice(2).map(Number) as Rect }));
+const allTags = (html: string) => [...html.matchAll(/data-(?:miss|ruler|nana|compass|stone|sign)="[^"]+"(?: data-facing="true")?><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
   .map(m => m.slice(1).map(Number) as Rect);
 const apart = ([ax, ay, aw, ah]: Rect, [bx, by, bw, bh]: Rect) => ax + aw <= bx || bx + bw <= ax || ay + ah <= by || by + bh <= ay;
 
@@ -137,5 +139,73 @@ describe('sc1-l3 Pong\'s glowing trail (world path): a glowing stone where each 
 
   it('keeps sc1-l1\'s wrong stops out of sc1-l3\'s storm too', () => {
     expect(path(run(-200, 0, 90))).toContain('<rect x="0" y="-120" width="80" height="180" rx="18"');
+  });
+});
+
+describe('sc1-l4 Pong\'s numbers at dusk (world fireflies): dusk over the sand and the camp\'s signposts', () => {
+  const dusk = (r: ReturnType<typeof run>, extra: Extra = {}) => stage(r, { world: 'fireflies', ...extra });
+  const walkedOut = run(40, 60, 90, [[[0, 0], [0, 60], [40, 60]]]);
+
+  it('lays dusk over the sand, deep blue above and warm low down, only in sc1-l4\'s desert', () => {
+    const html = dusk(walkedOut);
+    expect(html).toMatch(/<stop offset="0" stop-color="#2c2a7a" stop-opacity=".5"><\/stop>/);
+    expect(html).toMatch(/<stop offset="1" stop-color="#ff9a4d" stop-opacity=".16"><\/stop>/);
+    expect(html).toMatch(/class="sprite-stage-dusk-sand"[^>]*fill="url\(#[^)]+d\)"/);
+    // The coast's flat night stays off the desert, and no firefly or rock of the coast comes back.
+    expect(html).not.toContain('class="sprite-stage-dusk"');
+    expect(html).not.toContain('data-dusk');
+    expect(html).not.toContain('sprite-stage-fly');
+    for (const world of ['lantern', 'dock', 'path'] as const) expect(stage(walkedOut, { world }), world).not.toContain('sprite-stage-dusk-sand');
+  });
+
+  it('shows each variable on a wooden board at camp, in order, off Pong and off every other label', () => {
+    const html = dusk(walkedOut, { vars: { d: 90, steps: 3 } });
+    expect(html).toContain('<g class="sprite-stage-signs" data-signs="2">');
+    const boards = signs(html);
+    expect(boards.map(b => b.line)).toEqual(['d: 90', 'steps: 3']);
+    // The first variable reads at the top of the post.
+    expect(boards[0].box[1]).toBeLessThan(boards[1].box[1]);
+    expect(html).toMatch(/data-sign="d: 90"><rect [^>]*fill="#ecc98e" stroke="#7a5230"/);
+    // The post stands at camp (x -200), moved in only as far as the widest board needs to stay on the stage.
+    const postX = Number(/data-signs="2"><path d="M(-?[\d.]+) /.exec(html)![1]);
+    expect(postX).toBeGreaterThanOrEqual(-200);
+    expect(postX).toBeLessThan(-180);
+    const pong: Rect = [40 - 42, -60 - 35, 84, 67];
+    for (const { line, box } of boards) {
+      const [bx, by, bw, bh] = box;
+      expect(Math.abs(bx + bw / 2 - postX), `${line} hangs on the post`).toBeLessThan(0.2);
+      expect(bx >= -238 && bx + bw <= 238 && by >= -178 && by + bh <= 178, line).toBe(true);
+      expect(apart(box, pong), line).toBe(true);
+    }
+    const tags = allTags(html);
+    tags.forEach((a, i) => tags.slice(i + 1).forEach(b => expect(apart(a, b)).toBe(true)));
+  });
+
+  it('keeps the boards clear of Pong when he waits at camp', () => {
+    const html = dusk(run(-200, 0, 90), { vars: { d: 90 } });
+    const [board] = signs(html);
+    expect(board).toBeDefined();
+    expect(apart(board.box, [-242, -35, 84, 67])).toBe(true);
+  });
+
+  it('shows at most 4 boards and cuts a long name or value to 12 characters', () => {
+    const html = dusk(walkedOut, { vars: { a: 1, b: 2, c: 3, d: 4, e: 5 } });
+    expect(signs(html).map(b => b.line)).toEqual(['a: 1', 'b: 2', 'c: 3', 'd: 4']);
+    const long = dusk(walkedOut, { vars: { distanceToOasis: 'a very long value' } });
+    expect(signs(long).map(b => b.line)).toEqual(['distanceToO…: a very long…']);
+  });
+
+  it('shows no boards without variables, before a run (quiet), on the phone\'s small stage, or in another lesson', () => {
+    expect(dusk(walkedOut)).not.toContain('sprite-stage-signs');
+    expect(dusk(walkedOut, { vars: {} })).not.toContain('sprite-stage-signs');
+    expect(dusk(walkedOut, { vars: { d: 90 }, quiet: true })).not.toContain('sprite-stage-signs');
+    const phone = dusk(walkedOut, { vars: { d: 90 }, size: 128 });
+    expect(phone).not.toContain('sprite-stage-signs');
+    expect(phone).toContain('sprite-stage-dusk-sand');
+    for (const world of ['lantern', 'dock', 'path'] as const) expect(stage(walkedOut, { world, vars: { d: 90 } }), world).not.toContain('sprite-stage-signs');
+  });
+
+  it('keeps sc1-l1\'s wrong stops out of sc1-l4\'s storm too', () => {
+    expect(dusk(run(-200, 0, 90))).toContain('<rect x="0" y="-120" width="80" height="180" rx="18"');
   });
 });
