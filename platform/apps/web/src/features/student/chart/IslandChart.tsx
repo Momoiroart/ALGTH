@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Pause, Play, Hand, Orbit } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Pause, Play, Hand, Orbit } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
@@ -10,13 +10,17 @@ import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { SeaMapOverlay } from './SeaMapOverlay';
 import { pageLook } from '@algorithmics/stage3d';
-import { moduleLook } from './islandLooks';
+import { desertLook, moduleLook } from './islandLooks';
+import { desertPlace, isDesertCourse, type DesertPlace } from './desertPlaces';
 import './chart.css';
 
 const changes = new ChartChanges();
-export function IslandChart({ modules, lessons, classId, courseId = '', learner, locale, friend, t }: {
-  modules: MapModule[]; lessons: MapLesson[]; active: string; classId: string; courseId?: string; learner: string; locale: string; friend: 'wun' | 'tumtum' | 'tao'; t: StudentCopy;
+export function IslandChart({ modules, lessons, classId, courseId = '', courseSlug, learner, locale, friend, t }: {
+  modules: MapModule[]; lessons: MapLesson[]; active: string; classId: string; courseId?: string;
+  /** C10b: an HKICO course (hkico-…) crosses Pong's desert instead of the sea. */
+  courseSlug?: string; learner: string; locale: string; friend: 'wun' | 'tumtum' | 'tao'; t: StudentCopy;
 }) {
+  const desert = isDesertCourse(courseSlug);
   const prefs = useDevicePrefs();
   const [selected, setSelected] = useState(''), [arrived, setArrived] = useState('');
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
@@ -29,7 +33,13 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>(seaMap ? 'pan' : 'rotate');
   const drag = useVoyageDrag(runtime, cameraMode);
   // The cel look gives every module its island look (islandLooks.ts), so a new module arrives as its own island.
-  const units = useMemo(() => chartUnits(modules, lessons).map((unit, index) => seaMap ? { ...unit, ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(moduleLook(unit.scene, unit.id, index)) } : unit), [modules, lessons, seaMap]);
+  // The desert (C10b): each module is one of the expedition's places, its flag done, where Pong is now, or ahead.
+  const places = useMemo(() => new Map<string, DesertPlace>(desert ? modules.map(module => [module.id, desertPlace(lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))]) : []), [desert, modules, lessons]);
+  const units = useMemo(() => chartUnits(modules, lessons).map((unit, index) => {
+    const place = places.get(unit.id);
+    if (place) { const { models, flag } = desertLook(place, { done: unit.state === 'done', current: unit.current }); return { ...unit, cluster: models, flag, ground: 'sand' as const }; }
+    return seaMap ? { ...unit, ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(moduleLook(unit.scene, unit.id, index)) } : unit;
+  }), [modules, lessons, seaMap, places]);
   const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
   const earnedKey = units.map(unit => `${unit.id}:${unit.earned?.join(',') ?? ''}`).join('|');
   const currentView = useRef(view); currentView.current = view;
@@ -42,10 +52,10 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
       if (cancelled || !host.current) return;
       runtime.current = mountChart(host.current, friend, currentView.current, () => { if (!cancelled) setReady(true); },
         () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) { setAnchors(points); setSignSpan(signWidth(host.current?.clientWidth ?? 0)); } },
-        id => { if (!cancelled) setArrived(id); }, { paper: false, freeNavigation: seaMap });
+        id => { if (!cancelled) setArrived(id); }, { paper: false, freeNavigation: seaMap, desert });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
-  }, [fallback, friend, earnedKey]);
+  }, [fallback, friend, earnedKey, desert]);
   useEffect(() => { runtime.current?.update(view); if (fallback) setArrived(selected); }, [view, fallback, selected]);
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
   const choose = (id: string) => { setArrived(fallback ? id : ''); setSelected(id); if (id) setMarked(id); };
@@ -64,14 +74,23 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
         {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
         {!fallback && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>}
       </div>
-      <div className="module-voyage-world">
+      <div className="module-voyage-world" data-ground={desert ? 'sand' : undefined}>
         {!fallback && <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>}
         {(!ready || fallback) && <div className="module-voyage-fallback" aria-hidden="true">
           {(chosen ? [chosen] : modules).map(module => <img key={module.id} src={moduleStoryArt(module.id, lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))} alt=""/>)}
         </div>}
-        {!chosen && ready && !fallback && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan).map((point) => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
-        {seaMap && !chosen && ready && !fallback && <SeaMapOverlay anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass} paper={false}/>}
-        {ready && !fallback && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{seaMap && !chosen ? `${t.seaMapHint} ` : ''}{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools">{seaMap && <div className="course-map-modes" role="group" aria-label={t.mapControls}>
+        {!chosen && ready && !fallback && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan).map((point) => {
+          const unit = units.find(each => each.id === point.id), place = places.get(point.id), title = titleOf(point.id);
+          // 17a: a desert sign names the place, then the topic, then how many lessons are done.
+          if (place && unit) {
+            const count = t.doneOf(unit.done, unit.total), where = t.desertPlaces[place];
+            return <button type="button" key={point.id} className="desert-sign" data-sign-state={unit.state === 'done' ? 'done' : unit.current ? 'current' : 'ahead'} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={`${where}: ${title}, ${count}`}>
+              <span className="voyage-sign-number">{units.indexOf(unit) + 1}</span><span className="desert-sign-text"><small className="desert-sign-place">{where}</small><span>{title}</span><small className="desert-sign-count">{unit.state === 'done' && <Check size={13} aria-hidden="true"/>}{count}</small></span><ArrowRight size={16}/></button>;
+          }
+          return <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={title}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{title}</span><ArrowRight size={16}/></button>;
+        })}</div>}
+        {seaMap && !chosen && ready && !fallback && <SeaMapOverlay anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={desert ? t.setOff : t.setSail} compass={t.seaMapCompass} paper={false}/>}
+        {ready && !fallback && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{seaMap && !chosen ? `${desert ? t.desertHint : t.seaMapHint} ` : ''}{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools">{seaMap && <div className="course-map-modes" role="group" aria-label={t.mapControls}>
           <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
           <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
         </div>}<VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div></div>}

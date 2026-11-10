@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Pause, Play, Hand, Orbit } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Pause, Play, Hand, Orbit } from 'lucide-react';
 import { Link as MapLink, useNavigate } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
@@ -11,7 +11,8 @@ import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { SeaMapOverlay } from './SeaMapOverlay';
 import { pageLook } from '@algorithmics/stage3d';
-import { courseLook } from './islandLooks';
+import { courseLook, desertLook } from './islandLooks';
+import { desertCoursePlace, isDesertCourse } from './desertPlaces';
 import './chart.css';
 
 type Theme = 'luau' | 'posn' | 'other';
@@ -26,11 +27,16 @@ export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[])
       const progress = getCompanionProgress({ moduleId, lessons: courseLessons });
       return progress.form === 'evolved' ? progress.companions : [];
     });
+    const state = count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open';
+    // 20a: the HKICO courses are three stops on one desert island, each at its own place; Pong rides there.
+    const desert = isDesertCourse(course.slug)
+      ? (({ models, flag }) => ({ cluster: models, flag, group: 'hkico', ground: 'sand' as const }))(desertLook(desertCoursePlace(course.slug), { done: state === 'done', current: course.id === current }))
+      : null;
     return { id: course.id, earned, total: count.total, done: count.completed, current: course.id === current,
       scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
       // Its exam family's archipelago, or a look of its own for any new course (islandLooks.ts).
-      ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(courseLook(course.slug, course.id)),
-      state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
+      ...(desert ?? (({ models, tint, flag }) => ({ cluster: models, tint, flag }))(courseLook(course.slug, course.id))),
+      state };
   });
 }
 
@@ -90,7 +96,16 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
       </div>
       <div className="module-voyage-world" data-sea-map={seaMap && !chosen}>
         <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>
-        {!chosen && ready && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan).map(point => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
+        {!chosen && ready && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan).map(point => {
+          const unit = units.find(each => each.id === point.id), course = courses.find(each => each.id === point.id);
+          // 17a on the course map: an HKICO stop's sign names its desert place, the course, and how many lessons are done.
+          if (unit?.ground === 'sand' && course) {
+            const where = t.desertPlaces[desertCoursePlace(course.slug)], count = t.doneOf(unit.done, unit.total);
+            return <button type="button" key={point.id} className="desert-sign" data-sign-state={unit.state === 'done' ? 'done' : unit.current ? 'current' : 'ahead'} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={`${where}: ${titleOf(point.id)}, ${count}`}>
+              <span className="voyage-sign-number">{units.indexOf(unit) + 1}</span><span className="desert-sign-text"><small className="desert-sign-place">{where}</small><span>{titleOf(point.id)}</span><small className="desert-sign-count">{unit.state === 'done' && <Check size={13} aria-hidden="true"/>}{count}</small></span><ArrowRight size={16}/></button>;
+          }
+          return <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>;
+        })}</div>}
         {seaMap && !chosen && ready && <SeaMapOverlay heading={heading} anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass}/>}
         {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.seaMapHint} {cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
           <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>

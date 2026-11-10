@@ -19,6 +19,11 @@ vi.mock('three', async original => ({ ...await original<typeof THREE>(), PMREMGe
 } }));
 vi.mock('@algorithmics/stage3d', () => ({ pageQuality:{tier:'medium'}, antialiasFor: () => false, createRenderLoop: (options: RenderLoopOptions) => { mocks.options = options; return { tier: mocks.tier, dispose: mocks.dispose, idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe }; } }));
 vi.mock('../../auth/journey/models', () => ({ outlineCharacter: () => undefined, loadModels: (...args: unknown[]) => { mocks.load(...args); return { promise: Promise.resolve(mocks.assets), dispose: mocks.modelsDispose }; } }));
+const desert = vi.hoisted(() => ({ load: vi.fn(), dispose: vi.fn() }));
+vi.mock('./desertModels', async () => { const T = await import('three'); return { loadDesertModels: (names: string[]) => { desert.load(names);
+  const assets = Object.fromEntries(names.map(name => { const root = new T.Group(); root.name = `desert-${name}`; root.add(new T.Mesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial()));
+    return [name, { scene: root, animations: [] }]; }));
+  return { promise: Promise.resolve(assets), dispose: desert.dispose }; } }; });
 let canvas: { getContext: () => null; dataset: Record<string, string>; setAttribute: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }, host: HTMLElement;
 const initial: ChartView = { units: ['u1', 'u2', 'u3', 'u4'].map(id => ({ id, total: 1, done: id === 'u1' ? 1 : 0, current: id === 'u2', state: id === 'u1' ? 'done' : id === 'u2' ? 'open' : 'locked' })), selected: 'u2', path: [{ id: 'l', current: true, locked: false, done: false }] };
 beforeEach(() => {
@@ -196,6 +201,35 @@ it('keeps the sea equal to the background independently of scene exposure',async
   const sea=world.getObjectByName('chart-sea') as THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>;
   expect(sea.material.isMeshBasicMaterial).toBe(true);expect(sea.material.toneMapped).toBe(false);
   expect(sea.material.color.equals(world.background as THREE.Color)).toBe(true);scene.dispose();
+});
+
+const sands: ChartView = { units: ['camp', 'tent', 'oasis'].map((place, index) => ({ id: `d${index}`, total: 2, done: index === 0 ? 2 : 0, current: index === 1,
+  state: index === 0 ? 'done' : 'open', cluster: [place as 'camp' | 'tent' | 'oasis'], ground: 'sand' as const })), selected: '', path: [] };
+it('crosses the HKICO desert on Pong\'s rider: sand equal to the background, mesas, no boat fetched', async () => {
+  const scene = mountChart(host, 'wun', sands, mocks.ready, mocks.fail, undefined, undefined, { desert: true }); await load(); await load();
+  expect(mocks.fail).not.toHaveBeenCalled();
+  expect(mocks.load.mock.calls[0]![1]).not.toContain('boat');
+  expect(desert.load).toHaveBeenCalledWith(['camp', 'tent', 'oasis', 'rider']);
+  mocks.options!.draw(); const world = mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
+  expect(world.getObjectByName('chart-sea')).toBeUndefined();
+  const sand = world.getObjectByName('chart-sand') as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  expect(sand.material.color.equals(world.background as THREE.Color)).toBe(true);
+  const mesas: THREE.Object3D[] = []; world.traverse(node => { if (node.name === 'chart-mesa') mesas.push(node); });
+  expect(mesas).toHaveLength(6);
+  const rider = world.getObjectByName('chart-rider')!; expect(rider.visible).toBe(true);
+  expect(world.getObjectByName('chart-ship')).toBeUndefined();
+  scene.dispose(); scene.dispose(); expect(desert.dispose).toHaveBeenCalledTimes(1);
+});
+it('puts grouped HKICO stops on one sand island beside sea islands, with both the boat and the rider ready', async () => {
+  const mixed: ChartView = { units: [...posn.units.map(unit => ({ ...unit, current: false })), ...sands.units.map(unit => ({ ...unit, group: 'hkico' }))], selected: '', path: [] };
+  const scene = mountChart(host, 'wun', mixed, mocks.ready, mocks.fail, undefined, undefined, { freeNavigation: true }); await load(); await load();
+  expect(mocks.load.mock.calls[0]![1]).toContain('boat'); expect(desert.load).toHaveBeenCalledWith(['camp', 'tent', 'oasis', 'rider']);
+  mocks.options!.draw(); const world = mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
+  expect(world.getObjectByName('chart-sea')).toBeDefined(); expect(world.getObjectByName('chart-mesa')).toBeUndefined();
+  const pads: THREE.Object3D[] = []; world.traverse(node => { if (node.name === 'chart-sand-island' && node.visible) pads.push(node); });
+  expect(pads).toHaveLength(1);
+  expect(world.getObjectByName('chart-rider')!.visible).toBe(true); expect(world.getObjectByName('chart-ship')!.visible).toBe(false);
+  scene.dispose();
 });
 
 it('bounds manual exploration, keeps projected destinations current and resets exactly while paused',async()=>{

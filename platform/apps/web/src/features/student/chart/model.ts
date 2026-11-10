@@ -2,10 +2,15 @@ import { countLessons, nextLesson, type MapLesson, type MapModule } from '../cou
 import { moduleScene, type LearningScene } from './learningScenes';
 import type { ModelName } from '../../auth/journey/models';
 import { getCompanionProgress, type Companion } from './companionProgress';
+import type { DesertModel } from './desertPlaces';
 
 export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene;
   /** The islands drawn together as this stop (islandLooks.ts), a colour wash over them, and the stop's flag (cel look). */
-  cluster?: readonly ModelName[]; tint?: string; flag?: string; earned?: readonly Companion[] };
+  cluster?: readonly (ModelName | DesertModel)[]; tint?: string; flag?: string; earned?: readonly Companion[];
+  /** C10b: a desert stop (HKICO): Pong rides the sand creature there instead of the boat. */
+  ground?: 'sand';
+  /** C10b 20a: stops with the same group share one island (the three HKICO courses on one desert island). */
+  group?: string };
 /** Where each island of a cluster sits around the stop, and its scale (a cluster stays about one island's footprint and a half). */
 export function clusterSpot(count: number, index: number) {
   if (count <= 1) return { x: 0, z: 0, scale: 1 };
@@ -21,6 +26,26 @@ export function atlasPositions(count: number, columns = 3, aspect?: number) {
   return Array.from({ length: count }, (_, index) => {
     const row = Math.floor(index / cols), column = index % cols;
     return { x: (column - (cols - 1) / 2) * spacing + (row % 2 ? .8 : -.8), z: (row - (rows - 1) / 2) * 14 };
+  });
+}
+/** A grouped stop's share of its island: wider apart than a cluster's islands, each drawn smaller. */
+export const GROUP_SPREAD = 2, GROUP_SCALE = .6;
+/**
+ * Each unit's place on the map. Ungrouped units are atlasPositions exactly (scale 1); the units of one group (20a) share
+ * one atlas slot, placed around it like a cluster and drawn at GROUP_SCALE. `slot` is the shared island's middle.
+ */
+export function unitPositions(units: readonly Pick<ChartUnit, 'group'>[], columns = 3, aspect?: number) {
+  const slots: string[] = [], slotOf = units.map((unit, index) => {
+    const key = unit.group ? `group:${unit.group}` : `unit:${index}`;
+    if (!slots.includes(key)) slots.push(key); return slots.indexOf(key);
+  });
+  const atlas = atlasPositions(slots.length, columns, aspect);
+  return units.map((unit, index) => {
+    const slot = atlas[slotOf[index]!]!;
+    if (!unit.group) return { x: slot.x, z: slot.z, scale: 1, slot };
+    const members = units.filter(each => each.group === unit.group), at = members.indexOf(unit);
+    const spot = clusterSpot(members.length, at);
+    return members.length > 1 ? { x: slot.x + spot.x * GROUP_SPREAD, z: slot.z + (spot.z - .4) * GROUP_SPREAD, scale: GROUP_SCALE, slot } : { x: slot.x, z: slot.z, scale: 1, slot };
   });
 }
 

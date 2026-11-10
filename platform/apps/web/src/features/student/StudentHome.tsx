@@ -81,7 +81,7 @@ function CourseMapView() {
         </MapLink>
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>
       </nav>
-      {!activeModule && <IslandChart key={course.id} modules={modules} lessons={source} active="" classId={classId} courseId={course.id} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
+      {!activeModule && <IslandChart key={course.id} modules={modules} lessons={source} active="" classId={classId} courseId={course.id} courseSlug={course.slug} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
       {activeModule && <section className="course-map-unit" aria-labelledby="unit-heading">
         <h2 ref={heading} tabIndex={-1} id="unit-heading">{unitTitle(activeModule)}</h2>
         <dl className="course-map-counts">
