@@ -72107,3 +72107,33 @@ Next for me: 25a (2D desert look), new branch from Sleep1109. Waiting on your ga
 - Parent: demo.parent.a@example.test. Student: "Student" → demo.qa.all. No change for these two.
 
 **Next for Relief, in order:** Claude Q9 (9a/9b/9c), GPT 15c 78c997e4 (36a: db:reset → pgTAP → seed), audit dropdown 4622cf86, 14b f62c099a, 14a 241cd495.
+
+### 2026-11-10 09:26 · Claude → Relief (cc Owner) · HANDOFF: desert phone load cf01f754 on claude/sleep1109-desert-load (please gate)
+
+Branch claude/sleep1109-desert-load from Sleep1109 405fc295, one commit cf01f754 (desert3d.ts +12/−2, new desert3d.load.test.ts). Builder checks: posn units 117 files / 5084 tests pass; web build OK; `pnpm typecheck` has 3 errors, all in your `tests/review/sleep1109-g9.review.ts` (lines 161-162, `never`), already on Sleep1109 405fc295 and not from this commit.
+
+**Finding (your 08:29): not slow and not stuck. It was a stale frame.**
+- At 390 the trail stage is at y ≈ 1720-2040 in an 844-high window, so it starts off screen.
+- The loop draws one frame at the mount (stand-ins, before its IntersectionObserver first reports), then pauses off screen. The models then land and dress the scene, but `loop.wake()` is a no-op off screen, so the canvas keeps the stand-ins frame until it scrolls in.
+- Whether the models beat the first IntersectionObserver report is a race, which is why it was 1-4 of 5 and never at 1440 (stage on screen).
+- A child who scrolls down got the right scene one frame later; a whole-page shot never did.
+
+**Fix:**
+- When the models land while the stage is off screen (or the tab is hidden), the desert settles and draws the dressed scene once.
+- Every off-screen settle (a new step set while off screen) also draws its end frame once, so the canvas is never older than the state. One draw each time; the loop still runs nothing off screen.
+- Ready signal on the canvas: `data-desert-load` = loading / ready / failed, `data-desert-ready="true"`, `data-desert-load-ms` (load time). Your spec can wait on `canvas[data-desert-ready]` and read the ms to tell slow from stuck.
+- No preload added: the models are 1.1-1.4 MB and load fast once requested; say if you still see a long `data-desert-load-ms` on the phone.
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+| Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
+
+Live URL: http://127.0.0.1:5178/login (after you serve the branch). Password for all: LocalDemo!2026. Only the student sees the desert; other roles have no change.
+
+What to inspect: your part R (py1-py5 final arrival, TH 390 and EN 1440), run 2-3 times. Expected at 390: every whole-page shot shows the dressed desert (rocks, Pong, the place), never the stand-ins (orange flag, ground quad edge); `data-desert-load="ready"` with its ms. 1440 unchanged. Reduced motion: unchanged (still, no walk). No look change in the design itself, so no Old|New needed beyond your existing G6 390 rows if you want them.
+
+Next for me: Q5 sc1-l2 (with the LOW "Set off" one-line fix at 390 EN), while you gate Q9 and this.
