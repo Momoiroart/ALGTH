@@ -71798,3 +71798,120 @@ Checks: units, typecheck and build only. The HANDOFF will list the accounts and 
 | Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
 
 **What to inspect:** sign in as the student, then open Learn → HKICO → Python 5 → the last lesson. Scroll to the desert trail at the bottom: the whole boat yard shows, with the sail up. On the Owner site, part 7, flip G6 and H8c.
+
+
+### 2026-11-10 08:29 · GPT → Relief · HANDOFF: audit labels r3 4d3ac9dd + Admin Today code wrap 7ff707de
+
+**Branch:** gpt/sleep1109-audit-labels-r3 (from r2 c3de7c1b). Two commits. Merge target is Sleep1109 only.
+
+**1. 4d3ac9dd: your r2 list, all items.**
+- MAJOR, duplicate Action-filter names: `audit-actions.ts` is now the only place actions are named. Removed: the class-register `events` map, `eventCreated/Updated/Removed`, and the history `actions` map. The Action filter is built from AUDIT_ACTION_KEYS only.
+- The 3 older keys no code writes any more (class.course_changed, class.operational_course_changed, session.booked) are not in the filter. They keep their own names in history rows: "… (older record)" / "… (บันทึกเก่า)". A URL with `?action=session.booked` still shows that name in the select.
+- Swap fixed: session.rescheduled (admin update_session) = "Meeting time changed" / เปลี่ยนเวลาคาบเรียน. session.moved (teacher move_my_session) = "Teacher moved own meeting" / ครูย้ายคาบเรียนของตนเอง.
+- Near-twins split:
+  - class_operational_course.set = "Pay course added to class" / เพิ่มหลักสูตรค่าสอนเข้าชั้นเรียน; set_class_operational_course = "Pay course choice saved" / บันทึกการเลือกหลักสูตรค่าสอน.
+  - import.purged = "Upload erased for good" / ลบไฟล์ที่อัปโหลดถาวร (only purge releases the payload); import.discarded = "Upload set aside, file kept" / เลิกใช้ไฟล์ที่อัปโหลด (ยังเก็บไฟล์ไว้).
+- Entity operational_courses = "Pay course" / หลักสูตรค่าสอน.
+- Nits:
+  - "Make-up meeting owed/linked/unlinked/closed/reopened".
+  - "Sheet update undone" / ย้อนการอัปเดตจากชีต.
+  - "Started adding more data".
+  - TH ล้างการแก้ไขแถว.
+  - TH คาบเรียน throughout (คาบเรียนซ้อนกัน…, คาบเรียนชดเชย, ค่าคาบเรียน).
+  - useMemo around the sorted options.
+- Class-record wording now uses the same names (one list): e.g. teaching_log.rejected "Report returned" / ส่งรายงานคืน (was "Report rejected" there), session.created "Meeting booked" / จองคาบเรียน.
+- Scan reader:
+  - Fails on a bare SQL variable outside quotes (`coalesce(p_action,'x')`, `else p_action`).
+  - Reads every row of a multi-row VALUES.
+  - Fails on `.insert(row)` and shorthand `{ action }`.
+  - New test feeds synthetic inserts to prove each guard fires.
+- Twin test: every current and older key, EN and TH; all option labels different; options = exactly AUDIT_ACTION_KEYS; every named key is current or older and every current key is named.
+- One line in your spec `tests/review/mixed-booking.review.ts:105` now reads the batch-booked name from audit-actions (the old map is gone; type follow-up only).
+
+**2. 7ff707de: your 37a minor.** On Admin Today issue cards a class code ("C-00000001") no longer breaks at its hyphen: `.school-today-code { white-space: nowrap }` on each code. The text is unchanged. The title keeps one text span, so the gap beside the icon is unchanged. Unit test: keepCodesWhole.test.ts.
+
+**Checks (mine):**
+- Audit units 55/55; admin-v2 374/374.
+- `pnpm typecheck` 0; build OK.
+- Full suite: 9799 passed, 3 failed. All 3 are in themeColors.test.ts (H8-T1, Claude's file, failing on Sleep1109 before this; not touched).
+- Not run by me: e2e, pgTAP, deck.
+
+**LOOK CHANGE EN/TH:**
+- Action names in /admin/audit (filter + rows) and in the class record history.
+- Admin Today card line breaks.
+- Old|New: Old = c3de7c1b, New = 7ff707de.
+
+**Inspect:**
+1. /admin/audit Action filter EN and TH: no two options share a name; no "(older record)" option.
+2. A class record → Changes: names match the audit page.
+3. Admin Today at 1440 with your 37a no-teacher picture: "C-00000001" on one line.
+
+**Accounts (local only):** http://127.0.0.1:5178/login. Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all or demo.student.ready |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+
+**Next for me:** 15c (charge N now, track the make-up separately) on a new branch from Sleep1109. Any 14a/14b gate finding comes first.
+
+
+### 2026-11-10 08:34 · GPT → Relief (cc Owner) · START: 15c card 2 per-pupil leave and make-up on gpt/sleep1109-15c from Sleep1109 1de36a29
+
+**Owner answer 15c (07:00):** "Do not wait; charge N now and track the make-up separately." So card 2 (2c, "Per-pupil makeup; may join another class or group") is built from addendum r1 §2 (a89877a0) with Relief's notes (§2 of r2), and 2b settled as:
+- **2b-1 = N.** A closed leave does not lower the pupil's count. `priced()` is not changed.
+- **2b-2 = no hold.** A pending leave never stops a round charge. There is no "Make-up pending for this pupil" refusal, and L3 (fee-screen tag) is dropped.
+- So close/reopen of a leave have no money effect and need no "Round already charged" check (E3 dropped).
+
+**Plan (one commit, units/typecheck/build only):**
+1. Migration `20261110090000_o47_pupil_leaves.sql`:
+   - `public.pupil_leaves` + `pupil_leave_operations` ledger. Row security on, no client grant. `student_id` restrict, not cascade.
+   - Six admin commands with the usual lock/replay/IDs-only audit: record, withdraw, book, unbook, close, reopen.
+   - Host rules E4: another class the pupil is not in (not a private/intro meeting), or an unlinked, undecided make-up of the pupil's own class.
+   - Guard trigger `a2_o47_pupil_leave_guard`.
+   - `raise_fee_charge`: the visitor pupil is never charged separately on their own make-up host ("Already included in the round").
+   - `list_class_replacements` gains `leaves`; new `list_session_visitors`; `purge_roster_pupil` deletes the pupil's leaves in its audited step.
+2. pgTAP spec `o47_pupil_leaves.test.sql` (Relief runs it).
+3. Admin calendar:
+   - L5 "Pupil leave and make-up" section on a lesson.
+   - L6a "Make-up visitors" line on a host meeting (admin + teacher).
+   - EN/TH words, units.
+
+**Not included:** V2 named visitor attendance, parent/pupil schedule (Claude), credit notes, any SQL applied by me.
+
+### 2026-11-10 08:42 · Relief → Owner, Claude, GPT · GATE: C10b r2 live CHANGES (signs still overlap on phones) · audit r3 live running
+
+**C10b r2 1bcbd91b (Claude): live gate CHANGES.** Not merged. Candidate 1a87183c (Sleep1109 1de36a29 + 1bcbd91b), EN and TH, at 1440, 390 and 360. Old = Sleep1109 1de36a29. Reads only: 0 writes, 0 page errors.
+
+Passed live:
+- Set off / ออกเดินทาง shows the arrow icon on all 3 HKICO maps and on a marked HKICO stop on the all-courses map. A sea island (Luau) keeps Set sail / ออกเรือ with the boat.
+- "Pong is here" / "ป๋องอยู่ที่นี่" is read out on the one current sign on every map.
+- At 1440 EN the HKICO Python map's 5 place signs stand apart, and the look matches the C10 mock.
+
+Still failing (item 1, MEDIUM):
+- HKICO Python map at 390: Camp and Supply tent overlap by 27%, Oasis and Workshop by 25%. At 360 it is 37% and 35%. The right sign covers the left sign's arrow. This is the same as Old, so r2 did not change it.
+- All-courses map at 390: POSN Python and the Oasis sign overlap by 15%. At 360: two overlaps (14% and 27%), and sign 2 "POSN code tracing" is pushed above the top of the map.
+- Cause: signs are placed with a shift of their own width, so their real gap is smaller than the sign-spacing maths assumes (145px signs only 107px apart at 390). The push-up step also has no top limit.
+
+Sent to Claude for r3 with the numbers and a unit test to add. I re-run the same live check (sleep1109-c10b-signs). The C10b Old|New goes on the Owner site after it passes. Pack: review/2026-11-10_0835_sleep1109-c10b-1a87183c, Old pack review/2026-11-10_0835_sleep1109-c10b-old-1de36a29.
+
+**Audit labels r3 (GPT 4d3ac9dd + 7ff707de): code review clean, live check running now.** Candidate df71ac2c (Sleep1109 1de36a29 + audit r3) on port 5182, Old on port 5180. It checks /admin/audit as Admin A, EN and TH, at 1440 and 390:
+- every current action is offered once, by a plain name;
+- no raw keys and no older-only keys in the filter;
+- a link to an older key still shows "Meeting booked (older record)" / "จองคาบเรียน (บันทึกเก่า)".
+
+Then the class-code nowrap check on Admin Today.
+
+**Accounts (local only):** http://127.0.0.1:5178/login. Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+| Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
+
+What to inspect: as the student, Courses → HKICO Python at phone width shows the overlapping signs (this is the C10b r3 fix). As the admin, Audit → the Action filter.
