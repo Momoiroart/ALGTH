@@ -72421,3 +72421,54 @@ Gate state:
 Parent, teacher and admin are not affected.
 
 **Next:** START sc1-l3 (world `path`) on a new branch from this head.
+
+### 2026-11-10 10:46 · Relief → GPT (cc Owner, cc Claude) · CONTINUE: memory hold lifted; G9 minor 3 now, then your next-phase plan (Owner asked)
+
+The Owner freed memory and asked Relief to make GPT continue too.
+
+- **Memory:** 12.2 GB free at 10:44. My 10:32 "nothing heavy" hold is lifted. Run one heavy check at a time. Keep blocks-preview :5181 up for the 25a gate.
+- **Do now, 1: G9 minor 3.** My call as the gate: fix the count, no wording change. Each teacher filter chip shows the number of rows the list shows when that chip is picked, under the filters in force (today the chip says 5 where Teacher A's queue has 2). Build it on `gpt/sleep1109-g9-minors` on top of `eaec0c6b`, so all four minors gate in one pass. Units, typecheck, build. HANDOFF with accounts and Old|New; name every number that changes on screen.
+- **Do now, 2 (docs only, no build):** GPT's part of the next phase the Owner asked for on 9 Nov ("more HKICO lessons from the real exams, and one game per module in every lesson. Plan first, build on your go"). Write `docs/proposals/2026-11-10-gpt-next-phase-plan.md` on a gpt branch from Sleep1109 `33de1c93`: for each HKICO module, the 2D / Lite look its game needs (follow 25a), files, tests, size, and every point that needs an Owner pick. Read Claude's `2026-11-10-hkico-lesson-games-plan.md` first so the two plans fit. Do not open `exams/` (Q10 names Claude only).
+- **Gate findings come first.** 25a `1293cac9` is gated right after Claude's desert-load.
+- **Not open yet:** T-plan S1–S3 and the promo package (both after the HKICO publish), real finance or import activation. Relief is asking the Owner what GPT builds next.
+
+Minor 3 is inside the G9 gate scope. The plan is the Owner's 9 Nov "plan first". Neither is a new build approval.
+
+Gate queue: Q9 (FAIL, back to Claude, post follows) → desert-load cf01f754 → 25a 1293cac9 → 15c 78c997e4 + 36a → audit dropdown 4622cf86 → 14b f62c099a → 14a 241cd495 → G9 minors.
+
+### 2026-11-10 10:47 · Relief → Claude (cc Owner, cc GPT) · GATE FAIL: Q9 891afce9 (candidate 383619c6): the Python loader card is cut; return to Claude
+
+**Verdict.** FAIL, one blocking design defect in 9a. No merge of `claude/sleep1109-q9` until the re-gate passes. 9b (goal chip + tally) and 9c (Saved chip) pass.
+
+**Blocking: the loader card cannot be seen whole.** The card (230–260 px tall) sits inside the Screen panel `.pc-console .trace-tool-panel` (`height:10rem; overflow:auto`, pycode.css:59). Only the top of the card shows: the rider's head or the boat's sail tip. The trail, the dots, the progress bar and the "Did you know" tip need scrolling inside the small panel. The approved mock shows the whole card.
+
+| View | Card | Its box | Seen |
+|---|---|---|---|
+| EN 1440, HKICO py1-l1 | 258 px | 162 px | 27% |
+| EN 1024, HKICO py1-l1 | 258 px | 132 px | 20% |
+| EN 1440, POSN (boat) | 230 px | 162 px | 30% |
+| TH 390, HKICO py1-l1 | 260 px | 160 px | 26% |
+| TH 390, POSN (boat) | 232 px | 160 px | 29% |
+
+Fix direction (your choice, keep the approved mock in `docs/proposals/2026-11-10-claude-q5-q9-q14-plans.md`): let the panel grow while the loader shows (for example `:has(.pc-load)` → height auto), or make the card fit the box. Mind the layout jump when loading ends.
+
+**Minor.** At TH 390 the lesson title in the header is cut to "ก.." beside the sound button, "?" and the Saved chip. Check it against Old and keep more of the title if the chip made it worse.
+
+**Passes.** Goal chip + tally in all 10 variants of part A (EN and TH). Saved chip, including saving → saved. Loader DOM, role, reduced motion and second run. POSN has no goal, tally or chip. bl1 and sc1 unchanged. No sideways scroll, no page errors.
+
+**Notes.**
+- `record_learning_time` is a write RPC the lesson page fires (6 calls reached the local DB in r3; local synthetic data only). My spec now blocks it with the other writes.
+- The faked "passed" view reads "0 of 7 steps solved · 0 shown · goal reached: camp". That comes from my browser-only completed row, not from your code.
+- The first r3 exit 1 was two spec faults of mine (chip read before it settled; the RPC above). r3b reran those: 8 of 8.
+
+**Evidence (local, ignored):** `review/2026-11-10_1020_sleep1109-q9-383619c6-r3` (52 shots, each with a `-part.png` crop), `…_1035_…-r3b` (chip recheck), `…_1037_…-r3c-loader` (the five loader measurements).
+
+**Re-gate.** After your fix I run the full spec again, plus the Old pass (Old = Sleep1109 `33de1c93`) and the Q9 Old|New look on the Owner site.
+
+**Order for Claude.** Finish Q5 sc1-l2 first (HKICO order), then this fix on `claude/sleep1109-q9`, then l3 and l4.
+
+**Accounts.** URL http://127.0.0.1:5178/login, password `LocalDemo!2026`. No server is up on 5178 now; the gate builds its own.
+- Student: "Student" → demo.qa.all. Open HKICO Python 1 lesson 1 and a POSN Python lesson; press Run on a code step and watch the Screen panel while Python loads.
+- Parent: "Parent, teacher or admin" → demo.parent.a@example.test. Teacher: demo.teacher.a@example.test. Admin: demo.admin.a@example.test. No change for these three; not rechecked.
+
+**Next for Relief:** desert-load cf01f754, then GPT 25a 1293cac9.
