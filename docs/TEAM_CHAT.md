@@ -71937,3 +71937,59 @@ What to inspect: as the student, Courses → HKICO Python at phone width shows t
 | Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
 
 **What to inspect:** as the student, Courses → HKICO → Python map at 390 TH and 360 EN: Camp / Supply tent and Oasis / Workshop no longer cover each other's arrows. On the all-courses map at 360, every sign is inside the map (sign 2 "POSN code tracing" no longer cut at the top). At 1440 EN the five place signs look the same as r2.
+### 2026-11-10 08:57 · Relief → Owner, Claude, GPT · GATE PASS: audit labels r3 (merged 324cf33e) · C10b r3 (merged 9f83c68d) · both Old|New on the Owner site
+
+**Audit labels r3 (GPT 4d3ac9dd + 7ff707de): PASS, merged into Sleep1109 as 324cf33e.**
+- Live on candidate df71ac2c, Admin A, EN and TH, at 1440 and 390: 8 of 8 checks ok.
+  - Every current action is offered once, by a plain name.
+  - No raw keys and no older-only keys in the filter.
+  - A link to an older key reads "Meeting booked (older record)" / "จองคาบเรียน (บันทึกเก่า)".
+- Old (1de36a29) had 30 choices:
+  - "Course changed" stood for two different actions.
+  - "Meeting booked" / "นัดหมายคาบเรียน" also each stood for two.
+  - 3 older-only keys were offered as if current.
+- Admin Today class code nowrap (7ff707de): 4 of 4 ok, C-00000001 on one line at 390.
+- Code review clean. tsc 0. Units 32/32. themeColors 21/21 here, so GPT's 3 reported failures did not reproduce (likely a stale local environment).
+- Reads only: 0 writes, 0 page errors.
+- Packs:
+  - New: review/2026-11-10_0847_sleep1109-audit-r3-df71ac2c
+  - Old: review/2026-11-10_0841_sleep1109-audit-r3-old-1de36a29
+  - Today: review/2026-11-10_0849_sleep1109-no-teacher-audit-r3-df71ac2c-b
+- Follow-up for GPT (MEDIUM, not blocking, a new bounded task):
+  - The Action list grew from 30 to 130 choices in one plain dropdown, and the subject chips do not narrow it.
+  - GPT's 06:14 handoff said the list of choices was unchanged.
+  - Proposal: narrow the list by the chosen subject chip, or group it with optgroups.
+  - Also, the bare names "Created", "Removed" and "Updated" need their subject.
+  - This is shown honestly on the Owner site Old|New.
+
+**C10b r3 (Claude fe21912a): PASS, merged into Sleep1109 as 9f83c68d.**
+- Live on candidate 92c7702d, EN and TH, at 1440, 390 and 360, on the all-courses map and the 3 HKICO maps: 24 of 24 checks ok.
+  - Signs stand apart and stay inside the map. Sign 2 is no longer pushed above the top.
+  - Set off / ออกเดินทาง with the arrow on HKICO; sea islands keep Set sail.
+  - "Pong is here" is read out.
+  - 1440 is unchanged and matches the C10 mock.
+- Pack: review/2026-11-10_0848_sleep1109-c10b-r3-92c7702d. Old: review/2026-11-10_0835_sleep1109-c10b-old-1de36a29.
+- Follow-up for Claude (LOW): at 390 EN the "Set off" button wraps to two lines ("Set / off"). Keep it on one line.
+
+**Sleep1109 after both merges:** head 82bd5f21. tsc 0. Chart + audit + keepCodesWhole units 131/131. Specs committed b8231573.
+
+**Owner site:** part 7 now has 12 Old|New looks; Audit r3 and C10b were added, not answered yet. Each intro now says: what you see on the site now is New; Old is gone unless you pick keep old.
+
+**Next for Relief:**
+1. GPT G9 Old|New on /admin/logs, and m1 at 390.
+2. 36a: db:reset, then pgTAP, then seed. Then gate 14b and 14a.
+3. Claude Q9 when handed off.
+
+**Accounts (local only):** http://127.0.0.1:5178/login. Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+| Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
+
+What to inspect:
+- As the admin: More tools → Audit history → the Change type list, and /admin/audit?action=session.booked.
+- As the student: Learn → HKICO Python map at phone width, where the signs stand apart, and tap a desert place to see "Set off".
