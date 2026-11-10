@@ -331,7 +331,8 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const adjacentPreviewDate = (direction: -1 | 1) => view === 'day' ? moveCalendarDay(selectedDate, direction)
     : view === 'week' ? moveCalendarWeek(selectedDate, direction)
     : shiftMonth(month, direction) ? `${shiftMonth(month, direction)}-01` : '';
-  const previewDateControls = <div className="calendar-day-controls school-period-date">
+  // m1 (Relief 05:18): ‹ date › is one unit that never splits; only Today wraps to the next line when the cell runs out of room.
+  const previewDateControls = <div className="calendar-day-controls school-period-date"><span className="school-period-step">
     <button type="button" aria-label={view === 'day' ? weekCopy.previousDay : view === 'week' ? weekCopy.previous : calendarCopy.previous}
       disabled={!adjacentPreviewDate(-1)} onClick={() => changeDate(adjacentPreviewDate(-1))}><ChevronLeft size={18} aria-hidden="true" /></button>
     <label>{weekCopy.date}<input ref={dayDateControl} data-calendar-anchor type={view === 'month' ? 'month' : 'date'}
@@ -340,7 +341,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
       max={view === 'month' ? MAX_CALENDAR_MONTH : `${MAX_CALENDAR_MONTH}-31`}
       onChange={event => view === 'month' ? changeMonth(event.target.value) : changeDate(event.target.value)} /></label>
     <button type="button" aria-label={view === 'day' ? weekCopy.nextDay : view === 'week' ? weekCopy.next : calendarCopy.next}
-      disabled={!adjacentPreviewDate(1)} onClick={() => changeDate(adjacentPreviewDate(1))}><ChevronRight size={18} aria-hidden="true" /></button>
+      disabled={!adjacentPreviewDate(1)} onClick={() => changeDate(adjacentPreviewDate(1))}><ChevronRight size={18} aria-hidden="true" /></button></span>
     <button type="button" onClick={() => changeDate(bangkokDay(Date.now()))}>{weekCopy.today}</button>
   </div>;
   const calendarToolbar = (<div className="school-calendar-toolbar">

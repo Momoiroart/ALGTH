@@ -145,6 +145,24 @@ describe('calendar role-view scope', () => {
     expect(css).toContain('.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .calendar-day-controls { grid-column:1/3; grid-row:2; flex-wrap:wrap; min-width:0; }');
     expect(css).not.toMatch(/\.school-board-header \.calendar-day-controls \{[^}]*flex-wrap:nowrap/);
   });
+  it.each([['en', 'day'], ['th', 'day'], ['en', 'week'], ['en', 'month']] as const)('%s %s: ‹ date › is one group that never splits; only Today sits outside it and may wrap (m1)', (locale, view) => {
+    authLocale.value = locale;
+    let row = '';
+    try {
+      const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+        createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: true, preview: true, run: async () => true, view, selectedDate: '2026-10-05' }))));
+      row = html.slice(html.indexOf('class="calendar-day-controls school-period-date"'));
+      row = row.slice(0, row.indexOf('</div>'));
+    } finally { authLocale.value = 'en'; }
+    const copy = locale === 'en' ? weekCalendarEn : weekCalendarTh;
+    const step = row.slice(row.indexOf('<span class="school-period-step">'), row.indexOf('</span>') + 7);
+    expect(step).toMatch(/^<span class="school-period-step"><button[^>]*aria-label="[^"]+"[^>]*>.*<label>.*<input[^>]*>.*<\/label><button[^>]*aria-label="[^"]+"[^>]*>.*<\/button><\/span>$/s);
+    expect(step).not.toContain(`>${copy.today}</button>`);
+    expect(row.slice(row.indexOf(step) + step.length)).toBe(`<button type="button">${copy.today}</button>`);
+    const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
+    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:center; gap:inherit; min-width:0; max-width:100%; }');
+    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .school-period-step > button { flex-shrink:0; display:inline-flex; justify-content:center; align-items:center; }');
+  });
   it('provides previous and next controls in Day view', () => {
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
       createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: false, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));
