@@ -6,7 +6,8 @@
 -- conflict, already decided, raising after 'separate' including a teacher-added intro, 'included' refusing the charge,
 -- withdraw and its charged refusal, link refused on a 'separate' make-up, the neutral guard), the fee-round read, the
 -- admin calendar read list_class_replacements (links with owed flag, closures, teacher and other school), no
--- backfill, grants and IDs-only audit for close and the three decision actions. Card 2 is not built (waits for card 2b).
+-- backfill, grants and IDs-only audit for close and the three decision actions. Card 2 (pupil leave) is covered in
+-- o47_pupil_leaves.test.sql; here the calendar read only gains an empty 'leaves' list (migration 20261110090000).
 -- r2.7 adds: the void chain is read as postgres before the admin voids it; link after reopen; a round-less make-up needs
 -- no decision; a voided meeting charge still keeps its decision; a withdraw operation reused on another meeting conflicts.
 begin;
@@ -272,12 +273,12 @@ select throws_ok($$select public.list_fee_round(pg_temp.k(30),4)$$,'42501','Fina
 select is(public.list_class_replacements(pg_temp.k(30)),
  jsonb_build_object('links',jsonb_build_array(jsonb_build_object('original_id',pg_temp.k(42),'successor_id',pg_temp.k(44),'owed',false),
    jsonb_build_object('original_id',pg_temp.k(46),'successor_id',pg_temp.k(45),'owed',false)),
-  'closures',jsonb_build_array(pg_temp.k(41))),
- 'an admin without a finance grant reads the class''s links and closure (the reopened k46 is linked, not closed)');
+  'closures',jsonb_build_array(pg_temp.k(41)),'leaves','[]'::jsonb),
+ 'an admin without a finance grant reads the class''s links and closure (the reopened k46 is linked, not closed); no pupil leaves (card 2)');
 select pg_temp.as_user(pg_temp.k(3));
 select throws_ok($$select public.list_class_replacements(pg_temp.k(30))$$,'42501','Admin required','a teacher cannot read replacements');
 select pg_temp.as_user(pg_temp.k(10));
-select is(public.list_class_replacements(pg_temp.k(30)),jsonb_build_object('links','[]'::jsonb,'closures','[]'::jsonb),
+select is(public.list_class_replacements(pg_temp.k(30)),jsonb_build_object('links','[]'::jsonb,'closures','[]'::jsonb,'leaves','[]'::jsonb),
  'another school''s admin reads nothing');
 reset role;
 select ok(has_function_privilege('authenticated','public.list_class_replacements(uuid)','execute')

@@ -101,6 +101,9 @@ describe('friendly errors (7.6)', () => {
       expect(friendlyError({ code: '22023' }, copy)).toBe(copy.errors.invalid);
       expect(friendlyError({ code: '55P03' }, copy)).toBe(copy.errors.busy);
       expect(friendlyError({ code: '55000' }, copy)).toBe(copy.errors.unavailable);
+      // 15c: a session edit refused because of a pupil's leave or a booked make-up visitor.
+      expect(friendlyError({ code: '55000', message: 'A pupil has leave for this lesson. Withdraw it first.' }, copy)).toBe(copy.errors.pupilLeave);
+      expect(friendlyError({ code: '55000', message: 'A pupil\'s make-up is booked in this meeting. Unbook it first.' }, copy)).toBe(copy.errors.pupilVisitor);
       expect(friendlyError({ code: 'edge_failed' }, copy)).toBe(copy.saveError);
       expect(friendlyError(new Error('private detail'), copy)).toBe(copy.saveError);
       expect(friendlyError(null, copy)).toBe(copy.saveError);

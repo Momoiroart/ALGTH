@@ -498,14 +498,15 @@ select is((select string_agg(r||'='||has_function_privilege(r,oid,'execute'),','
  'anon=false,authenticated=false,service_role=true,public=false','only service_role may execute it (not anon, authenticated or PUBLIC)');
 
 -- E7 can delete the Auth user only if nothing blocks the cascade. Pin 1, the pupil side (Claude 20:37): every FK on
--- student_profiles that does not cascade. K19 deletes all ten tables; a new one fails here until K19 handles it.
+-- student_profiles that does not cascade. K19 deletes all eleven tables (pupil_leaves since A2b card 2, 15c); a new one
+-- fails here until K19 handles it.
 select is((select string_agg(x,',' order by x collate "C") from (select c.conrelid::regclass::text||'('||
   (select string_agg(a.attname,',' order by k.i) from unnest(c.conkey) with ordinality k(n,i) join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.n)||')/'||c.confdeltype::text x
   from pg_constraint c where c.contype='f' and c.confrelid='public.student_profiles'::regclass and c.confdeltype<>'c') s),
  'activity_events(org_id,student_id)/a,code_snapshots(org_id,student_id)/a,inventory(org_id,student_id)/a,lesson_progress(org_id,student_id)/a,'||
- 'notebook_entries(org_id,student_id)/a,predictions(org_id,student_id)/a,student_achievements(org_id,student_id)/a,teacher_notes(org_id,student_id)/a,'||
- 'world_placements(org_id,student_id)/a,xp_ledger(org_id,student_id)/a',
- 'pin: exactly these ten pupil-side FKs on student_profiles block a delete, and K19 clears them');
+ 'notebook_entries(org_id,student_id)/a,predictions(org_id,student_id)/a,pupil_leaves(org_id,student_id)/r,student_achievements(org_id,student_id)/a,'||
+ 'teacher_notes(org_id,student_id)/a,world_placements(org_id,student_id)/a,xp_ledger(org_id,student_id)/a',
+ 'pin: exactly these eleven pupil-side FKs on student_profiles block a delete, and K19 clears them');
 -- Pin 2: every FK on profiles that does not cascade is a staff column (a roster_only pupil holds only the student
 -- role, so none can point at one). The list is the Phase 2 staff list (design r2 3.6) plus Relief's R5 migration_runs.
 select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (select c.conrelid::regclass::text||'('||

@@ -182,6 +182,8 @@ export function friendlyError(error: unknown, copy: OpsCopy): string {
   if (code === '55000' && message === 'Resolve unpriced reports before locking pay period') return copy.errors.unpricedPeriod;
   if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;
   if (message === 'Class teacher not allowed') return copy.errors.teacherNotAllowed;
+  if (code === '55000' && message === 'A pupil has leave for this lesson. Withdraw it first.') return copy.errors.pupilLeave;
+  if (code === '55000' && message === 'A pupil\'s make-up is booked in this meeting. Unbook it first.') return copy.errors.pupilVisitor;
   switch (code) {
     case '23P01': return copy.conflict;
     case 'account_not_eligible': return copy.errors.noLogin;
