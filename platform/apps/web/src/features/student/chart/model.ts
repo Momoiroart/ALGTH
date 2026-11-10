@@ -100,13 +100,15 @@ export class ChartChanges {
 /**
  * Island signs that would sit on top of each other (a turned map lines the islands up) are pushed apart downward, in
  * reading order, and the pile is lifted back if it passes `limit`. x, y in % of the map; a sign is about `width` wide
- * and `height` tall. Signs that do not collide keep their place exactly.
+ * and `height` tall (or a sign's own height, C10b r2: a three-line desert sign is taller than an island's one line).
+ * Signs that do not collide keep their place exactly.
  */
-export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height = 10, limit = 82): T[] {
-  const placed = points.map((point, index) => ({ index, x: point.x, y: Math.min(limit, point.y) })).sort((a, b) => a.y - b.y);
+export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height: number | ((point: T) => number) = 10, limit = 82): T[] {
+  const tall = typeof height === 'number' ? () => height : height;
+  const placed = points.map((point, index) => ({ index, x: point.x, y: Math.min(limit, point.y), height: tall(point) })).sort((a, b) => a.y - b.y);
   for (let i = 1; i < placed.length; i++) for (let k = 0; k < i; k++) {
     const above = placed[k]!, sign = placed[i]!;
-    if (Math.abs(sign.x - above.x) < width && sign.y - above.y < height) sign.y = above.y + height;
+    if (Math.abs(sign.x - above.x) < width && sign.y - above.y < above.height) sign.y = above.y + above.height;
   }
   // A pile pushed past the limit moves up as one, so its signs stay apart.
   for (const sign of placed) {
@@ -129,4 +131,13 @@ export function signPlace(point: { x: number; y: number }, limit = 82): { left: 
 /** A sign's width in % of a map `mapPx` wide, for spreadSigns: its cap in chart.css (230px; 145px on a map of 500px or less). */
 export function signWidth(mapPx: number): number {
   return mapPx > 0 ? Math.min(100, ((mapPx <= 500 ? 145 : 230) / mapPx) * 100) : 18;
+}
+
+/**
+ * C10b r2 (Relief: three HKICO stops grouped on one desert island stacked): a desert sign's height in % of a map
+ * `heightPx` tall and `widthPx` wide, for spreadSigns. It is three lines (place, topic, lessons done): about 80px, and up
+ * to 100px on a phone map (500px or less), where Thai wraps more. One % more for the gap between signs.
+ */
+export function desertSignStep(heightPx: number, widthPx: number): number {
+  return heightPx > 0 ? Math.min(30, Math.max(10, ((widthPx <= 500 ? 100 : 80) / heightPx) * 100 + 1)) : 16;
 }

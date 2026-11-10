@@ -3,7 +3,7 @@
   "purpose": "C10b HKICO desert map: five expedition places and Pong's sand-rider (Owner approval 10 Nov 2026 07:00, picks 15c-36a; notes 16/18/22)",
   "tool": "Blender 4 via Blender MCP, built from primitives by Claude; no Meshy, no paid or cloud generation, no downloaded third-party models",
   "owner": "project-owned original work",
-  "creature": "Our own sand-rider design (rounded sand-coloured body, short flippers, saddle). No Nintendo or Zelda name, shape, texture or art was used; design references were for ideas only.",
+  "creature": "Our own sand-rider design (rounded teal body, material pup_teal, short flippers, saddle with Pong seated in it). No Nintendo or Zelda name, shape, texture or art was used; design references were for ideas only.",
   "inputs": [
     {
       "file": "courses/posn/src/blocks/desert-assets/pong-low.glb",

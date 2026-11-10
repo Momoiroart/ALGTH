@@ -5,11 +5,11 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { CourseDestinations } from './CourseDestinations';
-import { signPlace, signWidth, spreadSigns, type ChartUnit, type ChartView } from './model';
+import { desertSignStep, signPlace, signWidth, spreadSigns, type ChartUnit, type ChartView } from './model';
 import { getCompanionProgress } from './companionProgress';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
-import { SeaMapOverlay } from './SeaMapOverlay';
+import { DESERT_SET_OFF_ICON, SeaMapOverlay } from './SeaMapOverlay';
 import { pageLook } from '@algorithmics/stage3d';
 import { courseLook, desertLook } from './islandLooks';
 import { desertCoursePlace, isDesertCourse } from './desertPlaces';
@@ -52,7 +52,7 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   const prefs = useDevicePrefs();
   const [selected, setSelected] = useState(''), [arrived, setArrived] = useState('');
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
-  const [anchors, setAnchors] = useState<ChartAnchor[]>([]), [signSpan, setSignSpan] = useState(18);
+  const [anchors, setAnchors] = useState<ChartAnchor[]>([]), [signSpan, setSignSpan] = useState(18), [signStep, setSignStep] = useState(16);
   // The sea map: the first tap circles an island on the chart, Set sail (or a second tap) sails there.
   const [marked, setMarked] = useState(''); const seaMap = pageLook() === 'cel';
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
@@ -70,7 +70,9 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
     void import('./scene').then(({ mountChart }) => {
       if (cancelled || !host.current) return;
       runtime.current = mountChart(host.current, 'wun', currentView.current, () => { if (!cancelled) setReady(true); },
-        () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) { setAnchors(points); setSignSpan(signWidth(host.current?.clientWidth ?? 0)); } },
+        () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) {
+          const width = host.current?.clientWidth ?? 0; setAnchors(points); setSignSpan(signWidth(width)); setSignStep(desertSignStep(host.current?.clientHeight ?? 0, width));
+        } },
         id => { if (!cancelled) setArrived(id); }, { freeNavigation: true, onHeading: setHeading });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
@@ -96,17 +98,17 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
       </div>
       <div className="module-voyage-world" data-sea-map={seaMap && !chosen}>
         <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>
-        {!chosen && ready && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan).map(point => {
+        {!chosen && ready && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan, point => units.find(each => each.id === point.id)?.ground === 'sand' ? signStep : 10).map(point => {
           const unit = units.find(each => each.id === point.id), course = courses.find(each => each.id === point.id);
           // 17a on the course map: an HKICO stop's sign names its desert place, the course, and how many lessons are done.
           if (unit?.ground === 'sand' && course) {
-            const where = t.desertPlaces[desertCoursePlace(course.slug)], count = t.doneOf(unit.done, unit.total);
-            return <button type="button" key={point.id} className="desert-sign" data-sign-state={unit.state === 'done' ? 'done' : unit.current ? 'current' : 'ahead'} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={`${where}: ${titleOf(point.id)}, ${count}`}>
+            const where = t.desertPlaces[desertCoursePlace(course.slug)], count = t.doneOf(unit.done, unit.total), state = unit.state === 'done' ? 'done' : unit.current ? 'current' : 'ahead';
+            return <button type="button" key={point.id} className="desert-sign" data-sign-state={state} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={`${where}: ${titleOf(point.id)}, ${count}${state === 'current' ? `. ${t.pongHere}` : ''}`}>
               <span className="voyage-sign-number">{units.indexOf(unit) + 1}</span><span className="desert-sign-text"><small className="desert-sign-place">{where}</small><span>{titleOf(point.id)}</span><small className="desert-sign-count">{unit.state === 'done' && <Check size={13} aria-hidden="true"/>}{count}</small></span><ArrowRight size={16}/></button>;
           }
           return <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point)} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>;
         })}</div>}
-        {seaMap && !chosen && ready && <SeaMapOverlay heading={heading} anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass}/>}
+        {seaMap && !chosen && ready && <SeaMapOverlay heading={heading} anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} {...(units.find(unit => unit.id === marked)?.ground === 'sand' ? { sail: t.setOff, icon: DESERT_SET_OFF_ICON } : { sail: t.setSail })} compass={t.seaMapCompass}/>}
         {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.seaMapHint} {cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
           <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
           <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>

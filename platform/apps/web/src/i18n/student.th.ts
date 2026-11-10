@@ -10,6 +10,7 @@ export const studentTh: StudentCopy = {
   setSail: 'ออกเรือ',
   setOff: 'ออกเดินทาง',
   desertHint: 'แตะที่หมาย แล้วป๋องจะขี่ไปที่นั่น',
+  pongHere: 'ป๋องอยู่ที่นี่',
   desertPlaces: { camp: 'แคมป์', tent: 'เต็นท์เสบียง', oasis: 'โอเอซิส', workshop: 'โรงช่าง', yard: 'อู่เรือทราย' },
   seaMapCompass: 'เข็มทิศ',
   voyageReset: 'คืนมุมมอง',

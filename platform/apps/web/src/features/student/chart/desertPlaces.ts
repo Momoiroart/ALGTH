@@ -15,7 +15,7 @@ const PYTHON: Record<string, DesertPlace> = { py1: 'camp', py2: 'tent', py3: 'oa
 /** A module's place from its lessons' slugs (hkico-py3-l2 is the oasis); Blockly and Scratch meet at the oasis. */
 export function desertPlace(lessonSlugs: readonly string[]): DesertPlace {
   for (const slug of lessonSlugs) {
-    const match = /^hkico-(py\d|bl|sc)/i.exec(slug); if (!match) continue;
+    const match = /^hkico-(py\d+|bl|sc)/i.exec(slug); if (!match) continue;
     const key = match[1]!.toLowerCase();
     if (PYTHON[key]) return PYTHON[key];
     return 'oasis';

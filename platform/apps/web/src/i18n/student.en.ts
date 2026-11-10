@@ -9,6 +9,7 @@ export const studentEn = {
   // C10b: the HKICO desert map (Pong rides across the sand, so nobody sails).
   setOff: 'Set off',
   desertHint: 'Tap a place and Pong rides there.',
+  pongHere: 'Pong is here',
   desertPlaces: { camp: 'Camp', tent: 'Supply tent', oasis: 'Oasis', workshop: 'Workshop', yard: 'Sand-boat yard' },
   seaMapCompass: 'Compass',
   voyageReset: 'Reset view',
