@@ -110,10 +110,17 @@ export function spreadSigns<T extends { x: number; y: number }>(points: readonly
     const above = placed[k]!, sign = placed[i]!;
     if (Math.abs(sign.x - above.x) < width && sign.y - above.y < above.height) sign.y = above.y + above.height;
   }
-  // A pile pushed past the limit moves up as one, so its signs stay apart.
+  // A pile pushed past the limit moves up as one, so its signs stay apart, but never above the map top (C10b r3, Relief:
+  // at 360 the lift pushed sign 2 above 0%). A pile too tall for 0..limit is spread evenly from its top down to the limit.
   for (const sign of placed) {
     const over = sign.y - limit; if (over <= 0) continue;
-    for (const each of placed) if (Math.abs(each.x - sign.x) < width && each.y <= sign.y) each.y -= over;
+    const pile = placed.filter(each => Math.abs(each.x - sign.x) < width && each.y <= sign.y).sort((a, b) => a.y - b.y);
+    const lift = Math.min(over, Math.max(0, pile[0]!.y));
+    for (const each of pile) each.y -= lift;
+    if (sign.y > limit && pile.length > 1) {
+      const top = pile[0]!.y, gap = (limit - top) / (pile.length - 1);
+      pile.forEach((each, at) => { each.y = top + gap * at; });
+    }
   }
   const y = new Map(placed.map(each => [each.index, each.y]));
   return points.map((point, index) => ({ ...point, y: y.get(index)! }));
@@ -128,9 +135,16 @@ export function signPlace(point: { x: number; y: number }, limit = 82): { left: 
   return { left: `${x}%`, top: `${Math.min(limit, point.y)}%`, transform: `translate(-${x}%,0)` };
 }
 
-/** A sign's width in % of a map `mapPx` wide, for spreadSigns: its cap in chart.css (230px; 145px on a map of 500px or less). */
+/**
+ * How far apart two signs' x must be, in % of a map `mapPx` wide, for spreadSigns not to see them collide. A sign is at
+ * most its cap in chart.css wide (230px; 145px on a map of 500px or less) and hangs by signPlace, so two signs dx% apart
+ * are only dx% of (map - sign) apart in pixels, not dx% of the map (C10b r3, Relief: 145px signs 107px apart at 390).
+ * So the collision width is sign / (map - sign), capped at 100 (a sign as wide as the map collides with every other).
+ */
 export function signWidth(mapPx: number): number {
-  return mapPx > 0 ? Math.min(100, ((mapPx <= 500 ? 145 : 230) / mapPx) * 100) : 18;
+  if (mapPx <= 0) return 18;
+  const sign = mapPx <= 500 ? 145 : 230;
+  return mapPx > sign ? Math.min(100, (sign / (mapPx - sign)) * 100) : 100;
 }
 
 /**
