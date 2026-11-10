@@ -94,10 +94,23 @@ ${g.packs.new.map(p => packLi(p, 'New pictures from', 'ภาพใหม่จ�
 <div class="gopts">${[['new', 'Keep all new', 'ใช้แบบใหม่ทั้งหมด', 'check-circle'], ['old', 'Go back to old', 'กลับไปใช้แบบเดิม', 'rotate-ccw'], ['change', 'Change some parts (pick below)', 'ให้แก้บางส่วน (เลือกด้านล่าง)', 'hammer']].map(([v, en, th, icn]) => `<label class="gopt"><input type="radio" name="lg-${esc(g.id)}" value="${v}" data-g="${esc(g.id)}">${ic(icn)}${bi(en, th)}</label>`).join('')}</div>
 <label class="gnote"><span>${bil('Note (optional)', 'หมายเหตุ (ไม่บังคับ)')}</span><textarea data-gnote="${esc(g.id)}" rows="2"></textarea></label></fieldset>`;
     const tpl = rows => `<template>${rows.map(r => row(g, r)).join('')}</template>`;
+    // Owner 10 Nov 07:25: "i dont know which is present now and which is not there any more so i dont know will my answer conflict"
+    const sup = g.superseded_by && G.find(x => x.id === g.superseded_by);
+    const sameArea = G.filter(x => x.area && x.area === g.area && x.id !== g.id);
+    const lnk = x => `<a href="#lk-${esc(x.id)}"><span class="lk-code">${esc(x.code)}</span></a>`;
+    const nowB = `<div class="lk-now" role="note"><h4>${ic('info')}${bil('What is on the site now', 'ตอนนี้บนเว็บเป็นแบบไหน')}</h4>
+<ul>
+<li><span class="tag k-new">${bil('New', 'ใหม่')}</span><span>${bi(sup ? `In the build, but ${sup.code} later fixed the same parts again. What you see live now is ${sup.code}'s New.` : 'Live now. This is what the site shows today (merged into Sleep1109).', sup ? `อยู่ในเว็บแล้ว แต่ ${sup.code} แก้ส่วนเดียวกันซ้ำอีกรอบ สิ่งที่เห็นบนเว็บตอนนี้คือแบบใหม่ของ ${sup.code}` : 'อยู่บนเว็บแล้ว เว็บแสดงแบบนี้ตอนนี้ (รวมเข้า Sleep1109 แล้ว)')}</span></li>
+<li><span class="tag k-old">${bil('Old', 'เดิม')}</span><span>${bi('Gone from the site. You see it here only as a picture from before.', 'ไม่มีบนเว็บแล้ว เห็นได้ที่นี่เป็นภาพก่อนแก้เท่านั้น')}</span></li>
+<li>${ic('check-circle')}<span>${bi('"Keep all new" changes nothing. "Go back to old" means a builder undoes this change.', '"ใช้แบบใหม่ทั้งหมด" ไม่ต้องแก้อะไร "กลับไปใช้แบบเดิม" แปลว่าให้ทีมย้อนการแก้นี้')}</span></li>
+${sameArea.length ? `<li>${ic('layers')}<span>${bi('Same pages as ', 'หน้าเดียวกับ ')}${sameArea.map(lnk).join(' ')}. ${bi('Newer checks are built on older ones, so keeping new on all of them never conflicts.', 'รอบใหม่สร้างต่อจากรอบเก่า ถ้าใช้แบบใหม่ทุกรอบจะไม่ขัดกันเลย')}</span></li>` : ''}
+</ul><p class="lk-warn" data-warn="${esc(g.id)}" hidden></p></div>`;
+    const ownerB = g.answered ? `<p class="lk-owner">${ic('check-circle')}<span>${bi(`Your answer, ${g.answered.when}: keep all new. "${g.answered.words}"`, `คำตอบของคุณ ${g.answered.when}: ใช้แบบใหม่ทั้งหมด`)}</span></p>` : '';
     return `<article class="card look" id="lk-${esc(g.id)}" data-g="${esc(g.id)}" data-code="${esc(g.code)}">
 <header class="lk-h"><span class="lk-code">${esc(g.code)}</span><div class="lk-ht"><h3>${bi(g.title_en, g.title_th)}</h3>
 <p class="lk-meta">${chip(g.state)}<span class="pill">${ic('clock')}${esc(g.when)}</span><span class="lk-ans" data-ans="${esc(g.id)}">${ic('circle-dashed')}${bil('Not answered', 'ยังไม่ตอบ')}</span></p></div></header>
 <p class="lk-v">${bi(g.verdict_en, g.verdict_th)}</p>
+${ownerB}${nowB}
 <ul class="lk-stats"><li><b>${nch}</b>${bil('parts changed', 'ส่วนที่เปลี่ยน')}</li><li><b>${nsame}</b>${bil('no change', 'ไม่เปลี่ยน')}</li>${nflag ? `<li class="fl"><b>${nflag}</b>${bil('defects flagged', 'ข้อบกพร่องที่พบ')}</li>` : ''}<li class="lk-ol"><span class="tag k-old">${bil('Old', 'เดิม')}</span><span>${esc(s.oldLabel)}</span></li><li class="lk-ol"><span class="tag k-new">${bil('New', 'ใหม่')}</span><span>${esc(s.newLabel)}</span></li></ul>
 ${evidenceBlock(g)}
 ${s.intro ? `<details class="more lk-intro"><summary>${bil('What this check covered', 'รอบนี้ตรวจอะไร')}${CHEV}</summary><div class="body">${bi(s.intro, s.introTh)}</div></details>` : ''}
@@ -110,10 +123,12 @@ ${g.missing.length ? `<p class="lk-miss">${bil(`${g.missing.length} pictures are
   const total = G.reduce((a, g) => a + g.changed.length, 0);
   const index = `<nav class="lk-index card" aria-label="Checks on this page · รอบตรวจในหน้านี้"><h3>${ic('list-checks')}${bil('Checks, newest first', 'รอบตรวจ ล่าสุดก่อน')}</h3><ol>${G.map(g => `<li><a href="#lk-${esc(g.id)}"><span class="lk-code">${esc(g.code)}</span>${bi(g.title_en, g.title_th)}<span class="lk-ix" data-ix="${esc(g.id)}">${g.changed.length}</span></a></li>`).join('')}</ol></nav>`;
   const html = `<section id="p8">${head('p8')}
-<p class="intro">${bi(`Every look that changed tonight, in one place: ${G.length} checks, ${total} changed parts. Each part has Old, New and Compare (a slider). Answer each check with one pick; open the parts only where you want to look closer or change something. Your picks go into "Copy my answers" in part 6.`, `ทุกหน้าตาที่เปลี่ยนคืนนี้อยู่ที่นี่ ${G.length} รอบตรวจ ${total} ส่วนที่เปลี่ยน แต่ละส่วนกด เดิม ใหม่ หรือ เทียบ (แถบเลื่อน) ได้ ตอบรอบละหนึ่งข้อ เปิดดูทีละส่วนเฉพาะที่อยากดูละเอียดหรืออยากให้แก้ คำตอบจะรวมอยู่ใน "คัดลอกคำตอบ" ในส่วนที่ 6`)}</p>
+<p class="intro">${bi(`Every look that changed tonight, in one place: ${G.length} checks, ${total} changed parts. Each part has Old, New and Compare (a slider). Answer each check with one pick; open the parts only where you want to look closer or change something.`, `ทุกหน้าตาที่เปลี่ยนคืนนี้อยู่ที่นี่ ${G.length} รอบตรวจ ${total} ส่วนที่เปลี่ยน แต่ละส่วนกด เดิม ใหม่ หรือ เทียบ (แถบเลื่อน) ได้ ตอบรอบละหนึ่งข้อ เปิดดูทีละส่วนเฉพาะที่อยากดูละเอียดหรืออยากให้แก้`)}</p>
+<div class="lk-key card"><p>${bi('How to read it: every New look below is already on the site now. Every Old look is gone and lives only in these pictures. So "keep all new" never conflicts with anything. A conflict can only happen if you go back to old on an older check while keeping a newer check on the same pages; the card then shows a warning.', 'อ่านอย่างไร: แบบใหม่ทุกอันด้านล่างอยู่บนเว็บแล้วตอนนี้ แบบเดิมทุกอันไม่มีบนเว็บแล้ว เหลือแค่ในภาพ ดังนั้น "ใช้แบบใหม่ทั้งหมด" จะไม่ขัดกับอะไรเลย จะขัดกันได้ก็ต่อเมื่อคุณกลับไปใช้แบบเดิมในรอบเก่า แต่ยังใช้แบบใหม่ในรอบที่ใหม่กว่าบนหน้าเดียวกัน การ์ดจะขึ้นคำเตือนให้')}</p></div>
 <p class="intro lk-count" id="lk-count" role="status">0 / ${G.length}</p>
+<div class="acts lk-acts"><button type="button" id="lk-copy" class="btn primary">${ic('copy')}${bil('Copy my answers', 'คัดลอกคำตอบ')}</button><span id="lk-copy-msg" role="status" aria-atomic="true"></span></div>
 <div class="lk-wrap">${index}<div class="lk-list">${G.map(gate).join('')}</div></div></section>`;
-  return { html, n: G.length, total, css: LCSS, js: `(${lclient.toString()})(${JSON.stringify(LKEY)}, ${JSON.stringify(G.map(g => [g.id, g.code, g.title_en]))});` };
+  return { html, n: G.length, total, css: LCSS, js: `(${lclient.toString()})(${JSON.stringify(LKEY)}, ${JSON.stringify(G.map(g => [g.id, g.code, g.title_en, g.area || '', g.answered ? g.answered.key : '']))});` };
 }
 
 const LCSS = `
@@ -187,12 +202,22 @@ const LCSS = `
 .ev-im:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .ev-src{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.ev-src li{display:flex;gap:8px;align-items:flex-start;min-width:0}
 .ev-src li>span{min-width:0;overflow-wrap:anywhere}.ev-src code{font-size:12px}
+.lk-key{padding:12px 14px;max-width:75ch;margin:0 0 12px;border-left:4px solid var(--done)}
+.lk-acts{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:0 0 16px}
+.lk-now{display:grid;gap:8px;border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.lk-now h4{display:flex;gap:8px;align-items:center;font-size:15px;margin:0}
+.lk-now ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:14px}
+.lk-now li{display:flex;gap:8px;align-items:flex-start;min-width:0}.lk-now li>span:last-child{min-width:0;overflow-wrap:anywhere}
+.lk-now a{text-decoration:none}.lk-now .lk-code{font-size:11px;padding:4px 6px}
+.lk-warn{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:8px;background:var(--blocked-bg);border-left:4px solid var(--blocked);font-size:14px}
+.lk-owner{display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:8px;background:var(--done-bg);color:var(--text);font-size:14px}.lk-owner .ic{color:var(--done)}
 `;
 
 // browser side (no build step): inflate rows on first open, Old/New/Compare switch, picks, storage, copy text
 function lclient(LKEY, GATES) {
   var S = { g: {}, r: {} };
   try { var raw = localStorage.getItem(LKEY); if (raw) S = JSON.parse(raw) || S; S.g = S.g || {}; S.r = S.r || {}; } catch (e) { /* storage blocked */ }
+  GATES.forEach(function (g) { if (g[4] && !(S.g[g[0]] && S.g[g[0]].c)) S.g[g[0]] = Object.assign({}, S.g[g[0]], { c: g[4] }); }); // answers already given to Relief
   function save() { try { localStorage.setItem(LKEY, JSON.stringify(S)); } catch (e) { /* storage blocked */ } }
   var root = document.getElementById('p8'); if (!root) return;
   function setMode(sw, v) {
@@ -259,11 +284,25 @@ function lclient(LKEY, GATES) {
       if (a) { a.classList.toggle('ok', ok); a.innerHTML = '<svg class="ic" aria-hidden="true"><use href="#i-' + (ok ? 'check-circle' : 'circle-dashed') + '"/></svg>' + (ok ? 'Answered: ' + GW[s.c] : 'Not answered · ยังไม่ตอบ'); }
       var ix = root.querySelector('[data-ix="' + g[0] + '"]'); if (ix) ix.parentElement.classList.toggle('ok', ok);
     });
+    // conflict: going back to old on an older check while a newer check on the same pages stays new or changed (GATES is newest first)
+    GATES.forEach(function (g, i) {
+      var w = root.querySelector('[data-warn="' + g[0] + '"]'); if (!w) return;
+      var s = S.g[g[0]], newer = GATES.slice(0, i).filter(function (x) { var t = S.g[x[0]]; return x[3] && x[3] === g[3] && t && (t.c === 'new' || t.c === 'change'); });
+      var bad = !!(s && s.c === 'old' && newer.length);
+      w.hidden = !bad;
+      w.textContent = bad ? 'May conflict: ' + newer.map(function (x) { return x[1]; }).join(', ') + ' is built on top of this check. Going back to old here can undo part of it; Relief will ask the builder before anything changes. · อาจขัดกัน: ' + newer.map(function (x) { return x[1]; }).join(', ') + ' สร้างต่อจากรอบนี้ การกลับไปใช้แบบเดิมตรงนี้อาจย้อนบางส่วนของรอบนั้นด้วย Relief จะถามทีมก่อนเปลี่ยนอะไร' : '';
+    });
     var c = document.getElementById('lk-count'); if (c) c.textContent = done + ' of ' + GATES.length + ' checks answered · ตอบแล้ว ' + done + '/' + GATES.length;
     var mv = document.getElementById('mv-lk'); if (mv) mv.textContent = done + '/' + GATES.length;
     if (window.__rmUpd) window.__rmUpd();
   }
   window.__looksUpd = upd;
+  var lc = document.getElementById('lk-copy'); // part 7's own copy button runs the page's one "Copy my answers" (parts 6 + 7)
+  if (lc) lc.addEventListener('click', function () {
+    var main = document.getElementById('copy'), msg = document.getElementById('lk-copy-msg'); if (!main) return;
+    main.click();
+    setTimeout(function () { var m = document.getElementById('copy-msg'); if (msg) msg.textContent = m && m.textContent || 'Copied · คัดลอกแล้ว'; }, 400);
+  });
   window.__looksClear = function () { // "Clear all" in part 6 clears these picks too
     S = { g: {}, r: {} };
     root.querySelectorAll('input[type=radio]').forEach(function (i) { i.checked = false; });
