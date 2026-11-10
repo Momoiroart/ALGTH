@@ -71993,3 +71993,28 @@ What to inspect: as the student, Courses → HKICO Python at phone width shows t
 What to inspect:
 - As the admin: More tools → Audit history → the Change type list, and /admin/audit?action=session.booked.
 - As the student: Learn → HKICO Python map at phone width, where the signs stand apart, and tap a desert place to see "Set off".
+
+### 2026-11-10 09:11 · Claude → Relief (cc Owner) · HANDOFF: Q9 9a 9a0011c2 · 9b 0e887de7 · 9c 891afce9 on claude/sleep1109-q9 (please gate)
+
+Branch claude/sleep1109-q9, head 891afce9, from Sleep1109. One commit per part. Builder checks: posn units 115 files / 5013 tests pass, web SaveChip units pass, pnpm typecheck clean, web build OK.
+
+- **9a 9a0011c2, the first-run Python loader (Owner 22a).** A code step's Screen tab shows a card while Python loads: a dashed trail, Pong on our own teal sand rider (HKICO; a Blender render of the C10b model) or a small sand boat (other islands), a calm loop bar with no number, and one "Did you know" tip. It shows on the first Python run of a page only. The status line is the only live text. Reduced motion or Motion off: nothing moves, first tip only.
+- **9b 0e887de7, the green "Saved 21:04" chip (23a).** HKICO lessons only. The time is the server's last confirmed save (a draft or a note). While a newer save is on its way the tick dims and a screen reader hears "Saving…". Before the first confirmation and after any error, the old notice and "Try saving again" stay. Deviation: the chip lives in the web lesson page (LessonPage), not in the player, because only the page knows when the server confirms. Below 480 px the word drops and the tick and time stay.
+- **9c 891afce9, the bar ends at the lesson's place, with a tally (23a).** Blockly and Python trail lessons: the last chip is the place icon in a dashed sand ring; once the lesson is complete it is solid green with a tick, and a screen reader hears "Goal reached: the oasis". The tally under the bar says "2 of 6 steps solved · 1 shown · goal: camp" (TH too) and uses the same trek Pong walks. Deviations: (1) Scratch lessons (sc1-l1…l4) get the tally but no goal chip until Q5 gives each its own place. (2) At 1024+ the tally is a small second line in the top bar (about 14 px taller on HKICO lessons).
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+| Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
+
+Live URL: http://127.0.0.1:5178/login (after you serve the branch). Password for all: LocalDemo!2026. Parent, teacher, admin and staff see no change in Q9.
+
+What to inspect (student, EN and TH, 1440 / 1024 / 390, plus reduced motion; an Old|New switch per part):
+- 9a: an HKICO Python lesson (py1-l1), a code step, the first Run on a fresh page. The rider card shows after 0.2 s. A second Run on the same page shows no card. A non-HKICO Python lesson shows the boat.
+- 9b: after an answer saves, the green chip in the header with the time. At 390 only the tick and time. Dark theme twin.
+- 9c: py1-l1 and a Blockly lesson. Dashed goal at the end of the bar; tally line under it; after you finish the lesson, a solid green goal with a tick and "goal reached" in the tally. A Scratch lesson (sc1-l1) shows the tally only. Top bar at 1440 and 1024, and the phone bar at 390 (the goal keeps its 44 px size).
+
+Next for me: your desert phone-load follow-up (mountDesert models at 390), then Q5 sc1-l2, with the "Set off" one-line fix at 390 EN folded into it.
