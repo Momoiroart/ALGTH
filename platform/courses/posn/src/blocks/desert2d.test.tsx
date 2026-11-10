@@ -150,7 +150,7 @@ describe('sc1-l4 Pong\'s numbers at dusk (world fireflies): dusk over the sand a
     const html = dusk(walkedOut);
     expect(html).toMatch(/<stop offset="0" stop-color="#2c2a7a" stop-opacity=".5"><\/stop>/);
     expect(html).toMatch(/<stop offset="1" stop-color="#ff9a4d" stop-opacity=".16"><\/stop>/);
-    expect(html).toMatch(/class="sprite-stage-dusk-sand"[^>]*fill="url\(#[^)]+d\)"/);
+    expect(html).toMatch(/class="sprite-stage-dusk-sand"[^>]*fill="url\(#[^)]+k\)"/);
     // The coast's flat night stays off the desert, and no firefly or rock of the coast comes back.
     expect(html).not.toContain('class="sprite-stage-dusk"');
     expect(html).not.toContain('data-dusk');
@@ -207,5 +207,20 @@ describe('sc1-l4 Pong\'s numbers at dusk (world fireflies): dusk over the sand a
 
   it('keeps sc1-l1\'s wrong stops out of sc1-l4\'s storm too', () => {
     expect(dusk(run(-200, 0, 90))).toContain('<rect x="0" y="-120" width="80" height="180" rx="18"');
+  });
+
+  it('gives every gradient and mask its own id, so the storm stays sand and the dusk stays blue (Relief l4 read)', () => {
+    const html = dusk(run(-200, 0, 90), { vars: { d: 90 } });
+    expect(html).toContain('class="sprite-stage-storm"');
+    expect(html).toContain('class="sprite-stage-dusk-sand"');
+    const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
+    expect(ids.length).toBeGreaterThan(0);
+    expect(new Set(ids).size, ids.join(' ')).toBe(ids.length);
+    // Each url(#…) points at the gradient meant for it: sand for the storm patch, dusk blue for the sand cover.
+    const stopsOf = (fill: string) => new RegExp(`id="${fill}"[^>]*>(.*?)</linearGradient>`).exec(html)![1];
+    const storm = /class="sprite-stage-storm"[^]*?rx="18" fill="url\(#([^)]+)\)"/.exec(html)![1];
+    const sand = /class="sprite-stage-dusk-sand"[^>]*fill="url\(#([^)]+)\)"/.exec(html)![1];
+    expect(stopsOf(storm)).toContain('#d9b06a');
+    expect(stopsOf(sand)).toContain('#2c2a7a');
   });
 });

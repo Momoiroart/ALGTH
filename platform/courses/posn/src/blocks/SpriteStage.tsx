@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import type { Point, Sprite, SpriteRun } from './sprite.ts';
 import { bumped, collected, FIREFLIES, ROCKS, type World } from './world.ts';
-import { CAMP, missLabel, nanaLine,oasisState, RULER_TICK, rulerOf, stormOf, WRONG_ENDS, type OasisState } from './scratch3d.ts';
+import { CAMP, missLabel, nanaLine, oasisState, RULER_TICK, rulerOf, stormOf, WRONG_ENDS, type OasisState } from './scratch3d.ts';
 import type { Locale } from '../types.ts';
 import './blocks.css';
 
@@ -233,7 +233,7 @@ const glowStones = (walks: readonly (readonly Point[])[]) => {
  *  to 12 characters. */
 const SIGN_MAX = 4, SIGN_CHARS = 12;
 const clip = (text: string) => (text.length > SIGN_CHARS ? `${text.slice(0, SIGN_CHARS - 1)}…` : text);
-const FRONDS =[[-24, 8], [24, 8], [-17, -9], [17, -9], [0, -16]] as const;
+const FRONDS = [[-24, 8], [24, 8], [-17, -9], [17, -9], [0, -16]] as const;
 const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
   <path d={`M${x} ${y}q${lean * 0.2} ${-h * 0.5} ${lean} ${-h}`} stroke="#8a5a2b" strokeWidth="4" strokeLinecap="round" fill="none"/>
   <path d={FRONDS.map(([dx, dy]) => `M${x + lean} ${y - h}q${dx * 0.5} ${dy - 10} ${dx} ${dy}q${-dx * 0.4} -4 ${-dx} ${-dy}Z`).join('')} fill="#3f8f3a" stroke="#2c6a28" strokeWidth="1"/>
@@ -252,7 +252,7 @@ function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bub
   id: string; state: OasisState; goal?: Point; at: Point; direction: number; step?: string; fs: number; miss: string; nana: string;
   bubble: Box | null; small: boolean; clue: Box | null; monitors: readonly Box[]; pondAt?: number; unit: number;
   world?: World; walks: readonly (readonly Point[])[]; vars?: Readonly<Record<string, string | number>>;
-}):[ground: ReactElement | null, labels: ReactElement, clueShown: boolean] {
+}): [ground: ReactElement | null, labels: ReactElement, clueShown: boolean] {
   const [sx, sy] = [at[0], -at[1]];
   const lf = fs || 44;
   const taken: Box[] = [...monitors, ...(bubble ? [bubble] : [])];
@@ -367,7 +367,7 @@ function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bub
           {boards.map(({ line, box }) => <g key={line} data-sign={line}>
             <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="3" fill="#ecc98e" stroke="#7a5230" strokeWidth="2"/>
             <path d={`M${r1(box.x + 4)} ${r1(box.y + box.h - 4)}H${r1(box.x + box.w - 4)}`} stroke="#c9a46a" strokeWidth="1.2"/>
-            <text x={r1(box.x + box.w / 2)} y={r1(box.y + box.h / 2 + fs * 0.36)} textAnchor="middle" fontSize={fs} fontWeight="700" fill="#2b1d12">{line}</text>
+            <text x={r1(box.x + box.w / 2)} y={r1(box.y + box.h / 2 + fs * 0.36)} textAnchor="middle" fontSize={fs} fontFamily="system-ui,sans-serif" fontWeight="700" fill="#2b1d12">{line}</text>
           </g>)}
         </g>
         {numbers}
@@ -599,13 +599,14 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
           <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6fc4d7"/><stop offset="1" stopColor="#2a78a0"/></linearGradient>
           <radialGradient id={`${id}g`}><stop offset="0" stopColor="#ffe9a3" stopOpacity=".95"/><stop offset=".45" stopColor="#ffd25a" stopOpacity=".45"/><stop offset="1" stopColor="#ffd25a" stopOpacity="0"/></radialGradient>
           <linearGradient id={`${id}b`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3b0" stopOpacity=".75"/><stop offset="1" stopColor="#fff3b0" stopOpacity="0"/></linearGradient>
-          {desert && world === 'fireflies' && <linearGradient id={`${id}d`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2c2a7a" stopOpacity=".5"/>
+          {/* Own id "k": the storm patch already uses "d" for its sand gradient (Relief l4 read). */}
+          {desert && world === 'fireflies' && <linearGradient id={`${id}k`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2c2a7a" stopOpacity=".5"/>
             <stop offset=".5" stopColor="#b04a86" stopOpacity=".2"/><stop offset="1" stopColor="#ff9a4d" stopOpacity=".16"/></linearGradient>}
         </defs>
         <rect className="sprite-stage-floor" x={-W} y={-H} width={2 * W} height={2 * H}/>
         {desert && <rect x={-W} y={-H} width={2 * W} height={2 * H} fill={`url(#${id}s)`}/>}
         {/* 25a sc1-l4: dusk over the sand, deep blue sky fading to a warm glow low down; the labels keep their own boards. */}
-        {desert && world === 'fireflies' && <rect className="sprite-stage-dusk-sand" x={-W} y={-H} width={2 * W} height={2 * H} fill={`url(#${id}d)`}/>}
+        {desert && world === 'fireflies' && <rect className="sprite-stage-dusk-sand" x={-W} y={-H} width={2 * W} height={2 * H} fill={`url(#${id}k)`}/>}
         {world && !desert && <Scenery id={id} beam={world === 'lantern' && pass} bumps={bumps}/>}
         {dusk > 0 && <rect className="sprite-stage-dusk" x={-W} y={-H} width={2 * W} height={2 * H} fill="#1b2350" opacity={dusk}/>}
         {!desert && (world ? <Grid fs={tick} compact={compact}/> : <path className="sprite-stage-axis" d={`M${-W} 0H${W}M0 ${-H}V${H}`}/>)}
