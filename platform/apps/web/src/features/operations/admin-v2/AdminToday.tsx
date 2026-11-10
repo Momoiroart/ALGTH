@@ -142,6 +142,14 @@ function Panel({ id, title, action, children }: { id: string; title: string; act
   return <section className="school-today-panel" aria-labelledby={id}><header><h2 id={id}>{title}</h2>{action}</header>{children}</section>;
 }
 
+/** A class code such as "C-00000001" never breaks at its hyphen; the text itself is unchanged. */
+export function keepCodesWhole(text: string, codes: string[]): ReactNode {
+  const unique = [...new Set(codes)].sort((x, y) => y.length - x.length);
+  if (!unique.length) return text;
+  const pattern = new RegExp(`(${unique.map(code => code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
+  return text.split(pattern).map((part, i) => i % 2 ? <span key={i} className="school-today-code">{part}</span> : part);
+}
+
 function IssueCard({ issue, copy, where, branchOf }: { issue: TodayIssue; copy: Copy; where: (e: DenseDayEntry) => string; branchOf: (e: DenseDayEntry) => string }) {
   const [a, b] = issue.entries;
   const until = b ? Math.min(Date.parse(a.session.ends_at), Date.parse(b.session.ends_at)) : Date.parse(a.session.ends_at);
@@ -150,8 +158,9 @@ function IssueCard({ issue, copy, where, branchOf }: { issue: TodayIssue; copy: 
     ? [`${a.teacherName} · ${where(a)} + ${where(b)}`, `${time} · ${a.branchKey === b.branchKey ? copy.clashSameBranch : copy.clashTwoBranches}`, copy.fixOverlap]
     : issue.kind === 'room' ? [copy.roomTitle(`${branchOf(a)} ${a.roomName}`), `${time} · ${a.classCode} + ${b.classCode} · ${copy.roomDetail}`, copy.fixRoom]
     : [copy.noTeacher(where(a)), `${time} · ${a.courseName ? `${a.courseName} · ` : ''}${copy.freeFit(issue.free ?? 0)}`, copy.assignCover];
+  const codes = issue.entries.map(e => e?.classCode).filter((code): code is string => !!code);
   return <li className="school-today-issue" data-kind={issue.kind}>
-    <strong><AlertTriangle size={18} aria-hidden="true" />{title}</strong><span>{detail}</span>
+    <strong><AlertTriangle size={18} aria-hidden="true" /><span>{keepCodesWhole(title, codes)}</span></strong><span>{keepCodesWhole(detail, codes)}</span>
     <Link to={calendarFor(issue.kind === 'clash' ? b : a)}>{action}</Link>
   </li>;
 }
