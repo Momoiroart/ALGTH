@@ -110,6 +110,8 @@ const LAMP_DARK = 0x6b5a3a, LAMP_LIT = 0xffd36b;
  * G6 the workbench and the long sand boat.
  */
 const LANDMARK_GAP: Readonly<Record<Exclude<TrailArrival, 'oasis'>, number>> = { camp: 0.12, tent: 0.42, nana: 0.32, yard: 0.5 };
+/** G6 r2: how high (m) the found oasis's palms reach, so a trail ending there keeps their tops in view too. */
+const PALM_TOP = 1.0;
 /** The found oasis grows in from GROW_FROM s after Pong arrives, each part over GROW_PART s, all in by GROWN_S. */
 const GROW_FROM = 0.3, GROW_PART = 0.6;
 export const GROWN_S = GROW_FROM + 0.4 + GROW_PART;
@@ -202,6 +204,11 @@ export interface Desert {
   pong: THREE.Group; pongBody: THREE.Group; nana: THREE.Group; oasis: THREE.Group;
   /** Q7 G4: a trail's place other than the oasis (TrailArrival), beside Pong at the trail's end; hidden until it grows in. */
   landmark: THREE.Group;
+  /**
+   * G6 r2 (Relief 08:00 M1): the trail's place at its full size, the corners of its box (m, the root's frame), so the
+   * camera keeps all of it in view; none outside trail mode or with no goal. A new array only when the place moved.
+   */
+  readonly placeFrame: readonly THREE.Vector3[];
   toon(color: number): THREE.MeshToonMaterial;
   /** Applies a new state; returns true when something now animates. */
   set(state: DesertState): boolean;
@@ -621,6 +628,35 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     workshop.rotation.y = yard.rotation.y = side > 0 ? 0 : Math.PI;
     drawCross();
     showFound();
+    framePlace();
+  };
+  /** G6 r2 (M1): the place's full-size box corners for the camera (placeFrame); kept as is when nothing moved. */
+  let placeCorners: THREE.Vector3[] = [], placeKey = '';
+  const placeBox = new THREE.Box3();
+  const framePlace = () => {
+    const corners: THREE.Vector3[] = [];
+    if (trailOn && goal && arrival === 'oasis') {
+      // The found oasis: its grass disc on the sand, and its palms' tops (about PALM_TOP m) on the far side.
+      const { x, z } = oasis.position;
+      for (const dx of [-radius, radius]) {
+        for (const dz of [-radius, radius]) corners.push(new THREE.Vector3(x + dx, 0, z + dz));
+        corners.push(new THREE.Vector3(x + dx, PALM_TOP, z - radius));
+      }
+    } else if (trailOn && goal && arrival !== 'oasis') {
+      // Measured with its growing parts at full size (the landmark, the crates, the sail), then put back as they were.
+      const part = { camp: lantern, tent: supplies, nana: workshop, yard }[arrival];
+      const was = { landmark: landmark.scale.x, crates: crates.scale.x, sail: sail.scale.y };
+      landmark.scale.setScalar(1); crates.scale.setScalar(1); sail.scale.y = 1;
+      root.updateMatrixWorld(true); placeBox.setFromObject(part);
+      landmark.scale.setScalar(was.landmark); crates.scale.setScalar(was.crates); sail.scale.y = was.sail;
+      root.updateMatrixWorld(true);
+      const toRoot = root.matrixWorld.clone().invert();
+      for (const x of [placeBox.min.x, placeBox.max.x]) for (const y of [placeBox.min.y, placeBox.max.y]) for (const z of [placeBox.min.z, placeBox.max.z]) {
+        corners.push(new THREE.Vector3(x, y, z).applyMatrix4(toRoot));
+      }
+    }
+    const key = corners.map(c => `${c.x.toFixed(3)},${c.y.toFixed(3)},${c.z.toFixed(3)}`).join(';');
+    if (key !== placeKey) { placeKey = key; placeCorners = corners; }
   };
   /** The cross for the stop (shown by follow() once Pong stands there): in front of him, clear of his reach. */
   let crossLength = CROSS_M;
@@ -655,6 +691,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
 
   return {
     root, pong, pongBody, nana, oasis, landmark, toon, storm,
+    get placeFrame() { return placeCorners; },
     get state() { return state; },
     get radius() { return radius; },
     get grown() { return grownBy(0.4); },
@@ -959,7 +996,15 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   let pitch = PLAY_PITCH, pitchFrom = PLAY_PITCH, pitchTo = PLAY_PITCH, swing = 1;
   // c0a: the camera frames ACTION and follows the run: a Run that goes past it eases the view out to keep Pong in it, and
   // the next Run that stays inside eases it back in (FOLLOW_S). A resize or the view's swing places it at once.
-  let keep: readonly THREE.Vector3[] = FRAMED, keptFor: Walks | null = null;
+  let keep: readonly THREE.Vector3[] = FRAMED, keptFor: Walks | null = null, keptPlace: readonly THREE.Vector3[] = [];
+  // G6 r2 (M1): the frame also keeps the trail's place whole (desert.placeFrame), so a landmark past ACTION's east edge
+  // (the boat yard, the tent, the oasis at a trail's end) never runs off the stage; it eases out as a Run's walks do.
+  let lastWalks: Walks | null = null, lastAt: Point = CAMP_AT;
+  const keepWalks = (walks: Walks, at: Point) => {
+    if (walks === keptFor && desert.placeFrame === keptPlace) return;
+    keptFor = walks; keptPlace = desert.placeFrame;
+    keep = [...framedWith([...walks, [at]]), ...keptPlace]; reframe(true);
+  };
   let shot: Shot = fitCamera(camera, pitch), from: Shot = shot, to: Shot = shot, follow = 1;
   const reframe = (glide: boolean) => {
     const next = fitCamera(camera, pitch, 0.95, keep);
@@ -1060,6 +1105,8 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     // GPT's walk contract: at time scale 1.5 his feet stay planted at 0.34 m/s x his scale x 1.5.
     desert.setPace(walkPace(pongScale, WALK_TIME_SCALE));
     const b = boxes.pong; desert.setReach({ minX: b.min.x, maxX: b.max.x, minZ: b.min.z, maxZ: b.max.z });
+    // His reach moves the trail's place out from him: the frame follows it (G6 r2).
+    if (lastWalks) keepWalks(lastWalks, lastAt);
     pongClip = ''; animate();
     loop.probe(); loop.wake();
   }, () => { if (!disposed) options.onLost(); });
@@ -1127,7 +1174,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   return {
     set(state) {
       desert.set(state);
-      if (state.walks !== keptFor) { keptFor = state.walks; keep = framedWith([...state.walks, [[state.sprite.x, state.sprite.y]]]); reframe(true); }
+      lastWalks = state.walks; lastAt = [state.sprite.x, state.sprite.y]; keepWalks(lastWalks, lastAt);
       // A pass on the found oasis waves (once it has grown in, never under reduced motion); a wrong stop points.
       const now = desert.state, next = now === 'found' && state.pass ? 'party' : now;
       if (next !== mood) {
