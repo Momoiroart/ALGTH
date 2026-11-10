@@ -2164,11 +2164,35 @@
         "caption_en": "The admin Today page now, live: the demo data has no problem to show, so it says All clear.",
         "caption_th": "หน้าวันนี้ของแอดมินตอนนี้ (หน้าจริง): ข้อมูลทดลองไม่มีปัญหาให้แสดง จึงขึ้นว่าเรียบร้อย",
         "what_it_shows": "Pack a2b-today-old 3d55b281, Today day view, EN. Same for 37a, 37b and 37c until a choice is built."
+      },
+      {
+        "image_path": "D:\\prototype1\\review\\2026-11-10_0807_sleep1109-no-teacher-r2\\desktop\\n1-today-no-teacher-en-1440.png",
+        "caption_en": "37a done, English, computer 1440: Today with one meeting that has no teacher. The red band says \"1 needs you now\"; the card reads \"No teacher · Pinklao C-00000001\", 10:30–12:00, 3 free teachers fit, and the \"Assign cover\" button.",
+        "caption_th": "37a เสร็จแล้ว ภาษาอังกฤษ จอคอม 1440: หน้าวันนี้เมื่อมีคาบหนึ่งไม่มีครู แถบสีแดงบอก \"ต้องจัดการ 1 เรื่อง\" การ์ดเขียน \"No teacher · Pinklao C-00000001\" เวลา 10:30–12:00 มีครูว่าง 3 คน และปุ่มจัดครูแทน",
+        "what_it_shows": "Pack sleep1109-no-teacher-r2 (spec tests/review/sleep1109-no-teacher.review.ts). Shown in the browser only: the nearest seeded school day is shown as today and one meeting has its teacher taken away before the page draws it. No demo data or database change; no write left the browser."
+      },
+      {
+        "image_path": "D:\\prototype1\\review\\2026-11-10_0807_sleep1109-no-teacher-r2\\desktop\\n1-today-no-teacher-th-1440-card.png",
+        "caption_en": "37a done, Thai card close-up: \"ยังไม่มีครู · ปิ่นเกล้า C-00000001\", 10:30–12:00 · มีครูว่าง 3 คน, button จัดครูแทน.",
+        "caption_th": "37a เสร็จแล้ว การ์ดภาษาไทยแบบใกล้: \"ยังไม่มีครู · ปิ่นเกล้า C-00000001\" เวลา 10:30–12:00 มีครูว่าง 3 คน ปุ่ม \"จัดครูแทน\"",
+        "what_it_shows": "Pack sleep1109-no-teacher-r2 (spec tests/review/sleep1109-no-teacher.review.ts). Shown in the browser only: the nearest seeded school day is shown as today and one meeting has its teacher taken away before the page draws it. No demo data or database change; no write left the browser."
+      },
+      {
+        "image_path": "D:\\prototype1\\review\\2026-11-10_0807_sleep1109-no-teacher-r2\\desktop\\n1-today-no-teacher-th-390.png",
+        "caption_en": "37a done, Thai, phone 390: the same card fits the phone, nothing cut, no sideways scroll.",
+        "caption_th": "37a เสร็จแล้ว ภาษาไทย มือถือ 390: การ์ดเดียวกันพอดีจอมือถือ ไม่ถูกตัด ไม่ต้องเลื่อนข้าง",
+        "what_it_shows": "Pack sleep1109-no-teacher-r2 (spec tests/review/sleep1109-no-teacher.review.ts). Shown in the browser only: the nearest seeded school day is shown as today and one meeting has its teacher taken away before the page draws it. No demo data or database change; no write left the browser."
+      },
+      {
+        "image_path": "D:\\prototype1\\review\\2026-11-10_0807_sleep1109-no-teacher-r2\\desktop\\n1-today-no-teacher-en-390.png",
+        "caption_en": "37a done, English, phone 390.",
+        "caption_th": "37a เสร็จแล้ว ภาษาอังกฤษ มือถือ 390",
+        "what_it_shows": "Pack sleep1109-no-teacher-r2 (spec tests/review/sleep1109-no-teacher.review.ts). Shown in the browser only: the nearest seeded school day is shown as today and one meeting has its teacher taken away before the page draws it. No demo data or database change; no write left the browser."
       }
     ],
     "where_to_look": [
-      "Open http://127.0.0.1:5178/login (local). Choose 'Parent, teacher or admin' and sign in as demo.admin.a@example.test.",
-      "Open Today. It says \"All clear\" because no meeting is missing a teacher."
+      "Look at the pictures above: they are the 37a deliverable. The live site itself still says \"All clear\" (that is what 37a means).",
+      "Open http://127.0.0.1:5178/login (local). Choose 'Parent, teacher or admin', sign in as demo.admin.a@example.test (password LocalDemo!2026), open Today: \"All clear\", because the demo data has no meeting without a teacher."
     ],
     "source_refs": [
       "GPT handoff G9 32a+33a fdfcbaf6 (TEAM_CHAT 2026-11-10 07:19)",
