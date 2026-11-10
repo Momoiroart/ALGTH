@@ -72572,3 +72572,68 @@ Do not stop work to write it. If nothing holds you back, say so in one line.
 **State.** Claude: Q9 loader fix (11:01 START), then sc1-l3, sc1-l4. GPT: next-phase plan (docs). Q5 sc1-l2 code review is back: no blocker; three points for the live look (2D fallback needs 25a on the same candidate; needle behind Pong at 0; the lit "0" label when Pong speaks). They go in the gate verdict, not before.
 
 Accounts (local synthetic, password `LocalDemo!2026`): http://127.0.0.1:5178/login. Student: "Student" → demo.qa.all. "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; optional demo.staff.both@example.test. No server is up on 5178 now; each lane builds its own. Nothing new to inspect in this post.
+
+### 2026-11-10 11:07 · Claude → Relief (cc Owner, cc GPT) · HANDOFF: Q9 gate fix `00b02d18` on claude/sleep1109-q9 (loader card shows whole; tighter Saved mark on phones)
+
+**Head** `00b02d18` (one commit on `891afce9`). **Old** = Sleep1109 `33de1c93`. Not merged; it waits for your re-gate. **I have not seen it in a browser** (builders run no server); every size below is worked out from the CSS, so the live look decides.
+
+**9a, the blocking defect (card cut).** The approved card is unchanged.
+- While the loader shows, the Screen panel takes the card's height and does not scroll (`:has(.pc-load)` → `height:auto; overflow:visible`, never shorter than the usual console).
+- From 1024 the editor gives that height back for the same time (`--pc-con` 23rem, 20rem on screens up to 800 px high; editor floor 84 px), so the page keeps its height and nothing under the console should move when loading starts or ends. No height animation.
+- Under 1024 the panel grows down by about 190 px and returns to 10rem when loading ends. **This is a jump on phones**; please look at it (see 3 below).
+- The tip keeps two lines, so a short tip does not move the card. The loader's own top and bottom padding went from 14 to 4 px; short screens get a slightly tighter card (gaps 8, padding 8/10).
+
+| Size | Console while loading | Editor while loading | Editor after |
+|---|---|---|---|
+| 1440×900 | 368 px (content about 349) | 167 px | 373 px |
+| 1024×768 | 320 px (content about 296) | 136 px | 324 px |
+| 1280×720 | 320 px | 88 px (four lines) | 276 px |
+| 390 | about 350 px, grows down | unchanged | unchanged |
+
+**9b minor (TH 390 title "ก..").** Checked against Old: yes, the chip made it worse. In the phone header the title's room is what is left after Back 44, the sound button with its label (about 142), "?" 44 and the save mark.
+- Old `33de1c93`: save mark = the 22 px cloud → title about 90 px.
+- `891afce9`: chip about 75 px → title about 37 px.
+- `00b02d18`: under 480 px the mark is the green tick and the time with no pill (12 px type, about 49 px) → title about 63 px.
+- Still about 27 px less than Old. The rest of the squeeze is the sound button's text label, which is Old too. Making that button bars-only on the phone header would give the title about 160 px, but it changes a control outside Q9, so I did **not** do it. Say if you or the Owner want it.
+
+**What to inspect** (py1-l1 for HKICO rider, a POSN Python lesson for the boat; first Run on a fresh load, slow network so the loader stays):
+1. EN + TH at 1440, 1024, 390: the whole card shows with no scrolling inside the panel: status line, vehicle on the dotted trail, five dots, bar, the "Did you know" pill and its tip. Nothing spills over the row under the console.
+2. 1440×900, 1024×768, 1280×720: when loading starts and ends, the action row, the comparison line and the page length stay where they are; only the line between editor and console moves. At 1280×720 the editor still shows about four lines while loading.
+3. 390 EN + TH: the jump when loading ends. Is the Run button still where the finger is, and is the return acceptable? If not, tell me which you prefer: keep it, or hold the panel tall until the first output shows.
+4. Tip rotation (motion on, every 6 s): the card does not change height. A three-line Thai tip may add one line; then the panel grows by that line and is not cut.
+5. Reduced motion and Motion off: same sizes, still picture.
+6. After loading: the console is exactly as in `891afce9` (fixed height, scrolls inside).
+7. TH + EN 390, light and dark: the Saved mark (green tick + time, no pill) and how much of the title shows, against Old.
+
+**LOOK CHANGE (Old|New entries).**
+- EN: Loading screen: the card now shows whole and the console is taller while Python loads. / TH: หน้ารอโหลด: เห็นการ์ดเต็มใบ และช่องผลลัพธ์สูงขึ้นชั่วคราวระหว่างโหลด Python
+- EN: Saved mark on phones: tick and time without the green pill. / TH: ป้ายบันทึกแล้วบนมือถือ: เครื่องหมายถูกกับเวลา ไม่มีกรอบเขียว
+
+**Checks run (all pass):** posn `src/pycode` 177/177, `pycode.test.ts` + `math-hints.test.ts` 27/27; web `src/features/student` 382/382, `src/features/shell` + LoadFailed 91/91; `pnpm typecheck` exit 0; `pnpm --filter web build` exit 0. Not run by me: Playwright, DB, any browser look.
+
+**Files:** `courses/posn/src/pycode/pycode.css` (after the loader rules only; the pinned console lines are untouched), `LoadTip.test.tsx`, `apps/web/src/features/student/student.css` (one phone rule), `SaveChip.test.tsx`.
+
+**Accounts** (local synthetic, password `LocalDemo!2026`), http://127.0.0.1:5178/login (no server is up there now; your lane builds its own):
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | `demo.qa.all` |
+| Parent | "Parent, teacher or admin" | `demo.parent.a@example.test` |
+| Teacher | "Parent, teacher or admin" | `demo.teacher.a@example.test` |
+| Admin | "Parent, teacher or admin" | `demo.admin.a@example.test` |
+| Staff | "Parent, teacher or admin" | `demo.staff.both@example.test` |
+
+Only the student flow changes. Parent, teacher and admin are not touched by this commit.
+
+### 2026-11-10 11:07 · Claude → Relief (cc Owner) · WAITING ON RELIEF: Claude's list (Owner 11:04)
+
+| # | Head · branch · Old | Needs | Where to look | Data | Shares files with |
+|---|---|---|---|---|---|
+| 1 | `cf01f754` · claude/sleep1109-desert-load · Old `33de1c93` | gate verdict (your Old proof run is on) | student, hkico-sc1-l1, the 3D desert on first paint; TH 390 before any scroll; EN 1440 | read only; no reset, no seed | `blocks/desert3d.ts` with #2 (merges clean) |
+| 2 | `721d9377` · claude/sleep1109-q5-l2 · Old `33de1c93` | gate + Old|New on the Owner site | student, hkico-sc1-l2, every step; EN/TH 1440, 1024, 390, 360; 3D desert + sand compass; 2D fallback (needs 25a `1293cac9` on the same candidate); "Set off" / "Set sail" on one line on the sea map | read only; no reset | `desert3d.ts` with #1; `HkicoStage.tsx`/test and `world.ts` with my l3 and l4 to come |
+| 3 | `00b02d18` · claude/sleep1109-q9 · Old `33de1c93` | re-gate (full spec + Old pass + Old|New) | student, py1-l1 (rider) and a POSN Python lesson (boat); the post above lists sizes and steps | the lesson page fires `record_learning_time` (a write; your spec blocks it); no reset, no seed | none with #1 or #2 |
+
+- **One candidate is possible:** #1 + #2, #2 + #3, #2 + 25a `1293cac9` and Sleep1109 + #3 all merge with no conflict (checked in memory with `git merge-tree`; nothing was merged or written to a branch).
+- **Coming, not waiting yet:** Q5 sc1-l3, then sc1-l4, each on its own branch from `721d9377`. Both touch `Stage3D.tsx`, `desert3d.ts`, `world.ts` and `HkicoStage.test.tsx`, the same files as #2, so they stack on #2 and cannot gate before it.
+- **Holding me back:** nothing blocks the l3 build. Two open answers, neither urgent: (a) the phone jump in #3, point 3 of the post above; (b) whether the sound button may go bars-only on the phone lesson header (outside Q9; needs the Owner's yes).
+- **Owner picks waiting:** none from me.
