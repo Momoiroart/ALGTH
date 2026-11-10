@@ -13,7 +13,10 @@ const stage = (r: ReturnType<typeof run>, extra: Extra = {}) =>
   renderToStaticMarkup(<SpriteStage run={r} label="Stage" world="dock" step="write" goal={{ x: 40, y: 60, direction: 90 }} desert size={480} {...extra}/>);
 const compassTags = (html: string) => [...html.matchAll(/data-compass="(-?\d+)"( data-facing="true")?><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
   .map(m => ({ mark: Number(m[1]), facing: !!m[2], box: m.slice(3).map(Number) as Rect }));
-const allTags = (html: string) => [...html.matchAll(/data-(?:miss|ruler|nana|compass)="[^"]+"(?: data-facing="true")?><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+const stoneTags = (html: string) => [...html.matchAll(/data-stone="(\d+)"><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+  .map(m => ({ n: Number(m[1]), box: m.slice(2).map(Number) as Rect }));
+const stoneSpots = (html: string) => [...html.matchAll(/<g transform="translate\((-?[\d.]+) (-?[\d.]+)\)"><circle r="22"/g)].map(m => [Number(m[1]), Number(m[2])]);
+const allTags = (html: string) => [...html.matchAll(/data-(?:miss|ruler|nana|compass|stone)="[^"]+"(?: data-facing="true")?><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
   .map(m => m.slice(1).map(Number) as Rect);
 const apart = ([ax, ay, aw, ah]: Rect, [bx, by, bw, bh]: Rect) => ax + aw <= bx || bx + bw <= ax || ay + ah <= by || by + bh <= ay;
 
@@ -79,10 +82,60 @@ describe('sc1-l2 Pong\'s trail walk (world dock): the compass in the sand and Po
     expect(stage(run(-200, 0, 90), { world: 'lantern' })).toContain('<rect x="-20" y="-120" width="100" height="180" rx="18"');
   });
 
-  it('leaves sc1-l1 (lantern) as it was: no compass and no tracks', () => {
+  it('leaves sc1-l1 (lantern) as it was: no compass, no tracks and no stones', () => {
     const html = stage(run(0, 0, 0, [[[0, 0], [0, 100]]]), { world: 'lantern' });
     expect(html).not.toContain('sprite-stage-compass');
     expect(html).not.toContain('sprite-stage-prints');
     expect(html).not.toContain('data-compass');
+    expect(html).not.toContain('sprite-stage-stones');
+  });
+});
+
+describe('sc1-l3 Pong\'s glowing trail (world path): a glowing stone where each move ended, numbered in order', () => {
+  // repeat 4 { move 60; turn right 90 } from the start: a square, back where Pong began.
+  const square: Point[][] = [[[0, 0], [60, 0], [60, -60], [0, -60], [0, 0]]];
+  const path = (r: ReturnType<typeof run>, extra: Extra = {}) => stage(r, { world: 'path', ...extra });
+
+  it('lights one stone where each move ended, with the glow, and numbers them 1, 2, 3, 4', () => {
+    const html = path(run(0, 0, 0, square));
+    expect(html).toContain('<g class="sprite-stage-stones" data-stones="4">');
+    expect(stoneSpots(html)).toEqual([[60, 0], [60, 60], [0, 60], [0, 0]]);
+    expect(html).toMatch(/<circle r="22" fill="url\(#[^)]+g\)"/);
+    expect(stoneTags(html).map(t => t.n)).toEqual([1, 2, 3, 4]);
+    // No compass or tracks: those are sc1-l2's.
+    expect(html).not.toContain('sprite-stage-compass');
+    expect(html).not.toContain('sprite-stage-prints');
+  });
+
+  it('puts each number by its stone, or just past Pong where the stone is under him, off Pong and off every other label', () => {
+    const html = path(run(0, 0, 0, square));
+    const spots = stoneSpots(html), pong: Rect = [-42, -35, 84, 67];
+    for (const { n, box } of stoneTags(html)) {
+      const [x, y] = spots[n - 1], [bx, by, bw, bh] = box;
+      expect(apart(box, pong), `stone ${n}`).toBe(true);
+      expect(bx >= -238 && bx + bw <= 238 && by >= -178 && by + bh <= 178, `stone ${n}`).toBe(true);
+      expect(Math.hypot(bx + bw / 2 - x, by + bh / 2 - y), `stone ${n} sits by its stone`).toBeLessThan(65);
+    }
+    const tags = allTags(html);
+    tags.forEach((a, i) => tags.slice(i + 1).forEach(b => expect(apart(a, b)).toBe(true)));
+  });
+
+  it('lights no second stone where Pong comes back within 14 units, and no more than 12', () => {
+    const back = path(run(0, 0, 0, [[[0, 0], [100, 0], [0, 0], [10, 0], [100, 0]]]));
+    expect(stoneSpots(back)).toEqual([[100, 0], [0, 0]]);
+    const long = path(run(200, 0, 90, [Array.from({ length: 21 }, (_, i) => [-200 + 20 * i, 0] as Point)]));
+    expect(long).toContain('data-stones="12"');
+  });
+
+  it('shows no stones before a run, and stones without numbers on the phone\'s small stage', () => {
+    expect(path(run(0, 0, 0))).not.toContain('sprite-stage-stones');
+    expect(path(run(0, 0, 0, square), { quiet: true })).not.toContain('sprite-stage-stones');
+    const phone = path(run(0, 0, 0, square), { size: 128 });
+    expect(phone).toContain('data-stones="4"');
+    expect(stoneTags(phone)).toEqual([]);
+  });
+
+  it('keeps sc1-l1\'s wrong stops out of sc1-l3\'s storm too', () => {
+    expect(path(run(-200, 0, 90))).toContain('<rect x="0" y="-120" width="80" height="180" rx="18"');
   });
 });

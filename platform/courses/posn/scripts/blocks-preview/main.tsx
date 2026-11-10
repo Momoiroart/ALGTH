@@ -14,6 +14,9 @@ const walked = { sprite: { x: 40, y: 60, direction: 90, saying: '' }, strokes: [
 const desertSamples = [
   { id: 'l1', title: 'sc1-l1 lantern (unchanged)', world: 'lantern' as const, goal: { x: 100, y: 60, direction: 90 }, run: walked },
   { id: 'l2', title: "sc1-l2 Pong's trail walk (dock)", world: 'dock' as const, goal: { x: 100, y: 60, direction: 90 }, run: walked },
+  // repeat 4 { move 60; turn right 90 }: a square, back at the start, one stone per round.
+  { id: 'l3', title: "sc1-l3 Pong's glowing trail (path)", world: 'path' as const, goal: { x: 100, y: 60, direction: 90 },
+    run: { sprite: { x: 0, y: 0, direction: 0, saying: '' }, strokes: [], walks: [[[0, 0], [60, 0], [60, -60], [0, -60], [0, 0]]] as [number, number][][] } },
 ];
 
 createRoot(document.getElementById('root')!).render(
@@ -41,7 +44,7 @@ createRoot(document.getElementById('root')!).render(
       );
     })}
     <h1>2D desert (25a)</h1>
-    <p>The HKICO Scratch desert in 2D, the fallback when the 3D desert cannot run. sc1-l1 (lantern) as it was, then sc1-l2 (dock): the compass in the sand, the needle along Pong's direction, the lit number he faces and his tracks.</p>
+    <p>The HKICO Scratch desert in 2D, the fallback when the 3D desert cannot run. sc1-l1 (lantern) as it was, then sc1-l2 (dock): the compass in the sand, the needle along Pong's direction, the lit number he faces and his tracks; sc1-l3 (path): a glowing stone where each move ended, numbered in order.</p>
     {desertSamples.map(sample => (['en', 'th'] as const).map(locale => (
       <section key={`${sample.id}-${locale}`} data-sample={`desert-${sample.id}-${locale}`} style={{ display: 'grid', gap: 8 }}>
         <h2>{sample.title} · {locale.toUpperCase()}</h2>

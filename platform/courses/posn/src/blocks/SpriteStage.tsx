@@ -218,6 +218,17 @@ const footprints = (walks: readonly (readonly Point[])[]) => {
   }
   return prints;
 };
+/** 25a sc1-l3: a glowing stone where each move ended (screen units), in order; one within 14 units of an earlier stone is
+ *  left out (Pong back on a stone lights no new one), at most 12. */
+const STONE_NEAR = 14, STONE_MAX = 12;
+const glowStones = (walks: readonly (readonly Point[])[]) => {
+  const stones: Point[] = [];
+  for (const walk of walks) for (let i = 1; i < walk.length && stones.length < STONE_MAX; i++) {
+    const [x, y] = [walk[i][0], -walk[i][1]];
+    if (!stones.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STONE_NEAR)) stones.push([x, y]);
+  }
+  return stones;
+};
 const FRONDS = [[-24, 8], [24, 8], [-17, -9], [17, -9], [0, -16]] as const;
 const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
   <path d={`M${x} ${y}q${lean * 0.2} ${-h * 0.5} ${lean} ${-h}`} stroke="#8a5a2b" strokeWidth="4" strokeLinecap="round" fill="none"/>
@@ -320,12 +331,44 @@ function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bub
   const trail = prints.length > 0 && <g className="sprite-stage-prints" data-prints={prints.length} fill="#b98f55" opacity=".85">
     {prints.map(([x, y, angle], i) => <ellipse key={i} cx={x} cy={y} rx="4.2" ry="2.4" transform={`rotate(${angle} ${x} ${y})`}/>)}
   </g>;
+  const pongBox = { x: sx - 42, y: sy - 35, w: 84, h: 67 };
+  /** A tag at the first clear seat (centres): inside the stage, off Pong and off every earlier label; null where none is. */
+  const seatTag = (lines: string[], seats: readonly (readonly [number, number])[]) => {
+    const size = tagBox(lines, fs);
+    for (const [cx, cy] of seats) {
+      const box = { ...size, x: r1(cx - size.w / 2), y: r1(cy - size.h / 2) };
+      const inside = box.x >= -W + 2 && box.x + box.w <= W - 2 && box.y >= -H + 2 && box.y + box.h <= H - 2;
+      if (inside && ![...taken, pongBox].some(other => hits(box, other))) { taken.push(box); return box; }
+    }
+    return null;
+  };
   const worldLayer = (numbers: ReactElement[]) => {
+    if (world === 'path') {
+      // sc1-l3: a glowing stone where each move ended, its number (1, 2, 3 ...) beside it: up right, up left, down right,
+      // down left, else just past Pong where the stone is under him; none on the phone's small stage.
+      const stones = glowStones(walks);
+      if (!stones.length) return null;
+      const tags = small || !fs ? [] : stones.flatMap(([x, y], i) => {
+        const text = String(i + 1), { w, h } = tagBox([text], fs);
+        const box = seatTag([text], [[x + 12 + w / 2, y - 10 - h / 2], [x - 12 - w / 2, y - 10 - h / 2], [x + 12 + w / 2, y + 10 + h / 2],
+          [x - 12 - w / 2, y + 10 + h / 2], [sx + 46 + w / 2, y], [sx - 46 - w / 2, y], [x, sy - 39 - h / 2], [x, sy + 36 + h / 2]]);
+        return box ? [<Tag key={text} box={box} lines={[text]} fs={fs} data-stone={i + 1}/>] : [];
+      });
+      return <>
+        <g className="sprite-stage-stones" data-stones={stones.length}>
+          {stones.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>
+            <circle r="22" fill={`url(#${id}g)`}/>
+            <ellipse cy="2" rx="9" ry="6.5" fill="#fff1b8" stroke="#a8741f" strokeWidth="2"/>
+            <ellipse cx="-3" cy="0" rx="3.5" ry="1.8" fill="#fff" opacity=".8"/>
+          </g>)}
+        </g>
+        {numbers}{tags}
+      </>;
+    }
     if (world !== 'dock') return null;
     // sc1-l2: the compass under Pong (0 up, 90 right, 180 down, -90 left), its needle along Pong's direction; each
     // direction's number on the ring, moved out along it until clear of Pong, the stage's edge and every earlier label.
     const point = (direction: number, r: number) => { const [vx, vy] = toward(direction); return [r1(sx + vx * r), r1(sy + vy * r)] as const; };
-    const pong = { x: sx - 42, y: sy - 35, w: 84, h: 67 };
     const turn = (d: number) => ((d % 360) + 540) % 360 - 180;
     const tags = small || !fs ? [] : COMPASS.flatMap(([mark, text]) => {
       // The number Pong faces sits beyond the needle's tip, or beside the tip where a ruler number holds that spot.
@@ -337,13 +380,8 @@ function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bub
         const [tx, ty] = point(mark, COMPASS_R + 6), side = Math.abs(ay) * size.w / 2 + Math.abs(ax) * size.h / 2 + 12;
         seats.push([r1(tx - ay * side), r1(ty + ax * side)], [r1(tx + ay * side), r1(ty - ax * side)]);
       }
-      for (const [cx, cy] of seats) {
-        const box = { ...size };
-        box.x = cx - box.w / 2; box.y = cy - box.h / 2;
-        const inside = box.x >= -W + 2 && box.x + box.w <= W - 2 && box.y >= -H + 2 && box.y + box.h <= H - 2;
-        if (inside && ![...taken, pong].some(other => hits(box, other))) { taken.push(box); return [<Tag key={text} box={box} lines={[text]} fs={fs} tone={facing ? 'lit' : 'sand'} data-compass={mark} data-facing={facing || undefined}/>]; }
-      }
-      return [];
+      const box = seatTag([text], seats);
+      return box ? [<Tag key={text} box={box} lines={[text]} fs={fs} tone={facing ? 'lit' : 'sand'} data-compass={mark} data-facing={facing || undefined}/>] : [];
     });
     const [tipX, tipY] = point(direction, COMPASS_R + 12), [baseX, baseY] = point(direction, COMPASS_R - 4), [vx, vy] = toward(direction);
     const [fromX, fromY] = point(direction, 46);
