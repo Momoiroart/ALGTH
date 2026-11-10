@@ -1,0 +1,88 @@
+// 25a (Owner 10 Nov 07:00): the 2D desert for HKICO Scratch sc1-l2..l4, the fallback when the 3D desert cannot run
+// (reduced motion, Lite, no WebGL, a small phone). Each lesson keeps sc1-l1's desert and adds its own game's marks.
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { SpriteStage } from './SpriteStage.tsx';
+import type { Point } from './sprite.ts';
+
+type Extra = Partial<Parameters<typeof SpriteStage>[0]>;
+type Rect = [x: number, y: number, w: number, h: number];
+const run = (x: number, y: number, direction: number, walks: Point[][] = []) =>
+  ({ sprite: { x, y, direction, saying: '' }, strokes: [], walks });
+const stage = (r: ReturnType<typeof run>, extra: Extra = {}) =>
+  renderToStaticMarkup(<SpriteStage run={r} label="Stage" world="dock" step="write" goal={{ x: 40, y: 60, direction: 90 }} desert size={480} {...extra}/>);
+const compassTags = (html: string) => [...html.matchAll(/data-compass="(-?\d+)"( data-facing="true")?><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+  .map(m => ({ mark: Number(m[1]), facing: !!m[2], box: m.slice(3).map(Number) as Rect }));
+const allTags = (html: string) => [...html.matchAll(/data-(?:miss|ruler|nana|compass)="[^"]+"(?: data-facing="true")?><rect x="(-?[\d.]+)" y="(-?[\d.]+)" width="([\d.]+)" height="([\d.]+)"/g)]
+  .map(m => m.slice(1).map(Number) as Rect);
+const apart = ([ax, ay, aw, ah]: Rect, [bx, by, bw, bh]: Rect) => ax + aw <= bx || bx + bw <= ax || ay + ah <= by || by + bh <= ay;
+
+describe('sc1-l2 Pong\'s trail walk (world dock): the compass in the sand and Pong\'s tracks', () => {
+  it('draws the compass round Pong with 0 up, 90 right, 180 down and -90 left, and the needle along his direction', () => {
+    const html = stage(run(0, 0, 0));
+    expect(html).toContain('<g class="sprite-stage-compass" data-direction="0"><circle cx="0" cy="0" r="58"');
+    const tags = compassTags(html);
+    expect(tags.map(t => t.mark).sort((a, b) => a - b)).toEqual([-90, 0, 90, 180]);
+    const middle = (mark: number) => { const [x, y, w, h] = tags.find(t => t.mark === mark)!.box; return [x + w / 2, y + h / 2]; };
+    const [upX, upY] = middle(0), [rightX, rightY] = middle(90), [downX, downY] = middle(180), [leftX, leftY] = middle(-90);
+    expect(upY).toBeLessThan(-58); expect(Math.abs(upX)).toBeLessThan(1);
+    expect(rightX).toBeGreaterThanOrEqual(58); expect(Math.abs(rightY)).toBeLessThan(1);
+    expect(downY).toBeGreaterThanOrEqual(58); expect(Math.abs(downX)).toBeLessThan(1);
+    expect(leftX).toBeLessThanOrEqual(-58); expect(Math.abs(leftY)).toBeLessThan(1);
+    // The needle points up (direction 0): its tip 70 units above Pong.
+    expect(html).toContain('<path d="M0 -70L8 -54L-8 -54Z" fill="#b5462a"');
+    // Only the number Pong faces is lit (as on the 3D stage).
+    expect(tags.filter(t => t.facing).map(t => t.mark)).toEqual([0]);
+    expect(html).toContain('data-compass="0" data-facing="true"><rect');
+    expect(html).toMatch(/data-facing="true"><rect [^>]*fill="#ffe7a6" stroke="#b5462a" stroke-width="2.5"/);
+  });
+
+  it('puts the number Pong faces by the needle\'s tip (beyond it where clear), and keeps every number off Pong and off the other labels', () => {
+    for (const direction of [0, 90, 180, -90]) {
+      const html = stage(run(0, 0, direction));
+      const facing = compassTags(html).find(t => t.mark === direction)?.box;
+      expect(facing, `direction ${direction}: the number Pong faces is always shown`).toBeDefined();
+      const [fx, fy, fw, fh] = facing!;
+      const [vx, vy] = [Math.round(Math.sin(direction * Math.PI / 180)), Math.round(-Math.cos(direction * Math.PI / 180))];
+      // The tip sits 70 units out: the lit number never covers it and stays within 45 units of it.
+      const [tipX, tipY] = [vx * 70, vy * 70];
+      expect(tipX >= fx && tipX <= fx + fw && tipY >= fy && tipY <= fy + fh, `direction ${direction}`).toBe(false);
+      expect(Math.hypot(fx + fw / 2 - tipX, fy + fh / 2 - tipY), `direction ${direction}`).toBeLessThan(45);
+      // Up, right and left are clear, so the number sits straight beyond the tip; down meets the ruler's 0, so beside it.
+      const near = vx > 0 ? fx : vx < 0 ? -(fx + fw) : vy > 0 ? fy : -(fy + fh);
+      if (direction !== 180) expect(near, `direction ${direction}`).toBeGreaterThan(70);
+      const tags = allTags(html), pong: Rect = [-42, -35, 84, 67];
+      for (const tag of compassTags(html)) expect(apart(tag.box, pong), `direction ${direction} ${tag.mark}`).toBe(true);
+      tags.forEach((a, i) => tags.slice(i + 1).forEach(b => expect(apart(a, b), `direction ${direction}`).toBe(true)));
+    }
+  });
+
+  it('leaves out a number that would leave the stage, and shows no numbers on the phone\'s small stage', () => {
+    const edge = stage(run(200, 0, 90));
+    expect(compassTags(edge).map(t => t.mark)).not.toContain(90);
+    const phone = stage(run(0, 0, 0), { size: 128 });
+    expect(phone).toContain('class="sprite-stage-compass"');
+    expect(compassTags(phone)).toEqual([]);
+  });
+
+  it('leaves Pong\'s tracks along each move: a print every 16 units on alternate sides, none before a run', () => {
+    const html = stage(run(100, 100, 90, [[[0, 0], [0, 100], [100, 100]]]));
+    expect(html).toContain('data-prints="12"');
+    // The first print 8 units up the first move, 4 units to one side; the second 24 up, on the other side.
+    expect(html).toContain('<ellipse cx="4" cy="-8" rx="4.2" ry="2.4" transform="rotate(-90 4 -8)"></ellipse><ellipse cx="-4" cy="-24"');
+    expect(stage(run(0, 0, 0))).not.toContain('sprite-stage-prints');
+    expect(stage(run(100, 100, 90, [[[0, 0], [0, 100], [100, 100]]]), { quiet: true })).not.toContain('sprite-stage-prints');
+  });
+
+  it('keeps sc1-l1\'s wrong stops out of the storm: sc1-l2 shares the step ids but not those stops', () => {
+    expect(stage(run(-200, 0, 90))).toContain('<rect x="0" y="-120" width="80" height="180" rx="18"');
+    expect(stage(run(-200, 0, 90), { world: 'lantern' })).toContain('<rect x="-20" y="-120" width="100" height="180" rx="18"');
+  });
+
+  it('leaves sc1-l1 (lantern) as it was: no compass and no tracks', () => {
+    const html = stage(run(0, 0, 0, [[[0, 0], [0, 100]]]), { world: 'lantern' });
+    expect(html).not.toContain('sprite-stage-compass');
+    expect(html).not.toContain('sprite-stage-prints');
+    expect(html).not.toContain('data-compass');
+  });
+});

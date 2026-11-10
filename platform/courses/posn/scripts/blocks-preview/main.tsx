@@ -9,6 +9,13 @@ import { SpriteStage, stageText } from '../../src/blocks/SpriteStage.tsx';
 import { samples, spriteSamples } from '../../src/blocks/samples.ts';
 import '../../src/trace.css';
 
+// 25a: one run each, Pong part-way to the oasis after an up-then-right walk.
+const walked = { sprite: { x: 40, y: 60, direction: 90, saying: '' }, strokes: [], walks: [[[0, 0], [0, 60], [40, 60]]] as [number, number][][] };
+const desertSamples = [
+  { id: 'l1', title: 'sc1-l1 lantern (unchanged)', world: 'lantern' as const, goal: { x: 100, y: 60, direction: 90 }, run: walked },
+  { id: 'l2', title: "sc1-l2 Pong's trail walk (dock)", world: 'dock' as const, goal: { x: 100, y: 60, direction: 90 }, run: walked },
+];
+
 createRoot(document.getElementById('root')!).render(
   <main style={{ fontFamily: 'system-ui', padding: 16, maxWidth: 960, margin: '0 auto', display: 'grid', gap: 24 }}>
     <h1>Block engine preview</h1>
@@ -33,5 +40,20 @@ createRoot(document.getElementById('root')!).render(
         </section>
       );
     })}
+    <h1>2D desert (25a)</h1>
+    <p>The HKICO Scratch desert in 2D, the fallback when the 3D desert cannot run. sc1-l1 (lantern) as it was, then sc1-l2 (dock): the compass in the sand, the needle along Pong's direction, the lit number he faces and his tracks.</p>
+    {desertSamples.map(sample => (['en', 'th'] as const).map(locale => (
+      <section key={`${sample.id}-${locale}`} data-sample={`desert-${sample.id}-${locale}`} style={{ display: 'grid', gap: 8 }}>
+        <h2>{sample.title} · {locale.toUpperCase()}</h2>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'start' }}>
+          {[480, 277, 128].map(width => (
+            <div key={width} data-width={width} style={{ width, maxWidth: '100%' }}>
+              <SpriteStage run={sample.run} label={`${sample.title}, ${width} px`} world={sample.world} step="write" goal={sample.goal} locale={locale} desert size={width}/>
+              <small>{width} px</small>
+            </div>
+          ))}
+        </div>
+      </section>
+    )))}
   </main>,
 );
