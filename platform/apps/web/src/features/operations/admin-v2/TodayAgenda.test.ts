@@ -24,6 +24,17 @@ it.each(['en', 'th'] as const)('never falls back to a class name in %s', locale 
   expect(html).not.toContain('NAME_CANARY');
   expect(html).toContain('admin-today-class');
 });
+it('admin Today never gets "Show to the class"; only a passed showToClass adds it (14a)', () => {
+  const scheduled = { ...meeting, status: 'scheduled' };
+  expect(render([scheduled])).not.toContain('admin-today-show');
+  const html = renderToStaticMarkup(createElement(MemoryRouter, null, createElement(TodayAgenda, {
+    sessions: [scheduled, { ...scheduled, id: 's2' }], data, locale: 'en', base: '/teach',
+    showToClass: { href: session => session.id === 's' ? '/teach/show/s?lesson=L' : null, label: 'Show to the class' },
+  })));
+  expect(html.match(/admin-today-show/g)).toHaveLength(1);
+  expect(html).toContain('href="/teach/show/s?lesson=L"');
+  expect(html.match(/\/teach\/calendar\?class=c/g)).toHaveLength(2);
+});
 it('states missing assignments without inventing them', () => {
   const html = render([{ ...meeting, room_id: 'missing', teacher_id: 'missing' }]);
   expect(html).toContain('Room not assigned');

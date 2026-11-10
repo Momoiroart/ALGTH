@@ -21,6 +21,8 @@ export const teacherTodayEn = {
   changeKind: { cancelled: 'Cancelled:', moved: 'Moved:', room: 'Room changed:', new: 'New for you:', given: 'Given to another teacher:' },
   changesFailed: 'Other changes could not be loaded. Open your calendar to check.',
   openCalendar: 'Open calendar', more: (n: number) => `+ ${n} more`, noRoom: 'No room', to: 'to',
+  // 14a: the full-screen class view of a meeting's lesson; counts show only for 4 or more pupils (28a).
+  showToClass: 'Show to the class', countsFromFour: 'Counts show from 4 pupils',
 };
 export const teacherTodayTh: typeof teacherTodayEn = {
   needYou: (n) => `มี ${n} เรื่องที่รอคุณ`,
@@ -42,4 +44,5 @@ export const teacherTodayTh: typeof teacherTodayEn = {
   changeKind: { cancelled: 'ยกเลิก:', moved: 'เลื่อนวันเวลา:', room: 'เปลี่ยนห้อง:', new: 'คาบใหม่ของคุณ:', given: 'ย้ายไปให้ครูท่านอื่น:' },
   changesFailed: 'โหลดการเปลี่ยนแปลงอื่นไม่ได้ เปิดปฏิทินเพื่อตรวจสอบ',
   openCalendar: 'เปิดปฏิทิน', more: (n) => `ดูอีก ${n} รายการ`, noRoom: 'ยังไม่มีห้อง', to: 'เป็น',
+  showToClass: 'ฉายให้ทั้งห้อง', countsFromFour: 'แสดงจำนวนเมื่อมีนักเรียนตั้งแต่ 4 คน',
 };
