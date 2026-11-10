@@ -164,11 +164,12 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
     && reportEndState(sessionOf(l.session_id)?.ends_at).ended);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState('');
-  async function approveClean() {
+  // Owner 32a: the bulk button approves only the clean reports on screen (filter and group applied).
+  async function approveClean(reports: Row[]) {
     setBulkBusy(true); setBulkResult('');
     let ok = 0; let skip = 0;
     await run(async () => {
-      for (const l of clean) {
+      for (const l of reports) {
         // The server checks every report again; a report that changed since the list loaded is left for the admin.
         const check = await rpc('teaching_log_evidence', { p_log: l.id });
         const done = !check.error && (check.data as { matches: boolean }).matches
@@ -203,7 +204,10 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const teacherName = (id: string) => String(data.profiles.find(p => p.id === id)?.display_name || id);
   const filterTeachers = [...teacherCounts].map(([id, count]) => ({ id, name: teacherName(id), count })).sort((a, b) => a.name.localeCompare(b.name));
   const shortDay = (at: string) => new Intl.DateTimeFormat(auth.locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(at));
-  const reviewShown = queueShown.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
+  const inGroup = (l: Row) => reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id);
+  const reviewShown = queueShown.filter(l => l.id !== searchParams.get('report') && inGroup(l));
+  const shownIds = new Set(queueShown.filter(inGroup).map(l => l.id));
+  const cleanShown = clean.filter(l => shownIds.has(l.id));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
   const pickFromMonitor = (s: Row) => {
@@ -237,10 +241,10 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
       review={log => <ReviewCard log={log} data={data} run={run} preview />} />}
     <header className="admin-log-head">
       <div><h2 id={reviewId} ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2><p>{lp.line(queue.length, clean.length)}</p></div>
-      {clean.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
-        onClick={() => void approveClean()}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>}
+      {cleanShown.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
+        onClick={() => void approveClean(cleanShown)}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(cleanShown.length))}</button>}
     </header>
-    {clean.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
+    {cleanShown.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
     {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
     {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
       <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
@@ -424,7 +428,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
           {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
             <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
           {clean.length > 0 && <div className="report-bulk">
-            <button type="button" className="primary" disabled={bulkBusy} onClick={() => void approveClean()}>{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>
+            <button type="button" className="primary" disabled={bulkBusy} onClick={() => void approveClean(clean)}>{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>
             <p className="ops-muted">{reportCopy.approveCleanHelp}</p>
           </div>}
           {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
