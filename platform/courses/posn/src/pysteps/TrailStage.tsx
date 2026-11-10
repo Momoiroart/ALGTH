@@ -109,9 +109,9 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
   }, [measure]);
   // The frame by content: a new render with the same results sends nothing new to the scene (no walk starts again).
   const key = JSON.stringify(state);
-  // G4: the 3D desert ends a trail to the camp or the supply tent at its own landmark; every other place keeps the oasis
-  // (nana and the yard until G6).
-  const arrival: TrailArrival = place === 'camp' || place === 'tent' ? place : 'oasis';
+  // G4/G6: the 3D desert ends the trail at its place's own landmark (the camp's lantern, the supply tent, Nana's workshop,
+  // the sand-boat yard), or at the oasis.
+  const arrival: TrailArrival = place;
   const stage = useMemo(() => {
     const frame = trekFrame(JSON.parse(key) as TrekState);
     return {

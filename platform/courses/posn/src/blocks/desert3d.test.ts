@@ -508,6 +508,63 @@ describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
     expect(oasis.oasis.visible).toBe(true); expect(oasis.landmark.visible).toBe(false);
     oasis.dispose();
   });
+  it('G6: a trail to Nana ends at her workshop with a gear that turns, to the yard at a sand boat whose sail rises', () => {
+    const all = ['walked', 'walked', 'walked', 'walked'] as const;
+    const to = (place: 'nana' | 'yard', walked: number, legs: readonly ('walked' | 'ahead')[], instant: boolean, end = false): DesertState => {
+      const base = trail(walked, [...legs], end ? { pass: true, ended: true } : {}, instant);
+      return { ...base, trail: { ...base.trail!, place } };
+    };
+    const others = (desert: Desert, own: string) => ['lantern', 'supply-tent', 'workshop', 'boat-yard']
+      .filter(name => name !== own).map(name => named(desert, name).visible);
+    // Walked in: the workshop stays hidden, its gear unturned, until Pong arrives; then it stands there, the gear turned a quarter.
+    const nana = buildDesert({ ground: false });
+    nana.set(to('nana', 3, [...all.slice(0, 3), 'ahead'], false)); settle(nana);
+    expect(nana.landmark.visible).toBe(false); expect(named(nana, 'workshop-gear').rotation.y).toBe(0);
+    nana.set(to('nana', 4, all, false, true)); settle(nana);
+    expect(nana.state).toBe('found'); expect(nana.oasis.visible).toBe(false); expect(nana.landmark.visible).toBe(true);
+    expect(named(nana, 'workshop').visible).toBe(true); expect(others(nana, 'workshop')).toEqual([false, false, false]);
+    expect(named(nana, 'workshop-gear').rotation.y).toBeCloseTo(Math.PI / 2, 6);
+    nana.dispose();
+    // Shown at once (a reopen): the boat stands there with its sail all the way up.
+    const yard = buildDesert({ ground: false });
+    yard.set(to('yard', 4, all, true, true));
+    expect(yard.oasis.visible).toBe(false); expect(yard.landmark.visible).toBe(true);
+    expect(named(yard, 'boat-yard').visible).toBe(true); expect(others(yard, 'boat-yard')).toEqual([false, false, false]);
+    expect(named(yard, 'boat-sail').scale.y).toBeCloseTo(1, 6);
+    yard.dispose();
+  });
+  it('G6 r2 (Relief 08:00 M1, M2): the camera keeps every trail place whole, the boat with its sail up, at any stage shape', () => {
+    const all = ['walked', 'walked', 'walked', 'walked'] as const;
+    const point = new THREE.Vector3();
+    for (const place of ['camp', 'tent', 'nana', 'yard', undefined] as const) {
+      const desert = buildDesert({ ground: false }), base = trail(4, [...all], { pass: true, ended: true }, true);
+      desert.set({ ...base, trail: { ...base.trail!, ...(place && { place }) } });
+      const corners = desert.placeFrame;
+      expect(corners.length, `${place}`).toBeGreaterThanOrEqual(6);
+      if (place === 'yard') {
+        // The sail's top (0.84 m up) is in the box: it is measured at full size, not as it grows.
+        expect(Math.max(...corners.map(c => c.y))).toBeGreaterThan(0.8);
+        desert.root.updateMatrixWorld(true);
+        const sail = new THREE.Box3().setFromObject(named(desert, 'boat-sail'));
+        expect(sail.max.y - sail.min.y).toBeGreaterThan(0.5);
+      }
+      for (const aspect of [16 / 9, 4 / 3, 1, 0.75]) {
+        const camera = new THREE.PerspectiveCamera(34, aspect, 0.1, 80);
+        placeCamera(camera, PLAY_PITCH, fitCamera(camera, PLAY_PITCH, 0.95, [...framedWith(base.walks), ...corners]));
+        for (const corner of corners) {
+          point.copy(corner).project(camera);
+          expect(Math.abs(point.x), `${place} at ${aspect.toFixed(2)}`).toBeLessThanOrEqual(1);
+          expect(Math.abs(point.y), `${place} at ${aspect.toFixed(2)}`).toBeLessThanOrEqual(1);
+        }
+      }
+      desert.dispose();
+    }
+    // Outside trail mode there is no place to keep: L1's framing is unchanged.
+    const plain = buildDesert({ ground: false });
+    plain.set({ sprite: { x: 110, y: 30, direction: 90 }, walks: [[[0, 0], [110, 30]]], goal: { x: 110, y: 30 }, pass: true, notYet: false, ended: true });
+    expect(plain.placeFrame).toEqual([]);
+    plain.dispose();
+  });
   it('under reduced motion places Pong at the end of the leg with no walk', () => {
     const desert = buildDesert({ ground: false, reduced: true });
     desert.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead']));

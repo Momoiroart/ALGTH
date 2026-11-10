@@ -18,7 +18,8 @@ export interface HkicoIsland {
   code?: Readonly<Record<'fix' | 'write', Copy>>;
   /** Q7 (Owner 10 Nov 00:14): the lesson's game. trail: Pong's desert trail (pysteps/trek.ts) in the lesson scene, ending
    * at `place`. Switched on lesson by lesson, each part gated (G1: bl1-l1; G3: bl1-l2 to bl1-l4, all on the oasis trail;
-   * G4: Python module 1 to camp, module 2 to the supply tent; G5: module 3 to the oasis). */
+   * G4: Python module 1 to camp, module 2 to the supply tent; G5: module 3 to the oasis;
+   * G6: module 4 to Nana's workshop, module 5 to the sand-boat yard). */
   game?: 'trail';
   place?: TrekPlace;
 }
@@ -678,6 +679,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l1': {
     mechanic: 'board',
+    game: 'trail', place: 'nana',
     title: { en: 'Recipe cards in Nana’s workshop', th: 'การ์ดสูตรในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop, Pong writes a recipe card for a little machine with def. The machine works only when it is called, and return hands its result back. Follow the run one line at a time.',
@@ -704,6 +706,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l2': {
     mechanic: 'board',
+    game: 'trail', place: 'nana',
     title: { en: 'Knobs on the machines in Nana’s workshop', th: 'ปุ่มหมุนบนเครื่องในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop each machine has knobs with a usual setting, its default. Pong turns a knob by its name only when needed, and some machines hand back two parts at once. Follow the run one line at a time.',
@@ -730,6 +733,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l3': {
     mechanic: 'board',
+    game: 'trail', place: 'nana',
     title: { en: 'Drawers and shared lists in Nana’s workshop', th: 'ลิ้นชักกับลิสต์ที่ใช้ร่วมกันในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop each machine has its own drawer of names. A name made inside a machine stays in its drawer, but a list handed to a machine is the same list, so the machine can change it. Follow the run one line at a time.',
@@ -756,6 +760,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l4': {
     mechanic: 'board',
+    game: 'trail', place: 'nana',
     title: { en: 'The conveyor belt in Nana’s workshop', th: 'สายพานในโรงช่างของนานา' },
     mission: {
       en: 'On the belt in Nana’s workshop, a lambda is a tiny tool with no name: map uses it on every part, filter keeps the parts it says yes to, and sorted lines them up by its measure. Follow the run one line at a time.',
@@ -782,6 +787,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l5': {
     mechanic: 'board',
+    game: 'trail', place: 'nana',
     title: { en: 'Crates inside crates in Nana’s workshop', th: 'ลังซ้อนลังในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop the crates are nested. To count them, Pong opens one and asks the same question about the smaller crate inside, until the last crate is empty: a function that calls itself. Follow the run one line at a time.',
@@ -808,6 +814,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-final': {
     mechanic: 'board',
+    game: 'trail', place: 'nana',
     title: { en: 'Function exam in Nana’s workshop', th: 'สอบเรื่องฟังก์ชันในโรงช่างของนานา' },
     mission: {
       en: 'Every machine built in Nana’s workshop comes together in this lesson: def and return, defaults, scope, lambda and recursion. Pong reads each question line by line before choosing.',
@@ -826,6 +833,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // object with its own boxes. Same board card as C5 and C6: the line runner and its boxes, no stage.
   'hkico-py5-l1': {
     mechanic: 'board',
+    game: 'trail', place: 'yard',
     title: { en: 'Boat plans at the sand-boat yard', th: 'แบบเรือที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a class is the plan for a boat. Each boat built from it is an object, and __init__ gives it its own name and other values. Follow the run one line at a time.',
@@ -852,6 +860,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l2': {
     mechanic: 'board',
+    game: 'trail', place: 'yard',
     title: { en: 'The fleet list at the sand-boat yard', th: 'ลิสต์กองเรือที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a method is something a boat can do, and it works on that boat through self. Many boats can wait in one list, the fleet. Follow the run one line at a time.',
@@ -878,6 +887,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l3': {
     mechanic: 'board',
+    game: 'trail', place: 'yard',
     title: { en: 'The shared ticket counter at the sand-boat yard', th: 'ตัวนับตั๋วที่ใช้ร่วมกันที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a class attribute is one box the whole plan shares, like a ticket counter, and an instance attribute belongs to one object only. Follow the run one line at a time.',
@@ -904,6 +914,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l4': {
     mechanic: 'board',
+    game: 'trail', place: 'yard',
     title: { en: 'Name plates and matching parts at the sand-boat yard', th: 'ป้ายชื่อกับชิ้นส่วนที่เข้าคู่กันที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, special methods teach an object how to act: __str__ writes its name plate for print, and __eq__ decides when two objects count as equal. Follow the run one line at a time.',
@@ -930,6 +941,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l5': {
     mechanic: 'board',
+    game: 'trail', place: 'yard',
     title: { en: 'Passenger boats built from boat plans at the sand-boat yard (Ferry in the code)', th: 'เรือโดยสารที่ต่อจากแบบเรือที่อู่เรือทราย (Ferry ในโค้ด)' },
     mission: {
       en: 'At the sand-boat yard, a passenger boat is a boat with seats: the child class takes everything from its parent plan, and super() lets the parent set up its part first. Follow the run one line at a time.',
@@ -956,6 +968,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-final': {
     mechanic: 'board',
+    game: 'trail', place: 'yard',
     title: { en: 'Class exam at the sand-boat yard', th: 'สอบเรื่องคลาสที่อู่เรือทราย' },
     mission: {
       en: 'Every plan learned at the sand-boat yard comes together in this lesson: classes, methods, shared boxes, special methods and inheritance. Pong reads each question line by line before choosing.',

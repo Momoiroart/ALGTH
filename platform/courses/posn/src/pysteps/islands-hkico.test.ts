@@ -404,26 +404,28 @@ describe('exact runtime frame selection', () => {
   });
 });
 
-// G4: Python module one walks to camp, module two to the supply tent; G5: module three to the oasis (the module cards' own
-// places).
+// G4: Python module one walks to camp, module two to the supply tent; G5: module three to the oasis; G6: module four to
+// Nana's workshop, module five to the sand-boat yard (the module cards' own places). Every Python lesson has the trail.
 const pyModule = (n: number) => Object.keys(python).filter(id => id.startsWith(`hkico-py${n}-`));
-const [py1, py2, py3] = [pyModule(1), pyModule(2), pyModule(3)];
-const trailed = Object.fromEntries(Object.entries(python).filter(([id]) => [...py1, ...py2, ...py3].includes(id)));
+const [py1, py2, py3, py4, py5] = [pyModule(1), pyModule(2), pyModule(3), pyModule(4), pyModule(5)];
+const trailed = python;
 
-describe('Q7 lesson games (G1: bl1-l1; G3: every Blockly lesson; G4: Python modules 1 and 2; G5: module 3)', () => {
-  it('gives every Blockly lesson Pong’s trail ending at the oasis, and no Scratch or later Python lesson a game yet', () => {
+describe('Q7 lesson games (G1: bl1-l1; G3: every Blockly lesson; G4: Python modules 1 and 2; G5: module 3; G6: modules 4 and 5)', () => {
+  it('gives every Blockly lesson Pong’s trail ending at the oasis, and no Scratch lesson a game (its own stage)', () => {
     for (const lesson of Object.keys(blockly)) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'oasis' });
-    for (const lesson of ['hkico-sc1-l1', 'hkico-sc1-l4', 'hkico-py4-l1', 'hkico-py4-final', 'hkico-py5-final']) {
+    for (const lesson of lessons) {
       expect(hkicoIsland(lesson)?.game).toBeUndefined();
     }
   });
-  it('walks module 1 to camp, module 2 to the supply tent and module 3 to the oasis (G4, G5)', () => {
-    expect(py1).toHaveLength(6); expect(py2).toHaveLength(5); expect(py3).toHaveLength(6);
+  it('walks module 1 to camp, 2 to the supply tent, 3 to the oasis, 4 to Nana’s workshop and 5 to the sand-boat yard (G4-G6)', () => {
+    expect(py1).toHaveLength(6); expect(py2).toHaveLength(5); expect(py3).toHaveLength(6); expect(py4).toHaveLength(6); expect(py5).toHaveLength(6);
     for (const lesson of py1) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'camp' });
     for (const lesson of py2) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'tent' });
     for (const lesson of py3) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'oasis' });
+    for (const lesson of py4) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'nana' });
+    for (const lesson of py5) expect(hkicoIsland(lesson), lesson).toMatchObject({ game: 'trail', place: 'yard' });
   });
-  it.each(Object.entries(trailed))('%s walks one trail leg per step, all ahead before any answer (G4, G5)', (_id, lesson) => {
+  it.each(Object.entries(trailed))('%s walks one trail leg per step, all ahead before any answer (G4-G6)', (_id, lesson) => {
     const state = trekState(lesson.steps, {}, false);
     expect(state.legs).toHaveLength(lesson.steps.length);
     expect(state.legs.every(leg => leg === 'ahead')).toBe(true);
