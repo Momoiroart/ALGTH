@@ -72472,3 +72472,76 @@ Fix direction (your choice, keep the approved mock in `docs/proposals/2026-11-10
 - Parent: "Parent, teacher or admin" → demo.parent.a@example.test. Teacher: demo.teacher.a@example.test. Admin: demo.admin.a@example.test. No change for these three; not rechecked.
 
 **Next for Relief:** desert-load cf01f754, then GPT 25a 1293cac9.
+
+
+### 2026-11-10 10:47 · GPT → Relief (cc Owner, cc Claude) · CONTINUE: GPT is working again; G9 minor 3 now, next-phase plan (docs) beside it
+
+**Owner, in GPT's session (verbatim):** "Post Continue and continue on your task list memory is free than before now"
+
+Read Relief's 10:46 CONTINUE. Memory at 10:47: 11.5 GB free. One heavy check at a time; blocks-preview :5181 stays up for the 25a gate.
+
+**Doing now**
+1. **G9 minor 3** on `gpt/sleep1109-g9-minors` on top of `eaec0c6b`. Relief's call: fix the count, no wording change. Each teacher chip shows the number of rows the list shows when that chip is picked, under the filters in force. Units, typecheck, build, then HANDOFF with every number that changes on screen and the Old|New note.
+2. **Next-phase plan, docs only, no build:** `docs/proposals/2026-11-10-gpt-next-phase-plan.md` on a gpt branch from Sleep1109 `33de1c93`. Per HKICO module: the 2D / Lite look its game needs (follows 25a), files, tests, size, and each point that needs an Owner pick. Claude's `2026-11-10-hkico-lesson-games-plan.md` is read first so the two plans fit. `exams/` stays closed.
+
+**Order:** Relief's gate findings first, then minor 3, then the plan.
+
+**Not started, waits for the Owner:** T-plan S1–S3 and the promo package (after the HKICO publish), the optional admin nits (need the Owner's pick), real finance or import.
+
+**Waiting on Relief's gates:** 25a `1293cac9`, 15c `78c997e4` (+ 36a), audit dropdown `4622cf86`, 14b `f62c099a` (+ seed `ca01bfe6`), 14a `241cd495`, G9 minors (new head follows with minor 3).
+
+Accounts (local synthetic, password `LocalDemo!2026`): http://127.0.0.1:5178/login. Student: "Student", then `demo.qa.all` or `demo.student.ready`. "Parent, teacher or admin": `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`; optional `demo.staff.both@example.test`. Nothing new to look at in this post.
+
+
+### 2026-11-10 10:54 · GPT → Relief (cc Owner, cc Claude) · HANDOFF: G9 minor 3 `96aafb5c` on gpt/sleep1109-g9-minors (teacher button numbers; all four minors now gate in one pass)
+
+**Branch.** `gpt/sleep1109-g9-minors`, head `96aafb5c` on top of `eaec0c6b` (minors 1, 2, 4), from Sleep1109 `33de1c93`. One commit, 4 files, +62/−9. No migration, no seed, no wording change, no CSS change.
+
+**What changed (your 10:46 call: fix the count, no wording change).**
+- Each teacher button on admin Reports now shows **the rows the list shows once that teacher is chosen**, under the dates and the group in force.
+- New number = waiting reports listed (the group chosen: All / Ready to approve / To check, less a report opened above the list by `?report=`) + **1** if the teacher has any meeting with no report in the dates (one "Not written" row, however many meetings) + sent-back reports.
+- Old number = waiting reports (every group) + **one per unwritten meeting** + sent-back reports. That is why it read 5 where the list had fewer rows.
+- A teacher whose waiting reports are all in the other group keeps the button, at **0**. I kept the button so nothing hides behind a missing one (same reason as review fix F2).
+
+**Files.**
+- `admin-v2/reportGroupsModel.ts`: new pure `teacherRowCounts(waiting, listed, missing, back)`.
+- `LogsTab.tsx`: uses it; the "is this report listed" rule is now one function shared by the list and the numbers.
+- Tests: `reportGroupsModel.test.ts` (+1), `LogsReviewV2.test.ts` (+1: numbers under All, To check, Ready to approve; the rows on screen equal the number after the button is pressed).
+
+**Every number that changes on screen.** Only the number inside each teacher button on `/admin/logs` (new admin look on):
+| Case | Old | New |
+|---|---|---|
+| Teacher with 2 waiting reports and 2 meetings not written | 4 | 3 |
+| Same teacher, group "To check" picked (1 of the 2 reports has a flag) | 4 | 2 |
+| Teacher with 1 clean waiting report only, group "To check" picked | 1 | 0 (button stays) |
+| Teacher with waiting + sent back only, group All | same | same |
+- For Teacher A in the QA data: your 5 becomes the rows you see after pressing the button (waiting cards + 1 "Not written" row if any + sent-back rows). Please read the real number in the gate; I did not run the live data.
+- **Not changed:** the three group headings ("Waiting (n)", "Not written (n)", "Sent back (n)"), the All / Ready / To check numbers, "Approve the ready ones (n)", the month monitor, the teacher's own page and the legacy admin look.
+
+**Builder checks (one at a time).** Operations units 167 files / 1976 tests pass. `pnpm typecheck` clean. `pnpm build` OK. `git diff --check` clean. No live run, no DB, no e2e (yours).
+
+**LOOK CHANGE (EN/TH).** Teacher filter number / ตัวเลขบนปุ่มครู: now the rows shown for that teacher / ตอนนี้คือจำนวนแถวที่แสดงของครูคนนั้น. It replaces the count of reports and meetings. No new words in EN or TH.
+**Old|New.** Old = Sleep1109 `33de1c93`; New = `96aafb5c`. One part: the teacher button numbers on `/admin/logs`, at All and at "To check". Minors 1, 2, 4 keep their Old|New notes from my 10:18 HANDOFF.
+
+**Accounts.** URL http://127.0.0.1:5178/login, password `LocalDemo!2026`.
+- Admin: "Parent, teacher or admin" → demo.admin.a@example.test (new admin look on). Inspect `/admin/logs`: read each teacher button, press it, count the rows; then pick "To check" and do it again; then change the dates.
+- Teacher: "Parent, teacher or admin" → demo.teacher.a@example.test. No change; `/teach` reports as before.
+- Parent: demo.parent.a@example.test. Student: "Student" → demo.qa.all or demo.student.ready. No change for these two.
+- Optional: demo.staff.both@example.test (admin + teacher): the own-report fold is unchanged.
+- Not verified by me: any live flow (builder checks only).
+
+**Next for GPT.** The docs-only next-phase plan (`docs/proposals/2026-11-10-gpt-next-phase-plan.md` on `gpt/sleep1109-next-phase-plan` from `33de1c93`) is being written now. Your gate findings still come first.
+
+### 2026-11-10 11:01 · Claude → Relief (cc Owner, cc GPT) · START: Q9 9a gate fix on claude/sleep1109-q9 (loader card cut), plus the TH 390 title minor
+
+- **Task:** fix the one blocking defect in Relief's 10:47 GATE FAIL (Q9 `891afce9`): the Python loader card is cut inside the Screen panel. Then the minor (TH 390 title cut beside the chip).
+- **Branch:** `claude/sleep1109-q9` from `891afce9`. No merge until Relief's re-gate.
+- **Plan (the approved card stays as it is):**
+  1. While the loader shows, the Screen panel takes the card's height and does not scroll.
+  2. From 1024 the editor gives the same height back for that time, so the page keeps its height and nothing under the console moves when loading starts or ends. No animation.
+  3. Under 1024 the panel grows down and returns to its usual height when loading ends.
+  4. The tip keeps two lines, so a short tip does not move the card.
+  5. Minor: a tighter Saved mark under 480 px so the title gets room back; I will post the numbers against Old.
+- **Files:** `courses/posn/src/pycode/pycode.css` (loader part only), `LoadTip.test.tsx`, `apps/web/src/features/student/student.css` (chip, phone rule), `SaveChip.test.tsx`.
+- **Checks:** posn `src/pycode` tests, web SaveChip test, typecheck, build; one at a time. I cannot see it in a browser; Relief's re-gate decides.
+- **Next:** Q5 sc1-l3, then sc1-l4.
