@@ -19,6 +19,11 @@
 --                       receipt, all made-up THB values. The switch stays OFF and no finance grant is made (rule 41i:
 --                       Owner SQL only). To see the fee page filled on a local demo database, Relief runs, only with
 --                       the Owner's go, the two lines under "Fee page switch" in supabase/demo/README.md.
+--  Office | Teaching   : demo.staff.both@example.test (Demo Staff Both) is an admin who also teaches (14b). It teaches
+--                       only "Demo Staff Both Class" (PK2, 16:00-17:30 Bangkok on the load day's weekday, this week and
+--                       next). In Teaching it sees that class and its own meetings only, never another teacher's class,
+--                       report or pay; in Office it sees the whole school. The class has no reports, so after the load
+--                       day's meeting ends it shows one missing report.
 -- Not reversible except by pnpm db:reset: import batches cannot be deleted and the audit log is append-only.
 begin;
 -- The triggers read auth.uid(): Demo Admin A books the shared room and is the audit actor.
@@ -46,18 +51,38 @@ begin
  end loop;
 end $demo$;
 
--- Classes: two sharing PK1, and one with a catalog course but no lessons.
+-- 14b: one staff login with both the admin and the teacher role (same auth pattern as seed/10_core.sql).
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change_token_new,email_change)
+values('00000000-0000-0000-0000-000000000000','00000000-0000-4000-8000-00000000de10','authenticated','authenticated','demo.staff.both@example.test',
+ extensions.crypt('LocalDemo!2026',extensions.gen_salt('bf')),now(),'{"provider":"email","providers":["email"]}',jsonb_build_object('display_name','Demo Staff Both'),now(),now(),'','','','')
+on conflict(id) do nothing;
+insert into auth.identities(id,user_id,identity_data,provider,provider_id,last_sign_in_at,created_at,updated_at)
+values('00000000-0000-4000-8000-00000000de10','00000000-0000-4000-8000-00000000de10',
+ jsonb_build_object('sub','00000000-0000-4000-8000-00000000de10','email','demo.staff.both@example.test','email_verified',true),
+ 'email','00000000-0000-4000-8000-00000000de10',now(),now(),now())
+on conflict(provider_id,provider) do nothing;
+insert into public.profiles(id,org_id,display_name,status,must_change_password)
+values('00000000-0000-4000-8000-00000000de10','11111111-1111-4111-8111-111111111111','Demo Staff Both','active',false) on conflict do nothing;
+insert into public.user_roles(user_id,org_id,role) values
+ ('00000000-0000-4000-8000-00000000de10','11111111-1111-4111-8111-111111111111','admin'),
+ ('00000000-0000-4000-8000-00000000de10','11111111-1111-4111-8111-111111111111','teacher')
+ on conflict do nothing;
+
+-- Classes: two sharing PK1, one with a catalog course but no lessons, and the one Demo Staff Both teaches.
 insert into public.classes(id,org_id,name,teacher_id) values
  ('c1000000-0000-4000-8000-00000000de01','11111111-1111-4111-8111-111111111111','Demo Shared Room Class 1','00000000-0000-4000-8000-000000000002'),
  ('c1000000-0000-4000-8000-00000000de02','11111111-1111-4111-8111-111111111111','Demo Shared Room Class 2','00000000-0000-4000-8000-000000000003'),
- ('c1000000-0000-4000-8000-00000000de03','11111111-1111-4111-8111-111111111111','Demo No Lessons Class','00000000-0000-4000-8000-000000000003')
+ ('c1000000-0000-4000-8000-00000000de03','11111111-1111-4111-8111-111111111111','Demo No Lessons Class','00000000-0000-4000-8000-000000000003'),
+ ('c1000000-0000-4000-8000-00000000de10','11111111-1111-4111-8111-111111111111','Demo Staff Both Class','00000000-0000-4000-8000-00000000de10')
  on conflict do nothing;
 insert into public.class_courses(org_id,class_id,course_id,version_id) values
  ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de01','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
- ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de02','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001')
+ ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de02','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001'),
+ ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de10','d1000000-0000-4000-8000-000000000001','d1000000-0000-4000-8000-000000000001')
  on conflict do nothing;
 insert into public.class_members(org_id,class_id,student_id) values
- ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de01','00000000-0000-4000-8000-00000000de01')
+ ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de01','00000000-0000-4000-8000-00000000de01'),
+ ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-00000000de10','00000000-0000-4000-8000-00000000de01')
  on conflict do nothing;
 -- Conflict on id only: a same-name course under another id stops the load here, not later at the course link.
 insert into public.operational_courses(id,org_id,name,kind,status,restrict_teachers,default_pay_kind,default_course_levels) values
@@ -78,6 +103,16 @@ select ('5ede0000-0000-4000-8000-000000000'||k.n||lpad((w+2)::text,2,'0'))::uuid
 from (values (1,'c1000000-0000-4000-8000-00000000de01','00000000-0000-4000-8000-000000000002'),
              (2,'c1000000-0000-4000-8000-00000000de02','00000000-0000-4000-8000-000000000003')) k(n,class_id,teacher_id),
  generate_series(-2,1) w,
+ lateral (select ((date_trunc('day',now() at time zone 'Asia/Bangkok')+interval '16 hours'+w*interval '7 days') at time zone 'Asia/Bangkok') t) x
+on conflict (id) do nothing;
+
+-- 14b: Demo Staff Both's own meetings, PK2 16:00-17:30 Bangkok, this week and next (ids ...0000000003ww, ww = week + 2).
+-- PK2 and this teacher are free then, so neither overlap rule is touched.
+insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,course_levels)
+select ('5ede0000-0000-4000-8000-0000000003'||lpad((w+2)::text,2,'0'))::uuid,'11111111-1111-4111-8111-111111111111',
+ 'c1000000-0000-4000-8000-00000000de10','b1000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-00000000de10',
+ t,t+interval '90 minutes','{python-start}'
+from generate_series(0,1) w,
  lateral (select ((date_trunc('day',now() at time zone 'Asia/Bangkok')+interval '16 hours'+w*interval '7 days') at time zone 'Asia/Bangkok') t) x
 on conflict (id) do nothing;
 

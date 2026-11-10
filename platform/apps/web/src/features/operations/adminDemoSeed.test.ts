@@ -46,4 +46,14 @@ describe('admin filled-states demo SQL (G9 seed gap)', () => {
       'fee_private.prices', 'fee_private.charges', 'fee_private.receipts', // fee rows
     ]) expect(code, marker).toContain(marker);
   });
+  // Owner 14b: one admin who also teaches exactly one class, for the Office | Teaching check.
+  it('adds Demo Staff Both with the admin and teacher roles and one class of its own', () => {
+    const both = '00000000-0000-4000-8000-00000000de10';
+    expect(code).toContain("'demo.staff.both@example.test'");
+    expect(code).toContain(`('${both}','11111111-1111-4111-8111-111111111111','admin')`);
+    expect(code).toContain(`('${both}','11111111-1111-4111-8111-111111111111','teacher')`);
+    const classes = [...code.matchAll(/\('(c1000000-[^']+)','[^']+','([^']+)','([^']+)'\)/g)].filter(m => m[3] === both);
+    expect(classes.map(m => m[2])).toEqual(['Demo Staff Both Class']);
+    expect(code).not.toMatch(/'00000000-0000-4000-8000-00000000de10'[^\n]*'student'/);
+  });
 });

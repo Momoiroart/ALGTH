@@ -6,7 +6,7 @@ The files in this folder add synthetic demo rows to a **local** database. They a
 | File | Adds |
 | --- | --- |
 | `course-catalog-demo.sql` | Demo course catalog classes and courses |
-| `admin-filled-states-demo.sql` | Filled admin pages (G9): one room shared by two classes ("Shared room · permitted"; not a Today issue), three reports to review, a course with no lessons, queue entries, a sealed import, audit rows and fee rows |
+| `admin-filled-states-demo.sql` | Filled admin pages (G9): one room shared by two classes ("Shared room · permitted"; not a Today issue), three reports to review, a course with no lessons, queue entries, a sealed import, audit rows and fee rows. Also one admin who teaches (14b): `demo.staff.both` |
 
 ## How to load
 
@@ -36,6 +36,13 @@ Password for both: `LocalDemo!2026` (log in with "Student").
 - `demo.student.waiting` — Demo Pupil Waiting, linked from a sign-up but in no class (shows in the Queue).
 
 The sign-up emails `demo.parent.queue@example.test` and `demo.parent.review@example.test` are queue rows only, not logins.
+
+Staff login (Owner 14b), password `LocalDemo!2026`, log in with "Parent, teacher or admin":
+
+- `demo.staff.both@example.test` — Demo Staff Both, an admin who also teaches. It teaches only "Demo Staff Both Class"
+  (PK2, 16:00-17:30 Bangkok on the load day's weekday, this week and next; Demo Pupil Shared is its one pupil). In
+  Teaching it sees only that class and its own meetings; in Office it sees the whole school. The class has no reports,
+  so after the load day's meeting ends Office shows one missing report.
 
 ## Fee page switch
 
