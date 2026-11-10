@@ -4,7 +4,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import type { OpsData, Row } from './useOps';
-import { auditActionLabel, auditActionOptions, auditEntityLabel, auditMeetingTitle, auditSubjects, historyCopy, loadAuditPage, readableAuditEvent, validAuditFilters, type AuditFilters, type HistoryData } from './auditHistory';
+import { auditActionGroups, auditActionLabel, auditActionOptions, auditEntityLabel, auditMeetingTitle, auditSubjects, historyCopy, loadAuditPage, readableAuditEvent, validAuditFilters, type AuditFilters, type HistoryData } from './auditHistory';
 import { useSharedAdminWorkspace } from './admin-v2/useAdminWorkspace';
 import { bangkokDay } from './calendarModel';
 import { auditRecord } from './auditRecord';
@@ -52,9 +52,11 @@ function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: Au
     placeholderData: keepPreviousData,
     queryFn: async () => loadAuditPage(await getSupabaseClient(),auth.profile!.org_id,initial,page,preview) });
   const control = { minHeight: 44 };
-  const actions = useMemo(() => auditActionOptions(auth.locale), [auth.locale]);
   const date = (value: string) => new Intl.DateTimeFormat(auth.locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
   const ap = auth.locale === 'en' ? auditPageEn : auditPageTh, intlLocale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
+  // New view: the Action list follows the subject button and is grouped by subject; the older view keeps its one plain list.
+  const groups = useMemo(() => preview ? auditActionGroups(auth.locale, initial.subject || undefined, ap.anyRecord) : [{ subject: '', options: auditActionOptions(auth.locale) }], [auth.locale, preview, initial.subject, ap]);
+  const actionLabel = (action: string) => preview && ap.anyRecord[action] || auditActionLabel(action, auth.locale);
   const dayTitle = new Intl.DateTimeFormat(intlLocale, { timeZone: 'Asia/Bangkok', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   const clock = new Intl.DateTimeFormat(intlLocale, { timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit' });
   const actor = (event: Row) => event.actor_id ? data.profiles.find(p => p.id === event.actor_id)?.display_name ?? event.actor_id : copy.system;
@@ -63,7 +65,7 @@ function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: Au
   const dayOnly = new Intl.DateTimeFormat(intlLocale, { timeZone: 'UTC', day: 'numeric', month: 'short', year: 'numeric' }), fmt = (s: string) => dayOnly.format(new Date(s));
   const dates = initial.from && initial.to ? `${fmt(initial.from)} – ${fmt(initial.to)}` : initial.from ? ap.fromDay(fmt(initial.from)) : initial.to ? ap.toDay(fmt(initial.to)) : ap.anyDate;
   const person = initial.actor ? data.profiles.find(p => p.id === initial.actor)?.display_name ?? initial.actor : ap.everyone;
-  const summary = `${ap.personDates(person, dates)}${initial.action ? ` · ${auditActionLabel(initial.action,auth.locale)}` : ''}`;
+  const summary = `${ap.personDates(person, dates)}${initial.action ? ` · ${actionLabel(initial.action)}` : ''}`;
   const sentence = (event: Row) => {
     const did = ap.did[event.action] ?? ap.did[`${event.action} ${event.entity}`];
     return <><b>{actor(event)}</b> {did ?? `· ${event.entity ? `${auditEntityLabel(event.entity,auth.locale)} · ` : ''}${auditActionLabel(event.action,auth.locale)}`}</>;
@@ -82,7 +84,10 @@ function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: Au
   const filterButtons = <><button style={control} className={preview ? 'primary' : undefined} type="submit">{copy.apply}</button><button style={control} type="button" onClick={() => apply({action:'',actor:'',from:'',to:'',session:'',subject:initial.subject,lists:initial.lists})}>{copy.clear}</button></>;
   const hidden = query.data?.hiddenToday ?? 0;
   const form = <form className={preview ? 'admin-audit-filters' : undefined} aria-label={preview ? ap.filters : undefined} style={preview ? undefined : { display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end', marginBottom: 16 }} onSubmit={event => { event.preventDefault(); setPage(0); apply({...draft, subject: initial.subject, lists: initial.lists}); }}>
-      <label>{copy.action}<select style={control} value={draft.action} onChange={e => setDraft({...draft,action:e.target.value})}><option value="">{copy.all}</option>{actions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}{draft.action && !actions.some(option => option.value === draft.action) &&<option value={draft.action}>{auditActionLabel(draft.action,auth.locale)}</option>}</select></label>
+      <label>{copy.action}<select style={control} value={draft.action} onChange={e => setDraft({...draft,action:e.target.value})}><option value="">{copy.all}</option>{groups.map(group => {
+        const options = group.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>);
+        return group.subject ? <optgroup key={group.subject} label={group.subject === 'any' ? ap.anyGroup : ap.subjects[group.subject]}>{options}</optgroup> : options;
+      })}{draft.action && !groups.some(group => group.options.some(option => option.value === draft.action)) &&<option value={draft.action}>{actionLabel(draft.action)}</option>}</select></label>
       <label>{copy.actor}<select style={control} value={draft.actor} onChange={e => setDraft({...draft,actor:e.target.value})}><option value="">{copy.everyone}</option>{data.profiles.map(profile => <option key={profile.id} value={profile.id}>{profile.display_name}</option>)}</select></label>
       <label>{copy.from}<input style={control} type="date" value={draft.from} onChange={e => setDraft({...draft,from:e.target.value})}/></label>
       <label>{copy.to}<input style={control} type="date" min={draft.from || undefined} value={draft.to} onChange={e => setDraft({...draft,to:e.target.value})}/></label>

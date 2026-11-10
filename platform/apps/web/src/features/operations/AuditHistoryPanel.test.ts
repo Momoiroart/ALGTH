@@ -113,6 +113,30 @@ describe('step 6 audit: subjects, hidden list views and plain sentences',()=>{
     expect(elementsIn(find(e=>e.getAttribute('class')==='admin-audit-lists')!).find(e=>e.tagName==='INPUT')).toBe(box);expect(dom.document.activeElement).toBe(box);
     expect(mock.load.mock.calls.at(-1)![2]).toMatchObject({subject:'reports',lists:'1'});
   });
+  it('groups the Action list by subject under All and narrows it to the pressed subject (Relief follow-up, 10 Nov)',async()=>{
+    await mount('/admin/audit');
+    const select=()=>find(e=>e.tagName==='SELECT')!;
+    const groups=()=>elementsIn(select()).filter(e=>e.tagName==='OPTGROUP');
+    expect(groups().map(g=>g.getAttribute('label'))).toEqual([auditPageEn.anyGroup,'Accounts','Classes','Reports','Rates and pay','Lesson access','Families','Other']);
+    const labels=elementsIn(select()).filter(e=>e.tagName==='OPTION').map(e=>e.textContent);
+    expect(labels).toContain(auditPageEn.anyRecord.insert);expect(labels).not.toContain('Created');expect(labels).not.toContain('Updated');expect(labels).not.toContain('Removed');
+    await act(async()=>{reactProps(find(e=>e.tagName==='BUTTON'&&e.textContent==='Reports')!).onClick();await settle();});
+    await act(async()=>{await settle();});
+    expect(groups().map(g=>g.getAttribute('label'))).toEqual([auditPageEn.anyGroup,'Reports']);
+    expect(elementsIn(groups()[1]).filter(e=>e.tagName==='OPTION').map(e=>e.getAttribute('value')))
+      .toEqual(expect.arrayContaining(['teaching_log.approved','teaching_log.submitted','report_reminder.asked']));
+    expect(elementsIn(select()).some(e=>e.getAttribute('value')==='fee.receipt_recorded')).toBe(false);
+  });
+  it('keeps a chosen action from another subject in the list, by its qualified name',async()=>{
+    await mount('/admin/audit?subject=pay&action=fee.receipt_recorded');
+    const options=elementsIn(find(e=>e.tagName==='SELECT')!).filter(e=>e.tagName==='OPTION');
+    expect(options.filter(o=>o.getAttribute('value')==='fee.receipt_recorded').map(o=>o.textContent)).toEqual(['Payment recorded']);
+    expect(find(e=>e.tagName==='SUMMARY'&&e.textContent!.includes('Payment recorded'))).toBeTruthy();
+  });
+  it('names an any-record action with its scope in the filter summary',async()=>{
+    await mount('/admin/audit?action=insert');
+    expect(find(e=>e.tagName==='SUMMARY'&&e.textContent!.endsWith(auditPageEn.anyRecord.insert))).toBeTruthy();
+  });
   it('keeps the subject and list switch when person and dates are applied',async()=>{
     await mount('/admin/audit?subject=pay&lists=1');
     const form=find(e=>e.tagName==='FORM')!;

@@ -29,6 +29,35 @@ export function auditActionOptions(locale: 'en' | 'th') {
   const collator = new Intl.Collator(locale === 'en' ? 'en-GB' : 'th-TH');
   return AUDIT_ACTION_KEYS.map(value => ({ value: value as string, label: auditActionLabel(value, locale) })).sort((a, b) => collator.compare(a.label, b.label));
 }
+/** Created, changed and removed rows of any table: their subject comes from the record type, so they fit every subject. */
+export const auditGenericActions = ['insert', 'update', 'delete'] as const;
+const isGeneric = (action: string) => (auditGenericActions as readonly string[]).includes(action);
+const payActions = ['teaching_log.pay_recalculated', 'teaching_log.mixed_pay_allocated', 'operational_course.pay_defaults_changed', 'session.pay_courses_changed'];
+const classParts = ['class', 'class_course', 'class_member', 'class_operational_course', 'session', 'sessions', 'room', 'algth', 'schedule'];
+/** The subject button an action key falls under: the same CASE as the audit_events view
+ * (migration 20261027140000), read from the key alone. Every named key writes a record type that
+ * agrees with its key, so the key decides. Undefined for insert/update/delete, which fit every subject. */
+export function auditActionSubject(action: string): string | undefined {
+  if (isGeneric(action)) return undefined;
+  const part = action.split('.')[0];
+  if (part === 'lesson_access' || action === 'class.lesson_access_bulk_set') return 'lessons';
+  if (payActions.includes(action)) return 'pay';
+  if (part === 'teaching_log' || part === 'report_reminder') return 'reports';
+  if (['registration', 'parent', 'fee', 'payment_slip'].includes(part)) return 'families';
+  if (['account', 'staff', 'person'].includes(part)) return 'accounts';
+  if (classParts.includes(part)) return 'classes';
+  return 'other';
+}
+export type AuditActionGroup = { subject: string; options: { value: string; label: string }[] };
+/** The new admin view's Action filter (Relief follow-up, 10 Nov): under a subject button only that subject's actions;
+ * under All, one group per subject in button order, then Other. Any-record actions come first with a qualified name
+ * (`anyRecord`), so no option reads a bare "Created". */
+export function auditActionGroups(locale: 'en' | 'th', subject: string | undefined, anyRecord: Record<string, string>): AuditActionGroup[] {
+  const options = auditActionOptions(locale).filter(option => !isGeneric(option.value));
+  const any = { subject: 'any', options: auditGenericActions.map(value => ({ value: value as string, label: anyRecord[value] })) };
+  const subjects = subject ? [subject] : [...auditSubjects, 'other'];
+  return [any, ...subjects.map(name => ({ subject: name, options: options.filter(option => auditActionSubject(option.value) === name) }))].filter(group => group.options.length);
+}
 export function readableAuditEvent(event: Row, data: HistoryData, locale: 'en' | 'th') {
   const copy = historyCopy(locale), detail = event.detail ?? {};
   const before = detail.from ?? detail.before ?? event.before;
