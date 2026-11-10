@@ -17,13 +17,20 @@ const data = {
   user_roles: [{ user_id: 'parent-0001', role: 'parent', org_id: 'org' }, { user_id: 'parent-0002', role: 'parent', org_id: 'org' }],
   class_members: [], classes: [],
 } as unknown as OpsData;
-const render = (preview: boolean) => {
+const render = (preview: boolean, value: OpsData = data) => {
   view.preview = preview;
-  return renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, createElement(ParentPasswordCards, { data })));
+  return renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, createElement(ParentPasswordCards, { data: value })));
 };
 
 describe('admin Families page (M6)', () => {
-  it('keeps the fold-away parent card panel with the workspace off', () => {
+  it('G9: with no parent accounts the new page says so under its help line; the old panel stays away', () => {
+    const none = { ...data, profiles: [], user_roles: [] } as unknown as OpsData;
+    const html = render(true, none);
+    expect(html).toContain(`<header><p class="ops-muted">${familyRecordEn.pageHelp}</p></header>`);
+    expect(html).toContain(`<p>${familyRecordEn.noParents}</p>`);
+    expect(html).not.toContain('<li>');
+    expect(render(false, none)).toBe('');
+  });  it('keeps the fold-away parent card panel with the workspace off', () => {
     const html = render(false);
     expect(html).toMatch(/^<details class="ops-panel"><summary>/);
     expect(html).toContain(parentPasswordEn.title);

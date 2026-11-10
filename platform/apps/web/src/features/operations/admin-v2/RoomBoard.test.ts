@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { RoomBoard } from './RoomBoard';
+import { adminBoardEn, adminBoardTh } from '../../../i18n/admin-v2';
 import { readFileSync } from 'node:fs';
 const input = { selectedDate: '2026-10-24', locale: 'en' as const,
   rooms: [{ id: 'room', name: 'SY1', branch: 'Samyan', colour: '#2563EB' }],
@@ -65,6 +66,13 @@ describe('room board presentation', () => {
     expect(html).not.toContain('admin-room-meeting');
   });
 
+  it('G9: says a day with no meetings has none, in English and Thai, with no count or meeting rows', () => {
+    for (const [locale, copy] of [['en', adminBoardEn], ['th', adminBoardTh]] as const) {
+      const html = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, locale, sessions: [] }, dataCurrent: true, onSelect: () => {} }));
+      expect(html).toContain(`<p>${copy.noMeetings}</p>`);
+      expect(html).not.toContain('admin-room-meeting');
+    }
+  });
   it('shows catalog titles outside the legacy allowlist without accepting raw labels', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, {input, catalogCourseTitles:new Map([['class','Creative Python Explorers']]), courseForSession:() => 'Synthetic pupil private lesson', onSelect:() => {}}));
     expect(html).toContain('Creative Python Explorers');

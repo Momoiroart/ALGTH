@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { importEn } from './copy.en';
+import { errorText } from './reviewModel';
 import type { ImportApi, ImportBatch } from './types';
 
 vi.mock('../../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en' }) }));
@@ -172,4 +173,29 @@ describe('new admin view import review groups', () => {
     expect(groupApi.review).not.toHaveBeenCalled();
     expect(reactProps(textarea)['aria-invalid']).toBe(true);
   });
+});
+
+// G9: the import list when nothing is staged and when the school's files cannot be read.
+describe('imports empty and refused (G9)', () => {
+  const mountWith = async (other: ImportApi, preview: boolean) => {
+    const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
+    await act(async () => { root!.render(createElement(ImportWorkspace, { api: other, preview })); await settle(); });
+  };
+  for (const preview of [true, false]) {
+    it('says no files are staged yet (' + (preview ? 'new' : 'old') + ' look)', async () => {
+      await mountWith({ ...api, listBatches: async () => ({ items: [], nextCursor: null, totalCount: 0 }) } as unknown as ImportApi, preview);
+      expect(dom.document.body.textContent).toContain(importEn.noBatches);
+      expect(find(e => e.getAttribute('role') === 'alert')).toBeNull();
+    });
+    it('says why a refused list did not load, offers Try again and reads it again (' + (preview ? 'new' : 'old') + ' look)', async () => {
+      const listBatches = vi.fn().mockRejectedValueOnce(new Error('access_denied')).mockResolvedValue({ items: [], nextCursor: null, totalCount: 0 });
+      await mountWith({ ...api, listBatches } as unknown as ImportApi, preview);
+      const alert = find(e => e.getAttribute('role') === 'alert')!;
+      expect(alert.textContent).toContain(errorText('access_denied', importEn));
+      expect(dom.document.body.textContent).not.toContain(importEn.noBatches);
+      await act(async () => { reactProps(elementsIn(alert).find(e => e.tagName === 'BUTTON')!).onClick(); await settle(); });
+      expect(listBatches).toHaveBeenCalledTimes(2);
+      expect(dom.document.body.textContent).toContain(importEn.noBatches);
+    });
+  }
 });

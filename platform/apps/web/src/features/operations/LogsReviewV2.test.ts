@@ -105,6 +105,33 @@ describe('new admin view class log review', () => {
     expect(button(reportsEn.approveClean.replace('{n}', '2'))).toBeFalsy();
   });
 
+  it('approves only the clean reports on screen, after the group and teacher filter (Owner 32a)', async () => {
+    const value = data(['clean', 'clean-b', 'flagged']);
+    value.profiles.push({ id: 'other', display_name: 'Demo Other Teacher' });
+    value.sessions[1].teacher_id = 'other'; value.teaching_logs[1].author_id = 'other';
+    mock.rpc.mockImplementation(async (_name: string, args: { p_log: string }) => ({ data: { matches: args.p_log !== 'flagged', flags: args.p_log === 'flagged' ? ['demo-flag'] : [] }, error: null }));
+    const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const run = async (work: () => Promise<unknown>) => { await work(); return true; };
+    await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/admin/logs'] }, createElement(LogsTab, { data: value, run: run as never, admin: true, preview: true })))); await settle(); });
+    await act(async () => { await settle(); });
+    const bulk = () => button(reportsEn.approveClean.split('(')[0]);
+    expect(byClass('admin-log-review')!.textContent).toContain(logPageEn.line(3, 2));
+    expect(bulk()!.textContent).toContain('(2)');
+    // The "to check" group shows no clean report, so there is nothing to approve in bulk.
+    await act(async () => { reactProps(button(logPageEn.groups.check)).onClick(); await settle(); });
+    expect(bulk()).toBeFalsy();
+    expect(find(e => (e.getAttribute('class') ?? '').includes('admin-log-clean-help'))).toBeFalsy();
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && /^\d+$/.test(e.textContent.slice(logPageEn.groups.all.length)) && e.textContent.startsWith(logPageEn.groups.all))).onClick(); await settle(); });
+    // One teacher chosen: the count drops and only that teacher's clean report is approved.
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent.startsWith('Demo Teacher'))!).onClick(); await settle(); });
+    expect(bulk()!.textContent).toContain('(1)');
+    mock.rpc.mockClear();
+    await act(async () => { reactProps(bulk()).onClick(); await settle(); });
+    const approved = mock.rpc.mock.calls.filter(([name]) => name === 'review_teaching_log').map(([, args]) => (args as { p_log: string }).p_log);
+    expect(approved).toEqual(['clean']);
+  });
+
   it('leaves the legacy admin view unchanged with the switch off', async () => {
     await mount(['clean', 'flagged'], false);
     const all = elementsIn(dom.document.body);

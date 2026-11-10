@@ -174,3 +174,30 @@ describe('audit row details',()=>{
     expect(html).toContain('Room maintenance');expect(html).toContain(`${historyEn.reference}: meeting`);
   });
 });
+describe('audit empty and failed pages (G9)',()=>{
+  const mount=async(enabled:boolean)=>{
+    resetDom();const container=dom.document.createElement('div');dom.document.body.appendChild(container);root=createRoot(container as unknown as HTMLElement);
+    client=new QueryClient({defaultOptions:{queries:{retry:false}}});
+    const data={profiles:[],rooms:[],sessions:[],classes:[]} as unknown as OpsData;
+    await act(async()=>{root!.render(createElement(AdminWorkspaceContext.Provider,{value:{enabled,toggle(){},setEnabled(){}}},createElement(QueryClientProvider,{client},createElement(MemoryRouter,{initialEntries:['/admin/audit']},createElement(AuditHistory,{data})))));await settle();});
+    await act(async()=>{await settle();});
+  };
+  for(const enabled of [true,false])it('says a page with no changes is empty and points to the filters ('+(enabled?'new':'old')+' look)',async()=>{
+    mock.load.mockResolvedValue({rows:[],hasNext:false});
+    await mount(enabled);
+    expect(dom.document.body.textContent).toContain(historyEn.empty);
+    expect(find(e=>e.tagName==='OL')).toBeNull();
+  });
+  for(const enabled of [true,false])it('says the history could not load and offers Try again, which reads it again ('+(enabled?'new':'old')+' look)',async()=>{
+    mock.load.mockRejectedValueOnce(new Error('offline')).mockResolvedValue({rows:[],hasNext:false});
+    await mount(enabled);
+    expect(dom.document.body.textContent).toContain(historyEn.error);
+    expect(dom.document.body.textContent).not.toContain(historyEn.empty);
+    const retry=find(e=>e.tagName==='BUTTON'&&e.textContent===historyEn.retry)!;
+    expect(retry).toBeTruthy();
+    await act(async()=>{reactProps(retry).onClick();await settle();});
+    await act(async()=>{await settle();});
+    expect(mock.load).toHaveBeenCalledTimes(2);
+    expect(dom.document.body.textContent).toContain(historyEn.empty);
+  });
+});

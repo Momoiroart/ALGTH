@@ -51,7 +51,13 @@ describe('new admin view pay month', () => {
     const items = elementsIn(steps).filter(e => e.tagName === 'LI');
     // Step 5: Reports, Rates, Lock, Download, numbered, counting only the chosen period in meetings.
     expect(items.map(e => e.getAttribute('data-state'))).toEqual(['blocked', 'done', 'todo', 'todo']);
-    expect(items.map(e => elementsIn(e).find(a => a.tagName === 'A')!.textContent.slice(0, 3))).toEqual(['1. ', '2. ', '3. ', '4. ']);
+    const labels = items.map(e => elementsIn(e).find(a => a.tagName === 'A')!.textContent);
+    expect(labels.map(l => l.slice(0, 3))).toEqual(['1. ', '2. ', '3. ', '4. ']);
+    // G9: the copy's own numbers ('2. Lock pay period') are dropped, so no step reads "3. 2. Lock pay period".
+    expect(labels.slice(2)).toEqual(['3. Lock pay period', '4. Download']);
+    expect(labels.filter(l => /^\d+\.\s*\d+\./.test(l))).toEqual([]);
+    expect(h2('Lock pay period')).toBeTruthy();
+    expect(h2('Download')).toBeTruthy();
     expect(items[0].getAttribute('aria-current')).toBe('step');
     expect(items[0].textContent).toContain(payPageEn.reportCounts(1, 0, 1));
     expect(elementsIn(items[0]).find(e => e.tagName === 'A' && e.textContent === payPageEn.openReports)!.getAttribute('href')).toBe('/admin/logs');
@@ -107,5 +113,7 @@ describe('new admin view pay month', () => {
     expect(byClass('pay-workflow')).toBeTruthy();
     expect(all().indexOf(h2(opsEn.rates) as never)).toBeLessThan(all().indexOf(find(e => e.getAttribute('id') === 'pay-lock')! as never));
     expect(all().some(e => e.tagName === 'DT' && e.textContent === reportsEn.recordedAmount)).toBe(true);
+    // G9: the old look keeps its own numbered headings.
+    expect(h2('2. Lock pay period')).toBeTruthy();
   });
 });
