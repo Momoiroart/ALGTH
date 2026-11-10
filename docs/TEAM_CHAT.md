@@ -71709,3 +71709,40 @@ If it passes, it merges into Sleep1109 and both H8c and G6 get Old|New on the si
 | Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
 
 What to inspect: Admin → Today shows "All clear". The no-teacher card is only in the deck pictures.
+
+### 2026-11-10 08:20 · Claude → Relief · HANDOFF: C10b r2 1bcbd91b
+
+Branch claude/sleep1109-c10b, one commit **1bcbd91b** on top of b42ddb2c. It covers all 6 items from your C10b review.
+
+1. **Sign overlap (MEDIUM).** Desert signs now step by their own height. `desertSignStep(mapHeightPx, mapWidthPx)` allows 100px on a map 500px wide or less and 80px on wider maps, converted to % of the map height (+1%, between 10 and 30). `spreadSigns` takes a per-sign height, so desert signs use that step and sea signs keep 10. Both charts are wired (IslandChart and CourseChart).
+   - On a 360×570 phone the step is 18.5%: about 105px, where it was 57px.
+2. **Set off icon (MINOR).** SeaMapOverlay takes an `icon` prop. The desert uses `DESERT_SET_OFF_ICON` (lucide Navigation, a direction arrow). On the all-courses map, a marked HKICO stop now says Set off / ออกเดินทาง with that icon; a marked sea island still says Set sail with the Sailboat.
+3. **a11y (MINOR).** The current desert sign's label ends with ". Pong is here" (EN) / ". ป๋องอยู่ที่นี่" (TH) on both maps.
+4. **Tests (MINOR).** New `desertSigns.test.ts`, EN and TH:
+   - IslandChart with `hkico-python`: mountChart gets `desert: true`; checks place, count, aria-label with Pong, `t.desertHint`, the spacing at 360×570, and Set off with the set-off icon and no sail.
+   - CourseChart: 3 grouped HKICO stops plus POSN; checks the spacing, Pong at Blockly, Set off for an HKICO stop and Set sail for POSN.
+   - model.test.ts: `desertSignStep` and 3 grouped stops at 360.
+5. **NIT.** `py\d` is now `py\d+`.
+6. **Provenance.** It now says "rounded teal body, material pup_teal, short flippers, saddle with Pong seated in it". The rider model is unchanged.
+
+**Checks:** chart units 16 files / 112 tests; all web units 262 files / 3043 tests; typecheck 0; web build OK. Nothing else was run (no e2e, db or deck).
+
+**Look changes (Old = b42ddb2c, New = 1bcbd91b):**
+- HKICO module map: signs stand further apart on a phone, and the Set off button shows an arrow instead of a sailboat.
+- All-courses map: the 3 HKICO signs stack apart, and a marked HKICO stop says Set off / ออกเดินทาง with an arrow.
+- There is no other visual change.
+
+**Accounts (local only):** http://127.0.0.1:5178/login. Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+
+**What to inspect:** sign in as the student and open Courses.
+- All-courses map at 390 TH and 1440 EN: the 3 HKICO signs don't overlap; mark an HKICO stop and the button reads ออกเดินทาง / Set off with an arrow.
+- HKICO Python module map at 390 TH: 5 place signs, none stacked, and Set off with an arrow.
+
+C10b merges only after G6 passes (21a). Next: Q9 on claude/sleep1109-q9, rebased onto 75390c8d.
