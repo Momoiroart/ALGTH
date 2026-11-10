@@ -85,6 +85,7 @@ const ICONS = {
   info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
   'rotate-ccw': '<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  'user-x': '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" x2="22" y1="8" y2="13"/><line x1="22" x2="17" y1="8" y2="13"/>',
   key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
   'file-text': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
   'map-pin': '<path d="M20 10c0 5-5.54 10.19-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.19 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
@@ -234,10 +235,10 @@ const GROUPS = [
   [22, 24, 'clock', 'Lesson loading + saved label (Q9 plan, open)', 'หน้ารอโหลดและป้ายบันทึก (Q9 แผน รอคำตอบ)'],
   [25, 26, 'compass', 'Scratch 3D desert l2 to l4 (Q5 plan, open)', 'ด่าน Scratch ทะเลทราย 3D บท l2 ถึง l4 (Q5 แผน รอคำตอบ)'],
   [27, 31, 'users', 'Class view + role switch (Q14 plan, open)', 'มุมมองฉายและปุ่มสลับบทบาท (Q14 แผน รอคำตอบ)'],
-  [32, 36, 'layout-dashboard', 'Admin checks + local demo data (G9, seed, open)', 'งานแอดมินและข้อมูลทดลอง (G9 ข้อมูลทดลอง รอคำตอบ)'],
+  [32, 37, 'layout-dashboard', 'Admin checks + local demo data (G9, seed, open)', 'งานแอดมินและข้อมูลทดลอง (G9 ข้อมูลทดลอง รอคำตอบ)'],
 ];
 const grpOf = n => GROUPS.find(([a, b]) => n >= a && n <= b);
-const TOPIC = { 10: 'folder-lock', 11: 'megaphone', 12: 'list-checks', 13: 'users', 14: 'eye-off', 32: 'check-circle', 33: 'languages', 34: 'clock', 35: 'banknote', 36: 'rotate-ccw' };
+const TOPIC = { 10: 'folder-lock', 11: 'megaphone', 12: 'list-checks', 13: 'users', 14: 'eye-off', 32: 'check-circle', 33: 'languages', 34: 'clock', 35: 'banknote', 36: 'rotate-ccw', 37: 'user-x' };
 const LOGIN_RE = [/^Open http:\/\/127\.0\.0\.1:5178\/login \(local/, /^Choose 'Parent, teacher or admin' and sign in as /, /^Pick "Student", then "Sign in now"/, /^Note: the local site /, /^1\. Open http:\/\/127\.0\.0\.1:5178\/login, choose 'Student'/];
 const roleOf = s => /admin\.a@/.test(s) ? 'Admin' : /teacher\.a@/.test(s) ? 'Teacher' : /parent/.test(s) ? 'Parent' : /demo\.qa\.all|'Student'|"Student"/.test(s) ? 'Student' : '';
 const steps = d => {
