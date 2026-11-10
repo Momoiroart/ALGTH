@@ -146,6 +146,33 @@ describe('new admin view class log review', () => {
     expect(approved).toEqual(['clean']);
   });
 
+  it('shows on each teacher button the rows the list shows for that teacher, under the group chosen (G9 minor 3)', async () => {
+    const value = data(['clean', 'flagged', 'clean-b']);
+    value.profiles.push({ id: 'other', display_name: 'Demo Other Teacher' });
+    value.sessions[2].teacher_id = 'other'; value.teaching_logs[2].author_id = 'other';
+    // Demo Teacher also has two meetings with no report: one "not written" row, not two.
+    value.sessions.push(meeting('none-a'), { ...meeting('none-b'), starts_at: '2000-01-02T09:00:00+07:00' });
+    mock.rpc.mockImplementation(async (_name: string, args: { p_log: string }) => ({ data: { matches: args.p_log !== 'flagged', flags: args.p_log === 'flagged' ? ['demo-flag'] : [] }, error: null }));
+    const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/admin/logs'] }, createElement(LogsTab, { data: value, run: async () => true, admin: true, preview: true })))); await settle(); });
+    await act(async () => { await settle(); });
+    const teacherButtons = () => elementsIn(dom.document.body).filter(e => e.tagName === 'BUTTON' && /^Demo (Other )?Teacher\d+$/.test(e.textContent)).map(e => e.textContent);
+    const rows = () => cards().length + elementsIn(dom.document.body).filter(e => ['write', 'sent-back'].includes(e.getAttribute('data-kind') ?? '')).length;
+    // All: Demo Teacher has 2 waiting + 1 not-written row = 3 (the old number was 4, one per meeting).
+    expect(teacherButtons()).toEqual(['Demo Other Teacher1', 'Demo Teacher3']);
+    // "To check": Demo Other Teacher's clean report is not listed; the button stays, at 0.
+    await act(async () => { reactProps(button(logPageEn.groups.check)).onClick(); await settle(); });
+    expect(teacherButtons()).toEqual(['Demo Other Teacher0', 'Demo Teacher2']);
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === 'Demo Teacher2')!).onClick(); await settle(); });
+    expect(rows()).toBe(2);
+    await act(async () => { reactProps(button(logPageEn.groups.clean)).onClick(); await settle(); });
+    expect(teacherButtons()).toEqual(['Demo Other Teacher1', 'Demo Teacher2']);
+    expect(rows()).toBe(2);
+    await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === 'Demo Other Teacher1')!).onClick(); await settle(); });
+    expect(rows()).toBe(1);
+  });
+
   it('leaves the legacy admin view unchanged with the switch off', async () => {
     await mount(['clean', 'flagged'], false);
     const all = elementsIn(dom.document.body);
