@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -52,7 +52,7 @@ function AuditHistoryView({ data, initial, apply }: { data: OpsData; initial: Au
     placeholderData: keepPreviousData,
     queryFn: async () => loadAuditPage(await getSupabaseClient(),auth.profile!.org_id,initial,page,preview) });
   const control = { minHeight: 44 };
-  const actions = auditActionOptions(auth.locale);
+  const actions = useMemo(() => auditActionOptions(auth.locale), [auth.locale]);
   const date = (value: string) => new Intl.DateTimeFormat(auth.locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(value));
   const ap = auth.locale === 'en' ? auditPageEn : auditPageTh, intlLocale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   const dayTitle = new Intl.DateTimeFormat(intlLocale, { timeZone: 'Asia/Bangkok', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });

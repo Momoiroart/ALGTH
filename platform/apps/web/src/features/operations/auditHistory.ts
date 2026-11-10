@@ -1,7 +1,5 @@
 import { historyEn } from '../../i18n/history.en';
 import { historyTh } from '../../i18n/history.th';
-import { classRegisterEn } from '../../i18n/class-register.en';
-import { classRegisterTh } from '../../i18n/class-register.th';
 import { AUDIT_ACTION_KEYS, auditActionNamesEn,auditActionNamesTh, auditEntityNamesEn, auditEntityNamesTh, auditFallbackEn, auditFallbackTh } from '../../i18n/audit-actions';
 import type { Row } from './useOps';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -9,10 +7,11 @@ import { bangkokDay } from './calendarModel';
 
 export type HistoryData = { profiles: Row[]; rooms: Row[] };
 export const historyCopy = (locale: 'en' | 'th') => locale === 'en' ? historyEn : historyTh;
-export const auditActionLabels = (locale: 'en' | 'th'): Record<string,string> => {
-  const copy = locale === 'en' ? classRegisterEn : classRegisterTh;
-  return { insert: copy.eventCreated, update: copy.eventUpdated, delete: copy.eventRemoved, ...copy.events, ...historyCopy(locale).actions };
-};
+/** The one plain name of an action key (audit-actions.ts), or undefined for a key the app never named. */
+export function auditActionName(action: string, locale: 'en' | 'th'): string | undefined {
+  const names: Record<string,string> = locale === 'en' ? auditActionNamesEn : auditActionNamesTh;
+  return Object.prototype.hasOwnProperty.call(names, action) ? names[action] : undefined;
+}
 // Every known key gets a plain name; an unknown key gets a humane generic name, never the raw key.
 export const auditEntityLabel = (entity: string, locale: 'en' | 'th') =>
   (historyCopy(locale).entities as Record<string,string>)[entity] ?? (locale === 'en' ? auditEntityNamesEn : auditEntityNamesTh)[entity] ?? (locale === 'en' ? auditFallbackEn : auditFallbackTh).entity;
@@ -24,12 +23,11 @@ export function auditMeetingTitle(sessionId: string, data: HistoryData & { sessi
   return [cls?.name ?? historyCopy(locale).entities.sessions, when, data.profiles.find(row => row.id === session.teacher_id)?.display_name, data.rooms.find(row => row.id === session.room_id)?.name].filter(Boolean).join(' · ');
 }
 export const auditActionLabel = (action: string, locale: 'en' | 'th') =>
-  auditActionLabels(locale)[action] ?? (locale === 'en' ? auditActionNamesEn : auditActionNamesTh)[action] ?? (locale === 'en' ? auditFallbackEn : auditFallbackTh).action;
-/** The Action filter: every action the app writes or names, by its plain name, in name order. */
+  auditActionName(action, locale) ?? (locale === 'en' ? auditFallbackEn : auditFallbackTh).action;
+/** The Action filter: every action the app writes today, by its plain name, in name order. Older keys are named in history but not offered. */
 export function auditActionOptions(locale: 'en' | 'th') {
-  const keys = new Set<string>([...AUDIT_ACTION_KEYS, ...Object.keys(auditActionLabels(locale))]);
   const collator = new Intl.Collator(locale === 'en' ? 'en-GB' : 'th-TH');
-  return [...keys].map(value => ({ value, label: auditActionLabel(value, locale) })).sort((a, b) => collator.compare(a.label, b.label));
+  return AUDIT_ACTION_KEYS.map(value => ({ value: value as string, label: auditActionLabel(value, locale) })).sort((a, b) => collator.compare(a.label, b.label));
 }
 export function readableAuditEvent(event: Row, data: HistoryData, locale: 'en' | 'th') {
   const copy = historyCopy(locale), detail = event.detail ?? {};

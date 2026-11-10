@@ -14,5 +14,4 @@ export const historyTh: typeof historyEn = {
   fields: { starts_at: 'เริ่ม', ends_at: 'สิ้นสุด', teacher_id: 'ครู', room_id: 'ห้อง', status: 'สถานะ', room_share_requested: 'ใช้ห้องร่วมสำหรับคาบนี้', teacher_overlap_ok: 'อนุญาตให้ครูสอนคาบซ้อนกัน', mixed_pay_mode: 'ค่าสอนคลาสผสม' },
   yes: 'ใช่', no: 'ไม่', statuses: { scheduled: 'จัดตารางแล้ว', cancelled: 'ยกเลิก', completed: 'เสร็จสิ้น', draft: 'ฉบับร่าง', submitted: 'ส่งแล้ว', approved: 'อนุมัติแล้ว', rejected: 'ส่งคืน', active: 'ใช้งาน', suspended: 'ระงับ' },
   modes: { highest: 'จ่ายคาบที่ค่าสอนสูงสุดครั้งเดียว', separate: 'จ่ายแยกคาบ' },
-  actions: { 'session.edited': 'แก้ไขคาบเรียน', 'session.rescheduled': 'ย้ายคาบเรียน', 'session.cancelled': 'ยกเลิกคาบเรียน', 'session.created': 'จองคาบเรียน', 'class.updated': 'แก้ไขชั้นเรียน', 'class.created': 'สร้างชั้นเรียน', 'room.updated': 'แก้ไขห้อง', 'teaching_log.approved': 'อนุมัติรายงาน', 'teaching_log.rejected': 'ส่งรายงานคืน' },
 };

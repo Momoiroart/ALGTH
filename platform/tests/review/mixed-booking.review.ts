@@ -9,6 +9,7 @@ import {irregularBookingEn} from '../../apps/web/src/i18n/irregular-booking.en';
 import {irregularBookingTh} from '../../apps/web/src/i18n/irregular-booking.th';
 import {classRegisterEn} from '../../apps/web/src/i18n/class-register.en';
 import {classRegisterTh} from '../../apps/web/src/i18n/class-register.th';
+import {auditActionNamesEn,auditActionNamesTh} from '../../apps/web/src/i18n/audit-actions';
 import { pinAdminLook } from '../support/admin-look';
 // The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
 test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
@@ -102,7 +103,7 @@ for(const locale of ['en','th'] as const) test(`mixed booking, travel and class 
   const opener=register.locator(`[data-record-id="${k(11)}"]`);await opener.click();
   await expect(register.locator('.register-dossier h2')).toBeFocused();await expect(register.locator('.register-history > li')).toHaveCount(3);
   await snap('08-history','8. Class history','The class record shows all three newly booked meetings, dates, teacher and room. History limitations are stated; no earlier records are invented.',[['history explanation',register.locator('.register-history-note')],['meeting record',register.locator('.register-history > li').first()]]);
-  await register.getByRole('button',{name:r.changes,exact:true}).click();await expect(register.locator('.register-history')).toContainText(r.events['sessions.batch_booked']);
+  await register.getByRole('button',{name:r.changes,exact:true}).click();await expect(register.locator('.register-history')).toContainText((locale==='en'?auditActionNamesEn:auditActionNamesTh)['sessions.batch_booked']);
   await snap('09-audit','9. Recorded changes','The real batch-booking audit entries appear in this class record.',[['booking event',register.locator('.register-history > li').first()]]);
   await register.getByRole('button',{name:r.back,exact:true}).click();await expect(opener).toBeFocused();
   await register.locator('input[type=search]').fill('QA Mixed no match');await expect(register.locator('.register-empty')).toBeVisible();

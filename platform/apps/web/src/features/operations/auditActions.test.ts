@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { AUDIT_ACTION_KEYS, auditActionNamesEn, auditActionNamesTh, auditFallbackEn, auditFallbackTh } from '../../i18n/audit-actions';
+import { AUDIT_ACTION_KEYS, AUDIT_LEGACY_ACTION_KEYS, auditActionNamesEn, auditActionNamesTh, auditFallbackEn, auditFallbackTh } from '../../i18n/audit-actions';
 import { auditActionLabel, auditActionOptions, auditEntityLabel } from './auditHistory';
 
 // ---- A small reader for every audit_log insert the database and the edge functions write. ----
@@ -69,9 +69,14 @@ function sqlKeys(expr: string, where: { file: SqlFile; at: number }, depth = 0):
   const value = expr.trim();
   if (/^lower\s*\(\s*tg_op\s*\)$/i.test(value)) return ['insert', 'update', 'delete'];
   if (/^[a-z_][a-z0-9_]*$/i.test(value)) return parameterKeys(value, where, depth);
-  const branches = value.replace(/\bwhen\b[\s\S]*?\bthen\b/gi, ' then ');
+  const branches = value.replace(/\bwhen\b[\s\S]*?\bthen\b/gi, ' then ').replace(/\bcase\b\s+[a-z_][\w.]*\s+(?=then\b)/gi, 'case ');
   const literals = literalsOf(branches);
   if (!literals.length) throw new Error(`cannot read the audit value «${value}» in ${where.file.name}`);
+  // Outside the quoted keys only CASE words, || and casts may remain: a bare name (coalesce(p_action,'x'), else p_action)
+  // would write a key this reader cannot see, so it fails instead of being skipped.
+  const residue = branches.replace(/'(?:[^']|'')*'/g, ' ').replace(/::\s*[a-z_]+/gi, ' ').replace(/\|\||[()]/g, ' ')
+    .split(/\s+/).filter(word => word && !/^(case|then|else|end)$/i.test(word));
+  if (residue.length) throw new Error(`the audit value «${value}» in ${where.file.name} also writes ${residue.join(' ')}, which this reader cannot resolve`);
   if (literals[0].endsWith('.') && /\|\|/.test(branches)) return literals.slice(1).map(rest => literals[0] + rest);
   return literals;
 }
@@ -95,10 +100,10 @@ function parameterKeys(name: string, where: { file: SqlFile; at: number }, depth
   return keys;
 }
 
-function writtenAudit() {
-  const actions = new Set<string>(), entities = new Set<string>();
-  let inserts = 0;
-  for (const file of sqlFiles) for (const match of file.text.matchAll(/insert\s+into\s+(?:public\.)?audit_log\b\s*(\()?/gi)) {
+/** Every audit_log row one SQL file writes: its action keys and its literal entity. */
+function sqlInserts(file: SqlFile) {
+  const rows: { actions: string[]; entity?: string }[] = [];
+  for (const match of file.text.matchAll(/insert\s+into\s+(?:public\.)?audit_log\b\s*(\()?/gi)) {
     if (!match[1]) throw new Error(`an audit_log insert in ${file.name} has no column list`);
     const columnsStart = match.index! + match[0].length;
     const columnList = splitTop(file.text, columnsStart), rest = columnList.end;
@@ -106,26 +111,51 @@ function writtenAudit() {
     const after = file.text.slice(rest + 1);
     const form = /^\s*(values\s*\(|select\b)/i.exec(after);
     if (!form) throw new Error(`cannot read the audit_log insert in ${file.name}: ${after.slice(0, 60)}`);
-    const values = splitTop(file.text, rest + 1 + form[0].length, /^\s*select/i.test(form[0]));
-    const where = { file, at: match.index! };
-    for (const key of sqlKeys(values[columns.indexOf('action')] ?? '', where)) actions.add(key);
-    const entity = values[columns.indexOf('entity')]?.trim();
-    if (entity && /^'[a-z0-9_]+'$/.test(entity)) entities.add(entity.slice(1, -1));
+    const where = { file, at: match.index! }, select = /^\s*select/i.test(form[0]);
+    // VALUES may carry several rows: (…), (…). Read each one.
+    let rowStart = rest + 1 + form[0].length;
+    for (;;) {
+      const values = splitTop(file.text, rowStart, select);
+      const entity = values[columns.indexOf('entity')]?.trim();
+      rows.push({ actions: sqlKeys(values[columns.indexOf('action')] ?? '', where), entity: entity && /^'[a-z0-9_]+'$/.test(entity) ? entity.slice(1, -1) : undefined });
+      const next = /^\s*,\s*\(/.exec(file.text.slice(values.end + 1));
+      if (select || !next) break;
+      rowStart = values.end + 1 + next[0].length;
+    }
+  }
+  return rows;
+}
+
+/** The action keys of each audit_log insert/upsert in one edge-function source. */
+function edgeInserts(text: string, name: string) {
+  const rows: string[][] = [];
+  for (const match of text.matchAll(/from\(\s*(['"`])audit_log\1\s*\)\s*\.(?:insert|upsert)\s*\(/g)) {
+    const body = splitTop(text, match.index! + match[0].length).join(',');
+    // A row passed by name (.insert(row)) or a shorthand { action } hides the key: fail so it is looked at.
+    if (!/\baction\s*:/.test(body) || /[{,]\s*action\s*[,}]/.test(body))
+      throw new Error(`cannot read the audit action in ${name}: ${body.slice(0, 60)}`);
+    for (const action of body.matchAll(/\baction\s*:/g)) {
+      const expr = splitTop(body, action.index! + action[0].length)[0]
+        .replace(/(['"`])[^'"`]*\1\s*(?:===|!==|==|!=)|(?:===|!==|==|!=)\s*(['"`])[^'"`]*\2/g, '');
+      const keys = [...expr.matchAll(/(['"`])([^'"`]*)\1/g)].map(found => found[2]);
+      if (!keys.length) throw new Error(`cannot read the audit action in ${name}`);
+      rows.push(keys);
+    }
+  }
+  return rows;
+}
+
+function writtenAudit() {
+  const actions = new Set<string>(), entities = new Set<string>();
+  let inserts = 0;
+  for (const file of sqlFiles) for (const row of sqlInserts(file)) {
+    row.actions.forEach(key => actions.add(key));
+    if (row.entity) entities.add(row.entity);
     inserts++;
   }
-  for (const url of functionFiles) {
-    const text = readFileSync(url, 'utf8');
-    for (const match of text.matchAll(/from\(\s*(['"`])audit_log\1\s*\)\s*\.(?:insert|upsert)\s*\(/g)) {
-      const body = splitTop(text, match.index! + match[0].length).join(',');
-      for (const action of body.matchAll(/\baction\s*:/g)) {
-        const expr = splitTop(body, action.index! + action[0].length)[0]
-          .replace(/(['"`])[^'"`]*\1\s*(?:===|!==|==|!=)|(?:===|!==|==|!=)\s*(['"`])[^'"`]*\2/g, '');
-        const keys = [...expr.matchAll(/(['"`])([^'"`]*)\1/g)].map(found => found[2]);
-        if (!keys.length) throw new Error(`cannot read the audit action in ${url.pathname}`);
-        keys.forEach(key => actions.add(key));
-        inserts++;
-      }
-    }
+  for (const url of functionFiles) for (const keys of edgeInserts(readFileSync(url, 'utf8'), url.pathname)) {
+    keys.forEach(key => actions.add(key));
+    inserts++;
   }
   return { actions, entities, inserts };
 }
@@ -150,7 +180,29 @@ describe('audit action labels', () => {
     expect(auditActionLabel('import.upload_sealed', 'en')).toBe('File upload finished');
     expect(auditActionLabel('import.upload_sealed', 'th')).toBe('อัปโหลดไฟล์เสร็จ');
     expect(auditActionLabel('create_operational_course', 'en')).toBe('Pay course created');
-    expect(auditActionLabel('set_class_operational_course', 'th')).toBe('เลือกหลักสูตรค่าสอนให้ชั้นเรียน');
+    expect(auditActionLabel('set_class_operational_course', 'th')).toBe('บันทึกการเลือกหลักสูตรค่าสอน');
+  });
+
+  it('names who moved a meeting: the admin changing its time, or the teacher moving their own', () => {
+    expect(auditActionLabel('session.rescheduled', 'en')).toBe('Meeting time changed');
+    expect(auditActionLabel('session.moved', 'en')).toBe('Teacher moved own meeting');
+    expect(auditActionLabel('session.rescheduled', 'th')).not.toBe(auditActionLabel('session.moved', 'th'));
+  });
+
+  it('keeps one name list: every named key is a current or an older audit key, and every current key is named', () => {
+    const allowed = new Set<string>([...AUDIT_ACTION_KEYS, ...AUDIT_LEGACY_ACTION_KEYS]);
+    for (const names of [auditActionNamesEn, auditActionNamesTh]) {
+      expect(Object.keys(names).filter(key => !allowed.has(key)).sort()).toEqual([]);
+      expect([...allowed].filter(key => !Object.prototype.hasOwnProperty.call(names, key)).sort()).toEqual([]);
+    }
+    expect(AUDIT_LEGACY_ACTION_KEYS.filter(key => (AUDIT_ACTION_KEYS as readonly string[]).includes(key))).toEqual([]);
+  });
+
+  it('marks the older keys as older records, so they never share a name with a current key', () => {
+    for (const key of AUDIT_LEGACY_ACTION_KEYS) {
+      expect(auditActionLabel(key, 'en'), key).toMatch(/\(older record\)$/);
+      expect(auditActionLabel(key, 'th'), key).toMatch(/\(บันทึกเก่า\)$/);
+    }
   });
 
   it('keeps existing wording where a label already existed', () => {
@@ -159,13 +211,14 @@ describe('audit action labels', () => {
     expect(auditActionLabel('teaching_log.approved', 'th')).toBe('อนุมัติรายงาน');
   });
 
-  it('gives each newly named action its own wording, different from every other action', () => {
+  it('gives every action, current or older, its own wording in each language (no two keys share a name)', () => {
     for (const locale of ['en', 'th'] as const) {
-      const names = locale === 'en' ? auditActionNamesEn : auditActionNamesTh;
-      for (const key of Object.keys(names)) {
-        const twins = AUDIT_ACTION_KEYS.filter(other => other !== key && auditActionLabel(other, locale) === names[key]);
-        expect(twins, `${key} ${locale}`).toEqual([]);
+      const byName = new Map<string, string[]>();
+      for (const key of [...AUDIT_ACTION_KEYS, ...AUDIT_LEGACY_ACTION_KEYS]) {
+        const name = auditActionLabel(key, locale);
+        byName.set(name, [...byName.get(name) ?? [], key]);
       }
+      expect([...byName].filter(([, keys]) => keys.length > 1), locale).toEqual([]);
     }
   });
 
@@ -182,12 +235,11 @@ describe('audit action labels', () => {
     expect(auditEntityLabel('mystery_table', 'th')).toBe('รายการ');
   });
 
-  it('lets the Action filter pick every known action, by its name, in name order', () => {
+  it('lets the Action filter pick exactly the current actions, each by its own name, in name order', () => {
     for (const locale of ['en', 'th'] as const) {
       const options = auditActionOptions(locale);
-      const values = new Set(options.map(option => option.value));
-      for (const key of AUDIT_ACTION_KEYS) expect(values.has(key), `${key} ${locale}`).toBe(true);
-      expect(values.size).toBe(options.length);
+      expect(options.map(option => option.value).sort()).toEqual([...AUDIT_ACTION_KEYS].sort());
+      expect(new Set(options.map(option => option.label)).size, `${locale}: every option label is different`).toBe(options.length);
       for (const option of options) expect(option.label).toBe(auditActionLabel(option.value, locale));
       const labels = options.map(option => option.label);
       expect(labels).toEqual([...labels].sort((a, b) => a.localeCompare(b, locale === 'en' ? 'en-GB' : 'th-TH')));
@@ -200,6 +252,25 @@ describe('audit action labels', () => {
     for (const key of ['import.purged', 'import.discarded', 'fee.meeting_confirmed_separate', 'lesson_access.added', 'account.frozen', 'insert', 'create_operational_course'])
       expect(actions.has(key), key).toBe(true);
     expect([...actions].filter(key => ['purge', 'separate', 'skip'].includes(key))).toEqual([]);
+  });
+
+  it('fails on audit inserts it cannot read, instead of skipping them', () => {
+    const sql = (text: string): SqlFile => ({ name: 'synthetic.sql', text });
+    const fn = (body: string) => `create function public.log_it(p_action text) returns void as $$ begin ${body} end $$;`;
+    // A bare variable outside quotes: coalesce(p_action, …) and case … else p_action.
+    expect(() => sqlInserts(sql(fn(`insert into audit_log (org_id, action) values (o, coalesce(p_action, 'x.y'));`)))).toThrow(/cannot resolve/);
+    expect(() => sqlInserts(sql(fn(`insert into audit_log (org_id, action) values (o, case when p_action = 'a' then 'x.a' else p_action end);`)))).toThrow(/cannot resolve/);
+    // A key built from a prefix and CASE branches still reads; the WHEN tests are never keys.
+    expect(sqlInserts(sql(fn(`insert into audit_log (org_id, action) values (o, 'import.'||case when p_action = 'purge' then 'purged' else 'discarded' end);`)))[0].actions)
+      .toEqual(['import.purged', 'import.discarded']);
+    // Every row of a multi-row VALUES is read.
+    expect(sqlInserts(sql(`insert into audit_log (org_id, action, entity) values (o, 'x.one', 'classes'), (o, 'x.two', 'rooms');`)))
+      .toEqual([{ actions: ['x.one'], entity: 'classes' }, { actions: ['x.two'], entity: 'rooms' }]);
+    // Edge functions: a row passed by name, or a shorthand { action }, hides the key.
+    expect(() => edgeInserts(`await db.from('audit_log').insert(row);`, 'synthetic.mjs')).toThrow(/cannot read/);
+    expect(() => edgeInserts(`await db.from('audit_log').insert({ org_id, action });`, 'synthetic.mjs')).toThrow(/cannot read/);
+    expect(edgeInserts(`await db.from('audit_log').insert({ org_id, action: frozen ? 'account.frozen' : 'account.unfrozen' });`, 'synthetic.mjs'))
+      .toEqual([['account.frozen', 'account.unfrozen']]);
   });
 
   it('lists every action key the database and edge functions write', () => {

@@ -1,6 +1,7 @@
 import { ClassArchiveGroups } from './ClassArchiveGroups';
 import { archiveOrder } from './classArchiveModel';
 import { AuditEventDetails } from './AuditHistoryPanel';
+import { auditActionName } from './auditHistory';
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
@@ -232,7 +233,7 @@ function ChangeRecord({ event, record, data }: { event: Row; record: ClassRecord
   if (event.entity === 'sessions' && event.action.startsWith('session.')) return <div><AuditEventDetails event={event} data={data} locale={locale} /><p>{recordDate(event.created_at, locale)} · {data.profiles.find(row => row.id === event.actor_id)?.display_name || copy.system}</p><small>{copy.reference}: {event.id}</small></div>;
   const sessionId = event.entity === 'sessions' ? event.entity_id : record.reports.find(report => report.id === event.entity_id)?.session_id;
   const session = record.sessions.find(row => row.id === sessionId);
-  const title = event.action === 'insert' ? copy.eventCreated : event.action === 'update' ? copy.eventUpdated : event.action === 'delete' ? copy.eventRemoved : copy.events[event.action] ?? copy.event;
+  const title = auditActionName(event.action, locale) ?? copy.event;
   const reportStatus = (value: unknown) => typeof value === 'string' ? copy.reportStatus[value as keyof typeof copy.reportStatus] ?? copy.unknown : copy.unknown;
   const at = typeof event.after?.starts_at === 'string' && Number.isFinite(Date.parse(event.after.starts_at)) ? event.after.starts_at : null;
   return <div><strong>{event.entity === 'classes' ? copy.eventClass : event.entity === 'sessions' ? copy.eventSession : copy.eventReport} · {title}</strong><p>{recordDate(event.created_at, locale)} · {data.profiles.find(row => row.id === event.actor_id)?.display_name || copy.system}</p>

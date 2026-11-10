@@ -10,6 +10,7 @@ import { ClassRegisterWorkspace } from './ClassRegisterWorkspace';
 import { OperationsPage, tabFromPath } from './OperationsPage';
 import { classRegisterEn as copy } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
+import { auditActionNamesEn } from '../../i18n/audit-actions';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { registerPageEn as rp } from './admin-v2/catalog-pages.i18n';
 import { classPageEn } from './admin-v2/class-page.i18n';
@@ -58,7 +59,7 @@ describe('admin class register interactions (DOM unit harness, not browser accep
     expect(dom.document.body.textContent).toContain(copy.historyLimit);
     expect(find(e => e.tagName === 'A' && e.textContent === copy.manage)?.getAttribute('href')).toBe('/admin/classes?class=class-0');
     await click(copy.changes);
-    expect(dom.document.body.textContent).toContain(copy.events['class.urgent_confirmed']);
+    expect(dom.document.body.textContent).toContain(auditActionNamesEn['class.urgent_confirmed']);
     expect(dom.document.body.textContent).toContain('2019');
     await click(copy.back);
     expect(dom.document.activeElement?.getAttribute('data-record-id')).toBe('class-0');

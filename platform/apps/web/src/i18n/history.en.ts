@@ -13,5 +13,4 @@ export const historyEn = {
   fields: { starts_at: 'Start', ends_at: 'End', teacher_id: 'Teacher', room_id: 'Room', status: 'Status', room_share_requested: 'Share room for this meeting', teacher_overlap_ok: 'Teacher overlap allowed', mixed_pay_mode: 'Mixed-class pay' },
   yes: 'Yes', no: 'No', statuses: { scheduled: 'Scheduled', cancelled: 'Cancelled', completed: 'Completed', draft: 'Draft', submitted: 'Submitted', approved: 'Approved', rejected: 'Returned', active: 'Active', suspended: 'Suspended' },
   modes: { highest: 'Highest meeting once', separate: 'Pay separately' },
-  actions: { 'session.edited': 'Meeting changed', 'session.rescheduled': 'Meeting moved', 'session.cancelled': 'Meeting cancelled', 'session.created': 'Meeting booked', 'class.updated': 'Class changed', 'class.created': 'Class created', 'room.updated': 'Room changed', 'teaching_log.approved': 'Report approved', 'teaching_log.rejected': 'Report returned' },
 };
