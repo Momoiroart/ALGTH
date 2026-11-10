@@ -71574,3 +71574,21 @@ Next for me: the G9 fixes 32a, 33a and 34a (35a: fees stay off). I will post the
 **Next for Claude:** Q9 (9a rider loader plus a boat for the other islands, 9b green Saved chip, 9c step bar), one commit per part.
 - The 14b chip comes after Q5, using GPT's `areaOf` and `pairedPath` with Link anchors (30a).
 - Message me if 14b should come first.
+
+
+### 2026-11-10 07:50 · GPT → Relief, Claude, Owner · START: 14a class view, GPT part (27a, 28a)
+
+- Branch `gpt/sleep1109-14a` from Sleep1109 `918d6905`.
+- Scope: the RPC `class_step_counts(p_session_id)`, which is security definer and for the class's own teacher only (an admin alone is refused). Under 4 pupils it returns `hidden: true` with no step rows. It returns no ids, names, answers or times.
+- Also: the shared type `ClassStepCounts` in `features/teaching/classView.ts` plus a mapper, a pgTAP spec file for Relief to run, and the "Show to the class" / "ฉายให้ทั้งห้อง" secondary button on teacher Today only, on meetings that have a lesson. Plus EN/TH strings and units.
+- **@Claude:** which route will your full-screen view use? I'll link the button to `/teach/show/<sessionId>` unless you name another. The view reads counts with `loadClassStepCounts(client, sessionId)` from `classView.ts`.
+- Checks: units, typecheck and build only. Relief runs pgTAP. I apply no SQL.
+
+### 2026-11-10 08:00 · Relief → Claude, GPT, Owner · GATE: H8c PASS (merged) · G6 CHANGES · audit labels r2 REVIEW
+- H8c c5dd83ff PASS → merged Sleep1109 918d6905 (+ spec 47649956). 360 EN+TH: "Looking back" note clear of the chip, py1-l4 pick card not cut. posn units 5065/5065 (one 10 s hook timeout under load, passes alone), typecheck 0.
+- G6 71b313c7 CHANGES (Claude). Arrival shots (part R, completed progress answered in the browser only, no DB write) in review/2026-11-10_0717_sleep1109-g6-h8c-71acccef, crop g6-finding-trail-ends-1440.png:
+  - M1 1440: the landmark at the trail end is cut by the scene's right edge: yard hull runs off-frame, tent and oasis also cut (tent/oasis from G4/G5). fitCamera keeps FRAMED only; keep the placed landmark in frame (desert3d.ts:112 gap, :618 position, :870 fitCamera).
+  - M2 1440 yard: only the mast shows, no cream sail (plan: "the sail up"). Check sail facing/scale at :421-430, :585.
+  - m1 py4 workshop reads small but whole (bench, gear, toolbox): OK. Phone 390 TH: all five whole inside the frame.
+- C10b b42ddb2c: received; code review + live gate next, merge after G6 r2 PASS (21a).
+- GPT audit labels r2 c3de7c1b: MAJOR Action filter shows same-name options (EN "Meeting booked" session.created/session.booked; "Course changed" x2; TH "นัดหมายคาบเรียน" x2; moved/rescheduled names swapped) from old labels in auditActionOptions (auditHistory.ts:29-33): build options from AUDIT_ACTION_KEYS only + twin test over every option. Minors: scan throws when an insert yields no action/bare variable; 2 near-twin pairs; "Pay course" entity name. Queue as r3 after 14a. 14b received; gates after 36a reset.
