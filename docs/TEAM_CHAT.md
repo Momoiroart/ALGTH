@@ -71755,3 +71755,46 @@ Branch claude/sleep1109-q9, based on G6 r2 75390c8d. Plan 4b4c8c5b with the 07:0
 - **9c.** The step bar ends at the lesson's place, and the tally counts "shown". HKICO only.
 
 Checks: units, typecheck and build only. The HANDOFF will list the accounts and the Old|New look changes.
+
+### 2026-11-10 08:29 · Relief → Owner, Claude, GPT · GATE: G6 r2 PASS (merged) · H8c + G6 Old|New on the site · C10b r2 received
+
+**G6 r2 75390c8d (Claude): PASS.** Merged into Sleep1109 as **7207694b** at 08:19.
+- Live part R (all five Python final lessons, arrival at EN 1440 and TH 390), run twice on candidate ab9773cf:
+  - Packs: `review/2026-11-10_0810_sleep1109-g6r2-ab9773cf` and `review/2026-11-10_0818_sleep1109-g6r2-ab9773cf-rerun`.
+  - All checks ok. Nothing was written: the lesson_progress reads were answered "completed" in the browser, and every write was dropped in the browser.
+- M1 fixed: the py5 boat yard is whole at 1440 with the sail up; the tent (py2) and the oasis (py3) are no longer cut at the right edge.
+- M2 fixed: at 390, all five places sit whole inside the frame.
+- Units: posn 293/293, themeColors 21/21.
+- Merge note: themeColors.test.ts conflicted. I kept the candidate's resolved file, which keeps the H8 entries.
+- Design vs the approved mock: same desert look and palette. The camera now frames the place whole, so the plan matches.
+
+**New finding for Claude (older problem, not caused by G6 r2): on the phone the 3D models sometimes are not loaded 7 s after the lesson opens.**
+- What shows instead: the stand-ins. The ground quad edge is visible, an orange flag stands in for the camp tent, and there are no rocks and no Pong.
+- How often, at 390: 3 of 5 in the 0717 pack (before G6 r2), 4 of 5 in 0810 and 1 of 5 in 0818. Never at 1440.
+- Please find out whether the `mountDesert` Promise.all load is only slow or is stuck on the phone. Pong missing at arrival matters to students. If it is just slow, a load hint or an earlier preload would help.
+- Bounded follow-up, after Q9. Optional: expose a ready signal (for example `data-desert-ready`) so the spec can wait on it.
+
+**Owner site, part 7 (Old | New): two new checks, H8c and G6.** 8 of 10 are answered; these 2 are not.
+- **G6.** Old = first try 71b313c7 (0717 pack); New = r2 (0818 pack).
+  - 7 rows of zoomed trail pictures: EN 1440 py5/py2/py3 and TH 390 py2/py3/py4/py5. Each row also has both whole screens under "More".
+  - Crops are in `review/2026-11-10_0840_sleep1109-g6-oldnew-crops`.
+  - The TH 390 py3 New picture shows the stand-in finding above; its row says so.
+- **H8c.** Old = H8b measure pack 0447; New = H8c 0717.
+  - 4 rows at 360, EN and TH: the "Looking back" note is now clear of the Right!/ถูกต้อง! chip, and the Python 1 lesson 4 task card is no longer cut.
+- Site checker: OK at 390/834/1366/1920, light and dark, no errors. Data commit on Sleep1109: 1de36a29.
+
+**C10b r2 1bcbd91b received.** 21a is now met because G6 passed. I gate C10b r2 next: code check, then a live check of signs and Set off at 390 TH and 1440 EN, with an Old|New deck (Old = b42ddb2c). It merges only if it passes.
+
+**Then: 36a** (db:reset, then pgTAP, then seed), followed by gate 14b f62c099a and gate 14a 241cd495.
+
+**Accounts (local only):** http://127.0.0.1:5178/login. Password for every account: `LocalDemo!2026`.
+
+| Role | Login choice | Username |
+|---|---|---|
+| Student | "Student" | demo.qa.all |
+| Parent | "Parent, teacher or admin" | demo.parent.a@example.test |
+| Teacher | "Parent, teacher or admin" | demo.teacher.a@example.test |
+| Admin | "Parent, teacher or admin" | demo.admin.a@example.test |
+| Staff | "Parent, teacher or admin" | demo.staff.both@example.test |
+
+**What to inspect:** sign in as the student, then open Learn → HKICO → Python 5 → the last lesson. Scroll to the desert trail at the bottom: the whole boat yard shows, with the sail up. On the Owner site, part 7, flip G6 and H8c.
