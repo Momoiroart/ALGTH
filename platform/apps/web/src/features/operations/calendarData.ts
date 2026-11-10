@@ -8,6 +8,9 @@ import { bangkokMonthBounds, isValidCalendarMonth } from './calendarModel';
 import { readOpsSettings, type OpsData, type Row } from './useOps';
 import { loadOperationalLabels } from './operationalCourses';
 import { calendarWeek } from './weekCalendarModel';
+import { useLocation } from 'react-router';
+import { areaOf } from './areaPairs';
+import { needsTeachingScope, rolesForArea, teachingScope } from './teachingScope';
 
 export function calendarMonthRange(month: string) {
   if (!isValidCalendarMonth(month)) throw new Error('Invalid calendar month');
@@ -55,11 +58,14 @@ async function loadCalendarBase(client: Awaited<ReturnType<typeof getSupabaseCli
  * month or week. One bounded week query includes both months at a boundary. */
 export function useCalendarData(month: string, weekDate?: string) {
   const auth = useAuth();
-  const identity = [auth.session?.user.id, auth.profile?.org_id];
+  // Owner 14b: Teaching skips office-only reads, and an admin who teaches sees only their own teaching rows there.
+  const area = areaOf(useLocation().pathname);
+  const me = auth.session?.user.id;
+  const identity = [me, auth.profile?.org_id, area];
   const range = weekDate ? calendarWeek(weekDate) : calendarMonthRange(month);
   const metadata = useQuery({
     queryKey: ['calendar-metadata', ...identity], enabled: !!auth.profile,
-    queryFn: async () => loadCalendarMetadata(await getSupabaseClient(), auth.roles),
+    queryFn: async () => loadCalendarMetadata(await getSupabaseClient(), rolesForArea(area, auth.roles)),
   });
   const meetings = useQuery({
     queryKey: ['calendar', ...identity, range.from, range.to], enabled: !!auth.profile,
@@ -90,8 +96,9 @@ export function useCalendarData(month: string, weekDate?: string) {
     for (const row of meetings.data?.classes ?? []) if (!classes.has(row.id)) classes.set(row.id, presentClassTeacher(row));
     const profiles = new Map(metadata.data.profiles.map(row => [row.id, row]));
     for (const row of meetings.data?.profiles ?? []) profiles.set(row.id, row);
-    return { ...metadata.data, classes: [...classes.values()], profiles: [...profiles.values()], sessions: meetings.isError ? [] : meetings.data?.sessions ?? [] };
-  }, [metadata.data, meetings.data, meetings.isError]);
+    const merged = { ...metadata.data, classes: [...classes.values()], profiles: [...profiles.values()], sessions: meetings.isError ? [] : meetings.data?.sessions ?? [] };
+    return needsTeachingScope(area, auth.roles) ? teachingScope(merged, me) : merged;
+  }, [metadata.data, meetings.data, meetings.isError, area, auth.roles, me]);
   return {
     coverage: range,
     dataCurrent: !!metadata.data && !metadata.isPending && !metadata.isFetching && !metadata.isError

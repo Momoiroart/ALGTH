@@ -9,6 +9,9 @@ import type { OpsCopy } from '../../i18n/ops.en';
 import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { opsSettingsRows } from './classFacts';
 import { loadOperationalLabels, type OperationalLabels } from './operationalCourses';
+import { useLocation } from 'react-router';
+import { areaOf, type Area } from './areaPairs';
+import { needsTeachingScope, rolesForArea, teachingScope } from './teachingScope';
 
 // Every read goes through RLS with the signed-in user's session; there is no
 // privileged client here. Rows are loosely typed because they come straight
@@ -48,11 +51,14 @@ export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(awai
  * reads (Claude 04:25 R9 P3 #8): admins also read the pupils' refs page by page past PostgREST's max_rows, and the
  * school's switches, where a missing table is [] and any other failed read is null.
  */
-export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
-  const [base, labels] = await Promise.allSettled([loadOpsBase(client, roles), loadOperationalLabels(client)]);
+export async function loadOpsData(client: OpsClient, roles: readonly string[], scope?: { area: Area; me?: string }): Promise<OpsData> {
+  // Owner 14b: Teaching never reads office-only tables, and an admin who teaches sees only their own teaching rows.
+  const area = scope?.area ?? 'office';
+  const [base, labels] = await Promise.allSettled([loadOpsBase(client, rolesForArea(area, roles)), loadOperationalLabels(client)]);
   if (base.status === 'rejected') throw base.reason;
   if (labels.status === 'rejected') throw labels.reason;
-  return { ...base.value, ...labels.value };
+  const data = { ...base.value, ...labels.value };
+  return needsTeachingScope(area, roles) ? teachingScope(data, scope?.me) : data;
 }
 
 async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
@@ -105,12 +111,18 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
   return data;
 }
 
+/** The operations cache key. The area is part of it, so Office and Teaching never share rows; the prefix
+ * ['operations'] (or ['operations', me]) still reaches both. */
+export const opsQueryKey = (me: string | undefined, area: Area) => ['operations', me, area] as const;
+
 export function useOpsData() {
   const auth = useAuth();
+  const area = areaOf(useLocation().pathname);
+  const me = auth.session?.user.id;
   return useQuery({
-    queryKey: ['operations', auth.session?.user.id],
+    queryKey: opsQueryKey(me, area),
     enabled: !!auth.profile,
-    queryFn: async () => loadOpsData(await getSupabaseClient(), auth.roles),
+    queryFn: async () => loadOpsData(await getSupabaseClient(), auth.roles, { area, me }),
   });
 }
 

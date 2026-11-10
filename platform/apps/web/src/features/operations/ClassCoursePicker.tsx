@@ -43,7 +43,8 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
       try {
         const result = await rpc('set_class_operational_course', { p_class: classId, p_course: value || null, p_expected_course: choice?.expected ?? null });
         if (result.error) throw result.error;
-        client.setQueryData<OpsData>(key, old => old ? { ...old,
+        // Every area's copy for this user (Owner 14b keys the cache by area); never another user's.
+        client.setQueriesData<OpsData>({ queryKey: key }, old => old ? { ...old,
           class_operational_courses: [...(old.class_operational_courses ?? []).filter(link => link.class_id !== classId),
             ...(value ? [{ class_id: classId, course_id: value }] : [])],
         } : old);
@@ -74,7 +75,7 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
       try {
         const fresh = await loadOperationalLabels(await getSupabaseClient());
         if (!fresh.operational_courses) throw new Error('Catalog unavailable');
-        client.setQueryData<OpsData>(key, old => old ? { ...old, ...fresh } : old);
+        client.setQueriesData<OpsData>({ queryKey: key }, old => old ? { ...old, ...fresh } : old);
         setReloadedLabels(fresh); setChoice(null); setError(''); setReloadNeeded(false); loaded.current = true;
         void client.invalidateQueries({ queryKey: ['calendar-metadata'] });
       } catch { setError(copy.assignmentLoadError); }
