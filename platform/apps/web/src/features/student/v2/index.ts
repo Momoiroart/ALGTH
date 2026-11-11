@@ -19,6 +19,10 @@ export {
 } from './HkicoExamRunner';
 
 export {
+  hkico2024FinalPaper,
+} from './hkicoExamData';
+
+export {
   LessonBurst,
   ModuleBurst,
 } from './Bursts';

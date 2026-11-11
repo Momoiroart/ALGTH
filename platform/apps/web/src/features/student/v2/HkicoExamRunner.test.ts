@@ -6,6 +6,7 @@ import {
   HkicoExamRunner,
   type HkicoExamPaper,
 } from './HkicoExamRunner';
+import { hkico2024FinalPaper } from './hkicoExamData';
 
 const mockExamPaper: HkicoExamPaper = {
   id: 'hkico-2024-final',
@@ -183,6 +184,19 @@ describe('HkicoExamRunner component integration', () => {
     expect(htmlEn).toContain('Verify Output');
   });
 
+  it('defaults to authentic hkico2024FinalPaper when paper prop is omitted', () => {
+    const html = renderToStaticMarkup(
+      createElement(HkicoExamRunner, { locale: 'th' })
+    );
+
+    // Should include all 4 questions from hkico2024FinalPaper
+    expect(html).toContain('HKICO 2024: การสำรวจทะเลทรายของแมวน้ำทราย');
+    expect(html).toContain('ข้อ 1: ตามรอยการเลื่อนของเนินทราย');
+    expect(html).toContain('ข้อ 2: มุ่งสู่โอเอซิสและการวางแผนทรัพยากร');
+    expect(html).toContain('ข้อ 3: นำทางหลบหลุมทรายดูดอันตราย');
+    expect(html).toContain('ข้อ 4: สปรินต์สุดท้ายสู่ลานต่อเรือทราย');
+  });
+
   it('renders 5-part mission card for the active question', () => {
     const html = renderToStaticMarkup(
       createElement(HkicoExamRunner, {
@@ -200,7 +214,7 @@ describe('HkicoExamRunner component integration', () => {
     expect(html).toContain('การกระจัดเชิงเส้นสะสมเป็นผลบวกของเวกเตอร์');
   });
 
-  it('renders Sand Seal stage with SVG terrain, waypoints, trail, and sprite', () => {
+  it('renders 2.5D Sand Seal stage with SVG terrain, waypoints, trail, and sprite', () => {
     const html = renderToStaticMarkup(
       createElement(HkicoExamRunner, {
         paper: mockExamPaper,
@@ -212,17 +226,24 @@ describe('HkicoExamRunner component integration', () => {
     expect(html).toContain('sand-seal-stage-canvas');
     expect(html).toContain('desert-svg-map');
 
-    // Waypoints
+    // 2.5D Waypoints with pulse and elevation
     expect(html).toContain('Camp');
     expect(html).toContain('Oasis');
     expect(html).toContain('Yard');
     expect(html).toContain('Sand Trap');
+    expect(html).toContain('waypoint-pulse-ring');
+    expect(html).toContain('oasis-ripple');
 
-    // Sand Seal sprite
+    // Sand Seal sprite and motion wake
     expect(html).toContain('sand-seal-sprite');
+    expect(html).toContain('sand-wake-arc');
+
+    // Compass Rose HUD Widget
+    expect(html).toContain('compass-widget');
+    expect(html).toContain('compass-needle');
   });
 
-  it('renders telemetry HUD matching current trace frame', () => {
+  it('renders telemetry HUD matching current trace frame including fuel metric', () => {
     const html = renderToStaticMarkup(
       createElement(HkicoExamRunner, {
         paper: mockExamPaper,
@@ -230,11 +251,13 @@ describe('HkicoExamRunner component integration', () => {
       })
     );
 
-    // Initial frame has seal at (10, 50) and heading 90
+    // Initial frame has seal at (10, 50), heading 90, and fuel 100%
     expect(html).toContain('(10, 50)');
     expect(html).toContain('90°');
     expect(html).toContain('Step:');
     expect(html).toContain('1 / 4');
+    expect(html).toContain('พลังงาน:');
+    expect(html).toContain('100%');
   });
 
   it('renders trace code lines and live variable inspection drawer', () => {
@@ -275,5 +298,40 @@ describe('HkicoExamRunner stylesheet contracts', () => {
   it('provides responsive rules for stage canvas on mobile', () => {
     expect(css).toContain('@media (max-width: 767px)');
     expect(css).toContain('min-height: 200px;');
+  });
+
+  it('provides 2.5D animation keyframes for pulse rings and motion wake', () => {
+    expect(css).toContain('@keyframes pulse-ring');
+    expect(css).toContain('@keyframes oasis-ripple-expand');
+    expect(css).toContain('@keyframes wake-fade');
+  });
+});
+
+describe('Authentic HKICO past-paper data contract', () => {
+  it('validates hkico2024FinalPaper adheres strictly to 5-point contract across all questions', () => {
+    expect(hkico2024FinalPaper.questions.length).toBe(4);
+
+    for (const q of hkico2024FinalPaper.questions) {
+      // 5-point contract check
+      expect(q.task.do.en.length).toBeGreaterThan(10);
+      expect(q.task.do.th.length).toBeGreaterThan(10);
+      expect(q.task.have.en.length).toBeGreaterThan(10);
+      expect(q.task.have.th.length).toBeGreaterThan(10);
+      expect(q.task.doneWhen.en.length).toBeGreaterThan(10);
+      expect(q.task.doneWhen.th.length).toBeGreaterThan(10);
+      expect(q.task.check.en.length).toBeGreaterThan(10);
+      expect(q.task.check.th.length).toBeGreaterThan(10);
+      expect(q.task.learn.en.length).toBeGreaterThan(10);
+      expect(q.task.learn.th.length).toBeGreaterThan(10);
+
+      // Trace execution and outcome check
+      expect(q.traceCode.length).toBeGreaterThan(0);
+      expect(q.executionTrace.length).toBeGreaterThan(0);
+      expect(q.xpReward).toBeGreaterThanOrEqual(50);
+
+      // Verify pass condition works on final trace frame
+      const finalFrame = q.executionTrace[q.executionTrace.length - 1];
+      expect(q.expectedOutcome.passCondition(finalFrame.variables)).toBe(true);
+    }
   });
 });

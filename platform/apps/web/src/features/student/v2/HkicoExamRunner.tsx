@@ -8,6 +8,7 @@ import {
   type MissionTask,
   type TraceLine,
 } from './Split3ZoneWorkspace';
+import { hkico2024FinalPaper } from './hkicoExamData';
 import './hkicoExamRunner.css';
 
 export interface ExamQuestion {
@@ -45,7 +46,7 @@ export interface HkicoExamPaper {
 }
 
 export interface HkicoExamRunnerProps {
-  paper: HkicoExamPaper;
+  paper?: HkicoExamPaper;
   locale?: 'en' | 'th';
   onLocaleChange?: (locale: 'en' | 'th') => void;
   onExit?: () => void;
@@ -54,7 +55,7 @@ export interface HkicoExamRunnerProps {
 }
 
 export function HkicoExamRunner({
-  paper,
+  paper = hkico2024FinalPaper,
   locale = 'th',
   onLocaleChange,
   onExit,
@@ -132,7 +133,6 @@ export function HkicoExamRunner({
 
   const handleRevealAnswer = useCallback(() => {
     setAnswerRevealed(prev => ({ ...prev, [qId]: true }));
-    // Step to the end of the trace
     setStepInTrace(trace.length - 1);
   }, [qId, trace.length]);
 
@@ -168,7 +168,7 @@ export function HkicoExamRunner({
 
   const isAllCompleted = paper.questions.every(q => verdictState[q.id] === 'pass');
 
-  // Stage Simulation Visuals (Sand Seal Stage)
+  // Stage Simulation Visuals (Sand Seal 2.5D/3D Stage)
   const sealState = currentTraceFrame.seal;
   const stageVisual = (
     <div
@@ -185,60 +185,116 @@ export function HkicoExamRunner({
         viewBox="-20 -20 240 140"
         xmlns="http://www.w3.org/2000/svg"
       >
-        {/* Desert Dunes Gradient Background */}
         <defs>
-          <linearGradient id="duneGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          {/* Atmospheric Dusk Gradient */}
+          <linearGradient id="skyAtmosphere" x1="0%" y1="0%" x2="100%" y2="100%">
             <stop offset="0%" stopColor="#fef3c7" />
-            <stop offset="50%" stopColor="#fde68a" />
-            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.8" />
+            <stop offset="40%" stopColor="#fde68a" />
+            <stop offset="80%" stopColor="#f59e0b" stopOpacity="0.85" />
+            <stop offset="100%" stopColor="#d97706" />
           </linearGradient>
-          <filter id="sealGlow" x="-20%" y="-20%" width="140%" height="140%">
-            <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#663bc4" floodOpacity="0.4" />
+
+          {/* Oasis Spring Water Radial Gradient */}
+          <radialGradient id="oasisWater" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#38bdf8" />
+            <stop offset="65%" stopColor="#0284c7" />
+            <stop offset="100%" stopColor="#0369a1" />
+          </radialGradient>
+
+          {/* Quicksand Trap Gradient */}
+          <radialGradient id="quicksandVortex" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stopColor="#450a0a" />
+            <stop offset="50%" stopColor="#991b1b" />
+            <stop offset="100%" stopColor="#b45309" stopOpacity="0.3" />
+          </radialGradient>
+
+          {/* Sand Seal Energy Aura */}
+          <filter id="sealGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3.5" floodColor="#8b5cf6" floodOpacity="0.5" />
+          </filter>
+
+          {/* Beacon Halo */}
+          <filter id="beaconGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feDropShadow dx="0" dy="0" stdDeviation="4" floodColor="#eab308" floodOpacity="0.7" />
           </filter>
         </defs>
 
-        {/* Dunes Terrain Path */}
-        <rect x="-20" y="-20" width="240" height="140" fill="url(#duneGradient)" />
+        {/* 1. Base Sky & Horizon */}
+        <rect x="-20" y="-20" width="240" height="140" fill="url(#skyAtmosphere)" />
+
+        {/* Distant Sun Disc & Radiant Flare */}
+        <circle cx="180" cy="5" r="14" fill="#fffbeb" opacity="0.6" />
+        <circle cx="180" cy="5" r="8" fill="#fef08a" />
+
+        {/* 2. Parallax Layer: Distant Mountain Ridges */}
         <path
-          d="M-20 40 Q 40 20, 90 50 T 200 40 L 220 120 L -20 120 Z"
-          fill="#fcd34d"
-          opacity="0.6"
-        />
-        <path
-          d="M-20 70 Q 50 50, 110 80 T 220 70 L 220 120 L -20 120 Z"
-          fill="#fbbf24"
-          opacity="0.4"
+          d="M-20 28 Q 20 18, 60 25 T 140 18 T 220 24 L 220 120 L -20 120 Z"
+          fill="#d97706"
+          opacity="0.25"
         />
 
-        {/* Waypoints */}
+        {/* 3. Parallax Layer: Mid Dunes */}
+        <path
+          d="M-20 45 Q 40 25, 95 55 T 200 42 L 220 120 L -20 120 Z"
+          fill="#fcd34d"
+          opacity="0.75"
+        />
+
+        {/* 4. Foreground Plateau & Dune Ridge */}
+        <path
+          d="M-20 72 Q 50 52, 115 82 T 220 72 L 220 120 L -20 120 Z"
+          fill="#fbbf24"
+          opacity="0.5"
+        />
+
+        {/* Sand Ripple Lines for 2.5D Texture */}
+        <path d="M-10 65 Q 15 62, 35 66" stroke="#f59e0b" strokeWidth="0.8" fill="none" opacity="0.4" />
+        <path d="M70 85 Q 95 82, 125 86" stroke="#f59e0b" strokeWidth="0.8" fill="none" opacity="0.4" />
+        <path d="M140 70 Q 165 67, 185 71" stroke="#f59e0b" strokeWidth="0.8" fill="none" opacity="0.4" />
+
+        {/* 5. Waypoints with 2.5D Elevation & Status */}
         <g className="waypoints-layer">
-          {/* Camp (Start) */}
+          {/* Camp (Start at 10, 50) */}
+          <ellipse cx="10" cy="54" rx="9" ry="4" fill="rgba(0, 0, 0, 0.15)" />
+          <circle cx="10" cy="50" r="10" className="waypoint-pulse-ring" fill="none" stroke="#663bc4" strokeWidth="1" />
           <circle cx="10" cy="50" r="7" fill="#663bc4" />
-          <text x="10" y="65" textAnchor="middle" fontSize="6" fontWeight="bold" fill="#1b2440">
+          {/* Camp Tent Geometry */}
+          <polygon points="10,45 6,52 14,52" fill="#ffffff" opacity="0.9" />
+          <text x="10" y="66" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#1b2440">
             Camp
           </text>
 
-          {/* Oasis Waypoint */}
-          <circle cx="100" cy="40" r="7" fill="#0284c7" />
-          <text x="100" y="55" textAnchor="middle" fontSize="6" fontWeight="bold" fill="#1b2440">
+          {/* Oasis Waypoint (100, 38) */}
+          <ellipse cx="100" cy="40" rx="15" ry="8" fill="url(#oasisWater)" />
+          <ellipse cx="100" cy="40" rx="18" ry="10" className="oasis-ripple" fill="none" stroke="#38bdf8" strokeWidth="1" />
+          {/* Palm Fronds */}
+          <path d="M96 38 Q 92 30, 87 31 M98 37 Q 99 28, 105 27" stroke="#15803d" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <circle cx="100" cy="38" r="6" fill="#0284c7" />
+          <text x="100" y="54" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#1b2440">
             Oasis
           </text>
 
-          {/* Workshop / Destination */}
-          <circle cx="190" cy="50" r="7" fill="#166534" />
-          <text x="190" y="65" textAnchor="middle" fontSize="6" fontWeight="bold" fill="#1b2440">
-            Yard
+          {/* Quicksand Hazard (130, 65) */}
+          <ellipse cx="130" cy="65" rx="12" ry="7" fill="url(#quicksandVortex)" />
+          <circle cx="130" cy="65" r="9" className="quicksand-vortex-ring" fill="none" stroke="#ef4444" strokeWidth="1" strokeDasharray="3 3" opacity="0.7" />
+          <circle cx="130" cy="65" r="4" fill="#991b1b" />
+          <polygon points="130,60 133,66 127,66" fill="#fef08a" />
+          <text x="130" y="77" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#991b1b">
+            Sand Trap
           </text>
 
-          {/* Quicksand Hazard */}
-          <circle cx="60" cy="70" r="8" fill="#9c263d" opacity="0.35" />
-          <circle cx="60" cy="70" r="4" fill="#9c263d" opacity="0.7" />
-          <text x="60" y="84" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#9c263d">
-            Sand Trap
+          {/* Sand-Boat Yard / Goal (190, 50) */}
+          <ellipse cx="190" cy="54" rx="11" ry="5" fill="rgba(0, 0, 0, 0.2)" />
+          <circle cx="190" cy="50" r="11" className="waypoint-pulse-ring" fill="none" stroke="#eab308" strokeWidth="1.2" filter="url(#beaconGlow)" />
+          <circle cx="190" cy="50" r="8" fill="#166534" />
+          {/* Sand-Boat Sail Icon */}
+          <polygon points="190,44 195,51 190,51" fill="#facc15" />
+          <text x="190" y="66" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#1b2440">
+            Yard
           </text>
         </g>
 
-        {/* Sand Seal Trail */}
+        {/* 6. Sand Seal Trail with Motion Wake */}
         <polyline
           points={trace.slice(0, stepInTrace + 1).map(f => `${f.seal.x},${f.seal.y}`).join(' ')}
           fill="none"
@@ -248,23 +304,57 @@ export function HkicoExamRunner({
           strokeLinecap="round"
         />
 
-        {/* Animated Sand Seal Sprite */}
+        {/* 7. Animated Sand Seal Sprite with 2.5D Motion */}
         <g
           className="sand-seal-sprite"
           transform={`translate(${sealState.x}, ${sealState.y}) rotate(${sealState.heading})`}
           filter="url(#sealGlow)"
         >
+          {/* Sand wake ripples trailing behind flippers */}
+          <path
+            className="sand-wake-arc"
+            d="M-8 -7 Q -14 -10, -18 -8"
+            stroke="#f59e0b"
+            strokeWidth="1.8"
+            fill="none"
+            strokeLinecap="round"
+          />
+          <path
+            className="sand-wake-arc"
+            d="M-8 7 Q -14 10, -18 8"
+            stroke="#f59e0b"
+            strokeWidth="1.8"
+            fill="none"
+            strokeLinecap="round"
+          />
+
           {/* Seal Body & Whiskers */}
-          <ellipse cx="0" cy="0" rx="9" ry="6" fill="#663bc4" />
-          <circle cx="6" cy="0" r="4.5" fill="#8b5cf6" />
-          {/* Cute Eyes */}
-          <circle cx="8" cy="-1.5" r="1" fill="#ffffff" />
-          <circle cx="8.3" cy="-1.5" r="0.5" fill="#1b2440" />
-          {/* Flipper Fins */}
-          <ellipse cx="-2" cy="-6" rx="4" ry="2" fill="#7c3aed" transform="rotate(-20 -2 -6)" />
-          <ellipse cx="-2" cy="6" rx="4" ry="2" fill="#7c3aed" transform="rotate(20 -2 6)" />
+          <ellipse cx="0" cy="0" rx="9.5" ry="6.2" fill="#663bc4" />
+          <circle cx="6.5" cy="0" r="4.8" fill="#8b5cf6" />
+          {/* Eyes with catchlight */}
+          <circle cx="8.5" cy="-1.8" r="1.2" fill="#ffffff" />
+          <circle cx="8.8" cy="-1.8" r="0.6" fill="#1b2440" />
+          {/* Cute Whisker Lines */}
+          <line x1="10" y1="0.5" x2="13" y2="0" stroke="#ede9fe" strokeWidth="0.6" />
+          <line x1="10" y1="1.5" x2="13" y2="2.5" stroke="#ede9fe" strokeWidth="0.6" />
+          {/* Flipper Fins with slither rotation */}
+          <ellipse cx="-1.5" cy="-6.5" rx="4.2" ry="2.2" fill="#7c3aed" transform="rotate(-18 -1.5 -6.5)" />
+          <ellipse cx="-1.5" cy="6.5" rx="4.2" ry="2.2" fill="#7c3aed" transform="rotate(18 -1.5 6.5)" />
+          {/* Scarf / Explorer Band */}
+          <path d="M3 -3.5 Q 4 0, 3 3.5" stroke="#f59e0b" strokeWidth="1.5" fill="none" />
           {/* Tail */}
-          <polygon points="-9,0 -14,-4 -12,0 -14,4" fill="#7c3aed" />
+          <polygon points="-9,0 -14,-4.5 -12,0 -14,4.5" fill="#7c3aed" />
+        </g>
+
+        {/* 8. Mini Compass Rose HUD (Top-Right) */}
+        <g className="compass-widget" transform="translate(210, 10)">
+          <circle cx="0" cy="0" r="8" fill="rgba(15, 23, 42, 0.75)" stroke="rgba(255, 255, 255, 0.25)" strokeWidth="0.8" />
+          <text x="0" y="-4" textAnchor="middle" fontSize="3.5" fontWeight="bold" fill="#f87171">N</text>
+          {/* Directional Needle */}
+          <g className="compass-needle" transform={`rotate(${sealState.heading})`}>
+            <polygon points="0,-6 2,0 -2,0" fill="#f87171" />
+            <polygon points="0,6 2,0 -2,0" fill="#cbd5e1" />
+          </g>
         </g>
       </svg>
     </div>
@@ -346,6 +436,7 @@ export function HkicoExamRunner({
           direction: sealState.heading,
           step: stepInTrace + 1,
           totalSteps: trace.length,
+          fuel: sealState.fuel,
         }}
         playbackControls={{
           canPrev: stepInTrace > 0,

@@ -552,6 +552,20 @@
   color: #38bdf8;
 }
 
+.hud-metric-fuel .hud-value {
+  color: #4ade80;
+}
+
+.hud-metric-fuel .fuel-low {
+  color: #f87171;
+  animation: pulse-fuel 1.2s infinite ease-in-out;
+}
+
+@keyframes pulse-fuel {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.6; transform: scale(0.96); }
+}
+
 /* Playback Control Bar */
 .stage-playback-bar {
   display: flex;

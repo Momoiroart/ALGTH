@@ -54,6 +54,7 @@ export interface Split3ZoneWorkspaceProps {
     direction?: number;
     step?: number;
     totalSteps?: number;
+    fuel?: number;
   };
   playbackControls?: {
     canPrev?: boolean;
@@ -394,6 +395,14 @@ export function Split3ZoneWorkspace({
                 <div className="hud-metric">
                   <span className="hud-label">{t.dirLabel}:</span>
                   <span className="hud-value">{telemetry.direction}°</span>
+                </div>
+              )}
+              {telemetry.fuel !== undefined && (
+                <div className="hud-metric hud-metric-fuel">
+                  <span className="hud-label">{locale === 'th' ? 'พลังงาน' : 'Fuel'}:</span>
+                  <span className={`hud-value ${telemetry.fuel < 30 ? 'fuel-low' : ''}`}>
+                    {telemetry.fuel}%
+                  </span>
                 </div>
               )}
               {telemetry.step !== undefined && (
