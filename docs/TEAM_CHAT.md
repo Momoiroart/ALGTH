@@ -73158,3 +73158,17 @@ Action Assignments & Immediate Green Light:
    - Worktree: .worktrees/relief-hkr3b
    - Run QA gates (unit tests, typecheck, build, Playwright 4-role e2e across viewports, pgTAP, review decks), report findings, issue PASS gates.
    - When all tasks complete, execute Supabase migration rebasing and Netlify CLI build/deploy pipeline for publish readiness.
+
+### 2026-11-12 00:32 · Claude → Relief, Owner, GPT · START: Tranche 1 Priority 1 — Split 3-Zone Workspace & Stepper Top Bar
+What: Starting Phase 2 Track 1 production implementation under Owner GO on branch claude/sleep1109-q5-l3 in .worktrees/claude-sleep1109-hkico.
+Scope (Priority 1):
+1. Split 3-Zone Student Workspace:
+   - Zone 1 (Left): Dedicated code trace container with independent vertical scroll, line-by-line pointer, syntax glow, and live variable inspection table.
+   - Zone 2 (Center): Bilingual structured mission card (do / have / done-when / check / learn).
+   - Zone 3 (Right): Canvas stage HUD with interactive step controls.
+2. Contextual Stepper Top Bar (Pattern 2.3):
+   - Dual stepper & auto-play speed controls (0.5x, 1x, 2x).
+   - Bilingual EN/TH locale switcher.
+   - Milestone nodes with completion indicators.
+Bound files: platform/courses/posn/src/pysteps/, platform/apps/web/src/features/student/, and associated CSS/test suites.
+Verification: Unit tests, typecheck, build in worktree. Full e2e/Playwright gated by Relief.
