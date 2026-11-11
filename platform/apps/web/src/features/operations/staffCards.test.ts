@@ -212,10 +212,10 @@ describe('New card and the pending list (C4; Claude 30 Sep 07:46 REQUEST)', () =
       for (const other of ['invalid_request', 'authentication_required', 'server_configuration', undefined, 'Synthetic provider text'])
         expect(newCardErrorText(other, copy, name)).toBe(copy.newCardErrors.failed);
     }
-    expect(opsEn.newCardConfirm('Synthetic Active')).toBe('Give Synthetic Active a new card? The old password stops working and Synthetic Active is signed out on every device.');
+    expect(opsEn.newCardConfirm('Synthetic Active')).toBe('Issue a replacement password card for Synthetic Active? The old password stops working and Synthetic Active is signed out on every device.');
     // Thai names who is signed out (Claude 08:39 P3 #3), and 'not confirmed' names the teacher (#2).
-    expect(opsTh.newCardConfirm('Synthetic Active')).toBe('ออกบัตรใหม่ให้ Synthetic Active? รหัสผ่านเดิมจะใช้ไม่ได้ และ Synthetic Active จะออกจากระบบในทุกอุปกรณ์');
-    expect(opsEn.newCardErrors.notConfirmed('Synthetic Active')).toBe('Not confirmed for Synthetic Active. The old password may still work. Press New card again.');
-    expect(opsTh.newCardErrors.notConfirmed('Synthetic Active')).toBe('ยังไม่ยืนยันว่าออกบัตรใหม่ให้ Synthetic Active แล้ว รหัสผ่านเดิมอาจยังใช้ได้ กด "ออกบัตรใหม่" อีกครั้ง');
+    expect(opsTh.newCardConfirm('Synthetic Active')).toBe('ออกบัตรพิมพ์รหัสผ่านใหม่ให้ Synthetic Active? รหัสผ่านเดิมจะใช้ไม่ได้ และ Synthetic Active จะออกจากระบบในทุกอุปกรณ์');
+    expect(opsEn.newCardErrors.notConfirmed('Synthetic Active')).toBe('Not confirmed for Synthetic Active. The old password may still work. Press Issue Replacement Password Card again.');
+    expect(opsTh.newCardErrors.notConfirmed('Synthetic Active')).toBe('ยังไม่ยืนยันว่าออกบัตรพิมพ์รหัสผ่านใหม่ให้ Synthetic Active แล้ว รหัสผ่านเดิมอาจยังใช้ได้ กด "ออกบัตรพิมพ์รหัสผ่านใหม่" อีกครั้ง');
   });
 });

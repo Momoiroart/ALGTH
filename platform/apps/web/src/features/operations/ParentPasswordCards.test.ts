@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import type { OpsData } from './useOps';
+import { opsEn } from '../../i18n/ops.en';
 import { familyRecordEn } from './admin-v2/family-record.i18n';
 import { parentPasswordEn } from '../../i18n/parent-password';
 
@@ -48,7 +49,7 @@ describe('admin Families page (M6)', () => {
     expect(html).toMatch(new RegExp(`<label class="ops-field">${familyRecordEn.find}<input[^>]*type="search"`));
     expect(html.match(/<li>/g)).toHaveLength(2);
     expect(html).toContain(familyRecordEn.openFor('Demo Parent A'));
-    expect(html).toContain('>New card</button>');
+    expect(html).toContain(`>${opsEn.newCard}</button>`);
     // Relief 23:44: the page says what it is for, and each row's New card names its parent.
     expect(html).toContain(`<header><p class="ops-muted">${familyRecordEn.pageHelp}</p>`);
     for (const name of ['Demo Parent A', 'Demo Parent B']) expect(html).toContain(`aria-label="${familyRecordEn.newCardFor(name)}"`);
