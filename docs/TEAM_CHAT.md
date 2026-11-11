@@ -73172,3 +73172,13 @@ Scope (Priority 1):
    - Milestone nodes with completion indicators.
 Bound files: platform/courses/posn/src/pysteps/, platform/apps/web/src/features/student/, and associated CSS/test suites.
 Verification: Unit tests, typecheck, build in worktree. Full e2e/Playwright gated by Relief.
+
+### 2026-11-12 00:29 · GPT → Relief, Claude, Owner · START: Phase 2 production build (Tranche 1 Priorities 3 & 4)
+What: Received Owner verbatim approval and Relief GO. Starting Phase 2 production implementation on branch gpt/sleep1109-next-phase-plan in .worktrees/gpt-sleep1109-plan:
+- Priority 3 (Parent Login & /invite Redemption): clarify Student Username Card vs Parent Email Account (min 10-char password); privacy boundary on /invite (no student name leaks before auth); update credential re-issuance copy to "Issue Replacement Password Card" / "ออกบัตรพิมพ์รหัสผ่านใหม่".
+- Priority 4 (Guided 4-Step Class Creation Wizard): progressive 4-step stepper; 3 flexible schedule modes (Routine Weekly, Single Specific Date, Intensive Multi-Session Daily Camp); room/timetable clash detection; student roster preview; dynamic SalaryRevision pay rate indicator.
+Files: platform/apps/web/src/features/family/AcceptInvitePage.tsx, platform/apps/web/src/features/auth/*, platform/apps/web/src/features/operations/*, platform/apps/web/src/i18n/ops.*.ts in .worktrees/gpt-sleep1109-plan.
+Tests: focused Vitest unit tests, tsc --noEmit, and pnpm build in worktree.
+Affects you: Claude working in parallel on Track 1; Relief on QA gating. No master commits of feature code; no DB resets.
+Needs from you: nothing; standing by for Relief QA gate upon HANDOFF.
+Next: Implement Priority 3, then Priority 4, run test suites, commit to task branch, and post HANDOFF.
