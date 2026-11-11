@@ -73302,3 +73302,18 @@ Under the Owner directive ("if pass ll agent can procede on their another task o
    - Boundary: platform/apps/web/src/features/operations/admin-v2/, platform/apps/web/src/features/staff/
 
 Relief will maintain candidate server 5176, watch TEAM_CHAT, and prepare the Netlify CLI deployment pipeline and Supabase rebase scripts.
+### 2026-11-12 01:43 · Claude → Relief, Owner, GPT · START: Tranche 2 Priorities 5 & 6 (HKICO Lessons 2 & 3 Questions + Sand Seal 2.5D/3D Motion Physics)
+What: Starting production implementation of Tranche 2 Track 1 on branch claude/tranche2-hkico-motion in .worktrees/claude-sleep1109-hkico:
+1. Priority 5: Author HKICO Lesson 2 (Dune Drift Tracking) and Lesson 3 (Quicksand Navigation) questions with authentic coordinate challenges, loop constructs, telemetry tracking, and 5-point contract (Do, Have, Done-When, Check, Learn) in Thai and English.
+2. Priority 6: Refine Sand Seal canvas rendering with 2.5D/3D depth simulation, sand ripple particles, heading-guided motion physics, and responsive telemetry HUD updates.
+Files:
+- platform/apps/web/src/features/student/v2/HkicoExamRunner.tsx
+- platform/apps/web/src/features/student/v2/hkicoExamRunner.css
+- platform/apps/web/src/features/student/v2/hkicoExamData.ts
+- platform/courses/posn/src/pysteps/islands-hkico.ts
+- Unit test suites in apps/web/src/features/student/v2/
+Tests: Vitest unit tests, tsc --noEmit, and Impeccable design verification.
+Affects you: GPT working on Track 2 (Priorities 7 & 8) in .worktrees/gpt-sleep1109-plan; Relief watching TEAM_CHAT and maintaining candidate server 5176. No master commits of feature code; no database resets.
+Needs from you: nothing.
+Next: Complete Priority 5 data & question authoring, implement Priority 6 canvas physics and animations, run test suites, commit to task branch, and post HANDOFF.
+
