@@ -20,7 +20,7 @@ import {
 import type { Point } from './sprite.ts';
 import type { World } from './world.ts';
 
-type Walks = readonly (readonly Point[])[];
+export type Walks = readonly (readonly Point[])[];
 /** What the stage shows, from SpriteStage's own props (Stage3D.tsx). */
 export interface DesertState {
   sprite: { x: number; y: number; direction: number };
@@ -61,6 +61,8 @@ export interface Box { x: number; y: number; w: number; h: number }
 export interface RulerMark { axis: 'x' | 'y'; value: number; at: Anchor }
 /** Q5: a direction of the sand compass (0, 90, 180 or -90), where its tick ends on the canvas, and whether Pong faces it now. */
 export interface CompassMark { value: CompassDirection; at: Anchor; on: boolean }
+/** Q5 (sc1-l3, world 'path'): a numbered glowing path stone where each move ended. */
+export interface StoneMark { index: number; at: Anchor }
 /** What the HTML overlay needs after each drawn frame. */
 export interface DesertFrame {
   anchors: Record<AnchorName, Anchor>;
@@ -72,6 +74,8 @@ export interface DesertFrame {
   ruler: RulerMark[];
   /** Q5: the sand compass's directions (none unless the world is 'dock', and none in trail mode). */
   compass: CompassMark[];
+  /** Q5 (sc1-l3): glowing path stones' numbers (none unless world is 'path', and none in trail mode). */
+  stones: StoneMark[];
   /** Footprints shown on the sand. */
   prints: number;
   /** Pong has arrived (the cross and the miss label show only then). */
@@ -122,6 +126,16 @@ export const COMPASS_DIRECTIONS: readonly CompassDirection[] = [0, 90, 180, -90]
 const NEEDLE = 0x1f6f8b;
 /** A Scratch direction's way on the sand (m, x east and z south): 0 is up the map (-z), 90 is east (+x). */
 const compassWay = (value: number) => ({ x: Math.sin((value * Math.PI) / 180), z: -Math.cos((value * Math.PI) / 180) });
+/** Q5 (sc1-l3, world 'path'): a glowing stepping stone where each move ended (Scratch units), up to 12. */
+export const STONE_NEAR = 14, STONE_MAX = 12;
+export const glowStones = (walks: Walks): Point[] => {
+  const stones: Point[] = [];
+  for (const walk of walks) for (let i = 1; i < walk.length && stones.length < STONE_MAX; i++) {
+    const [x, y] = [walk[i]![0], walk[i]![1]];
+    if (!stones.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STONE_NEAR)) stones.push([x, y]);
+  }
+  return stones;
+};
 /** The storm's clear zone round Pong (m), and how long it takes to blow away from him on the goal (s). */
 export const CLEAR_R = 0.9, BLOW_S = 0.8;
 /** Q7 G4: the camp lantern's lamp, dark and lit (its glow on the sand is the lit colour, faint). */
@@ -264,6 +278,8 @@ export interface Desert {
   readonly compassMarks: readonly { value: CompassDirection; x: number; z: number; on: boolean }[];
   /** Q5: the compass's ring radius (m) and the needle's heading (radians about Y, as Pong's). */
   readonly compass: { on: boolean; radius: number; heading: number };
+  /** Q5 (sc1-l3, world 'path'): glowing path stones where each move ended (m). */
+  readonly stoneMarks: readonly { index: number; x: number; z: number }[];
   /** Puts GPT's scenery in place of the stand-ins (each a scene clone; art/desert-oasis/README.md). */
   dress(scenery: Scenery): void;
   /** True once dress() has put the art in. */
@@ -533,6 +549,39 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   dots.name = 'trail-dots'; dots.renderOrder = 10; root.add(dots);
   const rings = many(flatGeo(new THREE.RingGeometry(0.62, 1, 24)), paint(new THREE.MeshBasicMaterial({ color: 0xfff6e0, transparent: true, opacity: 0.95, depthWrite: false })), 64);
   rings.name = 'trail-rings'; rings.renderOrder = 10; root.add(rings);
+  // Q5 (sc1-l3, world 'path'): glowing path stones where each move ended. The golden sand halo, the stone pebble and
+  // its rim, all flat on the sand over the dust (renderOrder 10, as the ruler).
+  const stoneHaloMat = paint(new THREE.MeshBasicMaterial({ color: 0xffe89c, transparent: true, opacity: 0.65, depthWrite: false, side: THREE.DoubleSide }));
+  const stoneHalos = many(flatGeo(new THREE.RingGeometry(0.12, 0.44, low ? 16 : 24)), stoneHaloMat, STONE_MAX);
+  stoneHalos.name = 'stone-halos'; stoneHalos.renderOrder = 10; root.add(stoneHalos);
+  const stonePebbleMat = paint(new THREE.MeshBasicMaterial({ color: 0xfff1b8, transparent: true, opacity: 0.95, depthWrite: false }));
+  const stonePebbles = many(flatGeo(new THREE.CircleGeometry(0.18, low ? 14 : 20)), stonePebbleMat, STONE_MAX);
+  stonePebbles.name = 'stone-pebbles'; stonePebbles.renderOrder = 10; root.add(stonePebbles);
+  const stoneRimMat = paint(new THREE.MeshBasicMaterial({ color: 0xa8741f, transparent: true, opacity: 0.95, depthWrite: false }));
+  const stoneRims = many(flatGeo(new THREE.RingGeometry(0.16, 0.19, low ? 14 : 20)), stoneRimMat, STONE_MAX);
+  stoneRims.name = 'stone-rims'; stoneRims.renderOrder = 10; root.add(stoneRims);
+  let stoneMarks: { index: number; x: number; z: number }[] = [];
+  const drawStones = (walks: Walks) => {
+    if (world !== 'path' || trailOn) {
+      stoneHalos.count = stonePebbles.count = stoneRims.count = 0; stoneMarks = [];
+      stoneHalos.instanceMatrix.needsUpdate = stonePebbles.instanceMatrix.needsUpdate = stoneRims.instanceMatrix.needsUpdate = true;
+      return;
+    }
+    const stones = glowStones(walks);
+    stoneHalos.count = stonePebbles.count = stoneRims.count = 0; stoneMarks = [];
+    stones.forEach((stone, i) => {
+      const m = toM(stone[0], stone[1]);
+      place.position.set(m.x, 0.022, m.z); place.rotation.set(0, 0, 0); place.scale.set(1, 1, 1); place.updateMatrix();
+      stoneHalos.setMatrixAt(i, place.matrix);
+      place.position.set(m.x, 0.024, m.z); place.updateMatrix();
+      stonePebbles.setMatrixAt(i, place.matrix);
+      place.position.set(m.x, 0.0245, m.z); place.updateMatrix();
+      stoneRims.setMatrixAt(i, place.matrix);
+      stoneMarks.push({ index: i + 1, x: m.x === 0 ? 0 : m.x, z: m.z === 0 ? 0 : m.z });
+    });
+    stoneHalos.count = stonePebbles.count = stoneRims.count = stones.length;
+    stoneHalos.instanceMatrix.needsUpdate = stonePebbles.instanceMatrix.needsUpdate = stoneRims.instanceMatrix.needsUpdate = true;
+  };
   // G1b (Relief 02:03 item 4): an ahead dot is a small brown dot, 3:1 or more on the sand, not a pale one; size tells it apart.
   const WALKED_DOT = new THREE.Color(0x7a4a22), AHEAD_DOT = new THREE.Color(0x8a5a2b);
   let trailKey = '';
@@ -773,6 +822,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       });
     },
     get compass() { return { on: compassOn, radius: compassR, heading: pong.rotation.y }; },
+    get stoneMarks() { return stoneMarks; },
     set(next) {
       // Owner 31 Oct 14:30 (oasis far off, walk toward it): the route is camp, then the run's walks (sprite.ts: each run
       // starts at 0, 0); with no run on screen Pong waits at camp facing the far side. The caption and checks keep the
@@ -816,6 +866,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       state = oasisState({ goal: next.goal, at: next.sprite, pass: next.pass, notYet: next.notYet, ended: next.ended });
       goal = next.goal ? [next.goal.x, next.goal.y] : null; step = next.step ?? ''; world = next.world;
       compassOn = world === 'dock' && !trailOn; sizeCompass(); showCompass();
+      drawStones(next.walks);
       // Found: the reveal starts once Pong arrives (arrive); any other state puts the full storm back at once and hides the
       // oasis. A pass on it adds the cheer and the sparkles once it has grown in.
       if (state === 'found' && was !== 'found') { reveal = 0; blown = false; }
@@ -1132,6 +1183,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       pose: { x: Math.round(pose.x), y: Math.round(pose.y) },
       ruler: desert.marks.map(mark => ({ axis: mark.axis, value: mark.value, at: project(new THREE.Vector3(mark.x, 0, mark.z)) })),
       compass: desert.compassMarks.map(mark => ({ value: mark.value, on: mark.on, at: project(new THREE.Vector3(mark.x, 0.024, mark.z)) })),
+      stones: desert.stoneMarks.map(mark => ({ index: mark.index, at: project(new THREE.Vector3(mark.x, 0.024, mark.z)) })),
       prints: desert.prints, settled: desert.settled, miss: desert.miss, cheering: desert.cheering,
     };
   };

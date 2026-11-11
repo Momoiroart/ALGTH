@@ -6,10 +6,10 @@ export type World = 'lantern' | 'dock' | 'path' | 'fireflies';
 const worlds: Record<string, World> = { 'hkico-sc1-l1': 'lantern', 'hkico-sc1-l2': 'dock', 'hkico-sc1-l3': 'path', 'hkico-sc1-l4': 'fireflies' };
 export const worldOf = (lesson?: string): World | undefined => (lesson ? worlds[lesson] : undefined);
 /** Desert C0 (Owner 30 Oct 20:31): the lessons whose stage is the 3D desert walk to the oasis; Q5 (Owner 10 Nov 07:00, 26a,
- * one lesson at a time) adds sc1-l2, whose world 'dock' draws the sand compass. Every other lesson keeps its world above, and
+ * one lesson at a time) adds sc1-l2's sand compass and sc1-l3's numbered move-end stones. Other lessons keep their world, and
  * the stage still passes that world on, so the 2D fallback (Stage3DSlot.tsx) and the 3D scenery can dress each lesson. */
 export type World3D = 'oasis';
-const worlds3d: Record<string, World3D> = { 'hkico-sc1-l1': 'oasis', 'hkico-sc1-l2': 'oasis' };
+const worlds3d: Record<string, World3D> = { 'hkico-sc1-l1': 'oasis', 'hkico-sc1-l2': 'oasis', 'hkico-sc1-l3': 'oasis' };
 export const stage3dOf = (lesson?: string): World3D | undefined => (lesson ? worlds3d[lesson] : undefined);
 
 /** Stage points (y up) and sizes: the sea along the bottom, rocks on the shore and the Beacon in the top right corner. */

@@ -8,11 +8,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, CROSS_GAP, CROSS_M, CROSS_THICK, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
-  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, screenSpan, sceneCost, type Box, type Desert, type DesertState,
+  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, screenSpan, sceneCost, type Box, type Desert, type DesertState, type Walks,
 } from './desert3d.ts';
 import { headingY, toM, walkPace, type Footprint } from './scratch3d.ts';
-import Stage3D, { COMPASS_REACH, compassLabels } from './Stage3D.tsx';
-import { COMPASS_MIN, COMPASS_PAD, COMPASS_TICK } from './desert3d.ts';
+import Stage3D, { COMPASS_REACH, compassLabels, STONE_REACH, stoneLabels } from './Stage3D.tsx';
+import { COMPASS_MIN, COMPASS_PAD, COMPASS_TICK, STONE_NEAR, STONE_MAX, glowStones } from './desert3d.ts';
 import { runSprite } from './sprite.ts';
 import { spriteSamples } from './samples.ts';
 
@@ -311,6 +311,55 @@ describe('Q5 sc1-l2: the sand compass in the dock world (Owner 10 Nov 07:00, 26a
   it('passes the world to the 3D stage and keeps a layer for the compass labels', () => {
     const html = renderToStaticMarkup(createElement(Stage3D, { run: runSprite(spriteSamples[0]!.program), label: 'Stage', world: 'dock', onLost: () => {} }));
     expect(html).toContain('data-world="dock"'); expect(html).toContain('class="stage3d-ruler stage3d-compass"');
+  });
+  it('places glowing stones along the walk trajectory in world path matching the 2D contract (STONE_NEAR=14, STONE_MAX=12)', () => {
+    const walks: Walks = [[[0, 0], [50, 0], [100, 0], [105, 0], [130, 0]]];
+    const stones = glowStones(walks);
+    expect(stones).toEqual([[50, 0], [100, 0], [130, 0]]);
+    expect(STONE_NEAR).toBe(14);
+    expect(STONE_MAX).toBe(12);
+
+    const desert = buildDesert({ ground: false });
+    desert.set({ sprite: { x: 130, y: 0, direction: 90 }, walks, pass: false, notYet: false, world: 'path' });
+    expect(desert.stoneMarks).toEqual([
+      { index: 1, x: 1, z: 0 },
+      { index: 2, x: 2, z: 0 },
+      { index: 3, x: 2.6, z: 0 },
+    ]);
+    const halos = named<THREE.InstancedMesh>(desert, 'stone-halos');
+    const pebbles = named<THREE.InstancedMesh>(desert, 'stone-pebbles');
+    const rims = named<THREE.InstancedMesh>(desert, 'stone-rims');
+    expect(halos.count).toBe(3);
+    expect(pebbles.count).toBe(3);
+    expect(rims.count).toBe(3);
+    expect(halos.renderOrder).toBe(10);
+    expect(pebbles.renderOrder).toBe(10);
+    expect(rims.renderOrder).toBe(10);
+
+    desert.set({ sprite: { x: 130, y: 0, direction: 90 }, walks, pass: false, notYet: false, world: 'dock' });
+    expect(desert.stoneMarks).toEqual([]);
+    expect(halos.count).toBe(0);
+
+    desert.dispose();
+  });
+  it('labels the glowing stones in Stage3D with stone numbers; none on a small stage', () => {
+    const made: { className: string; dataset: Record<string, string>; textContent: string }[] = [];
+    const span = () => { const el = { className: '', dataset: {} as Record<string, string>, textContent: '',
+      hasAttribute: () => false, toggleAttribute: () => {} }; made.push(el); return el; };
+    vi.stubGlobal('document', { createElement: span });
+    const host = { dataset: {} as Record<string, string>, children: [] as unknown[], replaceChildren(...kids: unknown[]) { this.children = kids; } };
+    const marks = [{ index: 1, at: { x: 50, y: 50, on: true } }, { index: 2, at: { x: 100, y: 100, on: true } }];
+    const labels = stoneLabels(host as unknown as HTMLElement, marks);
+    expect(labels.map(l => l.seat)).toEqual(['above', 'above']);
+    expect(labels.every(l => l.reach === STONE_REACH)).toBe(true);
+    expect(made.map(el => el.textContent)).toEqual(['1', '2']);
+    expect(made.map(el => el.className)).toEqual(Array(2).fill('stage3d-pin stage3d-stone-mark'));
+    expect(stoneLabels(host as unknown as HTMLElement, marks, true)).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+  it('passes world path to the 3D stage and keeps a layer for the stone labels', () => {
+    const html = renderToStaticMarkup(createElement(Stage3D, { run: runSprite(spriteSamples[0]!.program), label: 'Stage', world: 'path', onLost: () => {} }));
+    expect(html).toContain('data-world="path"'); expect(html).toContain('class="stage3d-ruler stage3d-stones"');
   });
 });
 

@@ -194,8 +194,9 @@ export function ReplayStage({ run, at, label, goal, cheer, done, lesson, step, l
   const ended = !!frame && shown >= run!.frames!.length - 1;
   // Desert C0: a lesson with a 3D world gets the lazy 3D stage, the small Code-view copy too (Owner 31 Oct c0d); 2D on every fallback.
   const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;
+  const vars = run?.steps ? run.steps[Math.min(shown, run.steps.length - 1)]?.vars : undefined;
   return <Stage run={frame ?? { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [] }} label={label} goal={spriteGoal(goal)} cheer={cheer}
-    done={done} world={worldOf(lesson)} step={step} locale={locale} mood={mood} notYet={notYet} ended={ended} compact={compact} quiet={quiet}/>;
+    done={done} world={worldOf(lesson)} step={step} locale={locale} mood={mood} notYet={notYet} ended={ended} vars={vars} compact={compact} quiet={quiet}/>;
 }
 
 const gateCopy: Record<Locale, Record<'open' | 'shut' | 'wait', string>> = {

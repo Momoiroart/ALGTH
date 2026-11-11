@@ -5,7 +5,7 @@
 // over the canvas, placed after every drawn frame (no React render per frame) so that no two ever overlap (Owner 31 Oct
 // 19:17 item 8). Screen readers get the same caption as the 2D stage.
 import { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from 'react';
-import { mountDesert, type Anchor, type Box, type CompassMark, type DesertFrame, type DesertView, type RulerMark, type TrailArrival, type TrailLeg } from './desert3d.ts';
+import { mountDesert, type Anchor, type Box, type CompassMark, type DesertFrame, type DesertView, type RulerMark, type StoneMark, type TrailArrival, type TrailLeg } from './desert3d.ts';
 import { DESERT_COPY, missLabel, nanaLine, oasisState, pongChip, shown, stageActing, type OasisState } from './scratch3d.ts';
 import { stageText, stageTextTh, type SpriteStage } from './SpriteStage.tsx';
 import { still } from '../components/scenes/beat.ts';
@@ -266,6 +266,31 @@ export function compassLabels(host: HTMLElement | null, all: readonly CompassMar
     return { el, at: mark.at, seat: COMPASS_SEAT[mark.value], reach: COMPASS_REACH };
   });
 }
+/** Q5: how far (px) a stone number may move to clear labels before it. */
+export const STONE_REACH = 32;
+/**
+ * Q5 (sc1-l3): glowing stepping stones' numbers as labels in `host` (made once), each beside its stone.
+ * None on a small stage or while stone list is empty.
+ */
+export function stoneLabels(host: HTMLElement | null, all: readonly StoneMark[], small = false): Label[] {
+  if (!host) return [];
+  const marks = small ? [] : all;
+  const key = marks.map(mark => mark.index).join(' ');
+  if (host.dataset.marks !== key) {
+    host.replaceChildren(...marks.map(mark => {
+      const el = document.createElement('span'); el.className = 'stage3d-pin stage3d-stone-mark';
+      el.dataset.stone = String(mark.index); el.textContent = String(mark.index);
+      return el;
+    }));
+    host.dataset.marks = key;
+  }
+  return marks.map((mark, i) => ({
+    el: host.children[i] as HTMLElement,
+    at: mark.at,
+    seat: 'above' as const,
+    reach: STONE_REACH,
+  }));
+}
 /** Writes a screen box as data-box="x y w h" (CSS px from the canvas' top left), or removes it. */
 function mark(el: HTMLElement | null, box: Box | null) {
   if (!el) return;
@@ -305,7 +330,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
 
   const figure = useRef<HTMLElement>(null), sizer = useRef<SVGSVGElement>(null), layer = useRef<HTMLDivElement>(null), host = useRef<HTMLDivElement>(null);
   const pongSays = useRef<HTMLDivElement>(null), nanaSays = useRef<HTMLDivElement>(null), camp = useRef<HTMLSpanElement>(null);
-  const missTag = useRef<HTMLSpanElement>(null), numbers = useRef<HTMLDivElement>(null), directions = useRef<HTMLDivElement>(null), chip = useRef<HTMLSpanElement>(null), views = useRef<HTMLDivElement>(null);
+  const missTag = useRef<HTMLSpanElement>(null), numbers = useRef<HTMLDivElement>(null), directions = useRef<HTMLDivElement>(null), stonesHost = useRef<HTMLDivElement>(null), chip = useRef<HTMLSpanElement>(null), views = useRef<HTMLDivElement>(null);
   const pongBox = useRef<HTMLSpanElement>(null), nanaBox = useRef<HTMLSpanElement>(null), oasisBox = useRef<HTMLSpanElement>(null), crossBox = useRef<HTMLSpanElement>(null);
   const desert = useRef<DesertView | null>(null);
   // A trail on a scene's first frame shows at once (a reopen or a new step stands Pong where he is, with no walk or cheer).
@@ -373,6 +398,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
         ...rulerLabels(numbers.current, frame.ruler, aim.current, small).map(each => ({ ...each, clear: off, apart: { from: tag, gap: MISS_GAP } })),
         // Q5: the compass's directions round Pong come last, so the goal's ruler number keeps its seat (as on GPT's 2D desert).
         ...compassLabels(directions.current, frame.compass, small).map(each => ({ ...each, clear: off })),
+        // Q5: glowing stepping stones' numbers (sc1-l3, world 'path')
+        ...stoneLabels(stonesHost.current, frame.stones, small).map(each => ({ ...each, clear: off })),
       ];
       const avoid = [...monitors, ...dodge([chip.current, views.current], monitors, width), ...(cross ? [cross] : [])];
       const { key, at } = fitted(tag, rooms, missAt, again => place(labels(kept), [], width, height, again ? '' : laid, avoid));
@@ -457,6 +484,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
           <span ref={crossBox} className="stage3d-actor" data-actor="cross"/>
           <div ref={numbers} className="stage3d-ruler"/>
           <div ref={directions} className="stage3d-ruler stage3d-compass"/>
+          <div ref={stonesHost} className="stage3d-ruler stage3d-stones"/>
           <span ref={camp} className="stage3d-pin stage3d-tag">{t.camp}</span>
           {showMiss && <span ref={missTag} className="stage3d-pin stage3d-miss" data-miss={miss}>{miss}</span>}
           {bubble && <div ref={pongSays} className="stage3d-pin stage3d-bubble" data-stage-bubble="pong" lang="en">{bubble}</div>}

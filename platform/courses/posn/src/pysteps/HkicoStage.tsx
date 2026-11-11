@@ -54,7 +54,7 @@ export function HkicoStage({ lesson, locale, replay }: { lesson: string; locale:
     <h3>{island.title[locale]}</h3>
     <p>{replay ? island.mission[locale] : island.locked[locale]}</p>
     {!replay ? null : !frame ? <p role="status">{supplied || current ? t.unavailable : t.loading}</p> : <>
-      <Stage run={frame} label={island.title[locale]} world={worldOf(lesson)} locale={locale} ended={ended}/>
+      <Stage run={frame} label={island.title[locale]} world={worldOf(lesson)} locale={locale} ended={ended} vars={replay?.steps?.[replay.at]?.vars}/>
       <div className="hkico-island-reading">
         <p>{ended ? t.end : t.before}</p>
         <dl>
