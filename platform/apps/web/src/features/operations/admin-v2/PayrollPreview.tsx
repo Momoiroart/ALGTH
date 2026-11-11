@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Calculator, Download } from 'lucide-react';
+import { AlertTriangle, Building2, Calculator, Download, FileText, UserCheck } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
 import type { OpsData } from '../useOps';
 import {
@@ -8,6 +8,9 @@ import {
   type MultiModePayrollPreview,
 } from './payrollPreviewModel';
 import { payrollPreviewEn, payrollPreviewTh } from './payroll-preview.i18n';
+import { BranchAnalyticsView } from './BranchAnalyticsView';
+import { DigitalPayslip } from './DigitalPayslip';
+import { generateDigitalPayslip } from './digitalPayslipModel';
 import './payroll-preview.css';
 
 export interface PayrollPreviewProps {
@@ -20,6 +23,8 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
   const { locale } = useAuth();
   const t = locale === 'th' ? payrollPreviewTh : payrollPreviewEn;
 
+  const [activeTab, setActiveTab] = useState<'teachers' | 'branches'>('teachers');
+  const [selectedPayslipTeacherId, setSelectedPayslipTeacherId] = useState<string | null>(null);
   const [startDate, setStartDate] = useState(defaultStartDate);
   const [endDate, setEndDate] = useState(defaultEndDate);
   const [teacherFilter, setTeacherFilter] = useState('');
@@ -80,20 +85,52 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
           <p className="payroll-preview-subtitle">{t.subtitle}</p>
         </div>
         <div className="payroll-preview-tools">
-          <button
-            type="button"
-            className="payroll-preview-btn primary"
-            onClick={handleExport}
-            disabled={preview.teachers.length === 0}
-          >
-            <Download size={16} aria-hidden="true" />
-            <span>{t.exportCsv}</span>
-          </button>
+          <div className="payroll-view-toggle" role="tablist" aria-label="Payroll Views">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'teachers'}
+              className={`payroll-preview-btn ${activeTab === 'teachers' ? 'primary' : ''}`}
+              onClick={() => setActiveTab('teachers')}
+            >
+              <UserCheck size={16} aria-hidden="true" />
+              <span>{locale === 'th' ? 'รายชื่อครู' : 'Teachers'}</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === 'branches'}
+              className={`payroll-preview-btn ${activeTab === 'branches' ? 'primary' : ''}`}
+              onClick={() => setActiveTab('branches')}
+            >
+              <Building2 size={16} aria-hidden="true" />
+              <span>{locale === 'th' ? 'วิเคราะห์ตามสาขา' : 'Branch Analytics'}</span>
+            </button>
+          </div>
+          {activeTab === 'teachers' && (
+            <button
+              type="button"
+              className="payroll-preview-btn"
+              onClick={handleExport}
+              disabled={preview.teachers.length === 0}
+            >
+              <Download size={16} aria-hidden="true" />
+              <span>{t.exportCsv}</span>
+            </button>
+          )}
         </div>
       </header>
 
-      {/* Filters */}
-      <div className="payroll-preview-filters">
+      {activeTab === 'branches' ? (
+        <BranchAnalyticsView
+          data={data}
+          defaultStartDate={startDate}
+          defaultEndDate={endDate}
+        />
+      ) : (
+        <>
+          {/* Filters */}
+          <div className="payroll-preview-filters">
         <div className="payroll-preview-filter-group">
           <label htmlFor="filter-start-date">{t.startDate}</label>
           <input
@@ -213,6 +250,7 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
                   <th>{t.table.totalHours}</th>
                   <th>{t.table.totalPay}</th>
                   <th>{t.table.status}</th>
+                  <th>{locale === 'th' ? 'สลิปเงินเดือน' : 'Payslip'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -249,6 +287,18 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
                         <span className="payroll-badge" style={{ background: '#dcfce3', color: '#15803d' }}>OK</span>
                       )}
                     </td>
+                    <td>
+                      <button
+                        type="button"
+                        className="payroll-preview-btn"
+                        style={{ minHeight: '36px', padding: '0 10px', fontSize: '0.8125rem' }}
+                        onClick={() => setSelectedPayslipTeacherId(teacher.teacherId)}
+                        aria-label={`View payslip for ${teacher.teacherName}`}
+                      >
+                        <FileText size={14} aria-hidden="true" />
+                        <span>{locale === 'th' ? 'สลิป' : 'Payslip'}</span>
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -278,6 +328,36 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
             </div>
           )}
         </>
+      )}
+        </>
+      )}
+
+      {/* Digital Payslip Modal */}
+      {selectedPayslipTeacherId && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Digital Payslip Preview"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.65)',
+            backdropFilter: 'blur(4px)',
+            zIndex: 1000,
+            overflowY: 'auto',
+            padding: '24px 16px',
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'flex-start',
+          }}
+        >
+          <div style={{ width: '100%', maxWidth: '860px' }}>
+            <DigitalPayslip
+              payslip={generateDigitalPayslip(selectedPayslipTeacherId, startDate, endDate, data)}
+              onClose={() => setSelectedPayslipTeacherId(null)}
+            />
+          </div>
+        </div>
       )}
     </section>
   );
