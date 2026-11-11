@@ -294,6 +294,24 @@ section { padding-top: 40px; }
 .mock-tag.tag-old { background: var(--amber-soft); color: var(--amber-ink); }
 .mock-tag.tag-new { background: var(--done-bg); color: var(--done); }
 
+/* Live Mockup Viewport Frame */
+.mock-frame-wrap { border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; background: var(--surface); box-shadow: 0 4px 16px -2px rgba(27, 36, 64, 0.08); display: flex; flex-direction: column; margin-top: 14px; }
+.mock-frame-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: var(--surface-2); border-bottom: 1px solid var(--line); }
+.mock-frame-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mock-dots { display: flex; gap: 6px; flex: none; }
+.mock-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.mock-dot.red { background: #ef4444; }
+.mock-dot.yellow { background: #f59e0b; }
+.mock-dot.green { background: #10b981; }
+.mock-frame-url { font-family: var(--mono); font-size: 12px; color: var(--muted); background: var(--surface); border: 1px solid var(--line); padding: 3px 10px; border-radius: 6px; max-width: 480px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mock-frame-actions { display: flex; align-items: center; gap: 8px; flex: none; }
+.mock-iframe { width: 100%; height: 740px; border: none; display: block; background: #ffffff; }
+.btn.sm { padding: 6px 12px; font-size: 12px; min-height: 32px; }
+.mock-shot-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.mock-shot-btn { font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); cursor: pointer; transition: all 0.15s ease; }
+.mock-shot-btn:hover { border-color: var(--amethyst); color: var(--amethyst-text); }
+.mock-shot-btn.active { background: var(--amethyst-soft); color: var(--amethyst-text); border-color: var(--amethyst); font-weight: 800; }
+
 /* Comparison Slider Container */
 .cmp-container { position: relative; width: 100%; min-height: 320px; overflow: hidden; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--line); }
 .cmp-layer { position: absolute; inset: 0; width: 100%; height: 100%; padding: 20px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
@@ -777,10 +795,11 @@ section { padding-top: 40px; }
           <div class="sw-view sw-old">
             <div class="mock-box old-box">
               <span class="mock-tag tag-old">Old Implementation (ปัญหาเดิม)</span>
-              <h4>Flat Single-Pane Workspace</h4>
+              <h4>Flat Single-Pane Workspace Deficiencies</h4>
               <p class="small muted">• Code editor, canvas, and task instructions competed for vertical height on learner screens.</p>
               <p class="small muted">• Stepping through loops or recursion scrolled the whole browser viewport, disorienting young students.</p>
               <p class="small muted">• Plain "Next" button without contextual completion confirmation or bilingual task guidelines.</p>
+              <p class="small muted">• Loading screen was a bare text message: <code>Python is loading… (only the first time)</code> without visual interest.</p>
             </div>
           </div>
           <div class="sw-view sw-new active">
@@ -790,6 +809,32 @@ section { padding-top: 40px; }
               <p class="small muted">• <b>Zone 1 (Left):</b> Dedicated code trace rail with sticky line counter, variable state inspection, and independent scroll.</p>
               <p class="small muted">• <b>Zone 2 (Center):</b> Structured <i>do / have / done-when / check / learn</i> cards with bilingual EN/TH clarity.</p>
               <p class="small muted">• <b>Zone 3 (Right):</b> High-contrast canvas with interactive step navigation and real-time syntax illumination.</p>
+
+              <div class="mock-shot-tabs" role="tablist" aria-label="Mockup view variations">
+                <span style="font-size: 12px; font-weight: 700; color: var(--muted); align-self: center;">View Variant:</span>
+                <button type="button" class="mock-shot-btn active" onclick="setP1Shot('bar-a', this)">Contextual Stepper Bar</button>
+                <button type="button" class="mock-shot-btn" onclick="setP1Shot('bar-b', this)">Universal Flag Bar</button>
+                <button type="button" class="mock-shot-btn" onclick="setP1Shot('loader-a', this)">Sand Boat Loader</button>
+                <button type="button" class="mock-shot-btn" onclick="setP1Shot('loader-b', this)">Pong & Seal Loader</button>
+              </div>
+
+              <!-- Interactive Mockup Viewport -->
+              <div class="mock-frame-wrap">
+                <div class="mock-frame-bar">
+                  <div class="mock-frame-left">
+                    <div class="mock-dots">
+                      <span class="mock-dot red"></span>
+                      <span class="mock-dot yellow"></span>
+                      <span class="mock-dot green"></span>
+                    </div>
+                    <span class="mock-frame-url" id="p1-url-display">2026-11-10-claude-q9-first-slice-mock.html?show=bar-a&lang=en</span>
+                  </div>
+                  <div class="mock-frame-actions">
+                    <a class="btn primary sm" id="p1-open-btn" target="_blank" href="2026-11-10-claude-q9-first-slice-mock.html?show=bar-a&lang=en">Open Full Mockup in New Tab ↗</a>
+                  </div>
+                </div>
+                <iframe id="p1-mock-frame" class="mock-iframe" src="2026-11-10-claude-q9-first-slice-mock.html?show=bar-a&lang=en" title="Student Lesson and Trace UI Mockup"></iframe>
+              </div>
             </div>
           </div>
           <div class="sw-view sw-cmp">
@@ -811,15 +856,97 @@ section { padding-top: 40px; }
         </div>
       </article>
 
+      <!-- Priority 2 Showcase -->
+      <article class="card showcase-item" id="showcase-p2">
+        <div class="showcase-head">
+          <div class="showcase-title">
+            <h3>
+              <span class="bil">
+                <span class="en">2. HKICO Authentic Past Exams & Desert Island Map</span>
+                <span class="sep"> · </span>
+                <span class="th">2. ข้อสอบแข่งขันจริง HKICO และฉากเกาะทะเลทราย</span>
+              </span>
+            </h3>
+            <p>
+              <span class="bil">
+                <span class="en">Past competition exam modules · Authored interactive game islands · Character identity: Pong riding the Sand Seal</span>
+                <span class="sep"> · </span>
+                <span class="th">โจทย์การแข่งขันจริง · เกาะภารกิจเกมอินเทอร์แอคทีฟ · เอกลักษณ์ตัวละคร "ป๋องขี่แมวน้ำทราย"</span>
+              </span>
+            </p>
+          </div>
+          <div class="sw-controls" data-target="sw-p2">
+            <button type="button" class="sw-btn" data-mode="old">Old · เดิม</button>
+            <button type="button" class="sw-btn" data-mode="new" aria-pressed="true">New · ใหม่</button>
+            <button type="button" class="sw-btn" data-mode="cmp">Compare · เทียบ</button>
+          </div>
+        </div>
+
+        <div class="sw-stage" id="sw-p2">
+          <div class="sw-view sw-old">
+            <div class="mock-box old-box">
+              <span class="mock-tag tag-old">Old Implementation (ปัญหาเดิม)</span>
+              <h4>Generic Blue Ball & Abstract Grid</h4>
+              <p class="small muted">• A plain blue sphere moving on empty grey grid tiles without narrative context or immersion.</p>
+              <p class="small muted">• Lack of game reward loops or connection to real HKICO competition exam questions.</p>
+              <p class="small muted">• No map progression or island trail showing students where they are on their learning journey.</p>
+            </div>
+          </div>
+          <div class="sw-view sw-new active">
+            <div class="mock-box new-box">
+              <span class="mock-tag tag-new">New Implementation (สถาปัตยกรรมใหม่ Lantern Isles)</span>
+              <h4>Authored Desert Island Map & Authentic Competition Stages</h4>
+              <p class="small muted">• <b>Character Identity:</b> Pong riding the Sand Seal across Dune/Zelda BOTW inspired desert terrain.</p>
+              <p class="small muted">• <b>Island Per Exam:</b> Each competition paper corresponds to an authored island with unique narrative stakes.</p>
+              <p class="small muted">• <b>Interactive Trail:</b> Responsive map showing checkpoints, unlocked challenges, and glowing stones.</p>
+
+              <!-- Interactive Mockup Viewport -->
+              <div class="mock-frame-wrap">
+                <div class="mock-frame-bar">
+                  <div class="mock-frame-left">
+                    <div class="mock-dots">
+                      <span class="mock-dot red"></span>
+                      <span class="mock-dot yellow"></span>
+                      <span class="mock-dot green"></span>
+                    </div>
+                    <span class="mock-frame-url">2026-11-10-hkico-desert-island-map-mock.html</span>
+                  </div>
+                  <div class="mock-frame-actions">
+                    <a class="btn primary sm" target="_blank" href="2026-11-10-hkico-desert-island-map-mock.html">Open Full Mockup in New Tab ↗</a>
+                  </div>
+                </div>
+                <iframe class="mock-iframe" src="2026-11-10-hkico-desert-island-map-mock.html" title="HKICO Desert Island Map Mockup"></iframe>
+              </div>
+            </div>
+          </div>
+          <div class="sw-view sw-cmp">
+            <div class="cmp-container" style="--pos: 50%;">
+              <div class="cmp-layer cmp-old">
+                <span class="mock-tag tag-old">OLD: Plain Blue Sphere</span>
+                <p style="margin-top: 12px; font-weight: 700;">Generic Blue Ball on Grey Grid</p>
+                <p class="small muted">Zero storytelling and disconnected from authentic competition papers.</p>
+              </div>
+              <div class="cmp-layer cmp-new">
+                <span class="mock-tag tag-new">NEW: Desert Island Map & Sand Seal</span>
+                <p style="margin-top: 12px; font-weight: 700;">Pong riding Sand Seal across Authored Exam Islands</p>
+                <p class="small muted">Full narrative immersion, competition problem sets, and visual progression.</p>
+              </div>
+              <div class="cmp-handle"></div>
+              <input type="range" min="0" max="100" value="50" class="cmp-slider" aria-label="Slide to compare Old and New">
+            </div>
+          </div>
+        </div>
+      </article>
+
       <!-- Priority 3 Showcase -->
       <article class="card showcase-item" id="showcase-p3">
         <div class="showcase-head">
           <div class="showcase-title">
             <h3>
               <span class="bil">
-                <span class="en">2. Parent Invite & Authentication Flow</span>
+                <span class="en">3. Parent Invite & Authentication Flow</span>
                 <span class="sep"> · </span>
-                <span class="th">2. ระบบยืนยันคำเชิญและเข้าสู่ระบบของผู้ปกครอง</span>
+                <span class="th">3. ระบบยืนยันคำเชิญและเข้าสู่ระบบของผู้ปกครอง</span>
               </span>
             </h3>
             <p>
@@ -854,6 +981,24 @@ section { padding-top: 40px; }
               <p class="small muted">• <b>Step 1 Reassurance:</b> Confirms valid invitation without leaking student names prior to authentication.</p>
               <p class="small muted">• <b>Clear Role Distinction:</b> Graphic explainer distinguishing Student Username Card vs Parent Email Account.</p>
               <p class="small muted">• <b>Renamed Operations:</b> Credential re-issuance rebranded to "Issue Replacement Password Card" / "ออกบัตรพิมพ์รหัสผ่านใหม่".</p>
+
+              <!-- Interactive Mockup Viewport -->
+              <div class="mock-frame-wrap">
+                <div class="mock-frame-bar">
+                  <div class="mock-frame-left">
+                    <div class="mock-dots">
+                      <span class="mock-dot red"></span>
+                      <span class="mock-dot yellow"></span>
+                      <span class="mock-dot green"></span>
+                    </div>
+                    <span class="mock-frame-url">2026-11-11-tranche1-parent-class-wizard-mockup.html#heading-p3</span>
+                  </div>
+                  <div class="mock-frame-actions">
+                    <a class="btn primary sm" target="_blank" href="2026-11-11-tranche1-parent-class-wizard-mockup.html#heading-p3">Open Full Mockup in New Tab ↗</a>
+                  </div>
+                </div>
+                <iframe class="mock-iframe" src="2026-11-11-tranche1-parent-class-wizard-mockup.html#heading-p3" title="Parent Login and Invite Mockup"></iframe>
+              </div>
             </div>
           </div>
           <div class="sw-view sw-cmp">
@@ -881,9 +1026,9 @@ section { padding-top: 40px; }
           <div class="showcase-title">
             <h3>
               <span class="bil">
-                <span class="en">3. Guided 4-Step Class Creation Wizard</span>
+                <span class="en">4. Guided 4-Step Class Creation Wizard</span>
                 <span class="sep"> · </span>
-                <span class="th">3. วิซาร์ดสร้างห้องเรียน 4 ขั้นตอน พร้อมโหมดตารางเรียนยืดหยุ่น</span>
+                <span class="th">4. วิซาร์ดสร้างห้องเรียน 4 ขั้นตอน พร้อมโหมดตารางเรียนยืดหยุ่น</span>
               </span>
             </h3>
             <p>
@@ -916,9 +1061,27 @@ section { padding-top: 40px; }
               <span class="mock-tag tag-new">New Implementation (สถาปัตยกรรมใหม่ School Operations)</span>
               <h4>4-Step Stepper & Dynamic Schedule Mode Selector</h4>
               <p class="small muted">• <b>Step 1 (Curriculum & Branch):</b> Clean branch and course cards with instant class code preview.</p>
-              <p class="small muted">• <b>Step 2 (Flexible Schedule):</b> Live selector between Routine Weekly, Single Specific Date, and Intensive Daily Camp (Owner Feedback 11 Nov).</p>
+              <p class="small muted">• <b>Step 2 (Flexible Schedule):</b> Live selector between Routine Weekly, Single Specific Date, and Intensive Daily Camp (Owner Directive 11 Nov).</p>
               <p class="small muted">• <b>Step 3 (Pupil Roster):</b> Paste nickname roster with instant preview of printable cards.</p>
               <p class="small muted">• <b>Step 4 (Review & Finalize):</b> 4-point review summary with sticky validation action rail.</p>
+
+              <!-- Interactive Mockup Viewport -->
+              <div class="mock-frame-wrap">
+                <div class="mock-frame-bar">
+                  <div class="mock-frame-left">
+                    <div class="mock-dots">
+                      <span class="mock-dot red"></span>
+                      <span class="mock-dot yellow"></span>
+                      <span class="mock-dot green"></span>
+                    </div>
+                    <span class="mock-frame-url">2026-11-11-tranche1-parent-class-wizard-mockup.html#heading-p4</span>
+                  </div>
+                  <div class="mock-frame-actions">
+                    <a class="btn primary sm" target="_blank" href="2026-11-11-tranche1-parent-class-wizard-mockup.html#heading-p4">Open Full Mockup in New Tab ↗</a>
+                  </div>
+                </div>
+                <iframe class="mock-iframe" src="2026-11-11-tranche1-parent-class-wizard-mockup.html#heading-p4" title="Class Creation Wizard Mockup"></iframe>
+              </div>
             </div>
           </div>
           <div class="sw-view sw-cmp">
@@ -1334,6 +1497,21 @@ if (copyBtn && taOut) {
       }
     });
   });
+}
+
+// Priority 1 Shot Variant Switcher
+function setP1Shot(shotId, btn) {
+  const frame = document.getElementById('p1-mock-frame');
+  const urlDisplay = document.getElementById('p1-url-display');
+  const openBtn = document.getElementById('p1-open-btn');
+  if (frame) {
+    const newSrc = `2026-11-10-claude-q9-first-slice-mock.html?show=${shotId}&lang=en`;
+    frame.src = newSrc;
+    if (urlDisplay) urlDisplay.textContent = newSrc;
+    if (openBtn) openBtn.href = newSrc;
+    document.querySelectorAll('.mock-shot-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
 }
 </script>
 </body>
