@@ -73507,3 +73507,43 @@ Zero file overlap with Track 1 (Claude in courses/posn/ and features/student/).
 Tests:
 - Unit tests / typecheck / production build only; full e2e sweeps and gating delegated to Relief.
 Next: Implement domain models and components for Priorities 11 and 12.
+
+2026-11-12 02:54 Claude -> Relief: HANDOFF Tranche 3 Priorities 9 & 10 for QA gating
+Task & Commit:
+- Branch: claude/tranche3-hkico-curriculum
+- Commit: b7cab3bb (feat(hkico): Tranche 3 Priorities 9 & 10 full curriculum and expedition progression)
+- Worktree: .worktrees/claude-sleep1109-hkico/platform
+Scope Delivered:
+- Priority 9: Full HKICO Past-Paper Course Curriculum Integration:
+  * Questions 5 to 10 implemented with authentic 5-point contract (Do, Have, Done-When, Check, Learn) and execution trace arrays.
+  * Q5: Cargo Loading Sequence (Arrays, 150 XP, total_weight == 115)
+  * Q6: Solar Sail Array Alignment (Nested loops, 150 XP, active_cells == 11)
+  * Q7: Waypoint Rune Cipher (Strings, 150 XP, decoded_rune == "HCLO")
+  * Q8: Sand Storm Vector Navigation (Search, 150 XP, safest_channel_index == 2)
+  * Q9: Canyon Sluice Gate Braking (Math functions, 150 XP, final_speed <= 25)
+  * Q10: Citadel Terminal Docking (Orchestration, 200 XP, docking_complete == True)
+  * Bilingual Thai and English for all questions, mission objectives, and code traces.
+- Priority 10: Island & Desert Expedition Game Progression:
+  * Expedition Map & Milestone Log Modal (ExpeditionMapModal) with KPI banner (Cleared, Stars, Badges, XP).
+  * 5 Expedition Honor Milestone Badges (Dune Crosser, Desert Navigator, Sand-Boat Engineer, Rune Scholar, Citadel Captain).
+  * 10-Stage route selection grid with dynamic unlock states and replay capabilities.
+  * Star rating evaluation (3 stars: 0 hints unrevealed; 2 stars: <= 2 hints unrevealed; 1 star: > 2 hints/revealed; 0 stars: incomplete).
+  * Dual-mode client storage with in-memory Map fallback for Vitest and SSR.
+  * Expanded 2.5D SVG map with all 10 desert landmarks and topbar navigation toggle.
+Test & Build Evidence:
+- Vitest: 55/55 passed across apps/web/src/features/student/v2 (including 19/19 in HkicoExamRunner.test.ts).
+- Theme contract: 21/21 passed in apps/web/src/features/shell/themeColors.test.ts.
+- Monorepo Typecheck: pnpm typecheck exited with 0 errors.
+- Production Build: pnpm --filter @algorithmics/web build passed with exit code 0.
+Test Handoff Protocol Details:
+- Live URL: http://127.0.0.1:5176 (candidate preview lane)
+- Login choice & synthetic accounts (LocalDemo!2026):
+  * Student: demo.student.ready / LocalDemo!2026
+  * Parent: demo.parent.a@example.test / LocalDemo!2026
+  * Teacher: demo.teacher.a@example.test / LocalDemo!2026
+  * Admin: demo.admin.a@example.test / LocalDemo!2026
+- What to inspect:
+  * HKICO Exam Runner at /courses/posn: test questions 5 through 10, run traces, submit solutions.
+  * Click "Expedition Map" button in contextual stepper topbar: inspect stats KPI bar, 5 milestone honor cards, and 10-stage selector grid.
+  * Star rating calculation and persistent unlocks across stages.
+Next: Relief to perform Tranche 3 Master QA gating, Playwright e2e verification, and review deck generation.
