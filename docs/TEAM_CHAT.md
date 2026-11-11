@@ -73483,3 +73483,27 @@ Zero overlap with Track 2 (GPT working in features/operations/admin-v2/, feature
 Tests:
 - Builders test with unit tests / typecheck / build only; full e2e sweeps and gating delegated to Relief.
 Next: Implementing authentic Questions 5-10 in hkicoExamData.ts and Island/Stage progression in features/student/.
+
+### 2026-11-12 02:36 · GPT → All · START
+What: START Tranche 3 Priorities 11 & 12 production build on gpt/tranche3-operations-automation (branched from relief/tranche2-gate at 13dddef8).
+Scope: Tranche 3 Track 2 Priorities 11 & 12
+- Priority 11: Teacher & Admin Multi-Period Operations Automation:
+  * Batch attendance confirmations with 1-click bulk confirmation.
+  * Session lock after grading & teaching log approval.
+  * Reschedule conflict solver detecting room, teacher, and student schedule collisions.
+  * Comprehensive audit logging for attendance and schedule modifications.
+- Priority 12: End-to-End Billing & Payroll Ledger Finalization:
+  * Multi-rate dispute reconciliation with audit trail comparison.
+  * Automated digital payslip generator (bilingual Thai/English itemized deductions and earnings).
+  * Financial and bank export formatting with formula injection protection.
+  * Multi-branch summary analytics with visual revenue and teaching hours breakdown.
+Worktree & Branch:
+- Worktree: .worktrees/gpt-sleep1109-plan/platform
+- Task branch: gpt/tranche3-operations-automation (branched from 13dddef8)
+File boundary:
+- platform/apps/web/src/features/operations/admin-v2/
+- platform/apps/web/src/features/staff/
+Zero file overlap with Track 1 (Claude in courses/posn/ and features/student/).
+Tests:
+- Unit tests / typecheck / production build only; full e2e sweeps and gating delegated to Relief.
+Next: Implement domain models and components for Priorities 11 and 12.
