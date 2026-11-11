@@ -68,6 +68,8 @@ describe('PayrollPreview component', () => {
       expect(html).toContain('Teacher Alice');
       expect(html).toContain(copy.table.teacher);
       expect(html).toContain(copy.table.totalPay);
+      expect(html).toContain(locale === 'th' ? 'สลิป' : 'Payslip');
+      expect(html).toContain(locale === 'th' ? 'วิเคราะห์ตามสาขา' : 'Branch Analytics');
 
       // Calculation check (90 min * 600/60 = 900 THB)
       // English format is THB900.00, Thai format might be ฿900.00 depending on Node Intl

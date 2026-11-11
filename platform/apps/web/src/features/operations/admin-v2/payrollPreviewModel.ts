@@ -1,6 +1,7 @@
 import type { OpsData, Row } from '../useOps';
 import { toCSV } from '../csv';
 import type { ScheduleMode } from './guidedSetupScheduleModel';
+export type { ScheduleMode };
 
 export interface ModeBreakdown {
   sessionCount: number;

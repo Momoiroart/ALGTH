@@ -26,8 +26,9 @@ import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
 import { SessionChangeNoticePanel } from './SessionChangeNoticePanel';
 import { SessionSlips } from './slips/SessionSlips';
+import { BatchOperationsDialog } from './admin-v2/BatchOperationsDialog';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Layers } from 'lucide-react';
 import { BookingClassTeacher } from './BookingClassTeacher';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation, useNavigate } from 'react-router';
@@ -126,6 +127,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
   const linkedClassId = new URLSearchParams(location.search).get('class') ?? '';
   const chosenDateEntry = new URLSearchParams(location.search).get('booking') === 'chosen-dates';
   const [bookingClass, setBookingClass] = useState(linkedClassId);
+  const [batchOpsOpen, setBatchOpsOpen] = useState(false);
   // Read the guided-setup plan once, then drop it from history so a reload or Back never re-offers booked dates.
   const [setupState] = useState(() => location.state);
   useEffect(() => { if (setupState) navigate(location.pathname + location.search, { replace: true, state: null }); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -351,6 +353,31 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
         {previewDateControls}
         {viewOptions}
         <div className="admin-calendar-tools">
+          {admin && (
+            <button
+              type="button"
+              className="admin-calendar-batch-btn"
+              onClick={() => setBatchOpsOpen(true)}
+              title={auth.locale === 'th' ? 'การจัดการหลายรายการ (เช็คชื่อ / ล็อกคาบ / แก้ชน)' : 'Batch Operations (Attendance / Locks / Conflicts)'}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '6px',
+                padding: '6px 12px',
+                borderRadius: '8px',
+                border: '1px solid var(--color-border, #cbd5e1)',
+                background: 'var(--color-surface, #ffffff)',
+                color: 'var(--color-on-surface, #1e293b)',
+                fontSize: '0.875rem',
+                fontWeight: 600,
+                cursor: 'pointer',
+                minHeight: '36px',
+              }}
+            >
+              <Layers size={15} aria-hidden="true" />
+              <span>{auth.locale === 'th' ? 'จัดการหลายรายการ' : 'Batch Ops'}</span>
+            </button>
+          )}
           <button ref={filtersToggle} type="button" aria-expanded={filtersOpen} aria-controls={filtersId}
             onClick={() => filtersOpen ? closeFilters() : setFiltersOpen(true)}>
             {boardCopy.filters} ({Object.values(filters).filter(Boolean).length + (accountStatus ? 1 : 0)})
@@ -574,6 +601,13 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
       )}
       {admin && <IrregularBooking preview={preview} key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} plannedMeetings={plannedMeetings} />}
       {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
+      {admin && (
+        <BatchOperationsDialog
+          data={data}
+          isOpen={batchOpsOpen}
+          onClose={() => setBatchOpsOpen(false)}
+        />
+      )}
     </>
   );
 }
