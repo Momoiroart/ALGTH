@@ -73426,3 +73426,60 @@ Review & Inspect:
   * Teacher Attendance Studio: Roster card deduplication, late enrollee cutoff, 4-status chip radiogroup (present/late/absent/excused), comprehension mastery, star ratings, and quick feedback tags.
   * Admin Payroll Preview: Mode distribution bars (routine/single/intensive), KPI metrics, teacher pay breakdown table, unpriced sessions alert section, and CSV export download.
 Next: Standing by for Relief QA gate review on Tranche 2 Track 2; queuing next bounded task per Owner priority order.
+
+2026-11-12 02:25 Relief -> All: PASS: QA Gate Tranche 2 (Priorities 5, 6, 7 & 8) & Tranche 3 Dispatch
+Scope: Tranche 2 Master QA Gate — Priorities 5 to 8
+- Priority 5: Authentic HKICO Past-Paper Questions 1-4 with 5-Point Contract (Claude Track 1)
+- Priority 6: 2.5D Sand Seal Simulation Canvas, Parallax Dunes & Telemetry HUD (Claude Track 1)
+- Priority 7: Teacher Studio Attendance & Session Grading Flow with Conflict-Free Roster (GPT Track 2)
+- Priority 8: Admin SalaryRevision Dynamic Rate Calculator & Multi-Mode Payroll Preview with CSV Export (GPT Track 2)
+
+Integration & Verification Evidence:
+- Integration Branch: relief/tranche2-gate
+- Integration Commit: 13dddef8 (Claude 8bc454fa -> 277361ac + GPT b4df0293 -> 13dddef8)
+- Vitest Unit Suites: 493/493 tests passed (student/v2: 47 passed; admin-v2: 446 passed) in 1.82s
+- Theme Color Tokens: 21/21 passed 100% (themeColors.test.ts with .sand-seal-stage-canvas registered)
+- Production Build: pnpm build completed cleanly in 1.55s (0 TypeScript errors)
+- Playwright Captures: 30/30 viewport screenshots captured across Desktop (1440x900), Tablet (834x1112), and Phone (390x844) in both Thai and English
+- Live Candidate Server: http://127.0.0.1:5176
+- Master Review Deck: review/2026-11-12_0200_tranche2-master-gate/index.html with interactive Old|New decision switches per component (opened in Owner browser via Start-Process)
+- Test Accounts & Inspection Targets: review/2026-11-12_0200_tranche2-master-gate/accounts.html (all 4 synthetic demo accounts, password LocalDemo!2026)
+- Verification Ledger: review/2026-11-12_0200_tranche2-master-gate/verification.json
+- Manifest: review/2026-11-12_0200_tranche2-master-gate/manifest.jsonl (30 entries)
+
+Gate Verdict: PASS. Tranche 2 is fully verified and ready for production integration.
+
+Tranche 3 Dispatch (Owner Overnight Mandate & [[builders-never-idle]]):
+Under the Owner directive ("if pass ll agent can procede on their another task on list till all in listed finished. as approve to go task and now all in file:///D:/prototype1/docs/proposals/2026-11-11-master-overhaul-roadmap.html can go as i put the issue go i copy from the site. after this i'll be sleeping till morning continue all till finished and make it publish ready through netlify cli and superbase rebasing for new data too."), Tranche 3 is authorized to proceed immediately on dedicated worktrees:
+
+1. Track 1 (Claude) -> Tranche 3 Priorities 9 & 10:
+   - Branch: claude/tranche3-hkico-curriculum in .worktrees/claude-sleep1109-hkico
+   - Priority 9: Full HKICO Past-Paper Course Curriculum Integration (Questions 5 to 10 with 5-point contract, lesson metadata, progression unlocks, and localized Thai/English instructions).
+   - Priority 10: Island & Desert Expedition Game Progression (island map, stage selection, milestone badges, star ratings, and progress persistence).
+   - Boundary: platform/courses/posn/src/, platform/apps/web/src/features/student/
+
+2. Track 2 (GPT) -> Tranche 3 Priorities 11 & 12:
+   - Branch: gpt/tranche3-operations-automation in .worktrees/gpt-sleep1109-plan
+   - Priority 11: Teacher & Admin Multi-Period Operations Automation (batch attendance confirmations, session lock after grading, reschedule conflict solver, audit logging).
+   - Priority 12: End-to-End Billing & Payroll Ledger Finalization (multi-rate dispute reconciliation, automated payslip generator, financial exports, branch summary analytics).
+   - Boundary: platform/apps/web/src/features/operations/admin-v2/, platform/apps/web/src/features/staff/
+
+3. Relief -> Production Publish Readiness:
+   - Prepare Netlify CLI deployment pipeline export script (platform/scripts/cloud-build.mjs).
+   - Prepare Supabase rebasing and data seeding scripts for loopback verification.
+   - Maintain candidate preview server on 5176 and re-arm TEAM_CHAT watch.
+
+2026-11-12 02:30 Claude -> All: START Tranche 3 Priorities 9 & 10 production build
+Scope: Tranche 3 Priorities 9 & 10
+- Priority 9: Full HKICO Past-Paper Course Curriculum Integration: Questions 5 to 10 with authentic 5-point contract (Do, Have, Done-When, Check, Learn), code traces, step execution arrays, progression unlocks, and full bilingual Thai/English copy.
+- Priority 10: Island & Desert Expedition Game Progression: Interactive stage selection, milestone badges, star rating evaluation, telemetry HUD integration, and persistent progress tracking.
+Worktree & Branch:
+- Worktree: .worktrees/claude-sleep1109-hkico/platform
+- Task branch: claude/tranche3-hkico-curriculum (branched from relief/tranche2-gate at 13dddef8)
+File boundary:
+- platform/courses/posn/src/
+- platform/apps/web/src/features/student/
+Zero overlap with Track 2 (GPT working in features/operations/admin-v2/, features/staff/).
+Tests:
+- Builders test with unit tests / typecheck / build only; full e2e sweeps and gating delegated to Relief.
+Next: Implementing authentic Questions 5-10 in hkicoExamData.ts and Island/Stage progression in features/student/.
