@@ -48,11 +48,10 @@ export function TeacherStudioAttendance({
   const t = locale === 'th' ? teacherStudioAttendanceTh : teacherStudioAttendanceEn;
   const headingId = useId();
 
-  // Initial conflict-free student roster
-  const initialRoster = useMemo(
-    () => buildConflictFreeRoster(classMembers, profiles, sessionEndsAt, existingAttendance),
-    [classMembers, profiles, sessionEndsAt, existingAttendance],
-  );
+  // Callers may filter/clone rows on every render. Reset only for changed roster content,
+  // not array identity (the onChange callback itself can rerender the parent).
+  const rosterKey = JSON.stringify(buildConflictFreeRoster(classMembers, profiles, sessionEndsAt, existingAttendance));
+  const initialRoster = useMemo<ConflictFreeStudent[]>(() => JSON.parse(rosterKey), [rosterKey]);
 
   const [students, setStudents] = useState<ConflictFreeStudent[]>(initialRoster);
 
@@ -64,13 +63,12 @@ export function TeacherStudioAttendance({
   // Notify parent on student state updates
   const updateStudents = useCallback(
     (updater: (prev: ConflictFreeStudent[]) => ConflictFreeStudent[]) => {
-      setStudents((prev) => {
-        const next = updater(prev);
-        onChange?.(next);
-        return next;
-      });
+      const next = updater(students);
+      setStudents(next);
+      // Notify from the event, never from inside a React state updater/render.
+      onChange?.(next);
     },
-    [onChange],
+    [students, onChange],
   );
 
   const setStudentStatus = (studentId: string, status: AttendanceStatus) => {
