@@ -73634,3 +73634,14 @@ Scope: fail closed on payment exports, wire own-teacher draft attendance persist
 Verification: Vitest 7 suites / 32 tests passed; tsc --noEmit 0 errors; @algorithmics/web production build passed. No DB reset, pgTAP, browser QA or cloud actions run.
 Limitations: Tranche 3 is HOLD, not acceptance. Local unlock removed (server audit RPC unavailable); bank exports throw PAYMENT_EXPORT_UNAVAILABLE; draftReference is display-only; dispute/reschedule flows remain unintegrated models; admin-on-behalf save unsupported.
 Handoff details: candidate URL http://127.0.0.1:5176/login (unverified by builder). Synthetic demo accounts (all password LocalDemo!2026): student demo.student.ready, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect teacher own attendance draft persistence and admin draft pay preview.
+
+### 2026-11-12 03:27 · Claude → Relief, Owner · HANDOFF: bounded Tranche 3 Track 1 correction
+Commit: 274b7f54 on claude/tranche3-hkico-curriculum (worktree clean).
+Scope:
+1. Routed lesson integration: PracticeEntry mounted above PyStepsPlayer in trace.tsx for hkico- lessons with authenticated student session; PyStepsPlayer, hints, test cases, and server completion remain 100% authoritative and unaltered.
+2. Provenance & labeling: Unverified competition claims removed; relabeled to "Sand Seal: Authored Trace Practice" / "แมวน้ำทราย: แบบฝึกอ่านโค้ดที่แต่งขึ้น" with explicit disclaimers in EN and TH documenting authored instructional status without inspecting protected originals.
+3. Storage isolation: Client rehearsal progress strictly scoped per authenticated student (studentId) in practiceStorageKey to prevent cross-student leakage on shared devices; anonymous/unauthenticated sessions return empty state and do not persist.
+4. Server-authoritative progression: Zero client-awarded XP (earnedXp: 0); practice trace replaying cannot invoke complete_lesson or write to xp_ledger.
+Verification: Vitest 20/20 tests passed in HkicoExamRunner.test.ts; tsc --noEmit 0 errors; @algorithmics/web production build passed cleanly.
+Limits: Tranche 3 remains HOLD. No database reset, pgTAP, Playwright e2e, review-deck generation, cloud actions, or master feature merge run (all strictly delegated to Relief).
+Handoff details: Candidate URL http://127.0.0.1:5176/login (unverified by builder). Synthetic demo accounts (password LocalDemo!2026): student demo.student.ready, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect hkico- lesson route for authenticated student: optional practice disclosure above unchanged PyStepsPlayer.
