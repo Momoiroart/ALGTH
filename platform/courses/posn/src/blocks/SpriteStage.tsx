@@ -4,7 +4,7 @@
 import { useEffect, useId, useRef, useState, type ReactElement } from 'react';
 import type { Point, Sprite, SpriteRun } from './sprite.ts';
 import { bumped, collected, FIREFLIES, ROCKS, type World } from './world.ts';
-import { missLabel, nanaLine, oasisState, RULER_TICK, rulerOf, stormOf, WRONG_ENDS, type OasisState } from './scratch3d.ts';
+import { CAMP, missLabel, nanaLine, oasisState, RULER_TICK, rulerOf, stormOf, WRONG_ENDS, type OasisState } from './scratch3d.ts';
 import type { Locale } from '../types.ts';
 import './blocks.css';
 
@@ -133,10 +133,11 @@ const wrapTo = (text: string, fs: number, room: number) => text.split(' ')
   .reduce<string[]>((lines, word) => (lines.length && textW(`${lines.at(-1)} ${word}`, fs) <= room
     ? [...lines.slice(0, -1), `${lines.at(-1)} ${word}`] : [...lines, word]), []);
 /** A label on a light tag with dark words (over 7:1), one or two lines `gap` apart, its box in stage units. */
-function Tag({ box, lines, fs, gap = 1.2, tone = 'sand', ...data }: { box: Box; lines: string[]; fs: number; gap?: number; tone?: 'sand' | 'miss'; [data: `data-${string}`]: string | number | undefined }) {
-  const miss = tone === 'miss';
+function Tag({ box, lines, fs, gap = 1.2, tone = 'sand', ...data }: { box: Box; lines: string[]; fs: number; gap?: number; tone?: 'sand' | 'miss' | 'lit'; [data: `data-${string}`]: string | number | undefined }) {
+  const miss = tone === 'miss', lit = tone === 'lit';
   return <g {...data}>
-    <rect x={r1(box.x)} y={r1(box.y)} width={r1(box.w)} height={r1(box.h)} rx={r1(fs * 0.45)} fill={miss ? '#fff4f1' : '#fffaf0'} stroke={miss ? '#c0392b' : '#8a6a3c'} strokeWidth="1.5"/>
+    <rect x={r1(box.x)} y={r1(box.y)} width={r1(box.w)} height={r1(box.h)} rx={r1(fs * 0.45)} fill={miss ? '#fff4f1' : lit ? '#ffe7a6' : '#fffaf0'}
+      stroke={miss ? '#c0392b' : lit ? '#b5462a' : '#8a6a3c'} strokeWidth={lit ? 2.5 : 1.5}/>
     {lines.map((text, i) => <text key={i} x={r1(box.x + box.w / 2)} y={r1(box.y + fs * (1.12 + gap * i))} textAnchor="middle" style={{ fontSize: fs }}
       fontFamily="system-ui,sans-serif" fontWeight="700" fill={miss ? '#9a2a14' : '#3a2a14'}>{text}</text>)}
   </g>;
@@ -194,6 +195,44 @@ const pongReach = (direction: number): [west: number, east: number] => {
   const nose = ([[10, -8], [38, -3], [42, 0], [38, 3], [10, 8]] as const).map(([x, y]) => x * Math.cos(turn) - y * Math.sin(turn));
   return [Math.min(-26, Math.min(...nose) - 1), Math.max(26, Math.max(...nose) + 1)];
 };
+/** The step's wrong stops (scratch3d.ts WRONG_ENDS, keyed by step id) belong to sc1-l1, the lantern lesson: the other
+ *  desert lessons (25a) share the step ids fix and write but not those stops. */
+const wrongEnds = (step?: string, world?: World) => (!world || world === 'lantern' ? WRONG_ENDS[step ?? ''] ?? [] : []);
+/** 25a sc1-l2: the compass in the sand round Pong, in units (its ring, and the four Scratch directions on it). */
+const COMPASS_R = 58;
+const COMPASS = [[0, '0'], [90, '90'], [180, '180'], [-90, '-90']] as const;
+/** A Scratch direction as a screen vector: 0 up, 90 right, 180 down, -90 left. */
+const toward = (direction: number): [number, number] => [Math.sin(direction * Math.PI / 180), -Math.cos(direction * Math.PI / 180)];
+/** 25a: Pong's tracks along each move of the run, a print every 16 units on alternate sides of the line, at most 160. */
+const PRINT_STEP = 16, PRINT_MAX = 160;
+const footprints = (walks: readonly (readonly Point[])[]) => {
+  const prints: [x: number, y: number, angle: number][] = [];
+  let side = 1;
+  for (const walk of walks) for (let i = 1; i < walk.length; i++) {
+    const [x1, y1] = walk[i - 1], [x2, y2] = walk[i];
+    const dx = x2 - x1, dy = y1 - y2, length = Math.hypot(dx, dy);
+    if (!length) continue;
+    const ux = dx / length, uy = dy / length, angle = r1(Math.atan2(uy, ux) * 180 / Math.PI);
+    for (let d = PRINT_STEP / 2; d < length && prints.length < PRINT_MAX; d += PRINT_STEP, side = -side)
+      prints.push([r1(x1 + ux * d - uy * 4 * side), r1(-y1 + uy * d + ux * 4 * side), angle]);
+  }
+  return prints;
+};
+/** 25a sc1-l3: a glowing stone where each move ended (screen units), in order; one within 14 units of an earlier stone is
+ *  left out (Pong back on a stone lights no new one), at most 12. */
+const STONE_NEAR = 14, STONE_MAX = 12;
+const glowStones = (walks: readonly (readonly Point[])[]) => {
+  const stones: Point[] = [];
+  for (const walk of walks) for (let i = 1; i < walk.length && stones.length < STONE_MAX; i++) {
+    const [x, y] = [walk[i][0], -walk[i][1]];
+    if (!stones.some(([sx, sy]) => Math.hypot(sx - x, sy - y) < STONE_NEAR)) stones.push([x, y]);
+  }
+  return stones;
+};
+/** 25a sc1-l4: the wooden signposts at camp (scratch3d.ts CAMP), one board per variable, at most 4, each name and value cut
+ *  to 12 characters. */
+const SIGN_MAX = 4, SIGN_CHARS = 12;
+const clip = (text: string) => (text.length > SIGN_CHARS ? `${text.slice(0, SIGN_CHARS - 1)}…` : text);
 const FRONDS = [[-24, 8], [24, 8], [-17, -9], [17, -9], [0, -16]] as const;
 const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
   <path d={`M${x} ${y}q${lean * 0.2} ${-h * 0.5} ${lean} ${-h}`} stroke="#8a5a2b" strokeWidth="4" strokeLinecap="round" fill="none"/>
@@ -209,14 +248,15 @@ const palm = (x: number, y: number, h: number, lean: number) => <g key={x}>
  *  shown (the third value) only where it touches nothing. monitors (FIX-U): the Scratch monitors over the stage, taken
  *  before everything else; pondAt: the east edge of a bubble moved beside them, which the pond keeps clear of; unit: one
  *  px in stage units; direction: where Pong's nose points. */
-function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bubble, small, clue, monitors, pondAt, unit }: {
+function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bubble, small, clue, monitors, pondAt, unit, world, walks, vars }: {
   id: string; state: OasisState; goal?: Point; at: Point; direction: number; step?: string; fs: number; miss: string; nana: string;
   bubble: Box | null; small: boolean; clue: Box | null; monitors: readonly Box[]; pondAt?: number; unit: number;
+  world?: World; walks: readonly (readonly Point[])[]; vars?: Readonly<Record<string, string | number>>;
 }): [ground: ReactElement | null, labels: ReactElement, clueShown: boolean] {
   const [sx, sy] = [at[0], -at[1]];
   const lf = fs || 44;
   const taken: Box[] = [...monitors, ...(bubble ? [bubble] : [])];
-  const wrong = WRONG_ENDS[step ?? ''] ?? [];
+  const wrong = wrongEnds(step, world);
   // As the 3D desert has them: the storm over the step's stops, the ruler also to a wrong stop.
   const ruler = goal && rulerOf(goal, wrong, state === 'wrong' ? at : undefined), storm = goal && stormOf(goal, wrong);
   // The ruler runs under the miss label, its numbers below it and inside the stage.
@@ -290,7 +330,106 @@ function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bub
     {state === 'wrong' && <path className="sprite-stage-cross" d={cross.d} stroke="#c0392b" strokeWidth={cross.stroke} strokeLinecap="round"/>}
     {missTag}{nanaTag}
   </g>;
-  if (!goal || !ruler || !storm) return [null, labels, clueShown];
+  // 25a: the lesson's own marks in the sand, placed after the ruler's numbers (which they never push out).
+  const prints = world === 'dock' ? footprints(walks) : [];
+  const trail = prints.length > 0 && <g className="sprite-stage-prints" data-prints={prints.length} fill="#b98f55" opacity=".85">
+    {prints.map(([x, y, angle], i) => <ellipse key={i} cx={x} cy={y} rx="4.2" ry="2.4" transform={`rotate(${angle} ${x} ${y})`}/>)}
+  </g>;
+  const pongBox = { x: sx - 42, y: sy - 35, w: 84, h: 67 };
+  /** A tag at the first clear seat (centres): inside the stage, off Pong and off every earlier label; null where none is. */
+  const seatTag = (lines: string[], seats: readonly (readonly [number, number])[]) => {
+    const size = tagBox(lines, fs);
+    for (const [cx, cy] of seats) {
+      const box = { ...size, x: r1(cx - size.w / 2), y: r1(cy - size.h / 2) };
+      const inside = box.x >= -W + 2 && box.x + box.w <= W - 2 && box.y >= -H + 2 && box.y + box.h <= H - 2;
+      if (inside && ![...taken, pongBox].some(other => hits(box, other))) { taken.push(box); return box; }
+    }
+    return null;
+  };
+  const worldLayer = (numbers: ReactElement[]) => {
+    if (world === 'fireflies') {
+      // sc1-l4: a wooden signpost at camp, a board for each variable ("d: 90"), stacked up the post from the sand and then
+      // below it where the monitors or a label hold the space; none on the phone's small stage.
+      const lines = small || !fs || !vars ? [] : Object.entries(vars).slice(0, SIGN_MAX).map(([name, value]) => `${clip(name)}: ${clip(String(value))}`);
+      if (!lines.length) return null;
+      const widest = Math.max(...lines.map(line => tagBox([line], fs).w));
+      const postX = r1(Math.min(Math.max(CAMP[0], -W + 6 + widest / 2), W - 6 - widest / 2)), foot = -CAMP[1] + 26;
+      const { h } = tagBox(['d'], fs), rows = Array.from({ length: 2 * SIGN_MAX + 2 }, (_, k) => k);
+      const seats = [...rows.map(k => foot - 12 - h / 2 - k * (h + 6)), ...rows.map(k => foot + 10 + h / 2 + k * (h + 6))].map(y => [postX, r1(y)] as const);
+      // Seated last first, so the first variable reads at the top of the post.
+      const boards = [...lines].reverse().flatMap(line => { const box = seatTag([line], seats); return box ? [{ line, box }] : []; }).reverse();
+      if (!boards.length) return null;
+      const top = Math.min(...boards.map(b => b.box.y)) - 4, bottom = Math.max(foot, ...boards.map(b => b.box.y + b.box.h));
+      return <>
+        <g className="sprite-stage-signs" data-signs={boards.length}>
+          <path d={`M${postX} ${r1(top)}V${r1(bottom)}`} stroke="#7a5230" strokeWidth="5" strokeLinecap="round"/>
+          <ellipse cx={postX} cy={foot} rx="12" ry="3.5" fill="#000" opacity=".18"/>
+          {boards.map(({ line, box }) => <g key={line} data-sign={line}>
+            <rect x={box.x} y={box.y} width={box.w} height={box.h} rx="3" fill="#ecc98e" stroke="#7a5230" strokeWidth="2"/>
+            <path d={`M${r1(box.x + 4)} ${r1(box.y + box.h - 4)}H${r1(box.x + box.w - 4)}`} stroke="#c9a46a" strokeWidth="1.2"/>
+            <text x={r1(box.x + box.w / 2)} y={r1(box.y + box.h / 2 + fs * 0.36)} textAnchor="middle" fontSize={fs} fontFamily="system-ui,sans-serif" fontWeight="700" fill="#2b1d12">{line}</text>
+          </g>)}
+        </g>
+        {numbers}
+      </>;
+    }
+    if (world === 'path') {
+      // sc1-l3: a glowing stone where each move ended, its number (1, 2, 3 ...) beside it: up right, up left, down right,
+      // down left, else just past Pong where the stone is under him; none on the phone's small stage.
+      const stones = glowStones(walks);
+      if (!stones.length) return null;
+      const tags = small || !fs ? [] : stones.flatMap(([x, y], i) => {
+        const text = String(i + 1), { w, h } = tagBox([text], fs);
+        const box = seatTag([text], [[x + 12 + w / 2, y - 10 - h / 2], [x - 12 - w / 2, y - 10 - h / 2], [x + 12 + w / 2, y + 10 + h / 2],
+          [x - 12 - w / 2, y + 10 + h / 2], [sx + 46 + w / 2, y], [sx - 46 - w / 2, y], [x, sy - 39 - h / 2], [x, sy + 36 + h / 2]]);
+        return box ? [<Tag key={text} box={box} lines={[text]} fs={fs} data-stone={i + 1}/>] : [];
+      });
+      return <>
+        <g className="sprite-stage-stones" data-stones={stones.length}>
+          {stones.map(([x, y], i) => <g key={i} transform={`translate(${x} ${y})`}>
+            <circle r="22" fill={`url(#${id}g)`}/>
+            <ellipse cy="2" rx="9" ry="6.5" fill="#fff1b8" stroke="#a8741f" strokeWidth="2"/>
+            <ellipse cx="-3" cy="0" rx="3.5" ry="1.8" fill="#fff" opacity=".8"/>
+          </g>)}
+        </g>
+        {numbers}{tags}
+      </>;
+    }
+    if (world !== 'dock') return null;
+    // sc1-l2: the compass under Pong (0 up, 90 right, 180 down, -90 left), its needle along Pong's direction; each
+    // direction's number on the ring, moved out along it until clear of Pong, the stage's edge and every earlier label.
+    const point = (direction: number, r: number) => { const [vx, vy] = toward(direction); return [r1(sx + vx * r), r1(sy + vy * r)] as const; };
+    const turn = (d: number) => ((d % 360) + 540) % 360 - 180;
+    const tags = small || !fs ? [] : COMPASS.flatMap(([mark, text]) => {
+      // The number Pong faces sits beyond the needle's tip, or beside the tip where a ruler number holds that spot.
+      const size = tagBox([text], fs), [ax, ay] = toward(mark);
+      const facing = turn(mark) === turn(direction);
+      const from = facing ? COMPASS_R + 14 + Math.abs(ax) * size.w / 2 + Math.abs(ay) * size.h / 2 : COMPASS_R;
+      const seats = [from, from + 10, from + 20, from + 30].map(r => point(mark, r));
+      if (facing) {
+        const [tx, ty] = point(mark, COMPASS_R + 6), side = Math.abs(ay) * size.w / 2 + Math.abs(ax) * size.h / 2 + 12;
+        seats.push([r1(tx - ay * side), r1(ty + ax * side)], [r1(tx + ay * side), r1(ty - ax * side)]);
+      }
+      const box = seatTag([text], seats);
+      return box ? [<Tag key={text} box={box} lines={[text]} fs={fs} tone={facing ? 'lit' : 'sand'} data-compass={mark} data-facing={facing || undefined}/>] : [];
+    });
+    const [tipX, tipY] = point(direction, COMPASS_R + 12), [baseX, baseY] = point(direction, COMPASS_R - 4), [vx, vy] = toward(direction);
+    const [fromX, fromY] = point(direction, 46);
+    return <>
+      <g className="sprite-stage-compass" data-direction={direction}>
+        <circle cx={sx} cy={sy} r={COMPASS_R} fill="none" stroke="#8a6a3c" strokeWidth="2" strokeDasharray="7 5" opacity=".8"/>
+        <path d={COMPASS.map(([d]) => { const [x1, y1] = point(d, COMPASS_R - 7), [x2, y2] = point(d, COMPASS_R + 7); return `M${x1} ${y1}L${x2} ${y2}`; }).join('')}
+          stroke="#6b4f2a" strokeWidth="3" strokeLinecap="round"/>
+        <path d={`M${fromX} ${fromY}L${baseX} ${baseY}`} stroke="#b5462a" strokeWidth="3" strokeLinecap="round"/>
+        <path d={`M${tipX} ${tipY}L${r1(baseX - vy * 8)} ${r1(baseY + vx * 8)}L${r1(baseX + vy * 8)} ${r1(baseY - vx * 8)}Z`} fill="#b5462a" stroke="#6b2414" strokeWidth="1.5" strokeLinejoin="round"/>
+      </g>
+      {numbers}{tags}
+    </>;
+  };
+  if (!goal || !ruler || !storm) {
+    const marks = worldLayer([]);
+    return [marks || trail ? <g aria-hidden="true">{trail}{marks}</g> : null, labels, clueShown];
+  }
   const steps = (from: number, to: number) => Array.from({ length: Math.floor((to - from) / RULER_TICK) + 1 }, (_, i) => from + i * RULER_TICK);
   const numbers: ReactElement[] = [], row1: Box[] = [], row2: [n: number, y: number][] = [];
   const tag = (key: string, n: number, box: Box) => {
@@ -336,7 +475,8 @@ function desertParts({ id, state, goal, at, direction, step, fs, miss, nana, bub
       {ruler.y && <><path strokeWidth="2.5" d={`M${ruler.y.at} ${-ruler.y.from}V${-ruler.y.to}`}/>
         <path strokeWidth="1.5" d={steps(ruler.y.from, ruler.y.to).map(y => `M${ruler.y!.at} ${-y}h${ruler.y!.numbers.includes(y) ? 9 : 5}`).join('')}/></>}
     </g>
-    {numbers}
+    {trail}
+    {worldLayer(numbers) ?? numbers}
     {oasis}
   </g>;
   return [ground, labels, clueShown];
@@ -357,11 +497,13 @@ const START: Pick<SpriteRun, 'sprite' | 'strokes'> & { walks: readonly (readonly
  *  drawn width in px until it is measured (server render and tests). monitors (FIX-U): the Scratch monitors' boxes in px
  *  from the drawn stage's top left (tests); without them the desert measures the ones CodeTask lays over it. Scenery
  *  never changes a Check. */
-export function SpriteStage({ run, label, goal, cheer, done, world, step, locale = 'en', mood, notYet, compact, quiet, ended, desert, size, monitors }: {
+export function SpriteStage({ run, label, goal, cheer, done, world, step, locale = 'en', mood, notYet, compact, quiet, ended, desert, size, monitors, vars }: {
   run: Pick<SpriteRun, 'sprite' | 'strokes'> & { walks?: readonly (readonly Point[])[] }; label: string;
   goal?: Pick<Sprite, 'x' | 'y' | 'direction'>; cheer?: boolean; done?: boolean; world?: World; step?: string; locale?: Locale;
   mood?: Mood; notYet?: boolean; compact?: boolean; quiet?: boolean; ended?: boolean; desert?: boolean; size?: number;
   monitors?: readonly { x: number; y: number; w: number; h: number }[];
+  /** 25a sc1-l4: the run's variables (name to value), shown on the camp's signposts in the 2D desert's fireflies world. */
+  vars?: Readonly<Record<string, string | number>>;
 }) {
   const shown = desert && quiet ? START : run;
   const { sprite, strokes, walks = [] } = shown;
@@ -430,7 +572,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
   // FIX-T: up to 346 px (the 768 tablet's 277 px stage) the plain bubble's 18 units are under 13 px on screen, so Pong's
   // bubble takes the labels' size there too, and on the goal it keeps to the side away from the oasis.
   const sized = small || (!!desert && !compact && px >= 150 && 18 * px < 13 * 2 * W);
-  const away = sized && !small && state === 'found' && goalAt ? pondSide(sx, rulerOf(goalAt, WRONG_ENDS[step ?? ''] ?? [])) : 0;
+  const away = sized && !small && state === 'found' && goalAt ? pondSide(sx, rulerOf(goalAt, wrongEnds(step, world))) : 0;
   const [talkBox, talk, shifted] = sized && bubble ? smallBubble(bubble, fs, sx, sy, away, blocked)
     : [bubble ? { x: bx - 12, y: by, w: bw + 24, h: 46 } : null, null, false];
   // On a small stage Nana's line is an HTML clue on the top left at 13 px (blocks.css .sprite-stage-clue): its box in stage
@@ -441,7 +583,7 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
     ? { x: -W + 2 * unit, y: -H + 2 * unit, w: Math.min(px - 4, Math.max(...clueLines.map(line => textW(line, 13))) + 16) * unit, h: (clueLines.length * CLUE_LINE + 4) * unit }
     : null;
   const [ground, labels, clueShown] = desert
-    ? desertParts({ id, state, goal: goalAt, at: end, direction: sprite.direction, step, fs, miss, nana, bubble: talkBox, small, clue, monitors: blocked, unit,
+    ? desertParts({ id, state, goal: goalAt, at: end, direction: sprite.direction, step, fs, miss, nana, bubble: talkBox, small, clue, monitors: blocked, unit, world, walks, vars: quiet ? undefined : vars,
       pondAt: shifted && away > 0 && talkBox ? talkBox.x + talkBox.w : undefined })
     : [null, null, false];
   // The firefly count as a Scratch monitor in the bottom left; shortcut: widths from the character count.
@@ -457,9 +599,14 @@ export function SpriteStage({ run, label, goal, cheer, done, world, step, locale
           <linearGradient id={`${id}w`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#6fc4d7"/><stop offset="1" stopColor="#2a78a0"/></linearGradient>
           <radialGradient id={`${id}g`}><stop offset="0" stopColor="#ffe9a3" stopOpacity=".95"/><stop offset=".45" stopColor="#ffd25a" stopOpacity=".45"/><stop offset="1" stopColor="#ffd25a" stopOpacity="0"/></radialGradient>
           <linearGradient id={`${id}b`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff3b0" stopOpacity=".75"/><stop offset="1" stopColor="#fff3b0" stopOpacity="0"/></linearGradient>
+          {/* Own id "k": the storm patch already uses "d" for its sand gradient (Relief l4 read). */}
+          {desert && world === 'fireflies' && <linearGradient id={`${id}k`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#2c2a7a" stopOpacity=".5"/>
+            <stop offset=".5" stopColor="#b04a86" stopOpacity=".2"/><stop offset="1" stopColor="#ff9a4d" stopOpacity=".16"/></linearGradient>}
         </defs>
         <rect className="sprite-stage-floor" x={-W} y={-H} width={2 * W} height={2 * H}/>
         {desert && <rect x={-W} y={-H} width={2 * W} height={2 * H} fill={`url(#${id}s)`}/>}
+        {/* 25a sc1-l4: dusk over the sand, deep blue sky fading to a warm glow low down; the labels keep their own boards. */}
+        {desert && world === 'fireflies' && <rect className="sprite-stage-dusk-sand" x={-W} y={-H} width={2 * W} height={2 * H} fill={`url(#${id}k)`}/>}
         {world && !desert && <Scenery id={id} beam={world === 'lantern' && pass} bumps={bumps}/>}
         {dusk > 0 && <rect className="sprite-stage-dusk" x={-W} y={-H} width={2 * W} height={2 * H} fill="#1b2350" opacity={dusk}/>}
         {!desert && (world ? <Grid fs={tick} compact={compact}/> : <path className="sprite-stage-axis" d={`M${-W} 0H${W}M0 ${-H}V${H}`}/>)}
