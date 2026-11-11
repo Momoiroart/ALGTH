@@ -468,6 +468,10 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const classPending = data.classes.some(c => c.id === session.class_id && c.needs_admin_review === true && !c.declined_at);
   const canWithdraw = canWithdrawExtra(session, auth.session?.user.id, auth.roles.includes('teacher'), existing?.status ?? null);
+  const ownTeacherForm = auth.roles.includes('teacher') && session.teacher_id === auth.session?.user.id
+    && (!existing || existing.author_id === auth.session?.user.id);
+  const attendanceDisabled = !ownTeacherForm || !!session.locked_at || !!session.is_locked
+    || (!!existing && !['draft', 'rejected'].includes(existing.status));
   const roster = data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id && new Date(m.joined_at).getTime() <= new Date(session.ends_at).getTime());
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const [open, setOpen] = useState(initiallyOpen);
@@ -566,13 +570,15 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         </fieldset>
           : <label className="ops-field">{copy.lessonsCovered}<input name="lessons-other" maxLength={400} defaultValue={saved.other.join(', ')} />
             {tooMany && <span className="ops-flag" role="alert">{reportCopy.tooManyLessons.replace('{n}', String(MAX_LESSONS))}</span>}</label>}
-        {preview ? (
+        {preview || ownTeacherForm ? (
           <TeacherStudioAttendance
-            classMembers={data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id)}
+            classMembers={roster}
             profiles={data.profiles}
             sessionEndsAt={session.ends_at}
-            existingAttendance={data.attendance.filter(a => a.log_id === existing?.id)}
-            guests={Number(existing?.guests ?? 0)}
+            existingAttendance={roster.map(member => data.attendance.find(a => a.log_id === existing?.id && a.student_id === member.student_id)
+              ?? { student_id: member.student_id, present: false, comment: '' })}
+            guests={counts.guests}
+            disabled={attendanceDisabled}
             onChange={(students) => {
               const presentCount = students.filter(s => s.status === 'present' || s.status === 'late').length;
               setCounts(c => ({ ...c, ticked: presentCount }));
