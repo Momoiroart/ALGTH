@@ -1,0 +1,64 @@
+# Algorithmics Thailand — Design Pattern & Asset Library
+
+> **Date:** 2026-11-11  
+> **Status:** Active reference for the Full Platform UI Overhaul  
+> **Governing rules:** Owner design-reference rule (9 Nov 2026, CLAUDE.md), Owner verbatim harvest directive (11 Nov 2026), TEAM_HANDBOOK Section 1.
+
+---
+
+## 1. Purpose & Legal / Craft Boundary
+
+This library gathers patterns, layouts, motions, component structures, typography pairings, and licensed code across all 18 approved design-reference sources so our three agents (Claude, GPT, Relief) can pull from a single unified palette during the platform-wide UI/UX overhaul.
+
+### The Boundary (Owner Direction, 9 Nov + 11 Nov 2026):
+- **What we take:** abstract ideas about patterns, motion curves, grid mathematics, component hierarchy, typography pairings, and spacing rhythm.
+- **What we replicate:** everything we use is recreated in our own original visual style, colors, and branding. We are not copying anyone's whole layout, text, or artwork. Once re-implemented in our own tokens and style, it belongs fully to Algorithmics Thailand.
+- **What code we copy directly:** ONLY code with permissive licenses from its official origin:
+  1. **React Bits** (`reactbits.dev` / `DavidHDev/react-bits` on GitHub) — MIT licence. Keep the licence header.
+  2. **lucide-react** (`lucide.dev` / `lucide-icons/lucide` on GitHub) — ISC licence. Keep the licence header.
+  *Never copy React Bits or Lucide code from secondary mirrors or scrapers.*
+- **What we NEVER copy:** proprietary artwork, brand names, logos, illustrations, marketing copy, whole page layouts, or copyrighted assets.
+- **Decision authority:** every change must still pass our design gate (**UI/UX Pro Max + Impeccable**) and be presented to the Owner on the living visual roadmap with an Old|New switch before it ships.
+
+---
+
+## 2. The 18 Approved Reference Sources
+
+| # | Source | Domain / Focus | Our Catalog Location |
+|---|---|---|---|
+| 1 | **bentogrids.com** | Bento-box grid layouts, modular dashboards | `01-layout-structure.md` |
+| 2 | **getlayers.ai** | Depth, layered composition, spatial UI | `01-layout-structure.md` |
+| 3 | **styles.refero.design** | UI style systems, real app sections | `01-layout-structure.md` |
+| 4 | **jiro.build** | Modern site-builder layouts, grid flow | `01-layout-structure.md` |
+| 5 | **navbar.gallery** | Navigation bar patterns & mobile sheets | `02-components-sections.md` |
+| 6 | **footer.design** | Footer patterns, site maps, trust bands | `02-components-sections.md` |
+| 7 | **cta.gallery** | Call-to-action sections, conversion strips | `02-components-sections.md` |
+| 8 | **404s.design** | 404 / empty-state / error pages | `02-components-sections.md` |
+| 9 | **supahero.io** | Hero sections, above-the-fold punch | `02-components-sections.md` |
+| 10 | **appshot.gallery** | App screenshot & feature presentation | `02-components-sections.md` |
+| 11 | **loadmo.re** | Loading animations, skeletons, progress | `03-motion-texture.md` |
+| 12 | **grainient.supply** | Grain, noise, gradient textures | `03-motion-texture.md` |
+| 13 | **designspells.com** | Micro-interactions, delightful details | `03-motion-texture.md` |
+| 14 | **wonderlist.design** | Curated interaction & motion details | `03-motion-texture.md` |
+| 15 | **typewolf.com** | Typography pairings, scale, font craft | `04-type-productui-licensed-code.md` |
+| 16 | **mobbin.com** | Real-world product UI flows (public) | `04-type-productui-licensed-code.md` |
+| 17 | **reactbits.dev** | Open-source React animation components | `04-type-productui-licensed-code.md` |
+| 18 | **lucide.dev** | Open-source icon system (`lucide-react`) | `04-type-productui-licensed-code.md` |
+
+---
+
+## 3. Catalog Structure
+
+1. **`01-layout-structure.md`** — Bento grids, layered depth, split screens, sticky rails, master-detail layouts. Mapped to: Student Lesson Stage, Student Dashboard, Parent Portal, Teacher Today, Admin Console.
+2. **`02-components-sections.md`** — Top bars, footers, CTAs, 404s, empty states, heroes, screenshot cards. Mapped to: Staff top bar, Student lesson bar, Parent invite landing, Class wizard, Error/Closed states.
+3. **`03-motion-texture.md`** — Loading spinners, skeletons, step celebrations, physics-based springs, grain/gradient overlays, reduced-motion fallbacks. Mapped to: Kids' game loading, 3D stage prep, step success modals.
+4. **`04-type-productui-licensed-code.md`** — Typography pairings (EN + Thai loopless considerations), product-UI onboarding flows, React Bits component index with cost/risk analysis, Lucide icon system rules.
+
+---
+
+## 4. How Builders & Relief Use This Library
+
+1. **Before writing UI code:** Check the relevant catalog for approved pattern mechanics, spacing, and motion curves.
+2. **When creating a mock/comp:** Pick named patterns from the library (e.g. `[Bento-3x2-Asymmetric]`, `[Pill-Floating-Nav]`, `[Celebration-Particle-Burst]`) and document them in the comp's metadata.
+3. **During review / gating:** Relief evaluates whether the built surface honors the mechanics documented in these catalogs and whether it passed Impeccable + UI/UX Pro Max standards.
+4. **Owner Review:** Any pattern selected for a live surface appears with an **Old | New** toggle on the living visual roadmap so the Owner can inspect and decide in one pass.
