@@ -3,14 +3,19 @@ import { loadTrapDeck, PyStepsPlayer, pyStepLessons, TracePlayground, TrapDeckCa
 import type { PlayerModule, PlayerProps } from '../players';
 import { useAuth } from '../../auth/AuthProvider';
 import { Avatar } from '../Avatar';
+import { PracticeEntry } from '../v2/PracticeEntry';
 
 function TracePlayer({ slug, ...props }: PlayerProps) {
-  // A Python step lesson (fastx phase 1) has its own player; it shares this chunk, the trace lessons and the server calls.
+  const auth = useAuth();
+  // A Python step lesson keeps its assessed player and all existing server callbacks unchanged.
   const steps = pyStepLessons.find(item => item.id === slug);
-  if (steps) return <PyStepsPlayer lesson={steps} {...props}/>;
+  if (steps) return <>
+    {slug.startsWith('hkico-') && auth.session?.user.id && <PracticeEntry key={`${auth.session.user.id}:${slug}`} studentId={auth.session.user.id} locale={props.locale}/>}
+    <PyStepsPlayer lesson={steps} {...props}/>
+  </>;
   const lesson = traceLessons.find(item => item.id === slug)!;
   // The learner's own explorer walks the island scenes (Lantern Isles brief R8); decorative, the scene says what happens.
-  const avatar = useAuth().student?.avatar;
+  const avatar = auth.student?.avatar;
   return <TracePlayground lesson={lesson} {...props} explorer={<Avatar value={avatar} decorative bare size={56}/>}/>;
 }
 

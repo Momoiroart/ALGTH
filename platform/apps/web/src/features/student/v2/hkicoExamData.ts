@@ -1,7 +1,9 @@
 import type { HkicoExamPaper } from './HkicoExamRunner';
 
 /**
- * Authentic HKICO Past-Paper Curriculum & Question Bank
+ * Authored Sand Seal trace practice. NOT a verified HKICO past paper.
+ * Provenance: docs/proposals/sand-seal-practice-provenance.md.
+ * These reference traces are demonstrations, not evidence of learner mastery.
  * Strictly formatted with the 5-point contract:
  * - Do: What action to take
  * - Have: Starting parameters and constraints
@@ -74,12 +76,12 @@ export const EXPEDITION_MILESTONES: readonly MilestoneBadge[] = [
 ];
 
 export const hkico2024FinalPaper: HkicoExamPaper = {
-  id: 'hkico-2024-final',
-  year: 2024,
-  season: { en: 'Final Round', th: 'รอบชิงชนะเลิศ' },
+  id: 'sand-seal-authored-practice-v1',
+  year: 2026,
+  season: { en: 'Authored practice — not an exam', th: 'แบบฝึกแต่งขึ้น — ไม่ใช่ข้อสอบ' },
   title: {
-    en: 'HKICO 2024: Sand Seal Expedition',
-    th: 'HKICO 2024: การสำรวจทะเลทรายของแมวน้ำทราย',
+    en: 'Sand Seal: Authored Trace Practice',
+    th: 'แมวน้ำทราย: แบบฝึกอ่านโค้ดที่แต่งขึ้น',
   },
   storyCompanion: {
     name: { en: 'Sully', th: 'ซัลลี่' },
@@ -1064,15 +1066,9 @@ export function getUnlockedMilestones(
   completedStageIds: readonly string[],
   paper: HkicoExamPaper = hkico2024FinalPaper
 ): readonly MilestoneBadge[] {
-  const completedIndices = completedStageIds
-    .map(id => paper.questions.findIndex(q => q.id === id))
-    .filter(idx => idx >= 0);
-
-  const maxCompletedQuestionNumber =
-    completedIndices.length > 0 ? Math.max(...completedIndices) + 1 : 0;
-
-  return EXPEDITION_MILESTONES.filter(
-    m => maxCompletedQuestionNumber >= m.stageThreshold
+  return EXPEDITION_MILESTONES.filter(m =>
+    paper.questions.length >= m.stageThreshold &&
+    paper.questions.slice(0, m.stageThreshold).every(q => completedStageIds.includes(q.id))
   );
 }
 
@@ -1081,10 +1077,8 @@ export function isStageUnlocked(
   completedStageIds: readonly string[],
   paper: HkicoExamPaper = hkico2024FinalPaper
 ): boolean {
-  if (stageIndex === 0) return true;
-  const prevQuestion = paper.questions[stageIndex - 1];
-  if (!prevQuestion) return false;
-  return completedStageIds.includes(prevQuestion.id);
+  if (!Number.isInteger(stageIndex) || stageIndex < 0 || stageIndex >= paper.questions.length) return false;
+  return paper.questions.slice(0, stageIndex).every(q => completedStageIds.includes(q.id));
 }
 
 export function calculateExpeditionSummary(
@@ -1093,7 +1087,7 @@ export function calculateExpeditionSummary(
   stageStars: Record<string, number>
 ) {
   const totalStages = paper.questions.length;
-  const completedCount = completedStageIds.length;
+  const completedCount = paper.questions.filter(q => completedStageIds.includes(q.id)).length;
   const percent = totalStages > 0 ? Math.round((completedCount / totalStages) * 100) : 0;
 
   let totalStars = 0;
@@ -1103,7 +1097,8 @@ export function calculateExpeditionSummary(
   for (const q of paper.questions) {
     possibleXp += q.xpReward;
     if (completedStageIds.includes(q.id)) {
-      earnedXp += q.xpReward;
+      // Practice traces never award platform XP.
+      earnedXp += 0;
       totalStars += stageStars[q.id] ?? 1;
     }
   }
@@ -1122,7 +1117,8 @@ export function calculateExpeditionSummary(
   };
 }
 
-const STORAGE_PREFIX = 'algo_hkico_progress_';
+// New namespace deliberately ignores legacy shared, unscoped "completion" data.
+const STORAGE_PREFIX = 'algorithmics.practice.v2.';
 const memoryStorage = new Map<string, string>();
 
 function getStorageItem(key: string): string | null {
@@ -1147,35 +1143,45 @@ function setStorageItem(key: string, value: string): void {
   memoryStorage.set(key, value);
 }
 
-export function loadExpeditionProgress(
-  paperId: string = hkico2024FinalPaper.id
-): ExpeditionProgress {
-  try {
-    const raw = getStorageItem(STORAGE_PREFIX + paperId);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.completedStages)) {
-        return parsed as ExpeditionProgress;
-      }
-    }
-  } catch {
-    // Graceful fallback if JSON parsing fails
-  }
-
-  return {
-    paperId,
-    completedStages: [],
-    stageStars: {},
-    hintsUsed: {},
-    totalXp: 0,
-    lastActiveStageIndex: 0,
-  };
+export function emptyExpeditionProgress(paperId: string): ExpeditionProgress {
+  return { paperId, completedStages: [], stageStars: {}, hintsUsed: {}, totalXp: 0, lastActiveStageIndex: 0 };
 }
 
-export function saveExpeditionProgress(progress: ExpeditionProgress): void {
+export function practiceStorageKey(studentId: string, paperId: string): string {
+  return STORAGE_PREFIX + JSON.stringify([studentId, paperId]);
+}
+
+/** Device-only rehearsal state, never lesson_progress, rewards or access authority. */
+export function loadExpeditionProgress(
+  paperId: string = hkico2024FinalPaper.id,
+  studentId?: string,
+  paper: HkicoExamPaper = hkico2024FinalPaper
+): ExpeditionProgress {
+  const empty = emptyExpeditionProgress(paperId);
+  if (!studentId) return empty; // No shared anonymous persistence.
   try {
-    setStorageItem(STORAGE_PREFIX + progress.paperId, JSON.stringify(progress));
-  } catch {
-    // Non-blocking catch
-  }
+    const raw = getStorageItem(practiceStorageKey(studentId, paperId));
+    if (!raw) return empty;
+    const parsed = JSON.parse(raw);
+    if (!parsed || parsed.paperId !== paperId || !Array.isArray(parsed.completedStages)) return empty;
+    const completedStages = paper.questions.filter(q => parsed.completedStages.includes(q.id)).map(q => q.id);
+    const stageStars: Record<string, number> = {};
+    const hintsUsed: Record<string, number> = {};
+    for (const id of completedStages) {
+      const stars = parsed.stageStars?.[id];
+      const hints = parsed.hintsUsed?.[id];
+      stageStars[id] = Number.isInteger(stars) && stars >= 0 && stars <= 3 ? stars : 0;
+      hintsUsed[id] = Number.isInteger(hints) && hints >= 0 && hints <= 3 ? hints : 0;
+    }
+    const index = parsed.lastActiveStageIndex;
+    return { ...empty, completedStages, stageStars, hintsUsed,
+      lastActiveStageIndex: Number.isInteger(index) && isStageUnlocked(index, completedStages, paper) ? index : 0 };
+  } catch { return empty; }
+}
+
+export function saveExpeditionProgress(progress: ExpeditionProgress, studentId?: string): void {
+  if (!studentId) return;
+  try {
+    setStorageItem(practiceStorageKey(studentId, progress.paperId), JSON.stringify({ ...progress, totalXp: 0 }));
+  } catch { /* Optional device copy; no platform completion is implied. */ }
 }

@@ -23,6 +23,10 @@ export {
 } from './hkicoExamData';
 
 export {
+  PracticeEntry,
+} from './PracticeEntry';
+
+export {
   LessonBurst,
   ModuleBurst,
 } from './Bursts';

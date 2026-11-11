@@ -7,6 +7,7 @@ import {
   type HkicoExamPaper,
 } from './HkicoExamRunner';
 import { ExpeditionMapModal } from './ExpeditionMapModal';
+import { PracticeEntry } from './PracticeEntry';
 import {
   hkico2024FinalPaper,
   evaluateStageStars,
@@ -180,7 +181,7 @@ describe('HkicoExamRunner component integration', () => {
     expect(htmlTh).toContain('ข้อ 2: ถึงโอเอซิสและการประหยัดพลังงาน');
 
     // Primary action button
-    expect(htmlTh).toContain('ตรวจผลลัพธ์');
+    expect(htmlTh).toContain('ทบทวนตัวอย่างการทำงาน');
 
     const htmlEn = renderToStaticMarkup(
       createElement(HkicoExamRunner, {
@@ -191,16 +192,18 @@ describe('HkicoExamRunner component integration', () => {
 
     expect(htmlEn).toContain('HKICO 2024: Sand Seal Expedition');
     expect(htmlEn).toContain('Q1: Dune Drift Tracking');
-    expect(htmlEn).toContain('Verify Output');
+    expect(htmlEn).toContain('Review reference trace');
   });
 
-  it('defaults to authentic hkico2024FinalPaper when paper prop is omitted', () => {
+  it('labels default content as authored trace practice, never an authentic past paper', () => {
     const html = renderToStaticMarkup(
       createElement(HkicoExamRunner, { locale: 'th' })
     );
 
     // Should include all 4 questions from hkico2024FinalPaper
-    expect(html).toContain('HKICO 2024: การสำรวจทะเลทรายของแมวน้ำทราย');
+    expect(html).toContain('แมวน้ำทราย: แบบฝึกอ่านโค้ดที่แต่งขึ้น');
+    expect(html).not.toContain('HKICO 2024');
+    expect(html).toContain('ไม่ให้ XP');
     expect(html).toContain('ข้อ 1: ตามรอยการเลื่อนของเนินทราย');
     expect(html).toContain('ข้อ 2: มุ่งสู่โอเอซิสและการวางแผนทรัพยากร');
     expect(html).toContain('ข้อ 3: นำทางหลบหลุมทรายดูดอันตราย');
@@ -296,13 +299,14 @@ describe('HkicoExamRunner component integration', () => {
 
     // Modal title & subtitle
     expect(modalHtmlTh).toContain('แผนที่การสำรวจทะเลทรายและบันทึกเหรียญรางวัล');
-    expect(modalHtmlTh).toContain('HKICO 2024');
+    expect(modalHtmlTh).toContain('แบบฝึกแต่งขึ้น');
+    expect(modalHtmlTh).not.toContain('HKICO 2024');
 
     // KPI stats bar (1 / 10 stages, 3 / 30 stars, 0 / 5 milestones, 50 XP)
-    expect(modalHtmlTh).toContain('ด่านที่สำเร็จ');
+    expect(modalHtmlTh).toContain('ตัวอย่างที่ทบทวน');
     expect(modalHtmlTh).toContain('ดาวที่ได้รับ');
     expect(modalHtmlTh).toContain('เหรียญตรา');
-    expect(modalHtmlTh).toContain('ค่าประสบการณ์');
+    expect(modalHtmlTh).toContain('XP ที่ได้รับ: ไม่มี');
 
     // 5 Milestones rendered
     expect(modalHtmlTh).toContain('ผู้ข้ามสันเนินทราย');
@@ -341,7 +345,7 @@ describe('HkicoExamRunner component integration', () => {
     expect(modalHtmlEn).toContain('Desert Expedition Map &amp; Milestone Log');
     expect(modalHtmlEn).toContain('Dune Crosser');
     expect(modalHtmlEn).toContain('Desert Navigator');
-    expect(modalHtmlEn).toContain('Stages Cleared');
+    expect(modalHtmlEn).toContain('References Reviewed');
     expect(modalHtmlEn).toContain('Stars Earned');
     expect(modalHtmlEn).toContain('Stage 1');
     expect(modalHtmlEn).toContain('Stage 10');
@@ -422,7 +426,7 @@ describe('HkicoExamRunner stylesheet contracts', () => {
   });
 });
 
-describe('Authentic HKICO past-paper data contract', () => {
+describe('Authored trace practice data contract', () => {
   it('validates hkico2024FinalPaper adheres strictly to 5-point contract across all 10 questions', () => {
     expect(hkico2024FinalPaper.questions.length).toBe(10);
 
@@ -510,26 +514,75 @@ describe('Authentic HKICO past-paper data contract', () => {
     expect(summary.percent).toBe(20);
     expect(summary.totalStars).toBe(5);
     expect(summary.maxPossibleStars).toBe(30);
-    expect(summary.earnedXp).toBe(50 + 60); // Q1(50) + Q2(60)
+    expect(summary.earnedXp).toBe(0); // Practice traces never award platform XP.
     expect(summary.milestones).toHaveLength(1);
   });
 
-  it('handles local storage persistence with graceful fallbacks', () => {
-    const progress = loadExpeditionProgress('test-paper');
-    expect(progress.paperId).toBe('test-paper');
-    expect(progress.completedStages).toEqual([]);
+  it('handles local storage persistence with student isolation and graceful fallbacks', () => {
+    // Without studentId, progress is empty and unpersisted
+    const progressAnon = loadExpeditionProgress('test-paper');
+    expect(progressAnon.paperId).toBe('test-paper');
+    expect(progressAnon.completedStages).toEqual([]);
 
-    // Save and load
-    saveExpeditionProgress({
-      paperId: 'test-paper',
-      completedStages: ['q1-coord-drift'],
-      stageStars: { 'q1-coord-drift': 3 },
-      hintsUsed: {},
-      totalXp: 50,
-      lastActiveStageIndex: 1,
-    });
+    saveExpeditionProgress(
+      {
+        paperId: 'test-paper',
+        completedStages: ['q1-coord-drift'],
+        stageStars: { 'q1-coord-drift': 3 },
+        hintsUsed: {},
+        totalXp: 0,
+        lastActiveStageIndex: 1,
+      },
+      undefined
+    );
+    expect(loadExpeditionProgress('test-paper').completedStages).toEqual([]);
 
-    const reloaded = loadExpeditionProgress('test-paper');
-    expect(reloaded.completedStages).toContain('q1-coord-drift');
+    // With studentId, progress persists specifically for that student
+    saveExpeditionProgress(
+      {
+        paperId: mockExamPaper.id,
+        completedStages: ['q1-coord-drift'],
+        stageStars: { 'q1-coord-drift': 3 },
+        hintsUsed: {},
+        totalXp: 0,
+        lastActiveStageIndex: 1,
+      },
+      'student-alpha'
+    );
+
+    const reloadedAlpha = loadExpeditionProgress(mockExamPaper.id, 'student-alpha', mockExamPaper);
+    expect(reloadedAlpha.completedStages).toContain('q1-coord-drift');
+
+    // A different student on the same machine sees only empty progress (no cross-student leakage)
+    const reloadedBeta = loadExpeditionProgress(mockExamPaper.id, 'student-beta', mockExamPaper);
+    expect(reloadedBeta.completedStages).toEqual([]);
   });
 });
+
+describe('PracticeEntry component integration', () => {
+  it('renders optional authored practice disclaimer and disclosure button in Thai and English', () => {
+    const htmlTh = renderToStaticMarkup(
+      createElement(PracticeEntry, {
+        studentId: 'student-demo',
+        locale: 'th',
+      })
+    );
+
+    expect(htmlTh).toContain('ตัวอย่างอ่านโค้ดที่แต่งขึ้น ไม่ใช่ข้อสอบ HKICO ที่ตรวจสอบแล้ว');
+    expect(htmlTh).toContain('ไม่ให้ XP หรือปลดล็อกบทเรียน');
+    expect(htmlTh).toContain('เปิดตัวอย่างอ่านโค้ด');
+    expect(htmlTh).toContain('aria-expanded="false"');
+
+    const htmlEn = renderToStaticMarkup(
+      createElement(PracticeEntry, {
+        studentId: 'student-demo',
+        locale: 'en',
+      })
+    );
+
+    expect(htmlEn).toContain('Authored trace examples, not verified HKICO questions');
+    expect(htmlEn).toContain('no XP or lesson unlocks');
+    expect(htmlEn).toContain('Open trace walkthrough');
+  });
+});
+

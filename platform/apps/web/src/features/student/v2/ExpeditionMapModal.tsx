@@ -84,13 +84,13 @@ export function ExpeditionMapModal({
         : 'Desert Expedition Map & Milestone Log',
     subtitle:
       locale === 'th'
-        ? 'ติดตามความคืบหน้าการเดินทาง ปลดล็อกเหรียญตราเกียรติยศ และเลือกด่านภารกิจ'
-        : 'Track your expedition journey, unlock honor badges, and select mission stages',
+        ? 'ตัวอย่างที่แต่งขึ้น ไม่ใช่ข้อสอบจริง บันทึกการทบทวนเฉพาะอุปกรณ์นี้ ไม่ให้ XP และไม่ปลดล็อกบทเรียน'
+        : 'Authored examples, not verified exam questions. Device-only walkthrough history; no XP or lesson unlocks.',
     close: locale === 'th' ? 'ปิดหน้าต่าง' : 'Close map',
-    statsStages: locale === 'th' ? 'ด่านที่สำเร็จ' : 'Stages Cleared',
+    statsStages: locale === 'th' ? 'ตัวอย่างที่ทบทวน' : 'References Reviewed',
     statsStars: locale === 'th' ? 'ดาวที่ได้รับ' : 'Stars Earned',
     statsMilestones: locale === 'th' ? 'เหรียญตรา' : 'Milestones',
-    statsXp: locale === 'th' ? 'ค่าประสบการณ์' : 'Total XP',
+    statsXp: locale === 'th' ? 'XP ที่ได้รับ: ไม่มี' : 'XP awarded: none',
     milestonesTitle: locale === 'th' ? 'เหรียญรางวัลเกียรติยศ' : 'Expedition Milestones',
     milestonesSubtitle:
       locale === 'th'
@@ -124,7 +124,7 @@ export function ExpeditionMapModal({
         <header className="expedition-modal-header">
           <div className="modal-header-copy">
             <div className="modal-title-cluster">
-              <span className="modal-badge-tag">HKICO 2024</span>
+              <span className="modal-badge-tag">{locale === 'th' ? 'แบบฝึกแต่งขึ้น' : 'Authored practice'}</span>
               <h2 id="expedition-modal-title" className="modal-title">
                 {t.title}
               </h2>
@@ -245,7 +245,7 @@ export function ExpeditionMapModal({
 
           <div className="stages-selector-grid">
             {paper.questions.map((q, idx) => {
-              const isUnlocked = isStageUnlocked(idx, completedStages);
+              const isUnlocked = isStageUnlocked(idx, completedStages, paper);
               const isCompleted = completedStages.includes(q.id);
               const isCurrent = idx === currentStageIndex;
               const stars = stageStars[q.id] || 0;
@@ -282,7 +282,7 @@ export function ExpeditionMapModal({
                   </div>
 
                   <div className="stage-card-footer">
-                    <span className="stage-xp-tag">+{q.xpReward} XP</span>
+                    <span className="stage-xp-tag">{locale === 'th' ? 'แบบฝึก · ไม่ให้ XP' : 'Practice · No XP'}</span>
 
                     {isUnlocked ? (
                       <button
