@@ -67,7 +67,7 @@
   bottom: -1px;
   left: 0;
   height: 2.5px;
-  background: linear-gradient(90deg, var(--topbar-accent), #a855f7);
+  background: var(--color-primary, #663bc4);
   box-shadow: 0 0 8px rgba(102, 59, 196, 0.5);
   transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   pointer-events: none;
@@ -112,7 +112,6 @@
   cursor: pointer;
   transition: all 0.15s ease-out;
   touch-action: manipulation;
-  outline: none;
 }
 
 .topbar-btn:hover:not(:disabled) {
@@ -126,7 +125,7 @@
 }
 
 .topbar-btn:focus-visible {
-  outline: 2px solid var(--topbar-accent);
+  outline: 2px solid var(--color-primary, #663bc4);
   outline-offset: 2px;
 }
 
@@ -192,11 +191,10 @@
   color: var(--topbar-ink-muted);
   cursor: pointer;
   transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  outline: none;
 }
 
 .topbar-step-node:focus-visible {
-  outline: 2px solid var(--topbar-accent);
+  outline: 2px solid var(--color-primary, #663bc4);
   outline-offset: 2px;
 }
 
@@ -442,12 +440,11 @@
   cursor: pointer;
   transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
   touch-action: manipulation;
-  outline: none;
   white-space: nowrap;
 }
 
 .topbar-primary-btn:focus-visible {
-  outline: 2px solid var(--topbar-accent);
+  outline: 2px solid var(--color-primary, #663bc4);
   outline-offset: 2px;
 }
 
@@ -476,7 +473,7 @@
 }
 
 .btn-next-lesson {
-  background: linear-gradient(135deg, #166534, #15803d);
+  background: #166534;
   color: #ffffff;
   box-shadow: 0 3px 10px rgba(22, 101, 52, 0.35);
 }

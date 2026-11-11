@@ -163,7 +163,7 @@
 }
 
 .trace-scroll-rail:focus-visible {
-  outline: 2px solid var(--zone-accent);
+  outline: 2px solid var(--color-primary, #663bc4);
   outline-offset: -2px;
 }
 
