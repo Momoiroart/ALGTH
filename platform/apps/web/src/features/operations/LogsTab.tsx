@@ -38,6 +38,7 @@ import { MeetingTeacher } from './CalendarTab';
 import { CopyReminder } from './admin-v2/CopyReminder';
 import { openAsked, reminderShown } from './admin-v2/reportReminderModel';
 import { RemindInApp, useReportAsk } from './admin-v2/RemindInApp';
+import { TeacherStudioAttendance } from './admin-v2/TeacherStudioAttendance';
 import './admin-v2/catalog-pages.css';
 import './admin-v2/class-page.css';
 import './admin-v2/teacher-today.css';
@@ -374,7 +375,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
               {retainedForms.map(s => (
                 <div key={s.id} hidden={!pickedIds.includes(s.id)}>
                 <LogForm key={s.id} initiallyOpen session={s} data={data} run={run} existing={myLogs.find(l => l.session_id === s.id)} title={title(s)}
-                  onRemove={() => removePicked(s.id)} removeLabel={reportCopy.removePicked} />
+                  onRemove={() => removePicked(s.id)} removeLabel={reportCopy.removePicked} preview={preview} />
                 </div>
               ))}
             </section>
@@ -461,7 +462,7 @@ function ReplyField({ log, helpId }: { log: Row; helpId: string }) {
   );
 }
 
-export function LogForm({ session, data, run, existing, title, initiallyOpen = false, onRemove, removeLabel }: { session: Row; data: OpsData; run: Run; existing?: Row; title: string; initiallyOpen?: boolean; onRemove?: () => void; removeLabel?: string }) {
+export function LogForm({ session, data, run, existing, title, initiallyOpen = false, onRemove, removeLabel, preview = false }: { session: Row; data: OpsData; run: Run; existing?: Row; title: string; initiallyOpen?: boolean; onRemove?: () => void; removeLabel?: string; preview?: boolean }) {
   const copy = useOpsCopy();
   const auth = useAuth();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
@@ -565,23 +566,39 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
         </fieldset>
           : <label className="ops-field">{copy.lessonsCovered}<input name="lessons-other" maxLength={400} defaultValue={saved.other.join(', ')} />
             {tooMany && <span className="ops-flag" role="alert">{reportCopy.tooManyLessons.replace('{n}', String(MAX_LESSONS))}</span>}</label>}
-        {roster.length === 0 ? <p className="ops-muted report-no-roster">{reportCopy.noRosterHelp}</p> : <fieldset className="ops-attendance">
-          <legend>{copy.present} · {reportCopy.presentCount.replace('{n}', String(counts.ticked)).replace('{total}', String(roster.length))}</legend>
-          <div className="report-present-tools"><button type="button" onClick={(e) => tickAll(e.currentTarget.form)}>{reportCopy.allPresent}</button></div>
-          {roster.map((m) => (
-            <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={!!existing && data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)} />{name(m.student_id)}</label>
-          ))}
-        </fieldset>}
-        {counts.ticked + counts.guests === 0 && <p className="report-notice report-nobody" role="status">{reportCopy.nobodyPresent}</p>}
-        {roster.length > 0 && <details className="ops-panel report-comments" open={roster.some((m) => commentOf(m.student_id) !== '')}>
-          <summary>{copy.pupilComments}</summary>
-          <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
-          {roster.map((m) => (
-            <label key={m.student_id} className="ops-field">{copy.commentOn(name(m.student_id))}
-              <textarea name={`comment-${m.student_id}`} rows={2} maxLength={1000} defaultValue={commentOf(m.student_id)} aria-describedby={`${ids}-comment-help`} />
-            </label>
-          ))}
-        </details>}
+        {preview ? (
+          <TeacherStudioAttendance
+            classMembers={data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id)}
+            profiles={data.profiles}
+            sessionEndsAt={session.ends_at}
+            existingAttendance={data.attendance.filter(a => a.log_id === existing?.id)}
+            guests={Number(existing?.guests ?? 0)}
+            onChange={(students) => {
+              const presentCount = students.filter(s => s.status === 'present' || s.status === 'late').length;
+              setCounts(c => ({ ...c, ticked: presentCount }));
+            }}
+          />
+        ) : (
+          <>
+            {roster.length === 0 ? <p className="ops-muted report-no-roster">{reportCopy.noRosterHelp}</p> : <fieldset className="ops-attendance">
+              <legend>{copy.present} · {reportCopy.presentCount.replace('{n}', String(counts.ticked)).replace('{total}', String(roster.length))}</legend>
+              <div className="report-present-tools"><button type="button" onClick={(e) => tickAll(e.currentTarget.form)}>{reportCopy.allPresent}</button></div>
+              {roster.map((m) => (
+                <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={!!existing && data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)} />{name(m.student_id)}</label>
+              ))}
+            </fieldset>}
+            {counts.ticked + counts.guests === 0 && <p className="report-notice report-nobody" role="status">{reportCopy.nobodyPresent}</p>}
+            {roster.length > 0 && <details className="ops-panel report-comments" open={roster.some((m) => commentOf(m.student_id) !== '')}>
+              <summary>{copy.pupilComments}</summary>
+              <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
+              {roster.map((m) => (
+                <label key={m.student_id} className="ops-field">{copy.commentOn(name(m.student_id))}
+                  <textarea name={`comment-${m.student_id}`} rows={2} maxLength={1000} defaultValue={commentOf(m.student_id)} aria-describedby={`${ids}-comment-help`} />
+                </label>
+              ))}
+            </details>}
+          </>
+        )}
         <label className="ops-field">{copy.guests}<input type="number" name="guests" min={0} max={50} defaultValue={existing?.guests ?? 0} /></label>
         <label className="ops-check"><input type="checkbox" name="english" defaultChecked={existing?.english} />{copy.english}</label>
         <label className="ops-check"><input type="checkbox" name="ta" defaultChecked={existing?.is_ta} />{copy.ta}</label>

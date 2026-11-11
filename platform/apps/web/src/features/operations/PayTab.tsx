@@ -27,6 +27,7 @@ import { canSetSessionPayCourses, payReportId } from './payRecoveryModel';
 import { SessionPayCourseDialog } from './SessionPayCourseDialog';
 import { payCourseEn } from '../../i18n/payCourse.en';
 import { payCourseTh } from '../../i18n/payCourse.th';
+import { PayrollPreview } from './admin-v2/PayrollPreview';
 import './reports.css';
 import { payPageEn, payPageTh } from './admin-v2/pay-imports.i18n';
 import { useCoursePayCopy } from './CoursePayEditor';
@@ -319,6 +320,7 @@ export function PayTab({ data, run, admin, preview = false }: { data: OpsData; r
           locale={auth.locale} copy={reportCopy} v={v} money={money} />
         <p className="ops-muted">{v.waitingUnknown}</p>
       </>}
+      <PayrollPreview data={data} defaultStartDate={filters.start} defaultEndDate={filters.end} />
       {adminControls}
       {workflow}
       {!invalidScope && <section aria-labelledby="pay-teachers-title">
