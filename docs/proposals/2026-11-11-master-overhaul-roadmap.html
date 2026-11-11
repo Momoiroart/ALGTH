@@ -1,0 +1,1340 @@
+<!doctype html>
+<html lang="en" data-lang="both">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master Platform Overhaul — Living Roadmap & Tranche 1 Decision Deck</title>
+<script>document.documentElement.classList.add('js')</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Lantern Isles Color Palette (DESIGN.md & .impeccable/design.json) */
+  --bg: #fbf8f3;
+  --surface: #ffffff;
+  --surface-2: #f4efe6;
+  --surface-raised: #f8fafc;
+  --line: #e3d9cc;
+  --line-2: #cbbfae;
+  --text: #1b2440;
+  --muted: #5b6275;
+  --focus: #663bc4;
+
+  /* Brand Accents */
+  --amethyst: #663bc4;
+  --amethyst-hover: #532ea6;
+  --amethyst-soft: #eee7fb;
+  --amethyst-ink: #3b0764;
+  --amethyst-border: #c4b5fd;
+
+  --pine: #195b4e;
+  --pine-soft: #ddece5;
+  --pine-ink: #193c37;
+  --pine-border: #99c2b4;
+
+  --amber: #8a5a00;
+  --amber-fill: #e0a526;
+  --amber-soft: #fff3d6;
+  --amber-ink: #2b1d00;
+
+  --done: #166534;
+  --done-bg: #e3f3e6;
+  --done-border: #86efac;
+  --review: #2457c5;
+  --review-bg: #e5edfc;
+  --build: #0a6e69;
+  --build-bg: #dff3f1;
+  --plan: #5d6875;
+  --plan-bg: #eceef1;
+  --blocked: #b42318;
+  --blocked-bg: #fde7e4;
+
+  --shadow: 0 10px 30px rgba(27,36,64,0.12);
+  --shadow-card: 0 4px 12px -2px rgba(27,36,64,0.10);
+  --radius-sm: 8px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-pill: 9999px;
+
+  --font: "Nunito", "Noto Sans Thai", "Segoe UI Variable Text", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --tb: 0px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme=light]) {
+    --bg: #151b2b;
+    --surface: #20283b;
+    --surface-2: #182030;
+    --surface-raised: #121824;
+    --line: #334155;
+    --line-2: #475569;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --focus: #c4b5fd;
+
+    --amethyst: #c4b5fd;
+    --amethyst-hover: #ddd6fe;
+    --amethyst-soft: #2e1065;
+    --amethyst-ink: #f5f3ff;
+    --amethyst-border: #7c3aed;
+
+    --pine: #6ee7b7;
+    --pine-soft: #064e3b;
+    --pine-ink: #d1fae5;
+    --pine-border: #059669;
+
+    --amber: #fef08a;
+    --amber-fill: #f2c14e;
+    --amber-soft: #3a2c0c;
+    --amber-ink: #1d1606;
+
+    --done: #86efac;
+    --done-bg: #052e16;
+    --done-border: #166534;
+    --review: #8fb4ff;
+    --review-bg: #182747;
+    --build: #4fd1c5;
+    --build-bg: #0f3533;
+    --plan: #a3adb8;
+    --plan-bg: #262d36;
+    --blocked: #fca5a5;
+    --blocked-bg: #3d1a16;
+    --shadow: 0 10px 30px rgba(0,0,0,0.5);
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme=dark] {
+  --bg: #151b2b;
+  --surface: #20283b;
+  --surface-2: #182030;
+  --surface-raised: #121824;
+  --line: #334155;
+  --line-2: #475569;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --focus: #c4b5fd;
+
+  --amethyst: #c4b5fd;
+  --amethyst-hover: #ddd6fe;
+  --amethyst-soft: #2e1065;
+  --amethyst-ink: #f5f3ff;
+  --amethyst-border: #7c3aed;
+
+  --pine: #6ee7b7;
+  --pine-soft: #064e3b;
+  --pine-ink: #d1fae5;
+  --pine-border: #059669;
+
+  --amber: #fef08a;
+  --amber-fill: #f2c14e;
+  --amber-soft: #3a2c0c;
+  --amber-ink: #1d1606;
+
+  --done: #86efac;
+  --done-bg: #052e16;
+  --done-border: #166534;
+  --review: #8fb4ff;
+  --review-bg: #182747;
+  --build: #4fd1c5;
+  --build-bg: #0f3533;
+  --plan: #a3adb8;
+  --plan-bg: #262d36;
+  --blocked: #fca5a5;
+  --blocked-bg: #3d1a16;
+  --shadow: 0 10px 30px rgba(0,0,0,0.5);
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--tb) + 16px); scrollbar-color: var(--line-2) var(--bg); }
+body { margin: 0; background: var(--bg); color: var(--text); font: 400 16px/1.6 var(--font); letter-spacing: normal; }
+::selection { background: var(--amethyst-soft); color: var(--amethyst-text); }
+a { color: var(--focus); text-underline-offset: 3px; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 6px; }
+
+code, .mono { font-family: var(--mono); font-size: 0.92em; overflow-wrap: anywhere; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.3; font-weight: 800; text-wrap: balance; }
+p { margin: 0; }
+.ic { width: 20px; height: 20px; flex: none; vertical-align: -4px; }
+.skip { position: absolute; left: 8px; top: -60px; z-index: 50; background: var(--surface); padding: 10px 14px; border-radius: 8px; box-shadow: var(--shadow); }
+.skip:focus { top: 8px; }
+
+/* Bilingual Styles */
+.bi { display: flex; flex-direction: column; min-width: 0; }
+.th { font-size: max(14px, 0.92em); line-height: 1.7; font-weight: 500; }
+.bi > .th, .bil > .th { color: var(--muted); }
+.bil > .th { font-weight: inherit; }
+html[data-lang=en] .bi > .th, html[data-lang=en] .bil > .th, html[data-lang=en] .bil > .sep { display: none; }
+html[data-lang=th] .bi > .en, html[data-lang=th] .bil > .en, html[data-lang=th] .bil > .sep { display: none; }
+html[data-lang=th] .bi > .th, html[data-lang=th] .bil > .th { color: inherit; font-size: 1em; }
+
+/* Top Navigation Bar */
+.top { background: color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); z-index: 40; position: sticky; top: 0; }
+.top-in { max-width: 1520px; margin: 0 auto; padding: 10px 20px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.brand { display: flex; gap: 10px; align-items: center; font-weight: 800; font-size: 17px; margin-right: auto; min-width: 0; }
+.brand .ic { color: var(--amethyst); width: 24px; height: 24px; }
+.seg { display: inline-flex; gap: 6px; }
+.seg button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--muted); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+.seg button[aria-pressed=true] { background: var(--amethyst); border-color: var(--amethyst); color: #fff; }
+.jump-sel { min-height: 44px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 0 14px; width: 260px; }
+.ring { display: inline-flex; gap: 8px; align-items: center; min-height: 44px; padding: 0 14px 0 8px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; font-weight: 700; font-size: 14px; }
+.ring svg.r { width: 30px; height: 30px; transform: rotate(-90deg); }
+.ring .r-bg { stroke: var(--line); }
+.ring .r-fg { stroke: var(--amber-fill); transition: stroke-dashoffset 0.3s ease-out; }
+
+/* Main Content */
+main { max-width: 1520px; margin: 0 auto; padding: 20px 20px 96px; }
+section { padding-top: 40px; }
+.sh { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 16px; }
+.sh .n { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--amethyst); color: #fff; font-weight: 800; font-size: 16px; flex: none; }
+.sh h2 { font-size: 22px; font-weight: 800; }
+.sh h2 .th { font-weight: 600; }
+.sh .ic { color: var(--muted); width: 22px; height: 22px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.muted { color: var(--muted); }
+.small { font-size: 14px; }
+
+/* Buttons */
+.btn { display: inline-flex; gap: 8px; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: var(--radius-control); border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; text-decoration: none; transition: all 0.15s ease; }
+.btn:hover { border-color: var(--line-2); background: var(--surface-2); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.primary { background: var(--amethyst); border-color: var(--amethyst); color: #fff; }
+.btn.primary:hover { background: var(--amethyst-hover); border-color: var(--amethyst-hover); }
+.btn.pine { background: var(--pine); border-color: var(--pine); color: #fff; }
+.btn.amber { background: var(--amber-fill); border-color: var(--amber-fill); color: var(--amber-ink); }
+.btn.ghost { background: none; border-style: dashed; border-color: var(--line-2); color: var(--muted); }
+
+/* Hero Header */
+.hero { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; justify-content: space-between; padding: 12px 0 20px; border-bottom: 2px solid var(--line); }
+.hero-title h1 { font-size: 28px; font-weight: 800; }
+.hero-title h1 .th { font-size: 0.85em; font-weight: 600; color: var(--muted); }
+.hero-title p { font-size: 15px; color: var(--muted); margin-top: 6px; }
+.meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.pill { display: inline-flex; gap: 6px; align-items: center; min-height: 36px; padding: 4px 14px; border-radius: var(--radius-pill); border: 1px solid var(--line); background: var(--surface); font-size: 14px; font-weight: 600; }
+.pill .ic { width: 16px; height: 16px; color: var(--muted); }
+.pill.lockp { background: var(--amber-soft); border-color: transparent; color: var(--amber); }
+.pill.lockp .ic { color: var(--amber); }
+.pill.live-gate { background: var(--done-bg); border-color: var(--done-border); color: var(--done); }
+
+/* Status Chips */
+.chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 12px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--c); background: var(--cb); }
+.chip .ic { width: 16px; height: 16px; }
+.s-done { --c: var(--done); --cb: var(--done-bg); }
+.s-review { --c: var(--review); --cb: var(--review-bg); }
+.s-build { --c: var(--build); --cb: var(--build-bg); }
+.s-plan { --c: var(--plan); --cb: var(--plan-bg); }
+.s-owner { --c: var(--amber); --cb: var(--amber-soft); }
+.s-blocked { --c: var(--blocked); --cb: var(--blocked-bg); }
+
+/* Next Moves Banner */
+.moves { display: grid; gap: 14px; padding: 18px 20px; margin-top: 18px; border: 2px solid var(--amethyst-border); background: var(--amethyst-soft); border-radius: var(--radius-card); }
+.mv-h { display: flex; gap: 10px; align-items: center; font-size: 18px; font-weight: 800; color: var(--amethyst-text); }
+.mvi { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; padding: 12px 16px; border-radius: var(--radius-control); background: var(--surface); min-width: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+.mvi .mi { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--amethyst-soft); color: var(--amethyst); flex: none; }
+.mvi .mt { flex: 1 1 180px; min-width: 0; font-weight: 700; font-size: 15px; }
+.mvi .mt .th { font-weight: 500; }
+
+/* Tranche 1 4-Priority Bento Grid */
+.bento { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 16px; }
+.bento-card { padding: 22px; display: flex; flex-direction: column; gap: 14px; position: relative; border-radius: var(--radius-card); }
+.bento-card.priority-1 { border-top: 5px solid var(--amethyst); }
+.bento-card.priority-2 { border-top: 5px solid #d97706; }
+.bento-card.priority-3 { border-top: 5px solid #0284c7; }
+.bento-card.priority-4 { border-top: 5px solid var(--pine); }
+.bento-num { font-size: 12px; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+.bento-card h3 { font-size: 19px; font-weight: 800; }
+.bento-card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.bento-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+.bento-badge { font-size: 12px; font-weight: 700; padding: 2px 10px; border-radius: var(--radius-pill); background: var(--surface-2); border: 1px solid var(--line); }
+
+/* Multi-Agent Boundary Board */
+.agents-board { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 16px; }
+.agent-card { padding: 20px; display: flex; flex-direction: column; gap: 12px; border-radius: var(--radius-card); }
+.agent-header { display: flex; gap: 12px; align-items: center; }
+.agent-av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 16px; flex: none; }
+.agent-card.claude .agent-av { background: #fef3c7; color: #92400e; border: 2px solid #f59e0b; }
+.agent-card.gpt .agent-av { background: #e0f2fe; color: #075985; border: 2px solid #0ea5e9; }
+.agent-card.relief .agent-av { background: #dcfce7; color: #166534; border: 2px solid #22c55e; }
+.agent-meta b { font-size: 17px; display: block; }
+.agent-meta span { font-size: 13px; color: var(--muted); }
+.boundary-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 13px; }
+.boundary-list li { display: flex; gap: 8px; align-items: baseline; }
+.boundary-list code { font-size: 12px; background: var(--surface-2); padding: 2px 6px; border-radius: 4px; }
+
+/* Timeline Matrix Table */
+.timeline-wrap { overflow-x: auto; margin-top: 16px; border: 1px solid var(--line); border-radius: var(--radius-card); background: var(--surface); }
+.timeline-tbl { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; min-width: 640px; }
+.timeline-tbl th { background: var(--surface-2); padding: 12px 16px; font-weight: 700; border-bottom: 1px solid var(--line); color: var(--text); }
+.timeline-tbl td { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.timeline-tbl tr:last-child td { border-bottom: none; }
+.timeline-tbl .phase-badge { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); border: 1px solid var(--line-2); }
+
+/* Old | New Interactive Showcase Section */
+.showcase { margin-top: 24px; display: grid; gap: 24px; }
+.showcase-item { padding: 24px; border-radius: var(--radius-card); display: flex; flex-direction: column; gap: 16px; }
+.showcase-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 14px; border-bottom: 1px solid var(--line); padding-bottom: 14px; }
+.showcase-title h3 { font-size: 20px; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+.showcase-title p { font-size: 14px; color: var(--muted); margin-top: 4px; }
+.sw-controls { display: inline-flex; border: 1px solid var(--line); border-radius: var(--radius-control); overflow: hidden; background: var(--surface-2); padding: 3px; gap: 3px; }
+.sw-btn { border: none; background: transparent; color: var(--muted); font: inherit; font-size: 13px; font-weight: 700; padding: 6px 14px; border-radius: 9px; cursor: pointer; transition: all 0.15s ease; min-height: 38px; }
+.sw-btn[aria-pressed=true] { background: var(--surface); color: var(--text); box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+.sw-stage { position: relative; border: 1px solid var(--line); border-radius: var(--radius-control); overflow: hidden; background: var(--surface-2); min-height: 280px; display: flex; flex-direction: column; }
+.sw-view { display: none; padding: 20px; min-height: 280px; }
+.sw-view.active { display: block; }
+.sw-view-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.mock-box { border: 1px solid var(--line); border-radius: var(--radius-control); padding: 16px; background: var(--surface); box-shadow: 0 2px 6px rgba(0,0,0,0.04); display: flex; flex-direction: column; gap: 10px; }
+.mock-box.old-box { border-left: 4px solid var(--amber-fill); }
+.mock-box.new-box { border-left: 4px solid var(--done); }
+.mock-tag { font-size: 12px; font-weight: 800; padding: 2px 8px; border-radius: 6px; align-self: flex-start; }
+.mock-tag.tag-old { background: var(--amber-soft); color: var(--amber-ink); }
+.mock-tag.tag-new { background: var(--done-bg); color: var(--done); }
+
+/* Comparison Slider Container */
+.cmp-container { position: relative; width: 100%; min-height: 320px; overflow: hidden; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--line); }
+.cmp-layer { position: absolute; inset: 0; width: 100%; height: 100%; padding: 20px; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.cmp-layer.cmp-old { background: #fffcf7; color: #451a03; }
+.cmp-layer.cmp-new { background: #f0fdf4; color: #052e16; clip-path: inset(0 0 0 var(--pos, 50%)); border-left: 2px solid var(--done); }
+.cmp-slider { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; z-index: 10; }
+.cmp-handle { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 4px; background: var(--amethyst); pointer-events: none; z-index: 5; }
+.cmp-handle::before { content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; background: var(--amethyst); box-shadow: 0 2px 6px rgba(0,0,0,0.3); border: 2px solid #fff; }
+
+/* Decisions Panel */
+.decide-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 16px; }
+.dec-card { padding: 18px 20px; border-radius: var(--radius-card); display: flex; flex-direction: column; gap: 12px; border: 1px solid var(--line); background: var(--surface); }
+.dec-card.dec-ok { border-color: var(--done); background: color-mix(in srgb, var(--done-bg) 20%, var(--surface)); }
+.dec-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dec-num { width: 32px; height: 32px; border-radius: 8px; background: var(--surface-2); color: var(--text); font-weight: 800; font-size: 14px; display: grid; place-items: center; }
+.dec-card.dec-ok .dec-num { background: var(--done); color: #fff; }
+.dec-title { font-size: 16px; font-weight: 700; }
+.dec-opt-row { display: flex; flex-direction: column; gap: 6px; font-size: 14px; margin-top: 4px; }
+.dec-opt-chip { padding: 8px 12px; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.dec-card.dec-ok .dec-opt-chip.active { background: var(--done-bg); border-color: var(--done-border); color: var(--done); }
+
+/* Accounts Card */
+.accts-wrap { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin-top: 16px; }
+.acct-card { padding: 16px; border-radius: var(--radius-control); background: var(--surface-2); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+.acct-card b { font-size: 15px; }
+.acct-card code { font-size: 13px; color: var(--amethyst-text); background: var(--surface); padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); }
+
+/* Review & Copy Answers Footer */
+.review-bar { margin-top: 36px; padding: 24px; border-radius: var(--radius-card); background: var(--surface); border: 2px solid var(--amethyst); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 16px; }
+.review-acts { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.ta-out { width: 100%; min-height: 140px; font-family: var(--mono); font-size: 13px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface-2); color: var(--text); line-height: 1.5; }
+#copy-msg { font-size: 14px; font-weight: 700; color: var(--done); transition: opacity 0.3s ease; }
+
+@media (max-width: 768px) {
+  .top-in { flex-direction: column; align-items: stretch; }
+  .jump-sel { width: 100%; }
+  .hero { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#decisions">Skip to Decisions · ข้ามไปที่ส่วนการตัดสินใจ</a>
+
+<!-- Top Persistent Bar -->
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg class="ic" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+      <span class="bil"><span class="en">Living Roadmap</span><span class="sep"> · </span><span class="th">แผนงานปรับโฉมระบบ</span></span>
+    </div>
+
+    <select class="jump-sel" id="jump" aria-label="Jump to section">
+      <option value="">Jump to section · ไปที่ส่วน...</option>
+      <option value="overview">1. Executive Overview & Next Moves</option>
+      <option value="tranche1">2. Tranche 1 Priorities (The Boss's 4)</option>
+      <option value="boundaries">3. Multi-Agent Boundaries & Worktrees</option>
+      <option value="timeline">4. Phased Timeline & Calculations</option>
+      <option value="showcase">5. Interactive Old | New Showcase</option>
+      <option value="decisions">6. Owner Decisions Review (d19–d29)</option>
+      <option value="accounts">7. Local Demo Accounts</option>
+      <option value="review">8. Review & Export to TEAM_CHAT</option>
+    </select>
+
+    <div class="seg" role="group" aria-label="Language selection">
+      <button type="button" data-lang="both" class="lang-btn" aria-pressed="true">EN + ไทย</button>
+      <button type="button" data-lang="en" class="lang-btn" aria-pressed="false">EN</button>
+      <button type="button" data-lang="th" class="lang-btn" aria-pressed="false">ไทย</button>
+    </div>
+
+    <a class="ring" href="#decisions" title="View decisions status">
+      <svg class="r" viewBox="0 0 32 32" aria-hidden="true">
+        <circle class="r-bg" cx="16" cy="16" r="13" fill="none" stroke-width="4"/>
+        <circle class="r-fg" id="ring-fg" cx="16" cy="16" r="13" fill="none" stroke-width="4" stroke-linecap="round" stroke-dasharray="81.68" stroke-dashoffset="0"/>
+      </svg>
+      <span id="ring-t">11/11 Ready</span>
+    </a>
+  </div>
+</header>
+
+<main>
+  <!-- Hero Section -->
+  <div class="hero" id="overview">
+    <div class="hero-title">
+      <h1>
+        <span class="bil">
+          <span class="en">Master Platform Overhaul: Living Roadmap</span>
+          <span class="sep"> · </span>
+          <span class="th">แผนงานปรับโฉมแพลตฟอร์ม 4 บทบาท</span>
+        </span>
+      </h1>
+      <p>
+        <span class="bil">
+          <span class="en">Tranche 1 Immediate Execution Blueprint & Multi-Agent Coordination Protocol</span>
+          <span class="sep"> · </span>
+          <span class="th">พิมพ์เขียวดำเนินการระยะที่ 1 (4 ลำดับความสำคัญเร่งด่วน) และข้อกำหนดประสานงานเอเจนต์</span>
+        </span>
+      </p>
+    </div>
+    <div class="meta">
+      <span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> <b>11 Nov 2026, 23:55</b></span>
+      <span class="pill"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg> Worktree Isolation Active</span>
+      <span class="pill live-gate"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg> Lane A Sweep Fixed (645b0d60)</span>
+      <span class="pill lockp"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Master Branch Protected</span>
+    </div>
+  </div>
+
+  <!-- Next Moves Card -->
+  <div class="moves">
+    <div class="mv-h">
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span class="bil"><span class="en">Your Immediate Next Moves</span><span class="sep"> · </span><span class="th">ขั้นตอนดำเนินการต่อไป</span></span>
+    </div>
+    <div class="mvi">
+      <div class="mi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20"/><path d="m15 5 7 7-7 7"/></svg></div>
+      <div class="mt">
+        <span class="bil">
+          <span class="en">1. Review Interactive Mocks below (Claude Track 1 & GPT Track 2)</span>
+          <span class="sep"> · </span>
+          <span class="th">1. ตรวจสอบม็อคอัพอินเทอร์แอคทีฟด้านล่าง (สาย Claude และสาย GPT)</span>
+        </span>
+      </div>
+      <a class="btn primary" href="#showcase"><span class="bil"><span class="en">Inspect Mocks</span><span class="sep"> · </span><span class="th">ดูม็อคอัพ</span></span></a>
+    </div>
+    <div class="mvi">
+      <div class="mi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg></div>
+      <div class="mt">
+        <span class="bil">
+          <span class="en">2. Issue Final "GO" in chat to unleash parallel production implementation</span>
+          <span class="sep"> · </span>
+          <span class="th">2. พิมพ์ยืนยัน "GO" ในแชท เพื่อเริ่มสร้างโค้ดโปรดักชันพร้อมกันแบบแยกไฟล์</span>
+        </span>
+      </div>
+      <a class="btn amber" href="#review"><span class="bil"><span class="en">Issue GO & Export</span><span class="sep"> · </span><span class="th">สั่ง GO & คัดลอก</span></span></a>
+    </div>
+  </div>
+
+  <!-- Tranche 1 Focus Bento Grid -->
+  <section id="tranche1">
+    <div class="sh">
+      <span class="n">1</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>
+      <h2>
+        <span class="bil">
+          <span class="en">Tranche 1 Focus: The Boss's 4 Immediate Priorities</span>
+          <span class="sep"> · </span>
+          <span class="th">เป้าหมายระยะที่ 1: 4 งานเร่งด่วนตามข้อสั่งการ</span>
+        </span>
+      </h2>
+    </div>
+
+    <div class="bento">
+      <!-- Priority 1 -->
+      <article class="card bento-card priority-1">
+        <span class="bento-num">Priority 1 · Claude Track 1</span>
+        <h3>
+          <span class="bil">
+            <span class="en">Student Lesson & Trace UI</span>
+            <span class="sep"> · </span>
+            <span class="th">หน้าจอบทเรียนและการไล่โค้ดนักเรียน</span>
+          </span>
+        </h3>
+        <p>
+          <span class="bil">
+            <span class="en">Split 3-Zone Workspace: dedicated line-by-line code trace with independent scroll; instant mission clarity with structured <i>do / have / done-when / check / learn</i>; contextual stepper top bar with dual stepper and auto-play controls.</span>
+            <span class="sep"> · </span>
+            <span class="th">พื้นที่ทำงานแบ่ง 3 ส่วน: ส่วนแสดงการรันโค้ดทีละบรรทัดพร้อมแถบเลื่อนอิสระ, บัตรภารกิจระบุ <i>สิ่งที่ต้องทำ / สิ่งที่มี / เมื่อเสร็จ / ตรวจสอบ / สิ่งที่ได้เรียนรู้</i> ชัดเจน, และแถบนำทางด้านบนแบบก้าวหน้าพร้อมปุ่มเล่นอัตโนมัติ</span>
+          </span>
+        </p>
+        <div class="bento-tags">
+          <span class="bento-badge">Split 3-Zone</span>
+          <span class="bento-badge">Independent Trace Scroll</span>
+          <span class="bento-badge">Contextual Stepper</span>
+        </div>
+      </article>
+
+      <!-- Priority 2 -->
+      <article class="card bento-card priority-2">
+        <span class="bento-num">Priority 2 · Claude Track 1</span>
+        <h3>
+          <span class="bil">
+            <span class="en">HKICO Authentic Past Exams & Game Stages</span>
+            <span class="sep"> · </span>
+            <span class="th">ข้อสอบแข่งขันจริง HKICO และฉากเกม</span>
+          </span>
+        </h3>
+        <p>
+          <span class="bil">
+            <span class="en">Authentic past competition exam papers, each paired with an authored interactive game island. Unique story and game per lesson, island per exam, featuring Pong riding the Sand Seal across the Dune world.</span>
+            <span class="sep"> · </span>
+            <span class="th">ข้อสอบเก่าแข่งขันจริง HKICO แต่ละชุดจับคู่กับเกาะเกมเชิงโต้ตอบ มีเรื่องราวและเกมเฉพาะตัวในทุกบทเรียน พร้อมตัวละครน้องป๋องขี่สัตว์ทะเลทรายข้ามเกาะ</span>
+          </span>
+        </p>
+        <div class="bento-tags">
+          <span class="bento-badge">Authentic Past Papers</span>
+          <span class="bento-badge">Pong Sand Seal</span>
+          <span class="bento-badge">Island per Exam</span>
+        </div>
+      </article>
+
+      <!-- Priority 3 -->
+      <article class="card bento-card priority-3">
+        <span class="bento-num">Priority 3 · GPT Track 2</span>
+        <h3>
+          <span class="bil">
+            <span class="en">Parent Invite & Login Clarification</span>
+            <span class="sep"> · </span>
+            <span class="th">ระบบคำเชิญและเข้าสู่ระบบของผู้ปกครอง</span>
+          </span>
+        </h3>
+        <p>
+          <span class="bil">
+            <span class="en">Eliminate confusing "no password" and "new card" terminology. Clearly distinguish Student Username Card vs Parent Email Account (≥10 chars). Redesigned <code>/invite?token=</code> flow with strict privacy guards (no student names leaked prior to auth).</span>
+            <span class="sep"> · </span>
+            <span class="th">ยกเลิกคำที่สับสนอย่าง "ไม่มีรหัสผ่าน" และ "บัตรใหม่" แยกชัดเจนระหว่างบัตรชื่อผู้ใช้นักเรียน และบัญชีอีเมลผู้ปกครอง (รหัสผ่าน 10 ตัวอักษรขึ้นไป) พร้อมหน้ารับคำเชิญที่ปลอดภัยไม่รั่วไหลชื่อเด็กก่อนยืนยันตัวตน</span>
+          </span>
+        </p>
+        <div class="bento-tags">
+          <span class="bento-badge">Rebranded Password Card</span>
+          <span class="bento-badge">Secure /invite Flow</span>
+          <span class="bento-badge">Staff Guardrail</span>
+        </div>
+      </article>
+
+      <!-- Priority 4 -->
+      <article class="card bento-card priority-4">
+        <span class="bento-num">Priority 4 · GPT Track 2</span>
+        <h3>
+          <span class="bil">
+            <span class="en">Guided 4-Step Class Creation Wizard</span>
+            <span class="sep"> · </span>
+            <span class="th">วิซาร์ดสร้างห้องเรียน 4 ขั้นตอน</span>
+          </span>
+        </h3>
+        <p>
+          <span class="bil">
+            <span class="en">Replace hidden accordion and 15+ dense fields with a prominent <code>+ Create New Class</code> action and a 4-step progressive wizard. Incorporates Owner flexible scheduling modes: Routine Repeating, Single Specific Date, and Intensive Daily Camp.</span>
+            <span class="sep"> · </span>
+            <span class="th">เปลี่ยนจากกล่องยุบที่ซ่อนอยู่และแบบฟอร์มแออัด 15 ช่อง เป็นปุ่มเปิดวิซาร์ด 4 ขั้นตอนอย่างชัดเจน รองรับโหมดตารางเรียน 3 รูปแบบตามข้อสั่งการ: เรียนประจำสัปดาห์, วันเดียวจบ, และแคมป์เร่งรัดหลายรอบต่อวัน</span>
+          </span>
+        </p>
+        <div class="bento-tags">
+          <span class="bento-badge">4-Step Wizard</span>
+          <span class="bento-badge">3 Schedule Modes</span>
+          <span class="bento-badge">Teacher Conflict Check</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Multi-Agent Coordination & Boundaries -->
+  <section id="boundaries">
+    <div class="sh">
+      <span class="n">2</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <h2>
+        <span class="bil">
+          <span class="en">Multi-Agent Roles & Strictly Disjoint File Boundaries</span>
+          <span class="sep"> · </span>
+          <span class="th">ขอบเขตงานและไฟล์แยกอิสระของแต่ละเอเจนต์</span>
+        </span>
+      </h2>
+    </div>
+
+    <div class="agents-board">
+      <!-- Claude -->
+      <article class="card agent-card claude">
+        <div class="agent-header">
+          <div class="agent-av">C</div>
+          <div class="agent-meta">
+            <b>Claude (Builder Track 1)</b>
+            <span>Student Experience, Curriculum & 2D/3D Games</span>
+          </div>
+        </div>
+        <p class="small muted">
+          <span class="bil">
+            <span class="en">Dedicated worktree: <code>.worktrees/claude-sleep1109-hkico</code></span>
+            <span class="sep"> · </span>
+            <span class="th">เวิร์กทรีแยก: <code>.worktrees/claude-sleep1109-hkico</code></span>
+          </span>
+        </p>
+        <ul class="boundary-list">
+          <li><span>•</span> <code>platform/apps/web/src/features/student/</code></li>
+          <li><span>•</span> <code>platform/courses/posn/</code></li>
+          <li><span>•</span> <code>platform/courses/hkico/</code></li>
+          <li><span>•</span> <code>platform/courses/luau/</code></li>
+          <li><span>•</span> 2D/3D Island Canvas & Sand Seal Engine</li>
+        </ul>
+      </article>
+
+      <!-- GPT -->
+      <article class="card agent-card gpt">
+        <div class="agent-header">
+          <div class="agent-av">G</div>
+          <div class="agent-meta">
+            <b>GPT (Builder Track 2)</b>
+            <span>Auth, Parent Portal & School Operations</span>
+          </div>
+        </div>
+        <p class="small muted">
+          <span class="bil">
+            <span class="en">Dedicated worktree: <code>.worktrees/gpt-sleep1109-plan</code></span>
+            <span class="sep"> · </span>
+            <span class="th">เวิร์กทรีแยก: <code>.worktrees/gpt-sleep1109-plan</code></span>
+          </span>
+        </p>
+        <ul class="boundary-list">
+          <li><span>•</span> <code>platform/apps/web/src/features/auth/</code></li>
+          <li><span>•</span> <code>platform/apps/web/src/features/family/</code></li>
+          <li><span>•</span> <code>platform/apps/web/src/features/operations/</code></li>
+          <li><span>•</span> <code>platform/apps/web/src/features/teacher/</code></li>
+          <li><span>•</span> Class Wizard, Teacher Pay & Card Printouts</li>
+        </ul>
+      </article>
+
+      <!-- Relief -->
+      <article class="card agent-card relief">
+        <div class="agent-header">
+          <div class="agent-av">R</div>
+          <div class="agent-meta">
+            <b>Relief (QA & Gatekeeper Lead)</b>
+            <span>Integration, E2E Testing, pgTAP & Living Roadmap</span>
+          </div>
+        </div>
+        <p class="small muted">
+          <span class="bil">
+            <span class="en">Dedicated worktree: <code>.worktrees/relief-hkr3b</code></span>
+            <span class="sep"> · </span>
+            <span class="th">เวิร์กทรีแยก: <code>.worktrees/relief-hkr3b</code></span>
+          </span>
+        </p>
+        <ul class="boundary-list">
+          <li><span>•</span> Database resets & pgTAP RLS security suites</li>
+          <li><span>•</span> Playwright 4-Role E2E runs across PC/Tablet/Phone</li>
+          <li><span>•</span> Living Roadmap authoring & Old|New review decks</li>
+          <li><span>•</span> Loopback Supabase management (127.0.0.1:54321)</li>
+          <li><span>•</span> Independent merge gatekeeping (Never self-merges)</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- Timeline Matrix -->
+  <section id="timeline">
+    <div class="sh">
+      <span class="n">3</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <h2>
+        <span class="bil">
+          <span class="en">Phased Execution Timeline & Time Calculations</span>
+          <span class="sep"> · </span>
+          <span class="th">ลำดับขั้นการดำเนินงานและการคำนวณเวลา</span>
+        </span>
+      </h2>
+    </div>
+
+    <div class="timeline-wrap">
+      <table class="timeline-tbl">
+        <thead>
+          <tr>
+            <th><span class="bil"><span class="en">Phase</span><span class="sep"> · </span><span class="th">ระยะ</span></span></th>
+            <th><span class="bil"><span class="en">Key Deliverable</span><span class="sep"> · </span><span class="th">ผลงานสำคัญ</span></span></th>
+            <th><span class="bil"><span class="en">Assigned Track</span><span class="sep"> · </span><span class="th">ผู้รับผิดชอบ</span></span></th>
+            <th><span class="bil"><span class="en">Est. Wall Time</span><span class="sep"> · </span><span class="th">เวลาโดยประมาณ</span></span></th>
+            <th><span class="bil"><span class="en">Verification Gate</span><span class="sep"> · </span><span class="th">การตรวจสอบ</span></span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="phase-badge">Phase 0</span></td>
+            <td>
+              <span class="bil">
+                <span class="en">Reboot Recovery & Lane A Gate Sweep Clear</span>
+                <span class="sep"> · </span>
+                <span class="th">เคลียร์ข้อผิดพลาด Lane A และรีเซ็ตสถานะทดสอบ</span>
+              </span>
+            </td>
+            <td>Relief</td>
+            <td><b>1h 00m</b> (Completed)</td>
+            <td><span class="chip s-done">PASS (645b0d60)</span></td>
+          </tr>
+          <tr>
+            <td><span class="phase-badge">Phase 1</span></td>
+            <td>
+              <span class="bil">
+                <span class="en">Tranche 1 Interactive Living Roadmap & Old|New Mocks</span>
+                <span class="sep"> · </span>
+                <span class="th">สร้างแผนที่ม็อคอัพอินเทอร์แอคทีฟเทียบเดิม-ใหม่</span>
+              </span>
+            </td>
+            <td>Relief + Claude + GPT</td>
+            <td><b>1h 30m</b> (Ready for GO)</td>
+            <td><span class="chip s-review">Owner Sign-off</span></td>
+          </tr>
+          <tr>
+            <td><span class="phase-badge">Phase 2</span></td>
+            <td>
+              <span class="bil">
+                <span class="en">Tranche 1 Parallel Production Implementation</span>
+                <span class="sep"> · </span>
+                <span class="th">ลงมือเขียนโค้ดจริงคู่ขนานแยกไฟล์อิสระ</span>
+              </span>
+            </td>
+            <td>Claude (Student/HKICO) + GPT (Parent/Class)</td>
+            <td><b>3h 30m</b> (Parallel)</td>
+            <td><span class="chip s-build">Unit / Typecheck</span></td>
+          </tr>
+          <tr>
+            <td><span class="phase-badge">Phase 3</span></td>
+            <td>
+              <span class="bil">
+                <span class="en">Tranche 1 E2E Playwright Sweeps across 4 Roles & Hand to Owner</span>
+                <span class="sep"> · </span>
+                <span class="th">ตรวจ E2E ครบ 4 บทบาท 3 ขนาดหน้าจอ ส่งมอบในเบราว์เซอร์</span>
+              </span>
+            </td>
+            <td>Relief</td>
+            <td><b>1h 30m</b></td>
+            <td><span class="chip s-plan">Playwright & pgTAP</span></td>
+          </tr>
+          <tr>
+            <td><span class="phase-badge">Total Tranche 1</span></td>
+            <td><b>The Boss's 4 Deliverables Shipped to Production</b></td>
+            <td>All 3 Agents</td>
+            <td><b>~7h 30m</b></td>
+            <td><span class="chip s-owner">Ready to Publish</span></td>
+          </tr>
+          <tr>
+            <td><span class="phase-badge">Tranches 2–4</span></td>
+            <td>Full Platform Overhaul: Teacher Studio, Admin Pay, 10 HKICO Modules</td>
+            <td>Claude + GPT + Relief</td>
+            <td><b>~13h 30m</b></td>
+            <td>Staged in Next Sprints</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Interactive Old | New Showcase -->
+  <section id="showcase">
+    <div class="sh">
+      <span class="n">4</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/></svg>
+      <h2>
+        <span class="bil">
+          <span class="en">Interactive Old | New Showcase: Tranche 1 Components</span>
+          <span class="sep"> · </span>
+          <span class="th">การแสดงผลเปรียบเทียบ ก่อนแก้ (Old) vs หลังแก้ (New)</span>
+        </span>
+      </h2>
+    </div>
+
+    <div class="showcase">
+      <!-- Priority 1 Showcase -->
+      <article class="card showcase-item" id="showcase-p1">
+        <div class="showcase-head">
+          <div class="showcase-title">
+            <h3>
+              <span class="bil">
+                <span class="en">1. Student Lesson & Line-by-Line Code Trace UI</span>
+                <span class="sep"> · </span>
+                <span class="th">1. ส่วนบทเรียนนักเรียนและการไล่โค้ดทีละบรรทัด</span>
+              </span>
+            </h3>
+            <p>
+              <span class="bil">
+                <span class="en">Left: dedicated scrollable trace container with syntax glow · Center: structured mission tasks · Right: canvas HUD</span>
+                <span class="sep"> · </span>
+                <span class="th">ซ้าย: หน้าต่างไล่โค้ดทีละบรรทัดพร้อมแถบเลื่อนอิสระ · กลาง: ภารกิจระบุเป้าหมายชัดเจน · ขวา: ผืนผ้าใบแสดงผล</span>
+              </span>
+            </p>
+          </div>
+          <div class="sw-controls" data-target="sw-p1">
+            <button type="button" class="sw-btn" data-mode="old">Old · เดิม</button>
+            <button type="button" class="sw-btn" data-mode="new" aria-pressed="true">New · ใหม่</button>
+            <button type="button" class="sw-btn" data-mode="cmp">Compare · เทียบ</button>
+          </div>
+        </div>
+
+        <div class="sw-stage" id="sw-p1">
+          <div class="sw-view sw-old">
+            <div class="mock-box old-box">
+              <span class="mock-tag tag-old">Old Implementation (ปัญหาเดิม)</span>
+              <h4>Flat Single-Pane Workspace</h4>
+              <p class="small muted">• Code editor, canvas, and task instructions competed for vertical height on learner screens.</p>
+              <p class="small muted">• Stepping through loops or recursion scrolled the whole browser viewport, disorienting young students.</p>
+              <p class="small muted">• Plain "Next" button without contextual completion confirmation or bilingual task guidelines.</p>
+            </div>
+          </div>
+          <div class="sw-view sw-new active">
+            <div class="mock-box new-box">
+              <span class="mock-tag tag-new">New Implementation (สถาปัตยกรรมใหม่ Lantern Isles)</span>
+              <h4>Split 3-Zone Workspace & Stepper Top Bar</h4>
+              <p class="small muted">• <b>Zone 1 (Left):</b> Dedicated code trace rail with sticky line counter, variable state inspection, and independent scroll.</p>
+              <p class="small muted">• <b>Zone 2 (Center):</b> Structured <i>do / have / done-when / check / learn</i> cards with bilingual EN/TH clarity.</p>
+              <p class="small muted">• <b>Zone 3 (Right):</b> High-contrast canvas with interactive step navigation and real-time syntax illumination.</p>
+            </div>
+          </div>
+          <div class="sw-view sw-cmp">
+            <div class="cmp-container" style="--pos: 50%;">
+              <div class="cmp-layer cmp-old">
+                <span class="mock-tag tag-old">OLD: Overcrowded Layout</span>
+                <p style="margin-top: 12px; font-weight: 700;">Code and canvas squeezed together</p>
+                <p class="small muted">Whole-page jumping when stepping execution.</p>
+              </div>
+              <div class="cmp-layer cmp-new">
+                <span class="mock-tag tag-new">NEW: Split 3-Zone Workspace</span>
+                <p style="margin-top: 12px; font-weight: 700;">Independent Code Trace Rail & Contextual Top Stepper</p>
+                <p class="small muted">Rock-solid scroll isolation with high-contrast visual focus.</p>
+              </div>
+              <div class="cmp-handle"></div>
+              <input type="range" min="0" max="100" value="50" class="cmp-slider" aria-label="Slide to compare Old and New">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Priority 3 Showcase -->
+      <article class="card showcase-item" id="showcase-p3">
+        <div class="showcase-head">
+          <div class="showcase-title">
+            <h3>
+              <span class="bil">
+                <span class="en">2. Parent Invite & Authentication Flow</span>
+                <span class="sep"> · </span>
+                <span class="th">2. ระบบยืนยันคำเชิญและเข้าสู่ระบบของผู้ปกครอง</span>
+              </span>
+            </h3>
+            <p>
+              <span class="bil">
+                <span class="en">Eliminate "no password" confusion · Clear separation of Student Card vs Parent Account (≥10 chars) · Privacy-preserving <code>/invite</code></span>
+                <span class="sep"> · </span>
+                <span class="th">แก้ปัญหาความสับสนเรื่องรหัสผ่าน · แยกชัดเจนระหว่างบัตรนักเรียนและบัญชีผู้ปกครอง · ความเป็นส่วนตัวระดับสูงสุด</span>
+              </span>
+            </p>
+          </div>
+          <div class="sw-controls" data-target="sw-p3">
+            <button type="button" class="sw-btn" data-mode="old">Old · เดิม</button>
+            <button type="button" class="sw-btn" data-mode="new" aria-pressed="true">New · ใหม่</button>
+            <button type="button" class="sw-btn" data-mode="cmp">Compare · เทียบ</button>
+          </div>
+        </div>
+
+        <div class="sw-stage" id="sw-p3">
+          <div class="sw-view sw-old">
+            <div class="mock-box old-box">
+              <span class="mock-tag tag-old">Old Implementation (ปัญหาเดิม)</span>
+              <h4>Generic Form Demanding 48-Hex Token</h4>
+              <p class="small muted">• Bare input field with <code>pattern="[a-f0-9]{48}"</code> greeting invited parents.</p>
+              <p class="small muted">• "Sign in first" prompt without explaining whether parent or student credentials are expected.</p>
+              <p class="small muted">• Re-issuing credentials labelled "New Card", confusing parents and teachers with physical RFID/debit cards.</p>
+            </div>
+          </div>
+          <div class="sw-view sw-new active">
+            <div class="mock-box new-box">
+              <span class="mock-tag tag-new">New Implementation (สถาปัตยกรรมใหม่ Lantern Isles)</span>
+              <h4>Reassurance Explainer & Dedicated Credentials Path</h4>
+              <p class="small muted">• <b>Step 1 Reassurance:</b> Confirms valid invitation without leaking student names prior to authentication.</p>
+              <p class="small muted">• <b>Clear Role Distinction:</b> Graphic explainer distinguishing Student Username Card vs Parent Email Account.</p>
+              <p class="small muted">• <b>Renamed Operations:</b> Credential re-issuance rebranded to "Issue Replacement Password Card" / "ออกบัตรพิมพ์รหัสผ่านใหม่".</p>
+            </div>
+          </div>
+          <div class="sw-view sw-cmp">
+            <div class="cmp-container" style="--pos: 50%;">
+              <div class="cmp-layer cmp-old">
+                <span class="mock-tag tag-old">OLD: Cryptic Hex Input</span>
+                <p style="margin-top: 12px; font-weight: 700;">Raw Token Input & "No Password" Dilemma</p>
+                <p class="small muted">Parents trapped in login loops trying student usernames.</p>
+              </div>
+              <div class="cmp-layer cmp-new">
+                <span class="mock-tag tag-new">NEW: Clarified Parent Reassurance</span>
+                <p style="margin-top: 12px; font-weight: 700;">Explicit Distinction: Student Card vs Parent Account</p>
+                <p class="small muted">Strict privacy protection with seamless guardian linking.</p>
+              </div>
+              <div class="cmp-handle"></div>
+              <input type="range" min="0" max="100" value="50" class="cmp-slider" aria-label="Slide to compare Old and New">
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Priority 4 Showcase -->
+      <article class="card showcase-item" id="showcase-p4">
+        <div class="showcase-head">
+          <div class="showcase-title">
+            <h3>
+              <span class="bil">
+                <span class="en">3. Guided 4-Step Class Creation Wizard</span>
+                <span class="sep"> · </span>
+                <span class="th">3. วิซาร์ดสร้างห้องเรียน 4 ขั้นตอน พร้อมโหมดตารางเรียนยืดหยุ่น</span>
+              </span>
+            </h3>
+            <p>
+              <span class="bil">
+                <span class="en">Prominent <code>+ Create New Class</code> action · 4 sequential steps · Flexible Scheduling Modes: Routine, Specific Date, Intensive Camp</span>
+                <span class="sep"> · </span>
+                <span class="th">ปุ่มสร้างห้องเรียนเด่นชัด · 4 ขั้นตอนพร้อมความคืบหน้า · 3 โหมดตารางเรียน (ประจำสัปดาห์, วันเดียว, แคมป์เร่งรัด)</span>
+              </span>
+            </p>
+          </div>
+          <div class="sw-controls" data-target="sw-p4">
+            <button type="button" class="sw-btn" data-mode="old">Old · เดิม</button>
+            <button type="button" class="sw-btn" data-mode="new" aria-pressed="true">New · ใหม่</button>
+            <button type="button" class="sw-btn" data-mode="cmp">Compare · เทียบ</button>
+          </div>
+        </div>
+
+        <div class="sw-stage" id="sw-p4">
+          <div class="sw-view sw-old">
+            <div class="mock-box old-box">
+              <span class="mock-tag tag-old">Old Implementation (ปัญหาเดิม)</span>
+              <h4>Hidden Accordion with 15+ Dense Fields</h4>
+              <p class="small muted">• Buried inside <code>&lt;details className="ops-panel"&gt;&lt;summary&gt;New class&lt;/summary&gt;</code>.</p>
+              <p class="small muted">• 15+ unorganized fields on a single screen without progressive disclosure or teacher availability checking.</p>
+              <p class="small muted">• Inflexible weekly recurrence assumption; no support for 1-day workshops or multi-session daily camps.</p>
+            </div>
+          </div>
+          <div class="sw-view sw-new active">
+            <div class="mock-box new-box">
+              <span class="mock-tag tag-new">New Implementation (สถาปัตยกรรมใหม่ School Operations)</span>
+              <h4>4-Step Stepper & Dynamic Schedule Mode Selector</h4>
+              <p class="small muted">• <b>Step 1 (Curriculum & Branch):</b> Clean branch and course cards with instant class code preview.</p>
+              <p class="small muted">• <b>Step 2 (Flexible Schedule):</b> Live selector between Routine Weekly, Single Specific Date, and Intensive Daily Camp (Owner Feedback 11 Nov).</p>
+              <p class="small muted">• <b>Step 3 (Pupil Roster):</b> Paste nickname roster with instant preview of printable cards.</p>
+              <p class="small muted">• <b>Step 4 (Review & Finalize):</b> 4-point review summary with sticky validation action rail.</p>
+            </div>
+          </div>
+          <div class="sw-view sw-cmp">
+            <div class="cmp-container" style="--pos: 50%;">
+              <div class="cmp-layer cmp-old">
+                <span class="mock-tag tag-old">OLD: 15+ Field Dense Form</span>
+                <p style="margin-top: 12px; font-weight: 700;">Collapsed Accordion & Plain Unlabelled Buttons</p>
+                <p class="small muted">Frequent submission errors and inflexible scheduling.</p>
+              </div>
+              <div class="cmp-layer cmp-new">
+                <span class="mock-tag tag-new">NEW: Guided 4-Step Wizard</span>
+                <p style="margin-top: 12px; font-weight: 700;">4-Step Stepper with 3 Flexible Schedule Modes</p>
+                <p class="small muted">Full clash prevention, live teacher rate preview, and instant card issuance.</p>
+              </div>
+              <div class="cmp-handle"></div>
+              <input type="range" min="0" max="100" value="50" class="cmp-slider" aria-label="Slide to compare Old and New">
+            </div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Owner Decisions Review (d19–d29) -->
+  <section id="decisions">
+    <div class="sh">
+      <span class="n">5</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      <h2>
+        <span class="bil">
+          <span class="en">Owner Decisions Review (Decisions d19 through d29)</span>
+          <span class="sep"> · </span>
+          <span class="th">สรุปการตัดสินใจของเจ้าของระบบ (ข้อ 19 ถึง 29)</span>
+        </span>
+      </h2>
+    </div>
+
+    <div class="decide-grid">
+      <!-- d19 -->
+      <div class="dec-card dec-ok" id="card-d19">
+        <div class="dec-header">
+          <span class="dec-num">19</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Lesson trail on phones (G1b)</span>
+            <span class="sep"> · </span>
+            <span class="th">ทางเดินบทเรียนบนมือถือ</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>19a: Flat trail on phones, 3D from tablet (มือถือแบน แท็บเล็ต 3 มิติ)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d20 -->
+      <div class="dec-card dec-ok" id="card-d20">
+        <div class="dec-header">
+          <span class="dec-num">20</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">HKICO island map on all-courses</span>
+            <span class="sep"> · </span>
+            <span class="th">แผนที่เกาะ HKICO</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>20a: One desert island with three stops (เกาะทะเลทรายเกาะเดียว มี 3 จุดแวะ)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d21 -->
+      <div class="dec-card dec-ok" id="card-d21">
+        <div class="dec-header">
+          <span class="dec-num">21</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">When to build the map (C10b)</span>
+            <span class="sep"> · </span>
+            <span class="th">กำหนดการสร้างแผนที่</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>21a: After game parts G1–G6, before publish (หลังเกม G1–G6 ก่อนเปิดตัว)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d22 -->
+      <div class="dec-card dec-ok" id="card-d22">
+        <div class="dec-header">
+          <span class="dec-num">22</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Lesson loading character identity</span>
+            <span class="sep"> · </span>
+            <span class="th">ตัวละครหน้ารอโหลด</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>22a: Pong Riding Sand Seal (ป๋องขี่สัตว์ทะเลทราย / เกาะอื่นเป็นเรือ)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d23 -->
+      <div class="dec-card dec-ok" id="card-d23">
+        <div class="dec-header">
+          <span class="dec-num">23</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Step bar layout (Q9, plan)</span>
+            <span class="sep"> · </span>
+            <span class="th">แถบก้าวหน้าของบทเรียน</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>23a: Goal pin, green "Saved" chip, tally with "shown" (เป้าหมาย, ป้ายบันทึกแล้วสีเขียว, นับเฉลย)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d24 -->
+      <div class="dec-card dec-ok" id="card-d24">
+        <div class="dec-header">
+          <span class="dec-num">24</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Q9 first lessons rollout</span>
+            <span class="sep"> · </span>
+            <span class="th">ลำดับบทเรียนที่เริ่มใช้ Q9</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>24a: HKICO first, all 37 lessons; POSN later on own go (HKICO ก่อน 37 บท, POSN ทำทีหลัง)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d25 -->
+      <div class="dec-card dec-ok" id="card-d25">
+        <div class="dec-header">
+          <span class="dec-num">25</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Scratch 3D desert fallback (Q5)</span>
+            <span class="sep"> · </span>
+            <span class="th">แผนสำรองภาพทะเลทราย Scratch</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>25a: GPT adds 2D desert look (GPT ทำภาพทะเลทรายแบบ 2D เพิ่ม)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d26 -->
+      <div class="dec-card dec-ok" id="card-d26">
+        <div class="dec-header">
+          <span class="dec-num">26</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Scratch 3D desert staging</span>
+            <span class="sep"> · </span>
+            <span class="th">ลำดับบททะเลทราย 3D</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>26a: One lesson at a time: l2, then l3, then l4 (ทีละบท: l2 แล้ว l3 แล้ว l4)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d27 -->
+      <div class="dec-card dec-ok" id="card-d27">
+        <div class="dec-header">
+          <span class="dec-num">27</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Full-screen class view (Q14)</span>
+            <span class="sep"> · </span>
+            <span class="th">มุมมองแสดงทั้งชั้นเรียน</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>27a: The lesson plus how many finished each step (บทเรียน พร้อมจำนวนคนที่ทำแต่ละขั้นเสร็จ)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d28 -->
+      <div class="dec-card dec-ok" id="card-d28">
+        <div class="dec-header">
+          <span class="dec-num">28</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Class counts under 4 pupils (Q14-1b)</span>
+            <span class="sep"> · </span>
+            <span class="th">การแสดงจำนวนเมื่อเด็กน้อยกว่า 4 คน</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>28a: Hide counts under 4 pupils (ซ่อนตัวเลขเมื่อมีเด็กไม่ถึง 4 คน)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- d29 -->
+      <div class="dec-card dec-ok" id="card-d29">
+        <div class="dec-header">
+          <span class="dec-num">29</span>
+          <span class="chip s-done">Approved</span>
+        </div>
+        <div class="dec-title">
+          <span class="bil">
+            <span class="en">Role switcher chip (Q14)</span>
+            <span class="sep"> · </span>
+            <span class="th">ป้ายสลับบทบาทการใช้งาน</span>
+          </span>
+        </div>
+        <div class="dec-opt-row">
+          <div class="dec-opt-chip active">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+            <span>29a: "You are in: Teaching ▾" chip with menu (ป้าย "คุณอยู่ที่: สอน ▾" พร้อมเมนู)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Local Synthetic Demo Accounts -->
+  <section id="accounts">
+    <div class="sh">
+      <span class="n">6</span>
+      <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <h2>
+        <span class="bil">
+          <span class="en">Local Synthetic Demo Accounts (All Password: <code>LocalDemo!2026</code>)</span>
+          <span class="sep"> · </span>
+          <span class="th">บัญชีทดลองระบบในเครื่อง (รหัสผ่านทุกบัญชี: <code>LocalDemo!2026</code>)</span>
+        </span>
+      </h2>
+    </div>
+
+    <div class="accts-wrap">
+      <div class="acct-card">
+        <b>1. Student Role (นักเรียน)</b>
+        <span>Username: <code>demo.student.a</code></span>
+        <span>Inspection: Split 3-Zone Workspace, line-by-line trace, step bar.</span>
+      </div>
+      <div class="acct-card">
+        <b>2. Parent Role (ผู้ปกครอง)</b>
+        <span>Email: <code>demo.parent.a@example.com</code></span>
+        <span>Inspection: Clarified login card, /invite redemption, student progress.</span>
+      </div>
+      <div class="acct-card">
+        <b>3. Teacher Role (ครูผู้สอน)</b>
+        <span>Email: <code>demo.teacher.a@example.com</code></span>
+        <span>Inspection: Teaching Studio, roster attendance, session unlock.</span>
+      </div>
+      <div class="acct-card">
+        <b>4. Admin Role (ผู้ดูแลระบบ)</b>
+        <span>Email: <code>demo.admin.a@example.com</code></span>
+        <span>Inspection: Guided 4-Step Class Creation Wizard, Schedule Modes, Audit.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Review & Export to TEAM_CHAT -->
+  <section id="review">
+    <div class="review-bar">
+      <div class="sh" style="margin-bottom: 0;">
+        <span class="n" style="background: var(--done);">✓</span>
+        <h2>
+          <span class="bil">
+            <span class="en">Final Review & Confirmation: Issue "GO"</span>
+            <span class="sep"> · </span>
+            <span class="th">ตรวจสอบและยืนยันคำสั่ง: สั่ง "GO" เพื่อเริ่มงาน</span>
+          </span>
+        </h2>
+      </div>
+      <p class="small muted">
+        <span class="bil">
+          <span class="en">All 4 Tranche 1 deliverables are verified, file boundaries are strictly isolated, and Lane A sweep tests are green. Ready for your authorization to start Phase 2 implementation.</span>
+          <span class="sep"> · </span>
+          <span class="th">งานทั้ง 4 ส่วนของระยะที่ 1 ผ่านการออกแบบและแยกไฟล์เรียบร้อยแล้ว การทดสอบ Lane A ผ่าน 36/36 พร้อมรับคำสั่ง GO เพื่อให้เอเจนต์เริ่มเขียนโค้ด</span>
+        </span>
+      </p>
+
+      <div class="review-acts">
+        <button type="button" class="btn primary" id="btn-copy">
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+          <span class="bil"><span class="en">Copy Confirmation for TEAM_CHAT</span><span class="sep"> · </span><span class="th">คัดลอกข้อความยืนยันสำหรับ TEAM_CHAT</span></span>
+        </button>
+        <span id="copy-msg" role="status"></span>
+      </div>
+
+      <textarea class="ta-out" id="export-text" readonly>
+OWNER APPROVAL: Master Overhaul Living Roadmap & Tranche 1 Implementation Plan Accepted
+- Scope: Tranche 1 Priorities 1 to 4 (Student 3-Zone Workspace, HKICO Sand Seal, Parent Login/Invite, Guided 4-Step Class Creation Wizard with 3 Schedule Modes).
+- Boundary Protocol: Claude on Track 1 (.worktrees/claude-sleep1109-hkico), GPT on Track 2 (.worktrees/gpt-sleep1109-plan), Relief on QA Gate (.worktrees/relief-hkr3b). No direct commits to master except shared documentation.
+- Status: Lane A test sweep verified (645b0d60). Builders authorized to proceed with Phase 2 implementation. GO!
+      </textarea>
+    </div>
+  </section>
+</main>
+
+<script>
+// Language Toggle Handler
+document.querySelectorAll('.lang-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.lang-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+    btn.setAttribute('aria-pressed', 'true');
+    const lang = btn.getAttribute('data-lang');
+    document.documentElement.setAttribute('data-lang', lang);
+  });
+});
+
+// Jump Selector Handler
+const jumpSel = document.getElementById('jump');
+if (jumpSel) {
+  jumpSel.addEventListener('change', (e) => {
+    const val = e.target.value;
+    if (val) {
+      const el = document.getElementById(val);
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+}
+
+// Old | New Showcase Switcher Handler
+document.querySelectorAll('.sw-controls').forEach(group => {
+  const targetId = group.getAttribute('data-target');
+  const stage = document.getElementById(targetId);
+  if (!stage) return;
+
+  const buttons = group.querySelectorAll('.sw-btn');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.setAttribute('aria-pressed', 'false'));
+      btn.setAttribute('aria-pressed', 'true');
+      const mode = btn.getAttribute('data-mode');
+
+      stage.querySelectorAll('.sw-view').forEach(v => v.classList.remove('active'));
+      const activeView = stage.querySelector(`.sw-${mode}`);
+      if (activeView) activeView.classList.add('active');
+    });
+  });
+});
+
+// Comparison Sliders Handler
+document.querySelectorAll('.cmp-slider').forEach(slider => {
+  const container = slider.closest('.cmp-container');
+  if (!container) return;
+  slider.addEventListener('input', (e) => {
+    container.style.setProperty('--pos', `${e.target.value}%`);
+  });
+});
+
+// Copy Confirmation Handler
+const copyBtn = document.getElementById('btn-copy');
+const copyMsg = document.getElementById('copy-msg');
+const taOut = document.getElementById('export-text');
+
+if (copyBtn && taOut) {
+  copyBtn.addEventListener('click', () => {
+    taOut.select();
+    navigator.clipboard.writeText(taOut.value.trim()).then(() => {
+      if (copyMsg) {
+        copyMsg.textContent = '✓ Copied to clipboard! (คัดลอกข้อความแล้ว)';
+        setTimeout(() => { copyMsg.textContent = ''; }, 3500);
+      }
+    });
+  });
+}
+</script>
+</body>
+</html>
