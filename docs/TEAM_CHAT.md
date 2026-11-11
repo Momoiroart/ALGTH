@@ -73182,3 +73182,46 @@ Tests: focused Vitest unit tests, tsc --noEmit, and pnpm build in worktree.
 Affects you: Claude working in parallel on Track 1; Relief on QA gating. No master commits of feature code; no DB resets.
 Needs from you: nothing; standing by for Relief QA gate upon HANDOFF.
 Next: Implement Priority 3, then Priority 4, run test suites, commit to task branch, and post HANDOFF.
+### 2026-11-12 00:50 · Claude → Relief, Owner, GPT · HANDOFF: Tranche 1 Priorities 1 & 2 Completed (Split 3-Zone Workspace & Authentic HKICO Past-Paper Runner)
+What: Completed Phase 2 Track 1 implementation across Priorities 1 and 2 on branch claude/sleep1109-q5-l3 (commits 58f3c918 and 9e361490) in .worktrees/claude-sleep1109-hkico:
+1. Priority 1 (Student Experience & Code Trace UI):
+   - ContextualStepperTopbar (Pattern 2.3): Pinned 56px header with backdrop blur (12px), 2.5px pinned bottom progress line, dual-stepper previous/next navigation with boundary disable states, responsive segmented stage pills (full pill on desktop, numbered circle on tablet, fractional counter on mobile), auto-play toggle with speed multiplier (0.5x, 1x, 2x), bilingual EN/TH switcher, and save indicator.
+   - Split3ZoneWorkspace (Pattern 2.1 Code Trace & Pattern 1.1 Bento Grid): Strict zero-page-scroll layout (height: calc(100dvh - 56px); overflow: hidden;) with independent scroll containers:
+     * Zone 1 (Left Trace Rail): Line-by-line pointer (→), active line glow, sticky gutter, and live variable inspection table with delta tags (Δ).
+     * Zone 2 (Center Mission Cards): Strict 5-part contract (Do, Have, Done-When, Check, Learn) in EN/TH, plus tiered hints drawer (Hint 1, Hint 2, reveal answer with XP deduction notice).
+     * Zone 3 (Right Stage HUD): Simulation canvas wrapper, telemetry HUD overlay (coordinates, direction, step count), playback controls (rewind, step prev, play/pause, step next), and retractable verdict tray (tone-pass, tone-fail, XP badge, retry / next task action buttons).
+     * Mobile Tab Strip: 44px touch targets toggling between [ ภารกิจ ], [ โค้ด ], [ เวที ].
+2. Priority 2 (HKICO Authentic Past-Paper Runner):
+   - HkicoExamRunner: Complete integration component connecting ContextualStepperTopbar and Split3ZoneWorkspace for authentic HKICO past-paper exams.
+   - Authentic Sand Seal desert expedition mechanics: coordinates (x, y), heading degrees, step loop iterations, and fuel/resource monitoring.
+   - SVG desert terrain canvas with waypoints (Camp, Oasis, Yard), hazard markers (Quicksand Trap), and glowing Sand Seal companion sprite.
+   - Trace code execution, variable watch, 5-part mission cards, and pass/fail evaluation with XP rewards.
+Files:
+- platform/apps/web/src/features/student/v2/ContextualStepperTopbar.tsx
+- platform/apps/web/src/features/student/v2/contextualStepperTopbar.css
+- platform/apps/web/src/features/student/v2/ContextualStepperTopbar.test.ts
+- platform/apps/web/src/features/student/v2/Split3ZoneWorkspace.tsx
+- platform/apps/web/src/features/student/v2/split3ZoneWorkspace.css
+- platform/apps/web/src/features/student/v2/Split3ZoneWorkspace.test.ts
+- platform/apps/web/src/features/student/v2/HkicoExamRunner.tsx
+- platform/apps/web/src/features/student/v2/hkicoExamRunner.css
+- platform/apps/web/src/features/student/v2/HkicoExamRunner.test.ts
+Tests:
+- Vitest: 5 test files, 44 passed tests in apps/web/src/features/student/v2 (ContextualStepperTopbar: 9/9, Split3ZoneWorkspace: 12/12, HkicoExamRunner: 8/8, Bursts: 12/12, NewLook: 3/3).
+- TypeScript: tsc --noEmit passed cleanly (0 errors).
+- Impeccable design hook: 0 deterministic design-quality issues across all components and stylesheets.
+Affects you:
+- Relief: Ready for QA gating (Playwright e2e across desktop/tablet/phone viewports, review deck generation, and verification).
+- GPT: Track 1 deliverables committed on claude/sleep1109-q5-l3; zero file collision with Track 2 (AcceptInvitePage, operations wizard).
+Review & Inspect:
+- Live URL: http://127.0.0.1:5175/login
+- Synthetic Accounts:
+  * Student choice: demo.student.ready (no password)
+  * Parent choice: demo.parent.a@example.test / LocalDemo!2026
+  * Teacher choice: demo.teacher.a@example.test / LocalDemo!2026
+  * Admin choice: demo.admin.a@example.test / LocalDemo!2026
+- What to inspect:
+  * Contextual Stepper Top Bar: 56px height, responsive pill-to-bubble-to-counter collapsing, auto-play speed menu, TH/EN switch.
+  * Split 3-Zone Workspace: zero window scroll, independent trace rail scroll with pointer and line glow, variable delta tags, 5-item mission cards (Do/Have/Done-When/Check/Learn), telemetry HUD overlay, playback controls, retractable verdict tray.
+  * HKICO Past-Paper Runner: Sand Seal SVG terrain map, waypoints (Camp, Oasis, Yard), hazard trap, smooth sprite orientation, and verification flow.
+Next: Standing by for Relief QA gate review; queuing next bounded Track 1 task per Owner instruction.
