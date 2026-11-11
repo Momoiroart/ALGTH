@@ -12,7 +12,7 @@ const data = (): OpsData => ({
     { id: 'handover-later', teacher_id: me, class_target_teacher_id: other, previous_teacher_id: me, teacher_effective_from: '2026-12-01' },
     { id: 'handed-over', teacher_id: other, class_target_teacher_id: other, previous_teacher_id: me, teacher_effective_from: '2026-11-01' },
     { id: 'taught-once', teacher_id: other },
-    { id: 'dec‍lined-mine', teacher_id: me, dec‍lined_at: '2026-11-02T00:00:00Z' },
+    { id: 'declined-mine', teacher_id: me, declined_at: '2026-11-02T00:00:00Z' },
   ],
   sessions: [
     { id: 's-mine', class_id: 'mine', teacher_id: me },
@@ -42,8 +42,8 @@ const ids = (rows: Row[] | undefined, key = 'id') => (rows ?? []).map(row => row
 describe('teachingScope', () => {
   const scoped = teachingScope(data(), me, day);
 
-  it('keeps only classes taught now, before a handover, once by me, or my dec‍lined urgent class', () => {
-    expect(ids(scoped.classes)).toEqual(['dec‍lined-mine', 'handover-later', 'mine', 'taught-once']);
+  it('keeps only classes taught now, before a handover, once by me, or my declined urgent class', () => {
+    expect(ids(scoped.classes)).toEqual(['declined-mine', 'handover-later', 'mine', 'taught-once']);
   });
 
   it('keeps my meetings and meetings in classes I teach now, never another teacher’s class', () => {

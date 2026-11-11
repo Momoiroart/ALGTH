@@ -85,8 +85,8 @@ describe('class-teacher course guard migration (static contract, not DB evidence
   });
 
   it('leaves the purge to its catalog-driven staff-reference refusal, which covers the eligibility list before any delete', () => {
-    // Defined in 20260930040000, replaced once by rule 41's fee records (receipt pin); the latest keeps the order below.
-    expect([...all.matchAll(/create (?:or replace )?function public\.purge_roster_pupil\(/g)]).toHaveLength(2);
+    // Defined in 20260930040000, replaced in 20261023213000 (fee records) and 20261110090000 (pupil leaves); the latest keeps the order below.
+    expect([...all.matchAll(/create (?:or replace )?function public\.purge_roster_pupil\(/g)]).toHaveLength(3);
     const purge = latest('purge_roster_pupil');
     ordered(purge, [
       "where c.contype='f' and c.confrelid='public.profiles'::pg_catalog.regclass and c.confdeltype<>'c'",

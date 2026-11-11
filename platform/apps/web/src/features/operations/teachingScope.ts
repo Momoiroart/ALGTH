@@ -6,7 +6,7 @@ import type { OpsData, Row } from './useOps';
 /**
  * Owner 14b (plan G-14b-1): in Teaching, a person who is also an admin sees what a teacher-only account sees.
  * The database lets admins read the whole school, so this helper mirrors a teacher's row rules on the client:
- *  - classes: the classes they teach now (handover dates included), their dec‍lined urgent classes, and classes
+ *  - classes: the classes they teach now (handover dates included), their declined urgent classes, and classes
  *    where they taught a meeting (the history get_teaching_context adds for teachers);
  *  - meetings: their own, plus meetings in classes they teach now;
  *  - reports and pay: their own; attendance: of those reports;
@@ -24,7 +24,7 @@ export function teachingScope<T extends Partial<OpsData>>(data: T, me: string | 
   const teachNow = new Set(rows('classes').filter(c => hasClassTeacherAccess(c, me, day)).map(c => c.id));
   const sessions = rows('sessions').filter(s => own(s.teacher_id) || teachNow.has(s.class_id));
   const taughtIn = new Set(rows('sessions').filter(s => own(s.teacher_id)).map(s => s.class_id));
-  const classes = rows('classes').filter(c => teachNow.has(c.id) || taughtIn.has(c.id) || (!!c.dec‍lined_at && own(c.teacher_id)));
+  const classes = rows('classes').filter(c => teachNow.has(c.id) || taughtIn.has(c.id) || (!!c.declined_at && own(c.teacher_id)));
   const classIds = new Set(classes.map(c => c.id));
   const members = rows('class_members').filter(m => classIds.has(m.class_id));
   const pupils = new Set(members.map(m => m.student_id));

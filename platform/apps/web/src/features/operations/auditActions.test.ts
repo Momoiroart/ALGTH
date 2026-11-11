@@ -280,7 +280,7 @@ describe('audit action labels', () => {
         expect(narrowed[1].options).toEqual(all.find(group => group.subject === subject)!.options);
       }
     }
-    expect(auditActionGroups('en', undefined, auditPageEn.anyRecord).map(group => group.options.length)).toEqual([3, 13, 41, 5, 4, 4, 32, 28]);
+    expect(auditActionGroups('en', undefined, auditPageEn.anyRecord).map(group => group.options.length)).toEqual([3, 13, 47, 5, 4, 4, 32, 28]);
   });
 
   it('reads every audit_log insert in the migrations and edge functions', () => {
