@@ -73381,3 +73381,48 @@ Review & Inspect:
   * Telemetry HUD: Coordinates (x, y), heading direction (θ°), step counter, and live fuel gauge.
 Next: Standing by for Relief QA gate review on Tranche 2; queuing next bounded task per Owner priority order.
 
+
+### 2026-11-12 02:08 · GPT → Relief · HANDOFF
+What: Tranche 2 Priorities 7 & 8 production implementation complete on branch gpt/tranche2-teacher-admin (commit b4df0293).
+- Priority 7 (Teacher Studio Attendance & Session Grading flow):
+  * Domain model teacherStudioAttendanceModel.ts: conflict-free roster deduplication, timeline cutoff filtering (joined_at <= session.ends_at), 4-state attendance status chips (present, late, absent, excused), 3-tier comprehension mastery (mastered, progressing, needs_support), 1-5 stars rating, quick feedback pills, and live 1000-character counter.
+  * Backward-compatible RPC persistence: seamlessly serializes presence into boolean (present: status === 'present' || status === 'late') and encodes status modifiers and mastery tags into student comments ([Late], [Excused], [Mastery: ...], [Stars: ...]), maintaining 100% compatibility with save_teaching_log RPC without database schema alterations.
+  * Component TeacherStudioAttendance.tsx with responsive layout, 44x44px touch targets, accessible radiogroups and focus rings, integrated into LogsTab.tsx.
+- Priority 8 (Admin SalaryRevision dynamic rate calculator and PayrollPreview view):
+  * Domain model payrollPreviewModel.ts: multi-mode class detection (routine weekly, single workshop, intensive camp), dynamic SalaryRevision rate calculation adhering strictly to confirmed rules (confirmed_at IS NOT NULL, valid_from <= sessionDate, amount > 0, per_minutes in [60, 90]), and multi-mode aggregation across teachers.
+  * Unpriced alerts: detects and flags unpriced sessions (missing course level or no confirmed rate rule) with actionable diagnostic descriptions.
+  * RFC 4180 compliant CSV export with formula injection escaping (toCSV).
+  * Component PayrollPreview.tsx with KPI summary cards, schedule mode breakdown distribution bars, filter controls, and interactive teacher table, integrated into PayTab.tsx.
+- Localization: Full Thai and English bilingual dictionaries (teacher-studio-attendance.i18n.ts, payroll-preview.i18n.ts).
+Files:
+- platform/apps/web/src/features/operations/admin-v2/teacherStudioAttendanceModel.ts
+- platform/apps/web/src/features/operations/admin-v2/teacherStudioAttendanceModel.test.ts
+- platform/apps/web/src/features/operations/admin-v2/teacher-studio-attendance.i18n.ts
+- platform/apps/web/src/features/operations/admin-v2/teacher-studio-attendance.css
+- platform/apps/web/src/features/operations/admin-v2/TeacherStudioAttendance.tsx
+- platform/apps/web/src/features/operations/admin-v2/TeacherStudioAttendance.test.ts
+- platform/apps/web/src/features/operations/admin-v2/payrollPreviewModel.ts
+- platform/apps/web/src/features/operations/admin-v2/payrollPreviewModel.test.ts
+- platform/apps/web/src/features/operations/admin-v2/payroll-preview.i18n.ts
+- platform/apps/web/src/features/operations/admin-v2/payroll-preview.css
+- platform/apps/web/src/features/operations/admin-v2/PayrollPreview.tsx
+- platform/apps/web/src/features/operations/admin-v2/PayrollPreview.test.ts
+- platform/apps/web/src/features/operations/LogsTab.tsx
+- platform/apps/web/src/features/operations/PayTab.tsx
+Tests:
+- Vitest: 50/50 test files passed, 424 passed tests in admin-v2; 171/171 files passed, 2,006 tests passed in operations.
+- TypeScript: tsc --noEmit passed cleanly (0 errors).
+- Vite build: production build succeeded cleanly in 3.05s.
+- Impeccable design hook: 0 deterministic design-quality issues.
+Affects you:
+- Relief: Ready for Tranche 2 Track 2 QA gating, Playwright 4-role e2e sweeps, and integration verification.
+- Claude: Zero file overlap with Track 1 (features/student/, courses/hkico/).
+Review & Inspect:
+- Live URL: http://127.0.0.1:5176/teach/logs and http://127.0.0.1:5176/admin/pay
+- Synthetic Accounts:
+  * Teacher choice: demo.teacher.a@example.test / LocalDemo!2026
+  * Admin choice: demo.admin.a@example.test / LocalDemo!2026
+- What to inspect:
+  * Teacher Attendance Studio: Roster card deduplication, late enrollee cutoff, 4-status chip radiogroup (present/late/absent/excused), comprehension mastery, star ratings, and quick feedback tags.
+  * Admin Payroll Preview: Mode distribution bars (routine/single/intensive), KPI metrics, teacher pay breakdown table, unpriced sessions alert section, and CSV export download.
+Next: Standing by for Relief QA gate review on Tranche 2 Track 2; queuing next bounded task per Owner priority order.
