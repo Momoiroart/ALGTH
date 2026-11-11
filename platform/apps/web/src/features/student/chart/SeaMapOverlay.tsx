@@ -45,7 +45,8 @@ export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, c
     {target && <svg key={`circle-${marked}`} className="sea-map-ring" viewBox="0 0 160 100" style={{ left: `${cx}%`, top: `${cy}%`, width: `${w}%` }} aria-hidden="true">
       <path d="M 18 58 C 10 22, 70 6, 118 14 C 158 22, 160 70, 120 86 C 80 100, 20 92, 14 60 C 12 48, 22 36, 34 30" className="sea-map-circle" pathLength={100}/>
     </svg>}
-    {target && <button type="button" className="sea-map-sail" style={{ left: `${cx}%`, top: `${cy}%` }} onClick={onSail}>
+    {/* Relief C10b LOW: the button keeps one line and stays inside the map (sea-map.css clamps --sail-x by its half width). */}
+    {target && <button type="button" className="sea-map-sail" style={{ ['--sail-x' as string]: `${cx}%`, top: `${cy}%` }} onClick={onSail}>
       <Icon size={18} aria-hidden="true" data-icon={Icon === Sailboat ? 'sail' : 'set-off'}/><span>{sail}</span><span className="sea-map-sail-to">{title}</span>
     </button>}
   </div>;

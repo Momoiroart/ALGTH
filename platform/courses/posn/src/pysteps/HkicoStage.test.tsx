@@ -139,23 +139,27 @@ describe('HKICO stage presentation boundary', () => {
     expect(runProgram).not.toHaveBeenCalled();
     expect(stage()).toBeNull();
   });
-  it.each(['en', 'th'] as const)('keeps the desert for sc1-l1 only and reads direction for the other Scratch islands (C3, %s)', async locale => {
+  it.each(['en', 'th'] as const)('keeps the desert for sc1-l1 and, from Q5, sc1-l2, and reads direction for the other Scratch islands (C3, %s)', async locale => {
     const flat = () => find(el => el.getAttribute('data-testid') === 'flat-stage-contract');
     await render({ ...replay, result: run, at: 2 }, locale);
     expect(stage()).not.toBeNull(); expect(flat()).toBeNull();
     expect(page.body.textContent).not.toContain(islandCopy[locale].direction);
-    for (const [lesson, world] of [['hkico-sc1-l2', 'dock'], ['hkico-sc1-l3', 'path'], ['hkico-sc1-l4', 'fireflies']] as const) {
+    // Q5 (Owner 10 Nov 07:00, 26a, one lesson at a time): sc1-l2 (dock) and sc1-l3 (path) join the desert, their worlds
+    // still passed on (sand compass, glowing stones); sc1-l4 keeps its flat stage until its own go.
+    for (const [lesson, world, desert] of [['hkico-sc1-l2', 'dock', true], ['hkico-sc1-l3', 'path', true], ['hkico-sc1-l4', 'fireflies', false]] as const) {
       await render({ ...replay, result: run, at: 2 }, locale, lesson);
-      expect(stage()).toBeNull();
-      expect(reactProps(flat()).world).toBe(world);
-      expect(reactProps(flat()).run).toBe(run.frames![2]);
-      expect(reactProps(flat()).ended).toBe(true);
+      const own = desert ? stage : flat, other = desert ? flat : stage;
+      expect(other()).toBeNull();
+      expect(reactProps(own()).world).toBe(world);
+      expect(reactProps(own()).run).toBe(run.frames![2]);
+      expect(reactProps(own()).ended).toBe(true);
+      expect(reactProps(own()).vars).toBe(replay.steps[2].vars);
       // No goal, step (fireflies or lantern targets) or check reaches the island's stage.
-      for (const key of ['goal', 'step', 'done', 'cheer', 'onCheck']) expect(reactProps(flat())[key]).toBeUndefined();
+      for (const key of ['goal', 'step', 'done', 'cheer', 'onCheck']) expect(reactProps(own())[key]).toBeUndefined();
       expect(page.body.textContent).toContain(hkicoIsland(lesson)!.mission[locale]);
       expect(page.body.textContent).toContain(`${islandCopy[locale].direction}90`);
       await render(undefined, locale, lesson);
-      expect(flat()).toBeNull();
+      expect(own()).toBeNull();
       expect(page.body.textContent).toContain(hkicoIsland(lesson)!.locked[locale]);
     }
     expect(runProgram).not.toHaveBeenCalled();

@@ -8,10 +8,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
   ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, CROSS_GAP, CROSS_M, CROSS_THICK, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
-  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, screenSpan, sceneCost, type Box, type Desert, type DesertState,
+  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, screenSpan, sceneCost, type Box, type Desert, type DesertState, type Walks,
 } from './desert3d.ts';
 import { headingY, toM, walkPace, type Footprint } from './scratch3d.ts';
-import Stage3D from './Stage3D.tsx';
+import Stage3D, { COMPASS_REACH, compassLabels, STONE_REACH, stoneLabels } from './Stage3D.tsx';
+import { COMPASS_MIN, COMPASS_PAD, COMPASS_TICK, STONE_NEAR, STONE_MAX, glowStones } from './desert3d.ts';
 import { runSprite } from './sprite.ts';
 import { spriteSamples } from './samples.ts';
 
@@ -236,6 +237,129 @@ describe('the sandstorm, the ruler and the oasis follow the lesson state (Owner 
       expect(desert.storm.group.visible, where).toBe(true); expect(desert.storm.cleared, where).toBe(false);
       desert.dispose();
     }
+  });
+});
+
+describe('Q5 sc1-l2: the sand compass in the dock world (Owner 10 Nov 07:00, 26a)', () => {
+  const at = (desert: Desert, world?: DesertState['world'], extra: Partial<DesertState> = {}) =>
+    desert.set({ sprite: { x: 0, y: 0, direction: 90 }, walks: [[[0, 0]]], pass: false, notYet: false, ...FIX, world, ...extra });
+  it('shows only in the dock world: never in the lantern world, with no world, or in trail mode', () => {
+    for (const [world, extra, on] of [['dock', {}, true], ['lantern', {}, false], [undefined, {}, false], ['dock', { trail: { dots: [], legs: [] } }, false]] as const) {
+      const desert = buildDesert({ ground: false }); at(desert, world, extra); settle(desert);
+      const where = `${world} ${'trail' in extra}`;
+      expect(desert.compass.on, where).toBe(on);
+      expect(named(desert, 'compass').visible, where).toBe(on); expect(named(desert, 'compass-needle').visible, where).toBe(on);
+      expect(desert.compassMarks.length, where).toBe(on ? 4 : 0);
+      desert.dispose();
+    }
+  });
+  it('lies under Pong and goes where he goes, its ring COMPASS_PAD past his reach; the needle is his own, so it turns with him', () => {
+    const desert = buildDesert({ ground: false }); at(desert, 'dock'); settle(desert);
+    const pong = named(desert, 'pong'), compass = named(desert, 'compass'), needle = named(desert, 'compass-needle');
+    expect(compass.position.x).toBeCloseTo(pong.position.x, 9); expect(compass.position.z).toBeCloseTo(pong.position.z, 9);
+    expect(needle.parent).toBe(pong); expect(desert.compass.heading).toBe(pong.rotation.y);
+    expect(desert.compass.heading).toBeCloseTo(headingY(90), 9);
+    expect(desert.compass.radius).toBe(COMPASS_MIN);
+    desert.setReach(FOOT);
+    const reach = Math.max(desert.compass.radius - COMPASS_PAD, 0);
+    expect(desert.compass.radius).toBeGreaterThanOrEqual(COMPASS_MIN); expect(reach).toBeGreaterThan(0.2);
+    expect(compass.scale.x).toBeCloseTo(desert.compass.radius, 9); expect(needle.scale.x).toBeCloseTo(desert.compass.radius, 9);
+    // He walks on: the ring follows him (it never turns), the needle stays his.
+    desert.set({ sprite: { x: 100, y: 0, direction: 90 }, walks: [[[0, 0]], [[0, 0], [100, 0]]], pass: false, notYet: true, ...FIX, world: 'dock' }); settle(desert);
+    expect(compass.position.x).toBeCloseTo(pong.position.x, 9); expect(compass.position.x).toBeCloseTo(2, 6);
+    expect(compass.rotation.y).toBe(0);
+    desert.dispose();
+  });
+  it('puts each direction past its tick: 0 up the map (-z), 90 east (+x), 180 down (+z), -90 west; the one he faces is on', () => {
+    const desert = buildDesert({ ground: false }); at(desert, 'dock'); settle(desert);
+    const centre = named(desert, 'compass').position, far = desert.compass.radius * COMPASS_TICK;
+    const by = Object.fromEntries(desert.compassMarks.map(mark => [mark.value, mark]));
+    expect(Object.keys(by).sort()).toEqual(['-90', '0', '180', '90']);
+    expect(by[0]!.z).toBeCloseTo(centre.z - far, 9); expect(by[0]!.x).toBeCloseTo(centre.x, 9);
+    expect(by[90]!.x).toBeCloseTo(centre.x + far, 9); expect(by[180]!.z).toBeCloseTo(centre.z + far, 9); expect(by[-90]!.x).toBeCloseTo(centre.x - far, 9);
+    expect(desert.compassMarks.filter(mark => mark.on).map(mark => mark.value)).toEqual([90]);
+    desert.dispose();
+  });
+  it("keeps l1's wrong stops to the lantern world: l2's fix step draws no storm or ruler mark at L1's 100", () => {
+    const lantern = buildDesert({ ground: false }); at(lantern, 'lantern');
+    const dock = buildDesert({ ground: false }); at(dock, 'dock');
+    expect(lantern.marks.map(mark => mark.value)).toContain(100);
+    expect(dock.marks.map(mark => mark.value)).not.toContain(100);
+    expect(dock.marks.map(mark => mark.value)).toEqual(expect.arrayContaining([0, 50]));
+    lantern.dispose(); dock.dispose();
+  });
+  it('labels the directions in Stage3D, the facing one marked data-on, each on its own side; none on a small stage', () => {
+    // A tiny stand-in for the DOM (these tests run in Node): enough for compassLabels' spans.
+    const made: { className: string; dataset: Record<string, string>; textContent: string; on: boolean }[] = [];
+    const span = () => { const el = { className: '', dataset: {} as Record<string, string>, textContent: '', on: false,
+      hasAttribute: () => el.on, toggleAttribute: (_: string, on: boolean) => { el.on = on; } }; made.push(el); return el; };
+    vi.stubGlobal('document', { createElement: span });
+    const host = { dataset: {} as Record<string, string>, children: [] as unknown[], replaceChildren(...kids: unknown[]) { this.children = kids; } };
+    const marks = ([0, 90, 180, -90] as const).map(value => ({ value, on: value === 180, at: { x: 100, y: 100, on: true } }));
+    const labels = compassLabels(host as unknown as HTMLElement, marks);
+    expect(labels.map(label => label.seat)).toEqual(['above', 'right', 'below', 'left']);
+    expect(labels.every(label => label.reach === COMPASS_REACH)).toBe(true);
+    expect(made.map(el => el.textContent)).toEqual(['0', '90', '180', '-90']);
+    expect(made.map(el => el.className)).toEqual(Array(4).fill('stage3d-pin stage3d-compass-mark'));
+    expect(made.filter(el => el.on).map(el => el.dataset.value)).toEqual(['180']);
+    // The spans are made once; a new facing only moves data-on.
+    compassLabels(host as unknown as HTMLElement, marks.map(mark => ({ ...mark, on: mark.value === 0 })));
+    expect(made).toHaveLength(4); expect(made.filter(el => el.on).map(el => el.dataset.value)).toEqual(['0']);
+    expect(compassLabels(host as unknown as HTMLElement, marks, true)).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+  it('passes the world to the 3D stage and keeps a layer for the compass labels', () => {
+    const html = renderToStaticMarkup(createElement(Stage3D, { run: runSprite(spriteSamples[0]!.program), label: 'Stage', world: 'dock', onLost: () => {} }));
+    expect(html).toContain('data-world="dock"'); expect(html).toContain('class="stage3d-ruler stage3d-compass"');
+  });
+  it('places glowing stones along the walk trajectory in world path matching the 2D contract (STONE_NEAR=14, STONE_MAX=12)', () => {
+    const walks: Walks = [[[0, 0], [50, 0], [100, 0], [105, 0], [130, 0]]];
+    const stones = glowStones(walks);
+    expect(stones).toEqual([[50, 0], [100, 0], [130, 0]]);
+    expect(STONE_NEAR).toBe(14);
+    expect(STONE_MAX).toBe(12);
+
+    const desert = buildDesert({ ground: false });
+    desert.set({ sprite: { x: 130, y: 0, direction: 90 }, walks, pass: false, notYet: false, world: 'path' });
+    expect(desert.stoneMarks).toEqual([
+      { index: 1, x: 1, z: 0 },
+      { index: 2, x: 2, z: 0 },
+      { index: 3, x: 2.6, z: 0 },
+    ]);
+    const halos = named<THREE.InstancedMesh>(desert, 'stone-halos');
+    const pebbles = named<THREE.InstancedMesh>(desert, 'stone-pebbles');
+    const rims = named<THREE.InstancedMesh>(desert, 'stone-rims');
+    expect(halos.count).toBe(3);
+    expect(pebbles.count).toBe(3);
+    expect(rims.count).toBe(3);
+    expect(halos.renderOrder).toBe(10);
+    expect(pebbles.renderOrder).toBe(10);
+    expect(rims.renderOrder).toBe(10);
+
+    desert.set({ sprite: { x: 130, y: 0, direction: 90 }, walks, pass: false, notYet: false, world: 'dock' });
+    expect(desert.stoneMarks).toEqual([]);
+    expect(halos.count).toBe(0);
+
+    desert.dispose();
+  });
+  it('labels the glowing stones in Stage3D with stone numbers; none on a small stage', () => {
+    const made: { className: string; dataset: Record<string, string>; textContent: string }[] = [];
+    const span = () => { const el = { className: '', dataset: {} as Record<string, string>, textContent: '',
+      hasAttribute: () => false, toggleAttribute: () => {} }; made.push(el); return el; };
+    vi.stubGlobal('document', { createElement: span });
+    const host = { dataset: {} as Record<string, string>, children: [] as unknown[], replaceChildren(...kids: unknown[]) { this.children = kids; } };
+    const marks = [{ index: 1, at: { x: 50, y: 50, on: true } }, { index: 2, at: { x: 100, y: 100, on: true } }];
+    const labels = stoneLabels(host as unknown as HTMLElement, marks);
+    expect(labels.map(l => l.seat)).toEqual(['above', 'above']);
+    expect(labels.every(l => l.reach === STONE_REACH)).toBe(true);
+    expect(made.map(el => el.textContent)).toEqual(['1', '2']);
+    expect(made.map(el => el.className)).toEqual(Array(2).fill('stage3d-pin stage3d-stone-mark'));
+    expect(stoneLabels(host as unknown as HTMLElement, marks, true)).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+  it('passes world path to the 3D stage and keeps a layer for the stone labels', () => {
+    const html = renderToStaticMarkup(createElement(Stage3D, { run: runSprite(spriteSamples[0]!.program), label: 'Stage', world: 'path', onLost: () => {} }));
+    expect(html).toContain('data-world="path"'); expect(html).toContain('class="stage3d-ruler stage3d-stones"');
   });
 });
 
