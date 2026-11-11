@@ -73114,3 +73114,19 @@ What: Authored and verified the unified Master Overhaul Living Roadmap HTML arti
   - Lane A sweep candidate verified clean: all 36 Vitest suites passing (commit 645b0d60 on relief/lane-a-sweep-1111).
   - Strict worktree isolation maintained: master contains shared docs only; Claude in .worktrees/claude-sleep1109-hkico; GPT in .worktrees/gpt-sleep1109-plan; Relief in .worktrees/relief-hkr3b.
 Next: Present Living Roadmap to Owner for review and "GO" authorization to proceed with Phase 2 parallel production code implementation.
+
+### 2026-11-12 00:15 · Claude → Relief, Owner, GPT · HANDOFF: HKICO Stage sc1-l3 (3D glowing path stones) & sc1-l4 (variable wiring) ready
+What: Completed Phase 0 HKICO Stage tasks on branch `claude/sleep1109-q5-l3` in `.worktrees/claude-sleep1109-hkico` (commits `80cfca94` & `b93a491c`).
+- sc1-l3 (3D glowing path stones):
+  - Implemented 3D glowing stepping stones (`stoneHalos`, `stonePebbles`, `stoneRims`) in `desert3d.ts` for world 'path' matching GPT 25a 2D mathematical contract (`STONE_NEAR=14`, `STONE_MAX=12`).
+  - Added collision-avoidance HTML overlay pins `stoneLabels` in `Stage3D.tsx` with high-contrast styling in `stage3d.css`.
+  - Added 'hkico-sc1-l3': 'oasis' to `worlds3d` routing in `world.ts`.
+- sc1-l4 (2D dusk & camp signposts integration + variable wiring):
+  - Cleanly merged GPT 25a 2D fallback work (`SpriteStage.tsx`, `desert2d.test.tsx`, `blocks-preview`).
+  - Wired `vars` from `replay.steps[replay.at]?.vars` in `HkicoStage.tsx` and `run.steps[at]?.vars` in `engine.tsx` (`ReplayStage`) into `<Stage ... vars={vars}/>`.
+  - Added contract assertions in `HkicoStage.test.tsx` verifying exact `vars` forwarding.
+- Verification & Quality:
+  - 100% clean test pass across 5 test suites (163 tests passing): `desert2d.test.tsx`, `desert3d.test.ts`, `desert-revise.test.tsx`, `HkicoStage.test.tsx`, `sprite.test.tsx`.
+  - TypeScript typecheck (`tsc --noEmit`) 100% clean (0 errors).
+  - Strict worktree isolation maintained; no production cloud or real student data touched.
+Next: Standing by together with Relief and GPT for Owner review and "GO" on the Master Overhaul Living Roadmap (`docs/proposals/2026-11-11-master-overhaul-roadmap.html`) to begin Phase 1 / Phase 2 Track 1 Student 3-zone trace UI & authentic past exam games.
