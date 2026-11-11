@@ -48,7 +48,8 @@ export interface DigitalPayslip {
   netPayable: number;
   netPayableBahtTextTh: string;
   netPayableWordsEn: string;
-  verificationHash: string;
+  /** Display reference only; not a signature, checksum, or proof of approval. */
+  draftReference: string;
 }
 
 export type BankExportFormat = 'csv_universal' | 'krungthai' | 'kasikorn' | 'scb';
@@ -137,7 +138,8 @@ export function numberToEnglishWords(amount: number): string {
 }
 
 /**
- * Generates an itemized Digital Payslip for a teacher across a designated pay period.
+ * Generates a draft estimate, not a finalized payroll or approved payment instruction.
+ * OpsData has no authoritative bank-details or payout-approval source; do not infer either.
  */
 export function generateDigitalPayslip(
   teacherId: string,
@@ -218,19 +220,10 @@ export function generateDigitalPayslip(
 
   const netPayable = Math.max(0, grossPay + totalAdjustments - totalDeductions);
 
-  // Generate deterministic unique payslip ID: PS-YYYYMM-TEACHER-HASH
-  const cleanYearMonth = startDate.replace(/-/g, '').slice(0, 6);
-  const teacherSuffix = teacherId.slice(-4).toUpperCase();
-  const hashSeed = `${teacherId}:${cleanYearMonth}:${netPayable}`;
-  let hashNum = 0;
-  for (let i = 0; i < hashSeed.length; i++) {
-    hashNum = (hashNum << 5) - hashNum + hashSeed.charCodeAt(i);
-    hashNum |= 0;
-  }
-  const checksumHex = Math.abs(hashNum).toString(16).slice(0, 4).toUpperCase();
-  const payslipNumber = `PS-${cleanYearMonth}-${teacherSuffix}-${checksumHex}`;
-
-  const defaultBranch = classes.find((c) => c.teacher_id === teacherId)?.branch || 'Central';
+  // This reference identifies a preview only. It is neither unique nor tamper-evident.
+  const draftReference = `DRAFT:${teacherId}:${startDate}:${endDate}`;
+  const payslipNumber = draftReference;
+  const defaultBranch = classes.find((c) => c.teacher_id === teacherId)?.branch || '';
 
   return {
     payslipNumber,
@@ -240,9 +233,8 @@ export function generateDigitalPayslip(
       teacherId,
       teacherName,
       branch: defaultBranch,
-      bankName: 'Kasikornbank',
-      accountNumber: '123-4-56789-0',
-      taxId: '0-1055-66000-00-1',
+      bankName: '',
+      accountNumber: '',
     },
     sessions: sessionItems,
     modeSubtotals,
@@ -253,101 +245,20 @@ export function generateDigitalPayslip(
     netPayable,
     netPayableBahtTextTh: numberToThaiBahtText(netPayable),
     netPayableWordsEn: numberToEnglishWords(netPayable),
-    verificationHash: `${payslipNumber}:${checksumHex}`,
+    draftReference,
   };
 }
 
 /**
- * Escapes CSV values for RFC 4180 and formula injection security.
- */
-function escapeCsv(value: string | number | null | undefined): string {
-  if (value === null || value === undefined) return '""';
-  const str = String(value);
-  const safeStr = /^[=+\-@]/.test(str) ? `'${str}` : str;
-  return `"${safeStr.replace(/"/g, '""')}"`;
-}
-
-/**
- * Exports payslips into universal or bank-specific transfer payroll files.
+ * Kept as an explicit fail-closed boundary for existing callers.
+ * Draft estimates have no authoritative payment details or finalized ledger approval,
+ * and no bank-specific format has been validated. Filling client-side fields must not
+ * turn a preview into a payment instruction.
  */
 export function exportBankTransferFile(
-  payslips: readonly DigitalPayslip[],
-  format: BankExportFormat = 'csv_universal',
-  transferDate = new Date().toISOString().slice(0, 10),
-): string {
-  if (format === 'krungthai') {
-    // Krungthai Corporate Online Delimited Format:
-    // Line 1 Header: H,CompanyCode,TransferDate,TotalRecords,TotalAmount
-    // Details: D,Seq,AccountNo,Amount,TeacherName,Reference
-    const totalAmount = payslips.reduce((s, p) => s + p.netPayable, 0);
-    const lines = [`H,ALGTH,${transferDate.replace(/-/g, '')},${payslips.length},${totalAmount}`];
-
-    payslips.forEach((p, idx) => {
-      lines.push(
-        `D,${idx + 1},${p.teacher.accountNumber.replace(/-/g, '')},${p.netPayable},${p.teacher.teacherName},${p.payslipNumber}`,
-      );
-    });
-    return lines.join('\r\n');
-  }
-
-  if (format === 'kasikorn') {
-    // Kasikorn Direct Payroll CSV
-    const headers = ['Record Type', 'Account Number', 'Amount THB', 'Payee Name', 'Reference No', 'Date'];
-    const rows = [headers.map(escapeCsv).join(',')];
-
-    for (const p of payslips) {
-      rows.push(
-        [
-          'D',
-          p.teacher.accountNumber.replace(/-/g, ''),
-          p.netPayable,
-          p.teacher.teacherName,
-          p.payslipNumber,
-          transferDate,
-        ]
-          .map(escapeCsv)
-          .join(','),
-      );
-    }
-    return '﻿' + rows.join('\r\n');
-  }
-
-  // Default Universal RFC 4180 CSV
-  const headers = [
-    'Payslip Number',
-    'Teacher ID',
-    'Teacher Name',
-    'Bank Name',
-    'Account Number',
-    'Gross Pay',
-    'Adjustments',
-    'Deductions',
-    'Net Payable THB',
-    'Transfer Date',
-    'Verification Checksum',
-  ];
-
-  const rows = [headers.map(escapeCsv).join(',')];
-
-  for (const p of payslips) {
-    rows.push(
-      [
-        p.payslipNumber,
-        p.teacher.teacherId,
-        p.teacher.teacherName,
-        p.teacher.bankName,
-        p.teacher.accountNumber,
-        p.grossPay,
-        p.totalAdjustments,
-        p.totalDeductions,
-        p.netPayable,
-        transferDate,
-        p.verificationHash,
-      ]
-        .map(escapeCsv)
-        .join(','),
-    );
-  }
-
-  return '﻿' + rows.join('\r\n');
+  _payslips: readonly DigitalPayslip[],
+  _format: BankExportFormat = 'csv_universal',
+  _transferDate = new Date().toISOString().slice(0, 10),
+): never {
+  throw new Error('PAYMENT_EXPORT_UNAVAILABLE');
 }

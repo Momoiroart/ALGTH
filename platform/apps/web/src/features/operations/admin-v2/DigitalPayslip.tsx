@@ -2,18 +2,12 @@ import {
   Building2,
   Calendar,
   CreditCard,
-  Download,
-  FileCheck,
+  FileText,
   Printer,
-  ShieldCheck,
   User,
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthProvider';
-import {
-  exportBankTransferFile,
-  type BankExportFormat,
-  type DigitalPayslip as DigitalPayslipData,
-} from './digitalPayslipModel';
+import type { DigitalPayslip as DigitalPayslipData } from './digitalPayslipModel';
 import { digitalPayslipEn, digitalPayslipTh } from './digital-payslip.i18n';
 import './digital-payslip.css';
 
@@ -40,24 +34,6 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
     }
   };
 
-  const handleExportBank = (format: BankExportFormat) => {
-    const fileContent = exportBankTransferFile([payslip], format, payslip.payPeriod.endDate);
-    const mimeType = format === 'krungthai' ? 'text/plain;charset=utf-8;' : 'text/csv;charset=utf-8;';
-    const blob = new Blob([fileContent], { type: mimeType });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    const extension = format === 'krungthai' ? 'txt' : 'csv';
-    link.setAttribute(
-      'download',
-      `${payslip.payslipNumber}_${format}_export.${extension}`,
-    );
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-  };
-
   return (
     <article className="digital-payslip-card" aria-labelledby="payslip-title">
       <header className="payslip-header">
@@ -76,7 +52,7 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
       </header>
 
       {/* Meta Grid */}
-      <dl className="payslip-meta-grid" aria-label="Payslip Metadata">
+      <dl className="payslip-meta-grid" aria-label={t.metadata}>
         <div className="payslip-meta-item">
           <dt>
             <User size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
@@ -89,7 +65,7 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
             <Building2 size={14} style={{ verticalAlign: 'middle', marginRight: '4px' }} />
             {t.branch}
           </dt>
-          <dd>{payslip.teacher.branch}</dd>
+          <dd>{payslip.teacher.branch || t.unavailable}</dd>
         </div>
         <div className="payslip-meta-item">
           <dt>
@@ -106,14 +82,14 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
             {t.bankInfo}
           </dt>
           <dd>
-            {payslip.teacher.bankName} ({payslip.teacher.accountNumber})
+            {t.unavailable}
           </dd>
         </div>
       </dl>
 
       {/* Mode Breakdown Cards */}
       <h4 className="payslip-section-title">{t.modeBreakdowns}</h4>
-      <dl className="payslip-mode-grid" aria-label="Mode Breakdown">
+      <dl className="payslip-mode-grid" aria-label={t.modeBreakdowns}>
         {(['routine', 'single', 'intensive'] as const).map((mode) => {
           const modeData = payslip.modeSubtotals[mode];
           return (
@@ -121,7 +97,7 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
               <dt>{t.modes[mode]}</dt>
               <dd>{formatTHB(modeData.amount)}</dd>
               <span style={{ fontSize: '0.75rem', color: '#64748b' }}>
-                {modeData.sessions} sessions ({modeData.hours}h)
+                {t.sessionCount(modeData.sessions, modeData.hours)}
               </span>
             </div>
           );
@@ -154,8 +130,8 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
                     {t.modes[item.scheduleMode as keyof typeof t.modes] ?? item.scheduleMode}
                   </span>
                 </td>
-                <td>{item.durationMinutes} min</td>
-                <td>{formatTHB(item.rateAmount)} / {item.perMinutes}m</td>
+                <td>{t.minutes(item.durationMinutes)}</td>
+                <td>{item.isConfirmed ? `${formatTHB(item.rateAmount)} / ${t.minutes(item.perMinutes)}` : t.unavailable}</td>
                 <td className="payslip-amount-cell">{formatTHB(item.totalAmount)}</td>
               </tr>
             ))}
@@ -171,16 +147,16 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
             <table className="payslip-table">
               <thead>
                 <tr>
-                  <th>Description</th>
-                  <th>Category</th>
-                  <th className="payslip-amount-cell">Amount (THB)</th>
+                  <th>{t.table.description}</th>
+                  <th>{t.table.category}</th>
+                  <th className="payslip-amount-cell">{t.table.total}</th>
                 </tr>
               </thead>
               <tbody>
                 {payslip.adjustments.map((adj) => (
                   <tr key={adj.id}>
                     <td>{locale === 'th' ? adj.descriptionTh : adj.descriptionEn}</td>
-                    <td>{adj.category}</td>
+                    <td>{t.categories[adj.category]}</td>
                     <td
                       className="payslip-amount-cell"
                       style={{ color: adj.amount >= 0 ? '#15803d' : '#b91c1c' }}
@@ -225,16 +201,16 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
         </div>
       </div>
 
-      {/* Verification Notice */}
       <footer className="payslip-footer-notice">
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <ShieldCheck size={16} color="#4f46e5" aria-hidden="true" />
-          <span>{t.tamperNotice}</span>
+          <FileText size={16} aria-hidden="true" />
+          <span>{t.draftNotice}</span>
         </div>
         <div>
-          <span>{t.verification}: </span>
-          <code style={{ fontSize: '0.75rem', fontWeight: 600 }}>{payslip.verificationHash}</code>
+          <span>{t.reference}: </span>
+          <code style={{ fontSize: '0.8125rem', fontWeight: 600, overflowWrap: 'anywhere' }}>{payslip.draftReference}</code>
         </div>
+        <p id="payslip-export-unavailable">{t.exportUnavailable}</p>
       </footer>
 
       {/* Action Buttons Bar */}
@@ -246,26 +222,10 @@ export function DigitalPayslip({ payslip, onClose }: DigitalPayslipProps) {
         <button
           type="button"
           className="payslip-btn"
-          onClick={() => handleExportBank('csv_universal')}
+          disabled
+          aria-describedby="payslip-export-unavailable"
         >
-          <Download size={16} aria-hidden="true" />
-          <span>{t.actions.exportBankUniversal}</span>
-        </button>
-        <button
-          type="button"
-          className="payslip-btn"
-          onClick={() => handleExportBank('krungthai')}
-        >
-          <FileCheck size={16} aria-hidden="true" />
-          <span>{t.actions.exportKrungthai}</span>
-        </button>
-        <button
-          type="button"
-          className="payslip-btn"
-          onClick={() => handleExportBank('kasikorn')}
-        >
-          <FileCheck size={16} aria-hidden="true" />
-          <span>{t.actions.exportKasikorn}</span>
+          <span>{t.actions.exportUnavailable}</span>
         </button>
         {onClose && (
           <button

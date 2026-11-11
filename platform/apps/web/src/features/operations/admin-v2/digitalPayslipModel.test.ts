@@ -104,8 +104,8 @@ describe('digitalPayslipModel', () => {
           },
           {
             id: 'adj-2',
-            descriptionEn: '3% Withholding Tax',
-            descriptionTh: 'ภาษีหัก ณ ที่จ่าย 3%',
+            descriptionEn: 'Supplied deduction (synthetic fixture)',
+            descriptionTh: 'รายการหักที่ระบุ (ข้อมูลทดสอบ)',
             amount: -96,
             category: 'tax_withholding',
           },
@@ -131,29 +131,44 @@ describe('digitalPayslipModel', () => {
       expect(payslip.netPayableBahtTextTh).toContain('สี่พันสี่บาทถ้วน');
       expect(payslip.netPayableWordsEn).toBe('Four Thousand Four Baht Only');
 
-      // Unique format and verification checksum
-      expect(payslip.payslipNumber).toMatch(/^PS-202610-T1-[0-9A-F]{4}$/);
-      expect(payslip.verificationHash).toContain(payslip.payslipNumber);
+      expect(payslip.payslipNumber).toBe('DRAFT:t1:2026-10-01:2026-10-31');
+      expect(payslip.draftReference).toBe(payslip.payslipNumber);
+      expect(payslip).not.toHaveProperty('verificationHash');
+      expect(payslip.teacher.bankName).toBe('');
+      expect(payslip.teacher.accountNumber).toBe('');
+      expect(payslip.teacher.taxId).toBeUndefined();
+      expect(payslip.teacher.branch).toBe('');
     });
 
-    it('exports universal CSV bank transfer file with formula injection defense', () => {
+    it('does not invent deductions or expose plausible default payment details', () => {
       const payslip = generateDigitalPayslip('t1', '2026-10-01', '2026-10-31', mockData);
-      const csv = exportBankTransferFile([payslip], 'csv_universal');
-
-      expect(csv).toContain('"Payslip Number","Teacher ID","Teacher Name"');
-      expect(csv).toContain('Teacher Alice');
-      expect(csv).toContain('3600');
+      expect(payslip.totalDeductions).toBe(0);
+      expect(payslip.adjustments).toEqual([]);
+      expect(payslip.netPayable).toBe(payslip.grossPay);
+      expect(JSON.stringify(payslip)).not.toMatch(/Kasikornbank|123-4-56789-0|0-1055-66000-00-1/);
     });
 
-    it('exports Krungthai and Kasikorn payroll formats', () => {
-      const payslip = generateDigitalPayslip('t1', '2026-10-01', '2026-10-31', mockData);
-      const ktb = exportBankTransferFile([payslip], 'krungthai', '2026-10-31');
-      expect(ktb).toContain('H,ALGTH,20261031,1,3600');
-      expect(ktb).toContain('Teacher Alice');
+    for (const format of ['csv_universal', 'krungthai', 'kasikorn', 'scb'] as const) {
+      it(`fails closed for ${format}: no authoritative details or approved ledger`, () => {
+        const payslip = generateDigitalPayslip('t1', '2026-10-01', '2026-10-31', mockData);
+        expect(() => exportBankTransferFile([payslip], format)).toThrow('PAYMENT_EXPORT_UNAVAILABLE');
+        // Client-provided banking strings do not establish an authoritative source or approval.
+        payslip.teacher.bankName = 'Synthetic Bank';
+        payslip.teacher.accountNumber = 'SYNTHETIC-NOT-A-REAL-ACCOUNT';
+        expect(() => exportBankTransferFile([payslip], format)).toThrow('PAYMENT_EXPORT_UNAVAILABLE');
+      });
+    }
 
-      const kbank = exportBankTransferFile([payslip], 'kasikorn', '2026-10-31');
-      expect(kbank).toContain('"Record Type","Account Number","Amount THB"');
-      expect(kbank).toContain('Teacher Alice');
+    it('blocks empty, unpriced, and invalid-value drafts from export', () => {
+      expect(() => exportBankTransferFile([])).toThrow('PAYMENT_EXPORT_UNAVAILABLE');
+      const payslip = generateDigitalPayslip('t1', '2026-10-01', '2026-10-31', {
+        ...mockData,
+        pay_rates: [],
+      });
+      expect(payslip.sessions.every((item) => !item.isConfirmed)).toBe(true);
+      expect(() => exportBankTransferFile([payslip])).toThrow('PAYMENT_EXPORT_UNAVAILABLE');
+      payslip.netPayable = Number.NaN;
+      expect(() => exportBankTransferFile([payslip])).toThrow('PAYMENT_EXPORT_UNAVAILABLE');
     });
   });
 });

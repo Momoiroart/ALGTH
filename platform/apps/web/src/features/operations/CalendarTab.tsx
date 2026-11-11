@@ -27,6 +27,7 @@ import { ClassDetailsPanel } from './ClassDetailsPanel';
 import { SessionChangeNoticePanel } from './SessionChangeNoticePanel';
 import { SessionSlips } from './slips/SessionSlips';
 import { BatchOperationsDialog } from './admin-v2/BatchOperationsDialog';
+import { persistBatchAttendance } from './admin-v2/persistBatchAttendance';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Layers } from 'lucide-react';
 import { BookingClassTeacher } from './BookingClassTeacher';
@@ -601,11 +602,19 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
       )}
       {admin && <IrregularBooking preview={preview} key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} plannedMeetings={plannedMeetings} />}
       {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
-      {admin && (
+      {admin && batchOpsOpen && (
         <BatchOperationsDialog
           data={data}
-          isOpen={batchOpsOpen}
+          isOpen
           onClose={() => setBatchOpsOpen(false)}
+          onConfirmBatch={!preview && dataCurrent && !mutationsDisabled && auth.session?.user.id && auth.roles.includes('teacher') ? async payload => {
+            try {
+              await persistBatchAttendance(payload, data, { id: auth.session!.user.id, roles: auth.roles }, rpc);
+            } finally {
+              await queryClient.invalidateQueries({ queryKey: ['operations'] });
+              invalidateCalendarQueries(queryClient);
+            }
+          } : undefined}
         />
       )}
     </>

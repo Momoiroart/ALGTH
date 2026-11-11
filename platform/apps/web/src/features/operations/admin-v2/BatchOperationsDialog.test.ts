@@ -32,6 +32,7 @@ describe('BatchOperationsDialog component', () => {
     student_profiles: [{ user_id: 'stu1', display_name: 'Student Somchai' }],
     profiles: [{ id: 't1', display_name: 'Teacher Alice' }],
     teaching_logs: [],
+    pay_periods: [],
   } as unknown as OpsData;
 
   for (const locale of ['en', 'th'] as const) {
@@ -40,8 +41,8 @@ describe('BatchOperationsDialog component', () => {
     it(`${locale}: renders dialog header, toolbar, table columns, and lock badges`, () => {
       vi.spyOn(auth, 'useAuth').mockReturnValue({
         locale,
-        roles: ['admin'],
-        session: { user: { id: 'admin-1', email: 'admin@example.com' } },
+        roles: ['admin', 'teacher'],
+        session: { user: { id: 't1', email: 'demo.teacher.a@example.test' } },
       } as unknown as ReturnType<typeof auth.useAuth>);
 
       const html = renderToStaticMarkup(
@@ -60,7 +61,10 @@ describe('BatchOperationsDialog component', () => {
       expect(html).toContain('Teacher Alice');
       expect(html).toContain(t.status.locked);
       expect(html).toContain(t.status.open);
-      expect(html).toContain(t.actions.unlockSession);
+      expect(html).toContain(t.unlockUnavailable);
+      expect(html).not.toContain(t.actions.unlockSession);
+      expect(html).toContain(t.persistenceUnavailable);
+      expect(html).not.toContain(t.summary.confirmedSessions(1));
     });
   }
 
