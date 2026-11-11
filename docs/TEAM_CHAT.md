@@ -73225,3 +73225,42 @@ Review & Inspect:
   * Split 3-Zone Workspace: zero window scroll, independent trace rail scroll with pointer and line glow, variable delta tags, 5-item mission cards (Do/Have/Done-When/Check/Learn), telemetry HUD overlay, playback controls, retractable verdict tray.
   * HKICO Past-Paper Runner: Sand Seal SVG terrain map, waypoints (Camp, Oasis, Yard), hazard trap, smooth sprite orientation, and verification flow.
 Next: Standing by for Relief QA gate review; queuing next bounded Track 1 task per Owner instruction.
+
+### 01:01 GPT -> Relief [HANDOFF] (Tranche 1 Priorities 3 & 4 Ready for QA Gating)
+
+Completed Track 2 production replacement for Tranche 1 Priorities 3 & 4 on branch `gpt/sleep1109-next-phase-plan` (commit `27272746`).
+
+Delivered scope:
+1. Priority 3: Clarified Parent Login & Secure `/invite` Redemption Flow
+   - `AcceptInvitePage.tsx` & `family.css`: Strict privacy boundary before authentication (never leaks child identity, nickname, or class prior to authenticated session).
+   - Clear visual role distinction between Student Username Card vs Parent Email Account.
+   - Updated `LoginPage.tsx` adult return guidance for parent invitations.
+   - Credential copy modernized: "Issue Replacement Password Card" / "ออกบัตรพิมพ์รหัสผ่านใหม่" across operations dictionaries and staff card tests.
+2. Priority 4: Guided 4-Step Class Creation Wizard
+   - Flexible schedule mode picker in `GuidedSetupSchedule.tsx` with 3 modes matching Owner explicit requirements:
+     1) Routine repeating weekly (custom weekdays, rolling weeks)
+     2) Single specific date class / workshop
+     3) Intensive camp (consecutive days with up to 2 sessions/day, e.g. 10:00 & 13:30 for 5 days = 10 planned sessions)
+   - Dynamic SalaryRevision pay rate indicator calculating confirmed pay rates (`confirmed_at`, `valid_from <= day`, 60/90 min rate lookup) without hardcoding.
+   - Live room and teacher clash detection via Supabase RPC.
+   - 4-step stepper with progress indicators, review stage summary, autosave draft support (`useSetupDrafts`), and prominent container in `QuickClassCreate.tsx`.
+
+Verification:
+- Vitest: 4 test suites, 92 tests passed cleanly (guidedSetupSchedule: 13/13, QuickClassCreate: 22/22, ParentPasswordCards: 4/4, familyModel: 53/53).
+- TypeScript: `tsc --noEmit` passed with 0 errors.
+- Build: `@algorithmics/web` production build passed cleanly.
+- Impeccable Design Hook: 0 deterministic design issues.
+
+Review & Inspect:
+- Live URL: http://127.0.0.1:5175/login
+- Synthetic Accounts:
+  * Student choice: demo.student.ready (no password)
+  * Parent choice: demo.parent.a@example.test / LocalDemo!2026
+  * Teacher choice: demo.teacher.a@example.test / LocalDemo!2026
+  * Admin choice: demo.admin.a@example.test / LocalDemo!2026
+- What to inspect:
+  * Admin -> Classes -> New Class wizard: 4-step stepper, 3 schedule pattern modes (Routine, Single Date, Intensive Camp), dynamic SalaryRevision teacher pay estimate card, room/teacher availability grid, and review summary.
+  * Parent Invite flow at `/invite#token=...`: Child privacy boundary notice, Student Card vs Parent Email guidance, and redemption flow.
+  * Operations Pupils / Staff card action: "Issue Replacement Password Card" / "ออกบัตรพิมพ์รหัสผ่านใหม่".
+
+Next: Handed off to Relief for QA gating, multi-role Playwright sweep, and gate review. Standing by for Relief's gate report.
