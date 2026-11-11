@@ -97,11 +97,15 @@
   • Class Code Preview & Display Name
                             │
                             ▼
-[Step 2: Schedule & Instructor]
-  • Instructor Assignment from active teacher roster
-  • Room Selection with conflict indicator (validates against tstzrange)
-  • Day of week, start time, session duration, and total sessions
-  • SalaryRevision pay tier estimate (indicative preview subject to backend rules)
+[Step 2: Flexible Schedule & Instructor Assignment]
+  • Flexible Schedule Mode Selector (Owner Directive 11 Nov):
+    - Mode A: Routine Repeating Class (e.g. Every Monday or Saturday, weekly for N weeks)
+    - Mode B: Single Specific Date / Workshop (e.g. 1-day competition workshop or trial session)
+    - Mode C: Intensive Holiday Camp / Multi-Session Daily (e.g. 2 sessions/day for 5 consecutive days)
+  • Instructor Assignment from active teacher roster with availability checking
+  • Classroom Selection with real-time clash indicator (validating tstzrange room bookings)
+  • Dynamic session duration, total session count, and timetable preview
+  • SalaryRevision pay tier estimate (indicative preview calculated from total planned sessions)
                             │
                             ▼
 [Step 3: Pupil Roster & Credentials]
@@ -111,7 +115,7 @@
                             │
                             ▼
 [Step 4: Review & Finalize]
-  • 4-dimensional summary (Curriculum, Schedule, Teacher, Roster)
+  • 4-dimensional summary (Curriculum, Schedule Mode & Dates, Teacher, Roster)
   • Validation readout confirming all required parameters are ready
   • Primary action: "Launch Class & Generate Cards / เปิดห้องเรียนและสร้างบัตร"
 ```
@@ -145,5 +149,5 @@
 | **Invite Page (`/invite`)** | Form with 48-hex token input; "Sign in first" dead-end; potential confusion over credentials. | Clear bilingual explainer of Parent Account requirements; privacy protection (no student names leaked prior to auth); seamless redemption. |
 | **Credential Reset** | Labelled "New Card" (`newCardReducer`), causing confusion with physical cards. | Explicitly labelled "Issue Replacement Password Card" / "ออกบัตรพิมพ์รหัสผ่านใหม่". |
 | **Class Creation Entry** | Buried in `<details>` accordion with unlabelled action icons. | Dedicated `+ Create New Class` primary action button opening a structured wizard. |
-| **Class Form Layout** | 15+ fields in single form; plain buttons without clear step progression. | 4-step progressive stepper with clear validation feedback at each stage. |
+| **Class Form Layout** | 15+ fields in single form; plain buttons without clear step progression; fixed weekly pattern assumption. | 4-step progressive stepper with flexible Schedule Modes (Routine Weekly, Single Specific Date, Intensive Multi-Session Daily). |
 | **Class Actions** | Plain submit button with no schedule summary or card generation preview. | Structured action rail with step validation and full summary before launch. |
