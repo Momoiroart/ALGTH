@@ -8,16 +8,15 @@ import type { DigitalPayslip as DigitalPayslipData } from './digitalPayslipModel
 
 describe('DigitalPayslip component', () => {
   const mockPayslip: DigitalPayslipData = {
-    payslipNumber: 'PS-202610-T1-A4B2',
+    payslipNumber: 'DRAFT:t1:2026-10-01:2026-10-31',
     issueDate: '2026-10-31',
     payPeriod: { startDate: '2026-10-01', endDate: '2026-10-31' },
     teacher: {
       teacherId: 't1',
       teacherName: 'Teacher Alice',
       branch: 'Central',
-      bankName: 'Kasikornbank',
-      accountNumber: '123-4-56789-0',
-      taxId: '0-1055-66000-00-1',
+      bankName: '',
+      accountNumber: '',
     },
     sessions: [
       {
@@ -53,7 +52,7 @@ describe('DigitalPayslip component', () => {
     netPayable: 1400,
     netPayableBahtTextTh: 'หนึ่งพันสี่ร้อยบาทถ้วน',
     netPayableWordsEn: 'One Thousand Four Hundred Baht Only',
-    verificationHash: 'PS-202610-T1-A4B2:A4B2',
+    draftReference: 'DRAFT:t1:2026-10-01:2026-10-31',
   };
 
   for (const locale of ['en', 'th'] as const) {
@@ -75,7 +74,7 @@ describe('DigitalPayslip component', () => {
 
       expect(html).toContain(t.title);
       expect(html).toContain(t.subtitle);
-      expect(html).toContain('PS-202610-T1-A4B2');
+      expect(html).toContain('DRAFT:t1:2026-10-01:2026-10-31');
       expect(html).toContain('Teacher Alice');
       expect(html).toContain('Central');
       expect(html).toContain('Python Routine');
@@ -83,9 +82,31 @@ describe('DigitalPayslip component', () => {
       expect(html).toContain(t.financials.netPayable);
       expect(html).toContain(locale === 'th' ? 'หนึ่งพันสี่ร้อยบาทถ้วน' : 'One Thousand Four Hundred Baht Only');
       expect(html).toContain(t.actions.print);
-      expect(html).toContain(t.actions.exportBankUniversal);
-      expect(html).toContain(t.actions.exportKrungthai);
-      expect(html).toContain(t.actions.exportKasikorn);
+      expect(html).toContain(t.actions.exportUnavailable);
+      expect(html).toContain(t.exportUnavailable);
+      expect(html).toContain(t.draftNotice);
+      expect(html).toContain(t.unavailable);
+      expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="payslip-export-unavailable"/);
+      expect(html).not.toMatch(/Digitally verified|Official compensation|Krungthai|Kasikorn|Verification Hash/);
+      expect(html).not.toMatch(/123-4-56789-0|0-1055-66000-00-1/);
     });
   }
+
+  it('does not present client-provided banking strings as authoritative details', () => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en' } as ReturnType<typeof auth.useAuth>);
+    const html = renderToStaticMarkup(createElement(DigitalPayslip, {
+      payslip: {
+        ...mockPayslip,
+        teacher: {
+          ...mockPayslip.teacher,
+          bankName: 'Unverified synthetic bank',
+          accountNumber: 'SYNTHETIC-UNVERIFIED-ACCOUNT',
+        },
+      },
+    }));
+    expect(html).not.toContain('Unverified synthetic bank');
+    expect(html).not.toContain('SYNTHETIC-UNVERIFIED-ACCOUNT');
+    expect(html).toContain(digitalPayslipEn.unavailable);
+    expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="payslip-export-unavailable"/);
+  });
 });

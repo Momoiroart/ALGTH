@@ -1,6 +1,7 @@
 import type { OpsData, Row } from '../useOps';
 import {
   buildConflictFreeRoster,
+  formatStoredComment,
   type AttendanceStatus,
   type ConflictFreeStudent,
 } from './teacherStudioAttendanceModel';
@@ -19,6 +20,7 @@ export interface UnsubmittedSessionInfo {
   scheduleMode: ScheduleMode;
   enrolledStudents: ConflictFreeStudent[];
   hasDraftLog: boolean;
+  recordedStudentIds?: string[];
   isLocked: boolean;
 }
 
@@ -57,6 +59,7 @@ export interface BatchAttendanceFilterOptions {
   teacherId?: string;
   branch?: string;
   now?: string; // override for deterministic testing
+  requirePeriodMetadata?: boolean;
 }
 
 /**
@@ -93,7 +96,7 @@ export function findUnsubmittedSessions(
     if (!log.session_id) continue;
     if (log.approved_at || log.status === 'approved') {
       approvedLogSessionIds.add(log.session_id);
-    } else {
+    } else if (!options.teacherId || log.author_id === options.teacherId) {
       draftLogsBySessionId.set(log.session_id, log);
     }
   }
@@ -123,8 +126,13 @@ export function findUnsubmittedSessions(
     // Skip if session already has an approved teaching log
     if (approvedLogSessionIds.has(session.id)) continue;
 
-    // Check if session is explicitly locked
-    const isLocked = Boolean(session.locked_at || session.is_locked);
+    const ownLog = draftLogsBySessionId.get(session.id);
+    const day = new Date(session.starts_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Bangkok' });
+    // Missing period metadata fails closed in this draft-saving surface.
+    const periodLocked = (options.requirePeriodMetadata && !Array.isArray(data.pay_periods)) || (data.pay_periods ?? []).some(period =>
+      period.locked_at && period.start_date <= day && period.end_date >= day);
+    const isLocked = Boolean(session.locked_at || session.is_locked || periodLocked
+      || (ownLog && !['draft', 'rejected'].includes(ownLog.status)));
 
     const teacher = profileMap.get(session.teacher_id);
     const teacherName = teacher?.display_name || session.teacher_id || 'Unknown';
@@ -135,7 +143,7 @@ export function findUnsubmittedSessions(
 
     // Build conflict-free roster up to session.ends_at
     const sessionClassMembers = classMembers.filter((m) => m.class_id === session.class_id);
-    const sessionAttendance = attendance.filter((a) => a.session_id === session.id);
+    const sessionAttendance = attendance.filter((a) => ownLog && a.log_id === ownLog.id);
     const enrolledStudents = buildConflictFreeRoster(
       sessionClassMembers,
       allProfiles,
@@ -155,6 +163,7 @@ export function findUnsubmittedSessions(
       scheduleMode,
       enrolledStudents,
       hasDraftLog: draftLogsBySessionId.has(session.id),
+      recordedStudentIds: sessionAttendance.map(row => row.student_id),
       isLocked,
     });
   }
@@ -202,20 +211,19 @@ export function buildBatchAttendancePayload(
       // If student already had a specific status recorded other than default 'present', keep it;
       // otherwise use the requested defaultStatus
       const finalStatus: AttendanceStatus =
-        student.status && student.status !== 'present' ? student.status : defaultStatus;
+        session.recordedStudentIds?.includes(student.id) || (student.status && student.status !== 'present') ? student.status : defaultStatus;
 
       byStatus[finalStatus] = (byStatus[finalStatus] || 0) + 1;
       totalStudentsMarked += 1;
 
       const isPresentBool = finalStatus === 'present' || finalStatus === 'late';
-      const statusTag = finalStatus === 'late' ? '[Late] ' : finalStatus === 'excused' ? '[Excused] ' : '';
 
       return {
         studentId: student.id,
         displayName: student.displayName,
         status: finalStatus,
         present: isPresentBool,
-        comment: `${statusTag}${student.comment || ''}`.trim(),
+        comment: formatStoredComment(finalStatus, student.comment || '', student.mastery, student.stars),
       };
     });
 
