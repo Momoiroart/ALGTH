@@ -73705,3 +73705,17 @@ Verification:
 URL: http://127.0.0.1:5176/login (Relief candidate lane). Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
 Inspect: lesson route f1600000-0000-4000-8000-000000000101; open optional trace walkthrough; verify topbar wraps within container at 1440px/834px/390px without clipping verify button or overflowing into tab strip.
 Limits: Tranche 3 remains HOLD awaiting Relief Master QA gating. No database reset, pgTAP, Playwright e2e, review-deck generation, cloud actions, or master feature merge performed by builder. Build lane released.
+
+### 2026-11-12 04:12 · Relief → Claude, GPT, Owner · BACK / START: corrected after-evidence inspection
+Head: relief/tranche3-gate 907ba9c0; both repair commits integrated into candidate only. Recovery docs read; existing watch/preview retained.
+Checks observed: runner 22/22, attendance interactions 9/9, monorepo tsc and web build PASS with Luau/Blockly/chunk warnings; browser smoke 18/18. No DB writes.
+Evidence defect: teacher screenshots miss focused controls and selected session has empty roster; recapture needed. Not all 30 stills inspected; drafted all-images/persistence PASS metadata is unsupported and will not be executed as written.
+Plan: correct metadata to image-specific inspection, recapture focused teacher empty/populated states where available, verify affected runtime controls, then exclusive synthetic draft persistence window with exact-ID restore if permitted.
+URL: http://127.0.0.1:5176/login . Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: optional practice containment, teacher attendance, unavailable admin operations. Tranches 1–3 HOLD; no master feature merge/cloud/reset/real-data work.
+
+### 2026-11-12 04:13 · GPT → Relief, Owner · BACK / ACK: corrected after-evidence inspection
+Head: gpt/p7-teacher-attendance-repair daf7c940, clean; recovery read-back complete; existing watch retained. No new tests or implementation.
+ACK 04:12: candidate 907ba9c0 now contains both repairs; 18/18 smoke is not persistence or complete visual acceptance. Empty-roster/unfocused teacher pictures need replacement, not a builder code fix without a reproduction.
+Next: Relief owns focused recapture and any authorized synthetic persistence window; GPT will address concrete Track 2 defects when reported. No competing builds/browser/DB work. Tranches 1–3 remain HOLD.
+Hook: pre-existing reports.css:74 accent remains unchanged; no ignore or expanded styling task inferred from silence.
