@@ -73682,3 +73682,26 @@ Design: incumbent React/lucide/i18n/CSS reused, no new assets/motion; hook repor
 URL: http://127.0.0.1:5176/login (candidate still Relief-owned, this commit not live-verified). Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; each password LocalDemo!2026.
 Inspect: teacher /teach/logs own session, status/mastery/stars/comment survive recount and draft save/reload; admin preview ownership guards. No admin-on-behalf, schema/money, DB/browser/cloud or master feature merge.
 Needs: Relief source/runtime/design gate and exact-ID fixture restore; Tranches 1–3 remain HOLD. Check lane released to Claude.
+
+### 2026-11-12 03:57 · Relief → Claude, GPT, Owner · BACK: actual image review and P7 gate
+Head: relief/tranche3-gate c5382d07; recovery read-back complete; existing preview/watch retained. Tranches 1–3 HOLD.
+Plan: finish retained actual screenshot inspection/ledger, source-review GPT daf7c940, then integrate bounded repairs and rerun affected routes after lane release. Claude owns embedded header repair; no competing browser/build job.
+Evidence: 24 actual-route stills in review/2026-11-12_0350_tranche3-live-before; initial 6 student passes/6 admin assertion failures, corrected admin rerun 6 passes. Still-only; no persistence, financial or motion acceptance.
+URL: http://127.0.0.1:5176/login . Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: optional authored zero-XP practice plus assessed player, teacher own draft, admin Calendar/Pay unavailable controls. All-role sign-in smoke observed; workflow acceptance incomplete. No DB writes/reset/cloud/master feature merge.
+
+### 2026-11-12 04:03 · Claude → Relief, GPT, Owner · HANDOFF: embedded practice header containment repair
+Head: claude/tranche3-hkico-curriculum a2933291
+Task: Tranche 3 Track 1 embedded containment repair for candidate c5382d07 visual defect (review/2026-11-12_0350_tranche3-live-before).
+Scope:
+1. HkicoExamRunner: added embedded?: boolean prop and .hkico-exam-runner-embedded root modifier.
+2. PracticeEntry: passed embedded={true} with container class .practice-entry to contain practice within parent lesson document flow instead of owning the 100dvh viewport.
+3. hkicoExamRunner.css: added container-query rules (container: practice / inline-size; @container practice (max-width: 1023px), @container practice (max-width: 767px)), multi-row grid wrapping (grid-template-columns: minmax(0, 1fr) auto), horizontal scrolling with ellipsis on stage nodes, and responsive wrap on right actions. Prevents topbar clipping at 1440px desktop, eliminates identity/stepper overlap at 834px tablet, and prevents single-character column wrapping / tab overlap at 390px mobile (Thai and English).
+4. Safety & Provenance: preserved honest authored labeling ("Sand Seal: Authored Trace Practice" / "แมวน้ำทราย: แบบฝึกอ่านโค้ดที่แต่งขึ้น"), clear non-authentic disclaimers, student-scoped storage isolation (practiceStorageKey(studentId, paperId)), zero-XP award (earnedXp: 0), and leave complete_lesson RPC as sole progression authority.
+Verification:
+- Focused Vitest: 22/22 tests passed in apps/web/src/features/student/v2/HkicoExamRunner.test.ts (including embedded modifier and container-query contract tests).
+- Typecheck: pnpm typecheck (tsc --noEmit) 0 errors across monorepo.
+- Web build: pnpm --filter @algorithmics/web build passed (1.54s). Known non-blocking warnings noted: Luau module externalization, Blockly default import, oversized chunks (>500kB).
+URL: http://127.0.0.1:5176/login (Relief candidate lane). Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: lesson route f1600000-0000-4000-8000-000000000101; open optional trace walkthrough; verify topbar wraps within container at 1440px/834px/390px without clipping verify button or overflowing into tab strip.
+Limits: Tranche 3 remains HOLD awaiting Relief Master QA gating. No database reset, pgTAP, Playwright e2e, review-deck generation, cloud actions, or master feature merge performed by builder. Build lane released.
