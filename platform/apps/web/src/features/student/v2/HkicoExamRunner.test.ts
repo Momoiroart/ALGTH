@@ -386,6 +386,26 @@ describe('HkicoExamRunner component integration', () => {
     expect(html).toContain('seal_y:');
     expect(html).toContain('50');
   });
+
+  it('applies hkico-exam-runner-embedded modifier class when embedded prop is true', () => {
+    const htmlEmbedded = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+        embedded: true,
+      })
+    );
+    expect(htmlEmbedded).toContain('hkico-exam-runner hkico-exam-runner-embedded');
+
+    const htmlStandalone = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+      })
+    );
+    expect(htmlStandalone).toContain('class="hkico-exam-runner"');
+    expect(htmlStandalone).not.toContain('hkico-exam-runner-embedded');
+  });
 });
 
 describe('HkicoExamRunner stylesheet contracts', () => {
@@ -413,6 +433,15 @@ describe('HkicoExamRunner stylesheet contracts', () => {
     expect(css).toContain('@keyframes pulse-ring');
     expect(css).toContain('@keyframes oasis-ripple-expand');
     expect(css).toContain('@keyframes wake-fade');
+  });
+
+  it('provides embedded containment and responsive container-query contracts', () => {
+    expect(css).toContain('.hkico-exam-runner-embedded');
+    expect(css).toContain('container: practice / inline-size;');
+    expect(css).toContain('@container practice (max-width: 1023px)');
+    expect(css).toContain('@container practice (max-width: 767px)');
+    expect(css).toContain('overflow-x: auto;');
+    expect(css).toContain('overflow-wrap: anywhere;');
   });
 
   it('provides ExpeditionMapModal design contracts for glassmorphism and mobile adaptation', () => {
@@ -568,6 +597,7 @@ describe('PracticeEntry component integration', () => {
       })
     );
 
+    expect(htmlTh).toContain('class="practice-entry"');
     expect(htmlTh).toContain('ตัวอย่างอ่านโค้ดที่แต่งขึ้น ไม่ใช่ข้อสอบ HKICO ที่ตรวจสอบแล้ว');
     expect(htmlTh).toContain('ไม่ให้ XP หรือปลดล็อกบทเรียน');
     expect(htmlTh).toContain('เปิดตัวอย่างอ่านโค้ด');
@@ -580,6 +610,7 @@ describe('PracticeEntry component integration', () => {
       })
     );
 
+    expect(htmlEn).toContain('class="practice-entry"');
     expect(htmlEn).toContain('Authored trace examples, not verified HKICO questions');
     expect(htmlEn).toContain('no XP or lesson unlocks');
     expect(htmlEn).toContain('Open trace walkthrough');

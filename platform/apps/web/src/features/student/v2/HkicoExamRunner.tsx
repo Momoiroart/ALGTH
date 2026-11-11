@@ -73,6 +73,8 @@ export interface HkicoExamRunnerProps {
   initialQuestionIndex?: number;
   /** Authenticated student identity; device-only rehearsal state is never platform progress. */
   studentId?: string;
+  /** Use the containing lesson width and document flow instead of owning the viewport. */
+  embedded?: boolean;
 }
 
 export function HkicoExamRunner(props: HkicoExamRunnerProps) {
@@ -87,6 +89,7 @@ function PracticeRunner({
   onCompletePaper,
   initialQuestionIndex = 0,
   studentId,
+  embedded = false,
 }: HkicoExamRunnerProps) {
   const [expeditionProgress, setExpeditionProgress] = useState<ExpeditionProgress>(() =>
     loadExpeditionProgress(paper.id, studentId, paper)
@@ -508,7 +511,7 @@ function PracticeRunner({
   );
 
   return (
-    <div className="hkico-exam-runner" data-locale={locale}>
+    <div className={`hkico-exam-runner${embedded ? ' hkico-exam-runner-embedded' : ''}`} data-locale={locale}>
       {/* 1. Contextual Stepper Top Bar */}
       <ContextualStepperTopbar
         curriculum={locale === 'th' ? 'แบบฝึกแต่งขึ้น · ไม่ให้ XP' : 'Authored practice · No XP'}

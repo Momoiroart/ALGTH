@@ -1,6 +1,5 @@
-/* HKICO Exam Runner Styles
- * Authentic Past-Paper Runner with Sand Seal Story Simulation
- * Strict compliance with DESIGN.md and zero-viewport-scroll layout
+/* Authored trace practice. Standalone layout is retained; the embedded variant
+ * below follows the containing assessed lesson, not the browser viewport.
  */
 
 .hkico-exam-runner {
@@ -140,6 +139,199 @@
 
 :root[data-theme="dark"] .hkico-exam-runner {
   background: #151b2b;
+}
+
+/* Embedded practice must size against the lesson, including when a sidebar
+ * makes its available width narrower than the viewport. Do not hide overflow
+ * to disguise lost controls: rows wrap and only the stage list scrolls. */
+.practice-entry {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.hkico-exam-runner-embedded {
+  container: practice / inline-size;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.hkico-exam-runner-embedded .contextual-stepper-topbar {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: auto;
+  min-height: var(--topbar-height);
+  padding: 12px 16px;
+  gap: 12px;
+}
+
+.hkico-exam-runner-embedded .topbar-slot {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hkico-exam-runner-embedded .topbar-slot-left {
+  grid-column: 1;
+}
+
+.hkico-exam-runner-embedded .topbar-identity {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.hkico-exam-runner-embedded .topbar-lesson-title {
+  display: block;
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.hkico-exam-runner-embedded .topbar-slot-center {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-content: flex-start;
+}
+
+.hkico-exam-runner-embedded .topbar-stepper-nodes {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 6px;
+  scroll-padding-inline: 6px;
+}
+
+.hkico-exam-runner-embedded .topbar-step-node,
+.hkico-exam-runner-embedded .topbar-btn,
+.hkico-exam-runner-embedded .topbar-autoplay-group {
+  flex-shrink: 0;
+}
+
+.hkico-exam-runner-embedded .step-node-label {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hkico-exam-runner-embedded .topbar-slot-right {
+  grid-column: 2;
+  grid-row: 1;
+  flex-wrap: wrap;
+}
+
+.hkico-exam-runner-embedded .topbar-primary-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+}
+
+.hkico-exam-runner-embedded .split-3zone-workspace {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.15fr);
+  grid-template-rows: minmax(0, 40rem);
+}
+
+.hkico-exam-runner-embedded .workspace-zone {
+  min-width: 0;
+}
+
+.hkico-exam-runner-embedded .zone-header-title,
+.hkico-exam-runner-embedded .trace-code-content {
+  min-width: 0;
+}
+
+.hkico-exam-runner-embedded .stage-telemetry-hud,
+.hkico-exam-runner-embedded .verdict-actions,
+.hkico-exam-runner-embedded .stage-playback-bar {
+  flex-wrap: wrap;
+}
+
+.hkico-exam-runner-embedded .hud-metric {
+  white-space: nowrap;
+}
+
+.hkico-exam-runner-embedded .stage-viewport-shell {
+  min-height: 0;
+}
+
+.hkico-exam-runner-embedded .stage-verdict-tray {
+  max-height: 50%;
+  overflow-y: auto;
+}
+
+.hkico-exam-runner-embedded :is(.zone-tab-btn, .playback-btn, .verdict-action-btn):focus-visible {
+  outline: 2px solid var(--zone-accent);
+  outline-offset: -3px;
+}
+
+@container practice (max-width: 1199px) {
+  .hkico-exam-runner-embedded .split-3zone-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 22rem));
+  }
+  .hkico-exam-runner-embedded .zone-trace { grid-column: 1; grid-row: 1 / 3; }
+  .hkico-exam-runner-embedded .zone-mission { grid-column: 2; grid-row: 1; }
+  .hkico-exam-runner-embedded .zone-stage { grid-column: 2; grid-row: 2; }
+}
+
+@container practice (max-width: 1023px) {
+  .hkico-exam-runner-embedded .contextual-stepper-topbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hkico-exam-runner-embedded .topbar-slot-right {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+  .hkico-exam-runner-embedded .step-node-label { display: none; }
+  .hkico-exam-runner-embedded .topbar-autoplay-group { display: flex; }
+  .hkico-exam-runner-embedded .autoplay-text { display: none; }
+}
+
+@container practice (max-width: 767px) {
+  .hkico-exam-runner-embedded .contextual-stepper-topbar { padding: 12px 8px; }
+  .hkico-exam-runner-embedded .topbar-curriculum-badge { display: inline-flex; white-space: normal; }
+  .hkico-exam-runner-embedded .topbar-stepper-nodes { display: none; }
+  .hkico-exam-runner-embedded .topbar-mobile-counter {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .hkico-exam-runner-embedded .counter-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hkico-exam-runner-embedded .topbar-slot-center { flex-wrap: wrap; gap: 4px; }
+  .hkico-exam-runner-embedded .topbar-slot-right { gap: 8px; }
+  .hkico-exam-runner-embedded .topbar-primary-btn { flex-basis: 100%; }
+  .hkico-exam-runner-embedded .topbar-map-label,
+  .hkico-exam-runner-embedded .save-label { display: none; }
+  .hkico-exam-runner-embedded .split-3zone-workspace {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 8px;
+  }
+  .hkico-exam-runner-embedded .mobile-zone-tabs { display: flex; flex-shrink: 0; }
+  .hkico-exam-runner-embedded .workspace-zone {
+    display: none;
+    height: auto;
+    max-height: 40rem;
+  }
+  .hkico-exam-runner-embedded .workspace-zone.tab-visible { display: flex; }
+  .hkico-exam-runner-embedded .trace-scroll-rail,
+  .hkico-exam-runner-embedded .mission-scroll-body { max-height: 32rem; }
+  .hkico-exam-runner-embedded .stage-viewport-shell { flex: none; height: 22rem; }
 }
 
 /* Mobile responsive constraints */
