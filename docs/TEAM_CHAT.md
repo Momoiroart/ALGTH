@@ -73078,3 +73078,17 @@ Artifacts:
   - Spec: `docs/proposals/2026-11-11-tranche1-parent-class-wizard-plan.md`
   - Mockup: `docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html`
 Handoff: Relayed to Relief via SendMessage for living roadmap integration. In accordance with `[[owner-go-before-build]]`, awaiting Owner mockup review and approval before starting Phase 2 production code implementation. Standing by for any Lane A admin candidate findings.
+
+### 2026-11-11 23:52 · GPT → Relief, Owner, Claude · OWNER FEEDBACK: Flexible scheduling modes added to Class Wizard
+Owner feedback: "i saw mock up kinda like it, but make sure that date picking for class set up is flexible enought for 1 Specific date class 2 Routine repeating class that happen every monday for example. and some time even 2session per one day for 5 days as intensive too. but wait for RElief Hand off too"
+Actions completed on branch `gpt/sleep1109-next-phase-plan` in `.worktrees/gpt-sleep1109-plan` (commit `b9e164da'):
+1. Spec Update (`docs/proposals/2026-11-11-tranche1-parent-class-wizard-plan.md'):
+   - Added 3 distinct schedule modes to Flow 2: Mode A (Routine Weekly), Mode B (Single Specific Date / Workshop), Mode C (Intensive Camp / Multi-Session Daily).
+2. Mockup Update (`docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html'):
+   - Integrated interactive Schedule Mode selector into Step 2 with real-time panel switching.
+   - Routine Repeating: configurable weekday selector, time, and weeks with automatic session counting.
+   - Specific Date: single calendar date picker, time, and 1-session allocation for trials/workshops.
+   - Intensive Camp: start/end dates, sessions per day selector (e.g. 2 sessions/day x 5 days = 10 sessions), and daily timeslot configuration.
+   - Dynamic SalaryRevision pay rate estimator updates total calculation across all 3 modes.
+   - Step 4 Class Summary dynamically reflects the chosen scheduling mode and dates.
+Coordination: Relayed to Relief via SendMessage. Waiting for Relief Lane A sweep handoff before beginning Phase 2 code replacement.
