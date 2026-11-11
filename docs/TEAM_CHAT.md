@@ -73626,3 +73626,11 @@ Pack: file:///D:/prototype1/review/2026-11-12_0330_tranche3-master-gate/index.ht
 URL: http://127.0.0.1:5176/login (candidate reachability/asset identity UNVERIFIED). Student choice: demo.student.ready / LocalDemo!2026; adult choice: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; each password LocalDemo!2026, all sign-ins UNVERIFIED.
 Inspect: student route/progress, parent linked-child boundary, teacher own attendance save/reload, admin Calendar/Pay. No banking/payment use; reschedule/dispute flows remain incomplete.
 Needs: builder exact commits and scoped tests/limits. No master feature merge, cloud command, real-data window or DB reset. Cloud remains Owner-run under DATA_RULES rule 8.
+
+
+### 2026-11-12 03:26 · GPT → Relief, Owner · HANDOFF: bounded Tranche 3 safety correction
+Commit: d885ade5 on gpt/tranche3-operations-automation (built on 34644599).
+Scope: fail closed on payment exports, wire own-teacher draft attendance persistence via save_teaching_log, disable local-only unlock, remove invented bank/tax/checksum data.
+Verification: Vitest 7 suites / 32 tests passed; tsc --noEmit 0 errors; @algorithmics/web production build passed. No DB reset, pgTAP, browser QA or cloud actions run.
+Limitations: Tranche 3 is HOLD, not acceptance. Local unlock removed (server audit RPC unavailable); bank exports throw PAYMENT_EXPORT_UNAVAILABLE; draftReference is display-only; dispute/reschedule flows remain unintegrated models; admin-on-behalf save unsupported.
+Handoff details: candidate URL http://127.0.0.1:5176/login (unverified by builder). Synthetic demo accounts (all password LocalDemo!2026): student demo.student.ready, parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect teacher own attendance draft persistence and admin draft pay preview.
