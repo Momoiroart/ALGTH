@@ -1,0 +1,279 @@
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import {
+  HkicoExamRunner,
+  type HkicoExamPaper,
+} from './HkicoExamRunner';
+
+const mockExamPaper: HkicoExamPaper = {
+  id: 'hkico-2024-final',
+  year: 2024,
+  season: { en: 'Final Round', th: 'รอบชิงชนะเลิศ' },
+  title: {
+    en: 'HKICO 2024: Sand Seal Expedition',
+    th: 'HKICO 2024: การสำรวจของแมวน้ำทราย',
+  },
+  storyCompanion: {
+    name: { en: 'Sully', th: 'ซัลลี่' },
+    species: { en: 'Sand Seal', th: 'แมวน้ำทราย' },
+    role: { en: 'Desert Navigator', th: 'ผู้นำทางทะเลทราย' },
+  },
+  questions: [
+    {
+      id: 'q1-coord-drift',
+      questionNumber: 1,
+      title: { en: 'Dune Drift Tracking', th: 'ตามรอยการเลื่อนของเนินทราย' },
+      category: 'coordinates',
+      task: {
+        title: { en: 'Task 1: Track the Drift', th: 'ภารกิจที่ 1: ตามรอยการเคลื่อนที่' },
+        do: {
+          en: 'Calculate the Sand Seal final position after 3 drift steps.',
+          th: 'คำนวณตำแหน่งสุดท้ายของแมวน้ำทรายหลังเลื่อนไปข้างหน้า 3 ก้าว',
+        },
+        have: {
+          en: 'Initial coordinates (10, 50) and step vector dx=10, dy=-5.',
+          th: 'พิกัดเริ่มต้น (10, 50) และเวกเตอร์ก้าวเดิน dx=10, dy=-5',
+        },
+        doneWhen: {
+          en: 'Final coordinate variable matches (40, 35).',
+          th: 'ตัวแปรพิกัดสุดท้ายตรงกับ (40, 35)',
+        },
+        check: {
+          en: 'Assert seal_x == 40 and seal_y == 35.',
+          th: 'ตรวจสอบว่า seal_x == 40 และ seal_y == 35',
+        },
+        learn: {
+          en: 'Linear displacement accumulates as sum of step vectors.',
+          th: 'การกระจัดเชิงเส้นสะสมเป็นผลบวกของเวกเตอร์การเคลื่อนที่ในแต่ละก้าว',
+        },
+      },
+      traceCode: [
+        { lineNum: 1, code: 'seal_x, seal_y = 10, 50' },
+        { lineNum: 2, code: 'for step in range(3):' },
+        { lineNum: 3, code: '    seal_x += 10; seal_y -= 5' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { seal_x: 10, seal_y: 50, step: 0 },
+          seal: { x: 10, y: 50, heading: 90, fuel: 100 },
+        },
+        {
+          lineNum: 3,
+          variables: { seal_x: 20, seal_y: 45, step: 1 },
+          seal: { x: 20, y: 45, heading: 90, fuel: 90 },
+        },
+        {
+          lineNum: 3,
+          variables: { seal_x: 30, seal_y: 40, step: 2 },
+          seal: { x: 30, y: 40, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 3,
+          variables: { seal_x: 40, seal_y: 35, step: 3 },
+          seal: { x: 40, y: 35, heading: 90, fuel: 70 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { seal_x: 40, seal_y: 35 },
+        passCondition: vars => vars.seal_x === 40 && vars.seal_y === 35,
+        failMessage: {
+          en: 'Coordinates did not reach (40, 35).',
+          th: 'พิกัดยังไปไม่ถึง (40, 35)',
+        },
+        passMessage: {
+          en: 'Sand Seal reached the first dune ridge accurately!',
+          th: 'แมวน้ำทรายถึงสันเนินแรกได้อย่างแม่นยำ!',
+        },
+      },
+      xpReward: 50,
+    },
+    {
+      id: 'q2-oasis-arrival',
+      questionNumber: 2,
+      title: { en: 'Oasis Arrival & Fuel', th: 'ถึงโอเอซิสและการประหยัดพลังงาน' },
+      category: 'loops',
+      task: {
+        title: { en: 'Task 2: Reach Oasis', th: 'ภารกิจที่ 2: มุ่งสู่โอเอซิส' },
+        do: {
+          en: 'Navigate from ridge to Oasis without depleting fuel.',
+          th: 'เดินทางจากสันเนินทรายไปยังโอเอซิสโดยไม่ให้พลังงานหมด',
+        },
+        have: {
+          en: 'Oasis at (100, 40) and fuel threshold >= 40.',
+          th: 'โอเอซิสอยู่ที่พิกัด (100, 40) และพลังงานขั้นต่ำ >= 40',
+        },
+        doneWhen: {
+          en: 'Coordinates reach Oasis with sufficient fuel.',
+          th: 'พิกัดถึงโอเอซิสโดยยังมีพลังงานเพียงพอ',
+        },
+        check: {
+          en: 'Assert seal_x == 100 and fuel >= 40.',
+          th: 'ตรวจสอบว่า seal_x == 100 และ fuel >= 40',
+        },
+        learn: {
+          en: 'Cost per step must be bounded to preserve resource reserves.',
+          th: 'ค่าใช้จ่ายต่อก้าวต้องถูกควบคุมเพื่อรักษาพลังงานสำรอง',
+        },
+      },
+      traceCode: [
+        { lineNum: 1, code: 'while seal_x < 100:' },
+        { lineNum: 2, code: '    seal_x += 20; fuel -= 10' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { seal_x: 40, fuel: 70 },
+          seal: { x: 40, y: 35, heading: 90, fuel: 70 },
+        },
+        {
+          lineNum: 2,
+          variables: { seal_x: 100, fuel: 40 },
+          seal: { x: 100, y: 40, heading: 90, fuel: 40 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { seal_x: 100, fuel: 40 },
+        passCondition: vars => vars.seal_x === 100 && (Number(vars.fuel) || 0) >= 40,
+        failMessage: {
+          en: 'Fuel depleted or failed to reach Oasis.',
+          th: 'พลังงานหมดหรือไปไม่ถึงโอเอซิส',
+        },
+        passMessage: {
+          en: 'Sully refueled at the Oasis safely!',
+          th: 'ซัลลี่เติมพลังงานที่โอเอซิสอย่างปลอดภัย!',
+        },
+      },
+      xpReward: 60,
+    },
+  ],
+};
+
+describe('HkicoExamRunner component integration', () => {
+  it('renders exam paper top bar, curriculum badge, and question steps', () => {
+    const htmlTh = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+      })
+    );
+
+    // Curriculum badge & Paper title
+    expect(htmlTh).toContain('HKICO 2024');
+    expect(htmlTh).toContain('HKICO 2024: การสำรวจของแมวน้ำทราย');
+
+    // Stepper node labels
+    expect(htmlTh).toContain('ข้อ 1: ตามรอยการเลื่อนของเนินทราย');
+    expect(htmlTh).toContain('ข้อ 2: ถึงโอเอซิสและการประหยัดพลังงาน');
+
+    // Primary action button
+    expect(htmlTh).toContain('ตรวจผลลัพธ์');
+
+    const htmlEn = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'en',
+      })
+    );
+
+    expect(htmlEn).toContain('HKICO 2024: Sand Seal Expedition');
+    expect(htmlEn).toContain('Q1: Dune Drift Tracking');
+    expect(htmlEn).toContain('Verify Output');
+  });
+
+  it('renders 5-part mission card for the active question', () => {
+    const html = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+      })
+    );
+
+    expect(html).toContain('สิ่งที่ต้องทำ (Do)');
+    expect(html).toContain('คำนวณตำแหน่งสุดท้ายของแมวน้ำทรายหลังเลื่อนไปข้างหน้า 3 ก้าว');
+    expect(html).toContain('สิ่งที่ต้องมี (Have)');
+    expect(html).toContain('เสร็จเมื่อ (Done When)');
+    expect(html).toContain('การตรวจสอบ (Check)');
+    expect(html).toContain('สิ่งที่ได้เรียนรู้ (Learn)');
+    expect(html).toContain('การกระจัดเชิงเส้นสะสมเป็นผลบวกของเวกเตอร์');
+  });
+
+  it('renders Sand Seal stage with SVG terrain, waypoints, trail, and sprite', () => {
+    const html = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+      })
+    );
+
+    // SVG stage container & map
+    expect(html).toContain('sand-seal-stage-canvas');
+    expect(html).toContain('desert-svg-map');
+
+    // Waypoints
+    expect(html).toContain('Camp');
+    expect(html).toContain('Oasis');
+    expect(html).toContain('Yard');
+    expect(html).toContain('Sand Trap');
+
+    // Sand Seal sprite
+    expect(html).toContain('sand-seal-sprite');
+  });
+
+  it('renders telemetry HUD matching current trace frame', () => {
+    const html = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+      })
+    );
+
+    // Initial frame has seal at (10, 50) and heading 90
+    expect(html).toContain('(10, 50)');
+    expect(html).toContain('90°');
+    expect(html).toContain('Step:');
+    expect(html).toContain('1 / 4');
+  });
+
+  it('renders trace code lines and live variable inspection drawer', () => {
+    const html = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+      })
+    );
+
+    // Code lines
+    expect(html).toContain('seal_x, seal_y = 10, 50');
+    expect(html).toContain('for step in range(3):');
+
+    // Variables drawer
+    expect(html).toContain('seal_x:');
+    expect(html).toContain('10');
+    expect(html).toContain('seal_y:');
+    expect(html).toContain('50');
+  });
+});
+
+describe('HkicoExamRunner stylesheet contracts', () => {
+  const css = readFileSync(new URL('./hkicoExamRunner.css', import.meta.url), 'utf8');
+
+  it('enforces full viewport height containment with overflow hidden', () => {
+    expect(css).toContain('height: 100dvh;');
+    expect(css).toContain('max-height: 100dvh;');
+    expect(css).toContain('overflow: hidden;');
+  });
+
+  it('provides dark theme background tokens', () => {
+    expect(css).toContain('@media (prefers-color-scheme: dark)');
+    expect(css).toContain(':root[data-theme="dark"]');
+    expect(css).toContain('background: #151b2b;');
+  });
+
+  it('provides responsive rules for stage canvas on mobile', () => {
+    expect(css).toContain('@media (max-width: 767px)');
+    expect(css).toContain('min-height: 200px;');
+  });
+});
