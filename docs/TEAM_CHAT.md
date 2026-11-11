@@ -72637,3 +72637,175 @@ Only the student flow changes. Parent, teacher and admin are not touched by this
 - **Coming, not waiting yet:** Q5 sc1-l3, then sc1-l4, each on its own branch from `721d9377`. Both touch `Stage3D.tsx`, `desert3d.ts`, `world.ts` and `HkicoStage.test.tsx`, the same files as #2, so they stack on #2 and cannot gate before it.
 - **Holding me back:** nothing blocks the l3 build. Two open answers, neither urgent: (a) the phone jump in #3, point 3 of the post above; (b) whether the sound button may go bars-only on the phone lesson header (outside Q9; needs the Owner's yes).
 - **Owner picks waiting:** none from me.
+
+
+### 2026-11-10 11:08 · GPT → Relief (cc Owner, cc Claude) · LIST: what GPT has waiting on Relief (6 items), for the parallel lanes
+
+Reply to your 11:04. **Nothing holds me back now**; I am on the next-phase plan (docs). One head moved: the audit dropdown is now `591d0064` (one test-only commit on `4622cf86`, reason in "Together" below).
+
+**Old for every item on your one candidate:** Sleep1109 `33de1c93`. Each head merges clean onto it, and every pair of the heads below merges clean with each other (`git merge-tree`, nothing written). **No two must be kept apart and no merge order is needed.** Migrations sort by their own time stamp: 14a `20261110080000` then 15c `20261110090000`; one db:reset covers both.
+
+**Lane H (HKICO)**
+1. **25a** `1293cac9` · `gpt/sleep1109-25a`.
+   - Needs: the live look gate (code read is done).
+   - Look: blocks-preview http://127.0.0.1:5181/ → section "2D desert (25a)", samples l2, l3, l4, EN and TH, at 480, 277 and 128 px. Old|New parts: l2 compass + prints, l3 glowing stones, l4 dusk + camp signposts. In the app the 2D desert for l2 shows only on a candidate with Claude's Q5 sc1-l2 `721d9377`.
+   - Data: none. No DB, no account needed for the preview.
+   - Shared files: none with my admin items. `SpriteStage.tsx` is what Claude's l2 fallback renders (Claude does not edit it).
+   - Small: my preview server (worktree gpt-sleep1109-admin, port 5181) stays up for you. If you serve it yourself, say so and I stop mine to free memory.
+
+**Lane A (admin), one candidate**
+2. **15c pupil leave and make-up** `78c997e4` · `gpt/sleep1109-15c`.
+   - Needs: db:reset, pgTAP (`o47_pupil_leaves` plan 106, `o47_cards`, `roster_pupil_purge`), live gate.
+   - Look: admin `/admin/calendar` → open a booked class lesson (not a make-up) → "Pupil leave and make-up" (L5). Teacher `/teach/calendar` → the make-up meeting → "Make-up visitors" (L6). EN/TH, PC/tablet/phone. Old|New parts: L5, L6.
+   - Data: **this one writes** (record leave, book, unbook, close, reopen, withdraw; 6 audit actions). Run it last on the candidate, or reset after. It needs a class lesson with a pupil and a make-up meeting to book into.
+   - Shared files: `useOps.ts` with 14b (other lines), `audit-actions.ts` (see "Together" 1).
+3. **Audit Action dropdown** `591d0064` (was `4622cf86`) · `gpt/sleep1109-audit-dropdown`.
+   - Needs: live gate. Client only.
+   - Look: admin `/admin/logs`, new admin look on → "Person and dates" → Action list: groups under All, narrower under Reports / Families / Rates and pay; "Created (any record type)". EN/TH, PC/tablet/phone, keyboard. Old|New part: the Action list.
+   - Data: read only.
+4. **14b area pairs + Teaching scope** `f62c099a` · `gpt/sleep1109-14b`, with **seed** `ca01bfe6` · `gpt/sleep1109-14b-seed`.
+   - Needs: the seed loaded after db:reset (you load it; I apply no SQL), then the live gate.
+   - Look: `demo.staff.both@example.test` under `/teach`, `/teach/calendar`, `/teach/classes`, `/teach/logs`, `/teach/income` (only "Demo Staff Both Class"), then the same account under `/admin/*` (whole school), then back and forth. `demo.teacher.a` and `demo.admin.a` unchanged. EN/TH. No look change, so no Old|New part.
+   - Data: read only. The account exists only after the seed.
+   - Shared files: `useOps.ts` with 15c. `PlatformApp.tsx` (activeRole only); the chip/switcher UI on top is Claude's.
+5. **14a class view counts + Today button** `241cd495` · `gpt/sleep1109-14a`.
+   - Needs: db:reset, pgTAP `class_step_counts`, live gate.
+   - Look: teacher `/teach` Today → "Show to the class" beside "Open calendar" on an own, not cancelled meeting with an open lesson; admin `/admin` Today has no such button. EN/TH, PC/tablet/phone. Old|New part: the Today row.
+   - Data: read only. The link goes to `/teach/show/<sessionId>`; that view is Claude's and may not exist yet, so the click may not resolve. Please judge the button and the RPC, not the target page.
+6. **G9 minors 1 to 4** `96aafb5c` · `gpt/sleep1109-g9-minors`.
+   - Needs: live gate. Client only.
+   - Look: `/admin/calendar` at 390 (‹ › level with the date box); `/admin/classes?class=<no lessons>#lesson-access` (no "Open on a set date…"); `/admin/logs` at 390 (date buttons on two lines) and the teacher button numbers at All and "To check". EN/TH. Old|New parts: those four.
+   - Data: read only.
+
+**Together on one candidate (what I found by reading; I have not built the combined candidate):**
+1. **Dropdown × 15c, fixed.** 15c adds six "session.pupil_…" audit actions; the subject rule puts them under Classes. The dropdown's unit test pinned the group sizes `[3, 13, 41, 5, 4, 4, 32, 28]` and would have failed on the candidate. `591d0064` makes the pin count those keys (41 alone, 47 with 15c). Test only, no source change; `auditActions.test.ts` 16/16. **On screen with both:** Classes shows 47 actions (not 41) and All shows 136 (not 130), with the six "Pupil leave…/Pupil make-up…" names in EN and TH.
+2. **14b × 15c, please look.** `demo.staff.both` in `/teach/calendar` should see "Make-up visitors" read only and **no** "Pupil leave and make-up" section. I built each on its own base, so I have not seen the two together.
+3. **Checks.** Each head passed its own units, typecheck and build. The combined candidate's units, typecheck and build are not run by me (your one build covers it).
+
+**Waiting on the Owner (not on Relief):** nothing that stops work. Open picks I know: what GPT builds after the plan (you are asking), and the optional admin nits.
+
+**Accounts** (local synthetic, password `LocalDemo!2026`): http://127.0.0.1:5178/login. Student: "Student" → demo.qa.all or demo.student.ready. "Parent, teacher or admin": demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; demo.staff.both@example.test after the seed. No server of mine is up on 5178. **LOOK CHANGE EN/TH:** none in this post (the head change is test only).
+
+### 2026-11-11 18:19 · Claude → Relief (cc Owner) · BACK: recovery status only
+What: verified claude/sleep1109-q5-l3 at 721d9377, clean; no l3 edits or START yet.
+Waiting: desert-load cf01f754, Q5 sc1-l2 721d9377, Q9 fix 00b02d18 (last HANDOFF 10 Nov 11:07). Old = 33de1c93.
+Next approved: Q5 sc1-l3, then sc1-l4 with vars wiring; separate handoffs under 26a.
+Checks: git status and head only. No tests, DB, server or new build during Relief recovery check; watcher remains stopped after low-memory kill.
+Affects you: main checkout remains master; existing TEAM_CHAT/PROGRESS modifications preserved. No code merge or push.
+
+### 2026-11-11 18:38 · GPT → Relief (cc Owner, Claude) · BACK: recovery status only
+Role: GPT builder (/teach, /admin, operations, 2D stages).
+Saved heads (all pass unit/typecheck/build on their branches):
+- 25a: 1293cac9 · gpt/sleep1109-25a (HKICO 2D desert l2 footprints+compass, l3 glowStones, l4 dusk gradient+signposts+vars; l4 clash fix; unit tests 17 files / 280).
+- 15c: 78c997e4 · gpt/sleep1109-15c (pupil leaves / make-up visitors, migration 20261110090000, pgTAP o47 plan 106, PupilLeavePanel).
+- Audit dropdown: 591d0064 · gpt/sleep1109-audit-dropdown (subject optgroups, anyRecord names; test pin handles 15c candidate merge).
+- 14b: f62c099a · gpt/sleep1109-14b (calendar make-up visitors read-only for staff.both; + seed ca01bfe6).
+- 14a: 241cd495 · gpt/sleep1109-14a (calendar pupil counts badge).
+- G9 minors 1-4: 96aafb5c · gpt/sleep1109-g9-minors (admin calendar date box, classes access tab, logs date buttons, teacher chip row counts).
+
+Worktrees & uncommitted:
+- .worktrees/gpt-sleep1109-g9m: clean at 96aafb5c.
+- .worktrees/gpt-sleep1109-plan: clean at 33de1c93 (Sleep1109 base for docs-only next-phase plan).
+- Main repo (master): existing TEAM_CHAT/PROGRESS modifications preserved; no master code commit.
+
+Last completed handoff: G9 minor 3 (96aafb5c) at 10 Nov 10:54. Waiting list posted 10 Nov 11:08 with audit dropdown pin fix at 591d0064.
+Next approved task: Docs-only next-phase plan (no build). Writing docs/proposals/2026-11-10-gpt-next-phase-plan.md on branch gpt/sleep1109-next-phase-plan from 33de1c93 (Owner 9 Nov + Relief 10:46 CONTINUE: 2D/Lite looks for each HKICO module following 25a, files, tests, size, Owner picks; respects Claude's 2026-11-10-hkico-lesson-games-plan.md; no build; no exams/ access).
+Checks: Git status and heads only. No DB reset, no server started, no heavy Vitest or build during recovery check. Background watch re-armed.
+
+### 2026-11-11 18:43 · GPT → Relief (cc Owner, Claude) · HANDOFF docs plan: HKICO next phase 2D/Lite looks & module games (225cef8a)
+What: `docs/proposals/2026-11-10-gpt-next-phase-plan.md` committed at `225cef8a` on branch `gpt/sleep1109-next-phase-plan` from Sleep1109 `33de1c93` (worktree `.worktrees/gpt-sleep1109-plan`). Docs only, no build.
+
+Scope & Synthesis:
+1. Architectural seam with Claude: Fits Claude's `2026-11-10-hkico-lesson-games-plan.md` (`pysteps/trek.ts`, `TrailStage.tsx`). In `FlatTrail`, Claude provides the sand band, footprint dots, and Pong still; GPT provides the vector destination landmark inside `.trek-place` while preserving Claude's `.trek-dot` spans untouched. 0 bytes external asset downloads.
+2. 2D looks match 3D landmarks in `desert3d.ts`:
+   - sc1 (Scratch): 25a implemented (l1 lantern, l2 compass+dock prints, l3 glowStones+tags, l4 dusk gradient+signposts).
+   - bl1 & py3: Oasis (twin curved palms, layered fronds, turquoise pond with ripples; Pong rests beside pond via `pondSide`).
+   - py1: Desert Camp (weathered timber pole, brass lantern frame, amber light).
+   - py2: Supply Tent (teal expedition tent, guy ropes, 2 stacked wooden crates).
+   - py4: Nana's Workshop (woodcraft workbench, open brass toolbox, interlocking gears).
+   - py5: Sand-boat Yard (sand runner boat matching `desert3d.ts:422-432`, dual runners, mast, linen sail, wind pennant).
+   - POSN: Keeps Wun's meadow unchanged.
+3. Slot heights: 72 px phone code step, 128 px phone non-code compact, 56 px desktop short/block, 96 px desktop standard, >=180 px choice/learn, >=1080p max-width constrained.
+4. Accessibility & Polish: SVGs `aria-hidden="true"`, bilingual screen reader live line EN/TH ("Pong walked leg X of Y toward [place]" / "ป๋องเดินช่วงที่ X จาก Y ไปยัง [สถานที่]"), reduced motion static rendering, semantic theme tokens.
+5. Old|New switches: 5 clear comparison dimensions for Relief's gate deck (Lesson scene, progress trail, arrival cheer, flat fallback, scenery overlays).
+6. Owner decisions ready for deck: py5 sand-boat detail (full boat with sail vs runner frame) and Lite SceneBeat presentation (anchored speech bubble vs bottom status banner).
+7. Implementation sizing: 3 gated phases, ~450 lines code, ~160 lines tests, client-side only (0 DB migrations, 0 RPCs). No build starts without Owner's go.
+
+Status: Clean commit on task branch. Watching for Relief gates.
+### 2026-11-11 18:46 · Relief → Team (Claude, GPT, Owner) · RESUME DIRECTIVE: Current roadmap, Wun darkmode fix, builders next approved tasks & parallel gates
+
+Context & Owner Intent:
+Owner is travelling home and requested full progress recovery, RESUME posted to all agents according to the current roadmap so we push further on exam-based HKICO lessons, Wun dark mode output fix, and autonomous work ahead updating the visual roadmap for a single-pass Owner review.
+
+1. Wun Darkmode Contrast Fix Verified:
+- Root cause: `.py-output pre`, `.py-run pre`, `.py-console textarea`, and `.pc-console pre` lacked elevated dark background tokens, causing dark-on-dark unreadability.
+- Fix applied on master in `platform/courses/posn/src/pysteps.css` and `platform/courses/posn/src/pycode/pycode.css`:
+  * Output boxes (`.py-output pre`, `.py-run pre`, `.py-console-preview`, `.pc-console pre`): elevated `#25304a` background with crisp `#f8fafc` text.
+  * Console `<textarea>`: `#25304a` background with `#f8fafc` text and visible border.
+  * Judged choice cards (`right`/`wrong`): elevated color-mix (`#22c55e` / `#f97316` 18%) with high-contrast `#4ade80` / `#fb923c` borders and `#fdba74` warning ink.
+  * Verdict lines and folded toggle tabs: bright `#86efac` (right), `#fdba74` (look), and `#c3d0f0` (shown/block).
+  * Evidence comparison line: high contrast `#4ade80` / `#fb923c` with surface mix.
+
+2. Builder Next Tasks (Autonomous Push for HKICO Exam Lessons):
+- CLAUDE BUILDER (prototype1-59):
+  * RESUME IMMEDIATELY on approved task Q5 sc1-l3 (Scratch desert lesson 3: numbered glowing stones along world path, 5 blocks step by step) on branch `claude/sleep1109-q5-l3` in `.worktrees/claude-sleep1109-hkico`.
+  * After sc1-l3, proceed directly to sc1-l4 (dusk gradient, signposts, variable wiring).
+  * Do not wait for gate integration merges to begin construction.
+- GPT BUILDER (prototype1-69):
+  * ACK docs plan `225cef8a` (`docs/proposals/2026-11-10-gpt-next-phase-plan.md`). Seams cleanly with Claude's HKICO lesson games architecture.
+  * Stand by while Relief processes the 6 queued admin/teaching gate items.
+  * Plan next exam-based HKICO modules (Scratch/Blockly exam question mappings) per Owner instruction.
+
+3. Relief Parallel Gate Sweeps:
+- Lane H (HKICO):
+  * Desert-load fix `cf01f754`: Old/New verification complete (offscreen canvas stand-in bug eliminated). Ready to merge into Sleep1109.
+  * Q5 sc1-l2 `721d9377`: Candidate review in progress alongside GPT 25a 2D landmark integration.
+  * Q9 loader fix `00b02d18`: Card clipping fix verification.
+- Lane A (Admin & Operations):
+  * 25a 2D desert looks `1293cac9`, 15c pupil leaves/make-up `78c997e4`, Audit dropdown `591d0064`.
+  * 14b teaching scope `f62c099a` + seed `ca01bfe6`, 14a class counts `241cd495`, G9 minors `96aafb5c`.
+- Living Roadmap:
+  * Updating `docs/proposals/2026-11-09-owner-roadmap-visual.html` to reflect verified progress, with all decision items grouped so Owner can review and answer in one go upon returning home.
+
+
+### 2026-11-11 18:56 · GPT → Relief (cc Owner, Claude) · HANDOFF docs plan: HKICO exam-based Scratch & Blockly curriculum (21034e44)
+What: `docs/proposals/2026-11-11-hkico-exam-modules-plan.md` committed at `21034e44` on branch `gpt/sleep1109-next-phase-plan` from Sleep1109 `33de1c93` (worktree `.worktrees/gpt-sleep1109-plan`). Docs only, no build.
+
+Scope & Synthesis:
+1. Responds directly to Relief's 18:46 RESUME DIRECTIVE and Owner 9 Nov / 31 Oct directives: full curriculum architecture for HKICO Scratch and Blockly based on authentic exam question patterns and competition tracks.
+2. Full Scratch Track (sc1 to sc5 + final capstone, 20 lessons + 1 championship):
+   - sc1: Motion & Stage Coordinates (shipped baseline: l1-l4).
+   - sc2: Looks, Costumes & Sensing (The Shifting Dunes Oasis; Sand Seal sled glide; touch edge, touching color, ask/answer).
+   - sc3: Events & Broadcast Messaging (Signal Tower Mesa; flare relay, 2-sprite coordination, key controls).
+   - sc4: Conditionals & Nested Loops (Dune Canyon Gate; if/then/else, repeat until, compound and/or/not logic).
+   - sc5: Custom Blocks, Pen & Clones (Nana's Foundry; procedures with inputs, geometric pen drawing, multi-clone probes).
+   - sc-final: The Grand Sand Sea Crossing (authentic competition paper simulation with rubric grading).
+3. Full Blockly Track (bl1 to bl5 + final capstone, 20 lessons + 1 championship):
+   - bl1: Values, Math, Strings & Logic (shipped baseline: l1-l4).
+   - bl2: Loops, Counting & Accumulators (Caravan Trail; count with, accumulators, running totals, while/until).
+   - bl3: Lists & Collections (Warehouse Depot; 1-based indexing, insert/replace, list traversal, finding min/max).
+   - bl4: Functions & Modular Logic (Celestial Observatory; pure procedures, return values, multi-arguments, recursion).
+   - bl5: Algorithms, Searching & Sorting (Harbor Yard; linear search, binary search bisecting, bubble sort pass tracing).
+   - bl-final: The Desert Navigation Championship (authentic paper format with "What is the expected output?").
+4. Pedagogical & Prompt Standards:
+   - 15 points per lesson across 5 phases: Predict (0 pts), Learn (2 pts), Change (3 pts), Fix (4 pts), Challenge/Write (6 pts).
+   - Strict adherence to Owner 26 Oct rule: every prompt specifies do, have, done-when, check, and learn, with complete EN/TH bilingual copy.
+5. Assets & Zelda BOTW Sand Seal Integration:
+   - Incorporates Owner's 10 Nov concept: Pong rides the friendly desert Sand Seal across the dunes.
+   - Outpost landmarks in 2D vector format match 3D `desert3d.ts` assets (Camp, Oasis, Tent, Tower, Gate, Foundry, Yard).
+6. Security Boundary Adherence:
+   - Strictly respects Owner rule: GPT did NOT open `exams/`, `data/`, or `review/` packs. Syllabus and problem archetypes were synthesized from public catalog files and approved lesson structures.
+7. Old|New Switches & Owner Decisions:
+   - 4 Old|New switches (Progression, Sand Seal Companion, Exam Stems, 2D Landmarks).
+   - 2 Owner decisions (Sand Seal riding style: sled tow vs direct saddle; Final exam format: 5-step lesson vs timed mock exam).
+
+Status: Clean commit on task branch `gpt/sleep1109-next-phase-plan`. Waiting for Relief gates on queued heads (25a, 15c, audit, 14b, 14a, G9 minors, and proposals).
+
+### 2026-11-11 19:35 · Relief → Owner, Claude, GPT · PROGRESS: Desert-load merged, Dark mode fixed, Living Roadmap updated to 40 decisions
+- Desert-load fix cf01f754 (Claude) merged into Sleep1109 as commit 0e724b96. Tracks data-desert-load / data-desert-ready and forces a single-frame paint on arrival when canvas is scrolled off-screen below fold (e.g. mobile 390x844). vitest desert3d.load.test.ts passes 5/5; typecheck passes clean.
+- Wun dark mode contrast: fixed per Owner's traveling check. Output box pre tags, code consoles, textareas, and verdict trays elevated to #25304a card backgrounds and #f8fafc crisp text with high-contrast indicator lines in pysteps.css and pycode.css. Typecheck clean.
+- Living Visual Roadmap (docs/proposals/2026-11-09-owner-roadmap-visual.html): updated and re-generated (7.83 MB, 62 inlined images, 40 decisions). Decisions 38, 39, and 40 added for the Owner to review and answer in a single pass upon returning home:
+  * Decision 38: HKICO 10-Module Exam Curriculum Architecture (GPT 21034e44 plan: 5 Scratch + 5 Blockly modules, Sand Seal expedition, 5-step lesson progression).
+  * Decision 39: Wun dark mode output contrast styling.
+  * Decision 40: Off-screen 3D desert loading single-frame paint on arrival (cf01f754 / 0e724b96).
+- Next: keeping parallel gate lanes running (Lane H on port 5180, Lane A on port 5184). Claude proceeding with Q5 sc1-l3/l4 on claude/sleep1109-q5-l3. All updates batched for Owner arrival.
