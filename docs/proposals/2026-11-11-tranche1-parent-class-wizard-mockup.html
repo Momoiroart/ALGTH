@@ -1,0 +1,1378 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranche 1 UX Mockups: Parent & Class Wizard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Lantern Isles Color System */
+  --amethyst: #663bc4;
+  --amethyst-hover: #532ea6;
+  --amethyst-soft: #eee7fb;
+  --amethyst-border: #c4b5fd;
+  --amethyst-text: #3b0764;
+  --btn-amethyst-bg: #663bc4;
+  --btn-amethyst-hover: #532ea6;
+
+  --pine: #195b4e;
+  --pine-hover: #13463c;
+  --pine-soft: #ddece5;
+  --pine-border: #99c2b4;
+  --pine-text: #193c37;
+  --btn-pine-bg: #195b4e;
+  --btn-pine-hover: #13463c;
+
+  --paper: #fbf8f3;
+  --surface: #ffffff;
+  --surface-raised: #f8fafc;
+  --ink: #1b2440;
+  --ink-muted: #475569;
+
+  --edge-card: #cbbfae;
+  --edge-input: #8c8576;
+  --border-subtle: #e2e8f0;
+
+  --amber: #78350f;
+  --amber-soft: #fef3c7;
+  --amber-border: #fde68a;
+
+  --status-solved: #166534;
+  --status-solved-soft: #dcfce7;
+  --status-solved-border: #86efac;
+
+  --status-danger: #9c263d;
+  --status-danger-soft: #fee2e2;
+
+  --radius-sm: 8px;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(27, 36, 64, 0.08);
+  --shadow-card: 0 4px 12px -2px rgba(27, 36, 64, 0.10);
+  --shadow-lg: 0 12px 28px -4px rgba(27, 36, 64, 0.14);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #151b2b;
+    --surface: #20283b;
+    --surface-raised: #182030;
+    --ink: #f8fafc;
+    --ink-muted: #cbd5e1;
+
+    --edge-card: #404b64;
+    --edge-input: #64748b;
+    --border-subtle: #334155;
+
+    --amethyst: #c4b5fd;
+    --amethyst-hover: #ddd6fe;
+    --amethyst-soft: #2e1065;
+    --amethyst-border: #7c3aed;
+    --amethyst-text: #f5f3ff;
+    --btn-amethyst-bg: #7c3aed;
+    --btn-amethyst-hover: #6d28d9;
+
+    --pine: #6ee7b7;
+    --pine-hover: #a7f3d0;
+    --pine-soft: #064e3b;
+    --pine-border: #059669;
+    --pine-text: #d1fae5;
+    --btn-pine-bg: #0f766e;
+    --btn-pine-hover: #115e59;
+
+    --amber: #fef08a;
+    --amber-soft: #451a03;
+    --amber-border: #92400e;
+
+    --status-solved: #86efac;
+    --status-solved-soft: #052e16;
+    --status-solved-border: #166534;
+
+    --status-danger: #fca5a5;
+    --status-danger-soft: #450a0a;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #151b2b;
+  --surface: #20283b;
+  --surface-raised: #182030;
+  --ink: #f8fafc;
+  --ink-muted: #cbd5e1;
+
+  --edge-card: #404b64;
+  --edge-input: #64748b;
+  --border-subtle: #334155;
+
+  --amethyst: #c4b5fd;
+  --amethyst-hover: #ddd6fe;
+  --amethyst-soft: #2e1065;
+  --amethyst-border: #7c3aed;
+  --amethyst-text: #f5f3ff;
+  --btn-amethyst-bg: #7c3aed;
+  --btn-amethyst-hover: #6d28d9;
+
+  --pine: #6ee7b7;
+  --pine-hover: #a7f3d0;
+  --pine-soft: #064e3b;
+  --pine-border: #059669;
+  --pine-text: #d1fae5;
+  --btn-pine-bg: #0f766e;
+  --btn-pine-hover: #115e59;
+
+  --amber: #fef08a;
+  --amber-soft: #451a03;
+  --amber-border: #92400e;
+
+  --status-solved: #86efac;
+  --status-solved-soft: #052e16;
+  --status-solved-border: #166534;
+
+  --status-danger: #fca5a5;
+  --status-danger-soft: #450a0a;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  letter-spacing: normal;
+  padding: 16px;
+  overflow-x: hidden;
+}
+
+/* Prototype Banner */
+.proto-banner {
+  max-width: 1200px;
+  margin: 0 auto 16px auto;
+  background: var(--amethyst-soft);
+  border: 1px solid var(--amethyst-border);
+  color: var(--amethyst-text);
+  padding: 12px 18px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.proto-banner b { font-weight: 700; }
+
+/* Master Header */
+.master-header {
+  max-width: 1200px;
+  margin: 0 auto 32px auto;
+  padding: 20px 24px;
+  background: var(--surface);
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.master-title h1 {
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.35;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.master-title p {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+.badge-tranche {
+  background: var(--amethyst-soft);
+  color: var(--amethyst-text);
+  border: 1px solid var(--amethyst-border);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+}
+.master-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btn-control {
+  background: var(--surface);
+  border: 1px solid var(--edge-input);
+  color: var(--ink);
+  padding: 8px 16px;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-control:hover {
+  border-color: var(--amethyst);
+  background: var(--amethyst-soft);
+  color: var(--amethyst-text);
+}
+.btn-control:focus-visible {
+  outline: 3px solid var(--amethyst);
+  outline-offset: 2px;
+}
+
+/* Layout Container */
+.layout-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+
+/* Flattened Showcase Section */
+.showcase-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-head {
+  padding: 16px 4px;
+  border-bottom: 2px solid var(--border-subtle);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.section-meta h2 {
+  font-size: 20px;
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+.section-meta p {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+/* Switcher Group (Old | New) */
+.switch-group {
+  display: inline-flex;
+  background: var(--surface);
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-control);
+  padding: 4px;
+  gap: 4px;
+}
+.switch-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  min-height: 38px;
+}
+.switch-btn:hover {
+  color: var(--ink);
+}
+.switch-btn.active {
+  background: var(--btn-pine-bg);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+.switch-btn:focus-visible {
+  outline: 2px solid var(--amethyst);
+}
+
+.view-content {
+  padding: 8px 0;
+}
+
+/* Old Comparison Container */
+.old-view {
+  background: var(--surface-raised);
+  border: 2px dashed var(--edge-card);
+  border-radius: var(--radius-card);
+  padding: 24px;
+}
+.old-badge {
+  display: inline-block;
+  background: var(--border-subtle);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+/* 1. Parent Auth & Invite Card */
+.parent-auth-card {
+  max-width: 520px;
+  margin: 0 auto;
+  background: var(--surface);
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 32px 28px;
+}
+
+.auth-reassurance-box {
+  background: var(--amethyst-soft);
+  border: 1px solid var(--amethyst-border);
+  border-radius: var(--radius-control);
+  padding: 16px;
+  margin-bottom: 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.auth-reassurance-box svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--amethyst-text);
+}
+.auth-reassurance-text h3 {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--amethyst-text);
+  line-height: 1.35;
+}
+.auth-reassurance-text p {
+  font-size: 13px;
+  color: var(--ink);
+  margin-top: 4px;
+  line-height: 1.5;
+}
+
+.account-distinction-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.distinction-card {
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-control);
+  padding: 14px;
+  font-size: 13px;
+}
+.distinction-card b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+.distinction-card.student {
+  background: var(--surface-raised);
+}
+.distinction-card.parent {
+  background: var(--pine-soft);
+  border-color: var(--pine-border);
+  color: var(--pine-text);
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 6px;
+  color: var(--ink);
+}
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--edge-input);
+  border-radius: var(--radius-control);
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--surface);
+  color: var(--ink);
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+  border-color: var(--amethyst);
+  box-shadow: 0 0 0 3px var(--amethyst-soft);
+}
+.input-hint {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 5px;
+  line-height: 1.4;
+}
+
+.staff-warning-box {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+  border-radius: var(--radius-control);
+  padding: 12px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.staff-warning-box svg {
+  flex-shrink: 0;
+}
+
+.btn-primary-action {
+  width: 100%;
+  min-height: 48px;
+  background: var(--btn-amethyst-bg);
+  color: #ffffff;
+  border: none;
+  border-radius: var(--radius-control);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.btn-primary-action:hover {
+  background: var(--btn-amethyst-hover);
+}
+.btn-primary-action:focus-visible {
+  outline: 3px solid var(--amethyst);
+  outline-offset: 2px;
+}
+
+/* 2. Class Creation Wizard */
+.wizard-wrapper {
+  max-width: 960px;
+  margin: 0 auto;
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+/* Stepper Navigation */
+.wizard-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: var(--surface-raised);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.step-node {
+  padding: 16px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-right: 1px solid var(--border-subtle);
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  border-top: none;
+  border-left: none;
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  width: 100%;
+}
+.step-node:last-child {
+  border-right: none;
+}
+.step-node.active {
+  background: var(--surface);
+  border-bottom-color: var(--pine);
+}
+.step-node:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: -2px;
+}
+.node-circle {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 800;
+  background: var(--border-subtle);
+  color: var(--ink);
+  flex-shrink: 0;
+}
+.step-node.active .node-circle {
+  background: var(--btn-pine-bg);
+  color: #ffffff;
+}
+.step-node.completed .node-circle {
+  background: var(--status-solved);
+  color: #ffffff;
+}
+.node-text b {
+  display: block;
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.node-text span {
+  font-size: 12px;
+  color: var(--ink-muted);
+  line-height: 1.3;
+}
+
+.wizard-body {
+  padding: 32px 28px;
+  min-height: 380px;
+}
+.wizard-section-heading {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 12px;
+  line-height: 1.35;
+}
+
+/* Course Track Cards */
+.course-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 14px;
+  margin-top: 10px;
+  margin-bottom: 24px;
+}
+.course-card {
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-control);
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  background: var(--surface);
+  text-align: left;
+  width: 100%;
+}
+.course-card:hover {
+  border-color: var(--pine);
+}
+.course-card.selected {
+  border-color: var(--pine);
+  background: var(--pine-soft);
+  box-shadow: 0 0 0 2px var(--pine);
+}
+.course-card:focus-visible {
+  outline: 3px solid var(--pine);
+}
+.course-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--pine-text);
+  margin-bottom: 6px;
+  letter-spacing: 0.5px;
+}
+.course-card h4 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.course-card p {
+  font-size: 13px;
+  color: var(--ink-muted);
+  margin-top: 4px;
+  line-height: 1.45;
+}
+
+/* Branch Pills */
+.branch-pill-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+  margin-bottom: 22px;
+}
+.branch-pill {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid var(--edge-input);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.branch-pill.active {
+  background: var(--btn-pine-bg);
+  color: #ffffff;
+  border-color: var(--btn-pine-bg);
+}
+.branch-pill:focus-visible {
+  outline: 3px solid var(--pine);
+}
+
+/* Conflict & Pay Indicators */
+.conflict-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 8px;
+}
+.conflict-indicator.clear {
+  background: var(--status-solved-soft);
+  color: var(--status-solved);
+  border: 1px solid var(--status-solved-border);
+}
+
+.pay-estimate-card {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+  border-radius: var(--radius-control);
+  padding: 14px 18px;
+  margin-top: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.pay-estimate-card b {
+  font-size: 13px;
+}
+.pay-estimate-card p {
+  font-size: 12px;
+  margin-top: 2px;
+  opacity: 0.95;
+}
+.pay-estimate-card .amount {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+/* Sticky Action Rail */
+.wizard-action-rail {
+  background: var(--surface-raised);
+  border-top: 1px solid var(--border-subtle);
+  padding: 16px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.rail-left, .rail-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.btn-rail-secondary {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--edge-input);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.btn-rail-secondary:hover {
+  border-color: var(--ink);
+}
+.btn-rail-secondary:focus-visible {
+  outline: 3px solid var(--pine);
+}
+
+.btn-rail-primary {
+  min-height: 44px;
+  padding: 0 24px;
+  border: none;
+  border-radius: var(--radius-control);
+  background: var(--btn-pine-bg);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--shadow-sm);
+  transition: background 0.15s ease;
+}
+.btn-rail-primary:hover {
+  background: var(--btn-pine-hover);
+}
+.btn-rail-primary:focus-visible {
+  outline: 3px solid var(--pine);
+  outline-offset: 2px;
+}
+
+.readout-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--status-solved);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Simulation Output Box */
+.sim-feedback-box {
+  margin-top: 18px;
+  padding: 16px 20px;
+  background: var(--surface-raised);
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-control);
+  display: none;
+}
+.sim-feedback-box.active {
+  display: block;
+}
+
+/* Bilingual Text Switching */
+.th-text { display: none; }
+html[lang="th"] .th-text { display: inline; }
+html[lang="th"] .en-text { display: none; }
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  body { padding: 12px; }
+  .master-header { padding: 16px; margin-bottom: 24px; }
+  .master-title h1 { font-size: 18px; }
+  .wizard-stepper { grid-template-columns: 1fr 1fr; }
+  .step-node { border-bottom: 1px solid var(--border-subtle); }
+  .account-distinction-grid { grid-template-columns: 1fr; }
+  .wizard-action-rail { flex-direction: column; align-items: stretch; }
+  .rail-left, .rail-right { justify-content: space-between; width: 100%; }
+}
+@media (max-width: 480px) {
+  .wizard-stepper { grid-template-columns: 1fr; }
+  .step-node { border-right: none; }
+  .branch-pill-group { flex-direction: column; }
+  .branch-pill { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<!-- Prototype Notice -->
+<aside class="proto-banner" aria-label="Prototype Notice">
+  <div>
+    <b><span class="en-text">Phase 1 Design Mockup:</span><span class="th-text">ต้นแบบการออกแบบ ระยะที่ 1:</span></b>
+    <span class="en-text"> Interactive preview for review. Client-side simulation; no live database writes or cloud changes.</span>
+    <span class="th-text"> แสดงตัวอย่างสำหรับการตรวจทาน เป็นการจำลองบนหน้าเว็บ ไม่มีการเขียนฐานข้อมูลจริง</span>
+  </div>
+  <span class="badge-tranche">Tranche 1 (Priorities 3 & 4)</span>
+</aside>
+
+<!-- Master Header -->
+<header class="master-header">
+  <div class="master-title">
+    <h1>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+      <span>Algorithmics Thailand</span>
+      <span class="badge-tranche">UX Mockup</span>
+    </h1>
+    <p>
+      <span class="en-text">Track 2: Clarified Parent Login & Guided Class Creation Wizard</span>
+      <span class="th-text">สายงาน 2: ระบบเข้าสู่ระบบผู้ปกครองที่ชัดเจน และ ระบบช่วยสร้างห้องเรียน 4 ขั้นตอน</span>
+    </p>
+  </div>
+  <div class="master-controls">
+    <button type="button" class="btn-control" onclick="toggleLang()" aria-label="Toggle language">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span id="lang-label">Switch to ภาษาไทย</span>
+    </button>
+    <button type="button" class="btn-control" onclick="toggleTheme()" aria-label="Toggle theme">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <span>Theme</span>
+    </button>
+  </div>
+</header>
+
+<main class="layout-container">
+
+  <!-- SHOWCASE 1: Clarified Parent Login & Invite Redemption -->
+  <section class="showcase-section" aria-labelledby="heading-p3">
+    <div class="section-head">
+      <div class="section-meta">
+        <h2 id="heading-p3">
+          <span class="en-text">Priority 3: Clarified Parent Login & Invite Redemption</span>
+          <span class="th-text">ลำดับความสำคัญ 3: ระบบเข้าสู่ระบบผู้ปกครองและการรับคำเชิญที่ชัดเจน</span>
+        </h2>
+        <p>
+          <span class="en-text">Distinguishes Student Card from Parent Email Account; preserves privacy boundary before login.</span>
+          <span class="th-text">แยกบัตรนักเรียนกับบัญชีอีเมลผู้ปกครองออกจากกันอย่างชัดเจน พร้อมรักษาความเป็นส่วนตัวก่อนเข้าสู่ระบบ</span>
+        </p>
+      </div>
+      <div class="switch-group" role="group" aria-label="View toggle">
+        <button type="button" class="switch-btn" id="p3-old-btn" onclick="setMode('p3', 'old')">Old Look</button>
+        <button type="button" class="switch-btn active" id="p3-new-btn" onclick="setMode('p3', 'new')">New Clarified</button>
+      </div>
+    </div>
+
+    <div class="view-content">
+      <!-- OLD RECONSTRUCTION -->
+      <div id="p3-old" class="old-view" style="display: none;">
+        <span class="old-badge">Old Implementation (Reference Reconstruction)</span>
+        <div style="max-width: 420px; margin: 0 auto; background: var(--surface); padding: 24px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+          <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 12px; color: var(--ink);">Sign in / เข้าสู่ระบบ</h3>
+          <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+            <div style="flex: 1; padding: 8px; background: var(--border-subtle); text-align: center; border-radius: 6px; font-weight: 600; font-size: 13px;">Student</div>
+            <div style="flex: 1; padding: 8px; background: #2563eb; color: #ffffff; text-align: center; border-radius: 6px; font-weight: 600; font-size: 13px;">Adult</div>
+          </div>
+          <div style="margin-bottom: 12px;">
+            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px;">Email</label>
+            <input type="text" value="parent@example.com" style="width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--edge-input); border-radius: 6px;" disabled>
+          </div>
+          <div style="margin-bottom: 14px;">
+            <label style="font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px;">Password</label>
+            <input type="password" value="••••••••" style="width: 100%; height: 38px; padding: 0 10px; border: 1px solid var(--edge-input); border-radius: 6px;" disabled>
+          </div>
+          <p style="font-size: 12px; color: var(--ink-muted); margin-bottom: 12px; line-height: 1.4;">
+            Problem: First-time parents with an invite link or card had no password setup guidance and were blocked by generic "invalid credentials".
+          </p>
+          <div style="background: var(--surface-raised); border: 1px dashed var(--edge-card); padding: 10px; font-size: 12px; border-radius: 6px; color: var(--ink-muted);">
+            <b>Accept Invite (`/invite`):</b> Showed a raw 48-hexadecimal token input field and a bare "Sign in first" redirect.
+          </div>
+        </div>
+      </div>
+
+      <!-- NEW CLARIFIED VIEW -->
+      <div id="p3-new" class="parent-auth-card">
+        <!-- Reassurance & Privacy-Preserving Notice -->
+        <div class="auth-reassurance-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <div class="auth-reassurance-text">
+            <h3>
+              <span class="en-text">Official Parent Invitation Redemption</span>
+              <span class="th-text">การยืนยันคำเชิญสำหรับผู้ปกครองอย่างเป็นทางการ</span>
+            </h3>
+            <p>
+              <span class="en-text">You have followed an invitation link. Sign in with your parent email or create a parent password below to link to your child's progress.</span>
+              <span class="th-text">คุณได้เปิดลิงก์คำเชิญ กรุณาเข้าสู่ระบบด้วยอีเมลผู้ปกครองหรือตั้งรหัสผ่านด้านล่างเพื่อเชื่อมต่อกับข้อมูลการเรียนของบุตรหลาน</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Account Clarity Explainer -->
+        <div class="account-distinction-grid">
+          <div class="distinction-card student">
+            <b>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+              <span class="en-text">Student Account</span>
+              <span class="th-text">บัญชีนักเรียน</span>
+            </b>
+            <span class="en-text">Uses Username & Card to write code in class.</span>
+            <span class="th-text">ใช้ชื่อผู้ใช้และบัตรเรียน สำหรับทำแบบฝึกหัดในห้อง</span>
+          </div>
+          <div class="distinction-card parent">
+            <b>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              <span class="en-text">Parent Account</span>
+              <span class="th-text">บัญชีผู้ปกครอง</span>
+            </b>
+            <span class="en-text">Uses Private Email & Password (min 10 chars) to track progress.</span>
+            <span class="th-text">ใช้อีเมลและรหัสผ่านส่วนตัว (10 ตัวอักษรขึ้นไป) เพื่อติดตามผล</span>
+          </div>
+        </div>
+
+        <form id="parent-auth-form" onsubmit="handleParentSubmit(event)">
+          <div class="form-group">
+            <label for="parent-email">
+              <span class="en-text">Parent Email Address</span>
+              <span class="th-text">อีเมลผู้ปกครอง</span>
+            </label>
+            <input type="email" id="parent-email" value="parent.demo@example.test" required autocomplete="email">
+            <p class="input-hint">
+              <span class="en-text">We'll link this email to your child's student record.</span>
+              <span class="th-text">ระบบจะเชื่อมโยงอีเมลนี้เข้ากับประวัติการเรียนของบุตรหลาน</span>
+            </p>
+          </div>
+
+          <div class="form-group">
+            <label for="parent-password">
+              <span class="en-text">Parent Account Password</span>
+              <span class="th-text">รหัสผ่านบัญชีผู้ปกครอง</span>
+            </label>
+            <input type="password" id="parent-password" value="ParentPass!2026" minlength="10" required autocomplete="current-password">
+            <p class="input-hint">
+              <span class="en-text">Minimum 10 characters (letters, numbers and symbols recommended).</span>
+              <span class="th-text">ต้องมีอย่างน้อย 10 ตัวอักษร เพื่อความปลอดภัยของข้อมูล</span>
+            </p>
+          </div>
+
+          <!-- Staff Account Guard Notice -->
+          <div class="staff-warning-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            <div>
+              <span class="en-text">Staff Notice: Teacher and admin accounts cannot be linked as parent guardians.</span>
+              <span class="th-text">คำเตือน: บัญชีครูและผู้ดูแลระบบไม่สามารถใช้เป็นผู้ปกครองได้</span>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary-action">
+            <span><span class="en-text">Redeem Invite & Open Family Portal →</span><span class="th-text">ยืนยันคำเชิญและเข้าสู่ระบบครอบครัว →</span></span>
+          </button>
+        </form>
+
+        <div id="parent-sim-feedback" class="sim-feedback-box" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- SHOWCASE 2: Guided 4-Step Class Creation Wizard -->
+  <section class="showcase-section" aria-labelledby="heading-p4">
+    <div class="section-head">
+      <div class="section-meta">
+        <h2 id="heading-p4">
+          <span class="en-text">Priority 4: Guided 4-Step Class Creation Wizard</span>
+          <span class="th-text">ลำดับความสำคัญ 4: ระบบช่วยสร้างห้องเรียน 4 ขั้นตอน</span>
+        </h2>
+        <p>
+          <span class="en-text">Replaces collapsed 15-field accordion with progressive disclosure and step validation.</span>
+          <span class="th-text">แทนที่ฟอร์มยาว 15 ช่องที่ซ่อนอยู่ในเมนู ด้วยกระบวนการแนะนำทีละขั้นตอน</span>
+        </p>
+      </div>
+      <div class="switch-group" role="group" aria-label="Wizard view toggle">
+        <button type="button" class="switch-btn" id="p4-old-btn" onclick="setMode('p4', 'old')">Old Collapsible</button>
+        <button type="button" class="switch-btn active" id="p4-new-btn" onclick="setMode('p4', 'new')">New Guided Wizard</button>
+      </div>
+    </div>
+
+    <div class="view-content">
+      <!-- OLD RECONSTRUCTION -->
+      <div id="p4-old" class="old-view" style="display: none;">
+        <span class="old-badge">Old Implementation (Reference Reconstruction)</span>
+        <div style="background: var(--surface); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 18px;">
+          <div style="font-weight: 700; font-size: 14px; margin-bottom: 12px; color: var(--ink);">
+            ▶ New class / สร้างห้องเรียนใหม่ (Collapsed inside &lt;details&gt;)
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px;">
+            <input placeholder="Class Name *" style="height: 36px; border: 1px solid var(--edge-input); padding: 6px; border-radius: 4px;" disabled>
+            <input placeholder="Class Code" style="height: 36px; border: 1px solid var(--edge-input); padding: 6px; border-radius: 4px;" disabled>
+            <select style="height: 36px; border: 1px solid var(--edge-input); border-radius: 4px;" disabled><option>Samyan</option></select>
+            <select style="height: 36px; border: 1px solid var(--edge-input); border-radius: 4px;" disabled><option>Teacher A</option></select>
+          </div>
+          <div style="display: flex; gap: 8px; margin-bottom: 12px;">
+            <button type="button" style="padding: 6px 12px; font-size: 12px; border-radius: 4px; border: 1px solid var(--edge-input);">Release</button>
+            <button type="button" style="padding: 6px 12px; font-size: 12px; border-radius: 4px; border: 1px solid var(--edge-input);">Recheck</button>
+            <button type="button" style="padding: 6px 12px; font-size: 12px; border-radius: 4px; border: 1px solid var(--edge-input);">+</button>
+          </div>
+          <p style="font-size: 12px; color: var(--ink-muted); line-height: 1.4;">
+            Problem: Buried inside an operations accordion with plain single-character or unlabelled buttons; no step-by-step guidance for room conflicts or pay rates.
+          </p>
+        </div>
+      </div>
+
+      <!-- NEW GUIDED WIZARD -->
+      <div id="p4-new" class="wizard-wrapper">
+        <!-- Stepper Navigation -->
+        <nav class="wizard-stepper" aria-label="Class Creation Stepper">
+          <button type="button" class="step-node active" id="step-tab-1" onclick="goToStep(1)">
+            <span class="node-circle">1</span>
+            <div class="node-text">
+              <b><span class="en-text">Curriculum & Campus</span><span class="th-text">หลักสูตรและสาขา</span></b>
+              <span><span class="en-text">Course selection</span><span class="th-text">เลือกวิชาและสถานที่</span></span>
+            </div>
+          </button>
+          <button type="button" class="step-node" id="step-tab-2" onclick="goToStep(2)">
+            <span class="node-circle">2</span>
+            <div class="node-text">
+              <b><span class="en-text">Schedule & Instructor</span><span class="th-text">ตารางเรียนและผู้สอน</span></b>
+              <span><span class="en-text">Time & room check</span><span class="th-text">เวลาและห้องเรียน</span></span>
+            </div>
+          </button>
+          <button type="button" class="step-node" id="step-tab-3" onclick="goToStep(3)">
+            <span class="node-circle">3</span>
+            <div class="node-text">
+              <b><span class="en-text">Pupil Roster</span><span class="th-text">รายชื่อนักเรียน</span></b>
+              <span><span class="en-text">Usernames & cards</span><span class="th-text">รหัสผู้ใช้และบัตร</span></span>
+            </div>
+          </button>
+          <button type="button" class="step-node" id="step-tab-4" onclick="goToStep(4)">
+            <span class="node-circle">4</span>
+            <div class="node-text">
+              <b><span class="en-text">Review & Launch</span><span class="th-text">ตรวจสอบและเปิดคลาส</span></b>
+              <span><span class="en-text">Final confirmation</span><span class="th-text">ยืนยันข้อมูล</span></span>
+            </div>
+          </button>
+        </nav>
+
+        <!-- Step 1 Content -->
+        <div class="wizard-body" id="step-content-1">
+          <h3 class="wizard-section-heading">
+            <span class="en-text">1. Select Campus / Branch</span>
+            <span class="th-text">1. เลือกสาขา</span>
+          </h3>
+          <div class="branch-pill-group" role="radiogroup" aria-label="Campus Selection">
+            <button type="button" class="branch-pill active" onclick="selectBranch(this, 'Samyan')">Samyan (สามย่าน)</button>
+            <button type="button" class="branch-pill" onclick="selectBranch(this, 'Pinklao')">Pinklao (ปิ่นเกล้า)</button>
+            <button type="button" class="branch-pill" onclick="selectBranch(this, 'Ekkamai')">Ekkamai (เอกมัย)</button>
+            <button type="button" class="branch-pill" onclick="selectBranch(this, 'Online')">Online (ออนไลน์)</button>
+          </div>
+
+          <h3 class="wizard-section-heading">
+            <span class="en-text">2. Choose Course Track</span>
+            <span class="th-text">2. เลือกหลักสูตรการเรียน</span>
+          </h3>
+          <div class="course-grid">
+            <button type="button" class="course-card selected" onclick="selectCourse(this, 'HKICO Scratch')">
+              <span class="course-tag">HKICO PREPARATION</span>
+              <h4>Scratch Explorer</h4>
+              <p>Ages 8–12 • Coordinate math, event loops & competition modules</p>
+            </button>
+            <button type="button" class="course-card" onclick="selectCourse(this, 'HKICO Blockly')">
+              <span class="course-tag">HKICO PREPARATION</span>
+              <h4>Blockly Logic</h4>
+              <p>Ages 10–14 • Algorithms, lists, nested logic & game design</p>
+            </button>
+            <button type="button" class="course-card" onclick="selectCourse(this, 'POSN Python FastX')">
+              <span class="course-tag">POSN OLYMPIAD</span>
+              <h4>Python FastX</h4>
+              <p>Ages 12–16 • Syntax mastery, control flow & olympiad past papers</p>
+            </button>
+            <button type="button" class="course-card" onclick="selectCourse(this, 'Luau Creator')">
+              <span class="course-tag">ROBLOX 3D ENGINE</span>
+              <h4>Luau Creator</h4>
+              <p>Ages 10–15 • 3D world mechanics, spatial variables & scripting</p>
+            </button>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 14px;">
+            <div class="form-group">
+              <label for="class-name"><span class="en-text">Class Display Name</span><span class="th-text">ชื่อห้องเรียน</span></label>
+              <input type="text" id="class-name" value="HKICO Scratch Nov2026 - Group A" required>
+            </div>
+            <div class="form-group">
+              <label for="class-code"><span class="en-text">Generated Code</span><span class="th-text">รหัสห้องเรียน</span></label>
+              <input type="text" id="class-code" value="ck00.THA_Scratch_24Nov_PK" readonly style="background: var(--surface-raised);">
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2 Content -->
+        <div class="wizard-body" id="step-content-2" style="display: none;">
+          <h3 class="wizard-section-heading">
+            <span class="en-text">Schedule & Instructor Assignment</span>
+            <span class="th-text">กำหนดตารางเรียนและผู้สอน</span>
+          </h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="form-group">
+              <label for="teacher-select"><span class="en-text">Assigned Instructor</span><span class="th-text">ครูผู้สอน</span></label>
+              <select id="teacher-select">
+                <option>Teacher A (ครูเอ) — HKICO Certified Senior</option>
+                <option>Teacher B (ครูบี) — Python Olympiad Specialist</option>
+                <option>Demo Staff Both — Admin / Teacher Combined</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="room-select"><span class="en-text">Classroom / Room</span><span class="th-text">ห้องเรียน</span></label>
+              <select id="room-select">
+                <option>Room PK.3 (Lab Samyan — 12 Seats)</option>
+                <option>Room PK.1 (Robotics Arena)</option>
+                <option>Virtual Room A (Online Zoom)</option>
+              </select>
+              <div class="conflict-indicator clear">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="en-text">Simulated Availability (Verified by Database RPC upon Creation)</span>
+                <span class="th-text">ห้องว่างตามตารางจำลอง (ตรวจสอบผ่านระบบเมื่อบันทึก)</span>
+              </div>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 14px;">
+            <div class="form-group">
+              <label for="session-time"><span class="en-text">Day & Time</span><span class="th-text">วันและเวลา</span></label>
+              <input type="text" id="session-time" value="Saturday 10:30">
+            </div>
+            <div class="form-group">
+              <label for="session-duration"><span class="en-text">Duration</span><span class="th-text">ระยะเวลา</span></label>
+              <input type="text" id="session-duration" value="90 minutes">
+            </div>
+            <div class="form-group">
+              <label for="session-count"><span class="en-text">Session Count</span><span class="th-text">จำนวนครั้ง</span></label>
+              <input type="text" id="session-count" value="12 Sessions">
+            </div>
+          </div>
+
+          <!-- Indicative Pay Tier Preview -->
+          <div class="pay-estimate-card">
+            <div>
+              <b>
+                <span class="en-text">Indicative SalaryRevision Rate Preview:</span>
+                <span class="th-text">ประมาณการค่าสอนตามเกณฑ์ SalaryRevision:</span>
+              </b>
+              <p>
+                <span class="en-text">Standard Group Course • 90 min • Samyan Campus (Subject to active revision rules upon creation)</span>
+                <span class="th-text">คลาสกลุ่มมาตรฐาน • 90 นาที • สาขาสามย่าน (ขึ้นอยู่กับเกณฑ์ของระบบ ณ เวลาที่บันทึก)</span>
+              </p>
+            </div>
+            <span class="amount">฿300 / Session (฿3,600 Total)</span>
+          </div>
+        </div>
+
+        <!-- Step 3 Content -->
+        <div class="wizard-body" id="step-content-3" style="display: none;">
+          <h3 class="wizard-section-heading">
+            <span class="en-text">Student Roster & Credential Setup</span>
+            <span class="th-text">รายชื่อนักเรียนและการสร้างข้อมูลเข้าสู่ระบบ</span>
+          </h3>
+          <div class="form-group">
+            <label for="roster-input">
+              <span class="en-text">Student Nicknames (One per line)</span>
+              <span class="th-text">รายชื่อเล่นนักเรียน (1 ชื่อต่อ 1 บรรทัด)</span>
+            </label>
+            <textarea id="roster-input" rows="5">Pete
+Lin
+Title
+Beam
+Mali</textarea>
+            <p class="input-hint">
+              <span class="en-text">Preview generated usernames: pete.s, lin.k, title.s, beam.s, mali.s</span>
+              <span class="th-text">ตัวอย่างชื่อผู้ใช้ที่จะสร้าง: pete.s, lin.k, title.s, beam.s, mali.s</span>
+            </p>
+          </div>
+
+          <div style="background: var(--surface-raised); border-radius: var(--radius-control); padding: 18px; border: 1px solid var(--border-subtle);">
+            <h4 style="font-size: 14px; font-weight: 800; margin-bottom: 8px; color: var(--ink);">
+              <span class="en-text">Onboarding Artifacts Preview:</span>
+              <span class="th-text">เอกสารต้อนรับนักเรียนและผู้ปกครอง:</span>
+            </h4>
+            <p style="font-size: 13px; color: var(--ink-muted); line-height: 1.5;">
+              <span class="en-text">Upon creation, the system will generate 5 printable student password cards and 5 unique parent invite links ready for distribution.</span>
+              <span class="th-text">เมื่อบันทึกเสร็จสิ้น ระบบจะจัดเตรียมบัตรพิมพ์รหัสผ่านนักเรียน 5 ใบ และ ลิงก์คำเชิญผู้ปกครอง 5 ชุดเพื่อส่งมอบ</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Step 4 Content -->
+        <div class="wizard-body" id="step-content-4" style="display: none;">
+          <h3 class="wizard-section-heading">
+            <span class="en-text">Class Summary & Final Confirmation</span>
+            <span class="th-text">สรุปข้อมูลห้องเรียนและยืนยันการเปิดคลาส</span>
+          </h3>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
+            <div style="border: 1px solid var(--edge-card); border-radius: var(--radius-control); padding: 16px;">
+              <span style="color: var(--ink-muted); font-size: 12px; font-weight: 800; text-transform: uppercase;">Class Details</span>
+              <p style="font-weight: 800; font-size: 15px; margin-top: 4px; color: var(--ink);">HKICO Scratch Nov2026 - Group A</p>
+              <p style="font-size: 13px; color: var(--ink-muted); margin-top: 2px;">Code: ck00.THA_Scratch_24Nov_PK</p>
+              <p style="font-size: 13px; color: var(--ink-muted);">Campus: Samyan • Room PK.3</p>
+            </div>
+            <div style="border: 1px solid var(--edge-card); border-radius: var(--radius-control); padding: 16px;">
+              <span style="color: var(--ink-muted); font-size: 12px; font-weight: 800; text-transform: uppercase;">Teacher & Schedule</span>
+              <p style="font-weight: 800; font-size: 15px; margin-top: 4px; color: var(--ink);">Teacher A (ครูเอ)</p>
+              <p style="font-size: 13px; color: var(--ink-muted); margin-top: 2px;">Saturdays 10:30–12:00 (12 Sessions)</p>
+              <p style="font-size: 13px; color: var(--status-solved); font-weight: 700;">Rate: ฿300 / Session (Estimated standard tier)</p>
+            </div>
+          </div>
+
+          <div style="margin-top: 18px; padding: 14px 18px; background: var(--pine-soft); border: 1px solid var(--pine-border); border-radius: var(--radius-control); color: var(--pine-text); font-size: 13px; font-weight: 600;">
+            ✓ <span class="en-text">5 pupil roster entries validated. Timetable slot verified clear of room conflicts in preview.</span>
+            <span class="th-text">ตรวจสอบรายชื่อนักเรียน 5 คนเรียบร้อย ตารางเวลาไม่พบความขัดแย้งในตัวอย่าง</span>
+          </div>
+        </div>
+
+        <!-- Sticky Action Rail -->
+        <footer class="wizard-action-rail">
+          <div class="rail-left">
+            <button type="button" class="btn-rail-secondary" onclick="saveDraft()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+              <span class="en-text">Save Draft (Prototype)</span>
+              <span class="th-text">บันทึกแบบร่าง (จำลอง)</span>
+            </button>
+            <span class="readout-badge" id="rail-readout">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span class="en-text">Step 1 inputs verified</span>
+              <span class="th-text">ข้อมูลขั้นตอนที่ 1 ผ่านการตรวจสอบ</span>
+            </span>
+          </div>
+          <div class="rail-right">
+            <button type="button" class="btn-rail-secondary" id="btn-back" onclick="prevStep()" style="display: none;">
+              <span class="en-text">← Back</span>
+              <span class="th-text">← ย้อนกลับ</span>
+            </button>
+            <button type="button" class="btn-rail-primary" id="btn-next" onclick="nextStep()">
+              <span class="en-text">Continue to Schedule & Instructor →</span>
+              <span class="th-text">ไปยังตารางเรียนและผู้สอน →</span>
+            </button>
+          </div>
+        </footer>
+
+        <!-- Simulation Feedback -->
+        <div id="wizard-sim-feedback" class="sim-feedback-box" role="status"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+let currentLang = 'en';
+let currentStep = 1;
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'th' : 'en';
+  document.documentElement.lang = currentLang;
+  document.getElementById('lang-label').innerText = currentLang === 'en' ? 'Switch to ภาษาไทย' : 'Switch to English';
+  updateStepButtonLabels();
+}
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+}
+
+function setMode(section, mode) {
+  const oldBox = document.getElementById(`${section}-old`);
+  const newBox = document.getElementById(`${section}-new`);
+  const oldBtn = document.getElementById(`${section}-old-btn`);
+  const newBtn = document.getElementById(`${section}-new-btn`);
+
+  if (mode === 'old') {
+    oldBox.style.display = 'block';
+    newBox.style.display = 'none';
+    oldBtn.classList.add('active');
+    newBtn.classList.remove('active');
+  } else {
+    oldBox.style.display = 'none';
+    newBox.style.display = 'block';
+    newBtn.classList.add('active');
+    oldBtn.classList.remove('active');
+  }
+}
+
+function selectBranch(btn, branchName) {
+  document.querySelectorAll('.branch-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function selectCourse(btn, courseName) {
+  document.querySelectorAll('.course-card').forEach(c => c.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function updateStepButtonLabels() {
+  const nextBtn = document.getElementById('btn-next');
+  if (currentStep === 1) {
+    nextBtn.innerHTML = `<span class="en-text">Continue to Schedule & Instructor →</span><span class="th-text">ไปยังตารางเรียนและผู้สอน →</span>`;
+  } else if (currentStep === 2) {
+    nextBtn.innerHTML = `<span class="en-text">Continue to Pupil Roster →</span><span class="th-text">ไปยังรายชื่อนักเรียน →</span>`;
+  } else if (currentStep === 3) {
+    nextBtn.innerHTML = `<span class="en-text">Review & Launch Class →</span><span class="th-text">ตรวจสอบและเปิดคลาส →</span>`;
+  } else if (currentStep === 4) {
+    nextBtn.innerHTML = `<span class="en-text">Launch Class & Generate Cards</span><span class="th-text">เปิดห้องเรียนและสร้างบัตร</span>`;
+  }
+}
+
+function goToStep(step) {
+  currentStep = step;
+  for (let i = 1; i <= 4; i++) {
+    const tab = document.getElementById(`step-tab-${i}`);
+    const content = document.getElementById(`step-content-${i}`);
+    if (i === step) {
+      tab.classList.add('active');
+      content.style.display = 'block';
+    } else {
+      tab.classList.remove('active');
+      content.style.display = 'none';
+      if (i < step) tab.classList.add('completed');
+      else tab.classList.remove('completed');
+    }
+  }
+
+  const backBtn = document.getElementById('btn-back');
+  backBtn.style.display = step > 1 ? 'inline-flex' : 'none';
+  updateStepButtonLabels();
+
+  const readout = document.getElementById('rail-readout');
+  readout.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+  <span class="en-text">Step ${step} parameters verified</span>
+  <span class="th-text">ข้อมูลขั้นตอนที่ ${step} ผ่านการตรวจสอบ</span>`;
+}
+
+function nextStep() {
+  if (currentStep < 4) {
+    goToStep(currentStep + 1);
+  } else {
+    const fb = document.getElementById('wizard-sim-feedback');
+    fb.innerHTML = `<b><span class="en-text">Prototype Simulation:</span><span class="th-text">การจำลองต้นแบบ:</span></b>
+    <p style="margin-top: 4px; font-size: 13px;">
+      <span class="en-text">Class creation request validated. In production Phase 2, this will execute the setup-class RPC, generate 5 student cards, and prepare parent invite tokens.</span>
+      <span class="th-text">ข้อมูลห้องเรียนผ่านการตรวจสอบ ในระยะที่ 2 ของจริง ระบบจะเรียกใช้งาน setup-class RPC สร้างบัตรเรียน 5 ใบ และเตรียมรหัสคำเชิญผู้ปกครอง</span>
+    </p>`;
+    fb.classList.add('active');
+  }
+}
+
+function prevStep() {
+  if (currentStep > 1) {
+    goToStep(currentStep - 1);
+  }
+}
+
+function saveDraft() {
+  const fb = document.getElementById('wizard-sim-feedback');
+  fb.innerHTML = `<b><span class="en-text">Prototype Simulation:</span><span class="th-text">การจำลองต้นแบบ:</span></b>
+  <p style="margin-top: 4px; font-size: 13px;">
+    <span class="en-text">Form parameters cached in client preview state. No backend database writes made.</span>
+    <span class="th-text">บันทึกค่าในตัวอย่างชั่วคราว ไม่มีการส่งข้อมูลไปยังฐานข้อมูลจริง</span>
+  </p>`;
+  fb.classList.add('active');
+}
+
+function handleParentSubmit(e) {
+  e.preventDefault();
+  const fb = document.getElementById('parent-sim-feedback');
+  fb.innerHTML = `<b><span class="en-text">Prototype Simulation:</span><span class="th-text">การจำลองต้นแบบ:</span></b>
+  <p style="margin-top: 4px; font-size: 13px;">
+    <span class="en-text">Credentials validated (email format verified, password >= 10 chars). In production, this invokes accept-parent-invite with the token and redirects to /family.</span>
+    <span class="th-text">ข้อมูลผ่านการตรวจสอบ (รูปแบบอีเมลถูกต้อง รหัสผ่าน 10 ตัวอักษรขึ้นไป) ในระบบจริงจะส่งคำขอไปยัง accept-parent-invite และนำทางไปยัง /family</span>
+  </p>`;
+  fb.classList.add('active');
+}
+</script>
+
+</body>
+</html>
