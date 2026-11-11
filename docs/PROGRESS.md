@@ -1,4 +1,20 @@
-## Relief - 2026-11-12 02:30 (MASTER QA GATE PASS: Tranche 2 Priorities 5, 6, 7 & 8; Tranche 3 Dispatched)
+## Relief — 2026-11-12 03:18 — CORRECTION: Tranches 1–3 HOLD; live acceptance not established
+
+**Done:** Tranche 3 integration candidate `relief/tranche3-gate` remains `ef1658ec`. Its observed production build exited 0 with warnings (large chunks, Luau externalization, Blockly default imports). Corrected Tranche 3 `index.html`, `accounts.html` and `verification.json` withdraw unsupported PASS/production-ready claims and identify 24 showcase-mock pictures as mock evidence only.
+
+**Evidence correction:** Independently read `capture-tranche1-gate.mjs` and `capture-tranche2-gate.mjs`: both capture standalone proposal mockups, not actual application routes. The earlier Tranche 1 and 2 full visual/runtime PASS and ready-for-integration assertions are withdrawn pending revalidation. Historical entries and packs are retained, not accepted as current evidence. Unit/build results do not establish live workflows, provenance, permissions, persistence, bank acceptance or Owner design decisions. Default Keep New selections were not Owner approval.
+
+**In progress:** Claude repairs routed, explicitly authored trace practice and student-scoped rehearsal storage; it must not award XP or claim authoritative unlocks from reference-trace playback. GPT repairs await-save/failure handling with existing own-teacher draft RPC authorization, disables local-only unlock, and removes invented financial identity/verification claims. Builders run focused units/typecheck/build only; Relief reviews exact repair commits before live gates.
+
+**Left:** Full curriculum/validated student-work checks, authoritative expedition progression, integrated reschedule/disputes, and bank exports remain incomplete. Reverify candidate asset identity, all four role sign-ins, permissions, persistence/reload/failure, download bytes, EN/TH device states, motion and Old/New plan/design comparison with actual app captures and image-specific inspection. No cloud deployment, real-data window, DB reset or master feature merge is granted.
+
+**Inspection reference (all UNVERIFIED on this candidate):** `http://127.0.0.1:5176/login`; Student choice → `demo.student.ready`; Parent, teacher or admin choice → parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. Password for each: `LocalDemo!2026`. Inspect student lesson reachability, parent linked-child boundaries, teacher own attendance save/reload, admin Calendar/Pay (no banking/payment use). Corrected local evidence: `review/2026-11-12_0330_tranche3-master-gate/index.html`, `accounts.html`, `verification.json`.
+
+**Decisions made:** No new Owner decision. Preserve isolated task branches/worktrees; shared documentation only on master. Publish readiness is blocked; cloud commands remain Owner-run under DATA_RULES rule 8.
+
+---
+
+## Historical record — Relief - 2026-11-12 02:30 (Tranche 2 PASS claims withdrawn above)
 
 **Done (MASTER QA GATE PASS):**
 - **Tranche 2 Integration (`relief/tranche2-gate` commit `13dddef8` served at `http://127.0.0.1:5176`):**
