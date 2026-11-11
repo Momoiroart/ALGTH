@@ -19,7 +19,7 @@ import './class-details.css';
 import { GuidedSetupPupils } from './admin-v2/GuidedSetupPupils';
 import { GuidedSetupReview, type SetupReviewDetails } from './admin-v2/GuidedSetupReview';
 import { guidedSetupReviewEn, guidedSetupReviewTh } from '../../i18n/guided-setup-review';
-import { GuidedSetupSchedule, defaultGuidedSetupSchedule, generateSetupDates } from './admin-v2/GuidedSetupSchedule';
+import { GuidedSetupSchedule, defaultGuidedSetupSchedule, generateSetupDates, generateSetupMeetings, calculateEstimatedPay } from './admin-v2/GuidedSetupSchedule';
 import type { FamilyMatchSummary } from './admin-v2/useFamilyMatches';
 import { useSetupDrafts } from './admin-v2/useSetupDrafts';
 import { SetupDraftsCard } from './admin-v2/SetupDraftsCard';
@@ -33,8 +33,9 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
   // Preview walks one step at a time; the plan becomes bookings only in the chosen-date panel after Create.
   const [step, setStep] = useState(0), [teacherId, setTeacherId] = useState('');
   const [schedule, setSchedule] = useState(defaultGuidedSetupSchedule), [scheduleReady, setScheduleReady] = useState(false);
-  const planned = preview && chosenDates ? generateSetupDates(schedule) : [];
-  const plan: MeetingDraft[] | undefined = planned.length ? planned.map(day => ({ day, time: schedule.time, minutes: schedule.minutes, teacher: teacherId, room: schedule.roomId })) : undefined;
+  const plannedMeetings = preview && chosenDates ? generateSetupMeetings(schedule, teacherId) : [];
+  const plannedDates = preview && chosenDates ? generateSetupDates(schedule) : [];
+  const plan: MeetingDraft[] | undefined = plannedMeetings.length ? plannedMeetings.map(m => ({ day: m.day, time: m.time, minutes: m.minutes, teacher: m.teacher, room: m.room })) : undefined;
   const stepFields = useRef<(HTMLDivElement | null)[]>([]), stepMoved = useRef(false);
   const resetGuide = () => { setStep(0); setTeacherId(''); setSchedule(defaultGuidedSetupSchedule()); };
   useEffect(() => { if (!stepMoved.current) { stepMoved.current = true; return; } stepFields.current[step]?.querySelector?.<HTMLElement>('input, select, button')?.focus(); }, [step]);
@@ -110,7 +111,7 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
   useEffect(() => { if (error && !busy) failure.current?.focus(); }, [error, busy]);
   return <>{preview && <SetupDraftsCard drafts={drafts.list.filter(draft => draft.id !== draftId)} locale={auth.locale === 'en' ? 'en' : 'th'} steps={reviewCopy.steps.length}
     disabled={busy || uncertain || !!setupResult} loadFailed={drafts.loadFailed} onResume={resumeDraft} onDelete={drafts.remove} />}
-  <details ref={panel} className="ops-panel"><summary>{copy.newClass}</summary>
+  <details ref={panel} className="ops-panel" open={preview || undefined}><summary>{copy.newClass}</summary>
     {recoveryId&&!setupRequest.current&&<section className="ops-panel"><h3>{setupCopy.recovery}</h3><p>{setupCopy.recoveryHelp}</p><p>{setupCopy.requestId}: <code>{recoveryId}</code></p><button type="button" disabled={busy} style={{minHeight:44}} onClick={async()=>{
       if(guard.current)return;const requestedActor=actorKey;guard.current=true;setBusy(true);setError('');
       try{const client=await getSupabaseClient();const response=await client.functions.invoke('setup-class',{body:{mode:'release',request_id:recoveryId}});
@@ -138,14 +139,21 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
       if (!pending.current && familyMatch.checking) { setError(setupCopy.matchChecking); return; }
       if (!pending.current && familyMatch.open.length) { setError(setupCopy.matchRequired); return; }
       if (!pending.current) {
-        const name = String(values.get('name') ?? '').trim(), start = preview ? planned[0] ?? '' : String(values.get('starts_on') ?? ''), end = preview ? planned.at(-1) ?? '' : String(values.get('ends_on') ?? '');
+        const name = String(values.get('name') ?? '').trim(), start = preview ? plannedDates[0] ?? '' : String(values.get('starts_on') ?? ''), end = preview ? plannedDates.at(-1) ?? '' : String(values.get('ends_on') ?? '');
         if (!name) { setError(copy.nameRequired); return; }
         if (!validClassDates(start, end)) { setError(t.invalidDates); return; }
         if (preview && !review) {
+          const modeLabel = schedule.mode === 'single'
+            ? (auth.locale === 'en' ? 'Single workshop' : 'เวิร์กช็อป 1 วัน')
+            : schedule.mode === 'intensive'
+            ? (auth.locale === 'en' ? `Intensive camp (${schedule.intensiveDays ?? 5} days, ${schedule.sessionsPerDay ?? 2} sessions/day)` : `แคมป์เข้มข้น (${schedule.intensiveDays ?? 5} วัน วันละ ${schedule.sessionsPerDay ?? 2} คาบ)`)
+            : (auth.locale === 'en' ? 'Weekly routine' : 'ตารางประจำรายสัปดาห์');
+          const estimatedPay = calculateEstimatedPay(data.pay_rates, plannedMeetings.length, schedule.minutes, schedule.startDate);
           setReview({ name, code: String(values.get('code') ?? '').trim(), branch: String(values.get('branch') ?? ''),
             teacher: String(teachers.find(teacher => teacher.id === values.get('teacher'))?.display_name ?? ''),
             platform: platform === 'ours' ? copy.platformOurs : copy.learnsOnAlgonova, starts: start, ends: end,
-            meetings: planned.length, time: schedule.time, minutes: schedule.minutes, room: String(data.rooms.find(room => room.id === schedule.roomId)?.name ?? '') });
+            meetings: plannedMeetings.length, time: schedule.time, minutes: schedule.minutes, room: String(data.rooms.find(room => room.id === schedule.roomId)?.name ?? ''),
+            modeLabel, estimatedPay });
           setError(''); setIssues([]); return;
         }
         pending.current = { id: crypto.randomUUID(), org_id: auth.profile.org_id, name, teacher_id: String(values.get('teacher') ?? '') || null,

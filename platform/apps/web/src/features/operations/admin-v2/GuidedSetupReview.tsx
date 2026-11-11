@@ -7,6 +7,8 @@ import { useEffect, useRef } from 'react';
 export type SetupReviewDetails = {
   name: string; code: string; branch: string; teacher: string; platform: string;
   starts: string; ends: string; meetings: number; time: string; minutes: number; room: string;
+  modeLabel?: string;
+  estimatedPay?: { amount: number; perMinutes: number; total: number; confirmed: boolean } | null;
 };
 
 /** A confirmation of this request only; later course/booking stages are never implied saved. */
@@ -33,8 +35,10 @@ export function GuidedSetupReview({ details, pupils, joined = [], chosenDates, o
     </dl>
     <div className="guided-setup-review-section"><h4>{t.steps[1]}</h4>{edit(1, t.editSchedule)}</div>
     {booking ? <dl>
+      {details.modeLabel && <><dt>{t.schedulePattern}</dt><dd>{details.modeLabel}</dd></>}
       <dt>{t.dates}</dt><dd>{date(details.starts)} — {date(details.ends)}</dd>
       <dt>{t.meetings}</dt><dd>{t.meetingLine(details.meetings, details.time, details.minutes, details.room || t.roomLater)}</dd>
+      {details.estimatedPay && <><dt>{t.payEstimate}</dt><dd><strong>{t.payRateLine(details.estimatedPay.amount, details.estimatedPay.perMinutes, details.estimatedPay.total)}</strong></dd></>}
     </dl> : <p>{t.noBookings}</p>}
     <div className="guided-setup-review-section"><h4>{t.pupils}</h4>{edit(2, t.editPupils)}</div>
     {pupils.length ? <ul>{pupils.map(pupil => <li key={pupil.row_id}>

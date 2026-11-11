@@ -281,3 +281,23 @@
 .family-learning{display:grid;gap:12px;min-width:0}
 .family-learning .family-section-title{margin:8px 0 0;font-size:22px}
 @media(prefers-reduced-motion:reduce){.family-page button.family-glance-tile{transition:none}}
+
+/* Clarified Parent Invite Screen */
+.family-invite-badge{display:inline-flex;align-items:center;gap:8px;padding:4px 12px;border-radius:999px;background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;font-size:14px;width:fit-content}
+.family-invite-explainer{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 16px}
+@media(max-width:640px){.family-invite-explainer{grid-template-columns:1fr}}
+.invite-role-card{padding:16px;border-radius:16px;border:1px solid var(--color-border);background:var(--color-surface)}
+.invite-role-card.role-student{border-left:4px solid var(--color-primary)}
+.invite-role-card.role-parent{border-left:4px solid #195b4e}
+.invite-role-head{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:15px}
+.invite-role-card p{margin:0;font-size:14px;color:var(--color-muted);line-height:1.5}
+.family-privacy-note{display:flex;align-items:flex-start;gap:8px;padding:12px 14px;border-radius:12px;background:var(--color-primary-soft);color:var(--color-ink);font-size:13.5px;line-height:1.5;margin:0 0 16px}
+.family-privacy-note svg{flex-shrink:0;margin-top:2px;color:var(--color-primary)}
+.family-unauthed-card{display:grid;gap:16px;padding:20px;border-radius:16px;border:1px solid var(--color-border);background:var(--color-surface)}
+.family-token-ready{color:#166534;font-weight:700;font-size:14px;margin:0}
+.family-help-text{color:var(--color-muted);font-size:13px;line-height:1.5}
+.family-action-row{display:flex;gap:12px}
+.family-success-card{padding:24px;border-radius:16px;background:var(--color-primary-soft);text-align:center;display:grid;gap:16px;justify-items:center}
+.family-staff-alert{padding:16px;border-radius:16px;border:1px solid #e2a33a;background:#fff8eb;display:grid;gap:12px}
+:root[data-theme=dark] .family-staff-alert{background:#2b2111;border-color:#8a5a12}
+

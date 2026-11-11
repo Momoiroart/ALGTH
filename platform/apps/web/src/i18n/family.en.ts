@@ -74,5 +74,13 @@ export const familyEn = {
   checkingAccount: 'Checking your account…', signInFirst: 'Sign in with the adult account named in your invitation first.',
   signIn: 'Sign in', acceptLinked: 'Your child is linked.', openFamily: 'Open family space', acceptButton: 'Accept invitation',
   staffAccount: 'This is a teacher or admin account. Staff accounts cannot also be parent accounts. To follow your child, sign out and sign in with a separate parent account (a different email), then use the invitation there.',
+  invitationBadge: 'Official Parent Invitation',
+  studentCardNote: 'Student: Signs in with Username & Login Card to complete coding lessons.',
+  parentAccountNote: 'Parent: Signs in with Email & Private Password (min 10 characters) to view progress, attendance, and teacher reports.',
+  privacyProtection: 'To protect your child’s privacy, student details and class records are securely revealed only after you sign in with your confirmed parent account.',
+  signInParent: 'Sign in with Parent Account',
+  newParentHelp: 'Don’t have a parent account yet? Check your email invitation to set your password, or contact your school administrator.',
+  validCodeFound: 'Valid invitation code ready.',
+  linkingChild: 'Linking your child to your account…',
 };
 export type FamilyCopy = typeof familyEn;
