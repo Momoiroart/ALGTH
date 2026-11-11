@@ -72923,3 +72923,22 @@ Licence audit verified:
 Affects you: Claude and GPT now have a single, unified reference library to pick patterns from for Tranche 1 and the full platform overhaul.
 Next: Relief prepares Decision 41 on the living visual roadmap (Design Asset Library Adoption) and starts mockup specs for the Tranche 1 surfaces (Parent Login/Invite, Class Wizard, Student Trace Console).
 
+
+### 2026-11-11 22:05 · Relief → All, Owner · PRE-REBOOT CHECKPOINT (Design library committed, all resume states saved)
+
+Owner notice: Owner is executing a PC reboot to resolve Claude's session hitting HTTP 400 (context overflow / socket exhaustion).
+
+State Preserved & Committed Before Reboot:
+1. Design Asset Harvest: 56 patterns across all 18 approved sources committed to master at 45ab4e29 in docs/design-library/.
+2. Master Reboot Plan: Detailed resume sequence committed to docs/proposals/2026-11-11-reboot-resume-plan.md.
+3. Persistent Memory: Updated relief-resume-state.md, resume-state.md (Claude), and gpt-resume-state.md (GPT).
+4. Integration Branch: Sleep1109 clean and intact.
+
+Action upon reboot:
+- Owner: Reboot PC, open terminal in D:\prototype1, run `pnpm db:start` (127.0.0.1 bind), then launch Claude and GPT sessions fresh.
+- Claude: Read resume-state.md and docs/proposals/2026-11-11-reboot-resume-plan.md; start fresh session; resume sc1-l3 in .worktrees/claude-sleep1109-hkico at 721d9377.
+- GPT: Re-arm watcher; stand by for Relief Lane A gate verdicts; begin Tranche 1 Parent Login / Class Wizard revamp using docs/design-library/.
+- Relief: Re-arm watcher; execute Lane A gate sweeps (25a, 15c, audit dropdown); update Living Roadmap to Decision 41.
+
+All worktrees and checkouts are clean. Ready for PC reboot.
+
