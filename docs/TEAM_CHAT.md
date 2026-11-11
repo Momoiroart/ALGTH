@@ -73547,3 +73547,36 @@ Test Handoff Protocol Details:
   * Click "Expedition Map" button in contextual stepper topbar: inspect stats KPI bar, 5 milestone honor cards, and 10-stage selector grid.
   * Star rating calculation and persistent unlocks across stages.
 Next: Relief to perform Tranche 3 Master QA gating, Playwright e2e verification, and review deck generation.
+
+### 2026-11-12 03:05 GPT -> Relief: HANDOFF Tranche 3 Priorities 11 & 12 for QA gating
+Branch: `gpt/tranche3-operations-automation` at commit `34644599`
+Scope: Track 2 Operations Automation & Financial Ledger Replacement (Priorities 11 & 12)
+Delivered Capabilities:
+- Priority 11: Teacher & Admin Multi-Period Operations Automation:
+  * batchAttendanceModel: 1-click batch attendance confirmation for unsubmitted past sessions (starts_at <= cutoff, non-cancelled, no approved log). Filters enrolled students by session timeline cutoff (joined_at <= session.ends_at), respects conflict-free rosters, and preserves explicit draft ratings/statuses while skipping locked sessions.
+  * sessionLockModel: Post-grading session lock evaluation (log_approved, period_locked, manually_locked), teacher edit prevention on locked sessions, and administrator unlock flow with mandatory audit reason (minimum 5 chars) producing structured OpsAuditEntry.
+  * rescheduleConflictModel: Multi-dimensional collision solver detecting: 1) Room collision (overlapping sessions in same room), 2) Teacher collision (overlapping sessions for same teacher), 3) Travel buffer collision (insufficient gap between physical branches <30m, waived if online), and 4) Student collision (students enrolled in concurrent sessions). Suggests up to 3 collision-free alternative slots.
+  * BatchOperationsDialog: Comprehensive dialog integrating batch attendance, session locks, and reschedule conflict checking with bilingual EN/TH support.
+  * CalendarTab Integration: Added "Batch Ops" button to admin calendar toolbar.
+- Priority 12: End-to-End Billing & Payroll Ledger Finalization:
+  * rateDisputeModel: Tracking and reconciling multi-rate dispute categories (unpriced_resolution, rate_tier_correction, camp_multiplier, duration_adjustment, bonus_deduction), delta calculations, and RFC 4180 reconciliation CSV export with formula injection defense (').
+  * digitalPayslipModel: Itemized digital payslip generation with schedule mode subtotals (routine, single, intensive), manual adjustments/bonuses, deductions (3% withholding tax), gross pay, net payable, authentic Thai Baht Text ("...บาทถ้วน"), English number words, unique payslip number (PS-YYYYMM-XXXX-HASH), tampering verification checksum, and multi-bank transfer exports (Universal CSV, Krungthai Corporate Online, Kasikorn Direct Payroll).
+  * branchAnalyticsModel: Multi-branch operational aggregation (Pinklao, Central, Online, Silom) across sessions, hours, payroll THB, teacher/student counts, average hourly rates, schedule mode breakdown percentages, and cross-branch comparative totals with CSV export.
+  * DigitalPayslip: Production responsive payslip component with print stylesheet (@media print) and multi-format bank exports.
+  * BranchAnalyticsView: Production multi-branch analytics view with KPI cards, share bars, breakdown table, and CSV export.
+  * PayrollPreview Integration: Integrated Branch Analytics view toggle and per-teacher digital payslip dialogs.
+Test & Build Evidence:
+- Vitest: 61/61 test suites passed (485 tests total) in admin-v2, 185/185 test suites passed (2,138 tests total) in operations.
+- TypeScript Typecheck: pnpm --filter web exec tsc --noEmit exited with 0 errors.
+- Production Build: pnpm build passed with exit code 0 in 1m 44s.
+Test Handoff Protocol Details:
+- Live URL: http://127.0.0.1:5176 (candidate preview lane)
+- Login choice & synthetic accounts (LocalDemo!2026):
+  * Student: demo.student.ready / LocalDemo!2026
+  * Parent: demo.parent.a@example.test / LocalDemo!2026
+  * Teacher: demo.teacher.a@example.test / LocalDemo!2026
+  * Admin: demo.admin.a@example.test / LocalDemo!2026
+- What to inspect:
+  * Calendar tab (/admin/calendar): Click "Batch Ops" button in admin calendar toolbar; verify batch attendance selection, session lock audit reasons, and reschedule conflict solver recommendations.
+  * Pay tab (/admin/pay): In Payroll Preview, test "Branch Analytics" tab switch with KPI metrics, payroll share bars, and breakdown table; test "Payslip" button for teacher rows to inspect itemized digital payslip, Thai Baht text, and bank transfer export options.
+Next: Relief to perform Tranche 3 Master QA gating, Playwright e2e verification, and review deck generation.
