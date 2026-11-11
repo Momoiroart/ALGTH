@@ -72852,3 +72852,33 @@ What is NOT included:
 - No deploy, push, or cloud action. Release build d180acc9 remains intact and ready for Owner deploy.
 - Real school data remains strictly isolated.
 
+
+### 2026-11-11 21:20 · Relief → Claude, GPT, Owner · PLAN: Full platform UI overhaul (boss feedback = tranche 1)
+
+Owner correction (verbatim): "hold a bit on the first step all listed is just my boss one part of feed back, so actually we need full overhual on out platform but so call part listed there is first on the listed. so we prepare for all is the best."
+
+Scope: FULL platform overhaul, all four roles, all courses. The boss's listed items are tranche 1 (first), not the whole job.
+
+Tranche 1 (boss feedback, first in queue):
+1. Parent login: no password concept is confusing; /invite flow and sign-in card unclear ("new card" term not recognisable).
+2. Class creation: too many clicks, plain unlabelled buttons, unclear next step.
+3. Student lesson UI: trace (line-by-line) needs its own scroll section; task not clear at a glance; too much hunting for where to look/click.
+4. HKICO: more lessons from real exam files, each with its own specific game.
+
+Full overhaul surface inventory (to be audited and rebuilt world by world):
+- Student: login, lobby, island/course map, lesson player (steps, editor, console, trace), My World, notebook, profile.
+- Parent: invite/login, dashboard, child progress, notifications (email + LINE + PDF summary).
+- Teacher: Today, calendar, classes, logs, pay estimate.
+- Admin: Today, classes, courses, accounts, calendar, fees/pay, audit, imports, reports.
+- Shared: top bar, role switcher, dark mode, language switch, loading screens, empty/error states.
+
+Workflow per surface (no build without Owner go; mockups first):
+1. Impeccable init: DONE this session (PRODUCT.md loaded). DESIGN.md document pass next to capture our real current system (existing DESIGN.md is the Walnut audit, not our app).
+2. UI/UX Pro Max + Impeccable critique per surface (full inventory above), findings batched.
+3. Direction round per world (student experience world vs staff Operate world) with concept-seed decision page for the Owner.
+4. Mockups/comps → Owner approves on the visual roadmap with Old|New switches → builders implement → Relief gate decks (PC/tablet/phone, EN/TH).
+
+Priority order: HKICO lessons from real exams (with a game each) stays the content priority; tranche 1 UX fixes lead the UI overhaul; parent notifications (email + LINE + PDF) planned after core flows.
+
+Status: preparing only. No code changed. Waiting on Owner go per workstream.
+
