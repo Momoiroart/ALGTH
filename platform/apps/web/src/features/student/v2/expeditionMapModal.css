@@ -1,0 +1,571 @@
+/* Expedition Map & Milestone Log Modal Styles
+ * Desert-themed gamified progression map with dark-mode tokens
+ */
+
+:root {
+  --exp-modal-bg: #ffffff;
+  --exp-modal-ink: #1e293b;
+  --exp-modal-muted: #64748b;
+  --exp-modal-border: #e2e8f0;
+  --exp-modal-card-bg: #f8fafc;
+  --exp-modal-card-border: #e2e8f0;
+  --exp-modal-accent: #663bc4;
+  --exp-modal-gold: #d97706;
+  --exp-modal-gold-soft: rgba(245, 158, 11, 0.12);
+  --exp-modal-gold-border: rgba(245, 158, 11, 0.35);
+  --exp-modal-gold-glow: rgba(245, 158, 11, 0.25);
+  --exp-modal-success: #16a34a;
+  --exp-modal-success-soft: rgba(22, 163, 74, 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --exp-modal-bg: #151b2b;
+    --exp-modal-ink: #f8fafc;
+    --exp-modal-muted: #94a3b8;
+    --exp-modal-border: rgba(255, 255, 255, 0.12);
+    --exp-modal-card-bg: #1e293b;
+    --exp-modal-card-border: rgba(255, 255, 255, 0.08);
+  }
+}
+
+:root[data-theme="dark"] {
+  --exp-modal-bg: #151b2b;
+  --exp-modal-ink: #f8fafc;
+  --exp-modal-muted: #94a3b8;
+  --exp-modal-border: rgba(255, 255, 255, 0.12);
+  --exp-modal-card-bg: #1e293b;
+  --exp-modal-card-border: rgba(255, 255, 255, 0.08);
+}
+
+/* Modal Backdrop */
+.expedition-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: modal-fade-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Modal Card */
+.expedition-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 960px;
+  max-height: calc(100dvh - 32px);
+  display: flex;
+  flex-direction: column;
+  background: var(--exp-modal-bg);
+  color: var(--exp-modal-ink);
+  border: 1px solid var(--exp-modal-border);
+  border-radius: 20px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.25), 0 0 1px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  animation: modal-scale-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes modal-scale-up {
+  from {
+    transform: scale(0.96) translateY(8px);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Header */
+.expedition-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--exp-modal-border);
+  background: var(--exp-modal-card-bg);
+}
+
+.modal-header-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-title-cluster {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.modal-badge-tag {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #d97706;
+  color: #ffffff;
+  text-transform: uppercase;
+}
+
+.modal-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--exp-modal-ink);
+  letter-spacing: -0.01em;
+}
+
+.modal-subtitle {
+  margin: 0;
+  font-size: 13px;
+  color: var(--exp-modal-muted);
+}
+
+.modal-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--exp-modal-border);
+  background: var(--exp-modal-card-bg);
+  color: var(--exp-modal-muted);
+  cursor: pointer;
+  transition: all 0.15s ease;
+  flex-shrink: 0;
+}
+
+.modal-close-btn:hover {
+  color: var(--exp-modal-ink);
+  background: var(--exp-modal-border);
+  transform: scale(1.05);
+}
+
+/* Expedition Stats KPI Bar */
+.expedition-stats-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 16px 24px;
+  background: var(--exp-modal-card-bg);
+  border-bottom: 1px solid var(--exp-modal-border);
+}
+
+.expedition-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--exp-modal-bg);
+  border: 1px solid var(--exp-modal-border);
+}
+
+.stat-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.stat-icon-stages {
+  background: rgba(102, 59, 196, 0.12);
+  color: #663bc4;
+}
+
+.stat-icon-stars {
+  background: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+}
+
+.stat-icon-milestones {
+  background: rgba(16, 185, 129, 0.14);
+  color: #059669;
+}
+
+.stat-icon-xp {
+  background: rgba(59, 130, 246, 0.14);
+  color: #2563eb;
+}
+
+.stat-data {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--exp-modal-ink);
+}
+
+.stat-divider {
+  font-weight: 500;
+  color: var(--exp-modal-muted);
+  font-size: 13px;
+}
+
+.stat-label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--exp-modal-muted);
+}
+
+/* Sections inside Modal */
+.expedition-milestones-section,
+.expedition-stages-section {
+  padding: 18px 24px;
+  overflow-y: auto;
+}
+
+.expedition-milestones-section {
+  border-bottom: 1px solid var(--exp-modal-border);
+  max-height: 240px;
+}
+
+.section-title-cluster {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: var(--exp-modal-ink);
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: var(--exp-modal-muted);
+}
+
+/* Milestones Grid */
+.milestones-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.milestone-badge-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--exp-modal-card-border);
+  background: var(--exp-modal-card-bg);
+  transition: all 0.2s ease;
+}
+
+.milestone-badge-card.is-unlocked {
+  border-color: var(--exp-modal-gold-border);
+  background: var(--exp-modal-card-bg);
+  box-shadow: 0 3px 12px var(--exp-modal-gold-glow);
+}
+
+.milestone-badge-card.is-locked {
+  opacity: 0.65;
+}
+
+.badge-icon-bubble {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.is-unlocked .badge-icon-bubble {
+  background: var(--exp-modal-gold);
+  color: #ffffff;
+  box-shadow: 0 4px 10px rgba(217, 119, 6, 0.35);
+}
+
+.is-locked .badge-icon-bubble {
+  background: rgba(100, 116, 139, 0.15);
+  color: var(--exp-modal-muted);
+}
+
+.badge-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
+.badge-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.badge-name {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--exp-modal-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.badge-status-pill {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.pill-unlocked {
+  background: var(--exp-modal-success-soft);
+  color: var(--exp-modal-success);
+}
+
+.pill-locked {
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--exp-modal-muted);
+}
+
+.badge-desc {
+  margin: 0;
+  font-size: 11px;
+  color: var(--exp-modal-muted);
+  line-height: 1.35;
+}
+
+/* 10-Stage Grid */
+.expedition-stages-section {
+  flex: 1;
+  max-height: 440px;
+}
+
+.stages-selector-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.stage-card {
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--exp-modal-card-border);
+  background: var(--exp-modal-card-bg);
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.stage-card.is-unlocked:hover {
+  transform: translateY(-2px);
+  border-color: var(--exp-modal-accent);
+  box-shadow: 0 6px 16px rgba(102, 59, 196, 0.15);
+}
+
+.stage-card.is-current {
+  border-color: var(--exp-modal-accent);
+  border-width: 2px;
+  background: var(--exp-modal-card-bg);
+  box-shadow: 0 4px 14px rgba(102, 59, 196, 0.2);
+}
+
+.stage-card.is-completed {
+  border-color: rgba(22, 163, 74, 0.3);
+}
+
+.stage-card.is-locked {
+  opacity: 0.6;
+  background: var(--exp-modal-card-bg);
+}
+
+.stage-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.stage-number-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--exp-modal-ink);
+}
+
+.stage-category-chip {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: rgba(102, 59, 196, 0.1);
+  color: var(--exp-modal-accent);
+}
+
+.stage-card-title {
+  margin: 0 0 10px 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--exp-modal-ink);
+  line-height: 1.4;
+  min-height: 36px;
+}
+
+/* Stars Row */
+.stage-stars-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+.star-filled {
+  color: #f59e0b;
+  fill: #f59e0b;
+}
+
+.star-empty {
+  color: var(--exp-modal-muted);
+  opacity: 0.35;
+}
+
+.stage-stars-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: #d97706;
+  margin-left: 4px;
+}
+
+/* Card Footer */
+.stage-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--exp-modal-border);
+}
+
+.stage-xp-tag {
+  font-size: 11px;
+  font-weight: 800;
+  color: #2563eb;
+}
+
+.stage-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  transition: all 0.15s ease;
+  touch-action: manipulation;
+}
+
+.btn-select-stage {
+  background: var(--exp-modal-accent);
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(102, 59, 196, 0.3);
+}
+
+.btn-select-stage:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(102, 59, 196, 0.4);
+}
+
+.btn-active-stage {
+  background: #16a34a;
+  color: #ffffff;
+  box-shadow: 0 2px 8px rgba(22, 163, 74, 0.3);
+}
+
+.stage-locked-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--exp-modal-muted);
+}
+
+/* Responsive adjustments */
+@media (max-width: 767px) {
+  .expedition-modal-backdrop {
+    padding: 8px;
+  }
+
+  .expedition-modal-card {
+    max-height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+
+  .expedition-modal-header {
+    padding: 14px 16px;
+  }
+
+  .modal-title {
+    font-size: 16px;
+  }
+
+  .expedition-stats-bar {
+    grid-template-columns: repeat(2, 1fr);
+    padding: 12px 16px;
+    gap: 8px;
+  }
+
+  .expedition-stat-item {
+    padding: 8px 10px;
+  }
+
+  .stat-value {
+    font-size: 14px;
+  }
+
+  .expedition-milestones-section,
+  .expedition-stages-section {
+    padding: 14px 16px;
+  }
+
+  .milestones-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stages-selector-grid {
+    grid-template-columns: 1fr;
+  }
+}

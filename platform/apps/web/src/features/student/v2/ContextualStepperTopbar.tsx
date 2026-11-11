@@ -11,6 +11,7 @@ import {
   VolumeX,
   Languages,
   ArrowRight,
+  Map,
 } from 'lucide-react';
 import './contextualStepperTopbar.css';
 
@@ -37,6 +38,7 @@ export interface ContextualStepperTopbarProps {
   onRetrySave?: () => void;
   soundEnabled?: boolean;
   onToggleSound?: () => void;
+  onOpenExpeditionMap?: () => void;
   autoPlay?: boolean;
   autoPlaySpeed?: 0.5 | 1 | 2;
   onToggleAutoPlay?: () => void;
@@ -72,6 +74,7 @@ export function ContextualStepperTopbar({
   onRetrySave,
   soundEnabled = true,
   onToggleSound,
+  onOpenExpeditionMap,
   autoPlay = false,
   autoPlaySpeed = 1,
   onToggleAutoPlay,
@@ -265,6 +268,20 @@ export function ContextualStepperTopbar({
 
       {/* RIGHT SLOT: Audio, Language Toggle, Save Status, Primary Action */}
       <div className="topbar-slot topbar-slot-right">
+        {/* Expedition Map toggle */}
+        {onOpenExpeditionMap && (
+          <button
+            type="button"
+            className="topbar-btn topbar-btn-map"
+            onClick={onOpenExpeditionMap}
+            aria-label={locale === 'th' ? 'แผนที่การเดินทางและเหรียญรางวัล' : 'Expedition Map & Milestones'}
+            title={locale === 'th' ? 'แผนที่การเดินทางและเหรียญรางวัล' : 'Expedition Map & Milestones'}
+          >
+            <Map size={18} aria-hidden="true" />
+            <span className="topbar-map-label">{locale === 'th' ? 'แผนที่' : 'Map'}</span>
+          </button>
+        )}
+
         {/* Sound toggle */}
         {onToggleSound && (
           <button

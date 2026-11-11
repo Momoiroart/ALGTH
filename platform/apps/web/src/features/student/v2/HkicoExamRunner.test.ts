@@ -6,7 +6,17 @@ import {
   HkicoExamRunner,
   type HkicoExamPaper,
 } from './HkicoExamRunner';
-import { hkico2024FinalPaper } from './hkicoExamData';
+import { ExpeditionMapModal } from './ExpeditionMapModal';
+import {
+  hkico2024FinalPaper,
+  evaluateStageStars,
+  getUnlockedMilestones,
+  isStageUnlocked,
+  calculateExpeditionSummary,
+  loadExpeditionProgress,
+  saveExpeditionProgress,
+  EXPEDITION_MILESTONES,
+} from './hkicoExamData';
 
 const mockExamPaper: HkicoExamPaper = {
   id: 'hkico-2024-final',
@@ -226,11 +236,17 @@ describe('HkicoExamRunner component integration', () => {
     expect(html).toContain('sand-seal-stage-canvas');
     expect(html).toContain('desert-svg-map');
 
-    // 2.5D Waypoints with pulse and elevation
+    // 2.5D Waypoints with pulse and elevation across all 10 stages
     expect(html).toContain('Camp');
     expect(html).toContain('Oasis');
     expect(html).toContain('Yard');
     expect(html).toContain('Sand Trap');
+    expect(html).toContain('Cargo');
+    expect(html).toContain('Solar Grid');
+    expect(html).toContain('Runes');
+    expect(html).toContain('Storm Pass');
+    expect(html).toContain('Sluice Gate');
+    expect(html).toContain('Citadel');
     expect(html).toContain('waypoint-pulse-ring');
     expect(html).toContain('oasis-ripple');
 
@@ -241,6 +257,94 @@ describe('HkicoExamRunner component integration', () => {
     // Compass Rose HUD Widget
     expect(html).toContain('compass-widget');
     expect(html).toContain('compass-needle');
+  });
+
+  it('renders topbar map button for toggling expedition progress map', () => {
+    const htmlTh = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'th',
+      })
+    );
+    expect(htmlTh).toContain('topbar-btn-map');
+    expect(htmlTh).toContain('แผนที่การเดินทางและเหรียญรางวัล');
+    expect(htmlTh).toContain('แผนที่');
+
+    const htmlEn = renderToStaticMarkup(
+      createElement(HkicoExamRunner, {
+        paper: mockExamPaper,
+        locale: 'en',
+      })
+    );
+    expect(htmlEn).toContain('Expedition Map &amp; Milestones');
+    expect(htmlEn).toContain('Map');
+  });
+
+  it('renders ExpeditionMapModal with KPI stats, milestone badges, and 10 stage cards', () => {
+    const modalHtmlTh = renderToStaticMarkup(
+      createElement(ExpeditionMapModal, {
+        isOpen: true,
+        onClose: () => {},
+        locale: 'th',
+        paper: hkico2024FinalPaper,
+        currentStageIndex: 1,
+        completedStages: ['q1-coord-drift'],
+        stageStars: { 'q1-coord-drift': 3 },
+        onSelectStage: () => {},
+      })
+    );
+
+    // Modal title & subtitle
+    expect(modalHtmlTh).toContain('แผนที่การสำรวจทะเลทรายและบันทึกเหรียญรางวัล');
+    expect(modalHtmlTh).toContain('HKICO 2024');
+
+    // KPI stats bar (1 / 10 stages, 3 / 30 stars, 0 / 5 milestones, 50 XP)
+    expect(modalHtmlTh).toContain('ด่านที่สำเร็จ');
+    expect(modalHtmlTh).toContain('ดาวที่ได้รับ');
+    expect(modalHtmlTh).toContain('เหรียญตรา');
+    expect(modalHtmlTh).toContain('ค่าประสบการณ์');
+
+    // 5 Milestones rendered
+    expect(modalHtmlTh).toContain('ผู้ข้ามสันเนินทราย');
+    expect(modalHtmlTh).toContain('ผู้นำทางทะเลทราย');
+    expect(modalHtmlTh).toContain('วิศวกรเรือทราย');
+    expect(modalHtmlTh).toContain('นักถอดรหัสศิลาโบราณ');
+    expect(modalHtmlTh).toContain('กัปตันแห่งซิทาเดล');
+
+    // 10 Stage cards
+    expect(modalHtmlTh).toContain('ด่านที่ 1');
+    expect(modalHtmlTh).toContain('ด่านที่ 10');
+    expect(modalHtmlTh).toContain('ตามรอยการเลื่อนของเนินทราย');
+    expect(modalHtmlTh).toContain('อัลกอริทึมเชื่อมต่อท่าเทียบเรือซิทาเดลแห่งดวงตะวัน');
+
+    // Stage 1 is completed -> Replay button
+    expect(modalHtmlTh).toContain('ทบทวนภารกิจ');
+    // Stage 2 is unlocked (active) -> Active stage button
+    expect(modalHtmlTh).toContain('กำลังทำภารกิจ');
+    // Stage 3 is locked -> Locked notice
+    expect(modalHtmlTh).toContain('ล็อกอยู่');
+
+    // English modal
+    const modalHtmlEn = renderToStaticMarkup(
+      createElement(ExpeditionMapModal, {
+        isOpen: true,
+        onClose: () => {},
+        locale: 'en',
+        paper: hkico2024FinalPaper,
+        currentStageIndex: 0,
+        completedStages: ['q1-coord-drift', 'q2-oasis-arrival'],
+        stageStars: { 'q1-coord-drift': 3, 'q2-oasis-arrival': 2 },
+        onSelectStage: () => {},
+      })
+    );
+
+    expect(modalHtmlEn).toContain('Desert Expedition Map &amp; Milestone Log');
+    expect(modalHtmlEn).toContain('Dune Crosser');
+    expect(modalHtmlEn).toContain('Desert Navigator');
+    expect(modalHtmlEn).toContain('Stages Cleared');
+    expect(modalHtmlEn).toContain('Stars Earned');
+    expect(modalHtmlEn).toContain('Stage 1');
+    expect(modalHtmlEn).toContain('Stage 10');
   });
 
   it('renders telemetry HUD matching current trace frame including fuel metric', () => {
@@ -282,6 +386,7 @@ describe('HkicoExamRunner component integration', () => {
 
 describe('HkicoExamRunner stylesheet contracts', () => {
   const css = readFileSync(new URL('./hkicoExamRunner.css', import.meta.url), 'utf8');
+  const modalCss = readFileSync(new URL('./expeditionMapModal.css', import.meta.url), 'utf8');
 
   it('enforces full viewport height containment with overflow hidden', () => {
     expect(css).toContain('height: 100dvh;');
@@ -305,11 +410,21 @@ describe('HkicoExamRunner stylesheet contracts', () => {
     expect(css).toContain('@keyframes oasis-ripple-expand');
     expect(css).toContain('@keyframes wake-fade');
   });
+
+  it('provides ExpeditionMapModal design contracts for glassmorphism and mobile adaptation', () => {
+    expect(modalCss).toContain('.expedition-modal-backdrop');
+    expect(modalCss).toContain('backdrop-filter: blur(8px);');
+    expect(modalCss).toContain('.expedition-modal-card');
+    expect(modalCss).toContain('--exp-modal-gold: #d97706;');
+    expect(modalCss).toContain('@media (prefers-color-scheme: dark)');
+    expect(modalCss).toContain(':root[data-theme="dark"]');
+    expect(modalCss).toContain('@media (max-width: 767px)');
+  });
 });
 
 describe('Authentic HKICO past-paper data contract', () => {
-  it('validates hkico2024FinalPaper adheres strictly to 5-point contract across all questions', () => {
-    expect(hkico2024FinalPaper.questions.length).toBe(4);
+  it('validates hkico2024FinalPaper adheres strictly to 5-point contract across all 10 questions', () => {
+    expect(hkico2024FinalPaper.questions.length).toBe(10);
 
     for (const q of hkico2024FinalPaper.questions) {
       // 5-point contract check
@@ -333,5 +448,88 @@ describe('Authentic HKICO past-paper data contract', () => {
       const finalFrame = q.executionTrace[q.executionTrace.length - 1];
       expect(q.expectedOutcome.passCondition(finalFrame.variables)).toBe(true);
     }
+  });
+
+  it('evaluates stage star rating correctly', () => {
+    expect(evaluateStageStars(false, 0, false)).toBe(0);
+    expect(evaluateStageStars(true, 0, false)).toBe(3);
+    expect(evaluateStageStars(true, 1, false)).toBe(2);
+    expect(evaluateStageStars(true, 2, false)).toBe(2);
+    expect(evaluateStageStars(true, 3, false)).toBe(1);
+    expect(evaluateStageStars(true, 0, true)).toBe(1);
+  });
+
+  it('evaluates milestone unlocks across expedition progression', () => {
+    expect(EXPEDITION_MILESTONES).toHaveLength(5);
+
+    // 0 stages completed -> 0 milestones
+    expect(getUnlockedMilestones([])).toHaveLength(0);
+
+    // Q1 completed -> 0 milestones (threshold for first milestone is 2)
+    expect(getUnlockedMilestones(['q1-coord-drift'])).toHaveLength(0);
+
+    // Q1 & Q2 completed -> 'dune-crosser' milestone unlocked
+    const m1 = getUnlockedMilestones(['q1-coord-drift', 'q2-oasis-arrival']);
+    expect(m1).toHaveLength(1);
+    expect(m1[0].id).toBe('dune-crosser');
+
+    // All 10 completed -> all 5 milestones unlocked
+    const allIds = hkico2024FinalPaper.questions.map(q => q.id);
+    const mAll = getUnlockedMilestones(allIds);
+    expect(mAll).toHaveLength(5);
+    expect(mAll.map(m => m.id)).toEqual([
+      'dune-crosser',
+      'desert-navigator',
+      'mechanic-apprentice',
+      'rune-scholar',
+      'citadel-captain',
+    ]);
+  });
+
+  it('manages stage sequential unlocking', () => {
+    // Stage 0 (Q1) is always unlocked
+    expect(isStageUnlocked(0, [])).toBe(true);
+    // Stage 1 (Q2) is locked if Q1 not completed
+    expect(isStageUnlocked(1, [])).toBe(false);
+    // Stage 1 (Q2) unlocks when Q1 is completed
+    expect(isStageUnlocked(1, ['q1-coord-drift'])).toBe(true);
+    // Stage 2 (Q3) remains locked until Q2 is completed
+    expect(isStageUnlocked(2, ['q1-coord-drift'])).toBe(false);
+    expect(isStageUnlocked(2, ['q1-coord-drift', 'q2-oasis-arrival'])).toBe(true);
+  });
+
+  it('calculates expedition totals correctly', () => {
+    const summary = calculateExpeditionSummary(
+      hkico2024FinalPaper,
+      ['q1-coord-drift', 'q2-oasis-arrival'],
+      { 'q1-coord-drift': 3, 'q2-oasis-arrival': 2 }
+    );
+
+    expect(summary.totalStages).toBe(10);
+    expect(summary.completedCount).toBe(2);
+    expect(summary.percent).toBe(20);
+    expect(summary.totalStars).toBe(5);
+    expect(summary.maxPossibleStars).toBe(30);
+    expect(summary.earnedXp).toBe(50 + 60); // Q1(50) + Q2(60)
+    expect(summary.milestones).toHaveLength(1);
+  });
+
+  it('handles local storage persistence with graceful fallbacks', () => {
+    const progress = loadExpeditionProgress('test-paper');
+    expect(progress.paperId).toBe('test-paper');
+    expect(progress.completedStages).toEqual([]);
+
+    // Save and load
+    saveExpeditionProgress({
+      paperId: 'test-paper',
+      completedStages: ['q1-coord-drift'],
+      stageStars: { 'q1-coord-drift': 3 },
+      hintsUsed: {},
+      totalXp: 50,
+      lastActiveStageIndex: 1,
+    });
+
+    const reloaded = loadExpeditionProgress('test-paper');
+    expect(reloaded.completedStages).toContain('q1-coord-drift');
   });
 });

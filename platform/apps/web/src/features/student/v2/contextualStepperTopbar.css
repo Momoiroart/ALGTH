@@ -367,6 +367,25 @@
 }
 
 /* RIGHT: Controls */
+.topbar-btn-map {
+  gap: 6px;
+  font-weight: 700;
+  font-size: 13px;
+  color: #d97706;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.3);
+}
+
+.topbar-btn-map:hover {
+  background: rgba(245, 158, 11, 0.22);
+  color: #b45309;
+}
+
+.topbar-map-label {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+}
+
 .topbar-btn-locale {
   gap: 6px;
   font-weight: 800;
@@ -533,6 +552,10 @@
   }
 
   .save-label {
+    display: none;
+  }
+
+  .topbar-map-label {
     display: none;
   }
 

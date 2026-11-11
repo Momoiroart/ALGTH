@@ -8,14 +8,32 @@ import {
   type MissionTask,
   type TraceLine,
 } from './Split3ZoneWorkspace';
-import { hkico2024FinalPaper } from './hkicoExamData';
+import { ExpeditionMapModal } from './ExpeditionMapModal';
+import {
+  hkico2024FinalPaper,
+  evaluateStageStars,
+  loadExpeditionProgress,
+  saveExpeditionProgress,
+  type ExpeditionProgress,
+} from './hkicoExamData';
 import './hkicoExamRunner.css';
 
 export interface ExamQuestion {
   id: string;
   questionNumber: number;
   title: { en: string; th: string };
-  category: 'coordinates' | 'heading' | 'loops' | 'variables' | 'logic';
+  category:
+    | 'coordinates'
+    | 'heading'
+    | 'loops'
+    | 'variables'
+    | 'logic'
+    | 'arrays'
+    | 'nested-loops'
+    | 'strings'
+    | 'search'
+    | 'math-functions'
+    | 'orchestration';
   task: MissionTask;
   traceCode: readonly TraceLine[];
   executionTrace: readonly {
@@ -70,6 +88,10 @@ export function HkicoExamRunner({
   const [hintsUsed, setHintsUsed] = useState<Record<string, number>>({});
   const [answerRevealed, setAnswerRevealed] = useState<Record<string, boolean>>({});
   const [verdictState, setVerdictState] = useState<Record<string, 'pass' | 'fail' | undefined>>({});
+  const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const [expeditionProgress, setExpeditionProgress] = useState<ExpeditionProgress>(() =>
+    loadExpeditionProgress(paper.id)
+  );
 
   const question = paper.questions[currentQIndex] ?? paper.questions[0];
   const qId = question.id;
@@ -85,8 +107,10 @@ export function HkicoExamRunner({
   const topBarSteps: readonly StepNode[] = useMemo(() => {
     return paper.questions.map((q, idx) => {
       const qVerdict = verdictState[q.id];
+      const isStoredCompleted = expeditionProgress.completedStages.includes(q.id);
+      const isCompleted = qVerdict === 'pass' || isStoredCompleted;
       const status: StepNode['status'] =
-        qVerdict === 'pass'
+        isCompleted
           ? 'completed'
           : idx === currentQIndex
             ? 'active'
@@ -101,7 +125,7 @@ export function HkicoExamRunner({
         status,
       };
     });
-  }, [paper.questions, verdictState, currentQIndex]);
+  }, [paper.questions, verdictState, expeditionProgress.completedStages, currentQIndex]);
 
   const handleNextStep = useCallback(() => {
     if (stepInTrace < trace.length - 1) {
@@ -144,13 +168,49 @@ export function HkicoExamRunner({
     setVerdictState(prev => ({ ...prev, [qId]: newVerdict }));
     setStepInTrace(trace.length - 1);
 
+    if (passed) {
+      const stars = evaluateStageStars(true, currentHintsUsed, isRevealed);
+      setExpeditionProgress(prev => {
+        const completed = Array.from(new Set([...prev.completedStages, qId]));
+        const updatedStars = {
+          ...prev.stageStars,
+          [qId]: Math.max(prev.stageStars[qId] || 0, stars),
+        };
+        const totalXp = completed.reduce((sum, sId) => {
+          const item = paper.questions.find(q => q.id === sId);
+          return sum + (item?.xpReward ?? 0);
+        }, 0);
+
+        const nextProgress: ExpeditionProgress = {
+          paperId: paper.id,
+          completedStages: completed,
+          stageStars: updatedStars,
+          hintsUsed: { ...prev.hintsUsed, [qId]: currentHintsUsed },
+          totalXp,
+          lastActiveStageIndex: currentQIndex,
+        };
+        saveExpeditionProgress(nextProgress);
+        return nextProgress;
+      });
+    }
+
     if (passed && currentQIndex === paper.questions.length - 1) {
       onCompletePaper?.({
         totalXp: paper.questions.reduce((sum, q) => sum + q.xpReward, 0),
         passedQuestions: paper.questions.length,
       });
     }
-  }, [trace, question, qId, currentQIndex, paper.questions, onCompletePaper]);
+  }, [
+    trace,
+    question,
+    qId,
+    currentHintsUsed,
+    isRevealed,
+    paper.id,
+    paper.questions,
+    currentQIndex,
+    onCompletePaper,
+  ]);
 
   const handleNextQuestion = useCallback(() => {
     if (currentQIndex < paper.questions.length - 1) {
@@ -292,7 +352,76 @@ export function HkicoExamRunner({
           <text x="190" y="66" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#1b2440">
             Yard
           </text>
+
+          {/* Cargo Depot (Stage 5) */}
+          <ellipse cx="45" cy="84" rx="10" ry="4" fill="rgba(0, 0, 0, 0.15)" />
+          <rect x="39" y="74" width="12" height="9" rx="1.5" fill="#b45309" stroke="#f59e0b" strokeWidth="0.8" />
+          <line x1="39" y1="78.5" x2="51" y2="78.5" stroke="#fef3c7" strokeWidth="0.5" />
+          <line x1="45" y1="74" x2="45" y2="83" stroke="#fef3c7" strokeWidth="0.5" />
+          <circle cx="45" cy="78" r="6" className="waypoint-pulse-ring" fill="none" stroke="#f59e0b" strokeWidth="0.8" opacity="0.6" />
+          <text x="45" y="93" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#1b2440">
+            Cargo
+          </text>
+
+          {/* Solar Array Grid (Stage 6) */}
+          <ellipse cx="70" cy="22" rx="12" ry="4" fill="rgba(0, 0, 0, 0.15)" />
+          <polygon points="63,14 77,14 75,20 61,20" fill="#0284c7" stroke="#38bdf8" strokeWidth="0.8" />
+          <line x1="68" y1="14" x2="66" y2="20" stroke="#bae6fd" strokeWidth="0.5" />
+          <line x1="72" y1="14" x2="70" y2="20" stroke="#bae6fd" strokeWidth="0.5" />
+          <circle cx="69" cy="17" r="8" className="waypoint-pulse-ring" fill="none" stroke="#0284c7" strokeWidth="0.8" opacity="0.6" />
+          <text x="69" y="27" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#0369a1">
+            Solar Grid
+          </text>
+
+          {/* Ancient Rune Obelisk (Stage 7) */}
+          <ellipse cx="115" cy="88" rx="8" ry="3.5" fill="rgba(0, 0, 0, 0.18)" />
+          <polygon points="115,70 112,85 118,85" fill="#475569" stroke="#94a3b8" strokeWidth="0.8" />
+          <polygon points="115,67 113,70 117,70" fill="#38bdf8" />
+          <circle cx="115" cy="78" r="7" className="waypoint-pulse-ring" fill="none" stroke="#818cf8" strokeWidth="0.8" opacity="0.6" />
+          <text x="115" y="95" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#334155">
+            Runes
+          </text>
+
+          {/* Dust Storm Pass Hazard (Stage 8) */}
+          <ellipse cx="155" cy="24" rx="13" ry="6" fill="rgba(245, 158, 11, 0.25)" />
+          <circle cx="155" cy="24" r="9" className="quicksand-vortex-ring" fill="none" stroke="#d97706" strokeWidth="1" strokeDasharray="3 2" />
+          <circle cx="155" cy="24" r="3.5" fill="#b45309" />
+          <text x="155" y="36" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#b45309">
+            Storm Pass
+          </text>
+
+          {/* Canyon Sluice Gate (Stage 9) */}
+          <ellipse cx="175" cy="83" rx="10" ry="4" fill="rgba(0, 0, 0, 0.2)" />
+          <rect x="169" y="72" width="4" height="10" fill="#334155" rx="1" />
+          <rect x="177" y="72" width="4" height="10" fill="#334155" rx="1" />
+          <line x1="171" y1="74" x2="179" y2="74" stroke="#e2e8f0" strokeWidth="1.5" />
+          <line x1="171" y1="78" x2="179" y2="78" stroke="#e2e8f0" strokeWidth="1.5" />
+          <circle cx="175" cy="76" r="7" className="waypoint-pulse-ring" fill="none" stroke="#ef4444" strokeWidth="0.8" opacity="0.6" />
+          <text x="175" y="91" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#1e293b">
+            Sluice Gate
+          </text>
+
+          {/* Grand Citadel Terminal Port (Stage 10) */}
+          <ellipse cx="212" cy="54" rx="14" ry="5.5" fill="rgba(0, 0, 0, 0.25)" />
+          <circle cx="212" cy="48" r="13" className="waypoint-pulse-ring" fill="none" stroke="#fbbf24" strokeWidth="1.5" filter="url(#beaconGlow)" />
+          <circle cx="212" cy="48" r="8.5" fill="#f59e0b" />
+          {/* Citadel Spires & Golden Dome */}
+          <polygon points="212,38 208,47 216,47" fill="#fbbf24" />
+          <circle cx="212" cy="38" r="2.2" fill="#fef08a" />
+          <text x="212" y="64" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#78350f">
+            Citadel
+          </text>
         </g>
+
+        {/* Expedition Journey Trail Guide */}
+        <path
+          d="M 10,50 Q 55,44 100,38 T 130,65 T 190,50 T 45,80 T 70,20 T 115,82 T 155,24 T 175,78 T 212,48"
+          fill="none"
+          stroke="#f59e0b"
+          strokeWidth="1"
+          strokeDasharray="2 3"
+          opacity="0.35"
+        />
 
         {/* 6. Sand Seal Trail with Motion Wake */}
         <polyline
@@ -392,6 +521,7 @@ export function HkicoExamRunner({
         onLocaleChange={onLocaleChange}
         soundEnabled={soundEnabled}
         onToggleSound={() => setSoundEnabled(s => !s)}
+        onOpenExpeditionMap={() => setIsMapModalOpen(true)}
         autoPlay={isPlaying}
         autoPlaySpeed={autoPlaySpeed}
         onToggleAutoPlay={handleTogglePlay}
@@ -468,6 +598,22 @@ export function HkicoExamRunner({
               }
             : undefined
         }
+      />
+
+      {/* 3. Desert Expedition Map & Milestones Modal */}
+      <ExpeditionMapModal
+        isOpen={isMapModalOpen}
+        onClose={() => setIsMapModalOpen(false)}
+        locale={locale}
+        paper={paper}
+        currentStageIndex={currentQIndex}
+        completedStages={expeditionProgress.completedStages}
+        stageStars={expeditionProgress.stageStars}
+        onSelectStage={idx => {
+          setCurrentQIndex(idx);
+          setStepInTrace(0);
+          setIsPlaying(false);
+        }}
       />
     </div>
   );
