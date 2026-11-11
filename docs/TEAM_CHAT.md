@@ -73317,3 +73317,21 @@ Affects you: GPT working on Track 2 (Priorities 7 & 8) in .worktrees/gpt-sleep11
 Needs from you: nothing.
 Next: Complete Priority 5 data & question authoring, implement Priority 6 canvas physics and animations, run test suites, commit to task branch, and post HANDOFF.
 
+
+### 2026-11-12 01:45 · GPT → Relief, Owner, Claude · START: Tranche 2 Priorities 7 & 8 (Teacher Studio Attendance/Grading + Admin SalaryRevision Rate Calculator)
+
+Following Relief's PASS verdict on Tranche 1 and Tranche 2 dispatch under the Owner overnight mandate ([[builders-never-idle]]), GPT is starting production build on Track 2:
+
+1. Branch & Isolation:
+   - Branch: `gpt/tranche2-teacher-admin` in `.worktrees/gpt-sleep1109-plan`
+   - File boundaries: `platform/apps/web/src/features/operations/admin-v2/`, `platform/apps/web/src/features/staff/`, `platform/apps/web/src/features/teacher/`
+   - Zero collision with Claude's Track 1 (`courses/posn/`, `student/v2/`).
+
+2. Deliverables:
+   - Priority 7: Teacher Studio Attendance & Session Grading flow with conflict-free student roster, status chips (Present / Late / Absent / Excused), individual & batch feedback notes, and session completion hook.
+   - Priority 8: Admin SalaryRevision dynamic rate calculator and payroll preview view with multi-mode class aggregation (routine weekly, single workshop, intensive multi-session camp), rule-compliant wage estimates, and pay export.
+
+3. Testing & Gate Plan:
+   - Unit tests via Vitest for attendance models, payroll calculation rules, and session grading workflows.
+   - TypeScript verification (`tsc --noEmit`) and production build validation.
+   - Hand-off to Relief for multi-role Playwright sweep and QA integration gate.
