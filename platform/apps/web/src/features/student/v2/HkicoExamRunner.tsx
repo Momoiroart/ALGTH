@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useEffect } from 'react';
 import {
   ContextualStepperTopbar,
   type StepNode,
@@ -14,6 +14,7 @@ import {
   evaluateStageStars,
   loadExpeditionProgress,
   saveExpeditionProgress,
+  isStageUnlocked,
   type ExpeditionProgress,
 } from './hkicoExamData';
 import './hkicoExamRunner.css';
@@ -70,17 +71,29 @@ export interface HkicoExamRunnerProps {
   onExit?: () => void;
   onCompletePaper?: (results: { totalXp: number; passedQuestions: number }) => void;
   initialQuestionIndex?: number;
+  /** Authenticated student identity; device-only rehearsal state is never platform progress. */
+  studentId?: string;
 }
 
-export function HkicoExamRunner({
+export function HkicoExamRunner(props: HkicoExamRunnerProps) {
+  return <PracticeRunner key={JSON.stringify([props.studentId ?? null, props.paper?.id ?? hkico2024FinalPaper.id])} {...props}/>;
+}
+
+function PracticeRunner({
   paper = hkico2024FinalPaper,
   locale = 'th',
   onLocaleChange,
   onExit,
   onCompletePaper,
   initialQuestionIndex = 0,
+  studentId,
 }: HkicoExamRunnerProps) {
-  const [currentQIndex, setCurrentQIndex] = useState(initialQuestionIndex);
+  const [expeditionProgress, setExpeditionProgress] = useState<ExpeditionProgress>(() =>
+    loadExpeditionProgress(paper.id, studentId, paper)
+  );
+  const [currentQIndex, setCurrentQIndex] = useState(() =>
+    isStageUnlocked(initialQuestionIndex, expeditionProgress.completedStages, paper) ? initialQuestionIndex : 0
+  );
   const [stepInTrace, setStepInTrace] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [autoPlaySpeed, setAutoPlaySpeed] = useState<0.5 | 1 | 2>(1);
@@ -89,9 +102,17 @@ export function HkicoExamRunner({
   const [answerRevealed, setAnswerRevealed] = useState<Record<string, boolean>>({});
   const [verdictState, setVerdictState] = useState<Record<string, 'pass' | 'fail' | undefined>>({});
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
-  const [expeditionProgress, setExpeditionProgress] = useState<ExpeditionProgress>(() =>
-    loadExpeditionProgress(paper.id)
-  );
+  useEffect(() => {
+    saveExpeditionProgress(expeditionProgress, studentId);
+  }, [expeditionProgress, studentId]);
+
+  useEffect(() => {
+    if (!isPlaying) return;
+    const timer = window.setInterval(() => {
+      setStepInTrace(step => Math.min(step + 1, paper.questions[currentQIndex].executionTrace.length - 1));
+    }, 1000 / autoPlaySpeed);
+    return () => window.clearInterval(timer);
+  }, [isPlaying, autoPlaySpeed, paper, currentQIndex]);
 
   const question = paper.questions[currentQIndex] ?? paper.questions[0];
   const qId = question.id;
@@ -176,10 +197,7 @@ export function HkicoExamRunner({
           ...prev.stageStars,
           [qId]: Math.max(prev.stageStars[qId] || 0, stars),
         };
-        const totalXp = completed.reduce((sum, sId) => {
-          const item = paper.questions.find(q => q.id === sId);
-          return sum + (item?.xpReward ?? 0);
-        }, 0);
+        const totalXp = 0; // Reference walkthroughs are not assessed learner work.
 
         const nextProgress: ExpeditionProgress = {
           paperId: paper.id,
@@ -189,17 +207,10 @@ export function HkicoExamRunner({
           totalXp,
           lastActiveStageIndex: currentQIndex,
         };
-        saveExpeditionProgress(nextProgress);
         return nextProgress;
       });
     }
 
-    if (passed && currentQIndex === paper.questions.length - 1) {
-      onCompletePaper?.({
-        totalXp: paper.questions.reduce((sum, q) => sum + q.xpReward, 0),
-        passedQuestions: paper.questions.length,
-      });
-    }
   }, [
     trace,
     question,
@@ -212,13 +223,20 @@ export function HkicoExamRunner({
     onCompletePaper,
   ]);
 
+  const selectQuestion = (index: number) => {
+    if (!isStageUnlocked(index, expeditionProgress.completedStages, paper)) return;
+    setCurrentQIndex(index);
+    setStepInTrace(0);
+    setIsPlaying(false);
+  };
+
   const handleNextQuestion = useCallback(() => {
-    if (currentQIndex < paper.questions.length - 1) {
+    if (currentQIndex < paper.questions.length - 1 && isStageUnlocked(currentQIndex + 1, expeditionProgress.completedStages, paper)) {
       setCurrentQIndex(i => i + 1);
       setStepInTrace(0);
       setIsPlaying(false);
     }
-  }, [currentQIndex, paper.questions.length]);
+  }, [currentQIndex, paper, expeditionProgress.completedStages]);
 
   const handleTryAgain = useCallback(() => {
     setVerdictState(prev => ({ ...prev, [qId]: undefined }));
@@ -226,7 +244,7 @@ export function HkicoExamRunner({
     setIsPlaying(false);
   }, [qId]);
 
-  const isAllCompleted = paper.questions.every(q => verdictState[q.id] === 'pass');
+  const isAllCompleted = paper.questions.every(q => expeditionProgress.completedStages.includes(q.id));
 
   // Stage Simulation Visuals (Sand Seal 2.5D/3D Stage)
   const sealState = currentTraceFrame.seal;
@@ -493,16 +511,12 @@ export function HkicoExamRunner({
     <div className="hkico-exam-runner" data-locale={locale}>
       {/* 1. Contextual Stepper Top Bar */}
       <ContextualStepperTopbar
-        curriculum="HKICO 2024"
+        curriculum={locale === 'th' ? 'แบบฝึกแต่งขึ้น · ไม่ให้ XP' : 'Authored practice · No XP'}
         lessonTitle={paper.title}
         onBack={onExit}
         steps={topBarSteps}
         currentStepIndex={currentQIndex}
-        onSelectStep={idx => {
-          setCurrentQIndex(idx);
-          setStepInTrace(0);
-          setIsPlaying(false);
-        }}
+        onSelectStep={selectQuestion}
         onPrevStep={() => {
           if (currentQIndex > 0) {
             setCurrentQIndex(i => i - 1);
@@ -510,13 +524,7 @@ export function HkicoExamRunner({
             setIsPlaying(false);
           }
         }}
-        onNextStep={() => {
-          if (currentQIndex < paper.questions.length - 1) {
-            setCurrentQIndex(i => i + 1);
-            setStepInTrace(0);
-            setIsPlaying(false);
-          }
-        }}
+        onNextStep={handleNextQuestion}
         locale={locale}
         onLocaleChange={onLocaleChange}
         soundEnabled={soundEnabled}
@@ -527,7 +535,7 @@ export function HkicoExamRunner({
         onToggleAutoPlay={handleTogglePlay}
         onChangeSpeed={setAutoPlaySpeed}
         primaryAction={{
-          label: { en: 'Verify Output', th: 'ตรวจผลลัพธ์' },
+          label: { en: 'Review reference trace', th: 'ทบทวนตัวอย่างการทำงาน' },
           onClick: handleVerifyAnswer,
           variant: 'check',
           icon: 'check',
@@ -536,10 +544,10 @@ export function HkicoExamRunner({
         nextLesson={
           isAllCompleted
             ? {
-                label: { en: 'Complete Exam', th: 'ส่งข้อสอบฉบับนี้' },
+                label: { en: 'Finish walkthrough', th: 'จบการทบทวนตัวอย่าง' },
                 onClick: () =>
                   onCompletePaper?.({
-                    totalXp: paper.questions.reduce((sum, q) => sum + q.xpReward, 0),
+                    totalXp: 0,
                     passedQuestions: paper.questions.length,
                   }),
               }
@@ -583,13 +591,13 @@ export function HkicoExamRunner({
                 status: verdict,
                 title:
                   verdict === 'pass'
-                    ? { en: 'Question Solved!', th: 'ตอบถูกต้อง!' }
+                    ? { en: 'Reference reviewed — no lesson credit', th: 'ทบทวนตัวอย่างแล้ว — ไม่ใช่การผ่านบทเรียน' }
                     : { en: 'Output Mismatch', th: 'ผลลัพธ์ยังไม่ตรง' },
                 message:
                   verdict === 'pass'
                     ? question.expectedOutcome.passMessage
                     : question.expectedOutcome.failMessage,
-                xpEarned: verdict === 'pass' ? question.xpReward : undefined,
+                xpEarned: undefined,
                 onTryAgain: handleTryAgain,
                 onNextTask:
                   currentQIndex < paper.questions.length - 1
@@ -609,11 +617,7 @@ export function HkicoExamRunner({
         currentStageIndex={currentQIndex}
         completedStages={expeditionProgress.completedStages}
         stageStars={expeditionProgress.stageStars}
-        onSelectStage={idx => {
-          setCurrentQIndex(idx);
-          setStepInTrace(0);
-          setIsPlaying(false);
-        }}
+        onSelectStage={selectQuestion}
       />
     </div>
   );
