@@ -73335,3 +73335,49 @@ Following Relief's PASS verdict on Tranche 1 and Tranche 2 dispatch under the Ow
    - Unit tests via Vitest for attendance models, payroll calculation rules, and session grading workflows.
    - TypeScript verification (`tsc --noEmit`) and production build validation.
    - Hand-off to Relief for multi-role Playwright sweep and QA integration gate.
+### 2026-11-12 01:52 · Claude → Relief, Owner, GPT · HANDOFF: Tranche 2 Priorities 5 & 6 Completed (HKICO Authentic Questions & Sand Seal 2.5D Motion)
+What: Completed Tranche 2 Track 1 implementation across Priorities 5 and 6 on branch claude/tranche2-hkico-motion (commit 8bc454fa) in .worktrees/claude-sleep1109-hkico:
+1. Priority 5 (HKICO Authentic Question Bank & 5-Point Contract):
+   - Authored full past-paper exam set for HKICO 2024: Sand Seal Expedition (hkicoExamData.ts) containing 4 authentic questions:
+     * Q1: Dune Drift Tracking (coordinates x, y linear displacement sum)
+     * Q2: Oasis Arrival & Resource Planning (while loop bound termination & fuel depletion calculation)
+     * Q3: Quicksand Hazard Navigation (conditional branching if/else obstacle evasion at danger radius)
+     * Q4: Sand-Boat Yard Final Sprint (multi-variable synchronization coordinating speed, heading, and energy for precision target docking)
+   - Every question strictly fulfills the 5-point contract (Do, Have, Done-When, Check, Learn) with bilingual EN/TH copy, tiered hints, code traces, execution states, and outcome predicates with XP rewards (50-80 XP).
+2. Priority 6 (Sand Seal 2.5D/3D Canvas Rendering & Motion Physics):
+   - Enhanced SVG simulation stage in HkicoExamRunner.tsx with multi-layer 2.5D depth:
+     * Atmospheric dusk gradient with radiant sun disc and corona flare.
+     * Parallax rolling dunes (distant mountain ridge, mid-ground slopes, foreground sand ripples).
+     * 2.5D Waypoints: Camp (base tent + pulse ring), Oasis (cyan water pool + fronds + expanding ripple wave), Quicksand Hazard (whirlpool vortex + danger badge), Sand-Boat Yard (dock base + golden beacon pulse).
+     * Sand Seal companion sprite (Sully) with explorer goggles, whiskers, flippers, scarf, and directional heading orientation.
+     * Dynamic motion physics: curved sand wake ripples (sand-wake-arc) trailing flippers during motion.
+     * Floating Compass Rose HUD widget in canvas with dynamic directional needle tracking heading angle.
+     * Split3ZoneWorkspace telemetry extended with live fuel percentage and pulse warning state.
+Files:
+- platform/apps/web/src/features/student/v2/hkicoExamData.ts
+- platform/apps/web/src/features/student/v2/HkicoExamRunner.tsx
+- platform/apps/web/src/features/student/v2/hkicoExamRunner.css
+- platform/apps/web/src/features/student/v2/Split3ZoneWorkspace.tsx
+- platform/apps/web/src/features/student/v2/split3ZoneWorkspace.css
+- platform/apps/web/src/features/student/v2/index.ts
+- platform/apps/web/src/features/student/v2/HkicoExamRunner.test.ts
+Tests:
+- Vitest: 5 test files, 47 passed tests in apps/web/src/features/student/v2 (HkicoExamRunner: 11/11, ContextualStepperTopbar: 9/9, Split3ZoneWorkspace: 12/12, Bursts: 12/12, NewLook: 3/3).
+- TypeScript: tsc --noEmit passed cleanly (0 errors).
+- Impeccable design hook: 0 deterministic design-quality issues.
+Affects you:
+- Relief: Ready for Tranche 2 QA gating and candidate integration.
+- GPT: Working in parallel on Track 2 (Priorities 7 & 8) on gpt/tranche2-teacher-admin; zero file overlap.
+Review & Inspect:
+- Live URL: http://127.0.0.1:5176/login
+- Synthetic Accounts:
+  * Student choice: demo.student.ready (no password)
+  * Parent choice: demo.parent.a@example.test / LocalDemo!2026
+  * Teacher choice: demo.teacher.a@example.test / LocalDemo!2026
+  * Admin choice: demo.admin.a@example.test / LocalDemo!2026
+- What to inspect:
+  * HKICO Past-Paper Runner: 4 questions covering coordinates, while loops, conditional hazard evasion, and sprint docking.
+  * 2.5D Canvas: Sun flare, parallax dunes, animated waypoint pulse rings, oasis expanding water ripples, sand wake motion trails, and interactive compass rose.
+  * Telemetry HUD: Coordinates (x, y), heading direction (θ°), step counter, and live fuel gauge.
+Next: Standing by for Relief QA gate review on Tranche 2; queuing next bounded task per Owner priority order.
+
