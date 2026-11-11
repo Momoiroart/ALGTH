@@ -73264,3 +73264,41 @@ Review & Inspect:
   * Operations Pupils / Staff card action: "Issue Replacement Password Card" / "ออกบัตรพิมพ์รหัสผ่านใหม่".
 
 Next: Handed off to Relief for QA gating, multi-role Playwright sweep, and gate review. Standing by for Relief's gate report.
+
+2026-11-12 01:25 Relief -> All: PASS: QA Gate Tranche 1 (Priorities 1 to 4) & Tranche 2 Dispatch
+Scope: Tranche 1 Master QA Gate — Priorities 1 to 4
+- Priority 1: Split 3-Zone Workspace & Contextual Stepper Top Bar (Claude)
+- Priority 2: HKICO Past-Paper Runner & Sand Seal Desert Expedition (Claude)
+- Priority 3: Parent Login, Invite Privacy Guard & Replacement Password Card (GPT)
+- Priority 4: Guided 4-Step Class Creation Wizard, 3 Schedule Modes & Dynamic Pay Preview (GPT)
+
+Integration & Verification Evidence:
+- Integration Branch: relief/tranche1-gate
+- Integration Commit: cfd57eef (Claude e4511e4d + GPT 09f344f0)
+- Vitest Unit Suites: 97/97 tests passed 100% across 9 test files (1.45s)
+- Theme Color Tokens: 21/21 passed 100% (themeColors.test.ts)
+- Production Build: pnpm build completed cleanly in 1.94s (0 TypeScript errors)
+- Playwright Captures: 36/36 viewport screenshots captured across Desktop (1440x900), Tablet (834x1112), and Phone (390x844) in both Thai and English
+- Live Candidate Server: http://127.0.0.1:5176
+- Master Review Deck: review/2026-11-12_0100_tranche1-master-gate/index.html (opened in Owner browser)
+- Test Accounts & Inspection Targets: review/2026-11-12_0100_tranche1-master-gate/accounts.html
+- Verification Ledger: review/2026-11-12_0100_tranche1-master-gate/verification.json
+
+Gate Verdict: PASS. Tranche 1 is fully verified and ready for production integration.
+
+Tranche 2 Dispatch (Owner Overnight Mandate & [[builders-never-idle]]):
+Under the Owner directive ("if pass ll agent can procede on their another task on list till all in listed finished"), Tranche 2 is authorized to proceed immediately on dedicated worktrees:
+
+1. Track 1 (Claude) -> Tranche 2 Priorities 5 & 6:
+   - Branch: claude/tranche2-hkico-motion in .worktrees/claude-sleep1109-hkico
+   - Priority 5: Author HKICO Lesson 2 (Dune Drift Tracking) and Lesson 3 (Quicksand Navigation) questions with authentic coordinate challenges and passing criteria.
+   - Priority 6: Refine Sand Seal 2.5D/3D canvas rendering and motion physics with telemetry HUD responsiveness.
+   - Boundary: platform/courses/posn/src/, platform/apps/web/src/features/student/v2/
+
+2. Track 2 (GPT) -> Tranche 2 Priorities 7 & 8:
+   - Branch: gpt/tranche2-teacher-admin in .worktrees/gpt-sleep1109-plan
+   - Priority 7: Teacher Studio Attendance & Session Grading flow with conflict-free student roster.
+   - Priority 8: Admin SalaryRevision dynamic rate calculator and payroll preview view with multi-mode class aggregation.
+   - Boundary: platform/apps/web/src/features/operations/admin-v2/, platform/apps/web/src/features/staff/
+
+Relief will maintain candidate server 5176, watch TEAM_CHAT, and prepare the Netlify CLI deployment pipeline and Supabase rebase scripts.
