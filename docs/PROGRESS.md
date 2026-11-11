@@ -1,3 +1,34 @@
+## Relief - 2026-11-12 02:30 (MASTER QA GATE PASS: Tranche 2 Priorities 5, 6, 7 & 8; Tranche 3 Dispatched)
+
+**Done (MASTER QA GATE PASS):**
+- **Tranche 2 Integration (`relief/tranche2-gate` commit `13dddef8` served at `http://127.0.0.1:5176`):**
+  * Integrated Claude Track 1 (`claude/tranche2-hkico-motion` commit `8bc454fa` -> `277361ac`) + GPT Track 2 (`gpt/tranche2-teacher-admin` commit `b4df0293` -> `13dddef8`) with zero merge conflicts.
+  * Priority 5 & 6 (Track 1 - Claude):
+    - Authentic HKICO 2024 Sand Seal Expedition past-paper questions (Questions 1 to 4) strictly formatted with the 5-point contract: Do, Have, Done-When, Check, and Learn in Thai & English (`hkicoExamData.ts`).
+    - Dynamic 2.5D SVG simulation canvas (`HkicoExamRunner.tsx`): dusk sky atmosphere gradient, glowing sun flare, parallax dunes (distant ridge, mid-slope, foreground plateau), animated pulse rings on waypoints, expanding oasis water ripple waves, quicksand vortex, Sully the Sand Seal sprite with trailing sand wake arcs, and directional compass rose HUD.
+    - Live telemetry HUD: coordinates (x, y), heading direction (θ°), step counter, and remaining fuel gauge.
+  * Priority 7 & 8 (Track 2 - GPT):
+    - Teacher Studio Attendance & Session Grading flow (`TeacherStudioAttendance.tsx`): conflict-free student roster deduplication across multi-role profiles, cutoff timeline filtering, 4 status chips (Present, Late, Absent, Excused) with 44px hit targets, 3-tier comprehension mastery stars (Beginner, Intermediate, Master), and backward-compatible RPC serialization for `save_teaching_log`.
+    - Admin SalaryRevision Rate Calculator & Multi-Mode Payroll Preview (`payrollPreviewModel.ts`, `PayrollPreview.tsx`): multi-mode schedule aggregation across Routine Weekly, Single Specific Date, and Intensive Daily Camp; strict SalaryRevision rule evaluation (`confirmed_at`, `valid_from <= sessionDate`, duration 60/90m); unpriced session detection with proactive alert banner; RFC 4180 CSV export controls.
+  * Automated Test Verification:
+    - Vitest: 493/493 tests passed (student/v2: 47 passed; admin-v2: 446 passed).
+    - Theme Tokens: 21/21 tests passed (registered `.sand-seal-stage-canvas` in FILLS list for illustrative simulation canvas).
+    - TypeScript: `tsc --noEmit` clean (0 errors).
+    - Production Build: Vite production build succeeded cleanly in 1.55s.
+  * Multi-Viewport Visual Evidence:
+    - 30 high-resolution Playwright screenshots captured in `review/2026-11-12_0200_tranche2-master-gate/` across Desktop (1440x900), Tablet (834x1112), and Phone (390x844) in both English and Thai.
+    - Zero horizontal overflow across all breakpoints.
+  * Review Pack Artifacts:
+    - Interactive review gallery with Old|New switches per component (*Keep New / Keep Old / Request Change*), device filters, and modal lightbox at `review/2026-11-12_0200_tranche2-master-gate/index.html`.
+    - Opened review deck in Owner browser via `Start-Process`.
+    - Test accounts ledger at `review/2026-11-12_0200_tranche2-master-gate/accounts.html` (all 4 synthetic demo accounts, password `LocalDemo!2026`).
+    - Verification ledger at `review/2026-11-12_0200_tranche2-master-gate/verification.json`.
+
+**In Progress / Next Queue (Tranche 3 Dispatched under Owner Overnight Mandate):**
+- Track 1 (Claude): Full HKICO Curriculum Integration & Island/Game Progression in `.worktrees/claude-sleep1109-hkico`.
+- Track 2 (GPT): Teacher/Admin Multi-Period Operations Automation in `.worktrees/gpt-sleep1109-plan`.
+- Relief: Prepare Netlify CLI deployment pipeline and Supabase rebasing scripts for final publish readiness.
+
 ## Relief - 2026-10-29 08:22 (GATE PASS POSN Accessibility 4-Fix 41a27592; All Priority 2 Items GATE PASS)
 
 **Done (GATE PASS):**

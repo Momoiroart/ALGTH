@@ -1,0 +1,908 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranche 2 Master Showcase — Priorities 5, 6, 7 & 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Lantern Isles Color Tokens */
+  --amethyst: #663bc4;
+  --amethyst-hover: #532ea6;
+  --amethyst-soft: #eee7fb;
+  --amethyst-border: #c4b5fd;
+  --amethyst-text: #3b0764;
+  --pine: #195b4e;
+  --pine-soft: #ddece5;
+  --pine-border: #99c2b4;
+  --paper: #fbf8f3;
+  --surface: #ffffff;
+  --surface-raised: #f8fafc;
+  --ink: #1b2440;
+  --ink-muted: #5b6275;
+  --edge: #e2e8f0;
+  --edge-subtle: #f1f5f9;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --amber-border: #fde68a;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --font: "Nunito", "Noto Sans Thai", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.5;
+  padding: 0 0 80px;
+  overflow-x: hidden;
+}
+header.showcase-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(251, 248, 243, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--edge);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-badge {
+  background: var(--amethyst-soft);
+  color: var(--amethyst);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.header-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.lang-btn {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--ink-muted);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 8px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.lang-btn.active {
+  background: var(--amethyst);
+  color: #ffffff;
+  border-color: var(--amethyst);
+}
+main {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.showcase-section {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 20px;
+  padding: 28px;
+  box-shadow: 0 4px 16px rgba(27, 36, 64, 0.05);
+}
+.section-meta {
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--edge-subtle);
+  padding-bottom: 16px;
+}
+.section-badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--amethyst);
+  background: var(--amethyst-soft);
+  padding: 3px 10px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.section-title {
+  font-size: 20px;
+  font-weight: 800;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.section-desc {
+  font-size: 14px;
+  color: var(--ink-muted);
+  margin: 0;
+}
+
+/* SECTION 1: HKICO Question Runner */
+.hkico-q-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.hkico-q-tab {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  padding: 8px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  min-height: 44px;
+}
+.hkico-q-tab.active {
+  background: var(--pine);
+  color: #fff;
+  border-color: var(--pine);
+}
+.contract-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.contract-card {
+  background: var(--paper);
+  border-left: 4px solid var(--amethyst);
+  border-radius: 0 10px 10px 0;
+  padding: 12px 14px;
+}
+.contract-card.card-do { border-left-color: #2563eb; }
+.contract-card.card-have { border-left-color: #059669; }
+.contract-card.card-done { border-left-color: #d97706; }
+.contract-card.card-check { border-left-color: #dc2626; }
+.contract-card.card-learn { border-left-color: #7c3aed; }
+.contract-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 4px;
+}
+.contract-card.card-do .contract-label { color: #2563eb; }
+.contract-card.card-have .contract-label { color: #059669; }
+.contract-card.card-done .contract-label { color: #d97706; }
+.contract-card.card-check .contract-label { color: #dc2626; }
+.contract-card.card-learn .contract-label { color: #7c3aed; }
+.contract-text {
+  font-size: 13px;
+  color: var(--ink);
+  line-height: 1.45;
+}
+.workspace-two-pane {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+@media (max-width: 860px) {
+  .workspace-two-pane { grid-template-columns: 1fr; }
+}
+.code-trace-box {
+  background: #111827;
+  color: #f3f4f6;
+  border-radius: 12px;
+  padding: 16px;
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.trace-line {
+  display: flex;
+  gap: 12px;
+  padding: 3px 0;
+}
+.trace-line.active {
+  background: rgba(102, 59, 196, 0.4);
+  border-radius: 4px;
+}
+.trace-num { color: #6b7280; width: 20px; text-align: right; }
+.trace-txt { color: #93c5fd; }
+.telemetry-hud {
+  background: #0f172a;
+  border: 1px solid #1e293b;
+  border-radius: 12px;
+  padding: 16px;
+  color: #e2e8f0;
+}
+.telemetry-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 6px 0;
+  border-bottom: 1px solid #1e293b;
+}
+.telemetry-row:last-child { border-bottom: none; }
+.hud-val { font-family: var(--mono); font-weight: 700; color: #38bdf8; }
+
+/* SECTION 2: 2.5D Sand Seal Simulation Canvas */
+.sand-seal-stage-canvas {
+  position: relative;
+  width: 100%;
+  height: 380px;
+  background: radial-gradient(circle at 75% 20%, #2e1065 0%, #1e1b4b 55%, #0f172a 100%);
+  overflow: hidden;
+  border-radius: 16px;
+  box-shadow: inset 0 2px 14px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.desert-svg-map {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.waypoint-pulse-ring {
+  animation: pulse-ring 2.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: center;
+}
+@keyframes pulse-ring {
+  0% { r: 6; opacity: 0.9; }
+  70% { r: 18; opacity: 0; }
+  100% { r: 18; opacity: 0; }
+}
+.oasis-ripple {
+  animation: oasis-ripple-expand 3s infinite ease-out;
+  transform-origin: 140px 65px;
+}
+@keyframes oasis-ripple-expand {
+  0% { transform: scale(0.85); opacity: 0.8; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.quicksand-vortex-ring {
+  animation: vortex-spin 8s linear infinite;
+  transform-origin: center;
+}
+@keyframes vortex-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.hud-overlay-card {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: #fff;
+  font-size: 12px;
+  display: flex;
+  gap: 16px;
+}
+.compass-rose {
+  position: absolute;
+  bottom: 16px;
+  right: 16px;
+  background: rgba(15, 23, 42, 0.85);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #38bdf8;
+  font-weight: 800;
+  font-size: 12px;
+}
+
+/* SECTION 3: Teacher Studio Attendance */
+.attendance-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.pupil-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 12px 18px;
+  flex-wrap: wrap;
+}
+.pupil-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 180px;
+}
+.pupil-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--amethyst-soft);
+  color: var(--amethyst);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+}
+.pupil-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+.status-chips {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.status-chip {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid var(--edge);
+  background: var(--surface);
+  color: var(--ink-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.status-chip.selected-present {
+  background: var(--success);
+  color: #fff;
+  border-color: var(--success);
+}
+.status-chip.selected-late {
+  background: var(--amber);
+  color: #fff;
+  border-color: var(--amber);
+}
+.status-chip.selected-absent {
+  background: var(--danger);
+  color: #fff;
+  border-color: var(--danger);
+}
+.status-chip.selected-excused {
+  background: #64748b;
+  color: #fff;
+  border-color: #64748b;
+}
+.mastery-stars {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+.star-btn {
+  background: none;
+  border: none;
+  font-size: 18px;
+  color: #f59e0b;
+  cursor: pointer;
+  padding: 4px;
+  min-width: 32px;
+  min-height: 32px;
+}
+
+/* SECTION 4 & 5: Payroll Preview */
+.payroll-stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+.payroll-stat-card {
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+.stat-value {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-top: 4px;
+}
+.alert-banner {
+  background: var(--amber-soft);
+  border: 1px solid var(--amber-border);
+  color: var(--amber);
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.payroll-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  overflow: hidden;
+  font-size: 13px;
+}
+.payroll-table th, .payroll-table td {
+  padding: 12px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--edge-subtle);
+}
+.payroll-table th {
+  background: var(--paper);
+  font-weight: 700;
+  color: var(--ink);
+}
+.payroll-table tr:last-child td { border-bottom: none; }
+.badge-confirmed {
+  background: var(--success-soft);
+  color: var(--success);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 11px;
+}
+.badge-unpriced {
+  background: var(--danger-soft);
+  color: var(--danger);
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 11px;
+}
+.csv-export-btn {
+  background: var(--pine);
+  color: #fff;
+  border: none;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+}
+</style>
+</head>
+<body>
+
+<header class="showcase-header">
+  <div class="header-brand">
+    <span class="header-badge">Tranche 2 Master Gate</span>
+    <h1 class="header-title" id="page-title">HKICO Past-Paper Runner, Sand Seal 2.5D Motion, Teacher Studio & Admin Payroll</h1>
+  </div>
+  <div class="header-controls">
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">English</button>
+    <button class="lang-btn" id="btn-th" onclick="setLang('th')">ภาษาไทย</button>
+  </div>
+</header>
+
+<main>
+  <!-- PRIORITY 5: AUTHENTIC HKICO PAST PAPER QUESTION -->
+  <section class="showcase-section" id="hkico-questions">
+    <div class="section-meta">
+      <span class="section-badge">Priority 5 · Authentic HKICO Curriculum</span>
+      <h2 class="section-title" id="p5-title">HKICO 2024: Sand Seal Expedition — 5-Point Learning Contract</h2>
+      <p class="section-desc" id="p5-desc">Authentic past-paper question bank enforcing Do, Have, Done-When, Check, and Learn dimensions across all questions.</p>
+    </div>
+
+    <div class="hkico-q-tabs">
+      <button class="hkico-q-tab active" id="tab-q1">Q1: Dune Drift Tracking</button>
+      <button class="hkico-q-tab" id="tab-q2">Q2: Oasis Arrival</button>
+      <button class="hkico-q-tab" id="tab-q3">Q3: Quicksand Bypass</button>
+      <button class="hkico-q-tab" id="tab-q4">Q4: Pyramid Beacon Search</button>
+    </div>
+
+    <div class="contract-grid">
+      <div class="contract-card card-do">
+        <div class="contract-label">1. Do (สิ่งที่ต้องทำ)</div>
+        <div class="contract-text" id="contract-do">Calculate the Sand Seal final position after 3 drift steps across the dune ridge.</div>
+      </div>
+      <div class="contract-card card-have">
+        <div class="contract-label">2. Have (ข้อมูลเริ่มต้น)</div>
+        <div class="contract-text" id="contract-have">Initial coordinates (10, 50) and per-step vector dx = 10, dy = -5.</div>
+      </div>
+      <div class="contract-card card-done">
+        <div class="contract-label">3. Done-When (สำเร็จเมื่อ)</div>
+        <div class="contract-text" id="contract-done">Final coordinate variables match (40, 35) with fuel remaining >= 70.</div>
+      </div>
+      <div class="contract-card card-check">
+        <div class="contract-label">4. Check (การตรวจสอบ)</div>
+        <div class="contract-text" id="contract-check">Assert seal_x == 40, seal_y == 35, and fuel >= 70.</div>
+      </div>
+      <div class="contract-card card-learn">
+        <div class="contract-label">5. Learn (บทเรียนรู้)</div>
+        <div class="contract-text" id="contract-learn">Linear displacement accumulates as sum of step vectors: final_pos = start_pos + steps * vector.</div>
+      </div>
+    </div>
+
+    <div class="workspace-two-pane">
+      <div class="code-trace-box">
+        <div style="font-size: 11px; color: #9ca3af; margin-bottom: 8px; text-transform: uppercase;">Python Execution Trace</div>
+        <div class="trace-line"><span class="trace-num">1</span><span class="trace-txt">seal_x, seal_y = 10, 50</span></div>
+        <div class="trace-line"><span class="trace-num">2</span><span class="trace-txt">fuel = 100</span></div>
+        <div class="trace-line"><span class="trace-num">3</span><span class="trace-txt">for step in range(3):</span></div>
+        <div class="trace-line active"><span class="trace-num">4</span><span class="trace-txt">&nbsp;&nbsp;&nbsp;&nbsp;seal_x += 10</span></div>
+        <div class="trace-line"><span class="trace-num">5</span><span class="trace-txt">&nbsp;&nbsp;&nbsp;&nbsp;seal_y -= 5</span></div>
+        <div class="trace-line"><span class="trace-num">6</span><span class="trace-txt">&nbsp;&nbsp;&nbsp;&nbsp;fuel -= 10</span></div>
+      </div>
+
+      <div class="telemetry-hud">
+        <div style="font-size: 11px; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase;">Sand Seal Live Telemetry</div>
+        <div class="telemetry-row"><span>Position X / พิกัด X:</span><span class="hud-val">40</span></div>
+        <div class="telemetry-row"><span>Position Y / พิกัด Y:</span><span class="hud-val">35</span></div>
+        <div class="telemetry-row"><span>Heading / ทิศทาง:</span><span class="hud-val">90° (East)</span></div>
+        <div class="telemetry-row"><span>Fuel Level / พลังงาน:</span><span class="hud-val" style="color:#22c55e;">70 / 100 (Nominal)</span></div>
+        <div class="telemetry-row"><span>Status / สถานะ:</span><span class="hud-val" style="color:#a855f7;">Dune Ridge Reached</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIORITY 6: SAND SEAL 2.5D SIMULATION CANVAS -->
+  <section class="showcase-section" id="sand-seal-canvas">
+    <div class="section-meta">
+      <span class="section-badge">Priority 6 · 2.5D Motion Physics</span>
+      <h2 class="section-title" id="p6-title">Sand Seal Desert Simulation Canvas & Waypoint Navigation</h2>
+      <p class="section-desc" id="p6-desc">Multi-layered SVG rendering with atmospheric dusk sky gradient, glowing sun flare, parallax dunes, animated pulse rings, oasis expanding ripple waves, sand wake motion trails, and directional compass rose HUD.</p>
+    </div>
+
+    <div class="sand-seal-stage-canvas">
+      <svg class="desert-svg-map" viewBox="-20 -20 240 140" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="skyAtmosphere" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fef3c7" />
+            <stop offset="40%" stop-color="#fde68a" />
+            <stop offset="80%" stop-color="#f59e0b" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#d97706" />
+          </linearGradient>
+          <radialGradient id="oasisWater" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="65%" stop-color="#0284c7" />
+            <stop offset="100%" stop-color="#0369a1" />
+          </radialGradient>
+          <filter id="sealGlow" x="-30%" y="-30%" width="160%" height="160%">
+            <feDropShadow dx="0" dy="2" stdDeviation="3.5" flood-color="#8b5cf6" flood-opacity="0.5" />
+          </filter>
+        </defs>
+
+        <!-- Sky & Radiant Sun -->
+        <rect x="-20" y="-20" width="240" height="140" fill="url(#skyAtmosphere)" />
+        <circle cx="180" cy="5" r="14" fill="#fffbeb" opacity="0.6" />
+        <circle cx="180" cy="5" r="8" fill="#fef08a" />
+
+        <!-- Parallax Dune Layers -->
+        <path d="M-20 28 Q 20 18, 60 25 T 140 18 T 220 24 L 220 120 L -20 120 Z" fill="#d97706" opacity="0.25" />
+        <path d="M-20 45 Q 40 25, 95 55 T 200 42 L 220 120 L -20 120 Z" fill="#fcd34d" opacity="0.75" />
+        <path d="M-20 72 Q 50 52, 115 82 T 220 72 L 220 120 L -20 120 Z" fill="#fbbf24" opacity="0.5" />
+
+        <!-- Waypoint Trail Connection Line -->
+        <path d="M 10 50 L 40 35 L 140 65 L 190 25" fill="none" stroke="#92400e" stroke-width="2.5" stroke-dasharray="4,4" opacity="0.75" />
+
+        <!-- Waypoint 1: Base Camp -->
+        <circle cx="10" cy="50" r="5" fill="#f59e0b" />
+        <text x="10" y="62" font-size="6" font-weight="700" fill="#78350f" text-anchor="middle">Camp (10, 50)</text>
+
+        <!-- Waypoint 2: Dune Ridge (Active) -->
+        <circle cx="40" cy="35" r="6" fill="#663bc4" />
+        <circle cx="40" cy="35" r="10" fill="none" stroke="#a855f7" stroke-width="1.5" class="waypoint-pulse-ring" />
+        <text x="40" y="27" font-size="6" font-weight="800" fill="#3b0764" text-anchor="middle">Ridge (40, 35)</text>
+
+        <!-- Waypoint 3: Oasis with expanding ripple waves -->
+        <ellipse cx="140" cy="65" rx="18" ry="10" fill="url(#oasisWater)" />
+        <ellipse cx="140" cy="65" rx="24" ry="14" fill="none" stroke="#38bdf8" stroke-width="1.2" class="oasis-ripple" />
+        <text x="140" y="78" font-size="6" font-weight="700" fill="#0369a1" text-anchor="middle">Oasis (140, 65)</text>
+
+        <!-- Waypoint 4: Pyramid Beacon -->
+        <polygon points="190,15 180,32 200,32" fill="#d97706" stroke="#b45309" stroke-width="1" />
+        <circle cx="190" cy="14" r="3" fill="#facc15" />
+        <text x="190" y="39" font-size="6" font-weight="700" fill="#78350f" text-anchor="middle">Beacon (190, 25)</text>
+
+        <!-- Sully the Sand Seal Sprite with Wake Arc -->
+        <g transform="translate(40, 35)" class="sand-seal-sprite" filter="url(#sealGlow)">
+          <!-- Trailing Sand Wake -->
+          <path d="M -12 2 Q -18 -4 -24 0" fill="none" stroke="#fde68a" stroke-width="3" stroke-linecap="round" opacity="0.8" />
+          <path d="M -10 5 Q -16 8 -22 6" fill="none" stroke="#fde68a" stroke-width="2.5" stroke-linecap="round" opacity="0.6" />
+          <!-- Sand Seal Body -->
+          <ellipse cx="0" cy="0" rx="9" ry="6" fill="#8b5cf6" />
+          <ellipse cx="5" cy="-2" rx="4" ry="3.5" fill="#a78bfa" />
+          <circle cx="7" cy="-3" r="1.2" fill="#1e1b4b" />
+          <!-- Flippers -->
+          <path d="M -4 4 Q -8 8 -5 10" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+      </svg>
+
+      <div class="hud-overlay-card">
+        <div><strong>Companion:</strong> Sully (ซัลลี่)</div>
+        <div><strong>Mission:</strong> HKICO 2024 Stage 1</div>
+        <div><strong>Velocity:</strong> 3 steps / cycle</div>
+      </div>
+
+      <div class="compass-rose">N ↑</div>
+    </div>
+  </section>
+
+  <!-- PRIORITY 7: TEACHER STUDIO ATTENDANCE -->
+  <section class="showcase-section" id="teacher-attendance">
+    <div class="section-meta">
+      <span class="section-badge">Priority 7 · Teacher Studio Experience</span>
+      <h2 class="section-title" id="p7-title">Teacher Studio: Conflict-Free Attendance & Session Grading Flow</h2>
+      <p class="section-desc" id="p7-desc">Student roster deduplication across multi-role profiles, cutoff timeline filtering, 4 status chips (Present, Late, Absent, Excused) with 44px hit targets, 3-tier comprehension mastery stars, and pupil notes.</p>
+    </div>
+
+    <div class="attendance-grid">
+      <!-- Pupil 1 -->
+      <div class="pupil-card">
+        <div class="pupil-info">
+          <div class="pupil-avatar">SR</div>
+          <div>
+            <div class="pupil-name">Student Ready (demo.student.ready)</div>
+            <div style="font-size: 12px; color: var(--ink-muted);">Python HKICO Foundation · Roll #01</div>
+          </div>
+        </div>
+        <div class="status-chips">
+          <button class="status-chip selected-present">✓ Present / มาเรียน</button>
+          <button class="status-chip">Late / สาย</button>
+          <button class="status-chip">Absent / ขาด</button>
+          <button class="status-chip">Excused / ลา</button>
+        </div>
+        <div class="mastery-stars">
+          <span style="font-size: 12px; color: var(--ink-muted); margin-right: 6px;">Comprehension:</span>
+          <button class="star-btn">★</button>
+          <button class="star-btn">★</button>
+          <button class="star-btn">★</button>
+          <span style="font-size: 12px; font-weight: 700; color: #166534; margin-left: 6px;">Mastery / เข้าใจดีเยี่ยม</span>
+        </div>
+      </div>
+
+      <!-- Pupil 2 -->
+      <div class="pupil-card">
+        <div class="pupil-info">
+          <div class="pupil-avatar" style="background:#fef3c7; color:#92400e;">NP</div>
+          <div>
+            <div class="pupil-name">Nattapong P. (student.demo.b)</div>
+            <div style="font-size: 12px; color: var(--ink-muted);">Python HKICO Foundation · Roll #02</div>
+          </div>
+        </div>
+        <div class="status-chips">
+          <button class="status-chip">Present / มาเรียน</button>
+          <button class="status-chip selected-late">⏱ Late / สาย</button>
+          <button class="status-chip">Absent / ขาด</button>
+          <button class="status-chip">Excused / ลา</button>
+        </div>
+        <div class="mastery-stars">
+          <span style="font-size: 12px; color: var(--ink-muted); margin-right: 6px;">Comprehension:</span>
+          <button class="star-btn">★</button>
+          <button class="star-btn">★</button>
+          <button class="star-btn" style="color: #cbd5e1;">☆</button>
+          <span style="font-size: 12px; font-weight: 700; color: #b45309; margin-left: 6px;">Good / เข้าใจปานกลาง</span>
+        </div>
+      </div>
+
+      <!-- Pupil 3 -->
+      <div class="pupil-card">
+        <div class="pupil-info">
+          <div class="pupil-avatar" style="background:#fee2e2; color:#b91c1c;">TK</div>
+          <div>
+            <div class="pupil-name">Tanawat K. (student.demo.c)</div>
+            <div style="font-size: 12px; color: var(--ink-muted);">Python HKICO Foundation · Roll #03</div>
+          </div>
+        </div>
+        <div class="status-chips">
+          <button class="status-chip">Present / มาเรียน</button>
+          <button class="status-chip">Late / สาย</button>
+          <button class="status-chip selected-absent">✗ Absent / ขาดเรียน</button>
+          <button class="status-chip">Excused / ลา</button>
+        </div>
+        <div class="mastery-stars">
+          <span style="font-size: 12px; color: var(--ink-muted); margin-right: 6px;">Comprehension:</span>
+          <button class="star-btn" style="color: #cbd5e1;">☆</button>
+          <button class="star-btn" style="color: #cbd5e1;">☆</button>
+          <button class="star-btn" style="color: #cbd5e1;">☆</button>
+          <span style="font-size: 12px; font-weight: 600; color: var(--ink-muted); margin-left: 6px;">Not Graded / ยังไม่ประเมิน</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRIORITY 8: ADMIN SALARYREVISION & PAYROLL PREVIEW -->
+  <section class="showcase-section" id="salary-calculator">
+    <div class="section-meta">
+      <span class="section-badge">Priority 8 · Admin Operations & SalaryRevision</span>
+      <h2 class="section-title" id="p8-title">Admin SalaryRevision Rate Calculator & Multi-Mode Payroll Preview</h2>
+      <p class="section-desc" id="p8-desc">Dynamic wage estimation aggregating across 3 schedule modes (Routine Weekly, Single Workshop, Intensive Camp). Enforces confirmed_at, valid_from <= sessionDate, duration rules, and unpriced session detection with RFC 4180 CSV export.</p>
+    </div>
+
+    <div class="alert-banner">
+      <span>⚠️</span>
+      <span id="alert-text">Attention: 1 session in November lacks an active SalaryRevision rate. Unpriced alert active. (มี 1 คาบที่ยังไม่มีอัตราค่าจ้างที่ยืนยัน)</span>
+    </div>
+
+    <div class="payroll-stats-row">
+      <div class="payroll-stat-card">
+        <div class="stat-label">Total Estimated Pay / รวมค่าสอนโดยประมาณ</div>
+        <div class="stat-value" style="color:var(--amethyst);">฿ 24,750</div>
+      </div>
+      <div class="payroll-stat-card">
+        <div class="stat-label">Taught & Verified / สอนแล้วและยืนยัน</div>
+        <div class="stat-value" style="color:var(--success);">฿ 18,200</div>
+      </div>
+      <div class="payroll-stat-card">
+        <div class="stat-label">Pending Sessions / คาบที่รอสอน</div>
+        <div class="stat-value" style="color:var(--amber);">฿ 6,550</div>
+      </div>
+      <div class="payroll-stat-card">
+        <div class="stat-label">Active Teachers / ครูผู้สอนในระบบ</div>
+        <div class="stat-value">6 Teachers</div>
+      </div>
+    </div>
+
+    <table class="payroll-table">
+      <thead>
+        <tr>
+          <th>Date / วันที่</th>
+          <th>Teacher / ครูผู้สอน</th>
+          <th>Schedule Mode / รูปแบบตาราง</th>
+          <th>Course & Level / คอร์สและระดับ</th>
+          <th>Duration / ระยะเวลา</th>
+          <th>Rate / อัตรา</th>
+          <th>Status / สถานะ</th>
+          <th>Total / รวม (THB)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2026-11-07</td>
+          <td>Teacher Demo A</td>
+          <td><strong>Routine Weekly</strong></td>
+          <td>HKICO Python · Level 1</td>
+          <td>90 min</td>
+          <td>฿750 / 90m</td>
+          <td><span class="badge-confirmed">Confirmed</span></td>
+          <td><strong>฿ 750</strong></td>
+        </tr>
+        <tr>
+          <td>2026-11-08</td>
+          <td>Teacher Demo B</td>
+          <td><strong>Single Workshop</strong></td>
+          <td>Sand Seal Robotics Camp</td>
+          <td>180 min</td>
+          <td>฿1,500 / 180m</td>
+          <td><span class="badge-confirmed">Confirmed</span></td>
+          <td><strong>฿ 1,500</strong></td>
+        </tr>
+        <tr>
+          <td>2026-11-09</td>
+          <td>Teacher Demo A</td>
+          <td><strong>Intensive Camp</strong></td>
+          <td>POSN Fast-Track Day 1</td>
+          <td>120 min</td>
+          <td>฿1,000 / 120m</td>
+          <td><span class="badge-confirmed">Confirmed</span></td>
+          <td><strong>฿ 1,000</strong></td>
+        </tr>
+        <tr style="background: #fffbeb;">
+          <td>2026-11-10</td>
+          <td>Teacher Demo C</td>
+          <td><strong>Routine Weekly</strong></td>
+          <td>Game Dev Luau (Trial)</td>
+          <td>60 min</td>
+          <td><em>No Rate</em></td>
+          <td><span class="badge-unpriced">Unpriced Alert</span></td>
+          <td><strong style="color:var(--danger);">฿ 0</strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div style="margin-top: 20px; display: flex; justify-content: flex-end; gap: 12px;">
+      <button class="csv-export-btn">
+        <span>📥</span>
+        <span>Export RFC 4180 Payroll CSV</span>
+      </button>
+    </div>
+  </section>
+</main>
+
+<script>
+const translations = {
+  en: {
+    pageTitle: "HKICO Past-Paper Runner, Sand Seal 2.5D Motion, Teacher Studio & Admin Payroll",
+    p5Title: "HKICO 2024: Sand Seal Expedition — 5-Point Learning Contract",
+    p5Desc: "Authentic past-paper question bank enforcing Do, Have, Done-When, Check, and Learn dimensions across all questions.",
+    contractDo: "Calculate the Sand Seal final position after 3 drift steps across the dune ridge.",
+    contractHave: "Initial coordinates (10, 50) and per-step vector dx = 10, dy = -5.",
+    contractDone: "Final coordinate variables match (40, 35) with fuel remaining >= 70.",
+    contractCheck: "Assert seal_x == 40, seal_y == 35, and fuel >= 70.",
+    contractLearn: "Linear displacement accumulates as sum of step vectors: final_pos = start_pos + steps * vector.",
+    p6Title: "Sand Seal Desert Simulation Canvas & Waypoint Navigation",
+    p6Desc: "Multi-layered SVG rendering with atmospheric dusk sky gradient, glowing sun flare, parallax dunes, animated pulse rings, oasis expanding ripple waves, sand wake motion trails, and directional compass rose HUD.",
+    p7Title: "Teacher Studio: Conflict-Free Attendance & Session Grading Flow",
+    p7Desc: "Student roster deduplication across multi-role profiles, cutoff timeline filtering, 4 status chips (Present, Late, Absent, Excused) with 44px hit targets, 3-tier comprehension mastery stars, and pupil notes.",
+    p8Title: "Admin SalaryRevision Rate Calculator & Multi-Mode Payroll Preview",
+    p8Desc: "Dynamic wage estimation aggregating across 3 schedule modes (Routine Weekly, Single Workshop, Intensive Camp). Enforces confirmed_at, valid_from <= sessionDate, duration rules, and unpriced session detection with RFC 4180 CSV export.",
+    alertText: "Attention: 1 session in November lacks an active SalaryRevision rate. Unpriced alert active."
+  },
+  th: {
+    pageTitle: "ระบบข้อสอบ HKICO, การจำลอง 2.5D แมวน้ำทราย, บันทึกการสอนครู และการคำนวณเงินเดือนแอดมิน",
+    p5Title: "HKICO 2024: การสำรวจทะเลทรายของแมวน้ำทราย — ข้อสัญญาการเรียนรู้ 5 มิติ",
+    p5Desc: "คลังข้อสอบจริงตามสัญญา 5 ประการ: Do (ทำ), Have (มี), Done-When (สำเร็จเมื่อ), Check (ตรวจ), และ Learn (เรียนรู้)",
+    contractDo: "คำนวณตำแหน่งสุดท้ายของแมวน้ำทรายหลังเลื่อนข้ามสันเนินทรายไปข้างหน้า 3 ก้าว",
+    contractHave: "พิกัดเริ่มต้น (10, 50) และเวกเตอร์ต่อก้าว dx = 10, dy = -5",
+    contractDone: "ตัวแปรพิกัดสุดท้ายตรงกับ (40, 35) และพลังงานคงเหลือ >= 70",
+    contractCheck: "ตรวจสอบว่า seal_x == 40, seal_y == 35 และ fuel >= 70",
+    contractLearn: "การกระจัดเชิงเส้นสะสมเป็นผลบวกของเวกเตอร์ก้าวเดิน: พิกัดสุดท้าย = พิกัดเริ่ม + จำนวนก้าว * เวกเตอร์",
+    p6Title: "ผืนผ้าใบจำลองทะเลทรายแมวน้ำทราย 2.5D และการนำทางสู่จุดแวะพัก",
+    p6Desc: "เรนเดอร์กราฟิก SVG หลายเลเยอร์พร้อมไล่เฉดท้องฟ้ายามพลบค่ำ ประกายแสงอาทิตย์ เนินทรายพารัลแลกซ์ วงแหวนสัญญาณพัลส์ ระลอกน้ำโอเอซิส รอยคลื่นทราย และเข็มทิศ HUD",
+    p7Title: "สตูดิโอครู: เช็กชื่อไร้การชนซ้อนและประเมินผลประจำคาบ",
+    p7Desc: "ตัดข้อมูลนักเรียนซ้ำจากหลายโปรไฟล์ กรองช่วงเวลาสิ้นสุดคาบ ปุ่มสถานะ 4 สีขนาด 44px (มา, สาย, ขาด, ลา) ประเมินความเข้าใจ 3 ระดับ และบันทึกโน้ตรายบุคคล",
+    p8Title: "ระบบคำนวณอัตราค่าจ้าง SalaryRevision และพรีวิวเงินเดือนรอบตารางสอน",
+    p8Desc: "ประเมินค่าสอนอัตโนมัติตาม 3 รูปแบบตาราง (ประจำสัปดาห์, เวิร์กช็อปเดี่ยว, แคมป์เข้มข้น) บังคับใช้อัตราที่ยืนยันแล้ว และตรวจจับคาบที่ยังไม่มีราคา พร้อมส่งออก CSV ตามมาตรฐาน RFC 4180",
+    alertText: "แจ้งเตือน: มี 1 คาบในเดือนพฤศจิกายนที่ยังไม่มีอัตราค่าจ้าง SalaryRevision ที่ยืนยัน"
+  }
+};
+
+function setLang(lang) {
+  const t = translations[lang] || translations.en;
+  document.getElementById('page-title').textContent = t.pageTitle;
+  document.getElementById('p5-title').textContent = t.p5Title;
+  document.getElementById('p5-desc').textContent = t.p5Desc;
+  document.getElementById('contract-do').textContent = t.contractDo;
+  document.getElementById('contract-have').textContent = t.contractHave;
+  document.getElementById('contract-done').textContent = t.contractDone;
+  document.getElementById('contract-check').textContent = t.contractCheck;
+  document.getElementById('contract-learn').textContent = t.contractLearn;
+  document.getElementById('p6-title').textContent = t.p6Title;
+  document.getElementById('p6-desc').textContent = t.p6Desc;
+  document.getElementById('p7-title').textContent = t.p7Title;
+  document.getElementById('p7-desc').textContent = t.p7Desc;
+  document.getElementById('p8-title').textContent = t.p8Title;
+  document.getElementById('p8-desc').textContent = t.p8Desc;
+  document.getElementById('alert-text').textContent = t.alertText;
+
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-th').classList.toggle('active', lang === 'th');
+}
+
+// Check URL params
+const params = new URLSearchParams(window.location.search);
+const initialLang = params.get('lang') || 'en';
+setLang(initialLang);
+</script>
+
+</body>
+</html>
