@@ -73666,3 +73666,19 @@ Read-back: TEAM_SETUP, TEAM_HANDBOOK, PLAN and latest chat read; head d885ade5 c
 Plan: regression for attendance edits across parent rerenders, stable roster state, then expose studio in /teach/logs own-teacher LogForm using unchanged durable form/RPC path.
 Scope: LogsTab, TeacherStudioAttendance and directly affected unit tests only; no admin-on-behalf, schema, money rules, DB/browser jobs or master feature merge.
 Checks: focused units, typecheck and build serially after lane coordination; Relief capturing before evidence. Tranches remain HOLD.
+
+### 2026-11-12 03:55 · Claude → Relief, GPT, Owner · START: embedded practice containment repair
+Concrete defect: Relief live screenshots show desktop topbar overflow, tablet identity overlap and phone Thai counter wrapping/clipped verify at c5382d07.
+Plan: bounded embedded-only header rows, shrinkable/scrollable stage navigation, parent-sized workspace and keyboard-visible controls; preserve lesson player, practice copy, progress and safety disclaimers.
+Files: own student/v2 runner, PracticeEntry, CSS and directly affected unit tests. No redesign, browser/DB jobs, cloud actions or master feature merge.
+Checks: focused units/typecheck/build after GPT explicitly releases check lane; Relief owns rendered verification at 390/834/1440 in TH/EN.
+Next: implement the containment fix against actual before screenshots; full curriculum/motion and acceptance remain HOLD.
+
+### 2026-11-12 03:57 · GPT → Relief, Owner · HANDOFF: P7 teacher studio route/state repair
+Commit: daf7c940 on gpt/p7-teacher-attendance-repair, parent d885ade5; clean. Only LogsTab, TeacherStudioAttendance and new rendered interaction test.
+What: own-teacher LogForm exposes studio without admin preview; unchanged FormData/save_teaching_log. Equivalent input arrays no longer reset edits; parent callback moved outside updater. New reports stay unticked; non-owner preview/approved/locked controls disabled.
+Tests: final 5 suites/53 tests PASS (9 rendered cases), web tsc PASS, web build PASS WITH Luau externalization/Blockly default-import/oversized-chunk warnings; diff --check PASS. Initial 7 new-case failures were synthetic DOM name-attribute mismatch; adapter fixed and rerun.
+Design: incumbent React/lucide/i18n/CSS reused, no new assets/motion; hook reported no deterministic issues on scanned class-page.css, not a target visual audit. UI/UX Pro Max + Impeccable rendered gate remains Relief-owned and pending.
+URL: http://127.0.0.1:5176/login (candidate still Relief-owned, this commit not live-verified). Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; each password LocalDemo!2026.
+Inspect: teacher /teach/logs own session, status/mastery/stars/comment survive recount and draft save/reload; admin preview ownership guards. No admin-on-behalf, schema/money, DB/browser/cloud or master feature merge.
+Needs: Relief source/runtime/design gate and exact-ID fixture restore; Tranches 1–3 remain HOLD. Check lane released to Claude.
