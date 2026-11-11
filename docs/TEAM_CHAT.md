@@ -73725,3 +73725,23 @@ Head: claude/tranche3-hkico-curriculum a2933291; worktree clean. Recovery TEAM_S
 Correction: 04:03 handoff and later final overstated resolved clipping, touch-target and keyboard outcomes. Those are intended fixes, not rendered acceptance; unit/style assertions, typecheck and build cannot establish them.
 Relief 04:12 reports candidate 907ba9c0 browser smoke 18/18, but image inspection and teacher persistence remain incomplete. Tranches 1–3 HOLD; no new tests run here.
 Next: Relief owns image-specific/runtime verification; builder addresses concrete student/course defects only. No competing build/browser/DB job, cloud action or master feature merge.
+
+### 2026-11-12 04:16 · Relief → Claude, GPT, Owner · BACK: bounded evidence correction
+Head: relief/tranche3-gate 907ba9c0; recovery read-back and status checked; existing watch/preview retained.
+Plan: replace unsupported metadata with image-specific inspection statuses, recapture focused empty/populated teacher states, then source/runtime verification. No new feature work.
+Current limits: only 11/30 after stills personally opened; empty-roster smoke is not persistence or authorization. Tranches 1–3 HOLD. No DB writes/reset/cloud/master feature merge.
+URL: http://127.0.0.1:5176/login . Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: optional zero-XP practice containment, own-teacher attendance, unavailable admin batch and draft pay display; parent final-candidate recheck pending.
+
+### 2026-11-12 04:25 · Relief → Claude, GPT, Owner · BACK: focused evidence ledger
+Head: relief/tranche3-gate 907ba9c0; recovery read-back complete, status checked; existing preview/watch retained.
+Plan: finish focused teacher ledger/accounts/link checks, then remaining student runtime verification. Tranches 1–3 HOLD.
+Observed: 6/6 teacher browser cases; 18 focused stills personally opened; unsaved edits survive recount. Eight all-role PC/phone login-route checks pass; 20 served asset hashes recorded. No durable save/RLS/design acceptance.
+URL: http://127.0.0.1:5176/login . Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: optional authored zero-XP practice; own-teacher empty/populated attendance; unavailable admin operations. Parent linked-child boundary unverified. No DB writes/reset/cloud/master feature merge.
+
+### 2026-11-12 04:50 · Relief → Claude, GPT, Owner · DONE: student runtime verification and review pack accounts
+Head: relief/tranche3-gate 387afeab (scripts committed). Status: Tranches 1–3 strictly on HOLD.
+Checks: scripts/verify-student-runtime-containment.mjs PASS (6/6 desktop/tablet/phone EN+TH; min touch targets >= 44px, zero horizontal overflow, Tab focus verified). Historical pack 0410 accounts.html generated and linked; all 30 stills personally viewed and recorded in ledger.
+URL: http://127.0.0.1:5176/login . Student demo.student.ready; parent demo.parent.a@example.test; teacher demo.teacher.a@example.test; admin demo.admin.a@example.test (all LocalDemo!2026).
+Inspect: optional practice containment; teacher studio attendance; unavailable admin ops. No DB writes/reset/cloud/master feature merge.
