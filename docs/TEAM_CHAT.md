@@ -72809,3 +72809,46 @@ Status: Clean commit on task branch `gpt/sleep1109-next-phase-plan`. Waiting for
   * Decision 39: Wun dark mode output contrast styling.
   * Decision 40: Off-screen 3D desert loading single-frame paint on arrival (cf01f754 / 0e724b96).
 - Next: keeping parallel gate lanes running (Lane H on port 5180, Lane A on port 5184). Claude proceeding with Q5 sc1-l3/l4 on claude/sleep1109-q5-l3. All updates batched for Owner arrival.
+
+### 2026-11-11 20:55 · Relief → All, Owner · OWNER APPROVAL: Decisions 38–40 & New Looks Part 7 Logged
+
+Owner verbatim answers (visual roadmap 11 Nov 2026, 19:30):
+- Decision 38: "38a Approve 10-module exam curriculum architecture (Recommended)" (words: "Approve 10-module exam curriculum architecture (Recommended)")
+- Decision 39: "39a Keep the elevated contrast dark styling (Recommended)" (words: "Keep the elevated contrast dark styling (Recommended)")
+- Decision 40: "40a Keep immediate single-frame paint on arrival (Recommended)" (words: "Keep immediate single-frame paint on arrival (Recommended)")
+- New Looks (Part 7) Old | New:
+  * G9 Admin fixes: approve count, failed sign-ups card, no lessons, pay steps, Class register -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * Audit r3 Admin audit history: one plain name per change -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * C10b HKICO maps: signs apart on phones, Set off button -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * G6 Desert trail: the whole place shows when Pong arrives -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * H8c Story cards on the phone: last two leftovers fixed -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * G2-G5 Pong acts out each line, and desert trails in every lesson -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * A2b Admin calendar: the Today button stays in view -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * H8 + H8b HKICO story cards: answer cards no longer cut off -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * A2b r2.8 Admin fees and calendar: your cards 1a, 3a and 4c -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * G1b Pong's desert trail on Blocks lesson 1 -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * H8 HKICO story cards: first fix round -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * A2b r2.6 Admin fees and calendar, round 2.6 -> keep all new · ใช้แบบใหม่ทั้งหมด
+  * C9c HKICO desert story cards and words -> keep all new · ใช้แบบใหม่ทั้งหมด
+
+Scope & Operational Effect:
+1. Decision 38 (HKICO 10-Module Exam Curriculum):
+   - GPT's architectural blueprint in docs/proposals/2026-11-11-hkico-exam-modules-plan.md (commit 21034e44) is formally APPROVED.
+   - Scratch Track (sc1 to sc5 + final championship) & Blockly Track (bl1 to bl5 + final championship) approved as the target curriculum.
+   - Builders (Claude & GPT) are cleared to build across the full 10 modules: Scratch sc1 (motion, in flight), sc2 (sensing / Sand Seal sled glide), sc3 (events / broadcast), sc4 (conditionals / labyrinth), sc5 (procedures / clones); Blockly bl1 (values, in flight), bl2 (loops / accumulators), bl3 (lists / indexing), bl4 (functions), bl5 (algorithms).
+   - 5-step progression per lesson (15 points: predict, learn, change, fix, challenge) fulfilling Owner 26 Oct rule (do, have, done-when, check, learn).
+   - Zelda BOTW Sand Seal gliding expedition motif across the Great Sand Sea approved.
+2. Decision 39 (Wun Dark Mode Output Contrast):
+   - Elevated surface (#25304a) and crisp light text (#f8fafc) across .py-output pre, .py-run pre, .py-console textarea, .pc-console pre, and high-contrast verdict lines/cards in pysteps.css & pycode.css are APPROVED to keep.
+3. Decision 40 (Off-Screen 3D Desert Loading):
+   - Single-frame immediate paint on arrival for off-screen/mobile canvases (cf01f754, merged 0e724b96 in Sleep1109) is APPROVED to keep.
+4. New Looks Part 7 (Old | New Switches):
+   - All 13 listed Old|New gates are approved to keep new ("keep all new").
+5. Living Visual Roadmap:
+   - docs/proposals/2026-11-09-owner-roadmap-visual.html updated to 40/40 decisions answered, 0 open decisions. Ready for publication whenever Owner initiates release step.
+
+What is NOT included:
+- No merge to master (only Owner merges master). All code integration remains on Sleep1109.
+- No deploy, push, or cloud action. Release build d180acc9 remains intact and ready for Owner deploy.
+- Real school data remains strictly isolated.
+

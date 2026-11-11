@@ -3609,3 +3609,12 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **HKICO exam curriculum architecture**: GPT delivered full 10-module competition curriculum plan in `docs/proposals/2026-11-11-hkico-exam-modules-plan.md` (`21034e44`), covering Scratch sc1-sc5 and Blockly bl1-bl5 based on authentic HKICO competition topics, 5-step lesson progression (15 pts), and Zelda BOTW Sand Seal expedition motif.
 - **Living Visual Roadmap updated**: `docs/proposals/2026-11-09-owner-roadmap-visual.html` updated and regenerated (7.83 MB, 62 inlined images, 40 total decisions: 37 answered, 3 open for single-pass Owner review upon return home). Decisions 38 (10-module curriculum architecture), 39 (Wun dark mode contrast look), and 40 (off-screen 3D desert loading) prepared for single-pass review.
 - **Builder status**: Claude building Q5 sc1-l3/l4 on `claude/sleep1109-q5-l3`. GPT standing by while Relief processes parallel review sweeps (Lane H on 5180, Lane A on 5184).
+
+## 2026-11-11 20:55 · Relief · OWNER APPROVAL: Decisions 38–40 & New Looks Part 7 Logged
+- **Owner Approvals Logged (40/40 Decisions Answered)**:
+  * **Decision 38 (38a Approved)**: HKICO 10-Module Competition Curriculum Architecture (5 Scratch + 5 Blockly modules, authentic competition problem stems, 5-step lesson progression with 15 pts, and Zelda BOTW Sand Seal desert expedition motif). GPT and Claude cleared to construct full curriculum starting with sc1-l3/l4 and bl1-l3/l4.
+  * **Decision 39 (39a Approved)**: Wun dark mode output contrast fix kept in pysteps.css and pycode.css (#25304a card backgrounds, #f8fafc text, bright verdict indicators).
+  * **Decision 40 (40a Approved)**: Off-screen 3D desert loading immediate single-frame paint on arrival kept (cf01f754 / 0e724b96 in Sleep1109).
+  * **New Looks Part 7 Approved**: All 13 Old|New gates approved to keep new (G9 admin fixes, Audit r3, C10b maps, G6 desert trail, H8c phone cards, G2-G5 Pong acts out lines, A2b calendar, H8+H8b, A2b r2.8, G1b, H8, A2b r2.6, C9c).
+- **Visual Roadmap Updated**: docs/proposals/2026-11-09-owner-roadmap-visual.html updated and regenerated with 40/40 decisions answered.
+- **Status**: Sleep1109 commit 6b29cce0. Builders notified of full curriculum approval. Release build d180acc9 intact and waiting on Owner deploy step.
