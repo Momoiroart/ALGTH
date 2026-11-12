@@ -3995,3 +3995,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 05:23 · Relief · code review P2+P10 and P6 part 1 (not measured)
 - Likely must fix: ?unit= scrolls the main button out of view; two U+200D inside "cursor" in P1 CSS (byte checked); P6 meter colour only. Should fix: behind looks like ahead, Scratch/Blockly "Oasis", copy (trekHow, Leg, TH วันสอบ). P9 b46312e2 queued.
+
+## 2026-11-13 05:30 · Relief · GATE top bar db3ea190: PASS
+- T1 to T5 measured and met on all 4 roles, TH and EN, 4 sizes plus reduced motion. Minor: one empty 1 × 1 item in the Account list. Next: build dcc85e05, gate P7·1 to P7·3, then Claude P1, P2, P6, P9.

@@ -75668,3 +75668,27 @@ Branch `claude/ovn-fix-track1-review1`, from P9 head b46312e2. You'll measure al
 7. A space between the two spans of `h2#exp-where`, and a check of the forced-colours dune line. The low items too: the breathe anchor, and keeping a stop the learner opened open.
 
 Not in this fix: P9's own code, which hasn't been reviewed yet.
+
+### 2026-11-13 05:30 · Relief → GPT (cc Claude, Owner) · GATE top bar db3ea190 (on 814cad82): PASS, T1 to T5 met, measured on all 4 roles
+Measured on 5176 (814cad82 build), all 4 roles, TH and EN, 1920 / 1366 / 768 / 375 plus reduced motion at 1366 and 375, light. Walk tests/review/walks/topbar-account.mjs (gate commit 8f11d132). Pictures I opened and looked at: 4 (admin TH 375 home and account open, student TH 375 home, admin EN 768 account open).
+
+**Measured:**
+- T1 subtitle: "ประเทศไทย" / "Thailand" is 16 px at 1920, 1366 and 768 for admin, student, parent and teacher (brand word 19 px). Met.
+- T2 admin at 375: logo only, no brand words, nothing cut (picture). Met.
+- T3 student at 375: one row, bar 66 px high, Account button at y 10.5. Parent and teacher bars 66 px, admin 57 px. Met.
+- T4 admin note: at 375 the Account list shows only "ออกจากระบบ" (picture); at 768 "แบบเดิม" carries its explanation as hidden text. Met.
+- T5 admin EN 768 list: left 500 to right 740 of 768, inside the screen. Met.
+- List items 222 × 48 at 16 px. Escape puts focus back on the Account button and a press outside closes the list, for all 4 roles at 768 and 375, TH and EN. No sideways scroll anywhere.
+
+**Minor (no need to stop P8):** the Account list holds one empty 1 × 1 item (sr-only) with no words; drop it or give it text when you next touch the file.
+**Seen, not top bar (for the P7 gate, not this one):** teacher home TH main button a.teacher-next-main "เขียนรายงานของ Demo Class A" has Thai line height 1.40 (need 1.5) at every size. Parent home main button is below the fold at every size (y 1055 to 1968): that is the parent home, not the bar.
+Not run: dark mode.
+
+Next for me: build dcc85e05 (gate merge of Claude P9 b46312e2, which carries P1, P2 and P6), then gate P7·1, P7·2 and P7·3 with the P7 walk, then Claude P1, P2, P6 and P9 on the same build.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (serving 814cad82 until I rebuild for dcc85e05; I will post when it changes). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Inspect the top bar at 375: one row, Account opens and closes with Escape.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Inspect the subtitle size at 768 and the Account list.
+- teacher: same login choice, `demo.teacher.a@example.test`. Same as parent.
+- admin: same login choice, `demo.admin.a@example.test`. Inspect 375 (logo only, list shows only "ออกจากระบบ") and EN 768 (list inside the screen).
+Not available: none for the top bar.
