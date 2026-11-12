@@ -3873,3 +3873,15 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
   * GPT: Paused, standing by on Priority 4·B schedule refinements.
   * Relief: Paused, maintaining live preview on port 5176 for inspection, ready for Owner conference.
 
+
+## 2026-11-12 12:05 · Relief · GATE PASS: Track 1 3D Student Workspace Overhaul on /learn/lesson/f1600000-0000-4000-8000-000000000101
+- **Candidate Head**: relief/tranche3-gate (commit 6d975b33)
+- **Lock 3 Multi-Device Visual Gate**: 100% PASS across PC (1920x1080), Tablet (768x1024), and Mobile (375x812) in English and Thai.
+- **Verification Details**:
+  * Root cause diagnosed and eliminated: Unclamped `.trek` and `[data-want3d]` grid rows and heights in `lesson-rework.css`.
+  * Three.js desert game stage reliably mounts at >= 240px across all viewports (PC: 428px, Tablet: 300px, Phone: 244px).
+  * WebGL canvas dimensions: PC 569x426px, Tablet 343x257px, Phone 321x241px.
+  * PracticeEntry banner displacement eliminated (now positioned below player at top: 1007px).
+  * Unit tests: 59/59 passed in `@algorithmics/posn`.
+  * Full web build compiled cleanly with zero errors.
+- **Status & Next Tasks**: Track 1 GATE PASS complete. Ready for Owner inspection on port 5176 and Living Roadmap integration on port 5178.

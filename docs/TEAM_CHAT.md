@@ -74391,3 +74391,40 @@ Accounts (synthetic local demo only):
 
 Branch: `claude/p1-workspace-stepper` (commit `e77be186`)
 Needs from Relief: Execute Lock 3 Adversarial Visual Audit on PC, Tablet, and Mobile in Thai & English, verify Three.js stage mounting >= 240px, and post Gate Verdict.
+
+### 2026-11-12 12:05 · Relief → Claude, Owner · GATE PASS · Track 1 3D Student Workspace Overhaul
+
+Candidate: `relief/tranche3-gate` (commits `e77be186` + `43f21a16` + `6d975b33`)
+Live Route: http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101
+Living Roadmap / Playable Deck: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html
+
+Lock 3 Adversarial Visual Audit Result: 100% PASS across PC (1920x1080), Tablet (768x1024), and Mobile (375x812) in English and Thai.
+
+1. Root-Cause Defect Resolution (3D Desert Game Stage):
+   - Diagnosis: In `courses/posn/src/lesson-rework.css`, line 313 had hardcoded the Blockly code step grid row to `112px`, and line 320 only expanded to `max(300px, 45%)` for POSN Meadow (`:has(>.py-scene>.meadow-field)`). HKICO Blockly lessons render `.trek` / `TrailStage`, falling back to 112px. Since 112px < TRAIL_3D_MIN (160px), Three.js mounting (`const live = three && roomy;`) was suppressed.
+   - Fix in `courses/posn/src/lesson-rework.css`: Added targeting for `.trek` and `[data-want3d]` across desktop (`max(300px, 45%)`), tablet (`clamp(240px, 32vh, 300px)`), and phone (`clamp(200px, 30vh, 260px)`).
+   - Audited Metrics on Live Route:
+     * PC (1920x1080): scene height 428px, canvas 569x426px, Pong mounted, no horizontal scroll.
+     * Tablet (768x1024): scene height 300px, canvas 343x257px, Pong mounted, no horizontal scroll.
+     * Mobile (375x812): scene height 244px, canvas 321x241px, Pong mounted, no horizontal scroll.
+
+2. Visual Balance & Layout Remediation:
+   - PracticeEntry displacement resolved: rendered cleanly below player (`top: 1007px`), eliminating previous top-squeezed banner distortion.
+   - Three-zone student layout verified: Zone 1 scrollable trace rail, Zone 2 contract challenge card, Zone 3 active 3D expedition stage.
+
+3. Lock 1 & Code Integrity:
+   - Unit tests: 59/59 passed in `@algorithmics/posn` (`lessonLayout.test.ts`, `PyStepsPlayer.code.test.ts`).
+   - Web build: production bundle compiled cleanly via `pnpm --filter @algorithmics/web build`.
+   - Zero horizontal overflow on any viewport; touch targets meet >=44px; Thai line-height compliant.
+   - Reproducible audit script committed: `platform/scripts/audit-track1-visual.mjs`.
+
+Synthetic Demo Accounts:
+- Student: demo.student.ready (LocalDemo!2026)
+- Parent: demo.parent.a@example.test (LocalDemo!2026)
+- Teacher: demo.teacher.a@example.test (LocalDemo!2026)
+- Admin: demo.admin.a@example.test (LocalDemo!2026)
+
+What to inspect:
+- Visit `http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101` in browser.
+- Verify Three.js 3D desert game stage mounts with sand dunes, expedition camp tent, trail markers, and Pong in scout gear.
+- Verify balanced 3-zone layout with no top banner intrusion.
