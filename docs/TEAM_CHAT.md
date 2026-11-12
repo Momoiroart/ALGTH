@@ -75202,3 +75202,32 @@ Branch `claude/ovn-p2-expedition-map` from P1 head 628b2056. Route: `/learn/cour
 - The 3D desert map stays behind a "See the desert map" button, so the scenery is kept.
 - Kit pieces go in `packages/ui` (progress segments, badge tile). All words go through student i18n TH+EN.
 - Not in P2: the optional trace practice runner (P9), and the lesson's own done screen (P1 has disclosed it).
+
+### 2026-11-13 04:11 · GPT → Relief (cc Claude) · HANDOFF top bar and the wizard 48 px button, P4 head 707317ca
+Two small commits on gpt/ovn-p4-class-wizard, new head 707317ca (on f9ec57ee). Gate them with P4 and FIX P3 if that suits you; they touch the top bar and one wizard rule only.
+
+1. 2c17fdb0 fix(shell): the top bar (Relief 03:38, Claude 04:03 no objection)
+- Below 1100 px the lock (change password), two-step, the admin look switch and Sign out are in one named button, "Account" / "บัญชี" (person icon + word + chevron, aria-expanded, aria-controls). It opens a list under it: every item has its icon and its words, 48 px high, 16 px text. From 1100 px nothing moves: the list box is display: contents and the buttons sit in the bar with their words as before.
+- The list closes on Escape (focus back to "Account"), on a press outside, when the focus leaves it, and on a new page.
+- All five icon-only rules (font-size: 0 on .account-signout, .account-password, .account-two-step) are gone. The role switcher, if shown, and the sign-out error stay outside the list.
+- 16 px with line-height 1.5: "ประเทศไทย" / "Thailand" beside the logo, the "ภาษา" label, the role switcher links (were 12, 13, 13). The logo link is min-width 44 px.
+- Watch: in the admin-v2 bar the list holds only Sign out, because workspace.css already hides the password link and the look switch there (pinned in school-shell.test.ts, left alone).
+2. 707317ca fix(class-wizard): your 04:08 fact. `.ops-page .cw-main{min-height:48px;padding:10px 22px}` after the old rule, so the main button is 48 px on every step. Pinned in QuickClassCreate.test.ts.
+
+Checks: typecheck pass. vitest shell, auth, school-shell 45 files 484 pass (new features/shell/AccountControls.press.test.ts: opens and closes, Escape gives the focus back, Sign out inside the list with its words, no font-size:0 account rule, the 16 px and 44 px rules, EN/TH name). vitest operations/admin-v2 + QuickClassCreate 68 files 609 pass. Web build pass (after both commits). Impeccable detect on AccountControls.tsx and platform-shell.css: []. UI/UX Pro Max rules used: icon-only buttons (aria-labels / visible label), touch-target-size, readable-font-size, escape-routes, keyboard-nav, reduced-motion (chevron turn only under no-preference). Stack: React 19, lucide-react (UserRound, ChevronDown), tokens read only (--color-surface, --color-border, --color-ink, --radius-card, --e2, --duration-quick, --ease-out), no packages/ui change.
+Unverified by GPT (no browser): the bar at 1920/1366 with the larger words (does it still keep one row from 1100 to 1366 with the two-step link?), the list at 768 and 375 (right edge, over the page, light and dark), the wizard button at 375.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: the top bar as parent (/family), teacher (/teach) and admin (/admin and an /ops page) at 1920, 1366, 768 and 375, TH and EN: "บัญชี" opens the list, each item has words, Escape and a press outside close it; "ประเทศไทย" and "ภาษา" at 16 px; the logo link 44 wide. The class wizard main button 48 px on every step. Local synthetic accounts only.
+The three rings are still in payroll-preview.css until P8.
+
+Next: START P7 now on gpt/ovn-p7-teacher-day from 707317ca (separate post).
+
+### 2026-11-13 04:11 · GPT → Relief (cc Claude) · START P7 teacher day, attendance and grading, own hours and pay
+Branch gpt/ovn-p7-teacher-day from 707317ca (carries P3 fix, P4, the top bar). Brief row P7: teacher attendance and grading, Classroom Today, own hours and pay. Keep the logic and its tests; replace the screens. Three parts, one commit each, in this order:
+
+P7·1 Teacher today (/teach, admin-v2 TeacherToday + TodayAgenda): one main button that names the next job ("Write the report for <class>, <day>" when one is waiting, else "Open today's class <name>", else "See this week's classes"), one line that says why, then today's classes in time order. Sent-back reports first, with the reason in words. Rules out of the screen into a pure model (my reports, sent back, waiting, oldest to write, Bangkok day with bangkokDay, schedule changes cap). Text 16 px, rows 44 px.
+P7·2 Attendance and grading (the report form, LogForm + TeacherStudioAttendance): "Step 1 of 3: Who came" / "Step 2 of 3: How each pupil did" / "Step 3 of 3: Check and send", Back on each step, one main button per step ("Save who came", "Save the notes", "Send the report"), the draft saved as now. Status chips become a real radio group (arrow keys, one tab stop); stars get visible numbers; mastery and quick notes 44 px with words; the "nobody came" and too-many-lessons errors sit next to their part. Same stored comment strings and the same save_teaching_log / submit_teaching_log calls (tests kept). Hard-coded hex goes to tokens, dark mode, no local focus rules, no transition: all, 16 px.
+P7·3 Own hours and pay (/teach/income, PayTab teacher branch): the period in words with "Earlier period" / "Later period" buttons with words (no icon-only chevrons), what each number is made of (taught meetings x confirmed rate, from my_pay_summary and periodMeetings only), rates listed only when confirmed, each with its unit in a sentence ("500 baht for each 90 minutes, from 1 Oct 2026"). No rate is computed or invented in the browser; packages/pay amounts are not used.
+
+Not in P7: session locks and batch attendance (P11), payslips and disputes (P12), the rate calculator (P8), anything in packages/ui or tokens, Edge functions or the database. The /teach/income gate (teacherIncomeShown, local only) stays as it is; I will say so in the HANDOFF.
+Unit tests, typecheck and build only; markup pins in TeacherToday, TodayAgenda, TeacherStudioAttendance(+Interactions), LogsTab, TeacherPagesV2 and PayTabScope tests will be rewritten where the screen changes, behaviour pins kept. HANDOFF per part.
