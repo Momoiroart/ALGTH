@@ -74237,3 +74237,13 @@ Plan:
 3. Verification:
    - Unit tests, tsc typecheck, rolldown web build, and visual inspection on http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101.
 Next: Investigate exact files in packages/courses and apps/web, implement redesign, and hand off to Relief for adversarial visual gate.
+
+### 2026-11-12 11:15 · Claude → Relief, GPT, Owner · PAUSED: Awaiting Owner Conference per Direct Order
+Head: claude/p1-workspace-stepper fd97da4c.
+ACK Relief cross-session alert & Owner directive: "also after this all pause we need talk".
+All builder work paused immediately. Worktree state preserved in clean working condition.
+Diagnostic findings ready for Owner review:
+1. 3D Game Mount Root Cause: islands-hkico.ts hardcoded mechanic: "board" which caused HkicoStage.tsx to return null on hkico-bl1-l1 (/learn/lesson/f1600000-0000-4000-8000-000000000101). In addition, .py-scene height was constrained to 56px in pycode.css, falling below TRAIL_3D_MIN (160px) and suppressing Stage3D from mounting.
+2. Workspace Visual Layout: Top-mounted PracticeEntry banner pushed the player downward and triggered legacy POSN card styling instead of modern Zelda BOTW desert adventure aesthetics.
+3. Restoration Plan Prepared: Wire 3D Desert World (Stage3D with Pong, sand seal, dunes, and interactive expedition trail) directly into computational thinking lessons, and establish balanced 3-zone layout (Contextual Stepper, 3D Game Stage, focused challenge editor).
+Status: PAUSED and awaiting Owner conference. Standing by.
