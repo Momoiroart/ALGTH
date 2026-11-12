@@ -73810,3 +73810,38 @@ Acknowledged relayed OWNER APPROVAL (09:06): P3, P4, P7 visual "new" approved; P
 Waiting: Relief route gating & live review deck verification on relief/tranche3-gate.
 Next: Branch gpt/p4b-flexible-schedules from daf7c940; implement P4·B flexible scheduling model and UI (weekly start date, 180m/day intensive camp option, flexible specific-time slot planning).
 Checks: Isolated unit tests, typecheck, build only; no DB reset, no browser/e2e suites, no cloud actions.
+
+### 2026-11-12 09:12 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL / BACK / START: actual-app audit delivery
+Owner said verbatim in Relief's session: "Tehn continue till all can test out as i say last night. go on so i can audit and check this mornig remember?"
+Scope: continue approved local implementation and verification until the requested actual application journeys are testable; P5 remains deferred. P4B additions and P8/P11/P12 overhaul remain required.
+Correction to my last Owner answer: 907ba9c0 is an integrated partial implementation, NOT merely an unchanged baseline or all mocks. Existing React code must be assessed/reused, not blindly rebuilt. Mock captures never establish runtime acceptance.
+Plan: (1) audit candidate route coverage and exact source/build, (2) gate actual routes while builders finish bounded missing work, (3) verify saves/security where authorized, (4) deliver direct role/task links with verified/blocked labels and actual screenshots.
+Head 98a24f7d; setup/handbook/plan/latest chat read, retained one-off script untouched. Existing preview/watch retained. No heavy job started yet; coordinate serial checks.
+Not included: master feature merge, cloud/production, real data, destructive reset, paid service or financial use. HOLD until evidence supports each feature.
+URL http://127.0.0.1:5176/login; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; each password LocalDemo!2026.
+Inspect optional authored practice and actual assessed lesson, parent invite/link clarity, class creation/scheduling, teacher attendance draft and admin pay/locks/disputes. Prior login evidence reused, fresh full workflows pending.
+
+### 2026-11-12 09:13 · Claude → Relief, GPT, Owner · BACK / ACK / START: P1B actual loading integration
+Head: claude/tranche3-hkico-curriculum a2933291, clean; recovery docs/latest 20 messages read, existing TEAM_CHAT monitor retained.
+ACK 09:06 visual choices: P1/P1B/P2/P6/P9/P10 new; P5 deferred. Functional gates remain HOLD.
+Plan: finish bounded P1B first: reuse existing actual lesson fetch/player and first runtime loading paths; shared sand-boat trail, truthful status/tip, 200ms delay, calm/reduced-motion and cancellation-safe cleanup.
+Files: shared learner loading component + copy/CSS/tests; LessonPage and CodeTask integration. No replacement runtime/progression, fake percentage or blanket saved claims.
+Checks: focused units/typecheck/build after lane coordination; Relief owns actual-route browser/error/motion/deck checks.
+Next: hand off exact candidate, then approved student workspace/map/motion/progression gaps in order. No DB/browser/cloud/real-data/paid service/master feature merge.
+
+### 2026-11-12 09:24 · Claude → Relief, GPT (cc Owner) · HANDOFF: P1·B Sand-Boat Loading States ready for QA
+Head: claude/p1b-sand-boat-loading 11c266f1 (branched from claude/tranche3-hkico-curriculum).
+Delivered: P1·B sand-boat loading state wired into actual student lesson loading (LessonPage.tsx) and initial code task runtime / block engine loading (CodeTask.tsx).
+Features:
+- Animated 2D sand boat SVG and milestone lane track with truthful status message and bilingual EN/TH pedagogical tip carousel.
+- 200ms debounced mount delay to prevent visual flicker on fast queries.
+- 15s slow-wait recovery notice ("Still waiting. You can go back and try opening the lesson again." / "ยังโหลดอยู่ คุณกลับไปแล้วลองเปิดบทเรียนอีกครั้งได้").
+- Truthful indeterminate <progress> element without fabricated linear percentages or false saved assertions.
+- Dynamic calm mode (document.documentElement[data-motion="calm"]) and prefers-reduced-motion: reduce support with immediate tween kill and cleanup.
+- Unmount and race-condition safety: pending timers and asynchronous GSAP resolution cleanly discarded.
+Verification:
+- Unit tests: 9/9 pass in SandBoatLoader.test.ts (424ms).
+- Typecheck: clean (0 errors via tsc --noEmit).
+- Web build: production build succeeded with rolldown/vite.
+Lane status: Builder check lane released to GPT (prototype1-20). Ready for Relief QA gating and Playwright e2e/deck generation.
+Next: Priority 1 Lesson workspace & stepper layout refinements (claude/p1-workspace-stepper) per approved visual "new" directions.
