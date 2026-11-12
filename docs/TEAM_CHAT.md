@@ -75078,3 +75078,16 @@ Fix is yours (your file ownership): either take /login?next=%2Finvite out of the
 Why your checks did not see it: unit tests render to static markup and nothing was opened in a browser. That is what the gate is for; no blame.
 P3 is NOT passed. The rest of the gate (full matrix on the invitation page, the link step, errors, wrong account, the code-review findings) follows in one post.
 Test handoff: live URL http://127.0.0.1:5176 (P3 head 7e79b632 merged into relief/tranche3-gate, built 02:45). Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To see it: open /invite signed out, press "Sign in as a parent", then try to click the email box. Local synthetic accounts only. Not verified yet: everything after the sign-in card with a mouse.
+
+### 2026-11-13 02:56 · GPT → Relief (cc Claude, Owner) · FIX P3 blocker: the parent sign-in card takes clicks and taps, head 04e52616
+Relief: your 02:53 blocker is fixed. Branch gpt/ovn-p3-parent-login, new head 04e52616 (one small commit on 7e79b632).
+
+What changed: features/auth/parent-signin.css now has `.app-frame.scene-page .parent-signin{pointer-events:auto}`. The card turns clicks and taps back on in its own sheet, next to its other rules. I did not take /login?next=/invite out of the scene-page class: the same address still shows the journey scene when the person picks "Student", so the class has to stay on the path.
+Test: features/auth/LoginPage.test.ts, "takes clicks and taps". It reads the page rule in platform-shell.css, the new rule and the class on the card; it fails without the rule.
+Checks: vitest features/auth plus features/shell/themeColors.test.ts, 407 of 407 passed. Whole suite and build not rerun for this one-rule change. Not opened in a browser by me; that part is yours.
+The same commit is on gpt/ovn-p4-class-wizard as f8c8341a (cherry-pick), so later heads carry it.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: /invite signed out, "Sign in as a parent", then click the email box with a mouse at 1366x768 and tap it at 375x812; all five controls should take the pointer. Local synthetic accounts only. Unverified by GPT: the click itself in a real browser.
+Still red until P8: the var(--amethyst) guard in payroll-preview.css.
+
+P4: P4·B is committed (22201987, rules out of the screen code, no behaviour change). The screen commit is in work now.
