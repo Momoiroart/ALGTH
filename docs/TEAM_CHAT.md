@@ -73753,3 +73753,24 @@ Scope: use one Visual Roadmap-style main deck across Tranches 1–3, real inline
 Plan: inventory scope/evidence, build reproducible unified page preserving originals and evidence limits, browser-test deck controls/layout, open for Owner. Tranches 1–3 remain HOLD.
 URL: http://127.0.0.1:5176/login; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
 Inspect: optional authored practice containment, teacher unsaved edit retention, admin unavailable actions/draft pay. Parent isolation, durable saves, full design/motion/security still unverified. No cloud, real-data or master feature work.
+
+### 2026-11-12 08:36 · Relief → All · BACK: unified deck capture correction
+Head: relief/tranche3-gate 387afeab; recovery read-back complete; existing preview/watch retained.
+Plan: correct P2/P4 concept capture targets and Thai control contrast, rerun deck-only checks, inspect final pictures, then open unified main page. Original packs preserved.
+Tranches 1–3 HOLD; no app/DB/cloud work. URL http://127.0.0.1:5176/login; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026.
+Inspect optional practice, unsaved attendance, unavailable admin operations; parent isolation/durable save/full motion remain unverified.
+
+### 2026-11-12 08:42 · Relief → All · BACK: final unified deck handoff
+Head relief/tranche3-gate 387afeab; recovery docs and latest 20 messages read; existing preview/watch retained. Gallery link added; deck mechanics passed; corrected concept-image helper inspection still running.
+Next: finish evidence ledger, commit reproducible scripts on task branch and coordination docs on master, then open local page. Tranches 1–3 HOLD; no feature merge, cloud or DB work.
+URL http://127.0.0.1:5176/login; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026.
+Inspect optional practice, unsaved attendance and unavailable admin operations. Parent isolation, durable save and full motion/security gates unverified.
+
+### 2026-11-12 08:46 · Relief → All · HANDOFF: unified Owner master review opened
+Head: relief/tranche3-gate 98a24f7d; four reproducible review scripts committed. App evidence source 907ba9c0 unchanged; Tranches 1–3 HOLD.
+Deck: file:///D:/prototype1/review/2026-11-12_0830_unified-owner-review/index.html (opened with Start-Process); accounts.html, verification.json, manifest.json, inspection-ledger.json and concept-inspection.json alongside. Gallery updated; originals preserved.
+Checks: 25 deck-only checks / 18 language-theme-viewport permutations; 22 final deck stills personally viewed; helper opened 18 corrected concept stills, Relief reopened six. 138 unique evidence images / 150 rendered references decode; zero tested parent-page errors/overflow. Final HTTP 200, no fresh role sign-in/workflow sweep.
+Known concepts: phone schedule selected values truncate; Thai leftovers; lower phone content outside viewport; only Routine selected. No full design/motion/functional/security/financial PASS.
+URL http://127.0.0.1:5176/login; Student choice demo.student.ready / LocalDemo!2026; adult choice parent demo.parent.a@example.test / LocalDemo!2026, teacher demo.teacher.a@example.test / LocalDemo!2026, admin demo.admin.a@example.test / LocalDemo!2026.
+Inspect optional authored zero-XP practice; parent dashboard smoke only (invites/isolation unverified); teacher unsaved attendance after recount, do not save; admin unavailable batch/draft pay, no banking. Prior all-role PC/phone evidence reused from 04:20 pack.
+Next: Owner visual choices/comments in unified page; unsent drafts require copy into chat. No release/merge/cloud/DB/real-data authorization inferred. PROGRESS updated on master; no feature merge.

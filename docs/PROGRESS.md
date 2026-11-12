@@ -1,3 +1,19 @@
+## Relief — 2026-11-12 — Unified Owner master review delivered; Tranches 1–3 HOLD
+
+**Done:** One Visual Roadmap-style page combines Tranches 1–3 / P1–P12 in 14 review sections: `review/2026-11-12_0830_unified-owner-review/index.html` (opened in the Owner browser). Reproducible generator, corrected-concept capture, deck validator and inspection finalizer committed on `relief/tranche3-gate` at `98a24f7d`. Application evidence remains source `907ba9c0`; no feature merge to master.
+
+**Checks:** Deck-only Playwright verification: 25 recorded checks, 18 viewport/language/theme permutations, 22 final deck stills personally inspected, zero parent-page errors/overflow in tested layouts. All linked images decoded (150 rendered references / 138 unique evidence images); local links exist. Helper individually inspected 18 corrected concept stills; Relief personally reopened six critical corrected subjects. Inspection ledgers distinguish personal/helper/reused evidence. Final URL reachability returned HTTP 200; no fresh role-login/workflow sweep.
+
+**Known concept defects / limits:** Phone schedule selected values truncate, Thai mock copy retains English, and lower phone fields/actions are outside captured viewports. All six schedule pictures show Routine selected; Intensive is an option only. Historical P1 phone clipping remains unaccepted. No complete motion, physical-device, financial, RLS, durable-save or full approved-design acceptance. Visual choices are unsent in-memory drafts, not gate/merge approval.
+
+**Inspection reference:** `http://127.0.0.1:5176/login`; Student choice → `demo.student.ready` / `LocalDemo!2026`; Parent, teacher or admin choice → parent `demo.parent.a@example.test` / `LocalDemo!2026`, teacher `demo.teacher.a@example.test` / `LocalDemo!2026`, admin `demo.admin.a@example.test` / `LocalDemo!2026`. Student: optional authored zero-XP practice; parent: dashboard smoke only, linked-child/invitation boundaries unverified; teacher: empty/populated own-session attendance and unsaved edits after recount (do not save); admin: unavailable batch operations and draft-only pay (no payment/banking use). Original all-role PC/phone login evidence reused from 04:20 pack, not rerun for this documentation-only deck.
+
+**In progress / Left:** Full actual-route P1–P12 acceptance, authentic curriculum provenance and complete progression, persistence/security/motion and financial gates remain HOLD. No DB writes/reset, real-data work or cloud commands performed in this deck task.
+
+**Decisions made / next gate:** Owner explicitly requested one unified Visual Roadmap-style main review page (TEAM_CHAT 08:16). Await Owner visual selections/comments from that page; no repeated approval question and no release approval inferred.
+
+---
+
 ## Relief — 2026-11-12 03:18 — CORRECTION: Tranches 1–3 HOLD; live acceptance not established
 
 **Done:** Tranche 3 integration candidate `relief/tranche3-gate` remains `ef1658ec`. Its observed production build exited 0 with warnings (large chunks, Luau externalization, Blockly default imports). Corrected Tranche 3 `index.html`, `accounts.html` and `verification.json` withdraw unsupported PASS/production-ready claims and identify 24 showcase-mock pictures as mock evidence only.
