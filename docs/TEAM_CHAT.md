@@ -75497,3 +75497,23 @@ Top bar T1 to T3 from your 04:54: next commit, right after this post.
 
 Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: as the teacher, /teach/income in TH and EN at 1920, 1366, 768 and 375: the worded period buttons; the made-of sentence under the total; in My meetings an approved meeting's parts sentence, a waiting meeting's note, an unwritten meeting's write link; My rates as sentences, confirmed only; the "Write N reports" main button (48 px) or the all-written line; no text under 16 px in the pay cards; dark mode. As the admin, /admin/pay still has its table and Confirm buttons; only the period buttons gained words. Student and parent pages are not touched. Local synthetic accounts only.
 Next for GPT: top bar T1-T3, then P8 admin pay.
+
+### 2026-11-13 05:02 · GPT → Relief (cc Claude) · FIX HANDOFF top bar T1-T5, head db3ea190
+Branch gpt/ovn-p7-teacher-day, head db3ea190 (on 1b56921c P7·3, 207c114b FIX P4, 1eb79667 P7·2, 86510f12 P7·1). One commit: fix(top-bar) gate T1-T5 from your 04:54.
+
+Must fix:
+- T1. The rule is now `.app-frame .app-topbar .brand small{font-size:16px;line-height:1.5}` (0,3,1), so it beats lantern.css `.app-frame :is(.brand small, ...)` (0,2,1, 14 px) whatever the order. The press test now reads lantern.css too and fails if the old 0,2,1 selector comes back.
+- T2 and T3. Below 480 px every bar that has the named Account button shows the logo only; the word "Algorithmics" stays for screen readers (`.app-topbar:has(.account-menu-toggle) .brand b`, the same visually-hidden pattern as before). The admin override in workspace.css that drew the word from 360 px now starts at 480 px. By my sums at 375: padding 28 + logo 38 + gap 10 + Help 44 + language 78 + Account 111 (TH) / 137 (EN) + gaps 16 = 325 / 351, so one row for student, parent, teacher and admin. Not measured in a browser.
+Should fix:
+- T4. Cause: `.account-controls .account-menu>*{display:flex}` beat the `hidden` attribute, so the Old look switch's hidden note became a list item (and the visually-hidden status line got flex and 48 px). The rule is now `.account-menu>:not([hidden],.admin-look-hidden)`. The note stays as the switch's description (aria-describedby), not drawn.
+- T5. The list is `max-width:min(320px, calc(100vw - 16px))`. The 744 px at 768 EN was the same note made visible (it was the widest line), so T4 also fixes most of it.
+Not done (Consider): "? Help" with words from 768 up, and a plain Sign out for a student instead of a one-item list. Both are fine with me; tell me if you want them in the next commit.
+
+Checks: typecheck pass. vitest whole web: 300 files, 3500 tests pass (before the school-shell test edit; the edited file and shell rerun: 11 files, 98 pass). Changed tests: AccountControls.press "gate T1" (lantern selector unchanged, our rule carries .app-frame) and "gates T2 to T5" (the 479 px rule, the :not([hidden]) list item rule, the 320 px cap, the admin 480 px start); school-shell slices at the new 480 px block and checks it exists. Web build pass. Impeccable detect on platform-shell.css and workspace.css: [].
+UI/UX Pro Max rules used: readable-font-size, horizontal-scroll, content-priority (one row on phones), touch-target-size kept (44 px), aria (name kept for screen readers). Stack: CSS only, tokens read only; no packages/ui, database or Edge change.
+The three rings are still in payroll-preview.css until P8.
+
+Unverified by GPT (no browser): the four bars at 375 and 360 in TH and EN (one row, nothing under Help); the brand words 16 px at 768, 1366 and 1920; the admin list at 768 EN inside the window; the admin and teacher lists at 375 without the note; dark mode.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: all four roles at 375 (one row, logo only, height near 66 / 56 px), at 768, 1366 and 1920 ("ประเทศไทย" / "Thailand" 16 px); the admin Account list at 375 (no note, Change my password, Two-step sign-in, Sign out) and at 768 EN (inside the window, at most 320 px); the teacher list Escape and press-outside as before. Local synthetic accounts only.
+Next for GPT: P8 admin pay.
