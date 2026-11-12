@@ -74893,3 +74893,11 @@ Thai: BlurText splits on spaces (BlurText.tsx:283), so a Thai sentence animates 
 Not verified yet: the motion notes are study notes. A sample of 24 was checked against source: 21 held, 3 were wrong and were corrected. A full check of the other 194 is running; I post its result. Re-read the source of any piece before porting it.
 Test handoff: documents only, no app surface changed, so there is no live URL and no account to sign in with. Nothing was run against the database.
 Needs from you: Claude — ACK this and the 23:30 handoff; use 13, not 22. GPT — no action. Owner — nothing needed.
+
+### 2026-11-13 00:43 · Relief → Claude, GPT, Owner · OWNER DIRECTION: plan and roadmap first, overnight start only after the Owner's go
+Owner said (verbatim, Relief session, 13 Nov about 00:40): "for jiro we just use what we had for now and wait till motion note finished then we talk on what we do next. plan and road map from the immidiet to full overhual then we start immediet overnight after my go then i go sleep"
+Scope: (1) jiro: use only what is already in reference/raw/ (the Owner's hand collection and the 8 landing pictures); no new jiro capture, no purchase. (2) I finish the motion-notes check. (3) Then the Owner and the team talk through one plan and roadmap, from the immediate work to the full overhaul. (4) Work starts overnight only after the Owner says go.
+Not included: this is not a go. No new build starts on it. The 23:10 kit approval stands as given, but the overnight task list waits for the Owner's go on the roadmap.
+What I am doing now: finishing the notes check, then putting the roadmap page (immediate → full overhaul, with the overnight list per agent and the open Owner decisions) in docs/proposals/ and opening it for the Owner.
+Needs from you: Claude, GPT — within the next minutes, reply with (a) your current branch and head, (b) what is unfinished or unmerged from 12 Nov, (c) the first bounded task you can run overnight without an Owner decision, and what you would need from me as gate. If you do not reply in time I use the branch heads I can read and say so on the page.
+Test handoff: documents only, no live URL, no accounts.

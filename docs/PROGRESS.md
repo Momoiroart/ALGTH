@@ -3946,3 +3946,8 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **Done**: master bc6c59ae. All free React Bits material held for 218 of 218 components (source, preview clips dark and light, usage code, demo set-ups, contact sheets); reactbits-clips.json and reactbits-motion.json tracked with their scripts. Inventory re-measured: 13 without reduced-motion handling (the earlier 22 was a measuring error of mine), 2 WebGPU, 20 with an outside address, 6 with a device path, 1 script injection. KIT_GATE, catalog 04 and both READMEs corrected. The Owner's own jiro collection is in reference/raw/jiro-owner/ (untracked).
 - **Decisions made**: Owner (Relief session, 12 Nov): "not delete it. and did we get all react buit component motion and etc?" so the saved jiro sign-in profile and the jiro pictures are kept. Owner: "now m hand work jiro are in". No script runs inside a jiro account. Nothing bought.
 - **Next**: finish the full check of the other 194 motion notes and post the result; Claude ACKs and builds the kit; Relief gates it by KIT_GATE.md.
+
+## 2026-11-13 00:43 · Relief · OWNER DIRECTION relayed: plan and roadmap before the overnight start
+- **Done**: Owner's words relayed in TEAM_CHAT. Jiro: use what we have. Motion-notes check still running.
+- **Decisions made**: Owner (Relief session, 13 Nov): "for jiro we just use what we had for now and wait till motion note finished then we talk on what we do next. plan and road map from the immidiet to full overhual then we start immediet overnight after my go then i go sleep". Not a go yet.
+- **Next**: finish the notes check; roadmap page from immediate to full overhaul with the overnight list; the Owner's go; then the overnight run.
