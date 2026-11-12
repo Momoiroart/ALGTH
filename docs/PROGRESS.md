@@ -1,3 +1,20 @@
+## Relief — 2026-11-12 11:45 — Master Platform Overhaul Re-Arm & Playable Mock Phase START
+
+**Status:**
+- Owner authorized Master Overhaul execution starting immediately from the Playable Mockup Phase per direct mandate:
+  "put this plan on some doc or memory so we dont miss, tell all agent to arm impeccable hook on. and let all start this need fastest we can as i ask for time estimated yesterday and now all failed. so no mistake again. Thank for all your hardwork"
+- Triple-Lock Quality Gate active across team:
+  1. Impeccable Hook armed ON in all agent worktrees.
+  2. Playable Mockup Phase on Living Roadmap with live Old|New switches before any feature production code.
+  3. Relief Adversarial Visual Gate: Playwright multi-device sweep (1920, 768, 375) in TH/EN verifying 3D stage mounting (>=240px) and UI/UX Pro Max fidelity.
+- Builder Tracks Active:
+  * Claude (`prototype1-49`): Track 1 — Student Split 3-Zone Workspace (Zone 1 scrollable trace rail, Zone 2 5-point contract, Zone 3 un-clamped 3D desert stage with Pong; Contextual Stepper Top Bar).
+  * GPT (`prototype1-20`): Track 2 — Clarified Parent Login & Guided 4-Step Class Creation Wizard (Weekly with Start Date, Intensive 180m/day, and Flexible schedule modes).
+  * Relief (`prototype1-02`): Track 0 — Living Roadmap Playable Mockup Deck (`docs/proposals/2026-11-12-tranche1-playable-mocks.html`), visual audit, and system coordination.
+- Authoritative References: `docs/proposals/2026-11-12-immediate-overhaul-master-plan.md`, `memory/master-overhaul-reboot-plan.md`.
+
+---
+
 ## Claude — 2026-11-12 10:45 — HKICO 2024 Heat Round Exam Paper & Island Progression Polish GATED PASS
 
 **Done:**
