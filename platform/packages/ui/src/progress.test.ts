@@ -56,10 +56,10 @@ describe('the progress sheet', () => {
     for (const [, size] of css.matchAll(/font-size:\s*var\((--[\w-]+)\)/g)) expect(size).toBe('--type-body');
     for (const [, height] of css.matchAll(/line-height:\s*([\d.]+)\s*;/g)) expect(Number(height)).toBeGreaterThanOrEqual(1.5);
   });
-  it('tells the states apart by shape too: a dashed edge ahead and on a badge not yet earned, a thick ring now', () => {
+  it('tells the states apart by shape too: a dashed edge ahead, a thick ring now, a thick edge on an earned badge', () => {
     expect(rule('.pg-stop[data-state=ahead] .pg-stop-bar')).toContain('border-style: dashed');
     expect(rule('.pg-stop[data-state=now] .pg-stop-bar')).toContain('border-width: 4px');
-    expect(rule('.pg-badge')).toContain('border: 2px dashed'); expect(rule('.pg-badge[data-earned]')).toContain('border-style: solid');
+    expect(rule('.pg-badge')).toContain('border: 1px solid'); expect(rule('.pg-badge[data-earned]')).toContain('border: 3px solid');
   });
   it('has a calm branch for the filling bar, by device and by app setting', () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.pg-stop-bar \{ transition: none; \}/);

@@ -2,7 +2,7 @@
 // next action; then the route, stop by stop, each lesson with its game, who is in it and its state in words; then the
 // badges the finished lessons earn. The 3D desert map stays one tap away (Owner 28 and 30 Oct: keep the scenery).
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Award, Check, ChevronDown, Circle, ClipboardCheck, Flag, Flame, Droplets, Footprints, Gamepad2, Hammer, Lock, Map as MapIcon, MapPin, PawPrint, Sailboat, Star, Tent, Trophy, Wrench } from 'lucide-react';
+import { Award, Check, ChevronDown, Circle, ClipboardCheck, Flag, Play, Flame, Droplets, Footprints, Gamepad2, Hammer, Lock, Map as MapIcon, MapPin, PawPrint, Sailboat, Star, Tent, Trophy, Wrench } from 'lucide-react';
 import { BadgeTile, ProgressRoute } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import type { StudentCopy } from '../../../i18n/student.en';
@@ -28,8 +28,11 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
   const trip = useMemo(() => expedition(modules, lessons, locale), [modules, lessons, locale]);
   const [mapOpen, setMapOpen] = useState(false);
   const unitStop = useRef<HTMLElement>(null);
+  const card = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (!unit || !unitStop.current) return;
+    // Opened from lower down the course list, the page would keep that scroll and hide where Pong is: start at the card.
+    if (!unit) { if ((card.current?.getBoundingClientRect().top ?? 0) < 0) window.scrollTo({ top: 0, behavior: 'instant' }); return; }
+    if (!unitStop.current) return;
     unitStop.current.focus({ preventScroll: true }); unitStop.current.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [unit]);
   const place = (value: DesertPlace) => t.desertPlaces[value];
@@ -39,7 +42,7 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
   const allDone = trip.total > 0 && trip.done === trip.total;
   const earned = trip.badges.filter(badge => badge.earned).length;
   return <div className="exp">
-    <section className="exp-card" aria-labelledby="exp-where">
+    <section className="exp-card" aria-labelledby="exp-where" ref={card}>
       <img className="exp-pong" src={PONG_PORTRAIT} width={112} height={112} alt="" draggable={false}/>
       <div className="exp-card-body">
         <h2 className="exp-where" id="exp-where">
@@ -119,7 +122,7 @@ function Lesson({ lesson, classId, kind, locale, t }: { lesson: RouteLesson; cla
   const game = lesson.game;
   const lessonTitle = lesson.title[locale] || lesson.title.en || '';
   const state = lesson.state === 'mastered' ? t.stateMastered : lesson.state === 'completed' ? t.stateCompleted : lesson.state === 'current' ? t.stateCurrent : lesson.state === 'ready' ? t.stateReady : e.lockedRow;
-  const stateIcon = isDone(lesson) ? <Check size={18} strokeWidth={3}/> : locked ? <Lock size={18}/> : lesson.state === 'current' ? <Footprints size={18}/> : <Circle size={18}/>;
+  const stateIcon = isDone(lesson) ? <Check size={18} strokeWidth={3}/> : locked ? <Lock size={18}/> : lesson.state === 'current' ? <Play size={18}/> : <Circle size={18}/>;
   const body: ReactNode = <>
     <span className="exp-lesson-no" aria-hidden="true">{lesson.number}</span>
     <span className="exp-lesson-main">

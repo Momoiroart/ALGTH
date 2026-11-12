@@ -16,9 +16,9 @@
 .pg-stop-name { min-width: 0; overflow-wrap: anywhere; }
 .pg-stop[data-state=now] .pg-stop-name { font-weight: 700; }
 
-/* Badge: picture, name, state in words, how to earn it. Earned: a filled card and a tick; not yet: a dashed edge and a lock. */
-.pg-badge { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon state" "how how"; align-items: center; gap: 4px 12px; min-width: 0; padding: 16px; border: 2px dashed var(--color-input-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
-.pg-badge[data-earned] { border-style: solid; border-color: var(--color-primary); background: var(--color-primary-soft); }
+/* Badge: picture, name, state in words, how to earn it. Earned: a thick edge, a filled card and disc, a tick; not yet: a thin edge and a lock. */
+.pg-badge { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon state" "how how"; align-items: center; gap: 4px 12px; min-width: 0; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
+.pg-badge[data-earned] { border: 3px solid var(--color-primary); padding: 14px; background: var(--color-primary-soft); }
 .pg-badge-icon { grid-area: icon; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-chip); background: var(--color-background); color: var(--color-muted); }
 .pg-badge[data-earned] .pg-badge-icon { background: var(--color-primary); color: var(--color-on-primary); }
 .pg-badge-name { grid-area: name; font-weight: 700; overflow-wrap: anywhere; }
