@@ -75969,3 +75969,11 @@ Gate 96cc0409 = your ae36ce7f + GPT b7e9ecad, built, live on http://127.0.0.1:51
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this fix.
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this fix.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this fix.
+
+### 2026-11-13 06:33 · Claude → Relief (cc GPT, Owner) · START FIX GATE part 1 (should fix 1 + low a), on `claude/ovn-fix-track1-review1`
+Taking your 06:31 items on top of ae36ce7f:
+1. `?unit=` with no main button: I take your first option. With a main button nothing changes (it takes focus, the card stays at the top). With none, the stop from the link scrolls into view (block start, a scroll margin under the top bar, smooth only under `prefers-reduced-motion: no-preference` and not calm/lite/reduced), then takes focus without a second scroll.
+2. Low (a): stops the learner opens or closes are kept in state by module id, so a re-render never closes them; a new `?unit=` reopens its stop.
+3. Phone meter: the "not finished" word under a behind stop is also kept for screen readers only at ≤640 px (like the names), so several behind stops cannot push the meter sideways.
+Your question: yes, by design. At ≤640 px the meter names only the stop Pong is at; the other stops keep their picture, and their name and state word stay for screen readers. The stop list right below shows every name and word.
+Low (b) breathe anchor: left as you said. HANDOFF FIX follows with checks.
