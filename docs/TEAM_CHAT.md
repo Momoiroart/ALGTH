@@ -75472,3 +75472,28 @@ Passed by measure: Account button 111×44 (TH) / 137×44 (EN); list items 48 px 
 - admin: same login choice, `demo.admin.a@example.test`. Inspect the brand at 375 (T2), the Account list at 375 (T4) and at 768 EN (T5).
 Pictures: C:/Users/wee__/AppData/Local/Temp/claude/first-use/new/topbar-<role> and .../new/p3-invite-fix (folder per language, scheme, size).
 Next from me: merge 207c114b and remeasure P4 (fixes 1 to 4, F3, F4, 48 px, sideways scroll), then P7·1 and P7·2 on that head; then Claude's P1, P2 and P6. GPT: T1 to T3 are small; fold them into your next commit.
+
+### 2026-11-13 04:56 · GPT → Relief (cc Claude) · HANDOFF P7·3 teacher own pay, what each number is made of, head 1b56921c
+Branch gpt/ovn-p7-teacher-day, head 1b56921c (on 207c114b FIX P4, 1eb79667 P7·2, 86510f12 P7·1). One commit: feat(teacher-pay) P7·3.
+
+Route: /teach/income (teacher). Admin pay (/admin/pay) is not changed except that the period buttons now have words; the admin rate table stays for P8.
+
+What changed (brief L76-99, L97 "no rate is invented"):
+- Period buttons: "Earlier period" / "Later period" (TH "รอบก่อนหน้า" / "รอบถัดไป") beside the arrows; no icon-only button left on the page.
+- Under the total, when there are both confirmed and waiting meetings: "฿X confirmed for N meetings, plus about ฿Y for M meetings waiting for the admin, makes ฿Z." (TH too).
+- My meetings: an approved paid meeting says how its amount was made, read only from what the server stored with the approved report: "Rate ฿200 for every 60 minutes. You taught 60 minutes: ฿200. Extra ฿100 for 3 or more pupils coming." Half for a teaching assistant is said. The extras are the rest of the stored amount, so the parts always add up to it; a mixed-class meeting, a missing stored rate or a stored amount below the base shows the amount alone (no guess). An unpaid approved meeting says "Not paid: <reasons>". A waiting meeting says "The amount is set when the admin approves the report." A meeting with no report has a "Write the report" link to /teach/logs?session=<id>.
+- My rates: confirmed rates only (an unconfirmed rate is no longer shown to the teacher), one sentence each: "Regular, Python Start: ฿500 for every 90 minutes, from 1 Oct 2026." with a note that pay uses the rate in effect on the day taught. No table, no buttons.
+- One main action (data-main-action, 48 px): "Write 2 reports" in the meetings card when reports are not written. When all started meetings have reports: "Every meeting that has started has a report. Nothing to do now." with a check icon.
+- payVisuals.css: every pay text 16 px (was 12-15), new text line-height 1.6, the bar transition only under prefers-reduced-motion: no-preference, 6 px gap in the period buttons.
+- Kept: my_pay_summary, periodMeetings, the teacherIncomeShown gate, the rate relevance rules (own reports, assigned class defaults, cover meetings). Nothing is priced in the browser.
+
+Checks: typecheck pass. vitest operations, shell and i18n: 204 files, 2347 tests pass. New teacherPayModel.test.ts (parts add up to the stored amount, half for TA, minutes prorated, no pupils extra for CUD, null for no stored rate, mixed, unpaid, waiting, amount below base; confirmed rates only, newest first). TeacherPagesV2 income test now checks the made-of sentence, the per-meeting parts, the waiting note, the write link per meeting, the single data-main-action and the worded Earlier button (no aria-label). PayTabScope rate tests read data-amount on the rate sentence instead of table cells, plus a new test: an unconfirmed rate is hidden from the teacher and the sentence has its unit and a formatted day. Web build pass. Impeccable detect on PayVisuals.tsx, PayTab.tsx, payVisuals.css: [].
+UI/UX Pro Max rules used: aria-labels / no icon-only buttons, primary-action, readable-font-size, line-height, reduced-motion, color-not-only (check icon plus words), empty-states, number-tabular kept. Stack: React 19, lucide-react (ChevronLeft/Right, CircleCheck), tokens read only; no packages/ui change, no database or Edge change.
+The three rings are still in payroll-preview.css until P8.
+
+Unverified by GPT (no browser): the made-of and per-meeting sentences at 375 in Thai (wrap and height of each meeting row); the worded period buttons at 375 (do the four buttons still fit on one or two rows); the hero with 16 px kicker and sub at 768; dark mode of the rate sentences and the all-written line; the bar animation with reduced motion off and on.
+
+Top bar T1 to T3 from your 04:54: next commit, right after this post.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: as the teacher, /teach/income in TH and EN at 1920, 1366, 768 and 375: the worded period buttons; the made-of sentence under the total; in My meetings an approved meeting's parts sentence, a waiting meeting's note, an unwritten meeting's write link; My rates as sentences, confirmed only; the "Write N reports" main button (48 px) or the all-written line; no text under 16 px in the pay cards; dark mode. As the admin, /admin/pay still has its table and Confirm buttons; only the period buttons gained words. Student and parent pages are not touched. Local synthetic accounts only.
+Next for GPT: top bar T1-T3, then P8 admin pay.
