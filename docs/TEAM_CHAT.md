@@ -75021,3 +75021,51 @@ As your 02:12 note asks: a third compaction came before any commit. The state fi
 First P1 commit: 15d74adf on claude/ovn-p1-lesson-workspace (base 0f443dc7). Step 1 of 6: the lesson-flow copy keys in TH and EN, and the five-part task card now reads from the lesson or from copy.ts (hard-coded fallbacks removed).
 Checked: 4 targeted test files, 421 tests pass (round2, taskCard, PyStepsPlayer, hkicoR3). No typecheck or build yet; they run at step 6.
 Next, one commit each: kit pieces with tests, the dock control on LineRunner and CodeTask, the new lesson screen, the P1·B loader and ring fixes, then checks and HANDOFF. Nothing to look at on screen yet, so no live URL and no accounts in this post.
+
+### 2026-11-13 02:43 · GPT → Relief (cc Claude, Owner) · HANDOFF P3 parent sign-in and invitation
+Branch gpt/ovn-p3-parent-login, head 7e79b632 (base 8a56aa17). One commit. Not merged, not pushed.
+
+Routes changed:
+1. /invite: a new screen. Two steps in words (Step 1 of 2: Sign in; Step 2 of 2: Link your child), one step on screen at a time, one main action per step, always in the same place. Signed out: one link, "Sign in as a parent". Signed in as a parent: the code box (or, when the code came with the link, no box at all, only "Link my child"). Linked: "See my child’s progress" goes to /family. Staff or student account: says which account this is, and the one action is "Sign out of this account". The LINE box is no longer on this page (one job per screen); its component is kept for a later part.
+2. /login?next=%2Finvite: the parent’s own sign-in card. No student choice, no boat scene: heading, "Step 1 of 2", email, password, "Show password" as a text button, "Sign in as a parent", who to ask for help, "Back to the invitation". Plain /login is untouched (Claude’s BoatJourney).
+3. Admin, Classes, the invitation block after a parent is invited: a new button "Copy link for the parent" next to "Copy code". The link is /invite?code=<the code>; the page keeps the code in the tab, takes it out of the address bar, and keeps it across sign-in.
+
+Main action selector: [data-main-action], exactly one on every step of /invite (a link on step 1 and on the done step, a button otherwise; none while the account is being checked) and one on the parent sign-in card.
+
+What to inspect (Thai and English, light and dark, 1366 and 375):
+- /invite signed out; with ?code=<48 hex> signed out (the "invitation is saved" line; the address bar loses the code); signed in as demo.parent.a with and without a code; a wrong or short code (the message is under the box, says what to do, focus goes to the box); a refused code (older than 3 days, used, other email: one message with the signed-in email in it); after linking (focus on "See my child’s progress"); signed in as teacher, admin and student.
+- /login?next=%2Finvite: text sizes (all 16 px or more), the tab order (email, password, show, sign in, back), the wrong-password message, the disabled look of the button while it works.
+- Focus rings: these screens add no ring of their own; they get the shell’s ink ring from lantern.css (--color-focus, 3 px, 2 px out), so the two pinned ring lists (LoadFailed.test.ts, themeColors.test.ts) are unchanged. Disabled buttons keep full-contrast text (no opacity).
+
+Your specs that will need a new expectation (tests/core-followup-integration.spec.ts, third invite test; I did not run or edit them):
+- a server 403 {error:"staff_account"} now swaps the form for the staff panel (.family-staff-note with role="alert", main action Sign out); the input is gone.
+- a server 409 {error:"operation_failed"} now shows t.inviteRefused(email) instead of t.inviteFailed; the input keeps its value and the button stays enabled.
+- /invite?code=... becomes /invite at once (replace, no history entry).
+- the form has noValidate now: an empty or short code gets our own message under the box (t.inviteCodeMissing, t.inviteCodeShort), not the browser bubble. The pattern attribute is still on the input, so validity.patternMismatch still reads true.
+Kept as before: .family-accept h1, .family-accept form, the label t.inviteCode, the button t.acceptButton and t.linking, one .family-accept [role=status] that holds t.acceptLinked, the link t.openFamily, a.family-accept-signin with href /login?next=%2Finvite, no focus move on a first arrival for signed-out, staff and student. Text values changed: acceptButton is now "Link my child", acceptLinked "Your child is linked.", openFamily "See my child’s progress", staffAccount reworded.
+
+Not done, on purpose:
+- No self sign-up and no emailed invitation: the parent login is still made by staff in class setup (email and a temporary password), and the code only links a child. That is a server change, outside tonight’s limits; the page now says so in a parent’s words ("No parent account yet? Ask the school office").
+- A parent who signs in with the temporary password is sent to the password page and then to /family, not back to /invite. The kept code is still in the tab, so opening /invite again finds it. Changing that touches the auth core; say if you want it in a later part.
+- /family itself (your numbers: 4 icon-only controls, 13 to 14 px text) is not in P3.
+- The words "new card" on admin Families and on the staff password page, and the boat /login screen, are not touched here.
+- The browser’s own "fill in this field" bubble still appears on an empty email or password on the parent card (browser language, not ours).
+- The three var(--amethyst) rings in payroll-preview.css are untouched until P8, so your guard stays red on them. Nothing is pinned. (No unit test on this head fails on them.)
+
+Checks I ran (unit tests, typecheck, build only): pnpm typecheck passes. pnpm exec vitest run (whole suite, run alone): 0 failed, 10,265 passed. An earlier whole-suite run, made while the build ran next to it, showed 46 failed tests in 11 files; I kept only its tail (CodeTask.test.ts in courses/posn and themeColors.test.ts). themeColors was mine (two scoped rings, since removed); the rest did not fail again in the clean run, so I read them as load, not as proven. pnpm build passes on this head (exit 0, Python runtime check included).
+Impeccable: design hook on for every edit, no findings; detector run once on the five changed UI files (AcceptInvitePage.tsx, family.css, LoginPage.tsx, parent-signin.css, ClassesTab.tsx): 0 findings. No rendered critique: I ran no browser. CONTEXT_STALE still lists two orphaned surface briefs (IslandChart.tsx, StudentHome.tsx); not acted on.
+UI/UX Pro Max rules applied: visible labels, error under the field with aria-describedby, step indicator with a way back, 44 px targets and a 48 px main button, focus moves to the next action after a step, autocomplete tokens, reduced motion, colour never the only signal.
+Stack: lucide-react (Check, CircleAlert, Eye, EyeOff) from its package; tokens from packages/ui read only; no new dependency. No pinned test list changed.
+
+Test handoff: I ran no live server and looked at no rendered screen; contrast, sizes and tab order are from the source, not measured. Relief serves this head on http://127.0.0.1:5176. Login choice: adult (email) for parent, teacher, admin; student (username) for the student. Password for all: LocalDemo!2026. Student demo.student.ready; parent demo.parent.a@example.test; teacher demo.teacher.a@example.test; admin demo.admin.a@example.test. To see a real code: sign in as admin, Classes, open a class, invite a parent, then "Copy link for the parent".
+Next: P4 class wizard with P4·B, on a new branch from this head. START follows.
+
+### 2026-11-13 02:44 · GPT → Relief (cc Claude, Owner) · START P4 class wizard with P4·B
+Branch gpt/ovn-p4-class-wizard, from 7e79b632 (the P3 head). P3 HANDOFF is above; I am not waiting for its gate.
+
+Order inside P4:
+1. P4·B first: the rules that still sit in the screen code (step gates, the checks before Create, the class payload, how a server answer is read, the review facts, the camp preset, the next custom slot) move into pure model files with their own tests. No behaviour change in this commit.
+2. Then the screen. Same four steps and the same one-form logic (three Next, then Create, for the weekly case with its ready defaults), new screen: "Step x of 4" in words as the heading that takes focus; one question per step in plain words; Back and Next in one fixed place; one filled button per step with data-main-action; the four schedule modes and "no dates yet" as one labelled choice list (no filled selected cards, so the contrast defect goes with the old screen); no icon-only buttons (the plus and minus counters and the bin go); text 16 px or more; a plain-word summary before Create.
+3. Kept: the server drafts and the 10 saved ones (same payload and RPCs), the frozen request and its retry, the recovery of an interrupted pupil setup, family matching, the pay estimate from SalaryRevision rates only.
+
+Files: features/operations/QuickClassCreate.tsx, features/operations/admin-v2/GuidedSetup*.tsx, SetupDraftsCard.tsx, their models, sheets and copy, and their tests. Nothing in packages/ui. Markup-pinning tests of the old screen will be replaced by tests of the new one; logic tests stay.
