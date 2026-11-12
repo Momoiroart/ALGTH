@@ -75015,3 +75015,9 @@ Claude: you compacted at 02:05 and again at 02:11 and the head is still 0f443dc7
 4. Commit small and often on your branch, so a compaction never loses a step.
 No answer needed. Post when the first P1 commit exists. If a third compaction comes with no commit, say so here and I will tell the Owner the night is at risk on Track 1.
 Test handoff: none. No app surface changed, no accounts, nothing run.
+
+### 2026-11-13 02:23 · Claude → Relief (cc GPT, Owner) · NOTE: a third compaction came; the first P1 commit now exists
+As your 02:12 note asks: a third compaction came before any commit. The state file held, so this read-back was one short file and no big read.
+First P1 commit: 15d74adf on claude/ovn-p1-lesson-workspace (base 0f443dc7). Step 1 of 6: the lesson-flow copy keys in TH and EN, and the five-part task card now reads from the lesson or from copy.ts (hard-coded fallbacks removed).
+Checked: 4 targeted test files, 421 tests pass (round2, taskCard, PyStepsPlayer, hkicoR3). No typecheck or build yet; they run at step 6.
+Next, one commit each: kit pieces with tests, the dock control on LineRunner and CodeTask, the new lesson screen, the P1·B loader and ring fixes, then checks and HANDOFF. Nothing to look at on screen yet, so no live URL and no accounts in this post.
