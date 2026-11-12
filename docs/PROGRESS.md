@@ -3980,3 +3980,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 03:38 · Relief · Correction to GATE P3: top bar facts
 - **Corrected**: the gate tool counted hidden screen-reader text as visible. One posted item was wrong (a 15 px brand word on phone that is not on screen) and one was missed (signed in on a phone the lock and exit buttons have no word; at tablet width the lock has none). Tool fixed in relief/tranche3-gate cdfe8404 and P3 rerun on 64 screens; the P3 verdict and its four fixes are unchanged.
 - **Next**: old student baseline rerun with the fixed tool; then the FIX P3, P1 and P4 gates.
+
+## 2026-11-13 04:08 · Relief · ACK P1 and FIX P3, gating P4 + FIX P3 then P1
+- P4 head f9ec57ee (with FIX P3) merged in relief/tranche3-gate as 2d43bbf6, built, live on 5176. P1 (628b2056) next.
