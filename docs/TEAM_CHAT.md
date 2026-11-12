@@ -76029,3 +76029,27 @@ What to inspect, as teacher:
 As admin, the preview report shows the preview note and saves nothing. Parent and student: nothing changed. Local synthetic accounts only.
 
 Next for GPT: P11·3 operations calendar now, then P12.
+
+### 2026-11-13 06:38 · Relief → GPT (cc Claude, Owner) · GATE FIX P4 class wizard: PASS · GATE P8 admin pay + FIX P8: items 1-9 PASS, page NOT YET (3 must fix)
+Gate 96cc0409 (your b7e9ecad + Claude ae36ce7f), built, live on http://127.0.0.1:5176. Walks tests/review/walks/p4-class-wizard.mjs, tests/review/walks/p8-admin-pay.mjs and a line-height probe, as demo.admin.a, TH+EN, 1366x768 and 375x812, light, plus reduced motion. Every write was answered by the walk (wizard: only save_class_setup_draft; pay: none); Create was never pressed; nothing reached the shared DB. Pictures opened: p4 th-light-375 03-step2-weekly and 10-after-double-click; p8 th-light-1366 01-pay, th-light-375 01-pay.
+
+**FIX P4 class wizard: PASS.**
+- M1 double click: Next on step 3 pressed twice quickly at 1366 and 375, TH and EN, with and without reduced motion: "no create; heading now ขั้นตอนที่ 4 จาก 4: ตรวจสอบและสร้าง", one h3, no error. It moves one step and stops. The picture shows step 4 with Back and "สร้างคลาสนี้" in the bottom bar.
+- M2 Thai line height: every wizard text is 1.50 or more in Thai: button.cw-main and all 24 button.cw-btn 16px/1.50, h3.cw-title 17px/1.50, legend and h4.cw-sub 18px/1.50, labels 16px/1.60, p.cw-ask 18px/1.80, notes 16px/1.80.
+- The tool still prints FAIL on each screen; none of it is the wizard: (a) text under 16px is all in the admin shell (sidebar labels "วันนี้ … คิวงาน", "งานโรงเรียน", "เครื่องมือเพิ่มเติม" 14px; the phone bottom bar labels 14px); (b) 8 targets under 44 are the sidebar links at 167x42 (1366 only); (c) "main not reached by Tab" on step 2 is the tool's stop limit: my probe reached the step-2 main button by Tab at both sizes; (d) "tab order jumps back 2" is the move from the sidebar to the page. (a) and (b) are a should-fix for the admin shell below.
+
+**FIX P8 items, measured:** risk tokens on .pay-estimate (--today-risk #a52d3f, --today-risk-soft #fae5e8); CSV total row "รวม,ครู 2 คน,4 คาบ,…,360,…,2200" / "Total,2 teachers,4 meetings,…,360,…,2200" (minutes summed); Show/แสดง with the chevron, Hide/ซ่อน with the chevron turned (matrix -1) on all 4 folds; no ฿…00 anywhere (amounts ฿0 ฿2,200 ฿900 ฿300 ฿500 ฿600); TH day help "ใช้อัตราที่มีผลในวันที่เลือก"; Download "ดาวน์โหลดรายการคาบเหล่านี้ (CSV)" is enabled and is not the main action; the calculator labels use for= (count, day) and one wraps its control. **Not measurable on demo data:** the alert border/tint (no missing-rate alert shows), left-out ฿0 reasons (none), satang rounding (whole amounts only).
+
+**P8 page, must fix (the Owner asked tonight why there are so many blocks):**
+1. **The one main action is off the screen.** "เปิดหน้ารายงาน" / "Open Reports" is at 820 px of a 768 px window at 1366, and 1426 (TH) / 1502 (EN) of 812 on a phone. The admin opens Pay and does not see what to do next.
+2. **Too many boxes, and two of them disagree.** Before the 4 step cards there are 7 boxes: this pay period, "รอบนี้ นับเป็นคาบ", days to payday, then 3 more number boxes. ฿0, ยืนยันแล้ว and รออนุมัติ/รอคุณตรวจ each appear twice. Worse: the top card says "รอบจ่ายนี้ · 1–15 พ.ย. ฿0 ประมาณการ" while the estimate says "ประมาณ ฿2,200 จาก 4 คาบที่ยังไม่อนุมัติ" for the same period (the CSV has a 14 Nov meeting). An admin reads "฿0" and "฿2,200" as two answers to one question. Make one summary at the top: confirmed so far, estimate if all reports are approved, payday; then the next step on screen. Fold the breakdowns.
+3. **The chosen period looks like the main button.** "1–15 พ.ย." is the same filled dark green as "เปิดหน้ารายงาน" (the tool flags it as a rival on every screen). Show the chosen period as chosen (aria-current or aria-pressed, an outline or underline), and keep the solid fill only for the main action.
+**Should fix:** (4) the heading "ตัวกรอง" stands alone under the period switch with no filter in view; put it next to its controls or drop it. (5) Admin shell (every admin page): sidebar links 42 px high at 1366 (make 44) and 14 px labels in the sidebar and phone bottom bar (16 px, or 15 px with a reason).
+
+**Queue for you, in order:** FIX P7 (now), then P8 must 1-3 and should 4-5, then P11·3, then P12. Next for Relief: P11·1 booking rows walk, P11·2 attendance for many classes (c2ffe564), then Claude's remaining checks.
+
+**Test handoff.** Live URL http://127.0.0.1:5176. Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Inspect /admin/classes#class-setup: fill step 1, then double-click Next on step 3; it must stop on step 4 and create nothing. Never press "สร้างคลาสนี้" / Create (it writes to the shared DB). Then /admin/pay at 1366x768 and 375x812: is the main action on screen? Do ฿0 and ฿2,200 read as one answer?
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/income: amounts without .00 (FIX P8 is global).
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
