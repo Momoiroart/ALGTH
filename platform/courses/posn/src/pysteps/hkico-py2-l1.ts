@@ -27,6 +27,18 @@ export const hkicoPy2L1: PyStepsLesson = {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about list positions, slices and methods.',
         th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องตำแหน่ง การตัด และเมธอดของลิสต์มากแค่ไหนแล้ว',
       },
+      task: {
+        chip: { en: 'Guess · list positions', th: 'ลองทาย · ตำแหน่งในลิสต์' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about lists.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องลิสต์แค่ไหนแล้ว' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -67,6 +79,18 @@ export const hkicoPy2L1: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with list positions, slices and methods one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องตำแหน่ง การตัด และเมธอดของลิสต์ทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · list methods', th: 'เรียนรู้ · เมธอดของลิสต์' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch c and x in the boxes.', th: 'ดูค่า c และ x ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll follow append, insert, pop and remove one line at a time.', th: 'จะได้ไล่ดู append, insert, pop และ remove ทีละบรรทัด' },
       },
       hint: {
         en: 'Write the list down again after every line.',
@@ -123,6 +147,18 @@ export const hkicoPy2L1: PyStepsLesson = {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses list positions, slices and methods.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ตำแหน่ง การตัด และเมธอดของลิสต์',
       },
+      task: {
+        chip: { en: 'Practise · list slices', th: 'ฝึก · ตัดลิสต์' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Number the items from 0.', th: 'ใส่เลขตำแหน่งเริ่มจาก 0' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see what a slice and a step take from a list.', th: 'จะได้เห็นว่าการตัดและการข้ามเลือกอะไรจากลิสต์' },
+      },
       hint: {
         en: 'Number the items from 0. [a:b] stops before b; [::k] takes every k-th item from the start.',
         th: 'ใส่เลขตำแหน่งเริ่มจาก 0 การตัด [a:b] หยุดก่อน b ส่วน [::k] เอาทุกตัวที่ k นับจากต้นลิสต์',
@@ -167,6 +203,18 @@ export const hkicoPy2L1: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints. Careful: one method looks for a value, the other uses a position.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses list positions, slices and methods.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง เมธอดหนึ่งหาตามค่า อีกเมธอดใช้ตำแหน่ง\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ตำแหน่ง การตัด และเมธอดของลิสต์',
+      },
+      task: {
+        chip: { en: 'Practise · remove and pop', th: 'ฝึก · remove และ pop' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'One looks for a value, one a position.', th: 'อันหนึ่งหาค่า อีกอันใช้ตำแหน่ง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see how remove() and pop() differ.', th: 'จะได้เห็นว่า remove() กับ pop() ต่างกันยังไง' },
       },
       hint: {
         en: 'remove(x) looks for the value x; pop(i) uses the position i and gives that item back.',
@@ -218,6 +266,18 @@ export const hkicoPy2L1: PyStepsLesson = {
         en: 'Fix the program. It should do this: The supply tent keeps a list of crates. Read one line of crate names separated by spaces. Add the crate rope at the end, then print the list, how many crates there are now, and the first crate.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter box net oar and the screen shows [\'box\', \'net\', \'oar\', \'rope\'] 4 box.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses list positions, slices and methods.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: เต็นท์เสบียงมีลิสต์ชื่อลัง รับข้อความ 1 บรรทัดที่มีชื่อลังคั่นด้วยช่องว่าง เพิ่มลัง rope ต่อท้าย แล้วพิมพ์ลิสต์ จำนวนลังตอนนี้ และลังแรก\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน box net oar แล้วจอขึ้น [\'box\', \'net\', \'oar\', \'rope\'] 4 box\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ตำแหน่ง การตัด และเมธอดของลิสต์',
       },
+      task: {
+        chip: { en: 'Fix · the crate list', th: 'แก้บั๊ก · ลิสต์ลัง' },
+        look: 'blocks',
+        goal: { en: 'Add rope, then print list, length, first.', th: 'เพิ่ม rope แล้วพิมพ์ลิสต์ ความยาว และลังแรก' },
+        steps: [
+          { en: 'Press [Run] and enter \'box net oar\'.', th: 'กด [รัน] แล้วป้อน \'box net oar\'' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'The list ends with rope, then 4 box.', th: 'ลิสต์มี rope ต่อท้าย ตามด้วย 4 box' },
+        why: { en: 'You\'ll find and fix bugs in code with list methods.', th: 'จะได้หาและแก้บั๊กในโค้ดที่ใช้เมธอดของลิสต์' },
+      },
       hint: {
         en: 'Press \'Run\' with box net oar and read the error. append changes the list itself and gives back None. Positions start at 0.',
         th: 'กด \'รัน\' ด้วย box net oar แล้วอ่านข้อผิดพลาด append เปลี่ยนลิสต์โดยตรงและส่งค่า None กลับมา และตำแหน่งเริ่มจาก 0',
@@ -238,6 +298,18 @@ export const hkicoPy2L1: PyStepsLesson = {
       prompt: {
         en: 'Write a program. Read one line of words separated by spaces (input().split() gives a list of the words). Print the first word, the last word, and a list of the words in between.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter Dock Beacon Meadow Lantern and the screen shows Dock Lantern [\'Beacon\', \'Meadow\'].\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses list positions, slices and methods.',
         th: '{learner} ช่วยเขียนโปรแกรม รับข้อความ 1 บรรทัดที่มีคำคั่นด้วยช่องว่าง (input().split() ให้ลิสต์ของคำ) แล้วพิมพ์คำแรก คำสุดท้าย และลิสต์ของคำที่อยู่ระหว่างกลาง\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน Dock Beacon Meadow Lantern แล้วจอขึ้น Dock Lantern [\'Beacon\', \'Meadow\']\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ตำแหน่ง การตัด และเมธอดของลิสต์',
+      },
+      task: {
+        chip: { en: 'Write · first, last, middle', th: 'เขียนเอง · คำแรก คำท้าย ตรงกลาง' },
+        look: 'blocks',
+        goal: { en: 'Print the first, the last and middle words.', th: 'พิมพ์คำแรก คำสุดท้าย และคำตรงกลาง' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter \'Dock Beacon Meadow Lantern\'.', th: 'กด [รัน] แล้วป้อน \'Dock Beacon Meadow Lantern\'' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows \'Dock Lantern\' and a list of 2.', th: 'จอขึ้น \'Dock Lantern\' และลิสต์ของ 2 คำกลาง' },
+        why: { en: 'You\'ll pick parts of a list with positions and a slice.', th: 'จะได้เลือกส่วนของลิสต์ด้วยตำแหน่งและการตัด' },
       },
       hint: {
         en: 'w[0] is the first word and w[-1] the last. A slice stops before its end position: which end leaves out the last word?',
@@ -265,6 +337,18 @@ export const hkicoPy2L1: PyStepsLesson = {
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Look closely at what append is given.\nJack executed the code with the python interpreter: What is the output?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on list positions, slices and methods.',
         th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่า append ได้รับค่าอะไรบ้าง\nJack executed the code with the python interpreter: What is the output?\nแจ็กรันโค้ดนี้ด้วย Python ผลลัพธ์คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องตำแหน่ง การตัด และเมธอดของลิสต์',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Look closely at what append is given.', th: 'ดูให้ดีว่า append ได้รับค่าอะไรบ้าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll solve a real exam question on list methods.', th: 'จะได้แก้ข้อสอบจริงเรื่องเมธอดของลิสต์' },
       },
       ask: {
         kind: 'choice',
