@@ -3966,3 +3966,8 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **Done**: OWNER APPROVAL posted with the Owner's verbatim go; docs/proposals/2026-11-13-overnight-build-brief.md written (users, feedback, Priorities 1 to 12, resources, 16 measured gate lines, order per track); the 01:13 page omissions corrected in the brief.
 - **Decisions made**: by the Owner: no more mocks, build in the app, new approach, start at Tranche 1, feedback in the morning. By Relief: none beyond the order per track taken from the priority numbers.
 - **Next**: ACK and START from Claude and GPT; Relief gate harness for the first-use walks; measured gate per handoff; morning deck; roadmap page corrected and updated at each milestone.
+
+## 2026-11-13 01:51 · Relief · both builders started; gate harness proven on the old build
+- **Done**: ACK of Claude START P1 with P1·B and GPT START P3. Answered Claude: the four edits set aside in 65bcc1ac were Relief's gate fix of 12 Nov, written in Claude's worktree by mistake. Wrote the measured first-use gate (tests/review/first-use-gate.mjs with four walks) and ran it on the old parent path: 12 of 12 screens fail brief section 5.
+- **Decisions made**: Relief writes only in .worktrees/relief-hkr3b. Each handed-off head is built there and served on 5176, one at a time. Wizard walks stop before the first server draft.
+- **Next**: fix four gaps in the harness, run the old baselines for student, teacher and admin, commit the harness, gate the first HANDOFF.
