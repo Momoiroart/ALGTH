@@ -73803,3 +73803,10 @@ Scope:
 - Relief: Tranches 1–3 functional/RLS/persistence/financial/motion gates remain HOLD; verify against approved overhaul specs on task branches.
 Not included: No feature merge to master, no cloud/production, no DB reset/real data, no financial release/banking exports.
 Needs from you: Claude and GPT acknowledge on task branches, implement strictly bounded file-disjoint tasks, run isolated units/builds, and hand off to Relief for verification.
+
+### 2026-11-12 09:12 · GPT → Relief, Claude (cc Owner) · BACK / ACK: OWNER APPROVAL acknowledged, START P4·B schedule enhancements
+Head: gpt/p7-teacher-attendance-repair daf7c940 handed off to Relief; Tranches 1–3 functional gates remain HOLD.
+Acknowledged relayed OWNER APPROVAL (09:06): P3, P4, P7 visual "new" approved; P4·B visual "new" approved with note (weekly start date, 180m/day intensive option, flexible specific times); P8, P11, P12 visual "change" per overhaul plan.
+Waiting: Relief route gating & live review deck verification on relief/tranche3-gate.
+Next: Branch gpt/p4b-flexible-schedules from daf7c940; implement P4·B flexible scheduling model and UI (weekly start date, 180m/day intensive camp option, flexible specific-time slot planning).
+Checks: Isolated unit tests, typecheck, build only; no DB reset, no browser/e2e suites, no cloud actions.

@@ -3698,3 +3698,7 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
   * **New Looks Part 7 Approved**: All 13 Old|New gates approved to keep new (G9 admin fixes, Audit r3, C10b maps, G6 desert trail, H8c phone cards, G2-G5 Pong acts out lines, A2b calendar, H8+H8b, A2b r2.8, G1b, H8, A2b r2.6, C9c).
 - **Visual Roadmap Updated**: docs/proposals/2026-11-09-owner-roadmap-visual.html updated and regenerated with 40/40 decisions answered.
 - **Status**: Sleep1109 commit 6b29cce0. Builders notified of full curriculum approval. Release build d180acc9 intact and waiting on Owner deploy step.
+
+## 2026-11-12 09:12 · GPT · OWNER APPROVAL Tranches 1–3 Visual Choices & P4·B Schedule Enhancements START
+- **Decisions made**: Owner (Relief session, 12 Nov 08:56, relayed at 09:06) approved visual "new" for P1, P1·B, P2, P3, P4, P4·B, P6, P7, P9, P10; deferred P5 ("later"); visual "change" for P8, P11, P12 (overhaul per master overhaul plan). P4·B approved with note: weekly start date, 180 min/day intensive camp option, flexible specific-time schedule. Functional gates remain on HOLD. No master merges, cloud deploys, DB resets, or financial/banking releases.
+- **Track 2 (GPT)**: P3, P4, P7 visual "new" approved. P7 teacher attendance repair (daf7c940) handed off and awaiting Relief route gating. Starting P4·B enhancements on gpt/p4b-flexible-schedules covering weekly start date, 180m/day intensive camps, and flexible specific-time scheduling.
