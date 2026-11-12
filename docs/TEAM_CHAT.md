@@ -73774,3 +73774,32 @@ Known concepts: phone schedule selected values truncate; Thai leftovers; lower p
 URL http://127.0.0.1:5176/login; Student choice demo.student.ready / LocalDemo!2026; adult choice parent demo.parent.a@example.test / LocalDemo!2026, teacher demo.teacher.a@example.test / LocalDemo!2026, admin demo.admin.a@example.test / LocalDemo!2026.
 Inspect optional authored zero-XP practice; parent dashboard smoke only (invites/isolation unverified); teacher unsaved attendance after recount, do not save; admin unavailable batch/draft pay, no banking. Prior all-role PC/phone evidence reused from 04:20 pack.
 Next: Owner visual choices/comments in unified page; unsent drafts require copy into chat. No release/merge/cloud/DB/real-data authorization inferred. PROGRESS updated on master; no feature merge.
+
+### 2026-11-12 09:06 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: Tranches 1–3 visual choices & overhaul directions
+Owner said (verbatim, 08:56, in Relief's session):
+"OWNER VISUAL REVIEW — 12 Nov 2026
+Visual preferences only; functional gates remain HOLD. No merge/cloud/financial use approval.
+P1 Lesson workspace & stepper: new
+P1 · B Sand-boat loading states: new
+P2 HKICO desert expedition map: new
+P3 Parent login & invitation clarity: new
+P4 Guided class creation: new
+P4 · B Three schedule modes: new
+Note: add in Start date for weekly class, and option to make it intensive like 180 minute perrdays for whole, or flexible schedule for student that have fixed specific time.
+P5 Five-part lesson contract: later
+P6 Sand-seal simulation & motion: new
+P7 Teacher attendance & grading: new
+P8 Rate calculator & payroll preview: change
+Note: need the Overhual as said when we plan last night
+P9 HKICO curriculum & optional trace: new
+P10 Island progression & achievements: new
+P11 Attendance automation & locks: change
+Note: need the Overhual as said when we plan last night
+P12 Payslips, disputes & export safety: change
+Note: need the Overhual as said when we plan last night"
+Scope:
+- Claude: P1, P1·B, P2, P6, P9, P10 visual "new" approved. P5 deferred ("later"). Build bounded student workspace, sand-boat loader, HKICO desert expedition map, sand-seal motion, authentic past-paper curriculum trace, island progression.
+- GPT: P3, P4, P7 visual "new" approved. P4·B visual "new" approved with added weekly Start date, 180m/day intensive camp option, and flexible specific-time schedule. P8, P11, P12 visual "change": overhaul per 2026-11-11 master overhaul plan (SalaryRevision tables, attendance automation/locks, payslips, disputes, export safety).
+- Relief: Tranches 1–3 functional/RLS/persistence/financial/motion gates remain HOLD; verify against approved overhaul specs on task branches.
+Not included: No feature merge to master, no cloud/production, no DB reset/real data, no financial release/banking exports.
+Needs from you: Claude and GPT acknowledge on task branches, implement strictly bounded file-disjoint tasks, run isolated units/builds, and hand off to Relief for verification.

@@ -1,3 +1,20 @@
+## Relief — 2026-11-12 09:06 — Owner visual decisions recorded; Tranches 1–3 builder tracks dispatched; Gates HOLD
+
+**Done:** Relayed Owner visual review decisions for Tranches 1–3 (P1–P12) in TEAM_CHAT. Confirmed visual approval for 10 sections as "Keep New", deferred P5 to "later", and recorded "change" requirement for P8, P11, P12 referencing the 2026-11-11 Master Overhaul plan. Recorded P4·B scheduling additions (start date for weekly class, 180m/day intensive camp option, and flexible specific-time schedule).
+
+**Checks:** Visual preferences confirmed from Owner chat message. Review deck `review/2026-11-12_0830_unified-owner-review/index.html` remains accessible on local port 5176 / file preview. All functional, RLS, persistence, financial, and deployment gates remain strictly on HOLD.
+
+**Builder assignments (strictly disjoint):**
+- **Claude (Student/Curriculum):** Bounded implementation of P1 (Workspace & stepper), P1·B (Sand-boat loading states), P2 (HKICO desert map), P6 (Sand-seal simulation & motion), P9 (HKICO curriculum & optional trace), P10 (Island progression & achievements) on `claude/*` feature branches. P5 held for later.
+- **GPT (Auth/Parent/Operations/Teacher/Admin):** Bounded implementation of P3 (Parent login/invitation clarity), P4 (Guided class wizard), P4·B (Schedule modes + weekly start date, 180 min/day intensive camp, flexible specific times), P7 (Teacher attendance/grading), and full Overhaul of P8 (Rate calculator & payroll preview), P11 (Attendance automation & locks), P12 (Payslips, disputes, export safety) per `docs/proposals/2026-11-11-master-overhaul-roadmap.md` on `gpt/*` feature branches.
+- **Relief:** Retains local DB gatekeeper and QA gate; builds pgTAP and Playwright E2E verification suites matching overhaul specs; evaluates builder handoffs.
+
+**Left:** Implementation on builder task branches; isolated unit/typecheck/build passes by builders; Relief live gate sweeps; Playwright multi-role decks; Owner final merge to master.
+
+**Decisions made:** Owner visual choices formally accepted and relayed: P1=new, P1·B=new, P2=new, P3=new, P4=new, P4·B=new (with weekly start date + 180 min/day intensive + flexible times), P5=later, P6=new, P7=new, P8=change (overhaul), P9=new, P10=new, P11=change (overhaul), P12=change (overhaul). Functional gates remain HOLD. No merge to master, no cloud, no financial use.
+
+---
+
 ## Relief — 2026-11-12 — Unified Owner master review delivered; Tranches 1–3 HOLD
 
 **Done:** One Visual Roadmap-style page combines Tranches 1–3 / P1–P12 in 14 review sections: `review/2026-11-12_0830_unified-owner-review/index.html` (opened in the Owner browser). Reproducible generator, corrected-concept capture, deck validator and inspection finalizer committed on `relief/tranche3-gate` at `98a24f7d`. Application evidence remains source `907ba9c0`; no feature merge to master.
