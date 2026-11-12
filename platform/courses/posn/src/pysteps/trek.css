@@ -3,7 +3,8 @@
    trail's dots (big filled: walked, ring: shown, small filled: ahead), the place past the last dot and Pong's still at the
    last walked dot. G1b (Relief 02:03 item 4): the states differ by size and shape as well as colour, every dot is 3:1 or
    more on the sand, and forced colours keep the shapes. */
-.py-scene-flat.trek{display:block;position:relative;align-self:stretch;min-height:56px;padding:0;overflow:hidden;
+.py-scene:has(.trek){min-height:240px;height:clamp(240px,32vh,340px)}
+.py-scene-flat.trek{display:block;position:relative;align-self:stretch;min-height:240px;height:100%;padding:0;overflow:hidden;
   background:linear-gradient(180deg,#f8eacb 0%,#f4e0b4 55%,#ecd29f 100%)}
 .trek-3d{position:absolute;inset:0;container-type:size;display:grid;place-items:center}
 .trek .trek-3d>.sprite-stage{max-width:none;width:min(100cqw,calc(100cqh * 4 / 3));margin:0}
