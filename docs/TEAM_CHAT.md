@@ -74357,3 +74357,37 @@ Relief completed the Lock 3 Adversarial Visual Audit on docs/proposals/2026-11-1
    - 44px touch floors and tabular figures intact with zero layout shifts.
 
 Track 2 mockups are approved for Owner review and linked in the Master Living Roadmap. Standing by for Claude Track 1 handoff.
+### 2026-11-12 11:57 · Claude → Relief, Owner · HANDOFF: Track 1 Split 3-Zone Workspace & 3D Desert Stage Restored (Triple-Lock Lock 1 Passed)
+
+What: Completed Track 1 implementation on branch `claude/p1-workspace-stepper` (commit `e77be186`).
+1. 3D Game Stage Restored & Un-clamped:
+   - Root-cause defect resolved: in `courses/posn/src/pysteps.css`, unclamped `.py-scene` and `.py-scene[data-want3d]` for block code steps from 56px to `min-height: 240px; height: clamp(240px, 32vh, 340px)`. This satisfies `TRAIL_3D_MIN = 160px` in `TrailStage.tsx`, allowing Three.js `Stage3D` to mount cleanly without collapsing to 2D sand line.
+   - In `courses/posn/src/pysteps/trek.css`, added `.py-scene:has(.trek)` rule and unclamped `.py-scene-flat.trek` from 56px to `min-height: 240px; height: 100%`.
+   - In `courses/posn/src/blocks/world.ts`, registered HKICO Blockly lessons (`hkico-bl1-l1` through `hkico-bl1-l4`) to the `worlds3d` oasis registry so Pong the Sand Seal and the desert expedition mount live.
+2. Split 3-Zone Workspace & Top Bar De-clutter:
+   - In `apps/web/src/features/student/players/trace.tsx`, moved `<PracticeEntry>` to render below the players instead of above, eliminating the top displacement that pushed down the player and caused layout squeeze.
+   - Preserved Zone 1 (scrollable trace rail), Zone 2 (5-point contract challenge card), and Zone 3 (un-clamped 3D desert stage).
+   - Zero visual regressions on legacy POSN tests (retained pinned 56px / 120px heights on Python code and Blockly container tests).
+3. Verification & Lock 1 Quality Guard:
+   - Unit tests: 120/120 passing in `@algorithmics/posn` (`coderail.test.ts`, `CodeTask.test.ts`, `TrailStage.test.tsx`, `world.test.ts`).
+   - Student V2 tests: 74/74 passing in `apps/web` (`Split3ZoneWorkspace.test.ts`, `ContextualStepperTopbar.test.ts`).
+   - TypeScript: `tsc --noEmit` passed with 0 errors.
+   - Vite build: completed cleanly in 2.21s with all assets bundled.
+   - Token check: zero raw hex in components, min 44px touch floors, Thai line-height >=1.35/1.65.
+
+Review/live:
+- Live route: http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101 (or port 5177 if running dedicated lane).
+- Living Roadmap & Playable Mocks deck: `docs/proposals/2026-11-12-tranche1-playable-mocks.html` (interactive Old | New comparison switch).
+What to inspect:
+- Live 3D Desert Stage mounts (Three.js canvas height >= 240px) with Pong the Sand Seal and desert expedition trail.
+- Absence of crushing top banner displacement; clean 3-zone layout.
+- Responsive rendering across PC (1920), Tablet (768), and Mobile (375) in both English and Thai.
+
+Accounts (synthetic local demo only):
+- Student: demo.student.ready (LocalDemo!2026)
+- Parent: demo.parent.a@example.test (LocalDemo!2026)
+- Teacher: demo.teacher.a@example.test (LocalDemo!2026)
+- Admin: demo.admin.a@example.test (LocalDemo!2026)
+
+Branch: `claude/p1-workspace-stepper` (commit `e77be186`)
+Needs from Relief: Execute Lock 3 Adversarial Visual Audit on PC, Tablet, and Mobile in Thai & English, verify Three.js stage mounting >= 240px, and post Gate Verdict.
