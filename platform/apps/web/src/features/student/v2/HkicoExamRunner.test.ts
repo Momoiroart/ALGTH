@@ -10,6 +10,9 @@ import { ExpeditionMapModal } from './ExpeditionMapModal';
 import { PracticeEntry } from './PracticeEntry';
 import {
   hkico2024FinalPaper,
+  hkico2024HeatPaper,
+  HKICO_AVAILABLE_PAPERS,
+  ISLAND_PLACES,
   evaluateStageStars,
   getUnlockedMilestones,
   isStageUnlocked,
@@ -498,7 +501,79 @@ describe('Authored trace practice data contract', () => {
       // Verify pass condition works on final trace frame
       const finalFrame = q.executionTrace[q.executionTrace.length - 1];
       expect(q.expectedOutcome.passCondition(finalFrame.variables)).toBe(true);
+
+      // Verify canonical island place
+      expect(q.islandPlace).toBeDefined();
+      expect(ISLAND_PLACES[q.islandPlace!]).toBeDefined();
     }
+  });
+
+  it('validates hkico2024HeatPaper adheres strictly to 5-point contract across all 10 questions', () => {
+    expect(hkico2024HeatPaper.questions.length).toBe(10);
+    expect(hkico2024HeatPaper.id).toBe('hkico-2024-heat-round-v1');
+    expect(hkico2024HeatPaper.year).toBe(2024);
+    expect(hkico2024HeatPaper.storyCompanion.name.en).toBe('Pong');
+    expect(hkico2024HeatPaper.storyCompanion.name.th).toBe('ป๋อง');
+
+    for (const q of hkico2024HeatPaper.questions) {
+      // 5-point contract check
+      expect(q.task.do.en.length).toBeGreaterThan(10);
+      expect(q.task.do.th.length).toBeGreaterThan(10);
+      expect(q.task.have.en.length).toBeGreaterThan(10);
+      expect(q.task.have.th.length).toBeGreaterThan(10);
+      expect(q.task.doneWhen.en.length).toBeGreaterThan(10);
+      expect(q.task.doneWhen.th.length).toBeGreaterThan(10);
+      expect(q.task.check.en.length).toBeGreaterThan(10);
+      expect(q.task.check.th.length).toBeGreaterThan(10);
+      expect(q.task.learn.en.length).toBeGreaterThan(10);
+      expect(q.task.learn.th.length).toBeGreaterThan(10);
+
+      // Trace execution and outcome check
+      expect(q.traceCode.length).toBeGreaterThan(0);
+      expect(q.executionTrace.length).toBeGreaterThan(0);
+      expect(q.xpReward).toBeGreaterThanOrEqual(40);
+
+      // Verify pass condition works on final trace frame
+      const finalFrame = q.executionTrace[q.executionTrace.length - 1];
+      expect(q.expectedOutcome.passCondition(finalFrame.variables)).toBe(true);
+
+      // Verify canonical island place
+      expect(q.islandPlace).toBeDefined();
+      expect(ISLAND_PLACES[q.islandPlace!]).toBeDefined();
+    }
+  });
+
+  it('exports both HKICO 2024 exam papers with isolated student storage keys', () => {
+    expect(HKICO_AVAILABLE_PAPERS).toHaveLength(2);
+    expect(HKICO_AVAILABLE_PAPERS[0].id).toBe(hkico2024FinalPaper.id);
+    expect(HKICO_AVAILABLE_PAPERS[1].id).toBe(hkico2024HeatPaper.id);
+
+    // Saving progress for heat paper does not bleed into final paper
+    saveExpeditionProgress(
+      {
+        paperId: hkico2024HeatPaper.id,
+        completedStages: ['heat-q1-ration-split'],
+        stageStars: { 'heat-q1-ration-split': 3 },
+        hintsUsed: {},
+        totalXp: 0,
+        lastActiveStageIndex: 1,
+      },
+      'student-isolation-test'
+    );
+
+    const heatProgress = loadExpeditionProgress(
+      hkico2024HeatPaper.id,
+      'student-isolation-test',
+      hkico2024HeatPaper
+    );
+    expect(heatProgress.completedStages).toContain('heat-q1-ration-split');
+
+    const finalProgress = loadExpeditionProgress(
+      hkico2024FinalPaper.id,
+      'student-isolation-test',
+      hkico2024FinalPaper
+    );
+    expect(finalProgress.completedStages).toEqual([]);
   });
 
   it('evaluates stage star rating correctly', () => {

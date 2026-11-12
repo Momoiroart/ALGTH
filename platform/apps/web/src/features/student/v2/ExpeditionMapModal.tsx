@@ -17,6 +17,7 @@ import {
   EXPEDITION_MILESTONES,
   calculateExpeditionSummary,
   isStageUnlocked,
+  ISLAND_PLACES,
 } from './hkicoExamData';
 import './expeditionMapModal.css';
 
@@ -25,6 +26,8 @@ export interface ExpeditionMapModalProps {
   onClose: () => void;
   locale: 'en' | 'th';
   paper: HkicoExamPaper;
+  availablePapers?: readonly HkicoExamPaper[];
+  onSelectPaper?: (paperId: string) => void;
   currentStageIndex: number;
   completedStages: readonly string[];
   stageStars: Record<string, number>;
@@ -53,6 +56,8 @@ export function ExpeditionMapModal({
   onClose,
   locale = 'th',
   paper,
+  availablePapers,
+  onSelectPaper,
   currentStageIndex,
   completedStages,
   stageStars,
@@ -96,6 +101,7 @@ export function ExpeditionMapModal({
       locale === 'th'
         ? 'บรรลุเป้าหมายสำคัญตามระยะทางเพื่อปลดล็อกเหรียญตราพิเศษ'
         : 'Reach distance milestones across the desert to unlock exclusive badges',
+    paperSelectorLabel: locale === 'th' ? 'ชุดข้อสอบจำลอง' : 'Simulated Paper',
     stagesTitle: locale === 'th' ? 'เส้นทางภารกิจ 10 ด่าน' : '10-Stage Mission Journey',
     unlockedStatus: locale === 'th' ? 'ปลดล็อกแล้ว' : 'Unlocked',
     lockedStatus: locale === 'th' ? 'ล็อกอยู่' : 'Locked',
@@ -142,6 +148,30 @@ export function ExpeditionMapModal({
             <X size={22} aria-hidden="true" />
           </button>
         </header>
+
+        {/* Paper Switcher Tabs (when multiple papers are available) */}
+        {availablePapers && availablePapers.length > 1 && (
+          <nav className="expedition-paper-nav" aria-label={t.paperSelectorLabel}>
+            <div className="paper-tabs-cluster" role="tablist">
+              {availablePapers.map(p => {
+                const isSelected = p.id === paper.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    className={`paper-tab-btn ${isSelected ? 'is-active' : ''}`.trim()}
+                    onClick={() => onSelectPaper?.(p.id)}
+                  >
+                    <span className="paper-tab-season">{p.season[locale]}</span>
+                    <span className="paper-tab-title">{p.title[locale]}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
+        )}
 
         {/* Expedition Statistics KPI Summary */}
         <section className="expedition-stats-bar" aria-label="Expedition Statistics">
@@ -253,14 +283,29 @@ export function ExpeditionMapModal({
               return (
                 <article
                   key={q.id}
-                  className={`stage-card ${isCurrent ? 'is-current' : ''} ${
-                    isCompleted ? 'is-completed' : ''
-                  } ${!isUnlocked ? 'is-locked' : 'is-unlocked'}`}
+                  className={[
+                    'stage-card',
+                    isCurrent && 'is-current',
+                    isCompleted && 'is-completed',
+                    isUnlocked ? 'is-unlocked' : 'is-locked',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
                 >
                   <div className="stage-card-header">
-                    <span className="stage-number-tag">
-                      {t.stageLabel} {q.questionNumber}
-                    </span>
+                    <div className="stage-header-tags">
+                      <span className="stage-number-tag">
+                        {t.stageLabel} {q.questionNumber}
+                      </span>
+                      {q.islandPlace && ISLAND_PLACES[q.islandPlace] && (
+                        <span
+                          className={`stage-place-tag stage-place-${q.islandPlace}`}
+                          title={ISLAND_PLACES[q.islandPlace].description[locale]}
+                        >
+                          {ISLAND_PLACES[q.islandPlace].name[locale]}
+                        </span>
+                      )}
+                    </div>
                     <span className="stage-category-chip">{q.category}</span>
                   </div>
 

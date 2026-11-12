@@ -14,6 +14,72 @@ import type { HkicoExamPaper } from './HkicoExamRunner';
  * All questions are fully localized in Thai (TH) and English (EN).
  */
 
+export type IslandPlaceKey = 'camp' | 'tent' | 'oasis' | 'workshop' | 'yard' | 'citadel';
+
+export interface IslandPlaceInfo {
+  key: IslandPlaceKey;
+  name: { en: string; th: string };
+  description: { en: string; th: string };
+  badgeColor: string;
+}
+
+export const ISLAND_PLACES: Record<IslandPlaceKey, IslandPlaceInfo> = {
+  camp: {
+    key: 'camp',
+    name: { en: 'Base Camp', th: 'แคมป์หลัก' },
+    description: {
+      en: 'Starting staging ground for desert expeditions and fundamental calculation drills.',
+      th: 'จุดปล่อยตัวและเตรียมการสำรวจทะเลทราย พร้อมฝึกคำนวณเบื้องต้น',
+    },
+    badgeColor: '#0284c7',
+  },
+  tent: {
+    key: 'tent',
+    name: { en: 'Supply Tent', th: 'เต็นท์สัมภาระ' },
+    description: {
+      en: 'Field logistics hub for rations, gear inventories, and payload management.',
+      th: 'ศูนย์คลังเสบียง จัดสรรอุปกรณ์ และจัดการสัมภาระเดินทาง',
+    },
+    badgeColor: '#059669',
+  },
+  oasis: {
+    key: 'oasis',
+    name: { en: 'Desert Oasis', th: 'โอเอซิสกลางทราย' },
+    description: {
+      en: 'Fresh spring surrounded by palms; navigation waypoints and looping scan routes.',
+      th: 'บ่อน้ำพุและดงปาล์มกลางทะเลทราย จุดสังเกตทิศทางและสแกนพิกัดวนซ้ำ',
+    },
+    badgeColor: '#10b981',
+  },
+  workshop: {
+    key: 'workshop',
+    name: { en: "Nana's Workshop", th: 'เวิร์กช็อปช่างนานะ' },
+    description: {
+      en: 'Artisan forge where navigational ciphers and gear ratios are tuned.',
+      th: 'โรงช่างประดิษฐ์ ถอดรหัสอักขระโบราณและปรับจูนเกียร์กลไก',
+    },
+    badgeColor: '#d97706',
+  },
+  yard: {
+    key: 'yard',
+    name: { en: 'Sand-Boat Yard', th: 'อู่ต่อเรือทราย' },
+    description: {
+      en: 'Staging dock for desert skiffs, sail calibration, and trajectory search.',
+      th: 'ลานต่อเรือทราย ปรับระนาบใบเรือ และคำนวณทิศทางการแล่น',
+    },
+    badgeColor: '#8b5cf6',
+  },
+  citadel: {
+    key: 'citadel',
+    name: { en: 'Grand Citadel', th: 'มหาซิทาเดล' },
+    description: {
+      en: 'Sun Citadel pinnacle gates; multi-stage pipeline orchestration and docking beacon.',
+      th: 'ประตูป้อมปราการแห่งดวงตะวัน การประสานระบบเทียบท่าขั้นสุดท้าย',
+    },
+    badgeColor: '#ec4899',
+  },
+};
+
 export interface MilestoneBadge {
   id: string;
   stageThreshold: number;
@@ -97,6 +163,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'ตามรอยการเลื่อนของเนินทราย',
       },
       category: 'coordinates',
+      islandPlace: 'camp',
       task: {
         title: {
           en: 'Task 1: Track the Drift',
@@ -186,6 +253,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'มุ่งสู่โอเอซิสและการวางแผนทรัพยากร',
       },
       category: 'loops',
+      islandPlace: 'camp',
       task: {
         title: {
           en: 'Task 2: Navigate to Oasis Spring',
@@ -273,6 +341,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'นำทางหลบหลุมทรายดูดอันตราย',
       },
       category: 'logic',
+      islandPlace: 'tent',
       task: {
         title: {
           en: 'Task 3: Avoid Quicksand Trap',
@@ -366,6 +435,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'สปรินต์สุดท้ายสู่ลานต่อเรือทราย',
       },
       category: 'heading',
+      islandPlace: 'tent',
       task: {
         title: {
           en: 'Task 4: Reach Destination Yard',
@@ -455,6 +525,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'การบรรทุกสัมภาระและการกระจายน้ำหนัก',
       },
       category: 'arrays',
+      islandPlace: 'oasis',
       task: {
         title: {
           en: 'Task 5: Secure the Sand-Boat Cargo',
@@ -554,6 +625,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'ปรับเทียบแผงใบเรือโซลาร์เซลล์',
       },
       category: 'nested-loops',
+      islandPlace: 'oasis',
       task: {
         title: {
           en: 'Task 6: Calibrate the 2D Solar Array',
@@ -649,6 +721,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'ถอดรหัสศิลาจารึกอักษรรูนโบราณ',
       },
       category: 'strings',
+      islandPlace: 'workshop',
       task: {
         title: {
           en: 'Task 7: Decrypt Desert Waypoint Cipher',
@@ -747,6 +820,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'ค้นหาเส้นทางหลบพายุฝุ่นทะเลทราย',
       },
       category: 'search',
+      islandPlace: 'workshop',
       task: {
         title: {
           en: 'Task 8: Find the Clearest Canyon Channel',
@@ -842,6 +916,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'ระบบเบรกควบคุมความเร็วหน้าประตูกลหุบเขา',
       },
       category: 'math-functions',
+      islandPlace: 'yard',
       task: {
         title: {
           en: 'Task 9: Decelerate for Sluice Gate Entry',
@@ -935,6 +1010,7 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
         th: 'อัลกอริทึมเชื่อมต่อท่าเทียบเรือซิทาเดลแห่งดวงตะวัน',
       },
       category: 'orchestration',
+      islandPlace: 'citadel',
       task: {
         title: {
           en: 'Task 10: Precision Docking Sequence',
@@ -1036,6 +1112,993 @@ export const hkico2024FinalPaper: HkicoExamPaper = {
     },
   ],
 };
+
+export const hkico2024HeatPaper: HkicoExamPaper = {
+  id: 'hkico-2024-heat-round-v1',
+  year: 2024,
+  season: { en: 'Preliminary / Heat Round', th: 'รอบคัดเลือก Heat Round' },
+  title: {
+    en: 'HKICO 2024: Desert Scouting Expedition',
+    th: 'HKICO 2024: การลาดตระเวนทะเลทราย',
+  },
+  storyCompanion: {
+    name: { en: 'Pong', th: 'ป๋อง' },
+    species: { en: 'Desert Explorer', th: 'นักสำรวจทะเลทราย' },
+    role: { en: 'Chief Scout', th: 'หัวหน้าหน่วยลาดตระเวน' },
+  },
+  questions: [
+    {
+      id: 'heat-q1-ration-split',
+      questionNumber: 1,
+      title: {
+        en: 'Ration Parcel Partitioning',
+        th: 'การแบ่งส่วนสัมภาระเสบียง',
+      },
+      category: 'variables',
+      islandPlace: 'camp',
+      task: {
+        title: {
+          en: 'Task 1: Divide Base Camp Supplies',
+          th: 'ภารกิจที่ 1: จัดสรรเสบียงแคมป์หลัก',
+        },
+        do: {
+          en: 'Calculate equal parcel distribution for 5 scouts using floor division (//) and exact modulo remainder (%).',
+          th: 'คำนวณการแบ่งสัมภาระเสบียงให้แก่นักสำรวจ 5 คนเท่าๆ กัน โดยใช้การหารปัดเศษลง (//) และหาเศษมอดุโล (%)',
+        },
+        have: {
+          en: 'total_rations = 47 parcels to distribute among scout_count = 5 scouts.',
+          th: 'total_rations = 47 ห่อ จัดสรรให้แก่นักสำรวจ scout_count = 5 คน',
+        },
+        doneWhen: {
+          en: 'per_scout is 9, reserve_rations is 2, and fair_split is True.',
+          th: 'per_scout เป็น 9, reserve_rations เป็น 2 และ fair_split เป็น True',
+        },
+        check: {
+          en: 'Assert per_scout == 9 and reserve_rations == 2 and fair_split == True.',
+          th: 'ตรวจสอบว่า per_scout == 9 and reserve_rations == 2 and fair_split == True',
+        },
+        learn: {
+          en: 'Floor division (//) computes integer quotas while modulo (%) preserves surplus units without float rounding errors.',
+          th: 'การหารปัดเศษลง (//) ให้จำนวนเต็มของโควตาต่อคน และมอดุโล (%) เก็บเศษคงเหลือที่แท้จริงโดยไม่มีความคลาดเคลื่อนจากทศนิยม',
+        },
+        hints: [
+          {
+            en: '47 // 5 gives 9 parcels per scout.',
+            th: '47 // 5 ได้ผลลัพธ์ 9 ห่อต่อนักสำรวจหนึ่งคน',
+          },
+          {
+            en: '47 % 5 gives 2 parcels left in reserve: (9 * 5) + 2 = 47.',
+            th: '47 % 5 เหลือเศษ 2 ห่อเก็บไว้ในคลังสำรอง: (9 * 5) + 2 = 47',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'total_rations = 47; scout_count = 5' },
+        { lineNum: 2, code: 'per_scout = total_rations // scout_count' },
+        { lineNum: 3, code: 'reserve_rations = total_rations % scout_count' },
+        { lineNum: 4, code: 'fair_split = (per_scout * scout_count + reserve_rations == total_rations)' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { total_rations: 47, scout_count: 5, fair_split: false },
+          seal: { x: 10, y: 50, heading: 90, fuel: 100 },
+        },
+        {
+          lineNum: 2,
+          variables: { total_rations: 47, scout_count: 5, per_scout: 9, fair_split: false },
+          seal: { x: 18, y: 50, heading: 90, fuel: 100 },
+        },
+        {
+          lineNum: 3,
+          variables: { total_rations: 47, scout_count: 5, per_scout: 9, reserve_rations: 2, fair_split: false },
+          seal: { x: 26, y: 50, heading: 90, fuel: 100 },
+        },
+        {
+          lineNum: 4,
+          variables: { total_rations: 47, scout_count: 5, per_scout: 9, reserve_rations: 2, fair_split: true },
+          seal: { x: 35, y: 50, heading: 90, fuel: 100 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { total_rations: 47, scout_count: 5, per_scout: 9, reserve_rations: 2, fair_split: true },
+        passCondition: vars =>
+          vars.per_scout === 9 && vars.reserve_rations === 2 && vars.fair_split === true,
+        failMessage: {
+          en: 'Incorrect parcel allocation. Check integer division and modulo calculations.',
+          th: 'การแบ่งส่วนสัมภาระไม่ถูกต้อง ตรวจสอบการหารปัดเศษลงและการคำนวณมอดุโล',
+        },
+        passMessage: {
+          en: 'Rations allocated! 9 parcels per scout with 2 in reserve.',
+          th: 'จัดสรรเสบียงสำเร็จ! คนละ 9 ห่อ เหลือสำรอง 2 ห่ออย่างลงตัว',
+        },
+      },
+      xpReward: 50,
+    },
+    {
+      id: 'heat-q2-perimeter-patrol',
+      questionNumber: 2,
+      title: {
+        en: 'Perimeter Beacon Boundary Loop',
+        th: 'ลาดตระเวนแนวเสาสัญญาณรอบแคมป์',
+      },
+      category: 'coordinates',
+      islandPlace: 'camp',
+      task: {
+        title: {
+          en: 'Task 2: Patrol Camp Perimeter',
+          th: 'ภารกิจที่ 2: ลาดตระเวนรอบรั้วแคมป์',
+        },
+        do: {
+          en: 'Trace closed-circuit vector displacements visiting 4 boundary beacons and return to base.',
+          th: 'ตามรอยการเปลี่ยนพิกัดเวกเตอร์เดินครบรอบเสาสัญญาณ 4 จุดแล้วกลับสู่จุดเริ่มต้น',
+        },
+        have: {
+          en: 'Start at (10, 20); displacement legs [(20, 0), (0, 25), (-20, 0), (0, -25)].',
+          th: 'เริ่มต้นที่พิกัด (10, 20) เดินทีละช่วง [(20, 0), (0, 25), (-20, 0), (0, -25)]',
+        },
+        doneWhen: {
+          en: 'Pong returns to (10, 20) with perimeter_distance equal to 90 and circuit_closed is True.',
+          th: 'ป๋องกลับมาที่ (10, 20) โดยได้ระยะทางรอบ perimeter_distance เท่ากับ 90 และ circuit_closed เป็น True',
+        },
+        check: {
+          en: 'Assert pos_x == 10 and pos_y == 20 and perimeter_distance == 90 and circuit_closed == True.',
+          th: 'ตรวจสอบว่า pos_x == 10 and pos_y == 20 and perimeter_distance == 90 and circuit_closed == True',
+        },
+        learn: {
+          en: 'Closed vector paths have zero net displacement while accumulating positive scalar path distances.',
+          th: 'เส้นทางเวกเตอร์แบบรูปปิดจะมีการกระจัดสุทธิเป็นศูนย์ แต่จะสะสมระยะทางสเกลาร์ตลอดเส้นทางเสมอ',
+        },
+        hints: [
+          {
+            en: 'East (+20, 0) -> North (0, +25) -> West (-20, 0) -> South (0, -25).',
+            th: 'ทิศตะวันออก (+20, 0) -> ทิศเหนือ (0, +25) -> ทิศตะวันตก (-20, 0) -> ทิศใต้ (0, -25)',
+          },
+          {
+            en: 'Perimeter sum = 20 + 25 + 20 + 25 = 90 units.',
+            th: 'ผลบวกระยะทางรอบรูป = 20 + 25 + 20 + 25 = 90 หน่วย',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'pos_x, pos_y = 10, 20; perimeter_distance = 0' },
+        { lineNum: 2, code: 'legs = [(20, 0), (0, 25), (-20, 0), (0, -25)]' },
+        { lineNum: 3, code: 'for dx, dy in legs:' },
+        { lineNum: 4, code: '    pos_x += dx; pos_y += dy' },
+        { lineNum: 5, code: '    perimeter_distance += abs(dx) + abs(dy)' },
+        { lineNum: 6, code: 'circuit_closed = (pos_x == 10 and pos_y == 20)' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { pos_x: 10, pos_y: 20, perimeter_distance: 0, circuit_closed: false },
+          seal: { x: 10, y: 20, heading: 90, fuel: 100 },
+        },
+        {
+          lineNum: 4,
+          variables: { pos_x: 30, pos_y: 20, perimeter_distance: 20, circuit_closed: false },
+          seal: { x: 30, y: 20, heading: 90, fuel: 95 },
+        },
+        {
+          lineNum: 4,
+          variables: { pos_x: 30, pos_y: 45, perimeter_distance: 45, circuit_closed: false },
+          seal: { x: 30, y: 45, heading: 0, fuel: 90 },
+        },
+        {
+          lineNum: 4,
+          variables: { pos_x: 10, pos_y: 45, perimeter_distance: 65, circuit_closed: false },
+          seal: { x: 10, y: 45, heading: 270, fuel: 85 },
+        },
+        {
+          lineNum: 6,
+          variables: { pos_x: 10, pos_y: 20, perimeter_distance: 90, circuit_closed: true },
+          seal: { x: 10, y: 20, heading: 180, fuel: 80 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { pos_x: 10, pos_y: 20, perimeter_distance: 90, circuit_closed: true },
+        passCondition: vars =>
+          vars.pos_x === 10 && vars.pos_y === 20 && vars.perimeter_distance === 90 && vars.circuit_closed === true,
+        failMessage: {
+          en: 'Perimeter patrol did not close at origin (10, 20) with 90 distance.',
+          th: 'การลาดตระเวนยังไม่กลับสู่จุดเริ่ม (10, 20) หรือระยะทางยังไม่ครบ 90 หน่วย',
+        },
+        passMessage: {
+          en: 'Patrol complete! All 4 beacons verified over 90 perimeter units.',
+          th: 'ลาดตระเวนครบถ้วน! ตรวจสอบเสาสัญญาณ 4 จุดครอบคลุมระยะทาง 90 หน่วย',
+        },
+      },
+      xpReward: 55,
+    },
+    {
+      id: 'heat-q3-canteen-tally',
+      questionNumber: 3,
+      title: {
+        en: 'Supply Tent Water Flask Audit',
+        th: 'ตรวจนับกระติกน้ำในเต็นท์สัมภาระ',
+      },
+      category: 'arrays',
+      islandPlace: 'tent',
+      task: {
+        title: {
+          en: 'Task 3: Filter Expedition Water Flasks',
+          th: 'ภารกิจที่ 3: คัดเลือกกระติกน้ำประจำหน่วย',
+        },
+        do: {
+          en: 'Audit 5 canteen capacities [750, 450, 1000, 300, 850] and sum the water volume of all flasks meeting the >= 500 mL threshold.',
+          th: 'ตรวจความจุกระติกน้ำ 5 ใบ [750, 450, 1000, 300, 850] และรวมปริมาตรเฉพาะใบที่ผ่านเกณฑ์ >= 500 มล.',
+        },
+        have: {
+          en: 'canteens = [750, 450, 1000, 300, 850] with minimum requirement 500 mL.',
+          th: 'canteens = [750, 450, 1000, 300, 850] โดยมีเกณฑ์ขั้นต่ำ 500 มล.',
+        },
+        doneWhen: {
+          en: 'qualified_water equals 2600 and approved_canteens equals 3.',
+          th: 'qualified_water เท่ากับ 2600 และ approved_canteens เท่ากับ 3',
+        },
+        check: {
+          en: 'Assert qualified_water == 2600 and approved_canteens == 3.',
+          th: 'ตรวจสอบว่า qualified_water == 2600 and approved_canteens == 3',
+        },
+        learn: {
+          en: 'Array filters combine conditional logic with accumulator variables during linear item scans.',
+          th: 'การกรองอาร์เรย์ใช้การตรวจสอบเงื่อนไขร่วมกับตัวแปรสะสมค่าระหว่างการท่องตรวจข้อมูลทีละรายการ',
+        },
+        hints: [
+          {
+            en: 'Qualifying canteens: 750, 1000, and 850 mL (450 and 300 are skipped).',
+            th: 'กระติกที่ผ่านเกณฑ์: 750, 1000 และ 850 มล. (ข้าม 450 และ 300)',
+          },
+          {
+            en: 'Sum: 750 + 1000 + 850 = 2600 mL.',
+            th: 'ผลรวม: 750 + 1000 + 850 = 2600 มล.',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'canteens = [750, 450, 1000, 300, 850]' },
+        { lineNum: 2, code: 'qualified_water = 0; approved_canteens = 0' },
+        { lineNum: 3, code: 'for cap in canteens:' },
+        { lineNum: 4, code: '    if cap >= 500:' },
+        { lineNum: 5, code: '        qualified_water += cap' },
+        { lineNum: 6, code: '        approved_canteens += 1' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 2,
+          variables: { qualified_water: 0, approved_canteens: 0 },
+          seal: { x: 50, y: 35, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 5,
+          variables: { qualified_water: 750, approved_canteens: 1, cap: 750 },
+          seal: { x: 55, y: 35, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 4,
+          variables: { qualified_water: 750, approved_canteens: 1, cap: 450 },
+          seal: { x: 60, y: 35, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 5,
+          variables: { qualified_water: 1750, approved_canteens: 2, cap: 1000 },
+          seal: { x: 65, y: 35, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 4,
+          variables: { qualified_water: 1750, approved_canteens: 2, cap: 300 },
+          seal: { x: 70, y: 35, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 6,
+          variables: { qualified_water: 2600, approved_canteens: 3, cap: 850 },
+          seal: { x: 75, y: 35, heading: 90, fuel: 80 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { qualified_water: 2600, approved_canteens: 3 },
+        passCondition: vars =>
+          vars.qualified_water === 2600 && vars.approved_canteens === 3,
+        failMessage: {
+          en: 'Canteen tally mismatch. Expected 2600 mL across 3 approved flasks.',
+          th: 'ยอดรวมกระติกน้ำไม่ตรง ต้องได้ 2600 มล. จากกระติกที่ผ่านเกณฑ์ 3 ใบ',
+        },
+        passMessage: {
+          en: 'Audit passed! 2600 mL potable water secured across 3 qualifying flasks.',
+          th: 'ผ่านการตรวจนับ! ได้น้ำดื่มสะอาด 2600 มล. จากกระติก 3 ใบ',
+        },
+      },
+      xpReward: 60,
+    },
+    {
+      id: 'heat-q4-solar-bank-logic',
+      questionNumber: 4,
+      title: {
+        en: 'Solar Battery Bank Failover',
+        th: 'สวิตช์สำรองพลังงานโซลาร์เซลล์',
+      },
+      category: 'logic',
+      islandPlace: 'tent',
+      task: {
+        title: {
+          en: 'Task 4: Select Active Power Cell',
+          th: 'ภารกิจที่ 4: สลับเซลล์พลังงานฉุกเฉิน',
+        },
+        do: {
+          en: 'Check if primary battery power is below 40% and automatically switch power delivery to the auxiliary bank.',
+          th: 'ตรวจสอบว่าแบตเตอรี่หลักต่ำกว่า 40% หรือไม่ และสั่งสลับไปดึงพลังงานจากแบตเตอรี่สำรองโดยอัตโนมัติ',
+        },
+        have: {
+          en: 'primary_bank = 32% and auxiliary_bank = 85%.',
+          th: 'primary_bank = 32% และ auxiliary_bank = 85%',
+        },
+        doneWhen: {
+          en: 'active_source is "auxiliary", safe_power_level is 85, and system_ready is True.',
+          th: 'active_source เป็น "auxiliary", safe_power_level เป็น 85 และ system_ready เป็น True',
+        },
+        check: {
+          en: 'Assert active_source == "auxiliary" and safe_power_level == 85 and system_ready == True.',
+          th: 'ตรวจสอบว่า active_source == "auxiliary" and safe_power_level == 85 and system_ready == True',
+        },
+        learn: {
+          en: 'Conditional branching with guard thresholds provides fail-safe reliability in autonomous electronics.',
+          th: 'การแยกสาขาเงื่อนไขพร้อมเกณฑ์ป้องกันช่วยสร้างความเชื่อถือได้และการทำงานอย่างปลอดภัยในอุปกรณ์อิเล็กทรอนิกส์',
+        },
+        hints: [
+          {
+            en: 'Since primary_bank (32) < 40, execution enters the else branch.',
+            th: 'เนื่องจาก primary_bank (32) < 40 โปรแกรมจะเข้าสู่สาขา else',
+          },
+          {
+            en: 'active_source receives "auxiliary" and safe_power_level is set to 85.',
+            th: 'active_source จะได้รับค่า "auxiliary" และ safe_power_level จะถูกตั้งเป็น 85',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'primary_bank = 32; auxiliary_bank = 85' },
+        { lineNum: 2, code: 'if primary_bank >= 40:' },
+        { lineNum: 3, code: '    active_source = "primary"; safe_power_level = primary_bank' },
+        { lineNum: 4, code: 'else:' },
+        { lineNum: 5, code: '    active_source = "auxiliary"; safe_power_level = auxiliary_bank' },
+        { lineNum: 6, code: 'system_ready = (safe_power_level >= 50)' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { primary_bank: 32, auxiliary_bank: 85, system_ready: false },
+          seal: { x: 80, y: 35, heading: 90, fuel: 85 },
+        },
+        {
+          lineNum: 2,
+          variables: { primary_bank: 32, auxiliary_bank: 85, system_ready: false },
+          seal: { x: 85, y: 35, heading: 90, fuel: 85 },
+        },
+        {
+          lineNum: 5,
+          variables: { primary_bank: 32, auxiliary_bank: 85, active_source: 'auxiliary', safe_power_level: 85 },
+          seal: { x: 90, y: 36, heading: 90, fuel: 85 },
+        },
+        {
+          lineNum: 6,
+          variables: { primary_bank: 32, auxiliary_bank: 85, active_source: 'auxiliary', safe_power_level: 85, system_ready: true },
+          seal: { x: 95, y: 38, heading: 90, fuel: 85 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { primary_bank: 32, auxiliary_bank: 85, active_source: 'auxiliary', safe_power_level: 85, system_ready: true },
+        passCondition: vars =>
+          vars.active_source === 'auxiliary' && vars.safe_power_level === 85 && vars.system_ready === true,
+        failMessage: {
+          en: 'Power failover failed. Expected auxiliary bank routing at 85% capacity.',
+          th: 'การสลับแหล่งจ่ายไฟล้มเหลว ต้องเปลี่ยนไปใช้แบตเตอรี่สำรองที่ความจุ 85%',
+        },
+        passMessage: {
+          en: 'Failover successful! Auxiliary solar bank engaged at 85% capacity.',
+          th: 'สลับระบบสำเร็จ! แบตเตอรี่สำรองพร้อมทำงานที่ความจุ 85%',
+        },
+      },
+      xpReward: 65,
+    },
+    {
+      id: 'heat-q5-oasis-pump-while',
+      questionNumber: 5,
+      title: {
+        en: 'Oasis Well Pumping While-Loop',
+        th: 'สูบน้ำบ่อโอเอซิสด้วยลูปเงื่อนไข While',
+      },
+      category: 'loops',
+      islandPlace: 'oasis',
+      task: {
+        title: {
+          en: 'Task 5: Refill Expedition Cistern',
+          th: 'ภารกิจที่ 5: เติมน้ำถังเก็บน้ำโอเอซิส',
+        },
+        do: {
+          en: 'Run pumping cycles until cistern volume reaches or exceeds the target threshold of 120 liters.',
+          th: 'เดินเครื่องสูบน้ำจนกว่าปริมาตรในถังเก็บน้ำจะถึงหรือเกินเป้าหมาย 120 ลิตร',
+        },
+        have: {
+          en: 'Initial level cistern_level = 30 L, each pump cycle delivers 25 L.',
+          th: 'ระดับน้ำเริ่มต้น cistern_level = 30 ลิตร การสูบแต่ละรอบเติมน้ำ 25 ลิตร',
+        },
+        doneWhen: {
+          en: 'cycles_run equals 4, cistern_level equals 130, and cistern_full is True.',
+          th: 'cycles_run เท่ากับ 4, cistern_level เท่ากับ 130 และ cistern_full เป็น True',
+        },
+        check: {
+          en: 'Assert cycles_run == 4 and cistern_level >= 120 and cistern_full == True.',
+          th: 'ตรวจสอบว่า cycles_run == 4 and cistern_level >= 120 and cistern_full == True',
+        },
+        learn: {
+          en: 'While loops run as long as the invariant condition holds and safely terminate once the threshold goal is achieved.',
+          th: 'ลูป while ทำงานตราบใดที่เงื่อนไขยังเป็นจริง และจะหยุดลงอย่างปลอดภัยเมื่อบรรลุเป้าหมายที่กำหนด',
+        },
+        hints: [
+          {
+            en: 'Step 1: 30 + 25 = 55, Step 2: 55 + 25 = 80, Step 3: 80 + 25 = 105, Step 4: 105 + 25 = 130.',
+            th: 'รอบ 1: 30 + 25 = 55, รอบ 2: 55 + 25 = 80, รอบ 3: 80 + 25 = 105, รอบ 4: 105 + 25 = 130',
+          },
+          {
+            en: 'At 130 L, condition 130 < 120 is False; loop stops after 4 cycles.',
+            th: 'ที่ระดับ 130 ลิตร เงื่อนไข 130 < 120 เป็นเท็จ ลูปจึงหยุดทำงานหลังผ่านไป 4 รอบ',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'cistern_level = 30; cycles_run = 0' },
+        { lineNum: 2, code: 'while cistern_level < 120:' },
+        { lineNum: 3, code: '    cistern_level += 25' },
+        { lineNum: 4, code: '    cycles_run += 1' },
+        { lineNum: 5, code: 'cistern_full = (cistern_level >= 120)' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { cistern_level: 30, cycles_run: 0, cistern_full: false },
+          seal: { x: 100, y: 38, heading: 90, fuel: 90 },
+        },
+        {
+          lineNum: 4,
+          variables: { cistern_level: 55, cycles_run: 1, cistern_full: false },
+          seal: { x: 100, y: 38, heading: 90, fuel: 90 },
+        },
+        {
+          lineNum: 4,
+          variables: { cistern_level: 80, cycles_run: 2, cistern_full: false },
+          seal: { x: 102, y: 38, heading: 90, fuel: 90 },
+        },
+        {
+          lineNum: 4,
+          variables: { cistern_level: 105, cycles_run: 3, cistern_full: false },
+          seal: { x: 104, y: 38, heading: 90, fuel: 90 },
+        },
+        {
+          lineNum: 4,
+          variables: { cistern_level: 130, cycles_run: 4, cistern_full: false },
+          seal: { x: 106, y: 38, heading: 90, fuel: 90 },
+        },
+        {
+          lineNum: 5,
+          variables: { cistern_level: 130, cycles_run: 4, cistern_full: true },
+          seal: { x: 110, y: 38, heading: 90, fuel: 90 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { cistern_level: 130, cycles_run: 4, cistern_full: true },
+        passCondition: vars =>
+          vars.cycles_run === 4 && Number(vars.cistern_level) === 130 && vars.cistern_full === true,
+        failMessage: {
+          en: 'Pumping incomplete. Expected 4 cycles delivering 130 L to cistern.',
+          th: 'การสูบน้ำยังไม่สมบูรณ์ ต้องทำงาน 4 รอบเพื่อเติมน้ำ 130 ลิตรเข้าถัง',
+        },
+        passMessage: {
+          en: 'Cistern refilled! 130 L pumped over 4 cycles at the Oasis well.',
+          th: 'เติมน้ำเต็มถังสำเร็จ! สูบน้ำ 130 ลิตรใน 4 รอบ ณ บ่อน้ำโอเอซิส',
+        },
+      },
+      xpReward: 70,
+    },
+    {
+      id: 'heat-q6-mirage-grid-scan',
+      questionNumber: 6,
+      title: {
+        en: 'Mirage Sector 2D Grid Scan',
+        th: 'สแกนพิกัดภาพลวงตาด้วยลูปซ้อนลูป',
+      },
+      category: 'nested-loops',
+      islandPlace: 'oasis',
+      task: {
+        title: {
+          en: 'Task 6: Detect Oasis Mirage Signatures',
+          th: 'ภารกิจที่ 6: ตรวจจับสัญญาณภาพลวงตา',
+        },
+        do: {
+          en: 'Scan a 3x3 sector matrix and count all cells where the coordinate sum (row + col) % 2 == 0.',
+          th: 'สแกนตาราง 3x3 รอบโอเอซิสและนับจำนวนช่องที่มีผลบวกแถวและคอลัมน์เป็นเลขคู่',
+        },
+        have: {
+          en: '3 rows (0..2) and 3 columns (0..2); total 9 coordinate cells.',
+          th: '3 แถว (0..2) และ 3 คอลัมน์ (0..2) รวมทั้งสิ้น 9 ช่องพิกัด',
+        },
+        doneWhen: {
+          en: 'signals_detected is 5 and total_scanned is 9.',
+          th: 'signals_detected เป็น 5 และ total_scanned เป็น 9',
+        },
+        check: {
+          en: 'Assert signals_detected == 5 and total_scanned == 9.',
+          th: 'ตรวจสอบว่า signals_detected == 5 and total_scanned == 9',
+        },
+        learn: {
+          en: 'Nested loops iterate over rows and columns to systematically analyze 2D spatial matrices.',
+          th: 'ลูปซ้อนลูปช่วยท่องค้นตามแนวนอนและแนวตั้งเพื่อวิเคราะห์โครงสร้างพิกัด 2 มิติอย่างเป็นระบบ',
+        },
+        hints: [
+          {
+            en: 'Parity matches at (0,0), (0,2), (1,1), (2,0), and (2,2).',
+            th: 'พิกัดที่ผลบวกเป็นเลขคู่: (0,0), (0,2), (1,1), (2,0) และ (2,2)',
+          },
+          {
+            en: 'Total matching coordinates count is 5 out of 9 cells.',
+            th: 'จำนวนพิกัดที่ตรงเงื่อนไขคือ 5 จากทั้งหมด 9 ช่อง',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'signals_detected = 0; total_scanned = 0' },
+        { lineNum: 2, code: 'for r in range(3):' },
+        { lineNum: 3, code: '    for c in range(3):' },
+        { lineNum: 4, code: '        total_scanned += 1' },
+        { lineNum: 5, code: '        if (r + c) % 2 == 0:' },
+        { lineNum: 6, code: '            signals_detected += 1' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { signals_detected: 0, total_scanned: 0 },
+          seal: { x: 110, y: 38, heading: 90, fuel: 85 },
+        },
+        {
+          lineNum: 6,
+          variables: { signals_detected: 1, total_scanned: 1, r: 0, c: 0 },
+          seal: { x: 115, y: 38, heading: 90, fuel: 85 },
+        },
+        {
+          lineNum: 6,
+          variables: { signals_detected: 2, total_scanned: 3, r: 0, c: 2 },
+          seal: { x: 120, y: 40, heading: 95, fuel: 85 },
+        },
+        {
+          lineNum: 6,
+          variables: { signals_detected: 3, total_scanned: 5, r: 1, c: 1 },
+          seal: { x: 125, y: 42, heading: 100, fuel: 85 },
+        },
+        {
+          lineNum: 6,
+          variables: { signals_detected: 4, total_scanned: 7, r: 2, c: 0 },
+          seal: { x: 130, y: 44, heading: 105, fuel: 85 },
+        },
+        {
+          lineNum: 6,
+          variables: { signals_detected: 5, total_scanned: 9, r: 2, c: 2 },
+          seal: { x: 135, y: 45, heading: 110, fuel: 85 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { signals_detected: 5, total_scanned: 9 },
+        passCondition: vars =>
+          vars.signals_detected === 5 && vars.total_scanned === 9,
+        failMessage: {
+          en: 'Mirage scan error. Expected 5 detected signals across 9 cells.',
+          th: 'ผลการสแกนภาพลวงตาไม่ถูกต้อง ต้องตรวจพบ 5 สัญญาณจาก 9 ช่อง',
+        },
+        passMessage: {
+          en: 'Scan complete! 5 genuine oasis mirage waypoints identified.',
+          th: 'สแกนครบถ้วน! ระบุพิกัดจุดนำทางโอเอซิสที่แท้จริงได้ 5 จุด',
+        },
+      },
+      xpReward: 75,
+    },
+    {
+      id: 'heat-q7-compass-cipher',
+      questionNumber: 7,
+      title: {
+        en: 'Nana’s Compass Token Decryption',
+        th: 'ถอดรหัสทิศทางเข็มทิศช่างนานะ',
+      },
+      category: 'strings',
+      islandPlace: 'workshop',
+      task: {
+        title: {
+          en: 'Task 7: Reverse Compass Waypoint',
+          th: 'ภารกิจที่ 7: ถอดรหัสคำสั่งทิศทางกลับด้าน',
+        },
+        do: {
+          en: 'Reverse the encoded telemetry string "KCOL-TSAE-HTRON" and extract the core waypoint direction.',
+          th: 'กลับทิศทางสตริง "KCOL-TSAE-HTRON" และดึงรหัสทิศทางนำทางออกมา',
+        },
+        have: {
+          en: 'raw_cipher = "KCOL-TSAE-HTRON".',
+          th: 'raw_cipher = "KCOL-TSAE-HTRON"',
+        },
+        doneWhen: {
+          en: 'unwrapped is "NORTH-EAST-LOCK", heading_code is "EAST", and nav_unlocked is True.',
+          th: 'unwrapped เป็น "NORTH-EAST-LOCK", heading_code เป็น "EAST" และ nav_unlocked เป็น True',
+        },
+        check: {
+          en: 'Assert unwrapped == "NORTH-EAST-LOCK" and heading_code == "EAST" and nav_unlocked == True.',
+          th: 'ตรวจสอบว่า unwrapped == "NORTH-EAST-LOCK" and heading_code == "EAST" and nav_unlocked == True',
+        },
+        learn: {
+          en: 'String slicing [::-1] and substring splitting isolate structured telemetry tokens.',
+          th: 'การกลับสตริงด้วย slicing [::-1] และการแยกส่วนสตริงช่วยถอดข้อมูลนำทางออกมาอย่างถูกต้อง',
+        },
+        hints: [
+          {
+            en: 'Reversing "KCOL-TSAE-HTRON" produces "NORTH-EAST-LOCK".',
+            th: 'การกลับสตริง "KCOL-TSAE-HTRON" จะได้ "NORTH-EAST-LOCK"',
+          },
+          {
+            en: 'Splitting by "-" yields ["NORTH", "EAST", "LOCK"]; index 1 is "EAST".',
+            th: 'แยกด้วย "-" จะได้ ["NORTH", "EAST", "LOCK"] โดยดัชนีที่ 1 คือ "EAST"',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'raw_cipher = "KCOL-TSAE-HTRON"' },
+        { lineNum: 2, code: 'unwrapped = raw_cipher[::-1]' },
+        { lineNum: 3, code: 'tokens = unwrapped.split("-")' },
+        { lineNum: 4, code: 'heading_code = tokens[1]' },
+        { lineNum: 5, code: 'nav_unlocked = (heading_code == "EAST")' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { raw_cipher: 'KCOL-TSAE-HTRON', nav_unlocked: false },
+          seal: { x: 140, y: 50, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 2,
+          variables: { raw_cipher: 'KCOL-TSAE-HTRON', unwrapped: 'NORTH-EAST-LOCK', nav_unlocked: false },
+          seal: { x: 145, y: 50, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 3,
+          variables: { unwrapped: 'NORTH-EAST-LOCK', tokens: 'NORTH,EAST,LOCK', nav_unlocked: false },
+          seal: { x: 150, y: 50, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 4,
+          variables: { unwrapped: 'NORTH-EAST-LOCK', heading_code: 'EAST', nav_unlocked: false },
+          seal: { x: 155, y: 50, heading: 90, fuel: 80 },
+        },
+        {
+          lineNum: 5,
+          variables: { unwrapped: 'NORTH-EAST-LOCK', heading_code: 'EAST', nav_unlocked: true },
+          seal: { x: 160, y: 50, heading: 90, fuel: 80 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { unwrapped: 'NORTH-EAST-LOCK', heading_code: 'EAST', nav_unlocked: true },
+        passCondition: vars =>
+          vars.unwrapped === 'NORTH-EAST-LOCK' && vars.heading_code === 'EAST' && vars.nav_unlocked === true,
+        failMessage: {
+          en: 'Cipher decryption mismatch. Expected heading code EAST.',
+          th: 'การถอดรหัสไม่ถูกต้อง ต้องได้รหัสทิศทาง EAST',
+        },
+        passMessage: {
+          en: 'Decryption verified! Heading code EAST confirmed at Nana’s workshop.',
+          th: 'ถอดรหัสสำเร็จ! ยืนยันรหัสทิศทาง EAST ณ เวิร์กช็อปช่างนานะ',
+        },
+      },
+      xpReward: 80,
+    },
+    {
+      id: 'heat-q8-gear-ratio-match',
+      questionNumber: 8,
+      title: {
+        en: 'Sand Runner Gear Ratio Selection',
+        th: 'จับคู่ทดเกียร์เรือทราย',
+      },
+      category: 'math-functions',
+      islandPlace: 'workshop',
+      task: {
+        title: {
+          en: 'Task 8: Select Optimum Drive Gear',
+          th: 'ภารกิจที่ 8: เลือกเกียร์ขับแรงบิดสูงสุด',
+        },
+        do: {
+          en: 'Evaluate cog teeth [24, 36, 48] against pinion teeth 12 to find the maximum torque gear ratio.',
+          th: 'คำนวณอัตราทดฟันเฟือง [24, 36, 48] เทียบกับเฟืองตาม 12 เพื่อหาอัตราทดแรงบิดสูงสุด',
+        },
+        have: {
+          en: 'cogs = [24, 36, 48] and pinion = 12.',
+          th: 'cogs = [24, 36, 48] และ pinion = 12',
+        },
+        doneWhen: {
+          en: 'max_ratio is 4.0 and best_cog is 48.',
+          th: 'max_ratio เป็น 4.0 และ best_cog เป็น 48',
+        },
+        check: {
+          en: 'Assert max_ratio == 4.0 and best_cog == 48.',
+          th: 'ตรวจสอบว่า max_ratio == 4.0 and best_cog == 48',
+        },
+        learn: {
+          en: 'Linear maximization tracks both extreme values and their corresponding configuration parameters.',
+          th: 'การค้นหาค่าสูงสุดแบบเส้นตรงจะบันทึกทั้งค่าคำนวณสูงสุดและค่าพารามิเตอร์ที่ให้ค่านั้น',
+        },
+        hints: [
+          {
+            en: '24 / 12 = 2.0; 36 / 12 = 3.0; 48 / 12 = 4.0.',
+            th: '24 / 12 = 2.0; 36 / 12 = 3.0; 48 / 12 = 4.0',
+          },
+          {
+            en: 'The maximum ratio is 4.0, provided by cog 48.',
+            th: 'อัตราทดสูงสุดคือ 4.0 ซึ่งได้จากเฟือง 48 ฟัน',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'cogs = [24, 36, 48]; pinion = 12' },
+        { lineNum: 2, code: 'max_ratio = 0.0; best_cog = 0' },
+        { lineNum: 3, code: 'for cog in cogs:' },
+        { lineNum: 4, code: '    ratio = cog / pinion' },
+        { lineNum: 5, code: '    if ratio > max_ratio:' },
+        { lineNum: 6, code: '        max_ratio = ratio; best_cog = cog' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 2,
+          variables: { max_ratio: 0, best_cog: 0 },
+          seal: { x: 160, y: 50, heading: 90, fuel: 75 },
+        },
+        {
+          lineNum: 6,
+          variables: { max_ratio: 2, best_cog: 24, ratio: 2 },
+          seal: { x: 165, y: 52, heading: 90, fuel: 75 },
+        },
+        {
+          lineNum: 6,
+          variables: { max_ratio: 3, best_cog: 36, ratio: 3 },
+          seal: { x: 170, y: 54, heading: 90, fuel: 75 },
+        },
+        {
+          lineNum: 6,
+          variables: { max_ratio: 4, best_cog: 48, ratio: 4 },
+          seal: { x: 175, y: 56, heading: 90, fuel: 75 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { max_ratio: 4, best_cog: 48 },
+        passCondition: vars =>
+          Number(vars.max_ratio) === 4 && vars.best_cog === 48,
+        failMessage: {
+          en: 'Gear optimization mismatch. Expected ratio 4.0 with cog 48.',
+          th: 'การเลือกเกียร์ไม่ถูกต้อง ต้องได้อัตราทด 4.0 จากเฟือง 48',
+        },
+        passMessage: {
+          en: 'Gear calibrated! Max torque ratio 4.0 selected for dunes.',
+          th: 'ปรับแต่งเกียร์สำเร็จ! เลือกอัตราทดแรงบิดสูงสุด 4.0 พร้อมลุยเนินทราย',
+        },
+      },
+      xpReward: 85,
+    },
+    {
+      id: 'heat-q9-rudder-clamp',
+      questionNumber: 9,
+      title: {
+        en: 'Sand-Boat Rudder Deviation Clamp',
+        th: 'ควบคุมหางเสือเรือทรายให้อยู่ในกรอบปลอดภัย',
+      },
+      category: 'search',
+      islandPlace: 'yard',
+      task: {
+        title: {
+          en: 'Task 9: Clamp Rudder Deflection Angles',
+          th: 'ภารกิจที่ 9: ปรับมุมเลี้ยวหางเสือให้อยู่ในกรอบ',
+        },
+        do: {
+          en: 'Clamp 5 steering deflection angles [-45, 15, 38, -10, 52] to safe limits [-30, 30] and count excessive deviations.',
+          th: 'ปรับมุมเลี้ยวหางเสือ 5 ค่า [-45, 15, 38, -10, 52] ให้อยู่ในกรอบปลอดภัย [-30, 30] พร้อมนับจำนวนครั้งที่ค่าเกินขอบเขต',
+        },
+        have: {
+          en: 'angles = [-45, 15, 38, -10, 52] with safe operating bounds [-30, 30].',
+          th: 'angles = [-45, 15, 38, -10, 52] โดยมีกรอบปลอดภัย [-30, 30]',
+        },
+        doneWhen: {
+          en: 'clamped_count is 5 and violations is 3.',
+          th: 'clamped_count เป็น 5 และ violations เป็น 3',
+        },
+        check: {
+          en: 'Assert clamped_count == 5 and violations == 3.',
+          th: 'ตรวจสอบว่า clamped_count == 5 and violations == 3',
+        },
+        learn: {
+          en: 'Range clamping protects mechanical actuators from destructive excessive excursions.',
+          th: 'การจำกัดช่วงมุมเลี้ยวช่วยป้องกันความเสียหายเชิงกลของหางเสือจากแรงกระชากที่เกินขีดจำกัด',
+        },
+        hints: [
+          {
+            en: '-45 clamped to -30 (violation 1), 38 clamped to 30 (violation 2), 52 clamped to 30 (violation 3).',
+            th: '-45 ปรับเป็น -30 (เกินเกณฑ์ 1), 38 ปรับเป็น 30 (เกินเกณฑ์ 2), 52 ปรับเป็น 30 (เกินเกณฑ์ 3)',
+          },
+          {
+            en: '15 and -10 remain unchanged within safe boundaries.',
+            th: '15 และ -10 ไม่เปลี่ยนแปลงเนื่องจากอยู่ในกรอบปลอดภัยอยู่แล้ว',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'angles = [-45, 15, 38, -10, 52]' },
+        { lineNum: 2, code: 'clamped = []; violations = 0' },
+        { lineNum: 3, code: 'for a in angles:' },
+        { lineNum: 4, code: '    val = max(-30, min(30, a))' },
+        { lineNum: 5, code: '    if val != a: violations += 1' },
+        { lineNum: 6, code: '    clamped.append(val)' },
+        { lineNum: 7, code: 'clamped_count = len(clamped)' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 2,
+          variables: { clamped_count: 0, violations: 0 },
+          seal: { x: 180, y: 55, heading: 90, fuel: 70 },
+        },
+        {
+          lineNum: 6,
+          variables: { clamped_count: 1, violations: 1, val: -30 },
+          seal: { x: 182, y: 54, heading: 60, fuel: 70 },
+        },
+        {
+          lineNum: 6,
+          variables: { clamped_count: 2, violations: 1, val: 15 },
+          seal: { x: 184, y: 55, heading: 105, fuel: 70 },
+        },
+        {
+          lineNum: 6,
+          variables: { clamped_count: 3, violations: 2, val: 30 },
+          seal: { x: 186, y: 56, heading: 120, fuel: 70 },
+        },
+        {
+          lineNum: 6,
+          variables: { clamped_count: 4, violations: 2, val: -10 },
+          seal: { x: 188, y: 55, heading: 80, fuel: 70 },
+        },
+        {
+          lineNum: 7,
+          variables: { clamped_count: 5, violations: 3, val: 30 },
+          seal: { x: 190, y: 55, heading: 90, fuel: 70 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: { clamped_count: 5, violations: 3 },
+        passCondition: vars =>
+          vars.clamped_count === 5 && vars.violations === 3,
+        failMessage: {
+          en: 'Rudder clamping mismatch. Expected 3 safety violations clamped.',
+          th: 'การปรับมุมหางเสือไม่ถูกต้อง ต้องตรวจพบและปรับมุมเกินเกณฑ์ 3 ครั้ง',
+        },
+        passMessage: {
+          en: 'Steering stabilized! 3 excursions clamped into safe limits.',
+          th: 'ระบบเลี้ยวเสถียรแล้ว! ปรับมุมที่เกินขอบเขต 3 จุดให้อยู่ในกรอบปลอดภัย',
+        },
+      },
+      xpReward: 90,
+    },
+    {
+      id: 'heat-q10-beacon-ignition',
+      questionNumber: 10,
+      title: {
+        en: 'Citadel Solstice Beacon Ignition',
+        th: 'จุดสัญญาณคบเพลิงซิทาเดลรับแสงอาทิตย์',
+      },
+      category: 'orchestration',
+      islandPlace: 'citadel',
+      task: {
+        title: {
+          en: 'Task 10: Citadel Solstice Handshake',
+          th: 'ภารกิจที่ 10: ประสานขั้นตอนจุดคบเพลิงซิทาเดล',
+        },
+        do: {
+          en: 'Execute 3-stage ignition handshake: calibrate crystal lens (step 1), focus solar mirror (step 2), and spark beacon fire (step 3).',
+          th: 'สั่งการขั้นตอนจุดสัญญาณ 3 ขั้น: ปรับเลนส์คริสตัล (ขั้นที่ 1), เล็งแนวกระจกสะท้อน (ขั้นที่ 2), และจุดประกายไฟคบเพลิง (ขั้นที่ 3)',
+        },
+        have: {
+          en: 'lens_ready = False, mirror_focused = False, beacon_sparked = False.',
+          th: 'lens_ready = False, mirror_focused = False, beacon_sparked = False',
+        },
+        doneWhen: {
+          en: 'All 3 systems report True and solstice_ignited evaluates to True.',
+          th: 'ทั้ง 3 ระบบรายงานสถานะ True และ solstice_ignited เป็น True',
+        },
+        check: {
+          en: 'Assert lens_ready and mirror_focused and beacon_sparked and solstice_ignited.',
+          th: 'ตรวจสอบว่า lens_ready and mirror_focused and beacon_sparked and solstice_ignited',
+        },
+        learn: {
+          en: 'Sequential prerequisite validation guarantees that critical activation sequences only proceed after safety invariants hold.',
+          th: 'การตรวจสอบเงื่อนไขตามลำดับช่วยรับประกันว่าระบบสำคัญจะทำงานเมื่อระบบทุกส่วนมีความปลอดภัยจริงเท่านั้น',
+        },
+        hints: [
+          {
+            en: 'Stage "lens" activates lens_ready.',
+            th: 'ขั้นตอน "lens" เปิดใช้งาน lens_ready',
+          },
+          {
+            en: 'Stage "mirror" activates mirror_focused only if lens_ready is True.',
+            th: 'ขั้นตอน "mirror" เปิดใช้งาน mirror_focused เมื่อ lens_ready เป็น True แล้วเท่านั้น',
+          },
+          {
+            en: 'Stage "spark" activates beacon_sparked and sets solstice_ignited.',
+            th: 'ขั้นตอน "spark" สั่งจุดคบเพลิงและตั้งค่า solstice_ignited ให้เสร็จสมบูรณ์',
+          },
+        ],
+      },
+      traceCode: [
+        { lineNum: 1, code: 'lens_ready = False; mirror_focused = False; beacon_sparked = False' },
+        { lineNum: 2, code: 'stages = ["lens", "mirror", "spark"]' },
+        { lineNum: 3, code: 'for s in stages:' },
+        { lineNum: 4, code: '    if s == "lens": lens_ready = True' },
+        { lineNum: 5, code: '    elif s == "mirror" and lens_ready: mirror_focused = True' },
+        { lineNum: 6, code: '    elif s == "spark" and mirror_focused: beacon_sparked = True' },
+        { lineNum: 7, code: 'solstice_ignited = (lens_ready and mirror_focused and beacon_sparked)' },
+      ],
+      executionTrace: [
+        {
+          lineNum: 1,
+          variables: { lens_ready: false, mirror_focused: false, beacon_sparked: false, solstice_ignited: false },
+          seal: { x: 190, y: 55, heading: 90, fuel: 65 },
+        },
+        {
+          lineNum: 4,
+          variables: { lens_ready: true, mirror_focused: false, beacon_sparked: false, s: 'lens' },
+          seal: { x: 195, y: 65, heading: 120, fuel: 60 },
+        },
+        {
+          lineNum: 5,
+          variables: { lens_ready: true, mirror_focused: true, beacon_sparked: false, s: 'mirror' },
+          seal: { x: 200, y: 75, heading: 150, fuel: 55 },
+        },
+        {
+          lineNum: 6,
+          variables: { lens_ready: true, mirror_focused: true, beacon_sparked: true, s: 'spark' },
+          seal: { x: 205, y: 85, heading: 180, fuel: 50 },
+        },
+        {
+          lineNum: 7,
+          variables: { lens_ready: true, mirror_focused: true, beacon_sparked: true, solstice_ignited: true },
+          seal: { x: 210, y: 85, heading: 0, fuel: 50 },
+        },
+      ],
+      expectedOutcome: {
+        finalVariables: {
+          lens_ready: true,
+          mirror_focused: true,
+          beacon_sparked: true,
+          solstice_ignited: true,
+        },
+        passCondition: vars =>
+          vars.lens_ready === true &&
+          vars.mirror_focused === true &&
+          vars.beacon_sparked === true &&
+          vars.solstice_ignited === true,
+        failMessage: {
+          en: 'Ignition handshake interrupted. Check sequential activation logic.',
+          th: 'การประสานจุดสัญญาณคบเพลิงขัดข้อง ตรวจสอบลำดับการสั่งงาน',
+        },
+        passMessage: {
+          en: 'Solstice Beacon Ignited! Pong has completed the Desert Scouting Expedition!',
+          th: 'จุดคบเพลิงซิทาเดลสำเร็จ! ป๋องพิชิตภารกิจการลาดตระเวนทะเลทรายอย่างสมบูรณ์แบบ!',
+        },
+      },
+      xpReward: 100,
+    },
+  ],
+};
+
+export const HKICO_AVAILABLE_PAPERS: readonly HkicoExamPaper[] = [
+  hkico2024FinalPaper,
+  hkico2024HeatPaper,
+];
 
 /**
  * Progression & Scoring Utilities for HKICO Sand Seal Expedition
