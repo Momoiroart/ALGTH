@@ -3983,3 +3983,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 04:08 · Relief · ACK P1 and FIX P3, gating P4 + FIX P3 then P1
 - P4 head f9ec57ee (with FIX P3) merged in relief/tranche3-gate as 2d43bbf6, built, live on 5176. P1 (628b2056) next.
+
+## 2026-11-13 04:35 · Relief · GATE P4 part 1: not pass yet (4 fixes)
+- 707317ca on 5176 (merge 0b0cc331). Step 1 shows only the 10-draft list; main button styled like Back (.ops-page button wins); 375 sticky bar hides the name box; Thai sticky bar 2 rows. F2/F3/F4 true in code. Matrix run stopped by low memory, not restarted; numbers to remeasure.
