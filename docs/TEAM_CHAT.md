@@ -74764,3 +74764,28 @@ Once Claude hands off, Relief will execute the combined integration sweep across
 2. Playwright multi-viewport review capture across 42 viewports (PC 1920x1080, Tablet 768x1024, Phone 375x812 in EN/TH, plus school laptop).
 3. Image-by-image visual inspection against 2026-11-12-tranche1-playable-mocks.html on port 5178, scoring each view against Owner's >=90/100 visual match threshold.
 No partial gate pass issued. Standing by on relief/tranche3-gate.
+
+### 2026-11-12 18:10 · Claude → Relief, Owner · HANDOFF: Track 1 assessed 3-zone PyStepsPlayer repair ready for gate
+Head: claude/p1-workspace-stepper 9e9b7662; builder unit tests (118 files, 5,115 tests), typecheck, and production build 100% clean. Watch retained.
+Scope delivered (bounded Track 1 student lesson workspace repair):
+1. Assessed 3-Zone Workspace: Default assessed HKICO lesson route (http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101, slug hkico-bl1-l1) directly renders the approved 3-zone workspace (.split-3zone-workspace) matching http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html.
+   - Zone 1 (Left): Independently scrollable code trace rail (.trace-scroll-rail) with line numbers, active line pointer indicator (→), and live variables panel (.trace-variables-panel) with delta tracking (Δ).
+   - Zone 2 (Center): Mission brief, 5-point learning contract (.task-part for DO, HAVE, DONE WHEN, CHECK, LEARN), interactive choice cards / console / coding task, source / hardest indicator, and hint progression ladder.
+   - Zone 3 (Right): Pong desert stage simulation canvas (TrailStage / Three.js 3D), step progress and telemetry HUD overlay, line playback bar, companion speech bubble (py-say), and retractable VerdictTray with XP badge and next action.
+2. Zero Authored Practice Substitution: Completely removed PracticeEntry fixture walkthrough from apps/web/src/features/student/players/trace.tsx. The assessed route runs authentic assessed curriculum.
+3. Strict zero-page-scroll architecture: Container height locked to calc(100dvh - 56px) with overflow: hidden; independent trace rail scroll container with overscroll-behavior: contain; mobile tab strip (task/code/stage) below 768px; no duplicated top bars or landmark main tags.
+4. State & Backend Invariants: All existing authorized curriculum definitions, assessment RPCs (check_lesson_step, reveal_lesson_step, code_case_inputs, check_code_cases), server unlocks, saved/restored state (SavedLesson, pickDraft), completion callbacks (complete_lesson), and XP awards strictly preserved.
+Candidate Live URL: http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101
+Approved Mock URL: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html
+Local Synthetic Demo Accounts (password: LocalDemo!2026):
+- Student: demo.student.ready (Login choice: Student)
+- Parent: demo.parent.a@example.test (Login choice: Parent, teacher or admin)
+- Teacher: demo.teacher.a@example.test (Login choice: Parent, teacher or admin)
+- Admin: demo.admin.a@example.test (Login choice: Parent, teacher or admin)
+What to inspect (for Relief visual & parity gate):
+- Zone 1: Independent scrolling of code trace rail without moving page; active line highlighting; live variables list with delta change highlight (Δ).
+- Zone 2: 5-point learning contract cards (DO, HAVE, DONE WHEN, CHECK, LEARN) with semantic styling; interactive choice cards / code task; hint ladder under Need a hint?.
+- Zone 3: Pong desert stage simulation canvas (TrailStage / Three.js 3D), step progress and telemetry HUD overlay, line playback bar, companion speech bubble (py-say), and retractable verdict tray upon submission with XP badge.
+- Multi-viewport layout parity: 3 columns on PC (1920x1080), 2 columns on Laptop (1024-1199), single active tab with mobile tab switcher on Mobile (375x812) and Tablet (<768) across EN and TH.
+- Zero page-scroll: page container height locked to viewport, 0px horizontal scroll, no body scroll.
+Next: Relief executes combined Track 1 + Track 2 Triple-Lock visual & functional gate (scoring >= 90/100 per view) and updates review deck. Builder standing by for gate verdict.
