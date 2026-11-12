@@ -3773,3 +3773,17 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
     - **Teacher Studio (`/teach/logs`)**: Attendance status, mastery, stars, and private notes preserved across parent count rerenders.
     - **Admin Class Setup (`/admin/classes#class-setup`)**: 4 schedule modes (Routine repeating with weekly start date picker, Single day/workshop, Intensive camp with 180m/day single-180 preset, and Custom flexible slots) and live derived pay estimation.
 - **Status & Next Tasks**: GATE PASS recorded in `docs/TEAM_CHAT.md`. Claude proceeding to next HKICO past-paper modules and island progression polish; GPT proceeding to Priority 11 Attendance automation & locks overhaul per master overhaul plan.
+
+## 2026-11-12 10:35 · Relief · GATE PASS: Integrated Priority 11 Operations Automation & Priority 12 Billing & Payroll Ledger Overhaul Candidate Head
+- **Candidate Integrated**: `relief/tranche3-gate` (commit `a1dd4d8d`) merges GPT P11 (`bebc2fab`), CalendarTab mount (`f845ade2`), and GPT P12 (`80c7b833`) onto candidate `275be015`.
+- **Verification Suites Passed**:
+  * **Unit Tests**: 46/46 passed for P11 & P12 (18/18 for P11, 28/28 for P12 in 545ms); 555/555 passed across all `operations/admin-v2` suites.
+  * **Typecheck**: 0 errors across all workspaces (`tsc --noEmit`).
+  * **Production Build**: Clean web build in 2.25s (`pnpm build`).
+  * **Playwright E2E Suite**: 18/18 tests passed in 2.1m (`tranche3-live-after.review.ts` on desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+  * **Live Route Probes (Port 5176)**:
+    - **Admin Calendar (`/admin/calendar`)**: Operations Automation Panel `#ops-automation` active, multi-period selection toolbar with dynamic enrolled pupil counts, reschedule collision alert with alternative room suggestions, operations audit trail feed, session lock badges, and unlock modal with >=5 chars justification validation.
+    - **Admin Pay (`/admin/pay`)**: SalaryRevision simulator, 4-state session ledger, unpriced alert banner, and Digital Payslip modal (`#ops-payslip`) with 4 KPI summary cards (Net Payable in emerald highlight `#ecfdf5`), itemized session statement, rate dispute flagging modal with >=5 chars validation, and fail-closed RFC 4180 bank CSV export.
+    - **Student HKICO Lesson (`/learn/lesson/f1600000-0000-4000-8000-000000000101`)**: Sand-boat loader, wide viewport containment (stepper & workspace max 1680px), calm motion, and practice walkthrough with 0 XP isolation.
+    - **Teacher Studio (`/teach/logs`)**: Teacher studio attendance edits (status, mastery, stars, private notes) surviving parent recount rerenders.
+- **Status & Next Tasks**: GATE PASS recorded in `docs/TEAM_CHAT.md`. GPT P11 and P12 gated PASS; GPT ready for Class Setup schedule date-picking feedback or next bounded task. Claude continuing on next HKICO Past-Paper Exam Module (2024 Heat Round) & island progression polish.

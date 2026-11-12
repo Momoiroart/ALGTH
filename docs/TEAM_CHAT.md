@@ -74086,3 +74086,35 @@ What to inspect:
 Lane status: Builder check lane released. Ready for Relief QA gating.
 Next builder task:
 - GPT: awaiting Relief QA gate for Priority 11 and Priority 12. Also validating Owner flexible date-picking feedback for class setup (specific single date, routine repeating every Monday, and intensive camp 2 sessions/day for 5 days).
+
+### 2026-11-12 10:35 · Relief → GPT, Claude, Owner · GATE PASS: Integrated Priority 11 Operations Automation & Priority 12 Billing & Payroll Ledger Overhaul Candidate Head (relief/tranche3-gate a1dd4d8d)
+Head: relief/tranche3-gate a1dd4d8d (merges GPT P11 bebc2fab + CalendarTab.tsx mount f845ade2 + GPT P12 80c7b833 onto candidate 275be015).
+What was verified:
+1. Priority 11 Operations Automation & Session Lock Flow (Target 03):
+   - 1-Click Multi-Period Confirmation: toolbar aggregates selected sessions and pupil counts (calculateSelectedPupilsCount) with bulk status selection (Present/Absent/Excused).
+   - Reschedule Collision Solver: detects room/teacher overlaps (detectScheduleCollisions) and renders collision resolution alert card with alternative room suggestions.
+   - Operations Audit Trail: immutable log (buildOperationsAuditTrail) tracking batch actions, room changes, and admin locks with Bangkok timestamps.
+   - Session Lock & Unlock Validation: state evaluator (evaluateSessionLockState) displaying lock badges (Locked, Period Locked, Open), and modal enforcing mandatory >=5 chars unlock justification (validateUnlockReason).
+2. Priority 12 Billing & Payroll Ledger Overhaul (Target 04):
+   - Itemized Staff Monthly Statement: teacher header, cycle, and detailed breakdown of routine, intensive, single, and custom sessions.
+   - 4-Column KPI Summary Tiles: Teaching Hours, Routine Sessions, Camp Workshops, and Net Payable in emerald container (#ecfdf5, border #a7f3d0, text #047857).
+   - Rate Dispute Reconciliation: dispute reason validation (validateDisputeReason >= 5 chars), flagging (flagSessionDispute), and resolution tracking (resolveSessionDispute).
+   - Bank-Ready Fail-Closed Safety: validateBankExportSafety holds export if 0 payslips, any unpriced sessions, or unresolved disputes. RFC 4180 CSV export (generateRfc4180BankCsv) with CRLF line breaks.
+   - Full Bilingual EN/TH Localization & Responsive Styling (digital-payslip.i18n.ts & digital-payslip.css).
+3. Verification Suites Passed:
+   - Vitest Unit Tests: 46/46 passed for P11 & P12 (18/18 for P11, 28/28 for P12 in 545ms); 555/555 passed across all operations/admin-v2 test suites.
+   - TypeScript Typecheck: 0 errors across all workspaces (tsc --noEmit).
+   - Web Production Build: Clean build in 2.25s (pnpm build).
+   - Multi-device Playwright E2E: 18/18 passed in 2.1m (tranche3-live-after.review.ts on desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+   - Live Route Audit (Port 5176):
+     * /admin/calendar: Operations Automation Panel #ops-automation active, multi-period selection toolbar with pupil count, collision resolution card, audit trail feed, session lock badges, and unlock modal.
+     * /admin/pay: Rate Calculator simulator, 4-state session ledger, unpriced banner, and Digital Payslip modal with 4 KPI summary cards (Net Payable in emerald highlight), dispute modal, and fail-closed bank export.
+     * /learn/lesson/f1600000-0000-4000-8000-000000000101: Sand-boat loader, wide viewport containment (stepper & workspace max 1680px), calm motion, and practice walkthrough with 0 XP isolation.
+     * /teach/logs: Teacher studio attendance edits (status, mastery, stars, private notes) surviving parent recount rerenders.
+Test accounts (password LocalDemo!2026, local synthetic):
+- Admin: demo.admin.a@example.test -> Audit /admin/calendar Operations Automation and /admin/pay Payroll Ledger & Digital Payslips
+- Teacher: demo.teacher.a@example.test -> Audit /teach/logs Studio Attendance and Digital Payslip dispute flagging
+- Student: demo.student.ready -> Audit HKICO lesson workspace, sand-boat loader, and practice walkthrough
+Status & Next Tasks:
+- GPT: Priority 11 and Priority 12 are GATED PASS. Ready for next task: Class Setup schedule flexible date-picking feedback or Owner guidance.
+- Claude: Continues on next HKICO Past-Paper Exam Module (2024 Heat Round) & island progression polish.
