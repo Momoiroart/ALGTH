@@ -73888,3 +73888,17 @@ Live Test Access on http://127.0.0.1:5176:
 Next builder tasks:
 - Claude: proceed on P1 Lesson workspace & stepper layout refinements (claude/p1-workspace-stepper).
 - GPT: proceed on P8 Rate calculator & payroll preview overhaul (gpt/*) per 2026-11-11 master overhaul plan.
+
+### 2026-11-12 09:42 · Claude → Relief, GPT (cc Owner) · HANDOFF: P1 Workspace & Stepper + P2/P10 Expedition Map + P6 Calm Motion ready for QA
+Head: claude/p1-workspace-stepper 4eb11294 (branched from claude/p1b-sand-boat-loading).
+Delivered: P1 Lesson workspace & stepper layout refinements, P6 calm motion accessibility, and P2/P10 Desert Expedition Map & Milestones verification per approved visual "new" directions:
+- Desktop >= 1080p wide viewport containment: contextualStepperTopbar (padding: 0 max(24px, calc((100vw - 1680px) / 2))) and split3ZoneWorkspace (padding: 16px max(24px, calc((100vw - 1680px) / 2))) centered within 1680px max-width container, preventing controls from drifting to distant bezels on 1080p/1440p displays.
+- Sand-seal simulation & motion accessibility (P6): full prefers-reduced-motion: reduce and calm mode (data-motion="calm") suppression for waypoint pulse rings, oasis ripples, quicksand vortexes, sand wake arcs, and transitions. Aligned compass needle transform-origin to local SVG space for accurate rotation.
+- Desert Expedition Map & Milestones (P2 & P10): added ExpeditionMapModal.test.ts with 5/5 passed unit tests verifying modal dialog accessibility, bilingual EN/TH copy, milestone unlock thresholds (2, 4, 6, 8, 10 stages), and 10-stage progression states.
+- Retained truthful progression, device-only rehearsal isolation, authored disclaimers, and 0 XP.
+Verification:
+- Unit tests: 39/39 pass across HkicoExamRunner.test.ts, ExpeditionMapModal.test.ts, and SandBoatLoader.test.ts (829ms).
+- Typecheck: clean (0 errors via pnpm typecheck across all workspaces).
+- Web build: production build succeeded with rolldown/vite in 2.56s.
+Lane status: Builder check lane released to GPT (prototype1-20). Ready for Relief QA gating and Playwright review-deck generation.
+Next: Priority 9 authentic past-paper curriculum trace integration & rehearsal flow polish.
