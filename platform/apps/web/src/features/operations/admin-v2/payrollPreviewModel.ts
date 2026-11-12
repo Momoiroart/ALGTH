@@ -17,6 +17,7 @@ export interface TeacherPayrollSummary {
   routine: ModeBreakdown;
   single: ModeBreakdown;
   intensive: ModeBreakdown;
+  custom: ModeBreakdown;
   totalSessions: number;
   totalMinutes: number;
   totalHours: number;
@@ -64,7 +65,7 @@ export function detectScheduleMode(
   classRow?: Row,
   sessionsOfClass: readonly Row[] = [],
 ): ScheduleMode {
-  if (classRow?.schedule_mode === 'single' || classRow?.schedule_mode === 'intensive') {
+  if (classRow?.schedule_mode === 'single' || classRow?.schedule_mode === 'intensive' || classRow?.schedule_mode === 'custom') {
     return classRow.schedule_mode as ScheduleMode;
   }
 
@@ -258,6 +259,7 @@ export function buildMultiModePayrollPreview(
         routine: emptyModeBreakdown(),
         single: emptyModeBreakdown(),
         intensive: emptyModeBreakdown(),
+        custom: emptyModeBreakdown(),
         totalSessions: 0,
         totalMinutes: 0,
         totalHours: 0,
@@ -295,6 +297,7 @@ export function buildMultiModePayrollPreview(
     routine: { pay: 0, sessions: 0, hours: 0, percentage: 0 },
     single: { pay: 0, sessions: 0, hours: 0, percentage: 0 },
     intensive: { pay: 0, sessions: 0, hours: 0, percentage: 0 },
+    custom: { pay: 0, sessions: 0, hours: 0, percentage: 0 },
   };
 
   for (const t of teachers) {
@@ -303,7 +306,7 @@ export function buildMultiModePayrollPreview(
     grandSessions += t.totalSessions;
     grandUnpriced += t.unpricedCount;
 
-    for (const mode of ['routine', 'single', 'intensive'] as const) {
+    for (const mode of ['routine', 'single', 'intensive', 'custom'] as const) {
       modeTotals[mode].pay += t[mode].totalPay;
       modeTotals[mode].sessions += t[mode].sessionCount;
       modeTotals[mode].hours = Number(((modeTotals[mode].hours * 60 + t[mode].minutes) / 60).toFixed(1));
@@ -311,7 +314,7 @@ export function buildMultiModePayrollPreview(
   }
 
   if (grandPay > 0) {
-    for (const mode of ['routine', 'single', 'intensive'] as const) {
+    for (const mode of ['routine', 'single', 'intensive', 'custom'] as const) {
       modeTotals[mode].percentage = Math.round((modeTotals[mode].pay / grandPay) * 100);
     }
   }
@@ -351,6 +354,9 @@ export function exportMultiModePayrollCSV(
     'Intensive Camp Sessions',
     'Intensive Camp Hours',
     'Intensive Camp Pay (THB)',
+    'Custom Flexible Sessions',
+    'Custom Flexible Hours',
+    'Custom Flexible Pay (THB)',
     'Total Sessions',
     'Total Hours',
     'Grand Total Pay (THB)',
@@ -372,6 +378,9 @@ export function exportMultiModePayrollCSV(
       t.intensive.sessionCount,
       t.intensive.hours,
       t.intensive.totalPay,
+      t.custom.sessionCount,
+      t.custom.hours,
+      t.custom.totalPay,
       t.totalSessions,
       t.totalHours,
       t.totalPay,
@@ -392,6 +401,9 @@ export function exportMultiModePayrollCSV(
     preview.schoolTotals.byMode.intensive.sessions,
     preview.schoolTotals.byMode.intensive.hours,
     preview.schoolTotals.byMode.intensive.pay,
+    preview.schoolTotals.byMode.custom.sessions,
+    preview.schoolTotals.byMode.custom.hours,
+    preview.schoolTotals.byMode.custom.pay,
     preview.schoolTotals.totalSessions,
     preview.schoolTotals.totalHours,
     preview.schoolTotals.totalPay,

@@ -38,6 +38,18 @@ describe('saved setup drafts (O35 part 3)', () => {
     expect(setupDraftTitle(draft, 'en')).toBe('Python Start · Sat 10:30');
     expect(setupDraftTitle(draft, 'th')).toBe('Python Start · ส. 10:30');
     expect(setupDraftTitle({ ...draft, payload: { ...draft.payload, chosenDates: false } }, 'en')).toBe('Python Start');
+
+    const singleSchedule = { mode: 'single' as const, startDate: '2026-11-20', weekdays: [], weeks: 1, time: '14:00', minutes: 120, roomId: '' };
+    const [singleDraft] = parseSetupDrafts([{ id, step: 1, saved_at: '2026-10-29T11:40:00Z', payload: setupDraftPayload(fields, singleSchedule, []) }]);
+    expect(setupDraftTitle(singleDraft, 'en')).toBe('Python Start · 2026-11-20 14:00');
+
+    const intensiveSchedule = { mode: 'intensive' as const, startDate: '2026-12-01', intensiveDays: 5, sessionsPerDay: 2, weekdays: [], weeks: 1, time: '10:00', minutes: 90, roomId: '' };
+    const [intensiveDraft] = parseSetupDrafts([{ id, step: 1, saved_at: '2026-10-29T11:40:00Z', payload: setupDraftPayload(fields, intensiveSchedule, []) }]);
+    expect(setupDraftTitle(intensiveDraft, 'en')).toBe('Python Start · 5d 10:00');
+
+    const customSchedule = { mode: 'custom' as const, startDate: '2026-11-15', weekdays: [], weeks: 1, time: '10:00', minutes: 90, roomId: '', customSlots: [{ day: '2026-11-15', time: '10:00', minutes: 90 }, { day: '2026-11-18', time: '16:00', minutes: 60 }] };
+    const [customDraft] = parseSetupDrafts([{ id, step: 1, saved_at: '2026-10-29T11:40:00Z', payload: setupDraftPayload(fields, customSchedule, []) }]);
+    expect(setupDraftTitle(customDraft, 'en')).toBe('Python Start · 2 slots');
   });
   it('lists each unfinished setup with its step, Resume, Delete draft and the 14-day note', () => {
     const [draft] = parseSetupDrafts([{ id, step: 2, saved_at: '2026-10-29T11:40:00Z', payload: setupDraftPayload(fields, schedule, []) }]);
