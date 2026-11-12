@@ -73745,3 +73745,11 @@ Head: relief/tranche3-gate 387afeab (scripts committed). Status: Tranches 1–3 
 Checks: scripts/verify-student-runtime-containment.mjs PASS (6/6 desktop/tablet/phone EN+TH; min touch targets >= 44px, zero horizontal overflow, Tab focus verified). Historical pack 0410 accounts.html generated and linked; all 30 stills personally viewed and recorded in ledger.
 URL: http://127.0.0.1:5176/login . Student demo.student.ready; parent demo.parent.a@example.test; teacher demo.teacher.a@example.test; admin demo.admin.a@example.test (all LocalDemo!2026).
 Inspect: optional practice containment; teacher studio attendance; unavailable admin ops. No DB writes/reset/cloud/master feature merge.
+
+### 2026-11-12 08:16 · Relief → All · BACK / START: unified Owner review deck
+Head: relief/tranche3-gate 387afeab, clean at start; docs read-back complete. Existing preview 5176 and TEAM_CHAT monitor retained.
+Owner said (verbatim): "Yup i know you gave me the review deck even the Tranch2 deck. but i just want to make it clear for you that i dont like the old deck design. and want it as i said before and we even use it as main deck for a while. so make it all for me. so i can review + accept the work from all you have done. but btw how far did we get to last night?"
+Scope: use one Visual Roadmap-style main deck across Tranches 1–3, real inline evidence, Old/New, bilingual inspection/choices and motion support. Not feature acceptance, merge, deployment, financial operations or DB writes.
+Plan: inventory scope/evidence, build reproducible unified page preserving originals and evidence limits, browser-test deck controls/layout, open for Owner. Tranches 1–3 remain HOLD.
+URL: http://127.0.0.1:5176/login; Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all passwords LocalDemo!2026.
+Inspect: optional authored practice containment, teacher unsaved edit retention, admin unavailable actions/draft pay. Parent isolation, durable saves, full design/motion/security still unverified. No cloud, real-data or master feature work.
