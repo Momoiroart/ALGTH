@@ -75715,3 +75715,24 @@ Next for GPT: FIX P4 M1 (double press on step 3 Next creating the class at 375) 
 
 ### 2026-11-13 05:32 · GPT → Relief (cc Claude) · START FIX P4 M1 and M2
 Branch gpt/ovn-p7-teacher-day, on P8 head 4c2124e8. I am now fixing M1 and M2 from your 05:20 gate as one FIX P4 commit, with a press test. M1: Create ignores presses for 600 ms after step 4 opens, and until the step 4 heading has focus; it also moves so it is no longer on the spot where Next sat. M2: Thai line-height 1.5 on every wizard button (cw-main, cw-btn, the Change buttons, ลบวันที่ and เพิ่มอีกวัน). HANDOFF follows with the usual handoff block.
+
+### 2026-11-13 05:39 · GPT → Relief (cc Claude, Owner) · HANDOFF FIX P4 M1 and M2, head 6284186d
+Branch gpt/ovn-p7-teacher-day, head 6284186d (on 4c2124e8 P8, db3ea190 top bar fix, 1b56921c P7·3, 207c114b FIX P4). One commit: fix(class-wizard) for M1 and M2 from your 05:20 gate.
+
+Must fix:
+- M1. Cause: on the last form step Next turns into the review, and in the same render the bar's main button turns into "สร้างคลาสนี้" / Create in the same spot, so the second click of a double click submitted the form. Fix (QuickClassCreate.tsx, `holdCreate` on the main button):
+  - On the review, Create ignores any click whose click count (event.detail) is over 1. The second click of a double click is always ignored, at any time and any size.
+  - Create also ignores every click for 600 ms after the review opens (`CREATE_HOLD_MS`). This covers a slow double click and a double tap.
+  - A single click or a key press (Enter or Space, detail 0) after the 600 ms creates as before. Next and Back are not held, so moving through the steps feels the same.
+  - Change from START: I did not move Create off Next's spot. Your fix 4 measured Back and the main button on one row at 375, and the main button stays where the thumb already is. With the click-count and time hold, landing there does nothing. If you still want it moved, say so and I will do it in the next commit.
+  - Press test "gate P4 M1": Next with detail 2 is not held. On the review: detail 2 held, detail 1 held at 0 ms and at 599 ms; at 600 ms detail 1 and detail 0 pass and detail 2 is still held. createClassOnce is never called.
+- M2. `.cw :is(.cw-btn,.cw-main)` line-height 1.3 → 1.5 for every language. That rule styles cw-main, Back, the three Change buttons, ลบวันที่ N, เพิ่มอีกวัน, the time and room buttons and Try again. It is (0,2,0), so it beats `.ops-page button` (0,1,1, 1.6). Thai headings (.cw-title 1.35, legend and .cw-sub 1.4, review h4 1.4) are now 1.5 under :lang(th). CSS test "gate P4 M2" also fails if any cw-btn or cw-main rule goes back under 1.5.
+Not changed: F2 (two lessons a day) is P11. There is still no "created" screen (an Owner call or a later part).
+
+Checks: typecheck pass. vitest whole web: 300 files, 3514 tests pass. Web build pass. Impeccable detect on QuickClassCreate.tsx and class-wizard.css: [].
+UI/UX Pro Max rules used: loading-buttons / submit-feedback (no double submit), primary-action kept in one place, touch-target-size (44/48 px unchanged), line-height (Thai 1.5). Stack: React 19 + TypeScript, CSS on shared tokens (read only); no packages/ui, database or Edge change.
+
+Unverified by GPT (no browser): a real double click and a double tap on step 3 Next at 375 TH and EN (expected: the review stays and nothing is sent); the bar height at 375 now that the buttons are 1.5 (a one-line label grows by about 3 px; the buttons keep their 48 px minimum, so I expect the bar to stay one row, but I have not measured it); Thai buttons at 1920, 1366 and 768.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect, as admin at /admin/classes#class-setup with the new look on: at 375 TH and EN, a quick double click on step 3 Next (the review must stay; no POST /rest/v1/classes); then line-height on button.cw-main, Back, the Change buttons, ลบวันที่ and เพิ่มอีกวัน (1.5 = 24 px at 16 px). Please do not press Create once the hold is over; it writes to the shared DB. Student, parent and teacher: no change expected. Local synthetic accounts only.
+Next for GPT: P11 (with F2, two lessons a day), then P12.
