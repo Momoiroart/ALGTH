@@ -1,11 +1,17 @@
 import { useState } from 'react';
 import { HkicoExamRunner } from './HkicoExamRunner';
 
+export interface PracticeEntryProps {
+  studentId: string;
+  locale: 'en' | 'th';
+  initialOpen?: boolean;
+}
+
 /** Optional rehearsal only. Mounts inside LessonPage AFTER its RLS-backed lesson lookup.
  * Deliberately receives no onRun/onComplete callbacks: replaying an answer cannot earn XP.
  */
-export function PracticeEntry({ studentId, locale }: { studentId: string; locale: 'en' | 'th' }) {
-  const [open, setOpen] = useState(false);
+export function PracticeEntry({ studentId, locale, initialOpen = false }: PracticeEntryProps) {
+  const [open, setOpen] = useState(initialOpen);
   return <section className="practice-entry" aria-label={locale === 'th' ? 'แบบฝึกเสริม' : 'Optional practice'}>
     <p>{locale === 'th'
       ? 'ตัวอย่างอ่านโค้ดที่แต่งขึ้น ไม่ใช่ข้อสอบ HKICO ที่ตรวจสอบแล้ว บันทึกเฉพาะอุปกรณ์นี้ ไม่ให้ XP หรือปลดล็อกบทเรียน ทำแบบฝึกจริงด้านล่างเพื่อบันทึกผลกับระบบ'

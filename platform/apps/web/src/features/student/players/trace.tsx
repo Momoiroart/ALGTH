@@ -16,7 +16,10 @@ function TracePlayer({ slug, ...props }: PlayerProps) {
   const lesson = traceLessons.find(item => item.id === slug)!;
   // The learner's own explorer walks the island scenes (Lantern Isles brief R8); decorative, the scene says what happens.
   const avatar = auth.student?.avatar;
-  return <TracePlayground lesson={lesson} {...props} explorer={<Avatar value={avatar} decorative bare size={56}/>}/>;
+  return <>
+    {slug.startsWith('hkico-') && auth.session?.user.id && <PracticeEntry key={`${auth.session.user.id}:${slug}`} studentId={auth.session.user.id} locale={props.locale}/>}
+    <TracePlayground lesson={lesson} {...props} explorer={<Avatar value={avatar} decorative bare size={56}/>}/>
+  </>;
 }
 
 // The result shows the finish card under its score (finishSlot), so the page does not show it at the top too.

@@ -633,5 +633,31 @@ describe('PracticeEntry component integration', () => {
     expect(htmlEn).toContain('no XP or lesson unlocks');
     expect(htmlEn).toContain('Open trace walkthrough');
   });
+
+  it('renders embedded HkicoExamRunner when opened', () => {
+    const htmlOpenTh = renderToStaticMarkup(
+      createElement(PracticeEntry, {
+        studentId: 'student-demo',
+        locale: 'th',
+        initialOpen: true,
+      })
+    );
+
+    expect(htmlOpenTh).toContain('aria-expanded="true"');
+    expect(htmlOpenTh).toContain('ปิดแบบฝึกเสริม');
+    expect(htmlOpenTh).toContain('hkico-exam-runner hkico-exam-runner-embedded');
+
+    const htmlOpenEn = renderToStaticMarkup(
+      createElement(PracticeEntry, {
+        studentId: 'student-demo',
+        locale: 'en',
+        initialOpen: true,
+      })
+    );
+
+    expect(htmlOpenEn).toContain('aria-expanded="true"');
+    expect(htmlOpenEn).toContain('Close optional practice');
+    expect(htmlOpenEn).toContain('hkico-exam-runner hkico-exam-runner-embedded');
+  });
 });
 
