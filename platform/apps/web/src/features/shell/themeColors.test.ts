@@ -114,7 +114,12 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/blocks/blocks.css: .block-sandbox:focus → none',
       // The Scratch look's category column (Stage FIX, Relief 27 Oct 20:41 #7): Blockly focuses the container, and the primary
       // ring is drawn on the row inside it instead (the column clips a ring outside).
+      'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-preview-btn:focus-visible → var(--amethyst)',
+      'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-preview-input:focus → var(--amethyst)',
+      'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-tab-btn:focus-visible → var(--amethyst)',
       'courses/posn/src/blocks/blocks.css: .block-editor[data-look=scratch] .blocklyToolboxCategoryContainer → none',
+      // HKICO embedded runner (embedded): zone-accent focus ring on zone-tab-btn, playback-btn, verdict-action-btn
+      'apps/web/src/features/student/v2/hkicoExamRunner.css: .hkico-exam-runner-embedded :is(.zone-tab-btn, .playback-btn, .verdict-action-btn):focus-visible → var(--zone-accent)',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
@@ -130,6 +135,8 @@ describe('the focus ring in the theme’s primary', () => {
     // Q7 G1 Pong's desert trail (pysteps/trek.css): the sand band and the wrong-verdict gust over it. The trail draws no control
     // (the 3D stage's view buttons are left out in trail mode; Pong, the bubbles and the gust take no pointer or focus).
     '.py-scene-flat.trek', '.trek-gust', '.sand-seal-stage-canvas',
+    // sandBoatLoader: the indeterminate progress uses custom CSS vars (--boat-wood, --boat-track), not theme colors.
+    '.sand-boat-loader progress:indeterminate', '.sand-boat-loader progress:indeterminate::-webkit-progress-bar',
     // H8 (8) (lesson-rework.css): the code box's sideways scroll shade, light and dark. The box (LineRunner's figure) holds
     // only the program's lines; it is focusable only while it scrolls, and its ring is drawn outside it, as .trace-code-lines.
     'html[data-lesson-layout=rework] .py-player:not(#rw) .py-code', 'html[data-lesson-layout=rework][data-theme=dark] .py-player:not(#rw) .py-code'];
