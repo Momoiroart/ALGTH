@@ -1,2 +1,3 @@
 /** Shared visual primitives will be exported here as the platform develops. */
-export {};
+export { ActionDock, DockButton, StepHeading, TaskBrief } from './lessonFlow';
+export type { ActionDockProps, DockButtonProps, StepHeadingProps, TaskBriefPart, TaskBriefProps } from './lessonFlow';

@@ -5,7 +5,13 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./lesson-flow.css": "./src/lesson-flow.css"
   },
-  "peerDependencies": { "react": "^19.3.0" }
+  "peerDependencies": {
+    "react": "^19.3.0"
+  },
+  "devDependencies": {
+    "react-dom": "19.3.0"
+  }
 }
