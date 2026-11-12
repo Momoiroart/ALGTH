@@ -62,9 +62,15 @@ describe('the HKICO expedition model', () => {
   it('keeps the 3D map behind a button and gives the page one main action', () => {
     const view = readFileSync(new URL('./HkicoExpedition.tsx', import.meta.url), 'utf8');
     expect(view.match(/data-main-action=""/g)).toHaveLength(1);
-    // Relief 05:23 review 1: ?unit= focuses the main button (or the stop) without scrolling the card away.
-    expect(view).toContain("querySelector<HTMLElement>('[data-main-action]') ?? unitStop.current");
-    expect(view).toContain('focus({ preventScroll: true })'); expect(view).not.toContain('scrollIntoView');
+    // Relief 05:23 review 1: with a main button, ?unit= focuses it without scrolling the card away.
+    expect(view).toContain("if (main) { main.focus({ preventScroll: true }); return; }");
+    // Relief 06:31 item 1: with none, the stop comes into view, gliding only under full motion, then takes focus.
+    expect(view).toContain("stop.scrollIntoView?.({ block: 'start', behavior: glide ? 'smooth' : 'instant' })");
+    expect(view).toContain("(prefers-reduced-motion: no-preference)");
+    expect(view).toContain("[data-motion=calm],[data-lite],[data-reduced]");
+    expect(view).toContain('stop.focus({ preventScroll: true })');
+    // Relief 06:31 low a: a stop the learner opened stays open across a re-render.
+    expect(view).toContain('open={opened[stop.module.id] ?? (');
     expect(view).toMatch(/mapOpen && <IslandChart/);
   });
 });

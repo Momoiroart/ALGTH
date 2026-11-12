@@ -30,15 +30,26 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
   const [mapOpen, setMapOpen] = useState(false);
   const unitStop = useRef<HTMLElement>(null);
   const card = useRef<HTMLElement>(null);
+  // Stops the learner opened or closed by hand, by module id: a re-render never closes one they opened (Relief 06:31 low a).
+  const [opened, setOpened] = useState<Readonly<Record<string, boolean>>>({});
   useEffect(() => {
     // Opened from lower down the course list, the page would keep that scroll and hide where Pong is: start at the card.
     if ((card.current?.getBoundingClientRect().top ?? 0) < 0) window.scrollTo({ top: 0, behavior: 'instant' });
     if (!unit) return;
-    // ?unit= (back from a lesson, a home card): that stop opens, but the card and its main button stay in view (Relief 05:23
-    // review 1). Focus goes to the main button; with none (nothing open yet), to the stop, without scrolling the card away.
-    const target = card.current?.querySelector<HTMLElement>('[data-main-action]') ?? unitStop.current;
-    target?.focus({ preventScroll: true });
+    // ?unit= (back from a lesson, a home card) opens that stop, even one closed by hand before.
+    setOpened(was => (was[unit] === false ? { ...was, [unit]: true } : was));
+    // With a main button, the card and that button stay in view and the button takes focus (Relief 05:23 review 1).
+    const main = card.current?.querySelector<HTMLElement>('[data-main-action]');
+    if (main) { main.focus({ preventScroll: true }); return; }
+    // With none (nothing open to this learner yet), the stop the link asked for comes into view and takes focus, so focus
+    // never sits off the screen (Relief 06:31 item 1). It glides only under full motion.
+    const stop = unitStop.current; if (!stop) return;
+    const glide = window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches
+      && !document.documentElement.matches('[data-motion=calm],[data-lite],[data-reduced]');
+    stop.scrollIntoView?.({ block: 'start', behavior: glide ? 'smooth' : 'instant' });
+    stop.focus({ preventScroll: true });
   }, [unit]);
+  const toggled = (id: string, open: boolean) => setOpened(was => (was[id] === open ? was : { ...was, [id]: open }));
   const place = (value: DesertPlace) => t.desertPlaces[value];
   const nowStop = trip.stops[trip.now];
   const main = trip.main;
@@ -70,7 +81,8 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
     <section className="exp-route" aria-labelledby="exp-route-title">
       <h2 className="exp-title" id="exp-route-title">{e.routeTitle}</h2>
       <ol className="exp-stops">
-        {trip.stops.map(stop => <Stop key={stop.module.id} stop={stop} open={stop.state === 'now' || stop.module.id === unit}
+        {trip.stops.map(stop => <Stop key={stop.module.id} stop={stop} open={opened[stop.module.id] ?? (stop.state === 'now' || stop.module.id === unit)}
+          onToggle={open => toggled(stop.module.id, open)}
           stopRef={stop.module.id === unit ? unitStop : undefined} place={place(stop.place)} classId={classId} kind={kind} locale={locale} t={t}/>)}
       </ol>
     </section>
@@ -94,14 +106,14 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
 
 const gameTitle = (lesson: RouteLesson, locale: string) => lesson.game ? lesson.game.title[locale as 'en' | 'th'] ?? lesson.game.title.en : lesson.title[locale] || lesson.title.en || '';
 
-function Stop({ stop, open, stopRef, place, classId, kind, locale, t }: {
-  stop: ExpeditionStop; open: boolean; stopRef?: Ref<HTMLElement>; place: string; classId: string;
+function Stop({ stop, open, onToggle, stopRef, place, classId, kind, locale, t }: {
+  stop: ExpeditionStop; open: boolean; onToggle: (open: boolean) => void; stopRef?: Ref<HTMLElement>; place: string; classId: string;
   kind: (courseId: string) => string | undefined; locale: string; t: StudentCopy;
 }) {
   const e = t.exp;
   const Icon = PLACE_ICON[stop.place];
   return <li className="exp-stop" data-state={stop.state}>
-    <details open={open}>
+    <details open={open} onToggle={event => onToggle(event.currentTarget.open)}>
       <summary className="exp-stop-head" ref={stopRef}>
         <span className="exp-stop-flag" aria-hidden="true">{stop.state === 'done' ? <Flag size={22}/> : <Icon size={22}/>}</span>
         <span className="exp-stop-text">

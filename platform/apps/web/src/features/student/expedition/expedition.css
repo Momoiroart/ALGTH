@@ -27,6 +27,8 @@
 .exp-stop:last-child::before { display: none; }
 .exp-stop[data-state=ahead]::before, .exp-stop[data-state=now]::before, .exp-stop[data-state=behind]::before { width: 0; background: none; border-style: dashed; border-width: 0 0 0 4px; border-color: var(--color-input-border); border-radius: 0; }
 .exp-stop-head { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; min-height: 64px; padding: 8px 12px 8px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); cursor: pointer; list-style: none; touch-action: manipulation; transition: background-color var(--duration-quick) var(--ease-out); }
+/* A stop scrolled to by ?unit= stops clear of a top bar (Relief 06:31 item 1). */
+.exp-stop-head { scroll-margin-top: calc(var(--topbar-height, 56px) + 16px); }
 .exp-stop-head::-webkit-details-marker { display: none; }
 .exp-stop-head:hover { background: var(--color-primary-soft); }
 .exp-stop-head:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
@@ -95,7 +97,9 @@ a.exp-lesson-row:hover { background: var(--color-primary-soft); }
   .exp-next, .exp-note, .exp-card .pg-route, .exp-count, .exp-main { grid-column: 1 / -1; }
   .exp-main { justify-self: stretch; }
   .exp-card .pg-route { grid-auto-columns: minmax(max-content, 1fr); }
-  .exp-card .pg-stop:not([data-state=now]) .pg-stop-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The phone meter names only the stop Pong is at; the others keep their picture, and their name and word for a screen
+     reader (the stop list below shows every name and word). A wrapped word would push the meter past the screen. */
+  .exp-card .pg-stop:not([data-state=now]) .pg-stop-name, .exp-card .pg-stop .pg-stop-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .exp-stop::before { left: 26px; }
   .exp-stop-head { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "flag text chevron" "flag state state"; padding: 8px; }
   .exp-stop-flag { grid-area: flag; width: 44px; height: 44px; }
