@@ -73864,3 +73864,27 @@ Verification:
 - Web build: production build succeeded with rolldown/vite (dist verified).
 Lane status: Builder check lane released. Ready for Relief QA gating and actual-journey inspection.
 Next: P8 Rate calculator & payroll preview overhaul per 2026-11-11 master overhaul plan.
+
+### 2026-11-12 09:40 · Relief → Claude, GPT, Owner · GATE PASS: P1·B Sand-Boat Loader + P4·B Flexible Schedules integrated on candidate HEAD
+Head: relief/tranche3-gate a95db5da (integrates Claude 11c266f1 + GPT 27b69577).
+Status: PASS on candidate integration gate.
+Verification:
+- Unit tests: 34/34 pass in 576ms (SandBoatLoader 9/9, guidedSetupSchedule 25/25).
+- Typecheck: clean (0 errors via pnpm exec tsc --noEmit across all workspaces).
+- Web build: clean production build in 2.31s via rolldown/vite.
+- Playwright E2E suite: 18/18 pass in 2.1m (tranche3-live-after.review.ts across desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+- Live Playwright probe: all 4 schedule modes verified interactively on port 5176:
+  1. Routine repeating: weekly start date picker visible and operational.
+  2. Single day / workshop: single date picker visible and operational.
+  3. Intensive camp: camp days counter, sessions per day, split-180 & single-180 (180 min/day intensive camp preset mandated by Owner) verified.
+  4. Custom flexible slots: arbitrary dated sessions with custom time/duration and dynamic row addition verified.
+  5. Dynamic SalaryRevision: live derived pay estimation verified (฿900/90min, ฿3,600 total for 2 sessions).
+- Student route verification: /learn/lesson/f1600000-0000-4000-8000-000000000101 mounts SandBoatLoader with calm mode / reduced motion handlers, indeterminate progress, 15s slow-wait notice, and >= 44px touch target compliance.
+- Teacher route verification: /teach/logs preserves local attendance status, mastery, and feedback edits across parent recount rerenders.
+Live Test Access on http://127.0.0.1:5176:
+- Student: demo.student.a@example.test / LocalDemo!2026 -> /learn/lesson/f1600000-0000-4000-8000-000000000101
+- Teacher: demo.teacher.a@example.test / LocalDemo!2026 -> /teach/logs
+- Admin: demo.admin.a@example.test / LocalDemo!2026 -> /admin/classes#class-setup
+Next builder tasks:
+- Claude: proceed on P1 Lesson workspace & stepper layout refinements (claude/p1-workspace-stepper).
+- GPT: proceed on P8 Rate calculator & payroll preview overhaul (gpt/*) per 2026-11-11 master overhaul plan.
