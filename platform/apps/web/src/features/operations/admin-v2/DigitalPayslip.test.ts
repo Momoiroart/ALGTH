@@ -54,6 +54,14 @@ describe('DigitalPayslip component', () => {
     netPayableBahtTextTh: 'หนึ่งพันสี่ร้อยบาทถ้วน',
     netPayableWordsEn: 'One Thousand Four Hundred Baht Only',
     draftReference: 'DRAFT:t1:2026-10-01:2026-10-31',
+    totalHours: 1.5,
+    routineAmount: 900,
+    campWorkshopsAmount: 0,
+    hasUnpricedSessions: false,
+    unpricedSessionsCount: 0,
+    hasDisputedSessions: false,
+    disputedSessionsCount: 0,
+    cycleName: 'Cycle 1',
   };
 
   for (const locale of ['en', 'th'] as const) {
@@ -109,5 +117,74 @@ describe('DigitalPayslip component', () => {
     expect(html).not.toContain('SYNTHETIC-UNVERIFIED-ACCOUNT');
     expect(html).toContain(digitalPayslipEn.unavailable);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*aria-describedby="payslip-export-unavailable"/);
+  });
+
+  it('renders Target 04 showcase KPI summary grid matching mockup', () => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en', roles: ['admin'] } as ReturnType<typeof auth.useAuth>);
+    const html = renderToStaticMarkup(
+      createElement(DigitalPayslip, {
+        payslip: mockPayslip,
+      }),
+    );
+
+    expect(html).toContain('Track 2 · Priority 12');
+    expect(html).toContain('Staff Monthly Statement: Teacher Alice');
+    expect(html).toContain('Teaching Hours');
+    expect(html).toContain('1.5 hrs');
+    expect(html).toContain('Routine Sessions');
+    expect(html).toContain('Camp Workshops');
+    expect(html).toContain('Net Payable');
+    expect(html).toContain('highlight-net');
+    expect(html).toContain('⬇ Export Bank CSV');
+  });
+
+  it('renders dispute alert banner and disabled export button when disputed sessions exist', () => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en', roles: ['admin'] } as ReturnType<typeof auth.useAuth>);
+    const disputedPayslip = {
+      ...mockPayslip,
+      sessions: [
+        {
+          ...mockPayslip.sessions[0],
+          isDisputed: true,
+          disputeStatus: 'open' as const,
+          disputeReason: 'Calculated hours mismatch',
+        },
+      ],
+    };
+
+    const html = renderToStaticMarkup(
+      createElement(DigitalPayslip, {
+        payslip: disputedPayslip,
+      }),
+    );
+
+    expect(html).toContain('Disputed');
+    expect(html).toContain('1 disputed session(s) pending reconciliation. Payout release is blocked.');
+    expect(html).toContain('Resolve Dispute');
+    expect(html).toMatch(/<button[^>]*class="export-btn"[^>]*disabled=""/);
+  });
+
+  it('renders unpriced warning banner when an unpriced session exists', () => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en', roles: ['admin'] } as ReturnType<typeof auth.useAuth>);
+    const unpricedPayslip = {
+      ...mockPayslip,
+      sessions: [
+        {
+          ...mockPayslip.sessions[0],
+          isConfirmed: false,
+          rateAmount: 0,
+          totalAmount: 0,
+        },
+      ],
+    };
+
+    const html = renderToStaticMarkup(
+      createElement(DigitalPayslip, {
+        payslip: unpricedPayslip,
+      }),
+    );
+
+    expect(html).toContain('1 unpriced session(s) detected. All sessions must have confirmed rates before export.');
+    expect(html).toMatch(/<button[^>]*class="export-btn"[^>]*disabled=""/);
   });
 });

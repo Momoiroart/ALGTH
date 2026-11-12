@@ -1,10 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import type { OpsData } from '../useOps';
 import {
+  escapeRfc4180Field,
   exportBankTransferFile,
+  flagSessionDispute,
   generateDigitalPayslip,
+  generateRfc4180BankCsv,
   numberToEnglishWords,
   numberToThaiBahtText,
+  resolveSessionDispute,
+  validateBankExportSafety,
+  validateDisputeReason,
+  type PayslipSessionItem,
 } from './digitalPayslipModel';
 
 describe('digitalPayslipModel', () => {
@@ -169,6 +176,194 @@ describe('digitalPayslipModel', () => {
       expect(() => exportBankTransferFile([payslip])).toThrow('PAYMENT_EXPORT_UNAVAILABLE');
       payslip.netPayable = Number.NaN;
       expect(() => exportBankTransferFile([payslip])).toThrow('PAYMENT_EXPORT_UNAVAILABLE');
+    });
+  });
+
+  describe('dispute reconciliation flow', () => {
+    it('validates dispute reason string', () => {
+      expect(validateDisputeReason('').valid).toBe(false);
+      expect(validateDisputeReason('   ').valid).toBe(false);
+      expect(validateDisputeReason('late').valid).toBe(false);
+      expect(validateDisputeReason('Session was 120 mins not 90 mins').valid).toBe(true);
+    });
+
+    const mockSessionItem: PayslipSessionItem = {
+      sessionId: 'sess-101',
+      date: '2026-11-12',
+      className: 'HKICO Level 1',
+      courseLevel: 'Standard',
+      scheduleMode: 'routine',
+      durationMinutes: 90,
+      rateAmount: 600,
+      perMinutes: 60,
+      totalAmount: 900,
+      isConfirmed: true,
+    };
+
+    it('flags session dispute and updates status to open', () => {
+      const disputed = flagSessionDispute(mockSessionItem, 'Incorrect duration recorded');
+      expect(disputed.isDisputed).toBe(true);
+      expect(disputed.disputeReason).toBe('Incorrect duration recorded');
+      expect(disputed.disputeStatus).toBe('open');
+      expect(disputed.disputeCreatedAt).toBeDefined();
+    });
+
+    it('throws error when flagging dispute with invalid reason', () => {
+      expect(() => flagSessionDispute(mockSessionItem, 'bad')).toThrow('Dispute reason must be at least 5 characters.');
+    });
+
+    it('resolves session dispute and stores resolution note', () => {
+      const disputed = flagSessionDispute(mockSessionItem, 'Incorrect duration recorded');
+      const resolved = resolveSessionDispute(disputed, 'Corrected by admin Alice');
+      expect(resolved.isDisputed).toBe(false);
+      expect(resolved.disputeStatus).toBe('resolved');
+      expect(resolved.disputeResolution).toBe('Corrected by admin Alice');
+    });
+  });
+
+  describe('escapeRfc4180Field', () => {
+    it('leaves clean alphanumeric strings unquoted', () => {
+      expect(escapeRfc4180Field('Teacher Alice')).toBe('Teacher Alice');
+      expect(escapeRfc4180Field(1250)).toBe('1250');
+    });
+
+    it('wraps fields with commas or quotes in double quotes and escapes internal quotes', () => {
+      expect(escapeRfc4180Field('Techavichian, Somchai')).toBe('"Techavichian, Somchai"');
+      expect(escapeRfc4180Field('Class "Alpha"')).toBe('"Class ""Alpha"""');
+      expect(escapeRfc4180Field("Line 1\nLine 2")).toBe('"Line 1\nLine 2"');
+    });
+
+    it('handles null and undefined gracefully', () => {
+      expect(escapeRfc4180Field(null)).toBe('');
+      expect(escapeRfc4180Field(undefined)).toBe('');
+    });
+  });
+
+  describe('validateBankExportSafety and generateRfc4180BankCsv', () => {
+    const validPayslip = {
+      payslipNumber: 'DRAFT:t1:2026-11-01:2026-11-15',
+      issueDate: '2026-11-15',
+      payPeriod: { startDate: '2026-11-01', endDate: '2026-11-15' },
+      teacher: {
+        teacherId: 't-somchai',
+        teacherName: 'Somchai Techavichian',
+        branch: 'Samyan',
+        bankName: '',
+        accountNumber: '',
+      },
+      sessions: [
+        {
+          sessionId: 's-1',
+          date: '2026-11-05',
+          className: 'HKICO Level 1',
+          courseLevel: 'HKICO',
+          scheduleMode: 'routine' as const,
+          durationMinutes: 90,
+          rateAmount: 600,
+          perMinutes: 60,
+          totalAmount: 900,
+          isConfirmed: true,
+        },
+      ],
+      modeSubtotals: {
+        routine: { hours: 1.5, sessions: 1, amount: 900 },
+        single: { hours: 0, sessions: 0, amount: 0 },
+        intensive: { hours: 0, sessions: 0, amount: 0 },
+        custom: { hours: 0, sessions: 0, amount: 0 },
+      },
+      adjustments: [],
+      grossPay: 900,
+      totalAdjustments: 0,
+      totalDeductions: 0,
+      netPayable: 900,
+      netPayableBahtTextTh: 'เก้าร้อยบาทถ้วน',
+      netPayableWordsEn: 'Nine Hundred Baht Only',
+      draftReference: 'DRAFT:t-somchai:2026-11-01:2026-11-15',
+      totalHours: 1.5,
+      routineAmount: 900,
+      campWorkshopsAmount: 0,
+      hasUnpricedSessions: false,
+      unpricedSessionsCount: 0,
+      hasDisputedSessions: false,
+      disputedSessionsCount: 0,
+      cycleName: 'Cycle 1',
+    };
+
+    it('passes safety validation when all sessions are confirmed and undisputed', () => {
+      const safety = validateBankExportSafety([validPayslip]);
+      expect(safety.canExport).toBe(true);
+      expect(safety.unpricedCount).toBe(0);
+      expect(safety.disputeCount).toBe(0);
+      expect(safety.reasonsEn).toEqual([]);
+    });
+
+    it('fails closed when empty batch is provided', () => {
+      const safety = validateBankExportSafety([]);
+      expect(safety.canExport).toBe(false);
+      expect(safety.reasonsEn[0]).toContain('No payslips available');
+      expect(() => generateRfc4180BankCsv([])).toThrow('BANK_EXPORT_BLOCKED');
+    });
+
+    it('fails closed when an unpriced session exists', () => {
+      const unpricedPayslip = {
+        ...validPayslip,
+        sessions: [
+          {
+            ...validPayslip.sessions[0],
+            isConfirmed: false,
+            rateAmount: 0,
+            totalAmount: 0,
+          },
+        ],
+      };
+      const safety = validateBankExportSafety([unpricedPayslip]);
+      expect(safety.canExport).toBe(false);
+      expect(safety.unpricedCount).toBe(1);
+      expect(safety.reasonsEn[0]).toContain('unpriced session(s) detected');
+      expect(() => generateRfc4180BankCsv([unpricedPayslip])).toThrow('BANK_EXPORT_BLOCKED');
+    });
+
+    it('fails closed when an unresolved disputed session exists', () => {
+      const disputedPayslip = {
+        ...validPayslip,
+        sessions: [
+          {
+            ...validPayslip.sessions[0],
+            isDisputed: true,
+            disputeStatus: 'open' as const,
+            disputeReason: 'Rate calculation mismatch',
+          },
+        ],
+      };
+      const safety = validateBankExportSafety([disputedPayslip]);
+      expect(safety.canExport).toBe(false);
+      expect(safety.disputeCount).toBe(1);
+      expect(safety.reasonsEn[0]).toContain('disputed session(s) pending reconciliation');
+      expect(() => generateRfc4180BankCsv([disputedPayslip])).toThrow('BANK_EXPORT_BLOCKED');
+    });
+
+    it('allows export when disputed session has been resolved', () => {
+      const resolvedPayslip = {
+        ...validPayslip,
+        sessions: [
+          {
+            ...validPayslip.sessions[0],
+            isDisputed: false,
+            disputeStatus: 'resolved' as const,
+            disputeResolution: 'Adjusted by admin',
+          },
+        ],
+      };
+      const safety = validateBankExportSafety([resolvedPayslip]);
+      expect(safety.canExport).toBe(true);
+      expect(safety.disputeCount).toBe(0);
+    });
+
+    it('generates valid RFC 4180 CSV with CRLF line breaks', () => {
+      const csv = generateRfc4180BankCsv([validPayslip], { cycleName: 'Cycle 1' });
+      expect(csv).toContain('Recipient Name,Branch,Pay Period,Cycle,Teaching Hours,Routine Pay (THB),Camp Pay (THB),Gross Pay (THB),Adjustments (THB),Net Payable (THB),Reference,Export Date\r\n');
+      expect(csv).toContain('Somchai Techavichian,Samyan,2026-11-01 - 2026-11-15,Cycle 1,1.5,900.00,0.00,900.00,0.00,900.00,DRAFT:t-somchai:2026-11-01:2026-11-15,');
+      expect(csv.endsWith('\r\n')).toBe(true);
     });
   });
 });
