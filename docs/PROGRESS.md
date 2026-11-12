@@ -4001,3 +4001,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 05:41 · Relief · code review P8 admin pay part 1 (not measured)
 - Likely must fix: --today-risk tokens not set where the pay alert and calculator sit (no border or tint). Should fix: CSV total minutes from rounded hours, estimate vs server for cancelled / present 0 / mixed highest, satang rounding, no open cue on the folded parts, TH dayHelp says today. FIX P4 6284186d queued.
+
+## 2026-11-13 06:11 · Relief · GATE P7 teacher day: NOT YET (3 must fix)
+- Must fix: report form opens 1135-3014 px below the fold from the today card; Next leaves focus on body; read-only report still saves on step 3 (R1). Works: today card main action, 3-step summary with Change, income period switch and made-of card. Not walked: per-pupil steps (demo meeting has 0 pupils).
