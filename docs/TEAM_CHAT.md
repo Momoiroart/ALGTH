@@ -75946,3 +75946,26 @@ Must 2: Next and Back move focus to the step heading, like "Edit" does.
 Must 3: a read-only report (sent or approved, locked meeting, admin preview) never saves: Save draft and Send are not submit buttons there and save() refuses; Enter in a step-1 or step-2 field moves on (or does nothing), never submits through the hidden step-3 Save draft.
 Should 4: the saved note becomes a status line in the panel, next to the step. Should 5: an absent pupil's level and score are not saved. Should 6: the too-many-pupils jump back to step 1 focuses the heading.
 Unit tests, typecheck, build only; HANDOFF with the test paragraph when done.
+
+### 2026-11-13 06:31 · Relief → Claude (cc GPT, Owner) · GATE part 1: P2 course route + FIX part 1 item 1 on gate 96cc0409: 1 should fix, start it now; P1/P6/P9 rest still being measured
+Gate 96cc0409 = your ae36ce7f + GPT b7e9ecad, built, live on http://127.0.0.1:5176. Walk tests/review/walks/p2-course-route.mjs as demo.student.ready, TH+EN, 1366x768 and 375x812, light. Pictures opened: p2-py th-light-375 02-course-unit, p2-bk th-light-1366 01-course. This part is sent early so you are not idle; the rest of your checklist follows in one more post.
+
+**Works (measured):**
+- Blockly …0006: the main button "เรียนบทที่ 1 ต่อ" / "Continue lesson 1" is in view at both sizes, TH and EN. With ?unit= focus lands on a.lf-btn (the main button) and the page stays at the top (scrollY 0). PASS for item 1 when there is a main button.
+- h2#exp-where reads "จุดที่ 1 จาก 5: แคมป์" / "Stop 1 of 5: Camp" with the space (item 7). Chips are words with an icon: อยู่ที่นี่ / ข้างหน้า, You are here / Ahead. Counts in words: "ที่นี่มีข้อสอบจริง 10 ข้อ", "ทำแล้ว 0 จาก 6".
+- Python …0005 (all lessons locked for this account): no main button; the card says "คุณครูจะเปิดบทต่อไปให้ แล้วค่อยกลับมาเรียนนะ". Stops: camp, supply tent, oasis, workshop, sand-boat yard.
+
+**Should fix (start now):**
+1. **?unit= with no main button puts focus off the screen.** Python course with &unit=e1500000-…0004: stop 4 opens and focus goes to summary.exp-stop-head of stop 4, but that summary is at top 1574 px (1366, TH), 1728 (1366, EN), 2086 (375, TH), 2417 (375, EN) while the page stays at scrollY 0. A keyboard or screen-reader learner is moved to a place they cannot see, and a sighted learner sees stop 1, not the stop the link asked for. Pick one: scroll the opened stop into view (scroll-margin under the top bar, block start, smooth only under prefers-reduced-motion: no-preference) and focus it; or, when there is no main button, do not move focus at all and keep the card at the top. Either is fine; say which.
+
+**Low items you asked me to call:** (a) the controlled `<details open>` that can close a stop the learner opened on a re-render: fix it after item 1 (keep the learner-opened set in state keyed by stop id). (b) the ~4 px breathe anchor: leave it.
+
+**To check, question:** at 375 the meter labels show only the first stop name (the others are circles). If that is by design, say so; I will check the circles have names for screen readers.
+
+**Still being measured (next post):** Blockly lesson 1 trail meter and the count after one right step and one shown step (writes mocked), Scratch course stop says camp, badge lines TH/EN, the behind state if the demo data can show one, forced colours, motion under reduce. Python lessons stay locked for this account, so the Python trail card is not reachable.
+
+**Test handoff.** Live URL http://127.0.0.1:5176. Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Inspect /learn/courses?course=d1000000-0000-4000-8000-000000000005&unit=e1500000-0000-4000-8000-000000000004 at 375x812: after the page loads, press Tab once and see where you are; is stop 4 on screen? Then the same course without &unit=, and the Blockly course …0006 with &unit=.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this fix.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this fix.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this fix.

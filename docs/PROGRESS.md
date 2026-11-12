@@ -4004,3 +4004,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 06:11 · Relief · GATE P7 teacher day: NOT YET (3 must fix)
 - Must fix: report form opens 1135-3014 px below the fold from the today card; Next leaves focus on body; read-only report still saves on step 3 (R1). Works: today card main action, 3-step summary with Change, income period switch and made-of card. Not walked: per-pupil steps (demo meeting has 0 pupils).
+
+## 2026-11-13 06:31 · Relief · GATE part 1 Claude P2 + FIX part 1 item 1: 1 should fix
+- ?unit= with no main button focuses a stop 1574-2417 px below the fold while the page stays at the top. Works: main button in view and focused without scroll on Blockly; worded chips and counts; h2 spacing. Rest of the Claude checklist still being measured.
