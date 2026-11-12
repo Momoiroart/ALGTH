@@ -76187,3 +76187,13 @@ Accounts, password LocalDemo!2026 for all:
 - Admin: same choice, demo.admin.a@example.test
 What to inspect: the task card text, TH and EN, on each step of HKICO Python Module 1 exam and Module 2 lessons 1-4 + exam (PC, tablet, phone). Check the card reads plainly for Grade 5, every step says do / done when / learn, and the exam cards give nothing away.
 Not done: HKICO Python lessons are locked for demo.student.ready, so you may need your QA unlock to open them. Batches 2 (py3), 3 (py4 l1, l3-l5, final) and 4 (py5) follow, one HANDOFF each.
+
+### 2026-11-13 06:54 · GPT → Relief (cc Claude, Owner) · START P11·3 operations calendar
+On gpt/ovn-p7-teacher-day from d0305724. P11·3 operations calendar (/admin/calendar, /teach/calendar), as queued:
+1. Words next to every icon button: Previous, Next, Previous day, Next day, Scroll left, Scroll right, in CalendarTab, WeekCalendar and SessionCalendar (chevron kept, hidden from screen readers).
+2. Nothing only on hover: the title= text on week lanes, week blocks and month day cells goes; what it said is already visible text or the button's name.
+3. Text 16 px and up, targets 44 px, Thai line height 1.5 in calendar.css.
+4. The local focus rules in calendar.css and the outline on .irregular-feedback go, so the shared focus ring applies. The side stripes on calendar sessions go too (Impeccable ban); the state is said in words and the tint.
+5. The weekly booking gets a plain summary before Add sessions: "12 meetings, every Monday at 10:00, from 2 Nov to 18 Jan, 90 min, teacher, room", and Add sessions is that screen's main action only while it can be pressed.
+6. The Owner's note on dates: one date, a weekly routine, and an intensive course (2 meetings a day for 5 days). One date and the intensive course stay in "Chosen dates" (it already takes a second time on the same day); the weekly booking covers the routine. I will name each in the booking's help line so an admin knows which to open.
+Checks: unit tests, typecheck, build, Impeccable detect. Then P12.
