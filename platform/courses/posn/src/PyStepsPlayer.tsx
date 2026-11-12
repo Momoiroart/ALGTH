@@ -52,6 +52,7 @@ import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type S
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
 import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
 import type { Locale, TraceResult } from './types.ts';
+import { programLines } from './blocks/program.ts';
 import { still } from './components/scenes/beat.ts';
 import './trace.css';
 import './components/liteMotion.css';
@@ -907,9 +908,22 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   const contract = useMemo(() => {
     if (!step) return { do: '', have: '', doneWhen: '', check: '', learn: '' };
+    const learnerStr = learner || (locale === 'th' ? 'นักเรียน' : 'Learner');
+    // Use structured task metadata (goal, chip, done, why) from PyTask
+    // Falls back to prompt text split for non-HKICO lessons without task metadata
+    const task = step.task;
+    if (task?.goal && task?.chip && task?.done && task?.why) {
+      return {
+        do: task.goal[locale]?.replace(/\{learner\}/g, learnerStr) ?? (locale === 'th' ? 'ทำภารกิจตามที่โจทย์กำหนด' : 'Complete the task as specified'),
+        have: task.chip[locale] ?? (locale === 'th' ? 'โปรแกรมและตัวเลือกคำตอบ' : 'Program and answer options'),
+        doneWhen: task.done[locale]?.replace(/\{learner\}/g, learnerStr) ?? (locale === 'th' ? 'ตอบคำถามถูกต้องครบถ้วน' : 'Correctly answer the question'),
+        check: locale === 'th' ? 'กดปุ่มตรวจคำตอบ' : 'Press Check button',
+        learn: task.why[locale] ?? (locale === 'th' ? 'เรียนรู้แนวคิดการเขียนโปรแกรม' : 'Learn programming concepts'),
+      };
+    }
+    // Fallback: split prompt text for lessons without structured task metadata
     const promptText = step.prompt[locale] || step.prompt.en || '';
     const lines = promptText.split('\n').filter(Boolean);
-    const learnerStr = learner || (locale === 'th' ? 'นักเรียน' : 'Learner');
     if (lines.length >= 5) {
       return {
         do: lines[0]!.replace(/\{learner\}/g, learnerStr),
@@ -920,20 +934,25 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       };
     }
     return {
-      do: step.task?.goal?.[locale] ?? (locale === 'th' ? 'ทำภารกิจตามที่โจทย์กำหนด' : 'Complete the task as specified'),
-      have: step.task?.chip?.[locale] ?? (locale === 'th' ? 'โปรแกรมและตัวเลือกคำตอบ' : 'Program and answer options'),
-      doneWhen: step.task?.done?.[locale] ?? (locale === 'th' ? 'ตอบคำถามถูกต้องครบถ้วน' : 'Correctly answer the question'),
+      do: (locale === 'th' ? 'ทำภารกิจตามที่โจทย์กำหนด' : 'Complete the task as specified'),
+      have: (locale === 'th' ? 'โปรแกรมและตัวเลือกคำตอบ' : 'Program and answer options'),
+      doneWhen: (locale === 'th' ? 'ตอบคำถามถูกต้องครบถ้วน' : 'Correctly answer the question'),
       check: locale === 'th' ? 'กดปุ่มตรวจคำตอบ' : 'Press Check button',
-      learn: step.task?.why?.[locale] ?? (locale === 'th' ? 'เรียนรู้แนวคิดการเขียนโปรแกรม' : 'Learn programming concepts'),
+      learn: (locale === 'th' ? 'เรียนรู้แนวคิดการเขียนโปรแกรม' : 'Learn programming concepts'),
     };
   }, [step, locale, learner]);
 
   const codeLines = useMemo(() => {
     const codeStr = runnerProgram?.code || program?.code || (step?.ask.kind === 'code' ? (saved.code[step.id] ?? step.ask.starter) : '');
     if (!codeStr) return [];
+    // For Blockly programs, use programLines to convert JSON to readable text traces
+    if (lesson.language !== 'python' && (step?.ask.kind === 'code' || runnerProgram?.blocks || program?.blocks)) {
+      const readable = programLines(codeStr);
+      if (readable) return readable.split('\n');
+    }
     const lines = codeStr.split('\n');
     return lines.length > 1 && lines[lines.length - 1] === '' ? lines.slice(0, -1) : lines;
-  }, [runnerProgram, program, step, saved.code]);
+  }, [runnerProgram, program, step, saved.code, lesson.language]);
 
   const currentLineNum = useMemo(() => {
     if (runnerSteps && runnerSteps[runnerAt]) {

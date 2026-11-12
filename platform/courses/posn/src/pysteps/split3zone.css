@@ -55,7 +55,8 @@
   gap: 16px;
   height: calc(100dvh - var(--topbar-height, 56px));
   max-height: calc(100dvh - var(--topbar-height, 56px));
-  padding: 16px max(24px, calc((100vw - 1680px) / 2));
+  /* Fix 1920px clipping: ensure padding doesn't push content beyond viewport */
+  padding: 16px max(16px, min(48px, calc((100vw - 1440px) / 2)));
   box-sizing: border-box;
   background: var(--workspace-bg);
   overflow: hidden;
@@ -177,12 +178,9 @@
   align-items: center;
   padding: 4px 12px 4px 8px;
   border-left: 3px solid transparent;
-  cursor: pointer;
+  cursor: default;
+  /* Removed hover effect per Relief feedback - no interaction state on rail rows */
   transition: background 0.15s ease-out;
-}
-
-.trace-line-row:hover {
-  background: rgba(102, 59, 196, 0.05);
 }
 
 .trace-line-row.line-active {
