@@ -28,6 +28,7 @@ import { TRAY_ANCHOR, VerdictTray } from '../components/VerdictTray.tsx';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk, PyRunnerStep, PyTask } from '../pysteps/types.ts';
 import { TaskCard } from '../components/TaskCard.tsx';
+import { SandBoatLoader } from '../components/SandBoatLoader.tsx';
 import { BandHint } from '../components/LessonBand.tsx';
 import type { Copy, Hint, Locale } from '../types.ts';
 import { explain } from './explain.ts';
@@ -472,7 +473,7 @@ export function CodeTask(props: CodeTaskProps) {
   const consoleTools: Tool[] = [
     { key: 'screen', label: t.tabScreen, content: <>
       <p className="pc-enter">{firstInput.length ? <>{t.input}: {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</> : t.noInput}</p>
-      {running ? <p role="status">{loadedOnce ? t.running : t.loading}</p>
+      {running ? (loadedOnce ? <p role="status">{t.running}</p> : <SandBoatLoader locale={locale} phase="runtime"/>)
         // F1 review: the console keeps its place before a Run and after an edit clears one (no jump)
         : !run ? <p className="pc-run-wait trace-help">{t.runWait}</p>
         : run.kind === 'unavailable' ? <p role="alert">{t.pyUnavailable}</p>
@@ -706,6 +707,7 @@ export function CodeTask(props: CodeTaskProps) {
           <button type="button" onClick={props.onStage}><span>{t.paneStageMini}</span></button>
         </div>}
       </div>
+      {((blocks && running) || checking) && !loadedOnce && <SandBoatLoader locale={locale} phase="runtime"/>}
       {blocks && <>{!(band && bar) && actions}{verdictBox}</>}
       {blocks && band && bar && createPortal(actions, bar)}
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}

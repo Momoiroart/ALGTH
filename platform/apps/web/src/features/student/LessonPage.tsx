@@ -13,6 +13,7 @@ import { TourHelp } from '../shell/PageTour';
 import { useTopbarSlot, useWide } from '../shell/TopbarSlot';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
+import { SandBoatLoader } from '@algorithmics/posn/loading';
 import { useStudentCopy } from './copy';
 import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
 import { backLink, courseMapKey, finishStep, useCourseMap } from './courseMap';
@@ -168,7 +169,7 @@ export default function LessonPage() {
   const kind = query.data?.kind ?? ''; const known = Object.hasOwn(players, kind);
   const player = useQuery({ queryKey: ['lesson-player', kind], enabled: known, staleTime: Infinity, gcTime: Infinity, queryFn: () => players[kind]() });
   // Never open from a row read before this visit (a late save can refill the cache): wait for this visit's own read.
-  if (query.isPending || !query.isFetchedAfterMount || (known && player.isPending)) return <DataState loading/>;
+  if (query.isPending || !query.isFetchedAfterMount || (known && player.isPending)) return <SandBoatLoader key={lessonId} locale={auth.locale}/>;
   if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
   const source = query.data && player.data?.find(query.data.slug);
   if (!query.data || !source || !player.data) return <><Link to={backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') })}>← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;

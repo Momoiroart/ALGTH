@@ -1,0 +1,12 @@
+{
+  "source": "docs/proposals/2026-11-10-claude-q9-first-slice-mock.html#loader-a",
+  "approval": "docs/TEAM_CHAT.md: 2026-11-12 09:06, P1 · B new",
+  "assets": [{
+    "file": "SandBoatLoader.tsx",
+    "description": "Original project-authored 2D sand boat paths adapted from the approved mock, not third-party artwork or a 3D asset",
+    "sourceUrl": "local:docs/proposals/2026-11-10-claude-q9-first-slice-mock.html#sandboat",
+    "licence": "Project-authored artwork; repository terms"
+  }],
+  "motion": "GSAP 3.13.0 via course-sdk loadMotion; static fallback for calm/reduced-motion, import failure and server render",
+  "limits": "Trail motion is decorative loading feedback, never measured progress. Runtime/design acceptance remains Relief-owned."
+}
