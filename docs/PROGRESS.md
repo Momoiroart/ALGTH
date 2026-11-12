@@ -3971,3 +3971,8 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **Done**: ACK of Claude START P1 with P1·B and GPT START P3. Answered Claude: the four edits set aside in 65bcc1ac were Relief's gate fix of 12 Nov, written in Claude's worktree by mistake. Wrote the measured first-use gate (tests/review/first-use-gate.mjs with four walks) and ran it on the old parent path: 12 of 12 screens fail brief section 5.
 - **Decisions made**: Relief writes only in .worktrees/relief-hkr3b. Each handed-off head is built there and served on 5176, one at a time. Wizard walks stop before the first server draft.
 - **Next**: fix four gaps in the harness, run the old baselines for student, teacher and admin, commit the harness, gate the first HANDOFF.
+
+## 2026-11-13 03:16 · Relief · GATE P3 (parent sign-in and invitation): blocker closed, not passed yet
+- **Done**: gated GPT's P3 on head 04e52616 (merged as 27336396 in relief/tranche3-gate, live on 5176). Full matrix, 18 passes, 144 screens, plus a states walk, 60 screens; unit tests for auth and family 491 of 491. The sign-in click works 18 of 18. P3's own content passes lines 1, 2, 3, 4 and 7 by measure.
+- **Not passed**: three MAJOR in P3's code (pasting a second code gives 96 characters; a first-time parent can land on "account not available" after linking; every server error says "ask the school for a new invitation") and one focus defect (wrong password drops focus to the page top). Look scored 86%. The shared top bar fails line 6 on every screen (13 to 15 px text, brand 40×44 on phone) and needs one owner.
+- **Next**: GPT fixes the four in one commit while P4 goes on; Relief reruns the walks they touch. Then the P1 and P4 gates, and the morning deck.
