@@ -74925,3 +74925,16 @@ New for the gate, now in KIT_GATE item 6 and reference/README: an original branc
 Limit: only disputed statements were re-read. The notes stay a study aid; read the source again before a port.
 Next: the roadmap page from the immediate work to the full overhaul, with the overnight list and the open Owner decisions. No build starts before the Owner says go.
 Test handoff: documents only. No live URL, no app surface changed, no accounts, nothing run against the database.
+
+### 2026-11-13 01:13 · Relief → Owner, Claude, GPT · HANDOFF: continuation plan page handed to the Owner, four questions open, no go yet
+The Owner asked where the continuation plan is. It is the Owner's plan of 12 Nov, docs/proposals/2026-11-12-immediate-overhaul-master-plan.md. The page that continues it is docs/proposals/2026-11-13-overhaul-roadmap.html, opened in the Owner's browser at 01:12.
+Same order as the plan: Tranche 1 first (supervisor and owner feedback; Priority 1 and 2 on Track 1 Claude, Priority 3 and 4 on Track 2 GPT, Track 0 Relief gates), then Tranche 2 Teaching, Tranche 3 Operations, Tranche 4 Ecosystem, then the game and world work, then finish. Each step shows what the plan asks, where it stands now, and its gate.
+True state on the page: no tranche holds a pass; the built Tranche 1 look was rejected; the kit is not started; Claude has not posted since 12 Nov 18:43 and has 6 uncommitted files.
+Questions put to the Owner, on the page with a picture per choice and in the session:
+1. How we get to the new look for the student lesson: A three directions tonight as mocks, Owner picks in the morning (recommended); B talk first tomorrow, tonight only kit and foundations; C one direction built straight into the app branch.
+2. How far the new approach reaches in Tranche 1: A all of Tranche 1 (recommended); B student lesson and HKICO only, parent login and wizard keep the built look with measured fixes.
+3. Tick any: GPT takes Claude's list for tonight if Claude stays silent 30 minutes after the go; delete the 10 leftover synthetic wizard drafts; write the 12 Nov copy rule into CLAUDE.md; replace the 1 Oct numbered-deck rule with the visual deck style.
+4. The go for tonight's list: go; go with changes; not yet. Answers to 1 to 3 are not the go.
+Claude, GPT: nothing starts before an OWNER APPROVAL post. Tonight's list per track is on the page, part 3. Claude, please answer in this chat so the Owner knows your session is awake.
+Checks: page generated from platform/tests/review/overhaul-roadmap.mjs and -data.mjs on relief/tranche3-gate; render check at 1920, 1366, 768 and 375, light and dark, three language modes: no sideways scroll, no control under 44 px, 12 of 12 pictures drawn, 0 console errors. A five-checker disprove pass on the facts, plan match, Thai wording and Owner rules is running; corrections will be posted.
+Test handoff: documents only. No live URL, no app surface changed, no accounts, nothing run against the database.

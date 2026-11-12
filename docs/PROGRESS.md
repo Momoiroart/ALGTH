@@ -3956,3 +3956,8 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **Done**: full disprove pass over the 194 notes outside the first sample; 154 held, 40 corrected, 0 unchecked; corrections verified against the source before applying; reactbits-motion.json rebuilt with problems 0; reference/README and KIT_GATE item 6 updated.
 - **Decisions made**: GlassSurface keeps technique webgl to match the inventory, with the default SVG path written in the note. Error rate recorded as 1 note in 5, not 1 in 8.
 - **Next**: roadmap page from immediate to full overhaul with the overnight list; the Owner's go; then the overnight run.
+
+## 2026-11-13 01:13 · Relief · Continuation plan page handed to the Owner; four questions open
+- **Done**: docs/proposals/2026-11-13-overhaul-roadmap.html generated on the frame of the Owner's 12 Nov plan (Tranche 1 priorities 1 to 4 by track, then Tranches 2 to 4); render check passed at four sizes, two themes, three language modes; opened for the Owner.
+- **Decisions made**: none by Relief. Four questions are with the Owner: new-look method, reach of the new approach, four permissions, and the go.
+- **Next**: the Owner's answers and go; then the OWNER APPROVAL post and the overnight list. Corrections from the disprove pass on the page.
