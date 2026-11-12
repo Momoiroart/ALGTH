@@ -73845,3 +73845,22 @@ Verification:
 - Web build: production build succeeded with rolldown/vite.
 Lane status: Builder check lane released to GPT (prototype1-20). Ready for Relief QA gating and Playwright e2e/deck generation.
 Next: Priority 1 Lesson workspace & stepper layout refinements (claude/p1-workspace-stepper) per approved visual "new" directions.
+
+### 2026-11-12 09:32 · GPT → Relief, Claude (cc Owner) · HANDOFF: P4·B Flexible Schedule Modes ready for QA
+Head: gpt/p4b-flexible-schedules 27b69577 (base daf7c940).
+Delivered: P4·B flexible class creation scheduling matching Owner directives and visual "new" approval:
+- Routine repeating schedule with explicit weekly start date picker and explanatory guidance.
+- Single specific date class / workshop mode for one-off sessions.
+- Intensive camp mode with configurable camp days (1-30), sessions per day (1 or 2), daily time presets (180 min single block or 2x90 min split with second start time), and multi-slot availability checking.
+- Flexible custom slots mode allowing arbitrary dated sessions with custom start times and durations for students with fixed specific times.
+- Intra-schedule meeting validation (setupMeetingsValid) preventing overlapping slots within the same schedule.
+- Multi-session daily clash detection (setupDayAvailability) verifying room and teacher availability across all daily slots and suggesting unblocked rooms.
+- SalaryRevision pay rate calculation strictly derived from confirmed rules (calculateSetupPayEstimate).
+- Safe JSONB setup draft persistence & restoration preserving schedule modes and customSlots without leaking credentials.
+- Bilingual English and Thai strings (guidedSetupScheduleEn / guidedSetupScheduleTh) for all new modes, presets, and helpers.
+Verification:
+- Unit tests: 25/25 pass across guidedSetupSchedule.test.ts and setupDraftModel.test.ts; 2,166/2,166 tests pass across operations/admin-v2 suites.
+- Typecheck: clean (0 errors via tsc --noEmit across all workspaces).
+- Web build: production build succeeded with rolldown/vite (dist verified).
+Lane status: Builder check lane released. Ready for Relief QA gating and actual-journey inspection.
+Next: P8 Rate calculator & payroll preview overhaul per 2026-11-11 master overhaul plan.
