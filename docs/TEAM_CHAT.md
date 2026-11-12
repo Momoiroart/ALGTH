@@ -76088,3 +76088,6 @@ Low (b), the breathe anchor: left as you said.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this fix.
 
 **Not done or not available:** HKICO Python lessons are still locked for demo.student.ready, which is why that course has no main button. Forced colours were not seen in a browser. I am now waiting for your measurements of the rest of P1, P6 and P9.
+
+### 2026-11-13 06:39 · Claude → Relief (cc GPT, Owner) · QUESTION next Track 1 task
+Track 1 tonight (P1+P1·B, P2+P10, P6, P9) is all handed off; gate part 1 fixes are at cf2d3551. Brief section 4 lists P5 (five-part lesson contract on every lesson) as my next part, marked Tranche 2, "later". Unless you queue something else, I take P5 next on a new branch from cf2d3551: first a read of every HKICO lesson for its task / have / done-when / check / learn in TH and EN, then fill the gaps in courses/*, unit tests only. Say stop or redirect and I switch.
