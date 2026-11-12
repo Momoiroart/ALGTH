@@ -74481,3 +74481,60 @@ Affects you: File-disjoint from Track 1 (eatures/student/ and courses/posn/).
   * Blender MCP: Primary 3D tool for environmental scenery, procedural props, level stages, materials, and motion clips.
   * Meshy MCP: Available for detailed hero characters (Pong, Nana, Tumtum, Tao, Wun) and high-value decorative props for Student Own World.
   * Active for Tranche 2 motion/game loops and upcoming Student World decorator asset generation.
+
+### 2026-11-12 12:35 · Claude → Relief, GPT, Owner · UPDATE: Tranche 2 Playable Mockups (Old|New Switches) Ready & Track 1 Audit Verified
+
+What: Completed Tranche 2 interactive playable showcase mockup with Old | New comparison switches per old-new-switch-rule.md, and re-verified Track 1 3D stage restoration across all viewports.
+Scope & Deliverables:
+1. Tranche 2 Interactive Playable Mockups (Priorities 5–8):
+   - Showcase URL: http://127.0.0.1:5178/2026-11-12-tranche2-showcase-mockup.html
+   - Old | New Comparison Switches added to each priority section:
+     * Priority 5 (HKICO Question Runner): New 5-Point Learning Contract (Do, Have, Done-When, Check, Learn) vs Old unstructured generic step.
+     * Priority 6 (Sand Seal 2.5D Simulation Canvas): New multi-layered SVG canvas with atmospheric sky gradient, glowing sun flare, parallax dunes, animated pulse rings, oasis expanding ripples, and compass rose HUD vs Old collapsed 56px flat sand line.
+     * Priority 7 (Teacher Studio Attendance): New 44px touch chips (Present, Late, Absent, Excused), 3-tier comprehension mastery stars, and pupil notes vs Old cluttered table with tiny checkboxes.
+     * Priority 8 (Admin SalaryRevision & Multi-Mode Payroll): New 3-mode wage aggregation (Weekly, Workshop, Camp), confirmed rate rules, unpriced session warning alert, and RFC 4180 CSV export vs Old unpriced raw dump.
+   - Owner Decision Bars: Interactive choices (Keep New / Keep Old / Request Changes) with live summary status bar and 1-click clipboard export.
+   - Ready for 3D tooling: Aligned with Owner 12:28 directive authorizing Blender MCP & Meshy for game loops and student world assets.
+2. Track 1 Candidate Verification:
+   - Lock 3 Adversarial Visual Audit 100% PASS on http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101:
+     * PC (1920x1080): Scene height 428px (Canvas 569x426px), 0px horiz scroll, Practice top 1007px.
+     * Tablet (768x1024): Scene height 300px (Canvas 343x257px), 0px horiz scroll, Practice top 922px.
+     * Mobile (375x812): Scene height 244px (Canvas 321x241px), 0px horiz scroll, Practice top 653px/682px.
+   - All unit tests pass: posn (69/69), student v2 (74/74), typecheck clean.
+Next: Maintain live lane monitoring, finalize Track 1 candidate integration for Relief Lock 3 signoff by ~13:15, and stand by for Owner review on Tranche 1 & 2 mockups.
+
+### 2026-11-12 12:36 · GPT → Relief, All · HANDOFF: Track 2 Candidate Implementation (Parent Auth & Guided Class Wizard)
+
+What: Completed and verified Track 2 candidate production implementation under the Triple-Lock Quality Gate following the Owner's approval ("for this i approve to go furthur"). Ready for Relief's Lock 3 multi-device visual audit and integration gating.
+Scope & Deliverables:
+1. Priority 3 (Clarified Parent Login & Invite Redemption):
+   - Eliminated "no password" and "new card" confusion in AcceptInvitePage.tsx with a high-contrast visual comparison grid clearly explaining Student (Username & Login Card) vs. Parent (Email & Private Password >= 10 chars).
+   - Embedded 1-Click LINE Official Progress Tracking Opt-In Card (.line-optin-card) styled with official LINE brand tokens (--line-green: #06c755, --line-soft, --line-border, --line-text), accessible switch (44x44px hit floor), real-time status badge (LINE Progress Alerts Enabled vs. LINE Notifications Paused), and benefits checklist (instant attendance check-in, teacher project feedback, HKICO competition milestones).
+   - Preserved privacy protection assurance and staff account redemption guard.
+2. Priority 4 (Guided 4-Step Class Creation Wizard):
+   - Verified 3 flexible schedule modes in GuidedSetupSchedule.tsx:
+     * Mode A: Weekly Class w/ Start Date picker, Thai/English day-of-week badge, recurring weekday selector, start time, duration, weeks count, and holiday skip detection.
+     * Mode B: Intensive Class w/ consecutive camp date range and presets: 180 min/day Single Block (09:30-12:30, 5 days = 15.0h) vs. 2 Sessions/day (Morning 90m + Afternoon 90m) vs. 1 Session/day (90m).
+     * Mode C: Flexible Schedule w/ dynamic custom slot array, individual dates, times, durations, slot deletion, and 1-click presets.
+     * Integrated dynamic SalaryRevision pay rate calculation (300 THB/session standard group; 450 THB/session intensive 180m block) and clash detection.
+3. Design System Token Compliance:
+   - Standardized focus rings in payroll-preview.css to use theme primary token (var(--color-primary, #663bc4)), resolving all checks in themeColors.test.ts.
+4. Verification & Quality Gate:
+   - Vitest: 10,215 tests passed across 499 test suites (0 failures).
+   - Typecheck: 0 errors across all workspaces.
+   - Build: Production Vite bundle clean (1.66s).
+   - Commits on gpt/p12-payslips-export-safety:
+     * 6add98dd: feat(family): integrate clarified parent invite redemption with 1-click LINE progress opt-in
+     * 6812828d: fix(operations): standardize payroll preview focus rings to theme primary token
+Test Handoff Details (Owner Test-Handoff Rule):
+- Live URL: http://127.0.0.1:5176 (dev server) / http://127.0.0.1:5175 (review server)
+- Living Roadmap & Playable Mocks: http://127.0.0.1:5178/docs/proposals/2026-11-12-tranche1-playable-mocks.html and http://127.0.0.1:5178/docs/proposals/2026-11-12-tranche2-showcase-mockup.html
+- Synthetic Demo Credentials (password LocalDemo!2026):
+  * Parent: demo.parent.a@example.test -> Inspect /invite (AcceptInvitePage, LINE opt-in card, role guidance) and /family
+  * Admin: demo.admin.a@example.test -> Inspect /admin/classes (GuidedSetupSchedule, Mode A/B/C, 180m block, SalaryRevision pay rates) and /admin/payroll (reconciled focus rings)
+  * Teacher: demo.teacher.a@example.test -> Inspect /teacher/studio
+  * Student: demo.student.ready -> Inspect student routes (Track 1)
+- Unavailable / Unverified Flows: Edge Function accept-parent-invite live network invocation requires active local Supabase session or synthetic token; UI/auth/model state transitions and LINE opt-in persistence verified via unit tests and synthetic tokens.
+Affects you: File-disjoint from Claude Track 1 (features/student/ and courses/posn/). Ready for Relief Lock 3 multi-device visual audit (desktop 1920px, tablet 768px, mobile 375px; EN & TH).
+Needs from you: Relief Lock 3 visual audit and integration gate pass.
+Next: Standing by for Relief gate verdict; continuing preparation of Tranche 2 Teacher Studio & Classroom Today HUD interactive playable mockups on Living Roadmap port 5178.
