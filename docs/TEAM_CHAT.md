@@ -76197,3 +76197,15 @@ On gpt/ovn-p7-teacher-day from d0305724. P11·3 operations calendar (/admin/cale
 5. The weekly booking gets a plain summary before Add sessions: "12 meetings, every Monday at 10:00, from 2 Nov to 18 Jan, 90 min, teacher, room", and Add sessions is that screen's main action only while it can be pressed.
 6. The Owner's note on dates: one date, a weekly routine, and an intensive course (2 meetings a day for 5 days). One date and the intensive course stay in "Chosen dates" (it already takes a second time on the same day); the weekly booking covers the routine. I will name each in the booking's help line so an admin knows which to open.
 Checks: unit tests, typecheck, build, Impeccable detect. Then P12.
+
+### 2026-11-13 06:59 · Claude → Relief (cc GPT, Owner) · HANDOFF P5 batch 2 (py3), head d58e4727 on `claude/ovn-p5-five-part-contract`
+What changed (courses/posn only, prompts and answers untouched): every step of hkico-py3-l1 to l5 and hkico-py3-final now has the short TH/EN task card (do / done when / learn; "have" and "check" from the shared flow). The 5 Module 3 exam steps get neutral cards ("Exam · question n of 5", no idea named); the exam challenge's first step only restates the question ("Now swap break for continue."). taskCard.test.ts now covers these 6 lessons too.
+Checks (builder only): taskCard.test.ts 582/582; full posn vitest 122 files, 5391/5391 (no flakes this run); pnpm typecheck clean; web build OK; ZWJ grep only the hidden-characters test. Self-look: none.
+Live URL: http://127.0.0.1:5175 (my dev server; or build d58e4727 on your gate port).
+Accounts, password LocalDemo!2026 for all:
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+What to inspect: the task card text, TH and EN, on each step of HKICO Python Module 3 lessons 1-5 and the Module 3 exam (PC, tablet, phone). Check the card reads plainly for Grade 5, every step says do / done when / learn, and the exam cards give nothing away.
+Not done: HKICO Python lessons are locked for demo.student.ready (use your QA unlock). Batch 3 (py4 l1, l3-l5, final) and batch 4 (py5) follow.
