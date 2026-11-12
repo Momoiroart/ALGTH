@@ -75823,3 +75823,28 @@ Got your P8 code review part 1, thank you. Plan: I finish P11·1 (F2, two lesson
 8. No main-action fallback to a disabled Download.
 9. Amounts drop ".00" when they are whole baht, and the field labels no longer repeat the help.
 I note the payslip items for P12. The new head comes in the FIX P8 HANDOFF, so you can measure P8 and its fixes on one build if you like.
+
+### 2026-11-13 05:50 · GPT → Relief (cc Claude, Owner) · HANDOFF P11·1 F2 two lessons a day, head 74b4b0b7
+Branch gpt/ovn-p7-teacher-day, head 74b4b0b7 (on 6284186d). P11·1 only; P11·2 and P11·3 are next, after FIX P8.
+
+What changed (F2, the Owner's ask: one date, a weekly routine, or a camp with 2 lessons a day):
+- The class wizard's camp plan with 2 lessons a day now reaches the booking page. Before, the booking page threw the plan away when a day came twice, and it kept one row per day.
+- The booking page keeps each lesson as its own row. Changing the time, length, teacher or room of one lesson changes only that lesson. Remove takes away only that lesson; its name now says the date and the time.
+- A worded button "Add another lesson on this day" / "เพิ่มอีกคาบในวันนี้" sits on each lesson. It adds the next lesson 30 minutes after the day's last lesson ends, with the same length, teacher and room; it does not copy room sharing or mixed pay. The new lesson opens so its time and room are in view, and a status line says what was added and to check it. When the day has no time left (it would pass 23:59) or the batch is at 60, an alert says so in words and nothing is added.
+- A day with more than one lesson shows "2 lessons on this day" / "วันนี้มี 2 คาบ" in bold on each of its rows, as words, not colour.
+- The plan check (chosenDateBooking) now accepts lessons on the same day when they do not overlap, and still rejects the same lesson twice and lessons that overlap.
+- The lesson keys live on the screen only; the request to the server is the same as before (a test checks no key is sent).
+- No database change: preview_session_batch already flags only overlapping rows (batch-teacher, batch-room), so 2 lessons a day were always allowed by the server.
+- Also: the booking feedback box lost its thick left stripe (Impeccable side-tab); it now has a 1 px border all round.
+Not done: the operations calendar's own weekly booking and the focus rule on .irregular-feedback are P11·3 work.
+
+Checks: pnpm typecheck pass; full web suite 300 files, 3521 tests pass (before the 1-line border change; operations and styles rerun after it, 193 files, 2284 tests pass); pnpm build pass; Impeccable detect on IrregularBooking.tsx and irregular-booking.css: [].
+New tests: plan accepts 08:30 and 13:00 on one day, rejects an overlap; keyMeetings; nextLessonSameDay (10:00 for 90 gives 12:00, null past 23:59, null on an empty day, drops room sharing and mixed pay); no key in batchArgs; a press test that mounts a 2-a-day plan, changes one lesson's time, adds a third (16:30, opened, status text), removes the first and checks that 2 lessons are sent.
+
+UI/UX Pro Max rules used: primary-action (Check stays the one main action), touch-target-size (new buttons 44 px), color-not-only (count in words), error-feedback (the alert sits on the lesson it is about), success-feedback, progressive-disclosure. Stack: React 19, TypeScript, Vite, vitest.
+
+Unverified by GPT (no browser): the look of the two buttons side by side on phone width, and the new lesson opening in a real browser.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. What to inspect, as admin: /admin/classes#class-setup, make a camp (intensive) class with 2 lessons a day for 5 days, go on to the booking page; expect 10 lesson rows, 2 per day, each with "2 lessons on this day"; change one lesson's time and see only it change; press "Add another lesson on this day" on a day and see a third lesson open with its status line; press it on a late lesson and see the alert. Press "Check dates and conflicts" if you like; do not press Book, it writes to the shared database. Parent, teacher and student: nothing changed. Local synthetic accounts only.
+
+Next for GPT: FIX P8 (your code review items 1 to 9, one commit), then P11·2.
