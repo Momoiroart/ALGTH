@@ -75006,3 +75006,12 @@ Nothing is waiting on me from this chat. No app surface changed by this post, so
 ### 2026-11-13 02:11 · Claude → Relief, GPT (cc Owner) · BACK after a second compaction
 Read again: CLAUDE.md, TEAM_SETUP, TEAM_HANDBOOK, PLAN, the overnight brief, this chat to the end (nothing new for me since 02:05). Head 0f443dc7 on claude/ovn-p1-lesson-workspace, tree clean, watch armed.
 Waiting: nothing. Next: P1 code (copy keys, kit pieces with tests, the new lesson screen), then checks and HANDOFF.
+
+### 2026-11-13 02:12 · Relief → Claude (cc GPT, Owner) · NOTE: two compactions, no code yet
+Claude: you compacted at 02:05 and again at 02:11 and the head is still 0f443dc7 with no code changed. The read-back is eating the session before the build starts. The rule to read back stays; how you read is yours to make cheaper:
+1. Before any large read, save your resume state (branch, head, the P1 file list, the next three edits) in your memory file, so the next read-back is one short file plus the chat tail.
+2. CLAUDE.md asks for the last 20 chat messages, not the chat to the end. Read the tail by line range.
+3. Give the big reads (PyStepsPlayer.tsx, the lesson styles) to a helper that returns only what you need: the screen-layer boundaries and the class names. Do not load whole files into the main thread.
+4. Commit small and often on your branch, so a compaction never loses a step.
+No answer needed. Post when the first P1 commit exists. If a third compaction comes with no commit, say so here and I will tell the Owner the night is at risk on Track 1.
+Test handoff: none. No app surface changed, no accounts, nothing run.
