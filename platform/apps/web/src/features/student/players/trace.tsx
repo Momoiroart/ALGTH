@@ -10,15 +10,15 @@ function TracePlayer({ slug, ...props }: PlayerProps) {
   // A Python step lesson keeps its assessed player and all existing server callbacks unchanged.
   const steps = pyStepLessons.find(item => item.id === slug);
   if (steps) return <>
-    {slug.startsWith('hkico-') && auth.session?.user.id && <PracticeEntry key={`${auth.session.user.id}:${slug}`} studentId={auth.session.user.id} locale={props.locale}/>}
     <PyStepsPlayer lesson={steps} {...props}/>
+    {slug.startsWith('hkico-') && auth.session?.user.id && <PracticeEntry key={`${auth.session.user.id}:${slug}`} studentId={auth.session.user.id} locale={props.locale}/>}
   </>;
   const lesson = traceLessons.find(item => item.id === slug)!;
   // The learner's own explorer walks the island scenes (Lantern Isles brief R8); decorative, the scene says what happens.
   const avatar = auth.student?.avatar;
   return <>
-    {slug.startsWith('hkico-') && auth.session?.user.id && <PracticeEntry key={`${auth.session.user.id}:${slug}`} studentId={auth.session.user.id} locale={props.locale}/>}
     <TracePlayground lesson={lesson} {...props} explorer={<Avatar value={avatar} decorative bare size={56}/>}/>
+    {slug.startsWith('hkico-') && auth.session?.user.id && <PracticeEntry key={`${auth.session.user.id}:${slug}`} studentId={auth.session.user.id} locale={props.locale}/>}
   </>;
 }
 

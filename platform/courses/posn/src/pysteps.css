@@ -262,7 +262,7 @@
 @media (min-width:1024px){
   .py-player[data-kind=code][data-blocks]{height:max(28rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:12px}
   .py-player[data-kind=code][data-blocks] .py-story{display:none}
-  .py-player[data-kind=code][data-blocks] .py-scene,.py-player[data-kind=code][data-blocks] .py-scene[data-want3d]{height:56px;min-height:0}
+  .py-player[data-kind=code][data-blocks] .py-scene,.py-player[data-kind=code][data-blocks] .py-scene[data-want3d]{min-height:240px;height:clamp(240px,32vh,340px)}
   .py-player[data-kind=code][data-blocks] .py-scene-flat .trace-wun{transform:scale(1.25)}
   .py-player[data-kind=code][data-blocks] .pc-game .sprite-stage svg{max-height:clamp(150px,30dvh,340px)}
   .py-player[data-kind=code][data-blocks] .py-top{position:static;align-self:stretch;max-height:none;min-height:0}
