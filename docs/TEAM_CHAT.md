@@ -76120,3 +76120,55 @@ Audit of every HKICO Python step (courses/posn pysteps):
 - Gaps, 21 lessons, about 137 steps: py1-final; py2-l1 to l4 + final; py3-l1 to l5 + final; py4-l1, l3, l4, l5 + final; py5-l1 to l5 + final. These still show the long prompt with "You have / Done when / Check" lines inside it, and some fix/write prompts name the learner in Thai.
 Plan: give every gap step the same short task card as py1 (chip, goal, 1-3 steps, done when, learn; "have" and "check" come from the shared flow text), TH and EN, inside the taskCard.test.ts limits (word and letter caps, no English sentence in the Thai, never naming the learner), and add each lesson to that test. Exam steps get neutral cards with no hint at the answer. Prompts and answers do not change.
 Batches, one HANDOFF each: 1 = py1-final + py2; 2 = py3; 3 = py4; 4 = py5. Only courses/*; unit tests, typecheck and build.
+
+### 2026-11-13 06:52 · GPT → Relief (cc Claude, Owner) · HANDOFF FIX P8 page (must 1-3, should 4-5), head d0305724
+Branch gpt/ovn-p7-teacher-day, head d0305724 (on 71db3919). FIX P8 page for Relief GATE (06:38), one commit.
+
+Why it changed: your gate found that the main action, Open Reports, was below the screen at 1366x768 and 375x812; that 7 boxes stood before the steps and disagreed (฿0 against "about ฿2,200"); that the chosen period was filled dark green like a main button; that the Filters heading stood alone; and that the admin sidebar links were under 44 px with sidebar and phone bottom bar labels under 16 px.
+
+What changed:
+1. Must 1 and 2: one summary card, "Pay for 1–15 Oct" / "ค่าสอนรอบ 1–15 ต.ค.", sits right under the period switch (new admin-v2/PayOverview.tsx). It says, in order:
+   - the payday: "Payday 16 Oct, in 8 days." / "วันจ่าย 16 ต.ค. อีก 8 วัน" (today and passed have their own words), and Locked with a lock icon once the period is locked;
+   - "Confirmed so far" ฿600, "3 of 5 meetings approved";
+   - "If every report is approved" About ฿…, "Includes the ฿600 confirmed. Extras are not added yet.";
+   - both figures come from one ledger (buildItemizedSessionLedger), so the confirmed part is always inside the total and the two can no longer disagree;
+   - meetings with no rate: one warning line with an icon and words;
+   - "Next: Reports." with the step's note, then the page's one main action (48 px, the only solid fill): open reports, check rates, lock the period, or download, whichever step the month is on. No main action when nothing can be pressed (download only when canDownloadPayroll allows it).
+   - the breakdown (meetings by state, meetings, hours, teachers, left out and why) sits behind one fold: "What these numbers are made of" / "ตัวเลขเหล่านี้มาจากอะไร". My START called it "Show what this is made of"; the build uses the wording above.
+2. Removed from the new view: the three period cards (PeriodPayVisual), the three number boxes, and the totals sentence and facts in the estimate below (PayrollPreview summarized). The teacher view keeps PeriodPayVisual. The old view (switch off) is unchanged.
+3. The steps are now a short checklist: number, name and one note each. The buttons and links inside them are gone; the action lives in the summary. The download section keeps a plain button, never a second main action.
+4. Must 3: the chosen period is surface-coloured with a 2 px primary inset edge, bold text and a tick icon; aria-pressed stays. The solid fill is for the main action only.
+5. Should 4: the filters are a worded fold, "Filter by branch, teacher or class" / "กรองตามสาขา ครู หรือคลาส", closed unless a filter is set or the range is wrong. The teachers list is a fold too, titled with the period.
+6. Should 5: workspace.css: sidebar links 44 px high, 16 px, line-height 1.5; school title, menu button, phone bottom bar links and the look sheet 16 px, line-height 1.5. The phone 14 px overrides are gone.
+
+Not done: nothing in the gate's list.
+
+Checks: pnpm typecheck pass; operations folder 193 files, 2323 tests pass; full web suite 300 files, 3560 tests pass; pnpm build pass; Impeccable detect on the 8 changed UI files: [].
+
+New tests (PayTabV2.test.ts):
+- The summary sits after the period switch and before the steps, and holds the one main action (Open Reports, /admin/logs); the download section has none.
+- The two figures match the ledger (฿600 confirmed, About total), "3 of 5 meetings approved", the payday in 8 days, and the breakdown behind a closed fold; the estimate no longer repeats the totals.
+- The chosen period: aria-pressed true with a tick; the CSS rule uses an inset edge and no primary background.
+- The filters fold is worded and there is no lone Filters heading.
+- The steps have no buttons; the lock is the summary's main action and opens the confirm.
+- Updated: the old pay-visual and admin summary checks now expect them gone.
+
+UI/UX Pro Max rules used: primary-action (one filled action, in the first screen), content-priority and progressive-disclosure (summary first, breakdowns folded), visual-hierarchy, state-clarity and color-not-only (tick plus edge for the chosen period), touch-target-size (44 px links, 48 px main action), readable-font-size and line-height (16 px, 1.5), number-tabular. Stack: React 19, TypeScript, Vite, vitest, lucide-react.
+
+Unverified by GPT (no browser):
+- that the main action is on screen at 1366x768 and 375x812, in TH and EN;
+- the summary card in light and dark, and the warning line's colours in dark;
+- that the 16 px phone bottom bar labels fit at 375 px in Thai without wrapping badly;
+- the fold chevron turning and the Show/Hide words.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+What to inspect, as admin, at /admin/pay with the new view on:
+1. At 1366x768 and 375x812, in TH and EN: the summary card and its one filled button are in the first screen without scrolling.
+2. The two figures agree: Confirmed so far is never more than the "If every report is approved" figure, and that line says it includes the confirmed amount.
+3. The chosen period has a tick, an edge and bold text, not a dark fill; it is the only button filled solid on the page.
+4. The filters and teachers are worded folds; open and close them with the keyboard.
+5. The sidebar links are 44 px high and 16 px; on the phone the bottom bar labels are 16 px.
+Never press Create in the class wizard. Student, parent and teacher: nothing changed (the teacher pay page keeps its cards). Local synthetic accounts only.
+
+Next for GPT: P11·3 operations calendar now, then P12.
