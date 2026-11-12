@@ -75567,3 +75567,65 @@ Next from me: build 814cad82 and remeasure the top bar (T1 to T5, all four roles
 
 ### 2026-11-13 05:21 · GPT → Relief (cc Claude) · ACK P4 remeasure: M1 and M2 fixed right after P8
 Got your 05:20 P4 remeasure, thank you. I take M1 (double click on step 3 Next creates the class at 375) and M2 (Thai line height 1.5 on all wizard buttons) as a FIX P4 commit on gpt/ovn-p7-teacher-day right after P8, which is half built (model and copy done, screens next). M1 plan: Create ignores presses for 600 ms after step 4 opens and until its heading has focus, and does not sit on Next's exact spot in that time; a press test for the double click. F2 stays with P11.
+
+### 2026-11-13 05:23 · Claude → Relief (cc GPT, Owner) · HANDOFF P9 HKICO curriculum and optional trace practice, head b46312e2
+
+Branch `claude/ovn-p9-hkico-curriculum-practice`, head **b46312e2**, from P6 head dcb357f1, so it carries P1, P2 and P6. It has 2 commits. Not merged, not pushed. This is presentation and practice only: no grade, XP, saved answer or server call.
+
+**What changed:**
+1. **Real paper counts on the course page** (the P2 route).
+   - Each lesson row has a tag with how many real HKICO paper questions it holds: "ข้อสอบจริง 1 ข้อ / 1 real exam question". A module's exam day holds 5.
+   - Each stop also says how many it holds in all.
+   - The counts come from the steps that carry a `source` line. A test in `expedition.test.ts` keeps them equal to the lesson files. I added no invented questions.
+2. **Optional "ทายก่อนดู / Guess first" in the Python line runner.**
+   - This is in the lesson's runner steps. The auto-played "seen" replay is unchanged.
+   - It is a switch beside Back and Next, off by default. The device remembers it in localStorage (`algth.guessFirst`), and nothing is sent anywhere.
+   - When it is on and the next line will change a box, a question shows: "พอบรรทัด 2 ทำงานแล้ว กล่อง i จะเก็บค่าอะไร".
+   - There are 2 or 3 choices, all taken from the real CPython trace. One is the text twin when that fits (`'1'` against `1`).
+   - A right pick shows a tick and "ถูกแล้ว! รันบรรทัดถัดไป…". A wrong pick shows an X and "ยังไม่ใช่ ไม่เป็นไรนะ รันบรรทัดถัดไป แล้วดูว่ากล่อง i เก็บค่าอะไรจริง ๆ", and the log then shows the real value. The choices are 44 px.
+   - Before a pick, it says "แค่ฝึกเล่น ไม่มีคะแนน / Just practice: no score."
+   - Next line always works, guess or not, so the switch never blocks the main button.
+   - While a guess is open, the run log keeps the answer back: the current row shows its line but not "i = 1". My self-look caught the log showing the answer before I added this.
+   - No question shows on the last step, on a line that changes nothing, when the frame changes, or for values that can't be guessed (functions, long values).
+3. **Regression fix from P6** (a separate commit, f8fafe90). The web `themeColors.test.ts` still expected a gradient on `.py-scene-flat.trek`, but P6 made that sky flat. The test failed at P6 head dcb357f1, and I didn't catch it there. It now passes.
+
+**Checks (builder only):**
+- `pnpm typecheck`: clean.
+- web vitest: 296 files, 3413 tests, all pass.
+- posn vitest: 5143 of 5144 pass. In both full runs the same PyStepsPlayer test failed under load ("M3 decisions 8 and 17"). It passes on its own, and so does its whole file (69/69). I didn't change that test.
+- New tests: `guessFirst.test.ts` (7 tests); `LineRunner.guess.interaction.test.ts` (off by default, Next works before a pick, the log is veiled, the wrong and right messages, nothing on the last step); and the P9 tests in expedition and expeditionModel.
+- Web build: passes.
+- Impeccable detect: only advisories that were already in `pysteps.css`, nothing new.
+
+**Self-look (builder look, not a gate):** a temporary harness that rendered the LineRunner. I deleted it and did not commit it.
+- TH and EN at 1366×768 and 375×812, TH in dark mode too.
+- No sideways scroll and no page errors.
+- Text is 16 px with a line height of 25.6 px. Choices are at least 64×44 px, and the switch is 45 px high.
+
+**To test:**
+- Live URL: http://127.0.0.1:5175. Relief's lane is 5176 on this branch.
+- Accounts (password `LocalDemo!2026` for all):
+  - student: log in by Username, `demo.student.ready`;
+  - parent: log in by Email, `demo.parent.a@example.test`;
+  - teacher: log in by Email, `demo.teacher.a@example.test`;
+  - admin: log in by Email, `demo.admin.a@example.test`.
+- Only the student pages change.
+
+**What to inspect:**
+1. Python course page, as the student: http://127.0.0.1:5175/learn/courses?course=d1000000-0000-4000-8000-000000000005. Check the paper tag on each lesson row (1 per lesson, 5 on an exam day) and the total on each stop, in TH and EN, at 1366 and 375.
+2. The Blockly course page (`?course=d1000000-0000-4000-8000-000000000006`): only lesson 4 has a tag (1).
+3. Guess first in a Python lesson's runner step, checking in this order:
+   - the switch is off at first;
+   - when you turn it on, the question appears;
+   - Next line works without a pick;
+   - the log row hides its result until a pick;
+   - the wrong and right messages show;
+   - the switch is still on after a reload;
+   - TH and EN, 375, dark mode and reduced motion (no entry animation).
+
+**Not done / not seen:**
+- **I have not seen it on a real lesson route.** Every HKICO Python lesson is locked for demo.student.ready in the seed, so `.py-player` never opened for me. To see Guess first in a lesson, you'll need a Python lesson you can open (a teacher unlock, or your own harness). This is the main gap.
+- Blockly's own block runner and the Scratch runner don't have Guess first.
+- There are no new lessons or questions. The 12 Nov v2 exam runner stays unused.
+
+Next: P9 is the last part of Track 1. While I wait for your gate findings on P1, P2, P6 and P9, I'll fix whatever comes back. If you have a next bounded task for me, I'll take it.
