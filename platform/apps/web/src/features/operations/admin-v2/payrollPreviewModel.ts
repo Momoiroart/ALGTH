@@ -65,7 +65,10 @@ export function detectScheduleMode(
   classRow?: Row,
   sessionsOfClass: readonly Row[] = [],
 ): ScheduleMode {
-  if (classRow?.schedule_mode === 'single' || classRow?.schedule_mode === 'intensive' || classRow?.schedule_mode === 'custom') {
+  if (
+    classRow?.schedule_mode &&
+    ['routine', 'single', 'intensive', 'custom'].includes(classRow.schedule_mode)
+  ) {
     return classRow.schedule_mode as ScheduleMode;
   }
 
@@ -412,3 +415,339 @@ export function exportMultiModePayrollCSV(
 
   return toCSV(rows);
 }
+
+/**
+ * Interactive salary simulation result for the admin wage calculator.
+ */
+export interface PaySimulationResult {
+  courseLevel: string;
+  durationMinutes: number;
+  sessionCount: number;
+  matchedRate: {
+    id: string;
+    amount: number;
+    perMinutes: number;
+    validFrom: string;
+    payKind: string;
+  } | null;
+  isConfirmed: boolean;
+  perSessionPay: number;
+  totalPay: number;
+  formula: string;
+}
+
+/**
+ * Simulates teacher wage calculation against SalaryRevision rules on the fly.
+ * Enforces confirmed_at, valid_from <= asOfDate, duration scaling, and never invents rates.
+ */
+export function simulateSalaryRevisionPay(
+  payRates: readonly Row[] | undefined,
+  courseLevel: string,
+  durationMinutes: number,
+  sessionCount = 1,
+  asOfDate: string = new Date().toISOString().slice(0, 10),
+  payKind = 'regular',
+): PaySimulationResult {
+  const count = Math.max(1, Math.round(sessionCount) || 1);
+  const duration = Math.max(0, Math.round(durationMinutes) || 0);
+
+  if (!payRates || !payRates.length || duration <= 0) {
+    return {
+      courseLevel,
+      durationMinutes: duration,
+      sessionCount: count,
+      matchedRate: null,
+      isConfirmed: false,
+      perSessionPay: 0,
+      totalPay: 0,
+      formula: 'No confirmed rates available',
+    };
+  }
+
+  const dummySession: Row = {
+    pay_kind: payKind,
+    course_levels: courseLevel ? [courseLevel] : [],
+  };
+
+  const calculated = calculateSalaryRevisionPay(payRates, dummySession, duration, asOfDate);
+
+  if (!calculated) {
+    return {
+      courseLevel,
+      durationMinutes: duration,
+      sessionCount: count,
+      matchedRate: null,
+      isConfirmed: false,
+      perSessionPay: 0,
+      totalPay: 0,
+      formula: `No confirmed rate rule for level "${courseLevel || 'unspecified'}" on ${asOfDate}`,
+    };
+  }
+
+  const matchedRow = payRates.find((r) => r.id === calculated.rateId);
+  const perSession = calculated.total;
+  const total = perSession * count;
+  const formula = `${count} session${count > 1 ? 's' : ''} × (${duration}m / ${calculated.perMinutes}m) × ฿${calculated.amount.toLocaleString()} = ฿${total.toLocaleString()}`;
+
+  return {
+    courseLevel,
+    durationMinutes: duration,
+    sessionCount: count,
+    matchedRate: {
+      id: calculated.rateId || 'rate',
+      amount: calculated.amount,
+      perMinutes: calculated.perMinutes,
+      validFrom: matchedRow?.valid_from || asOfDate,
+      payKind: matchedRow?.pay_kind || payKind,
+    },
+    isConfirmed: calculated.confirmed,
+    perSessionPay: perSession,
+    totalPay: total,
+    formula,
+  };
+}
+
+/**
+ * Itemized session row for the detailed payroll ledger view.
+ */
+export interface ItemizedSessionRow {
+  sessionId: string;
+  date: string;
+  teacherId: string;
+  teacherName: string;
+  classId: string;
+  className: string;
+  branch: string;
+  mode: ScheduleMode;
+  courseLevel: string;
+  durationMinutes: number;
+  rateText: string;
+  rateAmount: number;
+  perMinutes: number;
+  status: 'verified' | 'confirmed' | 'pending' | 'unpriced';
+  payAmount: number;
+  isUnpriced: boolean;
+  unpricedReason?: string;
+}
+
+/**
+ * Detailed ledger structure aggregating itemized session rows and rich KPI metrics.
+ */
+export interface ItemizedSessionLedger {
+  sessions: ItemizedSessionRow[];
+  totalEstimatedPay: number;
+  taughtAndVerifiedPay: number;
+  pendingSessionsPay: number;
+  activeTeachersCount: number;
+  unpricedSessionsCount: number;
+  totalHours: number;
+  totalSessions: number;
+}
+
+/**
+ * Builds the itemized session ledger for the period with teacher, branch, and mode filters.
+ */
+export function buildItemizedSessionLedger(
+  data: OpsData,
+  startDate: string,
+  endDate: string,
+  teacherIdFilter = '',
+  branchFilter = '',
+  scheduleModeFilter = '',
+): ItemizedSessionLedger {
+  const sessions = data.sessions || [];
+  const classes = data.classes || [];
+  const profiles = data.profiles || [];
+  const payRates = data.pay_rates || [];
+  const teachingLogs = data.teaching_logs || [];
+
+  const classMap = new Map<string, Row>(classes.map((c) => [c.id, c]));
+  const profileMap = new Map<string, Row>(profiles.map((p) => [p.id, p]));
+  const sessionsByClass = new Map<string, Row[]>();
+
+  for (const s of sessions) {
+    if (s.class_id) {
+      const arr = sessionsByClass.get(s.class_id) || [];
+      arr.push(s);
+      sessionsByClass.set(s.class_id, arr);
+    }
+  }
+
+  const nowTime = Date.now();
+  const rows: ItemizedSessionRow[] = [];
+  const teacherIdSet = new Set<string>();
+
+  let totalEstimatedPay = 0;
+  let taughtAndVerifiedPay = 0;
+  let pendingSessionsPay = 0;
+  let unpricedSessionsCount = 0;
+  let totalMinutes = 0;
+
+  for (const session of sessions) {
+    if (session.status === 'cancelled') continue;
+    const date = session.starts_at ? new Date(session.starts_at).toISOString().slice(0, 10) : '';
+    if (!date || date < startDate || date > endDate) continue;
+    if (teacherIdFilter && session.teacher_id !== teacherIdFilter) continue;
+
+    const classRow = classMap.get(session.class_id);
+    const branch = (classRow?.branch || '').trim();
+    if (branchFilter && branch !== branchFilter) continue;
+
+    const classSessions = sessionsByClass.get(session.class_id) || [];
+    const mode = detectScheduleMode(classRow, classSessions);
+    if (scheduleModeFilter && mode !== scheduleModeFilter) continue;
+
+    const teacherId = session.teacher_id || 'unassigned';
+    const profile = profileMap.get(teacherId);
+    const teacherName = profile?.display_name || teacherId;
+    if (teacherId !== 'unassigned') teacherIdSet.add(teacherId);
+
+    const className = classRow?.name || session.class_id || '';
+    const courseLevel = Array.isArray(session.course_levels) && session.course_levels.length
+      ? session.course_levels.join(', ')
+      : (classRow?.course_level || 'General');
+
+    const startMs = new Date(session.starts_at).getTime();
+    const endMs = new Date(session.ends_at).getTime();
+    const durationMinutes = Math.max(0, Math.round((endMs - startMs) / 60_000)) || 90;
+    totalMinutes += durationMinutes;
+
+    const log = teachingLogs.find((l) => l.session_id === session.id);
+    const hasVerifiedLog = !!(log && log.status === 'approved' && log.payable && Number.isFinite(Number(log.pay_amount)));
+
+    let status: ItemizedSessionRow['status'];
+    let payAmount = 0;
+    let rateText = 'No Rate';
+    let rateAmount = 0;
+    let perMinutes = 60;
+    let isUnpriced = false;
+    let unpricedReason: string | undefined;
+
+    if (hasVerifiedLog) {
+      payAmount = Number(log.pay_amount);
+      status = 'verified';
+      taughtAndVerifiedPay += payAmount;
+      totalEstimatedPay += payAmount;
+      rateText = `฿${payAmount.toLocaleString()} (Verified)`;
+    } else {
+      const calculated = calculateSalaryRevisionPay(payRates, session, durationMinutes, date);
+      if (calculated) {
+        payAmount = calculated.total;
+        rateAmount = calculated.amount;
+        perMinutes = calculated.perMinutes;
+        rateText = `฿${rateAmount.toLocaleString()} / ${perMinutes}m`;
+        totalEstimatedPay += payAmount;
+
+        const isPast = endMs < nowTime || session.status === 'completed';
+        if (isPast) {
+          status = 'confirmed';
+        } else {
+          status = 'pending';
+          pendingSessionsPay += payAmount;
+        }
+      } else {
+        isUnpriced = true;
+        unpricedSessionsCount += 1;
+        status = 'unpriced';
+        payAmount = 0;
+        rateText = 'No Rate';
+        unpricedReason = !session.course_levels?.length ? 'Missing course level' : 'No confirmed rate rule';
+      }
+    }
+
+    rows.push({
+      sessionId: session.id,
+      date,
+      teacherId,
+      teacherName,
+      classId: session.class_id,
+      className,
+      branch,
+      mode,
+      courseLevel,
+      durationMinutes,
+      rateText,
+      rateAmount,
+      perMinutes,
+      status,
+      payAmount,
+      isUnpriced,
+      unpricedReason,
+    });
+  }
+
+  // Sort by date ascending, then teacherName
+  rows.sort((a, b) => {
+    const d = a.date.localeCompare(b.date);
+    if (d !== 0) return d;
+    return a.teacherName.localeCompare(b.teacherName, ['th', 'en'], { sensitivity: 'base' });
+  });
+
+  return {
+    sessions: rows,
+    totalEstimatedPay,
+    taughtAndVerifiedPay,
+    pendingSessionsPay,
+    activeTeachersCount: teacherIdSet.size,
+    unpricedSessionsCount,
+    totalHours: Number((totalMinutes / 60).toFixed(1)),
+    totalSessions: rows.length,
+  };
+}
+
+/**
+ * Generates RFC 4180 compliant CSV export for itemized session ledger.
+ */
+export function exportItemizedSessionLedgerCSV(
+  ledger: ItemizedSessionLedger,
+  locale: 'en' | 'th' = 'en',
+): string {
+  const headers = [
+    locale === 'th' ? 'วันที่' : 'Date',
+    locale === 'th' ? 'ครูผู้สอน' : 'Teacher',
+    locale === 'th' ? 'คลาสเรียน' : 'Class Name',
+    locale === 'th' ? 'สาขา' : 'Branch',
+    locale === 'th' ? 'รูปแบบตาราง' : 'Schedule Mode',
+    locale === 'th' ? 'คอร์สและระดับ' : 'Course & Level',
+    locale === 'th' ? 'ระยะเวลา (นาที)' : 'Duration (min)',
+    locale === 'th' ? 'อัตราค่าจ้าง' : 'Rate',
+    locale === 'th' ? 'สถานะ' : 'Status',
+    locale === 'th' ? 'ยอดรวม (บาท)' : 'Total (THB)',
+    locale === 'th' ? 'หมายเหตุเตือน' : 'Alert / Reason',
+  ];
+
+  const rows: (string | number)[][] = [headers];
+
+  for (const s of ledger.sessions) {
+    rows.push([
+      s.date,
+      s.teacherName,
+      s.className,
+      s.branch,
+      s.mode,
+      s.courseLevel,
+      s.durationMinutes,
+      s.rateText,
+      s.status,
+      s.payAmount,
+      s.unpricedReason || '',
+    ]);
+  }
+
+  rows.push([
+    'TOTAL',
+    `${ledger.activeTeachersCount} Teachers`,
+    `${ledger.totalSessions} Sessions`,
+    '',
+    '',
+    '',
+    `${ledger.totalHours * 60}m (${ledger.totalHours}h)`,
+    '',
+    '',
+    ledger.totalEstimatedPay,
+    ledger.unpricedSessionsCount ? `${ledger.unpricedSessionsCount} Unpriced` : 'OK',
+  ]);
+
+  return toCSV(rows);
+}
+

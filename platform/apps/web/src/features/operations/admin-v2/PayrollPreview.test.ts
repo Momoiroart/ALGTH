@@ -50,11 +50,21 @@ describe('PayrollPreview component', () => {
         }),
       );
 
-      expect(html).toContain(copy.title);
+      // HTML escapes & to &amp;
+      expect(html).toContain(copy.title.replace('&', '&amp;'));
       expect(html).toContain(copy.exportCsv);
 
+      // Tab navigation
+      expect(html).toContain(copy.tabs.teachers);
+      expect(html).toContain(copy.tabs.ledger);
+      expect(html).toContain(copy.tabs.simulator);
+      expect(html).toContain(copy.tabs.branches);
+
+      // Section metadata
+      expect(html).toContain(copy.sectionBadge.replace('&', '&amp;'));
+
       // KPI Cards
-      expect(html).toContain(copy.kpis.totalPay);
+      expect(html).toContain(copy.kpis.totalPay.replace('&', '&amp;'));
       expect(html).toContain(copy.kpis.totalHours);
       expect(html).toContain(copy.kpis.unpricedAlerts);
 
@@ -72,11 +82,45 @@ describe('PayrollPreview component', () => {
       expect(html).toContain(locale === 'th' ? 'วิเคราะห์ตามสาขา' : 'Branch Analytics');
 
       // Calculation check (90 min * 600/60 = 900 THB)
-      // English format is THB900.00, Thai format might be ฿900.00 depending on Node Intl
-      // Just assert presence of '900' loosely
       expect(html).toContain('900');
     });
   }
+
+  it('renders unpriced alert banner when sessions lack confirmed rates', () => {
+    vi.spyOn(auth, 'useAuth').mockReturnValue({
+      locale: 'en',
+      roles: ['admin'],
+    } as unknown as ReturnType<typeof auth.useAuth>);
+
+    const unpricedData = {
+      sessions: [
+        {
+          id: 's_unpriced',
+          class_id: 'c1',
+          teacher_id: 't1',
+          starts_at: '2026-10-05T09:00:00Z',
+          ends_at: '2026-10-05T10:30:00Z',
+          course_levels: [], // missing rate level
+          status: 'completed',
+        },
+      ],
+      classes: [{ id: 'c1', name: 'Python Basics', branch: 'central' }],
+      profiles: [{ id: 't1', display_name: 'Teacher Alice', role: 'teacher' }],
+      pay_rates: [],
+      teaching_logs: [],
+    };
+
+    const html = renderToStaticMarkup(
+      createElement(PayrollPreview, {
+        data: unpricedData as any,
+        defaultStartDate: '2026-10-01',
+        defaultEndDate: '2026-10-31',
+      }),
+    );
+
+    expect(html).toContain('alert-banner severe');
+    expect(html).toContain('lack an active SalaryRevision rate');
+  });
 
   it('renders empty state when no data matches filters', () => {
     vi.spyOn(auth, 'useAuth').mockReturnValue({

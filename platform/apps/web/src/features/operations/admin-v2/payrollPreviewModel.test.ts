@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { OpsData } from '../useOps';
 import {
+  buildItemizedSessionLedger,
   buildMultiModePayrollPreview,
   calculateSalaryRevisionPay,
   detectScheduleMode,
+  exportItemizedSessionLedgerCSV,
   exportMultiModePayrollCSV,
+  simulateSalaryRevisionPay,
 } from './payrollPreviewModel';
 
 describe('payrollPreviewModel', () => {
@@ -286,6 +289,190 @@ describe('payrollPreviewModel', () => {
       expect(csv).toContain('Teacher Bob');
       expect(csv).toContain('TOTAL,School Total');
       expect(csv).toContain('4500');
+    });
+  });
+
+  describe('simulateSalaryRevisionPay', () => {
+    const payRates = [
+      {
+        id: 'rate-posn1',
+        amount: 800,
+        per_minutes: 60,
+        confirmed_at: '2026-09-01T00:00:00Z',
+        valid_from: '2026-09-01',
+        pay_kind: 'regular',
+        course_level: 'posn-1',
+      },
+      {
+        id: 'rate-unconfirmed',
+        amount: 1500,
+        per_minutes: 60,
+        confirmed_at: null,
+        valid_from: '2026-09-01',
+        pay_kind: 'regular',
+        course_level: 'posn-1',
+      },
+      {
+        id: 'rate-future',
+        amount: 2000,
+        per_minutes: 60,
+        confirmed_at: '2026-10-01T00:00:00Z',
+        valid_from: '2026-12-01',
+        pay_kind: 'regular',
+        course_level: 'posn-1',
+      },
+    ];
+
+    it('simulates single session wage using confirmed rate', () => {
+      // 90m duration with 800 THB / 60m rate -> 90/60 * 800 = 1200 THB
+      const result = simulateSalaryRevisionPay(payRates, 'posn-1', 90, 1, '2026-10-15');
+      expect(result.isConfirmed).toBe(true);
+      expect(result.perSessionPay).toBe(1200);
+      expect(result.totalPay).toBe(1200);
+      expect(result.matchedRate?.id).toBe('rate-posn1');
+      expect(result.formula).toContain('1 session × (90m / 60m) × ฿800 = ฿1,200');
+    });
+
+    it('simulates multi-session camp wage scaling accurately', () => {
+      // 5 sessions of 180 min camp with 800 THB / 60m rate -> 180/60 * 800 = 2400 per session * 5 = 12,000 THB
+      const result = simulateSalaryRevisionPay(payRates, 'posn-1', 180, 5, '2026-10-15');
+      expect(result.isConfirmed).toBe(true);
+      expect(result.perSessionPay).toBe(2400);
+      expect(result.totalPay).toBe(12000);
+      expect(result.formula).toContain('5 sessions × (180m / 60m) × ฿800 = ฿12,000');
+    });
+
+    it('fails closed when rate rule is unconfirmed or level nonexistent', () => {
+      const result = simulateSalaryRevisionPay(payRates, 'non-existent-level', 90, 1, '2026-10-15');
+      expect(result.isConfirmed).toBe(false);
+      expect(result.perSessionPay).toBe(0);
+      expect(result.totalPay).toBe(0);
+      expect(result.matchedRate).toBeNull();
+      expect(result.formula).toContain('No confirmed rate rule for level "non-existent-level"');
+    });
+
+    it('ignores future valid_from rate rules', () => {
+      // On 2026-10-15, rate-future (valid_from 2026-12-01) is not valid, rate-posn1 is picked
+      const result = simulateSalaryRevisionPay(payRates, 'posn-1', 60, 1, '2026-10-15');
+      expect(result.totalPay).toBe(800);
+      expect(result.matchedRate?.id).toBe('rate-posn1');
+    });
+  });
+
+  describe('buildItemizedSessionLedger and exportItemizedSessionLedgerCSV', () => {
+    const mockData = {
+      sessions: [
+        {
+          id: 's1',
+          class_id: 'c1',
+          teacher_id: 't1',
+          starts_at: '2026-10-05T09:00:00Z',
+          ends_at: '2026-10-05T10:30:00Z',
+          course_levels: ['posn-1'],
+          status: 'completed',
+        },
+        {
+          id: 's2',
+          class_id: 'c2',
+          teacher_id: 't2',
+          starts_at: '2026-10-15T10:00:00Z',
+          ends_at: '2026-10-15T12:00:00Z',
+          course_levels: [], // Unpriced
+          status: 'completed',
+        },
+      ],
+      classes: [
+        { id: 'c1', name: 'Python Basics Weekly', branch: 'central', schedule_mode: 'routine' },
+        { id: 'c2', name: 'AI Workshop', branch: 'central', schedule_mode: 'single' },
+      ],
+      profiles: [
+        { id: 't1', display_name: 'Teacher Alice' },
+        { id: 't2', display_name: 'Teacher Bob' },
+      ],
+      pay_rates: [
+        {
+          id: 'r1',
+          amount: 600,
+          per_minutes: 60,
+          confirmed_at: '2026-09-01T00:00:00Z',
+          valid_from: '2026-09-01',
+          pay_kind: 'regular',
+          course_level: 'posn-1',
+        },
+      ],
+      teaching_logs: [
+        // s1 has an approved teaching log
+        {
+          id: 'log1',
+          session_id: 's1',
+          status: 'approved',
+          payable: true,
+          pay_amount: 900,
+        },
+      ],
+    };
+
+    it('builds itemized session ledger with verified, confirmed, and unpriced rows', () => {
+      const ledger = buildItemizedSessionLedger(mockData as unknown as OpsData, '2026-10-01', '2026-10-31');
+
+      expect(ledger.sessions.length).toBe(2);
+      expect(ledger.totalSessions).toBe(2);
+      expect(ledger.activeTeachersCount).toBe(2);
+      expect(ledger.unpricedSessionsCount).toBe(1);
+
+      // s1 has approved log -> verified
+      const s1Row = ledger.sessions.find((s) => s.sessionId === 's1')!;
+      expect(s1Row.status).toBe('verified');
+      expect(s1Row.payAmount).toBe(900);
+      expect(s1Row.teacherName).toBe('Teacher Alice');
+      expect(s1Row.mode).toBe('routine');
+
+      // s2 has no rate -> unpriced
+      const s2Row = ledger.sessions.find((s) => s.sessionId === 's2')!;
+      expect(s2Row.status).toBe('unpriced');
+      expect(s2Row.payAmount).toBe(0);
+      expect(s2Row.isUnpriced).toBe(true);
+      expect(s2Row.rateText).toBe('No Rate');
+
+      expect(ledger.taughtAndVerifiedPay).toBe(900);
+      expect(ledger.totalEstimatedPay).toBe(900);
+    });
+
+    it('filters ledger by schedule mode and teacher', () => {
+      const routineLedger = buildItemizedSessionLedger(
+        mockData as unknown as OpsData,
+        '2026-10-01',
+        '2026-10-31',
+        '',
+        '',
+        'routine',
+      );
+      expect(routineLedger.sessions.length).toBe(1);
+      expect(routineLedger.sessions[0].sessionId).toBe('s1');
+
+      const bobLedger = buildItemizedSessionLedger(
+        mockData as unknown as OpsData,
+        '2026-10-01',
+        '2026-10-31',
+        't2',
+      );
+      expect(bobLedger.sessions.length).toBe(1);
+      expect(bobLedger.sessions[0].teacherName).toBe('Teacher Bob');
+    });
+
+    it('exports itemized session ledger to RFC 4180 CSV in English and Thai', () => {
+      const ledger = buildItemizedSessionLedger(mockData as unknown as OpsData, '2026-10-01', '2026-10-31');
+
+      const csvEn = exportItemizedSessionLedgerCSV(ledger, 'en');
+      expect(csvEn).toContain('Date,Teacher,Class Name,Branch,Schedule Mode,Course & Level');
+      expect(csvEn).toContain('Teacher Alice');
+      expect(csvEn).toContain('Teacher Bob');
+      expect(csvEn).toContain('TOTAL,2 Teachers,2 Sessions');
+
+      const csvTh = exportItemizedSessionLedgerCSV(ledger, 'th');
+      expect(csvTh).toContain('วันที่,ครูผู้สอน,คลาสเรียน,สาขา,รูปแบบตาราง,คอร์สและระดับ');
+      expect(csvTh).toContain('Teacher Alice');
+      expect(csvTh).toContain('TOTAL,2 Teachers,2 Sessions');
     });
   });
 });
