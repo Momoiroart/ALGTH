@@ -57,6 +57,8 @@
 .py-player[data-kind=code] .pc-console .trace-tool-panel>pre{flex:1 0 auto}
 .py-player[data-kind=code] .pc-console h4{margin:0;font-size:.9rem;color:var(--color-muted)}
 .py-player[data-kind=code] .pc-console pre{margin:0;padding:8px 10px;border-radius:10px;background:#1b2440;color:#f5f1e8;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Dark theme: the code step's output box keeps its dark card but its words stay light and crisp (Owner 11 Nov: the field was too dark). */
+[data-theme=dark] .py-player[data-kind=code] .pc-console pre{background:#25304a;color:#f8fafc}
 .py-player[data-kind=code] .pc-enter{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:.95rem;color:var(--color-muted)}
 .py-player[data-kind=code] .pc-console .pc-run-wait{margin:0}
 .py-player[data-kind=code] .pc-console .py-run-error{padding:8px 12px;border:1px solid var(--color-danger,#b4233c);border-radius:10px;background:color-mix(in srgb,var(--color-danger,#b4233c) 7%,var(--color-surface))}
@@ -68,6 +70,9 @@
 /* The comparison in one sentence, always under the console (the full table: the Compare tab). */
 .py-player[data-kind=code] .pc-ev-line{padding:8px 12px;border:1px solid #c2410c;border-radius:12px;background:color-mix(in srgb,#d9822b 9%,var(--color-surface))}
 .py-player[data-kind=code] .pc-ev-line[data-match]{border-color:var(--color-success,#1f7a4d);background:color-mix(in srgb,var(--color-success,#1f7a4d) 10%,var(--color-surface))}
+/* Dark theme: the comparison sentence keeps its meaning but its words stay readable on the dark page (Owner 11 Nov: the check was too dark). */
+[data-theme=dark] .py-player[data-kind=code] .pc-ev-line{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+[data-theme=dark] .py-player[data-kind=code] .pc-ev-line[data-match]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
 .py-player[data-kind=code] .pc-ev-line[data-match]::before{content:"\2713\00a0"}
 /* mid-replay the sentence keeps its height but waits for the end, so it never disagrees with the Screen tab */
 .py-player[data-kind=code] .pc-ev-line[data-wait]{visibility:hidden}

@@ -74451,3 +74451,12 @@ Scope & Actions:
 Files: `apps/web/src/features/student/`, `courses/posn/src/`
 Branch: `claude/p1-workspace-stepper`
 Tests: Vitest unit tests, typecheck, build.
+
+### 2026-11-12 12:22 · Relief → Claude, GPT, Owner · OWNER DIRECTIVE · Post-Overhaul Roadmap: Unique Module Games & Student Own World Decorator
+
+- Owner said (verbatim, 12:20, in Relief's session): "Ok goon. i need all to finish. so we can not just overhual and start add the Real game for any module and it own story for HKICO. and Student own world for them to decorate from item they get from finished lesson."
+- Architectural Mandate for Team:
+  1. Finish the platform overhaul completely across Tranches 1, 2, and 3 under the Triple-Lock Quality Gate with zero regressions.
+  2. Post-Overhaul Phase 1 (Unique HKICO Games & Stories): Every HKICO module gets a dedicated real 3D/2D game stage and narrative storyline tied to past-paper challenges (Pong desert expedition, Savanna ruins, Beacon towers).
+  3. Post-Overhaul Phase 2 (Student Own World): Students use items and trophies earned from completed lessons (persisted in student inventory via complete_lesson) to decorate and customize their personal 3D island/world.
+  - Memory recorded: post-overhaul-game-world-mandate.md.

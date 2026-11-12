@@ -47,6 +47,13 @@
   --status-danger: #9c263d;
   --status-danger-soft: #fee2e2;
 
+  /* LINE Brand & Progress Tokens */
+  --line-green: #06c755;
+  --line-green-hover: #05b34c;
+  --line-soft: #edfcf2;
+  --line-border: #86efac;
+  --line-text: #065f46;
+
   --radius-sm: 8px;
   --radius-control: 14px;
   --radius-card: 20px;
@@ -95,6 +102,12 @@
 
     --status-danger: #fca5a5;
     --status-danger-soft: #450a0a;
+
+    --line-green: #22c55e;
+    --line-green-hover: #16a34a;
+    --line-soft: #052e16;
+    --line-border: #15803d;
+    --line-text: #bbf7d0;
   }
 }
 
@@ -135,6 +148,12 @@
 
   --status-danger: #fca5a5;
   --status-danger-soft: #450a0a;
+
+  --line-green: #22c55e;
+  --line-green-hover: #16a34a;
+  --line-soft: #052e16;
+  --line-border: #15803d;
+  --line-text: #bbf7d0;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -445,6 +464,104 @@ body {
 }
 .staff-warning-box svg {
   flex-shrink: 0;
+}
+
+/* 1-Click LINE Notification Opt-In Card */
+.line-optin-card {
+  background: var(--line-soft);
+  border: 1px solid var(--line-border);
+  border-radius: var(--radius-control);
+  padding: 16px 18px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.line-optin-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.line-icon-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #06c755;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(6, 199, 85, 0.3);
+}
+.line-optin-header h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.35;
+}
+.line-optin-header p {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+  line-height: 1.45;
+}
+.line-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  border-top: 1px dashed var(--line-border);
+  gap: 12px;
+}
+.line-status-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--line-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 28px;
+  flex-shrink: 0;
+}
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: var(--edge-input);
+  transition: 0.2s ease;
+  border-radius: 28px;
+}
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 20px;
+  width: 20px;
+  left: 4px;
+  bottom: 4px;
+  background-color: white;
+  transition: 0.2s ease;
+  border-radius: 50%;
+}
+.toggle-switch input:checked + .toggle-slider {
+  background-color: var(--line-green);
+}
+.toggle-switch input:checked + .toggle-slider:before {
+  transform: translateX(22px);
+}
+.toggle-switch input:focus-visible + .toggle-slider {
+  outline: 2px solid var(--amethyst);
+  outline-offset: 2px;
 }
 
 .btn-primary-action {
@@ -761,6 +878,154 @@ body {
   font-weight: 800;
 }
 
+/* Schedule Day Badge & Holiday Row */
+.badge-day {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  background: var(--pine-soft);
+  color: var(--pine-text);
+  border: 1px solid var(--pine-border);
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+
+.toggle-holiday-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+/* Flexible Schedule Mode C: Custom Slots */
+.flexible-slots-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.flexible-slot-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 44px;
+  gap: 10px;
+  align-items: end;
+  background: var(--surface);
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-control);
+  padding: 10px 14px;
+  transition: border-color 0.15s ease;
+}
+
+.flexible-slot-row:hover {
+  border-color: var(--pine);
+}
+
+.flexible-slot-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.flexible-slot-row input {
+  min-height: 40px;
+  padding: 6px 10px;
+  border: 1px solid var(--edge-input);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.btn-slot-delete {
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--edge-input);
+  background: var(--surface);
+  color: var(--status-danger);
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.btn-slot-delete:hover:not(:disabled) {
+  background: var(--status-danger-soft);
+  border-color: var(--status-danger);
+}
+
+.btn-slot-delete:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.btn-slot-add {
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px dashed var(--pine);
+  background: var(--pine-soft);
+  color: var(--pine-text);
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+  transition: all 0.15s ease;
+}
+
+.btn-slot-add:hover {
+  background: var(--btn-pine-bg);
+  color: #ffffff;
+}
+
+.preset-slots-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.preset-slots-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.btn-preset-slot {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--ink);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-preset-slot:hover {
+  border-color: var(--pine);
+  color: var(--pine-text);
+  background: var(--pine-soft);
+}
+
 /* Sticky Action Rail */
 .wizard-action-rail {
   background: var(--surface-raised);
@@ -895,6 +1160,7 @@ html[lang="th"] .en-text { display: none; }
     </p>
   </div>
   <div class="master-controls">
+    <a href="2026-11-12-tranche1-playable-mocks.html" class="btn-control" style="text-decoration:none; color:var(--primary); font-weight:700;">← Master Playable Deck</a>
     <button type="button" class="btn-control" onclick="toggleLang()" aria-label="Toggle language">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
       <span id="lang-label">Switch to ภาษาไทย</span>
@@ -1016,6 +1282,38 @@ html[lang="th"] .en-text { display: none; }
               <span class="en-text">Minimum 10 characters (letters, numbers and symbols recommended).</span>
               <span class="th-text">ต้องมีอย่างน้อย 10 ตัวอักษร เพื่อความปลอดภัยของข้อมูล</span>
             </p>
+          </div>
+
+          <!-- 1-Click LINE Progress Notification Opt-In (Owner Mandate) -->
+          <div class="line-optin-card">
+            <div class="line-optin-header">
+              <div class="line-icon-badge" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M19.365 9.863c.349.004.629.289.625.638-.04 3.738-3.486 6.78-7.99 6.78-1.042 0-2.039-.163-2.949-.462l-2.836 1.488c-.378.198-.823-.119-.763-.541l.362-2.146c-1.391-1.31-2.222-3.08-2.222-5.119 0-3.955 3.784-7.168 8.408-7.168 4.624 0 8.408 3.213 8.408 7.168 0 .221-.012.441-.035.658l-.008.104z"/>
+                </svg>
+              </div>
+              <div>
+                <h4>
+                  <span class="en-text">1-Click LINE Notification & Progress Tracking</span>
+                  <span class="th-text">เชื่อมต่อ LINE รับการแจ้งเตือนผลการเรียนทันที (1 คลิก)</span>
+                </h4>
+                <p>
+                  <span class="en-text">Receive real-time quest completions, coding milestones, and attendance notifications directly on your LINE. No spam, purely student progress updates.</span>
+                  <span class="th-text">รับการแจ้งเตือนความคืบหน้า การผ่านด่านแบบฝึกหัด และการเข้าเรียนของบุตรหลานผ่าน LINE ทันที ข้อมูลเป็นส่วนตัว ปราศจากโฆษณา</span>
+                </p>
+              </div>
+            </div>
+            <div class="line-switch-row">
+              <span class="line-status-badge" id="line-status-label">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="en-text">LINE Progress Alerts Enabled</span>
+                <span class="th-text">เปิดรับแจ้งเตือนความคืบหน้าผ่าน LINE</span>
+              </span>
+              <label class="toggle-switch" aria-label="Toggle LINE Progress Notifications">
+                <input type="checkbox" id="line-optin-toggle" checked onchange="toggleLineOptIn(this)">
+                <span class="toggle-slider"></span>
+              </label>
+            </div>
           </div>
 
           <!-- Staff Account Guard Notice -->
@@ -1175,19 +1473,19 @@ html[lang="th"] .en-text { display: none; }
             <span class="th-text">1. เลือกรูปแบบตารางเรียน (รองรับทุกประเภทคลาส)</span>
           </h3>
 
-          <!-- Mode Tabs: Routine, Specific Date, Intensive Multi-Session -->
+          <!-- Mode Tabs: Mode A Weekly, Mode B Intensive, Mode C Flexible (Owner 12 Nov Mandate) -->
           <div class="schedule-mode-tabs" role="radiogroup" aria-label="Schedule Format Selection">
             <button type="button" class="schedule-mode-btn active" id="mode-recurring-btn" onclick="setScheduleMode('recurring')">
-              <b><span class="en-text">Routine Repeating Class</span><span class="th-text">คลาสประจำสัปดาห์</span></b>
-              <span><span class="en-text">Weekly regular recurrence (e.g. Every Saturday)</span><span class="th-text">เรียนประจำทุกสัปดาห์ (เช่น ทุกวันเสาร์)</span></span>
-            </button>
-            <button type="button" class="schedule-mode-btn" id="mode-specific-btn" onclick="setScheduleMode('specific')">
-              <b><span class="en-text">Specific Date / Workshop</span><span class="th-text">คลาสวันเดียว / เวิร์กช็อป</span></b>
-              <span><span class="en-text">Single date session, trial, or make-up class</span><span class="th-text">เรียนเฉพาะวันที่กำหนด 1 วัน หรือ คลาสทดลอง</span></span>
+              <b><span class="en-text">Mode A: Weekly Class</span><span class="th-text">โหมด A: คลาสประจำสัปดาห์</span></b>
+              <span><span class="en-text">Start date picker, recurring weekdays & holiday skips</span><span class="th-text">เลือกวันเริ่มเรียน ประจำวันในสัปดาห์ และข้ามวันหยุด</span></span>
             </button>
             <button type="button" class="schedule-mode-btn" id="mode-intensive-btn" onclick="setScheduleMode('intensive')">
-              <b><span class="en-text">Intensive Camp / Multi-Session</span><span class="th-text">ค่ายเข้มข้น / หลายรอบต่อวัน</span></b>
-              <span><span class="en-text">Holiday bootcamp (e.g. 2 sessions/day for 5 days)</span><span class="th-text">ค่ายปิดเทอม (เช่น วันละ 2 คาบ ต่อเนื่อง 5 วัน)</span></span>
+              <b><span class="en-text">Mode B: Intensive Class</span><span class="th-text">โหมด B: ค่ายเข้มข้น (Bootcamp)</span></b>
+              <span><span class="en-text">180m/day or multi-session per day for consecutive days</span><span class="th-text">วันละ 180 นาที หรือ 2 คาบ/วัน ต่อเนื่อง 5 วัน</span></span>
+            </button>
+            <button type="button" class="schedule-mode-btn" id="mode-flexible-btn" onclick="setScheduleMode('flexible')">
+              <b><span class="en-text">Mode C: Flexible Schedule</span><span class="th-text">โหมด C: ตารางเวลายืดหยุ่น</span></b>
+              <span><span class="en-text">Custom specific timeslots for irregular student schedules</span><span class="th-text">กำหนดช่วงเวลาเฉพาะรายบุคคล หรือเวิร์กช็อป 1 วัน</span></span>
             </button>
           </div>
 
@@ -1221,59 +1519,65 @@ html[lang="th"] .en-text { display: none; }
           </div>
 
           <!-- Mode-specific dynamic timetable panels -->
-          <!-- Panel A: Recurring Routine -->
+          <!-- Panel A: Mode A Weekly Class -->
           <div id="panel-recurring" class="schedule-panel">
-            <div class="form-group">
-              <label><span class="en-text">Day(s) of Week</span><span class="th-text">วันในสัปดาห์</span></label>
-              <div class="weekday-pills">
-                <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Mon (จันทร์)</button>
-                <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Tue (อังคาร)</button>
-                <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Wed (พุธ)</button>
-                <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Thu (พฤหัส)</button>
-                <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Fri (ศุกร์)</button>
-                <button type="button" class="weekday-btn active" onclick="toggleWeekday(this)">Sat (เสาร์)</button>
-                <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Sun (อาทิตย์)</button>
+            <div style="display: grid; grid-template-columns: 1.2fr 2fr; gap: 14px;">
+              <div class="form-group">
+                <label for="recurring-start-date">
+                  <span class="en-text">Term Start Date</span>
+                  <span class="th-text">วันเริ่มต้นคอร์ส</span>
+                </label>
+                <input type="date" id="recurring-start-date" value="2026-11-16" onchange="handleStartDateChange(this)">
+                <div id="recurring-day-display" class="badge-day">Monday (วันจันทร์)</div>
+              </div>
+              <div class="form-group">
+                <label><span class="en-text">Day(s) of Week</span><span class="th-text">วันในสัปดาห์ที่เรียน</span></label>
+                <div class="weekday-pills">
+                  <button type="button" class="weekday-btn active" onclick="toggleWeekday(this)">Mon (จันทร์)</button>
+                  <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Tue (อังคาร)</button>
+                  <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Wed (พุธ)</button>
+                  <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Thu (พฤหัส)</button>
+                  <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Fri (ศุกร์)</button>
+                  <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Sat (เสาร์)</button>
+                  <button type="button" class="weekday-btn" onclick="toggleWeekday(this)">Sun (อาทิตย์)</button>
+                </div>
               </div>
             </div>
+
             <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 14px;">
               <div class="form-group">
                 <label for="recurring-start-time"><span class="en-text">Start Time</span><span class="th-text">เวลาเริ่มเรียน</span></label>
-                <input type="text" id="recurring-start-time" value="10:30" oninput="updateScheduleSummary()">
+                <input type="text" id="recurring-start-time" value="16:30" oninput="updateScheduleSummary()">
               </div>
               <div class="form-group">
                 <label for="recurring-duration"><span class="en-text">Duration per Session</span><span class="th-text">ระยะเวลาต่อคาบ</span></label>
-                <input type="text" id="recurring-duration" value="90 minutes">
+                <select id="recurring-duration" onchange="updateScheduleSummary()">
+                  <option value="90" selected>90 minutes (มาตรฐาน 1.5 ชม.)</option>
+                  <option value="60">60 minutes (1 ชม.)</option>
+                  <option value="120">120 minutes (2 ชม.)</option>
+                  <option value="180">180 minutes (3 ชม. เข้มข้น)</option>
+                </select>
               </div>
               <div class="form-group">
                 <label for="recurring-weeks"><span class="en-text">Weeks / Total Sessions</span><span class="th-text">จำนวนสัปดาห์ / คาบ</span></label>
                 <input type="number" id="recurring-weeks" value="12" min="1" max="52" oninput="updateScheduleSummary()">
               </div>
             </div>
-          </div>
 
-          <!-- Panel B: Specific Date -->
-          <div id="panel-specific" class="schedule-panel" style="display: none;">
-            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
-              <div class="form-group">
-                <label for="specific-date"><span class="en-text">Specific Date</span><span class="th-text">วันที่จัดคลาส</span></label>
-                <input type="date" id="specific-date" value="2026-11-28" oninput="updateScheduleSummary()">
+            <!-- Term Holiday Skip Toggle -->
+            <div class="toggle-holiday-row">
+              <label class="toggle-switch" aria-label="Toggle Holiday Skips">
+                <input type="checkbox" id="holiday-skip" checked onchange="updateScheduleSummary()">
+                <span class="toggle-slider"></span>
+              </label>
+              <div>
+                <span class="en-text"><b>Automatic Term Holiday Skipping:</b> System will skip official Thai school holidays & public holidays automatically.</span>
+                <span class="th-text"><b>ข้ามวันหยุดอัตโนมัติ:</b> ระบบจะข้ามวันหยุดราชการ วันหยุดชดเชย และวันหยุดนักขัตฤกษ์ให้อัตโนมัติ</span>
               </div>
-              <div class="form-group">
-                <label for="specific-start-time"><span class="en-text">Start Time</span><span class="th-text">เวลาเริ่มเรียน</span></label>
-                <input type="text" id="specific-start-time" value="13:00" oninput="updateScheduleSummary()">
-              </div>
-              <div class="form-group">
-                <label for="specific-duration"><span class="en-text">Duration</span><span class="th-text">ระยะเวลา</span></label>
-                <input type="text" id="specific-duration" value="90 minutes">
-              </div>
-            </div>
-            <div style="padding: 10px 14px; background: var(--surface-raised); border-radius: var(--radius-control); border: 1px solid var(--border-subtle); font-size: 13px; color: var(--ink-muted); margin-top: 6px;">
-              ℹ️ <span class="en-text">One-time specific session: Exactly 1 session will be booked. Ideal for trials, evaluations, or masterclasses.</span>
-              <span class="th-text">คลาสเฉพาะวันแบบครั้งเดียว: จัดตารางเพียง 1 คาบ เหมาะสำหรับคลาสทดลองเรียนหรือการประเมินทักษะ</span>
             </div>
           </div>
 
-          <!-- Panel C: Intensive Camp -->
+          <!-- Panel B: Mode B Intensive Class -->
           <div id="panel-intensive" class="schedule-panel" style="display: none;">
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
               <div class="form-group">
@@ -1285,24 +1589,45 @@ html[lang="th"] .en-text { display: none; }
                 <input type="date" id="camp-end-date" value="2026-12-05" oninput="updateScheduleSummary()">
               </div>
             </div>
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-              <div class="form-group">
-                <label for="camp-sessions-per-day"><span class="en-text">Sessions per Day</span><span class="th-text">จำนวนคาบต่อวัน</span></label>
-                <select id="camp-sessions-per-day" onchange="updateScheduleSummary()">
-                  <option value="2" selected>2 Sessions / Day (Morning + Afternoon • 5 Days = 10 Sessions)</option>
-                  <option value="1">1 Session / Day (5 Days = 5 Sessions)</option>
-                  <option value="3">3 Sessions / Day (Intensive Full-Day • 5 Days = 15 Sessions)</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="camp-daily-schedule"><span class="en-text">Daily Timeslots</span><span class="th-text">ช่วงเวลาเรียนประจำวัน</span></label>
-                <input type="text" id="camp-daily-schedule" value="Morning 09:30–11:00 & Afternoon 13:00–14:30">
-              </div>
+
+            <div class="form-group">
+              <label for="camp-format-preset"><span class="en-text">Intensive Daily Format (Owner Mandate: 180 min/day or 2 sessions/day)</span><span class="th-text">รูปแบบค่ายเข้มข้นประจำวัน (วันละ 180 นาที หรือ 2 คาบ/วัน)</span></label>
+              <select id="camp-format-preset" onchange="updateScheduleSummary()">
+                <option value="180-single" selected>180 min / Day (Single Intensive Block • 09:30–12:30 • 5 Days = 15.0 hrs)</option>
+                <option value="2-sessions">2 Sessions / Day (Morning 09:30–11:00 + Afternoon 13:00–14:30 • 5 Days = 10 Sessions / 15.0 hrs)</option>
+                <option value="1-session">1 Session / Day (90 min Morning Block • 09:30–11:00 • 5 Days = 5 Sessions / 7.5 hrs)</option>
+              </select>
             </div>
-            <div style="padding: 10px 14px; background: var(--pine-soft); border-radius: var(--radius-control); border: 1px solid var(--pine-border); font-size: 13px; color: var(--pine-text); margin-top: 6px;">
-              ★ <span class="en-text">Intensive Camp Mode: 5 consecutive days × 2 sessions/day = 10 sessions total.</span>
-              <span class="th-text">โหมดค่ายเข้มข้น: เรียนต่อเนื่อง 5 วัน × 2 คาบ/วัน = รวม 10 คาบเรียน</span>
+
+            <div style="padding: 12px 16px; background: var(--pine-soft); border-radius: var(--radius-control); border: 1px solid var(--pine-border); font-size: 13px; color: var(--pine-text);">
+              ★ <span id="camp-badge-text" class="en-text"><b>Intensive Bootcamp:</b> 5 consecutive days × 180 min/day = 15.0 total teaching hours.</span>
+              <span class="th-text"><b>ค่ายเข้มข้น:</b> เรียนต่อเนื่อง 5 วัน × 180 นาที/วัน = รวม 15.0 ชั่วโมงสอน</span>
             </div>
+          </div>
+
+          <!-- Panel C: Mode C Flexible Schedule -->
+          <div id="panel-flexible" class="schedule-panel" style="display: none;">
+            <div style="padding: 10px 14px; background: var(--surface-raised); border-radius: var(--radius-control); border: 1px solid var(--border-subtle); font-size: 13px; color: var(--ink-muted); margin-bottom: 12px;">
+              ℹ️ <span class="en-text"><b>Flexible Schedule Mode:</b> For students with irregular availability. Build custom timeslots with independent dates, times, and durations.</span>
+              <span class="th-text"><b>โหมดตารางเวลายืดหยุ่น:</b> สำหรับนักเรียนที่มีเวลาว่างไม่ตรงรอบปกติ สามารถกำหนดช่วงเวลา วัน และระยะเวลาในแต่ละคาบได้อย่างอิสระ</span>
+            </div>
+
+            <div class="preset-slots-bar">
+              <span class="preset-slots-label"><span class="en-text">Quick Presets:</span><span class="th-text">รูปแบบด่วน:</span></span>
+              <button type="button" class="btn-preset-slot" onclick="applyCustomPreset('single')">Single Date Workshop (1 Day)</button>
+              <button type="button" class="btn-preset-slot" onclick="applyCustomPreset('makeup')">Make-Up Slot</button>
+              <button type="button" class="btn-preset-slot" onclick="applyCustomPreset('3slots')">Custom 3-Slot Week</button>
+            </div>
+
+            <div class="flexible-slots-container" id="flexible-slots-list">
+              <!-- Dynamically populated slot rows -->
+            </div>
+
+            <button type="button" class="btn-slot-add" onclick="addCustomSlot()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span class="en-text">+ Add Another Timeslot</span>
+              <span class="th-text">+ เพิ่มช่วงเวลาเรียนอีก 1 คาบ</span>
+            </button>
           </div>
 
           <!-- Indicative Pay Tier Preview -->
@@ -1422,6 +1747,131 @@ let currentLang = 'en';
 let currentStep = 1;
 let currentScheduleMode = 'recurring';
 
+const WEEKDAY_NAMES_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const WEEKDAY_NAMES_TH = ['วันอาทิตย์', 'วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์'];
+
+let flexibleSlots = [
+  { id: 1, date: '2026-11-20', time: '16:00', duration: 90 },
+  { id: 2, date: '2026-11-22', time: '14:00', duration: 90 },
+  { id: 3, date: '2026-11-27', time: '16:00', duration: 90 }
+];
+
+function toggleLineOptIn(input) {
+  const label = document.getElementById('line-status-label');
+  if (!label) return;
+  if (input.checked) {
+    label.className = 'line-status-badge';
+    label.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+      <span class="en-text">LINE Progress Alerts Enabled</span>
+      <span class="th-text">เปิดรับแจ้งเตือนความคืบหน้าผ่าน LINE</span>`;
+  } else {
+    label.className = 'line-status-badge disabled';
+    label.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <span class="en-text">LINE Notifications Paused</span>
+      <span class="th-text">ปิดการแจ้งเตือน LINE</span>`;
+  }
+}
+
+function handleStartDateChange(input) {
+  if (!input.value) return;
+  const d = new Date(input.value + 'T00:00:00');
+  const dayIdx = d.getDay();
+  const dayDisplay = document.getElementById('recurring-day-display');
+  if (dayDisplay) {
+    dayDisplay.innerText = `${WEEKDAY_NAMES_EN[dayIdx]} (${WEEKDAY_NAMES_TH[dayIdx]})`;
+  }
+  // Auto-highlight corresponding weekday pill
+  const pills = document.querySelectorAll('.weekday-btn');
+  pills.forEach((p, idx) => {
+    // idx 0 = Mon, 1 = Tue, 2 = Wed, 3 = Thu, 4 = Fri, 5 = Sat, 6 = Sun
+    const pillDayIdx = (idx + 1) % 7; // Mon is 1, Sun is 0
+    if (pillDayIdx === dayIdx) {
+      p.classList.add('active');
+    }
+  });
+  updateScheduleSummary();
+}
+
+function renderFlexibleSlots() {
+  const container = document.getElementById('flexible-slots-list');
+  if (!container) return;
+  if (flexibleSlots.length === 0) {
+    container.innerHTML = `<div style="padding: 16px; text-align: center; color: var(--ink-muted); font-size: 13px;">No custom slots added yet. Click "+ Add Another Timeslot" below.</div>`;
+    return;
+  }
+  container.innerHTML = flexibleSlots.map((slot, index) => {
+    return `
+      <div class="flexible-slot-row" data-id="${slot.id}">
+        <span class="slot-number">#${index + 1}</span>
+        <div class="slot-inputs">
+          <input type="date" value="${slot.date}" onchange="updateCustomSlotDate(${slot.id}, this.value)" aria-label="Date for slot ${index + 1}">
+          <input type="time" value="${slot.time}" onchange="updateCustomSlotTime(${slot.id}, this.value)" aria-label="Time for slot ${index + 1}">
+          <select onchange="updateCustomSlotDuration(${slot.id}, this.value)" aria-label="Duration for slot ${index + 1}">
+            <option value="60" ${slot.duration === 60 ? 'selected' : ''}>60 min</option>
+            <option value="90" ${slot.duration === 90 ? 'selected' : ''}>90 min</option>
+            <option value="120" ${slot.duration === 120 ? 'selected' : ''}>120 min</option>
+            <option value="180" ${slot.duration === 180 ? 'selected' : ''}>180 min (3h)</option>
+          </select>
+        </div>
+        <button type="button" class="btn-slot-delete" onclick="removeCustomSlot(${slot.id})" aria-label="Remove timeslot #${index + 1}">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    `;
+  }).join('');
+}
+
+function addCustomSlot() {
+  const nextId = flexibleSlots.length > 0 ? Math.max(...flexibleSlots.map(s => s.id)) + 1 : 1;
+  const lastSlot = flexibleSlots[flexibleSlots.length - 1];
+  let newDate = '2026-11-28';
+  if (lastSlot) {
+    const d = new Date(lastSlot.date + 'T00:00:00');
+    d.setDate(d.getDate() + 7);
+    newDate = d.toISOString().split('T')[0];
+  }
+  flexibleSlots.push({ id: nextId, date: newDate, time: '16:00', duration: 90 });
+  renderFlexibleSlots();
+  updateScheduleSummary();
+}
+
+function removeCustomSlot(id) {
+  flexibleSlots = flexibleSlots.filter(s => s.id !== id);
+  renderFlexibleSlots();
+  updateScheduleSummary();
+}
+
+function updateCustomSlotDate(id, val) {
+  const slot = flexibleSlots.find(s => s.id === id);
+  if (slot) { slot.date = val; updateScheduleSummary(); }
+}
+
+function updateCustomSlotTime(id, val) {
+  const slot = flexibleSlots.find(s => s.id === id);
+  if (slot) { slot.time = val; updateScheduleSummary(); }
+}
+
+function updateCustomSlotDuration(id, val) {
+  const slot = flexibleSlots.find(s => s.id === id);
+  if (slot) { slot.duration = Number(val); updateScheduleSummary(); }
+}
+
+function applyCustomPreset(type) {
+  if (type === 'single') {
+    flexibleSlots = [{ id: 1, date: '2026-11-28', time: '13:00', duration: 90 }];
+  } else if (type === 'makeup') {
+    flexibleSlots = [{ id: 1, date: '2026-11-22', time: '17:30', duration: 90 }];
+  } else if (type === '3slots') {
+    flexibleSlots = [
+      { id: 1, date: '2026-11-23', time: '16:30', duration: 90 },
+      { id: 2, date: '2026-11-25', time: '16:30', duration: 90 },
+      { id: 3, date: '2026-11-27', time: '16:30', duration: 90 }
+    ];
+  }
+  renderFlexibleSlots();
+  updateScheduleSummary();
+}
+
 function setScheduleMode(mode) {
   currentScheduleMode = mode;
   document.querySelectorAll('.schedule-mode-btn').forEach(btn => btn.classList.remove('active'));
@@ -1429,12 +1879,12 @@ function setScheduleMode(mode) {
   if (activeBtn) activeBtn.classList.add('active');
 
   const pRec = document.getElementById('panel-recurring');
-  const pSpec = document.getElementById('panel-specific');
   const pInt = document.getElementById('panel-intensive');
+  const pFlex = document.getElementById('panel-flexible');
 
   if (pRec) pRec.style.display = mode === 'recurring' ? 'block' : 'none';
-  if (pSpec) pSpec.style.display = mode === 'specific' ? 'block' : 'none';
   if (pInt) pInt.style.display = mode === 'intensive' ? 'block' : 'none';
+  if (pFlex) pFlex.style.display = mode === 'flexible' ? 'block' : 'none';
 
   updateScheduleSummary();
 }
@@ -1451,42 +1901,108 @@ function updateScheduleSummary() {
   const payCardExplainer = document.getElementById('pay-tier-explainer');
 
   if (currentScheduleMode === 'recurring') {
+    const startDateInput = document.getElementById('recurring-start-date');
+    const startDate = startDateInput ? startDateInput.value : '2026-11-16';
     const weeksInput = document.getElementById('recurring-weeks');
-    const weeks = weeksInput ? weeksInput.value || 12 : 12;
+    const weeks = weeksInput ? Number(weeksInput.value) || 12 : 12;
     const timeInput = document.getElementById('recurring-start-time');
-    const time = timeInput ? timeInput.value || '10:30' : '10:30';
-    const totalPay = Number(weeks) * 300;
-    if (summarySchedule) summarySchedule.innerText = `Saturdays ${time} (${weeks} Sessions • Routine Weekly)`;
-    if (summaryPay) summaryPay.innerText = `Rate: ฿300 / Session (฿${totalPay.toLocaleString()} Total • ${weeks} Sessions)`;
-    if (payCardAmount) payCardAmount.innerText = `฿300 / Session (฿${totalPay.toLocaleString()} Total • ${weeks} Sessions)`;
-    if (payCardExplainer) {
-      payCardExplainer.innerHTML = `<span class="en-text">Standard Group Course • Routine Weekly • Samyan Campus (Subject to active rules)</span><span class="th-text">คลาสกลุ่มมาตรฐาน • ประจำสัปดาห์ • สาขาสามย่าน (ตามเกณฑ์ของระบบ)</span>`;
+    const time = timeInput ? timeInput.value || '16:30' : '16:30';
+    const durationSelect = document.getElementById('recurring-duration');
+    const duration = durationSelect ? Number(durationSelect.value) || 90 : 90;
+    const holidaySkip = document.getElementById('holiday-skip')?.checked ?? true;
+
+    // Active weekdays
+    const activeWeekdays = Array.from(document.querySelectorAll('.weekday-btn.active')).map(b => b.innerText.split(' ')[0]);
+    const daysLabel = activeWeekdays.length > 0 ? activeWeekdays.join(', ') : 'Mon';
+
+    const hoursPerSession = duration / 60;
+    const totalHours = (weeks * hoursPerSession).toFixed(1);
+    const ratePerSession = duration === 180 ? 450 : (duration === 120 ? 375 : 300);
+    const totalPay = weeks * ratePerSession;
+
+    const skipNotice = holidaySkip ? ' • Holiday Skips ON' : '';
+    if (summarySchedule) {
+      summarySchedule.innerText = `Starts ${startDate} (${daysLabel} ${time}) • ${weeks} Sessions (${totalHours} hrs • ${duration}m/session${skipNotice})`;
     }
-  } else if (currentScheduleMode === 'specific') {
-    const dateInput = document.getElementById('specific-date');
-    const date = dateInput ? dateInput.value || '2026-11-28' : '2026-11-28';
-    const timeInput = document.getElementById('specific-start-time');
-    const time = timeInput ? timeInput.value || '13:00' : '13:00';
-    if (summarySchedule) summarySchedule.innerText = `${date} at ${time} (1 Session • Single Workshop)`;
-    if (summaryPay) summaryPay.innerText = `Rate: ฿300 / Session (฿300 Total • 1 Session)`;
-    if (payCardAmount) payCardAmount.innerText = `฿300 / Session (฿300 Total • 1 Session)`;
+    if (summaryPay) {
+      summaryPay.innerText = `Rate: ฿${ratePerSession} / Session (฿${totalPay.toLocaleString()} Total • ${weeks} Sessions)`;
+    }
+    if (payCardAmount) {
+      payCardAmount.innerText = `฿${ratePerSession} / Session (฿${totalPay.toLocaleString()} Total • ${weeks} Sessions)`;
+    }
     if (payCardExplainer) {
-      payCardExplainer.innerHTML = `<span class="en-text">Single Workshop / Trial Session • Samyan Campus (Subject to active rules)</span><span class="th-text">เวิร์กช็อปวันเดียว / คลาสทดลอง • สาขาสามย่าน (ตามเกณฑ์ของระบบ)</span>`;
+      payCardExplainer.innerHTML = `<span class="en-text">Standard Group Course • Mode A: Weekly • Start Date: ${startDate} (${duration}m • SalaryRevision Tier)</span><span class="th-text">คลาสกลุ่มมาตรฐาน • โหมด A: คลาสประจำสัปดาห์ • เริ่ม ${startDate} (${duration} นาที • อัตรามาตรฐาน)</span>`;
     }
   } else if (currentScheduleMode === 'intensive') {
     const startInput = document.getElementById('camp-start-date');
     const start = startInput ? startInput.value || '2026-12-01' : '2026-12-01';
     const endInput = document.getElementById('camp-end-date');
     const end = endInput ? endInput.value || '2026-12-05' : '2026-12-05';
-    const select = document.getElementById('camp-sessions-per-day');
-    const sessionsPerDay = select ? Number(select.value || 2) : 2;
-    const totalSessions = 5 * sessionsPerDay;
-    const totalPay = totalSessions * 300;
-    if (summarySchedule) summarySchedule.innerText = `${start} to ${end} (${totalSessions} Sessions • Intensive Camp, ${sessionsPerDay}/day)`;
-    if (summaryPay) summaryPay.innerText = `Rate: ฿300 / Session (฿${totalPay.toLocaleString()} Total • ${totalSessions} Sessions)`;
-    if (payCardAmount) payCardAmount.innerText = `฿300 / Session (฿${totalPay.toLocaleString()} Total • ${totalSessions} Sessions)`;
+    const formatSelect = document.getElementById('camp-format-preset');
+    const format = formatSelect ? formatSelect.value : '180-single';
+
+    let totalSessions = 5;
+    let totalHours = 15.0;
+    let ratePerSession = 450;
+    let formatLabel = '180m/day Single Block (09:30–12:30)';
+
+    if (format === '180-single') {
+      totalSessions = 5;
+      totalHours = 15.0;
+      ratePerSession = 450;
+      formatLabel = '180m/day Single Block (09:30–12:30)';
+    } else if (format === '2-sessions') {
+      totalSessions = 10;
+      totalHours = 15.0;
+      ratePerSession = 300;
+      formatLabel = '2 Sessions/day (Morning 90m + Afternoon 90m)';
+    } else if (format === '1-session') {
+      totalSessions = 5;
+      totalHours = 7.5;
+      ratePerSession = 300;
+      formatLabel = '1 Session/day (Morning 90m)';
+    }
+
+    const totalPay = totalSessions * ratePerSession;
+    const badgeText = document.getElementById('camp-badge-text');
+    if (badgeText) {
+      badgeText.innerHTML = `<b>Intensive Bootcamp:</b> 5 consecutive days (${start} to ${end}) • ${formatLabel} = ${totalHours.toFixed(1)} total teaching hours.`;
+    }
+
+    if (summarySchedule) {
+      summarySchedule.innerText = `${start} to ${end} (${totalSessions} Sessions • ${formatLabel} • ${totalHours.toFixed(1)} hrs total)`;
+    }
+    if (summaryPay) {
+      summaryPay.innerText = `Rate: ฿${ratePerSession} / Session (฿${totalPay.toLocaleString()} Total • ${totalSessions} Sessions)`;
+    }
+    if (payCardAmount) {
+      payCardAmount.innerText = `฿${ratePerSession} / Session (฿${totalPay.toLocaleString()} Total • ${totalSessions} Sessions)`;
+    }
     if (payCardExplainer) {
-      payCardExplainer.innerHTML = `<span class="en-text">Intensive Holiday Camp • ${sessionsPerDay} Sessions/Day • Samyan Campus (Subject to active rules)</span><span class="th-text">ค่ายปิดเทอมเข้มข้น • ${sessionsPerDay} คาบ/วัน • สาขาสามย่าน (ตามเกณฑ์ของระบบ)</span>`;
+      payCardExplainer.innerHTML = `<span class="en-text">Intensive Camp (Bootcamp) • Mode B • 5 Days • ฿${ratePerSession}/Session (${totalHours.toFixed(1)} hrs)</span><span class="th-text">ค่ายเข้มข้น • โหมด B • 5 วัน • ฿${ratePerSession}/คาบ (${totalHours.toFixed(1)} ชม.)</span>`;
+    }
+  } else if (currentScheduleMode === 'flexible') {
+    const totalSessions = flexibleSlots.length;
+    const totalMinutes = flexibleSlots.reduce((sum, s) => sum + s.duration, 0);
+    const totalHours = (totalMinutes / 60).toFixed(1);
+    const ratePerSession = 300;
+    const totalPay = totalSessions * ratePerSession;
+
+    const datesSummary = flexibleSlots.map(s => `${s.date} ${s.time} (${s.duration}m)`).join(', ');
+
+    if (summarySchedule) {
+      summarySchedule.innerText = totalSessions > 0
+        ? `${totalSessions} Custom Slots (${totalHours} hrs total) [${datesSummary}]`
+        : `0 Custom Slots Scheduled`;
+    }
+    if (summaryPay) {
+      summaryPay.innerText = `Rate: ฿${ratePerSession} / Session (฿${totalPay.toLocaleString()} Total • ${totalSessions} Slots)`;
+    }
+    if (payCardAmount) {
+      payCardAmount.innerText = `฿${ratePerSession} / Session (฿${totalPay.toLocaleString()} Total • ${totalSessions} Slots)`;
+    }
+    if (payCardExplainer) {
+      payCardExplainer.innerHTML = `<span class="en-text">Mode C: Flexible Custom Schedule • ${totalSessions} Slots (${totalHours} hrs total)</span><span class="th-text">โหมด C: ตารางเวลายืดหยุ่น • ${totalSessions} คาบ (${totalHours} ชม. รวม)</span>`;
     }
   }
 }
@@ -1612,6 +2128,10 @@ function handleParentSubmit(e) {
   </p>`;
   fb.classList.add('active');
 }
+
+// Initial setup on script load
+renderFlexibleSlots();
+updateScheduleSummary();
 </script>
 
 </body>

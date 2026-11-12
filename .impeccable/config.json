@@ -6,5 +6,20 @@
       "maxChars": 8000
     }
   },
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "review/2026-10-23_lobby-header-sketches/src/sketch.html"
+        ],
+        "createdAt": "2026-10-23T14:35:32.746Z",
+        "reason": "Claude: the sketch copies the live student theme token --color-background #fbf8f3 computed on /learn (master 051ae240) so options match the real product; not a new palette choice"
+      }
+    ]
+  }
 }

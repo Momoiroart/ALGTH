@@ -1,132 +1,278 @@
-# Walnut EduTech School Admin — UI and Functional Design
+---
+name: Algorithmics Thailand Lantern Isles
+description: Tactile, story-driven learning across educational island modules and clear school operations
+colors:
+  primary: "#663bc4"
+  primary-soft: "#eee7fb"
+  paper: "#fbf8f3"
+  surface: "#ffffff"
+  ink: "#1b2440"
+  ink-muted: "#5b6275"
+  edge-card: "#cbbfae"
+  edge-input: "#8c8576"
+  meadow: "#2ba59a"
+  meadow-deep: "#0f766e"
+  garden: "#5a9e3a"
+  garden-deep: "#3f7a25"
+  train: "#e2a33a"
+  train-deep: "#8a5a12"
+  dark-bg: "#151b2b"
+  dark-surface: "#20283b"
+  dark-ink: "#ecf0fb"
+  dark-border: "#404b64"
+  school-primary: "#195b4e"
+  school-soft: "#ddece5"
+  school-ink: "#193c37"
+  school-bg: "#f3f6f4"
+  status-solved: "#166534"
+  status-solved-soft: "#dcfce7"
+  status-warn: "#9a3412"
+  status-warn-soft: "#ffedd5"
+  status-danger: "#9c263d"
+  status-saved: "#334155"
+typography:
+  display:
+    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontSize: "clamp(32px, 3.6vw, 48px)"
+    fontWeight: 800
+    lineHeight: 1.25
+    letterSpacing: "normal"
+  headline:
+    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontSize: "clamp(26px, 2.8vw, 36px)"
+    fontWeight: 700
+    lineHeight: 1.35
+    letterSpacing: "normal"
+  title:
+    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontSize: "clamp(20px, 2vw, 26px)"
+    fontWeight: 700
+    lineHeight: 1.4
+    letterSpacing: "normal"
+  body:
+    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontSize: "16px"
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: "normal"
+  label:
+    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontSize: "14px"
+    fontWeight: 600
+    lineHeight: 1.5
+    letterSpacing: "normal"
+rounded:
+  control: "14px"
+  card: "20px"
+  stage: "24px"
+  chip: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+components:
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.control}"
+    padding: "10px 16px"
+    height: "44px"
+  button-primary-hover:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.surface}"
+    rounded: "{rounded.control}"
+  button-soft:
+    backgroundColor: "{colors.primary-soft}"
+    textColor: "{colors.primary}"
+    rounded: "{rounded.control}"
+    padding: "8px 16px"
+    height: "44px"
+  card-island:
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.card}"
+    padding: "20px"
+  input-field:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.control}"
+    padding: "11px 13px"
+    height: "48px"
+  chip-status:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.chip}"
+    padding: "2px 10px"
+    height: "28px"
+---
 
-**Observed entry point:** `https://login.walnutedutech.com/admin/school`  
-**Scope:** Authenticated school administration portal, inspected in the visible browser on 2026-09-25. This document describes observed interface structure and available controls. It does not include copied student or staff records.
+# Design System: Algorithmics Thailand Lantern Isles
 
-## Product shell
+## Overview
 
-- Persistent left navigation with six destinations: Teaching Dashboard, Class Management, Assignment Evaluation, Course List, Account Management, and Account Status Tracker.
-- Header contains two `Partner` combo boxes, a school-code/validity indicator, Help, signed-in account menu, a globe/language control, and a menu-fold control for the navigation rail.
-- Help opens a customer-service contact panel labeled “Scan to contact customer service” (WhatsApp).
-- Tables and lists use page-size selectors (20 per page was visible) and previous/next pagination controls. Controls are disabled when there is no additional page.
-- Observed page routes:
-  - `/admin/school` — Teaching Dashboard
-  - `/admin/school/class` — Class Management
-  - `/admin/school/homework` — Assignment Evaluation
-  - `/admin/school/course` — Course List
-  - `/admin/school/student` — Account Management
-  - `/admin/school/account` — Account Status Tracker
-- Dashboard and Course List tabs update a `tab` query parameter when selected.
+**Creative North Star: "The Lantern Archipelago & Expedition Compass"**
 
-## Teaching Dashboard (`/admin/school`)
+The visual world of Algorithmics Thailand is an archipelago of playful discovery and warm tactile guidance. Learners do not navigate cold data tables; they set sail across distinct educational islands — from the verdant Meadow of introductory logic to the Orchard Garden of sequential programming, the Desert Dunes of algorithmic problem-solving, and the industrial Steam Train line of data structures. Each island module tells its own vibrant visual story with dedicated character companions, authentic challenges, and thematic motifs, all united by the comforting glow of the Lantern expedition compass.
 
-### Structure
+The interface balances tactile delight for young learners with calm clarity for staff and parents. Layered paper surfaces (`#fbf8f3`), chunky rounded geometries (`14px` controls, `20px` cards), and warm physical card shadows with crisp inset highlights establish a physical, touchable presence. When administrators and teachers step into school operations, the platform transitions gracefully into a scholarly Forest Pine environment (`#195b4e`), preserving cognitive focus and professional ergonomics while retaining familiar navigational rhythms.
 
-1. Greeting and school code.
-2. Course-family tabs: Scratch, Python, C++.
-3. Four summary metrics: Total classes, Total students, Completed classes, and In-class-test average score.
-4. “Trend Chart to the End of Class” with four cascading selectors: Grade, Course, Class, Level/Unit. A no-data empty state is shown when no series is available.
-5. “Top 10 Students in Completion Time” table with columns No., Name, Completion duration, Learning times.
-6. “Students’ test scores” chart panel.
-7. “Completion of Class Dimensions” chart/panel.
+Confirmed visual anti-references: Reject cold, clinical wireframe aesthetics, sterile gray-on-gray SaaS dashboards, razor-sharp rectangular corners, and unanchored dark voids. Avoid tiny touch targets that frustrate developing motor skills or rushed classroom teachers.
 
-### Course-family states observed
+**Key Characteristics:**
+- Warm sunlit physical surfaces layered over cream paper with inset-highlighted cards.
+- Chunky, tactile, and confident controls with minimum 44px (and 48px learner) hit targets.
+- Distinct module-based storytelling accents (Meadow, Garden, Desert, Train) guided by the central Royal Lantern Amethyst.
+- Bilingual typographic harmony between rounded Latin type (Nunito) and looped/loopless Thai scripts (Noto Sans Thai) with generous line heights.
+- Purposeful adaptive environments: vibrant archipelago for students, focused pine workspace for educators.
 
-- Scratch: metrics and a completion-time table may contain student-level results; chart panels can display “No data.”
-- Python: same dashboard structure, with a completion-time result observed.
-- C++: same dashboard structure; zero-valued metrics and no-data states were visible.
+## Colors
 
-### Interactions
+The Lantern Isles palette marries sun-drenched natural paper neutrals with gemstone expedition accents and dedicated scholarly operating frames.
 
-- Selecting a course-family tab changes the displayed dashboard dataset.
-- Grade/Course/Class/Level-Unit selectors filter the end-of-class trend view.
+### Primary
+- **Royal Lantern Amethyst** (`#663bc4`): The foundational brand beacon. Used for primary calls-to-action, active learner navigation trails, focus highlights, and key educational milestones.
+- **Soft Lantern Glow** (`#eee7fb`): The tinted ambient glow surrounding active elements. Used for interactive hover states, selected card backgrounds, active rail pill highlights, and soft badges.
 
-## Class Management (`/admin/school/class`)
+### Secondary
+- **Lush Meadow Teal** (`#2ba59a`, deep `#0f766e`): Introductory module accent. Represents welcoming open fields, beginner block sequences, and early milestone triumphs.
+- **Orchard Garden Green** (`#5a9e3a`, deep `#3f7a25`): Intermediate logic accent. Denotes growth, looped iterations, and budding computational confidence.
+- **Steam Train Ochre** (`#e2a33a`, deep `#8a5a12`): Advanced algorithmic accent. Embodies mechanical precision, data conduits, and rigorous competition tracks (HKICO / POSN).
 
-### Structure and controls
+### Tertiary
+- **Forest Scholar Pine** (`#195b4e`, soft `#ddece5`, ink `#193c37`, bg `#f3f6f4`): The dedicated teacher and school administrative palette. Provides an organic, grounding workplace atmosphere that separates teaching administration from student gaming environments.
+- **Dark School Emerald** (`#a3dcc0`, soft `#304c40`, ink `#e6f1eb`, bg `#152421`): The dark-mode counterpart for educators, maintaining serene legibility during evening grading sessions.
 
-- Page heading: Class Management.
-- Filters: Grade, Course type, Class type, plus a free-text field and Search button.
-- “Create new class” action.
-- Class content list with total count and pagination/page-size selector.
-- Empty state observed: Total classes 0.
+### Neutral
+- **Warm Sunlit Paper** (`#fbf8f3`): The universal canvas for student learning and light mode pages. Emulates clean sketchbook paper rather than sterile monitor white.
+- **Pure Cloud Surface** (`#ffffff`): Elevated card and stage containers. Provides crisp contrast against the warm paper backdrop.
+- **Midnight Ink** (`#1b2440`): Primary high-contrast typography and structural icons. A deep warm navy that avoids the harshness of pure black `#000000`.
+- **Slate Mist** (`#5b6275`): Secondary supportive typography, metadata labels, and subtle breadcrumbs.
+- **Sandstone Card Edge** (`#cbbfae`): Card border and divider outline. Grounds floating surfaces with an earthy physical boundary.
+- **Earth Clay Input Edge** (`#8c8576`): Form field and input borders, providing clear 3:1 boundary contrast for interactive inputs.
+- **Deep Abyssal Slate** (`#151b2b`): Universal dark mode canvas background.
+- **Obsidian Vault Surface** (`#20283b`): Elevated container surface in dark mode.
+- **Starlit Pearl Ink** (`#ecf0fb`): Dark mode primary text and interactive contrast elements.
+- **Deep Harbor Border** (`#404b64`): Subtle structural dividing borders in dark mode.
 
-### Intended workflow inferred from labels
+### Named Rules
+**The 4.6 Contrast Guard Rule.** Any runtime theme adaptation or user-selected accent color must dynamically verify at least a 4.6:1 contrast ratio against its background. If contrast falls short, the engine automatically steps the hue toward midnight ink in light mode or pure pearl in dark mode until safe.
+**The Two-Mode Canvas Rule.** Light mode rests strictly upon warm paper (`#fbf8f3`), never pure `#ffffff` or cool gray. Dark mode rests strictly upon deep abyssal slate (`#151b2b`), never pitch black.
+**The Island Motif Rule.** Module-specific accent colors (Meadow, Garden, Train) are reserved for course progress, island markers, and curriculum badges; they never displace Royal Lantern Amethyst on core system-level destructive or authentication buttons.
 
-Choose filters and/or enter a search term, then Search to narrow the class list. “Create new class” begins class setup. The creation flow was not opened, so its fields and subsequent steps are not documented.
+## Typography
 
-## Assignment Evaluation (`/admin/school/homework`)
+**Display Font:** Nunito, "Noto Sans Thai", sans-serif  
+**Body Font:** Nunito, "Noto Sans Thai", sans-serif (Noto Sans Thai Looped in learner V2)  
+**Label/Mono Font:** ui-monospace, "Cascadia Mono", Consolas, monospace  
 
-### Structure
+**Character:** Friendly, rounded geometry with humanist warmth. The pairing of Nunito with Noto Sans Thai provides an approachable, highly legible reading experience that puts young learners at ease while rendering complex code exercises with geometric clarity.
 
-- Class Name selector, initially “Please select.”
-- Assignment category tabs: Core Course, Extra Content, Creative Project.
-- “Assignment List” section.
+### Hierarchy
+- **Display** (800 ExtraBold, `clamp(32px, 3.6vw, 48px)`, line-height 1.25): Island hero welcomes, celebratory milestone dialogs, and game stage banners.
+- **Headline** (700 Bold, `clamp(26px, 2.8vw, 36px)`, line-height 1.35): Major section headers, course titles, and modal titles.
+- **Title** (700 Bold, `clamp(20px, 2vw, 26px)`, line-height 1.4): Lesson challenge titles, card headings, and wizard step labels.
+- **Body** (400 Regular / 600 SemiBold, `16px` desktop / `17–18px` mobile, line-height 1.6–1.8): Story instructions, challenge briefings, teacher notes, and feedback explanations. Maximum line length kept under 70ch for comfortable scanning.
+- **Label** (600 SemiBold / 800 ExtraBold, `14px`, line-height 1.5, `letter-spacing: normal`): Interactive buttons, tabs, status pills, and form input labels.
 
-### Category states and interactions
+### Named Rules
+**The Thai Tone Clearance Rule.** Thai typography strictly mandates a line-height of at least 1.35 for headings and 1.6 to 1.8 for body text. Negative letter-spacing (`letter-spacing: -0.0Xem`) is completely prohibited on Thai text to prevent vertical clipping of upper/lower tone marks (`ไม้เอก`, `ไม้โท`, `สระอิ`, `สระอุ`).
+**The Code-Prose Separation Rule.** Code blocks, variable tokens, and execution traces must strictly render in monospaced fonts (`ui-monospace`) with explicit horizontal scroll containers; code syntax must never wrap or share inline styling with narrative story prose.
 
-- Core Course: empty state “No Assignment Evaluation” was visible.
-- Extra Content: an expandable “Extend Homework” section is present.
-- Creative Project: an expandable “Creative Homework” section is present.
-- Selecting a category swaps its panel. Expandable homework rows can be opened for detail; the detail contents were not expanded during inspection.
+## Layout
 
-## Course List (`/admin/school/course`)
+The platform employs a responsive split-frame spatial model. On desktop screens, navigation anchors to a stable left rail (`206px` student rail, `192px` school rail), paired with a compact `76px` header and a generous `28px` content canvas.
 
-### Structure
+On intermediate tablet viewports (`768px – 1024px`), secondary sidebars fold into tabbed selectors or in-flow grids to preserve critical workspace real estate for code editors and 3D/2D visual scenes. On mobile devices (`< 640px`), the navigation rail transforms into a fixed `64px` bottom navigation bar with safe-area hardware insets, keeping interactive thumbs within easy reach.
 
-- Tabs: All Courses, Scratch, Python, C++.
-- Card/list results show course cover, course title, author/provider label, description, and a “Create class” action.
-- Total course count and pagination/page-size selector appear below results.
-- Observed count: 12 courses in All Courses; 10 in Scratch. Course cards include introductory/advanced variants and course descriptions.
+Grid layouts use fluid auto-fill cards (`minmax(240px, 1fr)`) with standard `16px` gutters. Lesson workspaces employ adaptive ratios: 5:4 card-to-scene split on desktop, transitioning into stacked vertical sheets with a sticky bottom action rail on smaller screens.
 
-### Interactions
+### Named Rules
+**The Safe-Thumb Anchor Rule.** On mobile viewports under 640px, all primary lesson progress actions, run triggers, and main navigation destinations must anchor within the lower 120px thumb zone.
+**The No-Horizontal-Bleed Rule.** All layout containers must strictly enforce zero horizontal page scrolling at all responsive breakpoints. Code traces, tables, and stepper bars must handle internal overflow gracefully via localized scroll containers.
 
-- Selecting a course-family tab filters the catalog and updates the URL query parameter.
-- “Create class” on a course card is the shortcut to class creation for that course. The action was not activated.
-- Pagination and page-size selector navigate the catalog.
+## Elevation & Depth
 
-## Account Management (`/admin/school/student`)
+Algorithmics Thailand utilizes Warm Tactile Layering. Rather than relying on heavy dramatic shadows or stark flat planes, physical surfaces appear stacked like smooth paper cards resting on a study desk.
 
-### Structure and controls
+Depth is achieved through a multi-tiered elevation vocabulary paired with a signature inset white card highlight that catches ambient light along the upper rim.
 
-- Page heading: Account Management.
-- Batch Open and Batch Close actions.
-- Search inputs: student names and class name, with Search button.
-- Summary line for active accounts under the teacher and total active school accounts.
-- Student list with selection checkbox and columns: User Name, Password, Account Status, Classes number, Class Name, Service End Time, Time to Activate, Account create time.
-- Pagination/page-size selector. Empty state “No data” was visible at inspection time.
+### Shadow Vocabulary
+- **Subtle Rest (`--e1`):** `0 1px 2px rgb(27 36 64 / 0.08)`. Applied to resting chips, badges, and subtle inset dividers.
+- **Raised Card (`--e2`):** `0 4px 12px -2px rgb(27 36 64 / 0.12)`. Applied to interactive lesson cards, operations panels, and modal containers.
+- **Floating Dialog (`--e3`):** `0 16px 40px -12px rgb(27 36 64 / 0.25)`. Applied to celebratory completion modals, level-up overlays, and active popovers.
+- **Card Highlight (`--card-highlight`):** `inset 0 1px 0 rgb(255 255 255 / 0.53)`. Inset rim light that sharpens card edges and creates a tactile bevel.
+- **Lantern Card Composite:** `var(--e2), var(--card-highlight)`. The signature physical card depth.
 
-### Interactions and impact
+### Named Rules
+**The Tactile Bevel Rule.** Every elevated surface card in light mode must pair an ambient drop shadow (`--e2`) with an inset white highlight (`--card-highlight`) to simulate a clean chamfered card edge.
+**The Lite Mode Demotion Rule.** When the user or system activates `data-lite` mode, all box shadows, 3D render planes, and backdrop blurs demote immediately to crisp 1px solid borders (`--edge-card`), ensuring optimal rendering on entry-level classroom tablets.
 
-- Search filters student accounts by name/class.
-- Row selection and batch controls expose account open/close operations. These controls affect account access and should be treated as consequential admin actions.
-- Password is a displayed table column; this design document intentionally does not reproduce any account values.
+## Shapes
 
-## Account Status Tracker (`/admin/school/account`)
+The form language is Chunky, Tactile & Confident. Sharp, prickly 90-degree corners are eliminated in favor of generous, approachable curves that feel welcoming to young learners while projecting modern design craft.
 
-### Structure
+- **Interactive Controls:** `14px` border-radius (`--radius-control`). Buttons, text inputs, segmented choices, and dropdown triggers.
+- **Surface Cards:** `20px` border-radius (`--radius-card`). Lesson journey tiles, challenge prompt cards, and dashboard metrics.
+- **Game Stages & Viewports:** `24px` border-radius (`--radius-stage`). 3D island canvases, code execution trace windows, and Blockly workbenches.
+- **Pills & Status Chips:** `999px` border-radius (`--radius-chip`). Status badges, filter tags, and operations action pills.
 
-- Search inputs for teacher names and class name, with Search button.
-- Aggregate status summary: Created Accounts, Activated Accounts, Frozen Accounts, Not Activated Accounts, Pending Activation Accounts.
-- Informational/exclamation icon near the summary.
-- Paginated class-level table with selectable rows and columns: ID, Class Name, teacher, Parent School Name, Activated Accounts, Frozen Accounts, Not Activated, Pending Activation Accounts, Student Accounts.
-- Ten classes were reported in the visible page state; the table exposes class-level account counts.
+### Named Rules
+**The Touch Floor Rule.** All interactive tap targets (buttons, links, toggles, checkboxes) must measure at least 44×44px in bounding area, expanding to 48×48px on learner mobile interfaces.
+**The Friendly Silhouette Rule.** No primary interactive element or content card may use a corner radius below 12px. Sharp corners are restricted solely to monospaced code line gutters.
 
-### Interactions
+## Components
 
-- Search filters the tracker by teacher and/or class.
-- Select-all and row checkboxes allow selecting class rows. Any follow-on bulk action was not visible in the inspected state.
-- Pagination and page-size selector navigate the results.
+### Buttons
+- **Shape:** Chunky rounded control (`14px` radius, min-height `44px`, `48px` on learner V2).
+- **Primary:** Royal Lantern Amethyst background (`#663bc4`), crisp white text (`#ffffff`), weight 800, padding `10px 16px`. Active press provides an immediate tactile feedback transition of `120ms` (`transform: scale(0.98)`).
+- **Soft Action:** Soft Lantern Glow background (`#eee7fb`), Royal Amethyst text (`#663bc4`), weight 800. On hover, shifts to solid Amethyst outline.
+- **School Staff Action:** Forest Scholar Pine (`#195b4e`), white text, weight 600, radius `8px` within the school administration portal.
+- **Disabled State:** Opacity `0.55–0.65`, cursor `not-allowed`, box-shadow stripped.
 
-## Shared interaction and visual notes
+### Chips
+- **Style:** Pill shape (`999px` radius), min-height `28px`, padding `2px 10px`, font size `13–14px`, weight 600–700.
+- **Solved / Mastered:** Solved green background (`#dcfce7`), deep forest text (`#166534`), subtle green border.
+- **Warning / Review:** Amber soft background (`#ffedd5`), dark ochre text (`#9a3412`).
+- **Neutral / Counter:** Pure white or surface background, slate mist text (`#5b6275`), sandstone card edge border (`#cbbfae`).
 
-- The interface is a data-oriented admin console: persistent navigation, compact filters, summary metrics, tabs, card lists, and paginated tables.
-- Empty states are explicit (“No data” / “No Assignment Evaluation”), while selectors and pagination remain visible where applicable.
-- Search actions are explicit; filters do not appear to auto-submit from the inspected accessibility state.
-- Several controls are labeled by visible text, while some are icon-only (globe, menu fold, chart illustrations, expand/collapse icons).
+### Cards / Containers
+- **Corner Style:** Rounded card (`20px` radius, `22px` on student journey).
+- **Background:** Pure Cloud Surface (`#ffffff`) in light mode; Obsidian Vault (`#20283b`) in dark mode.
+- **Shadow & Edge:** Standard composite `--card-shadow` with sandstone border (`#cbbfae`).
+- **Hover Lift:** Unlocked cards elevate `-4px` on hover with transition `transform 0.2s ease, box-shadow 0.2s ease`, deepening shadow to `0 12px 24px rgba(35, 20, 56, 0.12)`.
+- **Internal Padding:** `20px` standard, scaling to `28px` on hero challenge briefs.
 
-## Inspection limits
+### Inputs / Fields
+- **Style:** Minimum height `48px`, border-radius `14px`, padding `11px 13px`, background `#ffffff`, border 1px solid Earth Clay (`#8c8576`).
+- **Focus:** 3px Midnight Ink focus outline with 2px white gap (`box-shadow: 0 0 0 2px #fff, 0 0 0 5px #1b2440`). In learner V2 mode, focus shifts to vibrant oceanic blue (`#5b8def`).
+- **Error / Invalid:** 2px Crimson Danger border (`#9c263d`), paired with immediate contextual helper error message below the input field.
 
-- This specification covers all six visible top-level routes and the visible dashboard/catalog/assignment tabs.
-- Create-class forms, class detail pages, homework detail panels, user-menu options, language options, and any responsive/mobile layouts were not opened, so their controls and behavior remain unknown.
-- Content can vary by school, permissions, selected filters, and account data. Values shown during inspection are not treated as design constants.
+### Navigation
+- **Rail Links:** Left rail items measure `48px` tall, `15px` radius, font weight 800, text size `15px`.
+- **Active State:** Soft Lantern Glow background (`#eee7fb`), Royal Amethyst text and icon (`#663bc4`), with high-contrast indicator.
+- **Mobile Bottom Navigation:** Fixed `64px` height with bottom safe-area padding. 4–5 core destinations with clear 24px SVG icons and 12px labels.
+
+### Contextual Stepper Top Bar & Trace Action Rail
+- **Top Bar Stepper:** Dedicated progress HUD spanning the upper lesson stage. Displays the current island name, sequential step nodes (completed checkmarks, glowing active pulse, locked nodes), and language switcher (TH / EN).
+- **Trace Action Rail:** Sticky operations bar for Python/Blockly step execution. Hosts Step Forward, Step Back, Run, and Reset controls with chunky 44px min-targets and active line highlights.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** anchor all light mode layouts to warm sunlit paper (`#fbf8f3`) with elevated pure white cards (`#ffffff`).
+- **Do** provide generous vertical line height (at least 1.35 for headings, 1.6–1.8 for body) and `letter-spacing: normal` for all Thai text to prevent tone mark truncation.
+- **Do** maintain a strict 44×44px minimum touch target across all interactive buttons, links, and switches, expanding to 48px on learner surfaces.
+- **Do** combine ambient box-shadow (`--e2`) with the inset white border highlight (`--card-highlight`) for tactile cards.
+- **Do** verify at least a 4.6:1 contrast ratio whenever dynamic accent colors are customized or shifted.
+- **Do** preserve the focused Forest Scholar Pine theme (`#195b4e`) for teachers and administrators while keeping students in the vibrant Lantern Amethyst world.
+- **Do** support instant demotion to crisp 1px borders in `data-lite` mode for classroom tablet performance.
+
+### Don't:
+- **Don't** use generic cold blue or sterile gray wireframe aesthetics that make the platform feel like a corporate tool.
+- **Don't** apply negative letter spacing (`letter-spacing: -0.0Xem`) or tight line heights to Thai script.
+- **Don't** use sharp 90-degree rectangle corners on cards, buttons, or dialogs.
+- **Don't** eliminate focus rings or replace them with subtle unnoticeable opacity shifts; maintain high-visibility keyboard navigation rings.
+- **Don't** trap users in full-screen unclosable modal dialogs; always provide clear escape routes and breadcrumbs.
+- **Don't** hardcode raw hex codes directly into component styles; always reference centralized CSS custom properties.
+- **Don't** use emoji characters as functional interface icons; use crisp, accessible SVG icon assets.
