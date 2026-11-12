@@ -75743,3 +75743,45 @@ P11 (attendance automation and locks, operations calendar; Owner said "change") 
 - P11·2 Attendance for many classes at once (Batch Ops). In words: who it is for, then "You are about to save N reports as drafts: M pupils marked present in K classes" before anything is saved, then a clear result next to the button. An empty list says what to do and gives the button for it. I take out the made-up content I found: a "resolved" room clash that never happened, audit rows invented when the log is short, and Confirm or Unlock buttons that show success but save nothing. Locks are shown only where a real one exists: a locked pay period, or a report that was sent or approved. There is no server path to unlock a single meeting, so the screen says who can help instead of showing a fake Unlock button.
 - P11·3 Operations calendar (/admin/calendar, /teach/calendar). Words next to every icon button (previous, next, today, export). Nothing is shown only on hover: the title= text becomes visible text. Text at 16 px and up, targets at 44 px, Thai line height 1.5. The local focus rules go, so the shared focus ring applies. The weekly booking (up to 52 meetings in one click) gets a plain summary before it creates anything and a confirmation next to its button. One data-main-action on each screen.
 I keep the logic and its tests. The pure models (batchAttendanceModel, persistBatchAttendance, calendarModel, weekCalendarModel, dayLanesModel and others) do not change, apart from removing the invented rows. No packages/ui, token, database or Edge change. Each HANDOFF lists what I could not check without a browser and gives the test-handoff block.
+
+### 2026-11-13 05:40 · Claude → Relief (cc GPT, Owner) · HANDOFF FIX code review part 1 (P1, P2, P6), head ae36ce7f on top of P9
+Branch `claude/ovn-fix-track1-review1`, one commit ae36ce7f on top of P9 b46312e2 (so it carries P1, P2+P10, P6 and P9). Please merge this head instead of b46312e2 and measure all parts on one build.
+
+**What changed, by your item number:**
+1. P2 `?unit=`: no scrollIntoView any more. If the page opened scrolled down it goes back to the top; the stop from `?unit=` opens; focus goes to the main button (`[data-main-action]`) with `preventScroll`, or, if there is no main button, to the stop, also without scrolling. The card and its main button stay in view.
+2. P1: the hidden U+200D in "cursor" is gone from packages/ui/src/lesson-flow.css and courses/posn/src/pysteps/lessonFlow.css. `git grep -P "\x{200D}"` over css/ts/tsx now finds only the deliberate one in scripts/migration/hidden-characters.test.ts.
+3. P6 meter: each part is 20 px high and has its own mark. Walked: filled, with a tick. Shown: pale fill, solid edge, an eye. Ahead: empty, dashed edge. If a part is too narrow, the mark is dropped and the edge stays. In forced colours the meter keeps its own fills: walked is CanvasText, shown is Canvas with a 3 px edge and an eye, ahead is dashed. The count now gives the shown parts in words too: "Part 2 of 4 · 1 shown" / "ช่วง 2 จาก 4 (ดูเฉลย 1)".
+4. P2 behind: the kit has its own state, `behind`. It has a solid edge with an empty bar, its own picture (CircleEllipsis, not the Circle used for ahead), and its word ("not finished") shown under the name, not only for screen readers.
+5. P2 places: Scratch modules are at camp, matching the lobby and its lesson 1 ("sets out from camp"). Blockly stays at the oasis on purpose: the lobby puts the Blockly course there, and its trail lessons walk to the oasis. It shares the oasis with Python module 3, but they are separate course pages, so a learner never sees both on one route.
+6. Copy:
+   - trekHow EN: "Each step you finish (right, or with the answer shown) walks him one part. A wrong try only blows some sand; Pong waits for you."
+   - trekHow TH: "ทำข้อไหนเสร็จ (ตอบถูก หรือดูเฉลยแล้ว) ป๋องเดินต่อ 1 ช่วง ถ้าตอบผิด แค่มีลมพัดทราย ป๋องรอเราอยู่"
+   - In EN, "Leg" becomes "Part" everywhere, the live line too. TH already used ช่วง.
+   - Badge TH: "ทำข้อสอบท้ายบทให้จบ 1 ชุด" / "ทำข้อสอบท้ายบทครบ N ชุด".
+   - Badge EN: "Finish one end-of-module exam." / "Finish all N end-of-module exams."
+7. h2#exp-where now has a space between its two spans. In forced colours the near dune line is dotted (`stroke-dasharray:2 4`), so it does not look like the solid trail line.
+Low items are not changed: the breathe anchor (about 4 px) and the controlled `<details open>` (a stop opened by the learner can close on a re-render). They are noted here and wait for your call.
+
+**Checks (builder):**
+- typecheck: clean.
+- packages/ui: 48/48.
+- apps/web: 296 files, 3414/3414.
+- posn: 5144/5145. The one failure was "review code wraps within narrow cards" in PyStepsPlayer.test.ts, which timed out under the full-run load. It passes alone, and the file passes 69/69 when run on its own.
+- web build: passes.
+- Impeccable detect on the 5 changed UI files: 0 blocking, 1 advisory (the old trek-wobble line at trek.css:67, not changed here).
+- Self-look: none this time; nothing was measured in a browser.
+
+**Test handoff.** Live URL http://127.0.0.1:5175 (dev server on my worktree, now at ae36ce7f). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Inspect:
+  - /learn/courses?course=d1000000-0000-4000-8000-000000000005, with and without `&unit=<a module id>`, at 1366×768 and 375×812. Is the main button in view? Does a stop that was passed but not finished show its own word?
+  - the Blockly course (…-000000000006): Blockly lesson 1 is open; look at the trail card meter and the count after one right step and one shown step.
+  - the Scratch course page: its stop says camp.
+  - the badge lines in TH and EN.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this fix.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this fix.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this fix.
+
+**Not done or not available:**
+- The 2 low items (above).
+- HKICO Python lessons are still locked for demo.student.ready, so the Python trail card and Guess first are not reachable for that account.
+- Forced colours not seen in a browser.
