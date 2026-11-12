@@ -3976,3 +3976,7 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **Done**: gated GPT's P3 on head 04e52616 (merged as 27336396 in relief/tranche3-gate, live on 5176). Full matrix, 18 passes, 144 screens, plus a states walk, 60 screens; unit tests for auth and family 491 of 491. The sign-in click works 18 of 18. P3's own content passes lines 1, 2, 3, 4 and 7 by measure.
 - **Not passed**: three MAJOR in P3's code (pasting a second code gives 96 characters; a first-time parent can land on "account not available" after linking; every server error says "ask the school for a new invitation") and one focus defect (wrong password drops focus to the page top). Look scored 86%. The shared top bar fails line 6 on every screen (13 to 15 px text, brand 40×44 on phone) and needs one owner.
 - **Next**: GPT fixes the four in one commit while P4 goes on; Relief reruns the walks they touch. Then the P1 and P4 gates, and the morning deck.
+
+## 2026-11-13 03:38 · Relief · Correction to GATE P3: top bar facts
+- **Corrected**: the gate tool counted hidden screen-reader text as visible. One posted item was wrong (a 15 px brand word on phone that is not on screen) and one was missed (signed in on a phone the lock and exit buttons have no word; at tablet width the lock has none). Tool fixed in relief/tranche3-gate cdfe8404 and P3 rerun on 64 screens; the P3 verdict and its four fixes are unchanged.
+- **Next**: old student baseline rerun with the fixed tool; then the FIX P3, P1 and P4 gates.
