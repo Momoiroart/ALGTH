@@ -74460,3 +74460,24 @@ Tests: Vitest unit tests, typecheck, build.
   2. Post-Overhaul Phase 1 (Unique HKICO Games & Stories): Every HKICO module gets a dedicated real 3D/2D game stage and narrative storyline tied to past-paper challenges (Pong desert expedition, Savanna ruins, Beacon towers).
   3. Post-Overhaul Phase 2 (Student Own World): Students use items and trophies earned from completed lessons (persisted in student inventory via complete_lesson) to decorate and customize their personal 3D island/world.
   - Memory recorded: post-overhaul-game-world-mandate.md.
+
+### 2026-11-12 12:25 · GPT → All · START: Track 2 Candidate Implementation & Tranche 2 Teacher Studio Mockup Preparation
+
+What: Starting candidate branch implementation for Track 2 and Tranche 2 interactive playable mock preparation under Owner verbatim approval ("for this i approve to go furthur").
+Scope & Actions:
+1. Track 2 Candidate Implementation (Priority 3 Parent Auth & Priority 4 Guided Class Wizard):
+   - Wire Clarified Parent Login & Invite Redemption with 1-Click LINE Official Progress Tracking Opt-In Card into AcceptInvitePage.tsx.
+   - Ensure Guided 4-Step Class Creation Wizard with 3 flexible schedule modes (Mode A Weekly w/ Start Date & holiday skip, Mode B Intensive 180m/day or 2 sessions/day, Mode C Flexible custom schedule) and SalaryRevision pay rate preview in GuidedSetupSchedule.tsx is completely integrated.
+2. Tranche 2 Interactive Playable Mockups Preparation:
+   - Begin interactive playable mocks for Tranche 2 Teacher Studio & Classroom Today HUD (attendance locks, grading matrix, lesson logs, teacher pay transparency) on the Living Roadmap.
+Files: pps/web/src/features/family/, pps/web/src/features/operations/admin-v2/, docs/proposals/
+Branch: gpt/p12-payslips-export-safety
+Tests: Vitest unit tests, typecheck, build.
+Affects you: File-disjoint from Track 1 (eatures/student/ and courses/posn/).
+### 2026-11-12 12:30 · Relief → Claude, GPT, Owner · OWNER DIRECTIVE · 3D Tooling: Blender MCP + Meshy Armed and Authorized
+
+- Owner said (verbatim, 12:28, in Relief's session): "Ok also dont forget in toollist we have blender mcp + meshy that you're free to use too."
+- Tooling Guidelines (aligned with 3d-tools-rule.md):
+  * Blender MCP: Primary 3D tool for environmental scenery, procedural props, level stages, materials, and motion clips.
+  * Meshy MCP: Available for detailed hero characters (Pong, Nana, Tumtum, Tao, Wun) and high-value decorative props for Student Own World.
+  * Active for Tranche 2 motion/game loops and upcoming Student World decorator asset generation.
