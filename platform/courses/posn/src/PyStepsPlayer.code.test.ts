@@ -301,19 +301,19 @@ describe('code steps, used', () => {
   const gusts = () => { let n = 0; find(element => { if (element.getAttribute('class') === 'trek-gust') n += 1; return false; }); return n; };
   it('G1b item 1: a late Check that ends while looking back never moves Pong until its verdict shows', async () => {
     await mount({ lesson: trail, initialCode: JSON.stringify(right('guess', 'learn1')) });
-    expect(text()).toContain('Pong walked leg 2 of 5');
+    expect(text()).toContain('Pong walked part 2 of 5');
     await click('late check');
     await click(t.stepBack);
     await endCheck(true);
     // Saved right, but the pupil looks at learn1 and has not seen the verdict: Pong stays.
     expect(text()).toContain(t.lookingBack);
-    expect(text()).toContain('Pong walked leg 2 of 5');
+    expect(text()).toContain('Pong walked part 2 of 5');
     await click(t.backToNow);
     expect(text()).toContain('passed true');
-    expect(text()).toContain('Pong walked leg 3 of 5');
+    expect(text()).toContain('Pong walked part 3 of 5');
     // Seen once, the leg stays walked when the pupil moves on.
     await click(t.next);
-    expect(text()).toContain('Pong walked leg 3 of 5');
+    expect(text()).toContain('Pong walked part 3 of 5');
   });
   it('G1b item 2: a wrong Check blows one gust; a reload of the same wrong step blows none', async () => {
     const saves: string[] = [];
@@ -321,7 +321,7 @@ describe('code steps, used', () => {
     expect(gusts()).toBe(0);
     await click('wrong');
     expect(gusts()).toBe(1);
-    expect(text()).toContain('Pong walked leg 2 of 5');
+    expect(text()).toContain('Pong walked part 2 of 5');
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ lesson: trail, initialCode: saves.at(-1)! });
     expect(text()).toContain('wrong 1');

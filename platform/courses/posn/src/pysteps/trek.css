@@ -101,11 +101,14 @@ html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
 .trek-why,.trek-how{margin:0;font-size:var(--type-body);line-height:1.5;overflow-wrap:anywhere}
 .trek-how{color:var(--color-muted)}
 .trek-meter{grid-area:meter;display:flex;align-items:center;gap:12px;min-width:0}
-/* The legs: walked filled, shown pale with an edge, ahead an outline (shape and fill, not colour alone). */
+/* The parts (Relief 05:23 review 3): each state its own mark, not a fill alone. Walked: filled with a tick; shown: pale
+   with a solid edge and an eye; ahead: empty with a dashed edge. A narrow part keeps its edge and drops the mark. */
 .trek-legs{display:flex;flex:1 1 auto;gap:4px;min-width:0;margin:0;padding:0;list-style:none}
-.trek-legs>li{flex:1 1 0;height:10px;box-sizing:border-box;border:2px solid var(--color-input-border);border-radius:5px;background:var(--color-surface)}
-.trek-legs>[data-leg=walked]{border-color:var(--color-primary);background:var(--color-primary)}
-.trek-legs>[data-leg=shown]{border-color:var(--color-primary);background:var(--color-primary-soft)}
+.trek-legs>li{flex:1 1 0;display:grid;place-items:center;height:20px;min-width:0;overflow:hidden;box-sizing:border-box;
+  border:2px dashed var(--color-input-border);border-radius:var(--radius-chip);background:var(--color-surface)}
+.trek-legs>li>svg{flex:none}
+.trek-legs>[data-leg=walked]{border-style:solid;border-color:var(--color-primary);background:var(--color-primary);color:var(--color-on-primary)}
+.trek-legs>[data-leg=shown]{border-style:solid;border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
 .trek-count{flex:none;font-size:var(--type-body);font-weight:700;line-height:1.5;white-space:nowrap}
 
 /* G2: the print bubble and the box sign hang on Pong (PyStepsPlayer gives SceneBeat his anchor), not in the chip row: the
@@ -129,6 +132,11 @@ html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
   .trek-gust{display:none}
   .trek-flat .trek-sun,.trek-flat .trek-drift{display:none}
   .trek-dune-far,.trek-dune-near{fill:Canvas;stroke:CanvasText;stroke-width:1}
-  .trek-legs>li{border-color:CanvasText;background:Canvas}
-  .trek-legs>[data-leg=walked]{background:CanvasText}
+  /* The near dune is dotted, so it never reads as the solid trail line (Relief 05:23 review 7). */
+  .trek-dune-near{stroke-dasharray:2 4}
+  /* The meter keeps its own fills (a forced page would paint every part Canvas, walked included). */
+  .trek-legs{forced-color-adjust:none}
+  .trek-legs>li{border-color:CanvasText;background:Canvas;color:CanvasText}
+  .trek-legs>[data-leg=walked]{background:CanvasText;color:Canvas}
+  .trek-legs>[data-leg=shown]{background:Canvas;color:CanvasText;border-width:3px}
 }

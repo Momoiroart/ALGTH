@@ -25,7 +25,7 @@
 .lf-btn-main { min-height: 48px; padding: 10px 24px; border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; box-shadow: var(--e1); }
 .lf-btn-main:hover { background: var(--color-primary); box-shadow: var(--e2); }
 /* Locked: still in its place and still focusable, so the reason beside it can be read. A lock icon and a dashed edge say it, not a dimmed colour. */
-.lf-btn[aria-disabled=true] { border-style: dashed; border-color: var(--color-input-border); background: var(--color-surface); color: var(--color-ink); box-shadow: none; c‍ursor: not-allowed; }
+.lf-btn[aria-disabled=true] { border-style: dashed; border-color: var(--color-input-border); background: var(--color-surface); color: var(--color-ink); box-shadow: none; cursor: not-allowed; }
 .lf-btn[aria-disabled=true]:active { transform: none; }
 
 /* Action dock: stays at the foot of the lesson, so the next action is in the same place on every step. */

@@ -4,7 +4,8 @@
 import type { ReactNode } from 'react';
 import './progress.css';
 
-export type StopState = 'done' | 'now' | 'ahead';
+/** behind: passed but not finished (its word shows under the name, so it never reads as a stop not reached yet). */
+export type StopState = 'done' | 'now' | 'behind' | 'ahead';
 export interface RouteStop {
   key: string;
   /** The stop's name, in words ("Camp"). */
@@ -20,7 +21,8 @@ export interface ProgressRouteProps {
   label: string;
   stops: readonly RouteStop[];
 }
-/** A row of stops, one bar each: done bars filled, the current one ringed, the ones ahead dashed. */
+/** A row of stops, one bar each: done bars filled, the current one ringed, one passed but not finished a solid empty
+ * edge with its word shown, the ones ahead dashed. */
 export function ProgressRoute({ label, stops }: ProgressRouteProps) {
   return <ol className="pg-route" aria-label={label}>
     {stops.map(stop => <li className="pg-stop" key={stop.key} data-state={stop.state} aria-current={stop.state === 'now' ? 'step' : undefined}>
@@ -28,7 +30,7 @@ export function ProgressRoute({ label, stops }: ProgressRouteProps) {
       <span className="pg-stop-text">
         <span className="pg-stop-icon" aria-hidden="true">{stop.icon}</span>
         <span className="pg-stop-name">{stop.name}</span>
-        <span className="pg-sr">{stop.stateLabel}</span>
+        <span className={stop.state === 'behind' ? 'pg-stop-word' : 'pg-sr'}>{stop.stateLabel}</span>
       </span>
     </li>)}
   </ol>;

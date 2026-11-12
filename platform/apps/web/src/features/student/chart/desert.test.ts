@@ -18,6 +18,10 @@ describe('the HKICO desert map', () => {
     expect(desertPlace(['hkico-py5-l1'])).toBe('yard'); expect(desertPlace([])).toBe('camp');
     expect(desertCoursePlace('hkico-scratch')).toBe('camp'); expect(desertCoursePlace('hkico-blockly')).toBe('oasis');
   });
+  it('puts Scratch and Blockly modules where the all-courses map puts their course (Relief 05:23 review 5)', () => {
+    expect(desertPlace(['hkico-sc1-l1'])).toBe(desertCoursePlace('hkico-scratch'));
+    expect(desertPlace(['hkico-bl1-l1'])).toBe(desertCoursePlace('hkico-blockly'));
+  });
   it('flags done, current and ahead places in their own colours', () => {
     expect(desertLook('tent', { done: true, current: false })).toEqual({ models: ['tent'], flag: DESERT_FLAGS.done });
     expect(desertLook('tent', { done: false, current: true }).flag).toBe(DESERT_FLAGS.current);

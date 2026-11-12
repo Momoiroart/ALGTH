@@ -26,6 +26,15 @@ describe('ProgressRoute', () => {
     expect(html.match(/aria-current="step"/g)).toHaveLength(1);
     expect(html).toContain('data-state="now" aria-current="step"');
   });
+  it('shows the word of a stop passed but not finished, so it never reads as a stop ahead (Relief 05:23 review 4)', () => {
+    const behind = renderToStaticMarkup(createElement(ProgressRoute, { label: 'Route', stops: [
+      { key: 'a', name: 'Camp', state: 'behind', stateLabel: 'Not finished', icon: pic('dots') },
+      { key: 'b', name: 'Tent', state: 'ahead', stateLabel: 'Ahead', icon: pic('circle') },
+    ] }));
+    expect(behind).toContain('data-state="behind"'); expect(behind).toContain('<span class="pg-stop-word">Not finished</span>');
+    expect(behind).toContain('<span class="pg-sr">Ahead</span>');
+    expect(css).toContain('.pg-stop-word { flex-basis: 100%;');
+  });
   it('hides the bars and pictures from a screen reader', () => {
     expect(html.match(/class="pg-stop-bar" aria-hidden="true"/g)).toHaveLength(3);
     expect(html.match(/class="pg-stop-icon" aria-hidden="true"/g)).toHaveLength(3);

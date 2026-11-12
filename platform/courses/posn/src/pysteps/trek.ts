@@ -160,15 +160,17 @@ const errands: Readonly<Record<TrekPlace, Readonly<Record<'go' | 'done', Readonl
 export const trekWho = (locale: Locale) => (locale === 'th' ? 'ป๋อง แมวน้ำทราย' : 'Pong the sand seal');
 /** Why Pong walks this trail (or what came of it once he arrived). */
 export const trekWhy = (locale: Locale, place: TrekPlace, arrived: boolean) => errands[place][arrived ? 'done' : 'go'][locale];
-/** How the trail moves: right steps walk him; a wrong try is safe. */
+/** How the trail moves: a finished step (right, or its answer shown) walks him; a wrong try is safe. Relief 05:23 review 6:
+ * the words cover a shown step too, and the EN trail is in "parts" (a Grade 5 word), as the TH is in ช่วง. */
 export const trekHow = (locale: Locale) => (locale === 'th'
-  ? 'ทำข้อไหนถูก ป๋องเดินต่อ 1 ช่วง ถ้าตอบผิด แค่มีลมพัดทราย ป๋องรอเราอยู่'
-  : 'Each step you get right walks him one leg. A wrong try only blows some sand; Pong waits for you.');
-/** The short count beside the leg meter. */
+  ? 'ทำข้อไหนเสร็จ (ตอบถูก หรือดูเฉลยแล้ว) ป๋องเดินต่อ 1 ช่วง ถ้าตอบผิด แค่มีลมพัดทราย ป๋องรอเราอยู่'
+  : 'Each step you finish (right, or with the answer shown) walks him one part. A wrong try only blows some sand; Pong waits for you.');
+/** The short count beside the part meter, with the parts whose answer was shown (the meter marks them too). */
 export function trekCount(locale: Locale, state: TrekState): string {
-  const total = state.legs.length, walked = Math.min(state.walked, total);
+  const total = state.legs.length, walked = Math.min(state.walked, total), shown = Math.min(state.shown, walked);
   if (state.arrived) return locale === 'th' ? 'ถึงแล้ว' : 'Arrived';
-  return locale === 'th' ? `ช่วง ${walked} จาก ${total}` : `Leg ${walked} of ${total}`;
+  if (locale === 'th') return `ช่วง ${walked} จาก ${total}${shown > 0 ? ` (ดูเฉลย ${shown})` : ''}`;
+  return `Part ${walked} of ${total}${shown > 0 ? ` · ${shown} shown` : ''}`;
 }
 
 /** The live line for screen readers (the scene itself is aria-hidden): where Pong is on the trail, in words. */
@@ -177,10 +179,10 @@ export function trekLine(locale: Locale, state: TrekState, place: TrekPlace): st
   const th = locale === 'th';
   let line: string;
   if (state.arrived) line = th ? `ป๋องถึง${name}แล้ว` : `Pong reached ${name}.`;
-  else if (state.walked === 0) line = th ? `ป๋องรออยู่ที่จุดเริ่มต้น อีก ${total} ช่วงถึง${name}` : `Pong waits at the start of the trail, ${total} ${total === 1 ? 'leg' : 'legs'} from ${name}.`;
-  else line = th ? `ป๋องเดินช่วงที่ ${state.walked} จาก ${total} ไปยัง${name}` : `Pong walked leg ${state.walked} of ${total} toward ${name}.`;
+  else if (state.walked === 0) line = th ? `ป๋องรออยู่ที่จุดเริ่มต้น อีก ${total} ช่วงถึง${name}` : `Pong waits at the start of the trail, ${total} ${total === 1 ? 'part' : 'parts'} from ${name}.`;
+  else line = th ? `ป๋องเดินช่วงที่ ${state.walked} จาก ${total} ไปยัง${name}` : `Pong walked part ${state.walked} of ${total} toward ${name}.`;
   if (state.shown > 0) {
-    line += th ? ` มี ${state.shown} ช่วงที่ดูเฉลย` : ` ${state.shown} ${state.shown === 1 ? 'leg was' : 'legs were'} shown.`;
+    line += th ? ` มี ${state.shown} ช่วงที่ดูเฉลย` : ` ${state.shown} ${state.shown === 1 ? 'part was' : 'parts were'} shown.`;
   }
   return line;
 }

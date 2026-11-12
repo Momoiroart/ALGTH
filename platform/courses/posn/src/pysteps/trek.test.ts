@@ -131,16 +131,16 @@ describe('trekLine (the live line, EN and TH)', () => {
     walked, shown, arrived,
   });
   it('says where Pong is', () => {
-    expect(trekLine('en', at(0), 'oasis')).toBe('Pong waits at the start of the trail, 7 legs from the oasis.');
+    expect(trekLine('en', at(0), 'oasis')).toBe('Pong waits at the start of the trail, 7 parts from the oasis.');
     expect(trekLine('th', at(0), 'oasis')).toBe('ป๋องรออยู่ที่จุดเริ่มต้น อีก 7 ช่วงถึงโอเอซิส');
-    expect(trekLine('en', at(3), 'camp')).toBe('Pong walked leg 3 of 7 toward camp.');
+    expect(trekLine('en', at(3), 'camp')).toBe('Pong walked part 3 of 7 toward camp.');
     expect(trekLine('th', at(3), 'camp')).toBe('ป๋องเดินช่วงที่ 3 จาก 7 ไปยังแคมป์');
     expect(trekLine('en', at(7, 0, true), 'oasis')).toBe('Pong reached the oasis.');
     expect(trekLine('th', at(7, 0, true), 'oasis')).toBe('ป๋องถึงโอเอซิสแล้ว');
   });
   it('says how many legs were shown', () => {
-    expect(trekLine('en', at(3, 1), 'tent')).toBe('Pong walked leg 3 of 7 toward the supply tent. 1 leg was shown.');
-    expect(trekLine('en', at(3, 2), 'nana')).toBe('Pong walked leg 3 of 7 toward Nana’s workshop. 2 legs were shown.');
+    expect(trekLine('en', at(3, 1), 'tent')).toBe('Pong walked part 3 of 7 toward the supply tent. 1 part was shown.');
+    expect(trekLine('en', at(3, 2), 'nana')).toBe('Pong walked part 3 of 7 toward Nana’s workshop. 2 parts were shown.');
     expect(trekLine('th', at(3, 2), 'yard')).toBe('ป๋องเดินช่วงที่ 3 จาก 7 ไปยังอู่เรือทราย มี 2 ช่วงที่ดูเฉลย');
   });
 });

@@ -2,7 +2,7 @@
 // next action; then the route, stop by stop, each lesson with its game, who is in it and its state in words; then the
 // badges the finished lessons earn. The 3D desert map stays one tap away (Owner 28 and 30 Oct: keep the scenery).
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Award, Check, ChevronDown, Circle, ClipboardCheck, Flag, Play, Flame, ScrollText, Droplets, Footprints, Gamepad2, Hammer, Lock, Map as MapIcon, MapPin, PawPrint, Sailboat, Star, Tent, Trophy, Wrench } from 'lucide-react';
+import { Award, Check, ChevronDown, Circle, CircleEllipsis, ClipboardCheck, Flag, Play, Flame, ScrollText, Droplets, Footprints, Gamepad2, Hammer, Lock, Map as MapIcon, MapPin, PawPrint, Sailboat, Star, Tent, Trophy, Wrench } from 'lucide-react';
 import { BadgeTile, ProgressRoute } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import type { StudentCopy } from '../../../i18n/student.en';
@@ -14,7 +14,8 @@ import { expedition, isDone, type ExpeditionBadge, type ExpeditionStop, type Rou
 import './expedition.css';
 
 const PLACE_ICON: Record<DesertPlace, typeof Flame> = { camp: Flame, tent: Tent, oasis: Droplets, workshop: Hammer, yard: Sailboat };
-const stopIcon = (state: StopState) => state === 'done' ? <Check size={18} strokeWidth={3}/> : state === 'now' ? <MapPin size={18}/> : <Circle size={18}/>;
+// A stop passed but not finished has its own picture (Relief 05:23 review 4): not the empty circle of a stop ahead.
+const stopIcon = (state: StopState) => state === 'done' ? <Check size={18} strokeWidth={3}/> : state === 'now' ? <MapPin size={18}/> : state === 'behind' ? <CircleEllipsis size={18}/> : <Circle size={18}/>;
 const stopWords = (t: StudentCopy['exp'], state: StopState) =>
   state === 'done' ? t.stopDone : state === 'now' ? t.stopNow : state === 'behind' ? t.stopBehind : t.stopAhead;
 
@@ -31,9 +32,12 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
   const card = useRef<HTMLElement>(null);
   useEffect(() => {
     // Opened from lower down the course list, the page would keep that scroll and hide where Pong is: start at the card.
-    if (!unit) { if ((card.current?.getBoundingClientRect().top ?? 0) < 0) window.scrollTo({ top: 0, behavior: 'instant' }); return; }
-    if (!unitStop.current) return;
-    unitStop.current.focus({ preventScroll: true }); unitStop.current.scrollIntoView({ block: 'start', behavior: 'instant' });
+    if ((card.current?.getBoundingClientRect().top ?? 0) < 0) window.scrollTo({ top: 0, behavior: 'instant' });
+    if (!unit) return;
+    // ?unit= (back from a lesson, a home card): that stop opens, but the card and its main button stay in view (Relief 05:23
+    // review 1). Focus goes to the main button; with none (nothing open yet), to the stop, without scrolling the card away.
+    const target = card.current?.querySelector<HTMLElement>('[data-main-action]') ?? unitStop.current;
+    target?.focus({ preventScroll: true });
   }, [unit]);
   const place = (value: DesertPlace) => t.desertPlaces[value];
   const nowStop = trip.stops[trip.now];
@@ -47,6 +51,7 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
       <div className="exp-card-body">
         <h2 className="exp-where" id="exp-where">
           {nowStop && <span className="exp-where-stop">{e.whereStop(nowStop.number, trip.stops.length, place(nowStop.place))}</span>}
+          {nowStop && main && ' '}
           {main && <span className="exp-where-lesson">{e.whereLesson(main.lesson.number, trip.total)}</span>}
         </h2>
         {main && <p className="exp-next">
@@ -54,7 +59,7 @@ export function HkicoExpedition({ modules, lessons, classId, courseId, courseSlu
           <span className="exp-next-game">{gameTitle(main.lesson, locale)}</span>
         </p>}
         {(!main || main.kind === 'review') && <p className="exp-note">{allDone ? e.allDone : e.waiting}</p>}
-        <ProgressRoute label={e.routeLabel} stops={trip.stops.map(stop => ({ key: stop.module.id, name: place(stop.place), state: stop.state === 'behind' ? 'ahead' : stop.state, stateLabel: stopWords(e, stop.state), icon: stopIcon(stop.state) }))}/>
+        <ProgressRoute label={e.routeLabel} stops={trip.stops.map(stop => ({ key: stop.module.id, name: place(stop.place), state: stop.state, stateLabel: stopWords(e, stop.state), icon: stopIcon(stop.state) }))}/>
         <p className="exp-count">{t.lessonsDoneOf(trip.done, trip.total)}</p>
         {main && mainLabel && <LearnerLink className="lf-btn lf-btn-main exp-main" data-main-action="" to={lessonLink(main.lesson.id, classId, main.lesson)} lessonKind={kind(main.lesson.courseId)}>
           {mainLabel}

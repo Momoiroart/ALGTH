@@ -31,10 +31,16 @@ describe('P6: who Pong is, why he walks, how it moves (trek.ts)', () => {
     expect(trekHow('th')).toContain('ป๋องรอเราอยู่');
   });
 
+  it('says a step with its answer shown walks him too, in parts, not legs (Relief 05:23 review 6)', () => {
+    expect(trekHow('en')).toContain('with the answer shown'); expect(trekHow('en')).toContain('one part');
+    expect(trekHow('en')).not.toMatch(/\bleg\b/); expect(trekHow('th')).toContain('ดูเฉลยแล้ว');
+    expect(trekCount('en', trekState(steps, { a: { shown: true } }, false))).toBe('Part 1 of 4 · 1 shown');
+  });
+
   it('counts the legs walked, never past the total, and says Arrived once the lesson is complete', () => {
-    expect(trekCount('en', trekState(steps, {}, false))).toBe('Leg 0 of 4');
-    expect(trekCount('th', trekState(steps, { a: { correct: true }, b: { shown: true } }, false))).toBe('ช่วง 2 จาก 4');
-    expect(trekCount('en', { legs: ['walked'], walked: 3, shown: 0, arrived: false })).toBe('Leg 1 of 1');
+    expect(trekCount('en', trekState(steps, {}, false))).toBe('Part 0 of 4');
+    expect(trekCount('th', trekState(steps, { a: { correct: true }, b: { shown: true } }, false))).toBe('ช่วง 2 จาก 4 (ดูเฉลย 1)');
+    expect(trekCount('en', { legs: ['walked'], walked: 3, shown: 0, arrived: false })).toBe('Part 1 of 1');
     expect(trekCount('en', trekState(steps, {}, true))).toBe('Arrived');
     expect(trekCount('th', trekState(steps, {}, true))).toBe('ถึงแล้ว');
   });
@@ -51,23 +57,26 @@ describe('TrailCard (P6, gate line 10: Pong with a reason to be there)', () => {
     expect(html).toContain('<p class="trek-who">Pong the sand seal</p>');
     expect(html).toContain('<p class="trek-why">Pong is walking back to camp to light the lantern.</p>');
     expect(html).toContain('class="trek-how"');
-    expect(html).toContain('Leg 0 of 4');
+    expect(html).toContain('Part 0 of 4');
   });
 
   it('drops the how once he walks, and fills the meter one li per leg (walked, shown, ahead)', () => {
     const html = card({ a: { correct: true }, b: { shown: true } });
     expect(html).not.toContain('trek-how');
     expect(html.match(/<li data-leg="/g)).toHaveLength(4);
+    // Relief 05:23 review 3: a mark per state, not a fill alone (a tick walked, an eye shown, nothing in a dashed part ahead).
+    expect(html).toMatch(/<li data-leg="walked"><svg[^>]*lucide-check/); expect(html).toMatch(/<li data-leg="shown"><svg[^>]*lucide-eye/);
+    expect(html).toContain('<li data-leg="ahead"></li>');
     expect(html.match(/data-leg="walked"/g)).toHaveLength(1);
     expect(html.match(/data-leg="shown"/g)).toHaveLength(1);
     expect(html.match(/data-leg="ahead"/g)).toHaveLength(2);
     expect(html).toMatch(/<div class="trek-meter" aria-hidden="true">/);
-    expect(html).toContain('Leg 2 of 4');
+    expect(html).toContain('Part 2 of 4 · 1 shown');
   });
 
   it('keeps the screen-reader line live, and says what came of the errand on arrival', () => {
     const walking = card({ a: { correct: true } });
-    expect(walking).toContain('<p class="trace-sr" aria-live="polite">Pong walked leg 1 of 4 toward camp.</p>');
+    expect(walking).toContain('<p class="trace-sr" aria-live="polite">Pong walked part 1 of 4 toward camp.</p>');
     const arrived = card({}, true, 'th', 'nana');
     expect(arrived).toContain('data-arrived="true"');
     expect(arrived).toContain('เรือทรายของนานาซ่อมเสร็จแล้ว');

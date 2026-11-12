@@ -20,7 +20,7 @@
 /* The task card's extra lines: the rest of a long prompt, and the steps, closed until asked for. */
 .lf-brief-more { margin: 8px 0 0; font-size: var(--type-body); line-height: var(--leading-body); }
 .lf-brief-steps { margin-top: 8px; }
-.lf-brief-steps summary { width: fit-content; min-height: var(--target-size); box-sizing: border-box; padding: 10px 12px 10px 8px; border-radius: var(--radius-control); color: var(--color-ink); font-size: var(--type-body); font-weight: 700; line-height: var(--leading-body); c‍ursor: pointer; }
+.lf-brief-steps summary { width: fit-content; min-height: var(--target-size); box-sizing: border-box; padding: 10px 12px 10px 8px; border-radius: var(--radius-control); color: var(--color-ink); font-size: var(--type-body); font-weight: 700; line-height: var(--leading-body); cursor: pointer; }
 .lf-brief-steps summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .lf-brief-steps ol { margin: 4px 0 0; padding-inline-start: 24px; font-size: var(--type-body); line-height: var(--leading-body); }
 .lf-brief-steps li + li { margin-top: 4px; }

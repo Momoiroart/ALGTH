@@ -61,7 +61,10 @@ describe('the HKICO expedition model', () => {
   });
   it('keeps the 3D map behind a button and gives the page one main action', () => {
     const view = readFileSync(new URL('./HkicoExpedition.tsx', import.meta.url), 'utf8');
-    expect(view.match(/data-main-action/g)).toHaveLength(1);
+    expect(view.match(/data-main-action=""/g)).toHaveLength(1);
+    // Relief 05:23 review 1: ?unit= focuses the main button (or the stop) without scrolling the card away.
+    expect(view).toContain("querySelector<HTMLElement>('[data-main-action]') ?? unitStop.current");
+    expect(view).toContain('focus({ preventScroll: true })'); expect(view).not.toContain('scrollIntoView');
     expect(view).toMatch(/mapOpen && <IslandChart/);
   });
 });

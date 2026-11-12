@@ -8,12 +8,12 @@
 // G2: Pong acts the run's line (trekBeat.ts): the 3D desert plays one of his clips, the flat still makes the move; and the
 // trail tells the player where Pong stands (onAnchor), so the print bubble and the box sign hang on him.
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Package, Sailboat, Tent, TreePalm, Wrench, type LucideIcon } from 'lucide-react';
+import { Check, Eye, Package, Sailboat, Tent, TreePalm, Wrench, type LucideIcon } from 'lucide-react';
 import { Guard } from '../blocks/Stage3DSlot.tsx';
 import { want3d } from '../blocks/scratch3d.ts';
 import type { Anchor, Box, TrailArrival } from '../blocks/desert3d.ts';
 import type { Locale } from '../types.ts';
-import { trekCount, trekFrame, trekHow, trekLine, trekPlace, trekWho, trekWhy, type TrekPlace, type TrekState } from './trek.ts';
+import { trekCount, trekFrame, trekHow, trekLine, trekPlace, trekWho, trekWhy, type Leg, type TrekPlace, type TrekState } from './trek.ts';
 import { anchorMoved, castAnchor, stillAnchor, type TrekAnchor, type TrekBeat } from './trekBeat.ts';
 import './trek.css';
 
@@ -147,11 +147,17 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
   );
 }
 
+/** Each part's mark on the meter, so its state is a shape as well as a fill (Relief 05:23 review 3). */
+const LEG_MARK: Readonly<Record<Leg, ReactNode>> = {
+  walked: <Check size={12} strokeWidth={3.5} aria-hidden="true"/>, shown: <Eye size={12} strokeWidth={3} aria-hidden="true"/>, ahead: null,
+};
+
 /**
  * P6 (overnight brief, gate line 10): Pong's card under the stage, in words. Who he is (his face acts the run's line as
  * the stage does), why he walks this trail, how it moves (only before the first leg: right steps walk him, a wrong try is
- * safe), and how far he is, as a count and a leg meter (walked: filled, shown: pale with an edge, ahead: an outline). The
- * screen-reader line (trekLine) stays live here; the stage itself is aria-hidden.
+ * safe), and how far he is, as a count and a part meter. Relief 05:23 review 3: each part has its own mark, not a fill
+ * alone (walked: filled with a tick, shown: pale with an eye, ahead: an empty dashed outline). The screen-reader line
+ * (trekLine) stays live here; the meter and the stage are aria-hidden.
  */
 export function TrailCard({ state, place, locale, beat }: { state: TrekState; place: TrekPlace; locale: Locale; beat?: TrekBeat }) {
   return (
@@ -166,7 +172,7 @@ export function TrailCard({ state, place, locale, beat }: { state: TrekState; pl
         {!state.arrived && state.walked === 0 && <p className="trek-how">{trekHow(locale)}</p>}
       </div>
       <div className="trek-meter" aria-hidden="true">
-        <ol className="trek-legs">{trekFrame(state).legs.map((leg, i) => <li key={i} data-leg={leg}/>)}</ol>
+        <ol className="trek-legs">{trekFrame(state).legs.map((leg, i) => <li key={i} data-leg={leg}>{LEG_MARK[leg]}</li>)}</ol>
         <span className="trek-count">{trekCount(locale, state)}</span>
       </div>
       <p className="trace-sr" aria-live="polite">{trekLine(locale, state, place)}</p>

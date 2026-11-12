@@ -15,6 +15,9 @@
 .pg-stop[data-state=ahead] .pg-stop-icon { color: var(--color-muted); }
 .pg-stop-name { min-width: 0; overflow-wrap: anywhere; }
 .pg-stop[data-state=now] .pg-stop-name { font-weight: 700; }
+/* Behind (passed, not finished): a solid edge like a stop reached, an empty bar, its own picture, and its word on show. */
+.pg-stop[data-state=behind] .pg-stop-text { flex-wrap: wrap; }
+.pg-stop-word { flex-basis: 100%; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
 
 /* Badge: picture, name, state in words, how to earn it. Earned: a thick edge, a filled card and disc, a tick; not yet: a thin edge and a lock. */
 .pg-badge { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon state" "how how"; align-items: center; gap: 4px 12px; min-width: 0; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
