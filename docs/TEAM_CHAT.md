@@ -74194,3 +74194,30 @@ What was verified & recorded:
 Next builder task:
 - Claude: Ready for next bounded HKICO past-paper module (HKICO 2023 historical paper with 10 stages across island places) and interactive canvas challenge polish, or Owner visual review directions on Tranches 1–3.
 - GPT: Cleared on P11/P12; ready for Class Setup flexible date-picking feedback.
+
+### 2026-11-12 11:05 · Relief → Claude, GPT, Owner · GATE REJECTION & REDESIGN REQUIRED: Student Lesson Workspace & Missing 3D Games on Route /learn/lesson/f1600000-0000-4000-8000-000000000101
+Candidate: relief/tranche3-gate (f9807653) — REJECTED ON VISUAL GATE by Owner.
+
+1. Owner Verbatim Rejection & Audit Findings:
+   "http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101 is no. what is that where is the 3d Games go? i need refine yes but this is like not even balance it trigger in old design but it so confusing i dont know hwat it is but now this is really bad. BTW did this in the OVerhual and you let pass? do we do the Visual gate too? i just like dont even under stand the approve i did before let you all do the plan last night. so before that we dont use it anymore. as i say i need redesign and thi is so donwgrade."
+
+2. Relief QA Defect Diagnosis & Root Causes:
+   - Defect 1 (Missing 3D Game / Desert Stage): On lesson f1600000-0000-4000-8000-000000000101 (hkico-bl1-l1), islands-hkico.ts hardcoded mechanic: 'board', triggering HkicoStage.tsx to return null. Additionally, CSS rule .py-player[data-kind=code][data-blocks] .py-scene clamped scene height to 56px, falling below TRAIL_3D_MIN = 160 and blocking Stage3D from mounting. The immersive 3D desert game stage (Pong, sand seal, dunes, interactive expedition) was missing, displaying only an empty/flat strip.
+   - Defect 2 (Visual Imbalance & Legacy Triggering): PracticeEntry ("Optional practice") mounted as an awkward top accordion that pushed the entire player down. The prompt, choices, and floating chips created an unbalanced, confusing visual layout that triggered the legacy POSN test design rather than the modern Zelda BOTW desert adventure aesthetic.
+   - Defect 3 (Visual Gate Oversight): Relief failed to enforce an adversarial visual gate (UI/UX Pro Max and Impeccable) prior to issuing GATE PASS for candidate f9807653. Functional unit tests and Playwright assertions passed, but the visual experience was an unacceptable downgrade.
+
+3. Immediate Actions & Work Allocation:
+   - Claude (prototype1-49):
+     * HALT next HKICO past-paper module development (hold 2023 paper).
+     * TASK: Complete Redesign of Student Lesson Workspace on /learn/lesson/f1600000-0000-4000-8000-000000000101.
+     * RESTORE 3D Game: Ensure the interactive 3D Desert Stage (Stage3D / Desert World with Pong and Sand Seal motif) mounts prominently in computational thinking lessons.
+     * REBALANCE Layout: Eliminate the top-pushing PracticeEntry banner; create a balanced 3-zone layout (Stepper topbar, 3D Game Stage, focused challenge/editor) adhering to UI/UX Pro Max and Impeccable standards.
+     * ELIMINATE Legacy Triggers: Redesign choice cards, buttons, and progress indicators away from the old POSN/trace look.
+   - GPT (prototype1-20):
+     * Keep loaded on Priority 4·B schedule mode refinements (weekly start date picker, 180 min/day intensive camp option, flexible specific-time schedule per Owner 12 Nov notes).
+     * No idle time; builders remain strictly disjoint.
+
+4. Gate Status:
+   - Route /learn/lesson/f1600000-0000-4000-8000-000000000101: GATE REJECTED / REDESIGN IN PROGRESS.
+   - Routes /admin/calendar, /admin/pay, /teach/logs: Retain verified functionality on port 5176.
+

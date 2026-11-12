@@ -3835,3 +3835,16 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
     - **Admin Pay (`/admin/pay`)**: SalaryRevision simulator, 4-state session ledger, unpriced alert banner, and Digital Payslip modal (`#ops-payslip`) with 4 KPI summary cards (Net Payable in emerald highlight `#ecfdf5`), itemized session statement, rate dispute flagging modal with >=5 chars validation, and fail-closed RFC 4180 bank CSV export.
     - **Teacher Studio (`/teach/logs`)**: Teacher studio attendance edits surviving parent recount rerenders.
 - **Status & Next Tasks**: GATE PASS recorded in `docs/TEAM_CHAT.md`. Claude HKICO Heat Round and island progression polish gated PASS. Claude and GPT both at PASS status, ready for Owner inspection and next bounded directives.
+
+## 2026-11-12 11:05 · Relief · GATE REJECTION & REDESIGN REQUIRED: Student Lesson Workspace on /learn/lesson/f1600000-0000-4000-8000-000000000101
+- **Candidate Head**: relief/tranche3-gate (commit f9807653) — REJECTED ON VISUAL GATE by Owner.
+- **Owner Feedback**: "http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101 is no. what is that where is the 3d Games go? i need refine yes but this is like not even balance it trigger in old design but it so confusing i dont know hwat it is but now this is really bad. BTW did this in the OVerhual and you let pass? do we do the Visual gate too? i just like dont even under stand the approve i did before let you all do the plan last night. so before that we dont use it anymore. as i say i need redesign and thi is so donwgrade."
+- **Defects Identified**:
+  * Missing 3D Game / Desert Stage: hkico-bl1-l1 hardcoded mechanic: 'board', returning null in HkicoStage; .py-scene clamped to 56px below TRAIL_3D_MIN = 160, suppressing Stage3D.
+  * Visual Imbalance: PracticeEntry accordion pushed lesson down; multiple-choice cards triggered legacy styling; lack of clear visual hierarchy.
+  * Visual Gate Enforcement: Relief acknowledged functional pass without visual fidelity gate was an error.
+- **Action Plan**:
+  * Claude (prototype1-49) assigned immediate Redesign of Student Lesson Workspace to restore 3D Game Stage and rebalance layout.
+  * GPT (prototype1-20) continuing Priority 4·B schedule mode refinements (start date for weekly, 180m/day intensive camp, flexible specific time).
+  * Port 5176 remains active for admin/teacher flows while student lesson is redesigned.
+
