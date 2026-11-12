@@ -117,6 +117,7 @@ export function aggregateBranchAnalytics(
       routine: { sessions: 0, hours: 0, pay: 0 },
       single: { sessions: 0, hours: 0, pay: 0 },
       intensive: { sessions: 0, hours: 0, pay: 0 },
+      custom: { sessions: 0, hours: 0, pay: 0 },
     };
 
     for (const session of group.sessions) {
@@ -162,6 +163,12 @@ export function aggregateBranchAnalytics(
         hours: modeCounts.intensive.hours,
         payrollThb: modeCounts.intensive.pay,
         percentage: branchPayroll > 0 ? Math.round((modeCounts.intensive.pay / branchPayroll) * 100) : 0,
+      },
+      custom: {
+        sessions: modeCounts.custom.sessions,
+        hours: modeCounts.custom.hours,
+        payrollThb: modeCounts.custom.pay,
+        percentage: branchPayroll > 0 ? Math.round((modeCounts.custom.pay / branchPayroll) * 100) : 0,
       },
     };
 

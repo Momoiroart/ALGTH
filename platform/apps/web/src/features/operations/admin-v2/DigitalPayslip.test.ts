@@ -36,6 +36,7 @@ describe('DigitalPayslip component', () => {
       routine: { hours: 1.5, sessions: 1, amount: 900 },
       single: { hours: 0, sessions: 0, amount: 0 },
       intensive: { hours: 0, sessions: 0, amount: 0 },
+      custom: { hours: 0, sessions: 0, amount: 0 },
     },
     adjustments: [
       {

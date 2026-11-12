@@ -167,6 +167,7 @@ export function generateDigitalPayslip(
     routine: { hours: 0, sessions: 0, amount: 0 },
     single: { hours: 0, sessions: 0, amount: 0 },
     intensive: { hours: 0, sessions: 0, amount: 0 },
+    custom: { hours: 0, sessions: 0, amount: 0 },
   };
 
   let grossPay = 0;

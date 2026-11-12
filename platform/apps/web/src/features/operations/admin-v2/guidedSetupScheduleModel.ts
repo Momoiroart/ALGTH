@@ -1,7 +1,8 @@
 import type { RoomUse } from '../bookingRoomUse';
 import { meetingSpan } from '../bookingRoomUse';
 
-export type ScheduleMode = 'routine' | 'single' | 'intensive';
+export type ScheduleMode = 'routine' | 'single' | 'intensive' | 'custom';
+export interface SetupTimeSlot { day: string; time: string; minutes: number }
 
 export interface GuidedSetupScheduleValue {
   mode?: ScheduleMode;
@@ -14,6 +15,7 @@ export interface GuidedSetupScheduleValue {
   intensiveDays?: number;
   sessionsPerDay?: number;
   secondTime?: string;
+  customSlots?: SetupTimeSlot[];
 }
 
 export interface PlannedMeeting {
@@ -50,18 +52,25 @@ export function defaultGuidedSetupSchedule(now = new Date()): GuidedSetupSchedul
  * 2. 'single': Exactly 1 date (startDate).
  * 3. 'intensive': N consecutive days starting from startDate.
  */
-export function generateSetupDates(value: Pick<GuidedSetupScheduleValue, 'startDate' | 'weekdays' | 'weeks'> & { mode?: ScheduleMode; intensiveDays?: number }): string[] {
+export function validSetupDay(day: string): boolean {
+  const stamp = Date.parse(`${day}T00:00:00Z`);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isFinite(stamp) && new Date(stamp).toISOString().slice(0, 10) === day;
+}
+export function validSetupSlot(slot: SetupTimeSlot): boolean {
+  return validSetupDay(slot.day) && /^([01]\d|2[0-3]):[0-5]\d$/.test(slot.time) && Number.isInteger(slot.minutes) && slot.minutes >= 15 && slot.minutes <= 480;
+}
+export function generateSetupDates(value: Pick<GuidedSetupScheduleValue, 'startDate' | 'weekdays' | 'weeks'> & { mode?: ScheduleMode; intensiveDays?: number; customSlots?: SetupTimeSlot[] }): string[] {
+  if (value.mode === 'custom') return [...new Set((value.customSlots ?? []).filter(slot => validSetupDay(slot.day)).map(slot => slot.day))].sort();
   const start = Date.parse(`${value.startDate}T00:00:00Z`);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value.startDate) || !Number.isFinite(start) || new Date(start).toISOString().slice(0, 10) !== value.startDate) return [];
+  if (!validSetupDay(value.startDate)) return [];
 
   if (value.mode === 'single') {
     return [value.startDate];
   }
 
   if (value.mode === 'intensive') {
-    const days = Number.isInteger(value.intensiveDays) && value.intensiveDays! >= 1 && value.intensiveDays! <= 30
-      ? value.intensiveDays!
-      : 5;
+    const days = value.intensiveDays ?? 5;
+    if (!Number.isInteger(days) || days < 1 || days > 30) return [];
     return Array.from({ length: days }, (_, i) => new Date(start + i * DAY).toISOString().slice(0, 10));
   }
 
@@ -75,11 +84,14 @@ export function generateSetupDates(value: Pick<GuidedSetupScheduleValue, 'startD
  * Generates all meeting instances, including multiple daily sessions for intensive camps.
  */
 export function generateSetupMeetings(value: GuidedSetupScheduleValue, teacherId = ''): PlannedMeeting[] {
+  if (value.mode === 'custom') return (value.customSlots ?? []).map(slot => ({ day: slot.day, time: slot.time, minutes: slot.minutes, teacher: teacherId, room: value.roomId }))
+    .sort((a, b) => `${a.day}T${a.time}`.localeCompare(`${b.day}T${b.time}`));
   const dates = generateSetupDates(value);
   if (!dates.length) return [];
+  if (value.mode === 'intensive' && ![1, 2].includes(value.sessionsPerDay ?? 2)) return [];
 
-  if (value.mode === 'intensive' && value.sessionsPerDay === 2) {
-    const secondTime = value.secondTime && /^([01]\d|2[0-3]):[0-5]\d$/.test(value.secondTime) ? value.secondTime : '13:30';
+  if (value.mode === 'intensive' && (value.sessionsPerDay ?? 2) === 2) {
+    const secondTime = value.secondTime ?? '13:30';
     return dates.flatMap(day => [
       { day, time: value.time, minutes: value.minutes, teacher: teacherId, room: value.roomId },
       { day, time: secondTime, minutes: value.minutes, teacher: teacherId, room: value.roomId },
@@ -93,6 +105,23 @@ export function generateSetupMeetings(value: GuidedSetupScheduleValue, teacherId
     teacher: teacherId,
     room: value.roomId,
   }));
+}
+
+/** Invalid rows are retained for editing, but can never be handed to booking. */
+export function setupMeetingsValid(meetings: readonly PlannedMeeting[]): boolean {
+  if (!meetings.length || meetings.length > MAX_SETUP_MEETINGS || meetings.some(slot => !validSetupSlot(slot))) return false;
+  const spans = meetings.map(slot => meetingSpan(slot)!);
+  return spans.every((span, index) => spans.slice(index + 1).every(other => span.end <= other.start || other.end <= span.start));
+}
+
+/** Check every slot on the date, not only the first session of an intensive camp. */
+export function setupDayAvailability(uses: readonly SetupRoomUse[] | undefined, day: string, meetings: readonly PlannedMeeting[], teacherId: string, ready: boolean, failed = false) {
+  const slots = meetings.filter(slot => slot.day === day);
+  const states = slots.map(slot => setupAvailability(uses, day, { time: slot.time, minutes: slot.minutes, roomId: slot.room }, teacherId, ready, failed));
+  const combine = (values: SetupAvailability[]): SetupAvailability => ['unavailable', 'checking', 'clash'].find(state => values.includes(state as SetupAvailability)) as SetupAvailability ?? 'clear';
+  const fallback: SetupAvailability = failed ? 'unavailable' : 'checking';
+  return { state: slots.length ? combine(states.map(s => s.state)) : fallback, teacher: slots.length ? combine(states.map(s => s.teacher)) : fallback,
+    busyRoomIds: new Set(states.flatMap(s => [...s.busyRoomIds])) };
 }
 
 /**
@@ -124,6 +153,15 @@ export function calculateEstimatedPay(
   const perMinutes = Number(topRate.per_minutes);
   const total = Math.round(meetingsCount * (minutesPerMeeting / perMinutes) * rateAmount);
   return { amount: rateAmount, perMinutes, total, confirmed: true };
+}
+
+/** A single-rate preview is only honest when every dated slot resolves to that same rule. */
+export function calculateSetupPayEstimate(payRates: Parameters<typeof calculateEstimatedPay>[0], meetings: readonly PlannedMeeting[]) {
+  if (!setupMeetingsValid(meetings)) return null;
+  const estimates = meetings.map(slot => calculateEstimatedPay(payRates, 1, slot.minutes, slot.day));
+  const first = estimates[0];
+  if (!first || estimates.some(estimate => !estimate || estimate.amount !== first.amount || estimate.perMinutes !== first.perMinutes)) return null;
+  return { ...first, total: Math.round(meetings.reduce((sum, slot) => sum + slot.minutes, 0) / first.perMinutes * first.amount) };
 }
 
 /** The staff RPC permits at most 32 days; leave space for a meeting crossing midnight. */

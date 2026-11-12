@@ -33,6 +33,7 @@ export const batchOperationsEn = {
     routine: 'Routine',
     single: 'Workshop',
     intensive: 'Intensive Camp',
+    custom: 'Flexible / Custom',
   },
   actions: {
     confirmBatch: 'Save Selected Drafts',
@@ -101,6 +102,7 @@ export const batchOperationsTh: typeof batchOperationsEn = {
     routine: 'คลาสประจำสัปดาห์',
     single: 'เวิร์กช็อปเดี่ยว',
     intensive: 'แคมป์เข้มข้น',
+    custom: 'กำหนดวันเวลาเฉพาะ',
   },
   actions: {
     confirmBatch: 'บันทึกฉบับร่างที่เลือก',

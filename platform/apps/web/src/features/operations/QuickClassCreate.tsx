@@ -19,7 +19,7 @@ import './class-details.css';
 import { GuidedSetupPupils } from './admin-v2/GuidedSetupPupils';
 import { GuidedSetupReview, type SetupReviewDetails } from './admin-v2/GuidedSetupReview';
 import { guidedSetupReviewEn, guidedSetupReviewTh } from '../../i18n/guided-setup-review';
-import { GuidedSetupSchedule, defaultGuidedSetupSchedule, generateSetupDates, generateSetupMeetings, calculateEstimatedPay } from './admin-v2/GuidedSetupSchedule';
+import { GuidedSetupSchedule, defaultGuidedSetupSchedule, generateSetupDates, generateSetupMeetings, calculateSetupPayEstimate } from './admin-v2/GuidedSetupSchedule';
 import type { FamilyMatchSummary } from './admin-v2/useFamilyMatches';
 import { useSetupDrafts } from './admin-v2/useSetupDrafts';
 import { SetupDraftsCard } from './admin-v2/SetupDraftsCard';
@@ -147,8 +147,10 @@ export function QuickClassCreate({ teachers, data, onCreated, preview = false }:
             ? (auth.locale === 'en' ? 'Single workshop' : 'เวิร์กช็อป 1 วัน')
             : schedule.mode === 'intensive'
             ? (auth.locale === 'en' ? `Intensive camp (${schedule.intensiveDays ?? 5} days, ${schedule.sessionsPerDay ?? 2} sessions/day)` : `แคมป์เข้มข้น (${schedule.intensiveDays ?? 5} วัน วันละ ${schedule.sessionsPerDay ?? 2} คาบ)`)
+            : schedule.mode === 'custom'
+            ? (auth.locale === 'en' ? `Custom schedule (${plannedMeetings.length} slots)` : `ตารางกำหนดเอง (${plannedMeetings.length} คาบ)`)
             : (auth.locale === 'en' ? 'Weekly routine' : 'ตารางประจำรายสัปดาห์');
-          const estimatedPay = calculateEstimatedPay(data.pay_rates, plannedMeetings.length, schedule.minutes, schedule.startDate);
+          const estimatedPay = calculateSetupPayEstimate(data.pay_rates, plannedMeetings);
           setReview({ name, code: String(values.get('code') ?? '').trim(), branch: String(values.get('branch') ?? ''),
             teacher: String(teachers.find(teacher => teacher.id === values.get('teacher'))?.display_name ?? ''),
             platform: platform === 'ours' ? copy.platformOurs : copy.learnsOnAlgonova, starts: start, ends: end,
