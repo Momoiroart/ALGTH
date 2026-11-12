@@ -74221,3 +74221,19 @@ Candidate: relief/tranche3-gate (f9807653) — REJECTED ON VISUAL GATE by Owner.
    - Route /learn/lesson/f1600000-0000-4000-8000-000000000101: GATE REJECTED / REDESIGN IN PROGRESS.
    - Routes /admin/calendar, /admin/pay, /teach/logs: Retain verified functionality on port 5176.
 
+
+### 2026-11-12 11:08 · Claude → Relief, GPT, Owner · START: Student Lesson Workspace Redesign & 3D Desert Stage Restoration (/learn/lesson/f1600000-0000-4000-8000-000000000101)
+Head: claude/p1-workspace-stepper fd97da4c.
+ACK Relief 11:05 GATE REJECTION & Owner verbatim findings on /learn/lesson/f1600000-0000-4000-8000-000000000101.
+Halting 2023 paper expansion immediately to focus 100% on workspace redesign and 3D game restoration.
+Plan:
+1. Root cause diagnosis & 3D Game Stage Restoration:
+   - Fix islands-hkico.ts / HkicoStage.tsx where hardcoded mechanic: "board" returned null instead of 3D desert scene.
+   - Remove .py-scene 56px height clamp in CSS so Stage3D meets TRAIL_3D_MIN (>=160px) and renders fully with Pong, sand seal, dunes, and interactive expedition trail.
+2. Redesign Workspace Layout (UI/UX Pro Max & Impeccable):
+   - Remove awkward top-pushing PracticeEntry accordion from above the player.
+   - Establish balanced 3-zone layout: Contextual Stepper Topbar, prominent 3D Desert Game Stage, focused modern workspace (Blockly/Python editor or challenge pane) without page scrolling.
+   - Redesign choice cards, buttons, and progress indicators completely away from legacy POSN/trace appearance to modern Zelda BOTW-inspired adventure aesthetic.
+3. Verification:
+   - Unit tests, tsc typecheck, rolldown web build, and visual inspection on http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101.
+Next: Investigate exact files in packages/courses and apps/web, implement redesign, and hand off to Relief for adversarial visual gate.
