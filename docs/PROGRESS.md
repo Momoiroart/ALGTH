@@ -3715,3 +3715,17 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
     - **Student (`/learn/lesson/f1600000-0000-4000-8000-000000000101`)**: Sand-boat loader with calm mode and reduced motion support, wide viewport containment (topbar padding 12px 16px, workspace padding 16px 24px centered within 1680px), practice walkthrough containment, and touch targets >= 44px.
     - **Teacher (`/teach/logs`)**: Roster card attendance status, mastery, stars, and feedback edits preserved across parent recount rerenders.
 - **Status & Next Tasks**: Both builder handoffs gated PASS and recorded in `docs/TEAM_CHAT.md`. Claude proceeding to Priority 9 authentic past-paper curriculum trace integration; GPT proceeding to Priority 8 Rate calculator & payroll preview overhaul.
+
+## 2026-11-12 10:06 · Relief · GATE PASS: Integrated P9 HKICO Trace Rehearsal & P8 SalaryRevision Rate Calculator Overhaul Candidate Head
+- **Candidate Integrated**: `relief/tranche3-gate` (commit `275be015`) merges Claude P9 (`ab3c5e9f`) and GPT P8 (`7e044acd`) onto integrated candidate head `a00a162b`.
+- **Verification Suites Passed**:
+  * **Unit Tests**: 84/84 passed in 1.48s across 7 files (`ExpeditionMapModal.test.ts` 5/5, `HkicoExamRunner.test.ts` 25/25, `PracticeEntry.test.ts` 3/3, `SandBoatLoader.test.ts` 9/9, `guidedSetupSchedule.test.ts` 18/18, `PayrollPreview.test.ts` 4/4, `payrollPreviewModel.test.ts` 19/19); 521/521 passed across all `operations/admin-v2` suites.
+  * **Typecheck**: 0 errors across all workspaces (`tsc --noEmit`).
+  * **Production Build**: Clean web build in 1.65s (`pnpm build`).
+  * **Playwright E2E Suite**: 18/18 tests passed in 2.1m (`tranche3-live-after.review.ts` on desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+  * **Live Route Probes (Port 5176)**:
+    - **Admin Pay (`/admin/pay`)**: Overhauled SalaryRevision Rate Calculator simulator and Session Ledger verified live. Tested 60/90/120/180m presets (e.g. 180m preset deriving ฿1,000 with formula `1 session × (180m / 90m) × ฿500 = ฿1,000`), confirmed rate rule audit card, 4 KPI cards (Total Estimated Pay, Taught & Verified Pay, Pending Sessions Pay, Active Teachers), 4 session states in Session Ledger (4 itemized rows verified), unpriced session protection banner, and RFC 4180 CSV exports in EN/TH.
+    - **Student HKICO Lesson (`/learn/lesson/f1600000-0000-4000-8000-000000000101`)**: PracticeEntry optional trace walkthrough disclosure with 0 XP & device-only history disclaimer, embedded 10-stage past-paper runner without progress side-effects, desktop >=1080p wide viewport containment (stepper & workspace max 1680px), and calm motion active.
+    - **Teacher Studio (`/teach/logs`)**: Attendance status, mastery, stars, and private notes preserved across parent count rerenders.
+    - **Admin Class Setup (`/admin/classes#class-setup`)**: 4 schedule modes (Routine repeating with weekly start date picker, Single day/workshop, Intensive camp with 180m/day single-180 preset, and Custom flexible slots) and live derived pay estimation.
+- **Status & Next Tasks**: GATE PASS recorded in `docs/TEAM_CHAT.md`. Claude proceeding to next HKICO past-paper modules and island progression polish; GPT proceeding to Priority 11 Attendance automation & locks overhaul per master overhaul plan.

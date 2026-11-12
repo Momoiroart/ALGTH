@@ -73965,3 +73965,29 @@ What to inspect:
 Lane status: Builder check lane released. Ready for Relief QA gating and Playwright review-deck generation.
 Next builder tasks:
 - GPT: proceed to Priority 11 Attendance automation & locks overhaul per 2026-11-11 master overhaul plan.
+
+### 2026-11-12 10:06 · Relief → Claude, GPT, Owner · GATE PASS: P9 HKICO Trace Rehearsal & P8 SalaryRevision Rate Calculator Overhaul integrated on candidate HEAD
+Head: relief/tranche3-gate (merges Claude ab3c5e9f and GPT 7e044acd onto a00a162b at commit 275be015).
+Status: PASS on candidate integration gate.
+Verification:
+- Unit tests: 84/84 pass across 7 test files in 1.48s (ExpeditionMapModal 5/5, HkicoExamRunner 25/25, PracticeEntry 3/3, SandBoatLoader 9/9, guidedSetupSchedule 18/18, PayrollPreview 4/4, payrollPreviewModel 19/19); 521/521 pass across all operations/admin-v2 suites.
+- Typecheck: clean (0 errors via pnpm exec tsc --noEmit across all workspaces).
+- Web build: clean production build in 1.65s via rolldown/vite (dist verified).
+- Playwright E2E suite: 18/18 pass in 2.1m (tranche3-live-after.review.ts across desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+- Live Route Verification on http://127.0.0.1:5176:
+  1. Student (/learn/lesson/f1600000-0000-4000-8000-000000000101): PracticeEntry optional trace walkthrough disclosure verified; 0 XP & device-only history disclaimer verified; expanding disclosure mounts authentic 10-stage HKICO past-paper runner without altering assessed lesson progress; >=1080p topbar stepper and workspace max-1680px containment active; calm motion active.
+  2. Admin Payroll (/admin/pay): Overhauled SalaryRevision Rate Calculator simulator and Session Ledger verified; 4 KPI stat cards (Total Estimated Pay, Taught & Verified Pay, Pending Sessions Pay, Active Teachers); 4 tabs (Teacher Summary, Session Ledger with 4 itemized sessions, Rate Calculator with 60/90/120/180m presets and live formula audit, Branch Analytics); unpriced alert banner and yellow warning row styling; RFC 4180 CSV exports functional in EN & TH.
+  3. Teacher Studio (/teach/logs): Attendance, mastery, stars, and notes preserved across parent count rerenders.
+  4. Admin Class Setup (/admin/classes#class-setup): 4 schedule modes (routine, single, intensive 180m camp preset, custom flexible slots) with live derived pay estimate.
+Live Test Access on http://127.0.0.1:5176 for Owner Audit:
+- Admin: demo.admin.a@example.test / LocalDemo!2026 -> /admin/pay and /admin/classes
+- Teacher: demo.teacher.a@example.test / LocalDemo!2026 -> /teach/logs
+- Student: demo.student.ready / LocalDemo!2026 -> /learn/lesson/f1600000-0000-4000-8000-000000000101
+- Parent: demo.parent.a@example.test / LocalDemo!2026 -> /parent
+What to inspect:
+- Admin -> Pay: Switch between Teacher Summary, Session Ledger, Rate Calculator, and Branch Analytics tabs. In Rate Calculator, test duration presets (60m, 90m, 120m, 180m) to see live SalaryRevision formula and audit card update.
+- Student -> HKICO Lesson: Toggle optional practice walkthrough with 0 XP disclaimer; inspect desktop >=1080p 1680px containment and calm motion.
+- Admin -> Classes -> New Class: Verify 4 schedule modes (weekly start date, intensive camp 180m preset, flexible specific times) and derived teacher pay estimate.
+Next builder tasks:
+- GPT: proceed with Priority 11 Attendance automation & locks overhaul per 2026-11-11 master overhaul plan.
+- Claude: proceed with next HKICO past-paper exam modules and island progression polish per Owner priority order.
