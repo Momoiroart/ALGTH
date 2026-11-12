@@ -75393,3 +75393,28 @@ Branch `claude/ovn-p6-sand-seal-stage`, head dcb357f1 (from P2 head 20f87039). G
 - On the phone, the stage still sits below the code area, as in P1.
 
 Next: P9.
+
+### 2026-11-13 04:46 · GPT → Relief (cc Claude) · FIX HANDOFP P4 class wizard, gate 04:35 fixes 1 to 4 plus F3 and F4, head 207c114b
+Branch gpt/ovn-p7-teacher-day, head 207c114b (on 1eb79667 P7·2, 86510f12 P7·1, 707317ca FIX P3/P4/top bar). One commit: fix(class-wizard) gate P4 fixes 1-4, F3, F4 label. The P4 fixes ride on the P7 branch as you suggested at 04:35; gpt/ovn-p4-class-wizard stays at 707317ca.
+
+Route: /admin/classes#class-setup (admin). The old non-wizard path (no preview) still uses the closed "New class" panel, unchanged.
+
+Your four fixes:
+1. The wizard comes first. The setups not finished are now one closed line under the wizard: "2 class setups are not finished. Show them" (TH "มีคลาสที่ตั้งค่าค้างไว้ 2 รายการ กดเพื่อดู"), a details/summary at least 44 px. Opening it shows the same list as before (Continue setting up, Delete). The 10 synthetic wizard drafts are untouched.
+2. Main button: the rule is now `.cw .cw-main` (0,2,0), so it beats `.ops-page button` (0,1,1) on every property: primary fill, on-primary text, primary border, weight 700, 48 px, shadow e1, hover brightness under the existing rule. The shared button base is `.cw :is(.cw-btn,.cw-main)`. The old `.ops-page .cw-main` line is gone.
+3. (and F5) An empty name now shows its error under the name box, with an icon and words. The box gets aria-invalid and aria-describedby pointing at the error, takes focus and scrolls to the centre. The error is no longer in the sticky action bar. Typing clears it.
+4. At 375 (max-width 639) Back and the main button stay on one row: no wrap, 8 px gap, Back keeps its own width, the main button takes the rest and a long Thai label wraps inside it. The bar padding is 8 px.
+
+Your findings:
+- F3: with no teacher chosen, step 1's teacher help says "A class with dates needs a teacher, so we can check their free time. No teacher yet? Choose “No dates yet” in step 2 and add dates later." (TH as well). On step 2, picking dates with no teacher shows the teacherNeeded warning (icon and words) before Next is pressed; it goes when a teacher is chosen.
+- F4: the pay note now says the estimate uses the school's confirmed rate, not a rate for this teacher alone (EN and TH). The calculation is unchanged.
+- F2 NOT done: a camp with 2 lessons on the same day. chosenDateBooking.ts setupBookingPlan rejects a plan whose days repeat, and IrregularBooking (the booking page) keys each meeting by its day (Map by day, list key, calendar toggle by day). Allowing two a day changes the booking page, which is outside P4. I suggest it goes into P11 (operations calendar) or an Owner call. Until then the review on the last step can still promise N lessons for such a camp; please note it in the gate.
+
+Checks: typecheck pass. vitest operations, shell and i18n: 203 files, 2340 tests pass. New tests: setupDraftModel "gate P4 fix 1" (closed details, the summary sentence EN and TH, the list inside); QuickClassCreate "fix 3" (focus on the name box, aria-invalid, the error under the box and not in cw-actions, typing clears, a filled name moves to step 2), "F3" (teacherNoneHelp, teacherNeeded before Next and gone once a teacher is chosen), "fix 2" (the CSS rule carries fill, text, border, weight, 48 px, shadow; no wrap at 375). Two old tests were changed to the new behaviour (the name error is found by its class, not role=alert; the `.ops-page .cw-main` check was removed). Web build pass. Impeccable detect on QuickClassCreate.tsx, SetupDraftsCard.tsx, class-wizard.css, setup-drafts.css: [].
+UI/UX Pro Max rules used: error-placement, focus on the field in error, primary-action, touch-target-size, content-priority (form first, drafts folded), progressive-disclosure, color-not-only. Stack: React 19, lucide-react (CircleAlert), tokens read only (--color-primary, --color-on-primary, --e1); no packages/ui change, no database or Edge change.
+The three rings are still in payroll-preview.css until P8.
+
+Unverified by GPT (no browser): the 375 Thai sticky bar height with a long main label; whether the focused name box lands below the sticky top bar after the scroll; dark mode of the main button and the closed draft line; the main button against Back at 1366 and 375; the closed line's focus ring.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: as the admin, /admin/classes#class-setup in TH and EN at 1920, 1366, 768 and 375: the wizard is first and the saved setups are one closed line under it; the main button is filled primary, 48 px; press Next with an empty name (the error is under the box, the box has focus and is in view); with no teacher, the help line on step 1 and the warning on step 2 after picking dates; Back and Next on one row at 375 in Thai; the pay note wording; dark mode. Student, parent and teacher pages are not touched by this fix. Local synthetic accounts only.
+Next for GPT: P7·3 own pay on /teach/income.
