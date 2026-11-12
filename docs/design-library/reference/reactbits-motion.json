@@ -6,17 +6,17 @@
  "summary": {
   "total": 218,
   "withNote": 218,
-  "withSourceLineInTiming": 190,
-  "noSourceLineInTiming": 28,
+  "withSourceLineInTiming": 191,
+  "noSourceLineInTiming": 27,
   "byTrigger": {
-   "continuous": 94,
+   "continuous": 93,
    "pointer-move": 39,
    "click": 21,
    "drag": 18,
    "hover": 14,
    "in-view": 10,
+   "load": 7,
    "scroll": 6,
-   "load": 6,
    "state-change": 6,
    "typing": 2,
    "press-hold": 2
@@ -31,7 +31,7 @@
    "svg": 7,
    "three": 6
   },
-  "loops": 115,
+  "loops": 113,
   "byRisk": {
    "low": 48,
    "high": 67,
@@ -273,7 +273,8 @@
    "shows": "Starts dark, then a black-and-white dithered picture of a sculpted head appears; where the arrow cursor passes the dither is wiped away to show a full-colour iridescent version, and the revealed patch lingers on the neck after the cursor has moved on.",
    "trigger": "pointer-move",
    "alsoTriggers": [
-    "click"
+    "click",
+    "load"
    ],
    "loops": false,
    "technique": "webgl",
@@ -303,6 +304,7 @@
    "trigger": "pointer-move",
    "alsoTriggers": [
     "drag",
+    "click",
     "load"
    ],
    "loops": false,
@@ -643,8 +645,8 @@
    ],
    "loops": true,
    "technique": "raf-dom",
-   "timing": "LogoLoop.tsx: steady travel at speed = 120 (line 1074); speed changes ease by 1 - Math.exp(-dt / tau) (773) with tau = SMOOTH_TAU = 0.25 or GLIDE_TAU = 0.8 (187-188, 772); the intro uses INTRO_TIME = 0.7 and INTRO_STAGGER = 0.45 (191-192); hover pauses by default because hoverValue falls back to 0 (1112); in LogoLoop.css the item transitions are 0.35s ease (85-88) and the optional hover scale is transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) (118).",
-   "timingRefs": 0,
+   "timing": "LogoLoop.tsx: steady travel at speed = 120 (line 1074); speed changes ease by 1 - Math.exp(-dt / tau) (773) with tau = SMOOTH_TAU = 0.25 or GLIDE_TAU = 0.8 (187-188, 772); the intro uses INTRO_TIME = 0.7 and INTRO_STAGGER = 0.45 (191-192); hover pauses by default because hoverValue falls back to 0 (1112); in LogoLoop.css the opacity, filter and color transitions of 0.35s ease (LogoLoop.css:85-88) sit in the .logoloop__content rule (the link or wrapper inside each item), not on .logoloop__item, whose own opacity and transform are written by script each frame (LogoLoop.tsx:681-682) and the optional hover scale is transform 0.3s cubic-bezier(0.4, 0, 0.2, 1) (118).",
+   "timingRefs": 2,
    "timingRefsBad": 0,
    "mainProps": [
     "logos",
@@ -933,9 +935,7 @@
    "name": "RippleDistortion",
    "shows": "A greyscale flower photo gets a round swirling liquid ripple at the left edge, then a larger purple-tinted one right of centre, and is undistorted again in the last two frames; no cursor is drawn.",
    "trigger": "pointer-move",
-   "alsoTriggers": [
-    "click"
-   ],
+   "alsoTriggers": [],
    "loops": false,
    "technique": "webgl",
    "timing": "No fixed duration; each wave grows and fades per frame. RippleDistortion.tsx:449 'growth = reduceMotion ? 0 : 1 - Math.exp(-delta * 1.09)'; :450 'decay = reduceMotion ? 1 : Math.exp((-delta * LIFE_CONSTANT) / Math.max(0.15, cfg.fade))' with :11 'LIFE_CONSTANT = Math.log(500)'; defaults fade = 3 (:229), spacing = 15 (:230), brushSize = 150 (:224), trigger = 'hover' (:237), clickStrength = 2 (:238); :8 MAX_WAVES = 100, :10 START_SCALE = 1.5.",
@@ -1072,7 +1072,7 @@
     "parent-invite",
     "class-wizard"
    ],
-   "risk": "low: one small 2D canvas round a single button that stops under reduced motion and when off screen",
+   "risk": "low: one small 2D canvas round a single button whose travelling star and hover lap stop under reduced motion and whose frame loop stops when off screen, though the click pulse (on by default, StarBorder.tsx:210) still plays for 0.65 s under reduced motion (StarBorder.tsx:571-576, :533)",
    "disagreesWithMeasured": ""
   },
   {
@@ -1340,7 +1340,7 @@
    ],
    "loops": true,
    "technique": "webgl",
-   "timing": "Balatro.tsx:505 'flow += dt * s.speed * 7 * pace'; :506 'spin += dt * s.rotation * 0.2 * pace'; :504 'pace = reduced ? 0.2 : 1'; :507 intro 'opening + dt / 2.2'; default speed = 1 (:281), rotationSpeed = 0, swirl = 0.25 (Balatro.tsx:275-294); pointer steer smoothing 0.8 s (:511); click swirl decay 1.6 s (:518).",
+   "timing": "Balatro.tsx:505 'flow += dt * s.speed * 7 * pace'; :506 'spin += dt * s.rotation * 0.2 * pace'; :504 'pace = reduced ? 0.2 : 1'; :507 intro 'opening + dt / 2.2'; default speed = 1 (:281), rotationSpeed = 0, swirl = 0.25 (Balatro.tsx:275-294); pointer steer smoothing 0.8 s (:511); pointer stir field decay 1.6 s (:518); a click swirl rises over 0.25 s (:556), fades over the next 2.95 s (:557) and is dropped at 3.2 s (:551).",
    "timingRefs": 2,
    "timingRefsBad": 0,
    "mainProps": [
@@ -2259,7 +2259,7 @@
    ],
    "loops": true,
    "technique": "webgl",
-   "timing": "Shader driven by a requestAnimationFrame clock. Lightning.tsx:371 speed = 1, flicker = 0.6 (line 372); phase = (phase + (dt * Math.max(0, s.speed)) / 10) % 1 (line 537), so the bolt shape cycles about every 10 s at speed 1; intro fades in over 420 ms (line 497); a click strike uses LEADER = 0.11 (line 9) and LIFE = 1.3 (line 10) with flash envelope 1.8 * Math.exp(-since * 5.5) and re-strikes at 0.17 s and 0.33 s (lines 481-485); pointer spring 120 / 19 (lines 541-542); presence ease 0.3 in / 0.55 out (line 547).",
+   "timing": "Shader driven by a requestAnimationFrame clock. Lightning.tsx:371 speed = 1, flicker = 0.6 (line 372); phase = (phase + (dt * Math.max(0, s.speed)) / 10) % 1 (line 537), so the bolt shape cycles about every 10 s at speed 1; intro draws the bolt in from the top down over 420 ms (lines 497 and 214); a click strike uses LEADER = 0.11 (line 9) and LIFE = 1.3 (line 10) with strike brightness envelope 1.8 * Math.exp(-since * 5.5) and re-strikes at 0.17 s and 0.33 s (lines 481-483), plus a separate flash value 0.5 * Math.exp(-since * 9) with one repeat at 0.17 s (lines 484-485) that brightens the standing bolts (line 215); pointer spring 120 / 19 (lines 541-542); presence ease 0.3 in / 0.55 out (line 547).",
    "timingRefs": 1,
    "timingRefsBad": 0,
    "mainProps": [
@@ -2273,7 +2273,7 @@
    "reducedMotion": "yes",
    "portWork": "No package to replace (react only); WebGL2 shader (Lightning.tsx:416), so it needs a frame-rate check on a 1366x768 school laptop and a static fallback; the reduced-motion branch stops the phase, flicker and click strikes (lines 513, 537 and 589), but flicker and the click flash must also be turned off by default for children.",
    "useFor": [],
-   "risk": "high: default flicker of 0.6 and a three-step screen flash on every click are a photosensitivity hazard for children",
+   "risk": "high: default flicker of 0.6 and a three-step bright strike plus a two-step brightening of the standing bolts on every click are a photosensitivity hazard for children",
    "disagreesWithMeasured": ""
   },
   {
@@ -2300,7 +2300,7 @@
     "clickRipple"
    ],
    "reducedMotion": "yes",
-   "portWork": "No package to replace (react only); reduced motion only slows the waves to 0.25x (LineWaves.tsx:413), so a real stop branch must be added; WebGL2 (line 347) needs a frame-rate check on a 1366x768 school laptop and a static fallback.",
+   "portWork": "No package to replace (react only); reduced motion already stops the continuous loop (LineWaves.tsx:475 keeps the loop busy only when s.speed > 0 && !reduced), skips the intro (line 367) and blocks pointer tracking and click ripples (lines 417 and 512); the 0.25x factor on line 413 only applies to the single frames that a pointer move or resize wakes (lines 507 and 479-483), so the port should check the waves do not creep while the pointer moves; WebGL2 (line 347) needs a frame-rate check on a 1366x768 school laptop and a static fallback.",
    "useFor": [
     "marketing-only"
    ],
@@ -3186,11 +3186,11 @@
     "trigger"
    ],
    "reducedMotion": "yes",
-   "portWork": "Pin gsap to 3.13.0 (import at AccordionGallery.tsx:4) and replace the default pictures loaded from picsum.photos (AccordionGallery.tsx:38-42) with our own local pictures; the hover trigger needs the click mode on tablets.",
+   "portWork": "Pin gsap to 3.13.0 (import at AccordionGallery.tsx:4) and replace the default pictures loaded from picsum.photos (AccordionGallery.tsx:38-42) with our own local pictures; a tap already opens a panel in hover mode (AccordionGallery.tsx:192-197), so tablets need a touch test and not a mode change.",
    "useFor": [
     "marketing-only"
    ],
-   "risk": "medium: it animates flex-grow on five panels, which forces layout each frame, and the hover trigger does nothing on touch screens.",
+   "risk": "medium: it animates flex-grow on five panels, which forces layout each frame, and on touch screens there is no hover, but a tap still opens a panel because the click handler does not check the trigger prop (AccordionGallery.tsx:192-197).",
    "disagreesWithMeasured": ""
   },
   {
@@ -3233,8 +3233,7 @@
    "shows": "A dark card titled 'Hover Near the Edges' stays still while the cursor moves around outside it (left, top right, bottom left, then out of the frame), and the glow on the card border is hardly visible in these four frames.",
    "trigger": "pointer-move",
    "alsoTriggers": [
-    "hover",
-    "load"
+    "hover"
    ],
    "loops": false,
    "technique": "css",
@@ -3293,7 +3292,7 @@
   {
    "category": "Components",
    "name": "BubbleMenu",
-   "shows": "A top bar with a logo pill and a round menu button where the cursor clicks the button, five tilted white pill links (home, about, projects, blog, contact) pop in over the page, 'contact' turns lilac under the cursor, and in the last frame the menu is closed again.",
+   "shows": "A top bar with a logo pill and a round menu button where the cursor clicks the button, five tilted white pill links (home, about, projects, blog, contact) pop in over the page, 'contact' turns lilac while the cursor is drawn beside the round button at the top right, not on the pill, and in the last frame the menu is closed again.",
    "trigger": "click",
    "alsoTriggers": [
     "hover"
@@ -3426,8 +3425,8 @@
    ],
    "loops": false,
    "technique": "raf-dom",
-   "timing": "No fixed duration: a rAF loop moves the spotlight with 'follow = reduce ? 1 : 1 - Math.exp(-dt / Math.max(0.01, s.damping * 0.32))' (ChromaGrid.tsx:177) and its strength with a time constant 'span = state.target > state.power ? 0.1 : Math.max(0.02, s.fadeOut * 0.35)' (ChromaGrid.tsx:180); default 'damping = 0.45' (ChromaGrid.tsx:133), 'fadeOut = 0.6' (ChromaGrid.tsx:134), 'radius = 260' (ChromaGrid.tsx:131); CSS 'transition: opacity var(--chroma-fade) ease' (ChromaGrid.css:193) with '--chroma-fade' set to the fadeOut seconds (ChromaGrid.tsx:255) and 'transition: filter 0.25s ease' (ChromaGrid.css:60).",
-   "timingRefs": 8,
+   "timing": "No fixed duration: a rAF loop moves the spotlight with 'follow = reduce ? 1 : 1 - Math.exp(-dt / Math.max(0.01, s.damping * 0.32))' (ChromaGrid.tsx:177) and its strength with a time constant 'span = state.target > state.power ? 0.1 : Math.max(0.02, s.fadeOut * 0.35)' (ChromaGrid.tsx:180); default 'damping = 0.45' (ChromaGrid.tsx:133), 'fadeOut = 0.6' (ChromaGrid.tsx:134), 'radius = 260' (ChromaGrid.tsx:131); only when 'reveal' is 'card', which is not the default ('reveal = 'spotlight'' at ChromaGrid.tsx:139), the colour layers use CSS 'transition: opacity var(--chroma-fade) ease' (ChromaGrid.css:193, inside the rule '.chroma-grid[data-reveal='card'] .chroma-wash, .chroma-color, .chroma-card-glow' at ChromaGrid.css:187-194) with '--chroma-fade' set to the fadeOut seconds (ChromaGrid.tsx:255); in the default spotlight mode this transition does not apply and the fade is the rAF value '--chroma-power' (ChromaGrid.tsx:181, :184) and 'transition: filter 0.25s ease' (ChromaGrid.css:60).",
+   "timingRefs": 11,
    "timingRefsBad": 0,
    "mainProps": [
     "items",
@@ -3443,7 +3442,7 @@
     "dashboard",
     "marketing-only"
    ],
-   "risk": "medium: the colour only shows under a mouse pointer, so touch users see grey cards, and the spotlight repaints masks on every card while the pointer moves.",
+   "risk": "medium: the colour only shows while a pointer is on the grid: a finger press also shows it, because pointerdown and pointermove are handled for every pointer type (ChromaGrid.tsx:202-214, :223-224), but it fades when the finger lifts (ChromaGrid.tsx:216-219, :225), so touch users see grey cards at rest, and the spotlight repaints masks on every card while the pointer moves.",
    "disagreesWithMeasured": ""
   },
   {
@@ -3554,8 +3553,8 @@
    ],
    "loops": false,
    "technique": "svg",
-   "timing": "No timed animation of the text: each keystroke redraws SVG text on the curve set by bend = 28 (CurvedInput.tsx:223) over a hidden input (CurvedInput.css:56-71); the focus ring uses transition: opacity 0.25s ease (CurvedInput.css:26) and the button uses filter 0.2s ease, opacity 0.2s ease (CurvedInput.css:39-41).",
-   "timingRefs": 4,
+   "timing": "No timed animation of the text: each keystroke redraws SVG text on the curve set by bend = 28 (CurvedInput.tsx:223) over a hidden input (CurvedInput.css:56-71); the focus ring uses transition: opacity 0.25s ease (CurvedInput.css:26) and the button uses filter 0.2s ease, opacity 0.2s ease (CurvedInput.css:39-41); while the field is focused the caret blinks with an SVG animate of opacity, values 1;0, dur 1.06s, calcMode discrete, repeatCount indefinite (CurvedInput.tsx:538-544).",
+   "timingRefs": 5,
    "timingRefsBad": 0,
    "mainProps": [
     "width",
@@ -3566,7 +3565,7 @@
     "showIcon"
    ],
    "reducedMotion": "no",
-   "portWork": "No package to replace; add a reduced-motion rule for the two CSS transitions and test Thai typing, because the visible text is SVG drawn over a hidden input and Thai combining marks and IME composition may be misplaced on the curve.",
+   "portWork": "No package to replace; add a reduced-motion rule for the two CSS transitions and a script branch that leaves out the caret blink, because the blink is an SVG animate element (CurvedInput.tsx:538-544) that a CSS transition or animation rule does not stop and test Thai typing, because the visible text is SVG drawn over a hidden input and Thai combining marks and IME composition may be misplaced on the curve.",
    "useFor": [
     "marketing-only"
    ],
@@ -3948,12 +3947,12 @@
    "category": "Components",
    "name": "GlassSurface",
    "shows": "A glass pill holding four icons sits over a cloudy sky photo at a slightly different place in each frame, bending the clouds behind its edges; the cursor is near or on the pill in the first three frames and gone in the last.",
-   "trigger": "continuous",
+   "trigger": "load",
    "alsoTriggers": [],
-   "loops": true,
+   "loops": false,
    "technique": "webgl",
-   "timing": "The component has no timed motion of its own: a rAF tick redraws the refraction every frame while visible (GlassSurface.tsx:653-656) and the only transition is opacity 0.26s ease-out (GlassSurface.css:7); the movement in the clip belongs to the demo, whose spring is state.vx += (50 * (state.tx - state.x) - 14 * state.vx) * dt (GlassSurfaceDemo.jsx:251) and follows the pointer and a drag (GlassSurfaceDemo.jsx:299-335).",
-   "timingRefs": 4,
+   "timing": "The component has no timed motion of its own: a rAF tick redraws the refraction every frame while visible (GlassSurface.tsx:653-656) only in the WebGL path, which needs a backdrop plus renderer 'webgl' or a browser without SVG backdrop filters (GlassSurface.tsx:547-557); with default props (no backdrop, GlassSurface.tsx:374) there is no rAF loop and the only transition is opacity 0.26s ease-out (GlassSurface.css:7); the movement in the clip belongs to the demo, whose spring is state.vx += (50 * (state.tx - state.x) - 14 * state.vx) * dt (GlassSurfaceDemo.jsx:251) and follows the pointer and a drag (GlassSurfaceDemo.jsx:299-335).",
+   "timingRefs": 6,
    "timingRefsBad": 0,
    "mainProps": [
     "width",
@@ -3964,12 +3963,12 @@
     "renderer"
    ],
    "reducedMotion": "no",
-   "portWork": "Add a reduced-motion branch that stops the per-frame redraw, and give the WebGL path (used when a backdrop is passed, GlassSurface.tsx:560) a frame-rate check on a 1366x768 school laptop with the plain frosted backdrop-filter look as the static fallback.",
+   "portWork": "Add a reduced-motion branch that stops the per-frame redraw, and give the WebGL path (used only when a backdrop is passed and renderer is 'webgl', or renderer is 'auto' in Safari or Firefox, GlassSurface.tsx:547-552 and :560; in Chromium with default props the SVG filter path is used and there is no per-frame redraw) a frame-rate check on a 1366x768 school laptop with the plain frosted backdrop-filter look as the static fallback.",
    "useFor": [
     "navigation"
    ],
    "risk": "medium: three render paths (SVG filter, WebGL, frosted) that look different per browser, and text contrast over glass must be checked",
-   "disagreesWithMeasured": ""
+   "disagreesWithMeasured": "The inventory counts this piece as WebGL because the file holds a WebGL path, and the technique field follows the inventory. With default props that path is not used: the SVG filter draws the glass, and WebGL runs only with a backdrop plus renderer 'webgl', or renderer 'auto' in a browser without SVG backdrop filters (GlassSurface.tsx:547-552)."
   },
   {
    "category": "Components",
@@ -4007,7 +4006,6 @@
    "trigger": "pointer-move",
    "alsoTriggers": [
     "hover",
-    "click",
     "continuous"
    ],
    "loops": true,
@@ -4068,9 +4066,7 @@
    "shows": "Grayscale square photo cards on a diagonal 3D spiral move along it from frame to frame, large and sharp in the centre and blurred and faded at the ends; no cursor is shown.",
    "trigger": "continuous",
    "alsoTriggers": [
-    "hover",
-    "drag",
-    "scroll"
+    "hover"
    ],
    "loops": true,
    "technique": "raf-dom",
@@ -4166,8 +4162,8 @@
    ],
    "loops": true,
    "technique": "css",
-   "timing": "Cards enter with --mb-delay = order++ * STAGGER ms, STAGGER = 80 (MagicBento.tsx:175, :1016) once IntersectionObserver { threshold: 0.15 } fires (MagicBento.tsx:1035-1041): opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--mb-delay), transform 760ms var(--mb-spring) var(--mb-delay) (MagicBento.css:64-66); chart line 1100ms cubic-bezier(0.65, 0, 0.35, 1) (MagicBento.css:847); bars magic-bento-grow 760ms var(--mb-spring) (MagicBento.css:855); looping magic-bento-packet 1.8s cubic-bezier(0.45, 0, 0.55, 1) ... infinite (MagicBento.css:904) and magic-bento-blink 1.1s steps(1) infinite (MagicBento.css:869); spotlight follow 1 - Math.exp(-dt / 0.05) (MagicBento.tsx:806); click wave duration: 1.1 (MagicBento.tsx:638).",
-   "timingRefs": 9,
+   "timing": "Cards enter with --mb-delay = order++ * STAGGER ms, STAGGER = 80 (MagicBento.tsx:175, :1016) once IntersectionObserver { threshold: 0.15 } fires (MagicBento.tsx:1035-1041): opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--mb-delay), transform 760ms var(--mb-spring) var(--mb-delay) (MagicBento.css:64-66); chart line 1100ms cubic-bezier(0.65, 0, 0.35, 1) (MagicBento.css:847); bars magic-bento-grow 760ms var(--mb-spring) (MagicBento.css:855); only while the pointer is inside a card (data-active, MagicBento.tsx:836-846) that card loops magic-bento-packet 1.8s cubic-bezier(0.45, 0, 0.55, 1) ... infinite (MagicBento.css:903-905) and magic-bento-blink 1.1s steps(1) infinite, which is declared paused (MagicBento.css:868-870) and set running only under [data-active] (MagicBento.css:951-953); spotlight follow 1 - Math.exp(-dt / 0.05) (MagicBento.tsx:806); click wave duration: 1.1 (MagicBento.tsx:638).",
+   "timingRefs": 11,
    "timingRefsBad": 0,
    "mainProps": [
     "columns",
@@ -4178,11 +4174,11 @@
     "clickEffect"
    ],
    "reducedMotion": "yes",
-   "portWork": "Replace @hugeicons/react and @hugeicons/core-free-icons (MagicBento.tsx:14-26) with lucide-react, and add a CSS prefers-reduced-motion rule because the reduced-motion check is only in the script.",
+   "portWork": "Replace @hugeicons/react and @hugeicons/core-free-icons (MagicBento.tsx:14-26) with lucide-react, and keep the script reduced-motion check, which already switches off every CSS keyframe animation and the entrance by removing data-motion and data-intro (MagicBento.tsx:627-633; the rules at MagicBento.css:56-67 and :845-957 need those attributes); a CSS prefers-reduced-motion rule is needed only for the plain transitions that are not gated (MagicBento.css:402, :445-447, :819, :833).",
    "useFor": [
     "dashboard"
    ],
-   "risk": "medium: the card contents are sample widgets to rebuild with our data, and two keyframe loops run forever",
+   "risk": "medium: the card contents are sample widgets to rebuild with our data, and four keyframe animations are set to infinite (MagicBento.css:861, :869, :879, :904), and the packet, caret blink and cursor path ones run only while the pointer is inside that card and stop under reduced motion",
    "disagreesWithMeasured": ""
   },
   {
@@ -4198,8 +4194,8 @@
    ],
    "loops": false,
    "technique": "raf-dom",
-   "timing": "duration = 0.6, bounce = 0.15, stagger = 0.05 (Masonry.tsx:250-252) feed the reveal spring omega = (Math.PI * 2) / s.duration, zeta = clamp(1 - s.bounce, 0.1, 1) (Masonry.tsx:398-399), started per tile by IntersectionObserver (Masonry.tsx:606); hover card transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease (Masonry.css:39-42); lightbox open duration: 520, easing: EASE (Masonry.tsx:951) and close duration: 380, easing: EASE (Masonry.tsx:888); tile removal duration: reduced() ? 1 : 320, easing: 'cubic-bezier(0.4, 0, 1, 1)' (Masonry.tsx:650).",
-   "timingRefs": 7,
+   "timing": "duration = 0.6, bounce = 0.15, stagger = 0.05 (Masonry.tsx:250-252) feed the reveal spring omega = (Math.PI * 2) / s.duration, zeta = clamp(1 - s.bounce, 0.1, 1) (Masonry.tsx:398-399), started per tile by IntersectionObserver (Masonry.tsx:606); default hover (hoverEffect = 'zoom', Masonry.tsx:255) scales the image to 1.07 (Masonry.css:113-115) with the image transition opacity 0.5s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) (Masonry.css:104-106), and the hover caption uses opacity 0.35s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) (Masonry.css:139-141); the card rule transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease (Masonry.css:39-42) only moves for the 'lift' and 'tilt' hover effects, dragging and dimming (Masonry.css:50-76); lightbox open duration: 520, easing: EASE (Masonry.tsx:951) and close duration: 380, easing: EASE (Masonry.tsx:888); tile removal duration: reduced() ? 1 : 320, easing: 'cubic-bezier(0.4, 0, 1, 1)' (Masonry.tsx:650).",
+   "timingRefs": 12,
    "timingRefsBad": 0,
    "mainProps": [
     "columns",
@@ -4242,7 +4238,7 @@
     "hoverTilt"
    ],
    "reducedMotion": "yes",
-   "portWork": "three, @react-three/fiber and @react-three/drei (ModelViewer.tsx:17-20) are heavy packages outside the GSAP and CSS stack, so it needs a frame-rate check on a 1366x768 school laptop and a static picture fallback, and its wheel zoom takes page scrolling over the model.",
+   "portWork": "three, @react-three/fiber and @react-three/drei (ModelViewer.tsx:17-20) are heavy packages outside the GSAP and CSS stack, so it needs a frame-rate check on a 1366x768 school laptop and a static picture fallback, and its wheel zoom only acts while Ctrl or Cmd is held, which is also how a trackpad pinch arrives (ModelViewer.tsx:334-337), so plain page scrolling over the model is not blocked.",
    "useFor": [
     "student-workspace"
    ],
@@ -4342,7 +4338,7 @@
   {
    "category": "Components",
    "name": "PixelCard",
-   "shows": "Three pricing cards; as the cursor moves up onto the Pro and then the Team card a grid of tiny light pixels fades in over the hovered card, brighter near the cursor, while the Starter card stays plain.",
+   "shows": "Three pricing cards; a grid of tiny light pixels covers the Pro card from the second frame on although the cursor is never on it (the demo sets trigger 'always' on the featured card, PixelCardDemo.jsx:404), and the Team card shows pixels too, brighter near the cursor once it rests on that card, while the Starter card stays plain.",
    "trigger": "hover",
    "alsoTriggers": [
     "in-view",
@@ -4408,7 +4404,7 @@
    "alsoTriggers": [
     "load"
    ],
-   "loops": true,
+   "loops": false,
    "technique": "webgl",
    "timing": "INTRO_MS = 1400 (ReflectiveCard.tsx:138); FADE_SECONDS = 0.35 (ReflectiveCard.tsx:139); presence (now - presenceStart) / 650 (ReflectiveCard.tsx:865) eased with 1 - Math.pow(1 - presence, 3) (ReflectiveCard.tsx:781); tilt spring 24 / 120 stiffness and 9 / 16 damping (ReflectiveCard.tsx:853-854).",
    "timingRefs": 5,
@@ -4460,8 +4456,7 @@
    "shows": "A glass 'Get Started' button whose thin bright rim highlight moves round the border, from bottom-right to top-right to top-left next to the cursor at the button's left edge, then goes dim.",
    "trigger": "pointer-move",
    "alsoTriggers": [
-    "click",
-    "continuous"
+    "click"
    ],
    "loops": false,
    "technique": "webgl",
@@ -4491,8 +4486,7 @@
    "trigger": "pointer-move",
    "alsoTriggers": [
     "hover",
-    "click",
-    "continuous"
+    "click"
    ],
    "loops": false,
    "technique": "raf-dom",
@@ -4522,9 +4516,7 @@
    "shows": "A fanned stack of house photos; the cursor drags the top card out to the right, then another to the left, and on release the cards spring back with a different photo on top; the first frame is a dim fade-in.",
    "trigger": "drag",
    "alsoTriggers": [
-    "click",
-    "hover",
-    "continuous"
+    "click"
    ],
    "loops": false,
    "technique": "motion",
@@ -4540,11 +4532,11 @@
     "autoplay"
    ],
    "reducedMotion": "yes",
-   "portWork": "Replace motion (animate, motionValue, useReducedMotion) with GSAP 3.13.0 tweens plus a matchMedia reduced-motion check; drag needs pointer handlers of our own and a button or key alternative for children who cannot drag.",
+   "portWork": "Replace motion (animate, motionValue, useReducedMotion) with GSAP 3.13.0 tweens plus a matchMedia reduced-motion check; the drag already runs on the component's own pointer handlers (Stack.tsx:533-564) and a key alternative already exists (ArrowRight, ArrowDown, Enter and Space, Stack.tsx:566-571), so keep both and add a visible button for children who cannot drag.",
    "useFor": [
     "student-workspace"
    ],
-   "risk": "medium: drag-only interaction is hard for young children on trackpads, and the default demo photos are demo content that must not be copied.",
+   "risk": "medium: with a pointer the default is drag only (sendToBackOnClick = false, Stack.tsx:200), which is hard for young children on trackpads, though the ArrowRight, ArrowDown, Enter and Space keys already send the top card to the back (Stack.tsx:566-571), and the default demo photos are demo content that must not be copied.",
    "disagreesWithMeasured": "Input says hasReducedMotion false, but the source imports and uses useReducedMotion from motion/react (Stack.tsx:10, 214, 289, 327)."
   },
   {
@@ -4614,8 +4606,7 @@
    "alsoTriggers": [
     "hover",
     "click",
-    "load",
-    "continuous"
+    "load"
    ],
    "loops": false,
    "technique": "raf-dom",
@@ -4886,8 +4877,8 @@
    ],
    "loops": true,
    "technique": "css",
-   "timing": "openDuration = 520, stagger = 45, bounce = 0.3 (FolderFloat.tsx:144-146); --ff-spring: cubic-bezier(0.34, 1.57, 0.64, 1) (FolderFloat.css:20); flap transition: transform var(--ff-open) var(--ff-ease-out) (FolderFloat.css:95); pop animation: folder-float-pop 320ms var(--ff-ease-out) (FolderFloat.css:212); idle drift animation: folder-float-drift 3.2s ease-in-out infinite (FolderFloat.css:217); physics restitution: 0.55 and frictionAir: 0.08 (FolderFloat.tsx:233, 235); close duration Math.round(openDuration * 0.6) (FolderFloat.tsx:430).",
-   "timingRefs": 7,
+   "timing": "openDuration = 520, stagger = 45, bounce = 0.3 (FolderFloat.tsx:144-146); --ff-spring: cubic-bezier(0.34, 1.57, 0.64, 1) (FolderFloat.css:20); flap transition: transform var(--ff-open) var(--ff-ease-out) (FolderFloat.css:95); pop animation: folder-float-pop 320ms var(--ff-ease-out) (FolderFloat.css:212); idle drift animation: folder-float-drift 3.2s ease-in-out infinite (FolderFloat.css:217), which runs only with physics false, because FolderFloat.css:226-229 sets animation: none under data-physics and physics = true is the default (FolderFloat.tsx:126); by default the float comes from matter-js forces scaled by drift = 0.5 in the rAF tick (FolderFloat.tsx:127, 267); physics restitution: 0.55 and frictionAir: 0.08 (FolderFloat.tsx:233, 235); close duration Math.round(openDuration * 0.6) (FolderFloat.tsx:430).",
+   "timingRefs": 10,
    "timingRefsBad": 0,
    "mainProps": [
     "trigger",
@@ -5059,7 +5050,7 @@
   {
    "category": "Micro",
    "name": "PaperCrumple",
-   "shows": "A white sheet of handwritten text on a dark field is pressed by the cursor, crumples into a small paper ball that follows the cursor to the upper right and then the lower left, and is a flat sheet again with no cursor in the last frame.",
+   "shows": "A white sheet of handwritten text on a dark field is pressed by the cursor, crumples into a small paper ball that follows the cursor a short way up and to the left of where the sheet lay and then back to about the middle of the stage (upper right and lower left are only where those two frames sit on the sheet picture), and is a flat sheet again with no cursor in the last frame.",
    "trigger": "press-hold",
    "alsoTriggers": [
     "drag"
@@ -5080,7 +5071,7 @@
    "reducedMotion": "yes",
    "portWork": "three (PaperCrumple.tsx:4) is outside our stack, and the WebGL scene with per-frame CPU mesh deformation (PaperCrumple.tsx:611-673) needs a frame-rate check on a 1366x768 school laptop and a static fallback; the handwritten letter in the demo is demo content.",
    "useFor": [],
-   "risk": "high: a 3D library plus a mesh recomputed on the CPU every frame for a novelty effect with no learning purpose.",
+   "risk": "high: a 3D library plus a mesh recomputed on the CPU on each frame while the crumple amount or crease memory is changing (PaperCrumple.tsx:612 skips the work when both are unchanged, and the frame loop stops when no spring is moving, PaperCrumple.tsx:753) for a novelty effect with no learning purpose.",
    "disagreesWithMeasured": ""
   },
   {
@@ -5196,7 +5187,7 @@
     "hideAfter = 1200"
    ],
    "reducedMotion": "yes",
-   "portWork": "Replace the @hugeicons/* icons with lucide-react; the canvas mosaic loop and the CSS keyframes need no library and already have a reduced-motion branch (RefineFrame.tsx:240, RefineFrame.css:236).",
+   "portWork": "Replace the @hugeicons/* icons with lucide-react; the canvas mosaic loop and the CSS keyframes need no library and have a reduced-motion branch (RefineFrame.tsx:240, RefineFrame.css:236), but the script flag is overwritten with reduce: false on every render (RefineFrame.tsx:153), so the port must keep that flag in its own ref.",
    "useFor": [
     "loading"
    ],
@@ -5310,7 +5301,7 @@
   {
    "category": "Micro",
    "name": "SlingButton",
-   "shows": "The cursor presses a round send button and pulls it up and left out of its well with a dotted trail, on release the button snaps back, dots fly to the upper right and 'Sent' appears, and then it rests.",
+   "shows": "The cursor presses a round send button and is next seen back in its well with faint dots fading at the upper right and 'Sent' under it; then, with the cursor far away at the lower right, the released button is up and left of its well with dots flying ahead of it, and then it rests.",
    "trigger": "drag",
    "alsoTriggers": [
     "click"
@@ -5460,8 +5451,8 @@
    ],
    "loops": false,
    "technique": "motion",
-   "timing": "Snap spring duration: 0.4, bounce: snapBounce (SwipeRow.tsx:227) with snapBounce = 0.2 (SwipeRow.tsx:120); slide-out animate(x, ..., { duration: 0.2, ease: EASE_OUT }) (SwipeRow.tsx:219, :260); row collapse collapseMs = 200 (SwipeRow.tsx:122); SPRING_UI duration 0.3, bounce 0 (SwipeRow.tsx:15); full swipe commits at commitAt = 0.6 (SwipeRow.tsx:123).",
-   "timingRefs": 6,
+   "timing": "Snap spring duration: 0.4, bounce: snapBounce (SwipeRow.tsx:227) with snapBounce = 0.2 (SwipeRow.tsx:120); under reduced motion only, the snap and the slide-out use animate(x, ..., { duration: 0.2, ease: EASE_OUT }) (SwipeRow.tsx:219, :260); the default slide-out is animate(x, s * w.current, { ...SPRING_UI, velocity: s * v }) (SwipeRow.tsx:267); row collapse collapseMs = 200 (SwipeRow.tsx:122); SPRING_UI duration 0.3, bounce 0 (SwipeRow.tsx:15); full swipe commits at commitAt = 0.6 (SwipeRow.tsx:123).",
+   "timingRefs": 7,
    "timingRefsBad": 0,
    "mainProps": [
     "snapBounce = 0.2",
@@ -5481,7 +5472,7 @@
   {
    "category": "Micro",
    "name": "SwipeToast",
-   "shows": "A 'File archived' toast with an Undo button shows an amber line burning down along its bottom edge, the cursor hovers it, the toast then goes away, and it returns when the cursor is at the 'Show toast' button.",
+   "shows": "A 'File archived' toast with an Undo button shows an amber line burning down along its bottom edge, the cursor hovers it, the toast then goes away, and it is back in the last frame, where the 'Show toast' button is lit and the cursor is not on it (only a sliver of the cursor shows at the right edge of the frame).",
    "trigger": "state-change",
    "alsoTriggers": [
     "load",
@@ -5490,7 +5481,7 @@
    ],
    "loops": false,
    "technique": "motion",
-   "timing": "Fuse fuseRef.current.animate(BURN, { duration, easing: 'linear', fill: 'forwards' }) (SwipeToast.tsx:166) with duration = 4000 (SwipeToast.tsx:89); slide in slideMs = 400 (SwipeToast.tsx:86); settle spring duration: 0.5, bounce: settleBounce (SwipeToast.tsx:267) with settleBounce = 0.2 (SwipeToast.tsx:87); swipe-out spring duration: 0.3, bounce: 0 (SwipeToast.tsx:202); COLLAPSE_MS = 200 (SwipeToast.tsx:57).",
+   "timing": "Fuse fuseRef.current.animate(BURN, { duration, easing: 'linear', fill: 'forwards' }) (SwipeToast.tsx:166) with duration = 4000 (SwipeToast.tsx:89); slide in slideMs = 400 (SwipeToast.tsx:86); settle spring duration: 0.5, bounce: settleBounce (SwipeToast.tsx:267) with settleBounce = 0.2 (SwipeToast.tsx:87); swipe-out spring duration: 0.3, bounce: 0 (SwipeToast.tsx:202); COLLAPSE_MS = 200 (SwipeToast.tsx:60).",
    "timingRefs": 7,
    "timingRefsBad": 0,
    "mainProps": [
@@ -5514,7 +5505,7 @@
   {
    "category": "Micro",
    "name": "TearTicket",
-   "shows": "The cursor drags the right-hand stub of a tilted ticket outward along the perforation while the grey photo gains colour, the stub tears off and falls to the bottom right, and the ticket is then left alone with the photo grey again.",
+   "shows": "The clip opens on a tilted ticket that is already torn, with a grey photo and no stub; the ticket is then whole again with the photo in colour and the cursor on the right-hand stub by the perforation, the stub tears off and falls to the bottom right, and the ticket is then left alone with the photo grey again.",
    "trigger": "drag",
    "alsoTriggers": [
     "pointer-move"
@@ -5826,8 +5817,8 @@
    ],
    "loops": false,
    "technique": "raf-dom",
-   "timing": "Letters are swapped by a timer, setInterval(() => engineRef.current?.tick(), step) (DecryptedText.tsx:297), not by requestAnimationFrame, with speed = 50 ms per step (DecryptedText.tsx:155) and maxIterations = 10 (DecryptedText.tsx:156); settle is SETTLE = 'color 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1)' (DecryptedText.tsx:52, :609); loopDelay = 2000 only when loop is on (DecryptedText.tsx:168-169); the sheet was recorded with animateOn 'inViewHover', sequential true and hoverRadius 100 (DecryptedTextDemo.jsx:34-39), not the defaults.",
-   "timingRefs": 6,
+   "timing": "Letters are swapped by a timer, setInterval(() => engineRef.current?.tick(), step) (DecryptedText.tsx:297), not by requestAnimationFrame, with speed = 50 ms per step (DecryptedText.tsx:155) and maxIterations = 10 (DecryptedText.tsx:156); a settle transition SETTLE = 'color 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1)' (DecryptedText.tsx:52) is set only when scrambleColor is given or effect is 'fade' (DecryptedText.tsx:600, :609), so not with the defaults effect = 'scramble' and scrambleColor = '' (DecryptedText.tsx:166-167); loopDelay = 2000 only when loop is on (DecryptedText.tsx:168-169); the sheet was recorded with animateOn 'inViewHover', sequential true and hoverRadius 100 (DecryptedTextDemo.jsx:34-39), not the defaults.",
+   "timingRefs": 8,
    "timingRefsBad": 0,
    "mainProps": [
     "speed = 50",
@@ -5842,7 +5833,7 @@
    "useFor": [
     "marketing-only"
    ],
-   "risk": "medium: scrambled text is unreadable while it runs and a Latin scramble pool over Thai changes the line width on every step.",
+   "risk": "medium: scrambled text is unreadable while it runs and the line width is held while it scrambles: each scrambled letter keeps a hidden copy of the real letter for its width (DecryptedText.tsx:650) and the scrambled glyph is laid over it (DecryptedText.tsx:41-46, :651) and squeezed with scaleX when it is wider (DecryptedText.tsx:243, :604), so a Latin pool over Thai gives squeezed glyphs, not a changing line width.",
    "disagreesWithMeasured": ""
   },
   {
@@ -5905,7 +5896,7 @@
    "useFor": [
     "marketing-only"
    ],
-   "risk": "medium: 12 blurred copies of large text (EchoText.tsx:71, :174) are moved per frame and it listens to window pointer, scroll and click events (EchoText.tsx:391-401).",
+   "risk": "medium: 12 blurred copies of large text (EchoText.tsx:71, :174) are moved per frame and by default it listens to pointermove on window (EchoText.tsx:391) and to click on its own element (EchoText.tsx:401); the scroll listener is on document and is added only when trail is 'scroll' (EchoText.tsx:395-398), which turns the pointer listener off (EchoText.tsx:141, :390).",
    "disagreesWithMeasured": ""
   },
   {
@@ -5999,7 +5990,7 @@
    "useFor": [
     "marketing-only"
    ],
-   "risk": "medium: the text is painted on a canvas and redrawn 60 times a second without stopping, so Thai shaping, screen-reader text and laptop battery all need checking.",
+   "risk": "medium: the text is painted on a canvas and redrawn up to 60 times a second (fps = 60, FuzzyText.tsx:92) for as long as it is on screen; the frame loop stops when the canvas leaves the viewport (FuzzyText.tsx:397, :465-467), and at rest under reduced motion the fuzz level is 0 and the redraw is skipped (FuzzyText.tsx:412, :459), so Thai shaping, screen-reader text and laptop battery all need checking.",
    "disagreesWithMeasured": ""
   },
   {
@@ -6120,11 +6111,11 @@
     "trigger"
    ],
    "reducedMotion": "yes",
-   "portWork": "No package to replace; the text is drawn as canvas dots (getContext('2d'), ParticleText.tsx:172), so add a real text node for screen readers and check the particle count (density = 4, ParticleText.tsx:115) for frame rate on a 1366x768 school laptop.",
+   "portWork": "No package to replace; the text is drawn as canvas dots (getContext('2d'), ParticleText.tsx:172), with the real text already given to screen readers in a visually hidden span (ParticleText.tsx:854), so keep that span and check the particle count (density = 4, ParticleText.tsx:115) for frame rate on a 1366x768 school laptop.",
    "useFor": [
     "marketing-only"
    ],
-   "risk": "medium: a full-time canvas particle loop for one heading, and the words are not real text",
+   "risk": "medium: a full-time canvas particle loop for one heading, and the visible words are canvas dots, with the real text only in a visually hidden span (ParticleText.tsx:854)",
    "disagreesWithMeasured": ""
   },
   {
@@ -6225,8 +6216,8 @@
    ],
    "loops": false,
    "technique": "gsap",
-   "timing": "Default mode = 'scrub' (ScrollReveal.tsx:117): progress follows the scroll with ease 'none' (ScrollReveal.tsx:262, 276) and scrub = smoothing > 0 ? smoothing : true (ScrollReveal.tsx:168); each word takes SCRUB_SPAN = 0.5 of the timeline (ScrollReveal.tsx:22) with stagger = 0.05 (ScrollReveal.tsx:113); baseOpacity = 0.1, baseRotation = 3, blurStrength = 4 (ScrollReveal.tsx:109-111); mode 'enter' plays once with duration = 0.8 (ScrollReveal.tsx:118, 232) and a rotation ease 'power3.out' (ScrollReveal.tsx:233).",
-   "timingRefs": 8,
+   "timing": "Default mode = 'scrub' (ScrollReveal.tsx:117): progress follows the scroll with ease 'none' (ScrollReveal.tsx:262, 276) and scrub = smoothing > 0 ? smoothing : true (ScrollReveal.tsx:168); each word's reveal spans SCRUB_SPAN = 0.5 units (ScrollReveal.tsx:22, 169) of a scroll progress whose total is 0.5 + (pieces - 1) * stagger units (ScrollReveal.tsx:202), so it is not half of the timeline with stagger = 0.05 (ScrollReveal.tsx:113); baseOpacity = 0.1, baseRotation = 3, blurStrength = 4 (ScrollReveal.tsx:109-111); mode 'enter' plays once over total() = duration + (pieces - 1) * stagger seconds (ScrollReveal.tsx:202, 232), where duration = 0.8 is the time each piece takes (ScrollReveal.tsx:118, 169), with ease 'none' and a rotation ease 'power3.out' (ScrollReveal.tsx:233).",
+   "timingRefs": 10,
    "timingRefsBad": 0,
    "mainProps": [
     "enableBlur",
@@ -6457,7 +6448,7 @@
     "draggable"
    ],
    "reducedMotion": "yes",
-   "portWork": "No package to replace; the text is drawn on a canvas and split with Array.from(s.text) (TechText.tsx:338), so Thai needs Intl.Segmenter graphemes, a real text node is needed for screen readers, and the canvas loop needs a frame-rate check on a 1366x768 school laptop.",
+   "portWork": "No package to replace; the text is drawn on a canvas and split with Array.from(s.text) (TechText.tsx:338), so Thai needs Intl.Segmenter graphemes, screen readers already get the text through role=\"img\" with aria-label={text} on the wrapper (TechText.tsx:1074), although there is still no real text node, and the canvas loop needs a frame-rate check on a 1366x768 school laptop.",
    "useFor": [
     "marketing-only"
    ],
@@ -6549,7 +6540,7 @@
    "useFor": [
     "marketing-only"
    ],
-   "risk": "high: depends on a remote Latin-only variable font and rewrites font-variation-settings on every letter each frame, which reflows the text",
+   "risk": "high: depends on a remote Latin-only variable font and rewrites font-variation-settings on each letter whose value changed (TextPressure.tsx:341-352), in every frame while the pointer, a ripple or an idle mode is still moving (TextPressure.tsx:356-360), which reflows the text",
    "disagreesWithMeasured": ""
   },
   {
@@ -6664,7 +6655,7 @@
     "chromatic"
    ],
    "reducedMotion": "yes",
-   "portWork": "ogl is outside our stack, so the shader must be rewritten on raw WebGL or the effect dropped; it needs a frame-rate check on a 1366x768 school laptop (dpr is capped at 2, WarpText.tsx:479) and a static fallback beyond the plain-text span that is shown only when WebGL fails (WarpText.tsx:734-748); the text is rasterised whole, so no Thai split is needed.",
+   "portWork": "ogl is outside our stack, so the shader must be rewritten on raw WebGL or the effect dropped; it needs a frame-rate check on a 1366x768 school laptop (dpr is capped at 2, WarpText.tsx:479) and a static fallback beyond the plain-text span that is shown only when WebGL fails (WarpText.tsx:734-748); the text is drawn to a 2D canvas one code point at a time, with Array.from(line) and one fillText per character (WarpText.tsx:254-259), so Thai vowel and tone marks are drawn as separate characters without shaping against their base letter; split by grapheme with Intl.Segmenter or draw each line with one fillText.",
    "useFor": [
     "marketing-only"
    ],
