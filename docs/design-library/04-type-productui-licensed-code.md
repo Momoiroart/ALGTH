@@ -249,7 +249,7 @@ Checked against the official repository at commit `9d9c687d` (`reference/reactbi
 |---|---|
 | `Magnetic` | No such component. The real name is `Magnet` (Animations, no outside package). |
 | `SplitText` | Uses GSAP `SplitText` and `ScrollTrigger` plus `@gsap/react`, not CSS or Framer Motion. |
-| `BlurText` | Imports `motion` and has no reduced-motion branch. Our version needs both fixed. |
+| `BlurText` | Imports `motion`, and its only reduced-motion handling comes from that package (`<MotionConfig reducedMotion="user">`), so our GSAP or CSS version writes its own branch. It splits text on spaces, so a Thai sentence animates as one piece unless we split by grapheme. (Corrected 13 November 2026: the first check said it had no reduced-motion handling.) |
 | `SpecularButton` | Is in Components, not Micro, and draws with WebGL2. It is not a pure CSS button. |
 | `Particles`, `PixelTrail` | Draw with WebGL2, not Canvas 2D. `PixelTrail` has no reduced-motion branch. |
 | `FluidGlass`, `Aurora` | Draw with WebGL2, not CSS. |

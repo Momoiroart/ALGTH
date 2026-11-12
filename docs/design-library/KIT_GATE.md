@@ -20,9 +20,10 @@ Owner approval: TEAM_CHAT 12 November 2026 23:10, "go, builder builds you gate, 
 3. No new dependency outside the mandated stack. React Bits originals use `motion/react` and `@hugeicons/*`; our versions use GSAP 3.13.0 or CSS, and lucide-react.
 4. React Bits pieces: taken from the official repository (commit recorded), licence notice kept in the file header and in `provenance.json`. React Bits Pro is not used.
 5. Colours and sizes come from our tokens. No raw hex in a component. Measured by a search, with the count written in the verdict.
-6. Every animated piece has a reduced-motion branch. Measured by running the gallery with reduced motion on and recording that nothing moves beyond a fade. 22 React Bits originals have none (`reference/reactbits-inventory.json`, `hasReducedMotion: false`); our version adds it.
-7. No WebGL piece without a measured frame rate. 102 of the 218 React Bits originals draw with WebGL. One is accepted only with a frame-rate reading at 1366×768 with 4× CPU slowdown, a static fallback, and a pause when off screen.
+6. Every animated piece has a reduced-motion branch. Measured on our version, by running the gallery with reduced motion on and recording that nothing moves beyond a fade. The original's own branch does not count: 13 React Bits originals have none (`reference/reactbits-inventory.json`, `hasReducedMotion: false`; the first count of 22 was a measuring error, corrected 13 November 2026), others only slow the effect or skip the intro, and a branch that comes from the `motion` package is lost when the port removes that import.
+7. No WebGL or WebGPU piece without a measured frame rate. 102 of the 218 React Bits originals draw with WebGL and 2 with WebGPU. One is accepted only with a frame-rate reading at 1366×768 with 4× CPU slowdown, a static fallback, and a pause when off screen.
 8. No package outside our stack. The 15 originals that need `ogl`, `vgpu`, `matter-js` or `@use-gesture/react` are not used.
+9. Nothing reaches outside the app or into the device. No outside address (default picture, font, script or link), no camera, microphone, device tilt or vibration call, and no injected script tag carried over from an original. Measured by a search of the kit for `http`, `getUserMedia`, `deviceorientation`, `devicemotion`, `AudioContext`, `navigator.vibrate` and `createElement('script')`, with the count written in the verdict. The inventory lists 20 originals with an outside address, 6 with a device path and 1 that injects a script (`GridScan`).
 
 ## Lock 2: ours, not theirs
 
@@ -46,7 +47,7 @@ For each piece at each viewport Relief opens the picture and writes what is wron
 ## Before a live release (delete step)
 
 1. Search the build output for every file name under `reference/raw/` and for the reference site names. Zero hits required.
-2. Confirm `reference/raw/` is still untracked (`git ls-files docs/design-library/reference` shows only the README, `.gitignore`, the three scripts, `sources.json` and `reactbits-inventory.json`).
+2. Confirm `reference/raw/` is still untracked (`git ls-files docs/design-library/reference` shows only the README, `.gitignore`, the five scripts and the four index files: `sources.json`, `reactbits-inventory.json`, `reactbits-clips.json`, `reactbits-motion.json`).
 3. Report to the Owner, who decides whether the local `raw/` folder is removed.
 
 ## Verdict format

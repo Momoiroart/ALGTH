@@ -15,6 +15,16 @@ const IN_STACK = new Set(['react', 'react-dom', 'gsap', 'three', '@react-three/f
 // Packages we replace during the port instead of adding.
 const PORTABLE = new Set(['motion', 'framer-motion', '@gsap/react', '@hugeicons/react', '@hugeicons/core-free-icons', 'react-icons']);
 
+const DEVICE_APIS = [
+  ['camera or microphone (getUserMedia)', /getUserMedia/],
+  ['device tilt (deviceorientation)', /DeviceOrientationEvent|deviceorientation/],
+  ['device motion (devicemotion)', /DeviceMotionEvent|devicemotion/],
+  ['location', /navigator\.geolocation/],
+  ['audio (AudioContext)', /AudioContext/],
+  ['clipboard', /navigator\.clipboard/],
+  ['vibration', /navigator\.vibrate/]
+];
+
 const pkgName = (spec) => {
   if (spec.startsWith('.') || spec.startsWith('/')) return null;
   const parts = spec.split('/');
@@ -50,7 +60,11 @@ for (const category of fs.readdirSync(src).sort()) {
     let lines = 0;
     let gsapPlugins = new Set();
     let webgl = false;
+    let webgpu = false;
     let reducedMotion = false;
+    const hosts = new Set();
+    const deviceApis = new Set();
+    let scriptInjection = false;
     for (const f of files) {
       const text = fs.readFileSync(path.join(dir, f), 'utf8');
       lines += text.split('\n').length;
@@ -61,7 +75,16 @@ for (const category of fs.readdirSync(src).sort()) {
         if (p) specs.add(p);
       }
       if (/getContext\(\s*['"]webgl2?['"]|WebGLRenderer|gl_FragColor|precision\s+(highp|mediump)/.test(text)) webgl = true;
-      if (/prefers-reduced-motion/.test(text)) reducedMotion = true;
+      // WebGPU pieces draw through the vgpu package or navigator.gpu, with no WebGL call in their own files.
+      if (/from\s+['"]vgpu['"]|navigator\.gpu\b/.test(text)) webgpu = true;
+      // Reduced motion is read either from the media query or through the motion package
+      // (its useReducedMotion hook, or <MotionConfig reducedMotion="user">).
+      if (/prefers-reduced-motion|\buseReducedMotion\b|reducedMotion\s*=\s*['"{]/.test(text)) reducedMotion = true;
+      // Outside addresses written in the file (default pictures, fonts, scripts, links). The SVG namespace is not one.
+      for (const m of text.matchAll(/https?:\/\/([A-Za-z0-9.-]+)/g)) if (m[1] !== 'www.w3.org') hosts.add(m[1]);
+      // Device and sensor paths a children's product must not carry over without a decision.
+      for (const [api, re] of DEVICE_APIS) if (re.test(text)) deviceApis.add(api);
+      if (/createElement\(\s*['"]script['"]\s*\)/.test(text)) scriptInjection = true;
     }
     const packages = [...specs].sort();
     const outside = packages.filter((p) => !IN_STACK.has(p) && !PORTABLE.has(p));
@@ -80,7 +103,11 @@ for (const category of fs.readdirSync(src).sort()) {
       gsapPlugins: [...gsapPlugins].sort(),
       outsideStack: outside,
       webgl,
+      webgpu,
       hasReducedMotion: reducedMotion,
+      outsideHosts: [...hosts].sort(),
+      deviceApis: [...deviceApis].sort(),
+      scriptInjection,
       fit
     });
   }
@@ -94,7 +121,12 @@ const summary = {
   port: count((i) => i.fit.startsWith('port')),
   outsideStack: count((i) => i.outsideStack.length > 0),
   webgl: count((i) => i.webgl),
-  withReducedMotion: count((i) => i.hasReducedMotion)
+  webgpu: count((i) => i.webgpu),
+  withReducedMotion: count((i) => i.hasReducedMotion),
+  withoutReducedMotion: count((i) => !i.hasReducedMotion),
+  withOutsideHost: count((i) => i.outsideHosts.length > 0),
+  withDeviceApi: count((i) => i.deviceApis.length > 0),
+  withScriptInjection: count((i) => i.scriptInjection)
 };
 
 fs.writeFileSync(

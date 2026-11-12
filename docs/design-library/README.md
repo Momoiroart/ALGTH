@@ -74,8 +74,12 @@ The four catalogs above are notes. Since the Owner's direction of 12 November 20
 | Rules for the reference folder | `reference/README.md` | yes |
 | Index of every capture (site, link, date) | `reference/sources.json` | yes |
 | Pictures, scroll clips and page text from the 18 sites | `reference/raw/<site>/` | no, local study copies |
-| Every free React Bits component source, official repository, commit `9d9c687d` | `reference/raw/reactbits-src/` | no, local study copy |
-| React Bits inventory: 218 components with packages, WebGL, reduced motion, fit with our stack | `reference/reactbits-inventory.json` | yes |
+| Every free React Bits component, official repository, commit `9d9c687d`: source, official preview clips (dark and light), usage code, demo set-up | `reference/raw/reactbits-src/` | no, local study copy |
+| One contact sheet (four frames of the preview clip) per React Bits component | `reference/raw/rb-sheets/` | no, local study copy |
+| React Bits inventory: 218 components with packages, WebGL or WebGPU, reduced motion, outside addresses, device paths (camera, microphone, tilt), fit with our stack | `reference/reactbits-inventory.json` | yes |
+| React Bits clips index: which of the 218 have a clip, light clip, usage code and demo; clip length and size | `reference/reactbits-clips.json` | yes |
+| React Bits motion notes: one per component (what moves, trigger, technique, default timing with file and line, reduced motion, port work, where it could fit, risk). Study notes, not measured facts | `reference/reactbits-motion.json` | yes |
+| The Owner's own jiro collection: motion guide, 17 GIFs (13 buttons, 4 backgrounds), 24 pictures of featured landing pages | `reference/raw/jiro-owner/` | no, local study copy |
 | The gate Relief runs on the adapted kit | `KIT_GATE.md` | yes |
 | Our adapted kit | `platform/packages/ui/` (built by Claude after Relief's handoff) | on the kit branch |
 

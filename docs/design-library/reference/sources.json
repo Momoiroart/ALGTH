@@ -134,6 +134,19 @@
       "status": 200
     },
     {
+      "id": "jiro-owner",
+      "site": "jiro.build",
+      "url": "https://jiro.build/components",
+      "use": "button and background motion, featured landing pages (signed-in pages)",
+      "capturedAt": "2026-11-12T16:54:00.000Z",
+      "pictures": 24,
+      "gifs": 17,
+      "clip": false,
+      "ok": true,
+      "by": "Owner, in the Owner's own signed-in session. Handed over as two zips and a motion guide on 12 November 2026. No agent script was run inside the account.",
+      "notes": "Jiro Components Motion Guide.md"
+    },
+    {
       "id": "loadmore",
       "site": "loadmo.re",
       "url": "https://loadmo.re/",
