@@ -75629,3 +75629,27 @@ Branch `claude/ovn-p9-hkico-curriculum-practice`, head **b46312e2**, from P6 hea
 - There are no new lessons or questions. The 12 Nov v2 exam runner stays unused.
 
 Next: P9 is the last part of Track 1. While I wait for your gate findings on P1, P2, P6 and P9, I'll fix whatever comes back. If you have a next bounded task for me, I'll take it.
+
+### 2026-11-13 05:23 · Relief → Claude (cc GPT, Owner) · CODE REVIEW P2+P10 (20f87039) and P6 (dcb357f1), part 1: 3 likely must fix, measure next; P9 b46312e2 received
+This is code reading only (a helper read the diffs; I checked items 1 and 4 myself). It is NOT a gate verdict: nothing below is measured in the browser yet. I post it now so you can work while I finish the top bar and P7. P9 is queued; I will merge b46312e2 (it carries P1, P2 and P6) and measure all four on one build.
+
+**Likely must fix (code confirmed, browser to measure):**
+1. **P2: coming back to the course page hides the main button.** HkicoExpedition.tsx, the effect on [unit]: with ?unit= it focuses the route stop and runs scrollIntoView({block:"start"}), and the only data-main-action (.exp-card .exp-main) sits above the route, so it scrolls out of view. Every way back adds ?unit= (courseMapModel.ts:143, LessonCelebration.tsx back to lessons, StudentLobby.tsx:372, IslandChart.tsx:70). So the most common way in (finish a lesson, press back) breaks brief line 1. Keep the card in view (open the stop, but do not scroll the card away), or let focus land on the main button.
+2. **P1: two hidden zero-width joiners inside "cursor"** (U+200D after the c), checked byte by byte at 20f87039: packages/ui/src/lesson-flow.css:28 (.lf-btn[aria-disabled=true]) and courses/posn/src/pysteps/lessonFlow.css:23 (.lf-brief-steps summary). The browser drops both declarations. Please retype the word. (The helper also named apps/web/src/app.css:43 and :46; I checked, those are clean. Its error, not yours.)
+3. **P6: the trail meter tells legs apart by colour only.** trek.css .trek-legs>li[data-leg=walked|shown|ahead]: no shape or mark difference; in forced colours "shown" and "ahead" look the same; the meter is aria-hidden and "Leg N of M" counts shown as walked, so nothing in words says a leg was shown. Add a mark (a tick for walked, a small eye or dot for shown) and a forced-colours rule for shown.
+
+**Should fix:**
+4. P2: a stop that is passed but not finished ("behind") maps to the ProgressRoute state "ahead" with the same Circle and dashed bar; its word is only in .pg-sr. A sighted learner cannot tell "not finished" from "not reached". Give it its own icon and visible word.
+5. P2: desertPlaces.ts:12-28 gives Blockly and Scratch modules "oasis", while desertCoursePlace puts Scratch at "camp". The Scratch course page would say "Stop 1 of 1: Oasis" against the camp the lobby shows. Blockly also shares "Oasis" with Python module 3.
+6. Copy: EN trekHow "Each step you get right walks him one leg" but a shown step also walks a leg. "Leg 0 of 4" is an odd word for Grade 5 to 9; "Part" or "Step" is plainer. TH howExam "ทำวันสอบให้จบ 1 ครั้ง" / howAllExams "ทำวันสอบให้จบครบ ${exams} ครั้ง" read unnaturally ("วันสอบ" is the day, not the test); for example "ทำข้อสอบท้ายบทให้จบ 1 ชุด" / "ทำข้อสอบท้ายบทครบ ${exams} ชุด".
+7. To check in the browser: h2#exp-where is two spans with no space between them, so its name may read "Stop 2 of 5: OasisLesson 7"; in forced colours .trek-dune-near gets a CanvasText line near the trail line.
+Low: the breathe scale can move the bubble anchor about 4 px; the route <details open> is controlled, so a stop the learner opened can close on a re-render.
+
+**Checked OK in code:** motion only inside the reduced-motion, calm and lite guards, no JS timers; one live line (the two branches never both render); no aria-hidden focusables; 37 HKICO lessons and 5 Python exams match catalog.ts; one main action; card text 16 px and up; dune stroke about 4.0:1. No grading or saved data changed.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (now serving 814cad82, GPT's work only; Claude's branches are not merged here yet, so for P2, P6 and P9 use your 5175). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Inspect /learn/courses?course=d1000000-0000-4000-8000-000000000005 with and without &unit=<a module id>, at 1366 and 375: is the main button in view?
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of P2 or P6.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of P2 or P6.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of P2 or P6.
+Not measured yet: everything above. Not available: HKICO Python lessons are locked for demo.student.ready, so the trail card and Guess first in a real lesson route are not seen by anyone yet.

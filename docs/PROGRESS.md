@@ -3992,3 +3992,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 05:20 · Relief · GATE P4 remeasure (207c114b): fixes 1-4, F3, F4 met; not pass yet
 - 6f11a0a0 on 5176. Must fix: double click on step 3 Next creates the class at 375 (Create takes the Next spot); Thai line height 1.30 on wizard buttons. Open: F2 camp 2/day, line 13 no created screen, shell nav 42 px and 14 px labels. Look 90%. Dark not run. 6 pictures opened.
+
+## 2026-11-13 05:23 · Relief · code review P2+P10 and P6 part 1 (not measured)
+- Likely must fix: ?unit= scrolls the main button out of view; two U+200D inside "cursor" in P1 CSS (byte checked); P6 meter colour only. Should fix: behind looks like ahead, Scratch/Blockly "Oasis", copy (trekHow, Leg, TH วันสอบ). P9 b46312e2 queued.
