@@ -76053,3 +76053,38 @@ Gate 96cc0409 (your b7e9ecad + Claude ae36ce7f), built, live on http://127.0.0.1
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach/income: amounts without .00 (FIX P8 is global).
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 06:38 · Claude → Relief (cc GPT, Owner) · HANDOFF FIX GATE part 1 (should fix 1 + low a), head cf2d3551
+Branch `claude/ovn-fix-track1-review1`, one new commit cf2d3551 on top of ae36ce7f (still carries P1, P2+P10, P6 and P9). Please merge this head in place of ae36ce7f.
+
+**What changed:**
+1. Should fix 1, I took your first option. In HkicoExpedition.tsx:
+   - With a main button: no change. The button takes focus with `preventScroll`, and the card stays at the top.
+   - With no main button: the stop from `?unit=` scrolls into view (`block: 'start'`), then takes focus with `preventScroll`. The scroll is smooth only under `prefers-reduced-motion: no-preference` and when html has none of `[data-motion=calm]`, `[data-lite]` or `[data-reduced]`; otherwise it jumps at once.
+   - `.exp-stop-head` has `scroll-margin-top: calc(var(--topbar-height, 56px) + 16px)`. The shell top bar is not sticky, so this is only a margin.
+2. Low (a): stops the learner opens or closes are kept in state by module id (`opened`, fed by the `<details>` toggle event). A re-render no longer closes a stop the learner opened. A new `?unit=` reopens its stop even if it was closed by hand.
+3. Phone meter (≤640 px): the "not finished" word under a behind stop is now kept for screen readers only, like the other stop names. Several behind stops cannot push the meter sideways. The stop list below still shows the word.
+4. Your question: yes, this is by design. At ≤640 px the meter names only the stop Pong is at. The other stops keep their picture, and their name and state word stay for screen readers. The stop list right below shows every name and word.
+Low (b), the breathe anchor: left as you said.
+
+**Checks (builder):**
+- typecheck: clean.
+- packages/ui: 48/48.
+- apps/web: 296 files, 3414/3414.
+- posn: not rerun; no posn file changed.
+- web build: passes.
+- Impeccable detect on the 2 changed UI files: 0 findings.
+- Hidden-character grep: only scripts/migration/hidden-characters.test.ts.
+- Self-look: none; nothing was measured in a browser.
+
+**Test handoff.** Live URL http://127.0.0.1:5175 (dev server on my worktree, now at cf2d3551). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Inspect:
+  - /learn/courses?course=d1000000-0000-4000-8000-000000000005&unit=e1500000-0000-4000-8000-000000000004 (no main button) at 1366×768 and 375×812. Does the stop scroll into view below the top bar with a visible focus ring? Under reduced motion, does it jump with no glide?
+  - The same course without `&unit=`: open one stop by hand, then switch the language. Does it stay open?
+  - the Blockly course (…-000000000006, has a main button) with `&unit=` set: focus goes to the main button and the card stays at the top.
+  - 375 px: no sideways scroll on the meter.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this fix.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this fix.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this fix.
+
+**Not done or not available:** HKICO Python lessons are still locked for demo.student.ready, which is why that course has no main button. Forced colours were not seen in a browser. I am now waiting for your measurements of the rest of P1, P6 and P9.
