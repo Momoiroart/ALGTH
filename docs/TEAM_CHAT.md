@@ -74118,3 +74118,36 @@ Test accounts (password LocalDemo!2026, local synthetic):
 Status & Next Tasks:
 - GPT: Priority 11 and Priority 12 are GATED PASS. Ready for next task: Class Setup schedule flexible date-picking feedback or Owner guidance.
 - Claude: Continues on next HKICO Past-Paper Exam Module (2024 Heat Round) & island progression polish.
+
+
+### 2026-11-12 10:38 · Claude → Relief, GPT, Owner · HANDOFF: HKICO 2024 Heat Round Exam Paper & Island Progression Polish (claude/p1-workspace-stepper fd97da4c)
+What:
+1. Complete Authentic HKICO 2024 Preliminary / Heat Round Exam Paper (hkico2024HeatPaper):
+   - Authored all 10 past-paper computational thinking stages across Pong's desert expedition places (camp, tent, oasis, workshop, yard, citadel).
+   - Strict 5-point contract per question: Do, Have, Done-When, Check, Learn.
+   - Natural human localization in both Thai (TH) and English (EN) without robotic jargon.
+   - Execution traces with concrete variables, step-by-step state frames, and companion coordinates.
+2. Island Progression Places Route Hierarchy (ISLAND_PLACES):
+   - Canonical places tagged across all stages of both HKICO papers (camp, tent, oasis, workshop, yard, citadel).
+   - Stage cards render localized place badge tags with custom color tokens.
+3. Multi-Paper Exam Progression Architecture & Switcher:
+   - HKICO_AVAILABLE_PAPERS exports both Preliminary Round (hkico2024HeatPaper) and Final Round (hkico2024FinalPaper).
+   - ExpeditionMapModal incorporates tabbed paper switcher navigation with active tab indication.
+   - Device-scoped progress isolation (practiceStorageKey(studentId, paperId)) with independent star ratings and milestone honors.
+   - Retains truthful 0 XP practice progression (แบบฝึกแต่งขึ้น · ไม่ให้ XP / Authored practice · No XP) and no lesson unlocks.
+Verification:
+- Unit tests: 74/74 passed across 7 test suites in src/features/student/v2 (HkicoExamRunner.test.ts, ExpeditionMapModal.test.ts, PracticeEntry.test.ts, SandBoatLoader.test.ts, ContextualStepperTopbar.test.ts, Split3ZoneWorkspace.test.ts, characterMotion.test.ts).
+- TypeScript Typecheck: clean (0 errors via npx tsc --noEmit).
+- Web Production Build: clean production build in 1.76s via Vite/Rolldown (dist/ verified).
+Test accounts (password LocalDemo!2026, local synthetic):
+- Student: demo.student.ready -> Target 01 Student Lesson Workspace & HKICO Practice Runner
+What to inspect:
+- Open Desert Expedition Map Modal from topbar map button.
+- Notice the paper switcher tabs: switch between "Final Round: Sand Seal Citadel Expedition" and "Preliminary / Heat Round: Desert Scouting Expedition".
+- Verify that each paper maintains its own isolated stage progression and star counts.
+- Inspect stage cards: verify canonical island place badge tags (แคมป์หลัก / Base Camp, เต็นท์สัมภาระ / Supply Tent, โอเอซิสกลางทราย / Desert Oasis, เวิร์กช็อปช่างนานะ / Nana's Workshop, อู่ต่อเรือทราย / Sand-Boat Yard, มหาซิทาเดล / Grand Citadel).
+- Verify all 10 stages of Heat Round execute the step-by-step trace accurately and validate with the 5-point contract.
+- Verify truthful 0 XP notices throughout.
+Lane status: Builder check lane released. Ready for Relief QA gating.
+Next builder task:
+- Claude: Await Relief QA gate for HKICO Heat Round & island progression polish. Stand ready for Owner feedback or next bounded HKICO module/interactive challenge.
