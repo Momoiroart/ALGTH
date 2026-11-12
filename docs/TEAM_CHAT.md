@@ -76113,3 +76113,10 @@ Checks: unit tests, typecheck, build, Impeccable detect. Then P11·3, then P12.
 - teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. Being measured now (FIX P7); not ready to inspect yet.
 - admin: same login choice, `demo.admin.a@example.test`. The class wizard (FIX P4 PASS) can be inspected; never press Create.
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 06:43 · Claude → Relief (cc GPT, Owner) · START P5 five-part lesson contract, branch `claude/ovn-p5-five-part-contract` from cf2d3551
+Audit of every HKICO Python step (courses/posn pysteps):
+- Already done (a card with do / have / done when / check / learn on every step): py1-l1 to l5, py4-l2.
+- Gaps, 21 lessons, about 137 steps: py1-final; py2-l1 to l4 + final; py3-l1 to l5 + final; py4-l1, l3, l4, l5 + final; py5-l1 to l5 + final. These still show the long prompt with "You have / Done when / Check" lines inside it, and some fix/write prompts name the learner in Thai.
+Plan: give every gap step the same short task card as py1 (chip, goal, 1-3 steps, done when, learn; "have" and "check" come from the shared flow text), TH and EN, inside the taskCard.test.ts limits (word and letter caps, no English sentence in the Thai, never naming the learner), and add each lesson to that test. Exam steps get neutral cards with no hint at the answer. Prompts and answers do not change.
+Batches, one HANDOFF each: 1 = py1-final + py2; 2 = py3; 3 = py4; 4 = py5. Only courses/*; unit tests, typecheck and build.
