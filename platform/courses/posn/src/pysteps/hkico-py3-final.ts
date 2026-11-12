@@ -31,6 +31,18 @@ export const hkicoPy3Final: PyStepsLesson = {
         en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
         th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
+      task: {
+        chip: { en: 'Exam · question 1 of 5', th: 'ข้อสอบ · ข้อ 1 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
+      },
       hint: { en: 'range(len(x)) gives the positions of x. Does print(i) show a position or a letter?', th: 'range(len(x)) ให้ตำแหน่งของ x แล้ว print(i) แสดงตำแหน่งหรือตัวอักษร' },
       ask: {
         kind: 'choice',
@@ -71,6 +83,18 @@ export const hkicoPy3Final: PyStepsLesson = {
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nThe value of sum([a * 2 for a in range(10) if a % 2 == 0]) is?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
         th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nThe value of sum([a * 2 for a in range(10) if a % 2 == 0]) is?\nsum([a * 2 for a in range(10) if a % 2 == 0]) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
+      },
+      task: {
+        chip: { en: 'Exam · question 2 of 5', th: 'ข้อสอบ · ข้อ 2 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what is its value?', th: 'ข้อสอบ HKICO จริง: โค้ดนี้มีค่าเท่าไร' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches the value it gives.', th: 'ข้อที่เลือกตรงกับค่าที่ได้' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       hint: { en: 'Which a from range(10) pass a % 2 == 0? Double each one, then add.', th: 'a ตัวไหนจาก range(10) ที่ผ่าน a % 2 == 0 คูณแต่ละตัวด้วย 2 แล้วนำมาบวกกัน' },
       ask: {
@@ -116,6 +140,18 @@ export const hkicoPy3Final: PyStepsLesson = {
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhat is the 5th expected output?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
         th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the 5th expected output?\nค่าที่พิมพ์ออกมาเป็นตัวที่ 5 คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
+      },
+      task: {
+        chip: { en: 'Exam · question 3 of 5', th: 'ข้อสอบ · ข้อ 3 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what is the 5th output?', th: 'ข้อสอบ HKICO จริง: ค่าที่พิมพ์ตัวที่ 5 คืออะไร' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card is the 5th thing it prints.', th: 'ข้อที่เลือกตรงกับค่าที่พิมพ์ตัวที่ 5' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       hint: { en: 'The inner loop prints 3 lines for each x. Which x and which y make line 5?', th: 'ลูปในพิมพ์ 3 บรรทัดต่อ x แต่ละค่า x กับ y ค่าไหนที่ทำให้เกิดบรรทัดที่ 5' },
       ask: {
@@ -175,6 +211,18 @@ export const hkicoPy3Final: PyStepsLesson = {
         en: 'Solve this question from a real HKICO paper.\nWhich of the following is the output of the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
         th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the output of the program below?\nข้อใดคือผลลัพธ์ของโปรแกรมนี้\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
       },
+      task: {
+        chip: { en: 'Exam · question 4 of 5', th: 'ข้อสอบ · ข้อ 4 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
+      },
       hint: {
         en: 'Follow i round by round. When does break run, and what does break do to the while loop\'s else?',
         th: 'ไล่ i ทีละรอบ break ทำงานตอนไหน และ break ทำอะไรกับ else ของลูป while',
@@ -225,6 +273,18 @@ export const hkicoPy3Final: PyStepsLesson = {
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhich of the following will be printed after the execution of the script if break is replaced by continue?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 3.',
         th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following will be printed after the execution of the script if break is replaced by continue?\nถ้าเปลี่ยน break เป็น continue แล้วรันสคริปต์นี้ จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 3',
+      },
+      task: {
+        chip: { en: 'Exam · question 5 of 5', th: 'ข้อสอบ · ข้อ 5 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Now swap break for continue.', th: 'ลองนึกว่าเปลี่ยน break เป็น continue' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       ask: {
         kind: 'choice',

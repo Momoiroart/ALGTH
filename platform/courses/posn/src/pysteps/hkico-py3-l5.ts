@@ -27,6 +27,18 @@ export const hkicoPy3L5: PyStepsLesson = {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about nested loops.',
         th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องลูปซ้อนลูปมากแค่ไหนแล้ว',
       },
+      task: {
+        chip: { en: 'Guess · nested loops', th: 'ลองทาย · ลูปซ้อนลูป' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about nested loops.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องลูปซ้อนลูปแค่ไหนแล้ว' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -71,6 +83,18 @@ export const hkicoPy3L5: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with nested loops one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องลูปซ้อนลูปทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · a loop in a loop', th: 'เรียนรู้ · ลูปในลูป' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch r, line and c in the boxes.', th: 'ดูค่า r, line และ c ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see the inner loop run in full each outer round.', th: 'จะได้เห็นว่าลูปในทำงานครบทุกรอบของลูปนอก' },
+      },
       hint: { en: 'For each r, line starts empty again, and the inner loop adds r stars.', th: 'สำหรับ r แต่ละค่า line เริ่มเป็นข้อความว่างใหม่ และลูปในเติม \'*\' r ตัว' },
       ask: {
         kind: 'choice',
@@ -110,6 +134,18 @@ export const hkicoPy3L5: PyStepsLesson = {
         en: 'Work out what the code prints. Careful: the break is inside the inner loop.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses nested loops.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง break อยู่ในลูปใน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูปซ้อนลูป',
       },
+      task: {
+        chip: { en: 'Practise · break in the inner loop', th: 'ฝึก · break ในลูปใน' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'The break is in the inner loop.', th: 'break อยู่ในลูปใน' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see which loop a break stops.', th: 'จะได้เห็นว่า break หยุดลูปไหน' },
+      },
       hint: { en: 'break ends the loop it stands in, and only that one.', th: 'break จบเฉพาะลูปที่ break อยู่ข้างในเท่านั้น' },
       ask: {
         kind: 'choice',
@@ -146,6 +182,18 @@ export const hkicoPy3L5: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints. The inner range starts at x.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses nested loops.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา range ของลูปในเริ่มที่ x\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูปซ้อนลูป',
+      },
+      task: {
+        chip: { en: 'Practise · counting pairs', th: 'ฝึก · นับคู่' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'The inner range starts at x.', th: 'range ของลูปในเริ่มที่ x' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll count how many times an inner loop runs.', th: 'จะได้นับว่าลูปในทำงานกี่รอบ' },
       },
       hint: {
         en: 'Count the inner rounds for each x, then add them up.',
@@ -194,6 +242,18 @@ export const hkicoPy3L5: PyStepsLesson = {
         en: 'Fix the program. It should do this: The tower has n floors with n windows each, and window c on floor r has the number r * c. Read n and print one list per floor, floor 1 first, each with windows 1 to n.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows [1, 2, 3], [2, 4, 6] and [3, 6, 9] on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses nested loops.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: หอคอยมี n ชั้น ชั้นละ n หน้าต่าง หน้าต่าง c ของชั้น r มีหมายเลข r * c รับ n แล้วพิมพ์ลิสต์ชั้นละ 1 ลิสต์ เริ่มจากชั้น 1 แต่ละลิสต์มีหน้าต่าง 1 ถึง n\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น [1, 2, 3], [2, 4, 6] และ [3, 6, 9] รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูปซ้อนลูป',
       },
+      task: {
+        chip: { en: 'Fix · tower windows', th: 'แก้บั๊ก · หน้าต่างหอคอย' },
+        look: 'blocks',
+        goal: { en: 'Print a list of r * c for each floor.', th: 'พิมพ์ลิสต์ r * c ของแต่ละชั้น' },
+        steps: [
+          { en: 'Press [Run] and enter 3.', th: 'กด [รัน] แล้วป้อน 3' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows 3 lists, ending 3, 6, 9.', th: 'จอขึ้น 3 ลิสต์ ลิสต์ท้ายคือ 3, 6, 9' },
+        why: { en: 'You\'ll fix a loop inside a loop that builds rows.', th: 'จะได้แก้ลูปซ้อนที่สร้างทีละแถว' },
+      },
       hint: {
         en: 'Press \'Run\' with 3. Every floor should start with an empty list: where must that empty list be made? And the inner range must reach n.',
         th: 'กด \'รัน\' ด้วย 3 ทุกชั้นควรเริ่มจากลิสต์ว่าง ลิสต์ว่างนั้นต้องสร้างตรงไหน และ range ของลูปในต้องไปถึง n',
@@ -215,6 +275,18 @@ export const hkicoPy3L5: PyStepsLesson = {
       prompt: {
         en: 'Write a program. Read a whole number n. Print n lines: line r shows the digits 1 to r with no spaces.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 3 and the screen shows 1, 12 and 123 on three lines.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses nested loops.',
         th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม n แล้วพิมพ์ n บรรทัด บรรทัดที่ r แสดงเลข 1 ถึง r ติดกันไม่มีช่องว่าง\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น 1, 12 และ 123 รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลูปซ้อนลูป',
+      },
+      task: {
+        chip: { en: 'Write · number stairs', th: 'เขียนเอง · บันไดตัวเลข' },
+        look: 'blocks',
+        goal: { en: 'Line r shows 1 to r with no spaces.', th: 'บรรทัดที่ r แสดงเลข 1 ถึง r ติดกัน' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter 3.', th: 'กด [รัน] แล้วป้อน 3' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Lines show 1, 12, then 123.', th: 'จอขึ้น 1, 12 แล้ว 123 คนละบรรทัด' },
+        why: { en: 'You\'ll build each line with an inner loop.', th: 'จะได้สร้างแต่ละบรรทัดด้วยลูปใน' },
       },
       hint: {
         en: 'An outer loop for the lines and an inner loop for the digits. str(c) turns a number into text that + can join.',
@@ -241,6 +313,18 @@ export const hkicoPy3L5: PyStepsLesson = {
       prompt: {
         en: 'Solve this challenge from a real HKICO paper.\nWhat is the output of the following nested loop\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on nested loops.',
         th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the following nested loop\nลูปซ้อนนี้ (ลูปที่อยู่ในลูปอีกชั้น) ให้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องลูปซ้อนลูป',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'The inner loop runs in full each time.', th: 'ลูปในทำงานครบทุกครั้งที่ลูปนอกวน' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll solve a real exam question on nested loops.', th: 'จะได้แก้ข้อสอบจริงเรื่องลูปซ้อนลูป' },
       },
       ask: {
         kind: 'choice',
