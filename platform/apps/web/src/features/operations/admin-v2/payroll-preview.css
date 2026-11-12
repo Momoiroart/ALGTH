@@ -224,6 +224,7 @@
 .payroll-mode-bar-fill[data-mode="routine"] { background-color: var(--color-primary, #663bc4); }
 .payroll-mode-bar-fill[data-mode="single"] { background-color: #0ea5e9; }
 .payroll-mode-bar-fill[data-mode="intensive"] { background-color: #f59e0b; }
+.payroll-mode-bar-fill[data-mode="custom"] { background-color: #10b981; }
 
 /* Table */
 .payroll-table-wrapper {
@@ -277,6 +278,7 @@
 .payroll-badge.routine { background: #ede9fe; color: #5b21b6; }
 .payroll-badge.single { background: #e0f2fe; color: #0369a1; }
 .payroll-badge.intensive { background: #fef3c7; color: #b45309; }
+.payroll-badge.custom { background: #d1fae5; color: #047857; }
 
 .payroll-badge.alert {
   background: #fee2e2;

@@ -12,6 +12,7 @@ describe('payrollPreviewModel', () => {
     it('respects explicit schedule_mode metadata if set on class', () => {
       expect(detectScheduleMode({ schedule_mode: 'single' })).toBe('single');
       expect(detectScheduleMode({ schedule_mode: 'intensive' })).toBe('intensive');
+      expect(detectScheduleMode({ schedule_mode: 'custom' })).toBe('custom');
     });
 
     it('identifies single workshop when 0 or 1 session', () => {
@@ -192,11 +193,22 @@ describe('payrollPreviewModel', () => {
           course_levels: [], // missing -> unpriced
           status: 'completed',
         },
+        // Teacher 1: Custom flexible scheduled session
+        {
+          id: 's6',
+          class_id: 'c4',
+          teacher_id: 't1',
+          starts_at: '2026-10-25T14:00:00Z',
+          ends_at: '2026-10-25T15:30:00Z', // 90 min
+          course_levels: ['posn-1'],
+          status: 'completed',
+        },
       ],
       classes: [
         { id: 'c1', name: 'Python Basics Weekly', branch: 'central' },
         { id: 'c2', name: 'Autumn Intensive Camp', branch: 'central' },
         { id: 'c3', name: 'AI Workshop', branch: 'central' },
+        { id: 'c4', name: 'Private Custom Python', branch: 'central', schedule_mode: 'custom' },
       ],
       profiles: [
         { id: 't1', display_name: 'Teacher Alice' },
@@ -234,9 +246,13 @@ describe('payrollPreviewModel', () => {
       expect(alice.intensive.totalPay).toBe(1800);
       expect(alice.intensive.hours).toBe(3);
 
-      expect(alice.totalSessions).toBe(4);
-      expect(alice.totalPay).toBe(3600);
-      expect(alice.totalHours).toBe(6);
+      expect(alice.custom.sessionCount).toBe(1);
+      expect(alice.custom.totalPay).toBe(900);
+      expect(alice.custom.hours).toBe(1.5);
+
+      expect(alice.totalSessions).toBe(5);
+      expect(alice.totalPay).toBe(4500);
+      expect(alice.totalHours).toBe(7.5);
 
       const bob = preview.teachers.find((t) => t.teacherId === 't2')!;
       expect(bob).toBeDefined();
@@ -245,8 +261,8 @@ describe('payrollPreviewModel', () => {
       expect(bob.unpricedCount).toBe(1);
 
       // School totals
-      expect(preview.schoolTotals.totalPay).toBe(3600);
-      expect(preview.schoolTotals.totalSessions).toBe(5);
+      expect(preview.schoolTotals.totalPay).toBe(4500);
+      expect(preview.schoolTotals.totalSessions).toBe(6);
       expect(preview.schoolTotals.unpricedSessions).toBe(1);
       expect(preview.unpricedSessionsList.length).toBe(1);
       expect(preview.unpricedSessionsList[0].teacherName).toBe('Teacher Bob');
@@ -256,6 +272,8 @@ describe('payrollPreviewModel', () => {
       expect(preview.schoolTotals.byMode.routine.pay).toBe(1800);
       expect(preview.schoolTotals.byMode.intensive.sessions).toBe(2);
       expect(preview.schoolTotals.byMode.intensive.pay).toBe(1800);
+      expect(preview.schoolTotals.byMode.custom.sessions).toBe(1);
+      expect(preview.schoolTotals.byMode.custom.pay).toBe(900);
     });
 
     it('exports multi-mode payroll to RFC 4180 CSV with mode breakdowns', () => {
@@ -263,10 +281,11 @@ describe('payrollPreviewModel', () => {
       const csv = exportMultiModePayrollCSV(preview, 'en');
 
       expect(csv).toContain('Teacher ID,Teacher Name,Routine Sessions');
+      expect(csv).toContain('Custom Flexible Sessions');
       expect(csv).toContain('Teacher Alice');
       expect(csv).toContain('Teacher Bob');
       expect(csv).toContain('TOTAL,School Total');
-      expect(csv).toContain('3600');
+      expect(csv).toContain('4500');
     });
   });
 });

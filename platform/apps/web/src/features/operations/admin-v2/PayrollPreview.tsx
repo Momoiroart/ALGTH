@@ -216,7 +216,7 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
           {/* Mode Breakdown Bars */}
           <div className="payroll-mode-breakdown">
             <h4>{t.modeBreakdownTitle}</h4>
-            {(['routine', 'single', 'intensive'] as const).map((mode) => {
+            {(['routine', 'single', 'intensive', 'custom'] as const).map((mode) => {
               const modeData = preview.schoolTotals.byMode[mode];
               return (
                 <div key={mode} className="payroll-mode-row">
@@ -247,6 +247,7 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
                   <th>{t.table.routineSessions}</th>
                   <th>{t.table.singleSessions}</th>
                   <th>{t.table.intensiveSessions}</th>
+                  <th>{t.table.customSessions}</th>
                   <th>{t.table.totalHours}</th>
                   <th>{t.table.totalPay}</th>
                   <th>{t.table.status}</th>
@@ -272,6 +273,11 @@ export function PayrollPreview({ data, defaultStartDate, defaultEndDate }: Payro
                     <td>
                       <span className="payroll-badge intensive">
                         {teacher.intensive.sessionCount} {t.table.sessionsSuffix}
+                      </span>
+                    </td>
+                    <td>
+                      <span className="payroll-badge custom">
+                        {teacher.custom.sessionCount} {t.table.sessionsSuffix}
                       </span>
                     </td>
                     <td>{teacher.totalHours}h</td>

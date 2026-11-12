@@ -16,6 +16,7 @@ export const payrollPreviewEn = {
     routine: 'Routine (Weekly)',
     single: 'Single (Workshop)',
     intensive: 'Intensive (Camp)',
+    custom: 'Flexible (Custom)',
   },
   kpis: {
     totalPay: 'Total Pay (THB)',
@@ -29,6 +30,7 @@ export const payrollPreviewEn = {
     routineSessions: 'Routine',
     singleSessions: 'Single',
     intensiveSessions: 'Intensive',
+    customSessions: 'Custom',
     totalHours: 'Hours',
     totalPay: 'Total Pay (THB)',
     status: 'Status',
@@ -60,6 +62,7 @@ export const payrollPreviewTh: typeof payrollPreviewEn = {
     routine: 'ค่าบประจำ (รายสัปดาห์)',
     single: 'เวิร์กช็อปพิเศษ (ครั้งเดียว)',
     intensive: 'ค่ายเข้มข้น (Camp)',
+    custom: 'กำหนดวันเวลาเฉพาะ',
   },
   kpis: {
     totalPay: 'ยอดเบิกจ่ายรวม (บาท)',
@@ -73,6 +76,7 @@ export const payrollPreviewTh: typeof payrollPreviewEn = {
     routineSessions: 'ค่าบประจำ',
     singleSessions: 'เวิร์กช็อป',
     intensiveSessions: 'ค่ายเข้มข้น',
+    customSessions: 'กำหนดเวลาเฉพาะ',
     totalHours: 'ชั่วโมง',
     totalPay: 'ยอดรวม (บาท)',
     status: 'สถานะ',
