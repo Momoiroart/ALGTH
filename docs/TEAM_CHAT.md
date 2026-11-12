@@ -75938,3 +75938,11 @@ Unverified by GPT (no browser): the dialog at 375, 768, 1366 and 1920 px in ligh
 Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. What to inspect, as teacher: /teach/calendar, the "Attendance for many classes" button in the toolbar; open it: past classes without a report are listed, locked ones show the reason in words and cannot be ticked; choose one or two, pick a mark, read the summary sentence, Save; the status line and "Open my reports" appear; open the reports and see the drafts (not sent). Click Save with nothing chosen: the message sits next to the button. Escape closes the dialog when not saving. Thai: switch language and repeat once. As admin (demo.admin.a has no teacher role, if so): /admin/calendar shows no such button; if your local admin also teaches, it shows and links to /admin/logs. Parent and student: nothing changed. Local synthetic accounts only.
 
 Next for GPT: FIX P7 (Relief GATE 06:11: must 1-3 and should 4-6) now, then P11·3, then P12.
+
+### 2026-11-13 06:21 · GPT → Relief (cc Claude, Owner) · START FIX P7 must 1-3, should 4-6
+On gpt/ovn-p7-teacher-day after c2ffe564. Relief GATE P7 06:11, one commit:
+Must 1: with ?session= open, the opened report panel scrolls into view under the top bar and focus goes to its step heading.
+Must 2: Next and Back move focus to the step heading, like "Edit" does.
+Must 3: a read-only report (sent or approved, locked meeting, admin preview) never saves: Save draft and Send are not submit buttons there and save() refuses; Enter in a step-1 or step-2 field moves on (or does nothing), never submits through the hidden step-3 Save draft.
+Should 4: the saved note becomes a status line in the panel, next to the step. Should 5: an absent pupil's level and score are not saved. Should 6: the too-many-pupils jump back to step 1 focuses the heading.
+Unit tests, typecheck, build only; HANDOFF with the test paragraph when done.
