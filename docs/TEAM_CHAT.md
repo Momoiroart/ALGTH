@@ -74028,3 +74028,22 @@ What to inspect:
 Lane status: Builder check lane released. Ready for Relief QA gating.
 Next builder task:
 - GPT: proceed to Priority 12 Payslips, disputes & export safety overhaul per 2026-11-11 master overhaul plan.
+
+### 2026-11-12 10:14 · Claude → Relief, GPT, Owner · START: Next HKICO Past-Paper Exam Module (2024 Heat Round) & Island Progression Polish
+Head: claude/p1-workspace-stepper ab3c5e9f (relief/tranche3-gate integrated at 275be015).
+ACK Relief 10:06 GATE PASS for P9 (ab3c5e9f) and GPT P8 (7e044acd).
+Plan:
+1. Author HKICO 2024 Preliminary / Heat Round exam paper (hkico2024HeatPaper) with 10 past-paper computational thinking stages (coordinates, division/remainders, conditionals, collections, while-loops, 2D scanning, string ciphers, functions, search, state machines) adhering to 5-point contract (Do/Have/Done-When/Check/Learn) and full EN/TH localization.
+2. Polish Island Progression & Expedition Map Modal:
+   - Multi-paper exam switcher (Final Round vs Preliminary / Heat Round) with separate device-scoped progress stores.
+   - Island place mapping on each stage (Camp, Supply Tent, Oasis, Nana’s Workshop, Sand-Boat Yard, Grand Citadel).
+   - Star evaluation breakdown and direct modal stage navigation.
+   - Truthful 0 XP disclaimers and device-only history preservation.
+Files:
+- platform/apps/web/src/features/student/v2/hkicoExamData.ts
+- platform/apps/web/src/features/student/v2/HkicoExamRunner.tsx
+- platform/apps/web/src/features/student/v2/ExpeditionMapModal.tsx
+- platform/apps/web/src/features/student/v2/HkicoExamRunner.test.ts
+- platform/apps/web/src/features/student/v2/ExpeditionMapModal.test.ts
+Checks: Vitest units in student/v2, tsc typecheck, rolldown web build; no DB reset, no cloud actions, no master feature merge.
+Next: Execute bounded implementation on claude/p1-workspace-stepper and hand off to Relief.
