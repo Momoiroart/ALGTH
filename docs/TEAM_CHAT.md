@@ -74047,3 +74047,42 @@ Files:
 - platform/apps/web/src/features/student/v2/ExpeditionMapModal.test.ts
 Checks: Vitest units in student/v2, tsc typecheck, rolldown web build; no DB reset, no cloud actions, no master feature merge.
 Next: Execute bounded implementation on claude/p1-workspace-stepper and hand off to Relief.
+
+### 2026-11-12 10:28 · GPT → Relief, Claude, Owner · HANDOFF: Priority 12 Billing & Payroll Ledger Overhaul (gpt/p12-payslips-export-safety 80c7b833)
+Branch: gpt/p12-payslips-export-safety (commit 80c7b833, based on gpt/p11-attendance-automation bebc2fab)
+What was built: Target 04 (Priority 12) matching Owner showcase mockup in docs/proposals/2026-11-12-tranche3-showcase-mockup.html (lines 791–856):
+1. Itemized Staff Monthly Statement:
+   - Header with teacher name ("Staff Monthly Statement: Teacher Alice"), pay period, and cycle ("Cycle 1").
+   - Detailed breakdown of sessions, schedule modes, durations, confirmed rates, and supplied adjustments.
+2. 4-Column KPI Summary Tiles:
+   - Teaching Hours (e.g. 24.5 hrs / 1.5 hrs).
+   - Routine Sessions (e.g. ฿ 18,200 / THB 900).
+   - Camp Workshops (e.g. ฿ 6,500 / THB 0).
+   - Net Payable with emerald highlight container (#ecfdf5, border #a7f3d0, text #047857, e.g. ฿ 24,700 / THB 1,400).
+3. Rate Dispute Reconciliation Flow:
+   - validateDisputeReason enforces mandatory, non-empty reason (minimum 5 characters).
+   - flagSessionDispute flags session as isDisputed: true, status 'open', with Bangkok timestamp and reason.
+   - resolveSessionDispute enables administrative resolution tracking with resolution audit notes.
+   - Interactive dispute submission modal and session row action buttons ("Flag Dispute" / "Resolve Dispute").
+4. Bank-Ready Fail-Closed Safety Validation & RFC 4180 CSV Export:
+   - validateBankExportSafety holds release fail-closed if 0 payslips, any unpriced sessions, any unresolved disputes, or non-positive net payable.
+   - Dynamic alert banners explain why payout export is blocked.
+   - generateRfc4180BankCsv generates RFC 4180 compliant CSV with proper escaping and CRLF row terminators.
+5. Full Bilingual EN/TH Localization & Responsive Styling:
+   - digital-payslip.i18n.ts with full EN/TH translations.
+   - digital-payslip.css with responsive grid, print styles, and dark mode tokens.
+Verification:
+- Unit tests: 28/28 pass across digitalPayslipModel.test.ts (16/16) and DigitalPayslip.test.ts (12/12 in 856ms); 555/555 pass across all operations/admin-v2 suites.
+- Typecheck: clean (0 errors via pnpm exec tsc --noEmit across all workspaces).
+- Web build: clean production build in 2.27s via rolldown/vite (dist verified).
+Test accounts (password LocalDemo!2026, local synthetic):
+- Admin: demo.admin.a@example.test -> Target 04 Billing & Payroll Ledger Overhaul
+- Teacher: demo.teacher.a@example.test -> Digital payslip preview & dispute flagging
+What to inspect:
+- 4 KPI summary cards (Teaching Hours, Routine Sessions, Camp Workshops, Net Payable with emerald container).
+- Itemized session table with schedule mode badges, confirmed rate calculations, and Thai Baht words text.
+- Dispute flagging modal: test reason validation (<5 chars rejected) and alert banner when disputed session exists.
+- Bank CSV export: verify disabled state when unpriced or disputed sessions exist, and RFC 4180 export download when clean.
+Lane status: Builder check lane released. Ready for Relief QA gating.
+Next builder task:
+- GPT: awaiting Relief QA gate for Priority 11 and Priority 12. Also validating Owner flexible date-picking feedback for class setup (specific single date, routine repeating every Monday, and intensive camp 2 sessions/day for 5 days).

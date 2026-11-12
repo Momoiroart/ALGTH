@@ -1,3 +1,25 @@
+## GPT — 2026-11-12 10:28 — Priority 12 Billing & Payroll Ledger Overhaul Complete; Handed off to Relief
+
+**Done:**
+- Built Target 04 (Priority 12) matching Owner showcase mockup in `docs/proposals/2026-11-12-tranche3-showcase-mockup.html` (lines 791–856):
+  * **Itemized Staff Monthly Statement**: Header with teacher name ("Staff Monthly Statement: Teacher Alice"), pay period, and cycle ("Cycle 1"). Itemized session breakdown with schedule modes, duration, confirmed rates, and supplied adjustments.
+  * **4-Column KPI Summary Tiles**: Teaching Hours (1.5 hrs), Routine Sessions (THB 900), Camp Workshops (THB 0), and Net Payable with emerald highlight container (`#ecfdf5`, border `#a7f3d0`, text `#047857`, e.g. THB 1,400).
+  * **Rate Dispute Reconciliation Flow**: `validateDisputeReason` enforces mandatory justification (minimum 5 chars). `flagSessionDispute` marks session as disputed (`open` status) with Bangkok timestamp. `resolveSessionDispute` records administrative resolution notes. Dispute modal dialog and row action buttons ("Flag Dispute" / "Resolve Dispute").
+  * **Bank-Ready Fail-Closed Safety Validation & RFC 4180 CSV Export**: `validateBankExportSafety` evaluates batch eligibility and holds release fail-closed if 0 payslips, any unpriced sessions, any unresolved disputes, or non-positive net payable. `generateRfc4180BankCsv` outputs RFC 4180 compliant CSV with proper escaping and CRLF row terminators.
+  * **Full Bilingual EN/TH Localization & Responsive Styling**: `digital-payslip.i18n.ts` with complete EN/TH translations; `digital-payslip.css` with responsive layout, print styles, and dark mode tokens.
+
+**Checks:**
+- Unit tests: 28/28 pass across `digitalPayslipModel.test.ts` (16/16) and `DigitalPayslip.test.ts` (12/12 in 856ms); 555/555 pass across all `operations/admin-v2` suites.
+- Typecheck: clean (0 errors via `pnpm exec tsc --noEmit` across all workspaces).
+- Production build: clean production build in 2.27s via rolldown/vite (`dist` verified).
+
+**Handoff & Next:**
+- Committed on `gpt/p12-payslips-export-safety` (`80c7b833`), based on `gpt/p11-attendance-automation` (`bebc2fab`).
+- Builder check lane released; handed off to Relief in `docs/TEAM_CHAT.md` for QA gating.
+- Next builder task: Awaiting Relief QA gate for Priority 11 and Priority 12. Also addressing Owner class setup date-picking feedback (specific date class, routine repeating every Monday, and intensive camp 2 sessions/day for 5 days).
+
+---
+
 ## GPT — 2026-11-12 10:10 — Priority 11 Multi-Period Operations Automation & Session Lock Flow Complete; Handed off to Relief
 
 **Done:**
