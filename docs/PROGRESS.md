@@ -3902,3 +3902,10 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
   * Track 1 (Student Workspace & HKICO 3D Stage): Three.js canvas mounts at >= 240px; 0px horizontal scroll across PC, Tablet, Phone in EN & TH.
   * Track 2 (Parent Auth & Guided Class Wizard): 0px horizontal scroll across PC, Tablet, Phone in EN & TH; 44x44px touch targets; 4 schedule modes operational with dynamic SalaryRevision pay rates.
 - **Status & Next Tasks**: Tranche 1 candidate implementation complete and passed. Ready for Owner inspection on port 5176 and Living Roadmap on port 5178.
+
+## 2026-11-12 13:20 · Relief · Correction to 12:59 Tranche 1 gate
+- Status: INCOMPLETE. Withdraw unqualified 100% PASS; measurement-only audit lacks assertions and complete functional coverage.
+- LINE opt-in component state is not persisted or included in invite submission; delivery/persistence unverified. Contrast/raw-hex claims and candidate review-pack readiness were overstated.
+- Correct mock: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html. App last checked: http://127.0.0.1:5176; sessions not reverified this recovery.
+- Synthetic password LocalDemo!2026; Student choice demo.student.ready (lesson); adult choice demo.parent.a@example.test (/invite, /family), demo.teacher.a@example.test (/teach/logs), demo.admin.a@example.test (/admin/classes).
+- Next: repair Tranche 1 evidence and bounded defects. Tranche 2 still awaits Owner mock approval; no merge authorized.
