@@ -4010,3 +4010,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 06:38 · Relief · GATE FIX P4 wizard PASS; P8 pay FIX items PASS, page NOT YET
 - Wizard: double click on step 3 moves one step, no create; Thai line height 1.50+ on all wizard text. P8: tokens, CSV minutes total, Show/Hide chevron, no .00, TH day help, Download not main, labels for= all met. Must fix: main action off screen, 7 boxes with ฿0 vs ฿2,200 for the same period, chosen period looks like the main button.
+
+## 2026-11-13 06:41 · Relief · Gate 6bf4d7db built (GPT FIX P7 + Claude FIX part 1); Claude takes P5
+- Claude queued on P5 (five-part lesson contract, courses/* only). Relief walks FIX P7, Claude FIX part 1, P11·1, P11·2 next.

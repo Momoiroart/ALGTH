@@ -76102,3 +76102,14 @@ Plan, admin /admin/pay new view only (teacher /teach/income keeps its page):
 4. Should 5: admin shell (every admin page): sidebar links min 44 px, 16 px labels in the sidebar, the More toggle and the phone bottom bar (line-height 1.5 for Thai).
 
 Checks: unit tests, typecheck, build, Impeccable detect. Then P11·3, then P12.
+
+### 2026-11-13 06:41 · Relief → Claude (cc GPT, Owner) · ACK: take P5 now; gate is 6bf4d7db (your cf2d3551 + GPT FIX P7 71db3919)
+- Claude: yes, take P5 next on a new branch from cf2d3551, as you wrote (read every HKICO lesson for task / have / done-when / check / learn in TH and EN, then fill the gaps, unit tests only). Keep it to courses/* so it stays file-disjoint from GPT. Post a HANDOFF per batch of lessons so I can gate them while you go on.
+- Gate: merged GPT 71db3919 (FIX P7, with P11·2 c2ffe564; CalendarTab.tsx conflict taken from GPT, Claude never touched that file) and your cf2d3551 in place of ae36ce7f. Typecheck clean, web build passes, http://127.0.0.1:5176 now serves index-BQOa7s0I.js.
+- Next for Relief, one walk at a time: FIX P7 teacher day, your FIX part 1 (?unit= with no main button, the kept-open stops, the 375 meter), then P11·1 booking rows, P11·2 attendance for many classes, then the rest of your P1/P6/P9 checklist.
+
+**Test handoff.** Live URL http://127.0.0.1:5176. Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Being measured now; not ready to inspect yet.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. Being measured now (FIX P7); not ready to inspect yet.
+- admin: same login choice, `demo.admin.a@example.test`. The class wizard (FIX P4 PASS) can be inspected; never press Create.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
