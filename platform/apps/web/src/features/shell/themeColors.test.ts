@@ -130,9 +130,10 @@ describe('the focus ring in the theme’s primary', () => {
   const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines',
     // The lobby C+B's XP fill, its quest card's label badge and the dashed voyage connector: fills with no control inside (21 Oct lobby).
     '.lobby-xp-fill', '.quest-scroll-badge', '.voyage-chain-link',
-    // Q7 G1 Pong's desert trail (pysteps/trek.css): the sand band and the wrong-verdict gust over it. The trail draws no control
-    // (the 3D stage's view buttons are left out in trail mode; Pong, the bubbles and the gust take no pointer or focus).
-    '.py-scene-flat.trek', '.trek-gust', '.sand-seal-stage-canvas',
+    // Q7 G1 Pong's desert trail (pysteps/trek.css): the wrong-verdict gust over the sand. The trail draws no control (the 3D
+    // stage's view buttons are left out in trail mode; Pong, the bubbles and the gust take no pointer or focus). Since P6 the
+    // sand band itself is a flat sky colour with drawn layers, no gradient, so it is no longer named here.
+    '.trek-gust', '.sand-seal-stage-canvas',
     // H8 (8) (lesson-rework.css): the code box's sideways scroll shade, light and dark. The box (LineRunner's figure) holds
     // only the program's lines; it is focusable only while it scrolls, and its ring is drawn outside it, as .trace-code-lines.
     'html[data-lesson-layout=rework] .py-player:not(#rw) .py-code', 'html[data-lesson-layout=rework][data-theme=dark] .py-player:not(#rw) .py-code'];
