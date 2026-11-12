@@ -14,7 +14,7 @@ This library gathers patterns, layouts, motions, component structures, typograph
 - **What we take:** abstract ideas about patterns, motion curves, grid mathematics, component hierarchy, typography pairings, and spacing rhythm.
 - **What we replicate:** everything we use is recreated in our own original visual style, colors, and branding. We are not copying anyone's whole layout, text, or artwork. Once re-implemented in our own tokens and style, it belongs fully to Algorithmics Thailand.
 - **What code we copy directly:** ONLY code with permissive licenses from its official origin:
-  1. **React Bits** (`reactbits.dev` / `DavidHDev/react-bits` on GitHub) — MIT licence. Keep the licence header.
+  1. **React Bits** (`reactbits.dev` / `DavidHDev/react-bits` on GitHub) — MIT + Commons Clause licence: use inside our product is allowed, selling or redistributing the components themselves is not. Keep the licence header.
   2. **lucide-react** (`lucide.dev` / `lucide-icons/lucide` on GitHub) — ISC licence. Keep the licence header.
   *Never copy React Bits or Lucide code from secondary mirrors or scrapers.*
 - **What we NEVER copy:** proprietary artwork, brand names, logos, illustrations, marketing copy, whole page layouts, or copyrighted assets.
@@ -62,3 +62,21 @@ This library gathers patterns, layouts, motions, component structures, typograph
 2. **When creating a mock/comp:** Pick named patterns from the library (e.g. `[Bento-3x2-Asymmetric]`, `[Pill-Floating-Nav]`, `[Celebration-Particle-Burst]`) and document them in the comp's metadata.
 3. **During review / gating:** Relief evaluates whether the built surface honors the mechanics documented in these catalogs and whether it passed Impeccable + UI/UX Pro Max standards.
 4. **Owner Review:** Any pattern selected for a live surface appears with an **Old | New** toggle on the living visual roadmap so the Owner can inspect and decide in one pass.
+
+---
+
+## 5. Real Examples, Real Code and the Kit Gate (added 12 November 2026)
+
+The four catalogs above are notes. Since the Owner's direction of 12 November 2026 ("copy, learn, adapt to our style, then delete what is not ours before live") the library also holds the real things:
+
+| What | Where | Tracked in git |
+|---|---|---|
+| Rules for the reference folder | `reference/README.md` | yes |
+| Index of every capture (site, link, date) | `reference/sources.json` | yes |
+| Pictures, scroll clips and page text from the 18 sites | `reference/raw/<site>/` | no, local study copies |
+| Every free React Bits component source, official repository, commit `9d9c687d` | `reference/raw/reactbits-src/` | no, local study copy |
+| React Bits inventory: 218 components with packages, WebGL, reduced motion, fit with our stack | `reference/reactbits-inventory.json` | yes |
+| The gate Relief runs on the adapted kit | `KIT_GATE.md` | yes |
+| Our adapted kit | `platform/packages/ui/` (built by Claude after Relief's handoff) | on the kit branch |
+
+Where a catalog note and the source disagree, the source wins. `04-type-productui-licensed-code.md` has a source check for its React Bits table.

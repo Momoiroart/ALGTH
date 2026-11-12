@@ -241,6 +241,22 @@
 | `Hyperspeed` | Backgrounds | Level-up warp transition, competition countdown speed lines | **High** (Three.js WebGL procedural light trails) | **High**: Render only during short transition sequences (max 2 seconds); never loop indefinitely. |
 | `Ballpit` | Backgrounds | Interactive physics playground for pre-school/introductory coding | **High** (Three.js + Matter.js / Cannon physics engine) | **Extreme**: High CPU physics calculation; restrict to dedicated demo sandboxes. |
 
+#### Source check of this table (Relief, 12 November 2026)
+
+Checked against the official repository at commit `9d9c687d` (`reference/reactbits-inventory.json`). Where this table and the source disagree, the source wins:
+
+| Row | What the source says |
+|---|---|
+| `Magnetic` | No such component. The real name is `Magnet` (Animations, no outside package). |
+| `SplitText` | Uses GSAP `SplitText` and `ScrollTrigger` plus `@gsap/react`, not CSS or Framer Motion. |
+| `BlurText` | Imports `motion` and has no reduced-motion branch. Our version needs both fixed. |
+| `SpecularButton` | Is in Components, not Micro, and draws with WebGL2. It is not a pure CSS button. |
+| `Particles`, `PixelTrail` | Draw with WebGL2, not Canvas 2D. `PixelTrail` has no reduced-motion branch. |
+| `FluidGlass`, `Aurora` | Draw with WebGL2, not CSS. |
+| `Ballpit` | Raw WebGL2 with its own physics. It imports neither Three.js nor Matter.js. |
+| `SquishSwitch`, `SwipeToast`, `BellToggle`, `CountUp`, `DecryptedText` | Import `motion` (and `@hugeicons/*` for the two with icons). Ported to GSAP or CSS and lucide-react. |
+| Counts | 218 components: Micro 35 and Backgrounds 64, not 34 and 63. |
+
 ---
 
 ### 2. lucide-react
