@@ -19,7 +19,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check as CheckMark, ChevronLeft, ChevronRight, Lightbulb, Lock, Star } from 'lucide-react';
+import { Activity, AlertCircle, Check as CheckMark, CheckCircle2, ChevronLeft, ChevronRight, Code, Compass, Lightbulb, Lock, RotateCcw, Sparkles, Star } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { PyReview } from './components/PyReview.tsx';
@@ -64,6 +64,7 @@ import './lesson-rework.css';
 import './lesson-rework-motion.css';
 // C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
 import './pysteps/hkico-stage.css';
+import './pysteps/split3zone.css';
 import { useLessonLayout } from './lessonLayout.ts';
 import { reworkCopy } from './lessonReworkCopy.ts';
 export { mathPieces } from './components/HintBody.tsx';
@@ -275,6 +276,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const taskRef = useRef<HTMLDivElement>(null);
   // "Answer again" leaves the page, so focus goes to the task it opened.
   useEffect(() => { if (again) taskRef.current?.focus(); }, [again]);
+
+  const isHkico = lesson.id.startsWith('hkico-') || lesson.id.startsWith('f160') || lesson.id.startsWith('f150');
+  const [activeMobileZone, setActiveMobileZone] = useState<'code' | 'task' | 'stage'>('task');
 
   // The bar: the lesson's phases then Done; the furthest phase reached so far is current, the ones before it done, Done once passed.
   const phases = lessonPhases(lesson);
@@ -900,6 +904,59 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     goal={bandLine ?? t.phase[step.phase]} goalId={workPrompt === undefined || bandLine !== undefined ? `${id}-prompt` : undefined} find={findLook}
     topic={cardOwn ? lesson.title : undefined} onGoalSlot={cardOwn && isCode ? setGoalSlot : undefined}
     progress={{ code: isCode, ran: ranIds.has(step.id), ready: !!ready, passed: solved || pendingPass || (past && !again) }}/>;
+
+  const contract = useMemo(() => {
+    if (!step) return { do: '', have: '', doneWhen: '', check: '', learn: '' };
+    const promptText = step.prompt[locale] || step.prompt.en || '';
+    const lines = promptText.split('\n').filter(Boolean);
+    const learnerStr = learner || (locale === 'th' ? 'นักเรียน' : 'Learner');
+    if (lines.length >= 5) {
+      return {
+        do: lines[0]!.replace(/\{learner\}/g, learnerStr),
+        have: lines[1]!.replace(/\{learner\}/g, learnerStr),
+        doneWhen: lines[2]!.replace(/\{learner\}/g, learnerStr),
+        check: lines[3]!.replace(/\{learner\}/g, learnerStr),
+        learn: lines[4]!.replace(/\{learner\}/g, learnerStr),
+      };
+    }
+    return {
+      do: step.task?.goal?.[locale] ?? (locale === 'th' ? 'ทำภารกิจตามที่โจทย์กำหนด' : 'Complete the task as specified'),
+      have: step.task?.chip?.[locale] ?? (locale === 'th' ? 'โปรแกรมและตัวเลือกคำตอบ' : 'Program and answer options'),
+      doneWhen: step.task?.done?.[locale] ?? (locale === 'th' ? 'ตอบคำถามถูกต้องครบถ้วน' : 'Correctly answer the question'),
+      check: locale === 'th' ? 'กดปุ่มตรวจคำตอบ' : 'Press Check button',
+      learn: step.task?.why?.[locale] ?? (locale === 'th' ? 'เรียนรู้แนวคิดการเขียนโปรแกรม' : 'Learn programming concepts'),
+    };
+  }, [step, locale, learner]);
+
+  const codeLines = useMemo(() => {
+    const codeStr = runnerProgram?.code || program?.code || (step?.ask.kind === 'code' ? (saved.code[step.id] ?? step.ask.starter) : '');
+    if (!codeStr) return [];
+    const lines = codeStr.split('\n');
+    return lines.length > 1 && lines[lines.length - 1] === '' ? lines.slice(0, -1) : lines;
+  }, [runnerProgram, program, step, saved.code]);
+
+  const currentLineNum = useMemo(() => {
+    if (runnerSteps && runnerSteps[runnerAt]) {
+      return runnerSteps[runnerAt]!.line || 1;
+    }
+    return 1;
+  }, [runnerSteps, runnerAt]);
+
+  const currentVars = useMemo(() => {
+    if (runnerSteps && runnerSteps[runnerAt]) {
+      return (runnerSteps[runnerAt]!.vars || {}) as Record<string, string>;
+    }
+    return {} as Record<string, string>;
+  }, [runnerSteps, runnerAt]);
+
+  const prevVars = useMemo(() => {
+    if (runnerSteps && runnerAt > 0 && runnerSteps[runnerAt - 1]) {
+      return (runnerSteps[runnerAt - 1]!.vars || {}) as Record<string, string>;
+    }
+    return {} as Record<string, string>;
+  }, [runnerSteps, runnerAt]);
+
+  const varEntries = useMemo(() => Object.entries(currentVars), [currentVars]);
   const taskText = step && <>
     {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={layout !== 'revise' && (past || !!verdict || (saved.wrong[step.id] ?? 0) > 0 || ranIds.has(step.id))} find={findLook} reveal={revealLook} goalId={`${id}-prompt`}/>
       : workPrompt !== undefined && <p className="py-prompt" id={rework && bandLine !== undefined ? `${id}-prompt-more` : `${id}-prompt`}><Prose text={keepMai(workPrompt)}/></p>}
@@ -935,165 +992,520 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
           {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header></InSlot>
-        {!cardSplit && actionBar}
-        {cardSplit && !done && step && <section ref={setCardBox} className="lesson-card" aria-label={t.goalCard} tabIndex={cardScrolls ? 0 : undefined}>{lessonBand}{cardIntro && (introLine ? introLineBox : introAgain)}</section>}
-        {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
-        <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
-          {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
-          {trek && <TrailStage state={trek} place={trailPlace} locale={locale} label={trailLabel(locale, trailPlace)} gust={gust} beat={trekBeat(line)} onAnchor={setTrailAnchor}/>}
-          {!trek && !(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
-          {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t} layout={beatLayout}/>}
-          {seenNow && !isCode && <SceneBeat code={seenNow.code} steps={seenNow.steps} at={seenAt} t={t} layout={beatLayout} error={seenNow.error}/>}
-          {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
-          {say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
-        </div>
-        {trek && <p className="trace-sr" aria-live="polite" lang={locale}>{trekLine(locale, trek, trailPlace)}</p>}
-        {/* Party paper on each Right! (R2), outside the scene so nothing clips it; a new right answer starts a new fall. */}
-        {cheer > 0 && <PartyPaper key={cheer}/>}
-        {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
-
-        {!done && step && (
-          <section ref={stepRef} className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
-            <div className="py-top">
-              <div className="py-heading">
-                <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.phase[step.phase]}</h2>
-                {/* HKICO R1.1: a block lesson's count is the question nav's alone; only the no-points note stays here. */}
-                {blocks ? step.phase === 'predict' && <p className="py-count">{t.noPoints}</p>
-                  : <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>}
-                {/* The scene is aria-hidden, so the first-guess line is read here too (Relief 27 Oct 12:42). */}
-                {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
-                {!railTask && !cardIntro && introAgain}
-              </div>
-              {!railTask && welcomeBox}
-              {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
-              {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
-              {!railTask && taskText}
-              {!railTask && introCard}
-              {!railTask && !cardIntro && introLine && introLineBox}
-              {isCode && <div className="pc-rail" ref={setRail}/>}
+        {isHkico && !done && step && layout !== 'revise' ? (
+          <div className="split-3zone-workspace">
+            {/* Mobile Tab Switcher */}
+            <div className="mobile-zone-tabs" role="tablist" aria-label="Workspace Views">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeMobileZone === 'task'}
+                className={`zone-tab-btn ${activeMobileZone === 'task' ? 'active' : ''}`}
+                onClick={() => setActiveMobileZone('task')}
+              >
+                <Sparkles size={16} aria-hidden="true" />
+                <span>{locale === 'th' ? 'ภารกิจ' : 'Mission'}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeMobileZone === 'code'}
+                className={`zone-tab-btn ${activeMobileZone === 'code' ? 'active' : ''}`}
+                onClick={() => setActiveMobileZone('code')}
+              >
+                <Code size={16} aria-hidden="true" />
+                <span>{locale === 'th' ? 'โค้ด' : 'Code'}</span>
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeMobileZone === 'stage'}
+                className={`zone-tab-btn ${activeMobileZone === 'stage' ? 'active' : ''}`}
+                onClick={() => setActiveMobileZone('stage')}
+              >
+                <Compass size={16} aria-hidden="true" />
+                <span>{locale === 'th' ? 'ด่านจำลอง' : 'Stage'}</span>
+              </button>
             </div>
-            {(runnerSteps && runnerProgram) || program ? (
-              // REVISE scrolls a long program in its own box from 1024 (lesson-revise.css), so the box takes focus and a name
-              // there for the keyboard (axe scrollable-region-focusable).
-              <div className="py-program" {...(layout === 'revise' && !isCode ? { tabIndex: 0, role: 'region', 'aria-label': t.code } : {})}>
-                {/* Blockly: the blocks are the program; the lines below them play a run (and stand in while Blockly loads). */}
-                {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
-                {island && <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
-                  <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
-                    <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>
-                  </Suspense>
-                </TaskBoundary>}
-                {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
-                {runnerSteps && runnerProgram ? <><LineRunner key={runnerKey} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ runner: runnerKey, at: next }); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
-                  : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
+
+            {/* Zone 1: Independent Code Trace Rail & Variables Panel */}
+            <div className={`workspace-zone zone-trace ${activeMobileZone === 'code' ? 'tab-visible' : ''}`}>
+              <div className="zone-header">
+                <div className="zone-header-title">
+                  <Code size={18} aria-hidden="true" />
+                  <h2>{locale === 'th' ? 'การติดตามโค้ด' : 'Code Trace'}</h2>
+                </div>
+                <span className="active-line-pill">L{currentLineNum}</span>
               </div>
-            ) : null}
-            <div className="py-task" ref={taskRef} tabIndex={-1}>
-              {/* Never over the stage: a look back (past or the last round) keeps the name only, not the call to act. */}
-              {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
-                <h3 id={`${id}-island-${step.id}`}>{cardIsland.title[locale]}</h3>
-                {cardLine && <p>{cardLine[locale]}</p>}
-              </section>}
-              {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
-              {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
-              {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
-              {step.ask.kind === 'code' && prevView ? (lesson.language === 'python' ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
-                : <Suspense fallback={null}>{savedBlocks(shownDraft.code[step.id] ?? step.ask.starter) && <BlockView program={savedBlocks(shownDraft.code[step.id] ?? step.ask.starter)!} look={lesson.language} label={t.code}/>}</Suspense>)
-                : step.ask.kind === 'code' ? (
-                <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
-                  <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
-                    <StepTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
-                      // A write step jumped to has the last round's program in this round's draft already (show, P3-1).
-                      code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
-                      // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was. Answering
-                      // again edits a copy: the saved program and its last Run stay as they were.
-                      onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
-                      onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
-                      wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-                      rail={wide && !(rework && blocks) ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={beatLayout} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} nextLesson={lessonLink} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={rework ? undefined : step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'} band={rework && !!blocks} goalSlot={cardOwn ? goalSlot : null}/>
-                  </Suspense>
-                </TaskBoundary>
-              ) : step.ask.kind === 'choice'
-                ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
-                : <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
-              {/* R2 (the Owner 23 Oct): after a Not yet, Need a hint? moves into the side panel with the reason. */}
-              {!(rework && blocks) && !isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
-              {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
-              {again && <p className="py-again-note">{t.againNote}</p>}
-              {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
-              <InSlot to={stepBar}><div className="py-actions">
-                {/* A code step shows its own verdict, case list and rescue (CodeTask); the actions keep Next and the save.
-                    The tray (the Owner 21 Oct) rides on the actions, by the Check button, so the result is where the eyes are. */}
-                {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={TRAY_ANCHOR} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
-                  problem={problem && <p role="alert">{problem}</p>}
-                  friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
-                  // The Owner 27 Oct 21:15 (the card 5 mock on Python): one word on the line, the reason in Wun's bubble, Next at the foot.
-                  reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> :verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
-                  /* HKICO stage (the Owner 28 Oct 22:00 #3): a block lesson's Next in the green panel on every step, so a pass never means closing it first. */
-                  next={plain ? (verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined)
-                    : blocks && verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
-                  lesson={lessonLink}
-                  label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
-                    : plain ? (verdict.correct ? t.rightPlain : t.notYet)
-                    : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
-                    : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
-                    {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
-                  detail={((!blocks && why) || plainPoints || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
-                      {plainPoints && <p className="py-tray-more">{fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</p>}
-                      {!blocks && why && !plain && <p className="py-verdict-why"><Prose text={why[locale] ?? why.en}/></p>}
-                      {/* A predict run is the answer: only after a right pick or Hint 2 (the Owner 21 Oct 17:45), also for a run kept in an older draft. */}
-                      {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h3>{t.runTitle}</h3><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
-                      {stuck && <div className="py-nudge"><h3>{t.nudgeTitle}</h3><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
-                      {stuck && (ticks || lines || step.hint || pointer) && (
-                        <div className="py-rescue">
-                          <h3>{t.rescueTitle}</h3>
-                          {ticks && <p>{fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing })}</p>}
-                          {lines?.line && <p>{fill(t.rescueLine, { n: lines.line })}</p>}
-                          {lines && lineCount(typed) !== lines.lines && <p>{lines.lines === 1 ? t.rescueLinesOne : fill(t.rescueLines, { k: lines.lines })}</p>}
-                          {pointer && <button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introCard}</button>}
-                          {step.hint && <><h4>{t.stepHint}</h4><HintBody hint={step.hint} locale={locale}/></>}
+              <div className="trace-scroll-rail" tabIndex={0} role="region" aria-label={locale === 'th' ? 'หน้าต่างโค้ด' : 'Code Trace Viewer'}>
+                <div className="trace-lines-list">
+                  {codeLines.map((lineText, idx) => {
+                    const lineNo = idx + 1;
+                    const isActive = lineNo === currentLineNum;
+                    return (
+                      <div key={idx} className={`trace-line-row ${isActive ? 'line-active' : ''}`}>
+                        <span className="trace-gutter-num">{lineNo}</span>
+                        <span className="trace-pointer-indicator" aria-hidden="true">{isActive ? '→' : ''}</span>
+                        <span className="trace-code-content">{lineText || ' '}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              <div className="trace-variables-panel">
+                <div className="var-panel-header">
+                  <Activity size={14} aria-hidden="true" />
+                  <h3>{locale === 'th' ? 'ตัวแปรปัจจุบัน' : 'Variables'}</h3>
+                </div>
+                <div className="var-items-grid">
+                  {varEntries.length === 0 ? (
+                    <p className="no-vars-msg">{locale === 'th' ? 'ยังไม่มีตัวแปร' : 'No active variables'}</p>
+                  ) : (
+                    varEntries.map(([k, val]) => {
+                      const changed = prevVars[k] !== undefined && prevVars[k] !== val;
+                      return (
+                        <span key={k} className={`var-badge ${changed ? 'var-changed' : ''}`}>
+                          <span className="var-key">{k}:</span>
+                          <span className="var-val">{val}</span>
+                          {changed && <span className="var-delta-tag" title={locale === 'th' ? 'ค่าเปลี่ยนแปลง' : 'Changed'} aria-label="Delta">Δ</span>}
+                        </span>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Zone 2: Mission & 5-Point Learning Contract */}
+            <div className={`workspace-zone zone-mission ${activeMobileZone === 'task' ? 'tab-visible' : ''}`}>
+              <div className="zone-header">
+                <div className="zone-header-title">
+                  <Sparkles size={18} aria-hidden="true" />
+                  <h2>{locale === 'th' ? 'ภารกิจและสัญญาการเรียนรู้' : 'Mission & Contract'}</h2>
+                </div>
+                <span className="active-line-pill">{t.phase[step.phase]} · {view + 1}/{lesson.steps.length}</span>
+              </div>
+              <div className="mission-scroll-body" tabIndex={0} role="region" aria-label={locale === 'th' ? 'รายละเอียดภารกิจ' : 'Mission Details'}>
+                {taskText}
+                <div className="mission-card-deck">
+                  <div className="task-part">
+                    <span className="part-tag tag-do">{locale === 'th' ? 'DO · สิ่งที่ต้องทำ' : 'DO'}</span>
+                    <p className="part-text">{contract.do}</p>
+                  </div>
+                  <div className="task-part">
+                    <span className="part-tag tag-have">{locale === 'th' ? 'HAVE · สิ่งที่มีให้' : 'HAVE'}</span>
+                    <p className="part-text">{contract.have}</p>
+                  </div>
+                  <div className="task-part">
+                    <span className="part-tag tag-done-when">{locale === 'th' ? 'DONE WHEN · สำเร็จเมื่อ' : 'DONE WHEN'}</span>
+                    <p className="part-text">{contract.doneWhen}</p>
+                  </div>
+                  <div className="task-part">
+                    <span className="part-tag tag-check">{locale === 'th' ? 'CHECK · ตรวจสอบ' : 'CHECK'}</span>
+                    <p className="part-text">{contract.check}</p>
+                  </div>
+                  <div className="task-part">
+                    <span className="part-tag tag-learn">{locale === 'th' ? 'LEARN · สิ่งที่ได้เรียนรู้' : 'LEARN'}</span>
+                    <p className="part-text">{contract.learn}</p>
+                  </div>
+                </div>
+
+                <div className="py-task" ref={taskRef} tabIndex={-1}>
+                  {step.ask.kind === 'choice' ? (
+                    <ChoiceCard
+                      id={`${id}-${step.id}`}
+                      ask={step.ask}
+                      picked={picked}
+                      onPick={next => { setPicked(next); setVerdict(null); }}
+                      notes={why ? NO_NOTES : notes}
+                      locale={locale}
+                      t={t}
+                      disabled={busy || !!verdict?.correct || pendingPass || (past && !again)}
+                      order={order}
+                      judged={judged}
+                      marked={marked}
+                    />
+                  ) : step.ask.kind === 'code' ? (
+                    <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
+                      <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
+                        <StepTask
+                          key={`${step.id}-${review}-${again}`}
+                          id={`${id}-${step.id}`}
+                          stepId={step.id}
+                          ask={step.ask}
+                          locale={locale}
+                          t={t}
+                          learner={learner}
+                          code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter}
+                          last={saved.last[step.id]}
+                          onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
+                          onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
+                          wrong={review ? 0 : saved.wrong[step.id] ?? 0}
+                          passed={review ? !again : !!verdict?.correct || pendingPass}
+                          canShow={!past && canShow(step.phase)}
+                          nudge={step.nudge}
+                          passNote={step.passNote}
+                          hint={step.hint}
+                          rail={null}
+                          game={gameSlot}
+                          onStage={panes && blocks === 'scratch' ? toStage : undefined}
+                          bar={null}
+                          beat={beatSlot}
+                          beatLayout={beatLayout}
+                          holdAutoRun={on3d && !ready3d && !holdOver}
+                          onReplayStep={setCodeReplay}
+                          onRunning={onCodeRunning}
+                          onHintOpen={() => setHinted(true)}
+                          friend={look ? flatMood : undefined}
+                          react={reactSize}
+                          task={null}
+                          taskTop={null}
+                          onCaseInputs={props.onCaseInputs}
+                          onCheckCases={props.onCheckCases}
+                          onRevealStep={props.onRevealStep}
+                          onChecked={result => codeChecked(result, step, past, token)}
+                          onShown={codeShown}
+                          onNext={navNext && navOpen ? nextStep : undefined}
+                          nextLabel={lastStep ? t.finishTask : t.trayNext}
+                          nextLesson={lessonLink}
+                          chip={step.task?.chip[locale] ?? t.phase[step.phase]}
+                          card={undefined}
+                          checkSlot={null}
+                          fixedCard={false}
+                          band={false}
+                          goalSlot={null}
+                        />
+                      </Suspense>
+                    </TaskBoundary>
+                  ) : (
+                    <>
+                      {markedText !== undefined && (
+                        <div className="py-marked-lines">
+                          <h3>{t.shownTab}</h3>
+                          <pre translate="no" lang="en" dir="ltr">{markedText}</pre>
                         </div>
                       )}
-                      {hintInPanel && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
-                      {ladderInPanel && ladder}
-                    </>}/>}
-                {/* HKICO R1: a block lesson's Back, Next and save lines live in the question nav below (any lesson's in REVISE). */}
-                {!qnav && view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
-                {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
-                {!qnav && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary py-next" disabled={busy} onClick={nextStep}>{t.next}</button>}
-                {pendingPass && <>{!qnav && <p>{t.savePending}</p>}<button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
-                {!reviseBar && checkControls}
-                {!verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
-                {/* Relief O14 review: the live region stays mounted on a step that can be shown; only its text changes. */}
-                {!isCode && !past && <p className={markedText !== undefined ? 'py-shown' : 'py-live'} role="status">{markedText !== undefined && <>{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</>}</p>}
-                {shown && !shownTone && markedText === undefined && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
-                {!qnav && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
-                {!qnav && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
-                {saveError && <>{!qnav && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
-                {!qnav && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
+                      <OutputConsole
+                        id={`${id}-${step.id}`}
+                        value={typed}
+                        onChange={value => { setTyped(value); setVerdict(null); }}
+                        t={t}
+                        disabled={busy || !!verdict?.correct || (past && !again)}
+                      />
+                    </>
+                  )}
+
+                  <div style={{ marginTop: '12px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                    {checkControls}
+                  </div>
+
+                  {step.hint && (
+                    <details className="mission-hints-drawer" style={{ marginTop: '12px' }}>
+                      <summary className="hints-toggle-btn">
+                        <Lightbulb size={18} aria-hidden="true" />
+                        <span>{t.needHint}</span>
+                      </summary>
+                      <div className="hints-content-panel">
+                        <HintBody hint={step.hint} locale={locale} />
+                      </div>
+                    </details>
+                  )}
+
+                  {!ladderInPanel && ladder}
+                </div>
               </div>
-              {qnav && <nav className="py-tasknav" aria-label={t.tasks}>
-                {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{!blocks ? t.stepBack : reviseBar && !rework ? t.backShort : t.prevTask}</span></button>}
-                <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
-                {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
-                {navReason && <span className="py-tasknav-reason" aria-hidden="true">{navReason}</span>}
-                {/* REWORK: a block lesson's choice step's hint is the band's Hint, left of Check; its text opens under the band.
-                    A Python step keeps its own Need a hint? (Relief 31 Oct 01:58: in the Python nav it fell to a second row). */}
-                {rework && blocks && !isCode && !past && !stuck && step.hint && !hintInPanel && <BandHint label={t.stepHint} id={`${id}-band-hint`}><HintBody hint={step.hint} locale={locale}/></BandHint>}
-                {reviseBar && <span className="py-tasknav-check">
-                  {checked ? <span className="py-checked"><CheckMark size={18} strokeWidth={2.6} aria-hidden="true"/>{t.checked}</span> : checkControls}
-                  <span className="py-check-slot" ref={setCheckSlot}/>
-                </span>}
-                {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{!blocks ? t.next : lastStep ? t.finishTask : rework ? reworkCopy[locale].next : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
-              </nav>}
-              </InSlot>
-              {!ladderInPanel && ladder}
             </div>
-          </section>
+
+            {/* Zone 3: Pong Desert Stage Simulation Canvas & Playback HUD */}
+            <div className={`workspace-zone zone-stage ${activeMobileZone === 'stage' ? 'tab-visible' : ''}`}>
+              <div className="zone-header">
+                <div className="zone-header-title">
+                  <Compass size={18} aria-hidden="true" />
+                  <h2>{locale === 'th' ? 'ด่านจำลองการเดินทาง' : 'Pong Desert Stage'}</h2>
+                </div>
+                <span className="active-line-pill">{trailLabel(locale, trailPlace)}</span>
+              </div>
+
+              <div className="stage-viewport-shell">
+                <div className="stage-telemetry-hud" aria-label="HUD Telemetry">
+                  <div className="hud-metric">
+                    <span className="hud-label">Step:</span>
+                    <span className="hud-value">{view + 1}/{lesson.steps.length}</span>
+                  </div>
+                  <div className="hud-metric">
+                    <span className="hud-label">Gust:</span>
+                    <span className="hud-value">{gust ?? 0}m/s</span>
+                  </div>
+                  <div className="hud-metric">
+                    <span className="hud-label">Phase:</span>
+                    <span className="hud-value">{t.phase[step.phase]}</span>
+                  </div>
+                </div>
+
+                <div className="stage-canvas-wrapper">
+                  {trek ? (
+                    <TrailStage
+                      state={trek}
+                      place={trailPlace}
+                      locale={locale}
+                      label={trailLabel(locale, trailPlace)}
+                      gust={gust}
+                      beat={trekBeat(line)}
+                      onAnchor={setTrailAnchor}
+                    />
+                  ) : on3d && ready3d ? (
+                    <div className="meadow-field" data-3d="true">
+                      <Meadow3DView
+                        view={meadowView}
+                        onLayout={(layout: MeadowLayout) => setLayout3d(layout)}
+                        onReady={() => setReady3d(true)}
+                        onFail={() => setFailed(true)}
+                      />
+                    </div>
+                  ) : (
+                    <div className="py-scene-flat">
+                      <FlatCast
+                        pose={flatMood}
+                        beat={actor}
+                        alt={(replay?.at ?? 0) % 2 === 1}
+                        say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}
+                      />
+                    </div>
+                  )}
+                </div>
+
+                {say && (
+                  <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>
+                    {say}
+                  </p>
+                )}
+              </div>
+
+              <div className="stage-playback-bar">
+                <button
+                  type="button"
+                  className="playback-btn"
+                  aria-label="Previous execution line"
+                  disabled={runnerAt <= 0}
+                  onClick={() => {
+                    if (runnerAt > 0) {
+                      const prev = runnerAt - 1;
+                      setRunnerAt(prev);
+                      setRunnerFrame({ runner: runnerKey, at: prev });
+                    }
+                  }}
+                >
+                  <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <span style={{ fontSize: '13px', fontWeight: 700, minWidth: '80px', textAlign: 'center' }}>
+                  Line {currentLineNum}
+                </span>
+                <button
+                  type="button"
+                  className="playback-btn"
+                  aria-label="Next execution line"
+                  disabled={!runnerSteps || runnerAt >= runnerSteps.length - 1}
+                  onClick={() => {
+                    if (runnerSteps && runnerAt < runnerSteps.length - 1) {
+                      const next = runnerAt + 1;
+                      setRunnerAt(next);
+                      setRunnerFrame({ runner: runnerKey, at: next });
+                    }
+                  }}
+                >
+                  <ChevronRight size={20} aria-hidden="true" />
+                </button>
+              </div>
+
+              {verdict && (
+                <div className={`stage-verdict-tray ${verdict.correct ? 'tone-pass' : 'tone-fail'}`} role="alert" aria-live="polite">
+                  <div className="verdict-banner">
+                    <div className="verdict-icon">
+                      {verdict.correct ? <CheckCircle2 size={24} aria-hidden="true" /> : <AlertCircle size={24} aria-hidden="true" />}
+                    </div>
+                    <div className="verdict-text-group">
+                      <h4 className="verdict-title">
+                        {verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : t.notYet}
+                      </h4>
+                      <p className="verdict-msg">
+                        {why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : t.sayWrong)}
+                      </p>
+                      {verdict.correct && verdict.awarded > 0 && (
+                        <span className="verdict-xp-badge">
+                          <Star size={13} aria-hidden="true" /> +{verdict.awarded} XP
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="verdict-actions">
+                    {!verdict.correct && (
+                      <button
+                        type="button"
+                        className="verdict-action-btn btn-try-again"
+                        onClick={() => { setVerdict(null); setPicked(new Set()); setTyped(''); }}
+                      >
+                        <RotateCcw size={16} aria-hidden="true" />
+                        <span>{locale === 'th' ? 'ลองอีกครั้ง' : 'Try Again'}</span>
+                      </button>
+                    )}
+                    {verdict.correct && (
+                      <button
+                        type="button"
+                        className="verdict-action-btn btn-next-task"
+                        data-testid="hkico-next-task"
+                        onClick={nextStep}
+                      >
+                        <span>{lastStep ? t.finishTask : t.trayNext}</span>
+                        <ChevronRight size={18} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+            {cheer > 0 && <PartyPaper key={cheer} />}
+          </div>
+        ) : (
+          <>
+            {!cardSplit && actionBar}
+            {cardSplit && !done && step && <section ref={setCardBox} className="lesson-card" aria-label={t.goalCard} tabIndex={cardScrolls ? 0 : undefined}>{lessonBand}{cardIntro && (introLine ? introLineBox : introAgain)}</section>}
+            {panes && <div className="trace-stage-tabs py-panes" role="group" aria-label={t.panes}>{(['task', 'code', 'stage'] as const).map(each => <button key={each} type="button" aria-pressed={pane === each} onClick={() => setPaneAt({ view, pane: each })}>{each === 'task' ? t.tabTask : each === 'code' ? t.paneBlocks : blocks === 'scratch' ? t.paneStage : t.tabScreen}</button>)}</div>}
+            <div ref={sceneRef} className="py-scene trace-game-scene trace-slimes" data-beat={meadowView.phase} data-ended={completed || undefined} data-cheer={cheer} data-want3d={(want3d && !failed) || undefined} data-roomy={roomy || undefined} data-three={(on3d && ready3d) || undefined} data-actor-beat={actorKey(actor)} data-actor-round={actor.round?.n} aria-hidden="true">
+              {on3d && <div className="meadow-field" data-3d={ready3d || undefined}><Meadow3DView view={meadowView} onLayout={(layout: MeadowLayout) => setLayout3d(layout)} onReady={() => setReady3d(true)} onFail={() => setFailed(true)}/></div>}
+              {trek && <TrailStage state={trek} place={trailPlace} locale={locale} label={trailLabel(locale, trailPlace)} gust={gust} beat={trekBeat(line)} onAnchor={setTrailAnchor}/>}
+              {!trek && !(on3d && ready3d) && <div className="py-scene-flat"><FlatCast pose={flatMood} beat={actor} alt={(replay?.at ?? 0) % 2 === 1} say={replay && actor.kind === 'print' ? sceneBeat(replay.code, replay.steps, replay.at).printed : undefined}/></div>}
+              {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t} layout={beatLayout}/>}
+              {seenNow && !isCode && <SceneBeat code={seenNow.code} steps={seenNow.steps} at={seenAt} t={t} layout={beatLayout} error={seenNow.error}/>}
+              {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
+              {say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
+            </div>
+            {trek && <p className="trace-sr" aria-live="polite" lang={locale}>{trekLine(locale, trek, trailPlace)}</p>}
+            {cheer > 0 && <PartyPaper key={cheer}/>}
+            {isCode && !done && <div className="pc-game-slot" ref={setGameSlot}/>}
+
+            {!done && step && (
+              <section ref={stepRef} className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
+                <div className="py-top">
+                  <div className="py-heading">
+                    <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.phase[step.phase]}</h2>
+                    {blocks ? step.phase === 'predict' && <p className="py-count">{t.noPoints}</p>
+                      : <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>}
+                    {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
+                    {!railTask && !cardIntro && introAgain}
+                  </div>
+                  {!railTask && welcomeBox}
+                  {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
+                  {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
+                  {!railTask && taskText}
+                  {!railTask && introCard}
+                  {!railTask && !cardIntro && introLine && introLineBox}
+                  {isCode && <div className="pc-rail" ref={setRail}/>}
+                </div>
+                {(runnerSteps && runnerProgram) || program ? (
+                  <div className="py-program" {...(layout === 'revise' && !isCode ? { tabIndex: 0, role: 'region', 'aria-label': t.code } : {})}>
+                    {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
+                    {island && <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
+                      <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
+                        <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>
+                      </Suspense>
+                    </TaskBoundary>}
+                    {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
+                    {runnerSteps && runnerProgram ? <><LineRunner key={runnerKey} startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ runner: runnerKey, at: next }); setProblem(''); }} runAll/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
+                      : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
+                  </div>
+                ) : null}
+                <div className="py-task" ref={taskRef} tabIndex={-1}>
+                  {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
+                    <h3 id={`${id}-island-${step.id}`}>{cardIsland.title[locale]}</h3>
+                    {cardLine && <p>{cardLine[locale]}</p>}
+                  </section>}
+                  {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
+                  {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
+                  {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
+                  {step.ask.kind === 'code' && prevView ? (lesson.language === 'python' ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
+                    : <Suspense fallback={null}>{savedBlocks(shownDraft.code[step.id] ?? step.ask.starter) && <BlockView program={savedBlocks(shownDraft.code[step.id] ?? step.ask.starter)!} look={lesson.language} label={t.code}/>}</Suspense>)
+                    : step.ask.kind === 'code' ? (
+                    <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
+                      <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
+                        <StepTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
+                          code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
+                          onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
+                          onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
+                          wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
+                          rail={wide && !(rework && blocks) ? rail : null} game={gameSlot} onStage={panes && blocks === 'scratch' ? toStage : undefined} bar={reviseBar && !blocks ? null : taskBar} beat={beatSlot} beatLayout={beatLayout} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning}onHintOpen={() => setHinted(true)} friend={look ? flatMood : undefined} react={reactSize}task={railTask ? <>{taskText}{introLine && introLineBox}</> : undefined} taskTop={railTask ? <>{welcomeBox}{introCard}{introAgain}</> : undefined} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} onNext={navNext && navOpen ? nextStep : undefined} nextLabel={lastStep ? t.finishTask : t.trayNext} nextLesson={lessonLink} chip={step.task?.chip[locale] ?? t.phase[step.phase]} card={rework ? undefined : step.task} checkSlot={reviseBar ? checkSlot : null} fixedCard={layout === 'revise'} band={rework && !!blocks} goalSlot={cardOwn ? goalSlot : null}/>
+                      </Suspense>
+                    </TaskBoundary>
+                  ) : step.ask.kind === 'choice'
+                    ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
+                    : <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
+                  {!(rework && blocks) && !isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+                  {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+                  {again && <p className="py-again-note">{t.againNote}</p>}
+                  {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
+                  <InSlot to={stepBar}><div className="py-actions">
+                    {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={TRAY_ANCHOR} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+                      problem={problem && <p role="alert">{problem}</p>}
+                      friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
+                      reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> :verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
+                      next={plain ? (verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined)
+                        : blocks && verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
+                      lesson={lessonLink}
+                      label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
+                        : plain ? (verdict.correct ? t.rightPlain : t.notYet)
+                        : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
+                        : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
+                        {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
+                      detail={((!blocks && why) || plainPoints || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
+                          {plainPoints && <p className="py-tray-more">{fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</p>}
+                          {!blocks && why && !plain && <p className="py-verdict-why"><Prose text={why[locale] ?? why.en}/></p>}
+                          {(verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) && <div className="py-run"><h3>{t.runTitle}</h3><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutputDone}</pre>{verdict.run.error === 'timeout' ? <p className="py-run-error"><strong>{t.timeout}</strong></p> : verdict.run.error && <p className="py-run-error"><strong>{t.runError}</strong><code translate="no" lang="en" dir="ltr">{verdict.run.error}</code></p>}</div>}
+                          {stuck && <div className="py-nudge"><h3>{t.nudgeTitle}</h3><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'choice' ? step.ask.mode : 'console'], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
+                          {stuck && (ticks || lines || step.hint || pointer) && (
+                            <div className="py-rescue">
+                              <h3>{t.rescueTitle}</h3>
+                              {ticks && <p>{fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing })}</p>}
+                              {lines?.line && <p>{fill(t.rescueLine, { n: lines.line })}</p>}
+                              {lines && lineCount(typed) !== lines.lines && <p>{lines.lines === 1 ? t.rescueLinesOne : fill(t.rescueLines, { k: lines.lines })}</p>}
+                              {pointer && <button type="button" className="trace-btn" onClick={() => setReopen(true)}>{t.introCard}</button>}
+                              {step.hint && <><h4>{t.stepHint}</h4><HintBody hint={step.hint} locale={locale}/></>}
+                            </div>
+                          )}
+                          {hintInPanel && step.hint && <details className="py-step-hint"><summary><Lightbulb size={18} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+                          {ladderInPanel && ladder}
+                        </>}/>}
+                    {!qnav && view > 0 && <button type="button" className="trace-btn" disabled={busy} onClick={() => show(view - 1)}>{t.stepBack}</button>}
+                    {review && !again && shownDraft.answers[step.id] && <button type="button" className="trace-btn" onClick={answerAgain}>{t.answerAgain}</button>}
+                    {!qnav && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary py-next" disabled={busy} onClick={nextStep}>{t.next}</button>}
+                    {pendingPass && <>{!qnav && <p>{t.savePending}</p>}<button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
+                    {!reviseBar && checkControls}
+                    {!verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
+                    {!isCode && !past && <p className={markedText !== undefined ? 'py-shown' : 'py-live'} role="status">{markedText !== undefined && <>{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</>}</p>}
+                    {shown && !shownTone && markedText === undefined && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
+                    {!qnav && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
+                    {!qnav && verdict?.correct && step.phase === 'challenge' && saving && <p role="status">{t.saving}</p>}
+                    {saveError && <>{!qnav && <p role="alert">{t.saveError}</p>}<button type="button" className="trace-btn" onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
+                    {!qnav && !past && (verdict?.correct || pendingPass) && step.phase === 'challenge' && roundPassed && !saving && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
+                  </div>
+                  {qnav && <nav className="py-tasknav" aria-label={t.tasks}>
+                    {view > 0 && <button type="button" className="trace-btn py-tasknav-prev" disabled={busy} onClick={() => show(view - 1)}><ChevronLeft size={20} aria-hidden="true"/><span>{!blocks ? t.stepBack : reviseBar && !rework ? t.backShort : t.prevTask}</span></button>}
+                    <span className="py-tasknav-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}</span>
+                    {navWhy && <p id={`${id}-next-why`} className="py-tasknav-why" role={saveError ? 'alert' : saving ? 'status' : undefined}>{navWhy}</p>}
+                    {navReason && <span className="py-tasknav-reason" aria-hidden="true">{navReason}</span>}
+                    {rework && blocks && !isCode && !past && !stuck && step.hint && !hintInPanel && <BandHint label={t.stepHint} id={`${id}-band-hint`}><HintBody hint={step.hint} locale={locale}/></BandHint>}
+                    {reviseBar && <span className="py-tasknav-check">
+                      {checked ? <span className="py-checked"><CheckMark size={18} strokeWidth={2.6} aria-hidden="true"/>{t.checked}</span> : checkControls}
+                      <span className="py-check-slot" ref={setCheckSlot}/>
+                    </span>}
+                    {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} aria-hidden="true"/>}<span>{!blocks ? t.next : lastStep ? t.finishTask : rework ? reworkCopy[locale].next : t.nextTask}</span>{navOpen && <ChevronRight size={20} aria-hidden="true"/>}</button>}
+                  </nav>}
+                  </InSlot>
+                  {!ladderInPanel && ladder}
+                </div>
+              </section>
+            )}
+            {cardSplit && actionBar}
+          </>
         )}
-        {/* REWORK + master mix (must 4): a block lesson's one action row comes after the work, so the order is the card, the
-            stage, the work, then Hint, Run, Check, Next (and the keyboard meets them in that order). */}
-        {cardSplit && actionBar}
 
         {done && (
           <section className="py-done" aria-labelledby={`${id}-done`}>
