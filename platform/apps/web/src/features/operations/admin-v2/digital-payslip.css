@@ -10,6 +10,40 @@
   box-sizing: border-box;
 }
 
+/* Target 04 Showcase Section Header */
+.payslip-section-intro {
+  margin-bottom: 20px;
+}
+
+.payslip-section-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: #ede9fe;
+  color: #6d28d9;
+  margin-bottom: 8px;
+}
+
+.payslip-section-heading {
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-on-surface, #0f172a);
+  margin: 0 0 6px 0;
+  letter-spacing: -0.02em;
+}
+
+.payslip-section-desc {
+  font-size: 0.875rem;
+  color: var(--color-muted, #64748b);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* Showcase Header Box matching Mockup */
 .payslip-header {
   display: flex;
   flex-wrap: wrap;
@@ -22,18 +56,205 @@
 
 .payslip-title-block h3 {
   margin: 0;
-  font-size: 1.5rem;
+  font-size: 1.25rem;
   font-weight: 800;
-  color: var(--color-primary, #6366f1);
+  color: var(--color-on-surface, #0f172a);
   letter-spacing: -0.025em;
 }
 
 .payslip-title-block p {
   margin: 4px 0 0;
-  font-size: 0.875rem;
+  font-size: 0.8125rem;
   color: var(--color-muted, #64748b);
 }
 
+/* 4-Column KPI Summary Grid matching Mockup lines 824-853 */
+.payslip-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat-tile {
+  background: var(--color-background-soft, #f8fafc);
+  padding: 12px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.stat-tile span {
+  font-size: 0.75rem;
+  color: var(--color-muted, #64748b);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-tile strong {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--color-on-surface, #0f172a);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile.highlight-net {
+  background: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+
+.stat-tile.highlight-net span {
+  color: #065f46 !important;
+}
+
+.stat-tile.highlight-net strong {
+  color: #047857 !important;
+}
+
+/* Bank Export Button matching Mockup */
+.export-btn {
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #cbd5e1);
+  color: var(--color-on-surface, #0f172a);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  touch-action: manipulation;
+}
+
+.export-btn:hover:not(:disabled) {
+  background: var(--color-background-soft, #f1f5f9);
+  border-color: #94a3b8;
+}
+
+.export-btn:focus-visible {
+  outline: 3px solid var(--color-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+.export-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--color-background-soft, #f8fafc);
+}
+
+/* Dispute & Safety Alert Banners */
+.dispute-alert-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  font-size: 0.875rem;
+  margin: 16px 0;
+}
+
+.dispute-alert-banner.warning {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #f59e0b;
+  color: #92400e;
+}
+
+.dispute-alert-banner.danger {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #ef4444;
+  color: #991b1b;
+}
+
+.dispute-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 9999px;
+  text-transform: uppercase;
+}
+
+.dispute-badge.open {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+
+.dispute-badge.resolved {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+
+/* Dispute Row Action Button */
+.dispute-action-btn {
+  background: transparent;
+  border: 1px solid var(--color-border, #cbd5e1);
+  border-radius: 6px;
+  padding: 4px 10px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+  color: var(--color-muted, #64748b);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+}
+
+.dispute-action-btn:hover {
+  background: var(--color-background-soft, #f1f5f9);
+  color: var(--color-on-surface, #0f172a);
+}
+
+/* Dispute Modal */
+.dispute-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+  backdrop-filter: blur(2px);
+}
+
+.dispute-modal-card {
+  background: var(--color-surface, #ffffff);
+  border-radius: 14px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  max-width: 480px;
+  width: 100%;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.dispute-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+/* Meta Grid */
 .payslip-meta-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
@@ -204,7 +425,7 @@
   touch-action: manipulation;
 }
 
-.payslip-btn:hover {
+.payslip-btn:hover:not(:disabled) {
   background: var(--color-background-soft, #f1f5f9);
 }
 
@@ -221,6 +442,12 @@
 .payslip-btn:focus-visible {
   outline: 3px solid var(--color-primary, #6366f1);
   outline-offset: 2px;
+}
+
+.payslip-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  background: var(--color-background-soft, #f8fafc);
 }
 
 .payslip-footer-notice {
@@ -250,7 +477,9 @@
     max-width: 100% !important;
     padding: 0 !important;
   }
-  .payslip-actions-bar {
+  .payslip-actions-bar,
+  .export-btn,
+  .dispute-action-btn {
     display: none !important;
   }
 }
@@ -263,6 +492,38 @@
 
 :root[data-theme='dark'] .payslip-header {
   border-color: #334155;
+}
+
+:root[data-theme='dark'] .stat-tile {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+:root[data-theme='dark'] .stat-tile strong {
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .stat-tile.highlight-net {
+  background: #064e3b !important;
+  border-color: #059669 !important;
+}
+
+:root[data-theme='dark'] .stat-tile.highlight-net span {
+  color: #a7f3d0 !important;
+}
+
+:root[data-theme='dark'] .stat-tile.highlight-net strong {
+  color: #6ee7b7 !important;
+}
+
+:root[data-theme='dark'] .export-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .export-btn:hover:not(:disabled) {
+  background: #334155;
 }
 
 :root[data-theme='dark'] .payslip-meta-grid,
@@ -290,4 +551,14 @@
 :root[data-theme='dark'] .payslip-net-label,
 :root[data-theme='dark'] .payslip-baht-text {
   color: #e0e7ff;
+}
+
+:root[data-theme='dark'] .payslip-btn {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .payslip-btn:hover:not(:disabled) {
+  background: #334155;
 }
