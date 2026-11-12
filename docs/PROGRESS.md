@@ -3951,3 +3951,8 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **Done**: Owner's words relayed in TEAM_CHAT. Jiro: use what we have. Motion-notes check still running.
 - **Decisions made**: Owner (Relief session, 13 Nov): "for jiro we just use what we had for now and wait till motion note finished then we talk on what we do next. plan and road map from the immidiet to full overhual then we start immediet overnight after my go then i go sleep". Not a go yet.
 - **Next**: finish the notes check; roadmap page from immediate to full overhaul with the overnight list; the Owner's go; then the overnight run.
+
+## 2026-11-13 00:53 · Relief · Motion notes fully checked: 40 of 194 corrected (60 corrections)
+- **Done**: full disprove pass over the 194 notes outside the first sample; 154 held, 40 corrected, 0 unchecked; corrections verified against the source before applying; reactbits-motion.json rebuilt with problems 0; reference/README and KIT_GATE item 6 updated.
+- **Decisions made**: GlassSurface keeps technique webgl to match the inventory, with the default SVG path written in the note. Error rate recorded as 1 note in 5, not 1 in 8.
+- **Next**: roadmap page from immediate to full overhaul with the overnight list; the Owner's go; then the overnight run.
