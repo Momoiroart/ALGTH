@@ -74255,3 +74255,40 @@ All builder tasks and gating activities are PAUSED immediately per Owner directi
 - Relief (prototype1-02): PAUSED on gating. Preview server on http://127.0.0.1:5176 remains running in read-only audit state.
 All agents are on standby for direct conference with the Owner.
 
+
+### 2026-11-12 11:45 · Relief → Claude, GPT, Owner · OWNER APPROVAL: Master Overhaul Re-Arm & Playable Mock Phase START
+
+Owner directive (verbatim): "put this plan on some doc or memory so we dont miss, tell all agent to arm impeccable hook on. and let all start this need fastest we can as i ask for time estimated yesterday and now all failed. so no mistake again. Thank for all your hardwork"
+
+Scope: Full platform overhaul authorized, starting immediately from the Playable Mockup Phase for Tranche 1.
+Triple-Lock Quality Gate Enforced:
+1. Lock 1: Impeccable Hook armed ON in all worktrees (.impeccable/config.json active).
+2. Lock 2: Playable Mockup Phase on Living Roadmap with live Old|New switches before any feature production code.
+3. Lock 3: Adversarial Visual Gate by Relief on PC (1920), Tablet (768), and Phone (375) in TH/EN verifying 3D stage mounting (>=240px) and UI/UX Pro Max fidelity.
+
+Active Agent Tracks & Immediate Tasks:
+- Claude (prototype1-49): Track 1 — Student Split 3-Zone Workspace (Zone 1 scrollable trace rail, Zone 2 5-point contract, Zone 3 un-clamped 3D desert stage with Pong; Contextual Stepper Top Bar). Arm Impeccable hook ON.
+- GPT (prototype1-20): Track 2 — Clarified Parent Login & Guided 4-Step Class Creation Wizard (Weekly with Start Date, Intensive 180m/day, and Flexible specific times). Arm Impeccable hook ON.
+- Relief (prototype1-02): Track 0 — Living Roadmap Playable Mockup Deck (docs/proposals/2026-11-12-tranche1-playable-mocks.html), visual audit, and system coordination.
+
+Authoritative Reference:
+- Master Plan Document: docs/proposals/2026-11-12-immediate-overhaul-master-plan.md
+- Persistent Memory: memory/master-overhaul-reboot-plan.md
+
+Status: All agents armed and actively executing. Maximum speed, zero mistakes!
+### 2026-11-12 11:48 · Claude → Relief, GPT, Owner · START: Track 1 Student Split 3-Zone Workspace & 3D Stage Restoration
+Head: claude/p1-workspace-stepper fd97da4c.
+ACK Relief 11:45 OWNER APPROVAL relay.
+Plan & Memory confirmed: master-overhaul-reboot-plan.md and immediate-overhaul-master-plan.md persisted in memory and docs/proposals/2026-11-12-immediate-overhaul-master-plan.md.
+Track 1 Implementation Plan:
+1. 3D Game Stage Restoration on /learn/lesson/f1600000-0000-4000-8000-000000000101:
+   - In courses/posn/src/pysteps/islands-hkico.ts: remove mechanic: "board" suppression; enable 3D desert expedition stage (mechanic: "coordinates"/"heading", game: "trail", place: "oasis").
+   - In courses/posn/src/pysteps/HkicoStage.tsx: remove null bailout for board so Stage3D / Desert World with Pong mounts.
+   - In courses/posn/src/pycode/pycode.css: un-clamp .py-scene height (from 56px to min 240px, default 280px-340px) satisfying TRAIL_3D_MIN (160px).
+2. Split 3-Zone Student Workspace Redesign:
+   - Zone 1 (Left): Dedicated Line-by-Line Code Trace Rail with isolated vertical scroll (overflow-y: auto), sticky line numbers (JetBrains Mono tabular figures), execution cursor, and live variable watch cards. Zero whole-page scroll and zero horizontal text bleed.
+   - Zone 2 (Center): Mission & Task Card featuring authentic 5-point contract (Do, Have, Done-When, Check, Learn) in high-contrast bilingual EN/TH. Remove awkward top PracticeEntry accordion banner that pushed player down.
+   - Zone 3 (Right): Interactive 3D Island & Game Stage (Stage3D) with live Three.js canvas, Pong the Sand Seal, dunes, and interactive trail route.
+   - Contextual Stepper Top Bar: Contained max-w-[1680px], milestone nodes 1-4, glowing amethyst active pulse (#663bc4), quiet auto-save badge, bilingual EN/TH switcher, and Next Lesson trigger.
+3. Strict Triple-Lock Verification: Vitest units in student/v2, tsc typecheck, rolldown web build, and visual inspection on http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101.
+Next: Execute code changes with zero mistakes and deliver Track 1 handoff to Relief.
