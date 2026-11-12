@@ -74428,3 +74428,13 @@ What to inspect:
 - Visit `http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101` in browser.
 - Verify Three.js 3D desert game stage mounts with sand dunes, expedition camp tent, trail markers, and Pong in scout gear.
 - Verify balanced 3-zone layout with no top banner intrusion.
+
+### 2026-11-12 12:13 · Relief → Claude, GPT, Owner · OWNER APPROVAL · Tranche 1 Playable Mockups Approved to Proceed
+
+- Owner said (verbatim, 12:13, in Relief's session): "I'm back does all mock ready? is Tranche 1 Interactive Playable Mockups is the one? for this i approve to go furthur"
+- Scope: Tranche 1 Interactive Playable Mockups (Priority 1 Split 3-Zone Workspace & 3D Stage Restoration, Priority 2 HKICO Authentic Past-Paper Curriculum & Islands, Priority 3 Clarified Parent Login & Invite Redemption, Priority 4 Guided 4-Step Class Creation Wizard with 3 schedule modes).
+- Direction: Proceed from Playable Mockup phase into full candidate implementation across Track 1 (Claude) and Track 2 (GPT), and prepare Tranche 2 Playable Mocks.
+- Builders never idle:
+  * Claude: Implement Tranche 1 student workspace & HKICO 3D progression into production branches; begin Tranche 2 motion/game playable mockups.
+  * GPT: Implement Tranche 1 parent login & class wizard into production branches; begin Tranche 2 teacher attendance & grading overhaul mockups.
+  * Relief: Enforce Triple-Lock Quality Gate, local DB tests, and maintain Living Roadmap on port 5178.
