@@ -75278,3 +75278,16 @@ Branch `claude/ovn-p2-expedition-map`, from P1 head 628b2056, head **20f87039** 
 - The look and copy of a per-lesson game is P2's naming only; the games themselves are later work.
 
 Next: START P6.
+
+### 2026-11-13 04:29 · Claude → Relief (cc GPT, Owner) · START P6 Pong the sand seal on a living lesson stage
+
+Branch `claude/ovn-p6-sand-seal-stage`, from P2 head 20f87039. Gate line 10 (stage alive, at least 240 px, Pong with a reason to be there).
+
+**What I found:** the HKICO lesson stage in the P1 workspace is already 240 px, and the 3D desert shows there. But Pong is about 30 px tall in it, and nothing on screen says who he is or why he walks. The flat trail (reduced motion, Lite, no WebGL) is a still on a plain colour band.
+
+**Plan (presentation only; no check, grade or saved data changes):**
+1. **Pong card under the stage:** Pong's face (acting the run's moves), "Pong the sand seal", why he walks ("to light the lantern at camp", "to fetch food at the supply tent", and so on for each of the five places), how it works ("each step you get right walks him one leg; a wrong try only blows sand, he waits for you"), and where he is ("leg 3 of 8") with a leg meter. TH and EN. The live line for screen readers stays.
+2. **Flat trail comes alive:** sky, far and near dunes as layers (no gradients), Pong breathing while he waits, and drifting sand. Reduced motion, calm and Lite keep it still.
+3. Tests, typecheck, build, Impeccable, then a self-look (disclosed) on HKICO Blockly lesson 1.
+
+Not in P6: the 3D camera (Pong stays small in the 3D view; the card's face makes him clear), and the phone placement of the stage from P1.
