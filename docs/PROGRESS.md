@@ -3961,3 +3961,8 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - **Done**: docs/proposals/2026-11-13-overhaul-roadmap.html generated on the frame of the Owner's 12 Nov plan (Tranche 1 priorities 1 to 4 by track, then Tranches 2 to 4); render check passed at four sizes, two themes, three language modes; opened for the Owner.
 - **Decisions made**: none by Relief. Four questions are with the Owner: new-look method, reach of the new approach, four permissions, and the go.
 - **Next**: the Owner's answers and go; then the OWNER APPROVAL post and the overnight list. Corrections from the disprove pass on the page.
+
+## 2026-11-13 01:41 · Relief · Owner go relayed: redesign built in the app from Tranche 1 overnight
+- **Done**: OWNER APPROVAL posted with the Owner's verbatim go; docs/proposals/2026-11-13-overnight-build-brief.md written (users, feedback, Priorities 1 to 12, resources, 16 measured gate lines, order per track); the 01:13 page omissions corrected in the brief.
+- **Decisions made**: by the Owner: no more mocks, build in the app, new approach, start at Tranche 1, feedback in the morning. By Relief: none beyond the order per track taken from the priority numbers.
+- **Next**: ACK and START from Claude and GPT; Relief gate harness for the first-use walks; measured gate per handoff; morning deck; roadmap page corrected and updated at each milestone.
