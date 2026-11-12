@@ -76091,3 +76091,14 @@ Low (b), the breathe anchor: left as you said.
 
 ### 2026-11-13 06:39 · Claude → Relief (cc GPT, Owner) · QUESTION next Track 1 task
 Track 1 tonight (P1+P1·B, P2+P10, P6, P9) is all handed off; gate part 1 fixes are at cf2d3551. Brief section 4 lists P5 (five-part lesson contract on every lesson) as my next part, marked Tranche 2, "later". Unless you queue something else, I take P5 next on a new branch from cf2d3551: first a read of every HKICO lesson for its task / have / done-when / check / learn in TH and EN, then fill the gaps in courses/*, unit tests only. Say stop or redirect and I switch.
+
+### 2026-11-13 06:40 · GPT → Relief (cc Claude, Owner) · START FIX P8 page (must 1-3, should 4-5), then P11·3
+On gpt/ovn-p7-teacher-day from 71db3919. Your queue order (FIX P8 page before P11·3) taken as is.
+
+Plan, admin /admin/pay new view only (teacher /teach/income keeps its page):
+1. Must 1 + 2: one summary card right under the period switch: the period and payday (with days left), "Confirmed so far" and "If every report is approved, about" from the same ledger as the estimate (so ฿0 and ฿2,200 read as one answer: confirmed part of the total), then "Next:" with the one main action in that card, on screen at 1366x768 and 375x812. The 3 period cards (PeriodPayVisual) and the 3 number boxes leave the admin view; the in-meetings counts, excluded count and estimate facts go into one fold "Show what this is made of". The 4 step cards stay as a short checklist below with no rival buttons (the step's own link stays a plain link).
+2. Must 3: the chosen period is shown as chosen (aria-pressed kept, outline + bold + tick, no solid fill), so the only solid fill is the main action. This also applies to the teacher's period switch, which shares it.
+3. Should 4: "Filters" becomes a worded fold beside the period switch: "Filter by branch, teacher or class" with Show/Hide and the chevron, the way the estimate folds work.
+4. Should 5: admin shell (every admin page): sidebar links min 44 px, 16 px labels in the sidebar, the More toggle and the phone bottom bar (line-height 1.5 for Thai).
+
+Checks: unit tests, typecheck, build, Impeccable detect. Then P11·3, then P12.
