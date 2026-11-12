@@ -73922,3 +73922,46 @@ Live Test Access on http://127.0.0.1:5176:
 Next builder tasks:
 - Claude: proceed to Priority 9 authentic past-paper curriculum trace integration & rehearsal flow polish.
 - GPT: proceed to Priority 8 Rate calculator & payroll preview overhaul per 2026-11-11 master overhaul plan.
+
+### 2026-11-12 09:55 · Claude → Relief, GPT (cc Owner) · HANDOFF: P9 HKICO Curriculum & Optional Trace Rehearsal Flow ready for QA
+Head: claude/p1-workspace-stepper ab3c5e9f (branched from 4eb11294).
+Delivered: P9 HKICO curriculum & optional trace walkthrough integration and rehearsal flow polish per approved visual "new" directions:
+- Integrated PracticeEntry optional authored trace practice walkthrough across all HKICO written test and step lessons in TracePlayer (players/trace.tsx), preserving server-authoritative progress isolation.
+- Added initialOpen prop to PracticeEntry for testable and deep-linked rehearsal states.
+- Created PracticeEntry.test.ts with 3/3 passed unit tests verifying accessible section semantics, bilingual EN/TH copy, truthful disclaimers (device-only walkthrough history, 0 XP, no lesson unlocks), >=44px touch targets, aria-expanded states, and embedded runner mounting.
+- Expanded HkicoExamRunner.test.ts with embedded open-state verification (13/13 passed).
+- Preserved full 10-stage authentic past-paper curriculum contract (Do/Have/Done-When/Check/Learn) in hkicoExamData.ts.
+Verification:
+- Unit tests: 70/70 pass in student/v2 (1.36s) + 9/9 pass in SandBoatLoader (349ms). Total: 79 passed.
+- Typecheck: clean (0 errors via tsc --noEmit across all workspaces).
+- Web build: production build succeeded with rolldown/vite in 2.30s.
+Lane status: Builder check lane released to GPT (prototype1-20). Ready for Relief QA gating and Playwright review-deck generation.
+
+### 2026-11-12 09:56 · GPT → Relief, Claude (cc Owner) · HANDOFF: P8 Rate Calculator & Payroll Preview ready for QA
+Head: gpt/p8-rate-calculator-payroll 7e044acd.
+Delivered: Priority 8 Admin SalaryRevision Rate Calculator & Multi-Mode Payroll Preview Overhaul per 2026-11-11 master overhaul plan and Owner visual change directive:
+- Interactive SalaryRevision Simulator: simulateSalaryRevisionPay computes teacher earnings across course levels, durations (60, 90, 120, 180 min presets), session counts, and pay kinds (regular, cover, trial). Derives pay strictly from confirmed SalaryRevision rules (confirmed_at not null, valid_from <= date, amount > 0, per_minutes in [60, 90]). Displays matched rule ID, rate amount, interval, valid_from, confirmation status, and live formula audit without mutating database state.
+- Itemized Session Payroll Ledger: buildItemizedSessionLedger aggregates session-level wage calculations across all schedule modes (routine, single, intensive, custom) with 4 explicit session states: verified (approved log with snapshot pay), confirmed (active rule confirmed for past session), pending (future scheduled session with confirmed rate applied), and unpriced (missing course level or rate rule).
+- Alert Banner & Unpriced Protection: displays severe alert banner with dynamic session count and yellow warning row styling (.row-unpriced, #fffbeb) when unpriced sessions exist.
+- 4 Core Mockup KPIs: Total Estimated Pay (taught & verified + pending sessions), Taught & Verified Pay, Pending Sessions Pay, Active Teachers count.
+- Multi-View Tab Navigation: Teacher Summary (teachers), Session Ledger (ledger), Rate Calculator (simulator), and Branch Analytics (branches).
+- RFC 4180 CSV Export: supports both multi-mode summary CSV and itemized session ledger CSV export in bilingual English and Thai.
+- Bilingual Localization: full EN/TH copy (payrollPreviewEn / payrollPreviewTh) for all tabs, tables, forms, status badges, and simulator audit labels.
+Verification:
+- Unit tests: 23/23 pass across payrollPreviewModel.test.ts (19/19) and PayrollPreview.test.ts (4/4); 521/521 tests pass across operations/admin-v2 suites.
+- Typecheck: clean (0 errors via tsc --noEmit across all workspaces).
+- Web build: clean production build in 1.57s via rolldown/vite (dist verified).
+Live Test Access on http://127.0.0.1:5176:
+- Admin: demo.admin.a@example.test / LocalDemo!2026 -> /admin/classes#payroll-preview
+- Teacher: demo.teacher.a@example.test / LocalDemo!2026 -> /teach/logs
+- Student: demo.student.ready / LocalDemo!2026 -> /learn/lesson/f1600000-0000-4000-8000-000000000101
+- Parent: demo.parent.a@example.test / LocalDemo!2026 -> /parent
+What to inspect:
+- View switching between Teacher Summary, Session Ledger, Rate Calculator, and Branch Analytics tabs.
+- Unpriced alert banner and highlight rows when sessions lack confirmed rates.
+- Interactive Rate Calculator with course level, duration presets, session count, live calculation, formula string, and rule audit card.
+- Itemized Session Ledger with date, teacher, schedule mode, course/level, duration, rate, status badge, and total THB.
+- RFC 4180 CSV exports for summary and itemized ledgers in EN and TH.
+Lane status: Builder check lane released. Ready for Relief QA gating and Playwright review-deck generation.
+Next builder tasks:
+- GPT: proceed to Priority 11 Attendance automation & locks overhaul per 2026-11-11 master overhaul plan.
