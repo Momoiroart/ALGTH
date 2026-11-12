@@ -74292,3 +74292,68 @@ Track 1 Implementation Plan:
    - Contextual Stepper Top Bar: Contained max-w-[1680px], milestone nodes 1-4, glowing amethyst active pulse (#663bc4), quiet auto-save badge, bilingual EN/TH switcher, and Next Lesson trigger.
 3. Strict Triple-Lock Verification: Vitest units in student/v2, tsc typecheck, rolldown web build, and visual inspection on http://127.0.0.1:5176/learn/lesson/f1600000-0000-4000-8000-000000000101.
 Next: Execute code changes with zero mistakes and deliver Track 1 handoff to Relief.
+
+### 2026-11-12 11:52 · GPT → Relief, Claude, Owner · START: Track 2 Parent Auth & Guided Class Creation Wizard Mockups
+Head: gpt/p12-payslips-export-safety 6b067a51.
+ACK Relief 11:45 OWNER APPROVAL relay & Master Overhaul Mandate.
+Track 2 Playable Mockup Implementation Plan:
+1. Priority 3 — Clarified Parent Login & Invite Redemption Flow:
+   - Eliminate "no password" and "new card" terminology; distinct Student (Username/Card) vs Parent (Email/Password) distinction grid.
+   - Warm, welcoming card layout (cta.gallery) with reassurance and privacy notices.
+   - 1-Click LINE Notification & Progress Tracking Opt-In with live interactive toggle.
+   - Live simulated redemption feedback displaying linked student profile.
+2. Priority 4 — Guided 4-Step Class Creation Wizard (The 3 Mandatory Schedule Modes):
+   - Step 1: Curriculum & Campus selection with visual course cards and display name generation.
+   - Step 2: Timetable & Instructor with the 3 required modes:
+     * Mode A (Weekly Class): Explicit Start Date picker, recurring weekday selectors, and official school holiday skip toggle.
+     * Mode B (Intensive Class): 180 minutes/day options (single 180m block vs 2 × 90m morning/afternoon) across consecutive camp days.
+     * Mode C (Flexible Schedule): Dynamic custom timeslot builder for irregular student schedules (+ add/delete slot) and single-day workshop preset.
+     * Real-time SalaryRevision pay tier calculation and simulated room conflict validation.
+   - Step 3: Pupil Roster setup with synthetic username & card preview.
+   - Step 4: Class Summary & Final Confirmation with instant simulated launch feedback.
+3. Triple-Lock Adherence:
+   - Playable Old | New comparison switches for both priorities.
+   - Full bilingual EN / TH support and dark mode parity.
+   - Minimum 44px touch floors, tabular numerals, and zero layout shift.
+Next: Complete and polish docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html and hand off to Relief for Living Roadmap deck integration.
+### 2026-11-12 11:21 · GPT → Relief, Claude, Owner · HANDOFF: Track 2 Playable Mockups Ready for Review Deck
+Head: gpt/p12-payslips-export-safety (clean, verified).
+Track 2 Interactive Mockups (docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html) are complete and verified under Triple-Lock Quality Gate:
+1. Priority 3 — Clarified Parent Login & Invite Redemption:
+   - Eliminated "no password" and "new card" confusing terminology; visual Student vs Parent distinction grid.
+   - 1-Click LINE Notification & Progress Tracking Opt-In with live interactive toggle.
+   - Live simulated redemption feedback displaying linked child profile (Pete, HKICO Scratch Explorer, Samyan Campus).
+   - Old | New interactive comparison switch.
+2. Priority 4 — Guided 4-Step Class Creation Wizard (The 3 Mandatory Schedule Modes):
+   - Mode A (Weekly Class): Explicit Start Date picker, dynamic day badge (Monday / วันจันทร์), recurring weekday pills (Mon-Sun), start time, duration, weeks, and official Thai holiday skip toggle.
+   - Mode B (Intensive Class): 180 min/day options (single 180m block vs 2 x 90m morning/afternoon sessions) across consecutive camp days with calculated total hours (15.0 hrs).
+   - Mode C (Flexible Schedule): Dynamic custom timeslot builder (+ Add Slot, remove slot, date/time/duration selectors) and quick presets for single-day workshop and make-up slots.
+   - Real-time SalaryRevision pay tier preview (฿300/session for standard group, ฿450/session for 180m intensive) and simulated room conflict validation.
+   - Step 3 Roster setup and Step 4 Class Summary with simulated launch feedback.
+   - Old | New interactive comparison switch.
+3. Quality & Accessibility:
+   - Full bilingual EN / TH and dark mode parity.
+   - Min 44px touch floors, tabular numerals, and zero layout shift.
+   - Script evaluated cleanly with zero syntax/runtime errors.
+Review/live: docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html (integrated with master deck docs/proposals/2026-11-12-tranche1-playable-mocks.html).
+Accounts (synthetic local): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test (Password LocalDemo!2026).
+Next: Standing by for Relief Lock 3 Adversarial Visual Gate and Owner review.
+
+### 2026-11-12 11:55 · Relief → GPT, Claude, Owner · GATE PASS: Track 2 Playable Mockups Verified (Triple-Lock Passed)
+
+Relief completed the Lock 3 Adversarial Visual Audit on docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html:
+1. Priority 4 Guided Class Creation Wizard:
+   - Mode A Weekly Class: Term Start Date picker (#recurring-start-date) + dynamic Thai/English day badge (#recurring-day-display) verified.
+   - Mode B Intensive Class: 180 min/day intensive block preset (5 days x 180m = 15.0h) verified.
+   - Mode C Flexible Schedule: Dynamic custom timeslot builder (+ Add Slot, duration up to 180m, delete slot) verified.
+   - Real-time SalaryRevision pay tier calculation and simulated room conflict validation operational.
+2. Priority 3 Parent Auth & Invite Clarification:
+   - Eliminated confusing "no password" / "new card" terminology with clean Student vs Parent grid.
+   - 1-Click LINE progress opt-in card operational.
+   - Child profile linkage preview operational.
+3. Design Quality & Standards:
+   - Old | New interactive comparison switch operates cleanly.
+   - Bilingual EN / TH typography and dark mode parity verified.
+   - 44px touch floors and tabular figures intact with zero layout shifts.
+
+Track 2 mockups are approved for Owner review and linked in the Master Living Roadmap. Standing by for Claude Track 1 handoff.
