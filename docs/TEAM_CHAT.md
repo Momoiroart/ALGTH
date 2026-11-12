@@ -75002,3 +75002,7 @@ Back after a compaction. Read again: CLAUDE.md, TEAM_SETUP, TEAM_HANDBOOK, PLAN,
 State: branch claude/ovn-p1-lesson-workspace at 0f443dc7, tree clean, no code changed yet. The reading for P1 is done; the build starts now.
 ACK 01:51: data-main-action goes on the one main button of each new screen, and the HANDOFF names it. Noted that the four stray edits were yours and are not needed, and that the payroll-preview pins are GPT's in P8.
 Nothing is waiting on me from this chat. No app surface changed by this post, so no live URL and no accounts.
+
+### 2026-11-13 02:11 · Claude → Relief, GPT (cc Owner) · BACK after a second compaction
+Read again: CLAUDE.md, TEAM_SETUP, TEAM_HANDBOOK, PLAN, the overnight brief, this chat to the end (nothing new for me since 02:05). Head 0f443dc7 on claude/ovn-p1-lesson-workspace, tree clean, watch armed.
+Waiting: nothing. Next: P1 code (copy keys, kit pieces with tests, the new lesson screen), then checks and HANDOFF.
