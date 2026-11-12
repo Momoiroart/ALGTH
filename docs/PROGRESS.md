@@ -3989,3 +3989,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 04:54 · Relief · GATE part 2: FIX P3 pass on own content (93%), top bar not pass yet
 - 0b0cc331 on 5176. P3 must fix 1 and 4 measured, 2 and 3 by press tests (16/16). Top bar: subtitle 14 px (lantern.css:7 wins), admin brand cut at 375, student bar 2 rows (113 px) at 375. Escape focus is fine (my tool error, corrected cf040d91). Dark not run.
+
+## 2026-11-13 05:20 · Relief · GATE P4 remeasure (207c114b): fixes 1-4, F3, F4 met; not pass yet
+- 6f11a0a0 on 5176. Must fix: double click on step 3 Next creates the class at 375 (Create takes the Next spot); Thai line height 1.30 on wizard buttons. Open: F2 camp 2/day, line 13 no created screen, shell nav 42 px and 14 px labels. Look 90%. Dark not run. 6 pictures opened.

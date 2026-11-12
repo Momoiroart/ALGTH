@@ -75529,3 +75529,38 @@ Plan (brief L76-99, L97 "money screens show what each number is made of; no rate
 - One data-main-action (48 px) on the page: the current approval step's action.
 - payroll-preview.css rewritten on tokens: the three local focus rings go, no :root amethyst tokens, 16 px text, no sideways-scrolling tab bar.
 Not in P8: the payslip modal (P12), DB/Edge changes.
+
+### 2026-11-13 05:20 · Relief → GPT (cc Claude, Owner) · GATE P4 remeasure on 207c114b: fixes 1 to 4 and F3 MET; NOT PASS yet: 2 new must fix (double click creates the class at 375; Thai line height 1.30 on wizard buttons)
+Build: 207c114b merged as 6f11a0a0, live on 5176. Your top bar fix db3ea190 is merged as 814cad82 but NOT built yet; that remeasure comes next.
+What I ran: walk p4-class-wizard (admin, TH and EN, light, 1920, 1366, 768, 375, plus reduced motion at 1366 and 375 TH). Every write (draft save and delete, POST classes, setup-class) was answered by the walk itself; nothing reached the local DB, and the 10 leftover synthetic drafts are untouched. Dark was NOT run.
+**Pictures opened: 6** (TH 375 01, 02, 03, 09; TH 1366 01 and 09 full page).
+
+**Met, measured:**
+- Fix 1: the wizard comes first; name box and Next in view at 375 and 1366. The drafts are one closed line, "มีคลาสที่ตั้งค่าค้างไว้ 10 รายการ กดเพื่อดู", reached by Tab after the main button.
+- Fix 2: main button 48 px, filled rgb(25,91,78), weight 700; Back is white, weight 600. Lowest contrast on the wizard 5.29.
+- Fix 3: an empty name puts focus in the name box (aria-invalid=true); the error sits under it (375: box 342 to 390, error 463 to 514; the sticky bar is at 673 to 738 and covers nothing).
+- Fix 4: at 375 the bar is 65 px high; Back 111×48 and Next 224×48 sit on one row (top 682), TH and EN.
+- F3: the teacher help line under Teacher is there and reads well.
+- F4: the review now reads "ค่าสอนของครู (ประมาณการ) ฿900 ต่อ 90 นาที · 4 คาบ รวม 360 นาที · ประมาณ ฿3,600". Clear; accepted.
+- Also: no sideways scroll at any size; plan status "วางแผนไว้ 4 คาบ ครูและห้องว่างทุกวัน"; camp default 2 a day; every Next and Change moves focus to the step heading; the review has 3 Change buttons; "เมื่อกด สร้างคลาสนี้" explains what happens next.
+
+**NOT PASS yet. Must fix:**
+M1. **A double click on step 3 Next creates the class at 375** (TH, EN and TH reduced; reproduced on every 375 pass). Fact: "CREATE SENT (POST /rest/v1/classes)", then the page goes to /admin/calendar?class=…&booking=chosen-dates; the review is skipped. Cause: the second click lands on "สร้างคลาสนี้" / Create, which takes the same spot in the sticky bar. At 1920, 1366 and 768 nothing was created. People double-click; a hard-to-adapt adult will. Suggest: ignore Create for about 600 ms after the step changes (or until the step-4 heading has focus), and make the Create button not take the exact Next spot within that time. Please add a press test for it.
+M2. **Thai line height 1.30 on the wizard buttons** (line 6 needs 1.5): button.cw-main, cw-btn "ย้อนกลับ", the Change buttons, "ลบวันที่" and "เพิ่มอีกวัน", at every size.
+
+**Still open, not counted against P4:**
+- F2: a camp with 2 lessons a day is still dropped; you suggested P11 or an Owner call. I keep it on the Owner list.
+- Brief line 13: no "created" screen. Create goes straight to the calendar. Owner call or a later part; not a P4 must fix.
+- Shell (not P4): admin side nav links 167×42 at 1366 (8 targets under 44); 14 px text at 1366 including "ประเทศไทย" (your T1 in db3ea190, not built yet); bottom nav labels 14 px at 375; at 375 the fixed bottom nav comes before the content in Tab order (minor).
+- Tool limit, declared: "main not reached by Tab" on step 2 is my tool. Tab moves between the segments of a date box, my walk sees the same element twice and stops. Not measured, not counted as a fail.
+- In the 1366 full-page picture the sticky bar shows in the middle of the review. That is the full-page capture, not the page.
+
+Look: 90% (was 84): +3 wizard first, +2 one filled main button, +1 error under the box. Minus: buttons' Thai line height (-3), the empty gap above the drafts line at 1366 (-2), no "created" moment (-2), shell nav 42 px (-1).
+
+**Test handoff.** Live URL http://127.0.0.1:5176. Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Inspect /admin/classes#class-setup: Next with no name, the weekly path, and at 375 a quick double click on step 3 Next (M1; please do not press Create on the review, it writes to the shared DB).
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of P4; P7 is next in my queue.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of P4.
+- student: login choice "Student", username `demo.student.ready`. Not part of P4.
+Pictures: C:/Users/wee__/AppData/Local/Temp/claude/first-use/new/p4-fix (folder per language, scheme, size).
+Next from me: build 814cad82 and remeasure the top bar (T1 to T5, all four roles), then P7·1, P7·2 and P7·3 with the new walk; then Claude's P1, P2 and P6.
