@@ -114,6 +114,18 @@ export const pyCopy = {
       eof: 'The program asks for more input() than the example enters. Count the input() calls and the lines entered.',
       stepCap: 'The program ran more than 1000 steps, so it was stopped. Maybe a loop never stops?',
     },
+    // P1 (the Owner 13 Nov GO): the lesson flow. One job per step, one main button with a verb and its object, and the
+    // five-part task card (do, have, done when, check, learn). Each label holds the word the lesson text uses in [brackets].
+    flow: {
+      do: 'What to do', have: 'You have', doneWhen: 'Done when', check: 'How to check', learn: 'You learn',
+      doFallback: 'Do the task on this page.', doneFallback: 'Your answer is right.', learnFallback: 'How a program runs, one step at a time.', learner: 'Learner',
+      haveChoice: 'A program to read and answer cards.', haveRunner: 'A program to run line by line, and answer cards.', haveType: 'A program to read and a box to type in.', haveCode: 'A program you can change, and tests that check it.',
+      checkChoice: 'Pick your answer. Then press Check my answer.', checkType: 'Type your answer. Then press Check my answer.', checkCode: 'Press Run my code. Then press Check my code.',
+      checkAnswer: 'Check my answer', runCode: 'Run my code', checkCode2: 'Check my code', changeAnswer: 'Change my answer', nextLine: 'Run the next line',
+      nextStep: 'Go to the next step', finish: 'Finish the lesson', backStep: 'Go back one step', saveAgain: 'Save my answer again',
+      runLines: 'Run every line first. Then you can check.', program: 'The program', answer: 'Your answer', side: 'Pong and the result', dock: 'Step actions',
+      lessonDone: 'Lesson done. The next lesson is open.',
+    },
   },
   th: {
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
@@ -202,6 +214,16 @@ export const pyCopy = {
       syntax: 'บรรทัดนี้เขียนไม่ตรงกับที่ Python เข้าใจ ลองหา ) : หรือเครื่องหมายคำพูดที่ขาดไป',
       eof: 'โปรแกรมขอ input() มากกว่าที่ตัวอย่างป้อนให้ ลองนับจำนวน input() กับจำนวนบรรทัดที่ป้อน',
       stepCap: 'โปรแกรมทำงานเกิน 1000 ขั้น เราจึงหยุดไว้ก่อน อาจมีลูปที่ไม่มีวันจบหรือเปล่า',
+    },
+    flow: {
+      do: 'ต้องทำอะไร', have: 'สิ่งที่มีให้', doneWhen: 'เสร็จเมื่อ', check: 'วิธีตรวจ', learn: 'ได้เรียนรู้',
+      doFallback: 'ทำโจทย์ในหน้านี้', doneFallback: 'ตอบถูก', learnFallback: 'โปรแกรมทำงานทีละขั้นอย่างไร', learner: 'นักเรียน',
+      haveChoice: 'โปรแกรมให้อ่าน กับการ์ดคำตอบ', haveRunner: 'โปรแกรมให้รันทีละบรรทัด กับการ์ดคำตอบ', haveType: 'โปรแกรมให้อ่าน กับช่องพิมพ์คำตอบ', haveCode: 'โปรแกรมที่แก้ได้ กับชุดทดสอบ',
+      checkChoice: 'เลือกคำตอบ แล้วกดตรวจคำตอบ', checkType: 'พิมพ์คำตอบ แล้วกดตรวจคำตอบ', checkCode: 'กดรันโค้ด แล้วกดตรวจโค้ด',
+      checkAnswer: 'ตรวจคำตอบ', runCode: 'รันโค้ด', checkCode2: 'ตรวจโค้ด', changeAnswer: 'แก้คำตอบ', nextLine: 'รันบรรทัดถัดไป',
+      nextStep: 'ไปข้อต่อไป', finish: 'จบบทเรียน', backStep: 'ย้อนไปข้อก่อนหน้า', saveAgain: 'บันทึกคำตอบอีกครั้ง',
+      runLines: 'รันให้ครบทุกบรรทัดก่อน แล้วค่อยตรวจ', program: 'โปรแกรม', answer: 'คำตอบของเรา', side: 'ป๋องกับผลตรวจ', dock: 'ปุ่มของข้อนี้',
+      lessonDone: 'จบบทเรียนแล้ว บทต่อไปเปิดแล้ว',
     },
   },
 };

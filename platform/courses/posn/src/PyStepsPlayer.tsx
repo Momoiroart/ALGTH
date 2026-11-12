@@ -906,41 +906,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     topic={cardOwn ? lesson.title : undefined} onGoalSlot={cardOwn && isCode ? setGoalSlot : undefined}
     progress={{ code: isCode, ran: ranIds.has(step.id), ready: !!ready, passed: solved || pendingPass || (past && !again) }}/>;
 
+  // The five-part task card (P5 inside P1): do, have, done when, check, learn. Every word comes from the lesson or from copy.ts.
   const contract = useMemo(() => {
     if (!step) return { do: '', have: '', doneWhen: '', check: '', learn: '' };
-    const learnerStr = learner || (locale === 'th' ? 'นักเรียน' : 'Learner');
-    // Use structured task metadata (goal, chip, done, why) from PyTask
-    // Falls back to prompt text split for non-HKICO lessons without task metadata
+    const f = t.flow; const name = learner || f.learner;
+    const own = (text?: string) => text?.replace(/\{learner\}/g, name);
+    const kind = step.ask.kind;
+    const have = kind === 'code' ? f.haveCode : kind === 'console' ? f.haveType : step.runner ? f.haveRunner : f.haveChoice;
+    const check = kind === 'code' ? f.checkCode : kind === 'console' ? f.checkType : f.checkChoice;
     const task = step.task;
-    if (task?.goal && task?.chip && task?.done && task?.why) {
-      return {
-        do: task.goal[locale]?.replace(/\{learner\}/g, learnerStr) ?? (locale === 'th' ? 'ทำภารกิจตามที่โจทย์กำหนด' : 'Complete the task as specified'),
-        have: task.chip[locale] ?? (locale === 'th' ? 'โปรแกรมและตัวเลือกคำตอบ' : 'Program and answer options'),
-        doneWhen: task.done[locale]?.replace(/\{learner\}/g, learnerStr) ?? (locale === 'th' ? 'ตอบคำถามถูกต้องครบถ้วน' : 'Correctly answer the question'),
-        check: locale === 'th' ? 'กดปุ่มตรวจคำตอบ' : 'Press Check button',
-        learn: task.why[locale] ?? (locale === 'th' ? 'เรียนรู้แนวคิดการเขียนโปรแกรม' : 'Learn programming concepts'),
-      };
-    }
-    // Fallback: split prompt text for lessons without structured task metadata
-    const promptText = step.prompt[locale] || step.prompt.en || '';
-    const lines = promptText.split('\n').filter(Boolean);
-    if (lines.length >= 5) {
-      return {
-        do: lines[0]!.replace(/\{learner\}/g, learnerStr),
-        have: lines[1]!.replace(/\{learner\}/g, learnerStr),
-        doneWhen: lines[2]!.replace(/\{learner\}/g, learnerStr),
-        check: lines[3]!.replace(/\{learner\}/g, learnerStr),
-        learn: lines[4]!.replace(/\{learner\}/g, learnerStr),
-      };
-    }
-    return {
-      do: (locale === 'th' ? 'ทำภารกิจตามที่โจทย์กำหนด' : 'Complete the task as specified'),
-      have: (locale === 'th' ? 'โปรแกรมและตัวเลือกคำตอบ' : 'Program and answer options'),
-      doneWhen: (locale === 'th' ? 'ตอบคำถามถูกต้องครบถ้วน' : 'Correctly answer the question'),
-      check: locale === 'th' ? 'กดปุ่มตรวจคำตอบ' : 'Press Check button',
-      learn: (locale === 'th' ? 'เรียนรู้แนวคิดการเขียนโปรแกรม' : 'Learn programming concepts'),
-    };
-  }, [step, locale, learner]);
+    if (task) return { do: own(task.goal[locale]) ?? f.doFallback, have, doneWhen: own(task.done?.[locale]) ?? f.doneFallback, check, learn: task.why[locale] ?? f.learnFallback };
+    const lines = (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean);
+    if (lines.length >= 5) return { do: own(lines[0])!, have: own(lines[1])!, doneWhen: own(lines[2])!, check: own(lines[3])!, learn: own(lines[4])! };
+    return { do: own(lines[0]) ?? f.doFallback, have, doneWhen: f.doneFallback, check, learn: f.learnFallback };
+  }, [step, locale, learner, t]);
 
   const codeLines = useMemo(() => {
     const codeStr = runnerProgram?.code || program?.code || (step?.ask.kind === 'code' ? (saved.code[step.id] ?? step.ask.starter) : '');
