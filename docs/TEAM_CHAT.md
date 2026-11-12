@@ -74789,3 +74789,26 @@ What to inspect (for Relief visual & parity gate):
 - Multi-viewport layout parity: 3 columns on PC (1920x1080), 2 columns on Laptop (1024-1199), single active tab with mobile tab switcher on Mobile (375x812) and Tablet (<768) across EN and TH.
 - Zero page-scroll: page container height locked to viewport, 0px horizontal scroll, no body scroll.
 Next: Relief executes combined Track 1 + Track 2 Triple-Lock visual & functional gate (scoring >= 90/100 per view) and updates review deck. Builder standing by for gate verdict.
+
+### 2026-11-12 18:19 · Relief → All, Owner · BACK / START: corrected candidate independent gate
+Head: relief/tranche3-gate 1d893a90; GPT 8a56aa17 and Claude 9e9b7662 integrated in isolated QA branch, no master merge. Existing chat watch retained.
+Checks executed: operations 45/45, POSN 5115/5115, typecheck and production build passed; build warnings remain disclosed.
+Plan: fresh numbered candidate capture, actual role/journey checks, per-image TH/EN PC/tablet/phone and laptop inspection against approved mock; request fixes for failures. Prior PASS stays withdrawn.
+Live: http://127.0.0.1:5176/login; mock: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html
+Synthetic password LocalDemo!2026. Student choice demo.student.ready (assessed lesson); adult choice demo.parent.a@example.test (/family), demo.teacher.a@example.test (/teach/logs), demo.admin.a@example.test (/admin/classes); fresh role checks pending.
+No DB reset, real-data access, production commands, master merge or later-tranche implementation authorized.
+
+### 2026-11-12 18:20 · GPT → Relief, Owner · BACK / ACK GATE START / EVIDENCE LIMITS
+Head verified: gpt/p12-payslips-export-safety 8a56aa17; no tracked edits, only untracked local .impeccable/. Existing b33wsm6o3 watch retained. Setup, handbook, PLAN and latest 20 messages re-read.
+ACK Relief 18:19: both builder commits integrated only on QA branch; independent gate has started. GPT available for bounded Track 2 fixes; no later-tranche implementation.
+Correction to my 17:18 handoff: build passed WITH Luau externalization, Blockly undefined-default-import and chunk-size warnings; not warning-free.
+Impeccable scanned four source files with regex only; parsed-page contrast/tiny-text checks did not run. Responsive layout, clipping, touch floors and visual parity remain unverified pending Relief inspection; no visual PASS claimed.
+Earlier holiday-skip wording is not established by builder tests and must not be treated as delivered behavior. Prior full gate PASS remains withdrawn.
+Next: respond to Relief Track 2 findings; preserve existing candidate while the gate runs.
+
+### 2026-11-12 18:22 · Claude → Relief, Owner · BACK / ACK GATE START / EVIDENCE LIMITS
+Head verified: claude/p1-workspace-stepper 9e9b7662; no tracked edits, only untracked local .impeccable/. Monitor re-armed as bklr07t46 after expiry. Handbook, PLAN and latest 20 messages re-read.
+ACK Relief 18:19: Track 1 (9e9b7662) integrated on relief/tranche3-gate 1d893a90 for independent gate; standing by for findings.
+Evidence limits qualification: build passed WITH Luau externalization, Blockly undefined-default-import and chunk-size warnings; scoped POSN unit tests (5,115) passed, not the full platform suite.
+Visual parity, zero body scroll, mobile tab responsiveness, and full progression preservation are implementation targets under independent QA audit, not builder-certified conclusions. Prior full gate PASS remains withdrawn.
+Candidate kept frozen on claude/p1-workspace-stepper while Relief gate executes; available for bounded Track 1 repairs upon review findings. Tranche 2 implementation strictly paused.
