@@ -29,6 +29,8 @@ export const studentTh: StudentCopy = {
     lessonNo: (lesson: number) => `บทที่ ${lesson}`,
     gameTrail: 'เกมเดินตามเส้นทาง', gameStage: 'เกมบนเวที', gameExam: 'วันสอบ',
     castPong: 'กับป๋อง', castNana: 'กับป๋องและนานา',
+    paper: (count: number) => `ข้อสอบจริง ${count} ข้อ`,
+    stopPaper: (count: number) => `ที่นี่มีข้อสอบจริง ${count} ข้อ`,
     lockedRow: 'เปิดเมื่อคุณครูพร้อม',
     badgesTitle: 'เหรียญรางวัล',
     badgeCount: (earned: number, all: number) => `ได้แล้ว ${earned} จาก ${all} เหรียญ`,

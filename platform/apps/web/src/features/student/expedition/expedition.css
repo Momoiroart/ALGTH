@@ -37,6 +37,8 @@
 .exp-stop-text { display: grid; min-width: 0; }
 .exp-stop-name { font-size: 18px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
 .exp-stop-topic { color: var(--color-muted); font-size: var(--type-body); line-height: 1.5; overflow-wrap: anywhere; }
+/* P9: the stop's real HKICO paper questions, under its topic. */
+.exp-stop-paper { color: var(--color-ink); font-size: var(--type-body); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .exp-stop-state { display: grid; justify-items: end; gap: 4px; }
 .exp-stop-count { color: var(--color-muted); font-size: var(--type-body); line-height: 1.5; white-space: nowrap; }
 .exp-chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border: 1px dashed var(--color-input-border); border-radius: var(--radius-chip); background: var(--color-surface); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; }

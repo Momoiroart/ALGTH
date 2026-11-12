@@ -836,3 +836,5 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 @media (max-width:599px){
   html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=code]):not([data-done])>.lesson-card:not(#rw):not(#rw):not(#rw){max-height:none}
 }
+/* P9: the guess question sits right under the line the runner is on (the controls, then the line, then the guess). */
+@media (min-width:1024px) and (max-width:1599px){html[data-lesson-layout=rework] .py-player:not([data-blocks]) .py-runner-side>.py-guess:not(#rw){order:2}}

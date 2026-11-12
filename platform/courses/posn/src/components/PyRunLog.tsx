@@ -123,8 +123,8 @@ export function runLog(steps: readonly PyRunnerStep[], code: string, error: { li
 }
 
 /** One row of the log; memoised, so a step of auto-play re-renders only the rows whose mark or tab stop changes. */
-const LogItem = memo(function LogItem({ row, k, count, current, ahead, tabbable, t, onJump, onMove }: {
-  row: LogRow; k: number; count: number; current: boolean; ahead: boolean; tabbable: boolean; t: PyCopy; onJump: (step: number) => void; onMove: (to: number) => void;
+const LogItem = memo(function LogItem({ row, k, count, current, ahead, bare, tabbable, t, onJump, onMove }: {
+  row: LogRow; k: number; count: number; current: boolean; ahead: boolean; bare: boolean; tabbable: boolean; t: PyCopy; onJump: (step: number) => void; onMove: (to: number) => void;
 }) {
   // ahead: a line the replay has not reached yet (REWORK shows only the lines that have run, lesson-rework.css).
   return (
@@ -136,7 +136,7 @@ const LogItem = memo(function LogItem({ row, k, count, current, ahead, tabbable,
       }}>
         <span className="py-log-line">{fill(t.logLine, { n: row.line })}</span>
         {row.code && <code translate="no" lang="en" dir="ltr">{row.code}</code>}
-        {row.parts.map((part, j) => part.code
+        {!bare && row.parts.map((part, j) => part.code
           ? <code key={j} className="py-log-part" translate="no" lang="en" dir="ltr">{part.text}</code>
           : <span key={j} className="py-log-part">{part.text}</span>)}
       </button>
@@ -147,7 +147,11 @@ const LogItem = memo(function LogItem({ row, k, count, current, ahead, tabbable,
 /** The log itself: a plain list named by its heading (not a live region: the runner's status line speaks), its rows buttons
  * (one tab stop, arrow keys move between rows), the current runner step marked, the last row once the run has ended; Enter
  * or a click on a row moves the replay to it. It scrolls on its own. onJump should be stable (the rows are memoised). */
-export function PyRunLog({ rows, at, t, onJump }: { rows: readonly LogRow[]; at: number; t: PyCopy; onJump: (step: number) => void }) {
+export function PyRunLog({ rows, at, t, onJump, veil = false }: {
+  rows: readonly LogRow[]; at: number; t: PyCopy; onJump: (step: number) => void;
+  /** P9: a guess is open, so the current row and the rows after it keep their line but not what it did (the answer). */
+  veil?: boolean;
+}) {
   const list = useRef<HTMLOListElement>(null);
   const headingId = useId();
   const found = rows.findIndex(row => row.step === at);
@@ -167,7 +171,7 @@ export function PyRunLog({ rows, at, t, onJump }: { rows: readonly LogRow[]; at:
   return (
     <div className="py-log"><h3 id={headingId}>{t.logTitle}</h3>
       <ol ref={list} aria-labelledby={headingId}>
-        {rows.map((row, k) => <LogItem key={k} row={row} k={k} count={count} current={k === current} ahead={current >= 0 && k > current} tabbable={k === stop} t={t} onJump={onJump} onMove={move}/>)}
+        {rows.map((row, k) => <LogItem key={k} row={row} k={k} count={count} current={k === current} ahead={current >= 0 && k > current} bare={veil && current >= 0 && k >= current} tabbable={k === stop} t={t} onJump={onJump} onMove={move}/>)}
       </ol>
     </div>
   );

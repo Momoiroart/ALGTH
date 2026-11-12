@@ -2,7 +2,7 @@
 // next action; then the route, stop by stop, each lesson with its game, who is in it and its state in words; then the
 // badges the finished lessons earn. The 3D desert map stays one tap away (Owner 28 and 30 Oct: keep the scenery).
 import { useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from 'react';
-import { Award, Check, ChevronDown, Circle, ClipboardCheck, Flag, Play, Flame, Droplets, Footprints, Gamepad2, Hammer, Lock, Map as MapIcon, MapPin, PawPrint, Sailboat, Star, Tent, Trophy, Wrench } from 'lucide-react';
+import { Award, Check, ChevronDown, Circle, ClipboardCheck, Flag, Play, Flame, ScrollText, Droplets, Footprints, Gamepad2, Hammer, Lock, Map as MapIcon, MapPin, PawPrint, Sailboat, Star, Tent, Trophy, Wrench } from 'lucide-react';
 import { BadgeTile, ProgressRoute } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import type { StudentCopy } from '../../../i18n/student.en';
@@ -102,6 +102,7 @@ function Stop({ stop, open, stopRef, place, classId, kind, locale, t }: {
         <span className="exp-stop-text">
           <span className="exp-stop-name">{e.stopName(stop.number, place)}</span>
           <span className="exp-stop-topic">{stop.topic}</span>
+          {stop.paper > 0 && <span className="exp-stop-paper">{e.stopPaper(stop.paper)}</span>}
         </span>
         <span className="exp-stop-state">
           <span className="exp-chip" data-state={stop.state}><span aria-hidden="true">{stopIcon(stop.state)}</span>{stopWords(e, stop.state)}</span>
@@ -130,6 +131,7 @@ function Lesson({ lesson, classId, kind, locale, t }: { lesson: RouteLesson; cla
       {game && <span className="exp-lesson-title">{lessonTitle}</span>}
       {game && <span className="exp-tags">
         <span className="exp-tag" data-game={game.game}>{game.game === 'exam' ? <ClipboardCheck size={18} aria-hidden="true"/> : game.game === 'trail' ? <Footprints size={18} aria-hidden="true"/> : <Gamepad2 size={18} aria-hidden="true"/>}{game.game === 'exam' ? e.gameExam : game.game === 'trail' ? e.gameTrail : e.gameStage}</span>
+        {game.paper > 0 && <span className="exp-tag"><ScrollText size={18} aria-hidden="true"/>{e.paper(game.paper)}</span>}
         <span className="exp-tag">{game.cast === 'pong-nana' ? <Wrench size={18} aria-hidden="true"/> : <PawPrint size={18} aria-hidden="true"/>}{game.cast === 'pong-nana' ? e.castNana : e.castPong}</span>
       </span>}
     </span>

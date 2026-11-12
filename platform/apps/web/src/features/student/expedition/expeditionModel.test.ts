@@ -50,6 +50,11 @@ describe('the HKICO expedition model', () => {
     expect(badges(['completed', 'completed', 'completed', 'completed'])).toEqual({ first: true, 'place-m1': true, 'place-m2': true, exam: true, 'all-exams': true });
     expect(expedition(modules, lessons(['ready', 'locked', 'locked', 'locked']), 'en').badges.find(badge => badge.kind === 'allExams')?.exams).toBe(2);
   });
+  it('P9: adds up each stop\'s real HKICO paper questions from its lessons', () => {
+    const trip = expedition(modules, lessons(['ready', 'locked', 'locked', 'locked']), 'en');
+    expect(trip.lessons.map(lesson => lesson.game?.paper)).toEqual([1, 5, 1, 5]);
+    expect(trip.stops.map(stop => stop.paper)).toEqual([6, 6]);
+  });
   it('drops the repeated course name from a module title and knows an exam day by its slug', () => {
     expect(moduleTopic('HKICO Python · Loops')).toBe('Loops'); expect(moduleTopic('Loops')).toBe('Loops');
     expect(isExam({ slug: 'hkico-py3-final' })).toBe(true); expect(isExam({ slug: 'hkico-py3-l2' })).toBe(false);

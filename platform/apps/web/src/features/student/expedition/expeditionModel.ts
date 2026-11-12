@@ -14,6 +14,8 @@ export type StopState = 'done' | 'now' | 'behind' | 'ahead';
 export interface ExpeditionStop {
   module: MapModule; number: number; place: DesertPlace; topic: string;
   lessons: RouteLesson[]; done: number; total: number; state: StopState;
+  /** P9: the real HKICO paper questions in the stop's lessons. */
+  paper: number;
 }
 export type MainAction = { kind: 'start' | 'continue' | 'review'; lesson: RouteLesson };
 export type BadgeKind = 'first' | 'place' | 'exam' | 'allExams';
@@ -45,7 +47,7 @@ export function expedition(modules: readonly MapModule[], lessons: readonly MapL
     const title = module.title[locale] || module.title.en || '';
     return {
       module, number: index + 1, place: desertPlace(stopLessons.map(lesson => lesson.slug)), topic: moduleTopic(title),
-      lessons: stopLessons, done, total: stopLessons.length,
+      lessons: stopLessons, done, total: stopLessons.length, paper: stopLessons.reduce((sum, lesson) => sum + (lesson.game?.paper ?? 0), 0),
       state: finished(index) ? 'done' : index === now ? 'now' : index < now ? 'behind' : 'ahead',
     };
   });

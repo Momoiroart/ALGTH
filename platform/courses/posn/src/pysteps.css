@@ -891,3 +891,22 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 :root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=right]:not(#rw):not(#rw){--rw-tone:#86efac}
 :root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=shown]:not(#rw):not(#rw){--rw-tone:#cbd5e1}
 :root[data-theme=dark] .py-checked:not(#rw):not(#rw){color:#86efac}
+/* P9 "Guess first" (ทายก่อนดู): practice only, never in the way of the next line. Each choice is a 44 px chip; a pick
+   shows a tick or a cross beside its word, so colour is never the only sign. The chips keep their own colour pairs
+   (dark text on a pale fill), so they read the same in the light and the dark theme. */
+.py-guess{display:grid;gap:8px;margin:0;padding:12px;color:var(--color-ink);border:1px solid var(--color-border);border-radius:var(--radius-card,12px);background:var(--color-surface);min-width:0}
+.py-guess-ask,.py-guess-say{margin:0;font-size:var(--type-body,1rem);line-height:var(--leading-body,1.5);overflow-wrap:anywhere}
+.py-guess-ask{font-weight:700}
+.py-guess:lang(th) :is(.py-guess-ask,.py-guess-say){line-height:1.6}
+.py-guess-options{display:flex;flex-wrap:wrap;gap:8px}
+.py-guess-option.trace-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:64px;justify-content:center;font-size:var(--type-body,1rem)}
+.py-guess-option code{font:600 1rem/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.py-guess-option[data-mark=right]{background:var(--color-fits-bg);color:var(--color-fits);border-color:var(--color-fits)}
+.py-guess-option[data-mark=wrong]{background:var(--color-look-bg);color:var(--color-look);border-color:var(--color-look)}
+.py-guess-option[aria-disabled=true]{opacity:.6}
+.py-guess-option:focus-visible,.py-guess-switch:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-guess-switch.trace-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:var(--type-body,1rem)}
+.py-guess-state{padding:2px 8px;border-radius:999px;background:var(--color-tab-track,var(--color-border));color:var(--color-ink);font-weight:700}
+.py-guess-switch[aria-checked=true] .py-guess-state{background:var(--color-primary);color:var(--color-on-primary)}
+@media (prefers-reduced-motion:no-preference){.py-guess{animation:py-guess-in var(--duration-enter,.2s) ease-out}}
+@keyframes py-guess-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}

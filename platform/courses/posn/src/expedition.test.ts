@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { expeditionLesson, PONG_PORTRAIT } from './expedition';
 import { lessonSlugs } from './catalog';
+import { pyStepLessons } from './pysteps/lessons.ts';
 
 const hkico = [...lessonSlugs].filter(slug => slug.startsWith('hkico-'));
 
@@ -25,6 +26,15 @@ describe('the HKICO expedition, lesson by lesson', () => {
   });
   it('puts Nana beside Pong in her workshop only', () => {
     for (const slug of hkico) expect(expeditionLesson(slug)!.cast, slug).toBe(slug.startsWith('hkico-py4-') ? 'pong-nana' : 'pong');
+  });
+  it('P9: counts each lesson\'s real HKICO paper questions exactly as its steps hold them', () => {
+    for (const slug of hkico) {
+      const lesson = pyStepLessons.find(item => item.id === slug);
+      expect(lesson, slug).toBeDefined();
+      expect(expeditionLesson(slug)!.paper, slug).toBe(lesson!.steps.filter(step => step.source).length);
+    }
+    expect(expeditionLesson('hkico-py3-final')!.paper).toBe(5);
+    expect(expeditionLesson('hkico-sc1-l1')!.paper).toBe(0);
   });
   it('knows nothing of other courses', () => {
     expect(expeditionLesson('posn-py1-l1')).toBeUndefined(); expect(expeditionLesson('nope')).toBeUndefined();

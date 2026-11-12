@@ -6,6 +6,8 @@ import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, us
 import { fill, shownValue } from '../trace-core.ts';
 import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
 import { useScrollStop } from './scrollStop.ts';
+import { Check, X } from 'lucide-react';
+import { guessFirstSaved, lineGuess, saveGuessFirst } from './guessFirst.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -117,7 +119,7 @@ export function debugNotes(rows: readonly LogRow[], at: number, last: number): M
 /** What a lesson screen's own button can ask of the runner (P1: the dock's main button runs the next line). */
 export interface LineRunnerHandle { next(): void }
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, runAll: offerRunAll = false, handle, quiet = false }: {
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, runAll: offerRunAll = false, handle, quiet = false, guess: offerGuess = false }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** A "Run to the end" button beside Back/Next (guess and question steps; Owner 19 Oct). */
   runAll?: boolean;
@@ -133,6 +135,8 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   handle?: Ref<LineRunnerHandle>;
   /** P1: the dock holds the main button, so the runner's own Next line is a plain button. */
   quiet?: boolean;
+  /** P9: offer the "Guess first" switch (practice only: never graded, scored or sent anywhere). */
+  guess?: boolean;
 }) {
   const detailId = useId();
   const rows = useMemo(() => runLog(steps, code, error, t, cut), [steps, code, error, t, cut]);
@@ -143,6 +147,13 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   const names = Object.entries(state.vars);
   const stoppedLine = crashed ? (crashed.line ?? state.line) : 0;
   const finalOut = error?.out ?? steps[last]!.out;
+  // P9: read the device's saved switch after the first paint, so the server markup and the first render agree.
+  const [guessOn, setGuessOn] = useState(false);
+  useEffect(() => { if (offerGuess) setGuessOn(guessFirstSaved()); }, [offerGuess]);
+  const [picked, setPicked] = useState<{ at: number; option: string } | null>(null);
+  const question = useMemo(() => (offerGuess && guessOn ? lineGuess(steps, at) : undefined), [offerGuess, guessOn, steps, at]);
+  const pick = picked?.at === at ? picked.option : undefined;
+  const askId = `${detailId}-guess`;
   return (
     <section className="py-runner" aria-label={t.code} onKeyDown={onKeyDown}>
       <CodeBlock code={code} current={state.line || undefined} errorLine={crashed ? (crashed.line ?? state.line) || undefined : undefined} label={t.code}/>
@@ -152,7 +163,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{shownValue(value)}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
         </div>
-        <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>
+        <PyRunLog rows={rows} at={at} t={t} onJump={manual} veil={!!question && !playing && pick === undefined}/>
         <div className="py-output"><h3>{t.output}</h3><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
           {crashed && (
             <div className="py-run-error">
@@ -165,6 +176,25 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           )}
         </div>
         <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{runnerSays(t, state.line, stoppedLine)}</p>
+        {question && !playing && (
+          <div className="py-guess" role="group" aria-labelledby={askId}>
+            <p className="py-guess-ask" id={askId}>{fill(t.guessAsk, { n: question.line, name: question.name })}</p>
+            <div className="py-guess-options">
+              {question.options.map(option => {
+                const mark = pick === option ? (option === question.right ? 'right' : 'wrong') : undefined;
+                return (
+                  <button key={option} type="button" className="trace-btn py-guess-option" aria-pressed={pick === option}
+                    aria-disabled={(pick !== undefined && pick !== option) || undefined} data-mark={mark}
+                    onClick={() => { if (pick === undefined) setPicked({ at, option }); }}>
+                    {mark === 'right' ? <Check size={18} strokeWidth={3} aria-hidden="true"/> : mark === 'wrong' ? <X size={18} strokeWidth={3} aria-hidden="true"/> : null}
+                    <code translate="no" lang="en" dir="ltr">{option}</code>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="py-guess-say" role="status">{pick === undefined ? t.guessPractice : pick === question.right ? t.guessRight : fill(t.guessWrong, { name: question.name })}</p>
+          </div>
+        )}
         {autoPlay && <p className="py-sr" aria-live="polite">{ended ? `${t.output}: ${finalOut || t.noOutput} ${error?.text ?? ''}`.trim() : ''}</p>}
         <div className="py-runner-controls">
           {/* aria-disabled, not disabled: focus stays on Back or Next at either end of the replay */}
@@ -172,6 +202,12 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
           <button type="button" className={quiet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
           {offerRunAll && last > 1 && <button type="button" className="trace-btn" aria-disabled={at >= last || playing || undefined} onClick={runAll}>{t.runAll}</button>}
+          {offerGuess && last > 0 && (
+            <button type="button" role="switch" aria-checked={guessOn} className="trace-btn py-guess-switch"
+              onClick={() => { const on = !guessOn; setGuessOn(on); saveGuessFirst(on); }}>
+              {t.guessFirst}<span className="py-guess-state" aria-hidden="true">{guessOn ? t.guessOn : t.guessOff}</span>
+            </button>
+          )}
         </div>
       </div>
     </section>

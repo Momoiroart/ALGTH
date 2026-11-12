@@ -25,6 +25,11 @@ export const pyCopy = {
     stepDone: 'done', task: 'Question {n} of {total}', code: 'The program', input: 'What we enter', output: 'What shows on the screen', noOutput: '(nothing on the screen yet)',
     // A card's finished run that printed nothing (the Owner 19 Oct, M3 decision 17): no "yet".
     noOutputDone: '(nothing on the screen)',
+    // P9: guess first (components/guessFirst.ts), practice only.
+    guessFirst: 'Guess first', guessOn: 'On', guessOff: 'Off', guessPractice: 'Just practice: no score.',
+    guessAsk: 'After line {n} runs, what will box {name} hold?',
+    guessRight: 'Right! Run the next line and see it in the box.',
+    guessWrong: 'Not this one, and that is fine. Run the next line and see what box {name} really holds.',
     boxes: 'Boxes', boxesEmpty: 'No boxes yet', back: 'Back', forward: 'Next line', runAll: 'Run to the end', seeItRun: 'See it run', stage: 'The stage at the end', round: 'Round {n}', line: 'Line {n} runs next', stoppedAt: 'Stopped on line {n}', end: 'The program has finished',
     check: 'Check', checking: 'Checking…', pickOne: 'Pick one answer', pickMany: 'Tick every true sentence (there may be more than one)', pickCount: 'Tick the {n} true sentences', pickCountProgram: 'Tick the {n} right programs',
     typeLines: 'Type only what shows on the screen, not the code (one line per print). Example: print("hi" * 2) shows hihi, so you type hihi.', answerPlaceholder: 'line 1\nline 2',
@@ -141,6 +146,10 @@ export const pyCopy = {
     sayRight: 'เก่งมาก ไปต่อกันเลย', sayWrong: 'ไม่เป็นไร มาดูด้วยกันอีกทีนะ',
     sayGuessRight: 'ทายถูกด้วย! มาดูกันว่าทำไม', sayGuessWrong: 'ลองทายแล้ว เก่งมาก มาดูกันว่าจริง ๆ เป็นยังไง',
     stepDone: 'เสร็จแล้ว', task: 'ข้อ {n} จาก {total}', code: 'โปรแกรม', input: 'สิ่งที่เราป้อน', output: 'สิ่งที่ขึ้นบนจอ', noOutput: '(จอยังว่างอยู่)', noOutputDone: '(ไม่มีอะไรขึ้นบนจอ)',
+    guessFirst: 'ทายก่อนดู', guessOn: 'เปิด', guessOff: 'ปิด', guessPractice: 'แค่ฝึกเล่น ไม่มีคะแนน',
+    guessAsk: 'พอบรรทัด {n} ทำงานแล้ว กล่อง {name} จะเก็บค่าอะไร',
+    guessRight: 'ถูกแล้ว! รันบรรทัดถัดไป แล้วดูค่าในกล่องได้เลย',
+    guessWrong: 'ยังไม่ใช่ ไม่เป็นไรนะ รันบรรทัดถัดไป แล้วดูว่ากล่อง {name} เก็บค่าอะไรจริง ๆ',
     boxes: 'กล่อง', boxesEmpty: 'ยังไม่มีกล่อง', back: 'ย้อนกลับ', forward: 'บรรทัดถัดไป', runAll: 'รันจนจบ', seeItRun: 'ดูโปรแกรมทำงาน', stage: 'เวทีตอนจบ', round: 'รอบที่ {n}', line: 'บรรทัด {n} จะทำงานต่อไป', stoppedAt: 'หยุดที่บรรทัด {n}', end: 'โปรแกรมทำงานจบแล้ว',
     check: 'ตรวจคำตอบ', checking: 'กำลังตรวจ…', pickOne: 'เลือก 1 ข้อ', pickMany: 'ติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ)', pickCount: 'ติ๊ก {n} ข้อที่ถูก', pickCountProgram: 'ติ๊ก {n} โปรแกรมที่ถูก',
     typeLines: 'พิมพ์ลงช่องเฉพาะสิ่งที่ขึ้นบนจอ ไม่ต้องลอกโค้ด (print 1 ครั้ง = 1 บรรทัด) ตัวอย่าง: print("hi" * 2) จอขึ้น hihi จึงพิมพ์ลงช่องว่า hihi', answerPlaceholder: 'บรรทัดที่ 1\nบรรทัดที่ 2',

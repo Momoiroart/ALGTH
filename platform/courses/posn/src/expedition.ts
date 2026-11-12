@@ -17,7 +17,20 @@ export interface ExpeditionLesson {
   place?: TrekPlace;
   /** Pong is in every lesson; Nana works with Pong in her workshop. */
   cast: ExpeditionCast;
+  /** P9: how many real HKICO paper questions the lesson holds (its steps with a source line). */
+  paper: number;
 }
+
+/** P9: each lesson's real HKICO paper questions, counted from the steps with a `source` (a module's exam day holds 5).
+ * Kept here so the course page needs no lesson file; expedition.test.ts keeps it equal to the lessons. */
+const PAPER: Readonly<Record<string, number>> = {
+  'hkico-sc1-l4': 1, 'hkico-bl1-l4': 1,
+  'hkico-py1-l1': 1, 'hkico-py1-l2': 1, 'hkico-py1-l3': 1, 'hkico-py1-l4': 1, 'hkico-py1-l5': 1, 'hkico-py1-final': 5,
+  'hkico-py2-l1': 1, 'hkico-py2-l2': 1, 'hkico-py2-l3': 1, 'hkico-py2-l4': 1, 'hkico-py2-final': 5,
+  'hkico-py3-l1': 1, 'hkico-py3-l2': 1, 'hkico-py3-l3': 1, 'hkico-py3-l4': 1, 'hkico-py3-l5': 1, 'hkico-py3-final': 5,
+  'hkico-py4-l1': 1, 'hkico-py4-l2': 1, 'hkico-py4-l3': 1, 'hkico-py4-l4': 1, 'hkico-py4-l5': 1, 'hkico-py4-final': 5,
+  'hkico-py5-l1': 1, 'hkico-py5-l2': 1, 'hkico-py5-l3': 1, 'hkico-py5-l4': 1, 'hkico-py5-l5': 1, 'hkico-py5-final': 5,
+};
 
 const exam = (slug: string) => /-final$/i.test(slug);
 
@@ -29,6 +42,7 @@ export function expeditionLesson(slug: string): ExpeditionLesson | undefined {
     game: exam(slug) ? 'exam' : island.game === 'trail' ? 'trail' : 'stage',
     place: island.place,
     cast: island.place === 'nana' ? 'pong-nana' : 'pong',
+    paper: PAPER[slug] ?? 0,
   };
 }
 

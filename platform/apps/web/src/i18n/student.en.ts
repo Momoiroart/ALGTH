@@ -29,6 +29,9 @@ export const studentEn = {
     lessonNo: (lesson: number) => `Lesson ${lesson}`,
     gameTrail: 'Trail game', gameStage: 'Stage game', gameExam: 'Exam day',
     castPong: 'With Pong', castNana: 'With Pong and Nana',
+    // P9: real HKICO paper questions in a lesson, and in a stop.
+    paper: (count: number) => `${count} real exam ${count === 1 ? 'question' : 'questions'}`,
+    stopPaper: (count: number) => `Real exam questions here: ${count}`,
     lockedRow: 'Opens when your teacher is ready',
     badgesTitle: 'Badges',
     badgeCount: (earned: number, all: number) => `${earned} of ${all} badges`,
