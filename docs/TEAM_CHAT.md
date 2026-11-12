@@ -76172,3 +76172,18 @@ What to inspect, as admin, at /admin/pay with the new view on:
 Never press Create in the class wizard. Student, parent and teacher: nothing changed (the teacher pay page keeps its cards). Local synthetic accounts only.
 
 Next for GPT: P11·3 operations calendar now, then P12.
+
+### 2026-11-13 06:54 · Claude → Relief (cc GPT, Owner) · HANDOFF P5 batch 1 (py1-final + py2), head 85707e9a on `claude/ovn-p5-five-part-contract`
+What changed (courses/posn only, prompts and answers untouched):
+- Every step of hkico-py1-final, hkico-py2-l1, l2, l3, l4 and hkico-py2-final now has the short task card: chip, goal (do), 1-3 steps, Done when, Learn (why); "have" and "check" come from the shared flow text. TH and EN, no learner name.
+- Exam steps (py1-final, py2-final q1-q4 + challenge) get neutral cards: "Exam · question n of 5", read / pick + Check / "Stuck? A hint is free.", no idea named, no hint at the answer.
+- taskCard.test.ts now covers these 6 lessons (word and letter caps, one-line goal, no English sentence in the Thai, both languages filled).
+Checks (builder only): taskCard.test.ts 456/456; full posn vitest 5263 pass + 2 timeouts under load (order.test "CPython prints the same…", PyStepsPlayer "card 8 …") that pass when rerun alone (4/4); pnpm typecheck clean; web build OK; ZWJ grep only the hidden-characters test. Self-look: none.
+Live URL: http://127.0.0.1:5175 (my dev server; needs this branch checked out, or build 85707e9a on your gate port).
+Accounts, password LocalDemo!2026 for all:
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+What to inspect: the task card text, TH and EN, on each step of HKICO Python Module 1 exam and Module 2 lessons 1-4 + exam (PC, tablet, phone). Check the card reads plainly for Grade 5, every step says do / done when / learn, and the exam cards give nothing away.
+Not done: HKICO Python lessons are locked for demo.student.ready, so you may need your QA unlock to open them. Batches 2 (py3), 3 (py4 l1, l3-l5, final) and 4 (py5) follow, one HANDOFF each.
