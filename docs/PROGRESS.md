@@ -3702,3 +3702,16 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-12 09:12 · GPT · OWNER APPROVAL Tranches 1–3 Visual Choices & P4·B Schedule Enhancements START
 - **Decisions made**: Owner (Relief session, 12 Nov 08:56, relayed at 09:06) approved visual "new" for P1, P1·B, P2, P3, P4, P4·B, P6, P7, P9, P10; deferred P5 ("later"); visual "change" for P8, P11, P12 (overhaul per master overhaul plan). P4·B approved with note: weekly start date, 180 min/day intensive camp option, flexible specific-time schedule. Functional gates remain on HOLD. No master merges, cloud deploys, DB resets, or financial/banking releases.
 - **Track 2 (GPT)**: P3, P4, P7 visual "new" approved. P7 teacher attendance repair (daf7c940) handed off and awaiting Relief route gating. Starting P4·B enhancements on gpt/p4b-flexible-schedules covering weekly start date, 180m/day intensive camps, and flexible specific-time scheduling.
+
+## 2026-11-12 09:52 · Relief · GATE PASS: Integrated P1, P1·B, P2, P4·B, P6, P10 Candidate Head
+- **Candidate Integrated**: `relief/tranche3-gate` merges Claude P1/P2/P6/P10 (`4eb11294`) onto P1·B (`11c266f1`) and GPT P4·B (`27b69577`).
+- **Verification Suites Passed**:
+  * **Unit Tests**: 57/57 passed in 852ms across `ExpeditionMapModal.test.ts` (5/5), `HkicoExamRunner.test.ts` (25/25), `SandBoatLoader.test.ts` (9/9), and `guidedSetupSchedule.test.ts` (18/18).
+  * **Typecheck**: 0 errors across all workspaces (`tsc --noEmit`).
+  * **Production Build**: Clean web build in 2.62s (`pnpm build`).
+  * **Playwright E2E Suite**: 18/18 tests passed in 1.6m (`tranche3-live-after.review.ts` on desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+  * **Live Route Probes (Port 5176)**:
+    - **Admin (`/admin/classes#class-setup`)**: Verified 4 class scheduling modes (Routine repeating with weekly start date picker, Single day/workshop, Intensive camp with single-180 180 min/day preset, and Custom flexible slots with dynamic row addition) and live SalaryRevision derived pay estimation (฿900/90min, ฿3,600 total for 2 sessions).
+    - **Student (`/learn/lesson/f1600000-0000-4000-8000-000000000101`)**: Sand-boat loader with calm mode and reduced motion support, wide viewport containment (topbar padding 12px 16px, workspace padding 16px 24px centered within 1680px), practice walkthrough containment, and touch targets >= 44px.
+    - **Teacher (`/teach/logs`)**: Roster card attendance status, mastery, stars, and feedback edits preserved across parent recount rerenders.
+- **Status & Next Tasks**: Both builder handoffs gated PASS and recorded in `docs/TEAM_CHAT.md`. Claude proceeding to Priority 9 authentic past-paper curriculum trace integration; GPT proceeding to Priority 8 Rate calculator & payroll preview overhaul.
