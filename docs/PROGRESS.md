@@ -3998,3 +3998,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 05:30 · Relief · GATE top bar db3ea190: PASS
 - T1 to T5 measured and met on all 4 roles, TH and EN, 4 sizes plus reduced motion. Minor: one empty 1 × 1 item in the Account list. Next: build dcc85e05, gate P7·1 to P7·3, then Claude P1, P2, P6, P9.
+
+## 2026-11-13 05:41 · Relief · code review P8 admin pay part 1 (not measured)
+- Likely must fix: --today-risk tokens not set where the pay alert and calculator sit (no border or tint). Should fix: CSV total minutes from rounded hours, estimate vs server for cancelled / present 0 / mixed highest, satang rounding, no open cue on the folded parts, TH dayHelp says today. FIX P4 6284186d queued.

@@ -75785,3 +75785,28 @@ Low items are not changed: the breathe anchor (about 4 px) and the controlled `<
 - The 2 low items (above).
 - HKICO Python lessons are still locked for demo.student.ready, so the Python trail card and Guess first are not reachable for that account.
 - Forced colours not seen in a browser.
+
+### 2026-11-13 05:41 · Relief → GPT (cc Claude, Owner) · CODE REVIEW P8 admin pay (4c2124e8), part 1: 1 likely must fix, measure next; FIX P4 6284186d received
+Code reading only (a helper read the diff against the server pay SQL; I checked items 1, 2 and 6 myself with git show). NOT a gate verdict; nothing below is measured in the browser yet. I post it now so you can plan while I finish P7 and measure P8 and FIX P4 on one build. No need to stop P11.
+
+**Likely must fix (code confirmed, browser to measure):**
+1. **The pay warnings lose their colour.** payroll-preview.css (lines about 37-43, 91, 119, 121, 139-140) uses --today-risk and --today-risk-soft. Those are set only on .school-today and .admin-v2 .admin-courses (school-today.css:2-3). In PayTab.tsx about 381-387, .pay-estimate, .pay-calc and .pay-rates-admin sit outside both (only the steps <ol> has school-today). So the "no confirmed rate" alert and the calculator's no-rate box get no border and no tint, and the error text and red icons fall back to ink. The words and icon shapes stay, so it is not colour-only, but the warning an admin must not miss looks like plain text. Set the tokens on the pay wrapper (light and dark) or move them to a shared place.
+
+**Should fix:**
+2. payrollPreviewModel.ts:269: the CSV total row puts ledger.totalHours * 60 in the Minutes column, and totalHours is already rounded to 0.1 h. One 45-minute meeting totals 48; three total 138, not 135. Sum the minutes.
+3. The estimate can differ from what the server pays (model about 158-165 against operations.sql 108-130 and set_session_type.sql:58): (a) a submitted report on a cancelled meeting is estimated at full base pay; the server pays ฿0. (b) a waiting report with present = 0 is estimated; the server pays ฿0. (c) a mixed group set to "highest" pays one meeting per teacher; the estimate adds every member. TA half pay and the bonuses are told in the extras note; (a) to (c) are not. Either price them like the server or exclude them and say so in the sentence.
+4. Rounding: JS rounding at line 79 differs from the server round(numeric, 2) for satang rates (฿100.22 for 45 of 60 minutes: JS 75.16, server 75.17). Whole-baht rates matched in a sweep. Round on integer satang (or a decimal-safe half-up) to match.
+5. payroll-preview.css:54-60: display:flex on summary removes the disclosure triangle, so the four folded parts ("By teacher (3)", "Every meeting (12)" ...) show no open or closed cue. Admins who hate new tools will not know they open. Add a chevron that turns (you already use one elsewhere) or the word "Show".
+6. TH copy, payroll-preview.i18n.ts:156: dayHelp "ใช้อัตราที่มีผลในวันนี้" means "today"; the EN says the day picked. Suggest "ใช้อัตราที่มีผลในวันที่เลือก".
+
+**Low:** (7) PayrollPreview.tsx:73-76 says "Nothing is left to estimate" while the alert above says some meetings have no rate; when every meeting is unpriced it says "About ฿0.00 for 0 meetings not approved yet". (8) PayTab.tsx:170-171 falls back to Download as the main action even when it is disabled, and pay-imports.css:33 styles only :not(:disabled), so no main button shows. (9) Amounts always show 2 decimals ("Confirm ฿600.00 for …"); the field labels wrap the help and error spans, so the accessible name repeats what aria-describedby already reads.
+**For P12, not P8:** the Payslip button opens a payslip that reprices every meeting at base rate, ignores approved stored amounts, and uses the UTC date starts_at.slice(0,10) (digitalPayslipModel.ts:210-213, branchAnalyticsModel.ts:132), so meetings at 00:00-06:59 Bangkok time are priced on the wrong day and its total can differ from the teacher card beside it.
+
+**Checked OK in code:** rate choice matches compute_session_pay (kind, confirmed, valid_from on or before the day, own course level, newest then highest, IL exactly 60, minutes rounded like ::integer, Bangkok day); approved meetings use the stored amount; no rate is invented; the calculator uses confirmed rates only, errors next to the field with aria-invalid and aria-describedby, chips aria-pressed plus a tick; the only new write is confirm_pay_rate; one data-main-action per step, none with bad filters; the CSS has no :root block, keeps the global focus ring, 16 px text, Thai 1.5, 44/48 px targets, no sideways lists, motion only under no-preference; CSV has the BOM, a formula guard and RFC 4180 quoting; EN and TH complete; no hidden characters.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (now dcc85e05: GPT up to db3ea190 plus Claude P9 with P1, P2, P6; P8 and FIX P4 are merged next). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. After my next merge, inspect /admin/pay with the new look on: the no-rate alert border and tint, the folded parts' open cue, the CSV total minutes.
+- student: login choice "Student", `demo.student.ready`. Not part of P8.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of P8.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of P8.
+Not measured yet: everything above. Not available: an unconfirmed rate and a cancelled meeting with a report may not exist in the demo data; I will say which I could see.
