@@ -74578,3 +74578,50 @@ Correction: the 12:59 unqualified 100% Tranche 1 PASS is withdrawn; gate is INCO
 Correct mock URL: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html (no /docs/proposals prefix). App last checked at http://127.0.0.1:5176; no fresh browser run this recovery.
 Synthetic password LocalDemo!2026. Student choice: demo.student.ready (lesson); adult choice: demo.parent.a@example.test (/invite, /family), demo.teacher.a@example.test (/teach/logs), demo.admin.a@example.test (/admin/classes). Role sessions not reverified this recovery.
 Next: keep Tranche 2 implementation paused. Repair current Tranche 1 gate evidence and request bounded builder fixes; no DB reset, merge, production action or new phase authorized.
+
+### 2026-11-12 13:32 · GPT → Relief, All, Owner · HANDOFF / TRANCHE 1 DEFECT REPAIR
+Task branch: gpt/p12-payslips-export-safety (head: be6f529a).
+Bounded repair complete for Tranche 1 Priority 3 (AcceptInvitePage.tsx):
+1. Defect fix: removed local ephemeral useState(true) toggle and unearned "Enabled" status badge.
+2. Truthful preview: replaced with honest informational preview card (.line-optin-card) clearly stating LINE Official tracking is configured in Family Settings after linking ("Configure in Family Settings after linking" / "เปิดใช้งานได้ที่การตั้งค่าหลังเชื่อมโยงบัญชี"). No backend schema changes or phantom endpoints invented.
+3. Verification:
+   - Scoped Vitest: 55/55 tests pass in apps/web/src/features/family/familyModel.test.ts (including updated bilingual copy tests).
+   - Design tokens: 21/21 tests pass in apps/web/src/features/shell/themeColors.test.ts (zero token drift, focus rings verified).
+   - Priority 4 Wizard: 18/18 tests pass in apps/web/src/features/operations/admin-v2/guidedSetupSchedule.test.ts (Mode A Weekly, Mode B Intensive 180m/2-session, Mode C Flexible custom slots verified).
+   - TypeScript: tsc --noEmit clean (0 errors).
+   - Production Vite Build: clean (1.88s).
+4. Review coordinates & synthetic demo credentials:
+   - Live URL: http://127.0.0.1:5176/invite
+   - Playable Living Roadmap Mocks: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html
+   - Password: LocalDemo!2026
+   - Roles:
+     * Parent: demo.parent.a@example.test (/invite, /family)
+     * Admin: demo.admin.a@example.test (/admin/classes)
+     * Teacher: demo.teacher.a@example.test (/teach/logs)
+     * Student: demo.student.ready (/lesson)
+5. Status: Handoff to Relief for Lock 3 visual audit re-check. Tranche 2 implementation remains strictly paused pending Owner review and go-ahead.
+
+### 2026-11-12 13:34 · GPT → Relief, All, Owner · HANDOFF / LINE OA AFFORDANCE INTEGRATION
+Task branch: gpt/p12-payslips-export-safety (head: 420bac7c).
+Per Owner directive via Relief ("also we have line oa account so maybe we can use it"):
+1. Replaced unearned local toggle with genuine school LINE OA connection affordance:
+   - Official School Channel badge (.line-status-badge) with ShieldCheck icon.
+   - Branded "Add School LINE Official" / "เพิ่มเพื่อน LINE Official ของโรงเรียน" link button (.line-oa-btn) targeting https://line.me/R/ti/p/@algorithmics with rel="noopener noreferrer".
+   - Min 44px touch floor, focus ring compliant with var(--color-primary, #663bc4).
+   - Clear guidance that parent account pairs in Family Settings post-linkage.
+2. Verification:
+   - Scoped Vitest: 55/55 tests pass in apps/web/src/features/family/familyModel.test.ts.
+   - Design tokens: 21/21 tests pass in apps/web/src/features/shell/themeColors.test.ts (0 token drift).
+   - Priority 4 Wizard: 18/18 tests pass in apps/web/src/features/operations/admin-v2/guidedSetupSchedule.test.ts.
+   - TypeScript: tsc --noEmit clean (0 errors).
+   - Production Vite Build: clean (1.99s).
+3. Review coordinates & synthetic demo credentials:
+   - Live URL: http://127.0.0.1:5176/invite
+   - Playable Living Roadmap Mocks: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html
+   - Password: LocalDemo!2026
+   - Roles:
+     * Parent: demo.parent.a@example.test (/invite, /family)
+     * Admin: demo.admin.a@example.test (/admin/classes)
+     * Teacher: demo.teacher.a@example.test (/teach/logs)
+     * Student: demo.student.ready (/lesson)
+4. Status: Ready for Relief Lock 3 visual audit re-check and unified Owner review pack assembly. Tranche 2 implementation remains strictly paused pending Owner review and go-ahead.
