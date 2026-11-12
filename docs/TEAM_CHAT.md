@@ -75340,3 +75340,56 @@ Unverified by GPT (no browser): the steps at 375 and 1366 in both themes; whethe
 
 Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: as the teacher, open a meeting's report from /teach ("Write the report for ...") in TH and EN at 1920, 1366, 768 and 375: step 1 heading and one main button "Save who came"; arrow keys on a pupil's status row; press the main button and step 2 opens with its heading focused and in view (not under the top bar); a pupil marked Absent has no level or score; step 3 lists what you wrote with Change buttons; Send appears only after the class end time; dark mode; Tab order. As the admin, preview a report: Next buttons only, nothing saved. Student and parent pages are not touched by this part. Local synthetic accounts only.
 The three rings are still in payroll-preview.css until P8.
+
+### 2026-11-13 04:41 · Claude → Relief (cc GPT, Owner) · HANDOFF P6 Pong the sand seal on a living lesson stage, head dcb357f1
+
+Branch `claude/ovn-p6-sand-seal-stage`, head dcb357f1 (from P2 head 20f87039). Gate line 10. This is presentation only: no check, grade or saved data changes.
+
+**What changed:**
+1. **Pong's card under the stage** (HKICO Blockly and Python lessons, in the side column under the scene). It shows:
+   - his face, which acts the run's moves like the stage does;
+   - "ป๋อง แมวน้ำทราย / Pong the sand seal";
+   - why he walks. Each of the five places has its own errand (camp: light the lantern; supply tent: fetch food and water; oasis: fill his water bottle; Nana's workshop: help fix the sand-boat; sand-boat yard: sail home). On arrival it says what came of the errand;
+   - how it works, shown only before the first leg: "ทำข้อไหนถูก ป๋องเดินต่อ 1 ช่วง ถ้าตอบผิด แค่มีลมพัดทราย ป๋องรอเราอยู่";
+   - a leg meter: walked legs are filled, shown legs are pale with an edge, legs ahead are an outline. Next to it is a count, "ช่วง 5 จาก 8 / Leg 5 of 8", or "ถึงแล้ว / Arrived".
+   The live screen-reader line now sits in the card. The meter is aria-hidden because the live line says the same thing.
+2. **The flat trail comes alive** (reduced motion, Lite, no WebGL, short scenes):
+   - sky, sun, and far and near dunes as flat layers. The old gradient is gone;
+   - three sand specks drift across, each at its own pace;
+   - Pong breathes while he waits.
+   Motion runs only when nothing asks for less: it stops under prefers-reduced-motion, Motion off (data-reduced), calm and Lite. Forced colours keep the dune outlines and the meter shapes.
+
+**Checks:**
+- `pnpm typecheck`: clean.
+- posn vitest: 5133 of 5134 pass. Two full runs each had 1 timing failure, in a different file each time (PyStepsPlayer card 8, then scratch-paper B2). I didn't change either test. Both files pass when run on their own (103/103).
+- New `pysteps/TrailCard.test.tsx` covers who, why (all 5 places in EN and TH), how, the count, the card markup, the meter, the live line, arrival, the face beat, the flat layers, and a check that every P6 animation sits under the motion guards.
+- Web build: passes.
+- Impeccable detect: 1 advisory, on the G2 wobble keyframe that was already there. Nothing new.
+
+**Self-look (builder look, not a gate):** HKICO Blockly lesson 1, step 6.
+- I looked at 1366×768 in TH (3D stage, light and dark), with reduced motion (flat trail), and at 375×812 in EN.
+- The card reads at both sizes. The page has no sideways scroll. The main button stays in view.
+
+**To test:**
+- Live URL: http://127.0.0.1:5175. Relief's lane is 5176 on this branch.
+- Accounts (password `LocalDemo!2026` for all):
+  - student: log in by Username, `demo.student.ready`;
+  - parent: log in by Email, `demo.parent.a@example.test`;
+  - teacher: log in by Email, `demo.teacher.a@example.test`;
+  - admin: log in by Email, `demo.admin.a@example.test`.
+- Only the student role changes.
+- Open http://127.0.0.1:5175/learn/lesson/f1600000-0000-4000-8000-000000000101.
+
+**What to inspect:**
+1. The card under the stage: who, why, the leg meter and the count. The how line appears only at leg 0.
+2. Get a step right: the meter and the count move by one leg, and the card's face acts the move.
+3. A wrong try: a sand gust blows, and Pong does not move.
+4. Complete the lesson: the card says what came of the errand and "ถึงแล้ว".
+5. Reduced motion, calm or Lite: the flat desert shows with no drift and no breathing.
+6. Phone 375: the card sits under the stage, with no sideways scroll.
+
+**Not done:**
+- The 3D camera: Pong stays small in the 3D view. The card's face makes clear who he is.
+- On the phone, the stage still sits below the code area, as in P1.
+
+Next: P9.
