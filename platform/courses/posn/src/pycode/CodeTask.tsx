@@ -156,6 +156,9 @@ export interface CodeTaskProps {
   /** REWORK (design brief 4): the player's mission band says the task, so no goal card or tab strip here; Run and the one
    *  Hint go up into the band (`bar`), Check into `checkSlot`, the replay stays with the stage. */
   band?: boolean;
+  /** The lesson flow screen (P1): Run and Check carry a verb and its object, and the one primary button is marked
+   * data-main-action, so the dock holds the screen's one main button. Absent: the labels and the markup stay as they were. */
+  flow?: { run: string; check: string };
   /** REWORK + master mix (Relief 31 Oct 07:02 must 2): the task card's place beside Done when for the goal line. */
   goalSlot?: HTMLElement | null;
 }
@@ -627,13 +630,15 @@ export function CodeTask(props: CodeTaskProps) {
   // verdict keeps focus first so it is heard) and the next free hint. Block lessons keep their fixed one-screen row.
   const hintKeys = railTools.map(tool => tool.key).filter((key): key is 'hint1' | 'hint2' => key === 'hint1' || key === 'hint2');
   const nextHint = hintKeys.find(key => key !== railOpen && !hintsSeen.includes(key));
+  // P1: the lesson flow screen marks the one primary button here, as the dock's main action.
+  const mainMark = props.flow ? { 'data-main-action': '' } : null;
   const notYet = !blocks && !passed && lastCheck && !!verdict && !verdict.correct && <>
-    <button type="button" className="trace-btn primary" onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
+    <button type="button" className="trace-btn primary" {...mainMark} onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
     {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
   </>;
   // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
   // its replay under the stage.
-  const checkButton = !passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>;
+  const checkButton = !passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} {...(run && !notYet ? mainMark : null)} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : props.flow?.check ?? t.check}</button>;
   const checkUp = !!props.checkSlot;
   // REWORK: the band's one Hint holds both free hints (and Show me how), in place of the tab strip.
   const band = !!props.band;
@@ -645,7 +650,7 @@ export function CodeTask(props: CodeTaskProps) {
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       {bandHint}
-      <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : t.runCode}</button>
+      <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} {...(run || passed || notYet ? null : mainMark)} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : props.flow?.run ?? t.runCode}</button>
       {!checkUp && checkButton}
       {notYet}
       {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}

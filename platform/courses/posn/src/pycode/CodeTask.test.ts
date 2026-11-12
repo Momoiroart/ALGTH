@@ -1794,3 +1794,16 @@ describe('stage mock v2: the tabs\' card over the blocks', () => {
     expect(said.at(-1)).toEqual(['notyet', 'demo', 'fix-sum', 'en', { got: '23\n', want: ['5'] }]);
   });
 });
+
+// P1 (the Owner's 13 Nov GO): on the lesson flow screen Run and Check say a verb and its object, and the one filled
+// button is marked as the screen's main action for the dock and for the gate's measurement.
+describe('P1: the code task under the lesson flow dock', () => {
+  const flow = { run: 'Run my code', check: 'Check my code' };
+  it('marks exactly one main action, the filled Run, with the flow labels', () => {
+    const html = page({ flow });
+    expect(html.match(/data-main-action/g)).toHaveLength(1);
+    expect(html).toContain('class="trace-btn primary" data-main-action="">Run my code</button>');
+    expect(html).toContain('class="trace-btn">Check my code</button>');
+  });
+  it('leaves the markup as it was without the flow prop', () => { expect(page()).not.toContain('data-main-action'); });
+});

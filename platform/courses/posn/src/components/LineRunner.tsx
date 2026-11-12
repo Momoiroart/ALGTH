@@ -2,7 +2,7 @@
 // each line (text keeps its quotes, so '5' and 5 look different), the input tape and what it has printed so far. A lesson's
 // states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
 // Nothing here evaluates Python.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { fill, shownValue } from '../trace-core.ts';
 import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
 import { useScrollStop } from './scrollStop.ts';
@@ -114,7 +114,10 @@ export function debugNotes(rows: readonly LogRow[], at: number, last: number): M
   return notes;
 }
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, runAll: offerRunAll = false }: {
+/** What a lesson screen's own button can ask of the runner (P1: the dock's main button runs the next line). */
+export interface LineRunnerHandle { next(): void }
+
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, runAll: offerRunAll = false, handle, quiet = false }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** A "Run to the end" button beside Back/Next (guess and question steps; Owner 19 Oct). */
   runAll?: boolean;
@@ -126,10 +129,15 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   startAt?: number;
   /** The trace stopped early (traceCut): the run log ends with that note. */
   cut?: boolean;
+  /** P1: the lesson flow's dock drives the runner through this, so the screen has one main button. */
+  handle?: Ref<LineRunnerHandle>;
+  /** P1: the dock holds the main button, so the runner's own Next line is a plain button. */
+  quiet?: boolean;
 }) {
   const detailId = useId();
   const rows = useMemo(() => runLog(steps, code, error, t, cut), [steps, code, error, t, cut]);
   const { at, last, playing, ended, manual, toggle, runAll, onKeyDown } = useLineRunner(steps.length, { autoPlay, startAtEnd, startAt, onStep });
+  useImperativeHandle(handle, () => ({ next: () => { if (at < last) manual(at + 1); } }), [at, last, manual]);
   const state = steps[Math.min(at, last)]!;
   const crashed = at === last ? error : undefined;
   const names = Object.entries(state.vars);
@@ -162,7 +170,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
           {/* aria-disabled, not disabled: focus stays on Back or Next at either end of the replay */}
           <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(at - 1); }}>{t.back}</button>
           {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
-          <button type="button" className="trace-btn primary" aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
+          <button type="button" className={quiet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
           {offerRunAll && last > 1 && <button type="button" className="trace-btn" aria-disabled={at >= last || playing || undefined} onClick={runAll}>{t.runAll}</button>}
         </div>
       </div>
