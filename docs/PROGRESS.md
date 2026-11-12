@@ -1,3 +1,37 @@
+## Claude — 2026-11-12 10:45 — HKICO 2024 Heat Round Exam Paper & Island Progression Polish GATED PASS
+
+**Done:**
+- Built and integrated authentic HKICO 2024 Preliminary / Heat Round exam paper (`hkico2024HeatPaper`) and Island Progression Polish on `claude/p1-workspace-stepper` (`fd97da4c`), integrated into `relief/tranche3-gate` (`f9807653`):
+  * **10 Computational Thinking Stages**: Authored across Pong the Sand Cat's desert expedition places:
+    - Stage 1 (Camp): Ration Parcel Partitioning (`//` floor division & `%` modulo surplus).
+    - Stage 2 (Camp): Perimeter Beacon Boundary Loop (closed vector circuit & scalar distance).
+    - Stage 3 (Tent): Supply Tent Water Flask Audit (accumulator filter for canteen volume capacity).
+    - Stage 4 (Tent): Emergency Battery Reserve Failover (first valid backup selector).
+    - Stage 5 (Oasis): Oasis Dune Sled Engine Coolant Loop (`while` loop resource dissipation).
+    - Stage 6 (Oasis): Solar Reflector Grid Calibration (2D nested-loop coordinate inspection).
+    - Stage 7 (Workshop): Nana's Compass Token Decryption (reverse string slicing `[::-1]` & token split).
+    - Stage 8 (Workshop): Sand Runner Gear Ratio Selection (speed-torque optimization trade-off).
+    - Stage 9 (Yard): Rudder Steering Range Clamping (`max(min, min(max, val))`).
+    - Stage 10 (Citadel): Citadel Solstice Beacon Ignition (3-phase prerequisite handshake pipeline).
+  * **Strict Pedagogical 5-Point Contract**: Every stage implements `Do`, `Have`, `Done-When`, `Check`, and `Learn`.
+  * **Natural Bilingual Localization**: Authentic human phrasing in Thai (TH) and English (EN) without machine-translation quirks.
+  * **Interactive Step-by-Step Traces**: Execution trace runner with step state frames, variable inspector cards, and companion coordinates.
+  * **Island Places Route Hierarchy**: Tagged all stages across canonical places (`camp`, `tent`, `oasis`, `workshop`, `yard`, `citadel`) with responsive badge chips and tokenized colors in `ExpeditionMapModal`.
+  * **Multi-Paper Exam Progression Switcher**: `HKICO_AVAILABLE_PAPERS` exports Preliminary Round (`hkico2024HeatPaper`) and Final Round (`hkico2024FinalPaper`). Tabbed switcher in `ExpeditionMapModal` with isolated device-scoped progress stores (`practiceStorageKey(studentId, paperId)`), preserving independent star ratings and honors.
+  * **Truthful 0 XP Disclaimers**: Preserved `แบบฝึกแต่งขึ้น · ไม่ให้ XP` / `Authored practice · No XP`, zero platform XP side-effects, and isolated client-only walkthrough history.
+
+**Checks:**
+- Unit tests: 74/74 passed across 7 test suites in `student/v2` (`HkicoExamRunner.test.ts`, `ExpeditionMapModal.test.ts`, `PracticeEntry.test.ts`, `SandBoatLoader.test.ts`, `ContextualStepperTopbar.test.ts`, `Split3ZoneWorkspace.test.ts`, `characterMotion.test.ts`).
+- Typecheck: clean (0 errors via `tsc --noEmit` across all workspaces).
+- Production build: clean production build in 1.76s via Vite/Rolldown (`dist/` verified).
+- Relief QA Gate: Multi-device Playwright E2E passed (18/18 in 1.3m across desktop, tablet, and phone in EN & TH), live route audit passed on port 5176 (`/learn/lesson/f1600000-0000-4000-8000-000000000101`). Candidate head `relief/tranche3-gate` `f9807653` GATED PASS at 10:45.
+
+**Handoff & Next:**
+- Branch `claude/p1-workspace-stepper` commit `fd97da4c` integrated and recorded in `docs/TEAM_CHAT.md` (`ed5c77bf`).
+- Next builder task: Next bounded HKICO past-paper module / interactive challenge per Owner priority order.
+
+---
+
 ## GPT — 2026-11-12 10:28 — Priority 12 Billing & Payroll Ledger Overhaul Complete; Handed off to Relief
 
 **Done:**
