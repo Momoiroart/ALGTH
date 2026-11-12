@@ -11,13 +11,17 @@ import {
 import { ExpeditionMapModal } from './ExpeditionMapModal';
 import {
   hkico2024FinalPaper,
+  HKICO_AVAILABLE_PAPERS,
   evaluateStageStars,
   loadExpeditionProgress,
   saveExpeditionProgress,
   isStageUnlocked,
   type ExpeditionProgress,
+  type IslandPlaceKey,
 } from './hkicoExamData';
 import './hkicoExamRunner.css';
+
+export type { IslandPlaceKey };
 
 export interface ExamQuestion {
   id: string;
@@ -35,6 +39,7 @@ export interface ExamQuestion {
     | 'search'
     | 'math-functions'
     | 'orchestration';
+  islandPlace?: IslandPlaceKey;
   task: MissionTask;
   traceCode: readonly TraceLine[];
   executionTrace: readonly {
@@ -66,6 +71,8 @@ export interface HkicoExamPaper {
 
 export interface HkicoExamRunnerProps {
   paper?: HkicoExamPaper;
+  availablePapers?: readonly HkicoExamPaper[];
+  onSelectPaper?: (paperId: string) => void;
   locale?: 'en' | 'th';
   onLocaleChange?: (locale: 'en' | 'th') => void;
   onExit?: () => void;
@@ -78,11 +85,36 @@ export interface HkicoExamRunnerProps {
 }
 
 export function HkicoExamRunner(props: HkicoExamRunnerProps) {
-  return <PracticeRunner key={JSON.stringify([props.studentId ?? null, props.paper?.id ?? hkico2024FinalPaper.id])} {...props}/>;
+  const [internalPaperId, setInternalPaperId] = useState<string>(
+    props.paper?.id ?? hkico2024FinalPaper.id
+  );
+  const activePaperId = props.paper ? props.paper.id : internalPaperId;
+  const availablePapers = props.availablePapers ?? HKICO_AVAILABLE_PAPERS;
+  const currentPaper =
+    availablePapers.find(p => p.id === activePaperId) ??
+    props.paper ??
+    hkico2024FinalPaper;
+
+  const handleSelectPaper = (newPaperId: string) => {
+    setInternalPaperId(newPaperId);
+    props.onSelectPaper?.(newPaperId);
+  };
+
+  return (
+    <PracticeRunner
+      key={JSON.stringify([props.studentId ?? null, activePaperId])}
+      {...props}
+      paper={currentPaper}
+      availablePapers={availablePapers}
+      onSelectPaper={handleSelectPaper}
+    />
+  );
 }
 
 function PracticeRunner({
   paper = hkico2024FinalPaper,
+  availablePapers,
+  onSelectPaper,
   locale = 'th',
   onLocaleChange,
   onExit,
@@ -617,6 +649,8 @@ function PracticeRunner({
         onClose={() => setIsMapModalOpen(false)}
         locale={locale}
         paper={paper}
+        availablePapers={availablePapers}
+        onSelectPaper={onSelectPaper}
         currentStageIndex={currentQIndex}
         completedStages={expeditionProgress.completedStages}
         stageStars={expeditionProgress.stageStars}

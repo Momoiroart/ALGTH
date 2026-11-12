@@ -2,7 +2,12 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ExpeditionMapModal } from './ExpeditionMapModal';
-import { hkico2024FinalPaper } from './hkicoExamData';
+import {
+  hkico2024FinalPaper,
+  hkico2024HeatPaper,
+  HKICO_AVAILABLE_PAPERS,
+  ISLAND_PLACES,
+} from './hkicoExamData';
 
 describe('ExpeditionMapModal component contract', () => {
   it('returns null when isOpen is false', () => {
@@ -146,7 +151,76 @@ describe('ExpeditionMapModal component contract', () => {
     expect(html).toContain('กำลังทำภารกิจ');
 
     // Stages 3-10 are locked
-    expect(html).toContain('is-locked');
+    expect(html).toContain('stage-card is-locked');
     expect(html).toContain('ล็อกอยู่');
+  });
+
+  it('renders paper switcher tabs and island place tags when multiple papers are provided', () => {
+    const htmlMulti = renderToStaticMarkup(
+      createElement(ExpeditionMapModal, {
+        isOpen: true,
+        onClose: () => {},
+        locale: 'th',
+        paper: hkico2024FinalPaper,
+        availablePapers: HKICO_AVAILABLE_PAPERS,
+        onSelectPaper: () => {},
+        currentStageIndex: 0,
+        completedStages: [],
+        stageStars: {},
+        onSelectStage: () => {},
+      })
+    );
+
+    // Paper switcher navigation present
+    expect(htmlMulti).toContain('class="expedition-paper-nav"');
+    expect(htmlMulti).toContain('role="tablist"');
+    expect(htmlMulti).toContain('แบบฝึกแต่งขึ้น — ไม่ใช่ข้อสอบ');
+    expect(htmlMulti).toContain('รอบคัดเลือก Heat Round');
+    expect(htmlMulti).toContain('แมวน้ำทราย: แบบฝึกอ่านโค้ดที่แต่งขึ้น');
+    expect(htmlMulti).toContain('HKICO 2024: การลาดตระเวนทะเลทราย');
+
+    // Active paper tab indicator
+    expect(htmlMulti).toContain('paper-tab-btn is-active');
+
+    // Stage cards render island place badge tags
+    expect(htmlMulti).toContain('stage-place-tag stage-place-camp');
+    expect(htmlMulti).toContain(ISLAND_PLACES.camp.name.th);
+    expect(htmlMulti).toContain('stage-place-tag stage-place-oasis');
+    expect(htmlMulti).toContain(ISLAND_PLACES.oasis.name.th);
+    expect(htmlMulti).toContain('stage-place-tag stage-place-citadel');
+    expect(htmlMulti).toContain(ISLAND_PLACES.citadel.name.th);
+  });
+
+  it('renders heat paper with 10 scouting stages and companion Pong role in English', () => {
+    const htmlHeat = renderToStaticMarkup(
+      createElement(ExpeditionMapModal, {
+        isOpen: true,
+        onClose: () => {},
+        locale: 'en',
+        paper: hkico2024HeatPaper,
+        availablePapers: HKICO_AVAILABLE_PAPERS,
+        onSelectPaper: () => {},
+        currentStageIndex: 0,
+        completedStages: [],
+        stageStars: {},
+        onSelectStage: () => {},
+      })
+    );
+
+    // Heat paper title and stages
+    expect(htmlHeat).toContain('HKICO 2024: Desert Scouting Expedition');
+    expect(htmlHeat).toContain('Ration Parcel Partitioning');
+    expect(htmlHeat).toContain('Citadel Solstice Beacon Ignition');
+
+    // Island places in English
+    expect(htmlHeat).toContain('Base Camp');
+    expect(htmlHeat).toContain('Supply Tent');
+    expect(htmlHeat).toContain('Desert Oasis');
+    expect(htmlHeat).toContain('Nana&#x27;s Workshop');
+    expect(htmlHeat).toContain('Sand-Boat Yard');
+
+    // All 10 stages rendered with Stage number tags
+    expect(htmlHeat).toContain('Stage 1');
+    expect(htmlHeat).toContain('Stage 10');
   });
 });

@@ -159,6 +159,58 @@
   transform: scale(1.05);
 }
 
+/* Paper Switcher Navigation */
+.expedition-paper-nav {
+  padding: 10px 24px;
+  background: var(--exp-modal-card-bg);
+  border-bottom: 1px solid var(--exp-modal-border);
+}
+
+.paper-tabs-cluster {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.paper-tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--exp-modal-border);
+  background: var(--exp-modal-bg);
+  cursor: pointer;
+  min-height: 44px;
+  text-align: left;
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.paper-tab-btn:hover {
+  border-color: var(--exp-modal-accent);
+}
+
+.paper-tab-btn.is-active {
+  border-color: var(--exp-modal-accent);
+  background: rgba(102, 59, 196, 0.08);
+  box-shadow: 0 0 0 1px var(--exp-modal-accent);
+}
+
+.paper-tab-season {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--exp-modal-accent);
+}
+
+.paper-tab-title {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--exp-modal-ink);
+}
+
 /* Expedition Stats KPI Bar */
 .expedition-stats-bar {
   display: grid;
@@ -414,10 +466,62 @@
   margin-bottom: 8px;
 }
 
+.stage-header-tags {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .stage-number-tag {
   font-size: 11px;
   font-weight: 800;
   color: var(--exp-modal-ink);
+}
+
+.stage-place-tag {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.stage-place-camp {
+  background: rgba(2, 132, 199, 0.12);
+  color: #0284c7;
+  border: 1px solid rgba(2, 132, 199, 0.3);
+}
+
+.stage-place-tent {
+  background: rgba(5, 150, 105, 0.12);
+  color: #059669;
+  border: 1px solid rgba(5, 150, 105, 0.3);
+}
+
+.stage-place-oasis {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.stage-place-workshop {
+  background: rgba(217, 119, 6, 0.12);
+  color: #d97706;
+  border: 1px solid rgba(217, 119, 6, 0.3);
+}
+
+.stage-place-yard {
+  background: rgba(139, 92, 246, 0.12);
+  color: #7c3aed;
+  border: 1px solid rgba(139, 92, 246, 0.3);
+}
+
+.stage-place-citadel {
+  background: rgba(236, 72, 153, 0.12);
+  color: #db2777;
+  border: 1px solid rgba(236, 72, 153, 0.3);
 }
 
 .stage-category-chip {
