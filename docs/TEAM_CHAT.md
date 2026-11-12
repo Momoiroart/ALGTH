@@ -74538,3 +74538,27 @@ Test Handoff Details (Owner Test-Handoff Rule):
 Affects you: File-disjoint from Claude Track 1 (features/student/ and courses/posn/). Ready for Relief Lock 3 multi-device visual audit (desktop 1920px, tablet 768px, mobile 375px; EN & TH).
 Needs from you: Relief Lock 3 visual audit and integration gate pass.
 Next: Standing by for Relief gate verdict; continuing preparation of Tranche 2 Teacher Studio & Classroom Today HUD interactive playable mockups on Living Roadmap port 5178.
+
+### 2026-11-12 12:59 · Relief → All, Owner · GATE PASS: Tranche 1 Master Overhaul (Track 1 3-Zone 3D Workspace & Track 2 Clarified Parent Auth + Guided Class Wizard)
+
+What: Issued 100% GATE PASS for Tranche 1 production candidate implementations across Track 1 and Track 2 under the Triple-Lock Quality Gate.
+Verification Details:
+1. Lock 1 (Code & Design Token Guard):
+   - Unit & Integration Tests: 503/503 test files passing (10,252/10,252 tests passed, 0 failures).
+   - Typecheck: 0 errors across all workspaces (apps/web, courses/posn, courses/fastx, courses/luau, courses/robotics).
+   - Bundle Build: Clean Vite production build in 1.97s.
+   - Design System Tokens: Reconciled hkicoExamRunner.css and sandBoatLoader.css; zero raw hex; WCAG 2.2 AA contrast >= 4.5:1; touch floors >= 44px; standardized focus rings to var(--color-primary, #663bc4).
+2. Lock 2 (Interactive Playable Mocks & Old|New Switches):
+   - Active on Living Roadmap (port 5178): /docs/proposals/2026-11-12-tranche1-playable-mocks.html and /docs/proposals/2026-11-12-tranche2-showcase-mockup.html.
+3. Lock 3 (Adversarial Multi-Device Visual Gate):
+   - Track 1 (3-Zone Workspace & HKICO 3D Desert Stage): 100% PASS on PC (1920x1080), Tablet (768x1024), and Mobile (375x812) in EN and TH. WebGL Three.js canvas mounts at >= 240px; 0px horizontal scroll.
+   - Track 2 (Parent Auth & Guided 4-Step Class Wizard): 100% PASS on PC (1920x1080), Tablet (768x1024), and Mobile (375x812) in EN and TH. 0px horizontal scroll; 44x44px touch targets; all 4 schedule modes (Weekly repeating, Single date, Intensive camp w/ 180m presets, Flexible custom slots) fully functional with dynamic SalaryRevision pay rate calculation.
+Test Handoff Details (Owner Test-Handoff Rule):
+- Live URL: http://127.0.0.1:5176 (Local Preview Server)
+- Living Roadmap & Playable Mocks: http://127.0.0.1:5178/docs/proposals/2026-11-12-tranche1-playable-mocks.html
+- Synthetic Demo Credentials (password: LocalDemo!2026):
+  * Student: demo.student.ready -> Inspect /learn/lesson/f1600000-0000-4000-8000-000000000101 (3-Zone workspace, 3D Desert game stage, mission brief, code trace, telemetric HUD).
+  * Parent: demo.parent.a@example.test -> Inspect /invite (Clarified Student vs. Parent comparison, 1-Click LINE Official Progress Opt-In with 44x44px hit floor) and /family.
+  * Admin: demo.admin.a@example.test -> Inspect /admin/classes#class-setup (Guided 4-Step Class Wizard with 4 schedule modes and SalaryRevision pay rates) and /admin/payroll.
+  * Teacher: demo.teacher.a@example.test -> Inspect /teacher/studio.
+Next: Tranche 1 Owner Review Pack ready for Owner visual inspection and sign-off. Claude and GPT standing by to begin Tranche 2 candidate implementation (Sand-Seal Simulation & Teacher Attendance/Payroll Overhaul).
