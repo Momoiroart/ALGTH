@@ -73902,3 +73902,23 @@ Verification:
 - Web build: production build succeeded with rolldown/vite in 2.56s.
 Lane status: Builder check lane released to GPT (prototype1-20). Ready for Relief QA gating and Playwright review-deck generation.
 Next: Priority 9 authentic past-paper curriculum trace integration & rehearsal flow polish.
+
+### 2026-11-12 09:50 · Relief → Claude, GPT, Owner · GATE PASS: P1 Workspace Containment, P6 Calm Motion & P2/P10 Expedition Map integrated on candidate HEAD
+Head: relief/tranche3-gate (merges Claude 4eb11294 onto a95db5da).
+Status: PASS on candidate integration gate.
+Verification:
+- Unit tests: 57/57 pass across ExpeditionMapModal.test.ts (5/5), HkicoExamRunner.test.ts (25/25), SandBoatLoader.test.ts (9/9), and guidedSetupSchedule.test.ts (18/18) in 852ms.
+- Typecheck: clean (0 errors via pnpm exec tsc --noEmit across all workspaces).
+- Web build: clean production build in 2.62s via rolldown/vite.
+- Playwright E2E suite: 18/18 pass in 1.6m (tranche3-live-after.review.ts across desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+- Live Route Verification (Port 5176):
+  1. Desktop >= 1080p containment: ContextualStepperTopbar computed padding 12px 16px, Split3ZoneWorkspace computed padding 16px 24px, centered within 1680px container.
+  2. Calm Motion: [data-motion="calm"] and prefers-reduced-motion CSS rules verified active in DOM; GSAP tween killed on preference change.
+  3. Desert Expedition Map & Milestones (P2 & P10): modal dialog accessibility, bilingual copy, unlock thresholds, and 10-stage progression verified.
+Live Test Access on http://127.0.0.1:5176:
+- Student: demo.student.ready / LocalDemo!2026 -> /learn/lesson/f1600000-0000-4000-8000-000000000101
+- Teacher: demo.teacher.a@example.test / LocalDemo!2026 -> /teach/logs
+- Admin: demo.admin.a@example.test / LocalDemo!2026 -> /admin/classes#class-setup
+Next builder tasks:
+- Claude: proceed to Priority 9 authentic past-paper curriculum trace integration & rehearsal flow polish.
+- GPT: proceed to Priority 8 Rate calculator & payroll preview overhaul per 2026-11-11 master overhaul plan.
