@@ -30,8 +30,9 @@ export function BlockView({ program, look = 'blockly', label }: { program: Block
     Blockly.serialization.workspaces.load(program, workspace);
     // REWORK (Relief 31 Oct 07:02, must 8): the block words are never under 20 px from 1024, 16 px on a phone; blocks wider
     // than their column then scroll sideways in their own box (lesson-rework.css) instead of shrinking past that.
-    const rework = document.documentElement.dataset.lessonLayout === 'rework';
-    const least = () => rework
+    // P1: the lesson flow keeps the same floor (its mark is set after this effect, so it is read when the blocks are fitted).
+    const floor = () => ['rework', 'flow'].includes(document.documentElement.dataset.lessonLayout ?? '');
+    const least = () => floor()
       ? (window.innerWidth >= 1024 ? 20 : 16) / ((workspace.getRenderer().getConstants().FIELD_TEXT_FONTSIZE || 11) * 4 / 3) : 0;
     const fit = () => {
       workspace.setScale(1);
@@ -39,7 +40,7 @@ export function BlockView({ program, look = 'blockly', label }: { program: Block
       const width = blocks.right - blocks.left; const height = blocks.bottom - blocks.top;
       const scale = Math.max(least(), Math.min(1, (box.clientWidth - 2 * PAD) / width));
       workspace.setScale(scale);
-      if (rework) box.style.minWidth = `${Math.ceil(width * scale + 2 * PAD)}px`;
+      if (floor()) box.style.minWidth = `${Math.ceil(width * scale + 2 * PAD)}px`;
       box.style.height = `${Math.ceil(height * scale + 2 * PAD)}px`;
       Blockly.svgResize(workspace);
       workspace.translate(PAD - blocks.left * scale, PAD - blocks.top * scale);

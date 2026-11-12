@@ -2,8 +2,8 @@
    Thai line height 1.5 or more; targets 44 px, the main button 48 px; every moving part has a calm branch. */
 
 /* Step heading: "Step 2 of 5" in words, then the step's name. Focused when a step opens. */
-.lf-step { display: grid; gap: 4px; margin: 0; color: var(--color-ink); scroll-margin-top: 96px; border-radius: var(--radius-control); }
-.lf-step:focus-visible { outline: var(--focus-width) solid var(--color-primary); outline-offset: var(--focus-offset); }
+.lf-step { display: grid; gap: 4px; margin: 0; padding: 4px 8px; color: var(--color-ink); scroll-margin-top: 96px; border-radius: var(--radius-control); }
+.lf-step:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .lf-step-count { font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; color: var(--color-muted); }
 .lf-step-name { font-family: var(--font-display); font-size: var(--type-h2); font-weight: 700; line-height: 1.5; text-wrap: balance; }
 
@@ -20,10 +20,13 @@
 .lf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: var(--target-size); min-height: var(--target-size); padding: 8px 16px; border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
 .lf-btn:hover { background: var(--color-primary-soft); }
 .lf-btn:active { transform: scale(0.98); }
-.lf-btn:focus-visible { outline: var(--focus-width) solid var(--color-primary); outline-offset: var(--focus-offset); }
+.lf-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .lf-btn-icon { display: inline-flex; flex: none; }
 .lf-btn-main { min-height: 48px; padding: 10px 24px; border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; box-shadow: var(--e1); }
 .lf-btn-main:hover { background: var(--color-primary); box-shadow: var(--e2); }
+/* Locked: still in its place and still focusable, so the reason beside it can be read. A lock icon and a dashed edge say it, not a dimmed colour. */
+.lf-btn[aria-disabled=true] { border-style: dashed; border-color: var(--color-input-border); background: var(--color-surface); color: var(--color-ink); box-shadow: none; c‍ursor: not-allowed; }
+.lf-btn[aria-disabled=true]:active { transform: none; }
 
 /* Action dock: stays at the foot of the lesson, so the next action is in the same place on every step. */
 .lf-dock { position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); box-shadow: var(--e2); }

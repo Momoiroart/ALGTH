@@ -158,7 +158,7 @@ export interface CodeTaskProps {
   band?: boolean;
   /** The lesson flow screen (P1): Run and Check carry a verb and its object, and the one primary button is marked
    * data-main-action, so the dock holds the screen's one main button. Absent: the labels and the markup stay as they were. */
-  flow?: { run: string; check: string };
+  flow?: { run: string; check: string; result?: HTMLElement | null };
   /** REWORK + master mix (Relief 31 Oct 07:02 must 2): the task card's place beside Done when for the goal line. */
   goalSlot?: HTMLElement | null;
 }
@@ -314,7 +314,8 @@ export function CodeTask(props: CodeTaskProps) {
     const { result, program } = pendingRun.current; pendingRun.current = null; showRun(result, program);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [props.holdAutoRun, running]);
-  useEffect(() => { if (verdict) verdictRef.current?.focus({ preventScroll: true }); }, [verdict]);
+  const inFlow = !!props.flow;
+  useEffect(() => { if (!verdict) return; verdictRef.current?.focus({ preventScroll: true }); if (inFlow) verdictRef.current?.scrollIntoView?.({ block: 'nearest' }); }, [verdict, inFlow]);
 
   const failed = run?.kind === 'error' || run?.kind === 'stepCap';
   const errorTitle = run?.line ? fill(t.errorAt, { n: run.line }) : t.errorPlain;
@@ -446,13 +447,13 @@ export function CodeTask(props: CodeTaskProps) {
       verdictKey={verdict}
       react={props.react}
       statusRef={verdictRef}
-      anchor={TRAY_ANCHOR}
+      anchor={props.flow ? undefined : TRAY_ANCHOR}
       hide={t.trayHide}
       show={t.trayShow}
       words={{ bigger: t.trayBigger, smaller: t.traySmaller }}
       tab={verdict ? (verdict.correct ? t.rightPlain : t.notYet) : undefined}
       problem={problem && <p role="alert">{problem}</p>}
-      friend={verdict && <WunHelper step={wrong} mood={props.friend ?? (verdict.correct ? 'glow' : 'lean')}/>}
+      friend={props.flow ? undefined : verdict && <WunHelper step={wrong} mood={props.friend ?? (verdict.correct ? 'glow' : 'lean')}/>}
       label={verdict && (plainWhy ? (verdict.correct ? t.rightPlain : t.notYet) : <>{verdict.correct ? (learner ? fill(t.allRight, { learner }) : t.allRightPlain) : fill(t.someWrong, { x: verdict.cases.filter(each => each.passed).length, y: verdict.cases.length })}
         {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</>)}
       reason={reason}
@@ -631,15 +632,15 @@ export function CodeTask(props: CodeTaskProps) {
   const hintKeys = railTools.map(tool => tool.key).filter((key): key is 'hint1' | 'hint2' => key === 'hint1' || key === 'hint2');
   const nextHint = hintKeys.find(key => key !== railOpen && !hintsSeen.includes(key));
   // P1: the lesson flow screen marks the one primary button here, as the dock's main action.
-  const mainMark = props.flow ? { 'data-main-action': '' } : null;
+  const mainMark = props.flow ? { 'data-main-action': '' } : null; const hintNext = nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>;
   const notYet = !blocks && !passed && lastCheck && !!verdict && !verdict.correct && <>
-    <button type="button" className="trace-btn primary" {...mainMark} onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
-    {nextHint && <button type="button" className="trace-btn" onClick={() => { setRailTab(nextHint); document.getElementById(`${railId}-tab-${nextHint}`)?.focus(); }}>{nextHint === 'hint1' ? t.tabHint1 : t.tabHint2}</button>}
+    {props.flow && hintNext}<button type="button" className="trace-btn primary" {...mainMark} onClick={() => { const editor = editorRef.current; if (editor?.focus) editor.focus(); else editor?.focusLine(blame?.line ?? 1); }}>{t.tryAgain}</button>
+    {!props.flow && hintNext}
   </>;
   // Run, Check (and the replay, Python) in one row. HKICO R2: a block lesson's row sits under its blocks (.pc-run-row) and
   // its replay under the stage.
   const checkButton = !passed && <button type="button" className={run && !notYet ? 'trace-btn primary' : 'trace-btn'} {...(run && !notYet ? mainMark : null)} aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : props.flow?.check ?? t.check}</button>;
-  const checkUp = !!props.checkSlot;
+  const checkUp = !!props.checkSlot; const runFirst = !(run || passed || notYet); const runButton = <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} {...(run || passed || notYet ? null : mainMark)} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : props.flow?.run ?? t.runCode}</button>;
   // REWORK: the band's one Hint holds both free hints (and Show me how), in place of the tab strip.
   const band = !!props.band;
   const bandHint = band && (!!props.hint || !!plan || !!helpExtra) && <BandHint label={t.stepHint} id={`${railId}-band-hint`} onOpen={() => onHintOpen.current?.()}>
@@ -650,14 +651,15 @@ export function CodeTask(props: CodeTaskProps) {
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       {bandHint}
-      <button type="button" className={run || passed || notYet ? 'trace-btn' : 'trace-btn primary'} {...(run || passed || notYet ? null : mainMark)} aria-disabled={busy || undefined} onClick={() => { if (!busy) void doRun(); }}>{running ? (loadedOnce ? t.running : t.loading) : props.flow?.run ?? t.runCode}</button>
-      {!checkUp && checkButton}
-      {notYet}
-      {engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}
-      {!blocks && replay}
+      {!props.flow && runButton}
+      {!props.flow && <>{!checkUp && checkButton}{notYet}{engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}{!blocks && replay}</>}
+      {/* P1: in the lesson flow the main button is always the last one, so the next thing to do is always in the same place. */}
+      {props.flow && <>{engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}{!blocks && replay}{!runFirst && runButton}{!checkUp && checkButton}{runFirst && runButton}{notYet}</>}
     </div>
   );
   const stage = <>{game}{blocks && replay}</>;
+  // P1: in the lesson flow the result sits beside the work, in the same place as every other step's result.
+  const resultBox = props.flow?.result ? createPortal(verdictBox, props.flow.result) : verdictBox;
 
   const goalLine = firstExpected && <p className="pc-goal" aria-label={t.goalLabel} data-match={runEv ? runEv.first === null : undefined}>
     {firstInput.length > 0 && <span>{t.goalEnter} {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</span>}
@@ -713,8 +715,8 @@ export function CodeTask(props: CodeTaskProps) {
         </div>}
       </div>
       {((blocks && running) || checking) && !loadedOnce && <SandBoatLoader locale={locale} phase="runtime"/>}
-      {blocks && <>{!(band && bar) && actions}{verdictBox}</>}
-      {blocks && band && bar && createPortal(actions, bar)}
+      {blocks && <>{!((band || props.flow) && bar) && actions}{props.flow ? resultBox : verdictBox}</>}
+      {blocks && (band || props.flow) && bar && createPortal(actions, bar)}
       {steps && <p className="py-sr" aria-live="polite">{runner.ended && !running ? `${t.output}: ${run!.out || t.noOutput} ${failed ? errorText : ''}`.trim() : ''}</p>}
       {/* HKICO R2: a block lesson has no console (the stage shows the run, the sentence below and the editor's mark the error). */}
       {!blocks && <section className="pc-console trace-tools" aria-label={t.console} onKeyDown={steps ? runner.onKeyDown : undefined}>
@@ -723,7 +725,7 @@ export function CodeTask(props: CodeTaskProps) {
       </section>}
       {!blocks && evLine}
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? (engine.stageSays ? (ribbon === 'run' ? ribbonText : '') : runEv.sentence) : ''}</p>
-      {!blocks && (bar ? createPortal(<>{actions}{verdictBox}</>, bar) : <>{actions}{verdictBox}</>)}
+      {!blocks && (bar ? (props.flow ? <>{createPortal(actions, bar)}{resultBox}</> : createPortal(<>{actions}{verdictBox}</>, bar)) : <>{actions}{verdictBox}</>)}
       {props.game && createPortal(stage, props.game)}
       {checkUp && checkButton && createPortal(checkButton, props.checkSlot!)}
       {band && props.goalSlot && goalLine && createPortal(goalLine, props.goalSlot)}

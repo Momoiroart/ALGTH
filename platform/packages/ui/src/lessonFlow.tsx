@@ -67,13 +67,15 @@ export interface ActionDockProps {
   side?: ReactNode;
   /** One short line next to the main button: what is happening, or what to do first. Read out when it changes. */
   status?: ReactNode;
-  /** The main action. */
-  children: ReactNode;
+  /** The status line's id, so the main button can point at it (aria-describedby) when it is locked. */
+  statusId?: string;
+  /** The main action (none while the step's own controls are loading). */
+  children?: ReactNode;
 }
-export function ActionDock({ label, side, status, children }: ActionDockProps) {
+export function ActionDock({ label, side, status, statusId, children }: ActionDockProps) {
   return <div className="lf-dock" role="group" aria-label={label}>
     <div className="lf-dock-side">{side}</div>
-    <p className="lf-dock-status" role="status">{status}</p>
+    <p className="lf-dock-status" id={statusId} role="status">{status}</p>
     <div className="lf-dock-main">{children}</div>
   </div>;
 }

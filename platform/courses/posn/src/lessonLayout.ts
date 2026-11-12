@@ -9,6 +9,8 @@ export const LESSON_LAYOUTS = ['revise', 'rework'] as const;
 export type LessonLayout = typeof LESSON_LAYOUTS[number];
 export const DEFAULT_LESSON_LAYOUT: LessonLayout = 'rework';
 export const LESSON_LAYOUT_KEY = 'lesson-layout';
+/** P1 (13 Nov): the HKICO lesson flow's own mark on html. Neither layout sheet is scoped to it, so neither styles the flow. */
+export const LESSON_FLOW_MARK = 'flow';
 
 const known = (value: string | null | undefined): value is LessonLayout => (LESSON_LAYOUTS as readonly string[]).includes(value ?? '');
 
@@ -35,7 +37,17 @@ export function useLessonLayout(): LessonLayout {
     const root = typeof document === 'undefined' ? null : document.documentElement;
     if (!root?.dataset) return;
     root.dataset.lessonLayout = layout;
-    return () => { if (root.dataset.lessonLayout === layout) delete root.dataset.lessonLayout; };
+    return () => { if (root.dataset.lessonLayout === layout || root.dataset.lessonLayout === LESSON_FLOW_MARK) delete root.dataset.lessonLayout; };
   }, [layout]);
   return layout;
+}
+
+/** While the lesson flow is on screen html carries its mark instead of the layout's; the layout comes back when it leaves. */
+export function useLessonFlowMark(on: boolean, layout: LessonLayout): void {
+  useEffect(() => {
+    const root = typeof document === 'undefined' ? null : document.documentElement;
+    if (!on || !root?.dataset) return;
+    root.dataset.lessonLayout = LESSON_FLOW_MARK;
+    return () => { if (root.dataset.lessonLayout === LESSON_FLOW_MARK) root.dataset.lessonLayout = layout; };
+  }, [on, layout]);
 }

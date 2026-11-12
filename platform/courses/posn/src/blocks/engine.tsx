@@ -93,6 +93,16 @@ export function toolboxFor(look: BlockLook, locale: Locale): Blockly.utils.toolb
   }) as Blockly.utils.toolbox.ToolboxItemInfo[] };
 }
 
+/** Where a loaded program sits: in the middle, or (P1, the lesson flow) from its first block when it is wider or taller than
+ *  the editor, so a phone shows where the program starts and not its middle. */
+function place(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
+  workspace.scrollCenter();
+  if (!box.closest('[data-flow]')) return;
+  const metrics = workspace.getMetricsManager(); const content = metrics.getContentMetrics(); const view = metrics.getViewMetrics();
+  const wide = content.width > view.width - 32; const tall = content.height > view.height - 32;
+  if (wide || tall) workspace.scroll(wide ? 16 - content.left : workspace.scrollX, tall ? 16 - content.top : workspace.scrollY);
+}
+
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
 export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { look: BlockLook }>(function BlockEditor(
   { value, onChange, onRun, describedBy, disabled = false, errorLine = null, debug = null, notYetLine = null, inert = false, look, locale }, ref) {
@@ -111,9 +121,10 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
   useEffect(() => {
     const box = host.current;
     if (!box) return;
+    // P1: in the lesson flow the words on a block are 16 px or more (the editor has the room there).
     const workspace = Blockly.inject(box, {
       toolbox: toolboxFor(look, locale), renderer: look === 'scratch' ? 'zelos' : 'geras', media: BLOCKLY_MEDIA, sounds: false, trashcan: true,
-      move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: true, wheel: true, startScale: look === 'scratch' ? 0.75 : 0.9, pinch: true },
+      move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: true, wheel: true, startScale: box.closest('[data-flow]') ? (look === 'scratch' ? 1 : window.innerWidth >= 1024 ? 1.25 : 1.1) : look === 'scratch' ? 0.75 : 0.9, pinch: true },
       grid: { spacing: 24, length: 2, colour: '#d6dae3', snap: true },
     });
     space.current = workspace;
@@ -126,7 +137,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     workspace.addChangeListener(listen);
     // A workspace loaded while hidden (a narrow screen's Task or Stage view) is centred once it shows. REWORK (Relief 31 Oct
     // 07:02 must 1): a box that had its width but no height yet (the flex column still settling) waits for both.
-    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth && box.offsetHeight) { uncentred.current = false; workspace.scrollCenter(); } });
+    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth && box.offsetHeight) { uncentred.current = false; place(workspace, box); } });
     watch.observe(box);
     return () => { watch.disconnect(); workspace.dispose(); space.current = null; held.current = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a language switch renames the categories below, keeping the blocks
@@ -140,7 +151,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     if (program) Blockly.serialization.workspaces.load(program, workspace);
     held.current = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
     remap(workspace);
-    if (host.current?.offsetWidth && host.current.offsetHeight) workspace.scrollCenter(); else uncentred.current = true;
+    if (host.current?.offsetWidth && host.current.offsetHeight) place(workspace, host.current); else uncentred.current = true;
   }, [value, look]);
   useEffect(() => { space.current?.setIsReadOnly(disabled); }, [disabled, look]);
   // The replay's block (or the block it stopped on) lights up, as the Python editor's line does.

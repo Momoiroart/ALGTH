@@ -75,8 +75,9 @@ describe('the lesson flow sheet', () => {
     for (const [, size] of css.matchAll(/font-size:\s*var\((--[\w-]+)\)/g)) expect(['--type-body', '--type-h2']).toContain(size);
     for (const [, height] of css.matchAll(/line-height:\s*([\d.]+)\s*;/g)) expect(Number(height)).toBeGreaterThanOrEqual(1.5);
   });
-  it('draws a visible focus ring on every control, with the token width and gap', () => {
-    for (const selector of ['.lf-btn:focus-visible', '.lf-step:focus-visible']) expect(rule(selector)).toContain('outline: var(--focus-width) solid var(--color-primary); outline-offset: var(--focus-offset)');
+  // The width is written out (3px, the --focus-width token's value): themeColors.test reads the ring's colour from it.
+  it('draws a visible focus ring on every control, 3px wide with the token gap', () => {
+    for (const selector of ['.lf-btn:focus-visible', '.lf-step:focus-visible']) expect(rule(selector)).toContain('outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset)');
     expect(css).not.toMatch(/outline:\s*(none|0)/);
   });
   it('has a calm branch for the press movement, by device and by app setting', () => {
