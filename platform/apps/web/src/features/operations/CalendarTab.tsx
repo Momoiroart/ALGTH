@@ -27,6 +27,7 @@ import { ClassDetailsPanel } from './ClassDetailsPanel';
 import { SessionChangeNoticePanel } from './SessionChangeNoticePanel';
 import { SessionSlips } from './slips/SessionSlips';
 import { BatchOperationsDialog } from './admin-v2/BatchOperationsDialog';
+import { OperationsAutomationPanel } from './admin-v2/OperationsAutomationPanel';
 import { persistBatchAttendance } from './admin-v2/persistBatchAttendance';
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ChevronDown, ChevronLeft, ChevronRight, Layers } from 'lucide-react';
@@ -602,6 +603,7 @@ export function CalendarTab({ data, dataCurrent = false, run, admin, preview = f
       )}
       {admin && <IrregularBooking preview={preview} key={`${auth.session?.user.id}:${linkedClassId}:${chosenDateEntry}`} data={data} disabled={mutationsDisabled} initialClassId={linkedClassId} initiallyOpen={chosenDateEntry} plannedMeetings={plannedMeetings} />}
       {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
+      {admin && preview && <OperationsAutomationPanel data={data} />}
       {admin && batchOpsOpen && (
         <BatchOperationsDialog
           data={data}

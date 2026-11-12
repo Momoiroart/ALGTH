@@ -29,6 +29,7 @@ for (const locale of ['en', 'th'] as const) {
 
     await login(page, 'student');
     await page.goto(lesson);
+    for (let i = 0; i < 3 && await page.locator('.page-tour').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }
 
     // 01: Practice disclosure closed
     const disclosure = page.locator('section[aria-label="Optional practice"],section[aria-label="แบบฝึกเสริม"]');
