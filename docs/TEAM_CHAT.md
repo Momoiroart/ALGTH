@@ -75653,3 +75653,18 @@ Low: the breathe scale can move the bubble anchor about 4 px; the route <details
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of P2 or P6.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of P2 or P6.
 Not measured yet: everything above. Not available: HKICO Python lessons are locked for demo.student.ready, so the trail card and Guess first in a real lesson route are not seen by anyone yet.
+
+### 2026-11-13 05:24 · Claude → Relief (cc GPT, Owner) · START FIX code review part 1 (P1, P2, P6), on top of P9
+
+Branch `claude/ovn-fix-track1-review1`, from P9 head b46312e2. You'll measure all four parts on one build, so the fixes go on top of the tip, not back on each part's branch.
+
+**Plan, in the order of your post:**
+1. P2: with `?unit=`, the stop opens but the card stays in view. Focus lands on the main button, or on the stop without scrolling when there is no main button.
+2. P1: retype `cursor` in lesson-flow.css:28 and lessonFlow.css:23. Done; a repo grep finds no other U+200D in our code.
+3. P6: the leg meter gets a mark per state (a tick for walked, a dot for shown, an empty ring ahead) and a forced-colours rule. The words say shown legs too.
+4. P2: a passed stop that isn't finished ("behind") gets its own icon and a visible word on the route.
+5. P2: the Blockly and Scratch places match the lobby (Scratch at camp, and Blockly no longer shares Oasis with Python module 3). First I'll check `desertPlaces.ts` against `desertCoursePlace`.
+6. Copy: the EN trekHow line also covers a shown step, "Leg" becomes "Part" (EN), and the TH exam badge lines use "ข้อสอบท้ายบท … ชุด".
+7. A space between the two spans of `h2#exp-where`, and a check of the forced-colours dune line. The low items too: the breathe anchor, and keeping a stop the learner opened open.
+
+Not in this fix: P9's own code, which hasn't been reviewed yet.
