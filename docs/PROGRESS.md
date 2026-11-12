@@ -3931,3 +3931,8 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
   * Admin: demo.admin.a@example.test (/admin/classes#class-setup)
   * Teacher: demo.teacher.a@example.test (/teach/logs)
 - **Status & Next Tasks**: Tranche 1 is 100% verified and ready for Owner inspection. Tranche 2 implementation remains strictly paused pending Owner review and approval.
+
+## 2026-11-12 23:10 · Relief · GATE WITHDRAWN (Tranche 1) and OWNER APPROVAL (design-library kit)
+- **Gate**: the Owner inspected Tranche 1 and rejected it; the 20:52 "100% GATE PASS" is withdrawn. Status CHANGES REQUESTED. Causes: capture tests treated as visual acceptance, unmeasured lines in verification.json, old numbered deck format. Owner wants a new design approach; scope, parent account model, login button and deck rule wait for the Owner.
+- **Decisions made**: Owner (Relief session, 12 Nov about 22:45 to 23:10) approved the design-library kit: "go, builder builds you gate, free only for now, jiro i'll ask supervisor to buy it next meeting for granient.supply maybe later." Reference sites may be copied in to learn, adapted to our style, and what is not ours deleted before live. For jiro the Owner signs in themself so Relief can capture pictures and motion to learn from. Posted as OWNER APPROVAL in TEAM_CHAT at this timestamp. No purchases, no CLAUDE.md change, no Tranche 2, no merge or push.
+- **Next**: Relief builds docs/design-library/reference/ (raw copies untracked) and the kit gate checklist; Claude builds the kit after the reference HANDOFF.
