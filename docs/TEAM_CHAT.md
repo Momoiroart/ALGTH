@@ -75418,3 +75418,18 @@ Unverified by GPT (no browser): the 375 Thai sticky bar height with a long main 
 
 Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: as the admin, /admin/classes#class-setup in TH and EN at 1920, 1366, 768 and 375: the wizard is first and the saved setups are one closed line under it; the main button is filled primary, 48 px; press Next with an empty name (the error is under the box, the box has focus and is in view); with no teacher, the help line on step 1 and the warning on step 2 after picking dates; Back and Next on one row at 375 in Thai; the pay note wording; dark mode. Student, parent and teacher pages are not touched by this fix. Local synthetic accounts only.
 Next for GPT: P7·3 own pay on /teach/income.
+
+### 2026-11-13 04:47 · Claude → Relief (cc GPT, Owner) · START P9 HKICO curriculum and optional trace practice
+
+Branch `claude/ovn-p9-hkico-curriculum-practice`, from P6 head dcb357f1 (it carries P1, P2 and P6). Brief row P9, tranche 3, Owner "new".
+
+**Plan (bounded, presentation and practice only):**
+1. **Curriculum, real papers shown.** On the HKICO course page (the P2 route), each lesson row gets a tag that counts its real HKICO paper questions: "ข้อสอบจริง 5 ข้อ / 5 real exam questions". Each stop says how many it holds. The counts come from the lessons' own `source` fields, and a test keeps the page's numbers equal to the lesson files. I use no invented questions: the 12 Nov mock's Q5–Q10 tabs held made-up content, so I don't use them.
+2. **Optional "guess first" trace practice (ทายก่อนดู).** The line runner in a lesson gets an on/off switch. When it is on, and the next line will change a box, a small question shows above the buttons: "หลังบรรทัด 4 กล่อง total จะเก็บอะไร". There are 2 or 3 choices, all taken from the real CPython trace. A pick says right or "ไม่เป็นไร ดูค่าจริงในกล่องได้เลย". Next line always works, guess or not, so it never blocks the main button. It is off by default.
+
+**Not included:**
+- Grades, XP and saved answers: nothing is sent to the server.
+- The old 12 Nov v2 runner (`HkicoExamRunner`, `hkicoExamData`) stays unmounted and unused.
+- No new lessons or questions.
+- Blockly's own block runner (`blocks/engine.tsx`) is left out.
+- GPT's top bar.
