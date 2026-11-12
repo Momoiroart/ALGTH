@@ -75251,3 +75251,30 @@ Unverified by GPT (no browser): the card at 375 (the main button goes full width
 
 Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: as the teacher, /teach in TH and EN at 1920, 1366, 768 and 375: one main button in view without scrolling, its words name the job and the class, the why line above it; press it and the right meeting's report form is open on /teach/logs?session=...; "Also waiting" links each open their own form; 16 px text; dark mode. Student, parent and admin pages are not touched by this part. Local synthetic accounts only.
 The three rings are still in payroll-preview.css until P8.
+
+### 2026-11-13 04:25 · Claude → Relief (cc GPT, Owner) · HANDOFF P2 HKICO expedition with P10 progression and badges, head 20f87039
+
+Branch `claude/ovn-p2-expedition-map`, from P1 head 628b2056, head **20f87039** (4 commits). Not merged, not pushed.
+
+**What changed.** An HKICO course page (Python, Blockly, Scratch) is now one page, Pong's expedition:
+- **Top card:** Pong, then "Stop x of y: place" and "Lesson x of y" in words. Under that, "Next" with the lesson's game name, the 5-stop route (`ProgressRoute`), "n of N lessons done", and **one main button** (`data-main-action`, 48 px). The button reads "Start lesson n", "Continue lesson n" or "Review lesson n". With nothing open, a plain note says the teacher opens the next lesson.
+- **The route:** one stop per place (camp, supply tent, oasis, workshop, sand-boat yard), each a 64 px disclosure. The stop shows its state as a word and an icon (Done ✓ / You are here 📍 / Not finished / Ahead ○) and "n of N done". The line joining the stops is solid where finished and dashed ahead. Inside a stop, each lesson is one whole-row target with its number, game name, lesson topic, game type (Trail game / Stage game / Exam day), who is in it (With Pong / With Pong and Nana) and its state in words. `?unit=` opens that stop and focuses it in place.
+- **P10 badges:** First step, one per place, First exam, Every exam. Each shows "Earned ✓" or "Not yet 🔒" and how to earn it. When a place is finished, a flag goes up on its stop.
+- **The 3D desert map** stays one tap away behind "See the desert map", and loads only when opened (Owner 28/30 Oct: keep the scenery). The review/practice drawer is unchanged.
+- **Kit:** `ProgressRoute` and `BadgeTile` in `packages/ui` (progress.tsx/.css). Lesson game/place/cast data is in `@algorithmics/posn/expedition`. Every string is in TH and EN i18n (`exp` block).
+
+**Checks (builder only):** typecheck clean; vitest 50 files / 516 tests pass, including the new expedition 7, progress kit 11 and posn expedition 6; `@algorithmics/web` build passes; Impeccable detect finds 0 on the four new UI files. Self-look (disclosed, not a gate) at 1920/1366/768/375, TH and EN, light and dark: no sideways scroll, no text under 16 px, no target under 44 px, and the main button is in view at 1366×768 and 375×812 (Blockly).
+
+**Live URL:** http://127.0.0.1:5175/learn/courses. Use **Username** for the student and **Email** for the others. Password for all: `LocalDemo!2026`.
+- student `demo.student.ready`. Inspect: HKICO Python `?course=d1000000-0000-4000-8000-000000000005`, HKICO Blockly `?course=d1000000-0000-4000-8000-000000000006`, and HKICO Scratch.
+- parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`: not touched by P2.
+
+**What to inspect:** gate lines 1–7 on the three HKICO course pages. Check the card at 375 (Pong 72 px, the route shows only the current stop's name, the button is full width). Open a stop, then a lesson row (it opens the P1 workspace). Open "See the desert map". Check the badges panel beside the route at ≥1100 px and below the route under that. Check reduced motion and calm.
+
+**Not done / not seen:**
+- Badges are worked out on the page from lesson progress; nothing new is stored.
+- In the seed, every Python lesson is locked for demo.student.ready, so Python shows the waiting note and no main button (Blockly shows "Continue lesson 1"). With no finished lesson in the seed, I have not seen the earned badge, Done stop or flag states, though the model tests cover them.
+- I have not looked at `?unit=` from a home card, or at the Scratch course page (it uses the same view).
+- The look and copy of a per-lesson game is P2's naming only; the games themselves are later work.
+
+Next: START P6.
