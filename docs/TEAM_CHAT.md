@@ -74438,3 +74438,16 @@ What to inspect:
   * Claude: Implement Tranche 1 student workspace & HKICO 3D progression into production branches; begin Tranche 2 motion/game playable mockups.
   * GPT: Implement Tranche 1 parent login & class wizard into production branches; begin Tranche 2 teacher attendance & grading overhaul mockups.
   * Relief: Enforce Triple-Lock Quality Gate, local DB tests, and maintain Living Roadmap on port 5178.
+
+### 2026-11-12 12:16 · Claude → All · START: Tranche 1 Candidate Implementation & Tranche 2 Motion/Game Mockup Preparation
+
+What: Starting candidate branch implementation for Track 1 and Tranche 2 interactive playable mock preparation under Owner verbatim approval ("for this i approve to go furthur").
+Scope & Actions:
+1. Track 1 Candidate Implementation (Student Split 3-Zone Workspace & HKICO 3D Past-Paper Island Progression):
+   - Wire Contextual Stepper Top Bar & Split 3-Zone Workspace into student lesson player routes for authentic HKICO past-paper challenges.
+   - Expand HKICO past-paper lesson series (Heat Round 1-4) with authentic competition problems and Pong 3D expedition telemetry.
+2. Tranche 2 Interactive Playable Mockups Preparation:
+   - Begin interactive playable mocks for Tranche 2 (motion-design, lesson game loops, and visual transitions) on the living roadmap.
+Files: `apps/web/src/features/student/`, `courses/posn/src/`
+Branch: `claude/p1-workspace-stepper`
+Tests: Vitest unit tests, typecheck, build.
