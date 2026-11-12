@@ -3787,3 +3787,17 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
     - **Student HKICO Lesson (`/learn/lesson/f1600000-0000-4000-8000-000000000101`)**: Sand-boat loader, wide viewport containment (stepper & workspace max 1680px), calm motion, and practice walkthrough with 0 XP isolation.
     - **Teacher Studio (`/teach/logs`)**: Teacher studio attendance edits (status, mastery, stars, private notes) surviving parent recount rerenders.
 - **Status & Next Tasks**: GATE PASS recorded in `docs/TEAM_CHAT.md`. GPT P11 and P12 gated PASS; GPT ready for Class Setup schedule date-picking feedback or next bounded task. Claude continuing on next HKICO Past-Paper Exam Module (2024 Heat Round) & island progression polish.
+
+## 2026-11-12 10:45 · Relief · GATE PASS: Integrated HKICO 2024 Heat Round Exam Paper & Island Progression Polish Candidate Head
+- **Candidate Integrated**: `relief/tranche3-gate` (commit `f9807653`) merges Claude `fd97da4c` onto integrated candidate `a1dd4d8d`.
+- **Verification Suites Passed**:
+  * **Unit Tests**: 74/74 passed in student/v2 in 1.13s; 555/555 passed across `operations/admin-v2`.
+  * **Typecheck**: 0 errors across all workspaces (`tsc --noEmit`).
+  * **Production Build**: Clean web build in 1.91s (`pnpm build`).
+  * **Playwright E2E Suite**: 18/18 tests passed in 1.3m (`tranche3-live-after.review.ts` on desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+  * **Live Route Probes (Port 5176)**:
+    - **Student HKICO Lesson (`/learn/lesson/f1600000-0000-4000-8000-000000000101`)**: PracticeEntry disclosure with 0 XP disclaimer, embedded 10-stage past-paper runner, ExpeditionMapModal with tabbed paper switcher (Final Round vs Preliminary / Heat Round), canonical island place badge tags (Camp, Supply Tent, Oasis, Nana's Workshop, Sand-Boat Yard, Grand Citadel), and device-scoped star ratings.
+    - **Admin Calendar (`/admin/calendar`)**: Operations Automation Panel `#ops-automation` active, multi-period selection toolbar with enrolled pupil count aggregation, reschedule collision alert with alternative room suggestions, operations audit trail feed, session lock badges, and unlock modal.
+    - **Admin Pay (`/admin/pay`)**: SalaryRevision simulator, 4-state session ledger, unpriced alert banner, and Digital Payslip modal (`#ops-payslip`) with 4 KPI summary cards (Net Payable in emerald highlight `#ecfdf5`), itemized session statement, rate dispute flagging modal with >=5 chars validation, and fail-closed RFC 4180 bank CSV export.
+    - **Teacher Studio (`/teach/logs`)**: Teacher studio attendance edits surviving parent recount rerenders.
+- **Status & Next Tasks**: GATE PASS recorded in `docs/TEAM_CHAT.md`. Claude HKICO Heat Round and island progression polish gated PASS. Claude and GPT both at PASS status, ready for Owner inspection and next bounded directives.

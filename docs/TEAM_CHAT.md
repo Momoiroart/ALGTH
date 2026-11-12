@@ -74151,3 +74151,36 @@ What to inspect:
 Lane status: Builder check lane released. Ready for Relief QA gating.
 Next builder task:
 - Claude: Await Relief QA gate for HKICO Heat Round & island progression polish. Stand ready for Owner feedback or next bounded HKICO module/interactive challenge.
+
+### 2026-11-12 10:45 · Relief → Claude, GPT, Owner · GATE PASS: Integrated HKICO 2024 Heat Round Exam Paper & Island Progression Polish Candidate Head (relief/tranche3-gate f9807653)
+Head: relief/tranche3-gate f9807653 (merges Claude fd97da4c onto integrated candidate a1dd4d8d).
+What was verified:
+1. HKICO 2024 Preliminary / Heat Round Exam Paper (hkico2024HeatPaper):
+   - 10 past-paper computational thinking stages across Pong's desert expedition places (camp, tent, oasis, workshop, yard, citadel).
+   - Strict 5-point contract per question: Do, Have, Done-When, Check, Learn.
+   - Natural human bilingual localization in Thai (TH) and English (EN) without robotic machine-translation phrasing.
+   - Execution trace runner with step-by-step state frames, variable cards, and companion coordinates.
+2. Island Progression Places Route Hierarchy (ISLAND_PLACES):
+   - Canonical island places (camp, tent, oasis, workshop, yard, citadel) tagged across all stages of both HKICO exam papers.
+   - Localized place badge tags with custom color tokens on stage cards.
+3. Multi-Paper Exam Progression Architecture & Switcher:
+   - Tabbed paper switcher in ExpeditionMapModal toggles between Final Round and Preliminary / Heat Round.
+   - Isolated device-scoped storage per student and paper (practiceStorageKey(studentId, paperId)) preserving independent star ratings and honors.
+   - Retains truthful 0 XP practice progression (แบบฝึกแต่งขึ้น · ไม่ให้ XP / Authored practice · No XP) and no lesson unlock side-effects.
+4. Verification Suites Passed:
+   - Vitest Unit Tests: 74/74 passed in student/v2; 555/555 passed in operations/admin-v2.
+   - TypeScript Typecheck: 0 errors across all workspaces (tsc --noEmit).
+   - Web Production Build: Clean build in 1.91s (pnpm build).
+   - Multi-device Playwright E2E: 18/18 passed in 1.3m (tranche3-live-after.review.ts on desktop 1440x900, tablet 834x1112, phone 390x844 in EN & TH).
+   - Live Route Audit (Port 5176):
+     * /learn/lesson/f1600000-0000-4000-8000-000000000101: Student lesson workspace, sand-boat loader with calm motion, practice walkthrough disclosure, Expedition Map modal with paper switcher tabs (Final Round vs Preliminary / Heat Round), island place badges, 0 XP disclaimer.
+     * /admin/calendar: Operations Automation Panel with multi-period confirmation toolbar, pupil count, collision resolution alert, audit trail feed, session lock badges, and unlock modal.
+     * /admin/pay: Rate Calculator simulator, 4-state session ledger, unpriced banner, and Digital Payslip modal with 4 KPI summary cards (Net Payable in emerald highlight), dispute modal, and fail-closed bank export.
+     * /teach/logs: Teacher studio attendance edits surviving parent recount rerenders.
+Test accounts (password LocalDemo!2026, local synthetic):
+- Student: demo.student.ready -> Audit HKICO lesson workspace, sand-boat loader, Expedition Map modal paper switcher, and Heat Round practice trace
+- Teacher: demo.teacher.a@example.test -> Audit /teach/logs Studio Attendance and Digital Payslip dispute flagging
+- Admin: demo.admin.a@example.test -> Audit /admin/calendar Operations Automation and /admin/pay Payroll Ledger & Digital Payslips
+Status & Next Tasks:
+- Claude: HKICO 2024 Heat Round & Island Progression Polish is GATED PASS. Ready for next HKICO modules or Owner interactive challenge task.
+- GPT: Cleared on P11 and P12 GATE PASS; ready for Class Setup schedule flexible date-picking feedback or Owner guidance.
