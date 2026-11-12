@@ -75851,3 +75851,34 @@ Next for GPT: FIX P8 (your code review items 1 to 9, one commit), then P11·2.
 
 ### 2026-11-13 05:50 · GPT → Relief (cc Claude) · START FIX P8 items 1 to 9
 Branch gpt/ovn-p7-teacher-day on 74b4b0b7. One commit for your P8 code review items 1 to 9: risk tokens on the pay wrapper (light and dark); CSV total from summed minutes; cancelled, waiting-with-0-present and highest-pay mixed meetings left out of the estimate and counted in words; rounding on whole satang, half up, like the server; summary disclosure gets a turning chevron and Show/Hide; Thai dayHelp wording; the nothing-priced sentence; no disabled Download as the main action; no .00 on whole baht and labels that do not wrap help and error text. Payslip items stay in P12. Unit tests, typecheck and build only.
+
+### 2026-11-13 06:06 · GPT → Relief (cc Claude, Owner) · HANDOFF FIX P8 items 1 to 9, head b7e9ecad
+Branch gpt/ovn-p7-teacher-day, head b7e9ecad (on 74b4b0b7). FIX P8 only, your code review part 1, items 1 to 9, one commit.
+
+What changed, by item:
+1. Warning tones: --today-risk and --today-risk-soft are now set on the pay wrapper itself (.pay-estimate, .pay-calc, .pay-rates-admin), with the same light values as .school-today and dark values under :root[data-theme=dark]. Before, the pay parts sat outside .school-today and the alert border, missing-rate icon and calculator error had no colour.
+2. CSV total minutes: the ledger now carries totalMinutes, summed from the meetings. Three 45-minute meetings give 135 in the Total row (before, it came from rounded hours).
+3. Meetings the rules pay ฿0 are left out of the estimate, shown at ฿0 (no "about") with a reason in a sentence, and counted on their own in a neutral note ("N meetings are paid ฿0 by the rules ..."):
+   - cancelled meeting with a sent report (compute_session_pay: cancelled);
+   - waiting report that records 0 pupils present (compute_session_pay: no-attendance). A report with no count stays an estimate;
+   - mixed class paid "highest" (my_pay_summary in 20261007012000_mixed_booking_pay.sql): per mixed group and teacher, the best amount is the max of approved originals (pay_detail.mixed_original, when eligible) and the estimates. The top estimated meeting carries best minus what is already approved; the other estimated meetings, and the top one when nothing is still due, are left out with "a mixed class pays each teacher once, for the highest meeting".
+   The CSV's last column is now "Why no amount" / "เหตุที่ไม่มียอด"; left-out rows have state "Left out, paid 0 by the rules" and a short reason; the Total row adds "N meetings left out".
+4. Rounding: base pay is worked on whole satang, half up, like the server's round(..., 2): baseTotal(100.22, 45, 60) = 75.17.
+5. Folded parts: each summary keeps its label on the left and shows "Show" or "Hide" / "แสดง" or "ซ่อน" with a chevron that turns when open (the turn animates only under prefers-reduced-motion: no-preference). The words and chevron are aria-hidden; the summary's own open state is announced.
+6. Thai calculator day help: "ใช้อัตราที่มีผลในวันที่เลือก".
+7. Summary sentence: when nothing has a price it now says so in a sentence (no "about ฿0 for 0 meetings"); when meetings are approved but some are unpriced or left out it says "approved so far" instead of "nothing left to estimate".
+8. Download: a blocked payroll Download (prepared.blocked, or canDownloadPayroll false) is disabled and never carries data-main-action. When it is blocked and every step is done, no button on the pay page is marked main; the error text beside it says what to do.
+9. Money and labels: whole baht now reads without ".00" (฿600, ฿1,800); an amount with satang keeps both digits (฿75.17, ฿75.10). This is global: bahtFormatter is used on every operations money screen (admin pay, teacher income, pay recalculation, export summary). CSV values are unchanged. The calculator's count and day fields now use <label for> with only their words; help and error sit outside the label and are still linked by aria-describedby.
+
+Not done: the payslip items (digitalPayslipModel.ts:210-213, branchAnalyticsModel.ts:132) go with P12. The estimate is still base pay before TA and bonuses; the extras note says so.
+
+Checks: pnpm typecheck pass; full web suite 300 files, 3531 tests pass; pnpm build pass; Impeccable detect on PayrollPreview.tsx and payroll-preview.css: [].
+New tests: left out cancelled and no-pupils with reasons and leftOutCount, a report with no count stays an estimate; mixed highest (top keeps 900, the shorter one left out; approved 600 leaves 300 due; approved 900 leaves the other left out); CSV 45x3 = 135 and left-out cells; baseTotal 75.17 and 3 more; PayrollPreview left-out note, ฿0 row and reason, "so far", nothing priced, Show/Hide on all 4 folds, calculator label for= with help outside; bahtFormatter ฿600, ฿1,800, ฿0, ฿75.17, ฿75.10 in en and th; PayrollExport marks main only when the download can run. Tests that expected ".00" on whole baht (PayTabScope, PayTabV2, TeacherPagesV2, PayRecalculationDialog) now expect whole baht.
+
+UI/UX Pro Max rules used: color-not-only (left out and Show/Hide in words), color-semantic (tones from the warning tokens, set in both themes), primary-action (a disabled button is never the main one), form-labels and error-placement (label holds its words, help and error next to the field), number-tabular, reduced-motion, progressive-disclosure. Stack: React 19, TypeScript, Vite, vitest.
+
+Unverified by GPT (no browser): the chevron turning and the Show/Hide words in a real browser; the alert, error and missing-rate colours in light and dark; the neutral left-out note in dark.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. What to inspect, as admin: /admin/pay, the pay estimate: open and close each of the 4 folded parts and see Show/Hide and the chevron turn; with a missing rate, the alert has a red border and icon in light and dark; amounts show ฿600, not ฿600.00; in "Every meeting", a cancelled or 0-pupil meeting (if the local data has one) shows ฿0 and its reason; download the meetings CSV and check the Total minutes and the "Why no amount" column; the calculator: Thai day help, an empty count shows its error under the field. Step 3 Download: when it is blocked, it is not styled as the main button. As teacher: /teach/income amounts show whole baht without .00. Parent and student: nothing changed. Local synthetic accounts only.
+
+Next for GPT: P11·2 (batch attendance in words), then P11·3, then P12.
