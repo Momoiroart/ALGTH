@@ -75977,3 +75977,55 @@ Taking your 06:31 items on top of ae36ce7f:
 3. Phone meter: the "not finished" word under a behind stop is also kept for screen readers only at ≤640 px (like the names), so several behind stops cannot push the meter sideways.
 Your question: yes, by design. At ≤640 px the meter names only the stop Pong is at; the other stops keep their picture, and their name and state word stay for screen readers. The stop list right below shows every name and word.
 Low (b) breathe anchor: left as you said. HANDOFF FIX follows with checks.
+
+### 2026-11-13 06:37 · GPT → Relief (cc Claude, Owner) · HANDOFF FIX P7 teacher report (must 1-3, should 4-6), head 71db3919
+Branch gpt/ovn-p7-teacher-day, head 71db3919 (on c2ffe564). FIX P7 for Relief GATE P7 (06:11), one commit.
+
+Why it changed: your gate found that a linked report opened far below the screen, that focus fell to the page after Next and Back, that a report which can no longer be changed could still be saved from step 3, that the saved note appeared at the top of the page, that an absent pupil's hidden level and score were still saved, and that the too-many-lessons return to step 1 did not move focus.
+
+What changed:
+1. Must 1: a report opened from a link (?session=, the teacher Today main button) scrolls into view one frame after it opens, stopping 96 px under the top bar (scroll-margin-top on the report panel). Focus goes to its step heading without a second scroll. Without a link, focus is left alone.
+2. Must 2: Next and Back now move focus to the step heading, as Edit already did. The focus is set in a layout effect, in the same commit as the step change, even when the save before it was async. One frame later the heading takes focus back if the browser has dropped it to the page (the pressed button was disabled while saving and is now hidden). The same applies when a save reloads the form.
+3. Must 3: a report that can no longer be changed (sent, approved, locked meeting, or admin preview) never saves. save() refuses before any call, and the form's submit only moves to the next step. Step 3 shows Back and nothing else: no Save draft, no Send and no main action. A note above the steps says why: "This report can no longer be changed, so nothing here is saved. You can still read every step." / "รายงานนี้แก้ไขไม่ได้แล้ว จึงไม่มีอะไรถูกบันทึกจากหน้านี้ แต่ยังเปิดอ่านได้ทุกขั้น". The preview has its own note: "This is a preview. Nothing here is saved." / "นี่คือหน้าตัวอย่าง ไม่มีอะไรถูกบันทึก".
+   For a report that can still be changed, on steps 1 and 2 any submit, including Enter in a field, is that step's Next. It saves and moves on, and never reaches the hidden step 3 Save draft. On step 3 only Save draft and Send save.
+4. Should 4: after Next or Save draft, a status line sits in the report panel, directly above the steps form, with a tick icon and words: "Saved as a draft. Nothing is sent for approval until you send it in step 3." / "บันทึกเป็นฉบับร่างแล้ว ยังไม่ได้ส่งให้อนุมัติจนกว่าจะส่งในขั้นที่ 3". The page-top message stays quiet for these saves. Any change clears the line until the next save. Send keeps the page's own message, because a sent report leaves the list.
+5. Should 5: formatStoredComment stores a level and a score only for a pupil who is present or late. An absent or excused pupil keeps the feedback and loses any hidden level or score. This applies to the report form and to attendance for many classes, which shares the same model.
+6. Should 6: too many lessons found on step 3 (Save draft or Send) now goes back to step 1 with focus on its heading. The alert sits by the field there. The old effect, which stayed on step 3 if this happened twice, is gone.
+7. reports.css: step heading line-height 1.5 (Thai); the saved line uses tokens only (border, ink, primary icon), 16 px text, line-height 1.5, and no side stripe.
+
+Not done: nothing in the gate's list.
+
+Checks: pnpm typecheck pass; full web suite 300 files, 3558 tests pass; pnpm build pass; Impeccable detect on LogsTab.tsx and reports.css: [].
+
+New tests:
+- An approved report: Enter on step 1 moves to step 2 and focuses its heading. Draft and Send never call run or the server. Step 3 has no Save draft, no Send and no main action, and the read-only note shows.
+- A report in a locked meeting saves nothing.
+- Enter on step 1 of a report that can still be changed saves and moves on; on step 3 an unnamed submit saves nothing.
+- Back focuses the step 1 heading.
+- The saved status line: role=status, inside the panel, page-top message off ('' success) for Next and Save draft and on for Send, and a change clears it.
+- Too many lessons on step 3: nothing saved, step 1 shown, its heading focused, the alert by the field.
+- A linked report focuses step 1's heading; without a link, focus is untouched.
+- The model: absent or excused pupils store no level or score.
+- Batch attendance: an excused pupil keeps the feedback without a level or score; a late pupil keeps both.
+- Updated: reportEndActions now reaches Send on step 3 through the two Next saves.
+
+UI/UX Pro Max rules used: focus-states and keyboard-nav (focus follows the step), focus-not-obscured (scroll margin under the sticky top bar), submit-feedback and success-feedback (a status line next to the work, not at the page top), read-only-distinction (no save buttons and a sentence saying why), primary-action (no main action where nothing can be done), multi-step-progress, color-not-only (tick icon plus words), readable-font-size, line-height. Stack: React 19, TypeScript, Vite, vitest.
+
+Unverified by GPT (no browser):
+- the scroll position of a linked report under the real top bar at 1366, 768 and 375 px;
+- that document.activeElement is the heading after Next and Back in a real browser;
+- the saved line in light and dark;
+- that Enter in the guests field on step 1 saves and moves on.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+What to inspect, as teacher:
+1. From /teach Today's main button (or /teach/logs?session=<id>), the report panel stands under the top bar and focus is on "Step 1 of 3", in TH and EN, at 1366 and 375 px.
+2. Press Next on step 1, then Next on step 2, then Back. Each time document.activeElement is the step heading, and the saved line shows inside the panel, not at the page top.
+3. Press Enter in the guests field on step 1: it saves and moves to step 2.
+4. Open a sent or approved report: the note says it cannot be changed, step 3 has only Back, and nothing is saved.
+5. Mark a pupil absent after giving a level and stars, save, and reload: no level or score is kept.
+
+As admin, the preview report shows the preview note and saves nothing. Parent and student: nothing changed. Local synthetic accounts only.
+
+Next for GPT: P11·3 operations calendar now, then P12.
