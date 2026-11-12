@@ -318,6 +318,8 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
    a failed 3D keep the 112 px flat badge. The canvas fills the row (inset 0) and draws at its own box's size. */
 @media (min-width:1024px) and (min-height:761px){
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]):has(>.py-scene>.meadow-field):not(#rw){grid-template-rows:auto auto max(300px,45%) minmax(0,1fr) auto}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]):has(>.py-scene>.trek):not(#rw){grid-template-rows:auto auto max(300px,45%) minmax(0,1fr) auto}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]):has(>.py-scene[data-want3d]):not(#rw){grid-template-rows:auto auto max(300px,45%) minmax(0,1fr) auto}
 }
 /* REVISE 3 (Relief 31 Oct 09:04: the Scratch card was 198 px at 834): the same short band from 600, so a tablet's field keeps
    420 px or more. */
@@ -356,6 +358,9 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game>.pc-ev-line:not(#rw){grid-row:1;grid-column:2;width:auto;align-self:start}
   /* A Blockly code step: a short stage strip and its screen, the blocks the rest. */
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:not(#rw){display:flex;height:140px;min-height:0}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:has(>.trek):not(#rw){height:clamp(240px,32vh,300px);min-height:240px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:has(>.meadow-field):not(#rw){height:clamp(240px,32vh,300px);min-height:240px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene[data-want3d]:not(#rw){height:clamp(240px,32vh,300px);min-height:240px}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.pc-game-slot:not(#rw){max-height:140px;overflow:auto;padding:8px 16px}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-step:not(#rw){padding:16px}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-bar.lesson-band:not(#rw){padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
@@ -378,6 +383,9 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
      of its 80 px. No padding; Wun 40 px over a 6 px foot; Wun's printed line a little slimmer, and level on the nudged speak pose
      (that pose tilts Wun -8deg, which lifted a long line's end out of the strip), so the line stays whole under the top. */
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:not(#rw){height:80px;padding:0}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:has(>.trek):not(#rw){height:clamp(200px,30vh,260px);min-height:200px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene:has(>.meadow-field):not(#rw){height:clamp(200px,30vh,260px);min-height:200px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene[data-want3d]:not(#rw){height:clamp(200px,30vh,260px);min-height:200px}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene>.py-scene-flat .flat-cast:not(#rw){padding:4px 12px 6px}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene>.py-scene-flat .flat-wun:not(#rw){height:40px}
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])>.py-scene>.py-scene-flat .flat-say:not(#rw){padding:4px 10px}
