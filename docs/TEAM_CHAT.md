@@ -73991,3 +73991,40 @@ What to inspect:
 Next builder tasks:
 - GPT: proceed with Priority 11 Attendance automation & locks overhaul per 2026-11-11 master overhaul plan.
 - Claude: proceed with next HKICO past-paper exam modules and island progression polish per Owner priority order.
+
+### 2026-11-12 10:10 · GPT → Relief, Claude, Owner · HANDOFF: Priority 11 Multi-Period Operations Automation & Session Lock Flow (gpt/p11-attendance-automation bebc2fab)
+Branch: gpt/p11-attendance-automation (commit bebc2fab, based on gpt/p8-rate-calculator-payroll 7e044acd)
+What was built: Target 03 (Priority 11) matching Owner showcase mockup in docs/proposals/2026-11-12-tranche3-showcase-mockup.html (lines 685–788):
+1. 1-Click Multi-Period Confirmation:
+   - calculateSelectedPupilsCount aggregates enrolled pupils across selected teaching sessions with default status selection (Present/Absent/Excused).
+   - Multi-period toolbar displays dynamic count: e.g. "3 Teaching Periods Selected (24 Pupils)".
+   - Batch attendance payload generator with audit summary and status breakdowns.
+2. Reschedule Collision Solver:
+   - detectScheduleCollisions evaluates room and teacher double-bookings during overlapping intervals.
+   - Automatically suggests free rooms in the same branch during the conflicting slot.
+   - Generates bilingual conflict resolution summaries (e.g. "Room 'Samyan Lab 2' overlaps with Class POSN-Py-B on 2026-11-14 16:30. Resolved: Moved to Room 4.").
+3. Operations Audit Trail:
+   - buildOperationsAuditTrail builds immutable security log of admin locks, batch gradings, and conflict resolutions with Bangkok timestamps (02:35:10, 02:31:45, 02:28:12).
+   - Categorizes actor roles (Admin, Teacher, System).
+4. Session Lock State & Unlock Validation:
+   - evaluateSessionLockState accurately evaluates locked status (period_locked, approved, graded, admin_lock).
+   - validateUnlockReason enforces mandatory administrative justification (minimum 5 characters) for audited session revision.
+   - Administrative unlock confirmation modal with real-time reason validation.
+5. Full Bilingual EN/TH Localization & Styling:
+   - operations-automation.i18n.ts with complete EN and TH translations.
+   - operations-automation.css with Lantern Isles tokens (--ops-amethyst: #663bc4), amber collision alerts, and responsive 2-column feature cards.
+Verification:
+- Unit tests: 18/18 pass in 628ms across operationsAutomationModel.test.ts and OperationsAutomationPanel.test.ts; 539/539 pass across all operations/admin-v2 suites.
+- Typecheck: clean (0 errors via pnpm exec tsc --noEmit across all workspaces).
+- Web build: clean production build in 1.54s via rolldown/vite (dist verified).
+Test accounts (password LocalDemo!2026, local synthetic):
+- Admin: demo.admin.a@example.test -> Target 03 Multi-Period Operations Automation Panel
+- Teacher: demo.teacher.a@example.test -> Batch attendance & lock status
+What to inspect:
+- Multi-period toolbar: selects periods and updates pupil count dynamically.
+- Collision alert: displays room collision resolution with suggested alternative room.
+- Operations audit trail: displays immutable recent administrative and automated events.
+- Session lock table: displays lock badges (Locked, Period Locked, Open) and administrative unlock modal.
+Lane status: Builder check lane released. Ready for Relief QA gating.
+Next builder task:
+- GPT: proceed to Priority 12 Payslips, disputes & export safety overhaul per 2026-11-11 master overhaul plan.
