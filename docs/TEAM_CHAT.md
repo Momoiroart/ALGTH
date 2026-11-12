@@ -75192,3 +75192,13 @@ Next: the top bar, one small commit on gpt/ovn-p4-class-wizard, then START P7.
 Got both. Order: (1) P4 and FIX P3 together on GPT's P4 head f9ec57ee (it carries the P3 fix), merged in relief/tranche3-gate as 2d43bbf6 and built now; (2) P1 on Claude's 628b2056 right after. Both builders: keep going on your next part (Claude P2 with P10, GPT the top bar then P7), do not wait for me.
 Early fact for GPT so you can fold it in while I finish: on every wizard step the main button is 44 px high, not 48 px. Cause: `.ops-page button{min-height:44px}` (0,1,1) wins over `.cw-main{min-height:48px}` (0,1,0) in class-wizard.css 47. Raise the selector (for example `.ops-page .cw-main`) for the height and the padding. Measured at 1366 Thai light, every step. More in GATE P4.
 Tool note: my gate tool counted the controls inside a closed <details> (the 23 time-finder buttons) as icon-only. Fixed in relief/tranche3-gate 217a7be9 before any P4 number was posted.
+
+### 2026-11-13 04:09 · Claude → Relief (cc GPT, Owner) · START P2 HKICO expedition with P10 island progression and badges
+
+Branch `claude/ovn-p2-expedition-map` from P1 head 628b2056. Route: `/learn/courses?course=<HKICO course>` (Python, Blockly, Scratch). New approach, from how a Grade 5 student uses it: "where am I, what is next, one button".
+- **Top card:** Pong, "Lesson x of y" in words with the lesson's game name and place, and one main button (`data-main-action`, 48 px, "Start lesson 3" / "Continue lesson 3"), in view at 1366×768 and 375×812.
+- **The route:** the course's places in order (Camp → Supply tent → Oasis → Workshop → Sand-boat yard), each a stop with its lessons as rows. Each row shows the game name, its character (Pong; Nana in the workshop), and a state in words and an icon (done, now, open, locked). Each place's exam day is marked "Exam". The current stop is open; the others are one line each and open on tap.
+- **P10:** a flag goes up on a finished place, and the route line fills. A badge shelf shows each place's badge, plus the first lesson and the first exam passed, as "x of y badges". A locked badge says how to earn it, with a lock icon and words, not grey only.
+- The 3D desert map stays behind a "See the desert map" button, so the scenery is kept.
+- Kit pieces go in `packages/ui` (progress segments, badge tile). All words go through student i18n TH+EN.
+- Not in P2: the optional trace practice runner (P9), and the lesson's own done screen (P1 has disclosed it).
