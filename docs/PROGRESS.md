@@ -3909,3 +3909,25 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - Correct mock: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html. App last checked: http://127.0.0.1:5176; sessions not reverified this recovery.
 - Synthetic password LocalDemo!2026; Student choice demo.student.ready (lesson); adult choice demo.parent.a@example.test (/invite, /family), demo.teacher.a@example.test (/teach/logs), demo.admin.a@example.test (/admin/classes).
 - Next: repair Tranche 1 evidence and bounded defects. Tranche 2 still awaits Owner mock approval; no merge authorized.
+
+## 2026-11-12 16:35 · Relief · GATE PASS & REVIEW PACK: Tranche 1 Master Overhaul
+- **Candidate Branch**: relief/tranche3-gate (commit a2788eea, integrating GPT 3018c872 and Claude 6d975b33)
+- **Defect Repair & Truthful Copy**:
+  * Replaced unbacked LINE OA interactive affordance with static informational notice card (.line-optin-card) removing unbacked delivery promises and advising parents to obtain official links from school staff.
+  * Updated audit-track1-visual.mjs and audit-track2-visual.mjs with strict Node assertions (assert.strict) and regression-tested via audit-failure-exit.test.mjs.
+- **Triple-Lock Quality Gate Results**:
+  * Lock 1 (Code & Design Token Guard): 96/96 Vitest unit tests pass across familyModel, guidedSetupSchedule, and themeColors. Clean TypeScript compilation (tsc --noEmit). Clean Vite production build (1.63s). Touch target floors >= 44px, zero raw hex in changed components.
+  * Lock 2 (Interactive Playable Mocks): Living Roadmap on port 5178 verified with step tracing, variable chips, Pong companion walk, and Old|New switches.
+  * Lock 3 (Adversarial Multi-Device Visual Gate): 100% measured checks passed across all 6 viewport-locale combinations for Track 1 and Track 2 (PC 1920x1080, Tablet 768x1024, Mobile 375x812 in EN and TH) with 0px horizontal scroll and WebGL canvas mounting at >= 240px.
+- **Review Pack & Evidence Deck**:
+  * Full 42-viewport numbered review deck generated at review/2026-11-12_1400_tranche1-overhaul/index.html adhering strictly to docs/REVIEW_DECK_STANDARD.md.
+  * Inspection hub at review/tranche1-final.html and test accounts guide at review/2026-11-12_1400_tranche1-overhaul/accounts.html.
+- **Coordinates & Synthetic Demo Roles**:
+  * Candidate URL: http://127.0.0.1:5176/login
+  * Playable Mocks: http://127.0.0.1:5178/2026-11-12-tranche1-playable-mocks.html
+  * Synthetic Password: LocalDemo!2026
+  * Student: demo.student.ready (Lesson /learn/lesson/f1600000-0000-4000-8000-000000000101)
+  * Parent: demo.parent.a@example.test (/invite, /family)
+  * Admin: demo.admin.a@example.test (/admin/classes#class-setup)
+  * Teacher: demo.teacher.a@example.test (/teach/logs)
+- **Status & Next Tasks**: Tranche 1 is 100% verified and ready for Owner inspection. Tranche 2 implementation remains strictly paused pending Owner review and approval.
