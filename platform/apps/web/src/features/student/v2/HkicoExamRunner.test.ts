@@ -411,11 +411,29 @@ describe('HkicoExamRunner component integration', () => {
 describe('HkicoExamRunner stylesheet contracts', () => {
   const css = readFileSync(new URL('./hkicoExamRunner.css', import.meta.url), 'utf8');
   const modalCss = readFileSync(new URL('./expeditionMapModal.css', import.meta.url), 'utf8');
+  const topbarCss = readFileSync(new URL('./contextualStepperTopbar.css', import.meta.url), 'utf8');
+  const workspaceCss = readFileSync(new URL('./split3ZoneWorkspace.css', import.meta.url), 'utf8');
 
   it('enforces full viewport height containment with overflow hidden', () => {
     expect(css).toContain('height: 100dvh;');
     expect(css).toContain('max-height: 100dvh;');
     expect(css).toContain('overflow: hidden;');
+  });
+
+  it('enforces desktop >=1080p wide viewport containment to prevent controls drifting to bezels', () => {
+    expect(topbarCss).toContain('padding: 0 max(24px, calc((100vw - 1680px) / 2));');
+    expect(workspaceCss).toContain('padding: 16px max(24px, calc((100vw - 1680px) / 2));');
+  });
+
+  it('enforces calm mode and reduced motion suppression across all simulation animations', () => {
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(css).toContain(':root[data-motion="calm"]');
+    expect(css).toContain('animation: none !important;');
+    expect(css).toContain('transition: none !important;');
+  });
+
+  it('aligns compass-needle transform-origin to local origin for accurate directional rotation', () => {
+    expect(css).toContain('transform-origin: 0 0;');
   });
 
   it('provides dark theme background tokens', () => {
