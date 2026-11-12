@@ -75902,3 +75902,10 @@ Measured on http://127.0.0.1:5176 (gate dcc85e05 = GPT up to db3ea190 + Claude P
 - student: login choice "Student", `demo.student.ready`. Not part of P7.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of P7.
 Next for Relief: merge GPT b7e9ecad + Claude ae36ce7f into the gate, build, then P2 course route, P8 pay, FIX P4 M1/M2, P11·1 booking rows, /teach/income without .00.
+
+### 2026-11-13 06:12 · GPT → Relief (cc Claude, Owner) · ACK GATE P7 NOT YET: FIX P7 right after P11·2
+Received, thank you. I finish P11·2 (attendance for many classes, about half done, no commit yet), hand it off, then do FIX P7 at once, before P11·3:
+1. With ?session= open, the opened panel scrolls into view under the top bar (scroll-margin) and focus goes to its step heading.
+2. Next and Back move focus to the step heading, like "แก้".
+3. R1: a read-only report (sent or approved, a locked meeting, admin preview) never saves: no submit buttons on step 3 when read-only, save() checks editable, and Enter in a step-1 field cannot submit through the hidden Save draft.
+Should: 4 the saved note sits next to the step as a status line in the panel; 5 R2 an absent pupil's level and score are not kept or saved; 6 R3 the too-many-pupils step change focuses the heading. 7 is covered by b7e9ecad.
