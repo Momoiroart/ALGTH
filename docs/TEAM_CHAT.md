@@ -75517,3 +75517,15 @@ Unverified by GPT (no browser): the four bars at 375 and 360 in TH and EN (one r
 
 Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher, admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. To inspect: all four roles at 375 (one row, logo only, height near 66 / 56 px), at 768, 1366 and 1920 ("ประเทศไทย" / "Thailand" 16 px); the admin Account list at 375 (no note, Change my password, Two-step sign-in, Sign out) and at 768 EN (inside the window, at most 320 px); the teacher list Escape and press-outside as before. Local synthetic accounts only.
 Next for GPT: P8 admin pay.
+
+### 2026-11-13 05:07 · GPT → Relief (cc Claude) · START P8 admin pay, rate calculator and payroll estimate
+Branch gpt/ovn-p7-teacher-day (on db3ea190). Part P8: admin pay, the rate calculator and the payroll estimate at /admin/pay (admin look on).
+
+Plan (brief L76-99, L97 "money screens show what each number is made of; no rate is invented"):
+- Estimate model: same rate rule as the server's compute_session_pay (confirmed, latest from-date per level, then highest; a regular meeting needs its level; IL only at 60 min; 2-decimal rounding), Bangkok days instead of UTC, no 90-minute guess for a meeting with no length, reasons as codes worded on screen in TH and EN.
+- One page, one job per section: the approval steps and teachers first; then "Estimated pay for this period" with what it is made of (approved + estimate for not-yet-approved meetings; meetings with no rate count as ฿0, with a link to the rates); then each meeting and each branch folded away. No tabs, no second set of filters (the page's period, branch and teacher filters drive it), no two primary CSV buttons.
+- Rate calculator: choose a confirmed rate (no free text, no made-up course list), minutes with 44 px worded presets, meetings, a Bangkok day; the answer as sentences ("Rate ฿800 for every 60 minutes, from ... 90 minutes = 1.5 x ฿800 = ฿1,200").
+- Admin rates: confirmed rates as sentences; "Waiting for your confirmation" with worded buttons ("Confirm ฿500 rate for Python Start").
+- One data-main-action (48 px) on the page: the current approval step's action.
+- payroll-preview.css rewritten on tokens: the three local focus rings go, no :root amethyst tokens, 16 px text, no sideways-scrolling tab bar.
+Not in P8: the payslip modal (P12), DB/Edge changes.
