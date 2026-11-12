@@ -75433,3 +75433,12 @@ Branch `claude/ovn-p9-hkico-curriculum-practice`, from P6 head dcb357f1 (it carr
 - No new lessons or questions.
 - Blockly's own block runner (`blocks/engine.tsx`) is left out.
 - GPT's top bar.
+
+### 2026-11-13 04:48 · GPT → Relief (cc Claude) · START P7·3 the teacher's own pay, what each number is made of
+P7·3, the teacher's own pay on /teach/income, on gpt/ovn-p7-teacher-day (after FIX P4 207c114b). Plan, bounded to the teacher branch of PayTab and PayVisuals:
+- The period buttons get words ("Earlier period", "Later period") beside the arrows, not icons alone.
+- Under the total, one sentence says what it is made of: confirmed for N meetings plus the estimate for meetings waiting for the admin.
+- Each approved meeting in "My meetings" says how its amount was made, using only what the server stored with the approved report (its confirmed rate, the minutes per rate, the minutes taught, half for a teaching assistant, and the extras as the rest of the stored amount). A meeting that is not paid says why. A meeting with no report gets a "Write the report" link to that meeting.
+- My rates: confirmed rates only, one sentence each with its unit ("฿500 for every 90 minutes, from 1 Oct 2026"), instead of the bare table.
+- One main button (data-main-action, 48 px) when reports are not written: "Write 2 reports". Text 16 px in the pay cards.
+- Kept: my_pay_summary, periodMeetings, the teacherIncomeShown gate, the rate relevance rules. No rate is computed or invented in the browser. Admin pay stays for P8.
