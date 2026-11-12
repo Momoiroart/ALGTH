@@ -4,13 +4,23 @@
    last walked dot. G1b (Relief 02:03 item 4): the states differ by size and shape as well as colour, every dot is 3:1 or
    more on the sand, and forced colours keep the shapes. */
 .py-scene:has(.trek){min-height:240px;height:clamp(240px,32vh,340px)}
-.py-scene-flat.trek{display:block;position:relative;align-self:stretch;min-height:240px;height:100%;padding:0;overflow:hidden;
-  background:linear-gradient(180deg,#f8eacb 0%,#f4e0b4 55%,#ecd29f 100%)}
+/* P6: the desert's own paint (scene art, the same in both themes): sky, sun, far dune, near dune, sand specks. */
+.py-scene-flat.trek{--trek-sky:#f8eacb;--trek-sun:#fbe0a0;--trek-far:#f2dcac;--trek-near:#ecd29f;--trek-speck:#b98a4e;
+  display:block;position:relative;align-self:stretch;min-height:240px;height:100%;padding:0;overflow:hidden;background:var(--trek-sky)}
 .trek-3d{position:absolute;inset:0;container-type:size;display:grid;place-items:center}
 .trek .trek-3d>.sprite-stage{max-width:none;width:min(100cqw,calc(100cqh * 4 / 3));margin:0}
 .trek .trek-3d .stage3d-sizer{display:block;width:100%;height:auto}
 
 .trek-flat{--trek-pad:clamp(18px,6%,40px);--trek-y:70%;position:absolute;inset:0;font-size:0}
+.trek-sun{position:absolute;top:12%;right:14%;width:44px;height:44px;border-radius:50%;background:var(--trek-sun)}
+.trek-land{position:absolute;inset:0;width:100%;height:100%}
+.trek-dune-far{fill:var(--trek-far)}
+.trek-dune-near{fill:var(--trek-near)}
+/* Sand specks blowing across, each on its own line and pace. */
+.trek-drift{position:absolute;left:0;width:18px;height:3px;border-radius:2px;background:var(--trek-speck);opacity:0;pointer-events:none}
+.trek-drift[data-n="1"]{top:34%}
+.trek-drift[data-n="2"]{top:52%;width:10px}
+.trek-drift[data-n="3"]{top:84%;width:14px}
 .trek-path{position:absolute;left:var(--trek-pad);right:var(--trek-pad);top:var(--trek-y);border-top:2px dashed rgba(138,90,43,.42)}
 /* Ahead: a small dot (#8a5a2b on the sand is 4.5:1 at the band's middle, 4:1 at its foot). */
 .trek-dot{position:absolute;top:var(--trek-y);width:6px;height:6px;box-sizing:border-box;border-radius:50%;
@@ -66,6 +76,38 @@ html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
 /* The still poses: what a False test or an error leaves (and all reduced motion shows). */
 .trek-pong[data-beat=tilt]{rotate:calc(var(--trek-turn) * -6deg)}
 .trek-pong[data-beat=wobble]{rotate:calc(var(--trek-turn) * 6deg)}
+/* P6: the desert lives on its own, with full motion only (not reduced, not calm, not Lite): sand specks blow across, each
+   at its own pace, and Pong breathes where he stands. The breath is on the holder's own scale, so the walk (left,
+   transform) and the run's moves (on the still) play on through it. */
+.trek-flat{container-type:size}
+.trek-pong-at{transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-drift{animation:trek-drift 9s linear infinite}
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-drift[data-n="2"]{animation-duration:13s;animation-delay:-5s}
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-drift[data-n="3"]{animation-duration:11s;animation-delay:-8s}
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-pong-at{animation:trek-breathe 3.2s ease-in-out infinite}
+}
+@keyframes trek-drift{0%{opacity:0;translate:-24px 0}12%,78%{opacity:.75}100%{opacity:0;translate:calc(100cqw + 24px) -6px}}
+@keyframes trek-breathe{0%,100%{scale:1 1}50%{scale:1.015 1.03}}
+
+/* P6: Pong's card under the stage: his face, who he is, why he walks, how it moves, and how far he is. */
+.trek-card{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"face text" "meter meter";align-items:start;gap:8px 12px;
+  padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);color:var(--color-ink)}
+.trek-face-at{grid-area:face;display:block;width:64px;height:64px;overflow:hidden;border-radius:var(--radius-chip);background:var(--color-primary-soft)}
+/* The face: the still's head and scarf (its top half), Pong's own picture, not a token. */
+.trek-card .trek-face{width:144px;height:144px;max-width:none;margin:-10px 0 0 -40px}
+.trek-card-text{grid-area:text;display:grid;gap:2px;min-width:0}
+.trek-who{margin:0;font-size:18px;font-weight:700;line-height:1.5}
+.trek-why,.trek-how{margin:0;font-size:var(--type-body);line-height:1.5;overflow-wrap:anywhere}
+.trek-how{color:var(--color-muted)}
+.trek-meter{grid-area:meter;display:flex;align-items:center;gap:12px;min-width:0}
+/* The legs: walked filled, shown pale with an edge, ahead an outline (shape and fill, not colour alone). */
+.trek-legs{display:flex;flex:1 1 auto;gap:4px;min-width:0;margin:0;padding:0;list-style:none}
+.trek-legs>li{flex:1 1 0;height:10px;box-sizing:border-box;border:2px solid var(--color-input-border);border-radius:5px;background:var(--color-surface)}
+.trek-legs>[data-leg=walked]{border-color:var(--color-primary);background:var(--color-primary)}
+.trek-legs>[data-leg=shown]{border-color:var(--color-primary);background:var(--color-primary-soft)}
+.trek-count{flex:none;font-size:var(--type-body);font-weight:700;line-height:1.5;white-space:nowrap}
+
 /* G2: the print bubble and the box sign hang on Pong (PyStepsPlayer gives SceneBeat his anchor), not in the chip row: the
    flat stage's rules (flatCast.css) hide the bubble and line the beats up, so the trail takes them back. A short scene
    (one row of chips, sceneBeat.css) keeps the row. */
@@ -85,4 +127,8 @@ html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
   .trek-flat .trek-place{background:Canvas;color:CanvasText;border:2px dashed CanvasText}
   .trek-flat[data-arrived] .trek-place{border:3px solid CanvasText}
   .trek-gust{display:none}
+  .trek-flat .trek-sun,.trek-flat .trek-drift{display:none}
+  .trek-dune-far,.trek-dune-near{fill:Canvas;stroke:CanvasText;stroke-width:1}
+  .trek-legs>li{border-color:CanvasText;background:Canvas}
+  .trek-legs>[data-leg=walked]{background:CanvasText}
 }

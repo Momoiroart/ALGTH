@@ -13,7 +13,7 @@ import { Guard } from '../blocks/Stage3DSlot.tsx';
 import { want3d } from '../blocks/scratch3d.ts';
 import type { Anchor, Box, TrailArrival } from '../blocks/desert3d.ts';
 import type { Locale } from '../types.ts';
-import { trekFrame, trekPlace, type TrekPlace, type TrekState } from './trek.ts';
+import { trekCount, trekFrame, trekHow, trekLine, trekPlace, trekWho, trekWhy, type TrekPlace, type TrekState } from './trek.ts';
 import { anchorMoved, castAnchor, stillAnchor, type TrekAnchor, type TrekBeat } from './trekBeat.ts';
 import './trek.css';
 
@@ -47,8 +47,16 @@ export function FlatTrail({ state, place, locale, beat, onStill, onSettle }: {
   // G2: the move (trek.css, data-beat) uses the separate translate / rotate / scale properties. Relief G2 note o1: Pong's walk
   // (left and transform) is on the holder, which stays mounted, so a new line landing mid-walk never cuts the glide; only the
   // still inside is keyed by the line, so each new line plays its move from the start.
+  // P6: the desert has depth (sky, a sun, far and near dunes as flat layers) and moves a little on its own: drifting sand
+  // and Pong breathing while he waits (trek.css; still under reduced motion, calm and Lite).
   return (
     <div className="trek-flat" data-arrived={state.arrived || undefined} lang={locale}>
+      <span className="trek-sun"/>
+      <svg className="trek-land" viewBox="0 0 400 240" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+        <path className="trek-dune-far" d="M0 118C52 96 104 92 160 108S260 128 308 104 372 88 400 96V240H0Z"/>
+        <path className="trek-dune-near" d="M0 152C64 136 124 140 188 154S300 168 352 150 388 140 400 142V240H0Z"/>
+      </svg>
+      <span className="trek-drift" data-n="1"/><span className="trek-drift" data-n="2"/><span className="trek-drift" data-n="3"/>
       <span className="trek-path"/>
       <span className="trek-dot" data-leg="start" style={{ left: at(0) }}/>
       {frame.legs.map((leg, i) => <span key={i} className="trek-dot" data-leg={leg} style={{ left: at(i + 1) }}/>)}
@@ -136,6 +144,33 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
       {shown}
       {gust > born && <span key={gust} className="trek-gust"/>}
     </div>
+  );
+}
+
+/**
+ * P6 (overnight brief, gate line 10): Pong's card under the stage, in words. Who he is (his face acts the run's line as
+ * the stage does), why he walks this trail, how it moves (only before the first leg: right steps walk him, a wrong try is
+ * safe), and how far he is, as a count and a leg meter (walked: filled, shown: pale with an edge, ahead: an outline). The
+ * screen-reader line (trekLine) stays live here; the stage itself is aria-hidden.
+ */
+export function TrailCard({ state, place, locale, beat }: { state: TrekState; place: TrekPlace; locale: Locale; beat?: TrekBeat }) {
+  return (
+    <section className="trek-card" lang={locale} data-arrived={state.arrived || undefined}>
+      <span className="trek-face-at" aria-hidden="true">
+        <img className="trek-pong trek-face" src={PONG} width={256} height={256} alt="" draggable={false}
+          data-beat={beat?.move} data-alt={beat?.alt || undefined} key={beat?.key ?? 'still'}/>
+      </span>
+      <div className="trek-card-text">
+        <p className="trek-who">{trekWho(locale)}</p>
+        <p className="trek-why">{trekWhy(locale, place, state.arrived)}</p>
+        {!state.arrived && state.walked === 0 && <p className="trek-how">{trekHow(locale)}</p>}
+      </div>
+      <div className="trek-meter" aria-hidden="true">
+        <ol className="trek-legs">{trekFrame(state).legs.map((leg, i) => <li key={i} data-leg={leg}/>)}</ol>
+        <span className="trek-count">{trekCount(locale, state)}</span>
+      </div>
+      <p className="trace-sr" aria-live="polite">{trekLine(locale, state, place)}</p>
+    </section>
   );
 }
 

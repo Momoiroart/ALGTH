@@ -129,6 +129,48 @@ const places: Readonly<Record<TrekPlace, Readonly<Record<Locale, string>>>> = {
 };
 export const trekPlace = (locale: Locale, place: TrekPlace) => places[place][locale];
 
+/**
+ * P6 (overnight brief, gate line 10): why Pong walks this trail, in words a Grade 5 reader follows: the errand at the
+ * place (what the 3D desert grows there: the camp's lantern, the supply tent, the oasis's water, Nana's workshop, the
+ * sand-boat yard), then what it became once he arrived.
+ */
+const errands: Readonly<Record<TrekPlace, Readonly<Record<'go' | 'done', Readonly<Record<Locale, string>>>>>> = {
+  camp: {
+    go: { en: 'Pong is walking back to camp to light the lantern.', th: 'ป๋องกำลังเดินกลับแคมป์ เพื่อไปจุดตะเกียง' },
+    done: { en: 'The lantern at camp is lit.', th: 'ตะเกียงที่แคมป์สว่างแล้ว' },
+  },
+  tent: {
+    go: { en: 'Pong is going to the supply tent to fetch food and water.', th: 'ป๋องกำลังไปเต็นท์เสบียง เพื่อไปเอาอาหารและน้ำ' },
+    done: { en: 'Pong has food and water now.', th: 'ป๋องได้อาหารและน้ำแล้ว' },
+  },
+  oasis: {
+    go: { en: 'Pong is looking for the oasis to fill his water bottle.', th: 'ป๋องกำลังตามหาโอเอซิส เพื่อเติมน้ำใส่ขวด' },
+    done: { en: 'Pong’s water bottle is full.', th: 'ป๋องเติมน้ำเต็มขวดแล้ว' },
+  },
+  nana: {
+    go: { en: 'Pong is going to Nana’s workshop to help fix the sand-boat.', th: 'ป๋องกำลังไปโรงช่างของนานา เพื่อช่วยซ่อมเรือทราย' },
+    done: { en: 'Nana’s sand-boat is fixed.', th: 'เรือทรายของนานาซ่อมเสร็จแล้ว' },
+  },
+  yard: {
+    go: { en: 'Pong is heading to the sand-boat yard to sail home.', th: 'ป๋องกำลังไปอู่เรือทราย เพื่อแล่นเรือกลับบ้าน' },
+    done: { en: 'The sand-boat is ready to sail home.', th: 'เรือทรายพร้อมแล่นกลับบ้านแล้ว' },
+  },
+};
+/** Who walks the trail. */
+export const trekWho = (locale: Locale) => (locale === 'th' ? 'ป๋อง แมวน้ำทราย' : 'Pong the sand seal');
+/** Why Pong walks this trail (or what came of it once he arrived). */
+export const trekWhy = (locale: Locale, place: TrekPlace, arrived: boolean) => errands[place][arrived ? 'done' : 'go'][locale];
+/** How the trail moves: right steps walk him; a wrong try is safe. */
+export const trekHow = (locale: Locale) => (locale === 'th'
+  ? 'ทำข้อไหนถูก ป๋องเดินต่อ 1 ช่วง ถ้าตอบผิด แค่มีลมพัดทราย ป๋องรอเราอยู่'
+  : 'Each step you get right walks him one leg. A wrong try only blows some sand; Pong waits for you.');
+/** The short count beside the leg meter. */
+export function trekCount(locale: Locale, state: TrekState): string {
+  const total = state.legs.length, walked = Math.min(state.walked, total);
+  if (state.arrived) return locale === 'th' ? 'ถึงแล้ว' : 'Arrived';
+  return locale === 'th' ? `ช่วง ${walked} จาก ${total}` : `Leg ${walked} of ${total}`;
+}
+
 /** The live line for screen readers (the scene itself is aria-hidden): where Pong is on the trail, in words. */
 export function trekLine(locale: Locale, state: TrekState, place: TrekPlace): string {
   const name = trekPlace(locale, place), total = state.legs.length;

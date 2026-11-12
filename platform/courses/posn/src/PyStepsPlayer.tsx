@@ -38,7 +38,7 @@ import { useScrollStop } from './components/scrollStop.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
-import { TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
+import { TrailCard, TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
 import { heldSteps, nextGust, trekLine, trekState, type GustTrack } from './pysteps/trek.ts';
 import { trekBeat, trekLayout, type TrekAnchor } from './pysteps/trekBeat.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
@@ -1102,7 +1102,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
               {say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
             </div>
-            {trek && <p className="trace-sr" aria-live="polite" lang={locale}>{trekLine(locale, trek, trailPlace)}</p>}
+            {trek && <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>}
             {cheer > 0 && <PartyPaper key={cheer}/>}
               {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
               <div className="lf-result">
