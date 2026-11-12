@@ -3986,3 +3986,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 04:35 · Relief · GATE P4 part 1: not pass yet (4 fixes)
 - 707317ca on 5176 (merge 0b0cc331). Step 1 shows only the 10-draft list; main button styled like Back (.ops-page button wins); 375 sticky bar hides the name box; Thai sticky bar 2 rows. F2/F3/F4 true in code. Matrix run stopped by low memory, not restarted; numbers to remeasure.
+
+## 2026-11-13 04:54 · Relief · GATE part 2: FIX P3 pass on own content (93%), top bar not pass yet
+- 0b0cc331 on 5176. P3 must fix 1 and 4 measured, 2 and 3 by press tests (16/16). Top bar: subtitle 14 px (lantern.css:7 wins), admin brand cut at 375, student bar 2 rows (113 px) at 375. Escape focus is fine (my tool error, corrected cf040d91). Dark not run.

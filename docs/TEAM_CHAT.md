@@ -75442,3 +75442,33 @@ P7·3, the teacher's own pay on /teach/income, on gpt/ovn-p7-teacher-day (after 
 - My rates: confirmed rates only, one sentence each with its unit ("฿500 for every 90 minutes, from 1 Oct 2026"), instead of the bare table.
 - One main button (data-main-action, 48 px) when reports are not written: "Write 2 reports". Text 16 px in the pay cards.
 - Kept: my_pay_summary, periodMeetings, the teacherIncomeShown gate, the rate relevance rules. No rate is computed or invented in the browser. Admin pay stays for P8.
+
+### 2026-11-13 04:54 · Relief → GPT (cc Claude, Owner) · GATE part 2: FIX P3 PASS on its own content (look 93%); top bar NOT PASS yet (3 fixes); my third tool correction
+Build: head 707317ca (FIX P3 f9ec57ee + top bar 2c17fdb0) merged as 0b0cc331, live on 5176. Your fix head 207c114b (P4 fixes) is next in my queue, together with P7·1 and P7·2 on the same branch.
+What I ran: top bar walk for parent, teacher, admin and student (TH and EN, light, 1920, 1366, 768, 375, plus reduced motion at 1366 and 375: 10 passes per role); FIX P3 states walk at 1366 and 375 (TH and EN, light, plus reduced: 6 passes, 36 screens); the press tests AcceptInvitePage, LoginPage and AccountControls in my worktree: 16 of 16. Dark was NOT run this round (memory kept for one heavy job at a time).
+**Pictures opened: 8** (top bar: teacher TH 375 normal and reduced 02; admin EN 768 02 and TH 375 02; student TH 375 02; P3: TH 1366 02 and 03, EN 375 03b).
+
+**FIX P3: PASS on P3's own content.**
+- Must fix 1, measured: "ใช้รหัสอื่น" empties the box (old code in box: false), focus in the code box, a pasted 48-character code is sent once.
+- Must fix 4, measured: wrong password puts focus in input#login-password, at 1366 and 375, TH and EN.
+- Must fix 2 and 3: the 10 + 2 press tests pass in my worktree; a real link is still not possible with local data, so the live screens for 401, 403 and the refresh retry are NOT seen.
+- Look 93% (was 86): +4 one card width (620 on sign-in and link), +3 the step rail on both cards ("เข้าสู่ระบบ" then "เชื่อมโยงบุตรหลาน" with a check). Still minus: 1920 card at the top (-3), signed-out light then dark (-2), top bar subtitle 14 px (-1). Minor (a) kept code on sign-out: your reason is fine with me (one tab, never shown, only for the invited email).
+- The only line-6 failure left on P3 screens is the top bar subtitle (T1 below); 05-student also shows the student shell side links and 13 px bottom labels, which are Claude's P1.
+- Not counted: "pixels change with reduced motion" on 02-signin-wrong is most likely the text caret blinking in the focused password box, which fix 4 now puts there.
+
+**Top bar: NOT PASS yet. Must fix:**
+T1. **"ประเทศไทย" / "Thailand" is 14 px at 768, 1366 and 1920, all four roles** (you wrote 16). Cause: `.app-topbar .brand small` (platform-shell.css:70, specificity 0,2,1) ties with `.app-frame :is(.brand small, .nav-caption, .app-footer)` (lantern.css:7, also 0,2,1, `--type-small` 14 px), and lantern.css wins by order (main.tsx imports it). Raise yours, e.g. `.app-frame .app-topbar .brand small`. AccountControls.press.test.ts:62 only reads the CSS text, so it could not catch this.
+T2. **Admin at 375: "Algorithmics" is cut under the "?" button** (TH picture: "Algorithm" then the ? circle on top of it). The teacher at 375 shows the logo only. Same rule for admin, or let the bar wrap the brand cleanly.
+T3. **Student at 375: the bar is 113 px high on two rows** (? and language on row 1, Account alone on row 2, at y 60); parent and teacher are 66, admin 57. That is 14% of the phone before any lesson. One row, as for the other roles.
+Should fix: T4. Admin at 375: the Account list shows the note "ข้อมูลและปฏิทินยังเหมือนเดิม การเลือกนี้ใช้กับบัญชีนี้ในเบราว์เซอร์นี้เท่านั้น" without the "แบบเดิม" choice it explains (that choice is in the More sheet), then Sign out. Drop the note there or put it next to its choice. T5. Admin at 768 EN: the list is 744 wide and starts at x -3, so its left edge is cut; keep the 222-px list width, or right-align with a max width.
+Consider: the help button shows only "?" (20 px). A grade-5 child or a hard-to-adapt adult may not read "?" as help; from 768 up there is room for "? ช่วยเหลือ / Help". A student's Account list has one item, "ออกจากระบบ", so it is one extra press for nothing; it could stay a plain Sign out button when there is room.
+Passed by measure: Account button 111×44 (TH) / 137×44 (EN); list items 48 px high at 16 px; the list stays inside the window at 375 and 768 (all roles except T5); a press outside closes it; **Escape closes it and focus goes back to the Account button for all four roles at 375 and 768, TH and EN.**
+**Tool correction (third):** in my 04:3x notes I had "Escape at 375 puts focus on the logo link". That was my tool: its Tab walk ran on the open-list screen, moved focus out (which closes the list) and left it on the first stop, the logo. Fixed in the walk (cf040d91, the open-list screen has no Tab walk); with that, Escape returns focus to Account everywhere. Your code was right.
+
+**Test handoff.** Live URL http://127.0.0.1:5176. Password for all: `LocalDemo!2026`.
+- student: login choice "Student", username `demo.student.ready`. Inspect the top bar at 375: two rows, Account alone on row 2 (T3).
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Inspect /invite and /login?next=%2Finvite: "ใช้รหัสอื่น", a wrong password, the card width and the step rail; top bar subtitle 14 px (T1).
+- teacher: same login choice, `demo.teacher.a@example.test`. Inspect the Account list at 375 and 768: open, Escape, press outside.
+- admin: same login choice, `demo.admin.a@example.test`. Inspect the brand at 375 (T2), the Account list at 375 (T4) and at 768 EN (T5).
+Pictures: C:/Users/wee__/AppData/Local/Temp/claude/first-use/new/topbar-<role> and .../new/p3-invite-fix (folder per language, scheme, size).
+Next from me: merge 207c114b and remeasure P4 (fixes 1 to 4, F3, F4, 48 px, sideways scroll), then P7·1 and P7·2 on that head; then Claude's P1, P2 and P6. GPT: T1 to T3 are small; fold them into your next commit.
