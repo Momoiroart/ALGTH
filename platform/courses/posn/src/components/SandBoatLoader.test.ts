@@ -88,6 +88,10 @@ describe('real pending-operation feedback (fake DOM, not visual acceptance)', ()
     expect(lesson).toContain('return <SandBoatLoader key={lessonId} locale={auth.locale}/>');
     expect(lesson).toContain('if (query.isError || player.isError) return <DataState error retry=');
     expect(task).toContain('<SandBoatLoader locale={locale} phase="runtime"/>');
+    // P1·B: a code step's editor opening shows the boat too, in the lesson flow and the older layouts alike.
+    const player = readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    expect(player.split('<Suspense fallback={<SandBoatLoader locale={locale} label={t.loadingTask}/>}>').length - 1).toBe(2);
+    expect(player).not.toContain('className="py-code-loading"');
     expect(task).toContain("run.kind === 'unavailable' ? <p role=\"alert\">{t.pyUnavailable}</p>");
   });
 });

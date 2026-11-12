@@ -387,7 +387,7 @@ describe('Try again’s colours', () => {
       'courses/posn/src/pysteps.css: .py-player [data-look-ring]',
       // REWORK (Owner 30 Oct 20:42): the same Look here ring, drawn inside its target so the page's clip never cuts it.
       'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring]',
-      // HKICO embedded runner (embedded): zone-accent focus ring on zone-tab-btn, playback-btn, verdict-action-btn
+      // HKICO embedded runner (embedded): the primary 3px ring, 2px out, on zone-tab-btn, playback-btn, verdict-action-btn
       'apps/web/src/features/student/v2/hkicoExamRunner.css: .hkico-exam-runner-embedded :is(.zone-tab-btn, .playback-btn, .verdict-action-btn):focus-visible',
     ].sort());
   });

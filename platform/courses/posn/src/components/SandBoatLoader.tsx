@@ -6,8 +6,9 @@ import './sandBoatLoader.css';
 /** A view of an existing pending operation, not a timer driving that operation.
  * No minimum dwell: completion/unmount cancels delay, slow notice and GSAP work.
  */
-export function SandBoatLoader({ locale, phase = 'lesson' }: {
-  locale: 'en' | 'th'; phase?: 'lesson' | 'runtime';
+export function SandBoatLoader({ locale, phase = 'lesson', label }: {
+  /** label: what is opening, in the caller's own words (a code step's editor or block workspace). */
+  locale: 'en' | 'th'; phase?: 'lesson' | 'runtime'; label?: string;
 }) {
   const t = sandBoatLoadingCopy[locale];
   const [visible, setVisible] = useState(false);
@@ -63,7 +64,7 @@ export function SandBoatLoader({ locale, phase = 'lesson' }: {
           <path className="sand-boat-loader-mast" d="M6 74h72"/>
         </g>
       </svg>
-      <p className="sand-boat-loader-message" role="status">{slow ? t.waiting : t[phase]}</p>
+      <p className="sand-boat-loader-message" role="status">{slow ? t.waiting : label ?? t[phase]}</p>
       <progress aria-label={t.progress}/>
       <p className="sand-boat-loader-tip">{t.tip}</p>
     </>}

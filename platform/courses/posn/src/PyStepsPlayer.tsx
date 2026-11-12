@@ -13,6 +13,7 @@ import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { fill } from './trace-core.ts';
 import { ChoiceCard, choiceAnswer, paperCards } from './components/ChoiceCard.tsx';
 import { IntroCard } from './components/IntroCard.tsx';
+import { SandBoatLoader } from './components/SandBoatLoader.tsx';
 import { CodeBlock, LineRunner, type LineRunnerHandle } from './components/LineRunner.tsx';
 import { OrderLines } from './components/OrderLines.tsx';
 import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './components/SceneBeat.tsx';
@@ -1071,7 +1072,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     : <Suspense fallback={null}>{savedBlocks(shownDraft.code[step.id] ?? step.ask.starter) && <BlockView program={savedBlocks(shownDraft.code[step.id] ?? step.ask.starter)!} look={lesson.language} label={t.code}/>}</Suspense>)
                     : step.ask.kind === 'code' ? (
                     <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
-                      <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
+                      <Suspense fallback={<SandBoatLoader locale={locale} label={t.loadingTask}/>}>
                         <StepTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
                           code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
                           onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
@@ -1202,7 +1203,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     : <Suspense fallback={null}>{savedBlocks(shownDraft.code[step.id] ?? step.ask.starter) && <BlockView program={savedBlocks(shownDraft.code[step.id] ?? step.ask.starter)!} look={lesson.language} label={t.code}/>}</Suspense>)
                     : step.ask.kind === 'code' ? (
                     <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
-                      <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
+                      <Suspense fallback={<SandBoatLoader locale={locale} label={t.loadingTask}/>}>
                         <StepTask key={`${step.id}-${review}-${again}`} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
                           code={again && againCode !== null ? againCode : saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
                           onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}

@@ -26,7 +26,7 @@
 .sand-boat-loader-jib { fill: var(--boat-jib); stroke: var(--boat-wood); stroke-width: 2; stroke-linejoin: round; }
 .sand-boat-loader-hull { fill: var(--boat-wood); }
 .sand-boat-loader-message { margin: 0; max-width: 48ch; font-weight: 700; }
-.sand-boat-loader-tip { margin: 0; max-width: 44ch; color: var(--color-muted, #5b6275); font-size: 14px; }
+.sand-boat-loader-tip { margin: 0; max-width: 44ch; color: var(--color-muted, #5b6275); font-size: 16px; }
 .sand-boat-loader progress {
   appearance: none;
   display: block;
@@ -38,9 +38,9 @@
   overflow: hidden;
 }
 .sand-boat-loader progress::-webkit-progress-bar { background: var(--boat-track); }
-/* Indeterminate native semantics; the boat is the sole animated element. */
-.sand-boat-loader progress:indeterminate { background: repeating-linear-gradient(90deg, var(--boat-wood) 0 8px, var(--boat-track) 8px 16px); }
-.sand-boat-loader progress:indeterminate::-webkit-progress-bar { background: repeating-linear-gradient(90deg, var(--boat-wood) 0 8px, var(--boat-track) 8px 16px); }
+/* Indeterminate native semantics; the boat is the sole animated element, so the bar is one flat track (no stripes). */
+.sand-boat-loader progress:indeterminate { background: var(--boat-track); }
+.sand-boat-loader progress:indeterminate::-webkit-progress-bar { background: var(--boat-track); }
 .sand-boat-loader progress:indeterminate::-moz-progress-bar { background: var(--boat-wood); }
 :root[data-theme=dark] .sand-boat-loader { --boat-ink: #ecd3aa; --boat-wood: #d8ab71; --boat-track: #594d3c; }
 @media (prefers-color-scheme: dark) {

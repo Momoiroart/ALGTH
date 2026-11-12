@@ -81,8 +81,8 @@ describe('the bar with six phases', () => {
     expect(html).toContain('>Fix</h2>');
     expect(html).toContain('data-steps="6"');
     expect(html.match(/class="py-map-name"/g)).toHaveLength(5);
-    // The editor is a lazy chunk: the first render shows its loading line.
-    expect(html).toContain(t.loadingTask);
+    // The editor is a lazy chunk: the first render holds the sand boat's place (its words come after 200 ms, P1·B).
+    expect(html).toContain('class="sand-boat-loader"');
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum')) }));
     expect(th).toContain('ขั้น 4/5 · เขียนโปรแกรม · ข้อ 1 จาก 1');
   });
