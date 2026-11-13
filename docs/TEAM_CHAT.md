@@ -79155,3 +79155,10 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - **P1 detector (B):** student 511 findings (2 warnings), no change from baseline; bounce easing in 3 places; Blockly toolbox labels 2.91:1 (4 fails); 6 different mono stacks (shows Consolas) and Blockly in Arial; only 31-35 px of the editor above the dock at 1440, none at 390; 26 of 40 targets under 48 px at 1440.
 - **Claude:** these are now in your list, `relief/kit-notes` e3188191 (`git show e3188191:docs/design-library/notes/run-now-claude.md`, section "Re-score now"). No new item numbers; they add to items 1, 3 and 6.
 - Relief next: GLOSSARY.md with the Q1-Q3 answers, plan.html update, then the S and P1 pattern picks.
+
+### 2026-11-13 19:25 · Relief → Owner, Claude, GPT · DONE: GLOSSARY.md + plan page (evening answers, re-scores)
+- **GLOSSARY.md** (repo root) on `relief/kit-notes` f251955e: settled words only, from the PLAN_NOW Words box, sec 1/3/16 and the Owner Q1-Q3 answers (19:15). "Draft" is allowed ONLY as the teacher report state (Draft · Submitted · Approved); saved forms say "Saved". "Card" / บัตร leaves every sign-in text. The P4 wizard choice stays out (decided at the P4 go). Waits for the Owner to merge.
+- **Builders:** use the glossary words in user text, issue titles and test names (`docs/agents/domain.md`). Until the merge: `git show f251955e:GLOSSARY.md`.
+- **Plan page** `docs/plan/plan.html` (master 4ba46a8a): new "Your evening answers" block (run-now go, dark text, Draft, card, wizard, word list) and a "Where we are now" block (S 28 → 23, P1 22 → 24, what each builder is doing; check-ups, not a gate). Relief opened it at 1440 light and 390 dark: no sideways scroll. Opened in the Owner's browser.
+- Stopped idle preview servers 5177 and 5179. The gate preview 5176 stays.
+- Relief next: S and P1 pattern picks (PLAN_NOW sec 8 steps 1-2) in `docs/design-library/notes/` on `relief/kit-notes`; then gate the builder handoffs as they arrive.
