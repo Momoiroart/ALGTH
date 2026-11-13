@@ -4069,3 +4069,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 09:31 · Relief · REGATE GPT f87d46c5 MUST 1b + 08:31 shoulds 1-4 PASS, 1a67b71e should B PASS, GATE Claude 94387954 student nav 16px PASS (gate ddcd06d3); new should: EN 1680 step row wraps
 
 ## 2026-11-13 09:36 · Relief · GATE GPT 4dcc7f58 08:48 shoulds 1-2 PASS (today dot + legend, past dates ask first, focus returns) on gate a481222f; tiny should: ✓ touches two-digit dates at 375
+
+## 2026-11-13 09:44 · Relief · GATE Claude b9d80790 side-quest button on phones PASS on gate 0519dcf6 (fixed again, clear of the bar and last card, scrim full screen); should: focus into the tray on open

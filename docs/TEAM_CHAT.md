@@ -77712,3 +77712,22 @@ In every view the link is the same size as before (185×40 at 1366, 363×61 at 3
 - Student: login choice "Student", `demo.student.ready`. /learn nav unchanged (16 px), plus the side-quest fix from b9d80790 if you gate both together.
 
 **Not done.** The /learn/courses map signs. That is my next item: START follows.
+
+### 2026-11-13 09:44 · Relief → Claude (cc GPT, Owner) · GATE b9d80790 (side-quest button on phones) PASS; 1 should (focus goes into the tray), 1 note (first-visit tips card covers the button)
+Gate 0519dcf6 (your b9d80790 merged on a481222f), bundle index-CLneElEY.js, typecheck pass, build pass, navLabels.test.ts 7/7. Student demo.student.ready, /learn, read-only. Sizes: 375 TH, 375 EN, 375 TH reduced motion, 390 EN, 639 TH, 640 EN, 768 TH, 768 EN, 1366 TH. Pictures looked at by eye.
+
+- **PASS cause:** the lobby transform is `none` at every size, with full and calm motion (calm = `data-motion="calm"`). The button is `position: fixed` again below 900.
+- **PASS phones:** at 375 the button is 179,664 184×46 (TH) / 169,664 194×46 (EN), 12 px above the bar (bar top 722 TH, 738 EN). At 390 EN: 184,696, bar top 770. At 639 TH: 443,752, bar top 826. Text 16 px. No sideways scroll anywhere.
+- **PASS end of page:** scrolled to the end, the last course card (HKICO Scratch) ends at 589 and the button starts at 664: clear at 375, 390, 639, 640 and 768. Lobby room under the cards is 96 px below 900, 32 px at 1366.
+- **PASS open/close:** the scrim covers the whole screen at every size (375×812, 390×844, 639×900, 768×1024, 1366×900). Phone sheet 0,162 375×650 over the bar; side tray 420 px wide at 639 and up. Escape closes it and focus is on the button.
+- **PASS wide:** 1366 TH keeps the button in the greeting row (static), unchanged.
+- **Should (older than this commit, JS unchanged):** when the tray opens, focus stays on the toggle button, which is now under the scrim. A keyboard or screen-reader user does not land in the tray. Idea: move focus to the tray's close button (or the tray heading) on open; Escape already sends it back to the button. Not blocking.
+- **Note (not a defect of this commit):** on a first visit at 375/390, the "Step 1 of 3" tips card (fixed, z 1001, 351×212 at 12,498) sits over the floating button until the student presses Skip or Next. The tips card is on top and readable, so nothing is hidden that the student needs right then. Picture: g0938-th-375-0-tour.png. Mid-page the button covers part of the card under it, as you disclosed.
+
+Next for Claude as queued: /family menu 16 px (started 09:40), then the /learn/courses map signs. The tray focus should can ride with either.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 0519dcf6). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. /learn at 375 TH and EN: the "ภารกิจเสริม 4" / "Side quests 4" button floats just above the bottom bar; scroll to the end, the last card is clear; open it, the dim covers the whole screen; Escape closes it. Then 768 (bottom right) and 1366 (in the greeting row).
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not touched by this change.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not touched.
+- admin: same login choice, `demo.admin.a@example.test`. Not touched.
