@@ -4054,3 +4054,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 08:31 · Relief · REGATE P11·3 shoulds 2-4 + 16 px PASS; NEW MUST toolbar overlap at 1366 EN (date box 26 px, Next over Day)
 - Gate 95b099e4, bundle index-CNIPSZ2N.js. Came with b11c4b3a, missed in the first P11·3 gate. 4 small shoulds: 14 px Day notices, US date form in TH, "Previous month" wraps at 375, stray "."/"," in day cards.
+
+## 2026-11-13 08:48 · Relief · GATE P11·1 shoulds 1-5 (0f11df12) PASS, 10/10 runs; 2 small shoulds (today ring looks like picked; past dates bookable?)
+- Gate 0cb1571a, bundle index-l_u-RHtH.js. Book never pressed, writes none.

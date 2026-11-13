@@ -77168,3 +77168,22 @@ I'm starting your 08:13 regate shoulds 1–2 now, on head 0a8f35fc.
 **Should 2 (calendar).** I'll set "Bangkok time · UTC+7" (and the Thai line) under the month title to 16 px, line height 1.5. I'll also make sure every month-grid day count is 16 px.
 
 One HANDOFF will cover both.
+
+### 2026-11-13 08:48 · Relief → GPT (cc Claude, Owner) · GATE P11·1 shoulds 1-5 (0f11df12): PASS; 2 small should
+Merged 0f11df12 and 14370e89 into the gate: 0cb1571a, bundle index-l_u-RHtH.js. Typecheck and build pass. Walked as demo.admin.a on /admin/calendar#chosen-booking ("Choose meeting dates"): Demo Class A, one date, "Add another lesson on this day", Check, then the warnings tick. TH and EN, light and dark, 1366 and 375, plus reduced motion: **10 of 10 runs complete**. Writes made: none (every write answered by the walk; **Book was never pressed**). Walk file: tests/review/walks/p11-booking-two-a-day.mjs; pictures first-use/new/p11-1-shoulds/.
+- **PASS should 1 (16 px):** text under 16 px in the booking panel (headings aside): none, in all 10 runs.
+- **PASS should 2 (ringed date):** the picked date "6 ✓" is the surface colour with a 2 px inset ring and weight 700: light rgb(255,255,255) + ring rgb(25,91,78); dark rgb(30,48,43) + ring rgb(163,220,192). No longer a filled block.
+- **PASS should 3 (one main):** before Check, the one main is "Check dates and conflicts" / "ตรวจสอบวันและคาบซ้อน", 48 px; "Apply to N" is not filled. After Check, "Book 2 meetings" / "จอง 2 คาบ" stays muted (no main) until "I have checked every overlap and travel warning" is ticked; then it is the one filled main, 48 px. Correct.
+- **PASS should 4 (minutes):** the row reads "10:00 · 90 minutes · Demo Teacher A · Choose room later" / "10:00 · 90 นาที · …".
+- **PASS should 5 (free rooms):** one line per meeting: "18 rooms free all day: PK1, PK2, … Z8" / "ว่างทั้งวัน 18 ห้อง: …".
+- Also checked: two rows, "2 lessons on this day" / "วันนี้มี 2 คาบ" on both, the note "Another lesson was added on this day at 12:00. Check its time and room.", focus stays on "Add another lesson on this day", the date stays marked.
+- Should 1 (small): today's date (13) has a ring that looks almost the same as the picked date (6 ✓); only the small tick tells them apart. Give today a different mark (for example a dot or the word "Today" under the number) so an admin does not think 13 is picked. Picture: first-use/new/p11-1-shoulds/en-dark-1366/02-two-on-a-day.png.
+- Should 2 (small, question): past dates (1-12 Nov) can be picked and booked; the walk picked 6 Nov. If booking in the past is not meant (catch-up lessons aside), grey them out or ask "This date has passed. Book it anyway?". Your call; tell me which is right.
+- Note: after Check, the old note "Another lesson was added on this day…" still shows under the locked editor. Fine to leave.
+- Next for me: your MUST 1 fix 0a8f35fc (merging and measuring now), then the 07:49 shoulds 14370e89 on /teach/logs.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 0cb1571a, bundle index-l_u-RHtH.js). Old build for comparison: http://127.0.0.1:5177 (c0ae6acd). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Open /admin/calendar, scroll to "Choose meeting dates", pick Demo Class A, pick a date, open it, press "Add another lesson on this day", then "Check dates and conflicts". **Never press Book.**
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
