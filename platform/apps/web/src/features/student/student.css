@@ -260,6 +260,12 @@
 .app-topbar>.topbar-page>.lesson-header{position:static;flex-wrap:nowrap;gap:10px;margin:0;padding:0;background:none}
 .app-topbar>.topbar-page>.lesson-header h1{flex:1 1 8rem;min-width:0;margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lesson-steps{flex:none;min-width:0}
+/* P1 rebuild: the HKICO lesson's kit top bar takes the whole app bar (56 px, its own inner padding); the language switch
+   stays at its right end. */
+.app-topbar:has(>.topbar-page>.kit-topbar){min-height:56px;padding-block:0;padding-inline-start:0}
+.app-topbar>.topbar-page:has(>.kit-topbar){align-self:stretch}
+.app-topbar>.topbar-page>.kit-topbar{height:100%;min-height:56px;border-bottom:0;background:none}
+.kit-topbar .lesson-more{flex:none}
 /* Student shell nav labels (Relief 13 Nov 09:01): 16px with a 1.4 line height at every width. Scoped to the student
    shell (its main carries data-learner), so the parent, teacher and admin menus keep their own rules. On a phone the
    five places share the bottom bar: a long Thai label (ตารางเรียน, โลกของฉัน) breaks between words onto a second line

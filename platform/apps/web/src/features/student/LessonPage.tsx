@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ChevronLeft, ChevronRight, CloudCheck, Ellipsis } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, CloudCheck, Ellipsis, Lock } from 'lucide-react';
+import { IslandBadge, LessonTopBar, SaveState } from '@algorithmics/ui';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { registerPendingSave, trackVisitSaves, visitSavesSettled } from '../../lib/pending-saves';
@@ -22,6 +23,8 @@ import { LessonBurst, ModuleBurst } from './v2/Bursts';
 import { players, type Evidence, type PlayerModule } from './players';
 
 type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; clean_retry_at?: string|null; retry_started_at?: string|null; retry_revealed?: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
+/** HKICO lessons (and the fastx f150/f160 exam lessons) open in the rebuilt 3-zone screen with the kit's top bar. */
+const HKICO_LESSON = /^(hkico-|f160|f150)/;
 export type SavedState = { id: string; slug: string; kind: string; content_version: string; xp_reward?: number|null; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
 /**
  * The cached lesson once complete_lesson has answered: marked completed, so coming straight back to it shows the
@@ -326,9 +329,25 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const quiet = look && !error;
   const saveNotice = <span className="save-notice" role="status" data-state={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{quiet && <CloudCheck size={22} aria-hidden="true"/>}<span className={quiet ? 'lesson-sr-only' : undefined}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span></span>;
   const saveAgain = error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>;
-  const header = look
-    ? <header className="lesson-header lesson-header-v2"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })} aria-label={t.myLessons}><ChevronLeft size={24} aria-hidden="true"/></Link><h1>{lesson.title[auth.locale]}</h1><div className="lesson-steps" ref={setSteps}/>{saveNotice}{saveAgain}<details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details></header>
-    : <header className="lesson-header"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><div className="lesson-steps" ref={setSteps}/><LessonSoundToggle/><TourHelp lesson/>{saveNotice}{saveAgain}</header>;
+  const back = backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') });
+  // One place for the lesson's steps (the player portals its stepper into it), in whichever header this lesson has.
+  const stepsSlot = <div className="lesson-steps" ref={setSteps}/>;
+  const more = <details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details>;
+  // P1 rebuild (mock/t1-lesson.png): an HKICO lesson gets the kit's 56 px top bar: Exit lesson, the island badge with the
+  // title, the steps in the middle, then Saved, More and (once there is one) Next lesson.
+  const kitBar = saved.kind === 'trace' && HKICO_LESSON.test(saved.slug);
+  // Next lesson stays in the bar (the mock's right end); it opens once this lesson is finished, locked until then.
+  const barNext = next.kind !== 'next' ? null : award || finishedAs
+    ? <Link className="lf-btn lf-btn-main kit-next" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}><span className="lf-btn-label">{t.nextLesson}</span><span className="lf-btn-icon" aria-hidden="true"><ChevronRight size={20} strokeWidth={2.25}/></span></Link>
+    : <button type="button" className="lf-btn kit-next" aria-disabled="true" aria-describedby={`${saved.id}-next-locked`}><span className="lf-btn-icon" aria-hidden="true"><Lock size={18} strokeWidth={2.25}/></span><span className="lf-btn-label">{t.nextLesson}</span><span id={`${saved.id}-next-locked`} className="lesson-sr-only">{t.nextLocked}</span></button>;
+  const header = kitBar
+    ? <LessonTopBar label={t.lessonBar}
+      start={<><Link className="kit-exit" to={back}><ChevronLeft size={22} strokeWidth={2.25} aria-hidden="true"/><span className="kit-exit-label">{t.exitLesson}</span></Link><h1 className="kit-lesson-title"><IslandBadge island="desert">{lesson.title[auth.locale]}</IslandBadge></h1></>}
+      steps={stepsSlot}
+      end={<><SaveState status={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</SaveState>{saveAgain}{more}{barNext}</>}/>
+    : look
+    ? <header className="lesson-header lesson-header-v2"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })} aria-label={t.myLessons}><ChevronLeft size={24} aria-hidden="true"/></Link><h1>{lesson.title[auth.locale]}</h1>{stepsSlot}{saveNotice}{saveAgain}<details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details></header>
+    : <header className="lesson-header"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1>{stepsSlot}<LessonSoundToggle/><TourHelp lesson/>{saveNotice}{saveAgain}</header>;
   // The Owner 30 Oct 20:23 (Relief 31 Oct 00:38 a): the retractable verdict tray goes on to the next lesson too, once this one is finished.
   const nextLesson = next.kind === 'next' ? <Link className="trace-btn py-tray-next py-tray-lesson" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}>{t.nextLesson}<ChevronRight size={20} aria-hidden="true"/></Link> : undefined;
   return <div className="lesson-page" data-tour-course={saved.kind}>{topbar && wide && saved.kind === 'trace' ? createPortal(header, topbar) : header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} points={saved.xp_reward ?? undefined} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onCheckStep={(step,answer)=>enqueue(()=>rpc('check_lesson_step',{p_lesson_id:saved.id,p_step:step,p_answer:answer}))} onRevealStep={step=>enqueue(()=>rpc('reveal_lesson_step',{p_lesson_id:saved.id,p_step:step}))} onCaseInputs={step=>enqueue(()=>rpc('code_case_inputs',{p_lesson_id:saved.id,p_step:step})).then(cases=>(cases as {id:string;input:string}[]).map(each=>({id:each.id,input:each.input?each.input.split('\n'):[]})))} onCheckCases={(step,code,outputs)=>enqueue(()=>rpc('check_code_cases',{p_lesson_id:saved.id,p_step:step,p_code:code,p_outputs:outputs}))} onComplete={complete} onRetry={retry} finishSlot={finishInResult ? celebration : undefined} nextLesson={nextLesson} topSlot={steps}/></div>;

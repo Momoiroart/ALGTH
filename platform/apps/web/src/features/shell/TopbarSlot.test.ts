@@ -14,7 +14,9 @@ describe('A4: the lesson header in the app bar', () => {
   it('puts only a step lesson\'s header there, from 1024 px, with the stepper\'s place in it', () => {
     const page = read('../student/LessonPage.tsx');
     expect(page).toContain("{topbar && wide && saved.kind === 'trace' ? createPortal(header, topbar) : header}");
-    expect(page.match(/<div className="lesson-steps" ref=\{setSteps\}\/>/g)).toHaveLength(2);
+    // One steps place, used by each of the three headers (the kit top bar, v2 and the classic one).
+    expect(page.match(/<div className="lesson-steps" ref=\{setSteps\}\/>/g)).toHaveLength(1);
+    expect(page.match(/steps=\{stepsSlot\}|\{stepsSlot\}/g)).toHaveLength(3);
     expect(page).toContain('topSlot={steps}/>');
   });
   it('hides the brand and the account while a page header is in the bar, and shows an empty place as nothing', () => {

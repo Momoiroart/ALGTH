@@ -14,6 +14,10 @@ export interface CodeLinesProps {
   current?: number;
   /** Words a screen reader adds to the current line ("runs now"). */
   currentWord?: string;
+  /** 1-based number of the line where the program stopped with an error. */
+  errorLine?: number;
+  /** Words a screen reader adds to the error line ("error here"). */
+  errorWord?: string;
 }
 export interface LineTrack { line?: number; from: number }
 /** How many lines away the last running line was. Kept until the line changes again, so a re-render never restarts the
@@ -25,7 +29,7 @@ export function trackLine(track: LineTrack, current?: number): LineTrack {
 
 /** JetBrains Mono, sticky line numbers, the running line in a soft amethyst band. Long lines scroll inside the block.
  *  The band and its pointer slide from the line that ran before (200 ms), so the eye follows the jump; calm: they jump. */
-export function CodeLines({ label, lines, current, currentWord }: CodeLinesProps) {
+export function CodeLines({ label, lines, current, currentWord, errorLine, errorWord }: CodeLinesProps) {
   const track = useRef<LineTrack>({ line: current, from: 0 });
   track.current = trackLine(track.current, current);
   const from = track.current.from;
@@ -34,10 +38,12 @@ export function CodeLines({ label, lines, current, currentWord }: CodeLinesProps
       {lines.map((line, index) => {
         const now = current === index + 1;
         const slide = now && from !== 0 ? { '--kit-from': from } as CSSProperties : undefined;
-        return <li className="kit-code-line" data-line={index + 1} data-now={now ? '' : undefined} aria-current={now ? 'step' : undefined} style={slide} key={index}>
+        const error = errorLine === index + 1;
+        return <li className="kit-code-line" data-line={index + 1} data-now={now ? '' : undefined} data-error={error ? '' : undefined} aria-current={now ? 'step' : undefined} style={slide} key={index}>
           <span className="kit-code-no" aria-hidden="true">{index + 1}</span>
           <code className="kit-code-text">{line || ' '}</code>
           {now && currentWord && <span className="kit-sr">{currentWord}</span>}
+          {error && errorWord && <span className="kit-sr">{errorWord}</span>}
         </li>;
       })}
     </ol>

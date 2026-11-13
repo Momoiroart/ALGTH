@@ -12,6 +12,9 @@
 .kit-code-line[data-now] .kit-code-text { font-weight: 700; }
 /* The pointer: a small amethyst arrow in the number gutter, the same shape on every screen size; it travels with the band. */
 .kit-code-line[data-now] .kit-code-no::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 12px; background: var(--color-primary); clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translateY(-50%); animation: kit-code-pointer 200ms var(--ease-out) both; }
+/* The line where the program stopped: a soft red band, the number in red and bold. Words beside it say why. */
+.kit-code-line[data-error] { background: var(--color-danger-soft); }
+.kit-code-line[data-error] .kit-code-no { background: var(--color-danger-soft); color: var(--color-danger); font-weight: 800; }
 @keyframes kit-code-band { from { transform: translateY(calc(var(--kit-from, 0) * 100%)); } to { transform: none; } }
 @keyframes kit-code-pointer { from { transform: translateY(calc(var(--kit-from, 0) * 32px - 50%)); } to { transform: translateY(-50%); } }
 

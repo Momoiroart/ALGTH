@@ -9,7 +9,10 @@
 .kit-stage-canvas > canvas, .kit-stage-canvas > :first-child { display: block; width: 100%; height: 100%; }
 @media (min-width: 1280px) {
   .kit-stage-canvas { flex: 1; height: auto; min-height: 300px; }
+  /* The result under the stage scrolls in its own half, so a long answer never pushes the stage away. */
+  .kit-stage-foot { flex: none; max-height: 50%; overflow: auto; overscroll-behavior: contain; }
 }
+.kit-stage-foot:empty { display: none; }
 .kit-stage-loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--island-desert-soft); }
 .kit-stage-foot { padding: 12px 16px; border-top: 1px solid var(--color-border); }
 

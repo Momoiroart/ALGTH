@@ -45,7 +45,10 @@ export function IslandBadge({ island, children, icon }: IslandBadgeProps) {
 }
 
 export type StepState = 'done' | 'now' | 'next';
-export interface LessonStep { id: string; label: string; state: StepState }
+/** `open`: a step the learner may jump to although it is not done yet (an earlier question they already reached). */
+/** `mark`: a word for a special step ("Hardest"), shown with a star after the name; where names fold to dots, the star
+ *  stays on the dot and the word stays for screen readers. */
+export interface LessonStep { id: string; label: string; state: StepState; open?: boolean; mark?: string }
 export interface LessonStepperProps {
   /** The stepper's name ("Steps in this lesson"). */
   label: string;
@@ -54,9 +57,10 @@ export interface LessonStepperProps {
   stateWords: Record<StepState, string>;
   /** The phone line, real numbers from the lesson: "Step 2 of 4" / "ขั้นที่ 2 จาก 4". */
   counter: string;
-  /** Done steps can be opened again. Without it every step is plain text. */
+  /** Done (and open) steps can be opened again. Without it every step is plain text. */
   onSelect?: (id: string) => void;
 }
+const star = <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" strokeWidth="2.25" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>;
 const tick = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
 /** Desktop: every step with its name. Tablet: numbered dots. Phone: the counter line over a 2 px bar. One counter only. */
@@ -70,11 +74,12 @@ export function LessonStepper({ label, steps, stateWords, counter, onSelect }: L
         const body = <>
           <span className="kit-step-dot" aria-hidden="true">{step.state === 'done' ? tick : index + 1}</span>
           <span className="kit-step-label">{step.label}</span>
+          {step.mark && <span className="kit-step-mark" data-star="true">{star}<span className="kit-step-mark-word">{step.mark}</span></span>}
           <span className="kit-sr">{stateWords[step.state]}</span>
         </>;
         const current = step.state === 'now' ? 'step' as const : undefined;
         return <li className="kit-step" data-state={step.state} style={{ '--i': index } as CSSProperties} key={step.id}>
-          {onSelect && step.state === 'done'
+          {onSelect && step.state !== 'now' && (step.state === 'done' || step.open)
             ? <button type="button" className="kit-step-node" onClick={() => onSelect(step.id)}>{body}</button>
             : <span className="kit-step-node" aria-current={current}>{body}</span>}
         </li>;
@@ -99,7 +104,8 @@ export function SaveState({ status, children }: SaveStateProps) {
 export interface LessonWorkspaceProps {
   /** The workspace's name ("Lesson workspace"). */
   label: string;
-  trace: ReactNode;
+  /** Null when the step has no program to trace (a story or a question only): Task + Stage share the room. */
+  trace?: ReactNode;
   task: ReactNode;
   stage: ReactNode;
   /** Block lessons: the block editor sits in the trace zone, so the trace zone grows wider (Owner 13 Nov, Q5). */
@@ -108,8 +114,9 @@ export interface LessonWorkspaceProps {
 /** Trace | Task | Stage side by side from 1280 px; Trace + Task over the Stage from 1024; one column below, in the phone
  *  mock's order: trace, task, stage. Each zone scrolls in its own area, so the page never jumps when a step runs. */
 export function LessonWorkspace({ label, trace, task, stage, wideTrace }: LessonWorkspaceProps) {
-  return <div className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace ? '' : undefined}>
-    <div className="kit-workspace-zone" data-zone="trace">{trace}</div>
+  const hasTrace = trace !== undefined && trace !== null && trace !== false;
+  return <div className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace && hasTrace ? '' : undefined} data-no-trace={hasTrace ? undefined : ''}>
+    {hasTrace && <div className="kit-workspace-zone" data-zone="trace">{trace}</div>}
     <div className="kit-workspace-zone" data-zone="task">{task}</div>
     <div className="kit-workspace-zone" data-zone="stage">{stage}</div>
   </div>;
@@ -156,21 +163,22 @@ export function SideTray({ title, children, action, open }: SideTrayProps) {
   </aside>;
 }
 
-/** Keeps a child in view inside its own scroll box only: the page itself never scrolls (P1 "no page jump").
- *  `watch` changes when the child to show changes. */
+/** Keeps a child in view inside its nearest scroll box (the zone body, or the root itself) only: the page itself never
+ *  scrolls (P1 "no page jump"). `watch` changes when the child to show changes. */
 export function useKeepInView<T extends HTMLElement>(selector: string, watch: unknown) {
   const ref = useRef<T>(null);
   useLayoutEffect(() => {
     const root = ref.current;
     const target = root?.querySelector<HTMLElement>(selector);
     if (!root || !target) return;
+    const page = root.ownerDocument;
     let box: HTMLElement | null = target.parentElement;
-    while (box && box !== root.parentElement) {
+    while (box && box !== page.body && box !== page.documentElement) {
       const { overflowY } = getComputedStyle(box);
       if ((overflowY === 'auto' || overflowY === 'scroll') && box.scrollHeight > box.clientHeight) break;
       box = box.parentElement;
     }
-    if (!box || box === root.parentElement) return;
+    if (!box || box === page.body || box === page.documentElement) return;
     const top = target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
     const bottom = top + target.offsetHeight;
     const pad = 24;

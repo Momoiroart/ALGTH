@@ -48,9 +48,21 @@ describe('LessonStepper', () => {
     expect(html).toContain('<p class="kit-stepper-count">Step 2 of 4</p>');
     expect(html).toContain('--kit-progress:0.375');
   });
+  it('puts a star and its word on a marked step only, the word in the tree for screen readers', () => {
+    const marked = renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps', steps: steps.map((s, i) => i === steps.length - 1 ? { ...s, mark: 'Hardest' } : s), stateWords: words, counter: 'Step 2 of 4' }));
+    expect(marked.match(/data-star="true"/g)).toHaveLength(1);
+    expect(marked).toContain('<span class="kit-step-mark-word">Hardest</span>');
+    expect(html).not.toContain('kit-step-mark');
+  });
   it('lets only done steps open again, as real buttons', () => {
     const live = renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps', steps, stateWords: words, counter: 'Step 2 of 4', onSelect: () => undefined }));
     expect(live.match(/<button type="button" class="kit-step-node">/g)).toHaveLength(1);
+  });
+  it('also opens a step the learner already reached (open), but never the current one', () => {
+    const reached = steps.map(step => ({ ...step, open: true }));
+    const live = renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps', steps: reached, stateWords: words, counter: 'Step 2 of 4', onSelect: () => undefined }));
+    expect(live.match(/<button type="button" class="kit-step-node">/g)).toHaveLength(3);
+    expect(live).toContain('<span class="kit-step-node" aria-current="step">');
   });
   it('fills the bar by done steps when no step is current', () => {
     const allDone = steps.map(step => ({ ...step, state: 'done' as const }));
@@ -79,6 +91,11 @@ describe('LessonWorkspace and ZonePanel', () => {
   it('is a named group and can widen the trace zone for block lessons', () => {
     expect(html.startsWith('<div class="kit-workspace" role="group" aria-label="Lesson workspace" data-wide-trace="">')).toBe(true);
     expect(renderToStaticMarkup(createElement(LessonWorkspace, { label: 'x', trace: 'a', task: 'b', stage: 'c' }))).not.toContain('data-wide-trace');
+  });
+  it('drops the trace zone on a step with no program, so task and stage share the room', () => {
+    const none = renderToStaticMarkup(createElement(LessonWorkspace, { label: 'x', trace: null, task: 'b', stage: 'c', wideTrace: true }));
+    expect(none).toContain('data-no-trace=""'); expect(none).not.toContain('data-zone="trace"'); expect(none).not.toContain('data-wide-trace');
+    expect(css).toContain('.kit-workspace[data-no-trace] { grid-template-areas: "task" "stage"; }');
   });
   it('names each zone by its heading and keeps the zone buttons at its foot', () => {
     expect(html).toContain('<section class="kit-zone" aria-labelledby="task-title"><header class="kit-zone-head"><h2 class="kit-zone-title" id="task-title">Your task</h2><span class="kit-zone-meta">Live</span></header><div class="kit-zone-body">Your task body</div><div class="kit-zone-foot">Run</div></section>');
