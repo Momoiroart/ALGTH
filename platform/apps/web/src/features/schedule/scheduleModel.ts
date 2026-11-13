@@ -1,12 +1,12 @@
 // The week timetable of one viewer's own classes (a parent's child, or the learner). Pure, so it can be unit tested.
-// It has no staff concepts: no conflicts, class status, filters or export. The week geometry (Sunday first, Bangkok
-// time), the branch tone and its rule (the room's branch, else the class's own) are taken from the staff calendar's
+// It has no staff concepts: no conflicts, class status, filters or export. The week geometry (Monday first since
+// 13 Nov, like the Month grid; Bangkok time), the branch tone and its rule (the room's branch, else the class's own) are taken from the staff calendar's
 // code, so a class gets the colour the staff see as long as both read the same room and class rows. The pages read
 // those rows themselves, so a room or class the viewer cannot read still leaves the "other" colour here.
 import { calendarBranchTone } from '../operations/CalendarAppearance';
 import { safeRoom } from '../operations/dayLanesModel';
 import { denseBranchIdentity } from '../operations/denseDayModel';
-import { calendarWeek, isCalendarDate, moveCalendarWeek } from '../operations/weekCalendarModel';
+import { isCalendarDate, moveCalendarWeek } from '../operations/weekCalendarModel';
 
 /** No family or learner page reads the staff's cancel reason (Owner, 8 Oct): it may concern one family. */
 export type ScheduleSession = { id: string; class_id: string; starts_at: string; ends_at: string; status: string; kind: string; room_id: string | null };
@@ -29,16 +29,25 @@ const MINUTE_MS = 60_000;
 /** Screen pixels per minute, the staff Week's own scale: a block's height is its real length, with no minimum. */
 export const SCHEDULE_SCALE = 1.5;
 
-/** The seven Bangkok days (Sunday first) of the week holding `date` ('YYYY-MM-DD'). */
-export const scheduleWeekDays = (date: string) => calendarWeek(date).days.map(day => day.date);
+const BANGKOK_MS = 7 * 60 * MINUTE_MS;
+const dayKey = (ms: number) => new Date(ms).toISOString().slice(0, 10);
+/** The seven Bangkok days (Monday first, as the Month grid and Thai schools: Relief run-now C2, 13 Nov) of the week
+ * holding `date` ('YYYY-MM-DD'). The staff Week keeps its own Sunday-first geometry. */
+export function scheduleWeekDays(date: string) {
+  if (!isCalendarDate(date)) throw new RangeError('Invalid calendar date');
+  const value = Date.parse(`${date}T00:00:00Z`);
+  const monday = value - ((new Date(value).getUTCDay() + 6) % 7) * DAY_MS;
+  return Array.from({ length: 7 }, (_, index) => dayKey(monday + index * DAY_MS));
+}
 /** The same weekday one week earlier or later; '' at the edge of the supported calendar (the button is then disabled). */
 export const moveScheduleWeek = (date: string, direction: -1 | 1) => moveCalendarWeek(date, direction);
 
 /** The instants to ask for: the pages read meetings by their start, so the window opens one day early. A class that
- * began on Saturday night and ends after midnight is then still drawn on Sunday; buildScheduleWeek drops the rest. */
+ * began on Sunday night and ends after midnight is then still drawn on Monday; buildScheduleWeek drops the rest. */
 export function weekReadRange(date: string) {
-  const week = calendarWeek(date);
-  return { from: new Date(Date.parse(week.from) - DAY_MS).toISOString(), to: week.to };
+  const days = scheduleWeekDays(date);
+  const monday = Date.parse(`${days[0]}T00:00:00Z`) - BANGKOK_MS;
+  return { from: new Date(monday - DAY_MS).toISOString(), to: new Date(monday + 7 * DAY_MS).toISOString() };
 }
 
 /** The day Week opens on when coming from a month (month is 0-11): today when it is in that month, else its first. */

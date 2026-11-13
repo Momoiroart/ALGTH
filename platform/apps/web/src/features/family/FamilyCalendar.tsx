@@ -64,7 +64,7 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
   const monthKey = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`;
   const monthSessions = rows.filter(session => bangkokDay(session.starts_at).startsWith(monthKey));
   const monthHasClasses = [...byDay.keys()].some(key => key.startsWith(`${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`));
-  // Week: Sunday to Saturday, as the staff Week. Its label names both ends, so a week across two months reads right.
+  // Week: Monday to Sunday, as the Month grid (Relief C2, 13 Nov). Its label names both ends, so a week across two months reads right.
   const weekDays = scheduleWeekDays(weekDate); const previousWeek = moveScheduleWeek(weekDate, -1); const nextWeek = moveScheduleWeek(weekDate, 1);
   const dayText = (key: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(new Date(`${key}T00:00:00Z`));
   const weekLabel = `${dayText(weekDays[0], { day: 'numeric', month: 'short' })} – ${dayText(weekDays[6], { day: 'numeric', month: 'short', year: 'numeric' })}`;

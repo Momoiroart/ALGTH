@@ -6,7 +6,7 @@ import { CalendarBranchLabel } from '../operations/CalendarAppearance';
 import './schedule.css';
 
 /**
- * One week of the viewer's own classes in Bangkok time, in the staff Week's look: a seven-day grid (Sunday first) whose
+ * One week of the viewer's own classes in Bangkok time, in the staff Week's look: a seven-day grid (Monday first since 13 Nov) whose
  * blocks are as tall as the class is long, side by side when two of them overlap, coloured by branch and black when
  * cancelled (always with the word and an icon). The same classes follow as a day-by-day list of large buttons, shown at
  * every width: a calendar narrower than 620px (a phone, or the parent's side column) shows only that list. The list is

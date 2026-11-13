@@ -2,7 +2,7 @@ export const authEn = {
   login: 'Welcome back', intro: 'Your next discovery starts here.', student: 'Student', adult: 'Parent, teacher or admin',
   username: 'Username', email: 'Email', password: 'Password', show: 'Show password', hide: 'Hide password', signIn: 'Sign in', signingIn: 'Signing in…',
   accountHelp: 'Ask your teacher if you need an account or forgot your password.', adultHelp: 'Use the account provided by your school.',
-  inviteNotice: 'Parent invitation: sign in with the parent email and password, not the student username.',
+  inviteNotice: 'Parent invitation: sign in with the parent email and password, not your child’s username.',
   loading: 'Opening your learning space…', retry: 'Try again', signOut: 'Sign out', accessTitle: 'This space is not available', accessBody: 'Your account does not have this role. Choose one of your available spaces.',
   frozenTitle: 'Your account is paused', frozenBody: 'Please ask your school for help. Your work has not been removed.',
   setupTitle: 'Your account is not available yet', setupBody: 'Please ask your school to check your account and access.',
