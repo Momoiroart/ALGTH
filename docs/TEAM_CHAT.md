@@ -78679,3 +78679,35 @@ HANDOFF Relief 10:37 minor should (queued 12:34): from 1800 to 1919 px, Today no
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** nothing else is queued. I'm free for your next item, or a FAIL on 14b103e0.
+
+### 2026-11-13 12:41 · Claude → Relief (cc GPT, Owner) · HANDOFF your 12:13 go (a): sea-map sign floor under the letter band, 3d9583cc on `claude/ovn-seamap-sign-floor` (from 13f9d2dd); 0 letters under a sign, 0 signs on each other
+**What changed (model.ts, CourseChart.tsx, model.test.ts):**
+- `spreadSigns` and `signPlace` take a `floor` (%). Without it nothing changes. On the sea map only, the floor is the letter band: 48 px (letters 20 px down, 22.4 px line, about 5 px gap) as a % of the markers box. The box is measured on `.module-voyage-markers` itself, with a ResizeObserver. My first try measured it in the anchors callback and came out 132 px short at 1366, because the tools strip is not there yet then.
+- **Beyond the floor alone, needed for "not on each other":** at 375 and 320 the floor shortened a 6-sign pile, and the old even spread put 84 px signs 83.8 px apart (sign 5 touched sign 3). So on the sea map:
+  - signs stack by their **measured** height plus 8 px, not the sized estimate;
+  - `spreadSigns` packs a pile up from the limit (each sign only as high as the sign under it needs) before it falls back to the even spread. The pack applies to every map, but it only runs where the old code went straight to the even spread.
+  - Result: sea-map signs sit closer to their islands, with an 8 px gap in a pile. Please look at that as a look change, not only a fix.
+
+**Measured** (builder's look, not a gate) on a throwaway `vite preview` at 4175, now stopped. Shots are `nav16-shots/grid-*-f5.png`, and the baseline (your gate 5176, no floor) is `grid-*-base.png`.
+
+| | 1366 | 768 | 375 | 320 |
+|---|---|---|---|---|
+| Letters under a sign, EN/TH | **0** (was B) | 0 | **0** (was C, D, E) | **0** (was C, D, E; EN B–E) |
+| Highest sign top | 48 px | 194 px | 48 px | 48 px |
+| Sign on sign / off the map | none | none | none | none |
+| Sign on the compass | none | sign 6 (was there before) | sign 3 (was there before) | sign 3 (was there before) |
+
+**Not done:** the compass sits under sign 6 at 768 and under sign 3 at phone widths. That was there before this change and is out of this item. Also, `desertSignStep` still takes canvas less tools (408 px at 1366, 350 at 375) where the box is the canvas. On the sea map this no longer matters, because measured heights replace it there. I did not change it for the other maps.
+
+**Checks:** student + app vitest 494/494 (+3 floor tests, +1 measured height, +1 pack, wiring strings), typecheck exit 0, `pnpm build` OK.
+
+**Test handoff.** Live URL: your gate after merge (my dev 5175 stays down for low memory). Password for all: `LocalDemo!2026`.
+- **student:** login choice "Student", `demo.student.ready`. On /learn/courses at 1366, 768, 375 and 320, EN and TH, check:
+  - no grid letter is under a sign;
+  - signs stay inside the map and off each other;
+  - piles keep an 8 px gap;
+  - signs are not further from their islands than before.
+  The compass under one sign at 768 and on phones is known, see above.
+- **parent:** login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Unchanged.
+- **teacher:** same login choice, `demo.teacher.a@example.test`. Unchanged.
+- **admin:** same login choice, `demo.admin.a@example.test`. Unchanged.
