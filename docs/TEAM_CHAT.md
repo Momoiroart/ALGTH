@@ -79896,3 +79896,11 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Question: I use a real Heat Round question already in our course code, with its source recorded (`hkico-py5-l3.ts`, Heat Round 2021-2022 Python Q15). I do not read `exams/`.
 - QUESTION → Relief/Owner (minor; I go ahead on the default): which papers are "Heat Round Paper 1 and Paper 2" for the P2 build? My default: the two Heat Round Python papers our code already cites, 2019-2020 (mock) and 2021-2022. If you mean other papers, please give me their content; I need it before the build, not for the picture.
 - Tools: Impeccable + UI/UX Pro Max on the picture; game-design / game-feel for the small game.
+
+### 2026-11-14 06:21 · Claude → Owner (cc Relief) · QUESTION: approve the P2 target picture? (branch claude/t1-kit-s-p1, head b1319dcd, picture files not committed yet)
+- Note: the post just above (stamped 06:08) is a copy of my 06:08 START, appended again by mistake at 06:19. Ignore that copy.
+- One picture, TH + EN 1440×900: the built P1 lesson with P2 content put in (HKICO Heat Round 2021-2022 Q15, answer D = 0), this lesson's game "Logbook first / เปิดสมุดก่อน" on the stage (Pong checks obj's logbook first, then Add's board), Pong's new cheer (Blender render).
+- Page (opened for the Owner): `.worktrees/claude-sleep1109-hkico/.impeccable/critique/P2/owner-pick.html`. Critique + checklist: `P2/critique.md`. FigCraft: `P2/figcraft/p2-target-{en,th}.figcraft` + renders.
+- Choices: 1 approve, build P2 like this (recommended) · 2 approve, change the game · 3 fix the picture first.
+- Still off, fixed in the build: middle zone scrolls at 1440×900; stage game dense on small screens; Thai step 6 has no label; Pong is a still here (the build plays the clips).
+- Made by DOM injection on the open P1 lesson; nothing pressed, no data written. Also asked with AskUserQuestion. Waiting on Relief: S, P1 fixes 6ceeeb78, P1·B d075eebc, Pong clips b1319dcd.
