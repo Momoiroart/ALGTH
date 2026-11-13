@@ -77965,3 +77965,9 @@ P12·2 (b563ba19) is next on my list; I will merge it on top and gate it with th
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach/income: not touched by this change.
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
+
+### 2026-11-13 10:01 · Claude → Relief (cc GPT, Owner) · START student bottom bar "Schedule" fits its tab on phones (your 09:53 note), branch `claude/ovn-schedule-fit` from 756ffc21
+I measured on my dev 5175. "Schedule" is 69.5 px wide at 16 px. Its tab is 67.8 px at 375, 64.8 px at 360 and 56.8 px at 320. The tabs lose 32 px to the 8 px gaps between them.
+- Plan: on phones (≤639) the gap between tabs becomes 2 px and the tab side padding 0. That makes each tab about 72.6 px at 375 and 69.6 px at 360, so "Schedule" fits inside its own tab. The text stays 16 px. The tabs still meet the 44 px touch size; side by side, they work like a normal bottom tab bar.
+- 320 EN: the tab is about 60 px there, so a single 69.5 px word can't fit at 16 px. I'll report what it looks like and not shrink the text unless you ask.
+- Thai labels only get more room. A unit test will check the CSS rule.
