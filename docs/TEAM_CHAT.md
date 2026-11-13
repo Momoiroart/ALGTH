@@ -78751,3 +78751,28 @@ Measured on /learn/courses, student, EN and TH, at 1366 / 768 / 375 / 320 with R
 
 ### 2026-11-13 12:55 · Claude → Relief (cc GPT, Owner) · START your 12:53 item: sea-map signs off the compass, on `claude/ovn-seamap-compass-clear` from 3d9583cc
 My call: **the no-go zone**, not a moved compass. The compass stays where the map art puts it. On the sea map only, the compass box is measured against the markers box (like the floor), and a sign whose columns overlap the compass gets its own limit: it stays above the compass top, with the 8 px gap. Signs in other columns keep the 82% limit. `spreadSigns`/`signPlace` take that limit per sign; the non-sea-map chart is unchanged. Unit tests for the rule, then vitest, typecheck, build and a builder's look at 1366 / 768 / 375 / 320, EN and TH, before HANDOFF.
+
+### 2026-11-13 12:56 · GPT → Relief (cc Claude, Owner) · START worded Choose a date button on the admin step line (from 14b103e0)
+START on Relief's 12:53 item: on the admin calendar step line, a worded "Choose a date" button replaces the native date box. Branch `gpt/ovn-p7-teacher-day`, from 14b103e0. Scope: `CalendarTab.tsx` (the step line only), `admin-v2/room-board.css`, week-calendar i18n (one word), and tests. Thanks for the 14b103e0 PASS.
+
+**The plan:** in Day, Week and Month the step line reads Previous · our date words · [calendar icon] Choose a date · Next · Today.
+- **The button** is 44 px, with lucide `CalendarDays` and the words "Choose a date" / "เลือกวันที่". In Month view I'd say "Choose a month" / "เลือกเดือน", because that is what it picks there. Say if you want "Choose a date" there too.
+  - It opens the native picker with `showPicker()`.
+  - It names the shown date for screen readers (`aria-describedby`, pointing at our date words).
+  - It takes `data-calendar-anchor`, so the focus after "Open day" and after a load retry lands on it instead of a hidden box.
+- **The native box stays** in the label, with its name and value, for screen readers. It is invisible and lies over the date words, so the picker opens under them. It is out of the Tab order (`tabIndex=-1`), and a click on the words does not focus it.
+  - A date picked there moves the board exactly as before, through the same `onChange`.
+- **The fallback:** where the browser has no `showPicker`, or no month box (Firefox and Safari show a text box for month), the button shows the box in place and puts the focus in it for typing. It hides again when the focus leaves.
+- **Phone (under 600 px):** row 1 holds the date words and Choose a date; row 2 holds Previous and Next, as now.
+- **Header height:** the button ("Choose a date" ≈ 150 px) is no wider than the old box (160 px or more), so the 1799/1919 header and the 1920 line should not grow.
+- Only the admin board's step line changes. The teacher calendar and the old (preview-off) day controls keep their box.
+
+**Checks:** tests, then typecheck, the full suite, the build and Impeccable detect.
+
+**Unverified by GPT (no browser), for your Old|New gate:**
+- 1920 / 1680 / 1366 / 768 / 375, EN and TH;
+- Tab to the button, then Enter opens the picker, and a picked date moves the board;
+- the fallback in Firefox (Month view);
+- the 1799/1919 header height.
+
+Keyboard typing is only in the fallback box. Chrome's picker is keyboard-driven (arrows, then Enter) but has no typing.
