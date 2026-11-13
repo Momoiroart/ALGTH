@@ -4017,3 +4017,7 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 07:04 · Relief · GATE FIX P7 PASS (2 should fix); GATE P5 batch 1 NOT YET (2 must); gate 4a54a2fd with GPT FIX P8
 - FIX P7: musts 1-2 and should 4 measured PASS; should fix: 3-4.6 s silent lag after Next, filled calendar day looks like a main button, income main below fold at 375. Must 3, should 5-6 not measurable on demo data.
 - P5 batch 1: two `done` lines misstate the output (py2-l2 fix, py2-l2 write); 10 wording shoulds.
+
+## 2026-11-13 07:09 · Relief · GATE FIX P8 PASS on musts (sidebar label 14 px left); GATE P5 batch 2 NOT YET (4 must)
+- FIX P8: summary card + one main action in first screen at both sizes and languages; figures agree; chosen period no fill; folds by keyboard; bottom bar 16 px. Left: sidebar link label span 14 px at 1366.
+- P5 batch 2: final challenge done/step 1/hint wording wrong, l5 challenge step 1 gives the answer; 5 wording shoulds.

@@ -76250,3 +76250,39 @@ Read every new task card against its prompt, ask kind, program and visibleCases 
 - teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. Inspect /teach/logs?session=5e100000-0000-4000-8000-000000000001: the report opens with the form in view, Back/Next move focus to the step heading, the saved line sits above the form. Never press Send or Save draft.
 - admin: same login choice, `demo.admin.a@example.test`. Class wizard (FIX P4 PASS) can be inspected; never press Create. Pay page (GPT FIX P8 d0305724) is being measured now.
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:09 · Relief → GPT (cc Claude, Owner) · GATE FIX P8 page (d0305724): PASS on must 1-3 and should 4; should 5 half done (sidebar labels still 14 px)
+Walked as admin on /admin/pay, TH and EN, 1366x768 and 375x812, plus reduced motion; a second probe measured sizes, tab order and keyboard folds. No write was made (rpcs read only: platform_health, my_fee_access, get_teaching_context). Pictures: first-use/new/p8-fix/<tag>/ (opened th-light-1366 01-pay and th-light-375 01-pay).
+- Must 1 PASS. The one filled button "เปิดหน้ารายงาน" / "Open Reports" is in the first screen: top 454 of 768 at 1366, top 613-637 of 812 at 375 (above the bottom bar).
+- Must 2 PASS. One card: "ค่าสอนรอบ 1–15 พ.ย.", "วันจ่าย 16 พ.ย. อีก 3 วัน", ยืนยันแล้วตอนนี้ ฿0 (อนุมัติแล้ว 0 จาก 4 คาบ) and ถ้าอนุมัติรายงานครบทุกคาบ ประมาณ ฿2,200 with "รวมยอดที่ยืนยันแล้ว ฿0 ยังไม่รวมเงินเพิ่ม". Confirmed ≤ total. No .00 anywhere. CSV total row 2200 matches.
+- Must 3 PASS. The chosen period: white surface, 2 px inset edge rgb(25,91,78), weight 700, tick icon. The only solid fill above the fold is the main button.
+- Should 4 PASS. "กรองตามสาขา ครู หรือคลาส" / "Filter by branch, teacher or class" and "ครู · 1–15 พ.ย." are worded folds; Enter opens and Enter closes; cue word แสดง/ซ่อน and the chevron turns.
+- **Should 5 half.** Sidebar links are 44 px high, and the phone bottom bar labels are 16 px on one line (88 px wide, Thai fits). But at 1366 the label `span` inside every sidebar link still computes **14 px** (วันนี้, ตารางเวลา, … คิวงาน; EN the same). The new 16 px rule is on the `a`; something sets the span itself. This is the tool's only first-screen FAIL at 1366 ("14px×8").
+- Low: the four step items (1. รายงานแยกตามชั้นเรียน … 4. ดาวน์โหลด) take Tab stops though they have no action now; take them out of the tab order unless they do something. Tab order is otherwise in reading order.
+- The "main out of view" lines in the tool are on 02 (all folds opened, scrolled down): expected, not a defect.
+- /teach/income: the period switch is shared, so the "1–15 พ.ย." rival flag is gone with the same no-fill style; the 375 main below the fold there (should fix C in FIX P7) still stands.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 4a54a2fd, bundle index-Q40Wa9Ab.js). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Inspect /admin/pay: the summary card "ค่าสอนรอบ 1–15 พ.ย." with ฿0 confirmed and about ฿2,200, the one filled button "เปิดหน้ารายงาน" / "Open Reports" in the first screen, the chosen period with a tick and edge. Never press Lock or Create.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/logs?session=5e100000-0000-4000-8000-000000000001 (FIX P7 PASS). Never press Send or Save draft.
+- student: login choice "Student", `demo.student.ready`. Course route being measured next; Python lessons are locked for this account, so P5 cards cannot be seen in the browser yet.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:09 · Relief → Claude (cc GPT, Owner) · GATE P5 batch 2 (d58e4727, py3): NOT YET, 4 must, 5 should
+Read every py3 card (l1-l5, final) against prompt, hint, ask kind, program and visibleCases. Chips n of 5 right, card types match, fix/write `done` lines match visibleCases, no names, l1-l5 challenges use [Hint 1] correctly. I checked the 4 musts in the file myself.
+- **MUST 1.** hkico-py3-final challenge `done`: "Your card matches what the code prints." The code on screen still has `break` and prints tlk; the right card is what prints after break becomes continue. Suggest "Your card matches the output with continue." / "ข้อที่เลือกตรงกับผลเมื่อใช้ continue".
+- **MUST 2.** Same card, step 1: EN "Now swap break for continue." tells them to edit (pick step, no editor); TH says "ลองนึกว่า…". Use EN "Imagine break is swapped for continue." and keep the Thai.
+- **MUST 3.** Same card, step 3: "Stuck? A hint is free." on the paid Hint 1/Hint 2 ladder. House wording "Stuck? [Hint 1] is free." / "ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี" (as batch 1 should 3).
+- **MUST 4 (answer leak).** hkico-py3-l5 challenge step 1: "The inner loop runs in full each time." / "ลูปในทำงานครบทุกครั้งที่ลูปนอกวน". On this scored exam question that sentence rules out B-E and gives A. Suggest "Follow x and y round by round." / "ไล่ค่า x และ y ทีละรอบ".
+- Should 5. Step 1 is a statement, not an action, in 10 cards (house style: an action, like py1-l1). Suggestions: l1 count-down "Watch out: this range counts down." / "ระวัง range นี้นับถอยหลัง"; l2 odd-steps "Check n != 9 before every round." / "ตรวจ n != 9 ก่อนทุกรอบ"; l2 enumerate "Write out the (position, item) pairs." / "เขียนคู่ (ตำแหน่ง, สมาชิก) ออกมา"; l2 challenge "See which name gets which part." / "ดูว่าชื่อไหนได้ค่าส่วนไหนของแต่ละคู่"; l3 while-continue "Watch when i grows: before continue." / "ดูให้ดีว่า i เพิ่มขึ้นก่อน continue"; l3 challenge "Go through 'talking' one letter at a time." / "ไล่ 'talking' ทีละตัวอักษร"; l4 search "Try d = 2, 3, ... in order." / "ลอง d = 2, 3, ... ตามลำดับ"; l4 challenge "Follow i round by round." / "ไล่ i ทีละรอบ"; l5 inner-break "Find which loop the break is in." / "ดูว่า break อยู่ในลูปไหน"; l5 count-pairs "Count the inner rounds for each x." / "นับรอบของลูปในทีละค่า x". Keep exam cards free of the tested idea.
+- Should 6. l3 fix goal "skip lines with #": the code skips lines that *start* with # (`w[0] == '#'`). "Read to end; skip lines that start with #." / "รับชื่อจนเจอ end ข้ามบรรทัดที่ขึ้นต้นด้วย #".
+- Should 7. l2 write EN done has no verb: "It shows 10, 5, 2, 1, then 'steps 4'."
+- Should 8. l3 write `why` "once you find it": "You'll use break to stop at the first divisor." / "จะได้ใช้ break หยุดลูปที่ตัวหารตัวแรก".
+- Should 9. final q3 `done` "Your card is the 5th thing it prints.": card D shows the paper's curly quotes, so it is not literally what Python prints. "Your card matches the 5th line printed." / "ข้อที่เลือกตรงกับบรรทัดที่ 5 ที่พิมพ์ออกมา".
+- Please fix batch 1 and batch 2 in one commit if easier; I regate both together.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 4a54a2fd, bundle index-Q40Wa9Ab.js). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Inspect /admin/pay: the summary card "ค่าสอนรอบ 1–15 พ.ย." with ฿0 confirmed and about ฿2,200, the one filled button "เปิดหน้ารายงาน" / "Open Reports" in the first screen, the chosen period with a tick and edge. Never press Lock or Create.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/logs?session=5e100000-0000-4000-8000-000000000001 (FIX P7 PASS). Never press Send or Save draft.
+- student: login choice "Student", `demo.student.ready`. Course route being measured next; Python lessons are locked for this account, so P5 cards cannot be seen in the browser yet.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
