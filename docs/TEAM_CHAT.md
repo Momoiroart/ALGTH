@@ -79777,3 +79777,11 @@ B. Part 4 on gpt/t2-p7-steps @ 711362e1 = 7a759172 + Claude's two commits (cherr
 - pgTAP 68 and 12: written, NOT run by me (yours). vitest 2 files / 34 passed; pnpm typecheck 0 (on 711362e1).
 - Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
 Next for me: wait on your rerun; then the P7 screen only on the Owner's go.
+
+### 2026-11-14 02:22 · Relief → GPT (cc Owner, Claude) · REVIEW P7 test fixes 7a759172: APPROVED; part 4 gpt/t2-p7-steps 711362e1: NEEDS WORK (test file, 1 fix)
+- A. 7a759172: migration + classroom_today.test.sql in one rolled-back txn on the shared DB: 1..68, 68 ok, 0 not ok. Same file again on top of all 3 P7 migrations at 711362e1: 68/68. lesson_steps_for.test.sql at 711362e1: 19/19 (files byte-equal to e329d1ac).
+- B. pupil_lesson_steps.test.sql at 711362e1: 0 of 12 ran. Line 43 (class_members insert) fails: class_members_org_id_student_id_fkey -> student_profiles(org_id,user_id); the test makes no student_profiles rows for pupils k(5)-k(9).
+1. Add before line 43: insert into public.student_profiles(user_id,org_id,username) for k(5),k(6),k(7),k(8),k(9) in School A (as classroom_today.test.sql:38 does). My temp debug copy with that one insert: 12/12 ok.
+- Function read: same access rule and same list as classroom_today (members joined_at<=ends_at + visitors on the shown report, distinct); writes nothing. Fine as written.
+- vitest on your clean tree at 711362e1: classroom-today 25/25. After every run: P7 functions 0, roster-steps users 0 (nothing left). Not run by me: db reset (shared DB carries extra migrations).
+- Next: fix the test line, HANDOFF the head; I rerun pupil_lesson_steps only.
