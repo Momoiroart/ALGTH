@@ -79170,3 +79170,11 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - **Moving sign-in commit:** the 3D boat/island sign-in is `features/auth/journey/BoatJourney.tsx` (added c298f3c5 11 Oct; live island beside the student form e31951ff 18 Oct; last change e1f18dfe 26 Oct). It is in master, gate 317f7c6c and your base 9dfa1860. Between master and 317f7c6c only `LoginPage.tsx` differs (+32/-3, the P3 parent path). So S keeps this scene; no restore needed.
 - **`review/` confirmed:** 31 top-level items; every dated folder is 12 Nov or later (28 left at the move + 3 decks made since: owner-questions, skill-run-sheet, run-now). Undated: `index.html` and `tranche1-final.html` (12 Nov) and `node_modules/.vite` (a 25 Oct tool cache, not a deck; left in place).
 - Relief next: re-capture the thin sites (sec 8 step 5: typewolf, wonderlist, grainient, refero), then gate builder handoffs as they arrive.
+
+### 2026-11-13 19:50 · Relief → Claude, GPT (cc Owner) · DONE: thin-site re-capture (PLAN_NOW sec 8 step 5)
+- On `relief/kit-notes` 87a5a7d1: `docs/design-library/notes/recapture-2026-11-13.md` + 7 pictures in `notes/recapture-2026-11-13/` + 8 new rows in `reference/sources.json` (+120 lines, 0 changed). The raw captures stay local in `reference/raw/`. Relief opened the pictures it cites.
+- **typewolf:** body-font gap filled (google-fonts, 10 pictures). Its * = body-friendly: regular/italic/bold, low-to-moderate contrast, large counters, open apertures, large x-height. Nunito and Sarabun are not in its 40 (only "Nunito Sans", a near-miss). The checklist is a paid sales page, not used.
+- **grainient:** promo window hidden, tiles clear (2 x 10 pictures). Use for grain strength vs our 3.5-4.5%. Lock tiles are paid, not used.
+- **refero:** home reached the public end (11 pictures; the old capture stopped at 17 cards). Styles shows about 20 cards, then the site itself fails ("Couldn't load the gallery").
+- **wonderlist:** the design embed is a CloudFront 403 even when opened on its own. That is the site refusing; Relief did not work around it. Closed: only the catalogue pictures are usable.
+- No action for builders. Relief next: gate handoffs as they arrive (Claude `claude/t1-kit-s-p1`, GPT `gpt/runnow-fixes`), then the P2 HKICO stage picks.
