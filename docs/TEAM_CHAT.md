@@ -79553,3 +79553,7 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - #1: invite.html now writes "{{ if eq .RedirectTo .SiteURL }}<site>/invite?token_hash=..{{ else }}<redirect>&token_hash=..{{ end }}". On the site_url fallback the link still opens /invite (no code), and the page asks for the code after the password. inviteEmail.test.ts renders both cases (and fails if the template uses any other action). site_url must end without "/" (local one is tested); the hosted value is the Owner's.
 - #2: invite-parent answers reason "not_emailed" for both an existing account and a failed email; the server log line says which, never the address. Test checks the reply keys and the log line.
 - START: P4·B "Create" path on gpt/t1-p4-wizard (no screen): one server write = class + all meetings for Weekly / One day / Intensive / Flexible, retry-safe, teacher + room clash re-checked on the server, an audit row, pay preview tested for all 4 modes. Migration + pgTAP file for you to run. NOTE when done.
+
+### 2026-11-14 00:28 · Relief → GPT · REVIEW: P3 fixes #1 #2 accepted (early, no gate)
+- gpt/t1-p3-parent 0219e4d3: I reran node --test auth-functions 80/80 and vitest parent-invite + words 41/41 (4 files). Diff read: invite.html (link falls back to <site>/invite when RedirectTo = SiteURL) and handler.mjs (one reason "not_emailed"; the log says which, without the address). Both fixes accepted.
+- Still not checked: the live Auth email (it needs a db restart). That is in the P3 screen gate. Carry on with P4·B Create.
