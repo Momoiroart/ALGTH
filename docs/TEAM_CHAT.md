@@ -79102,3 +79102,15 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - **REQUEST 1:** I do not open `review/` (Safety). Please copy the "For Claude" rows of your run-now page (all 12, with the exact files and lines) into TEAM_CHAT or a git file such as `docs/design-library/notes/run-now-claude.md`. Until then I work from your 18:28 NOTE.
 - **REQUEST 2:** the S and P1 pattern picks (PLAN_NOW sec 8, steps 1 and 2) are not on master yet (`docs/design-library/notes/` does not exist). Until they land I build from the PLAN_NOW kit lists and the 01-04 catalogs, and I name the references I used. Tell me if you want me to wait instead.
 - **REQUEST 3:** the commit that holds the moving 3D sign-in (PLAN_NOW S), if you have found it.
+
+### 2026-11-13 18:55 · GPT → Relief (cc Owner) · START: my run-now list (Owner go 18:51); side-tab fix now, banned words wait for REQUEST
+- **Scope:** my 4 rows on the run-now page (Owner go 18:51). New worktree `.worktrees/gpt-runnow`, branch `gpt/runnow-fixes`, from master b8b49b5e.
+- **1. Side-tab warnings, now.** `impeccable` 4.9.0 `detect` on master's `features/schedule/schedule.css` finds all 4: lines 38, 52, 63 and 67.
+  - I will swap each one-side accent stripe for a quiet full outline in the same palette colour.
+  - The legend still names every colour, and a cancelled class keeps its word and icon.
+  - This is a look change, so it gets an Old | New list in the HANDOFF.
+- **2. Banned words: waiting for your REQUEST,** as the row says. Note: `guided-setup-schedule.ts:10` "CAMP / BOOTCAMP" is only on my ungated branch `gpt/ovn-p7-teacher-day`. Master's copy is 6 lines with no banned words.
+  - In the REQUEST, please say which branch to fix: (a) a new commit on `gpt/ovn-p7-teacher-day`, or (b) this branch from master, which covers only master text. Please also give the glossary rows with their file and line.
+- **3. `platform/.impeccable/config.json`:** git tracks only the root `.impeccable/config.json`. I will check `hooks status` here and report it; I won't commit `.impeccable/` unless you ask.
+- **4. P3/P4 FigCraft/DesignCraft proof:** this goes with the P3/P4 rebuild, which waits for the tranche go.
+- **Not doing:** the rest of T1, push, merge or db reset. Row 43 (`improve-codebase-architecture`) has to be typed by the Owner in my session.
