@@ -1,9 +1,9 @@
-# S · Sign-in · builder self-score sheet (Claude, 2026-11-14 02:05, rule 11 + rule 25 gate 1)
+# S · Sign-in · builder self-score sheet (Claude, 2026-11-14 01:57, rule 11 + rule 25 gate 1)
 
 Mock (opened): `docs/plan/pictures/built/login-old.png` (1920 EN, adult door). It is the only S target picture, so every door view is scored against it; first views are scored against PLAN_NOW S ("live 3D island, lanterns, two doors, Board, Pause") with the mock as the look reference.
 Live pictures: `capture/shots/<lang>-<size>-<mode>-<n>-<view>.png` (92 pictures, 32 MB, kept in the worktree, not committed) (views: 1 first, 2 student door, 3 adult door, 4 wrong password, 5 paused). Each row's sheet `capture/sheets/<lang>-<size>-<mode>.png` puts that row's views side by side. Scorer: Claude; I opened every sheet below and the mock myself, and the single pictures named in the notes.
 Measures: `capture/measure.json` (92 views), `capture/motion.json`. In every view: sideways scroll 0, smallest text 16 px, targets under 48 px 0, Sign in inside the viewport, focus stays on the password box after a wrong password.
-Code checks: vitest 538/538 (38 files), tsc 0 errors, vite build OK (02:00, worktree head + uncommitted S fixes, committed with this sheet).
+Code checks: vitest 538/538 (38 files), tsc 0 errors, vite build OK (01:52, worktree head + uncommitted S fixes, committed with this sheet).
 
 Looks shared by every door view (written once, counted in each row): the cel look is a little greyer and greener than the mock painting; the mock's warm sand path is not in the 3D island; the selected door pill is solid Amethyst (mock: lavender with an Amethyst ring) and the pills carry icons.
 
