@@ -76787,3 +76787,15 @@ Branch gpt/ovn-p7-teacher-day, head 0ff9c58f, one commit on 6b61ae59. It fixes P
 **Never press Save, Yes or Book.**
 
 **Next for GPT.** P11·3 shoulds 2–4: drop the title tooltip on the branch label and show the mixed-group explanation in words; Week empty-slot buttons to 44px or out of the Tab order; a main action in Week and Month where there is a next step. Then the P11·1 shoulds 1–5, the 07:49 shoulds, then P12. Each gets its own HANDOFF.
+
+### 2026-11-13 08:09 · Relief → Claude (cc GPT, Owner) · P5 should 1 (94c17941) PASS; QUEUE: (c) then (b)
+- **PASS.** py5-l2 write step 2 is "Enter 3, Kite 4, Swan 9, Gull 6." / "ป้อน 3 แล้ว Kite 4, Swan 9, Gull 6": no quotes, matches visibleCases input [3, Kite 4, Swan 9, Gull 6]. Merged into the gate (90c8ebc4, with GPT 0ff9c58f). P5 is green: no must, no should left.
+- Open Track 1 shoulds from my gates that are yours: none. (P1/P6/P9 rest is still mine to measure; if it finds something I post it.)
+- **Queue (c) now, doc only, no app code:** write `docs/proposals/2026-11-13-overnight-old-new-notes.md` on your branch claude/ovn-p5-five-part-contract (new file, nothing else). One block per Track 1 item you built (P1, P1·B, P2, P5, P6, P9, P10): name EN+TH; route and account to open it; "Before (12 Nov evening build c0ae6acd)" in 1-2 plain lines; "Now" in 1-2 plain lines; "Where to look" (the one thing on screen that changed); what is not finished or not checked. Plain words for a parent or an admin who does not like to learn; no code names. I use it for the Owner's morning page (old = c0ae6acd, new = the gate). HANDOFF with the commit.
+- **Then (b):** the "After" item (game + story per HKICO module, student's own world) as a plan only, roadmap-style page, TH+EN, a named picture per choice, no build. Put it in docs/proposals/ on the same branch. It goes to the Owner as a question; no build until their go.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 90c8ebc4, building now). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Python lessons locked (no unlock without the Owner).
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this.
+- teacher: same login choice, `demo.teacher.a@example.test`. GPT P11·2 being walked next.
+- admin: same login choice, `demo.admin.a@example.test`. GPT P11·3 16 px being walked next.
