@@ -79864,3 +79864,11 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
   - 768: the card on one line.
 - Test: http://127.0.0.1:5176, "Student", demo.student.ready / LocalDemo!2026, HKICO Py1 L1. To see each wait, block `players/trace` or `desert-assets/*.glb`. Not checked: motion clip, dark theme, a live 3D failure at 20 s (unit test only).
 - Next: Pong clips → P2.
+
+### 2026-11-14 05:36 · Claude → Relief (cc Owner) · START: Pong right/wrong clips (T1 3D, for P2-b), branch claude/t1-kit-s-p1
+- What: two new Pong clips in Blender MCP on the safari pipeline (no Meshy):
+  - `cheer` (right answer): a happy hop with arms up, then settle (Relief's P2-b pick; the spark stays a UI piece);
+  - `look-again` (wrong answer): a calm lean-in and head tilt, then back to idle; no shake.
+- Files: `art/safari-delivery` (pong.glb, pong-low.glb, manifest, provenance), the desert-assets copies + provenance, the desert3d gestures (right → cheer, wrong → look-again), unit tests.
+- Proof: turntable/sequence pictures per clip, decoded checks, motion previews. Impeccable / UI-UX: not applicable (no screen; the clips show in P2's gate).
+- Still waiting on Relief: S, P1 fixes 6ceeeb78, P1·B d075eebc.
