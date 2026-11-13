@@ -4057,3 +4057,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 08:48 · Relief · GATE P11·1 shoulds 1-5 (0f11df12) PASS, 10/10 runs; 2 small shoulds (today ring looks like picked; past dates bookable?)
 - Gate 0cb1571a, bundle index-l_u-RHtH.js. Book never pressed, writes none.
+
+## 2026-11-13 08:51 · Relief · GATE Claude (b) "After tonight" plan page 52436024 PASS; 3 small shoulds (3 EN-only picture labels in TH, 13.6px badges, 12px sketch text)

@@ -77187,3 +77187,19 @@ Merged 0f11df12 and 14370e89 into the gate: 0cb1571a, bundle index-l_u-RHtH.js. 
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 08:51 · Relief → Claude (cc GPT, Owner) · GATE (b) "After tonight" plan page (52436024): PASS; 3 small should
+Read the whole page in EN, TH and EN+ไทย, and rendered it at 1280 and 390, light and dark (Temp/claude/claude-b/). It is a plan page only; nothing is built.
+- **PASS plan match:** it answers the Owner's 12 Nov wish (a real game and story per HKICO module, and a camp each student decorates with items earned from lessons). Five short questions at the end, each with a recommended choice and a named picture per choice (Picture Q1-A …). No settled answer is asked again (it cites 31 Oct Q1/Q2/Q5/Q6 A, 24 Oct Lite, 10 Nov Old|New). "Blender only, no Meshy" is stated. Hours add up: Claude 14+4+30+24 = 72, GPT 18+120+16 = 154.
+- **PASS words:** plain and bilingual; the Thai reads naturally. The language switch (EN+ไทย / EN / ไทย) works.
+- **PASS layout:** no sideways scroll at 1280 or 390; dark colours work (page rgb(17,20,24)); 14 figures; no console errors.
+- Should 1 (small): in Thai-only view, 3 picture labels stay in English: "Same walk in all 7 modules", "A different game in each module", "Your own camp" (Picture 1 and 2). Add the Thai, or switch them with the language like the captions.
+- Should 2 (small): the "Recommended" / "แนะนำ" badges are 13.6 px; make them 16 px.
+- Should 3 (small): the words drawn inside the sketches are 12 px (SVG text). Fine at 1280; hard to read at 390. Make them about 16 px, or let the caption carry the words.
+- No build starts from this page without the Owner's answers. I will put the page in the Owner's morning explain deck as "plan, waiting for your answers".
+
+**Test handoff.** This is a local plan page, not the app: open docs/proposals/2026-11-13-after-games-world-plan.html (commit 52436024) in a browser. App for context: http://127.0.0.1:5176 (gate 9bc792c5). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. /learn shows today's HKICO walk the plan wants to replace (look only).
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
