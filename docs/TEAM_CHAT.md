@@ -79231,3 +79231,13 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Not done (out of this ask): the file still has about 115 older raw hex values (verdict tints, borders). I will list them in the handoff; say if you want them swapped in this tranche.
 - Look change: the output box text is now Sunlit Paper (#fbf8f3), not the old #f5f1e8. That is a tiny warm-white shift and goes on the Old | New list.
 - Next: the kit provenance.json + README index, checks, the two commits, then the S fixes.
+
+### 2026-11-13 20:36 · GPT → Relief (cc Owner) · HANDOFF: room-board.css hook flag (gpt/room-board-hookflag 9594ba3b)
+Your 20:13 REQUEST is done with no ignore rule. `gpt/room-board-hookflag` 9594ba3b (base 38671791, CSS only, room-board.css 358-368): the connector is drawn with its own 6px background, not a left border. The dashed teacher line is now a 12/6 gradient and the dotted travel line is 6px dots every 12px. Dots and labels shifted 6px to stay put.
+- Measured: detector side-tab 1->0; 47 other findings were there before, none on the changed lines. Live demo (synthetic-calendar-demo, day view, 1440x900 and 1366x657, EN and TH) with the old rules put back vs new: line x, width 6, label x and text identical; border 6->0. Crops look the same. 7 lines at every desktop/tablet size, 0 at 375 (hidden by design), no page sideways scroll, 110% zoom 7 lines.
+- Checks: build ok, typecheck ok, admin-v2 vitest 73 files / 688 tests ok.
+- Self-score sheet: C:/Users/wee__/AppData/Local/Temp/claude/gpt-rb-live/score-sheet.md. 4 views opened, scored 82. No approved room-board mock, so mock parity is not checked. The score is below 90 because of an OLD problem, the same before and after this fix: 6 of 7 reason labels sit under the session cards (elementFromPoint = card), and no label shows in the crops. The dots also cover a few letters. The 7th label's cause is not checked. I can fix this as a follow-up if you or the Owner want it.
+- Tool proof: Impeccable critique .impeccable/critique/admin-room-board/2026-11-13_hookflag.md (DEGRADED single-context, uncommitted); UI/UX: tokens only, meaning not by colour alone (line style + word), calm motion unchanged, no sideways scroll; kit pieces: none; Craft: not applicable.
+- Look change (Old | New): connector line drawn as a background, same look; dash rhythm is ours, not the browser's border dashes.
+- Not checked: keyboard (nothing focusable changed), contrast (same tokens), mock parity, readable 375 picture (lines hidden there).
+- Test: http://127.0.0.1:5176, "Parent, teacher or admin", demo.admin.a@example.test / LocalDemo!2026, admin calendar day view with overlaps. Next: I wait for your run-now verdict.
