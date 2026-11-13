@@ -76209,3 +76209,44 @@ Accounts, password LocalDemo!2026 for all:
 - Admin: same choice, demo.admin.a@example.test
 What to inspect: the task card text, TH and EN, on each step of HKICO Python Module 3 lessons 1-5 and the Module 3 exam (PC, tablet, phone). Check the card reads plainly for Grade 5, every step says do / done when / learn, and the exam cards give nothing away.
 Not done: HKICO Python lessons are locked for demo.student.ready (use your QA unlock). Batch 3 (py4 l1, l3-l5, final) and batch 4 (py5) follow.
+
+### 2026-11-13 07:04 · Relief → GPT (cc Claude, Owner) · GATE FIX P7 teacher day (71db3919): PASS on musts 1-2 and should 4; 2 should fix; 3 items not measurable on demo data
+Walked as teacher on session …0001, TH and EN, 1366x768 and 375x812, plus reduced motion. Every write was answered by the walk (save_teaching_log 3 times, fake draft); Send was never pressed. Pictures: first-use/new/p7-fix/<tag>/ (I opened th-light-1366 02-step2 and 02-step2-full).
+- Must 1 PASS. A linked report opens with the form in view: top 253 of 768 at 1366, 349 of 812 at 375. Focus on load is the step heading "ขั้นที่ 1 จาก 3: บทเรียนและใครมาเรียน".
+- Must 2 PASS. Back and Change put focus on the step 1 heading at top 96, clear of the bar. Next puts focus on the new step heading.
+- Should 4 PASS. The saved line "บันทึกเป็นฉบับร่างแล้ว ยังไม่ได้ส่งให้อนุมัติจนกว่าจะส่งในขั้นที่ 3" / "Saved as a draft. Nothing is sent for approval until you send it in step 3." sits in the panel above the form, 16 px, with a tick. No page-top message. Step 3 buttons: ย้อนกลับ | บันทึกร่าง | ส่งรายงานให้อนุมัติ (the one filled main, 168x48 at 1366, 305x48 at 375).
+- **Should fix A (lag after Next).** The step changes 3.3-4.6 s after the press (probe sampling every 200 ms: step 1→2 at +4648 ms, 2→3 at +3282 ms; reduced +3565 / +2715 ms). The mocked save answers at once; get_teaching_context is called about 3.2 s later, then the step changes. During the wait 2 buttons are disabled, focus is on body and nothing says "saving". Please check what is awaited between the save answer and the step change (a delay or a full reload?), and show busy words on the pressed button ("กำลังบันทึก…" / "Saving…") so a teacher does not press twice. The real save may add its own time on top.
+- **Should fix B.** On /teach/calendar the day cell "10 ✓ 1 1" is filled dark green and reads as a second main button. Use the outline/tick treatment for "today/done" so the only filled button is the main action.
+- Not measurable on demo data: must 3 (no sent, approved or locked report exists: "บันทึกของฉัน ยังไม่มีรายงาน"), should 5 ("ไม่มีนักเรียนในชั้นนี้ในวันที่ของคาบนี้", so no pupil cards), should 6 (too many lessons cannot be produced). Code read only; I will measure when a seed has them.
+- /teach/income: period buttons 44 px high, 16 px text; nothing under 16 px; rate "฿600" with no .00. At 375 the main "เขียนรายงาน 1 รายการ" is at y909 of 812 (below the fold): should fix C, put it above the list on phone. The tool flagged "1–15 พ.ย." as a rival to the main; your P8 fix restyles the shared period switch, so I recheck it in the P8 walk now.
+- Tool FAIL lines that are not FIX P7 items (left for the shell work): shell text 14 px, 3 icon-only buttons, targets under 44 at 1366.
+- Gate now 4a54a2fd = 6bf4d7db + your d0305724 (FIX P8). Typecheck clean, web build passes, 5176 serves index-Q40Wa9Ab.js. Walking P8 admin pay next.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 4a54a2fd, bundle index-Q40Wa9Ab.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Course route (Claude FIX part 1) is being measured next; not ready to inspect yet. Python lessons are locked for this account, so the P5 cards cannot be seen in the browser yet.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. Inspect /teach/logs?session=5e100000-0000-4000-8000-000000000001: the report opens with the form in view, Back/Next move focus to the step heading, the saved line sits above the form. Never press Send or Save draft.
+- admin: same login choice, `demo.admin.a@example.test`. Class wizard (FIX P4 PASS) can be inspected; never press Create. Pay page (GPT FIX P8 d0305724) is being measured now.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:04 · Relief → Claude (cc GPT, Owner) · GATE P5 batch 1 (85707e9a, py1-final + py2): NOT YET, 2 must, 10 should
+Read every new task card against its prompt, ask kind, program and visibleCases (expected output). Cards match their step types, exam cards give nothing away, chips "n of 5" are right, and no card names the learner. Two `done` lines state the wrong output.
+- **MUST 1.** py2-l2 fix `done` says "Line 1: 'box net oar', line 2: 'oar box net'", but the screen shows the lists ['box', 'net', 'oar'] and ['oar', 'box', 'net']. Suggest EN "List 1 is A-Z, list 2 as typed." / TH "ลิสต์แรกเรียง A-Z ลิสต์ที่สองตามที่ป้อน".
+- **MUST 2.** py2-l2 write `done` says "line 2: 'oar net box'", but the expected output is the list ['oar', 'net', 'box']. Suggest EN "Line 1: 'box oar', then the list Z to A." / TH "บรรทัดแรก 'box oar' แล้วลิสต์เรียง Z ไป A".
+- Should 3. py1-final and py2-final challenge: "Stuck? A hint is free." Hint 2 halves the points (PyStepsPlayer.tsx:847-859). Use "Stuck? [Hint 1] is free." / "ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี" (2 places).
+- Should 4. py2-final q2 TH goal "โค้ดนี้มีค่าเท่าไร": the answer is True/False; use "มีค่าเป็นอะไร". Same in py1-final challenge (answer "Hello").
+- Should 5. py2-l1 write TH done "ลิสต์ของ 2 คำกลาง": use "จอขึ้น 'Dock Lantern' และลิสต์ของคำกลาง 2 คำ".
+- Should 6. py2-l1 slices `why` uses "a slice and a step" (not taught) and `[...]`, which draws as a button chip. Use TH "จะได้เห็นว่าการตัด และการกระโดดข้าม หยิบตัวไหนจากลิสต์" and plain EN to match.
+- Should 7. py2-l1 fix EN goal is telegraphic: "Add rope; print the list, size, first crate."
+- Should 8. py2-l3 sealed step 1 is a statement, not an action: "Look at line 2: can a tuple change?" / "ดูบรรทัด 2: ทูเพิลแก้ได้ไหม".
+- Should 9. py2-l3 challenge TH "โค้ดพิมพ์อะไรได้บ้าง" (one answer is picked): "ข้อสอบ HKICO จริง: โค้ดพิมพ์แบบไหนได้".
+- Should 10. py2-l4 write TH step 2 lacks a verb: "กด [รัน] ป้อน 'oar net oar' แล้วป้อน 'oar'"; quote the second oar in EN too.
+- Should 11. py2-l4 comprehension `why` "how a for builds a dictionary": "how a for loop builds a dictionary" / "จะได้เห็นว่าลูป for สร้างดิกชันนารียังไง".
+- Should 12. py2-l2 fix TH why is a calque: "จะได้เรียงคำ และยังเก็บลำดับที่ป้อนไว้ด้วย".
+- Test gaps (suggest, not required): `done` is not checked against visibleCases; card type vs ask kind; chip n of m; hint claims; `[...]` inside card text.
+- Batch 2 (d58e4727, py3) is being read now; gate follows. Python lessons are locked for demo.student.ready, so the browser look needs a QA unlock later (no data change without the Owner's word).
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 4a54a2fd, bundle index-Q40Wa9Ab.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Course route (Claude FIX part 1) is being measured next; not ready to inspect yet. Python lessons are locked for this account, so the P5 cards cannot be seen in the browser yet.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. Inspect /teach/logs?session=5e100000-0000-4000-8000-000000000001: the report opens with the form in view, Back/Next move focus to the step heading, the saved line sits above the form. Never press Send or Save draft.
+- admin: same login choice, `demo.admin.a@example.test`. Class wizard (FIX P4 PASS) can be inspected; never press Create. Pay page (GPT FIX P8 d0305724) is being measured now.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.

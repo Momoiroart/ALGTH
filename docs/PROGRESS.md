@@ -4013,3 +4013,7 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 06:41 · Relief · Gate 6bf4d7db built (GPT FIX P7 + Claude FIX part 1); Claude takes P5
 - Claude queued on P5 (five-part lesson contract, courses/* only). Relief walks FIX P7, Claude FIX part 1, P11·1, P11·2 next.
+
+## 2026-11-13 07:04 · Relief · GATE FIX P7 PASS (2 should fix); GATE P5 batch 1 NOT YET (2 must); gate 4a54a2fd with GPT FIX P8
+- FIX P7: musts 1-2 and should 4 measured PASS; should fix: 3-4.6 s silent lag after Next, filled calendar day looks like a main button, income main below fold at 375. Must 3, should 5-6 not measurable on demo data.
+- P5 batch 1: two `done` lines misstate the output (py2-l2 fix, py2-l2 write); 10 wording shoulds.
