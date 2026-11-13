@@ -19,6 +19,8 @@ import {
   isStageUnlocked,
   ISLAND_PLACES,
 } from './hkicoExamData';
+import { studentEn } from '../../../i18n/student.en';
+import { studentTh } from '../../../i18n/student.th';
 import './expeditionMapModal.css';
 
 export interface ExpeditionMapModalProps {
@@ -82,38 +84,7 @@ export function ExpeditionMapModal({
   const summary = calculateExpeditionSummary(paper, completedStages, stageStars);
   const unlockedMilestoneIds = new Set(summary.milestones.map(m => m.id));
 
-  const t = {
-    title:
-      locale === 'th'
-        ? 'แผนที่การสำรวจทะเลทรายและบันทึกเหรียญรางวัล'
-        : 'Desert Expedition Map & Milestone Log',
-    subtitle:
-      locale === 'th'
-        ? 'ตัวอย่างที่แต่งขึ้น ไม่ใช่ข้อสอบจริง บันทึกการทบทวนเฉพาะอุปกรณ์นี้ ไม่ให้ XP และไม่ปลดล็อกบทเรียน'
-        : 'Authored examples, not verified exam questions. Device-only walkthrough history; no XP or lesson unlocks.',
-    close: locale === 'th' ? 'ปิดหน้าต่าง' : 'Close map',
-    statsStages: locale === 'th' ? 'ตัวอย่างที่ทบทวน' : 'References Reviewed',
-    statsStars: locale === 'th' ? 'ดาวที่ได้รับ' : 'Stars Earned',
-    statsMilestones: locale === 'th' ? 'เหรียญตรา' : 'Milestones',
-    statsXp: locale === 'th' ? 'XP ที่ได้รับ: ไม่มี' : 'XP awarded: none',
-    milestonesTitle: locale === 'th' ? 'เหรียญรางวัลเกียรติยศ' : 'Expedition Milestones',
-    milestonesSubtitle:
-      locale === 'th'
-        ? 'บรรลุเป้าหมายสำคัญตามระยะทางเพื่อปลดล็อกเหรียญตราพิเศษ'
-        : 'Reach distance milestones across the desert to unlock exclusive badges',
-    paperSelectorLabel: locale === 'th' ? 'ชุดข้อสอบจำลอง' : 'Simulated Paper',
-    stagesTitle: locale === 'th' ? 'เส้นทางภารกิจ 10 ด่าน' : '10-Stage Mission Journey',
-    unlockedStatus: locale === 'th' ? 'ปลดล็อกแล้ว' : 'Unlocked',
-    lockedStatus: locale === 'th' ? 'ล็อกอยู่' : 'Locked',
-    threshold: locale === 'th' ? 'สำเร็จด่านที่' : 'Requires Stage',
-    stageLabel: locale === 'th' ? 'ด่านที่' : 'Stage',
-    currentStage: locale === 'th' ? 'ด่านปัจจุบัน' : 'Current Stage',
-    completedBadge: locale === 'th' ? 'ผ่านแล้ว' : 'Completed',
-    lockedDesc: locale === 'th' ? 'ผ่านด่านก่อนหน้าเพื่อปลดล็อก' : 'Complete earlier stages to unlock',
-    startMission: locale === 'th' ? 'เริ่มภารกิจ' : 'Start Mission',
-    replayMission: locale === 'th' ? 'ทบทวนภารกิจ' : 'Replay Stage',
-    activeMission: locale === 'th' ? 'กำลังทำภารกิจ' : 'Active Stage',
-  };
+  const t = (locale === 'en' ? studentEn : studentTh).v2.map;
 
   return (
     <div
@@ -130,7 +101,7 @@ export function ExpeditionMapModal({
         <header className="expedition-modal-header">
           <div className="modal-header-copy">
             <div className="modal-title-cluster">
-              <span className="modal-badge-tag">{locale === 'th' ? 'แบบฝึกแต่งขึ้น' : 'Authored practice'}</span>
+              <span className="modal-badge-tag">{t.badge}</span>
               <h2 id="expedition-modal-title" className="modal-title">
                 {t.title}
               </h2>
@@ -174,7 +145,7 @@ export function ExpeditionMapModal({
         )}
 
         {/* Expedition Statistics KPI Summary */}
-        <section className="expedition-stats-bar" aria-label="Expedition Statistics">
+        <section className="expedition-stats-bar" aria-label={t.statsLabel}>
           <div className="expedition-stat-item">
             <span className="stat-icon-wrapper stat-icon-stages">
               <CheckCircle2 size={20} aria-hidden="true" />
@@ -251,7 +222,7 @@ export function ExpeditionMapModal({
                     <div className="badge-name-row">
                       <span className="badge-name">{badge.name[locale]}</span>
                       <span className={`badge-status-pill ${isUnlocked ? 'pill-unlocked' : 'pill-locked'}`}>
-                        {isUnlocked ? t.unlockedStatus : `${t.threshold} ${badge.stageThreshold}`}
+                        {isUnlocked ? t.unlockedStatus : t.requiresStage(badge.stageThreshold)}
                       </span>
                     </div>
                     <p className="badge-desc">{badge.description[locale]}</p>
@@ -267,9 +238,7 @@ export function ExpeditionMapModal({
           <div className="section-title-cluster">
             <h3 className="section-title">{t.stagesTitle}</h3>
             <span className="section-subtitle">
-              {locale === 'th'
-                ? 'เลือกด่านที่ต้องการเพื่อเริ่มแก้โจทย์หรือทบทวนความรู้'
-                : 'Select an unlocked stage to solve the challenge or review concepts'}
+              {t.stagesSubtitle}
             </span>
           </div>
 
@@ -295,7 +264,7 @@ export function ExpeditionMapModal({
                   <div className="stage-card-header">
                     <div className="stage-header-tags">
                       <span className="stage-number-tag">
-                        {t.stageLabel} {q.questionNumber}
+                        {t.stageNo(q.questionNumber)}
                       </span>
                       {q.islandPlace && ISLAND_PLACES[q.islandPlace] && (
                         <span
@@ -312,7 +281,7 @@ export function ExpeditionMapModal({
                   <h4 className="stage-card-title">{q.title[locale]}</h4>
 
                   {/* Stars Row */}
-                  <div className="stage-stars-row" aria-label={`Rating: ${stars} of 3 stars`}>
+                  <div className="stage-stars-row" aria-label={t.rating(stars)}>
                     {[1, 2, 3].map(starIdx => (
                       <Star
                         key={starIdx}
@@ -327,7 +296,7 @@ export function ExpeditionMapModal({
                   </div>
 
                   <div className="stage-card-footer">
-                    <span className="stage-xp-tag">{locale === 'th' ? 'แบบฝึก · ไม่ให้ XP' : 'Practice · No XP'}</span>
+                    <span className="stage-xp-tag">{t.practiceNoXp}</span>
 
                     {isUnlocked ? (
                       <button

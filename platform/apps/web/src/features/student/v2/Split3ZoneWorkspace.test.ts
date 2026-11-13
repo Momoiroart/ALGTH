@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { studentTh } from '../../../i18n/student.th';
 import {
   Split3ZoneWorkspace,
   type MissionTask,
@@ -128,7 +129,7 @@ describe('Split3ZoneWorkspace component contract', () => {
     );
 
     // Active line pill in zone header
-    expect(html).toContain('Line 3');
+    expect(html).toContain(studentTh.v2.workspace.line(3));
 
     // Active line row highlight and arrow pointer
     expect(html).toContain('line-active');

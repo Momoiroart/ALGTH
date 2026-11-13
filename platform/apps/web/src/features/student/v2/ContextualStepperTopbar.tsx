@@ -13,6 +13,8 @@ import {
   ArrowRight,
   Map,
 } from 'lucide-react';
+import { studentEn } from '../../../i18n/student.en';
+import { studentTh } from '../../../i18n/student.th';
 import './contextualStepperTopbar.css';
 
 export interface StepNode {
@@ -88,24 +90,7 @@ export function ContextualStepperTopbar({
   const currentStep = steps[currentStepIndex];
   const progressPercent = totalSteps > 0 ? ((currentStepIndex + 1) / totalSteps) * 100 : 0;
 
-  const t = {
-    back: locale === 'th' ? 'กลับไปยังหน้ารายการ' : 'Back to lessons',
-    step: locale === 'th' ? 'ขั้นที่' : 'Step',
-    of: locale === 'th' ? 'จาก' : 'of',
-    prev: locale === 'th' ? 'ขั้นก่อนหน้า' : 'Previous step',
-    next: locale === 'th' ? 'ขั้นถัดไป' : 'Next step',
-    soundOn: locale === 'th' ? 'เปิดเสียง' : 'Sound on',
-    soundOff: locale === 'th' ? 'ปิดเสียง' : 'Sound off',
-    langSwitch: locale === 'th' ? 'Switch to English' : 'เปลี่ยนเป็นภาษาไทย',
-    saved: locale === 'th' ? 'บันทึกแล้ว' : 'Saved',
-    saving: locale === 'th' ? 'กำลังบันทึก...' : 'Saving...',
-    saveError: locale === 'th' ? 'บันทึกไม่สำเร็จ' : 'Save failed',
-    retry: locale === 'th' ? 'ลองใหม่' : 'Retry',
-    autoPlay: locale === 'th' ? 'เล่นอัตโนมัติ' : 'Auto Play',
-    pause: locale === 'th' ? 'หยุดชั่วคราว' : 'Pause',
-    speed: locale === 'th' ? 'ความเร็ว' : 'Speed',
-    nextLesson: locale === 'th' ? 'บทเรียนถัดไป' : 'Next Lesson',
-  };
+  const t = (locale === 'en' ? studentEn : studentTh).v2.topbar;
 
   const handleBack = () => {
     if (onBack) {
@@ -127,7 +112,7 @@ export function ContextualStepperTopbar({
         aria-valuenow={currentStepIndex + 1}
         aria-valuemin={1}
         aria-valuemax={totalSteps}
-        aria-label={`${t.step} ${currentStepIndex + 1} ${t.of} ${totalSteps}`}
+        aria-label={t.stepOf(currentStepIndex + 1, totalSteps)}
       />
 
       {/* LEFT SLOT: Exit Button, Curriculum Badge, Lesson Title */}
@@ -165,7 +150,7 @@ export function ContextualStepperTopbar({
         </button>
 
         {/* Desktop & Tablet Segmented Stage Nodes */}
-        <nav className="topbar-stepper-nodes" aria-label="Lesson Steps">
+        <nav className="topbar-stepper-nodes" aria-label={t.stepsLabel}>
           {steps.map((step, idx) => {
             const isCurrent = idx === currentStepIndex;
             const isPast = step.status === 'completed';
@@ -180,7 +165,7 @@ export function ContextualStepperTopbar({
                 aria-current={isCurrent ? 'step' : undefined}
                 disabled={!isClickable}
                 onClick={() => onSelectStep?.(idx)}
-                aria-label={`${step.label[locale]} (${t.step} ${idx + 1})`}
+                aria-label={t.stepNode(step.label[locale], idx + 1)}
               >
                 <span className="step-node-bubble">
                   {isPast ? (
@@ -238,7 +223,7 @@ export function ContextualStepperTopbar({
                   className="topbar-btn topbar-btn-speed"
                   onClick={() => setSpeedMenuOpen(!speedMenuOpen)}
                   aria-expanded={speedMenuOpen}
-                  aria-label={`${t.speed}: ${autoPlaySpeed}x`}
+                  aria-label={t.speed(autoPlaySpeed)}
                 >
                   <span>{autoPlaySpeed}x</span>
                 </button>
@@ -274,11 +259,11 @@ export function ContextualStepperTopbar({
             type="button"
             className="topbar-btn topbar-btn-map"
             onClick={onOpenExpeditionMap}
-            aria-label={locale === 'th' ? 'แผนที่การเดินทางและเหรียญรางวัล' : 'Expedition Map & Milestones'}
-            title={locale === 'th' ? 'แผนที่การเดินทางและเหรียญรางวัล' : 'Expedition Map & Milestones'}
+            aria-label={t.map}
+            title={t.map}
           >
             <Map size={18} aria-hidden="true" />
-            <span className="topbar-map-label">{locale === 'th' ? 'แผนที่' : 'Map'}</span>
+            <span className="topbar-map-label">{t.mapShort}</span>
           </button>
         )}
 
@@ -304,12 +289,12 @@ export function ContextualStepperTopbar({
           <button
             type="button"
             className="topbar-btn topbar-btn-locale"
-            onClick={() => onLocaleChange(locale === 'th' ? 'en' : 'th')}
+            onClick={() => onLocaleChange(locale === 'en' ? 'th' : 'en')}
             aria-label={t.langSwitch}
             title={t.langSwitch}
           >
             <Languages size={18} aria-hidden="true" />
-            <span className="locale-code">{locale === 'th' ? 'EN' : 'TH'}</span>
+            <span className="locale-code">{t.otherLocaleCode}</span>
           </button>
         )}
 

@@ -19,6 +19,8 @@ import {
   type ExpeditionProgress,
   type IslandPlaceKey,
 } from './hkicoExamData';
+import { studentEn } from '../../../i18n/student.en';
+import { studentTh } from '../../../i18n/student.th';
 import './hkicoExamRunner.css';
 
 export type { IslandPlaceKey };
@@ -137,6 +139,9 @@ function PracticeRunner({
   const [answerRevealed, setAnswerRevealed] = useState<Record<string, boolean>>({});
   const [verdictState, setVerdictState] = useState<Record<string, 'pass' | 'fail' | undefined>>({});
   const [isMapModalOpen, setIsMapModalOpen] = useState(false);
+  const t = (locale === 'en' ? studentEn : studentTh).v2.runner;
+  const enRunner = studentEn.v2.runner;
+  const thRunner = studentTh.v2.runner;
   useEffect(() => {
     saveExpeditionProgress(expeditionProgress, studentId);
   }, [expeditionProgress, studentId]);
@@ -175,8 +180,8 @@ function PracticeRunner({
       return {
         id: q.id,
         label: {
-          en: `Q${q.questionNumber}: ${q.title.en}`,
-          th: `ข้อ ${q.questionNumber}: ${q.title.th}`,
+          en: enRunner.question(q.questionNumber, q.title.en),
+          th: thRunner.question(q.questionNumber, q.title.th),
         },
         status,
       };
@@ -287,11 +292,7 @@ function PracticeRunner({
     <div
       className="sand-seal-stage-canvas"
       role="region"
-      aria-label={
-        locale === 'th'
-          ? 'เวทีจำลองการเดินทางของแมวน้ำทราย'
-          : 'Sand Seal Desert Simulation Canvas'
-      }
+      aria-label={t.stageLabel}
     >
       <svg
         className="desert-svg-map"
@@ -374,7 +375,7 @@ function PracticeRunner({
           {/* Camp Tent Geometry */}
           <polygon points="10,45 6,52 14,52" fill="#ffffff" opacity="0.9" />
           <text x="10" y="66" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#1b2440">
-            Camp
+            {t.places.camp}
           </text>
 
           {/* Oasis Waypoint (100, 38) */}
@@ -384,7 +385,7 @@ function PracticeRunner({
           <path d="M96 38 Q 92 30, 87 31 M98 37 Q 99 28, 105 27" stroke="#15803d" strokeWidth="1.8" fill="none" strokeLinecap="round" />
           <circle cx="100" cy="38" r="6" fill="#0284c7" />
           <text x="100" y="54" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#1b2440">
-            Oasis
+            {t.places.oasis}
           </text>
 
           {/* Quicksand Hazard (130, 65) */}
@@ -393,7 +394,7 @@ function PracticeRunner({
           <circle cx="130" cy="65" r="4" fill="#991b1b" />
           <polygon points="130,60 133,66 127,66" fill="#fef08a" />
           <text x="130" y="77" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#991b1b">
-            Sand Trap
+            {t.places.sandTrap}
           </text>
 
           {/* Sand-Boat Yard / Goal (190, 50) */}
@@ -403,7 +404,7 @@ function PracticeRunner({
           {/* Sand-Boat Sail Icon */}
           <polygon points="190,44 195,51 190,51" fill="#facc15" />
           <text x="190" y="66" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#1b2440">
-            Yard
+            {t.places.yard}
           </text>
 
           {/* Cargo Depot (Stage 5) */}
@@ -413,7 +414,7 @@ function PracticeRunner({
           <line x1="45" y1="74" x2="45" y2="83" stroke="#fef3c7" strokeWidth="0.5" />
           <circle cx="45" cy="78" r="6" className="waypoint-pulse-ring" fill="none" stroke="#f59e0b" strokeWidth="0.8" opacity="0.6" />
           <text x="45" y="93" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#1b2440">
-            Cargo
+            {t.places.cargo}
           </text>
 
           {/* Solar Array Grid (Stage 6) */}
@@ -423,7 +424,7 @@ function PracticeRunner({
           <line x1="72" y1="14" x2="70" y2="20" stroke="#bae6fd" strokeWidth="0.5" />
           <circle cx="69" cy="17" r="8" className="waypoint-pulse-ring" fill="none" stroke="#0284c7" strokeWidth="0.8" opacity="0.6" />
           <text x="69" y="27" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#0369a1">
-            Solar Grid
+            {t.places.solarGrid}
           </text>
 
           {/* Ancient Rune Obelisk (Stage 7) */}
@@ -432,7 +433,7 @@ function PracticeRunner({
           <polygon points="115,67 113,70 117,70" fill="#38bdf8" />
           <circle cx="115" cy="78" r="7" className="waypoint-pulse-ring" fill="none" stroke="#818cf8" strokeWidth="0.8" opacity="0.6" />
           <text x="115" y="95" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#334155">
-            Runes
+            {t.places.runes}
           </text>
 
           {/* Dust Storm Pass Hazard (Stage 8) */}
@@ -440,7 +441,7 @@ function PracticeRunner({
           <circle cx="155" cy="24" r="9" className="quicksand-vortex-ring" fill="none" stroke="#d97706" strokeWidth="1" strokeDasharray="3 2" />
           <circle cx="155" cy="24" r="3.5" fill="#b45309" />
           <text x="155" y="36" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#b45309">
-            Storm Pass
+            {t.places.stormPass}
           </text>
 
           {/* Canyon Sluice Gate (Stage 9) */}
@@ -451,7 +452,7 @@ function PracticeRunner({
           <line x1="171" y1="78" x2="179" y2="78" stroke="#e2e8f0" strokeWidth="1.5" />
           <circle cx="175" cy="76" r="7" className="waypoint-pulse-ring" fill="none" stroke="#ef4444" strokeWidth="0.8" opacity="0.6" />
           <text x="175" y="91" textAnchor="middle" fontSize="5" fontWeight="bold" fill="#1e293b">
-            Sluice Gate
+            {t.places.sluiceGate}
           </text>
 
           {/* Grand Citadel Terminal Port (Stage 10) */}
@@ -462,7 +463,7 @@ function PracticeRunner({
           <polygon points="212,38 208,47 216,47" fill="#fbbf24" />
           <circle cx="212" cy="38" r="2.2" fill="#fef08a" />
           <text x="212" y="64" textAnchor="middle" fontSize="5.5" fontWeight="bold" fill="#78350f">
-            Citadel
+            {t.places.citadel}
           </text>
         </g>
 
@@ -546,7 +547,7 @@ function PracticeRunner({
     <div className={`hkico-exam-runner${embedded ? ' hkico-exam-runner-embedded' : ''}`} data-locale={locale}>
       {/* 1. Contextual Stepper Top Bar */}
       <ContextualStepperTopbar
-        curriculum={locale === 'th' ? 'แบบฝึกแต่งขึ้น · ไม่ให้ XP' : 'Authored practice · No XP'}
+        curriculum={t.curriculum}
         lessonTitle={paper.title}
         onBack={onExit}
         steps={topBarSteps}
@@ -570,7 +571,7 @@ function PracticeRunner({
         onToggleAutoPlay={handleTogglePlay}
         onChangeSpeed={setAutoPlaySpeed}
         primaryAction={{
-          label: { en: 'Review reference trace', th: 'ทบทวนตัวอย่างการทำงาน' },
+          label: { en: enRunner.reviewTrace, th: thRunner.reviewTrace },
           onClick: handleVerifyAnswer,
           variant: 'check',
           icon: 'check',
@@ -579,7 +580,7 @@ function PracticeRunner({
         nextLesson={
           isAllCompleted
             ? {
-                label: { en: 'Finish walkthrough', th: 'จบการทบทวนตัวอย่าง' },
+                label: { en: enRunner.finish, th: thRunner.finish },
                 onClick: () =>
                   onCompletePaper?.({
                     totalXp: 0,
@@ -626,8 +627,8 @@ function PracticeRunner({
                 status: verdict,
                 title:
                   verdict === 'pass'
-                    ? { en: 'Reference reviewed — no lesson credit', th: 'ทบทวนตัวอย่างแล้ว — ไม่ใช่การผ่านบทเรียน' }
-                    : { en: 'Output Mismatch', th: 'ผลลัพธ์ยังไม่ตรง' },
+                    ? { en: enRunner.reviewed, th: thRunner.reviewed }
+                    : { en: enRunner.mismatch, th: thRunner.mismatch },
                 message:
                   verdict === 'pass'
                     ? question.expectedOutcome.passMessage

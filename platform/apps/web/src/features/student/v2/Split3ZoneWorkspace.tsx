@@ -16,6 +16,8 @@ import {
   HelpCircle,
   Activity,
 } from 'lucide-react';
+import { studentEn } from '../../../i18n/student.en';
+import { studentTh } from '../../../i18n/student.th';
 import './split3ZoneWorkspace.css';
 
 export interface TraceLine {
@@ -111,34 +113,7 @@ export function Split3ZoneWorkspace({
     }
   }, [activeLine]);
 
-  const t = {
-    zone1Title: locale === 'th' ? 'การไล่โค้ดทีละบรรทัด' : 'Line-by-Line Code Trace',
-    zone2Title: locale === 'th' ? 'ภารกิจของบทเรียน' : 'Mission Tasks',
-    zone3Title: locale === 'th' ? 'ผลลัพธ์บนผืนผ้าใบ' : 'Stage Simulation',
-    variables: locale === 'th' ? 'ตัวแปรปัจจุบัน' : 'Live Variables',
-    noVars: locale === 'th' ? 'ยังไม่มีตัวแปร' : 'No active variables',
-    doLabel: locale === 'th' ? 'สิ่งที่ต้องทำ (Do)' : 'Do (Action)',
-    haveLabel: locale === 'th' ? 'สิ่งที่ต้องมี (Have)' : 'Have (Context)',
-    doneWhenLabel: locale === 'th' ? 'เสร็จเมื่อ (Done When)' : 'Done When (Goal)',
-    checkLabel: locale === 'th' ? 'การตรวจสอบ (Check)' : 'Check (Assertion)',
-    learnLabel: locale === 'th' ? 'สิ่งที่ได้เรียนรู้ (Learn)' : 'Learn (Concept)',
-    hintsTitle: locale === 'th' ? 'คำใบ้ช่วยเหลือ' : 'Hints & Guidance',
-    hintBtn: locale === 'th' ? 'เปิดคำใบ้' : 'Need a hint?',
-    hintLocked: locale === 'th' ? 'คำใบ้ถัดไป' : 'Next hint',
-    revealAnswer: locale === 'th' ? 'เฉลยคำตอบ (ลดคะแนน)' : 'Show Answer (Reduced XP)',
-    rewind: locale === 'th' ? 'ย้อนกลับจุดเริ่มต้น' : 'Rewind to start',
-    prevStep: locale === 'th' ? 'ก้าวถอยหลัง' : 'Step backward',
-    nextStep: locale === 'th' ? 'ก้าวไปข้างหน้า' : 'Step forward',
-    play: locale === 'th' ? 'เล่นอัตโนมัติ' : 'Play trace',
-    pause: locale === 'th' ? 'หยุดชั่วคราว' : 'Pause trace',
-    tryAgain: locale === 'th' ? 'ลองใหม่อีกครั้ง' : 'Try Again',
-    nextTask: locale === 'th' ? 'ภารกิจถัดไป' : 'Next Task',
-    tabTask: locale === 'th' ? 'ภารกิจ' : 'Mission',
-    tabTrace: locale === 'th' ? 'โค้ด' : 'Trace',
-    tabStage: locale === 'th' ? 'เวที' : 'Stage',
-    posLabel: locale === 'th' ? 'ตำแหน่ง' : 'Pos',
-    dirLabel: locale === 'th' ? 'ทิศทาง' : 'Dir',
-  };
+  const t = (locale === 'en' ? studentEn : studentTh).v2.workspace;
 
   const varEntries = Object.entries(variables);
 
@@ -150,7 +125,7 @@ export function Split3ZoneWorkspace({
       data-locale={locale}
     >
       {/* MOBILE / TABLET RESPONSIVE TAB STRIP */}
-      <nav className="mobile-zone-tabs" aria-label="Workspace View">
+      <nav className="mobile-zone-tabs" aria-label={t.tabsLabel}>
         <button
           type="button"
           className={`zone-tab-btn ${activeTab === 'task' ? 'active' : ''}`}
@@ -194,7 +169,7 @@ export function Split3ZoneWorkspace({
           </div>
           {activeLine !== undefined && (
             <span className="active-line-pill">
-              Line {activeLine}
+              {t.line(activeLine)}
             </span>
           )}
         </div>
@@ -253,7 +228,7 @@ export function Split3ZoneWorkspace({
                     <span className="var-key">{k}:</span>
                     <span className="var-val">{String(val)}</span>
                     {changed && (
-                      <span className="var-delta-tag" title={`Changed from ${String(prev)}`}>
+                      <span className="var-delta-tag" title={t.changedFrom(String(prev))}>
                         Δ
                       </span>
                     )}
@@ -336,7 +311,7 @@ export function Split3ZoneWorkspace({
                         className={`hint-tier-item ${isRevealed ? 'hint-revealed' : 'hint-locked'}`}
                       >
                         <div className="hint-header">
-                          <span className="hint-num">Hint {idx + 1}</span>
+                          <span className="hint-num">{t.hintNo(idx + 1)}</span>
                           {!isRevealed && idx === hintsUsed && (
                             <button
                               type="button"
@@ -384,7 +359,7 @@ export function Split3ZoneWorkspace({
 
           {/* TELEMETRY HUD BAR */}
           {telemetry && (
-            <div className="stage-telemetry-hud" aria-label="Stage Telemetry">
+            <div className="stage-telemetry-hud" aria-label={t.telemetryLabel}>
               {telemetry.x !== undefined && telemetry.y !== undefined && (
                 <div className="hud-metric">
                   <span className="hud-label">{t.posLabel}:</span>
@@ -399,7 +374,7 @@ export function Split3ZoneWorkspace({
               )}
               {telemetry.fuel !== undefined && (
                 <div className="hud-metric hud-metric-fuel">
-                  <span className="hud-label">{locale === 'th' ? 'พลังงาน' : 'Fuel'}:</span>
+                  <span className="hud-label">{t.fuelLabel}:</span>
                   <span className={`hud-value ${telemetry.fuel < 30 ? 'fuel-low' : ''}`}>
                     {telemetry.fuel}%
                   </span>
@@ -407,7 +382,7 @@ export function Split3ZoneWorkspace({
               )}
               {telemetry.step !== undefined && (
                 <div className="hud-metric">
-                  <span className="hud-label">Step:</span>
+                  <span className="hud-label">{t.stepLabel}:</span>
                   <span className="hud-value">
                     {telemetry.step}{telemetry.totalSteps ? ` / ${telemetry.totalSteps}` : ''}
                   </span>
@@ -487,7 +462,7 @@ export function Split3ZoneWorkspace({
                 {verdict.xpEarned !== undefined && (
                   <span className="verdict-xp-badge">
                     <Sparkles size={14} aria-hidden="true" />
-                    +{verdict.xpEarned} XP
+                    {t.xpEarned(verdict.xpEarned)}
                   </span>
                 )}
               </div>

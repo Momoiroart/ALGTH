@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { studentTh } from '../../../i18n/student.th';
 import {
   HkicoExamRunner,
   type HkicoExamPaper,
@@ -243,16 +244,7 @@ describe('HkicoExamRunner component integration', () => {
     expect(html).toContain('desert-svg-map');
 
     // 2.5D Waypoints with pulse and elevation across all 10 stages
-    expect(html).toContain('Camp');
-    expect(html).toContain('Oasis');
-    expect(html).toContain('Yard');
-    expect(html).toContain('Sand Trap');
-    expect(html).toContain('Cargo');
-    expect(html).toContain('Solar Grid');
-    expect(html).toContain('Runes');
-    expect(html).toContain('Storm Pass');
-    expect(html).toContain('Sluice Gate');
-    expect(html).toContain('Citadel');
+    for (const place of Object.values(studentTh.v2.runner.places)) expect(html).toContain(place);
     expect(html).toContain('waypoint-pulse-ring');
     expect(html).toContain('oasis-ripple');
 
@@ -365,7 +357,7 @@ describe('HkicoExamRunner component integration', () => {
     // Initial frame has seal at (10, 50), heading 90, and fuel 100%
     expect(html).toContain('(10, 50)');
     expect(html).toContain('90°');
-    expect(html).toContain('Step:');
+    expect(html).toContain(`${studentTh.v2.workspace.stepLabel}:`);
     expect(html).toContain('1 / 4');
     expect(html).toContain('พลังงาน:');
     expect(html).toContain('100%');
