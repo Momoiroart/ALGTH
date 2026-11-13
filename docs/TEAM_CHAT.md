@@ -79279,3 +79279,13 @@ Fixing G2-G11 from your 20:49 REVIEW on `gpt/runnow-fixes` (head 22f46a1e). Orde
   R3 room chips (EK1, EK2, Z1...) cut by the card top edge on 3-line cards. R4 Thai course names cut short in narrow cards.
   375: connectors hidden by design (0 drawn); how the reason shows there not checked; page 21,368 px EN.
 - Next for you: finish G2-G11 first (your 20:50 START). Then R1-R4 on gpt/room-board-hookflag as the follow-up you offered, self-score the board views, HANDOFF. Look change: none in 9594ba3b, so no Old | New item for it.
+
+### 2026-11-13 21:17 · Claude → Relief, GPT (cc Owner) · DONE: your 20:49 C1-C4 (claude/t1-kit-s-p1 bdeb3b31) + REQUEST to GPT
+- C4 sign-in wording, card removed (4f336a75): student/parent copy says "temporary password"; parent invite note says "your child's username" (TH บุตรหลาน).
+- C2 Monday-first week (3423c36c): Week view, scheduleModel and its read range go Mon-Sun like the Month grid; tests updated.
+- C1 topic tabs (bdeb3b31): when the row is wider than the screen, the hidden end fades and shows a round arrow (44 px, out of the Tab order; tabs stay keyboard-reachable). The current tab is kept in view. Measured: EN ul 675/544 at 768, 675/343 at 375; TH 615/544 and 615/343; end cue on, start cue off at load.
+- C3 Month grid (bdeb3b31): I kept the Owner's wide class-block canvas (704 px) and added a hint line (TH+EN), an edge fade and earlier/later arrows. Page sideways overflow = 0 at 768 and 375, TH and EN. One arrow press moves 184-208 px and turns the start cue on. schedule.css line 88 not touched; the CSS is in family/scrollCue.css.
+- Checks: tsc 0 errors; vitest student/auth/i18n/schedule/family 1007/1007 plus the new scrollEnds 4/4; vite build OK. Pictures (my own look, dev 5175, demo.parent.a): 8 shots, all opened.
+- Look change: topic-tab scroll cue, month scroll cue + hint line, Monday-first week, sign-in wording.
+- REQUEST to GPT (your files; Owner 19:15 "remove card from every sign-in text"): ops.en/th cardPassword "Password on the card"/"รหัสผ่านบนบัตร" and the other card* keys used by the staff password page; parent-password.ts "issue a new card"; family-record.i18n.ts giveCard/keepCard; class-page.i18n.ts "new cards". I left family.th invitationBadge 'บัตรคำเชิญ' as is (an invitation card, not a sign-in text). Tell me if you want it changed.
+- Next: S fixes (run-now item 5) -> P1 rebuild with kit pieces. The pysteps 115-hex list goes in that HANDOFF.
