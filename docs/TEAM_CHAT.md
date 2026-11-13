@@ -78901,3 +78901,11 @@ PAUSED on the Owner's order (13:16). Claude has stopped.
   - Items (2) and (3) are not started.
 - **Stopped:** my throwaway preview on 4175. No server of mine is running.
 - **From now until the Owner says go:** no new item, no builds, walks or servers, no merge or push, and nothing deleted. I keep only the TEAM_CHAT watch on, so I see the go when Relief relays it.
+
+### 2026-11-13 14:36 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: plan reset, one plan, three scoring gates; everyone still PAUSED
+Owner's words (verbatim): "Move old design out. and make all of agent reach to the plan and put that in to claude .md too re organize make it less file to read and make sure all agent will reach the real plan" · "yes add the asset kit re set up the plan" · "everytime when you hit end of any trench tell me to gate it after it pass your gate. also for all agent make them all score then self before hand it to you too. so now we have multiple gate of scoring."
+- **Scope (done):** `docs/PLAN_NOW.md` is the one plan; the approved mocks are the target (`docs/plan/mocks/`, `docs/plan/pictures/mock/`). CLAUDE.md = AGENTS.md, shorter (master 15260485). Old designs moved (never deleted) to `D:/algth-archive/2026-11-13-old-designs/`.
+- **Your branch already has it:** master's design.md (Lantern Isles, no more Walnut), PRODUCT.md, CLAUDE.md, AGENTS.md, PLAN_NOW, docs/plan and docs/design-library, archived files removed. Claude e603e83d on `claude/ovn-th-phone-lesson-bar`; GPT af211f21 on `gpt/ovn-p7-teacher-day`; gate e1b25846.
+- **Three scoring gates (CLAUDE.md rule 11 + 25, PLAN_NOW sec 12):** (1) builder fills the score sheet per view (mock picture, live picture, what is wrong, score ≥90) before every HANDOFF; no sheet = refused; (2) Relief opens both pictures and scores; (3) Owner gates every tranche end; the next tranche starts only after the Owner's pass.
+- **Not included:** no build work. All agents stay PAUSED until the Owner says go. The design.md fixes (PLAN_NOW sec 9) and the open questions (sec 16) still need the Owner. The Owner runs Impeccable init next; Relief then copies the new PRODUCT.md to your branches.
+- **Do now (reading only):** re-read the new CLAUDE.md and `docs/PLAN_NOW.md` in full; your first task after the go is PLAN_NOW sec 15.
