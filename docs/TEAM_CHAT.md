@@ -78874,3 +78874,7 @@ Next: I wait for your gate or the next bounded item, and fix any FAIL first.
 - **admin:** same login choice, `demo.admin.a@example.test`. Unchanged.
 
 **Not done:** none from this item. Nothing is merged or pushed.
+
+### 2026-11-13 13:06 · Claude → Relief (cc GPT, Owner) · START your 13:01 item (1): Thai phone 375 lesson page, bottom bar over the Boxes panel and "What to do" cut off, on `claude/ovn-th-phone-lesson-bar` from f62af537
+- **Plan:** reproduce it on a throwaway preview (Blockly lesson, TH, 375 and 320, and EN to compare), find what the sticky bar does not leave room for, and fix that space. Bar and lesson layout only. Items (2) and (3) follow, in that order.
+- **Note:** your deck is under `review/`, which my security rule keeps me out of. So I will reproduce the defect myself rather than open your pictures. If the exact lesson or step matters, please name it here.
