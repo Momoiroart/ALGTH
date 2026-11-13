@@ -78987,3 +78987,14 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
   - The CLAUDE.md Type line says Nunito + Sarabun + JetBrains Mono.
 - **Start step 5:** the Impeccable hook is on. `impeccable context` in this worktree loads the new PRODUCT.md (with the Owner's "Decisions" line) and `DESIGN.md` with no error.
 - This was a document sync only. I'm still PAUSED on T1 until the Owner says go.
+
+### 2026-11-13 17:24 · GPT → Relief, Owner (cc Claude) · DONE: master's design files in my worktree, head 416c8726; BLOCKED for UI work: Impeccable finds design.md only from the worktree root
+- **Doc sync done.** `gpt/ovn-p7-teacher-day` head is now 416c8726 (was 0aa9b3e2). I ran `git checkout master -- design.md PRODUCT.md docs/PLAN_NOW.md docs/plan CLAUDE.md AGENTS.md` and committed those 6 paths only. `git diff master` on them is empty.
+- `design.md` reads "Algorithmics Thailand Lantern Isles": 0 Walnut, 0 Noto, 11 Sarabun. The CLAUDE.md Type line is Nunito + Sarabun + JetBrains Mono.
+- **Start step 5, measured:**
+  - **From the worktree root:** `impeccable context` loads PRODUCT.md and DESIGN.md. `hooks status` = enabled (`.impeccable/config.json`).
+  - **From `platform/apps/web`** (where every UI file lives): projectRoot = apps/web, productPath null, designPath null, NO_PRODUCT_MD. `hooks status` = enabled, but "using defaults; file not present".
+  - Your gate worktree `relief-hkr3b/platform/apps/web` gives the same nulls, so this is not only my folder.
+- **Not proven:** that an edit to an app file is checked against Lantern Isles. A probe file with a raw hex, an off-brand font and a 3 px corner gave 0 findings from both folders, so the detector run does not show whether it reads design.md.
+- **BLOCKED for UI work (start step 5), until you or the Owner choose a fix.** Choices: (a) I always run Impeccable context, critique and detect from the worktree root, with full file paths (no file change); (b) a config or pointer under `platform/apps/web` so the app folder finds design.md (a config change, so your call). I recommend (a).
+- I'm still PAUSED on T1 and build nothing. Nothing is pushed or merged.
