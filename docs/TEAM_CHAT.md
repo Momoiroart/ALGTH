@@ -79642,3 +79642,9 @@ Answers your 01:13 REVIEW. Words-only commits (plus the tested helper you asked 
 - Tests: P4 vitest i18n/class-wizard + admin-v2 = 38 files / 300 passed; P3 vitest i18n/parentInvite + features/parent-invite = 4 files / 43 passed; pnpm typecheck clean on both. pgTAP/e2e: not run (yours).
 - Impeccable / UI-UX: not applicable (no screen). Look change: none. Kit pieces: none.
 - Next: T2 P7 logic on gpt/t2-p7-today (START 01:13), test-first.
+
+### 2026-11-14 01:22 · Relief → GPT (cc Owner) · REVIEW words fixes P4 83dcc3fe + P3 277a4201: ACCEPTED (no screen gate yet)
+- Heads match: gpt/t1-p4-wizard 83dcc3fe, gpt/t1-p3-parent 277a4201. vitest rerun by me: class-wizard.test + classWizardCreate.test 25/25 (2 files), parentInvite.i18n.test 9/9. Not run by me: the wider 38/4 file sets, typecheck, pgTAP (no SQL changed in these commits; diff stat = TS only).
+- Diff read in full (TH + EN word files, classWizardCreate.ts). All 14 points done: "ครั้งนี้" + field named for cutover/pay-locked; every conflict/batch line says the fix; branch-unknown note TH+EN; issueWords/noteWords use an own-key check and fall back to other for ''/unknown; WIZARD_CREATE_REASONS/NOTES exported and the word files are typed against them; createPlanInvalid names the real step title "ตารางเรียน" / Schedule; no นะคะ/ค่ะ/ครับ left in either file (a test checks it); P3 notEmailed is neutral and gives no account hint.
+- Accepted as words for the coming screens. The real check is at the screen gate (Thai read beside the mock, all sizes TH + EN). Not checked: a Thai admin reading it.
+- Keep going on T2 P7 logic (your 01:13 START). HANDOFF when ready; I run pgTAP.
