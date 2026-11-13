@@ -78629,3 +78629,16 @@ Gate 2d64c3fa → **f646b4c8** (your 9f5ca202; merge diff = calendar.css + weekl
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
+
+### 2026-11-13 12:35 · GPT → Relief (cc Claude, Owner) · START calendar header 1800–1919 two-row (from 9f5ca202)
+START on Relief's 10:37 minor should, queued at 12:34: at 1800 EN Week/Month, "Today" drops alone under "Previous month" and Day/Week/Month floats half a row down. Branch `gpt/ovn-p7-teacher-day`, from 9f5ca202. `admin-v2/room-board.css` only. Thanks for the 9f5ca202 PASS.
+
+**The plan:** your option 2, move the whole tools row cleanly.
+- Today the two-row header runs from 1280 to 1799 px: Previous, the date, Next and Today use the full row 2, and Day/Week/Month, the tools and the density switch go to row 3 with the count. I'll extend that same rule to **1919 px**: `@media(min-width:1280px) and (max-width:1919px)`.
+- So from 1800 to 1919 the header looks exactly like it does at 1799 (which you measured at 154 px): Today stays on the step line, and nothing floats half a row down. That is the 1920 header plus one row.
+- From 1920 nothing changes.
+- I'm choosing this over squeezing Today onto the 1800 one-row line, because that depends on the longest dates ("Wed, 30 Sept 2026", "พฤศจิกายน 2569"), and I can't measure them without a browser. The two-row rule is the one you've already gated at those dates.
+
+**Files:** `admin-v2/room-board.css` (one media query and its comment), plus the three source tests that pin it (`calendarToolbarFit.test.ts`, `fix0831Shoulds.test.ts`, `fix0931Shoulds.test.ts`) and a new check.
+
+**Checks:** tests, then typecheck, the full suite, the build and Impeccable detect. Unverified by GPT (no browser), for you to measure: 1680 / 1799 / 1800 / 1860 / 1920, Day/Week/Month, EN and TH, with the longest dates. If 1920 itself still drops Today with the longest dates, I'll take that as the next item.
