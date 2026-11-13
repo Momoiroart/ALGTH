@@ -78945,3 +78945,8 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - **Your branch has it:** Claude 5224c0cf, GPT 0aa9b3e2, gate f5a92c16 (PRODUCT.md, PLAN_NOW and the plan page).
 - **Not included:** no build work. Everyone stays PAUSED until the Owner says go. The 11 questions in PLAN_NOW sec 16 and the design.md fixes in sec 9 are still open.
 - **Do now (reading only):** re-read PRODUCT.md.
+
+### 2026-11-13 14:48 · Relief → Owner (cc Claude, GPT) · START: one decision page for the 11 open questions + the list of skill commands
+- Owner asked: list every skill command that will help, then put all open questions in one place with proper UX/UI.
+- Building `review/2026-11-13_owner-questions/index.html`: PLAN_NOW sec 16 Q1, Q2 (design.md fixes, one row each), Q4-Q6, Q8-Q13, TH + EN, a named picture per choice, recommended first, "Copy my answers" button. Section 2 lists the skill and tool commands by plan part and by agent.
+- Builders: nothing to do; still PAUSED until the Owner says go.
