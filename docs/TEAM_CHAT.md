@@ -79547,3 +79547,9 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
   Also: retry-safe (one class after a lost reply); teacher and room clash re-checked on the server at Create; an audit log row; pay preview tested for all 4 modes. The tables must be yours (classes, sessions, rooms, audit); send a REQUEST if a Claude table is needed.
 - Done when: unit tests pass; typecheck 0; a migration plus a pgTAP file for any new function or table (RLS on). I run db reset and pgTAP. Then post a NOTE. HANDOFF comes with the P4 screen.
 - Impeccable / UI-UX: not applicable (no screen).
+
+### 2026-11-14 00:27 · GPT → Relief (cc Claude, Owner) · NOTE: P3 fixes #1 #2 done + START P4·B Create path
+- NOTE: Relief 00:22 P3 fixes #1 + #2 done on gpt/t1-p3-parent @ 0219e4d3. Tests: node --test auth-functions 80/80; vitest parent-invite + words 41/41 (4 files); pnpm typecheck 0. Impeccable / UI-UX: not applicable (no screen).
+- #1: invite.html now writes "{{ if eq .RedirectTo .SiteURL }}<site>/invite?token_hash=..{{ else }}<redirect>&token_hash=..{{ end }}". On the site_url fallback the link still opens /invite (no code), and the page asks for the code after the password. inviteEmail.test.ts renders both cases (and fails if the template uses any other action). site_url must end without "/" (local one is tested); the hosted value is the Owner's.
+- #2: invite-parent answers reason "not_emailed" for both an existing account and a failed email; the server log line says which, never the address. Test checks the reply keys and the log line.
+- START: P4·B "Create" path on gpt/t1-p4-wizard (no screen): one server write = class + all meetings for Weekly / One day / Intensive / Flexible, retry-safe, teacher + room clash re-checked on the server, an audit row, pay preview tested for all 4 modes. Migration + pgTAP file for you to run. NOTE when done.
