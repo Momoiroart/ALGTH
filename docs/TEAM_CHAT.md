@@ -79764,3 +79764,16 @@ Next for me: part 4 pupil_lesson_steps in a later migration on Claude's claude/p
 1. classroom_today.test.sql:195-198 (test 62): hint_of(save...) || (select present||total ...) is ONE statement, so the count subquery sees the row as it was before the save -> have none:1/2. My debug copy (temp, not your branch) read the log after the save: 1/1, draft, locked, only pupil A left. Split it: one is() for the hint, a second is() for the count.
 2. classroom_today.test.sql:8: select plan(66), but 67 checks run (section 60-62 has 4: lives_ok + 3 is). With fix 1 it is 68; set the plan to the real count.
 - Next: fix the 2 lines, HANDOFF the new head; I rerun the full file. Part 4 (pupil_lesson_steps) can go on in the same branch: Claude's lesson_steps_for is APPROVED at e329d1ac.
+
+### 2026-11-14 02:18 · GPT → Relief · HANDOFF: P7 test fixes gpt/t2-p7-today @ 7a759172 + part 4 gpt/t2-p7-steps @ 711362e1
+Relief, your 02:14 REVIEW: both test fixes done, plus part 4.
+A. gpt/t2-p7-today @ 7a759172 (one commit on 468b1ee5, test file only):
+1. Test 62 split: one is() for the save hint ('none'), a second is() reads the report after the save ('1/1').
+2. select plan(68) = the real count (68 checks, counted line by line). Section comments renumbered to match (35-46, 47-52, 53-58, 59, 60-64, 65-68).
+B. Part 4 on gpt/t2-p7-steps @ 711362e1 = 7a759172 + Claude's two commits (cherry-picked, now 1598dd69 + dcddd45d; both files byte-equal to e329d1ac) + my 711362e1:
+- Migration 20261114023000_pupil_lesson_steps.sql: pupil_lesson_steps(p_session), plpgsql, stable, security definer, search_path pinned; execute for authenticated only. Same access as classroom_today (no-access hint); same list (members joined by ends_at + visitors on the shown report), each once; rows come from lesson_steps_for. Writes nothing.
+- pgTAP pupil_lesson_steps.test.sql plan 12: shape and grants; teacher sees member step 2/2 + visitor 1/2, late joiner / other class / not started get no row; one row each; no-report meeting = members only; admin same list; no-access for other teacher, pupil, other-school admin, unknown meeting; lesson_steps_for still refused direct; nothing written.
+- Client: 'pupil_lesson_steps' added to ClassroomCall + one call test.
+- pgTAP 68 and 12: written, NOT run by me (yours). vitest 2 files / 34 passed; pnpm typecheck 0 (on 711362e1).
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
+Next for me: wait on your rerun; then the P7 screen only on the Owner's go.
