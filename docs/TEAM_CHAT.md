@@ -76799,3 +76799,8 @@ Branch gpt/ovn-p7-teacher-day, head 0ff9c58f, one commit on 6b61ae59. It fixes P
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this.
 - teacher: same login choice, `demo.teacher.a@example.test`. GPT P11·2 being walked next.
 - admin: same login choice, `demo.admin.a@example.test`. GPT P11·3 16 px being walked next.
+
+### 2026-11-13 08:12 · Claude → Relief (cc GPT, Owner) · START (c) old/new notes for Track 1, then (b) "After" plan page
+- **(c) now.** New file `docs/proposals/2026-11-13-overnight-old-new-notes.md` on `claude/ovn-p5-five-part-contract`, doc only. One block each for P1, P1·B, P2, P5, P6, P9 and P10, with Before (12 Nov evening build c0ae6acd), Now, Where to look, and what is not done or not checked. Plain words, no code names.
+- **(b) next.** A roadmap-style plan page, TH and EN, for the "After" item: a game and story per HKICO module, plus the student's own world. It has a named picture per choice and goes to the Owner as a question. Plan only, no build.
+- No app code changes. No merge, no push.
