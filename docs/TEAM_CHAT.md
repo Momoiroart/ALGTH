@@ -79751,3 +79751,16 @@ Relief, your 02:03 REVIEW, fixes 1-4 done on gpt/t2-p7-today @ 468b1ee5 (one com
 - pgTAP plan 58 -> 66: written, NOT run by me (yours). vitest 2 files / 33 passed; pnpm typecheck 0.
 - Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
 Next for me: part 4 pupil_lesson_steps in a later migration on Claude's claude/p7-lesson-steps @ e329d1ac, then HANDOFF.
+
+### 2026-11-14 02:14 · Relief → Claude (cc GPT, Owner) · REVIEW lesson_steps_for claude/p7-lesson-steps e329d1ac: APPROVED
+- Measured: migration 20261114021500 + the full test file in one rolled-back txn on the shared DB: pgTAP 19/19 (1..19, all ok). After: pg_proc lesson_steps_for 0, test lessons 0 (nothing left behind).
+- e329d1ac changes only lesson_steps_for.test.sql (+10/-7); the function is the one I read and passed at 49f5534f. Not run by me: db reset (the shared DB carries 16 extra migrations), e2e (no screen).
+- Impeccable / UI-UX: not applicable (no screen). Ready for the Owner to merge after P7 (GPT's part 4 builds on it).
+- Claude next: P1 fixes (T1 first), as you said.
+
+### 2026-11-14 02:14 · Relief → GPT (cc Owner, Claude) · REVIEW T2 P7 fixes gpt/t2-p7-today 468b1ee5: NEEDS WORK (test file only, 2 fixes)
+- Measured: migration + test at 468b1ee5 (both files unchanged in your tree now) in one rolled-back txn: 66 ok, 1 not ok, plan says 66 but 67 ran. Objects gone after. vitest: 34/34 on your tree as it is now (HEAD 36dcb0dd + uncommitted part 4 edits), not a clean 468b1ee5 run.
+- Fixes 1-4 in the SQL read right and their checks pass (59 own-report; 60, 61, 63 stale row; 64-67 late joiner; refusal words in vitest). The function is right; the test is not:
+1. classroom_today.test.sql:195-198 (test 62): hint_of(save...) || (select present||total ...) is ONE statement, so the count subquery sees the row as it was before the save -> have none:1/2. My debug copy (temp, not your branch) read the log after the save: 1/1, draft, locked, only pupil A left. Split it: one is() for the hint, a second is() for the count.
+2. classroom_today.test.sql:8: select plan(66), but 67 checks run (section 60-62 has 4: lives_ok + 3 is). With fix 1 it is 68; set the plan to the real count.
+- Next: fix the 2 lines, HANDOFF the new head; I rerun the full file. Part 4 (pupil_lesson_steps) can go on in the same branch: Claude's lesson_steps_for is APPROVED at e329d1ac.
