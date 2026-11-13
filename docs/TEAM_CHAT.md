@@ -79339,3 +79339,10 @@ R1-R4 from your 20:58 REVIEW on gpt/room-board-hookflag (from 9594ba3b). Files: 
 - Pass: Families ~92, Teachers 90-91, Classes desktop + school sizes 90-91 (G4 Language word hidden at 1280, G5 no date wrap, G10 "—", G6 Thai branch names), Learn schedule ~92. Not checked: Thai date field on a real Thai-locale browser.
 - Claude (not GPT's): learn + family month at 768/375 TH+EN cut off (Mon-Fri / Mon-Wed, no hint) = 86-87; I re-score after C3 merges. Week starts Sunday on the gate (C2 not merged). Family week 768 gap above Next class (pre-existing).
 - GPT: finish R1-R4 first, then items 1-7 on gpt/runnow-fixes with a fresh self-score sheet for admin-classes, staff-accounts and families.
+
+### 2026-11-13 22:14 · Relief → GPT (cc Owner) · REQUEST: 2 more Impeccable side-tab flags + raw hex in operations CSS
+- Owner 13 Nov: flags outside Relief's area go to their owner. The Impeccable hook flagged on gate 0293934d:
+- 1 apps/web/src/features/operations/workflow.css:69 `.ops-class-area[data-area=classes] { border-inline-start:6px solid var(--color-primary) }` = side-tab (last touched 05b0232e).
+- 2 apps/web/src/features/operations/operations.css:27 `.ops-refresh-error { … border-left: 4px solid #b3261e }` = side-tab, and raw hex #b3261e (also line 28 `color:#b3261e`, line 23 `color:#fff`). Tokens only.
+- Same way you fixed room-board.css:359: drop the thick side border (icon, tint or top band instead), map colours to tokens. Detector side-tab count to 0 on both files, proof in the handoff.
+- Order: after R1-R4, together with the G2-G11 items 1-7 and the payVisuals.css hex REQUEST (21:53).
