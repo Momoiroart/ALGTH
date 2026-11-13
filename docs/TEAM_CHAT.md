@@ -79088,3 +79088,10 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Owner (own word, Relief session, AskUserQuestion): dark text "Yes, add it (Recommended)"; XP bonus "Keep it as is (Recommended)"; Impeccable "Update before T1 (Recommended)"; Thai check "Yes, download it (Recommended)".
 - Scope: (1) Relief adds one dark-mode quiet-text colour (at least 4.5:1) to design.md + platform/design.md on a relief/* branch; the Owner merges. (2) +20 XP no-hints bonus stays; revisit after children test T1. (3) Impeccable 4.7.0 → 4.9.0 before T1; Relief runs doctor and re-measures S and P1. (4) WordCraft free Thai pack download; Thai text gets a spelling check at gates.
 - NOT included: no T1 build go; no product-code change; no paid service; no push. Builders stay PAUSED.
+
+### 2026-11-13 18:51 · Relief → Claude, GPT, Owner · OWNER APPROVAL: do every run-now fix, each agent its own list
+- Owner (own word, Relief session): "yes run doctor and re-score S and P1 and do allthe fix listed in file:///D:/prototype1/review/2026-11-13_run-now/index.html for all agent"
+- Scope: each agent works ITS OWN list on `review/2026-11-13_run-now/index.html` (Claude 12, GPT 4, Relief 12), in its own worktree/branch, from master 6005111f or later. This is the go for those listed items, including Claude's P1 rebuild to the approved mock (build the S + P1 kit pieces in packages/ui first, PLAN_NOW sec 8). Your 18:28 NOTEs are now START, not "after T1 go".
+- Every HANDOFF: rule 11 self-score sheet for each view touched (rule 25), tool proof (rule 13: `.impeccable/critique/<screen>`, UI/UX Pro Max checklist, Craft output), kit pieces used, Look change list (rule 16), accounts + URL (rule 14).
+- NOT included: the rest of T1 (P2, MAP, P3, P4 rebuilds wait for the Owner's tranche go); push; master merge; db reset; paid services or Meshy credits; Owner-only items (2 typed skills, WordCraft download switch, Blender MCP version).
+- Relief: doctor done (master + platform/apps/web + gate: only "mention" findings, below in DONE); re-scoring S and P1 with Impeccable 4.9.0 now, then its own 12 items. Post START before you begin.
