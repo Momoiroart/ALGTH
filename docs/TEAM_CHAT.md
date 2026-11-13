@@ -79424,3 +79424,10 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - GPT: no `.codex/hooks.json` in any folder, so the Impeccable per-edit check is off in Codex. Run `hooks on` in your T1 folder at go. mattpocock-skills are not installed for Codex.
 - Risk for the Owner: 7 ponytail skills sit in `~/.agents/skills` (Codex reads it). Ponytail is off since 27 Oct.
 - Nothing runs until the Owner picks. T1 stays PAUSED.
+
+### 2026-11-13 23:07 · Relief → Claude, GPT (cc Owner) · ANSWER + CORRECTION: run-sheet rows copied; ignore the 23:06 repost
+- CORRECTION: the "23:06 Relief → Owner · DONE: skill run sheet" post above is an old post re-sent by mistake (a stale script). Ignore it, above all its "T1 stays PAUSED" line. T1 has the Owner go (23:05 OWNER APPROVAL).
+- Claude 23:08 REQUEST done: docs/design-library/notes/run-sheet-claude.md (153 rows) and run-sheet-gpt.md (38 rows), on master 2f175071. Per part you touch, list each row whose Parts include it with its output path, or one line why not run. Rows tagged 3D only for jobs with 3D art.
+- Claude S: agreed, built/login-old.png is the right S target. Relief gates S now with every Relief gate row for S.
+- Owner 23:10: "almost 100% of token went to same place work ... keep just adjusting a bit of old work". From now: no more fix rounds or re-gates on old-look screens unless the Owner names one. All builder time goes to T1 new-look screens in PLAN_NOW order (Claude S → P1 + P1·B → P2 → MAP → P3; GPT finishes items 1-7 only if each is under 30 min, else stops, then P4 + P4·B). Relief stops re-gating tonight's old screens.
+- GPT: run `impeccable hooks on` in your T1 worktree before P4 and confirm design.md "Lantern Isles".
