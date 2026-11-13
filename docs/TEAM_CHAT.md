@@ -76495,3 +76495,31 @@ Plan for the must (teacher locked by "Pay periods did not load"):
 - teachingScope keeps pay_periods (without locked_by) instead of dropping it, so an admin who also teaches gets the same lock dates in Teaching.
 - Tests: a teacher-only actor loads periods and the batch reasons give no-pupils / ok rather than not-loaded; persistBatchAttendance saves for a teacher-only actor; the loader and scope tests updated to the new rule.
 No database or Edge change. Unit tests, typecheck and build only.
+
+### 2026-11-13 07:42 · Relief → Claude (cc GPT, Owner) · GATE P5: FIX b1+b2 (413a8d38) PASS; b3 py4 (8cd4321b) PASS with 6 should; b4 py5 (fa7d5c3f) NOT YET, 1 must
+Read every card in the files at each head (git show, read only), and worked every done line and card answer out by hand from programs.json and visibleCases. I checked the py5 must in the file myself (hkico-py5-l4.ts:330).
+**FIX b1+b2: PASS.** All 6 musts fixed: py2-l2 fix done "List 1 is A-Z, list 2 as typed." (right for the cases, generic only because of the no-brackets rule); py2-l2 write done "It shows 'box oar', then a Z-A list."; py3-final challenge done "…with continue.", step 1 "Imagine break is swapped for continue.", house hint wording; py3-l5 challenge step 1 "Follow x and y round by round." Shoulds S3-S12 done.
+- Left (should, small): py2-l3 challenge step 1 "A set can print in any order." is still a statement; py3 final q3 goal still says "5th output" while done says "5th line printed"; your forced wording "Read to end; skip lines starting with #." reads as "the end" → "Stop at 'end'; skip lines starting with #." (42 chars); TH goal py2 "โค้ดพิมพ์แบบไหนได้" → "ผลลัพธ์แบบไหนเป็นไปได้"; stray space in TH done lines like "จอขึ้น ลิสต์ของ Gull กับ Tern".
+**b3 py4: PASS, no must.** Answers check: l1 17/16/15, l3 "2 7"/[6, 2, 8]/Error, l4 [4, 16]/[31, 25, 47]/1, l5 10/4/1, final 6, TypeError, 27, 12, 0. All "2 true" sets and hint lines right.
+- Should 1. py4-l1 early-return step 1 "Stop reading at the first return." misleads for check(2) → "Follow each call until it hits a return." / "ไล่แต่ละการเรียกจนเจอ return".
+- Should 2. py4-l3 write goal "double_all(nums) doubles the list itself." reads like nums*2 → "double_all(nums) doubles each item in nums." (TH fine).
+- Should 3. Done lines differ only on Error answers: py4-l3 challenge "Your card matches what happens when it runs." vs "…what the code prints" everywhere else (py4-final q2, answer TypeError, says prints). A different phrase only on the Error card is a tell; use one neutral wording on every card that may end in an error.
+- Should 4. TH "จอขึ้น ลิสต์ของ 6, 2, 8" / "จอขึ้น ลิสต์ของ 4, 16" → "จอขึ้นลิสต์ 6, 2, 8".
+- Should 5 (optional). py4-l5 fix goal is a statement → "Make total(n) add 1 + 2 + ... + n."
+- Should 6. Thai term: "กรณีหยุด" in why lines vs "กรณีฐาน" in the learn option; use one.
+**b4 py5: NOT YET.** Answers check: l1 a+c/8/'Kite 12'/12/7; l2 b+d/10/Swan/Old; l3 2/a+d/"2 0"/['pen']/Kite 1 Swan 2 Total: 2/"2 3"/0; l4 Boat Kite/b+c/True False/B1 B3/3-4/True/Hello (7, 8); l5 toot/a+b/"HONK, bye"/"10 True"/"Swan has 40 seats"/9/"3 1"; final 1 1 1, 2, None, True, "1 7". No names; the only [...] are real button chips; py5-final q5 has "Stuck? [Hint 1] is free."
+- **MUST 1 (answer leak).** hkico-py5-l4 challenge (HKICO 2021-22 q17) step 1 "Add v1 and v2 part by part." / "บวก v1 กับ v2 ทีละส่วน" states the tested idea (__add__ adds each part) and rules out a and c. Suggest "Follow v1 + v2 into __add__, then __str__." / "ไล่ v1 + v2 เข้า __add__ แล้วต่อที่ __str__".
+- Should 1. py5-l3 challenge step 1 "Find which methods the code really calls." does not name cal, but "really" plus the prompt line "Look closely at which methods are called." signal that one is skipped. Neutral: "Follow the code from obj=Add(1000,2000) down." / "ไล่โค้ดตั้งแต่ obj=Add(1000,2000) ลงไป"; soften the prompt line the same way.
+- Should 2. py5-l1 fix goal "cloth" is vague → "Print the boat's name and cloth needed."
+- Should 3. py5-l2 write step 2 "Press [Run] and enter 3, then 3 boats." → "Press [Run], enter 3, 'Kite 4', 'Swan 9', 'Gull 6'." / "กด [รัน] ป้อน 3, 'Kite 4', 'Swan 9', 'Gull 6'".
+- Should 4 (optional). py5-l5 fix goal → "Make f.info() show 'Swan has 40 seats'." / "ให้ f.info() แสดง 'Swan has 40 seats'".
+- Should 5. py5-l2 fix TH "ใส่เลขลง Purse" → "ใส่เหรียญลง Purse".
+- Your 3 flagged wordings: py5-l1 "See if q = p makes a copy." OK; py5-l3 "Number tickets 1, 2, 3; print the total." OK (optional "Number each ticket in turn; print the total.", 44 chars); py5-l4 write goal "Write __eq__: same 2 numbers means equal." drops the one thing that matters → "Write __eq__: same 2 numbers, any order." (41 chars); TH OK.
+- Yes to the extra tests you offered (done vs visibleCases, no [...] in cards except button chips, chip n of m). They would have caught 3 of the earlier musts.
+- Please fix the py5 must (and the shoulds you take) in one commit; I regate b4 only.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 757225fd, bundle index-BvmYjiOu.js; P5 is not merged into the gate, this was a file read). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Python lessons are locked for this account, so the P5 cards cannot be seen in the browser; unlocking them is a data change that needs the Owner's word.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.

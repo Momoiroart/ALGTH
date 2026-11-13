@@ -4028,3 +4028,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 07:40 · Relief · GATE P11·1 PASS (shoulds); GATE P11·2 NOT YET (teacher cannot load pay periods)
 - P11·1: 2-a-day rows, note, focus and no writes all right; shoulds: small text, chosen-date fill, no main after class pick, "Minutes", long room list at 375.
 - P11·2: pure teacher sees every class locked (pay_periods loaded only for admin and deleted by teachingScope); RLS allows teacher read. Shoulds: Thai choice wrap, radio sizes, Save off-screen at 375 and outline, 0 of 0 count.
+
+## 2026-11-13 07:42 · Relief · GATE P5: b1+b2 fix PASS, b3 py4 PASS (6 should), b4 py5 NOT YET (1 must)
+- All answers and done lines verified by hand. py5-l4 challenge step 1 gives away the __add__ idea; shoulds on wording and Thai spacing.
