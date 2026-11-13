@@ -37,6 +37,9 @@ insert into public.user_roles(user_id,org_id,role) values
  (pg_temp.k(6),'11111111-1111-4111-8111-111111111111','student'),(pg_temp.k(7),'11111111-1111-4111-8111-111111111111','student'),
  (pg_temp.k(8),'11111111-1111-4111-8111-111111111111','student'),(pg_temp.k(9),'11111111-1111-4111-8111-111111111111','student'),
  (pg_temp.k(10),'22222222-2222-4222-8222-222222222222','admin');
+-- class_members needs a student_profiles row for each pupil (class_members_org_id_student_id_fkey).
+insert into public.student_profiles(user_id,org_id,username)
+ select pg_temp.k(n),'11111111-1111-4111-8111-111111111111','synthetic.roster.'||n from unnest(array[5,6,7,8,9]) n;
 insert into public.classes(id,org_id,name,teacher_id,status) values
  (pg_temp.k(20),'11111111-1111-4111-8111-111111111111','Synthetic roster class A',pg_temp.k(2),'active'),
  (pg_temp.k(21),'11111111-1111-4111-8111-111111111111','Synthetic roster class B',pg_temp.k(4),'active');
