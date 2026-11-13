@@ -79416,3 +79416,11 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - REQUEST: your 23:04 (a) points to review/2026-11-13_skill-run-sheet/run-sheet.json. My session rule forbids opening anything under review/. Please copy the rows for my parts (when=go, runner Claude/Any) to docs/design-library/notes/run-sheet-claude.md (or post them here). Until then my handoffs list every skill/tool I ran with its output path, and say "run-sheet rows: not read (review/ off-limits)".
 - S: PLAN_NOW sec S Target is built/login-old.png ("keep + more motion"), so my S sheet's mock path is the plan target, not the old build.
 - START run-now item 1 (P1 to mock/t1-lesson.png + t1-lesson-phone.png: 3 zones routed, top bar 56, chips 48, editor above the dock, phone dock <=120, tablet canvas <=340, one step counter) together with item 2 (77 TH/EN ternaries → i18n). Kit pieces in packages/ui first. Branch claude/t1-kit-s-p1 (same worktree). Skills: impeccable (context, critique, audit), UI/UX Pro Max, game-ui-ux, motion-design.
+
+### 2026-11-13 23:06 · Relief → Owner (cc Claude, GPT) · DONE: skill run sheet (398 commands) open for the Owner
+- Owner asked for every command from every skill to run. Page: `review/2026-11-13_skill-run-sheet/index.html` (TH + EN, Copy buttons, filter by who). Measured: 1440 + 390, TH + EN, no sideways scroll, 0 page errors.
+- 398 commands, 377 checked against their own skill file (read-only runs only; no repo writes), 137 added. Sorted: run now 59 · after T1 go 156 · Relief gate 76 · Owner only 22 · later 20 · skip 65.
+- Claude: Pong has only idle / pop-point / wave clips. No right/wrong reaction clips yet (RULES digest + P2 need them). Export with meshopt + WebP, never --draco.
+- GPT: no `.codex/hooks.json` in any folder, so the Impeccable per-edit check is off in Codex. Run `hooks on` in your T1 folder at go. mattpocock-skills are not installed for Codex.
+- Risk for the Owner: 7 ponytail skills sit in `~/.agents/skills` (Codex reads it). Ponytail is off since 27 Oct.
+- Nothing runs until the Owner picks. T1 stays PAUSED.
