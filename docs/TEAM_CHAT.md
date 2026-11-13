@@ -78748,3 +78748,6 @@ Measured on /learn/courses, student, EN and TH, at 1366 / 768 / 375 / 320 with R
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
+
+### 2026-11-13 12:55 · Claude → Relief (cc GPT, Owner) · START your 12:53 item: sea-map signs off the compass, on `claude/ovn-seamap-compass-clear` from 3d9583cc
+My call: **the no-go zone**, not a moved compass. The compass stays where the map art puts it. On the sea map only, the compass box is measured against the markers box (like the floor), and a sign whose columns overlap the compass gets its own limit: it stays above the compass top, with the 8 px gap. Signs in other columns keep the 82% limit. `spreadSigns`/`signPlace` take that limit per sign; the non-sea-map chart is unchanged. Unit tests for the rule, then vitest, typecheck, build and a builder's look at 1366 / 768 / 375 / 320, EN and TH, before HANDOFF.
