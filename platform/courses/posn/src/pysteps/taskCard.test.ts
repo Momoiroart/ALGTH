@@ -82,4 +82,36 @@ describe('B1: the task cards', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(css).not.toMatch(/\[data-look[\]=]/);
   });
+  // Relief GATE P5 (13 Nov 07:42): three checks that would have caught earlier musts.
+  // 1. [ ] is only for a button's name (it shows as a chip), never for a list, and EN and TH name the same buttons.
+  const buttons = new Set(['[Run]', '[รัน]', '[Check]', '[ตรวจคำตอบ]', '[Next line]', '[บรรทัดถัดไป]', '[Hint 1]', '[คำใบ้ 1]']);
+  const chipsIn = (text: string) => [...text.matchAll(/\[[^\]]*\]/g)].map(match => match[0]);
+  it.each(cards)('$at puts only button names in [ ], the same in EN and TH', ({ task }) => {
+    for (const each of [task.chip, task.goal, ...task.steps, ...(task.done ? [task.done] : []), task.why]) {
+      for (const chip of [...chipsIn(each.en), ...chipsIn(each.th)]) expect(buttons.has(chip), chip).toBe(true);
+      expect(chipsIn(each.th).length).toBe(chipsIn(each.en).length);
+    }
+  });
+  // 2. An exam chip "question n of m" counts the questions in its own exam, in both languages.
+  it.each(pyStepLessons.filter(lesson => lesson.steps.some(step => / of \d/.test(step.task?.chip.en ?? ''))).map(lesson => lesson.id))('%s numbers its questions n of m', id => {
+    const steps = pyStepLessons.find(lesson => lesson.id === id)?.steps.filter(step => / of \d/.test(step.task?.chip.en ?? '')) ?? [];
+    steps.forEach((step, at) => {
+      expect(step.task?.chip.en).toMatch(new RegExp(`question ${at + 1} of ${steps.length}$`));
+      expect(step.task?.chip.th).toMatch(new RegExp(`ข้อ ${at + 1} จาก ${steps.length}$`));
+    });
+  });
+  // 3. A code step's Done when says what its visible example shows: every number and quoted piece in it comes from the
+  // example's output (or its input, when the line starts "Enter"), and the Thai uses no other numbers. "list 2" or "a
+  // list of 2" counts lists or items, so it is left out.
+  const codeCards = pyStepLessons.flatMap(lesson => lesson.steps.flatMap(step => (step.task?.done && step.ask.kind === 'code' ? [{ at: `${lesson.id}/${step.id}`, done: step.task.done, cases: step.ask.visibleCases }] : [])));
+  const numbers = (text: string): string[] => [...(text.match(/\d+/g) ?? [])];
+  const quoted = (text: string) => [...text.matchAll(/(?<!\w)'([^']*)'(?!\w)/g)].map(match => match[1]);
+  it.each(codeCards)('$at has a Done when that matches its visible example', ({ done, cases }) => {
+    const shown = cases.flatMap(each => each.expected ?? []).join('\n');
+    const typed = /^Enter /.test(done.en) ? cases.flatMap(each => each.input).join('\n') : '';
+    const allowed = new Set([...numbers(shown), ...numbers(typed)]);
+    for (const n of numbers(done.en.replace(/\b[Ll]ist (of )?\d\b(?!,)/g, ''))) expect(allowed.has(n), `${n} in "${done.en}"`).toBe(true);
+    for (const piece of quoted(done.en)) expect(`${shown}\n${typed}`, piece).toContain(piece);
+    for (const n of numbers(done.th)) expect(allowed.has(n) || numbers(done.en).includes(n), `${n} in "${done.th}"`).toBe(true);
+  });
 });
