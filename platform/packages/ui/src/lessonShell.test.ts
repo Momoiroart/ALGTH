@@ -117,8 +117,12 @@ describe('the lesson shell sheet', () => {
   it('uses tokens only: no raw colour and no gradient', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i); expect(css).not.toMatch(/rgba?\(|hsla?\(|gradient\(/);
   });
-  it('keeps the top bar 56 px and its inside at most 1680 px wide', () => {
-    expect(rule('.kit-topbar')).toContain('height: 56px'); expect(rule('.kit-topbar-in')).toContain('max-width: 1680px');
+  it('keeps the top bar 56 px and its inside as wide as the zones (at most 1880 px)', () => {
+    expect(rule('.kit-topbar')).toContain('height: 56px'); expect(rule('.kit-topbar-in')).toContain('max-width: 1880px');
+    expect(rule('.kit-workspace')).toContain('max-width: 1880px');
+  });
+  it('keeps whatever sits in a zone inside its scroll (the body is their containing block)', () => {
+    expect(rule('.kit-zone-body')).toMatch(/position: relative;[^}]*overflow: auto/);
   });
   it('makes every step a 48 px learner target', () => {
     expect(rule('.kit-step-node')).toContain('min-width: 48px; min-height: 48px');
@@ -136,8 +140,8 @@ describe('the lesson shell sheet', () => {
     expect(css).toMatch(/@media \(min-width: 1280px\) \{\s*\.kit-workspace \{[^}]*grid-template-areas: "trace task stage"/);
     expect(rule('.kit-workspace')).toContain('grid-template-areas: "trace" "task" "stage"');
   });
-  it('keeps the phone action bar inside the lowest 120 px', () => {
-    expect(css).toMatch(/@media \(max-width: 767px\) \{[^@]*\.kit-workspace-zone\[data-zone=task\] \.kit-zone-foot \{ position: fixed;[^}]*bottom: 0;[^}]*max-height: 120px/);
+  it('pins the action bar inside the lowest 120 px wherever the page scrolls (below 1280 px)', () => {
+    expect(css).toMatch(/@media \(max-width: 1279px\) \{[^@]*\.kit-workspace-zone\[data-zone=task\] \.kit-zone-foot \{ position: fixed;[^}]*bottom: 0;[^}]*max-height: 120px/);
   });
   it('stops every moving part, by device and by app setting', () => {
     const calm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
@@ -158,7 +162,12 @@ describe('the lesson shell sheet', () => {
     expect(rule('.kit-step + .kit-step::before')).toContain('calc(var(--i, 0) * 60ms)');
   });
   it('shows names from 1024 px, numbers only from 768 to 1023 px, and the counter below 768 px', () => {
-    expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 1023px\) \{ \.kit-step-label \{ display: none; \}/);
+    expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 1023px\) \{ \.kit-step-label \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
+    expect(css).not.toMatch(/\.kit-step-label \{ display: none/);
+  });
+  it('shows the lesson bar\'s steps as numbered dots, the current one with its name, the star on the hardest dot', () => {
+    expect(css).toMatch(/\.kit-topbar-steps \.kit-step:not\(\[data-state=now\]\) \.kit-step-label,\s*\.kit-topbar-steps \.kit-step-mark-word \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset\(50%\);/);
+    expect(rule('.kit-topbar-steps .kit-step-mark')).toContain('position: absolute');
     expect(css).toMatch(/@media \(max-width: 767px\) \{\s*\.kit-stepper-list \{ display: none; \}\s*\.kit-stepper-count, \.kit-stepper-bar \{ display: block; \}/);
   });
   it('slides the tray in over 340 ms and lights the Next lesson button once', () => {

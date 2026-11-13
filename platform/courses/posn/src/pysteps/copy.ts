@@ -132,6 +132,7 @@ export const pyCopy = {
       lessonDone: 'Lesson done. The next lesson is open.',
       // P1 rebuild: the three zones (trace, task, stage) and the stepper.
       traceZone: 'Line-by-line trace', codeZone: 'Your code', taskZone: 'Your task', stageZone: "Pong's stage", workspace: 'Lesson workspace',
+      traceWait: 'Press "{button}" to watch it run one step at a time. Each box shows what it holds.',
       traceAt: 'Trace {n} of {total}', reset: 'Start again', changed: 'changed', runsNow: 'runs now', errorHere: 'the program stopped here',
       wellDone: 'Well done!', steps: 'Steps in this lesson', stateDone: 'done', stateNow: 'you are here', stateNext: 'not yet', traceControls: 'Trace controls',
     },
@@ -238,6 +239,7 @@ export const pyCopy = {
       runLines: 'รันให้ครบทุกบรรทัดก่อน แล้วค่อยตรวจ', program: 'โปรแกรม', answer: 'คำตอบของเรา', side: 'ป๋องกับผลตรวจ', dock: 'ปุ่มของข้อนี้',
       lessonDone: 'จบบทเรียนแล้ว บทต่อไปเปิดแล้ว',
       traceZone: 'ไล่โค้ดทีละบรรทัด', codeZone: 'โค้ดของเรา', taskZone: 'โจทย์ของเรา', stageZone: 'เวทีของป๋อง', workspace: 'พื้นที่เรียน',
+      traceWait: 'กด "{button}" แล้วดูโปรแกรมทำงานไปทีละขั้น กล่องแต่ละใบจะบอกว่าเก็บค่าอะไรไว้',
       traceAt: 'ไล่ครั้งที่ {n} จาก {total}', reset: 'เริ่มใหม่', changed: 'เปลี่ยนแล้ว', runsNow: 'กำลังทำงาน', errorHere: 'โปรแกรมหยุดตรงนี้',
       wellDone: 'เก่งมาก!', steps: 'ขั้นในบทนี้', stateDone: 'เสร็จแล้ว', stateNow: 'อยู่ตรงนี้', stateNext: 'ยังไม่ถึง', traceControls: 'ปุ่มไล่โค้ด',
     },

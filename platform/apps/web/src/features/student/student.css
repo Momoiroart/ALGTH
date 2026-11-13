@@ -265,7 +265,21 @@
 .app-topbar:has(>.topbar-page>.kit-topbar){min-height:56px;padding-block:0;padding-inline-start:0}
 .app-topbar>.topbar-page:has(>.kit-topbar){align-self:stretch}
 .app-topbar>.topbar-page>.kit-topbar{height:100%;min-height:56px;border-bottom:0;background:none}
-.kit-topbar .lesson-more{flex:none}
+/* More (sound, the tour) in the kit bar: a 48 px button, its menu a card under it. Not tied to a look switch. */
+.kit-topbar .lesson-more{position:relative;flex:none}
+.kit-topbar .lesson-more>summary{display:grid;place-items:center;width:48px;height:48px;box-sizing:border-box;border-radius:var(--radius-control);color:var(--color-ink);list-style:none;cursor:pointer;touch-action:manipulation}
+.kit-topbar .lesson-more>summary::-webkit-details-marker{display:none}
+.kit-topbar .lesson-more>summary:hover,.kit-topbar .lesson-more[open]>summary{background:var(--color-primary-soft);color:var(--color-primary)}
+.kit-topbar .lesson-more>summary:focus-visible{outline:3px solid var(--color-primary);outline-offset:var(--focus-offset)}
+.kit-topbar .lesson-more>div{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:40;display:grid;gap:8px;min-width:220px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);box-shadow:var(--e3)}
+.kit-topbar .lesson-more .lesson-sound-toggle{min-height:48px}
+/* From 1280 the kit's three zones fill the screen under the app bar (56 px and its 1 px edge): no page padding above or
+   below them, and the dev-only status line steps aside so nothing scrolls the page. */
+@media(min-width:1280px){
+.app-frame>.app-body>main.app-content:has(.kit-workspace){padding-block:0}
+.app-content .kit-workspace{--kit-topbar-height:57px}
+.app-frame:has(.kit-workspace) .app-footer{display:none}
+}
 /* Student shell nav labels (Relief 13 Nov 09:01): 16px with a 1.4 line height at every width. Scoped to the student
    shell (its main carries data-learner), so the parent, teacher and admin menus keep their own rules. On a phone the
    five places share the bottom bar: a long Thai label (ตารางเรียน, โลกของฉัน) breaks between words onto a second line

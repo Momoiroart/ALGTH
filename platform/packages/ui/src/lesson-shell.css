@@ -2,9 +2,9 @@
    Tokens only. Learner targets 48 px. Thai headings 1.35 or more, body 1.6. Every moving part has a calm branch. */
 
 
-/* Top bar: 56 px, the inside capped at 1680 px. Left Back + badge, centre steps, right save · TH/EN · Next lesson. */
+/* Top bar: 56 px, the inside capped at 1880 px (the zones' width). Left Back + badge, centre steps, right save · TH/EN · Next lesson. */
 .kit-topbar { position: relative; z-index: 30; height: 56px; border-bottom: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); }
-.kit-topbar-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; height: 100%; max-width: 1680px; margin: 0 auto; padding: 0 16px; }
+.kit-topbar-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; height: 100%; max-width: 1880px; margin: 0 auto; padding: 0 16px; }
 .kit-topbar-start, .kit-topbar-end { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kit-topbar-steps { display: flex; justify-content: center; min-width: 0; container: kit-steps / inline-size; }
 
@@ -49,12 +49,21 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 @keyframes kit-step-pill { from { transform: scaleX(1.12); } to { transform: scaleX(1); } }
 @keyframes kit-step-pulse { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
 /* Three sizes (Relief picks P1-a): names from 1024 px, numbers only from 768 to 1023, the counter line below 768.
-   The container rule also drops the names whenever the bar itself is too tight for them. */
-@media (min-width: 768px) and (max-width: 1023px) { .kit-step-label { display: none; } .kit-step-node, .kit-step[data-state=now] .kit-step-node { padding: 0; } }
-@container kit-steps (max-width: 600px) { .kit-step-label { display: none; } .kit-step-node, .kit-step[data-state=now] .kit-step-node { padding: 0; } }
+   The container rule also drops the names whenever the bar itself is too tight for them. A folded name leaves the
+   screen but stays the step's name for screen readers. */
+.kit-step-node { position: relative; }
+@media (min-width: 768px) and (max-width: 1023px) { .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-step-node, .kit-step[data-state=now] .kit-step-node { padding: 0; } }
+@container kit-steps (max-width: 600px) { .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-step-node, .kit-step[data-state=now] .kit-step-node { padding: 0; } }
 /* Where names fold to dots, the star sits on the dot's corner and its word stays for screen readers only. */
-@media (min-width: 768px) and (max-width: 1023px) { .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-end: 0; } .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
-@container kit-steps (max-width: 600px) { .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-end: 0; } .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@media (min-width: 768px) and (max-width: 1023px) { .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-start: 30px; } .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@container kit-steps (max-width: 600px) { .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-start: 30px; } .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* In the lesson's top bar (mock/t1-lesson.png) the steps are numbered dots; only the current step keeps its name, in
+   its pill, while there is room. The star marks the hardest step on its dot's corner. */
+.kit-topbar-steps .kit-step:not([data-state=now]) .kit-step-label,
+.kit-topbar-steps .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kit-topbar-steps .kit-step:not([data-state=now]) .kit-step-node { padding: 0; }
+.kit-topbar-steps .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-start: 30px; }
+@container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-topbar-steps .kit-step[data-state=now] .kit-step-node { padding: 0; } }
 @media (max-width: 767px) {
   .kit-stepper-list { display: none; }
   .kit-stepper-count, .kit-stepper-bar { display: block; }
@@ -100,7 +109,7 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 @keyframes kit-save-tick { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
 
 /* The 3-zone workspace. */
-.kit-workspace { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "trace" "task" "stage"; gap: 16px; max-width: 1680px; margin: 0 auto; padding: 16px; }
+.kit-workspace { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "trace" "task" "stage"; gap: 16px; max-width: 1880px; margin: 0 auto; padding: 16px; }
 .kit-workspace-zone { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .kit-workspace-zone[data-zone=trace] { grid-area: trace; }
 .kit-workspace-zone[data-zone=task] { grid-area: task; }
@@ -127,15 +136,40 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 .kit-zone-icon { display: inline-flex; flex: none; color: var(--color-primary); }
 .kit-zone-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
 .kit-zone-meta { flex: none; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
-.kit-zone-body { flex: 1; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
+/* The body is the containing block of anything placed inside it (screen-reader-only words sit absolute), so nothing
+   escapes its scroll and stretches the page (P1: a looked-back step grew a 1440 × 900 page by 37 px). */
+.kit-zone-body { position: relative; flex: 1; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
 .kit-zone-foot { padding: 8px 16px; border-top: 1px solid var(--color-border); background: var(--color-surface); }
 /* An action dock in a zone foot belongs to the zone: no second edge, no second shadow. */
 .kit-zone-foot:has(> .lf-dock) { padding: 0; }
 .kit-zone-foot > .lf-dock { position: static; border-top: 0; background: transparent; box-shadow: none; }
-/* Phones: the task zone's action bar sits in the lowest 120 px of the screen, always in thumb reach. */
+.kit-zone-foot > .lf-dock :is(button, a) { min-height: 48px; }
+/* In a narrow zone (from 1280) and on a phone the dock's buttons wrap as one set, two rows at most instead of a
+   stack: the quiet ones first, the status line beside the main button, the main button last. */
+@media (min-width: 1280px), (max-width: 640px) {
+  .kit-zone-foot > .lf-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .kit-zone-foot > .lf-dock > :is(.lf-dock-side, .lf-dock-main) { display: contents; }
+  .kit-zone-foot > .lf-dock button, .kit-zone-foot > .lf-dock a { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+  .kit-zone-foot > .lf-dock [data-main-action] { order: 2; }
+  .kit-zone-foot > .lf-dock .lf-dock-status { min-width: 0; text-align: start; }
+  .kit-zone-foot > .lf-dock .lf-dock-status:empty { display: none; }
+}
+@media (min-width: 1280px) { .kit-zone-foot > .lf-dock .lf-dock-status { order: -1; flex: 1 0 100%; } }
+@media (max-width: 640px) {
+  .kit-zone-foot > .lf-dock { padding: 4px 8px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .kit-zone-foot > .lf-dock .lf-dock-status { order: 1; flex: 1 1 160px; }
+  /* Back keeps its arrow and its name for screen readers, so the row has room for the other buttons. */
+  .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) { flex: none; min-width: 48px; padding-inline: 12px; }
+  .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Below 1280 the page scrolls through the zones, so the task zone's action bar is pinned to the lowest 120 px of the
+   screen: always in view on a tablet, always in thumb reach on a phone. */
+@media (max-width: 1279px) {
+  .kit-workspace { padding-bottom: calc(var(--kit-dock-room, 112px) + 16px); }
+  .kit-workspace-zone[data-zone=task] .kit-zone-foot { position: fixed; inset-inline: 0; bottom: 0; z-index: 25; max-height: 120px; padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--e3); }
+}
 @media (max-width: 767px) {
   .kit-workspace { padding: 8px 8px calc(var(--kit-dock-room, 112px) + 8px); gap: 12px; }
-  .kit-workspace-zone[data-zone=task] .kit-zone-foot { position: fixed; inset-inline: 0; bottom: 0; z-index: 25; max-height: 120px; padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--e3); }
   .kit-zone-body { padding: 12px; }
 }
 

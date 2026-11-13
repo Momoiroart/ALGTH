@@ -20,7 +20,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check as CheckMark, ChevronLeft, ChevronRight, ClipboardList, CodeXml, Lightbulb, Lock, RotateCcw, Star } from 'lucide-react';
+import { Check as CheckMark, ChevronLeft, ChevronRight, ClipboardList, CodeXml, Lightbulb, Lock, Play, RotateCcw, Star } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { PyReview } from './components/PyReview.tsx';
@@ -1030,7 +1030,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <div className="py-program lf-program" tabIndex={0} role="region" aria-label={t.code}>
       {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
       {runnerSteps && runnerProgram ? <><LineRunner key={runnerKey} handle={runnerRef} quiet startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ runner: runnerKey, at: next }); setProblem(''); }} runAll guess kit={{ controls: traceFoot }}/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
-        : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped} kit={{ controls: traceFoot }}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
+        : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped} kit={{ controls: traceFoot }}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{canSee && !seenNow && <p className="lf-trace-wait"><Play size={24} strokeWidth={2.25} aria-hidden="true"/><span>{fill(f.traceWait, { button: t.seeItRun })}</span></p>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
     </div>
   ) : null;
   const flowCode = flowOn && step && step.ask.kind === 'code' ? (
@@ -1063,9 +1063,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {mainButton}
       </ActionDock>}>
       <section ref={stepRef} className="lf-step-body" aria-labelledby={`${id}-step`}>
-        <StepHeading id={`${id}-step`} headingRef={headingRef} count={fill(t.task, { n: view + 1, total: lesson.steps.length })} name={t.phase[step.phase]}/>
+        {/* The heading names the step as its dot in the lesson bar does (P1: "Predict" under a "Guess" dot), and a guess says
+            it earns no points on the count line, as the old player did, not as a loose line under the story. */}
+        <StepHeading id={`${id}-step`} headingRef={headingRef} count={step.phase === 'predict' ? `${fill(t.task, { n: view + 1, total: lesson.steps.length })} · ${t.noPoints}` : fill(t.task, { n: view + 1, total: lesson.steps.length })} name={rework ? reworkCopy[locale].pill[step.phase] : t.phase[step.phase]}/>
         {view === 0 && lesson.story[locale] && <p className="lf-story"><Prose text={keepMai(lesson.story[locale])}/></p>}
-        {step.phase === 'predict' && <p className="lf-note">{t.noPoints}</p>}
         {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
         {welcomeBox}
         {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
@@ -1156,7 +1157,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {cheer > 0 && <PartyPaper key={cheer}/>}
     </div>
   ) : null;
-  const flowSteps = flowOn ? <LessonStepper label={f.steps} counter={mapLine} stateWords={{ done: f.stateDone, now: f.stateNow, next: f.stateNext }}
+  // One question count per screen: the flow's step heading says "Question 6 of 8", so its stepper names the step only
+  // (the map line's "question 1 of 1" counts inside the step and read as a second, different count on a phone).
+  const flowCounter = done || final ? mapLine : fill(t.stepOf, { n: viewedPhase + 1, total: phases.length, name: mapItems[viewedPhase]?.name ?? t.phase[step!.phase] });
+  const flowSteps = flowOn ? <LessonStepper label={f.steps} counter={flowCounter} stateWords={{ done: f.stateDone, now: f.stateNow, next: f.stateNext }}
     steps={mapItems.map((item, i) => ({ id: String(i), label: item.name, state: i === (final ? view : viewedPhase) ? 'now' as const : item.done ? 'done' as const : 'next' as const, open: item.reach, mark: item.star ? t.hardest : undefined }))}
     onSelect={pick => { const i = Number(pick); if (final) show(i, false); else pickBar(i); }}/> : null;
 
