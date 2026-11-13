@@ -60,6 +60,11 @@ export const classroomTodayEn = {
     'bad-stars': 'Give 1, 2 or 3 stars, or tap the same star again to clear it.',
     other: 'This could not be saved. Refresh the page and try again, or tell an admin.',
   } satisfies Record<ClassroomRefusal, string>,
+  liveStep: {
+    notStarted: 'Not started yet',
+    noSteps: 'In the lesson',
+    step: (step: number, steps: number) => `Step ${step} of ${steps}`,
+  },
   failed: 'We could not reach the server. Check the internet and tap again. A mark is never counted twice.',
   uncertain: 'We are not sure the last tap was saved. Refresh the list to check, then tap again if needed.',
 };

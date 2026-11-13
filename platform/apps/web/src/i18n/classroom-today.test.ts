@@ -31,6 +31,12 @@ describe('classroom today words', () => {
       for (const line of Object.values(copy.refused)) expect(line.length).toBeGreaterThan(25);
     }
   });
+  it('says where each pupil is in the lesson, in both languages', () => {
+    expect([classroomTodayEn.liveStep.notStarted, classroomTodayEn.liveStep.noSteps, classroomTodayEn.liveStep.step(3, 6)])
+      .toEqual(['Not started yet', 'In the lesson', 'Step 3 of 6']);
+    expect([classroomTodayTh.liveStep.notStarted, classroomTodayTh.liveStep.noSteps, classroomTodayTh.liveStep.step(3, 6)])
+      .toEqual(['ยังไม่เริ่มบทเรียน', 'อยู่ในบทเรียน', 'ขั้นที่ 3 จาก 6']);
+  });
   it('counts with numbers in both languages', () => {
     expect(classroomTodayEn.count(3, 5)).toBe('3 of 5 here');
     expect(classroomTodayTh.count(3, 5)).toBe('มาเรียน 3 จาก 5 คน');

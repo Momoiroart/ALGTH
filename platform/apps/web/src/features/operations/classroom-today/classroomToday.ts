@@ -55,6 +55,43 @@ export function readClassroomToday(value: unknown): ClassroomToday | null {
   return { sessionId: d.session_id, logId: d.log_id, own: d.own, logStatus: d.log_status as LogStatus | null, locked: d.locked, guests: d.guests as number, pupils };
 }
 
+/**
+ * The live step. pupil_lesson_steps(p_session) (GPT) returns rows from Claude's lesson_steps_for:
+ * one row per pupil who has started a lesson, (student_id, lesson_id, step, steps, updated_at).
+ * steps = 0 means the lesson has no steps (shown as "lesson open").
+ */
+interface StepRow { lessonId: string; step: number; steps: number; at: number }
+export type LessonSteps = ReadonlyMap<string, StepRow>;
+export type PupilStep =
+  | { kind: 'notStarted' }
+  | { kind: 'noSteps'; lessonId: string }
+  | { kind: 'step'; lessonId: string; step: number; steps: number };
+
+const isCount = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+
+/** The rows by pupil (latest lesson wins), or null when any row cannot be read. */
+export function readLessonSteps(value: unknown): LessonSteps | null {
+  if (!Array.isArray(value)) return null;
+  const steps = new Map<string, StepRow>();
+  for (const raw of value) {
+    const r = raw as Record<string, unknown> | null;
+    if (!r || typeof r !== 'object' || !isText(r.student_id) || !isText(r.lesson_id) || !isCount(r.step) || !isCount(r.steps)) return null;
+    if (r.steps > 0 && r.step > r.steps) return null;
+    const at = typeof r.updated_at === 'string' ? Date.parse(r.updated_at) : NaN;
+    if (Number.isNaN(at)) return null;
+    const before = steps.get(r.student_id);
+    if (!before || at > before.at) steps.set(r.student_id, { lessonId: r.lesson_id, step: r.step, steps: r.steps, at });
+  }
+  return steps;
+}
+
+export function stepFor(steps: LessonSteps, studentId: string): PupilStep {
+  const row = steps.get(studentId);
+  if (!row) return { kind: 'notStarted' };
+  if (row.steps === 0) return { kind: 'noSteps', lessonId: row.lessonId };
+  return { kind: 'step', lessonId: row.lessonId, step: row.step, steps: row.steps };
+}
+
 /** Late counts as here (and for pay); absent and excused do not. */
 export const countsAsPresent = (mark: AttendanceMark | null): boolean => mark === 'present' || mark === 'late';
 

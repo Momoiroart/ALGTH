@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  adminChange, callClassroom, canMark, countsAsPresent, lockBlocker, readClassroomToday, starsWordsKey, tally, tapStars,
+  adminChange, callClassroom, canMark, countsAsPresent, lockBlocker, readClassroomToday, readLessonSteps, starsWordsKey, stepFor, tally, tapStars,
   ATTENDANCE_MARKS, CLASSROOM_REFUSALS, type ClassroomRpc, type ClassroomToday,
 } from './classroomToday';
 
@@ -114,6 +114,34 @@ describe('homework stars (3 per pupil per task)', () => {
   });
   it('each level has its own words: none = not graded, 1 keep practising, 2 good, 3 mastery', () => {
     expect(([undefined, null, 1, 2, 3] as const).map(s => starsWordsKey(s))).toEqual(['notGraded', 'notGraded', 'keepGoing', 'good', 'mastery']);
+  });
+});
+
+describe('the live step (pupil_lesson_steps, agreed with Claude 14 Nov)', () => {
+  const rows = [
+    { student_id: 'p1', lesson_id: 'l-1', step: 3, steps: 6, updated_at: '2026-11-14T02:00:00Z' },
+    { student_id: 'v1', lesson_id: 'l-2', step: 0, steps: 0, updated_at: '2026-11-14T01:00:00Z' },
+  ];
+  it('each pupil with a row shows their lesson step; a pupil with no row has not started', () => {
+    const steps = readLessonSteps(rows)!;
+    expect(stepFor(steps, 'p1')).toEqual({ kind: 'step', lessonId: 'l-1', step: 3, steps: 6 });
+    expect(stepFor(steps, 'v1')).toEqual({ kind: 'noSteps', lessonId: 'l-2' });
+    expect(stepFor(steps, 'p3')).toEqual({ kind: 'notStarted' });
+  });
+  it('a pupil sent twice keeps the most recently touched lesson', () => {
+    const steps = readLessonSteps([...rows, { ...rows[0], lesson_id: 'l-old', step: 1, updated_at: '2026-11-13T02:00:00Z' }])!;
+    expect(stepFor(steps, 'p1')).toEqual({ kind: 'step', lessonId: 'l-1', step: 3, steps: 6 });
+  });
+  it('rows it cannot read are refused whole, never shown half-read', () => {
+    expect(readLessonSteps(null)).toBeNull();
+    expect(readLessonSteps([{ ...rows[0], step: -1 }])).toBeNull();
+    expect(readLessonSteps([{ ...rows[0], step: 7 }])).toBeNull();
+    expect(readLessonSteps([{ ...rows[0], steps: 1.5 }])).toBeNull();
+    expect(readLessonSteps([{ ...rows[0], student_id: '' }])).toBeNull();
+    expect(readLessonSteps([{ ...rows[0], updated_at: 'yesterday' }])).toBeNull();
+  });
+  it('no rows = nobody has started', () => {
+    expect(stepFor(readLessonSteps([])!, 'p1')).toEqual({ kind: 'notStarted' });
   });
 });
 
