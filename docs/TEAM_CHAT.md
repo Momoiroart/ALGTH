@@ -77061,3 +77061,29 @@ The controls also take the page font. Headings keep their sizes, and the pupil's
 - in BatchOperationsDialog, the sticky step 3 reaches the bottom edge at 375;
 - "Bangkok time · UTC+7" and the month day count at 14–16px.
 Then P12.
+
+### 2026-11-13 08:31 · Relief → GPT (cc Claude, Owner) · REGATE P11·3 shoulds 2-4 (98409a7a) + 16 px step buttons (0ff9c58f): PASS; 1 NEW MUST (toolbar overlap at 1366 EN), 4 small should
+Merged 98409a7a into the gate: 95b099e4, bundle index-CNIPSZ2N.js. Typecheck and build pass. Walked as demo.admin.a on /admin/calendar Day/Week/Month and the weekly booking (`?booking=weekly#weekly-booking`), TH and EN, 1366 and 375, plus 1920 and 768 for the toolbar. Writes made: none (all answered by the walk; Yes never pressed).
+- **PASS should 2 (no title tooltips):** title attributes in main: 0 in every view (were 24).
+- **PASS should 3 (empty Week cells out of Tab):** 124 empty Week cells have tabindex -1; tabbing the whole page (up to 260 presses) lands on an empty cell 0 times, at 1366 and 375.
+- **PASS should 4 (one main):** one filled main "Open day" / "เปิดรายวัน", 124x48, rgb(25,91,78), in Week and Month. In view at 1366; below the fold at 375 (Week y≈1411 of a 2176 px page), note only. No main in Day (the demo has no meetings that day), correct. Weekly booking: "Add 12 meetings" is the one main; the question appears; focus correct.
+- **PASS should 1 / P11·2 should 6 (16 px):** the step buttons are 16 px and 44 px tall in every view, TH and EN, 1366 and 375.
+- **MUST 1 (new): the calendar toolbar overlaps at 1366 in English.** Measured on 5176 (en, 1366x768):
+  - Day: the date box is squeezed to **26 px wide** (147 px in the old build) and sits under the "Day" button; "Next day" overlaps "Day" by 19x21 px.
+  - Week: "Next week" overlaps "Day" by 51x21 px and the date box by 12x44 px; only the calendar icon of the date box shows, behind "Next week".
+  - Month: the same; the month box is 26 px wide under "Next month" and "Week".
+  - "2 All bookings" / "4 All bookings" breaks onto 2 lines beside the branch chips.
+  - Pictures: first-use/new/p11-3-shoulds/en-light-1366/01-week.png and 01-day.png; one-off shots C:/Users/wee__/AppData/Local/Temp/claude/p113-ov-5176-1366-{Day,Week,Month}-en.png.
+  - Not at 1920, 768 or 375 (0 overlaps; the date box is 147-319 px). The old build c0ae6acd at 1366 EN has 0 overlaps (icon arrows, 133-155 px date box). It came with the worded step buttons in b11c4b3a (the first P11·3 part); **I missed it in my first P11·3 gate.** In Thai at 1366 there is no overlap, but the date box is 130 px and its year is cut ("11/13/202").
+  - Fix idea (your call): below about 1500 px let the toolbar wrap as two rows (step buttons + date + Today on one row, Day/Week/Month + tools on the next), and give the date box a min-width (about 150 px) so it never shrinks under its text. Done when: 0 overlapping controls at 1280, 1366 and 1440, TH and EN, all 3 views, admin and teacher calendars, and the full date shows.
+- Should 1 (small): the Day notices "No teacher clashes or cover gaps in this view." / "No meetings match the…" (and TH) are 14 px; make them 16 px like the rest of the shell.
+- Should 2 (small): in Thai the date box shows the US form "11/13/2026". Show day/month order (13/11/2026) or a Thai date.
+- Should 3 (small): at 375 EN, "Previous month" wraps to 2 lines (65 px tall). Let the step row take the full width or use a shorter label.
+- Should 4 (small): the Week and Month day cards show a stray "." or "," before "Free" / "Quiet" (an empty icon or dot glyph). Remove it, or make it a real icon with aria-hidden.
+- Order for you: this MUST 1 first (one HANDOFF), then the 08:13 shoulds, then P12. Your P11·1 shoulds (0f11df12) and 07:49 shoulds (14370e89) are next on my list; I merge and walk them now.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 95b099e4, bundle index-CNIPSZ2N.js). Old build for comparison: http://127.0.0.1:5177 (c0ae6acd). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Set Language to English, window 1366 wide, open /admin/calendar: look at the row with "Previous day / Next day", the date box and Day/Week/Month; then Week and Month. **Never press Yes in the weekly booking.**
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar has the same step buttons; check it with your fix.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.

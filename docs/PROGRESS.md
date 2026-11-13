@@ -4051,3 +4051,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - Teacher calendar now reads pay periods (dates only); Demo Class A shows only its true "no pupils" reason. Gate 90c8ebc4, bundle index-QiwwXAwH.js. Shoulds: sticky Save block to the dialog edge at 375; "Bangkok time" line 13.3 px.
 
 ## 2026-11-13 08:15 · Relief · GATE Claude (c) old/new notes PASS; old build c0ae6acd served on 5177 for the Owner's page
+
+## 2026-11-13 08:31 · Relief · REGATE P11·3 shoulds 2-4 + 16 px PASS; NEW MUST toolbar overlap at 1366 EN (date box 26 px, Next over Day)
+- Gate 95b099e4, bundle index-CNIPSZ2N.js. Came with b11c4b3a, missed in the first P11·3 gate. 4 small shoulds: 14 px Day notices, US date form in TH, "Previous month" wraps at 375, stray "."/"," in day cards.
