@@ -46,18 +46,28 @@ describe('parent invite words', () => {
   });
 
   it('tells staff whether the email went out, and gives the code to share when it did not (invite-parent: emailed, not_emailed, no_origin)', () => {
-    expect(parentInviteEn.staffSide.sent('parent@example.test')).toBe('Invite email sent to parent@example.test.');
+    expect(parentInviteEn.staffSide.sent('parent@example.test')).toBe('Invite email sent to parent@example.test. The parent opens it and sets a password.');
     expect(parentInviteTh.staffSide.sent('parent@example.test')).toContain('parent@example.test');
     for (const copy of [parentInviteEn, parentInviteTh]) {
       expect(copy.staffSide.notEmailed).toBeTruthy();
       expect(copy.staffSide.rules).toContain('3');
     }
+    // No email this time is not a fault: it stays neutral and points at the code below.
+    expect(parentInviteEn.staffSide.notEmailed).not.toMatch(/could not|failed|error/i);
+    expect(parentInviteTh.staffSide.notEmailed).not.toContain('ไม่สำเร็จ');
+    expect(parentInviteEn.staffSide.notEmailed).toContain('below');
+    expect(parentInviteTh.staffSide.notEmailed).toContain('ด้านล่าง');
+    // A failed invite names the button to press again.
+    expect(parentInviteEn.staffSide.failed).toContain(parentInviteEn.staffSide.button);
+    expect(parentInviteTh.staffSide.failed).toContain(parentInviteTh.staffSide.button);
   });
 
   it('has the child side words, including when no child is linked yet', () => {
     expect(parentInviteEn.child.lessonsDone(1)).toBe('1 lesson done');
     expect(parentInviteEn.child.lessonsDone(4)).toBe('4 lessons done');
     expect(parentInviteTh.child.lessonsDone(4)).toContain('4');
+    expect(parentInviteEn.child.lessonsDone(0)).toBe('No lessons done yet');
+    expect(parentInviteTh.child.lessonsDone(0)).not.toMatch(/\d/);
     expect(parentInviteTh.child.none).toBeTruthy();
   });
 

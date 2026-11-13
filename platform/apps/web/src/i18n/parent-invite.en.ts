@@ -40,10 +40,10 @@ export const parentInviteEn = {
   child: {
     title: 'Your child',
     none: 'No child is linked to this account yet. Open the invite email from the school, or ask the teacher.',
-    lessonsDone: (n: number) => n === 1 ? '1 lesson done' : `${n} lessons done`,
+    lessonsDone: (n: number) => n === 0 ? 'No lessons done yet' : n === 1 ? '1 lesson done' : `${n} lessons done`,
     latest: 'Latest lesson',
     nextClass: 'Next class',
-    noNextClass: 'No class booked yet',
+    noNextClass: 'No class planned yet',
     pick: 'Choose a child',
   },
   /** The staff side: what a teacher or admin sees after pressing "Invite a parent" in a class. */
@@ -51,13 +51,13 @@ export const parentInviteEn = {
     button: 'Invite a parent',
     emailLabel: 'Parent’s email',
     sending: 'Sending the invite…',
-    sent: (email: string) => `Invite email sent to ${email}.`,
-    notEmailed: 'The email could not be sent. Give the parent this invite code instead.',
+    sent: (email: string) => `Invite email sent to ${email}. The parent opens it and sets a password.`,
+    notEmailed: 'We did not send an email this time. Give the parent the invite code below, and they can link their child with it.',
     codeLabel: 'Invite code for the parent',
     copy: 'Copy the code',
     copied: 'Copied',
-    rules: 'It works once and stops after 3 days.',
-    failed: 'The invite was not made. Try again.',
+    rules: 'The code can be used once, within 3 days.',
+    failed: 'We could not make the invite. Check your internet, then press Invite a parent again.',
   },
 };
 export type ParentInviteCopy = typeof parentInviteEn;
