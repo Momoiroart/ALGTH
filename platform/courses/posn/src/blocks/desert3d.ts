@@ -1088,6 +1088,10 @@ export function screenSpan(points: readonly { x: number; z: number }[], y: numbe
   return { x: down(x0), y: down(y0), w: up(x1 - down(x0)), h: up(y1 - down(y0)) };
 }
 
+/** P2-b: Pong's answer reactions, one-shot clips in the safari delivery (art/pong-cheer): right cheers, wrong looks again. */
+export const PONG_RIGHT = 'cheer';
+export const PONG_WRONG = 'look-again';
+
 export interface DesertView {
   set(state: DesertState): void;
   bird(on: boolean): void;
@@ -1295,12 +1299,13 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     set(state) {
       desert.set(state);
       lastWalks = state.walks; lastAt = [state.sprite.x, state.sprite.y]; keepWalks(lastWalks, lastAt);
-      // A pass on the found oasis waves (once it has grown in, never under reduced motion); a wrong stop points.
+      // P2-b: a pass on the found oasis cheers (Pong hops with his fists up; Nana waves; once it has grown in, never under
+      // reduced motion); a wrong stop looks again (a calm paw-to-chin think, then a nod; never a shake).
       const now = desert.state, next = now === 'found' && state.pass ? 'party' : now;
       if (next !== mood) {
         mood = next;
-        // A trail shown at once (a lesson opened again, Q7 G1) stands still: no wave plays.
-        gesture = next === 'party' && !reduced && !state.trail?.instant ?{ pong: 'wave', nana: 'wave', grown: true } : next === 'wrong' ? { pong: 'pop-point' } : {};
+        // A trail shown at once (a lesson opened again, Q7 G1) stands still: no cheer plays.
+        gesture = next === 'party' && !reduced && !state.trail?.instant ? { pong: PONG_RIGHT, nana: 'wave', grown: true } : next === 'wrong' ? { pong: PONG_WRONG } : {};
         if (!desert.pose().moving) pongClip = '';
       }
       animate();

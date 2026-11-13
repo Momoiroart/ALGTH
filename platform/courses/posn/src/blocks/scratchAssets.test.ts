@@ -8,7 +8,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { CAST, LOW_BUDGET, OASIS_ART, SCENERY, SCENERY_NODES, modelFor } from './scratchAssets.ts';
-import { buildDesert, sceneCost, NANA_AT, type Desert, type DesertState } from './desert3d.ts';
+import { buildDesert, sceneCost, NANA_AT, PONG_RIGHT, PONG_WRONG, type Desert, type DesertState } from './desert3d.ts';
 import { WALK_CLIP_M_PER_S, toM } from './scratch3d.ts';
 
 const live = new URL('./desert-assets/', import.meta.url);
@@ -54,8 +54,8 @@ describe('the copies in desert-assets', () => {
   it("has GPT's walk loop and the clips the stage plays", () => {
     for (const file of ['pong.glb', 'pong-low.glb']) {
       const clips = (read(file).doc.animations ?? []).map((each: { name: string }) => each.name);
-      for (const clip of ['walk', 'hop', 'idle', 'wave', 'pop-point']) expect(clips, `${file} ${clip}`).toContain(clip);
-      expect(safari.assets.find(each => each.file === file)!.clips).toContain('walk');
+      for (const clip of ['walk', 'hop', 'idle', 'wave', 'pop-point', PONG_RIGHT, PONG_WRONG]) expect(clips, `${file} ${clip}`).toContain(clip);
+      expect(safari.assets.find(each => each.file === file)!.clips).toEqual(expect.arrayContaining(['walk', PONG_RIGHT, PONG_WRONG]));
     }
     for (const file of ['nana.glb', 'nana-low.glb']) {
       const clips = (read(file).doc.animations ?? []).map((each: { name: string }) => each.name);
@@ -64,6 +64,20 @@ describe('the copies in desert-assets', () => {
     // The walk contract the stage paces Pong by (scratch3d.ts walkPace): 0.34 m/s, a 25-frame loop at 24 fps.
     expect(safari.pong_walk).toMatchObject({ speed_m_per_s: WALK_CLIP_M_PER_S, fps: 24, frames: 25 });
     expect(CAST.pong.travel[0]).toBe('walk');
+  });
+  it("has Pong's P2-b answer reactions: short one-shots that start and end on his rest pose", () => {
+    const gestures = (JSON.parse(readFileSync(new URL('safari-delivery/manifest.json', art), 'utf8')) as { pong_gestures: Record<string, { seconds: number; one_shot: boolean; for: string }> }).pong_gestures;
+    expect(gestures[PONG_RIGHT]).toMatchObject({ one_shot: true, for: 'right answer' });
+    expect(gestures[PONG_WRONG]).toMatchObject({ one_shot: true, for: 'wrong answer' });
+    for (const file of ['pong.glb', 'pong-low.glb']) {
+      const animations = (read(file).doc.animations ?? []) as { name: string; channels: unknown[] }[];
+      for (const name of [PONG_RIGHT, PONG_WRONG]) {
+        const clip = animations.find(each => each.name === name)!;
+        // It drives the same channels as idle (the clip fully owns the pose while it plays), and is over within 2 s.
+        expect(clip.channels.length, `${file} ${name}`).toBe(animations.find(each => each.name === 'idle')!.channels.length);
+        expect(gestures[name].seconds, name).toBeLessThanOrEqual(2);
+      }
+    }
   });
   it('has every node the stage looks up', () => {
     const names = (file: string) => (read(file).doc.nodes as { name?: string }[]).map(each => each.name);

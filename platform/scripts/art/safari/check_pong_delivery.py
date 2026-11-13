@@ -9,7 +9,7 @@ argv=sys.argv[sys.argv.index('--')+1:] if '--' in sys.argv else []
 OUT=HERE.parents[2]/'art'/(argv[argv.index('--folder')+1] if '--folder' in argv else 'pong-b-refined')
 MANIFEST=json.loads((OUT/'pong-manifest.json').read_text());CLIPS=MANIFEST['clips']
 # In-air clips: feet may rise but never slide, sink, or end off the ground.
-AIRBORNE={'hop'}
+AIRBORNE={'hop','cheer'}
 # Walk cycles: a standing foot moves straight back at exactly the stated speed
 # (planted once the runtime carries Pong forward); no foot or skin goes below the ground.
 WALKING={'walk'};STEP=MANIFEST.get('walk',{}).get('speed_m_per_s',0)/24

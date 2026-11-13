@@ -425,7 +425,10 @@ def inspection_angle(scene, azimuth, elevation, target, distance):
     a,e=math.radians(azimuth),math.radians(elevation)
     camera=scene.camera; camera.location=Vector(target)+Vector((math.cos(a)*math.cos(e),math.sin(a)*math.cos(e),math.sin(e)))*distance
     camera.rotation_euler=(Vector(target)-camera.location).to_track_quat('-Z','Y').to_euler()
-    for area in bpy.context.screen.areas:
+    # From an add-on timer (Blender MCP) after a file opens, the context has no screen: use the first window's.
+    windows=bpy.context.window_manager.windows
+    screen=bpy.context.screen or (windows[0].screen if len(windows) else None)
+    for area in (screen.areas if screen else []):
         if area.type=='VIEW_3D':
             space=area.spaces.active;space.region_3d.view_location=Vector(target);space.region_3d.view_distance=distance
             space.region_3d.view_rotation=((-camera.location+Vector(target)).to_track_quat('-Z','Y'))

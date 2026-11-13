@@ -32,7 +32,7 @@ for tier in ([] if '--motion-only' in sys.argv else ['','-low']):
 
 # Regularly sampled motion frames from the actual decoded Pong delivery.
 if '--environment-only' in sys.argv:raise SystemExit(0)
-scene=bpy.data.scenes.new('Pong delivered motion');bpy.context.window.scene=scene
+scene=bpy.data.scenes.new('Pong delivered motion');(bpy.context.window or bpy.context.window_manager.windows[0]).scene=scene
 scene.render.engine='CYCLES';scene.cycles.samples=4;scene.cycles.use_denoising=True
 world=bpy.data.worlds.new('Pong motion neutral');world.use_nodes=True;world.node_tree.nodes['Background'].inputs[0].default_value=(.25,.3,.32,1);scene.world=world
 before=set(bpy.data.actions)
@@ -49,8 +49,8 @@ for clip in CLIPS:
     rig.animation_data.action=action
     if len(action.slots):rig.animation_data.action_slot=action.slots[0]
     # glTF import uses Blender's 24fps. Sample at 12fps without changing duration;
-    # the one-second hop and walk keep every frame so the contact beats stay visible.
-    end=int(action.frame_range[1]);step=1 if clip in ('hop','walk') else 2
+    # the one-second hop and walk and the 1.5 s cheer keep every frame so the contact beats stay visible.
+    end=int(action.frame_range[1]);step=1 if clip in ('hop','walk','cheer') else 2
     timing[clip]={'fps':24,'step':step,'frames':list(range(1,end+1,step))}
     for frame in range(1,end+1,step):
         output=folder/(f'{clip}-{frame:03}.png')

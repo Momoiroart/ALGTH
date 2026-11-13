@@ -5,6 +5,8 @@ CC0 Poly Haven boulders (`waterhole-cc0`), Pong gains a looping in-place `hop` c
 (`pong-hop`), and `provenance.json` records every source. Nana is byte-identical.
 Later on 30 October Pong also gains a looping in-place `walk` (`pong-walk`); the other
 four Pong clips, Nana and the Waterhole are unchanged.
+On 14 November Pong gains two one-shot answer reactions (`pong-cheer`): `cheer` for a right
+answer and `look-again` for a wrong one; the five earlier clips, Nana and the Waterhole are unchanged.
 This remains an asset candidate, awaiting the app-cel gate and the Owner's first look.
 
 This is an asset candidate for Relief's in-app art gate and the Owner's first-look
@@ -13,7 +15,7 @@ decision. It does **not** claim that the Safari course is wired, approved or liv
 ## Files and integration contract
 
 - `nana.glb`, `nana-low.glb`: accepted Nana, byte-identical copies. Clips `idle`, `wave`, `write-log`.
-- `pong.glb`, `pong-low.glb`: selected compact scout B, reduced eye patches, fitted chest surface and corrected rig axes. Clips `idle`, `wave`, `pop-point`, `hop` and `walk` (each a 1 s loop, 25 frames at 24fps, in place).
+- `pong.glb`, `pong-low.glb`: selected compact scout B, reduced eye patches, fitted chest surface and corrected rig axes. Clips `idle`, `wave`, `pop-point`, `hop` and `walk` (each a 1 s loop, 25 frames at 24fps, in place), plus the one-shots `cheer` (1.5 s) and `look-again` (2 s), also in place.
 - `waterhole.glb`, `waterhole-low.glb`: curved, uneven landform, sloping cliff, organic wet bank, clustered vegetation and ranger supplies; six CC0 boulders in the earlier rock places. No animation clips.
 - `manifest.json`: exact bytes, hashes, triangles, materials and clips.
 - `provenance.json`: per GLB, its hash and every source (origin, author, licence, download URLs and hashes).
@@ -44,10 +46,16 @@ speed makes the feet slide. To cover a distance in a set time, change the clip t
 together with the speed. The values are also in `manifest.json` under `pong_walk`.
 Both feet are on the ground at the first and last frame of both loops.
 
+**Answer reactions.** Play `cheer` once on a right answer and `look-again` once on a wrong
+one, then let them return to idle. Both start and end on the rest pose; neither moves the root.
+`cheer` leaves the ground (hips up to 0.17 m) and is skipped under reduced motion; `look-again`
+keeps the feet planted and has no shake. The values are in `manifest.json` under `pong_gestures`.
+
 ## Builder checks and limits
 
 - Pong full/Low: game-profile mesh checks pass, no z-fighting or detached parts;
-  five clips, normalized weights and loop endpoints checked after Meshopt decode.
+  seven clips, normalized weights and loop endpoints checked after Meshopt decode.
+  `cheer` is checked like `hop` (rise at most 0.17 m) and `look-again` like the gestures (feet still).
   Every frame checked for foot drift; for `hop` the hips never slide or sink,
   rise at most 0.19 m and are grounded at both loop ends. For `walk` the standing
   foot moves straight back exactly 0.01417 m per frame (0.34 m/s) and nothing else,
@@ -75,15 +83,16 @@ Scripts are in `platform/scripts/art/safari`:
 3. `swap_cc0_rocks.py -- --download <folder>` (isolated Blender) replaces the CC BY
    rocks with the Poly Haven boulders into `waterhole-cc0`; downloads stay outside the repo.
 4. `pong_hop_clip.py` (isolated Blender) adds `hop` into `pong-hop`; `pong_walk_clip.py` then adds
-   `walk` into `pong-walk`. Each exports full/Low.
+   `walk` into `pong-walk`; `pong_cheer_clips.py` (Blender MCP, needs a window) then adds `cheer`
+   and `look-again` into `pong-cheer`. Each exports full/Low.
 5. `deliver_waterhole.py -- --folder waterhole-cc0` evaluates meshes, unwraps/bakes colour, checks and exports.
 6. `pack_milestone.py` packs with gltfpack `-cc -kn -ke -tw`; Waterhole Low adds `-si 0.55 -ts 0.5`.
 7. Decode with existing `journey/unpack.mjs` in an installed checkout.
-8. `verify_decoded.py --folder platform/art/pong-walk --names pong pong-low --min-palette-regions 7`.
-9. `check_pong_delivery.py -- --folder pong-walk`, `render_delivered.py -- --waterhole waterhole-cc0 --pong pong-walk`,
-   `motion_previews.py --folder pong-walk`, then `package_first_look.py`.
+8. `verify_decoded.py --folder platform/art/pong-cheer --names pong pong-low --min-palette-regions 7`.
+9. `check_pong_delivery.py -- --folder pong-cheer`, `render_delivered.py -- --waterhole waterhole-cc0 --pong pong-cheer`,
+   `motion_previews.py --folder pong-cheer`, then `package_first_look.py`.
 
-Editable sources: `../pong-walk/pong-authored.blend` and
+Editable sources: `../pong-cheer/pong-authored.blend` and
 `../waterhole-cc0/waterhole-authored.blend`. Earlier versions are preserved; the
 earlier `../waterhole-final` and older studies still hold the CC BY rocks and their credit.
 Offline exported views: `../waterhole-cc0/cast-low.png` and `delivered-low.png`.
@@ -102,7 +111,7 @@ Local synthetic accounts only, password `LocalDemo!2026` for all:
 
 | Role | Login choice | Identifier | Inspect once candidate is served |
 |---|---|---|---|
-| Student | Sign in now | `demo.student.ready` | Safari M2 scene, rocks and all five Pong clips |
+| Student | Sign in now | `demo.student.ready` | Safari M2 scene, rocks and all seven Pong clips |
 | Parent | Parent or teacher? | `demo.parent.a@example.test` | Unaffected family navigation |
 | Teacher | Parent or teacher? | `demo.teacher.a@example.test` | Unaffected studio |
 | Admin | Parent or teacher? | `demo.admin.a@example.test` | Unaffected class/course access |
@@ -138,3 +147,11 @@ every frame (24fps), played in place. Beats: left foot plants in front (f1), pas
 body high (f7), right foot plants (f13), passing (f19), back to f1 at f25. The body rolls over
 the standing foot, arms swing against the legs, the toes tip up in the swing and the tail trails.
 `../pong-walk/motion-checks.json` and `-low.json` hold the foot results.
+
+## Cheer and look-again evidence (14 November)
+
+`../pong-cheer/cheer-motion.gif` and `cheer-sequence.jpg` show the decoded Low export at
+every frame: crouch (f5), jump with fists up (f9-f16, hips +0.17 m), soft landing (f19), two
+fist pumps (f23, f31), rest (f37 = f1). `look-again-motion.gif` and `look-again-sequence.jpg`
+(every second frame): paw to chin and a slow look at the trail (f10-f27), one small nod to the
+child (f35-f41), rest (f49 = f1). `../pong-cheer/motion-checks.json` and `-low.json` hold the foot results.

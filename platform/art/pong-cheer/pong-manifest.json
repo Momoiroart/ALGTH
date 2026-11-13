@@ -1,0 +1,48 @@
+{
+  "name": "Pong",
+  "triangles": 9188,
+  "materials": 1,
+  "bytes": 1059600,
+  "dimensions": [
+    0.5450100302696228,
+    0.9794152975082397,
+    1.4675827026367188
+  ],
+  "bones": 9,
+  "clips": [
+    "idle",
+    "wave",
+    "pop-point",
+    "hop",
+    "walk",
+    "cheer",
+    "look-again"
+  ],
+  "walk": {
+    "frames": 25,
+    "fps": 24,
+    "loop_seconds": 1.0,
+    "steps_per_loop": 2,
+    "stride_m": 0.17,
+    "speed_m_per_s": 0.34,
+    "speed_scratch_units_per_s_at_native_scale": 17.0
+  },
+  "gestures": {
+    "cheer": {
+      "frames": 37,
+      "fps": 24,
+      "seconds": 1.5,
+      "one_shot": true,
+      "for": "right answer",
+      "max_lift_m": 0.17
+    },
+    "look-again": {
+      "frames": 49,
+      "fps": 24,
+      "seconds": 2.0,
+      "one_shot": true,
+      "for": "wrong answer",
+      "feet": "planted"
+    }
+  }
+}

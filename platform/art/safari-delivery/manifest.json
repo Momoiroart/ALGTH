@@ -32,37 +32,41 @@
     },
     {
       "file": "pong.glb",
-      "bytes": 189356,
+      "bytes": 196676,
       "triangles": 9188,
       "primitives": 1,
       "materials": 1,
       "image": "image/webp",
       "clips": [
+        "cheer",
         "hop",
         "idle",
+        "look-again",
         "pop-point",
         "walk",
         "wave"
       ],
-      "sha256": "113a72bd335bffded0f7f8a3cb43634b783e672856270825b4b37532855174e8",
-      "source": "pong-walk\\pong-packed.glb"
+      "sha256": "aaa5c433d8d2b130e4c5143c16ce15c3c5f510f8365ce20f4ee797f7285f9a6f",
+      "source": "pong-cheer\\pong-packed.glb"
     },
     {
       "file": "pong-low.glb",
-      "bytes": 127616,
+      "bytes": 134940,
       "triangles": 5053,
       "primitives": 1,
       "materials": 1,
       "image": "image/webp",
       "clips": [
+        "cheer",
         "hop",
         "idle",
+        "look-again",
         "pop-point",
         "walk",
         "wave"
       ],
-      "sha256": "7a180151521f8f4cc509238fad995323d137d5f473fb4f315d972b1771077ba3",
-      "source": "pong-walk\\pong-low.glb"
+      "sha256": "5fd5c6970df2619b9ba0fd3541455b161b85dba52fc5482617fce120375f2e33",
+      "source": "pong-cheer\\pong-low.glb"
     },
     {
       "file": "waterhole.glb",
@@ -99,5 +103,23 @@
     "speed_m_per_s": 0.34,
     "speed_scratch_units_per_s_at_native_scale": 17.0
   },
-  "limits": "Offline asset structure only. Actual app cel lighting, draw calls, memory, frame rate, animation blending and role flows require Relief. No runtime wiring or deployment."
+  "limits": "Offline asset structure only. Actual app cel lighting, draw calls, memory, frame rate, animation blending and role flows require Relief. No runtime wiring or deployment.",
+  "pong_gestures": {
+    "cheer": {
+      "frames": 37,
+      "fps": 24,
+      "seconds": 1.5,
+      "one_shot": true,
+      "for": "right answer",
+      "max_lift_m": 0.17
+    },
+    "look-again": {
+      "frames": 49,
+      "fps": 24,
+      "seconds": 2.0,
+      "one_shot": true,
+      "for": "wrong answer",
+      "feet": "planted"
+    }
+  }
 }

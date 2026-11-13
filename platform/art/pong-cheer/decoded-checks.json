@@ -1,0 +1,14 @@
+[
+  {
+    "file": "pong-inspect.glb",
+    "clips": 7,
+    "loop_endpoints_weights_palette": "pass",
+    "sha256": "907e368fec9371cd6f1c5b4b0dd9dcc0da96c1aca2368e4f2e820da042516d3e"
+  },
+  {
+    "file": "pong-low-inspect.glb",
+    "clips": 7,
+    "loop_endpoints_weights_palette": "pass",
+    "sha256": "7088fb019566d93d2c185e12fa75fc58740912c75826d78b933514a48859fe94"
+  }
+]
