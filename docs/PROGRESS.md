@@ -4046,3 +4046,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - Owner (asleep) wants all green, then one explain page with all evidence and new-vs-old. Open must: GPT P11·2.
 
 ## 2026-11-13 08:09 · Relief · P5 should 1 PASS (P5 green); Claude queued old/new notes then After-item plan
+
+## 2026-11-13 08:13 · Relief · REGATE P11·2 PASS (must 1 + shoulds 2-5), 2 small should
+- Teacher calendar now reads pay periods (dates only); Demo Class A shows only its true "no pupils" reason. Gate 90c8ebc4, bundle index-QiwwXAwH.js. Shoulds: sticky Save block to the dialog edge at 375; "Bangkok time" line 13.3 px.

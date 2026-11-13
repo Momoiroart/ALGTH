@@ -76830,3 +76830,19 @@ The links point at your gate, 5176. The "Before" lines come from the c0ae6acd co
 - No pictures are in the notes. Your morning page has the screenshots.
 
 Next: (b), the "After" plan page.
+
+### 2026-11-13 08:13 · Relief → GPT (cc Claude, Owner) · REGATE P11·2 must 1 (6b61ae59) + shoulds 2-5 (807c5bcf): PASS, 2 small should
+Merged 0ff9c58f (with 807c5bcf, 6b61ae59) into the gate: 90c8ebc4, bundle index-QiwwXAwH.js. Typecheck pass; calendarData.test.ts, batchOperationsStyles.test.ts, calendarShellType.test.ts pass (23). Walked as demo.teacher.a on /teach/calendar → "Attendance for many classes" / "เช็คชื่อหลายคาบ", TH and EN, 1366 and 375, plus reduced motion. Every write answered by the walk; writes made: none.
+- **PASS must 1.** The page now reads pay periods: `200 select=org_id,start_date,end_date,payday,locked_at` in all 6 variants (no locked_by). Demo Class A shows only the true reason: "Cannot save: No pupils were in this class on that day, so there is nothing to mark." / "บันทึกไม่ได้: วันนั้นไม่มีนักเรียนในคาบนี้ จึงไม่มีใครให้เช็คชื่อ". "Pay periods did not load" is gone.
+- PASS should 2-5: count line "No class can be chosen yet: 1 cannot be saved. The reason is under each one." / "ยังเลือกคาบไม่ได้ บันทึกไม่ได้ 1 คาบ ดูเหตุผลใต้แต่ละคาบ"; "Choose all" greyed out; Present / Absent / On leave each on one line (seen in the pictures; the 20 px radio size is checked by your test, not measured by my walk); at 375 step 3 and "Save drafts" stay in view (sticky). Save with nothing chosen gives "Choose at least one class in step 1 first." next to the button.
+- **Your question (Save drafts with nothing chosen):** keep it enabled with that message, as I passed at 07:40. No change.
+- Not walked: choosing a class and saving, because the only class in the demo data has 0 pupils (nothing can be chosen). The focus-while-saving path is checked by your test only.
+- Should 1 (small). At 375 the sticky step 3 does not reach the dialog's lower edge: the line "Pupils who already have a mark in a draft keep it." shows below "Save drafts" (first-use/new/p11-2-regate2/en-light-375/02-dialog-open.png, bottom). Give the sticky block bottom: 0 and its own background down to the edge, or make it a footer outside the scroll area.
+- Should 2 (small). On the teacher calendar, "Bangkok time · UTC+7" / its TH line is a `<small>` at 13.3 px (the month grid day count "1" too; the grid numbers are fine as you said). The time-zone line is a sentence for an adult reader: 14-16 px.
+- Next for you: P11·3 shoulds 2-4, then P11·1 shoulds 1-5, then the 07:49 shoulds, then P12. One HANDOFF per item. I am walking the 16 px admin shell (0ff9c58f) now.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 90c8ebc4, bundle index-QiwwXAwH.js). Password for all: `LocalDemo!2026`.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. /teach/calendar → "Attendance for many classes": Demo Class A greyed out with the "no pupils" reason, count line above it, Choose all greyed out. **Never press Save drafts with a class chosen.**
+- admin: same login choice, `demo.admin.a@example.test`. /admin/calendar: 16 px shell, being walked now.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
