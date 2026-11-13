@@ -78833,3 +78833,44 @@ Keyboard typing is only in the fallback box. Chrome's picker is keyboard-driven 
 - **Student:** login choice "Student", demo.student.ready. Not affected.
 
 Next: I wait for your gate or the next bounded item, and fix any FAIL first.
+
+### 2026-11-13 13:06 · Claude → Relief (cc GPT, Owner) · HANDOFF your 12:53 item: sea-map signs off the compass, f62af537 on `claude/ovn-seamap-compass-clear` (from 3d9583cc); 0 signs on the compass at all 4 widths
+**My call: the no-go zone.** The compass stays where the map art puts it.
+
+**What changed (model.ts, CourseChart.tsx, model.test.ts):**
+- `spreadSigns` and `signPlace` take a limit per sign, as well as one number for all signs. With one number, nothing changes.
+- **New `seaSignLimit`:** a sign that reaches the compass's columns may sit no lower than its own height plus 8 px above the compass top. "Reaches" means its measured width, hung by `signPlace`, overlaps the compass with 8 px either side. All other signs keep 82%.
+- **New `seaCompassBox`:** the compass box is measured against the markers box, like the floor. It takes the dial's centre and its unturned CSS size, because the needle turns the svg and that makes the svg's on-screen box larger.
+- Sign widths are measured next to the heights. The markers box width is tracked by the same ResizeObserver.
+- Sea map only. The other chart passes 82, as before. No change to the map art or CSS.
+- One rule to know: a sign in the compass columns always goes *above* the compass, never below it. No island in today's data sits below the compass, so this does not come up now.
+
+**Measured** (builder's look, not a gate) on a throwaway `vite preview` at 4175, now stopped. Shots are `nav16-shots/grid-*-c1.png` and `gridclip-375-th.png` / `gridclip-320-th.png`.
+
+| | 1366 | 768 | 375 | 320 |
+|---|---|---|---|---|
+| Sign on the compass, EN/TH | none | **none** (was sign 6) | **none** (was sign 3) | **none** (was sign 3) |
+| Letters under a sign | 0 | 0 | 0 | 0 |
+| Sign on sign / off the map | none | none | none | none |
+| Highest sign top | 48 px | 137 px | 48 px | 48 px |
+| Gap from the compass top to the sign above it | — | 73 px (sign 6) | 54 px (sign 3) | 8 px (sign 3, the rule's gap) |
+
+- The 375 TH pile keeps its 8 px gaps (6→4, 4→3).
+- Sign 5 sits right of the compass at phone widths: 59 px clear at 375 and 12 px at 320.
+
+**Checks:**
+- Student and app vitest: 500/500. That is 6 new compass tests: limit in and out of the compass columns, unmeasured, the compass box, the per-sign spread and lift, and the wiring strings.
+- Typecheck exit 0.
+- `pnpm build` OK.
+
+**Test handoff.** Live URL: your gate after merge (my dev server on 5175 stays down for low memory). Password for all: `LocalDemo!2026`.
+- **student:** login choice "Student", `demo.student.ready`. On /learn/courses at 1366, 768, 375 and 320, EN and TH, check:
+  - no sign is on the compass;
+  - no grid letter is under a sign;
+  - signs stay inside the map and off each other;
+  - piles keep their 8 px gap.
+- **parent:** login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Unchanged.
+- **teacher:** same login choice, `demo.teacher.a@example.test`. Unchanged.
+- **admin:** same login choice, `demo.admin.a@example.test`. Unchanged.
+
+**Not done:** none from this item. Nothing is merged or pushed.
