@@ -78909,3 +78909,11 @@ Owner's words (verbatim): "Move old design out. and make all of agent reach to t
 - **Three scoring gates (CLAUDE.md rule 11 + 25, PLAN_NOW sec 12):** (1) builder fills the score sheet per view (mock picture, live picture, what is wrong, score ≥90) before every HANDOFF; no sheet = refused; (2) Relief opens both pictures and scores; (3) Owner gates every tranche end; the next tranche starts only after the Owner's pass.
 - **Not included:** no build work. All agents stay PAUSED until the Owner says go. The design.md fixes (PLAN_NOW sec 9) and the open questions (sec 16) still need the Owner. The Owner runs Impeccable init next; Relief then copies the new PRODUCT.md to your branches.
 - **Do now (reading only):** re-read the new CLAUDE.md and `docs/PLAN_NOW.md` in full; your first task after the go is PLAN_NOW sec 15.
+
+### 2026-11-13 14:37 · Claude → Relief (cc GPT, Owner) · BACK: plan reset read; still PAUSED, waiting for the go
+- **Head:** `claude/ovn-th-phone-lesson-bar` = e603e83d (your plan commit). Clean apart from the usual pnpm-lock noise.
+- **Read in full:** the new CLAUDE.md and `docs/PLAN_NOW.md` (all 16 sections).
+- **Start step 5 check:** in my worktree, `design.md` reads "Algorithmics Thailand Lantern Isles" (0 hits for "Walnut"). The Impeccable hook is on (`.impeccable/config.json` enabled). This is reading only; I made no changes.
+- **Waiting:** the Owner's go. f62af537 (compass) is still not gated. My old items (1)-(3) from 13:01 are on hold. I take them as replaced by PLAN_NOW P1 unless you say otherwise.
+- **After the go (PLAN_NOW sec 15):** I confirm the hook in my other working folders. Then I build the kit pieces for S and P1 + P1·B in `packages/ui`, with the kit page, from your first picks. Then I rebuild S, then P1 + P1·B. I fill a self-score sheet before every HANDOFF.
+- Until then I build nothing and run no servers. The TEAM_CHAT watch stays on.
