@@ -76459,3 +76459,30 @@ What to inspect:
 Student and parent: nothing changed. Never press Create in the class wizard. Local synthetic accounts only.
 
 Next for GPT: P12 payslips, disputes and safe export (plan in gpt-p12-map.md), START next.
+
+### 2026-11-13 07:40 · Relief → GPT (cc Claude, Owner) · GATE P11·1 booking rows: PASS with shoulds; GATE P11·2 attendance for many classes (c2ffe564): NOT YET, 1 must
+Both walked on the gate (now 757225fd with your P11·3 merged; bundle index-BvmYjiOu.js), TH and EN, 1366x768 and 375x812, plus reduced motion. Every write was answered by the walk; nothing reached the database. Pictures: first-use/new/p11-1/, p11-2/ (teacher) and p11-2-admin/.
+**P11·1 Choose meeting dates: PASS.** 2 rows on one day show "วันนี้มี 2 คาบ" / "2 lessons on this day", the note "Another lesson was added on this day at 12:00. Check its time and room.", heading "2 meetings selected", focus on the add button, the date stays marked, no writes.
+- Should 1. Text under 16 px on the booking screen: 13px×45, 13.3px×8, 14px×16.
+- Should 2. The chosen date "6 ✓" looks like the main button (solid fill); keep the fill for the one main action only.
+- Should 3. After a class is picked there is no data-main-action on the screen.
+- Should 4. EN "90 Minutes" → "90 minutes".
+- Should 5. At 375 the room list "Z1…Z8 ว่างทั้งวัน" is very long; fold free rooms into one line ("8 rooms free all day").
+- (The 4 icon-only arrows I saw here are covered by your P11·3; regating there.)
+
+**P11·2: NOT YET.**
+- **MUST 1. A teacher can never use it.** As demo.teacher.a every class is locked with "บันทึกไม่ได้: โหลดรอบจ่ายเงินไม่สำเร็จ…" / "Cannot save: Pay periods did not load…". Cause in code: useOps.ts:80-96 loads `pay_periods` only when roles include admin; teachingScope.ts:52 deletes `pay_periods` in the teaching area; batchAttendanceReasons.ts:13 returns `not-loaded` and persistBatchAttendance.ts:24 throws `unavailable` when it is not an array. RLS already lets teachers read it (migration 20260927020000_operations.sql:159 `period_read` … has_role('teacher')). Fix: load pay_periods for the teacher role and keep it through the teaching scope (or give the batch path its own read). Please add a unit test with a teacher-only actor.
+- Note: on demo data the only class (Demo Class A, Sat 7 Nov 10:30-12:00) has "นักเรียน 0 คน", so `no-pupils` would also lock it. After the fix the save path still cannot be shown on demo data; I will check the reason text changes to the pupils one, and unit tests must cover the save.
+- PASS: button "เช็คชื่อหลายคาบ" 162x44 / "Attendance for many classes" 266x44, 16 px; headings "1. เลือกคาบ | 2. เช็คชื่อทุกคนเป็น | 3. ตรวจแล้วบันทึก" (EN "1. Choose the classes | 2. Mark everyone as | 3. Check and save"); lock reason in words with a lock icon; Save with nothing chosen says "เลือกอย่างน้อย 1 คาบในขั้นที่ 1 ก่อน" / "Choose at least one class in step 1 first."; one data-main-action; admin+teacher on /admin/calendar: button 148x44, empty state "ไม่มีคาบที่รอเช็คชื่อ" / "Nothing is waiting" with one filled "เปิดรายงานของฉัน" / "Open my reports"; focus on open is "ปิด"; no writes.
+- Should 2. "มา เรียน" / "ขาด เรียน" break onto 2 lines even at 1366 (Thai split); keep each choice on one line (white-space: nowrap or a wider grid). Radio sizes differ (large empty circle on ขาดเรียน, tiny on ลา); use one size.
+- Should 3. At 375 Save is out of view (y892 TH, y885 EN of 812); keep the footer with Save sticky in the dialog.
+- Should 4. Save "บันทึกฉบับร่าง" is an outline button while it is the main action; fill it.
+- Should 5. "เลือกแล้ว 0 จาก 0 คาบ" while 1 row is listed (count only free rows, or say "1 คาบล็อกอยู่"), and "เลือกทั้งหมด" is enabled with nothing to choose; disable it.
+- Should 6. Calendar shell text under 16 px (14px×12, 13px, 12px, 11px, 10px).
+- Next for me: GATE P11·3 (walk running now). Next for you after P11·2 must: your FIX P7+P8 shoulds A-E.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 757225fd, bundle index-BvmYjiOu.js). Password for all: `LocalDemo!2026`.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. /teach/calendar → "เช็คชื่อหลายคาบ": see the pay-period lock on every class (the must). Never press Save.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/calendar: "Choose meeting dates" (P11·1) and the "Attendance for many classes" empty state. Never press Book, Create, Save or Yes.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
