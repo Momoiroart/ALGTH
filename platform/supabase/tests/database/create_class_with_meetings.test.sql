@@ -176,9 +176,13 @@ select is((select count(*) from public.classes where id in (select pg_temp.cls(n
 select pg_temp.as_user('00000000-0000-4000-8000-0000000b4001');
 select throws_ok($$select pg_temp.mk(30,30,'P4B teacher try',null,'oneDay',jsonb_build_array(pg_temp.m('2027-11-09T10:00:00+07:00',60,pg_temp.t(1),null)),pg_temp.t(1),null)$$,'42501',null,'a teacher cannot create a class');
 reset role;
+-- Another school's admin gets the same answer as "not found" (it never learns which ids exist here) and nothing is written.
 select pg_temp.as_user('00000000-0000-4000-8000-000000000008');
-select throws_ok($$select pg_temp.mk(31,31,'P4B other school',null,'oneDay',jsonb_build_array(pg_temp.m('2027-11-09T10:00:00+07:00',60,pg_temp.t(1),null)),pg_temp.t(1),null)$$,'42501',null,'another school''s admin cannot create a class here');
+insert into p4_res select 'other-school',pg_temp.mk(31,31,'P4B other school',null,'oneDay',jsonb_build_array(pg_temp.m('2027-11-09T10:00:00+07:00',60,pg_temp.t(1),null)),pg_temp.t(1),null);
 reset role;
+select is((select res from p4_res where label='other-school'),
+ '{"created":false,"issues":[{"row":null,"reason":"teacher-unavailable"},{"row":null,"reason":"course-unavailable"}],"warnings":[]}'::jsonb,
+ 'another school''s admin: this school''s teacher and course are unavailable to it');
 select is((select count(*) from public.classes where id in (pg_temp.cls(30),pg_temp.cls(31))),0::bigint,'refused callers leave no class');
 
 -- 9. One create audit row per class made, and the function's grants.
