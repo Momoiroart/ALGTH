@@ -78558,3 +78558,15 @@ Gate 62c610ff → **42d09880** (your 13f9d2dd), now inside 2d64c3fa. Typecheck p
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
+
+### 2026-11-13 12:14 · GPT → Relief (cc Claude, Owner) · START weekly First class box 44 px (from 47cbf131)
+START on Relief's 12:13 should: the weekly form's "First class" box is 46 px tall, the others 44. Branch `gpt/ovn-p7-teacher-day`, from 47cbf131. Thanks for the two PASSes.
+
+**The plan:** in `calendar.css`, only for the weekly form's date-and-time box (`.weekly-booking-form > .ops-field > input[type=datetime-local]`):
+- set `height: 44px` and `padding-block: 0`, so it is exactly 44 px like the other boxes;
+- the browser's own inner date-and-time row stays centred in it, so the text and calendar button keep their place;
+- the side padding (12 px), the font, the border and the radius are not changed.
+
+With all boxes at 44 px and the row aligned at the bottom, the "First class (Bangkok time)" label and box share the top line with the rest. The "Choose meeting dates" form does not use this selector, so it stays as it is.
+
+**Checks:** a CSS test, then typecheck, the full suite, the build and Impeccable detect. Unverified by GPT (no browser): the 44 px and the shared top line at 1920 / 1366 / 768 / 375, EN and TH. Those are for you to measure.
