@@ -27,6 +27,18 @@ export const hkicoPy4L3: PyStepsLesson = {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about scope and changing a list.',
         th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องขอบเขตตัวแปรและการแก้ลิสต์มากแค่ไหนแล้ว',
       },
+      task: {
+        chip: { en: 'Guess · scope', th: 'ลองทาย · ขอบเขตตัวแปร' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about scope.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องขอบเขตตัวแปรแค่ไหนแล้ว' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -74,6 +86,18 @@ export const hkicoPy4L3: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with scope and changing a list one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องขอบเขตตัวแปรและการแก้ลิสต์ทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · one list, two names', th: 'เรียนรู้ · ลิสต์เดียว สองชื่อ' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch p and q in the boxes.', th: 'ดูค่า p และ q ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see when a function changes the caller\'s list.', th: 'จะได้เห็นว่าเมื่อไรฟังก์ชันแก้ลิสต์ของผู้เรียก' },
+      },
       hint: {
         en: 'Ask for each line: does it change the list itself, or does it make a new list and point the name at it?',
         th: 'ถามทุกบรรทัดว่า แก้ตัวลิสต์เอง หรือสร้างลิสต์ใหม่แล้วให้ชื่อชี้ไปที่ลิสต์ใหม่',
@@ -116,6 +140,18 @@ export const hkicoPy4L3: PyStepsLesson = {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses scope and changing a list.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
       },
+      task: {
+        chip: { en: 'Practise · global', th: 'ฝึก · global' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see what global lets a function change.', th: 'จะได้เห็นว่า global ทำให้ฟังก์ชันแก้อะไรได้' },
+      },
       hint: { en: 'What does the global line let tick do? Count the calls.', th: 'บรรทัด global ทำให้ tick ทำอะไรได้ แล้วนับจำนวนครั้งที่เรียก' },
       ask: {
         kind: 'choice',
@@ -152,6 +188,18 @@ export const hkicoPy4L3: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints. Careful: one line changes the list, the next one does not.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses scope and changing a list.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง บรรทัดหนึ่งแก้ลิสต์ แต่อีกบรรทัดไม่ได้แก้\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
+      },
+      task: {
+        chip: { en: 'Practise · += on a list', th: 'ฝึก · += กับลิสต์' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Only one line changes the list itself.', th: 'มีบรรทัดเดียวที่แก้ลิสต์เดิม' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see how += and = differ for a list.', th: 'จะได้เห็นว่า += กับ = ต่างกันยังไงกับลิสต์' },
       },
       hint: { en: 'For a list, += adds to the same list. What does nums = [9] do to data?', th: 'สำหรับลิสต์ += เติมลงในลิสต์เดิม แล้ว nums = [9] ทำอะไรกับ data' },
       ask: {
@@ -199,6 +247,18 @@ export const hkicoPy4L3: PyStepsLesson = {
         en: 'Fix the program. It should do this: Pong logs the water drops from the workshop tap. Read whole numbers, one per line, until 0. The function log(n) must keep every number in the list seen and add it to total. At the end print how many numbers were logged and their total.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3, 4 and 0, and the screen shows 2 7.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses scope and changing a list.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องจดจำนวนหยดน้ำจากก๊อกในโรงช่าง รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 ฟังก์ชัน log(n) ต้องเก็บทุกตัวไว้ในลิสต์ seen และบวกเข้า total ตอนจบให้พิมพ์จำนวนตัวเลขที่บันทึกและผลรวม\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3, 4 และ 0 แล้วจอขึ้น 2 7\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
       },
+      task: {
+        chip: { en: 'Fix · the drop log', th: 'แก้บั๊ก · บันทึกหยดน้ำ' },
+        look: 'blocks',
+        goal: { en: 'Log numbers until 0; print count and total.', th: 'บันทึกเลขจนเจอ 0 แล้วพิมพ์จำนวนตัวและผลรวม' },
+        steps: [
+          { en: 'Press [Run] and enter 3, 4, then 0.', th: 'กด [รัน] แล้วป้อน 3, 4 แล้ว 0' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows 2 7.', th: 'จอขึ้น 2 7' },
+        why: { en: 'You\'ll fix a function that changes a list and a total.', th: 'จะได้แก้ฟังก์ชันที่แก้ลิสต์และผลรวม' },
+      },
       hint: {
         en: 'Press \'Run\' and read the error: assigning to a name inside a function makes it local. Which name should change the list itself, and which name needs the global line?',
         th: 'กด \'รัน\' แล้วอ่านข้อผิดพลาด การกำหนดค่าให้ชื่อในฟังก์ชันทำให้ชื่อนั้นเป็นตัวแปรภายใน ชื่อไหนควรแก้ตัวลิสต์เอง และชื่อไหนต้องใช้บรรทัด global',
@@ -220,6 +280,18 @@ export const hkicoPy4L3: PyStepsLesson = {
       prompt: {
         en: 'Write a function double_all(nums) that doubles every number in the list it is given, changing that list itself (it returns nothing).\nYou have: a starter where double_all is still empty. It already reads whole numbers on one line, calls double_all and prints the list.\nDone when: you enter 3 1 4 and the screen shows [6, 2, 8].\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses scope and changing a list.',
         th: '{learner} ช่วยเขียนฟังก์ชัน double_all(nums) ที่คูณ 2 ให้ทุกตัวในลิสต์ที่ได้รับ โดยแก้ลิสต์นั้นเอง (ไม่ต้องคืนค่า)\nสิ่งที่มีให้: โค้ดเริ่มต้นที่ double_all ข้างในยังว่าง ส่วนที่รับจำนวนเต็มในบรรทัดเดียว เรียก double_all แล้วพิมพ์ลิสต์ มีให้แล้ว\nเสร็จเมื่อ: ป้อน 3 1 4 แล้วจอขึ้น [6, 2, 8]\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ขอบเขตตัวแปรและการแก้ลิสต์',
+      },
+      task: {
+        chip: { en: 'Write · double the list', th: 'เขียนเอง · คูณสองทั้งลิสต์' },
+        look: 'blocks',
+        goal: { en: 'double_all(nums) doubles the list itself.', th: 'double_all(nums) คูณสองทุกตัวในลิสต์เดิม' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter \'3 1 4\'.', th: 'กด [รัน] แล้วป้อน \'3 1 4\'' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows a list of 6, 2, 8.', th: 'จอขึ้น ลิสต์ของ 6, 2, 8' },
+        why: { en: 'You\'ll change a list from inside a function.', th: 'จะได้แก้ลิสต์จากในฟังก์ชัน' },
       },
       hint: {
         en: 'Making a new list inside the function (nums = [...]) does not touch the list outside. Change the old list one place at a time instead.',
@@ -248,6 +320,18 @@ export const hkicoPy4L3: PyStepsLesson = {
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Look at the line inside myfunc that assigns x.\nWhat is the output of the following variable assignment\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on scope and changing a list.',
         th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูบรรทัดใน myfunc ที่กำหนดค่าให้ x\nWhat is the output of the following variable assignment\nหลังให้ค่าตัวแปรแบบนี้ ผลลัพธ์คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องขอบเขตตัวแปรและการแก้ลิสต์',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the line in myfunc that sets x.', th: 'ดูบรรทัดใน myfunc ที่กำหนดค่า x' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what happens when it runs.', th: 'ข้อที่เลือกตรงกับที่เกิดขึ้นตอนรัน' },
+        why: { en: 'You\'ll solve a real exam question on scope.', th: 'จะได้แก้ข้อสอบจริงเรื่องขอบเขตตัวแปร' },
       },
       ask: {
         kind: 'choice',

@@ -27,6 +27,18 @@ export const hkicoPy4L1: PyStepsLesson = {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about def, calls and return.',
         th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่อง def การเรียกฟังก์ชัน และ return มากแค่ไหนแล้ว',
       },
+      task: {
+        chip: { en: 'Guess · def and return', th: 'ลองทาย · def และ return' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about def and return.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่อง def และ return แค่ไหนแล้ว' },
+      },
       ask: {
         kind: 'choice',
         mode: 'output',
@@ -67,6 +79,18 @@ export const hkicoPy4L1: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with def, calls and return one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่อง def การเรียกฟังก์ชัน และ return ทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · return or print', th: 'เรียนรู้ · return หรือ print' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch greet and r in the boxes.', th: 'ดูค่า greet และ r ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see what a call gives back when it only prints.', th: 'จะได้เห็นว่าฟังก์ชันที่แค่พิมพ์ส่งค่าอะไรกลับมา' },
       },
       hint: {
         en: 'Watch which line runs when. def only stores the function. What does greet hand back?',
@@ -110,6 +134,18 @@ export const hkicoPy4L1: PyStepsLesson = {
       prompt: {
         en: 'Work out what the code prints. Careful: a return ends the call.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses def, calls and return.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง return จบการทำงานของฟังก์ชันทันที\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ def การเรียกฟังก์ชัน และ return',
+      },
+      task: {
+        chip: { en: 'Practise · an early return', th: 'ฝึก · return ก่อนจบ' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'A return ends the call.', th: 'return ทำให้ฟังก์ชันจบทันที' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see that code after a return never runs.', th: 'จะได้เห็นว่าโค้ดหลัง return ไม่ทำงาน' },
       },
       hint: { en: 'Follow each call to its first return. Does any line after a return run?', th: 'ไล่แต่ละการเรียกไปจนถึง return ตัวแรก มีบรรทัดไหนหลัง return ที่ได้ทำงานไหม' },
       ask: {
@@ -155,6 +191,18 @@ export const hkicoPy4L1: PyStepsLesson = {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses def, calls and return.',
         th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ def การเรียกฟังก์ชัน และ return',
       },
+      task: {
+        chip: { en: 'Practise · print is not return', th: 'ฝึก · print ไม่ใช่ return' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll see the difference between print and return.', th: 'จะได้เห็นว่า print กับ return ต่างกันยังไง' },
+      },
       hint: { en: 'add shows a + b on the screen. What does it hand back to total?', th: 'add แสดง a + b บนจอ แล้วส่งค่าอะไรกลับไปให้ total' },
       ask: {
         kind: 'choice',
@@ -191,6 +239,18 @@ export const hkicoPy4L1: PyStepsLesson = {
         en: 'Fix the program. It should do this: The workshop has a squaring machine. Read a whole number n and print n × n + 1, using a function square(n) that gives back n * n.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 4 and the screen shows 17.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses def, calls and return.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: โรงช่างมีเครื่องยกกำลังสอง รับจำนวนเต็ม n แล้วพิมพ์ n × n + 1 โดยใช้ฟังก์ชัน square(n) ที่คืนค่า n * n\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 4 แล้วจอขึ้น 17\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ def การเรียกฟังก์ชัน และ return',
       },
+      task: {
+        chip: { en: 'Fix · the squaring machine', th: 'แก้บั๊ก · เครื่องยกกำลังสอง' },
+        look: 'blocks',
+        goal: { en: 'Print n × n + 1 using square(n).', th: 'พิมพ์ n × n + 1 โดยใช้ square(n)' },
+        steps: [
+          { en: 'Press [Run] and enter 4.', th: 'กด [รัน] แล้วป้อน 4' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows 17.', th: 'จอขึ้น 17' },
+        why: { en: 'You\'ll fix a function that should return a value.', th: 'จะได้แก้ฟังก์ชันที่ต้องส่งค่ากลับ' },
+      },
       hint: {
         en: 'Press \'Run\' with 4 and read the error. input() gives text. And can 1 be added to what a function prints, or only to what it returns?',
         th: 'กด \'รัน\' ด้วย 4 แล้วอ่านข้อผิดพลาด input() ให้ข้อความ และบวก 1 กับสิ่งที่ฟังก์ชันพิมพ์ได้ไหม หรือบวกได้เฉพาะสิ่งที่ฟังก์ชันคืนค่า',
@@ -211,6 +271,18 @@ export const hkicoPy4L1: PyStepsLesson = {
       prompt: {
         en: 'Write a program with a function perimeter(w, h) that returns the perimeter of a w by h rectangle. Read two whole numbers w and h on two lines and print perimeter(w, h).\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 3 and 5, and the screen shows 16.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses def, calls and return.',
         th: '{learner} ช่วยเขียนโปรแกรมที่มีฟังก์ชัน perimeter(w, h) ที่คืนค่าความยาวรอบรูปของสี่เหลี่ยมผืนผ้าขนาด w คูณ h รับจำนวนเต็ม w และ h คนละบรรทัด แล้วพิมพ์ perimeter(w, h)\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 3 และ 5 แล้วจอขึ้น 16\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ def การเรียกฟังก์ชัน และ return',
+      },
+      task: {
+        chip: { en: 'Write · perimeter', th: 'เขียนเอง · เส้นรอบรูป' },
+        look: 'blocks',
+        goal: { en: 'Write perimeter(w, h) and print it.', th: 'เขียน perimeter(w, h) แล้วพิมพ์ผลลัพธ์' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run], enter 3, then 5.', th: 'กด [รัน] ป้อน 3 แล้ว 5' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows 16.', th: 'จอขึ้น 16' },
+        why: { en: 'You\'ll write a function that returns its answer.', th: 'จะได้เขียนฟังก์ชันที่ส่งคำตอบกลับ' },
       },
       hint: {
         en: 'The function works out the answer and hands it back with return; the main part reads the two numbers and prints what the function gives back.',
@@ -238,6 +310,18 @@ export const hkicoPy4L1: PyStepsLesson = {
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. A function can be defined inside another one. Which return runs first?\nWhat is the output of the following function call\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on def, calls and return.',
         th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ฟังก์ชันประกาศไว้ในฟังก์ชันอื่นได้ return ตัวไหนทำงานก่อน\nWhat is the output of the following function call\nเรียกฟังก์ชันแบบนี้แล้วได้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง def การเรียกฟังก์ชัน และ return',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Which return runs first?', th: 'return ตัวไหนทำงานก่อน' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        why: { en: 'You\'ll solve a real exam question on functions.', th: 'จะได้แก้ข้อสอบจริงเรื่องฟังก์ชัน' },
       },
       ask: {
         kind: 'choice',
