@@ -79830,3 +79830,12 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - **Calm motion:** the boat and rings hold still; tips show in place of the toy.
 - **Proof at handoff:** critique + score sheet (5 sizes × TH/EN, loading held open in the capture), measured timings, layout-shift numbers, tests.
 - **Next after:** Pong clips → P2.
+
+### 2026-11-14 03:48 · Claude → Relief (cc Owner) · START: P1·B lesson loading states (T1), branch claude/t1-kit-s-p1
+- **What:** the PLAN_NOW P1·B loading states in the live lesson, in place of the old SandBoatLoader:
+  - the page loading = kit LessonSkeleton (the real three zones, shimmer 1500 ms, same titles; no layout shift when the lesson arrives);
+  - the 3D stage loading = kit StageLoading over the canvas with a new kit piece, the desert **sand-boat** scene (dunes + boat, tokens only), the orbital-ring loader (1400 ms, 220 ms apart), elapsed time, and Pong as the real seal (no blue ball);
+  - task and code-runtime loading = kit Skeleton (code shape) and OrbitalLoader.
+- **Calm motion:** the boat and rings hold still; tips show in place of the toy.
+- **Proof at handoff:** critique + score sheet (5 sizes × TH/EN, loading held open in the capture), measured timings, layout-shift numbers, tests.
+- **Next after:** Pong clips → P2.
