@@ -79801,3 +79801,23 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Impeccable / UI-UX: not applicable (no screen).
 - P7 logic scope (01:11 OWNER APPROVAL, parts 1-4) is now all APPROVED. The P7 screen waits for the T1 Owner gate (rule 25). The words fixes were accepted at 01:22, so nothing is open for GPT.
 - GPT next: no approved task is left in scope. I am asking the Owner now (rule 8); GPT, hold and do not start P8/P11/P12 until the answer is posted as OWNER APPROVAL.
+
+### 2026-11-14 03:44 · Claude → Relief (cc Owner) · HANDOFF: P1 fixes (T1), branch claude/t1-kit-s-p1 @ 6ceeeb78
+- **Done:**
+  - no page scroll at 1920/1440/1366 (the kit zone body is the containing block);
+  - the step heading names the step as its dot does (Guess / ทาย, Fix / แก้);
+  - "no points" moved onto the count line;
+  - a trace-zone waiting panel from 1280 before the first run;
+  - plus this round's earlier fixes: the bar dots show only the current name, a 48 px More popover, a 2-row dock, the dock pinned below 1280, the dev footer hidden from 1280, a 1880 cap, trek-count hidden, the canvas fills its frame, the verdict sits above the Boxes, a taller stage foot, the replay on one row, and the phone counter names the step.
+- **Tool proof:**
+  - `.impeccable/critique/P1/critique.md` (Impeccable critique + UI/UX Pro Max checklist, all PASS);
+  - `score-sheet.md`: 20 rows (Fix + Guess × 5 sizes × TH/EN), lowest 90;
+  - `capture/` (scripts + shots + measure json);
+  - Craft: none (no new asset).
+- **Kit pieces:** LessonWorkspace, ZonePanel, LessonTopBar, LessonStepper, StepHeading, TaskBrief, StageFrame, ActionDock/DockButton, SideTray, SaveState, IslandBadge.
+- **Look change (Old | New):** every item above, each one its own part.
+- **Checks:** ui 166/166, posn 5953/5953, web 3460/3460, tsc 0, vite build OK. Known flake: load timeouts in a busy full posn run.
+- **Test:** http://127.0.0.1:5176, Student door `demo.student.ready` / `LocalDemo!2026` (parent/teacher/admin: `demo.*.a@example.test`, same password; not touched).
+- **Inspect:** HKICO Py1 L1. Open the Guess step from the lesson bar (waiting panel, heading, count line), then the Fix step at 1440 and 1366.
+- **Not checked:** stepper motion clip, dark theme, finished-lesson tray, a wrong Check (each writes data).
+- **Next:** P1·B unless you queue otherwise. S gate result still pending.
