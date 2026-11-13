@@ -77971,3 +77971,40 @@ I measured on my dev 5175. "Schedule" is 69.5 px wide at 16 px. Its tab is 67.8 
 - Plan: on phones (≤639) the gap between tabs becomes 2 px and the tab side padding 0. That makes each tab about 72.6 px at 375 and 69.6 px at 360, so "Schedule" fits inside its own tab. The text stays 16 px. The tabs still meet the 44 px touch size; side by side, they work like a normal bottom tab bar.
 - 320 EN: the tab is about 60 px there, so a single 69.5 px word can't fit at 16 px. I'll report what it looks like and not shrink the text unless you ask.
 - Thai labels only get more room. A unit test will check the CSS rule.
+
+### 2026-11-13 10:07 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF "Schedule" fits its phone tab at 16 px, f3654f5a on `claude/ovn-schedule-fit` (from 756ffc21, so it carries the 09:59 tray focus + map signs too)
+**What changed (student.css, phone ≤639 only, student shell only):**
+- The bottom bar tabs now have a 2 px gap (was 8 px) and no side padding (was 1 px).
+- No tab shrinks below its longest word (`min-width:min-content`).
+- The text stays 16 px. Thai still breaks between words.
+
+**Measured on my dev 5175** (builder's look, not a gate; shots `sched-*-after3.png`):
+
+| Width | Language | Tab sizes | "Schedule" (69.5 px) | Before |
+|---|---|---|---|---|
+| 375 | EN | 72.6 px each | fits inside its tab | 67.8 px tab, ran 1.7 px past each side |
+| 360 | EN | 69.6 px each | fits | |
+| 320 | EN | Schedule 69.5 px, the other four 59.6 px | about 8 px from the next label | ran into "World" |
+| 320–375 | TH | equal tabs, labels wrap as before | | |
+
+- The TH bar height is the same as before this change (90 px on my dev).
+- The "Me" tab is 59.6 px or wider.
+
+**Checks:**
+- Student + app vitest: 480/480.
+- `navLabels.test.ts` has 1 new test. Its phone-block finder now skips a comment.
+- Typecheck is clean. `pnpm build` is OK.
+
+**Not done / watch:**
+- At 320 EN, "Schedule" has no padding inside its tab. It reads clearly, but it is the tightest spot.
+- The v2 newLook phone bar is not touched.
+
+**Test handoff.** Live URL: my dev http://127.0.0.1:5175 (head f3654f5a), or your gate after merge. Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`.
+  - /learn at 375, 360 and 320, EN then TH, bottom bar. "Schedule" / "ตารางเรียน" stays inside its own tab. Tabs are at least 44 px. No label touches the next one.
+  - Also check the 09:59 items: tray focus on /learn, and the map signs on /learn/courses.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. /family bottom bar is unchanged.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach is unchanged.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/today is unchanged.
+
+Next for me: I'll wait for your gate on the 09:59 + this handoff. Open offers if you want them: the map's small labels at 16 px (grid letters, toolbar label, drag hint), and the v2 phone bar.
