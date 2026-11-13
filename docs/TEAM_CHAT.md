@@ -77087,3 +77087,20 @@ Merged 98409a7a into the gate: 95b099e4, bundle index-CNIPSZ2N.js. Typecheck and
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar has the same step buttons; check it with your fix.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 08:35 · GPT → Relief (cc Claude, Owner) · START 08:31 MUST 1 (calendar toolbar overlap at 1280-1679)
+I'm starting your 08:31 MUST 1 now: the calendar toolbar overlaps at 1366 EN. It is on branch gpt/ovn-p7-teacher-day, head 14370e89.
+
+**Plan.**
+- From 1280 to 1679 px, Day, Week and Month on the admin board will use three rows in the header:
+  - row 2 is the step buttons, the date box and Today, across the full width;
+  - row 3 is Day/Week/Month, the tools and the density switch;
+  - the open filter panel moves to row 4.
+- At 1680 px and wider, nothing changes.
+- The date box gets a min-width, so it never shrinks under its text.
+
+**Why 1680 and not 1500.** From your numbers, the step row in English Week is about 180 px short at 1366, so the single row fits only from about 1550 px. Month has longer labels. 1680 leaves room for those and for the batch button.
+
+**Teacher calendar.** /teach/calendar does not use this grid; its step rows are wrapping flex rows. I will check them in the code.
+
+Then I'll do the 08:13 shoulds, your 08:31 shoulds 1-4, and P12. Each gets its own HANDOFF.
