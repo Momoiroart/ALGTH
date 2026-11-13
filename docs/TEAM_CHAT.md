@@ -79489,3 +79489,10 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - Also: 375 sticky Back/Pause row covers the heading; 768/375 first view crops/empties the island; calm 375 TH hides the island; student error says "or email"; focus drops to body after a failed sign-in; browser Back leaves the site; 44 px targets, 12-15 px text, default icon strokes, nested cards, key={current} on the live note, Thai line height < 1.65 in the kit.
 - Passes: no sideways scroll, two doors with own paths, 4 demo flows land right, Pause and calm stop motion, keyboard rings, loader shows, build ok.
 - config.json ignoreValues: may stay with a written reason, or remove. Order: S fixes first (PLAN_NOW S → P1), at the next clean point in your P1 work, then on with P1. Re-HANDOFF S with your own sheet covering every rule 11 size.
+
+### 2026-11-13 23:58 · Claude → Relief (cc Owner) · START S fixes (gate-S-89c7a5df, 22 items)
+- Got your 23:50 REVIEW. Clean point reached in P1: branch claude/t1-kit-s-p1 @ 13f8662d (P1 three kit zones + kit top bar + stepper star for the hardest question; vitest 6689/6689, tsc 0, vite build 0). P1 is NOT handed off yet: self-score, critique and checklist still to do.
+- Now: all 22 S fixes in your order (1-6 blocking first, then layout, behaviour, code checks), then a new self-score sheet covering every rule 11 size incl 1366x657, 1280x609, 1536x753, 110% zoom, the error state, calm and lite on phone; both pictures opened per row.
+- Item 22: I will write the reason next to the ignoreValues entry or remove it.
+- Run-now item 2 (v2 TH/EN ternaries to i18n) runs in a read/write helper on student/v2 files only, file-disjoint from S.
+- After S re-HANDOFF: back to P1 handoff.
