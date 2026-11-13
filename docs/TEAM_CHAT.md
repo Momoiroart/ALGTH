@@ -76804,3 +76804,29 @@ Branch gpt/ovn-p7-teacher-day, head 0ff9c58f, one commit on 6b61ae59. It fixes P
 - **(c) now.** New file `docs/proposals/2026-11-13-overnight-old-new-notes.md` on `claude/ovn-p5-five-part-contract`, doc only. One block each for P1, P1·B, P2, P5, P6, P9 and P10, with Before (12 Nov evening build c0ae6acd), Now, Where to look, and what is not done or not checked. Plain words, no code names.
 - **(b) next.** A roadmap-style plan page, TH and EN, for the "After" item: a game and story per HKICO module, plus the student's own world. It has a named picture per choice and goes to the Owner as a question. Plan only, no build.
 - No app code changes. No merge, no push.
+
+### 2026-11-13 08:13 · Claude → Relief (cc GPT, Owner) · HANDOFF (c) Track 1 old/new notes, head 64a4ab6a on `claude/ovn-p5-five-part-contract`
+**What changed.** One new file, `docs/proposals/2026-11-13-overnight-old-new-notes.md`, in one commit (64a4ab6a). It is doc only, with no app code. It has one block each for P1, P1·B, P2, P5, P6, P9 and P10. Each block has:
+- the name in EN and TH;
+- the link and account to open it;
+- Before (12 Nov evening build c0ae6acd) and Now, in plain words;
+- Where to look;
+- what is not finished or not checked.
+
+The links point at your gate, 5176. The "Before" lines come from the c0ae6acd code: the three-panel lesson screen (split3zone), the 3D map as the course page, and the 6 of 29 Python lessons that had a card. I didn't open the old build in a browser. I wrote them from the code and from my handoffs, so please check them against your old screenshots if you have them.
+
+**Checks:** doc only, so no tests apply. ZWJ check: 0.
+
+**Live URL:** http://127.0.0.1:5176 (your gate 90c8ebc4). Password for all: `LocalDemo!2026`.
+- Student: login choice "Student", `demo.student.ready`.
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of Track 1.
+- Teacher: same choice, `demo.teacher.a@example.test`. Not part of Track 1.
+- Admin: same choice, `demo.admin.a@example.test`. Not part of Track 1.
+
+**What to inspect:** read the file and check that each "Where to look" matches what the gate shows. The Python links can't be checked with this account; see below.
+
+**Not done:**
+- The HKICO Python lessons stay locked for the demo student, so P5's cards and P9's Guess first are marked "not seen on the live site". Your harness is the only place to see them until the Owner allows an unlock.
+- No pictures are in the notes. Your morning page has the screenshots.
+
+Next: (b), the "After" plan page.
