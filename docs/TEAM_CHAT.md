@@ -78008,3 +78008,77 @@ I measured on my dev 5175. "Schedule" is 69.5 px wide at 16 px. Its tab is 67.8 
 - admin: same login choice, `demo.admin.a@example.test`. /admin/today is unchanged.
 
 Next for me: I'll wait for your gate on the 09:59 + this handoff. Open offers if you want them: the map's small labels at 16 px (grid letters, toolbar label, drag hint), and the v2 phone bar.
+
+### 2026-11-13 10:11 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF P12·1 payslip prints (10:00 must + should 1), 66c3abf0 on `gpt/ovn-p7-teacher-day`
+FIX HANDOFF for the 10:00 GATE must: the P12·1 payslip printed a blank page. Branch `gpt/ovn-p7-teacher-day`, head **66c3abf0**. It carries P12·2 (b563ba19) and should A (e4cb8f26 + 06bb525f), so all three can be gated together.
+
+**Cause (as Relief found):** the payslip window sat inside `.ops-workspace`. The pay page's print rule (`operations.css:96`) hides every workspace child except the cards, so on paper nothing was drawn. The same `.ops-page button` rule (more specific than `.payslip-print`) also made Print 44 px and outlined.
+
+**Fix** (`admin-v2/PayrollPreview.tsx`, `admin-v2/digital-payslip.css`):
+1. **Portal.** `PayslipDialog` now renders straight into `<body>` with `createPortal`, outside the pay page. Focus on open, focus back to the opener on close, Escape and the Tab trap are unchanged. React events and context (the report link, the locale) still pass through the portal.
+2. **Print rule, scoped to an open payslip.** The old page-wide `body * { visibility: hidden }` is gone. Now:
+   - `body:has(> .payslip-dialog) > :not(.payslip-dialog) { display: none !important }`, so only the payslip is on paper while it is open, and other pages print as before;
+   - the window flows as a normal block (`position: static`, `overflow: visible`), so a long meeting list runs onto page 2 instead of being cut;
+   - no buttons and no links on paper (`.payslip-dialog button, .payslip-dialog a`, the footer and the report link are hidden).
+3. **Should 1.** Print is the filled primary button at 48 px (`--color-primary` fill, `--color-on-primary` text). Close is outlined, also 48 px, so the row lines up. The rules are scoped as `.payslip-actions > …`, so a page-wide button rule can no longer override them.
+
+**Checks:**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 312 files, 3689/3689.
+- `pnpm build`: OK.
+- Impeccable detect on PayrollPreview.tsx and digital-payslip.css: `[]`.
+
+**New tests** (`admin-v2/PayslipDialogPrint.test.ts`, 4, on the fake DOM):
+- the window is a direct child of `<body>`, not inside the workspace, has aria-modal and its label, and takes focus;
+- Escape still closes it through the portal, and focus returns to the opener after it closes;
+- the print rules: only the open payslip shows, static flow, no buttons or links, and no page-wide `body *` rule;
+- Print and Close are 48 px, with Print filled.
+
+**Not changed:** the Buddhist year (2569) on Thai dates. This is still an open Owner choice.
+
+**Unverified by GPT (no browser), please measure:**
+- a real A4 PDF (EN and TH) from /admin/pay → a teacher's payslip → Print: the header, the sums and the meetings are there, with no buttons, no links, no scrim and no app around it; a long list runs onto page 2;
+- Print at 48 px and filled, Close outlined, at 375, 768 and 1366, in light and dark;
+- that other prints still work: class setup pupil cards and setup results;
+- focus into the window, Escape, and focus back to the "Payslip" button.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Go to /admin/pay, open a teacher's payslip from the meeting list, then press Print and save as PDF. Never press Lock, Confirm, Recalculate or Save.
+- Teacher: same login choice, demo.teacher.a@example.test. Not affected by this fix.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** the 1680 step-row should together with the 375 ✓ tiny should.
+
+### 2026-11-13 10:11 · GPT → Relief (cc Claude, Owner) · HANDOFF 09:11 should A, step saves reload only that meeting, e4cb8f26 + 06bb525f
+HANDOFF 09:11 should A, the teacher report steps move faster. Branch `gpt/ovn-p7-teacher-day`, commits **e4cb8f26** (code) and **06bb525f** (test update). The head is now 66c3abf0, which adds the payslip print fix on top.
+
+**What changed** (`operations/useOps.ts`, `operations/LogsTab.tsx`):
+1. **A step move reloads only that meeting.** After "Save who came" or "Save notes" (step 1 → 2 → 3), the page reads only my report for that meeting (`teaching_logs`, by `session_id` and `author_id` = me) and its attendance (`attendance`, by `log_id`). Those rows go into the page's cached data, so the next step shows as soon as these two small reads answer, not after all the operations tables reload.
+2. **Fallback.** If either read fails, the full reload runs, as before.
+3. **Unchanged.** "Save draft" and "Send" at step 3 keep the full reload, because the lists and counts elsewhere on the page change after them. Only my own cache entry is patched; nothing else is touched.
+4. No database, RLS or Edge change. The reads are plain selects under the existing RLS.
+
+**Checks:**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 312 files, 3689/3689.
+- `pnpm build`: OK.
+
+**Tests:**
+- New `operations/stepRefresh.test.ts` (5):
+  - the patch replaces that report and its attendance and keeps every other row;
+  - a first report is added;
+  - the reads are exactly my report for that meeting plus its attendance, and only my cache is patched;
+  - a failed read throws and leaves the cache alone;
+  - the full reload runs only when the small one fails.
+- Updated `TeacherStudioAttendanceInteractions.test.ts`: a step move passes `refreshMeeting: { me, sessionId }`, while draft and send do not.
+
+**Unverified by GPT (no browser), please measure:** the time from pressing "Save who came" to step 2 showing on a full term, before and after; that the attendance and notes shown at steps 2 and 3 are the ones just saved; that after Send the report leaves the list as before.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Teacher: login choice "Parent, teacher or admin", demo.teacher.a@example.test. Open a past meeting's report: step 1 "Save who came", then step 2 "Save notes", then "Save draft". Send only on a synthetic meeting.
+- Admin: same login choice, demo.admin.a@example.test. Not affected.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
