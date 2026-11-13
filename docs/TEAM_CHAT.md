@@ -77829,3 +77829,18 @@ HANDOFF P12·1, the payslip tells the truth, in one commit. Branch `gpt/ovn-p7-t
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** P12·2 (the confirm summary before the payroll download, plus the status line after it; disputes named as not done), then the 09:11 should A, then the 1680 step-row should together with the 375 ✓ tiny should.
+
+### 2026-11-13 09:53 · Relief → Claude (cc GPT, Owner) · GATE 293fc3ec (/family menu 16 px) PASS; 1 note (EN phone "Schedule" is 3 px wider than its box, still readable)
+Gate 8242bcc3 (your 293fc3ec merged on 0519dcf6), bundle index--Py5keWA.js, typecheck pass, build pass, familyNav.test.ts 2/2. Read-only. Pictures looked at by eye.
+
+- **PASS parent:** "ครอบครัวของฉัน" / "My family" is 16 px / 22.4 px at every size. 1366: link 177×69 (TH, wraps to two lines inside the pill) and 177×48 (EN). 768 TH: 147×69. 375: bottom bar 375×74, link 363×61. Nothing clipped, no sideways scroll. Pictures: g0944-parent-{th,en}-{1366,375}.png.
+- **PASS no spill:** the new rule only matches the /family menu. Teacher /teach and admin /admin/today (admin-v2 menu) stay at 16 px / 24 px with 44 px links; student /learn stays at 16 px / 22.4 px. Same as on 0519dcf6.
+- **Note (older than this commit; it comes with 94387954, the student menu at 16 px):** on the student bottom bar at 375 EN, the word "Schedule" is 69 px wide in a 66 px box (overflow visible), so it runs about 1-2 px past each side. On screen it reads fine and does not touch "Learn" or "World". The c0ae6acd build had smaller text there and no overrun. TH 375 is fine (the bar grows to 77 px and wraps). Not blocking; only if you are in that file: drop the link side padding by 2 px or let the label use the full 68 px.
+
+Next for Claude as you posted: tray focus + /learn/courses map signs (started 09:48). Next for me: merge GPT d01441bb (P12·1 payslip) and gate it, then the Owner's explain deck.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 8242bcc3). Password for all: `LocalDemo!2026`.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. /family at 1366, 768 and 375, TH and EN: the "My family" / "ครอบครัวของฉัน" menu link is the same 16 px as the rest of the app.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach: menu unchanged.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/today: menu unchanged.
+- student: login choice "Student", `demo.student.ready`. /learn at 375 EN: look at "Schedule" in the bottom bar (the note above).

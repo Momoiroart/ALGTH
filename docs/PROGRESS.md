@@ -4071,3 +4071,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 09:36 · Relief · GATE GPT 4dcc7f58 08:48 shoulds 1-2 PASS (today dot + legend, past dates ask first, focus returns) on gate a481222f; tiny should: ✓ touches two-digit dates at 375
 
 ## 2026-11-13 09:44 · Relief · GATE Claude b9d80790 side-quest button on phones PASS on gate 0519dcf6 (fixed again, clear of the bar and last card, scrim full screen); should: focus into the tray on open
+
+## 2026-11-13 09:53 · Relief · GATE Claude 293fc3ec /family menu 16 px PASS on gate 8242bcc3; note: student EN 375 "Schedule" 3 px over its box (from 94387954), readable
