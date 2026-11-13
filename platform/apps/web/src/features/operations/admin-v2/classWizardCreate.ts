@@ -40,6 +40,29 @@ export function wizardCreateArgs(draft: WizardDraft, course: OperationalCourse |
   };
 }
 
+/**
+ * Every created:false reason create_class_with_meetings can answer for a wizard plan: its own class checks
+ * (migration 20261114010000) plus prepare_session_batch's per-meeting checks (20261010150000) for rows with
+ * no mixed pay and no room sharing, which the wizard never sends. 'other' covers anything new.
+ */
+export const WIZARD_CREATE_REASONS = ['teacher-unavailable', 'teacher-ineligible', 'course-unavailable', 'room-unavailable', 'code-taken',
+  'cutover', 'pay-locked', 'teacher-conflict', 'room-conflict', 'batch-teacher', 'batch-room', 'other'] as const;
+/** Warnings after a class was made: session_travel_warnings (20261007010000) gives travel and branch-unknown. */
+export const WIZARD_CREATE_NOTES = ['travel', 'branch-unknown', 'other'] as const;
+export type WizardCreateReason = typeof WIZARD_CREATE_REASONS[number];
+export type WizardCreateNote = typeof WIZARD_CREATE_NOTES[number];
+
+const own = (words: object, key: string) => key !== '' && Object.prototype.hasOwnProperty.call(words, key);
+/** The words for one refusal reason; '' or any reason we have no words for falls back to `other`. */
+export const issueWords = (words: Record<WizardCreateReason, string>, reason: string): string =>
+  own(words, reason) ? words[reason as WizardCreateReason] : words.other;
+/** The words for one note after Create; unknown notes fall back to `other`. */
+export const noteWords = (words: Record<WizardCreateNote, string>, reason: string): string =>
+  own(words, reason) ? words[reason as WizardCreateNote] : words.other;
+/** Which line a failed Create shows: a plan the server calls invalid (22023) needs Schedule, not a retry. */
+export const failureWordsKey = (result: Extract<CreateResult, { state: 'failed' }>): 'createPlanInvalid' | 'createUncertain' | 'createFailed' =>
+  result.uncertain ? 'createUncertain' : result.code === '22023' ? 'createPlanInvalid' : 'createFailed';
+
 const list = (value: unknown): CreateIssue[] => Array.isArray(value) ? value.map(v => ({ row: Number.isInteger(v?.row) ? v.row : null, reason: String(v?.reason ?? '') })) : [];
 
 export async function createWizardClass(rpc: CreateRpc, args: CreateClassArgs): Promise<CreateResult> {

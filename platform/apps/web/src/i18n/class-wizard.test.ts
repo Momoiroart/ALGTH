@@ -3,18 +3,16 @@ import { classWizardEn } from './class-wizard.en';
 import { classWizardTh } from './class-wizard.th';
 import type { WizardProblem } from '../features/operations/admin-v2/classWizardModel';
 import type { WizardDefaults } from '../features/operations/admin-v2/classWizardDefaults';
+import { WIZARD_CREATE_NOTES, WIZARD_CREATE_REASONS } from '../features/operations/admin-v2/classWizardCreate';
 
 const problems: Record<WizardProblem, true> = { pickCourse: true, pickCampus: true, nameMissing: true, codeTooLong: true, noMeetings: true,
   pickTeacher: true, teacherNotOnCourse: true, teacherClash: true, timetableNotChecked: true };
 const fromCampus: Record<WizardDefaults['from']['campus'], true> = { mostUsed: true, none: true };
 const fromCount: Record<WizardDefaults['from']['count'], true> = { pastClasses: true, standard: true };
 const fromTeacher: Record<WizardDefaults['from']['teacher'], true> = { free: true, checking: true, notChecked: true, noneFree: true, pickCourse: true };
-// Every created:false reason create_class_with_meetings can answer for a wizard plan: its own class checks
-// (migration 20261114010000) plus prepare_session_batch's per-meeting checks (20261010150000) for rows with
-// no mixed pay and no room sharing, which the wizard never sends. 'other' covers anything new.
-const createReasons = ['teacher-unavailable', 'teacher-ineligible', 'course-unavailable', 'room-unavailable', 'code-taken',
-  'cutover', 'pay-locked', 'teacher-conflict', 'room-conflict', 'batch-teacher', 'batch-room', 'other'];
-const createNotes = ['travel', 'other'];
+// The lists live next to the Create call (classWizardCreate.ts), which cites both migrations.
+const createReasons: string[] = [...WIZARD_CREATE_REASONS];
+const createNotes: string[] = [...WIZARD_CREATE_NOTES];
 
 const strings = (value: unknown): string[] => typeof value === 'string' ? [value] : typeof value === 'function' ? [String(value(1, '1', 1))]
   : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : [];
@@ -40,9 +38,11 @@ describe('class wizard words', () => {
       expect(Object.keys(copy.from.count).sort()).toEqual(Object.keys(fromCount).sort());
       expect(Object.keys(copy.from.teacher).sort()).toEqual(Object.keys(fromTeacher).sort());
     }
-    expect(classWizardEn.from.count.pastClasses(3)).toBe('Filled from past classes (3 earlier rounds of this course)');
-    expect(classWizardTh.from.count.pastClasses(3)).toContain('3');
+    expect(classWizardEn.from.count.pastClasses(3)).toBe('Filled in: the number of meetings most past rounds of this course used (3 rounds)');
+    expect(classWizardTh.from.count.pastClasses(3)).toContain('3 รุ่น)');
     expect(classWizardEn.from.schedule('Mon 16 Nov', '10:00', 90)).toBe('Filled in: weekly, from Mon 16 Nov at 10:00, 90 minutes');
+    expect(classWizardTh.from.schedule('จ. 16 พ.ย.', '10:00', 90)).toContain('เริ่ม จ. 16 พ.ย.');
+    for (const copy of [classWizardEn, classWizardTh]) for (const line of Object.values(copy.from.count).map(f => f(2))) expect(line).toMatch(/^(Filled in: |กรอกให้แล้ว: )/);
   });
   it('explains every reason Create can refuse a plan, and every note after it worked', () => {
     for (const copy of [classWizardEn, classWizardTh]) {
@@ -59,6 +59,16 @@ describe('class wizard words', () => {
   it('uses plain words only (PLAN_NOW P4: no cadence, bootcamp, cohort, draft or generated code)', () => {
     const text = [...strings(classWizardEn), ...strings(classWizardTh)].join('\n').toLowerCase();
     for (const word of ['cadence', 'bootcamp', 'cohort', 'draft', 'generated code']) expect(text).not.toContain(word);
+  });
+  it('keeps one neutral Thai voice: no นะคะ, ค่ะ, คะ or ครับ (same rule as the parent invite)', () => {
+    for (const line of strings(classWizardTh)) expect(line).not.toMatch(/นะคะ|ค่ะ|ครับ|คะ(?=\s|$|")/);
+  });
+  it('makes every refusal line say the fix, and no Thai line read "today" for a meeting date', () => {
+    for (const copy of [classWizardEn, classWizardTh]) for (const reason of createReasons) expect(copy.createIssue.reasons[reason as keyof typeof copy.createIssue.reasons].length).toBeGreaterThan(30);
+    expect(classWizardTh.createIssue.reasons.cutover).not.toContain('วันนี้');
+    expect(classWizardTh.createIssue.reasons['pay-locked']).not.toContain('วันนี้');
+    expect(classWizardEn.createIssue.reasons['teacher-conflict']).toContain('Pick another teacher');
+    expect(classWizardEn.createIssue.reasons['batch-room']).toContain('Change one of the times');
   });
   it('gives every Thai string real Thai text, not a copy of the English', () => {
     const en = strings(classWizardEn), th = strings(classWizardTh);

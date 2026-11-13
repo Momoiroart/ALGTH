@@ -1,3 +1,5 @@
+import type { WizardCreateNote, WizardCreateReason } from '../features/operations/admin-v2/classWizardCreate';
+
 /** Class setup wizard (P4 + P4·B). Plain words only: no cadence, bootcamp, cohort, draft or generated code. */
 export const classWizardEn = {
   title: 'Set up a new class',
@@ -45,7 +47,7 @@ export const classWizardEn = {
   pay: {
     title: 'Teacher pay (estimate)', each: (amount: string, minutes: number) => `${amount} for each ${minutes}-minute meeting`,
     count: (n: number) => n === 1 ? '1 meeting' : `${n} meetings`, total: 'Total', rateFrom: (day: string) => `Confirmed rate from ${day}`,
-    bonusNote: 'Before attendance and English bonuses, which depend on each day.',
+    bonusNote: 'Does not include attendance and English bonuses. Those depend on each day.',
     noCourse: 'Pick a course to see the pay.', noPayKind: 'This course has no pay type yet. Set it in Courses, or ask the owner.',
     noRate: 'No confirmed pay rate for these dates yet. You can still create the class.', noMeetings: 'Set the schedule to see the pay.',
   },
@@ -68,14 +70,15 @@ export const classWizardEn = {
     campus: { mostUsed: 'Filled in: the campus most classes use now', none: 'Pick the campus for this class' },
     schedule: (day: string, time: string, minutes: number) => `Filled in: weekly, from ${day} at ${time}, ${minutes} minutes`,
     count: {
-      pastClasses: (rounds: number) => rounds === 1 ? 'Filled from past classes (1 earlier round of this course)' : `Filled from past classes (${rounds} earlier rounds of this course)`,
+      pastClasses: (rounds: number) => rounds === 1 ? 'Filled in: the same number of meetings as the last round of this course'
+        : `Filled in: the number of meetings most past rounds of this course used (${rounds} rounds)`,
       standard: (n: number) => `Filled in: ${n} meetings. This course has no past classes yet.`,
     },
     teacher: {
       free: 'Filled in: the first teacher who is free at every meeting',
       checking: 'Checking who is free…',
       notChecked: 'Could not check who is free. Pick a teacher yourself, then press Check again.',
-      noneFree: 'No teacher is free at every meeting. Pick one, then change the times that clash.',
+      noneFree: 'No teacher is free at every meeting. Pick one, then change the day or time, or add a day off where it clashes.',
       pickCourse: 'Pick a course first. Then we show the teachers who can teach it.',
     },
   },
@@ -89,24 +92,26 @@ export const classWizardEn = {
       'teacher-ineligible': 'This teacher is not on this course. Pick another teacher.',
       'course-unavailable': 'This course is closed now. Pick another course.',
       'room-unavailable': 'This room is closed now. Pick another room, or no room.',
-      'code-taken': 'This class code is already used. Choose another code.',
-      cutover: 'This date is before the timetable started on this system. Pick a later date.',
-      'pay-locked': 'Teacher pay for this date is already closed. Pick a later date, or ask the owner.',
-      'teacher-conflict': 'The teacher already has a class at this time.',
-      'room-conflict': 'The room is already in use at this time.',
-      'batch-teacher': 'Two meetings in this plan are at the same time for the teacher.',
-      'batch-room': 'Two meetings in this plan use the same room at the same time.',
-      other: 'Something in this plan could not be saved. Check it and try again.',
-    },
+      'code-taken': 'Another class already uses this code. Type a different code, or leave it empty.',
+      cutover: 'This meeting is before the date this system started keeping timetables. Pick a later first day.',
+      'pay-locked': "Teacher pay for this meeting's date is already closed. Pick a later first day, or ask the owner.",
+      'teacher-conflict': 'The teacher already has a class at this time. Pick another teacher, or change the day or time.',
+      'room-conflict': 'The room is already in use at this time. Pick another room or no room, or change the time.',
+      'batch-teacher': 'Two meetings in this plan overlap, so the teacher would be in both. Make the break between meetings longer, or change one of the times.',
+      'batch-room': 'Two meetings in this plan use the same room at the same time. Change one of the times, or pick no room.',
+      other: 'Something in this plan could not be saved. Check it and press Create class again. If it still fails, tell the owner.',
+    } satisfies Record<WizardCreateReason, string>,
     notesTitle: 'Class created. Please note:',
     notes: {
-      travel: 'The teacher has 2 hours or less to travel between campuses before or after this meeting.',
+      travel: 'The teacher has a class at another campus within 2 hours of this meeting and may not get there in time. Check with the teacher.',
+      'branch-unknown': "The teacher has another class near this time with no campus set, so we could not check travel time. Set that class's campus.",
       other: 'Please check this meeting in the class.',
-    },
+    } satisfies Record<WizardCreateNote, string>,
   },
   otherCampus: 'Another campus', otherCampusName: 'Campus name',
-  createFailed: 'The class was not created. Nothing was saved. Try again.',
+  createFailed: 'The class was not created. Nothing was saved. Check your internet, then press Create class again.',
+  createPlanInvalid: 'Some days or times in this plan do not work. Nothing was saved. Go back to Schedule and check the days and times.',
   createUncertain: 'We could not confirm the class was created. Wait a moment, then press Create class again; it will not make a second class.',
-  codeTaken: 'This class code is already used. Choose another code.',
+  codeTaken: 'Another class already uses this code. Type a different code, or leave it empty.',
   sessionsFailed: 'The class was created, but its meetings were not all added. Open the class to add them.',
 };

@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { createWizardClass, wizardCreateArgs, type CreateRpc } from './classWizardCreate';
+import { createWizardClass, failureWordsKey, issueWords, noteWords, wizardCreateArgs, type CreateRpc } from './classWizardCreate';
+import { classWizardEn } from '../../../i18n/class-wizard.en';
+import { classWizardTh } from '../../../i18n/class-wizard.th';
 import { defaultWizardDraft, type WizardDraft } from './classWizardModel';
 import type { OperationalCourse } from '../operationalCourses';
 
@@ -82,5 +84,25 @@ describe('what the Create button hears back', () => {
   it('a reply it cannot read is treated as uncertain, never as success', async () => {
     expect(await createWizardClass(rpc({ data: { created: true, class_id: 'other-class', session_ids: [], count: 0 } }), args)).toEqual({ state: 'failed', code: '', uncertain: true });
     expect(await createWizardClass(rpc({ data: null }), args)).toEqual({ state: 'failed', code: '', uncertain: true });
+  });
+});
+
+describe('which words a Create answer shows', () => {
+  it('a known reason or note shows its own words', () => {
+    expect(issueWords(classWizardEn.createIssue.reasons, 'room-conflict')).toBe(classWizardEn.createIssue.reasons['room-conflict']);
+    expect(noteWords(classWizardEn.createIssue.notes, 'branch-unknown')).toBe(classWizardEn.createIssue.notes['branch-unknown']);
+    expect(noteWords(classWizardTh.createIssue.notes, 'travel')).toBe(classWizardTh.createIssue.notes.travel);
+  });
+  it('an empty, unknown or built-in name falls back to "other", never to blank or a function', () => {
+    for (const reason of ['', 'mix-branch', 'teacher-overlap', 'constructor', 'toString', '__proto__']) {
+      expect(issueWords(classWizardEn.createIssue.reasons, reason)).toBe(classWizardEn.createIssue.reasons.other);
+      expect(noteWords(classWizardTh.createIssue.notes, reason)).toBe(classWizardTh.createIssue.notes.other);
+    }
+  });
+  it('a failed Create: unsure first, then a bad plan (22023) sends you to Schedule, anything else says try again', () => {
+    expect(failureWordsKey({ state: 'failed', code: '22023', uncertain: false })).toBe('createPlanInvalid');
+    expect(failureWordsKey({ state: 'failed', code: '', uncertain: true })).toBe('createUncertain');
+    expect(failureWordsKey({ state: 'failed', code: '22023', uncertain: true })).toBe('createUncertain');
+    expect(failureWordsKey({ state: 'failed', code: '23P01', uncertain: false })).toBe('createFailed');
   });
 });
