@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(58);
+select plan(66);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('c1a55700-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
@@ -47,8 +47,10 @@ insert into public.class_members(org_id,class_id,student_id,joined_at) values
  (pg_temp.k(1),pg_temp.k(20),pg_temp.k(5),'2026-01-01T00:00:00Z'),(pg_temp.k(1),pg_temp.k(20),pg_temp.k(6),'2026-01-01T00:00:00Z'),
  (pg_temp.k(1),pg_temp.k(21),pg_temp.k(7),'2026-01-01T00:00:00Z'),(pg_temp.k(1),pg_temp.k(22),pg_temp.k(8),'2026-01-01T00:00:00Z');
 -- Class A meetings (no two overlap for the teacher): k(30) held 3 hours ago, k(35) on now, k(31) in 2 hours,
--- k(32) cancelled, k(33) a week ago with an approved report k(43) written before the four marks existed.
+-- k(32) cancelled, k(33) a week ago with an approved report k(43) written before the four marks existed,
+-- k(36) held 6 hours ago (before a pupil joined the class, tests 63-65).
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,status) values
+ (pg_temp.k(36),pg_temp.k(1),pg_temp.k(20),pg_temp.k(2),now()-interval '6 hours',now()-interval '5 hours','scheduled'),
  (pg_temp.k(30),pg_temp.k(1),pg_temp.k(20),pg_temp.k(2),now()-interval '3 hours',now()-interval '2 hours','scheduled'),
  (pg_temp.k(35),pg_temp.k(1),pg_temp.k(20),pg_temp.k(2),now()-interval '30 minutes',now()+interval '60 minutes','scheduled'),
  (pg_temp.k(31),pg_temp.k(1),pg_temp.k(20),pg_temp.k(2),now()+interval '2 hours',now()+interval '3 hours','scheduled'),
@@ -174,6 +176,42 @@ reset role;
 select is((select count(*)::integer||':'||min(detail->>'before')||'>'||min(detail->>'after')||':'||min(detail->>'reason') from public.audit_log
   where action='attendance.changed' and entity_id=pg_temp.log_of(pg_temp.k(30),pg_temp.k(2))::text||':'||pg_temp.k(6)::text),'1:present>absent:Synthetic reason',
   'one audit row with before, after and the reason; the repeat wrote none');
+
+-- 59 (Relief fix 1) An admin who wrote the report cannot change its marks after the lock.
+insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total)
+ values(pg_temp.k(44),pg_temp.k(1),pg_temp.k(36),pg_temp.k(3),'draft',0,0);
+select pg_temp.as_user(pg_temp.k(3));
+select is(pg_temp.hint_of(format($$select public.admin_set_attendance(%L,%L,'present','Synthetic reason')$$,pg_temp.k(44),pg_temp.k(5))),
+  'own-report','an admin cannot change the marks of their own report');
+
+-- 60-62 (Relief fix 2) A pupil marked, then taken out of the class: the counts and the locked save do not break.
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.mark_attendance(pg_temp.k(35),pg_temp.k(6),'present')$$,'pupil B is marked present in the meeting on now');
+reset role;
+delete from public.class_members where org_id=pg_temp.k(1) and class_id=pg_temp.k(20) and student_id=pg_temp.k(6);
+select pg_temp.as_user(pg_temp.k(2));
+select is((select present||'/'||total from public.mark_attendance(pg_temp.k(35),pg_temp.k(5),'present')),'1/1',
+  'once pupil B is taken out of the class, their old mark is counted on neither side');
+select is(pg_temp.hint_of(format($$select public.save_teaching_log(%L,array['Lesson 3'],%L::jsonb,0,'Synthetic note',false,false)$$,pg_temp.k(30),
+  jsonb_build_array(jsonb_build_object('student_id',pg_temp.k(5),'present',true))))||':'
+  ||(select present||'/'||total from public.teaching_logs where id=pg_temp.log_of(pg_temp.k(30),pg_temp.k(2))),'none:1/1',
+  'the locked list still saves with the pupils still in the class, and counts 1 of 1');
+select pg_temp.as_user(pg_temp.k(3));
+select is(pg_temp.hint_of(format($$select public.admin_set_attendance(%L,%L,'present','Synthetic reason')$$,pg_temp.log_of(pg_temp.k(35),pg_temp.k(2)),pg_temp.k(6))),
+  'not-on-list','an admin cannot change the old mark of a pupil taken out of the class');
+
+-- 63-66 (Relief fix 3) Pupil B joins the class again now, after k(36) ended: they can come in to k(36) as a visitor.
+reset role;
+insert into public.class_members(org_id,class_id,student_id,joined_at) values(pg_temp.k(1),pg_temp.k(20),pg_temp.k(6),now());
+select pg_temp.as_user(pg_temp.k(2));
+select is((select array_agg(student_id) from public.find_visitors(pg_temp.k(36),'synthetic.room.b')),array[pg_temp.k(6)],
+  'the search finds a pupil who joined the class after the meeting');
+select lives_ok($$select public.add_visitor(pg_temp.k(36),pg_temp.k(6))$$,'they come in as a make-up visitor');
+select is((select present||'/'||total from public.teaching_logs where id=pg_temp.log_of(pg_temp.k(36),pg_temp.k(2))),'1/2',
+  'counted once: pupil A on the list, pupil B as the visitor here');
+select is((select count(*)::integer||':'||bool_and((p->>'visitor')::boolean) from jsonb_array_elements(public.classroom_today(pg_temp.k(36))->'pupils') p
+  where p->>'student_id'=pg_temp.k(6)::text),'1:true',
+  'today''s list shows them once, as a visitor');
 
 select * from finish();
 rollback;

@@ -48,7 +48,7 @@ export const classroomTodayEn = {
     unmarked: 'Some pupils still need a mark. Give every pupil a mark, then lock.',
     'no-report': 'There is no list for this class yet. Tap a mark for one pupil first.',
     'already-member': 'This pupil is already in this class, so they are on the list. Look for their name.',
-    'other-course': 'This pupil learns another course, so they cannot join as a make-up pupil here.',
+    'other-course': 'This pupil learns another course, so they cannot join as a make-up pupil here. Pick a pupil from this course, or ask an admin to move the pupil.',
     'no-course': 'This class has no course set yet. Ask an admin to set the course first.',
     'not-a-pupil': 'This account is not an active pupil. Check the name, or ask an admin.',
     'paid-count': 'This report was already approved for pay, so the number here cannot change. Ask the owner.',
@@ -58,6 +58,7 @@ export const classroomTodayEn = {
     'too-many-tasks': 'This class already has 20 homework tasks today. Use one of those.',
     cutover: 'This class is from before the school moved to this system, so its list is kept as it was. Ask an admin.',
     'bad-stars': 'Give 1, 2 or 3 stars, or tap the same star again to clear it.',
+    'own-report': 'This is your own report, so another admin has to change this mark. Ask another admin.',
     other: 'This could not be saved. Refresh the page and try again, or tell an admin.',
   } satisfies Record<ClassroomRefusal, string>,
   liveStep: {

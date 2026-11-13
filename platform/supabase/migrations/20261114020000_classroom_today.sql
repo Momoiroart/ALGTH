@@ -46,7 +46,8 @@ begin
  exception when invalid_parameter_value then raise exception 'Meeting before cutover' using errcode='22023', hint='cutover'; end;
 end $$;
 
--- here = marked here (members and visitors) + guests; on the list = members by the end of the meeting + visitors + guests.
+-- here = marked here among the pupils on the list + guests; on the list = members by the end of the meeting + visitors
+-- + guests. A row left by a pupil since taken out of the class is on neither side (Relief review 14 Nov, fix 2).
 -- Never used on an approved or imported report (its count was paid).
 create function public.recount_teaching_log(p_log uuid) returns void
 language plpgsql security definer set search_path=pg_catalog as $$
@@ -55,9 +56,10 @@ begin
  select * into l from public.teaching_logs where id=p_log;
  select * into s from public.sessions where id=l.session_id;
  select count(*) into roster from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id and m.joined_at<=s.ends_at;
- select count(*) filter (where a.visitor and not exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id
-   and m.student_id=a.student_id and m.joined_at<=s.ends_at)),
-  count(*) filter (where a.present) into visitors, here from public.attendance a where a.log_id=l.id;
+ select count(*) filter (where a.visitor and not x.member), count(*) filter (where a.present and (a.visitor or x.member)) into visitors, here
+ from public.attendance a cross join lateral (select exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id
+   and m.student_id=a.student_id and m.joined_at<=s.ends_at) as member) x
+ where a.log_id=l.id;
  update public.teaching_logs set present=here+l.guests, total=roster+visitors+l.guests, updated_at=now() where id=l.id;
 end $$;
 
@@ -137,12 +139,15 @@ begin
  if not public.has_role('admin') then raise exception 'Admin only' using errcode='42501', hint='no-access'; end if;
  select * into l from public.teaching_logs where id=p_log and org_id=public.current_org() for update;
  if l.id is null then raise exception 'No report' using errcode='22023', hint='no-report'; end if;
+ -- Nobody changes the marks of their own report after the lock (as review_teaching_log; Relief review 14 Nov, fix 1).
+ if l.author_id=auth.uid() then raise exception 'Own report' using errcode='42501', hint='own-report'; end if;
  if p_status is null or p_status not in ('present','late','absent','excused') then raise exception 'Invalid mark' using errcode='22023', hint='bad-mark'; end if;
  if length(why) not between 3 and 500 then raise exception 'Reason needed' using errcode='22023', hint='reason-missing'; end if;
  select * into s from public.sessions where id=l.session_id for share;
  perform public.classroom_write_checks(l.org_id,s.starts_at);
  select * into a from public.attendance where log_id=l.id and student_id=p_student for update;
- if a.student_id is null and not exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id
+ -- On the list = a member by the end of the meeting, or a make-up visitor (a row left by a pupil taken out is not).
+ if not coalesce(a.visitor,false) and not exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id
   and m.student_id=p_student and m.joined_at<=s.ends_at) then raise exception 'Not on the list' using errcode='22023', hint='not-on-list'; end if;
  if a.status=p_status then return l; end if;
  if l.status in ('approved','imported') and coalesce(a.present,false)<>(p_status in ('present','late')) then
@@ -168,11 +173,13 @@ begin
  perform 1 from public.profiles p join public.student_profiles sp on sp.user_id=p.id and sp.org_id=p.org_id
   where p.id=p_student and p.org_id=s.org_id and p.status in ('active','roster_only') for share of p;
  if not found then raise exception 'Not a pupil' using errcode='22023', hint='not-a-pupil'; end if;
- if exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id and m.student_id=p_student) then
+ -- A pupil who joined this class only after the meeting ended was not on its list, so they may come in as a visitor
+ -- (Relief review 14 Nov, fix 3); the same rule as the list, find_visitors and recount.
+ if exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id and m.student_id=p_student and m.joined_at<=s.ends_at) then
   raise exception 'Already in this class' using errcode='22023', hint='already-member'; end if;
  if not exists(select 1 from public.class_members m join public.classes c on c.org_id=m.org_id and c.id=m.class_id and c.status<>'archived'
   join public.class_operational_courses cc on cc.org_id=m.org_id and cc.class_id=m.class_id and cc.course_id=here_course
-  where m.org_id=s.org_id and m.student_id=p_student and m.class_id<>s.class_id) then
+  where m.org_id=s.org_id and m.student_id=p_student and (m.class_id<>s.class_id or m.joined_at>s.ends_at)) then
   raise exception 'Pupil learns another course' using errcode='22023', hint='other-course'; end if;
  l:=public.classroom_own_open_log(s);
  insert into public.attendance(org_id,log_id,student_id,present,status,visitor) values(s.org_id,l.id,p_student,true,'present',true)
@@ -210,14 +217,14 @@ begin
  return query
  select distinct on (p.display_name,p.id) p.id,p.display_name,sp.username,c.name
  from public.class_operational_courses here
- join public.class_operational_courses cc on cc.org_id=here.org_id and cc.course_id=here.course_id and cc.class_id<>here.class_id
+ join public.class_operational_courses cc on cc.org_id=here.org_id and cc.course_id=here.course_id
  join public.classes c on c.org_id=cc.org_id and c.id=cc.class_id and c.status<>'archived'
- join public.class_members m on m.org_id=c.org_id and m.class_id=c.id
+ join public.class_members m on m.org_id=c.org_id and m.class_id=c.id and (c.id<>here.class_id or m.joined_at>s.ends_at)
  join public.profiles p on p.id=m.student_id and p.org_id=m.org_id and p.status in ('active','roster_only')
  join public.student_profiles sp on sp.user_id=p.id and sp.org_id=p.org_id
  where here.org_id=s.org_id and here.class_id=s.class_id
   and (p.display_name ilike pattern escape '\' or sp.username ilike pattern escape '\')
-  and not exists(select 1 from public.class_members x where x.org_id=s.org_id and x.class_id=s.class_id and x.student_id=p.id)
+  and not exists(select 1 from public.class_members x where x.org_id=s.org_id and x.class_id=s.class_id and x.student_id=p.id and x.joined_at<=s.ends_at)
  order by p.display_name,p.id,c.name
  limit 20;
 end $$;
@@ -250,7 +257,10 @@ begin
  if l.attendance_locked_at is not null and (
   exists(select 1 from jsonb_array_elements(p_attendance) e left join public.attendance a on a.log_id=l.id and a.student_id::text=e->>'student_id'
    where a.student_id is null or a.present<>(e->>'present')::boolean or (e ? 'status' and a.status<>e->>'status'))
+  -- a member's stored mark must be sent back; a row left by a pupil since taken out of the class is ignored (and
+  -- dropped below, as the save always did), so it can never block the save for good (Relief review 14 Nov, fix 2).
   or exists(select 1 from public.attendance a where a.log_id=l.id and not a.visitor
+   and exists(select 1 from public.class_members m where m.org_id=s.org_id and m.class_id=s.class_id and m.student_id=a.student_id and m.joined_at<=s.ends_at)
    and not exists(select 1 from jsonb_array_elements(p_attendance) e where e->>'student_id'=a.student_id::text))) then
   raise exception 'Attendance is locked' using errcode='42501', hint='attendance-locked'; end if;
  insert into public.teaching_logs(org_id,session_id,author_id,lessons,guests,present,total,english,is_ta,note,status)

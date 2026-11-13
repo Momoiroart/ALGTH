@@ -131,7 +131,7 @@ export const starsWordsKey = (stars: Stars | null | undefined): 'notGraded' | 'k
 /** Every reason the server names in the error hint. 'other' covers anything new. */
 export const CLASSROOM_REFUSALS = ['no-access', 'cancelled', 'not-started', 'pay-locked', 'report-sent', 'attendance-locked', 'not-on-list',
   'unmarked', 'no-report', 'already-member', 'other-course', 'no-course', 'not-a-pupil', 'paid-count', 'reason-missing', 'bad-mark',
-  'bad-task', 'too-many-tasks', 'cutover', 'bad-stars', 'other'] as const;
+  'bad-task', 'too-many-tasks', 'cutover', 'bad-stars', 'own-report', 'other'] as const;
 export type ClassroomRefusal = typeof CLASSROOM_REFUSALS[number];
 
 export type ClassroomCall = 'classroom_today' | 'mark_attendance' | 'lock_attendance' | 'admin_set_attendance' | 'add_visitor'

@@ -30,6 +30,16 @@ describe('classroom today words', () => {
       expect(Object.keys(copy.refused).sort()).toEqual([...CLASSROOM_REFUSALS].sort());
       for (const line of Object.values(copy.refused)) expect(line.length).toBeGreaterThan(25);
     }
+    // The fix is a sentence that starts with what to do (Relief review 14 Nov, fix 4).
+    const enFix = /(^|[.!?]\s+)(Ask|Tap|Check|Pick|Give|Write|Add|Use|Come back|Look|Refresh|Type|Choose)\b/;
+    const thFix = /ให้|แจ้ง|แตะ|เช็ก|เลือก|เขียน|เพิ่ม|ใช้|รีเฟรช|ลอง|ดู|กลับมา|พิมพ์/;
+    for (const [key, line] of Object.entries(classroomTodayEn.refused)) expect(line, key).toMatch(enFix);
+    for (const [key, line] of Object.entries(classroomTodayTh.refused)) expect(line, key).toMatch(thFix);
+  });
+  it('tells an admin who wrote the report to ask another admin', () => {
+    expect(CLASSROOM_REFUSALS).toContain('own-report');
+    expect(classroomTodayEn.refused['own-report']).toMatch(/another admin/);
+    expect(classroomTodayTh.refused['own-report']).toMatch(/แอดมินคนอื่น/);
   });
   it('says where each pupil is in the lesson, in both languages', () => {
     expect([classroomTodayEn.liveStep.notStarted, classroomTodayEn.liveStep.noSteps, classroomTodayEn.liveStep.step(3, 6)])
