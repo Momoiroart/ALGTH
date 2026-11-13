@@ -1,0 +1,29 @@
+<!-- P3 parent invite (GPT). Sent by Auth when a teacher or admin invites a parent (invite-parent).
+     {{ .RedirectTo }} is <the app>/invite?code=<invite code>; the page reads token_hash + type, signs the parent in
+     once, and asks them to set a password. Email clients cannot read the app's colour tokens, so the two colours here
+     are the Lantern Isles values written out (Midnight Ink, Lantern Amethyst). Synthetic text only. -->
+<!doctype html>
+<html lang="th">
+  <body style="margin:0;padding:24px;font-family:Sarabun,Nunito,Arial,sans-serif;line-height:1.7;color:#1b2440">
+    <p lang="th">สวัสดี โรงเรียนเชิญคุณมาดูความก้าวหน้าของลูกที่ Algorithmics</p>
+    <ol lang="th">
+      <li>กดปุ่มด้านล่าง</li>
+      <li>ตั้งรหัสผ่านของคุณ</li>
+      <li>เข้าสู่ระบบ แล้วดูความก้าวหน้าของลูกได้เลย</li>
+    </ol>
+    <p>
+      <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite"
+         style="display:inline-block;padding:12px 20px;border-radius:14px;background:#663bc4;color:#ffffff;text-decoration:none;font-weight:700">
+        ตั้งรหัสผ่าน / Set your password
+      </a>
+    </p>
+    <p lang="en">Hello. Your child's school has invited you to see their progress on Algorithmics.</p>
+    <ol lang="en">
+      <li>Press the button above.</li>
+      <li>Set your password.</li>
+      <li>Sign in and see your child's progress.</li>
+    </ol>
+    <p lang="th">ลิงก์นี้ใช้ได้ครั้งเดียว ถ้าใช้ไม่ได้ ขอลิงก์ใหม่จากครูได้เลย</p>
+    <p lang="en">This link works once. If it does not work, ask the teacher for a new one.</p>
+  </body>
+</html>

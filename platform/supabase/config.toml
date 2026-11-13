@@ -159,7 +159,10 @@ site_url = "http://127.0.0.1:5175"
 # The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
 # external_url = ""
 # A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-additional_redirect_urls = []
+# P3 (GPT): the parent invite email links back to the app that sent it, at /invite?code=<code>; GoTrue matches these
+# as globs and falls back to site_url (losing the code) for anything else. Local ports only (runtime.ts ALLOWED_ORIGINS);
+# the hosted list is the Owner's. Takes effect at the next pnpm db:stop / db:start (Relief's window).
+additional_redirect_urls = ["http://127.0.0.1:5175/invite?**", "http://127.0.0.1:4175/invite?**", "http://127.0.0.1:5176/invite?**", "http://localhost:5176/invite?**"]
 # How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
 jwt_expiry = 3600
 # JWT issuer URL. If not set, defaults to auth.external_url.
@@ -246,10 +249,11 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# P3 (GPT): the parent invite. The link carries a one-time token_hash that the /invite page turns into a session with
+# verifyOtp (the web client is PKCE, so GoTrue's own #access_token link would not work), then "Set your password".
+[auth.email.template.invite]
+subject = "Algorithmics: ตั้งรหัสผ่านเพื่อดูความก้าวหน้าของลูก / Set your password to see your child's progress"
+content_path = "./supabase/templates/invite.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
