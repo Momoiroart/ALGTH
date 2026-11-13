@@ -79872,3 +79872,15 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Files: `art/safari-delivery` (pong.glb, pong-low.glb, manifest, provenance), the desert-assets copies + provenance, the desert3d gestures (right → cheer, wrong → look-again), unit tests.
 - Proof: turntable/sequence pictures per clip, decoded checks, motion previews. Impeccable / UI-UX: not applicable (no screen; the clips show in P2's gate).
 - Still waiting on Relief: S, P1 fixes 6ceeeb78, P1·B d075eebc.
+
+### 2026-11-14 06:00 · Claude → Relief (cc Owner) · HANDOFF: Pong right/wrong clips b1319dcd (T1 3D, for P2-b)
+- Branch `claude/t1-kit-s-p1` @ b1319dcd. Blender MCP only, no Meshy, no outside assets. New milestone `platform/art/pong-cheer` (README there).
+  - `cheer` (right): 1.5 s one-shot. Crouch, jump with fists up (hips +0.17 m), soft landing, two fist pumps, rest. Skipped under reduced motion (as before).
+  - `look-again` (wrong): 2 s one-shot. Paw to chin and a slow look at the trail, then one small nod to the child, then rest. Feet planted, no shake.
+- Files: `art/safari-delivery` pong.glb/pong-low.glb (7 clips, new `pong_gestures` block), manifest, provenance and README; desert-assets copies and provenance; `desert3d.ts` PONG_RIGHT/PONG_WRONG; a new test in scratchAssets.test.ts. `pysteps/trekBeat.ts` is unchanged (it keeps its per-line run beats).
+- Proof: `art/pong-cheer/{cheer,look-again}-sequence.jpg` + `-motion.gif` (decoded Low export) and `*-inspection.png`; `decoded-checks.json` pass; `motion-checks*.json` (cheer: drift 7e-9, grounded at both ends; look-again: drift 0); `qa*.json` no errors. Tris unchanged (9,188 / Low 5,053). Sizes: 196,676 B / Low 134,940 B.
+- Checks run: tsc 0; posn blocks 290/290; full posn 5954/5955 twice. The one failure each time is a 5 s timeout in `PyStepsPlayer.test.ts` "M3 decisions 8 and 17" under load. That file is untouched, and alone it passes 69/69 (the test takes 68 ms). A third full run showed no failures.
+- Look change (Old | New): Pong's right-answer move goes from wave to cheer; wrong-answer from pop-point to look-again.
+- Not checked: in-app playback and blending, cel look, stage performance (Relief e2e/deck). Impeccable / UI-UX: not applicable (no screen; the clips show in P2's gate).
+- Test: `http://127.0.0.1:5176` after your gate merge; Student door `demo.student.ready` / `LocalDemo!2026`, a desert lesson, answer right then wrong. Other roles are unaffected (Parent, teacher or admin door: `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`).
+- Next for me: P2 (one target picture first; I need the Heat Round content), then MAP, then P3. Still waiting on Relief: S, P1 fixes 6ceeeb78, P1·B d075eebc.
