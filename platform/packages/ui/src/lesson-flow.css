@@ -10,16 +10,18 @@
 /* Task card: the task on top, large; the other four parts under a rule, small, two by two. */
 .lf-brief { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); }
 .lf-brief-label { justify-self: start; margin: 0; padding: 2px 12px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
-.lf-brief-do { max-width: 60ch; margin: 0; font-family: var(--font-body); font-size: 20px; font-weight: 600; line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
+.lf-brief-do { max-width: 60ch; margin: 0; font-family: var(--font-body); font-size: var(--type-h2); font-weight: 600; line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
 .lf-brief-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; padding-top: 12px; border-top: 1px solid var(--color-border); }
 .lf-brief-part { min-width: 0; }
 .lf-brief-part dt { font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; color: var(--color-muted); }
 .lf-brief-part dd { margin: 0; font-family: var(--font-body); font-size: var(--type-body); line-height: var(--leading-body); overflow-wrap: anywhere; }
 
-/* Buttons: words always, a picture beside them at most. */
-.lf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: var(--target-size); min-height: var(--target-size); padding: 8px 16px; border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out), background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
+/* Buttons: words always, a picture beside them at most.
+   Press (P1-d): down to .93 in 100 ms; on release it springs back over 450 ms, passing about 1.06 on the way
+   (this curve's peak is 1.86 of the distance: .93 + .07 x 1.86 = 1.06). */
+.lf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: var(--target-size); min-height: var(--target-size); padding: 8px 16px; border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: transform 450ms cubic-bezier(.3, 3.5, .5, 1), background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
 .lf-btn:hover { background: var(--color-primary-soft); }
-.lf-btn:active { transform: scale(0.98); }
+.lf-btn:active { transform: scale(.93); transition: transform 100ms var(--ease-out), background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
 .lf-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .lf-btn-icon { display: inline-flex; flex: none; }
 .lf-btn-main { min-height: 48px; padding: 10px 24px; border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; box-shadow: var(--e1); }
@@ -37,7 +39,6 @@
 /* Phones: the parts read as short lines; the dock keeps the main button full width in the lowest row, in thumb reach. */
 @media (max-width: 640px) {
   .lf-brief { padding: 16px; }
-  .lf-brief-do { font-size: 18px; }
   .lf-brief-parts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .lf-brief-part dt { display: inline; margin-inline-end: 8px; }
   .lf-brief-part dd { display: inline; }
@@ -46,10 +47,11 @@
   .lf-dock-main .lf-btn-main { flex: 1; }
 }
 
-/* Calm: no press movement and no fades, by the device setting or by the app's own setting. */
+/* Calm: no press movement, by the device setting or by the app's own setting. The press still shows: the edge turns
+   ink-dark for as long as the button is held, over 150 ms in a straight line. */
 @media (prefers-reduced-motion: reduce) {
   .lf-btn { transition: none; }
-  .lf-btn:active { transform: none; }
+  .lf-btn:active { transform: none; border-color: var(--color-ink); transition: border-color var(--duration-quick) linear; }
 }
 :root[data-motion=calm] .lf-btn { transition: none; }
-:root[data-motion=calm] .lf-btn:active { transform: none; }
+:root[data-motion=calm] .lf-btn:active { transform: none; border-color: var(--color-ink); transition: border-color var(--duration-quick) linear; }

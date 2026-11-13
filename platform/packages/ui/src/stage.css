@@ -1,0 +1,41 @@
+/* Stage kit: the 3D frame and the guide's face card. Tokens only; calm branch for the face reactions. */
+
+.kit-stage { display: flex; flex-direction: column; min-height: 0; height: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); overflow: hidden; }
+.kit-stage-head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--color-border); }
+.kit-stage-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
+.kit-stage-status { flex: none; padding: 2px 10px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-fits); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+/* Tablets and phones: a fixed band of 240-340 px. Desktop (1280+): the canvas takes what the zone has left. */
+.kit-stage-canvas { position: relative; flex: none; height: clamp(240px, 42vw, 340px); background: var(--island-desert-soft); overflow: hidden; }
+.kit-stage-canvas > canvas, .kit-stage-canvas > :first-child { display: block; width: 100%; height: 100%; }
+@media (min-width: 1280px) {
+  .kit-stage-canvas { flex: 1; height: auto; min-height: 300px; }
+}
+.kit-stage-loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--island-desert-soft); }
+.kit-stage-foot { padding: 12px 16px; border-top: 1px solid var(--color-border); }
+
+.kit-face { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 12px; margin: 0; }
+.kit-face-pic { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--edge-strong); border-radius: 50%; background: var(--island-desert-soft); overflow: hidden; transition: border-color var(--duration-quick) var(--ease-out); }
+.kit-face-pic > * { width: 100%; height: 100%; object-fit: cover; }
+.kit-face-words { display: grid; gap: 2px; min-width: 0; }
+.kit-face-name { color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+.kit-face-line { color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.6; }
+.kit-face[data-mood=right] .kit-face-pic { border-color: var(--color-fits); animation: kit-face-lift 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-face[data-mood=right] .kit-face-line { color: var(--color-fits); }
+/* Wrong is a calm "hmm" (a slow head tilt), never a shake: the guide thinks with the child, it does not scold. */
+.kit-face[data-mood=wrong] .kit-face-pic { border-color: var(--color-danger); animation: kit-face-hmm 560ms var(--ease-out) both; }
+.kit-face[data-mood=look] .kit-face-pic { border-color: var(--color-primary); transform: rotate(-6deg); transition: transform var(--duration-enter) var(--ease-out), border-color var(--duration-quick) var(--ease-out); }
+/* The line swaps with a 150 ms fade; the live region itself stays put so a screen reader hears each new line. */
+.kit-face-say { display: block; animation: kit-face-say var(--duration-quick) var(--ease-out) both; }
+@keyframes kit-face-lift { 0% { transform: translateY(0) scale(1); } 45% { transform: translateY(-6px) scale(1.06); } 100% { transform: none; } }
+@keyframes kit-face-hmm { 0% { transform: none; } 40% { transform: rotate(-8deg) translateY(1px); } 100% { transform: rotate(-4deg); } }
+@keyframes kit-face-say { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-face-pic, .kit-face[data-mood=right] .kit-face-pic, .kit-face[data-mood=wrong] .kit-face-pic, .kit-face[data-mood=look] .kit-face-pic { transition: none; animation: none; transform: none; }
+  .kit-face-say { animation: none; }
+}
+:root[data-motion=calm] .kit-face-pic,
+:root[data-motion=calm] .kit-face[data-mood=right] .kit-face-pic,
+:root[data-motion=calm] .kit-face[data-mood=wrong] .kit-face-pic,
+:root[data-motion=calm] .kit-face[data-mood=look] .kit-face-pic { transition: none; animation: none; transform: none; }
+:root[data-motion=calm] .kit-face-say { animation: none; }

@@ -6,5 +6,16 @@
       "maxChars": 8000
     }
   },
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "design-system-font",
+        "value": "var\\(--font-code\\)[^",
+        "createdAt": "2026-11-13T13:17:40.422Z"
+      }
+    ]
+  }
 }

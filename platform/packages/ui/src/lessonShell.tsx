@@ -1,0 +1,181 @@
+// Lesson shell kit (P1, Owner GO 13 Nov; PLAN_NOW sec 3 P1 and sec 8): the 56 px lesson top bar, the lesson stepper in
+// three sizes, the save state, the island badge, the 3-zone workspace (Trace | Task | Stage), the zone panel and the
+// side tray. Learned from navbar.gallery "Contextual Stepper Top Bar" (02-components-sections 1.1) and loadmo.re
+// "Elastic Progress Stepper" (03-motion-texture 1); rebuilt in Lantern Isles tokens, no outside code.
+// Every word comes in as a prop; the kit holds no copy.
+import { useLayoutEffect, useRef } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import './kit-base.css';
+import './lesson-shell.css';
+
+export type IslandName = 'desert' | 'meadow' | 'garden' | 'train' | 'sea';
+
+export interface LessonTopBarProps {
+  /** The bar's name for a screen reader ("Lesson"). */
+  label: string;
+  /** Left: Back, then the island badge. */
+  start: ReactNode;
+  /** Centre: the lesson stepper. */
+  steps?: ReactNode;
+  /** Right: save state, TH/EN, Next lesson. */
+  end?: ReactNode;
+}
+/** 56 px, full width; the inside is capped at 1680 px so a 1920 screen keeps the parts near the lesson. */
+export function LessonTopBar({ label, start, steps, end }: LessonTopBarProps) {
+  return <div className="kit-topbar" role="group" aria-label={label}>
+    <div className="kit-topbar-in">
+      <div className="kit-topbar-start">{start}</div>
+      <div className="kit-topbar-steps">{steps}</div>
+      <div className="kit-topbar-end">{end}</div>
+    </div>
+  </div>;
+}
+
+export interface IslandBadgeProps {
+  island: IslandName;
+  /** "HKICO 2024 · Oasis Camp". */
+  children: ReactNode;
+  icon?: ReactNode;
+}
+export function IslandBadge({ island, children, icon }: IslandBadgeProps) {
+  return <span className="kit-island-badge" data-island={island}>
+    {icon && <span className="kit-island-badge-icon" aria-hidden="true">{icon}</span>}
+    <span className="kit-island-badge-label">{children}</span>
+  </span>;
+}
+
+export type StepState = 'done' | 'now' | 'next';
+export interface LessonStep { id: string; label: string; state: StepState }
+export interface LessonStepperProps {
+  /** The stepper's name ("Steps in this lesson"). */
+  label: string;
+  steps: readonly LessonStep[];
+  /** Words a screen reader adds after each step's name: { done: 'done', now: 'you are here', next: 'not yet' }. */
+  stateWords: Record<StepState, string>;
+  /** The phone line, real numbers from the lesson: "Step 2 of 4" / "ขั้นที่ 2 จาก 4". */
+  counter: string;
+  /** Done steps can be opened again. Without it every step is plain text. */
+  onSelect?: (id: string) => void;
+}
+const tick = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+
+/** Desktop: every step with its name. Tablet: numbered dots. Phone: the counter line over a 2 px bar. One counter only. */
+export function LessonStepper({ label, steps, stateWords, counter, onSelect }: LessonStepperProps) {
+  const now = steps.findIndex(step => step.state === 'now');
+  const done = steps.filter(step => step.state === 'done').length;
+  const progress = steps.length ? (now >= 0 ? now + 0.5 : done) / steps.length : 0;
+  return <nav className="kit-stepper" aria-label={label} style={{ '--kit-progress': progress.toFixed(3) } as CSSProperties}>
+    <ol className="kit-stepper-list">
+      {steps.map((step, index) => {
+        const body = <>
+          <span className="kit-step-dot" aria-hidden="true">{step.state === 'done' ? tick : index + 1}</span>
+          <span className="kit-step-label">{step.label}</span>
+          <span className="kit-sr">{stateWords[step.state]}</span>
+        </>;
+        const current = step.state === 'now' ? 'step' as const : undefined;
+        return <li className="kit-step" data-state={step.state} style={{ '--i': index } as CSSProperties} key={step.id}>
+          {onSelect && step.state === 'done'
+            ? <button type="button" className="kit-step-node" onClick={() => onSelect(step.id)}>{body}</button>
+            : <span className="kit-step-node" aria-current={current}>{body}</span>}
+        </li>;
+      })}
+    </ol>
+    <p className="kit-stepper-count">{counter}</p>
+    <span className="kit-stepper-bar" aria-hidden="true"><span /></span>
+  </nav>;
+}
+
+export type SaveStatus = 'saved' | 'saving' | 'error';
+export interface SaveStateProps { status: SaveStatus; children: ReactNode }
+/** "Saved ✓ / บันทึกแล้ว". One mark that turns from a spinning arc (saving) into a full ring with a tick drawn in (saved),
+ *  or a red ring (not saved); the words say the same, and are read out when they change. */
+export function SaveState({ status, children }: SaveStateProps) {
+  return <p className="kit-save" data-status={status} role="status">
+    <span className="kit-save-mark" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><circle className="kit-save-ring" cx="10" cy="10" r="8" /><path className="kit-save-tick" d="M6 10.5l2.75 2.75L14 8" /></svg></span>
+    <span>{children}</span>
+  </p>;
+}
+
+export interface LessonWorkspaceProps {
+  /** The workspace's name ("Lesson workspace"). */
+  label: string;
+  trace: ReactNode;
+  task: ReactNode;
+  stage: ReactNode;
+  /** Block lessons: the block editor sits in the trace zone, so the trace zone grows wider (Owner 13 Nov, Q5). */
+  wideTrace?: boolean;
+}
+/** Trace | Task | Stage side by side from 1280 px; Trace + Task over the Stage from 1024; one column below, in the phone
+ *  mock's order: trace, task, stage. Each zone scrolls in its own area, so the page never jumps when a step runs. */
+export function LessonWorkspace({ label, trace, task, stage, wideTrace }: LessonWorkspaceProps) {
+  return <div className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace ? '' : undefined}>
+    <div className="kit-workspace-zone" data-zone="trace">{trace}</div>
+    <div className="kit-workspace-zone" data-zone="task">{task}</div>
+    <div className="kit-workspace-zone" data-zone="stage">{stage}</div>
+  </div>;
+}
+
+export interface ZonePanelProps {
+  id: string;
+  /** "Line-by-line trace", "Your task", "3D desert stage". */
+  title: ReactNode;
+  icon?: ReactNode;
+  /** A short line on the right of the title ("Step 1 of 5", "Live"). */
+  meta?: ReactNode;
+  /** The zone's own buttons (trace controls, the action bar). Always at the foot of the zone. */
+  footer?: ReactNode;
+  children: ReactNode;
+}
+export function ZonePanel({ id, title, icon, meta, footer, children }: ZonePanelProps) {
+  return <section className="kit-zone" aria-labelledby={`${id}-title`}>
+    <header className="kit-zone-head">
+      {icon && <span className="kit-zone-icon" aria-hidden="true">{icon}</span>}
+      <h2 className="kit-zone-title" id={`${id}-title`}>{title}</h2>
+      {meta && <span className="kit-zone-meta">{meta}</span>}
+    </header>
+    <div className="kit-zone-body">{children}</div>
+    {footer && <div className="kit-zone-foot">{footer}</div>}
+  </section>;
+}
+
+export interface SideTrayProps {
+  /** "Well done!" */
+  title: ReactNode;
+  children?: ReactNode;
+  /** The Next lesson button. */
+  action?: ReactNode;
+  /** Shown after success; closed it keeps no space. */
+  open: boolean;
+}
+export function SideTray({ title, children, action, open }: SideTrayProps) {
+  if (!open) return null;
+  return <aside className="kit-tray" aria-label={typeof title === 'string' ? title : undefined}>
+    <p className="kit-tray-title">{title}</p>
+    {children && <div className="kit-tray-body">{children}</div>}
+    {action && <div className="kit-tray-action">{action}</div>}
+  </aside>;
+}
+
+/** Keeps a child in view inside its own scroll box only: the page itself never scrolls (P1 "no page jump").
+ *  `watch` changes when the child to show changes. */
+export function useKeepInView<T extends HTMLElement>(selector: string, watch: unknown) {
+  const ref = useRef<T>(null);
+  useLayoutEffect(() => {
+    const root = ref.current;
+    const target = root?.querySelector<HTMLElement>(selector);
+    if (!root || !target) return;
+    let box: HTMLElement | null = target.parentElement;
+    while (box && box !== root.parentElement) {
+      const { overflowY } = getComputedStyle(box);
+      if ((overflowY === 'auto' || overflowY === 'scroll') && box.scrollHeight > box.clientHeight) break;
+      box = box.parentElement;
+    }
+    if (!box || box === root.parentElement) return;
+    const top = target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    const bottom = top + target.offsetHeight;
+    const pad = 24;
+    if (top - pad < box.scrollTop) box.scrollTop = Math.max(0, top - pad);
+    else if (bottom + pad > box.scrollTop + box.clientHeight) box.scrollTop = bottom + pad - box.clientHeight;
+  }, [selector, watch]);
+  return ref;
+}

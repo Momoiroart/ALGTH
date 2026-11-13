@@ -1,0 +1,154 @@
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { IslandBadge, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, ZonePanel } from './lessonShell';
+import type { LessonStep } from './lessonShell';
+
+const css = readFileSync(new URL('./lesson-shell.css', import.meta.url), 'utf8');
+const source = readFileSync(new URL('./lessonShell.tsx', import.meta.url), 'utf8');
+const words = { done: 'done', now: 'you are here', next: 'not yet' };
+const steps: LessonStep[] = [
+  { id: 'read', label: 'Read the code', state: 'done' },
+  { id: 'trace', label: 'Trace it', state: 'now' },
+  { id: 'guess', label: 'Guess', state: 'next' },
+  { id: 'check', label: 'Check', state: 'next' },
+];
+
+describe('LessonTopBar', () => {
+  const html = renderToStaticMarkup(createElement(LessonTopBar, { label: 'Lesson', start: 'Back', steps: 'Steps', end: 'Saved' }));
+  it('is a named group with start, steps and end in reading order', () => {
+    expect(html).toBe('<div class="kit-topbar" role="group" aria-label="Lesson"><div class="kit-topbar-in"><div class="kit-topbar-start">Back</div><div class="kit-topbar-steps">Steps</div><div class="kit-topbar-end">Saved</div></div></div>');
+  });
+});
+
+describe('IslandBadge', () => {
+  it('names its island for the colour and hides the picture from a screen reader', () => {
+    const html = renderToStaticMarkup(createElement(IslandBadge, { island: 'desert', icon: createElement('svg'), children: 'HKICO 2024 · Oasis Camp' }));
+    expect(html).toBe('<span class="kit-island-badge" data-island="desert"><span class="kit-island-badge-icon" aria-hidden="true"><svg></svg></span><span class="kit-island-badge-label">HKICO 2024 · Oasis Camp</span></span>');
+  });
+});
+
+describe('LessonStepper', () => {
+  const html = renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps in this lesson', steps, stateWords: words, counter: 'Step 2 of 4' }));
+  it('is a named nav with an ordered list, one item per step', () => {
+    expect(html.startsWith('<nav class="kit-stepper" aria-label="Steps in this lesson"')).toBe(true);
+    expect(html.match(/<li class="kit-step"/g)).toHaveLength(4);
+  });
+  it('marks exactly one step as the current one, in words as well as colour', () => {
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+    expect(html).toContain('<li class="kit-step" data-state="now" style="--i:1"><span class="kit-step-node" aria-current="step"><span class="kit-step-dot" aria-hidden="true">2</span><span class="kit-step-label">Trace it</span><span class="kit-sr">you are here</span></span></li>');
+  });
+  it('shows a tick, not a number, on a done step', () => {
+    const done = html.slice(html.indexOf('data-state="done"'), html.indexOf('Read the code'));
+    expect(done).toContain('<svg'); expect(done).not.toMatch(/>1</);
+  });
+  it('has one counter line, and the bar fills half way through the current step', () => {
+    expect(html.match(/kit-stepper-count/g)).toHaveLength(1);
+    expect(html).toContain('<p class="kit-stepper-count">Step 2 of 4</p>');
+    expect(html).toContain('--kit-progress:0.375');
+  });
+  it('lets only done steps open again, as real buttons', () => {
+    const live = renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps', steps, stateWords: words, counter: 'Step 2 of 4', onSelect: () => undefined }));
+    expect(live.match(/<button type="button" class="kit-step-node">/g)).toHaveLength(1);
+  });
+  it('fills the bar by done steps when no step is current', () => {
+    const allDone = steps.map(step => ({ ...step, state: 'done' as const }));
+    expect(renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps', steps: allDone, stateWords: words, counter: 'Done' }))).toContain('--kit-progress:1.000');
+  });
+});
+
+describe('SaveState', () => {
+  it('is a status line that a screen reader reads when it changes, with one hidden ring-and-tick mark', () => {
+    expect(renderToStaticMarkup(createElement(SaveState, { status: 'saved', children: 'Saved' }))).toBe('<p class="kit-save" data-status="saved" role="status"><span class="kit-save-mark" aria-hidden="true"><svg viewBox="0 0 20 20" width="20" height="20" focusable="false"><circle class="kit-save-ring" cx="10" cy="10" r="8"></circle><path class="kit-save-tick" d="M6 10.5l2.75 2.75L14 8"></path></svg></span><span>Saved</span></p>');
+  });
+  it('spins an arc while saving, draws the tick once saved, and shows no tick when saving failed', () => {
+    expect(css).toMatch(/\.kit-save\[data-status=saving\] \.kit-save-ring \{[^}]*animation: kit-save-spin/);
+    expect(css).toMatch(/\.kit-save\[data-status=saved\] \.kit-save-tick \{[^}]*animation: kit-save-tick/);
+    expect(css).toContain('.kit-save[data-status=saving] .kit-save-tick, .kit-save[data-status=error] .kit-save-tick { opacity: 0; }');
+  });
+});
+
+describe('LessonWorkspace and ZonePanel', () => {
+  const zone = (id: string, title: string) => createElement(ZonePanel, { id, title, meta: 'Live', footer: 'Run', children: `${title} body` });
+  const html = renderToStaticMarkup(createElement(LessonWorkspace, { label: 'Lesson workspace', trace: zone('trace', 'Trace'), task: zone('task', 'Your task'), stage: zone('stage', 'Stage'), wideTrace: true }));
+  it('keeps the phone reading order: trace, task, stage', () => {
+    expect(html.indexOf('data-zone="trace"')).toBeLessThan(html.indexOf('data-zone="task"'));
+    expect(html.indexOf('data-zone="task"')).toBeLessThan(html.indexOf('data-zone="stage"'));
+  });
+  it('is a named group and can widen the trace zone for block lessons', () => {
+    expect(html.startsWith('<div class="kit-workspace" role="group" aria-label="Lesson workspace" data-wide-trace="">')).toBe(true);
+    expect(renderToStaticMarkup(createElement(LessonWorkspace, { label: 'x', trace: 'a', task: 'b', stage: 'c' }))).not.toContain('data-wide-trace');
+  });
+  it('names each zone by its heading and keeps the zone buttons at its foot', () => {
+    expect(html).toContain('<section class="kit-zone" aria-labelledby="task-title"><header class="kit-zone-head"><h2 class="kit-zone-title" id="task-title">Your task</h2><span class="kit-zone-meta">Live</span></header><div class="kit-zone-body">Your task body</div><div class="kit-zone-foot">Run</div></section>');
+  });
+});
+
+describe('SideTray', () => {
+  it('takes no space while closed', () => {
+    expect(renderToStaticMarkup(createElement(SideTray, { title: 'Well done!', open: false }))).toBe('');
+  });
+  it('opens as a named aside with its action last', () => {
+    const html = renderToStaticMarkup(createElement(SideTray, { title: 'Well done!', open: true, action: 'Next lesson' }, 'You finished.'));
+    expect(html).toBe('<aside class="kit-tray" aria-label="Well done!"><p class="kit-tray-title">Well done!</p><div class="kit-tray-body">You finished.</div><div class="kit-tray-action">Next lesson</div></aside>');
+  });
+});
+
+describe('the lesson shell sheet', () => {
+  const rule = (selector: string) => { const at = css.indexOf(`\n${selector} {`); if (at < 0) throw new Error(`no rule ${selector}`); return css.slice(at, css.indexOf('}', at)); };
+  it('uses tokens only: no raw colour and no gradient', () => {
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i); expect(css).not.toMatch(/rgba?\(|hsla?\(|gradient\(/);
+  });
+  it('keeps the top bar 56 px and its inside at most 1680 px wide', () => {
+    expect(rule('.kit-topbar')).toContain('height: 56px'); expect(rule('.kit-topbar-in')).toContain('max-width: 1680px');
+  });
+  it('makes every step a 48 px learner target', () => {
+    expect(rule('.kit-step-node')).toContain('min-width: 48px; min-height: 48px');
+  });
+  it('sets no text under 16 px and no line height under 1.5', () => {
+    for (const [, size] of css.matchAll(/font-size:\s*(\d+)px/g)) expect(Number(size)).toBeGreaterThanOrEqual(16);
+    for (const [, size] of css.matchAll(/font-size:\s*var\((--[\w-]+)\)/g)) expect(['--type-body', '--type-h2']).toContain(size);
+    for (const [, height] of css.matchAll(/line-height:\s*([\d.]+)\s*;/g)) expect(Number(height)).toBeGreaterThanOrEqual(1.5);
+  });
+  it('draws the focus ring on a step that can be opened', () => {
+    expect(rule('.kit-step-node:focus-visible')).toContain('outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset)');
+    expect(css).not.toMatch(/outline:\s*(none|0)/);
+  });
+  it('stands the zones side by side from 1280 px and in one column below 1024 px', () => {
+    expect(css).toMatch(/@media \(min-width: 1280px\) \{\s*\.kit-workspace \{[^}]*grid-template-areas: "trace task stage"/);
+    expect(rule('.kit-workspace')).toContain('grid-template-areas: "trace" "task" "stage"');
+  });
+  it('keeps the phone action bar inside the lowest 120 px', () => {
+    expect(css).toMatch(/@media \(max-width: 767px\) \{[^@]*\.kit-workspace-zone\[data-zone=task\] \.kit-zone-foot \{ position: fixed;[^}]*bottom: 0;[^}]*max-height: 120px/);
+  });
+  it('stops every moving part, by device and by app setting', () => {
+    const calm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
+    for (const part of ['.kit-step[data-state=now] .kit-step-dot', '.kit-step[data-state=now] .kit-step-dot::after', '.kit-step[data-state=now] .kit-step-node', '.kit-save-ring', '.kit-save-tick', '.kit-tray', '.kit-tray-action > *']) {
+      expect(calm).toContain(part);
+      expect(css).toContain(`:root[data-motion=calm] ${part}`);
+    }
+    expect(css).toMatch(/:root\[data-motion=calm\] \.kit-stepper-bar > span,\s*:root\[data-motion=calm\] \.kit-save-ring \{ transition: none; \}/);
+  });
+  it('changes colours over 150 ms in a straight line and fades the tray in when calm', () => {
+    expect(css).toContain(':root[data-motion=calm] .kit-step + .kit-step::before { transition: background-color var(--duration-quick) linear');
+    expect(css).toContain(':root[data-motion=calm] .kit-tray { animation: kit-calm-fade var(--duration-quick) linear both; }');
+  });
+  it('uses the 420 ms elastic stepper easing, a 1.12 pill stretch and a 60 ms stagger', () => {
+    expect(rule('.kit-step[data-state=now] .kit-step-dot')).toContain('420ms cubic-bezier(.34, 1.56, .64, 1)');
+    expect(rule('.kit-step[data-state=now] .kit-step-node')).toContain('kit-step-pill 420ms cubic-bezier(.34, 1.56, .64, 1)');
+    expect(css).toContain('@keyframes kit-step-pill { from { transform: scaleX(1.12); }');
+    expect(rule('.kit-step + .kit-step::before')).toContain('calc(var(--i, 0) * 60ms)');
+  });
+  it('shows names from 1024 px, numbers only from 768 to 1023 px, and the counter below 768 px', () => {
+    expect(css).toMatch(/@media \(min-width: 768px\) and \(max-width: 1023px\) \{ \.kit-step-label \{ display: none; \}/);
+    expect(css).toMatch(/@media \(max-width: 767px\) \{\s*\.kit-stepper-list \{ display: none; \}\s*\.kit-stepper-count, \.kit-stepper-bar \{ display: block; \}/);
+  });
+  it('slides the tray in over 340 ms and lights the Next lesson button once', () => {
+    expect(rule('.kit-tray')).toContain('animation: kit-tray-in 340ms var(--ease-out) both');
+    expect(rule('.kit-tray-action > *')).toContain('kit-tray-unlock var(--duration-celebrate) var(--ease-out) 340ms 1 both');
+  });
+  it('holds no copy of its own: every word is a prop', () => {
+    expect(source.replace(/\/\/.*|\/\*\*[\s\S]*?\*\//g, '')).not.toMatch(/>[^<>{}\n]*[A-Za-z฀-๿]{3,}[^<>{}\n]*</);
+  });
+});

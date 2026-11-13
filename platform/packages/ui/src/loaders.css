@@ -1,0 +1,76 @@
+/* Loaders kit. Tokens only (the shimmer's light is mixed from tokens). Calm: still ring at 60% and no sweep. */
+
+.kit-orbital { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; color: var(--color-ink); font-family: var(--font-body); }
+.kit-orbital-rings { position: relative; display: grid; place-items: center; width: var(--kit-orbital-size, 48px); height: var(--kit-orbital-size, 48px); }
+/* A still inner ring, so the loader never looks empty between the outgoing rings. */
+.kit-orbital-rings::before { content: ""; position: absolute; inset: 15%; border: 2px solid color-mix(in oklab, var(--color-primary) 45%, transparent); border-radius: 50%; }
+.kit-orbital-ring { position: absolute; inset: 0; border: 2px solid var(--color-primary); border-radius: 50%; opacity: 0; animation: kit-orbital 1400ms var(--ease-out) infinite; }
+.kit-orbital-ring:nth-child(2) { animation-delay: 220ms; }
+.kit-orbital-ring:nth-child(3) { animation-delay: 440ms; }
+.kit-orbital-core { position: relative; display: grid; place-items: center; width: 70%; height: 70%; }
+.kit-orbital-label { font-size: var(--type-body); font-weight: 700; line-height: 1.6; text-align: center; }
+.kit-orbital-time { font-family: var(--font-code); font-size: var(--type-body); font-variant-numeric: tabular-nums; line-height: 1.5; color: var(--color-muted); }
+@keyframes kit-orbital { 0% { opacity: .8; transform: scale(.85); } 100% { opacity: 0; transform: scale(1.45); } }
+
+.kit-skeleton { display: grid; gap: 10px; }
+.kit-skeleton-bar { position: relative; display: block; height: 16px; border-radius: var(--radius-control); background: var(--color-tab-track); overflow: hidden; }
+.kit-skeleton-bar:nth-last-child(2):not(:first-child) { width: 62%; }
+.kit-skeleton[data-shape=code] .kit-skeleton-bar { height: 20px; }
+.kit-skeleton[data-shape=code] .kit-skeleton-bar:nth-child(odd) { width: 78%; }
+.kit-skeleton[data-shape=card] .kit-skeleton-bar { height: 160px; border-radius: var(--radius-card); }
+.kit-skeleton[data-shape=stage] .kit-skeleton-bar { height: clamp(240px, 42vw, 340px); border-radius: var(--radius-stage); }
+.kit-skeleton-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, var(--color-surface) 50%, transparent 70%); opacity: .7; transform: translateX(-100%); animation: kit-shimmer 1900ms var(--ease-io) infinite; }
+/* 1500 ms sweep, then a 400 ms rest (1500 / 1900 = 78.95%). */
+@keyframes kit-shimmer { 0% { transform: translateX(-100%); } 78.95%, 100% { transform: translateX(100%); } }
+
+/* Lesson skeleton: the real workspace frame; only the bars shimmer. */
+.kit-lesson-skeleton { display: contents; }
+
+/* Stage loading: fills the stage canvas, island scene behind, loader in front. The toy is mounted by the code only after 1200 ms. */
+.kit-stage-load { position: absolute; inset: 0; display: grid; overflow: hidden; container-type: size; border-radius: inherit; background: var(--island-desert-soft); }
+.kit-stage-load-scene, .kit-stage-load-front { grid-area: 1 / 1; }
+.kit-stage-load-scene { position: relative; display: grid; }
+.kit-stage-load-scene > * { width: 100%; height: 100%; object-fit: cover; }
+/* Still grain over the scene, inside the 3.5-4.5% band (motionTokens.grain). */
+.kit-stage-load-scene > .kit-stage-load-grain { position: absolute; inset: 0; opacity: .04; mix-blend-mode: soft-light; pointer-events: none; }
+.kit-stage-load-front { position: relative; z-index: 1; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; }
+.kit-stage-load-front .kit-orbital { padding: 16px 24px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-surface) 86%, transparent); }
+.kit-stage-load-toy { width: 96px; animation: kit-toy-in 240ms var(--ease-out) both; }
+.kit-stage-load-toy > svg { display: block; width: 100%; height: auto; }
+@keyframes kit-toy-in { from { opacity: 0; transform: translateY(8px); } }
+/* A short stage (16:9 at 343 px wide is about 190 px tall): smaller rings and no toy, so the words never clip. */
+@container (max-height: 300px) {
+  .kit-stage-load-front { gap: 8px; padding: 8px; }
+  .kit-stage-load-front .kit-orbital { gap: 4px; padding: 8px 16px; }
+  .kit-stage-load-front .kit-orbital-rings { width: 32px; height: 32px; }
+  .kit-stage-load-toy { display: none; }
+  .kit-stage-load-tip { padding: 8px 12px; }
+  .kit-stage-load-tip-text { margin: 0; }
+  .kit-stage-load-next { display: none; }
+}
+/* Very short (under 220 px): the words only. The tip keeps two lines; when it shows (calm), the still ring steps aside. */
+@container (max-height: 220px) {
+  .kit-stage-load-front .kit-orbital-time { display: none; }
+  .kit-stage-load-tip-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  :root[data-motion=calm] .kit-stage-load-front .kit-orbital-rings { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @container (max-height: 220px) { .kit-stage-load-front .kit-orbital-rings { display: none; } }
+}
+.kit-stage-load-tip { display: none; max-width: 36ch; padding: 16px 20px; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); text-align: center; }
+.kit-stage-load-tip-text { margin: 0 0 12px; font-size: var(--type-body); line-height: 1.6; }
+.kit-stage-load-next { min-height: 48px; padding: 0 20px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.kit-stage-load-next:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-orbital-ring { animation: none; }
+  .kit-orbital-ring:first-child { opacity: .6; }
+  .kit-skeleton-bar::after { animation: none; display: none; }
+  .kit-stage-load-toy { display: none; }
+  .kit-stage-load-tip { display: block; }
+}
+:root[data-motion=calm] .kit-orbital-ring { animation: none; }
+:root[data-motion=calm] .kit-orbital-ring:first-child { opacity: .6; }
+:root[data-motion=calm] .kit-skeleton-bar::after { animation: none; display: none; }
+:root[data-motion=calm] .kit-stage-load-toy { display: none; }
+:root[data-motion=calm] .kit-stage-load-tip { display: block; }

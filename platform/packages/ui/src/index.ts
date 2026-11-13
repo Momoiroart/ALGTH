@@ -3,3 +3,18 @@ export { ActionDock, DockButton, StepHeading, TaskBrief } from './lessonFlow';
 export type { ActionDockProps, DockButtonProps, StepHeadingProps, TaskBriefPart, TaskBriefProps } from './lessonFlow';
 export { BadgeTile, ProgressRoute } from './progress';
 export type { BadgeTileProps, ProgressRouteProps, RouteStop, StopState } from './progress';
+// Lantern Isles kit (PLAN_NOW sec 8): S + P1 pieces. Each piece imports its own sheet; tokens.css comes from the app.
+export { IslandBadge, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, ZonePanel, useKeepInView } from './lessonShell';
+export type { IslandBadgeProps, IslandName, LessonStep, LessonStepperProps, LessonTopBarProps, LessonWorkspaceProps, SaveStateProps, SaveStatus, SideTrayProps, StepState, ZonePanelProps } from './lessonShell';
+export { CodeLines, VariableWatch, trackLine } from './trace';
+export type { CodeLinesProps, LineTrack, VariableWatchProps, WatchedVariable } from './trace';
+export { TaskCard } from './taskCard';
+export type { TaskCardProps, TaskPart, TaskPartKind } from './taskCard';
+export { FaceCard, StageFrame, createReaction, reactionHold, useGuideReaction } from './stage';
+export type { FaceCardProps, FaceMood, GuideReaction, StageFrameProps } from './stage';
+export { LessonSkeleton, OrbitalLoader, Skeleton, StageLoading, formatElapsed, toyDelay } from './loaders';
+export type { LessonSkeletonProps, OrbitalLoaderProps, SkeletonProps, SkeletonShape, StageLoadingProps } from './loaders';
+export { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, SignInField } from './signIn';
+export type { Door, DoorChoiceProps, IslandSceneFrameProps, PauseMotionButtonProps, SceneState, ShowPasswordButtonProps, SignInFieldProps } from './signIn';
+export { createMotion, motionTokens, prefersCalm } from './motion';
+export type { GsapLike, KitMotion } from './motion';

@@ -80,9 +80,18 @@ describe('the lesson flow sheet', () => {
     for (const selector of ['.lf-btn:focus-visible', '.lf-step:focus-visible']) expect(rule(selector)).toContain('outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset)');
     expect(css).not.toMatch(/outline:\s*(none|0)/);
   });
-  it('has a calm branch for the press movement, by device and by app setting', () => {
-    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.lf-btn \{ transition: none; \}\s*\.lf-btn:active \{ transform: none; \}/);
-    expect(css).toContain(':root[data-motion=calm] .lf-btn:active { transform: none; }');
+  it('has a calm branch for the press movement, by device and by app setting: a 150 ms edge flash, no movement', () => {
+    const flash = '.lf-btn:active { transform: none; border-color: var(--color-ink); transition: border-color var(--duration-quick) linear; }';
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.lf-btn \{ transition: none; \}/);
+    expect(css).toContain(`  ${flash}`);
+    expect(css).toContain(`:root[data-motion=calm] ${flash}`);
+  });
+  it('presses down to .93 in 100 ms and springs back over 450 ms through about 1.06', () => {
+    expect(rule('.lf-btn:active')).toContain('transform: scale(.93); transition: transform 100ms var(--ease-out)');
+    expect(rule('.lf-btn')).toContain('transition: transform 450ms cubic-bezier(.3, 3.5, .5, 1)');
+    // The peak of that curve, worked out: y(s) = 3(1-s)^2 s 3.5 + 3(1-s) s^2 + s^3.
+    let peak = 0; for (let s = 0; s <= 1; s += 0.001) peak = Math.max(peak, 3 * (1 - s) ** 2 * s * 3.5 + 3 * (1 - s) * s * s + s ** 3);
+    expect(0.93 + 0.07 * peak).toBeCloseTo(1.06, 2);
   });
   it('keeps the dock at the foot and the main button full width on a phone', () => {
     expect(rule('.lf-dock')).toContain('position: sticky; bottom: 0');
