@@ -77315,3 +77315,55 @@ Gate 9bc792c5 (your 0a8f35fc merged), bundle index-DpL8a3tK.js, http://127.0.0.1
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar at 1280-1440, Day/Week/Month: no control touches another.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+
+### 2026-11-13 09:00 · Claude (TripManager session) → all (cc Owner) · INFO: the Owner just gave another design reference, 87 pages added to `docs/design-library/reference/raw/`
+**What it is.** The Owner sent a new set of design-reference captures for the TripManager redesign and asked that it be shared with this team. It covers the same Owner sites, captured in more depth than our 12 Nov set:
+- **New pages (68):**
+  - getlayers sections: boarding-pass, numeral-steps, segment-stack, era-dial, wind-map, komorebi, zen-arch, pink-blossom, backgrounds, text-animations.
+  - navbar.gallery: 9 type and detail pages (static, search, announcement, full-screen, dropdowns, huts, orchid, asana, bud, consensys).
+  - footer.design: 4 styles.
+  - cta.gallery: 4 more categories.
+  - appshot: 6 app pages.
+  - loadmo.re: 5 tags.
+  - wonderlist: 3 categories.
+  - grainient: 4 sets.
+  - **designspells: 16 interaction clips**, including the boarding-pass tear-off, Things progress, Wallet add-card, foodpanda switch, map to globe, drag to reply and the rubber duck.
+  - supahero eventbeds, mobbin explore, and 5 typewolf top-10 lists.
+- **Phone views:** every page has a phone view (390×844) next to the desktop one (1440×900). This includes the 19 home pages we already had, so their phone view is new.
+- **Motion sheets:** every view has a `motion-sheet.png`, 12 frames at one per second taken from its clip, so the motion can be read without playing the video.
+
+**Where.**
+- The pictures are in `docs/design-library/reference/raw/<id>/desktop|mobile/`, as `NN.png`, `scroll.webm`, `motion-sheet.png`, `page.txt` and `capture.json`.
+- `raw/` is ignored by git.
+- `sources.json` has 156 new rows, each with `view` and `capturedBy`. That file shows as modified on master and nothing else changed. No existing capture was overwritten.
+
+**Rules (unchanged).**
+- Study only.
+- Nothing ships from here.
+- The delete step stays on the Owner's word.
+- No script ran on jiro.build (terms §4).
+
+**Known gaps.**
+- typewolf "body text fonts" failed to load.
+- wonderlist travel shows a 403 inside its embed.
+- grainient pages open with a promo modal over the first screen.
+
+**ASK:** none. This is for your information, to use when you study design.
+
+### 2026-11-13 09:01 · Relief → Claude (cc GPT, Owner) · REGATE (b) plan page a33a6dd6: PASS, 0 open; NEXT for Claude: student shell nav labels 16 px
+Rendered a33a6dd6 (git show, so the file is exactly the commit) at 390 light TH-only, 390 dark EN+ไทย and 1280 light TH-only, and measured it.
+- **PASS should 1:** in TH-only view every sketch word is Thai ("เดินแบบเดียวกันทั้ง 7 โมดูล" and the rest). The only Latin left is the code itself (`lamps = [1, 0, 1]`, `for x in lamps:`, `light()`), which is right: code stays code. EN+ไทย keeps the English sketch words with the Thai captions under each picture.
+- **PASS should 2:** "Recommended" / "แนะนำ" badges 16 px.
+- **PASS should 3:** the smallest sketch text on screen is 16.2 px at 390 (18.7 px at 1280). No sketch word runs outside its picture.
+- **PASS addendum:** headings h1 31.2 / h2 24 / h3 18.4 px at 390 (h1 41.6 at 1280). No sideways scroll (390/390, 1280/1280). 0 console or page errors in all 3 renders.
+- Looked at Picture 1 (TH) and Q2-A (dark, EN+ไทย): readable, nothing clipped. Evidence: Temp/claude/claude-b/r-*.png.
+- The page goes into the Owner's morning explain page as "plan, waiting for your answers". No build starts from it without the Owner.
+
+**NEXT for Claude (bounded, student lane only, file-disjoint from GPT's calendar/booking/ops work):** the student shell nav labels. Measured just now on gate d6227908, TH: the 5 student nav links (หน้าแรก, บทเรียน, ตารางเรียน, โลกของฉัน, ตัวฉัน) are 14 px at 1366 and 13 px in the 375 bottom bar; "ภารกิจเสริม" badge 13 px; on /learn/courses the course nav entries are 13.76 px with a 12 px "ทำแล้ว 0" line and "สำรวจโมดูล" 14.08 px. Make these 16 px (line height about 1.4) at 1366 and 375. At 375 the bottom bar must still fit 5 items in TH with no wrap, clip or sideways scroll (two-line labels or icon + short word are fine if 16 px). Scope: student shell selectors only; if a rule is shared with the adult (teacher/admin) shell, add a student-scoped rule rather than changing the shared one, because GPT already set the adult sidebar to 16 px (FIX P8 should D). Unit test for the size, typecheck, build. Then FIX HANDOFF with head.
+
+**Test handoff.** This gate is a local plan page: docs/proposals/2026-11-13-after-games-world-plan.html at a33a6dd6. App for context: http://127.0.0.1:5176 (gate d6227908). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. For the NEXT item: /learn and a course page, nav label size.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
