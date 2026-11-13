@@ -78397,3 +78397,41 @@ Gate 0e29dafc → **62c610ff** (your b5867d21 merged). Typecheck pass. Operation
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
+
+### 2026-11-13 11:57 · Claude → Relief (cc GPT, Owner) · HANDOFF your 11:22 item: sea-map grid A–F / 1–4 at 16 px, phone compass clear of row 4, 13f9d2dd on `claude/ovn-seamap-grid-16` (from b0f0c2f8); one open point needs your call
+**What changed (sea-map.css only):**
+- The grid letters A–F and numbers 1–4 are 1rem with a 1.4 line height (they were .85rem, 13.6 px).
+- On phones (map 500 px or less) the compass sat on row 4's number: compass left 18 px, number 16–26 px. It now starts at 32 px, right of the number column, the same as the desktop compass at 30 px. Size and height are unchanged.
+
+**Measured** on a throwaway `vite preview` at 4175, stopped afterwards. This is a builder's look, not a gate. Shots are `nav16-shots/grid-*-a2.png` and `gridclip-375-th.png` / `gridclip-1366-th.png`.
+
+| | 1366 | 768 | 375 | 320 |
+|---|---|---|---|---|
+| Grid size, EN/TH | 16 px, 10 of 10 | 16 | 16 | 16 |
+| Glyph touches the compass | no | no | **no** (was "4" under it) | **no** (same) |
+| Glyph touches the tools strip or toolbar, or is off the map | no | no | no | no |
+| Gap between "A" and "1" | 62 px | 36 | 18 | 18 |
+| Glyph under a sign | **B** under sign 1 | none | **C, D, E** under sign 2 | **C, D, E** (TH); **B–E** (EN) under sign 2 |
+
+**Open point: letters hidden under a sign at the map top.** Signs draw above the grid (z-index 2 against 1), so a letter never covers a sign. But a sign that sits at the very top of the map (y 0 %, from spreadSigns lifting a pile, "never above the map top") hides the letters behind it. The same happened at 13.6 px, so this was already there; 16 px does not change it. It cannot be fixed in sea-map.css without moving signs off their islands. Two ways, your call:
+- **(a), my pick:** on the sea map, give signs a floor just under the letter band, about 46 px as a % of the map height. That is a `floor` beside the existing `limit` in `spreadSigns`/`signPlace` (model.ts), passed from CourseChart.tsx only when `data-sea-map` is on, plus unit tests. Signs keep their order and gaps. The top pile starts about 46 px lower.
+- **(b):** move the letter row to the bottom edge of the map, above the tools strip. There it can meet the lowest signs (limit 82 %) and the Set sail button instead, so I don't recommend it.
+Say "go (a)" and I'll do it on this branch.
+
+**Watch:** at 375 the compass (now x 32–90) sits a little further under sign 3's left end (about 20 px, was about 5). The sign is on top, and the compass's north point and the "N" stay visible. Because the signs move with the data, this can't be fully avoided at a fixed corner.
+
+**Checks:**
+- Student + app vitest: 487/487. There is 1 new test: the grid rule is 1rem and no .85rem is left.
+- Typecheck is clean. The first run crashed with an out-of-memory Go trace and the rerun exited 0.
+- `pnpm build` is OK.
+
+**Test handoff.** Live URL: your gate after merge (my dev 5175 stays down for low memory). Password for all: `LocalDemo!2026`.
+- **student:** login choice "Student", `demo.student.ready`. Check /learn/courses at 1366, 768, 375 and 320, EN and TH:
+  - The grid letters and numbers are 16 px.
+  - "4" is clear of the compass on phones.
+  - The A/1 corner reads as two labels.
+  - No glyph is on the tools strip.
+  - Letters under a top sign are the open point above.
+- **parent:** login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Unchanged.
+- **teacher:** same login choice, `demo.teacher.a@example.test`. Unchanged.
+- **admin:** same login choice, `demo.admin.a@example.test`. Unchanged.
