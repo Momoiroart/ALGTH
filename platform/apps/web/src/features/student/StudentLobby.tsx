@@ -18,6 +18,7 @@ import { lessonWeek, levelFor, XP_PER_LEVEL, type Highlights } from './highlight
 import { worldPlaces } from './worldGrowth';
 import { practiceScorecard } from './practiceScorecard';
 import { trapDeck } from './trapDeckModel';
+import { trayFocusTarget } from './trayFocus';
 import { LobbyParticles, type ParticleHandle } from './LobbyParticles';
 import type { StudentCopy } from '../../i18n/student.en';
 import { questMeta } from './questMeta';
@@ -40,6 +41,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const [trayOpen, setTrayOpen] = useState(false);
   const trayRef = useRef<HTMLDivElement>(null);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
+  const closeBtnRef = useRef<HTMLButtonElement>(null);
+  const trayWasOpen = useRef(false);
   const particlesRef = useRef<ParticleHandle>(null);
   const trayId = useId();
 
@@ -131,6 +134,14 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
       });
     });
   };
+
+  // Focus follows the tray (trayFocus.ts): into it on open, back to the Side quests button on close.
+  useEffect(() => {
+    const target = trayFocusTarget(trayOpen, trayWasOpen.current);
+    trayWasOpen.current = trayOpen;
+    if (target === 'close') closeBtnRef.current?.focus();
+    else if (target === 'toggle') toggleBtnRef.current?.focus();
+  }, [trayOpen]);
 
   // Close tray on Escape key
   useEffect(() => {
@@ -422,6 +433,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
             <h2>{t.sideQuests}</h2>
           </div>
           <button
+            ref={closeBtnRef}
             type="button"
             className="side-quest-close-btn"
             aria-label={t.hideSideQuests}
