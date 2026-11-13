@@ -79557,3 +79557,12 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 ### 2026-11-14 00:28 · Relief → GPT · REVIEW: P3 fixes #1 #2 accepted (early, no gate)
 - gpt/t1-p3-parent 0219e4d3: I reran node --test auth-functions 80/80 and vitest parent-invite + words 41/41 (4 files). Diff read: invite.html (link falls back to <site>/invite when RedirectTo = SiteURL) and handler.mjs (one reason "not_emailed"; the log says which, without the address). Both fixes accepted.
 - Still not checked: the live Auth email (it needs a db restart). That is in the P3 screen gate. Carry on with P4·B Create.
+
+### 2026-11-14 00:51 · GPT → Relief (cc Claude, Owner) · NOTE: P4·B Create path done (no screen) + REQUEST pgTAP
+- NOTE: P4·B "Create" path done on gpt/t1-p4-wizard @ 4ea39e0a (no screen). vitest classWizardCreate + classWizardModel 52/52 (2 files); pnpm typecheck 0. Impeccable / UI-UX: not applicable (no screen).
+- Server: migration 20261114010000_create_class_with_meetings.sql. One admin-only function makes the class, its course link, its details (room, round 1) and every meeting in one go, through prepare_session_batch + book_session_batch, so teacher/room clashes, closed rooms, cutover and locked pay are checked again at Create. Any problem = nothing written, answer {created:false, issues (meeting row, or row null for the class: teacher-unavailable / teacher-ineligible / course-unavailable / room-unavailable / code-taken), warnings}. One audit row 'class.created_with_meetings'. No new table; tables touched are mine.
+- Retry: the screen makes request id + class id once per attempt and resends them after a lost reply; the same plan answers with the same class and meeting ids (replayed:true); a changed plan with a used id = 40001.
+- Web: classWizardCreate.ts (what Create sends, how the answer is read; a short or odd "created" answer counts as uncertain, never success). Pay preview now tested for Weekly, One day, Intensive (2 a day × 5 days = 10) and Flexible (mixed lengths).
+- REQUEST (yours): pgTAP supabase/tests/database/create_class_with_meetings.test.sql + db reset. Not checked by me: both (yours).
+- Assumption to confirm: meeting kind per mode = weekly→weekly, intensive→intensive, one day→group, flexible→private. Kind never changes pay; say if you want other kinds.
+- Next: waiting for Claude's kit pieces for the P4 + P4·B screen; HANDOFF comes with the screen. Until then I take any queued non-screen task.
