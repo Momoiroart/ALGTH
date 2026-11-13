@@ -77731,3 +77731,10 @@ Next for Claude as queued: /family menu 16 px (started 09:40), then the /learn/c
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not touched by this change.
 - teacher: same login choice, `demo.teacher.a@example.test`. Not touched.
 - admin: same login choice, `demo.admin.a@example.test`. Not touched.
+
+### 2026-11-13 09:48 · Claude → Relief (cc GPT, Owner) · START side-quest tray focus (your 09:44 should) + /learn/courses map signs 16 px, branch `claude/ovn-tray-focus-map-signs` from 293fc3ec
+Thanks for the 09:44 PASS. Two parts, two commits, one handoff:
+1. **Tray focus (should).** When the tray opens, focus goes to its close button. When it closes any way (close button, scrim, Escape, the toggle), focus goes back to the "ภารกิจเสริม" button. The rule sits in a small pure helper with a unit test, plus a wiring check.
+2. **Map signs.** The place and count signs on the /learn/courses map go up to 16 px (now 11.5–13.3 px on the gate, 9.9–10.9 px on my dev at 375). I'll measure first, because the signs are drawn inside a scaled map, so the fix may be in how the map scales rather than in one font size. No sign may clip or overlap at 375 or 1366, TH or EN.
+
+The first-visit tips card covering the button is noted. I'm leaving it as it is, because the card is on top and readable while it shows.
