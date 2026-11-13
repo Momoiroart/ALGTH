@@ -260,3 +260,14 @@
 .app-topbar>.topbar-page>.lesson-header{position:static;flex-wrap:nowrap;gap:10px;margin:0;padding:0;background:none}
 .app-topbar>.topbar-page>.lesson-header h1{flex:1 1 8rem;min-width:0;margin:0;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lesson-steps{flex:none;min-width:0}
+/* Student shell nav labels (Relief 13 Nov 09:01): 16px with a 1.4 line height at every width. Scoped to the student
+   shell (its main carries data-learner), so the parent, teacher and admin menus keep their own rules. On a phone the
+   five places share the bottom bar: a long Thai label (ตารางเรียน, โลกของฉัน) breaks between words onto a second line
+   instead of shrinking, and the page keeps room above the taller bar. */
+.app-frame>.app-body:has(>main[data-learner])>.app-navigation a{font-size:16px;line-height:1.4}
+@media(max-width:639px){
+.app-frame>.app-body:has(>main[data-learner])>.app-navigation{padding-inline:2px}
+.app-frame>.app-body:has(>main[data-learner])>.app-navigation a{padding:4px 1px;gap:2px}
+.app-frame>.app-body:has(>main[data-learner])>.app-navigation a>span{max-width:100%;text-wrap:balance}
+.app-frame:not(.workspace)>.app-body>main[data-learner].app-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+}

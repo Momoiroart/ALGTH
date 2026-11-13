@@ -66,7 +66,9 @@
 .module-enter{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;min-height:46px;padding:10px 18px;background:#245d62;color:#fffaf0;border-radius:10px;text-decoration:none;font-weight:800;margin-top:12px}
 .module-island-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .course-chart-choice{display:flex;flex-direction:column;gap:6px;min-width:0}
-.course-chart-direct{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--color-primary);font-weight:750;font-size:.88rem;text-decoration:none}
+.course-chart-direct{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--color-primary);font-weight:750;font-size:1rem;line-height:1.4;text-decoration:none}
+/* The course list under the course map (Relief 13 Nov 09:01): the course name and its "done" line read at 16px. */
+.course-chart-choice .module-island-choice strong,.course-chart-choice .module-island-choice small{font-size:1rem;line-height:1.4}
 .course-chart-direct:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
 .module-island-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:64px;padding:10px 14px;text-align:left;background:transparent;border:1px solid #c4d4cd;border-radius:10px;color:#244b50;font:inherit;cursor:pointer}
 .module-island-choice strong{font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}.module-island-choice small{font-size:.75rem;line-height:1.5;font-variant-numeric:tabular-nums}
