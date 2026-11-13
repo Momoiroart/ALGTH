@@ -90,7 +90,7 @@ a.full{color:inherit}
 .answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
 .answers .box{border-color:var(--ok)}
 .answers .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
-.answers q{display:block;font-weight:700;margin-top:4px}
+.answers q{display:block;font-weight:700;margin-top:4px;quotes:none}
 .answers p{margin:6px 0 0;font-size:15px}
 /* timeline */
 .timeline{list-style:none;margin:16px 0 0;padding:0 0 0 22px;border-left:3px solid var(--line);display:grid;gap:12px}
@@ -152,6 +152,15 @@ td.bad{color:var(--bad);font-weight:800}
   <div class="box"><span class="k">Parent sign-in</span><q>“Email + password”</q><p>→ Parents sign in like teachers and admins: email + password.</p></div>
   <div class="box"><span class="k">Move out</span><q>“Review decks before 12 Nov, 9–11 Nov superseded plans, Old Oct designs, Competitor + Sep notes”</q><p>→ Moved (never deleted) to <code>D:/algth-archive/2026-11-13-old-designs/</code>.</p></div>
   <div class="box"><span class="k">Lesson</span><q>“tree section” = the 3-zone lesson</q><p>→ P1 below, with the full zone list.</p></div>
+</div>
+<h3 style="margin-top:24px">Your decision-page answers (13 Nov, afternoon)<span class="th">คำตอบจากหน้าตัดสินใจ (13 พ.ย. บ่าย)</span></h3>
+<div class="answers">
+  <div class="box"><span class="k">Fonts</span><q>“Nunito + Sarabun + JetBrains Mono”</q><p>→ English Nunito, Thai Sarabun, code JetBrains Mono. Written into design.md.</p></div>
+  <div class="box"><span class="k">design.md fixes</span><q>“Yes, after my answers to Q2a-Q2f” · all six A</q><p>→ Fonts, 3-zone lesson rule, Dark School Emerald tokens, desert tokens (Train ochre = POSN only), corners 14 / 20 / 24, one focus ring. Branch <code>relief/design-md-fixes</code>, waiting for your merge.</p></div>
+  <div class="box"><span class="k">HKICO</span><q>“Python first” · “Zone 1, where the code is” · “One target picture first (only one)”</q><p>→ Python lessons first; the block editor replaces the code lines in zone 1; Claude shows you one P2 picture before building P2.</p></div>
+  <div class="box"><span class="k">Class setup</span><q>“After Create, from one big "Add pupils" button” · “Text cards, as in the approved mocks” · “Use all these answers”</q><p>→ 4 steps; pupils after Create; text cards; defaults: your campus, next Monday, Weekly, 90 min, the course’s usual count, a free teacher.</p></div>
+  <div class="box"><span class="k">Schedule</span><q>“4 ways: Weekly, One day, Intensive, Flexible”</q><p>→ All four stay.</p></div>
+  <div class="box"><span class="k">3D</span><q>“At least 30 pictures a second” · “Claude makes it”</q><p>→ 30 fps floor at 1366×768 with 4× slowdown; Claude makes the 3D art in Blender.</p></div>
 </div>
 
 <!-- ============ WORDS TIMELINE ============ -->
@@ -237,7 +246,9 @@ td.bad{color:var(--bad);font-weight:800}
   <div class="stack">
     <blockquote><b>Your words (12 Nov 12:20)</b>“start add the Real game for any module and it own story for HKICO.”</blockquote>
     <ul class="must">
-      <li>“Heat Round” Paper 1 and Paper 2 from the real HKICO files (the Sand Seal expedition). Course size, Owner 13 Nov: Decision 38, 8 new modules + 2 finals, 34 lessons.</li>
+      <li>“Heat Round” Paper 1 and Paper 2 from the real HKICO files (the Sand Seal expedition). Course size, Owner 13 Nov: Decision 38, 8 new modules + 2 finals, 34 lessons. <b>Python first</b>; Blockly and Scratch next.</li>
+      <li>Block lessons: the block editor sits in <b>zone 1</b>, where the code is (zone 1 grows wider).</li>
+      <li>Before building P2, Claude makes <b>one target picture</b> for you to approve. One only, not a mock round.</li>
       <li>Each lesson its own small game: e.g. <b>sand-sifter</b>, <b>dune buggy</b>, <b>solar prism</b>.</li>
       <li>Pong has a real identity: face, moves, reacts to right and wrong answers.</li>
     </ul>
@@ -288,7 +299,9 @@ td.bad{color:var(--bad);font-weight:800}
     <blockquote><b>Your words</b>“class set up also back to old design!!! over the new one?” · 12 Nov 09:35: admins need visual support so they never guess the next step.</blockquote>
     <ul class="must">
       <li>One connected rail: Course &amp; campus → Schedule → Teacher → Pay &amp; confirm.</li>
-      <li>Course and campus as picture cards, not drop-downs.</li>
+      <li>Course and campus as big <b>text cards</b> (as in the mocks), not drop-downs.</li>
+      <li>Pupils are added <b>after Create</b>, from one big “Add pupils” button on the done screen.</li>
+      <li>Filled in for you (you can change any before Create): your campus, next Monday, Weekly, 90 minutes, the course’s usual number of sessions, a free teacher.</li>
       <li><b>Teacher clash check</b> and <b>pay preview</b> (SalaryRevision) shown before Create.</li>
       <li>Fix dark parts where text blends in (contrast).</li>
       <li>Fewer clicks; bold buttons; the next step always obvious.</li>
@@ -307,7 +320,7 @@ td.bad{color:var(--bad);font-weight:800}
     <div><b>Intensive</b>e.g. 180 min per day for the whole course</div>
     <div><b>Flexible</b>Students with their own fixed times</div>
   </div>
-  <div class="stack"><blockquote><b>Your words</b>“add in Start date for weekly class, and option to make it intensive like 180 minute perrdays for whole, or flexible schedule for student that have fixed specific time.”</blockquote><p class="small">Four modes stay unless you say three (Single date was added in GPT’s session).</p></div>
+  <div class="stack"><blockquote><b>Your words</b>“add in Start date for weekly class, and option to make it intensive like 180 minute perrdays for whole, or flexible schedule for student that have fixed specific time.”</blockquote><p class="small">Your answer, 13 Nov: “4 ways: Weekly, One day, Intensive, Flexible”. All four stay.</p></div>
 </section>
 
 <!-- ============ TRANCHE 2 ============ -->
@@ -408,7 +421,7 @@ td.bad{color:var(--bad);font-weight:800}
       <div><i style="background:#663bc4"></i>Lantern Amethyst #663bc4</div>
     </div>
     <p class="small">Corners: control 14 · card 20 · stage 24. Touch targets 44 / 48.</p></div>
-  <div class="box"><h3>Type</h3><p>Nunito / Outfit with Noto Sans Thai, Mitr and Sarabun. Thai line height ≥1.35 for headings, 1.65–1.8 for body; no tight letter spacing on Thai. Code in JetBrains Mono.</p></div>
+  <div class="box"><h3>Type</h3><p>Your answer, 13 Nov: <b>Nunito</b> (English) + <b>Sarabun</b> (Thai) + <b>JetBrains Mono</b> (code). Thai line height ≥1.35 for headings, 1.65–1.8 for body; no tight letter spacing on Thai.</p></div>
   <div class="box"><h3>Motion and texture</h3>
     <div class="mini">
       <div><b>Elastic stepper</b>420 ms bounce</div>

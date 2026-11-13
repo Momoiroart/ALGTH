@@ -40,7 +40,7 @@ Algorithmics Thailand's own courses (HKICO past-paper preparation, fastx POSN, P
 - Preserve role permissions and existing learning progress across every visual change. XP is written only by the database's lesson-completion function.
 - No rate is ever invented; pay comes only from the SalaryRevision rules.
 - Local preview checks do not prove hosted or real-data acceptance.
-- **Open decisions** (PLAN_NOW section 16): fonts; the HKICO course languages (Scratch, Blockly, Python); where the block editor sits; when pupils are added in the wizard; picture vs text cards; wizard defaults; three or four schedule modes; the 3D frame-rate floor; the 3D art lane.
+- **Decisions (Owner, 13 Nov; PLAN_NOW section 16, all answered):** fonts Nunito + Sarabun + JetBrains Mono; HKICO Python first; the block editor sits in zone 1, where the code is; one P2 target picture before P2 is built; pupils are added after Create, from one big "Add pupils" button; text cards in class setup; the proposed wizard defaults; four schedule modes (Weekly, One day, Intensive, Flexible); 3D stays at 30 frames a second or more; Claude makes the 3D art.
 
 ## Brand Commitments
 

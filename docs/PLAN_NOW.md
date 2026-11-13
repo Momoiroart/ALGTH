@@ -114,7 +114,7 @@ In each screen, **"Relief measures"** is what the gate checks. What the builder 
   - Right: Saved ✓ / บันทึกแล้ว · TH/EN · **Next lesson**.
   - Tablet: numbered dots. Phone: "Step 2 of 4 / ขั้นที่ 2 จาก 4" (real numbers from the lesson) + 2 px bar.
   - No ⇄ switch button.
-- **Zone 1 · Trace:** code lines in their own scroll, sticky line numbers (mono font: see the font question, Section 16), live variable watch, no page jump.
+- **Zone 1 · Trace:** code lines in their own scroll, sticky line numbers (mono font JetBrains Mono, Owner 13 Nov), live variable watch, no page jump. Block lessons put the block editor here too, in place of the code lines (Owner 13 Nov, Q5); zone 1 grows wider for block lessons.
 - **Zone 2 · Task:** Do · Have · Done-when · Check · Learn, no accordion.
 - **Zone 3 · Stage:** 3D Three.js, Pong the Sand Seal, 240–340 px tall, not squeezed. Pong's face card under the game. Next lesson in the side tray.
 - **One button list (every button has one home):**
@@ -149,10 +149,10 @@ In each screen, **"Relief measures"** is what the gate checks. What the builder 
   - Calm motion when the device asks for less motion.
 
 ### P2 · HKICO real past papers · a game + story per lesson · Pong · Claude · approved new
-- **No target picture yet.** `mock/t2-p6-seal.png` shows only the motion idea (Pong moving across the desert). The Owner sees a target picture for P2 before it is built.
+- **No target picture yet.** `mock/t2-p6-seal.png` shows only the motion idea (Pong moving across the desert). Owner 13 Nov (Q6): Claude makes **one** target picture of a P2 lesson (3-zone lesson, a real Heat Round question, its own small game, Pong reacting); the Owner approves it, then Claude builds. One picture only, not a new mock round.
 - Owner (12 Nov 12:20): "start add the Real game for any module and it own story for HKICO."
 - User sees/does: "Heat Round" Paper 1 and Paper 2 from the real HKICO files. Each lesson has its own small game (for example sand-sifter, dune buggy, solar prism). Pong has a face, moves, and reacts to right and wrong answers.
-- Open questions (Section 16): which HKICO courses (Scratch, Blockly, Python — the desert map mock says "HKICO Python"); where the block editor sits (zone 1 or zone 2); how many modules and lessons: ANSWERED 13 Nov, Decision 38 (8 new modules + 2 finals, 34 lessons).
+- ANSWERED 13 Nov (Section 16): **Python first** (Blockly and Scratch keep their lessons and come next); the block editor sits in **zone 1**, where the code is; Decision 38 (8 new modules + 2 finals, 34 lessons).
 - The exam files: the folder is not named here, and **no agent reads `exams/`** or the HKICO originals. The Owner or Relief gives the builder the exam content to use.
 - Kit pieces (starting list): game frame inside the stage, Pong reaction (right / wrong), question card, answer choice.
 - Relief measures:
@@ -197,9 +197,9 @@ In each screen, **"Relief measures"** is what the gate checks. What the builder 
 - Owner: "class set up also back to old design!!! over the new one?" · 12 Nov 16:35: admins need visual support so they never guess the next step. Accepted plan: fewer clicks; bold buttons; the next step always obvious.
 - User sees/does: one connected rail: Course & campus → Schedule → Teacher → Pay & confirm. Course and campus are big cards, not drop-downs. Bold, labelled buttons; the next step is always obvious.
 - Mock words are rewritten in plain words (Words box): "cadence", "bootcamp", "cohorts", "Generated Code" are not used.
-- Proposed defaults (Owner to confirm): this campus; the next Monday as start date; Weekly; the usual 90-minute session; the course's usual number of sessions; the teacher with no clash.
+- Defaults (Owner confirmed 13 Nov, Q10: "Use all these answers"): this campus; the next Monday as start date; Weekly; the usual 90-minute session; the course's usual number of sessions; a teacher with no clash. The user can change any of them before Create. Not checked yet: whether an admin account knows its campus, and whether a course stores its usual session count.
 - Pay: T1 shows the current pay preview (SalaryRevision) as it is. The pay redesign is P8, later.
-- Open questions (Section 16): are pupils added after Create or as a step in the wizard; do course cards carry pictures (the mocks show text cards).
+- ANSWERED 13 Nov (Section 16): pupils are added **after Create**, from one big "Add pupils" button on the done screen (the wizard stays 4 steps); course and campus are **text cards** as in the approved mocks (campus as big cards too).
 - Rules first: the wizard rules (steps, modes, clash check, draft recovery, pay estimate) move out of the screen code before the new screen replaces the old one.
 - Kit pieces (starting list): step rail, big choice card, mode card, bold Next / Back buttons, plain summary panel, confirmation, pay preview row, clash warning next to the cause.
 - Relief measures:
@@ -218,7 +218,7 @@ In each screen, **"Relief measures"** is what the gate checks. What the builder 
   - **Intensive:** e.g. 180 min per day for the whole course.
   - **Flexible:** students with their own fixed times.
 - Relief measures: each mode creates the right sessions (Weekly from its start date, holidays skipped), and the pay preview works for every mode.
-- Conflict: the Owner's words name three modes (Weekly, Intensive, Flexible); Single date was added in GPT's session. The plan keeps four unless the Owner says three.
+- ANSWERED 13 Nov (Q11): **four modes**: Weekly, One day (Single date), Intensive, Flexible.
 
 ---
 
@@ -332,7 +332,7 @@ S sign-in → P1 + P1·B lesson → P2 HKICO stage → MAP (desert + sea) → P3
 - A `provenance.json` entry for every borrowed piece: source link, licence, what we changed.
 
 **Kit gate** (Relief runs `docs/design-library/KIT_GATE.md` on every kit handoff):
-- Kit lock 1 · code (100%): typecheck, tests, build; no import from `reference/`; mandated stack only (GSAP 3.13.0, CSS, lucide-react; React Bits from commit `9d9c687d`, licence kept); no raw hex; a reduced-motion branch measured on our version; no WebGL piece without a measured frame rate at 1366×768 with 4× CPU slowdown, a static fallback and a pause when off screen (frame-rate floor: proposed 30 fps, Owner to confirm); nothing reaches outside the app or into the device.
+- Kit lock 1 · code (100%): typecheck, tests, build; no import from `reference/`; mandated stack only (GSAP 3.13.0, CSS, lucide-react; React Bits from commit `9d9c687d`, licence kept); no raw hex; a reduced-motion branch measured on our version; no WebGL piece without a measured frame rate at 1366×768 with 4× CPU slowdown, a static fallback and a pause when off screen (frame-rate floor: at least 30 fps, Owner 13 Nov); nothing reaches outside the app or into the device.
 - Kit lock 2 · ours, not theirs: no outside logo, brand, text or picture; no whole layout lifted; Thai rules measured (line height per design.md); Thai split by grapheme ("เรียนรู้" = 5 parts).
 - Kit lock 3 · visual (≥90 out of 100, measured): the viewport list; Thai and English; contrast, 44 px targets, no sideways scroll, motion clip watched.
 - Before live: zero hits for `raw/` file names and reference site names in the build; the Owner decides about removing `raw/`.
@@ -343,19 +343,19 @@ S sign-in → P1 + P1·B lesson → P2 HKICO stage → MAP (desert + sea) → P3
 
 - **Colours:** Sunlit Paper `#fbf8f3` · Cloud `#ffffff` · Midnight Ink `#1b2440` · Lantern Amethyst `#663bc4`. Staff screens use Forest Scholar Pine `#195b4e` (design.md). Always tokens, never raw hex.
 - **Corners:** control 14 · card 20 · stage 24. **Touch targets:** 44 px (48 px for learners).
-- **Type:** design.md names Nunito + Noto Sans Thai, and mono `ui-monospace, Cascadia Mono, Consolas`. The accepted plan page names Outfit, Mitr, Sarabun and JetBrains Mono. **This is an open Owner question** (Section 16). Until the Owner answers, use design.md. Thai line height (design.md): 1.35 for headings, 1.6–1.8 for body, never under 1.5 on buttons; no tight letter spacing on Thai.
+- **Type (Owner 13 Nov, Q1):** **Nunito** (English) + **Sarabun** (Thai) + **JetBrains Mono** (code). Written into design.md (fix 1 below). Thai line height (design.md): 1.35 for headings, 1.6–1.8 for body, never under 1.5 on buttons; no tight letter spacing on Thai.
 - **Motion and texture:** elastic stepper 420 ms bounce · orbital loader 1400 ms, 220 ms stagger · shimmer 1500 ms · grain 3.5–4.5% · mesh glow · magnetic buttons · squish switch · 40 ms cascade.
 - **Libraries and assets:** React Bits (218 free; 154 fit; keep the licence note) · lucide icons (stroke 2.25 students, 1.75 staff) · Three 0.186.0 · GSAP 3.13.0 · the Owner's jiro collection (motion guide, 17 GIFs, 24 pictures). 3D: Blender MCP first; Meshy only for characters, cost posted first.
 - **Reference sites:** getlayers, navbar.gallery, footer.design, cta.gallery, 404s.design, bentogrids, loadmo.re, wonderlist, appshot, grainient, jiro.build, designspells, refero, supahero, mobbin, typewolf. Copy → learn → adapt to our style → delete what is not ours before going live. Never ship their text, art or brand.
 - **Final say:** the approved mock, `design.md` and the design gate (UI/UX Pro Max + Impeccable).
 
-**design.md fixes to make before Impeccable init is run again — only with the Owner's word (no agent edits design.md before that):**
-1. Fonts: settle the font question above.
-2. Learner layout: the 206 px student rail and the 5:4 card-to-scene split do not fit the 3-zone lesson; add the 3-zone rule.
-3. Dark School Emerald (`#a3dcc0` / `#304c40` / `#e6f1eb` / `#152421`) is described but not in the front-matter tokens.
-4. Train ochre is tagged "(HKICO / POSN)" but there is no desert token for the HKICO map.
-5. Radius: "no radius below 12 px" clashes with the 8 px staff button; card 20 px vs 22 px on the student journey.
-6. Learner V2 names Noto Sans Thai Looped and focus `#5b8def`; say whether these are current.
+**design.md fixes — the Owner said yes to all six on 13 Nov (Q2 = A, Q2a–Q2f = A). Relief writes them in one change on `relief/design-md-fixes`; the Owner merges it:**
+1. Fonts (Q2a): write the Q1 answer (Nunito + Sarabun + JetBrains Mono) into design.md.
+2. Learner layout (Q2b): add the 3-zone lesson rule (no left rail in lessons; Trace | Task | Stage). The 206 px rail stays for other student pages; the 5:4 split is replaced for lessons.
+3. Dark School Emerald (Q2c): add `#a3dcc0` / `#304c40` / `#e6f1eb` / `#152421` as front-matter tokens.
+4. Desert (Q2d): add desert tokens for the HKICO map; Train ochre becomes POSN only.
+5. Radius (Q2e): one set everywhere: control 14, card 20, stage 24 (staff button 8 → 14, journey card 22 → 20); the 12 px floor stays.
+6. Learner V2 (Q2f): drop the name; 48 px learner targets stay; one focus ring for all (no `#5b8def`, no Noto Sans Thai Looped).
 
 ---
 
@@ -381,7 +381,7 @@ How to run each tool: `docs/TEAM_HANDBOOK.md` (section 4 tools, section 7 comman
 | DeckCraft | Slide export of review decks | Relief | Slide file |
 | Blender MCP · Meshy | 3D stage, Pong | Claude | Scene file; Meshy cost posted first |
 
-Conflict: the memory note of 9 Nov says "The art lane stays GPT's. Claude's 3D is three.js stage code." The accepted plan gives Blender MCP and Meshy to Claude. Follow the accepted plan unless the Owner says otherwise (open question, Section 16).
+Conflict: the memory note of 9 Nov says "The art lane stays GPT's. Claude's 3D is three.js stage code." The accepted plan gives Blender MCP and Meshy to Claude. ANSWERED 13 Nov (Q13): **Claude makes the 3D art** (Blender MCP; Meshy only for characters, cost posted first).
 
 **Impeccable hook state found on 13 Nov (step 2 of Section 14 fixes the ✕ rows):**
 
@@ -480,29 +480,29 @@ Done on 13 Nov 14:21, commit `0201ce0c` ("docs(plan): one plan folder with appro
 ## 14. After the Owner's yes — the 5 setup steps
 
 1. **One plan file:** `docs/PLAN_NOW.md` (this file), with the mock pictures saved in git next to it and the visual version at `docs/plan/plan.html`.
-2. **Into every branch:** the plan, the mocks and the Lantern Isles design file go into master and every builder and gate branch. Impeccable hook on in every working folder, reading Lantern Isles. The Owner runs Impeccable init again in `D:/prototype1` once the plan files are on master (init writes `PRODUCT.md` only; it never touches `design.md`). Relief then copies the new `PRODUCT.md` into every branch. The design.md fixes in Section 9 are separate and wait for the Owner's word.
+2. **Into every branch:** the plan, the mocks and the Lantern Isles design file go into master and every builder and gate branch. Impeccable hook on in every working folder, reading Lantern Isles. The Owner runs Impeccable init again in `D:/prototype1` once the plan files are on master (init writes `PRODUCT.md` only; it never touches `design.md`). Relief then copies the new `PRODUCT.md` into every branch. The design.md fixes in Section 9 are separate; the Owner said yes to them on 13 Nov (Relief branch `relief/design-md-fixes`, Owner merges).
 3. **CLAUDE.md = AGENTS.md, shorter:** first line points to `PLAN_NOW.md`; rules in one short list; tool proof and kit pieces required; fewer files to read at start.
 4. **Move the old designs out** — DONE (Section 13); Relief confirms the `review/` folders.
 5. **Tell Claude and GPT** in TEAM_CHAT with the Owner's words, and fix the brief's "mocks are history" line. **Everyone stays paused until the Owner says go.**
 
 ## 15. The first task for each agent after the Owner's go
 
-- **Relief:** kit steps 1 and 2 for S sign-in and P1 + P1·B lesson first (study notes in git, pattern picks, chosen pictures copied in), then hand them to Claude. In parallel: re-capture the thin sites (step 5), find the commit of the moving sign-in, confirm the `review/` folders, and post the open questions (Section 16) to the Owner.
+- **Relief:** kit steps 1 and 2 for S sign-in and P1 + P1·B lesson first (study notes in git, pattern picks, chosen pictures copied in), then hand them to Claude. In parallel: re-capture the thin sites (step 5), find the commit of the moving sign-in, confirm the `review/` folders. (The Section 16 questions were asked and answered on 13 Nov.)
 - **Claude:** set the Impeccable hook to Lantern Isles in its working folders; then, from Relief's first picks, build the kit pieces for S and P1 + P1·B in `packages/ui` with the kit page; then rebuild S, then P1 + P1·B.
 - **GPT:** set the Impeccable hook to Lantern Isles in its working folders; then move the wizard rules (steps, modes, clash check, draft recovery, pay estimate) out of the screen code (P4 rules first, no kit needed); then P3 once its kit pieces exist.
 
-## 16. Open Owner questions (ask all together with AskUserQuestion and post them in TEAM_CHAT; then post the OWNER APPROVAL)
+## 16. Owner questions — ALL ANSWERED 13 Nov (decision page `review/2026-11-13_owner-questions/`; the Owner chose the recommended answer A every time)
 
-1. **Fonts:** design.md (Nunito + Noto Sans Thai, system mono) or the plan page (Outfit, Mitr, Sarabun, JetBrains Mono)?
-2. **design.md fixes** in Section 9: may they be made before Impeccable init is run again?
+1. ~~**Fonts**~~ ANSWERED 13 Nov: "Nunito + Sarabun + JetBrains Mono".
+2. ~~**design.md fixes**~~ ANSWERED 13 Nov: "Yes, after my answers to Q2a-Q2f"; Q2a-Q2f all A (see Section 9).
 3. ~~**Student door**~~ ANSWERED 13 Nov: "Username + own password" (the school gives a username; the student sets a password at first login; never an email; never "card").
-4. **P2 courses:** which HKICO courses come first (Scratch, Blockly, Python)?
-5. **P2 block editor:** in zone 1 (where the trace is) or zone 2 (the task)?
-6. **P2 target picture:** the Owner sees one before P2 is built.
+4. ~~**P2 courses**~~ ANSWERED 13 Nov: "Python first".
+5. ~~**P2 block editor**~~ ANSWERED 13 Nov: "Zone 1, where the code is".
+6. ~~**P2 target picture**~~ ANSWERED 13 Nov: "One target picture first (only one)".
 7. ~~**HKICO counts**~~ ANSWERED 13 Nov: "Decision 38: 8 + 2 finals" (8 new modules + 2 finals, 34 lessons; T1 starts with Heat Round Paper 1 and 2).
-8. **P4 pupils:** added after Create, or as a step in the wizard?
-9. **P4 cards:** pictures on course and campus cards, or text cards as in the mocks?
-10. **P4 defaults:** confirm the proposed defaults in P4.
-11. **P4·B:** four modes (with Single date) or the three the Owner named?
-12. **WebGL frame-rate floor:** 30 fps at 1366×768 with 4× CPU slowdown (proposed)?
-13. **3D art lane:** Claude (accepted plan) or GPT (9 Nov memory note)?
+8. ~~**P4 pupils**~~ ANSWERED 13 Nov: "After Create, from one big \"Add pupils\" button".
+9. ~~**P4 cards**~~ ANSWERED 13 Nov: "Text cards, as in the approved mocks".
+10. ~~**P4 defaults**~~ ANSWERED 13 Nov: "Use all these answers".
+11. ~~**P4·B modes**~~ ANSWERED 13 Nov: "4 ways: Weekly, One day, Intensive, Flexible".
+12. ~~**WebGL frame-rate floor**~~ ANSWERED 13 Nov: "At least 30 pictures a second" (1366×768, 4× CPU slowdown).
+13. ~~**3D art lane**~~ ANSWERED 13 Nov: "Claude makes it".
