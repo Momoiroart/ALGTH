@@ -107,7 +107,7 @@ A screen that fails 1 to 7 does not pass, whatever it looks like.
 - **The 16 reference sites** (CLAUDE.md, 9 Nov rule) and the Owner's jiro collection: study only. Copy, learn, adapt to our style; nothing of theirs ships.
 - **3D:** Blender MCP first. Meshy only for a character or a detailed prop, and it costs credits: post the cost and wait for the Owner before any Meshy call. So tonight: Blender only.
 - **Earlier work:** the branches of 12 Nov hold working logic (wizard rules, pay rules, attendance locks, lesson data, Stage3D). Keep the logic and its tests; replace the screens.
-- **Earlier mocks** in `docs/proposals/` are history, not the target.
+- **The approved mocks ARE the target** (fixed 13 Nov on the Owner's order): `docs/plan/mocks/` (10–12 Nov HKICO desert map, Tranche 1 parent and class wizard, Tranche 1 playable, Tranche 2 and 3 showcases) and the plan in `docs/PLAN_NOW.md`. Older mocks were moved out to D:/algth-archive/2026-11-13-old-designs/.
 
 ## 7. How the night runs
 

@@ -1,0 +1,932 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranche 3 Master Showcase — Priorities 9, 10, 11 & 12</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Lantern Isles Color Tokens */
+  --amethyst: #663bc4;
+  --amethyst-hover: #532ea6;
+  --amethyst-soft: #eee7fb;
+  --amethyst-border: #c4b5fd;
+  --amethyst-text: #3b0764;
+  --pine: #195b4e;
+  --pine-soft: #ddece5;
+  --pine-border: #99c2b4;
+  --paper: #fbf8f3;
+  --surface: #ffffff;
+  --surface-raised: #f8fafc;
+  --ink: #1b2440;
+  --ink-muted: #5b6275;
+  --edge: #e2e8f0;
+  --edge-subtle: #f1f5f9;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --amber-border: #fde68a;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --danger: #b91c1c;
+  --danger-soft: #fee2e2;
+  --font: "Nunito", "Noto Sans Thai", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  line-height: 1.5;
+  padding: 0 0 80px;
+  overflow-x: hidden;
+}
+header.showcase-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(251, 248, 243, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--edge);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.header-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.header-badge {
+  background: var(--amethyst-soft);
+  color: var(--amethyst);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.header-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 0;
+}
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.lang-toggle {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 2px;
+}
+.lang-btn {
+  background: transparent;
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--ink-muted);
+  min-height: 36px;
+  min-width: 44px;
+}
+.lang-btn.active {
+  background: var(--amethyst);
+  color: #fff;
+}
+main.showcase-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+}
+.section-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-bottom: 2px solid var(--edge);
+  padding-bottom: 16px;
+}
+.section-tag {
+  align-self: flex-start;
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.tag-p9 { background: var(--amethyst-soft); color: var(--amethyst); }
+.tag-p10 { background: var(--pine-soft); color: var(--pine); }
+.tag-p11 { background: #e0f2fe; color: #0369a1; }
+.tag-p12 { background: var(--amber-soft); color: var(--amber); }
+
+h2.section-heading {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--ink);
+}
+p.section-desc {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 14px;
+}
+
+/* Card Wrapper */
+.card-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 24px;
+}
+@media (min-width: 1024px) {
+  .card-grid-2 { grid-template-columns: 1fr 1fr; }
+  .card-grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+
+.feature-card {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(27, 36, 64, 0.04);
+  display: flex;
+  flex-direction: column;
+}
+.card-header {
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--edge-subtle);
+  background: var(--surface-raised);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-title-group h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.card-title-group span {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+.card-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1;
+}
+
+/* PRIORITY 9: Authentic HKICO Curriculum Tabs */
+.question-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.q-tab-btn {
+  background: var(--surface-raised);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 8px 14px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  min-height: 44px;
+  color: var(--ink-muted);
+}
+.q-tab-btn.active {
+  background: var(--amethyst);
+  color: #fff;
+  border-color: var(--amethyst);
+}
+.contract-box {
+  background: #f8fafc;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.contract-row {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+.contract-label {
+  width: 90px;
+  font-weight: 800;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 4px;
+  align-self: flex-start;
+  text-align: center;
+}
+.lbl-do { background: #ede9fe; color: #6d28d9; }
+.lbl-have { background: #e0f2fe; color: #0369a1; }
+.lbl-done { background: #dcfce7; color: #15803d; }
+.lbl-check { background: #fef3c7; color: #b45309; }
+.lbl-learn { background: #fce7f3; color: #be185d; }
+
+.trace-viewer {
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: var(--mono);
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 14px;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+.trace-line.active {
+  background: rgba(102, 59, 196, 0.4);
+  border-left: 3px solid #a855f7;
+  padding-left: 8px;
+  margin-left: -8px;
+}
+
+/* PRIORITY 10: Island & Expedition Game Progression */
+.island-map-container {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+  border-radius: 16px;
+  padding: 24px;
+  color: #fff;
+  position: relative;
+  overflow: hidden;
+}
+.island-map-svg {
+  width: 100%;
+  height: 280px;
+}
+.stage-path {
+  stroke: #475569;
+  stroke-dasharray: 6 6;
+  stroke-width: 3;
+  fill: none;
+}
+.stage-node {
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+.stage-node:hover {
+  transform: scale(1.1);
+}
+.milestones-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.milestone-badge {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.badge-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--amethyst-soft);
+  color: var(--amethyst);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+.badge-details h4 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.badge-details p {
+  margin: 2px 0 0;
+  font-size: 11px;
+  color: var(--ink-muted);
+}
+
+/* PRIORITY 11: Teacher & Admin Operations Automation */
+.ops-automation-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  background: #f1f5f9;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+.batch-btn {
+  background: var(--pine);
+  color: #fff;
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.batch-btn:hover { background: #13483e; }
+
+.conflict-alert-card {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  border-left: 4px solid #f59e0b;
+  border-radius: 8px;
+  padding: 12px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.alert-icon {
+  color: #d97706;
+  font-size: 18px;
+  font-weight: 800;
+}
+.audit-log-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.audit-entry {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #f8fafc;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  font-size: 12px;
+}
+.audit-actor { font-weight: 700; color: var(--ink); }
+.audit-time { color: var(--ink-muted); font-family: var(--mono); font-size: 11px; }
+
+/* PRIORITY 12: End-to-End Billing & Payroll Ledger */
+.payslip-card {
+  background: #ffffff;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+.payslip-header {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--edge);
+  padding-bottom: 12px;
+}
+.payslip-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+.stat-tile {
+  background: #f8fafc;
+  padding: 10px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--edge);
+}
+.stat-tile span { font-size: 11px; color: var(--ink-muted); font-weight: 700; text-transform: uppercase; }
+.stat-tile strong { display: block; font-size: 18px; font-weight: 800; color: var(--ink); margin-top: 4px; }
+
+.export-btn {
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.export-btn:hover { background: var(--surface-raised); }
+
+/* Language Swapping helper */
+[data-lang="th"] .en-only { display: none !important; }
+[data-lang="en"] .th-only { display: none !important; }
+</style>
+</head>
+<body data-lang="en">
+
+<header class="showcase-header">
+  <div class="header-brand">
+    <span class="header-badge">Relief QA Gate</span>
+    <h1 class="header-title">
+      <span class="en-only">Tranche 3 Master Showcase · Priorities 9, 10, 11 & 12</span>
+      <span class="th-only">การตรวจสอบ Tranche 3 · หัวข้อสำคัญ 9, 10, 11 และ 12</span>
+    </h1>
+  </div>
+  <div class="header-controls">
+    <div class="lang-toggle" role="radiogroup" aria-label="Language selection">
+      <button type="button" class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
+      <button type="button" class="lang-btn" onclick="setLang('th')" id="btn-th">ภาษาไทย</button>
+    </div>
+  </div>
+</header>
+
+<main class="showcase-container">
+
+  <!-- ========================================== -->
+  <!-- TARGET 01: Priority 9 HKICO Curriculum Integration -->
+  <!-- ========================================== -->
+  <section id="hkico-curriculum">
+    <div class="section-intro">
+      <span class="section-tag tag-p9">Track 1 · Priority 9</span>
+      <h2 class="section-heading">
+        <span class="en-only">Full HKICO Past-Paper Course Integration (Questions 5 to 10)</span>
+        <span class="th-only">หลักสูตรข้อสอบจริง HKICO ครบถ้วน (คำถามที่ 5 ถึง 10)</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en-only">Authentic questions adhering to the strict 5-point contract (Do, Have, Done-When, Check, Learn) with line-by-line Python code traces and live telemetry.</span>
+        <span class="th-only">ข้อสอบจริงตามสัญญาการเรียนรู้ 5 ประการ (Do, Have, Done-When, Check, Learn) พร้อมการไล่โค้ด Python และระบบวัดพิกัดสด</span>
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <div class="card-header">
+        <div class="card-title-group">
+          <h3>
+            <span class="en-only">HKICO 2024 Sand Seal Expedition Past Papers</span>
+            <span class="th-only">ข้อสอบการแข่งขัน HKICO 2024 แมวน้ำสำรวจทะเลทราย</span>
+          </h3>
+          <span>
+            <span class="en-only">Questions 5 to 10 Interactive Inspector</span>
+            <span class="th-only">เลือกดูข้อสอบข้อ 5 ถึง 10 ได้อย่างอิสระ</span>
+          </span>
+        </div>
+        <div class="question-tabs" role="tablist">
+          <button type="button" class="q-tab-btn active" onclick="selectQuestion(5, this)">Q5: Cargo</button>
+          <button type="button" class="q-tab-btn" onclick="selectQuestion(6, this)">Q6: Solar Sail</button>
+          <button type="button" class="q-tab-btn" onclick="selectQuestion(7, this)">Q7: Cipher</button>
+          <button type="button" class="q-tab-btn" onclick="selectQuestion(8, this)">Q8: Sandstorm</button>
+          <button type="button" class="q-tab-btn" onclick="selectQuestion(9, this)">Q9: Sluice Gate</button>
+          <button type="button" class="q-tab-btn" onclick="selectQuestion(10, this)">Q10: Citadel</button>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="contract-box" id="contract-display">
+          <div class="contract-row">
+            <span class="contract-label lbl-do">Do</span>
+            <span id="c-do">
+              <span class="en-only">Calculate optimal cargo distribution across 3 sand-barge compartments to balance weight.</span>
+              <span class="th-only">คำนวณการกระจายน้ำหนักสัมภาระบนเรือทราย 3 ช่องเพื่อสร้างสมดุล</span>
+            </span>
+          </div>
+          <div class="contract-row">
+            <span class="contract-label lbl-have">Have</span>
+            <span id="c-have">
+              <span class="en-only">Cargo weights array [45, 60, 30, 85, 40] and maximum compartment capacity 150kg.</span>
+              <span class="th-only">รายการน้ำหนักสัมภาระ [45, 60, 30, 85, 40] และความจุสูงสุดต่อช่อง 150 กก.</span>
+            </span>
+          </div>
+          <div class="contract-row">
+            <span class="contract-label lbl-done">Done When</span>
+            <span id="c-done">
+              <span class="en-only">Compartment weight variance is minimized and under capacity with status "BALANCED".</span>
+              <span class="th-only">ผลต่างน้ำหนักแต่ละช่องน้อยที่สุดและไม่เกินพิกัด พร้อมสถานะ "BALANCED"</span>
+            </span>
+          </div>
+          <div class="contract-row">
+            <span class="contract-label lbl-check">Check</span>
+            <span id="c-check">
+              <span class="en-only">Assert max(bins) - min(bins) <= 15 and all(w <= 150 for w in bins).</span>
+              <span class="th-only">ตรวจสอบว่า max(bins) - min(bins) <= 15 และทุกช่องไม่เกิน 150</span>
+            </span>
+          </div>
+          <div class="contract-row">
+            <span class="contract-label lbl-learn">Learn</span>
+            <span id="c-learn">
+              <span class="en-only">Greedy heuristic partitioning and load balancing in constrained environments.</span>
+              <span class="th-only">ขั้นตอนวิธีแบบละโมบ (Greedy) ในการจัดสรรทรัพยากรภายใต้เงื่อนไขจำกัด</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="trace-viewer">
+          <div class="trace-line"># Python 3.12 Solution Trace for HKICO Past-Paper Challenge</div>
+          <div class="trace-line">cargo = [45, 60, 30, 85, 40]</div>
+          <div class="trace-line">bins = [0, 0, 0]</div>
+          <div class="trace-line active">for item in sorted(cargo, reverse=True):</div>
+          <div class="trace-line">    min_idx = bins.index(min(bins))</div>
+          <div class="trace-line">    bins[min_idx] += item</div>
+          <div class="trace-line">print("Distribution:", bins, "Diff:", max(bins) - min(bins))</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- TARGET 02: Priority 10 Island Game Progression -->
+  <!-- ========================================== -->
+  <section id="island-progression">
+    <div class="section-intro">
+      <span class="section-tag tag-p10">Track 1 · Priority 10</span>
+      <h2 class="section-heading">
+        <span class="en-only">Island & Desert Expedition Game Progression</span>
+        <span class="th-only">แผนที่เส้นทางผจญภัยและระบบความก้าวหน้าในเกม</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en-only">Interactive journey map connecting desert outposts, stage unlocks, star ratings, and milestone achievement badges.</span>
+        <span class="th-only">แผนที่เส้นทางเชื่อมโยงด่านทะเลทราย การปลดล็อกด่าน คะแนนดาว และเหรียญรางวัลแห่งความสำเร็จ</span>
+      </p>
+    </div>
+
+    <div class="feature-card">
+      <div class="island-map-container">
+        <svg class="island-map-svg" viewBox="0 0 1000 280">
+          <!-- Background dunes -->
+          <path d="M 0 200 Q 250 140 500 210 T 1000 180 L 1000 280 L 0 280 Z" fill="#334155" opacity="0.6"/>
+          <path d="M 0 230 Q 300 170 600 240 T 1000 210 L 1000 280 L 0 280 Z" fill="#1e293b"/>
+
+          <!-- Trail path -->
+          <path class="stage-path" d="M 80 180 L 220 120 L 400 160 L 580 90 L 760 140 L 920 80"/>
+
+          <!-- Stage 1 (Done) -->
+          <g class="stage-node" transform="translate(80, 180)">
+            <circle r="22" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+            <text text-anchor="middle" dy="5" fill="#fff" font-weight="800" font-size="14">1</text>
+            <text text-anchor="middle" dy="38" fill="#cbd5e1" font-size="11" font-weight="700">Dune Ridge</text>
+            <!-- 3 Stars -->
+            <text text-anchor="middle" dy="-28" fill="#fbbf24" font-size="12">★★★</text>
+          </g>
+
+          <!-- Stage 2 (Done) -->
+          <g class="stage-node" transform="translate(220, 120)">
+            <circle r="22" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+            <text text-anchor="middle" dy="5" fill="#fff" font-weight="800" font-size="14">2</text>
+            <text text-anchor="middle" dy="38" fill="#cbd5e1" font-size="11" font-weight="700">Oasis</text>
+            <text text-anchor="middle" dy="-28" fill="#fbbf24" font-size="12">★★★</text>
+          </g>
+
+          <!-- Stage 3 (Done) -->
+          <g class="stage-node" transform="translate(400, 160)">
+            <circle r="22" fill="#10b981" stroke="#ffffff" stroke-width="3"/>
+            <text text-anchor="middle" dy="5" fill="#fff" font-weight="800" font-size="14">3</text>
+            <text text-anchor="middle" dy="38" fill="#cbd5e1" font-size="11" font-weight="700">Quicksand</text>
+            <text text-anchor="middle" dy="-28" fill="#fbbf24" font-size="12">★★☆</text>
+          </g>
+
+          <!-- Stage 4 (Active) -->
+          <g class="stage-node" transform="translate(580, 90)">
+            <circle r="26" fill="#663bc4" stroke="#c4b5fd" stroke-width="4">
+              <animate attributeName="r" values="24;28;24" dur="2s" repeatCount="indefinite"/>
+            </circle>
+            <text text-anchor="middle" dy="5" fill="#fff" font-weight="800" font-size="15">4</text>
+            <text text-anchor="middle" dy="42" fill="#f8fafc" font-size="12" font-weight="800">Boat Yard</text>
+            <text text-anchor="middle" dy="-32" fill="#a855f7" font-size="11" font-weight="700">CURRENT</text>
+          </g>
+
+          <!-- Stage 5 (Locked) -->
+          <g class="stage-node" transform="translate(760, 140)">
+            <circle r="20" fill="#475569" stroke="#64748b" stroke-width="2"/>
+            <text text-anchor="middle" dy="5" fill="#94a3b8" font-weight="800" font-size="13">5</text>
+            <text text-anchor="middle" dy="36" fill="#64748b" font-size="11" font-weight="600">Solar Sail</text>
+          </g>
+
+          <!-- Stage 6: Citadel (Locked) -->
+          <g class="stage-node" transform="translate(920, 80)">
+            <circle r="22" fill="#475569" stroke="#64748b" stroke-width="2"/>
+            <text text-anchor="middle" dy="5" fill="#94a3b8" font-weight="800" font-size="13">6</text>
+            <text text-anchor="middle" dy="38" fill="#64748b" font-size="11" font-weight="600">Grand Citadel</text>
+          </g>
+        </svg>
+
+        <!-- Milestone Badges Grid -->
+        <div class="milestones-strip">
+          <div class="milestone-badge">
+            <div class="badge-icon-box">🧭</div>
+            <div class="badge-details">
+              <h4>
+                <span class="en-only">Dune Crosser</span>
+                <span class="th-only">ผู้ข้ามสันเนินทราย</span>
+              </h4>
+              <p>
+                <span class="en-only">Completed Stage 2 Oasis traversal</span>
+                <span class="th-only">สำเร็จการเดินทางผ่านโอเอซิสในด่าน 2</span>
+              </p>
+            </div>
+          </div>
+          <div class="milestone-badge">
+            <div class="badge-icon-box">🛡️</div>
+            <div class="badge-details">
+              <h4>
+                <span class="en-only">Desert Navigator</span>
+                <span class="th-only">ผู้นำทางทะเลทราย</span>
+              </h4>
+              <p>
+                <span class="en-only">Evaded quicksand hazards cleanly</span>
+                <span class="th-only">หลบหลีกหลุมทรายดูดได้อย่างไร้รอยขีดข่วน</span>
+              </p>
+            </div>
+          </div>
+          <div class="milestone-badge">
+            <div class="badge-icon-box">🔧</div>
+            <div class="badge-details">
+              <h4>
+                <span class="en-only">Sand-Boat Engineer</span>
+                <span class="th-only">วิศวกรเรือทราย</span>
+              </h4>
+              <p>
+                <span class="en-only">Calibrated solar sail array</span>
+                <span class="th-only">ปรับเทียบโครงข่ายใบเรือแสงอาทิตย์</span>
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- TARGET 03: Priority 11 Operations Automation -->
+  <!-- ========================================== -->
+  <section id="ops-automation">
+    <div class="section-intro">
+      <span class="section-tag tag-p11">Track 2 · Priority 11</span>
+      <h2 class="section-heading">
+        <span class="en-only">Teacher & Admin Multi-Period Operations Automation</span>
+        <span class="th-only">ระบบอัตโนมัติสำหรับจัดการชั้นเรียนหลายช่วงเวลาของครูและผู้ดูแล</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en-only">Batch attendance confirmations, post-grading session locking, intelligent schedule collision resolution, and audit tracking.</span>
+        <span class="th-only">การยืนยันการเข้าเรียนแบบกลุ่ม การล็อกประวัติหลังตรวจเสร็จ ระบบตรวจจับห้องเรียนซ้อน และการบันทึกประวัติการเปลี่ยนแปลง</span>
+      </p>
+    </div>
+
+    <div class="card-grid card-grid-2">
+      <!-- Batch Confirmation & Lock Card -->
+      <div class="feature-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h3>
+              <span class="en-only">Batch Attendance & Session Lock</span>
+              <span class="th-only">ยืนยันการเข้าเรียนเป็นกลุ่มและล็อกเซสชัน</span>
+            </h3>
+            <span>
+              <span class="en-only">1-Click Multi-Period Confirmation</span>
+              <span class="th-only">ยืนยันหลายช่วงเวลาได้ในคลิกเดียว</span>
+            </span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="ops-automation-toolbar">
+            <span style="font-size: 13px; font-weight: 700;">
+              <span class="en-only">3 Teaching Periods Selected (24 Pupils)</span>
+              <span class="th-only">เลือกไว้ 3 ช่วงการสอน (นักเรียน 24 คน)</span>
+            </span>
+            <button type="button" class="batch-btn" onclick="alert('Batch Confirmed!')">
+              <span class="en-only">✓ Confirm All Selected</span>
+              <span class="th-only">✓ ยืนยันข้อมูลทั้งหมด</span>
+            </button>
+          </div>
+
+          <div class="conflict-alert-card">
+            <div class="alert-icon">⚠️</div>
+            <div>
+              <strong style="font-size: 13px; color: #92400e; display: block;">
+                <span class="en-only">Reschedule Collision Detected</span>
+                <span class="th-only">พบการจองห้องเรียนซ้ำซ้อน</span>
+              </strong>
+              <span style="font-size: 12px; color: #b45309;">
+                <span class="en-only">Room 'Samyan Lab 2' overlaps with Class POSN-Py-B on 2026-11-14 16:30. Resolved: Moved to Room 4.</span>
+                <span class="th-only">ห้อง 'สามย่าน แล็บ 2' ทับซ้อนกับวิชา POSN-Py-B วันที่ 14 พ.ย. แก้ไขแล้ว: ย้ายไปห้อง 4</span>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Audit Trail Card -->
+      <div class="feature-card">
+        <div class="card-header">
+          <div class="card-title-group">
+            <h3>
+              <span class="en-only">Operations Audit Trail</span>
+              <span class="th-only">บันทึกการตรวจสอบความปลอดภัยของระบบ</span>
+            </h3>
+            <span>
+              <span class="en-only">Immutable Security & Modification Log</span>
+              <span class="th-only">ประวัติแก้ไขที่ไม่สามารถลบได้</span>
+            </span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="audit-log-list">
+            <div class="audit-entry">
+              <div>
+                <span class="audit-actor">Admin (demo.admin.a)</span>:
+                <span class="en-only">Locked Teaching Session #1042</span>
+                <span class="th-only">ล็อกเซสชันการสอน #1042</span>
+              </div>
+              <span class="audit-time">02:35:10</span>
+            </div>
+            <div class="audit-entry">
+              <div>
+                <span class="audit-actor">Teacher (demo.teacher.a)</span>:
+                <span class="en-only">Batch graded 8 pupils in HKICO-02</span>
+                <span class="th-only">ให้คะแนนกลุ่มนักเรียน 8 คนใน HKICO-02</span>
+              </div>
+              <span class="audit-time">02:31:45</span>
+            </div>
+            <div class="audit-entry">
+              <div>
+                <span class="audit-actor">System (ConflictSolver)</span>:
+                <span class="en-only">Reassigned Room Samyan 4 for conflict #89</span>
+                <span class="th-only">จัดสรรห้องสามย่าน 4 ทดแทนข้อขัดแย้ง #89</span>
+              </div>
+              <span class="audit-time">02:28:12</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- TARGET 04: Priority 12 Billing & Payroll Ledger -->
+  <!-- ========================================== -->
+  <section id="billing-payroll">
+    <div class="section-intro">
+      <span class="section-tag tag-p12">Track 2 · Priority 12</span>
+      <h2 class="section-heading">
+        <span class="en-only">End-to-End Billing & Payroll Ledger Finalization</span>
+        <span class="th-only">ระบบสรุปบัญชีและออกสลิปเงินเดือนครูผู้สอน</span>
+      </h2>
+      <p class="section-desc">
+        <span class="en-only">Automated payslip generator with itemized earnings, multi-rate dispute reconciliation, and bank-ready RFC 4180 CSV export.</span>
+        <span class="th-only">ระบบออกใบเสร็จเงินเดือนครูพร้อมรายการแจกแจง ระบบกระทบยอดอัตราค่าสอน และการส่งออกไฟล์ CSV มาตรฐาน RFC 4180</span>
+      </p>
+    </div>
+
+    <div class="payslip-card">
+      <div class="payslip-header">
+        <div>
+          <h3 style="margin: 0; font-size: 16px; font-weight: 800;">
+            <span class="en-only">Staff Monthly Statement: Somchai Techavichian</span>
+            <span class="th-only">ใบแจ้งยอดเงินเดือนครู: สมชาย เตชะวิเชียร</span>
+          </h3>
+          <span style="font-size: 12px; color: var(--ink-muted);">
+            <span class="en-only">Period: November 2026 · Cycle 1</span>
+            <span class="th-only">รอบการจ่าย: พฤศจิกายน 2569 · รอบที่ 1</span>
+          </span>
+        </div>
+        <button type="button" class="export-btn" onclick="alert('Exporting RFC 4180 CSV...')">
+          <span class="en-only">⬇ Export Bank CSV</span>
+          <span class="th-only">⬇ ส่งออกไฟล์ธนาคาร CSV</span>
+        </button>
+      </div>
+
+      <div class="payslip-summary-grid">
+        <div class="stat-tile">
+          <span>
+            <span class="en-only">Teaching Hours</span>
+            <span class="th-only">ชั่วโมงการสอน</span>
+          </span>
+          <strong>24.5 hrs</strong>
+        </div>
+        <div class="stat-tile">
+          <span>
+            <span class="en-only">Routine Sessions</span>
+            <span class="th-only">รอบประจำสัปดาห์</span>
+          </span>
+          <strong>฿ 18,200</strong>
+        </div>
+        <div class="stat-tile">
+          <span>
+            <span class="en-only">Camp Workshops</span>
+            <span class="th-only">ค่ายเชิงปฏิบัติการ</span>
+          </span>
+          <strong>฿ 6,500</strong>
+        </div>
+        <div class="stat-tile" style="background: #ecfdf5; border-color: #a7f3d0;">
+          <span style="color: #065f46;">
+            <span class="en-only">Net Payable</span>
+            <span class="th-only">ยอดสุทธิที่ต้องจ่าย</span>
+          </span>
+          <strong style="color: #047857;">฿ 24,700</strong>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+function setLang(lang) {
+  document.body.setAttribute('data-lang', lang);
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-th').classList.toggle('active', lang === 'th');
+}
+
+// Read query param if specified
+const params = new URLSearchParams(window.location.search);
+if (params.get('lang') === 'th') {
+  setLang('th');
+}
+
+const questionsData = {
+  5: {
+    do: { en: "Calculate optimal cargo distribution across 3 sand-barge compartments to balance weight.", th: "คำนวณการกระจายน้ำหนักสัมภาระบนเรือทราย 3 ช่องเพื่อสร้างสมดุล" },
+    have: { en: "Cargo weights array [45, 60, 30, 85, 40] and maximum compartment capacity 150kg.", th: "รายการน้ำหนักสัมภาระ [45, 60, 30, 85, 40] และความจุสูงสุดต่อช่อง 150 กก." },
+    done: { en: "Compartment weight variance is minimized and under capacity with status 'BALANCED'.", th: "ผลต่างน้ำหนักแต่ละช่องน้อยที่สุดและไม่เกินพิกัด พร้อมสถานะ 'BALANCED'" },
+    check: { en: "Assert max(bins) - min(bins) <= 15 and all(w <= 150 for w in bins).", th: "ตรวจสอบว่า max(bins) - min(bins) <= 15 และทุกช่องไม่เกิน 150" },
+    learn: { en: "Greedy heuristic partitioning and load balancing in constrained environments.", th: "ขั้นตอนวิธีแบบละโมบ (Greedy) ในการจัดสรรทรัพยากรภายใต้เงื่อนไขจำกัด" }
+  },
+  6: {
+    do: { en: "Calibrate 2D solar sail rotation angles to maximize wind catch vector.", th: "ปรับเทียบมุมหมุนใบเรือแสงอาทิตย์ 2 มิติเพื่อรับแรงลมสูงสุด" },
+    have: { en: "Wind angle theta = 45 degrees, current sail orientation array [30, 50, 40].", th: "มุมลม theta = 45 องศา, การวางมุมใบเรือปัจจุบัน [30, 50, 40]" },
+    done: { en: "All sails adjusted within 2 degrees of optimal incident angle with thrust > 90%.", th: "ปรับใบเรือทุกแผงคลาดเคลื่อนไม่เกิน 2 องศา พร้อมแรงส่ง > 90%" },
+    check: { en: "Assert all(abs(s - 45) <= 2 for s in sails) and thrust >= 90.", th: "ตรวจสอบว่า abs(s - 45) <= 2 ทุกแผง และแรงส่ง >= 90" },
+    learn: { en: "Vector projections and angular trigonometry in 2D coordinate spaces.", th: "การคำนวณภาพฉายเวกเตอร์และตรีโกณมิติมุมบนระบบพิกัด 2 มิติ" }
+  },
+  7: {
+    do: { en: "Decode ancient monolith rune cipher using modulo shift substitution.", th: "ถอดรหัสข้อความศิลาโบราณด้วยการเลื่อนตำแหน่งเศษส่วนโมดุโล" },
+    have: { en: "Encrypted string 'XBOE-TFBM' and cyclic key k = 4.", th: "ข้อความเข้ารหัส 'XBOE-TFBM' และคีย์แบบวนซ้ำ k = 4" },
+    done: { en: "Decrypted plaintext matches 'SAND-SEAL' exactly.", th: "ข้อความถอดรหัสตรงกับ 'SAND-SEAL' ทุกประการ" },
+    check: { en: "Assert decrypt('XBOE-TFBM', 4) == 'SAND-SEAL'.", th: "ตรวจสอบว่า decrypt('XBOE-TFBM', 4) == 'SAND-SEAL'" },
+    learn: { en: "Caesar cipher cryptography and modular arithmetic character encoding.", th: "การเข้ารหัสแบบซีซาร์และเลขคณิตมอดุลาร์สำหรับการแปลงรหัสอักขระ" }
+  },
+  8: {
+    do: { en: "Determine shortest path avoiding moving sandstorm vortex cells on 8x8 grid.", th: "หาเส้นทางที่สั้นที่สุดเพื่อหลบเซลล์พายุทรายเคลื่อนที่บนตาราง 8x8" },
+    have: { en: "Start (0,0), End (7,7), and dynamic vortex obstacles list [(2,2), (3,4), (5,5)].", th: "จุดเริ่ม (0,0), จุดปลาย (7,7), และอุปสรรคพายุทราย [(2,2), (3,4), (5,5)]" },
+    done: { en: "Valid path found with length <= 16 steps without touching hazard cells.", th: "พบเส้นทางความยาว <= 16 ก้าวโดยไม่สัมผัสจุดอันตราย" },
+    check: { en: "Assert path[-1] == (7,7) and set(path).isdisjoint(vortices).", th: "ตรวจสอบว่าปลายทางคือ (7,7) และไม่ทับซ้อนกับพายุ" },
+    learn: { en: "Breadth-First Search (BFS) graph traversal and collision avoidance.", th: "การค้นหาตามแนวกว้าง (BFS) บนกราฟและการหลบหลีกอุปสรรค" }
+  },
+  9: {
+    do: { en: "Implement progressive decelerator algorithm for canyon sluice gate.", th: "เขียนขั้นตอนวิธีชะลอความเร็วแบบเป็นลำดับสำหรับประตูกลหุบเขา" },
+    have: { en: "Initial velocity v0 = 80 km/h, gate distance d = 200m, braking rate a = -4.", th: "ความเร็วต้น v0 = 80 กม./ชม., ระยะห่างประตูกล d = 200 ม., อัตราเบรก a = -4" },
+    done: { en: "Velocity reaches exactly 0 <= v <= 5 km/h at gate entrance.", th: "ความเร็วลดลงเหลือ 0 <= v <= 5 กม./ชม. พอดี ณ ปากประตู" },
+    check: { en: "Assert 0 <= final_v <= 5 and stopped_at <= 200.", th: "ตรวจสอบว่า 0 <= final_v <= 5 และหยุดภายใน 200 ม." },
+    learn: { en: "Kinematic equations and iterative numerical dampening in simulation.", th: "สมการการเคลื่อนที่จลนศาสตร์และการลดทอนเชิงตัวเลขในการจำลอง" }
+  },
+  10: {
+    do: { en: "Execute autonomous docking sequence into Citadel Grand Hangar berth #3.", th: "สั่งการระบบเทียบท่าอัตโนมัติเข้าสู่ช่องเทียบเรือ #3 ของแกรนด์ซิทาเดล" },
+    have: { en: "Telemetry sensor readings: [dist_x=2.4m, dist_y=0.1m, align_err=0.5deg].", th: "ค่าเซนเซอร์ตรวจวัด: [dist_x=2.4ม., dist_y=0.1ม., align_err=0.5องศา]" },
+    done: { en: "All docking tolerances within limits: x < 0.05m, y < 0.05m, theta < 0.1deg.", th: "ค่าความคลาดเคลื่อนทั้งหมดอยู่ในเกณฑ์: x < 0.05, y < 0.05, theta < 0.1" },
+    check: { en: "Assert status == 'BERTH_SECURED' and fuel_reserve >= 15.", th: "ตรวจสอบว่า status == 'BERTH_SECURED' และพลังงานสำรอง >= 15" },
+    learn: { en: "PID feedback controllers and final-approach alignment logic.", th: "ระบบควบคุมป้อนกลับ PID และตรรกะการจัดแนวเข้าเทียบท่าขั้นสุดท้าย" }
+  }
+};
+
+function selectQuestion(qNum, btn) {
+  document.querySelectorAll('.q-tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const d = questionsData[qNum];
+  if (!d) return;
+  const lang = document.body.getAttribute('data-lang') || 'en';
+  document.getElementById('c-do').innerHTML = `<span class="en-only">${d.do.en}</span><span class="th-only">${d.do.th}</span>`;
+  document.getElementById('c-have').innerHTML = `<span class="en-only">${d.have.en}</span><span class="th-only">${d.have.th}</span>`;
+  document.getElementById('c-done').innerHTML = `<span class="en-only">${d.done.en}</span><span class="th-only">${d.done.th}</span>`;
+  document.getElementById('c-check').innerHTML = `<span class="en-only">${d.check.en}</span><span class="th-only">${d.check.th}</span>`;
+  document.getElementById('c-learn').innerHTML = `<span class="en-only">${d.learn.en}</span><span class="th-only">${d.learn.th}</span>`;
+}
+</script>
+
+</body>
+</html>
