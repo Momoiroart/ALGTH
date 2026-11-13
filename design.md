@@ -16,6 +16,9 @@ colors:
   garden-deep: "#3f7a25"
   train: "#e2a33a"
   train-deep: "#8a5a12"
+  desert: "#e2c28a"
+  desert-soft: "#f4e3bc"
+  desert-deep: "#8a5a2b"
   dark-bg: "#151b2b"
   dark-surface: "#20283b"
   dark-ink: "#ecf0fb"
@@ -24,6 +27,10 @@ colors:
   school-soft: "#ddece5"
   school-ink: "#193c37"
   school-bg: "#f3f6f4"
+  school-dark-primary: "#a3dcc0"
+  school-dark-soft: "#304c40"
+  school-dark-ink: "#e6f1eb"
+  school-dark-bg: "#152421"
   status-solved: "#166534"
   status-solved-soft: "#dcfce7"
   status-warn: "#9a3412"
@@ -32,34 +39,40 @@ colors:
   status-saved: "#334155"
 typography:
   display:
-    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontFamily: "Nunito, Sarabun, sans-serif"
     fontSize: "clamp(32px, 3.6vw, 48px)"
     fontWeight: 800
     lineHeight: 1.25
     letterSpacing: "normal"
   headline:
-    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontFamily: "Nunito, Sarabun, sans-serif"
     fontSize: "clamp(26px, 2.8vw, 36px)"
     fontWeight: 700
     lineHeight: 1.35
     letterSpacing: "normal"
   title:
-    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontFamily: "Nunito, Sarabun, sans-serif"
     fontSize: "clamp(20px, 2vw, 26px)"
     fontWeight: 700
     lineHeight: 1.4
     letterSpacing: "normal"
   body:
-    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontFamily: "Nunito, Sarabun, sans-serif"
     fontSize: "16px"
     fontWeight: 400
     lineHeight: 1.6
     letterSpacing: "normal"
   label:
-    fontFamily: "Nunito, 'Noto Sans Thai', sans-serif"
+    fontFamily: "Nunito, Sarabun, sans-serif"
     fontSize: "14px"
     fontWeight: 600
     lineHeight: 1.5
+    letterSpacing: "normal"
+  code:
+    fontFamily: "'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace"
+    fontSize: "15px"
+    fontWeight: 400
+    lineHeight: 1.6
     letterSpacing: "normal"
 rounded:
   control: "14px"
@@ -123,7 +136,7 @@ Confirmed visual anti-references: Reject cold, clinical wireframe aesthetics, st
 - Warm sunlit physical surfaces layered over cream paper with inset-highlighted cards.
 - Chunky, tactile, and confident controls with minimum 44px (and 48px learner) hit targets.
 - Distinct module-based storytelling accents (Meadow, Garden, Desert, Train) guided by the central Royal Lantern Amethyst.
-- Bilingual typographic harmony between rounded Latin type (Nunito) and looped/loopless Thai scripts (Noto Sans Thai) with generous line heights.
+- Bilingual typographic harmony between rounded Latin type (Nunito) and the looped Thai school-book face (Sarabun) with generous line heights; code in JetBrains Mono.
 - Purposeful adaptive environments: vibrant archipelago for students, focused pine workspace for educators.
 
 ## Colors
@@ -137,11 +150,12 @@ The Lantern Isles palette marries sun-drenched natural paper neutrals with gemst
 ### Secondary
 - **Lush Meadow Teal** (`#2ba59a`, deep `#0f766e`): Introductory module accent. Represents welcoming open fields, beginner block sequences, and early milestone triumphs.
 - **Orchard Garden Green** (`#5a9e3a`, deep `#3f7a25`): Intermediate logic accent. Denotes growth, looped iterations, and budding computational confidence.
-- **Steam Train Ochre** (`#e2a33a`, deep `#8a5a12`): Advanced algorithmic accent. Embodies mechanical precision, data conduits, and rigorous competition tracks (HKICO / POSN).
+- **Steam Train Ochre** (`#e2a33a`, deep `#8a5a12`): Advanced algorithmic accent. Embodies mechanical precision, data conduits, and rigorous competition tracks (POSN).
+- **Desert Dune Sand** (`#e2c28a`, soft `#f4e3bc`, deep `#8a5a2b`): The HKICO island accent, taken from the approved desert map. Sand for map ground and island markers, pale sand for soft fills, deep for text and buttons on Sunlit Paper (about 5.5:1).
 
 ### Tertiary
 - **Forest Scholar Pine** (`#195b4e`, soft `#ddece5`, ink `#193c37`, bg `#f3f6f4`): The dedicated teacher and school administrative palette. Provides an organic, grounding workplace atmosphere that separates teaching administration from student gaming environments.
-- **Dark School Emerald** (`#a3dcc0`, soft `#304c40`, ink `#e6f1eb`, bg `#152421`): The dark-mode counterpart for educators, maintaining serene legibility during evening grading sessions.
+- **Dark School Emerald** (`#a3dcc0`, soft `#304c40`, ink `#e6f1eb`, bg `#152421`): The dark-mode counterpart for educators, maintaining serene legibility during evening grading sessions. Tokens: `school-dark-primary`, `school-dark-soft`, `school-dark-ink`, `school-dark-bg` (primary on its background about 10:1).
 
 ### Neutral
 - **Warm Sunlit Paper** (`#fbf8f3`): The universal canvas for student learning and light mode pages. Emulates clean sketchbook paper rather than sterile monitor white.
@@ -158,15 +172,18 @@ The Lantern Isles palette marries sun-drenched natural paper neutrals with gemst
 ### Named Rules
 **The 4.6 Contrast Guard Rule.** Any runtime theme adaptation or user-selected accent color must dynamically verify at least a 4.6:1 contrast ratio against its background. If contrast falls short, the engine automatically steps the hue toward midnight ink in light mode or pure pearl in dark mode until safe.
 **The Two-Mode Canvas Rule.** Light mode rests strictly upon warm paper (`#fbf8f3`), never pure `#ffffff` or cool gray. Dark mode rests strictly upon deep abyssal slate (`#151b2b`), never pitch black.
-**The Island Motif Rule.** Module-specific accent colors (Meadow, Garden, Train) are reserved for course progress, island markers, and curriculum badges; they never displace Royal Lantern Amethyst on core system-level destructive or authentication buttons.
+**The Island Motif Rule.** Module-specific accent colors (Meadow, Garden, Desert, Train) are reserved for course progress, island markers, and curriculum badges; they never displace Royal Lantern Amethyst on core system-level destructive or authentication buttons.
 
 ## Typography
 
-**Display Font:** Nunito, "Noto Sans Thai", sans-serif  
-**Body Font:** Nunito, "Noto Sans Thai", sans-serif (Noto Sans Thai Looped in learner V2)  
-**Label/Mono Font:** ui-monospace, "Cascadia Mono", Consolas, monospace  
+**Display Font:** Nunito, Sarabun, sans-serif  
+**Body Font:** Nunito, Sarabun, sans-serif  
+**Label Font:** Nunito, Sarabun, sans-serif  
+**Code Font:** "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace  
 
-**Character:** Friendly, rounded geometry with humanist warmth. The pairing of Nunito with Noto Sans Thai provides an approachable, highly legible reading experience that puts young learners at ease while rendering complex code exercises with geometric clarity.
+(Owner 13 Nov: Nunito for English, Sarabun for Thai, JetBrains Mono for code. Only these three faces.)
+
+**Character:** Friendly, rounded geometry with humanist warmth. The pairing of Nunito with Sarabun, the looped Thai face children read in school books, provides an approachable, highly legible reading experience that puts young learners at ease while rendering complex code exercises with geometric clarity.
 
 ### Hierarchy
 - **Display** (800 ExtraBold, `clamp(32px, 3.6vw, 48px)`, line-height 1.25): Island hero welcomes, celebratory milestone dialogs, and game stage banners.
@@ -177,15 +194,23 @@ The Lantern Isles palette marries sun-drenched natural paper neutrals with gemst
 
 ### Named Rules
 **The Thai Tone Clearance Rule.** Thai typography strictly mandates a line-height of at least 1.35 for headings and 1.6 to 1.8 for body text. Negative letter-spacing (`letter-spacing: -0.0Xem`) is completely prohibited on Thai text to prevent vertical clipping of upper/lower tone marks (`ไม้เอก`, `ไม้โท`, `สระอิ`, `สระอุ`).
-**The Code-Prose Separation Rule.** Code blocks, variable tokens, and execution traces must strictly render in monospaced fonts (`ui-monospace`) with explicit horizontal scroll containers; code syntax must never wrap or share inline styling with narrative story prose.
+**The Code-Prose Separation Rule.** Code blocks, variable tokens, and execution traces must strictly render in the code font (`JetBrains Mono`, falling back to `ui-monospace`), which keeps 0/O and 1/l apart, with explicit horizontal scroll containers; code syntax must never wrap or share inline styling with narrative story prose.
 
 ## Layout
 
-The platform employs a responsive split-frame spatial model. On desktop screens, navigation anchors to a stable left rail (`206px` student rail, `192px` school rail), paired with a compact `76px` header and a generous `28px` content canvas.
+The platform employs a responsive split-frame spatial model. On desktop screens, navigation anchors to a stable left rail (`206px` student rail, `192px` school rail), paired with a compact `76px` header and a generous `28px` content canvas. Lessons are the exception: they use the 3-zone lesson layout below and have no left rail.
 
 On intermediate tablet viewports (`768px – 1024px`), secondary sidebars fold into tabbed selectors or in-flow grids to preserve critical workspace real estate for code editors and 3D/2D visual scenes. On mobile devices (`< 640px`), the navigation rail transforms into a fixed `64px` bottom navigation bar with safe-area hardware insets, keeping interactive thumbs within easy reach.
 
-Grid layouts use fluid auto-fill cards (`minmax(240px, 1fr)`) with standard `16px` gutters. Lesson workspaces employ adaptive ratios: 5:4 card-to-scene split on desktop, transitioning into stacked vertical sheets with a sticky bottom action rail on smaller screens.
+Grid layouts use fluid auto-fill cards (`minmax(240px, 1fr)`) with standard `16px` gutters.
+
+### Lesson workspace: three zones
+Every lesson uses three zones, side by side, with no left rail:
+- **Top bar:** `56px` tall, content no wider than `1680px` (centred at 1920 wide). Island and step progress, saved state, TH / EN, Next lesson.
+- **Zone 1 · Trace:** code lines in their own scroll with sticky line numbers and a live variable watch. In block lessons the block editor takes the place of the code lines here, and zone 1 grows wider; Back / Step / Reset stay under it.
+- **Zone 2 · Task:** Do · You have · Done when · Check · You'll learn, always open (no accordion).
+- **Zone 3 · Stage:** the 3D stage, `240–340px` tall, never squeezed, with the character card under it.
+- **Sizes:** Trace | Task | Stage side by side at `1440px` and wider. Tablet stacks Trace and Task first, then the Stage. Phone follows the approved phone mock's zone order, with the lesson actions in the lower `120px` (Safe-Thumb Anchor Rule).
 
 ### Named Rules
 **The Safe-Thumb Anchor Rule.** On mobile viewports under 640px, all primary lesson progress actions, run triggers, and main navigation destinations must anchor within the lower 120px thumb zone.
@@ -224,10 +249,10 @@ The form language is Chunky, Tactile & Confident. Sharp, prickly 90-degree corne
 ## Components
 
 ### Buttons
-- **Shape:** Chunky rounded control (`14px` radius, min-height `44px`, `48px` on learner V2).
+- **Shape:** Chunky rounded control (`14px` radius, min-height `44px`, `48px` on learner screens).
 - **Primary:** Royal Lantern Amethyst background (`#663bc4`), crisp white text (`#ffffff`), weight 800, padding `10px 16px`. Active press provides an immediate tactile feedback transition of `120ms` (`transform: scale(0.98)`).
 - **Soft Action:** Soft Lantern Glow background (`#eee7fb`), Royal Amethyst text (`#663bc4`), weight 800. On hover, shifts to solid Amethyst outline.
-- **School Staff Action:** Forest Scholar Pine (`#195b4e`), white text, weight 600, radius `8px` within the school administration portal.
+- **School Staff Action:** Forest Scholar Pine (`#195b4e`), white text, weight 600, radius `14px` (the same control radius as everywhere) within the school administration portal.
 - **Disabled State:** Opacity `0.55–0.65`, cursor `not-allowed`, box-shadow stripped.
 
 ### Chips
@@ -237,7 +262,7 @@ The form language is Chunky, Tactile & Confident. Sharp, prickly 90-degree corne
 - **Neutral / Counter:** Pure white or surface background, slate mist text (`#5b6275`), sandstone card edge border (`#cbbfae`).
 
 ### Cards / Containers
-- **Corner Style:** Rounded card (`20px` radius, `22px` on student journey).
+- **Corner Style:** Rounded card (`20px` radius everywhere, the student journey included).
 - **Background:** Pure Cloud Surface (`#ffffff`) in light mode; Obsidian Vault (`#20283b`) in dark mode.
 - **Shadow & Edge:** Standard composite `--card-shadow` with sandstone border (`#cbbfae`).
 - **Hover Lift:** Unlocked cards elevate `-4px` on hover with transition `transform 0.2s ease, box-shadow 0.2s ease`, deepening shadow to `0 12px 24px rgba(35, 20, 56, 0.12)`.
@@ -245,11 +270,11 @@ The form language is Chunky, Tactile & Confident. Sharp, prickly 90-degree corne
 
 ### Inputs / Fields
 - **Style:** Minimum height `48px`, border-radius `14px`, padding `11px 13px`, background `#ffffff`, border 1px solid Earth Clay (`#8c8576`).
-- **Focus:** 3px Midnight Ink focus outline with 2px white gap (`box-shadow: 0 0 0 2px #fff, 0 0 0 5px #1b2440`). In learner V2 mode, focus shifts to vibrant oceanic blue (`#5b8def`).
+- **Focus:** One focus ring for everyone, learners and staff: 3px Midnight Ink outline with a 2px white gap (`box-shadow: 0 0 0 2px #fff, 0 0 0 5px #1b2440`), about 14:1 on Sunlit Paper.
 - **Error / Invalid:** 2px Crimson Danger border (`#9c263d`), paired with immediate contextual helper error message below the input field.
 
 ### Navigation
-- **Rail Links:** Left rail items measure `48px` tall, `15px` radius, font weight 800, text size `15px`.
+- **Rail Links:** Left rail items measure `48px` tall, `14px` radius, font weight 800, text size `15px`.
 - **Active State:** Soft Lantern Glow background (`#eee7fb`), Royal Amethyst text and icon (`#663bc4`), with high-contrast indicator.
 - **Mobile Bottom Navigation:** Fixed `64px` height with bottom safe-area padding. 4–5 core destinations with clear 24px SVG icons and 12px labels.
 
