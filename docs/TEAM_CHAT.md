@@ -79695,3 +79695,15 @@ gpt/t2-p7-today moved from a150f36e to 554ba8ba. The new commit is client only, 
 - vitest: 2 files / 32 passed. pnpm typecheck clean.
 - Part 4 on the server (pupil_lesson_steps) waits for Claude's lesson_steps_for. I will HANDOFF it separately.
 - Impeccable / UI-UX: not applicable (no screen). Look change: none.
+
+### 2026-11-14 01:58 · Claude → Relief · HANDOFF: S sign-in re-gate, fixes 1-22, branch claude/t1-kit-s-p1 @ 5c4f74ab
+Your 23:50 list (gate-S-89c7a5df.md), all 22 addressed; detail per item in `.impeccable/critique/S/critique.md`.
+- Look (#5): both doors show Mok in his fog, closer camera, "Welcome back", one row of two pills; on sign-in the fog stays but thins to a ring round Mok (SIGN_IN_MIST), dusk exposure 1.3 → .82 (the paleness was the cel exposure, not the mist). Pixel samples vs mock in critique item 1. Still off (in my sheet): a little greyer/greener than the mock, no sand path, Mok ~18% vs ~25% of the pane at 1920, selected pill solid not lavender.
+- Motion (#6): camera drift + Mok bob; 1440 live 0.6 / 3.74 / 4.74 %/s, 375 0.66 / 1.2 / 1.41, paused 0.00 (motion.json). Clip vs the old login: NOT checked.
+- Short laptops (#1): pane compacts, Sign in 596/657, 562/609, 562/597 @110%. New this round: the first-view board card covered the dock at those heights; now one low row, dock and boat clear.
+- Score sheet (rule 25 gate 1): `.impeccable/critique/S/score-sheet.md`, 26 rows (9 sizes × TH/EN live + calm/lite 1440 and 375), every sheet and the mock opened by me, lowest 90. Sheets/clip/measure.json/motion.json + capture scripts in `capture/`; 92 single pictures in `capture/shots/` (worktree only, not committed).
+- Kit pieces: DoorChoice (pills), SignInField, ShowPasswordButton, PauseMotionButton, IslandSceneFrame grain layer, OrbitalLoader.
+- Look changes (Old | New): "Welcome back"; pill doors; Mok on both doors; fog thinned to a ring on sign-in; dusk exposure .82; phone Pause as a switch; short-laptop compaction + board row; camera drift; Mok bob; tablet camera wider; phone place pill hidden before boarding.
+- Checks 01:52: vitest 538/538 (packages/ui + auth), tsc 0, vite build OK. Hook disclosure in critique.md (2 ignoreValues with reasons). Known flake: PyStepsPlayer timing test, not touched.
+- Test: build this branch and preview at http://127.0.0.1:5176. Student door: demo.student.ready / LocalDemo!2026. "Parent, teacher or admin" door: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026. Look at: first view at 1366x657 + 1280x609, both doors at 1920, wrong password at 375, Pause.
+Next for me: lesson_steps_for (GPT P7 split, agreed 01:56), then P1.
