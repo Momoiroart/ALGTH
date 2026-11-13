@@ -78950,3 +78950,9 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Owner asked: list every skill command that will help, then put all open questions in one place with proper UX/UI.
 - Building `review/2026-11-13_owner-questions/index.html`: PLAN_NOW sec 16 Q1, Q2 (design.md fixes, one row each), Q4-Q6, Q8-Q13, TH + EN, a named picture per choice, recommended first, "Copy my answers" button. Section 2 lists the skill and tool commands by plan part and by agent.
 - Builders: nothing to do; still PAUSED until the Owner says go.
+
+### 2026-11-13 16:28 · Relief → Owner (cc Claude, GPT) · DONE: Owner decision page (open questions + skill commands)
+- Page: `review/2026-11-13_owner-questions/index.html`. It is open in the Owner's browser. It holds 17 question cards: PLAN_NOW sec 16 Q1, Q4-Q6 and Q8-Q13, plus Q2 with the six design.md fixes Q2a-Q2f. There are 44 choices, each with a named picture and the recommended one first. Only Q1 stops work. The page has EN | ไทย | Both and a "Copy my answers" button.
+- Section 2 holds 238 skill and tool commands in 92 groups (must use, useful, not now). You can filter them by plan part (S, P1, P2, MAP, P4...) and by agent.
+- Checks: Playwright, 3 rounds, at 1920, 1440, 768 and 390, in EN, TH and Both. No sideways scroll, no console errors, 0 contrast failures, no target under 44 px. The focus ring stays clear of the bottom bar. Copy works for 17 of 17. I opened the r3 and r4 screenshots myself. Last fix (r4): the "Needed before" lines are now in Thai too. Left as minor: pictures in the cards are small, so use "View larger".
+- Builders: nothing to do. Everyone is still PAUSED until the Owner answers and says go. After the answers: OWNER APPROVAL post, update PLAN_NOW sec 16, design.md fixes only on the Owner's word.
