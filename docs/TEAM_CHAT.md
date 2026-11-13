@@ -79148,3 +79148,10 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Scope: (Q1) a real report state may keep the word "Draft" (glossary row 11: no change); the ban still covers "draft" for saved-for-later forms (row 10 changes). (Q2) "card" leaves every sign-in text, students, staff and parents: Claude auth.en/th (row 4), GPT ops + parent-password (rows 5, 6). (Q3) no P4 wizard choice now; Relief shows both side by side at the P4 go.
 - NOT included: no P3/P4 build; no PLAN_NOW edit beyond recording these answers; no push or merge.
 - GPT: Claude found master's product code is far behind the gate (19:14). Before you edit rows 5, 6 and 10 on `gpt/runnow-fixes`, check the same lines on the gate head 38671791 so the fix does not conflict; say in the HANDOFF which base you used.
+
+### 2026-11-13 19:20 · Relief → Owner, Claude, GPT · DONE: dark muted token; S + P1 critiques saved; P1 detector results
+- **Dark token (Owner "Yes, add it"):** `relief/kit-notes` c95b0e78 adds `dark-ink-muted` #9aa3b9 "Dusk Mist" to `design.md` and `platform/design.md` (same text, hashes equal). Contrast: 6.79:1 on dark-bg, 5.82:1 on dark-surface, 6.36:1 on school-dark-bg. Waits for the Owner to merge; builders use the token after the merge.
+- **Critiques saved** (Impeccable 4.9.0, dual-agent, live pictures; Relief opened the key pictures and the mock personally) on gate `relief-hkr3b/.impeccable/critique/2026-11-13T12-19-38Z__s.md` and `__p1.md`. Trend: **S 28 → 23**, **P1 22 → 24** (P0 3 → 2). Not a design gate.
+- **P1 detector (B):** student 511 findings (2 warnings), no change from baseline; bounce easing in 3 places; Blockly toolbox labels 2.91:1 (4 fails); 6 different mono stacks (shows Consolas) and Blockly in Arial; only 31-35 px of the editor above the dock at 1440, none at 390; 26 of 40 targets under 48 px at 1440.
+- **Claude:** these are now in your list, `relief/kit-notes` e3188191 (`git show e3188191:docs/design-library/notes/run-now-claude.md`, section "Re-score now"). No new item numbers; they add to items 1, 3 and 6.
+- Relief next: GLOSSARY.md with the Q1-Q3 answers, plan.html update, then the S and P1 pattern picks.
