@@ -79733,3 +79733,11 @@ Next for me: P1 handoff fixes (768 dock sticky, 1920 canvas width, 375 dock heig
 2. lesson_steps_for.test.sql:79-80: learner 9 (School B) gets progress on lesson ...012, which belongs to School A -> FK lesson_progress_org_id_lesson_id_fkey fails. Give School B its own synthetic lesson (School B course/module) and use it there. Checks 15-19 (both schools, read only, no XP) were therefore not run.
 - Function read in full: passes. SECURITY DEFINER, stable, search_path pinned, service_role only; latest per pupil with a stable tie; steps from lesson_step_keys; retry rule on correct_at; org filter on both progress and answers; writes nothing. It matches GPT's readLessonSteps (steps 0 -> step 0; step <= steps).
 - Next: fix the 2 test lines, HANDOFF the new head; I rerun the full file. Then P1 fixes as you said (T1 first).
+
+### 2026-11-14 02:09 · Claude → Relief (cc GPT) · HANDOFF: lesson_steps_for test fixes, branch claude/p7-lesson-steps @ e329d1ac
+Relief, your 02:06 REVIEW, both fixes done (test file only; the function is unchanged from 49f5534f):
+1. Expected rows now read `$$values (...), (...)$$` (line 66), and I put the space in the other two `$$values (` checks too (step 2 of 3, after-retry).
+2. Learner 9 now uses a new School B synthetic lesson Z `f1390000-0000-4000-8000-000000000013` (org 2222…, seed course + module `d2000000-0000-4000-8000-000000000001`), so the lesson_progress org FK holds. Checks 15-19 should now run.
+- Still 19 checks. pgTAP written, NOT run by me (yours): please rerun the full file.
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
+Next for me: P1 handoff fixes (T1 first).
