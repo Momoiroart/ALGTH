@@ -5,7 +5,7 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { CourseDestinations } from './CourseDestinations';
-import { desertSignStep, signPlace, signWidth, spreadSigns, type ChartUnit, type ChartView } from './model';
+import { COURSE_SIGN, desertSignStep, signPlace, signWidth, spreadSigns, type ChartUnit, type ChartView } from './model';
 import { getCompanionProgress } from './companionProgress';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
@@ -71,7 +71,10 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
       if (cancelled || !host.current) return;
       runtime.current = mountChart(host.current, 'wun', currentView.current, () => { if (!cancelled) setReady(true); },
         () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) {
-          const width = host.current?.clientWidth ?? 0; setAnchors(points); setSignSpan(signWidth(width)); setSignStep(desertSignStep(host.current?.clientHeight ?? 0, width));
+          // The signs hang in the box above the map tools, so a step is a share of that box, not of the whole canvas.
+          const width = host.current?.clientWidth ?? 0, world = host.current?.parentElement;
+          const tools = world ? parseFloat(getComputedStyle(world).getPropertyValue('--voyage-tools-height')) || 0 : 0;
+          setAnchors(points); setSignSpan(signWidth(width, COURSE_SIGN)); setSignStep(desertSignStep(Math.max(0, (host.current?.clientHeight ?? 0) - tools), width, COURSE_SIGN));
         } },
         id => { if (!cancelled) setArrived(id); }, { freeNavigation: true, onHeading: setHeading });
     }).catch(() => { if (!cancelled) setFailed(true); });

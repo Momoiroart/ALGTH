@@ -141,9 +141,9 @@ export function signPlace(point: { x: number; y: number }, limit = 82): { left: 
  * are only dx% of (map - sign) apart in pixels, not dx% of the map (C10b r3, Relief: 145px signs 107px apart at 390).
  * So the collision width is sign / (map - sign), capped at 100 (a sign as wide as the map collides with every other).
  */
-export function signWidth(mapPx: number): number {
+export function signWidth(mapPx: number, size: SignSize = MODULE_SIGN): number {
   if (mapPx <= 0) return 18;
-  const sign = mapPx <= 500 ? 145 : 230;
+  const sign = mapPx <= 500 ? size.phoneWidth : size.width;
   return mapPx > sign ? Math.min(100, (sign / (mapPx - sign)) * 100) : 100;
 }
 
@@ -152,6 +152,16 @@ export function signWidth(mapPx: number): number {
  * `heightPx` tall and `widthPx` wide, for spreadSigns. It is three lines (place, topic, lessons done): about 80px, and up
  * to 100px on a phone map (500px or less), where Thai wraps more. One % more for the gap between signs.
  */
-export function desertSignStep(heightPx: number, widthPx: number): number {
-  return heightPx > 0 ? Math.min(30, Math.max(10, ((widthPx <= 500 ? 100 : 80) / heightPx) * 100 + 1)) : 16;
+export function desertSignStep(heightPx: number, widthPx: number, size: SignSize = MODULE_SIGN): number {
+  return heightPx > 0 ? Math.min(30, Math.max(10, ((widthPx <= 500 ? size.phoneDesertHeight : size.desertHeight) / heightPx) * 100 + 1)) : 16;
 }
+
+/** A map sign's largest size in px, from its caps in chart.css: width, and a desert sign's three-line height. */
+export type SignSize = { width: number; phoneWidth: number; desertHeight: number; phoneDesertHeight: number };
+/** The module map's signs (13px text). */
+export const MODULE_SIGN: SignSize = { width: 230, phoneWidth: 145, desertHeight: 80, phoneDesertHeight: 100 };
+/**
+ * The course map's signs, all text at 16px (Relief 13 Nov): caps 260px and 180px wide in chart.css; a desert sign measures
+ * 86-88px tall on a PC and up to 103px on a phone in Thai, so 96 and 120 leave a gap between stacked signs.
+ */
+export const COURSE_SIGN: SignSize = { width: 260, phoneWidth: 180, desertHeight: 96, phoneDesertHeight: 120 };
