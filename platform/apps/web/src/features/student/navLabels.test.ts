@@ -23,10 +23,16 @@ describe('student shell nav labels', () => {
     }
   });
   it('the phone bar packs the padding, never shrinks, cuts or one-lines a label', () => {
-    const phone = css.slice(css.indexOf('@media(max-width:639px){\n.app-frame>.app-body:has(>main[data-learner])'));
+    const start = css.search(/@media\(max-width:639px\)\{\s*\.app-frame>\.app-body:has\(>main\[data-learner\]\)/);
+    expect(start).toBeGreaterThanOrEqual(0);
+    const phone = css.slice(start);
     const phoneRules = rules(phone.slice(0, phone.indexOf('\n}\n') + 3)).filter(rule => rule.selector.includes('.app-navigation'));
     expect(phoneRules.map(rule => rule.selector)).toEqual([STUDENT_NAV, `${STUDENT_NAV} a`, `${STUDENT_NAV} a>span`]);
     for (const { selector, body } of phoneRules) expect(body, selector).not.toMatch(/font-size|white-space:nowrap|overflow:hidden|text-overflow/);
+  });
+  it('"Schedule" fits its phone tab (Relief 09:53): 2px between tabs, no side padding, no tab under its longest word', () => {
+    expect(css).toContain(`${STUDENT_NAV}{padding-inline:2px;gap:2px}`);
+    expect(css).toContain(`${STUDENT_NAV} a{padding:4px 0;gap:2px;min-width:min-content}`);
   });
   it('the student page keeps room above the taller phone bar', () => {
     expect(css).toContain('.app-frame:not(.workspace)>.app-body>main[data-learner].app-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}');

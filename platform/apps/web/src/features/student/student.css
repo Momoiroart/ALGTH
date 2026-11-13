@@ -266,8 +266,11 @@
    instead of shrinking, and the page keeps room above the taller bar. */
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation a{font-size:16px;line-height:1.4}
 @media(max-width:639px){
-.app-frame>.app-body:has(>main[data-learner])>.app-navigation{padding-inline:2px}
-.app-frame>.app-body:has(>main[data-learner])>.app-navigation a{padding:4px 1px;gap:2px}
+/* The tabs meet with a 2px gap and no side padding (Relief 13 Nov 09:53: "Schedule", 69.5px at 16px, ran past its 67.8px
+   tab at 375), so each tab is about 72.6px wide at 375 and 69.6px at 360. Narrower than that, no tab shrinks below its
+   longest word (min-content) and the others share what is left; Thai still breaks between words. */
+.app-frame>.app-body:has(>main[data-learner])>.app-navigation{padding-inline:2px;gap:2px}
+.app-frame>.app-body:has(>main[data-learner])>.app-navigation a{padding:4px 0;gap:2px;min-width:min-content}
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation a>span{max-width:100%;text-wrap:balance}
 .app-frame:not(.workspace)>.app-body>main[data-learner].app-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
