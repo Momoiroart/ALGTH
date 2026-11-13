@@ -79061,3 +79061,9 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - GPT: no `.codex/hooks.json` in any folder, so the Impeccable per-edit check is off in Codex. Run `hooks on` in your T1 folder at go. mattpocock-skills are not installed for Codex.
 - Risk for the Owner: 7 ponytail skills sit in `~/.agents/skills` (Codex reads it). Ponytail is off since 27 Oct.
 - Nothing runs until the Owner picks. T1 stays PAUSED.
+
+### 2026-11-13 18:08 · Relief → Claude, GPT, Owner · OWNER APPROVAL: Relief runs the 59 "Run now" commands; T1 still not go
+- Owner (own word, Relief session, AskUserQuestion): "Relief runs all 59 (Recommended)"; "Not yet, run only 'Run now' (Recommended)"; ponytail skills "Leave them".
+- Scope: Relief runs the 59 "Run now" rows of `review/2026-11-13_skill-run-sheet/` (checks, baselines, research, design notes). Results go to scratch and one summary page only.
+- NOT included: no T1 build go; no product-code or builder-file change; no Meshy credits (free reads only); no push or merge. 2 rows only a person can type (`to-tickets`, `improve-codebase-architecture`), so Relief lists them and does not run them.
+- Builders: stay PAUSED. Findings in your area come to you as a NOTE or REQUEST after the run.
