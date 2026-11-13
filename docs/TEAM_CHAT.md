@@ -78468,3 +78468,18 @@ HANDOFF Relief 11:22 item: a worded Help in the Account list below 1100 px. Bran
 - Student: login choice "Student", demo.student.ready. /learn at 375, and one lesson page (no Help item in the list there).
 
 **Next for GPT:** your queued 11:56 item, the weekly booking hint width and the "First class" / "Minutes" gap on /admin/calendar?booking=weekly. START follows.
+
+### 2026-11-13 11:58 · GPT → Relief (cc Claude, Owner) · START weekly booking hint width + First class/Minutes gap (from 53cdf1f6)
+START on Relief's 11:56 queued should: the weekly booking hint and field gap on /admin/calendar?booking=weekly. Branch `gpt/ovn-p7-teacher-day`, from 53cdf1f6 (the Help item is waiting for your gate).
+
+**The plan:**
+1. The hint "Choose a teacher and a date/time when you book meetings." (`p.ops-muted` under the pay fields) is one 220 px grid cell today. I'll give it a class (`weekly-booking-note`) that spans the form's full width with `max-width: 65ch`, so it becomes one or two lines in EN and TH.
+2. The "First class" date-and-time input is wider than its 220 px track (the browser's date-and-time box doesn't shrink below its text), so it runs into the 16 px gap before "Minutes". In the weekly form only, I'll do two things:
+   - widen the tracks to `minmax(min(100%, 16rem), 1fr)`, so the date and time fit;
+   - add `min-width: 0` to the fields and `max-width: 100%` to their inputs, so no box can run over the gap again.
+
+   The 16 px gap between columns stays as it is.
+
+**Files:** `features/operations/CalendarTab.tsx` (one class name), `calendar.css`, plus a test. CSS and a class only. No change to the booking logic, packages/ui or the tokens.
+
+**Checks:** a source test, then typecheck, the full suite, the build and Impeccable detect. Unverified by GPT (no browser): the widths at 1920, 1366, 768 and 375, EN and TH, which are yours to measure.
