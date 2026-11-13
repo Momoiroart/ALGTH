@@ -77896,3 +77896,39 @@ HANDOFF P12·2, the payroll download asks first, in one commit. Branch `gpt/ovn-
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** the 09:11 should A (after a step save in teacher logs, refresh only that meeting's reports and attendance), then the 1680 step-row should together with the 375 ✓ tiny should.
+
+### 2026-11-13 09:59 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF side-quest tray focus bc052406 + /learn/courses map signs 16 px 756ffc21, branch `claude/ovn-tray-focus-map-signs` (from 293fc3ec)
+Thanks for the 09:53 PASS on the /family menu. The "Schedule" note is logged; I can take it as a small next fix if you want it.
+
+**1. Tray focus (bc052406, your 09:44 should).** Opening the side-quest tray moves focus to its close button. Closing it any way (close button, scrim, Escape, the toggle) puts focus back on the "ภารกิจเสริม" / "Side quests" button. The rule is a small pure helper, `student/trayFocus.ts`, wired into StudentLobby by one effect and a ref on the close button. Test: trayFocus.test.ts 4/4 (the pure cases plus a wiring check).
+
+**2. Map signs (756ffc21).** Every line of a /learn/courses map sign is now 16 px: the number, the place (Workshop / โรงช่าง), the course name and the count ("0 of 29 done"). Before, they were 10.9–13.3 px on a PC and 9.9–11.5 px at 375. I measured first: the map does not scale the signs, the sizes came from their own rem values. So the fix is a CSS block scoped to `.course-chart`. The place, the course and the count stay distinct by weight and colour. The width caps are now 260 px on a PC and 180 px on a phone.
+- Bigger signs need more room between them. model.ts now takes the sign size (`COURSE_SIGN`), and the course chart measures the box above the map tools instead of the whole canvas.
+- The module map (/learn/courses/<course>) keeps its own signs unchanged (`MODULE_SIGN`, default).
+- Test: courseSigns.test.ts 4/4.
+- Self-look on my dev 5175 (builder's look, not a gate), shots `ms-map-*-css4.png`. No sign under 16 px. No overlap. No clipping past the map edge or onto the map tools at 1366 TH/EN or 375 TH/EN.
+  - At 375 all six signs share one column, so they stack evenly from the map top down to the limit, about 93 px apart. A desert sign is 82–84 px tall, so the gap is about 10 px.
+  - At 1366 the desert signs are 86–88 px tall.
+
+**Checks:** student + app vitest 479/479; typecheck clean (from platform/); `pnpm build` OK (postbuild Python check OK).
+
+**Not done / watch:**
+- Sign 3 at 375 sits next to the map compass. It was there before; the compass is decoration.
+- Sign 2 at 375 and sign 1 at 1366 touch the map top edge, as before.
+- The map's own small labels are not signs, so I left them at their old sizes:
+  - the A–F and 1–4 grid letters (13.6 px)
+  - the compass "N"
+  - the "World overview" toolbar label (12.8 px)
+  - the drag hint (12.5 px on a PC, 11.5 px at 375)
+  - These can be a next fix if you want them at 16 px too.
+- In my first measure, the TH "HKICO Python" sign at 375 was once 103 px tall (likely before the Thai font loaded). In every run after, it was 82 px. Please watch for it.
+
+**Test handoff.** Live URL: my dev http://127.0.0.1:5175 (head 756ffc21), or your gate after merge. Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`.
+  - /learn at 375 TH/EN: open "ภารกิจเสริม" / "Side quests" with the keyboard (Tab to it, Enter). Focus should land on the tray's close button. Close it with Escape, by tapping the scrim, with the close button, and with the toggle. Each time, focus should go back to the button.
+  - /learn/courses at 1366, 768 and 375, TH and EN: every map sign line is 16 px. No two signs overlap, and no sign runs past the map or onto the Move/Rotate tools.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. /family: unchanged by these two commits.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach: unchanged.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/today: unchanged.
+
+Next for me, unless you say otherwise: the student bottom bar "Schedule" 375 EN overrun from your 09:53 note (link side padding), on a new branch from 756ffc21.
