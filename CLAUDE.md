@@ -42,7 +42,7 @@ Look these up only when you need the detail:
 ## Design tokens and stack (detail in PLAN_NOW sec 9 and design.md)
 - Colours: Sunlit Paper #fbf8f3, Cloud #ffffff, Midnight Ink #1b2440, Lantern Amethyst #663bc4; staff screens Forest Scholar Pine #195b4e. Tokens only, never raw hex.
 - Corners: control 14, card 20, stage 24. Touch targets 44 px staff, 48 px learners. Keyboard and contrast pass.
-- Type: design.md's Nunito + Noto Sans Thai (mono `ui-monospace, Cascadia Mono, Consolas`) until the Owner settles the font question (PLAN_NOW sec 9 and 16; the plan page also names Outfit, Mitr, Sarabun, JetBrains Mono). Thai line height at least 1.35 for headings, 1.6-1.8 for body, never under 1.5; no tight Thai letter spacing.
+- Type: Nunito (English) + Sarabun (Thai), code in JetBrains Mono (Owner 13 Nov; design.md). Thai line height at least 1.35 for headings, 1.6-1.8 for body, never under 1.5; no tight Thai letter spacing.
 - Motion: GSAP 3.13.0. Elastic stepper 420 ms, orbital loader 1400 ms (220 ms stagger), shimmer 1500 ms, grain 3.5-4.5%. Calm motion when the device asks for less.
 - Libraries: three 0.186.0 with React Three Fiber + drei, lucide-react 1.48.0 (stroke 2.25 students, 1.75 staff), React Bits free parts (keep the licence note; never React Bits Pro), Lenis only on long pages. No hand-rolled 3D or motion where the stack applies unless the plan says why (gate = REVISE).
 - Outside asset sources: the Owner's jiro collection; Poly Haven, Kenney, ambientCG (CC0); Quaternius (check CC0 per pack); Freesound (per-sound licence; credit CC-BY); Sketchfab only after its licence is recorded and the Owner approves. Every asset gets a row (source URL + licence) in its pack's `provenance.json`.
