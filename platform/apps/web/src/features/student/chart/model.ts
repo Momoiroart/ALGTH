@@ -103,10 +103,11 @@ export class ChartChanges {
  * and `height` tall (or a sign's own height, C10b r2: a three-line desert sign is taller than an island's one line).
  * Signs that do not collide keep their place exactly. `floor` (default 0, the map top) is the highest a sign may sit:
  * the sea map keeps its signs under the grid's letter band (Relief 13 Nov 12:13: a sign at 0% hid B, or C to E).
+ * `limit` is the lowest a sign may sit, for all signs or each its own (the sea map's compass, seaSignLimit).
  */
-export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height: number | ((point: T) => number) = 10, limit = 82, floor = 0): T[] {
-  const tall = typeof height === 'number' ? () => height : height;
-  const placed = points.map((point, index) => ({ index, x: point.x, y: Math.min(limit, Math.max(floor, point.y)), height: tall(point) })).sort((a, b) => a.y - b.y);
+export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height: number | ((point: T) => number) = 10, limit: number | ((point: T) => number) = 82, floor = 0): T[] {
+  const tall = typeof height === 'number' ? () => height : height, lowest = typeof limit === 'number' ? () => limit : limit;
+  const placed = points.map((point, index) => { const most = lowest(point); return { index, x: point.x, y: Math.min(most, Math.max(floor, point.y)), height: tall(point), limit: most }; }).sort((a, b) => a.y - b.y);
   for (let i = 1; i < placed.length; i++) for (let k = 0; k < i; k++) {
     const above = placed[k]!, sign = placed[i]!;
     if (Math.abs(sign.x - above.x) < width && sign.y - above.y < above.height) sign.y = above.y + above.height;
@@ -116,15 +117,15 @@ export function spreadSigns<T extends { x: number; y: number }>(points: readonly
   // each sign only as high as the sign under it needs (Relief 13 Nov: at 375 the floor left the top at the floor while the
   // pile had room inside). Only a pile too tall for floor..limit even packed is spread evenly from its top down to the limit.
   for (const sign of placed) {
-    const over = sign.y - limit; if (over <= 0) continue;
+    const over = sign.y - sign.limit; if (over <= 0) continue;
     const pile = placed.filter(each => Math.abs(each.x - sign.x) < width && each.y <= sign.y).sort((a, b) => a.y - b.y);
     const lift = Math.min(over, Math.max(0, pile[0]!.y - floor));
     for (const each of pile) each.y -= lift;
-    if (sign.y > limit && pile.length > 1) {
-      const packed = pile.map(each => each.y); packed[packed.length - 1] = limit;
-      for (let at = packed.length - 2; at >= 0; at--) packed[at] = Math.min(packed[at]!, packed[at + 1]! - pile[at]!.height);
+    if (sign.y > sign.limit && pile.length > 1) {
+      const packed = pile.map(each => each.y); packed[packed.length - 1] = sign.limit;
+      for (let at = packed.length - 2; at >= 0; at--) packed[at] = Math.min(packed[at]!, packed[at + 1]! - pile[at]!.height, pile[at]!.limit);
       if (packed[0]! >= floor - 1e-9) { pile.forEach((each, at) => { each.y = packed[at]!; }); continue; }
-      const top = pile[0]!.y, gap = (limit - top) / (pile.length - 1);
+      const top = pile[0]!.y, gap = (sign.limit - top) / (pile.length - 1);
       pile.forEach((each, at) => { each.y = top + gap * at; });
     }
   }
@@ -158,6 +159,32 @@ export function seaSignFloor(boxPx: number): number {
 export const SEA_SIGN_GAP = 8;
 export function seaSignHeight(px: number | undefined, boxPx: number, fallback: number): number {
   return px !== undefined && px > 0 && boxPx > 0 ? ((px + SEA_SIGN_GAP) / boxPx) * 100 : fallback;
+}
+
+/** A box in px from the sign box's top left corner. */
+export interface SeaBox { left: number; top: number; right: number; bottom: number }
+
+/**
+ * The sea map's compass as a box in the sign box: the dial's centre from its on-screen box `dial` (the needle turns the
+ * svg, which makes its on-screen box larger, not its centre) and its unturned size `sizePx`; null until it is measured.
+ */
+export function seaCompassBox(box: { left: number; top: number }, dial: SeaBox, sizePx: number): SeaBox | null {
+  if (!(sizePx > 0)) return null;
+  const x = (dial.left + dial.right) / 2 - box.left, y = (dial.top + dial.bottom) / 2 - box.top, half = sizePx / 2;
+  return { left: Math.round(x - half), top: Math.round(y - half), right: Math.round(x + half), bottom: Math.round(y + half) };
+}
+
+/**
+ * The compass is a no-go zone for sea-map signs (Relief 13 Nov 12:53: a sign sat on it at 768 and on phones). A sign that
+ * reaches the compass's columns (`keepOut`, with SEA_SIGN_GAP either side) may sit no lower than its own `heightPx` and
+ * the gap above the compass top, in % of the sign box; other signs keep `limit`. A sign `widthPx` wide hangs by
+ * signPlace, so at x% it starts x% of (box − sign) from the left. Until the sign and the compass are measured: `limit`.
+ */
+export function seaSignLimit(x: number, widthPx: number | undefined, heightPx: number | undefined, box: { width: number; height: number }, keepOut: SeaBox | null, limit = 82): number {
+  if (!keepOut || !widthPx || !heightPx || box.width <= 0 || box.height <= 0) return limit;
+  const left = (Math.min(100, Math.max(0, x)) / 100) * (box.width - widthPx), right = left + widthPx;
+  if (right <= keepOut.left - SEA_SIGN_GAP || left >= keepOut.right + SEA_SIGN_GAP) return limit;
+  return Math.min(limit, ((keepOut.top - SEA_SIGN_GAP - heightPx) / box.height) * 100);
 }
 
 /**

@@ -5,7 +5,7 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { CourseDestinations } from './CourseDestinations';
-import { COURSE_SIGN, desertSignStep, seaSignFloor, seaSignHeight, signPlace, signWidth, spreadSigns, type ChartUnit, type ChartView } from './model';
+import { COURSE_SIGN, desertSignStep, seaCompassBox, seaSignFloor, seaSignHeight, seaSignLimit, signPlace, signWidth, spreadSigns, type ChartUnit, type ChartView, type SeaBox } from './model';
 import { getCompanionProgress } from './companionProgress';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
@@ -40,6 +40,9 @@ export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[])
   });
 }
 
+/** Two measured sizes, by sign id, are the same (so a measure that finds nothing new does not render again). */
+const sameSizes = (a: Record<string, number>, b: Record<string, number>) => Object.keys(a).length === Object.keys(b).length && Object.keys(b).every(id => a[id] === b[id]);
+
 /**
  * The course chart (the Owner 13 Oct: "i want the course more fit along with the module and lesson select ... it feel not
  * belong"): the courses as archipelagos in the module chart's own 3D world, chosen the same way (sail closer, meet the
@@ -54,6 +57,7 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
   const [anchors, setAnchors] = useState<ChartAnchor[]>([]), [signSpan, setSignSpan] = useState(18), [signStep, setSignStep] = useState(16), [signBox, setSignBox] = useState(0);
   const [signTall, setSignTall] = useState<Record<string, number>>({}), markers = useRef<HTMLDivElement | null>(null);
+  const [signWide, setSignWide] = useState<Record<string, number>>({}), [signBoxWide, setSignBoxWide] = useState(0), [keepOut, setKeepOut] = useState<SeaBox | null>(null);
   // The sea map: the first tap circles an island on the chart, Set sail (or a second tap) sails there.
   const [marked, setMarked] = useState(''); const seaMap = pageLook() === 'cel';
   // On the sea map no sign sits above the grid's letter band, so it never hides B, or C to E (Relief 13 Nov 12:13).
@@ -61,18 +65,23 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   // The floor is a share of the signs' own box, so it is measured there, and again when that box changes size.
   const measureSignBox = useCallback((box: HTMLDivElement | null) => {
     if (!box) return;
-    markers.current = box; setSignBox(box.clientHeight);
+    markers.current = box; setSignBox(box.clientHeight); setSignBoxWide(box.clientWidth);
     if (typeof ResizeObserver !== 'function') return;
-    const watch = new ResizeObserver(() => setSignBox(box.clientHeight)); watch.observe(box);
+    const watch = new ResizeObserver(() => { setSignBox(box.clientHeight); setSignBoxWide(box.clientWidth); }); watch.observe(box);
     return () => { watch.disconnect(); markers.current = null; };
   }, []);
-  // Each sea-map sign's measured height, so a pile stacks by real heights (a sign's width and text do not change as it moves down).
+  // Each sea-map sign's measured height and width, so a pile stacks by real heights and a sign in the compass's columns
+  // stays above it (a sign's width and text do not change as it moves down), and the compass box in the sign box.
   useLayoutEffect(() => {
     if (!seaMap || typeof markers.current?.querySelectorAll !== 'function') return;
-    const next: Record<string, number> = {};
-    for (const sign of Array.from(markers.current.querySelectorAll<HTMLElement>('[data-sign-id]'))) next[sign.dataset.signId ?? ''] = sign.offsetHeight;
-    setSignTall(prev => Object.keys(next).length === Object.keys(prev).length && Object.keys(next).every(id => prev[id] === next[id]) ? prev : next);
+    const next: Record<string, number> = {}, wide: Record<string, number> = {};
+    for (const sign of Array.from(markers.current.querySelectorAll<HTMLElement>('[data-sign-id]'))) { next[sign.dataset.signId ?? ''] = sign.offsetHeight; wide[sign.dataset.signId ?? ''] = sign.offsetWidth; }
+    setSignTall(prev => sameSizes(prev, next) ? prev : next); setSignWide(prev => sameSizes(prev, wide) ? prev : wide);
+    const dial = markers.current.parentElement?.querySelector<SVGSVGElement>('.sea-map-compass');
+    const out = dial && typeof markers.current.getBoundingClientRect === 'function' ? seaCompassBox(markers.current.getBoundingClientRect(), dial.getBoundingClientRect(), parseFloat(getComputedStyle(dial).width)) : null;
+    setKeepOut(prev => prev && out && (['left', 'top', 'right', 'bottom'] as const).every(side => prev[side] === out[side]) ? prev : out);
   });
+  const signLimit = (point: ChartAnchor) => seaMap ? seaSignLimit(point.x, signWide[point.id], signTall[point.id], { width: signBoxWide, height: signBox }, keepOut) : 82;
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
   const [heading, setHeading] = useState(0);
   const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
@@ -119,15 +128,15 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
       </div>
       <div className="module-voyage-world" data-sea-map={seaMap && !chosen}>
         <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>
-        {!chosen && ready && <div className="module-voyage-markers" ref={measureSignBox}>{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan, point => { const sized = units.find(each => each.id === point.id)?.ground === 'sand' ? signStep : 10; return seaMap ? seaSignHeight(signTall[point.id], signBox, sized) : sized; }, 82, signFloor).map(point => {
+        {!chosen && ready && <div className="module-voyage-markers" ref={measureSignBox}>{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90), signSpan, point => { const sized = units.find(each => each.id === point.id)?.ground === 'sand' ? signStep : 10; return seaMap ? seaSignHeight(signTall[point.id], signBox, sized) : sized; }, signLimit, signFloor).map(point => {
           const unit = units.find(each => each.id === point.id), course = courses.find(each => each.id === point.id);
           // 17a on the course map: an HKICO stop's sign names its desert place, the course, and how many lessons are done.
           if (unit?.ground === 'sand' && course) {
             const where = t.desertPlaces[desertCoursePlace(course.slug)], count = t.doneOf(unit.done, unit.total), state = unit.state === 'done' ? 'done' : unit.current ? 'current' : 'ahead';
-            return <button type="button" key={point.id} data-sign-id={point.id} className="desert-sign" data-sign-state={state} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point, 82, signFloor)} aria-label={`${where}: ${titleOf(point.id)}, ${count}${state === 'current' ? `. ${t.pongHere}` : ''}`}>
+            return <button type="button" key={point.id} data-sign-id={point.id} className="desert-sign" data-sign-state={state} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point, signLimit(point), signFloor)} aria-label={`${where}: ${titleOf(point.id)}, ${count}${state === 'current' ? `. ${t.pongHere}` : ''}`}>
               <span className="voyage-sign-number">{units.indexOf(unit) + 1}</span><span className="desert-sign-text"><small className="desert-sign-place">{where}</small><span>{titleOf(point.id)}</span><small className="desert-sign-count">{unit.state === 'done' && <Check size={13} aria-hidden="true"/>}{count}</small></span><ArrowRight size={16}/></button>;
           }
-          return <button type="button" key={point.id} data-sign-id={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point, 82, signFloor)} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>;
+          return <button type="button" key={point.id} data-sign-id={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={signPlace(point, signLimit(point), signFloor)} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>;
         })}</div>}
         {seaMap && !chosen && ready && <SeaMapOverlay heading={heading} anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} {...(units.find(unit => unit.id === marked)?.ground === 'sand' ? { sail: t.setOff, icon: DESERT_SET_OFF_ICON } : { sail: t.setSail })} compass={t.seaMapCompass}/>}
         {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.seaMapHint} {cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>

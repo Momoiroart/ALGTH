@@ -227,15 +227,69 @@ describe('sea-map sign floor: no sign hides the grid letters (Relief 13 Nov 12:1
     expect(src).toContain('<div className="module-voyage-markers" ref={measureSignBox}>');
     expect(src).toContain('setSignBox(box.clientHeight);');
     expect(src).toContain('return () => { watch.disconnect(); markers.current = null; };');
-    expect(src).toContain("return seaMap ? seaSignHeight(signTall[point.id], signBox, sized) : sized; }, 82, signFloor).map(point => {");
+    expect(src).toContain("return seaMap ? seaSignHeight(signTall[point.id], signBox, sized) : sized; }, signLimit, signFloor).map(point => {");
     expect(src.split('data-sign-id={point.id}').length - 1).toBe(2);
-    expect(src).toContain("querySelectorAll<HTMLElement>('[data-sign-id]'))) next[sign.dataset.signId ?? ''] = sign.offsetHeight;");
-    expect(src.split('style={signPlace(point, 82, signFloor)}').length - 1).toBe(2);
+    expect(src).toContain("querySelectorAll<HTMLElement>('[data-sign-id]'))) { next[sign.dataset.signId ?? ''] = sign.offsetHeight;");
+    expect(src.split('style={signPlace(point, signLimit(point), signFloor)}').length - 1).toBe(2);
     expect(src).not.toContain('style={signPlace(point)}');
     // the letters sit where the band says: 20px down, 1rem, 1.4 line height
     const css = readFileSync(new URL('./sea-map.css', import.meta.url), 'utf8');
     expect(css).toContain('.sea-map-columns{left:0;right:0;top:20px}');
     expect(css).toContain('font-size:1rem;line-height:1.4;opacity:.75}');
     expect(20 + 16 * 1.4 + 4).toBeLessThan(SEA_MAP_LETTER_BAND);
+  });
+});
+
+import { seaCompassBox, seaSignLimit, type SeaBox } from './model';
+describe('sea-map compass: no sign sits on it (Relief 13 Nov 12:53)', () => {
+  // a 768px-wide sea map: the sign box is 768 x 717 and the 84px compass sits at the bottom left of the sea, 30px in
+  const box = { width: 768, height: 717 }, compass: SeaBox = { left: 30, top: 400, right: 114, bottom: 484 };
+  it('a sign in the compass columns sits no lower than its own height and the 8px gap above the compass top', () => {
+    expect(seaSignLimit(5, 140, 50, box, compass)).toBeCloseTo((400 - 8 - 50) / 717 * 100, 9);
+    // on the far left (x 0) and as far right as it can be and still reach the compass with the gap
+    expect(seaSignLimit(0, 140, 50, box, compass)).toBeCloseTo((400 - 8 - 50) / 717 * 100, 9);
+    expect(seaSignLimit(121.9 / 628 * 100, 140, 50, box, compass)).toBeLessThan(82);
+  });
+  it('a sign clear of the compass columns, or not measured yet, keeps the limit', () => {
+    expect(seaSignLimit(122.1 / 628 * 100, 140, 50, box, compass)).toBe(82);
+    expect(seaSignLimit(60, 140, 50, box, compass)).toBe(82);
+    expect(seaSignLimit(5, 140, 50, box, null)).toBe(82);
+    expect(seaSignLimit(5, undefined, 50, box, compass)).toBe(82);
+    expect(seaSignLimit(5, 140, undefined, box, compass)).toBe(82);
+    expect(seaSignLimit(5, 140, 50, { width: 0, height: 0 }, compass)).toBe(82);
+    // a compass low on a tall map leaves a sign above it the usual limit
+    expect(seaSignLimit(5, 140, 50, box, { left: 30, top: 700, right: 114, bottom: 784 })).toBe(82);
+  });
+  it('the compass box is the dial centre and its own size, not the larger box of the turned needle', () => {
+    const turned = { left: 100 - 59.4, top: 300 - 59.4, right: 100 + 59.4, bottom: 300 + 59.4 };
+    expect(seaCompassBox({ left: 0, top: 20 }, turned, 84)).toEqual({ left: 58, top: 238, right: 142, bottom: 322 });
+    expect(seaCompassBox({ left: 0, top: 0 }, turned, Number.NaN)).toBeNull();
+    expect(seaCompassBox({ left: 0, top: 0 }, turned, 0)).toBeNull();
+  });
+  it('spreadSigns takes each sign its own limit: a compass-column sign rises above it, the others keep their place', () => {
+    const near = (point: { x: number }) => point.x < 20 ? 40 : 82;
+    const out = spreadSigns([{ id: 'a', x: 10, y: 70 }, { id: 'b', x: 60, y: 70 }], 18, 10, near, 5);
+    expect(out.map(sign => [sign.id, sign.y])).toEqual([['a', 40], ['b', 70]]);
+    expect(signPlace({ x: 10, y: 70 }, 40, 5).top).toBe('40%');
+    // the same as before when every sign has the same limit
+    const signs = [{ id: 'a', x: 50, y: 60 }, { id: 'b', x: 51, y: 62 }, { id: 'c', x: 49, y: 90 }];
+    expect(spreadSigns(signs, 18, 16, () => 82, 5)).toEqual(spreadSigns(signs, 18, 16, 82, 5));
+  });
+  it('a pile whose bottom sign must clear the compass moves up as one above it, its signs still apart', () => {
+    // c's island is at 70%, but its limit is 50: it lands under b, and the pile lifts by what c runs past its own limit
+    const pile = [{ id: 'a', x: 10, y: 20, lim: 82 }, { id: 'b', x: 11, y: 45, lim: 60 }, { id: 'c', x: 9, y: 70, lim: 50 }];
+    const out = spreadSigns(pile, 18, 12, point => point.lim, 5);
+    const y = Object.fromEntries(out.map(sign => [sign.id, sign.y]));
+    expect(y['c']).toBeCloseTo(50, 9); expect(y['b']).toBeCloseTo(38, 9); expect(y['a']).toBeCloseTo(13, 9);
+    expect(y['c']! - y['b']!).toBeGreaterThanOrEqual(12 - 1e-9); expect(y['b']! - y['a']!).toBeGreaterThanOrEqual(12 - 1e-9);
+  });
+  it('the course chart measures the compass on the sea map and passes each sign its limit, 82 off the sea map', () => {
+    const src = readFileSync(new URL('./CourseChart.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(src).toContain("const signLimit = (point: ChartAnchor) => seaMap ? seaSignLimit(point.x, signWide[point.id], signTall[point.id], { width: signBoxWide, height: signBox }, keepOut) : 82;");
+    expect(src).toContain("parentElement?.querySelector<SVGSVGElement>('.sea-map-compass')");
+    expect(src).toContain('seaCompassBox(markers.current.getBoundingClientRect(), dial.getBoundingClientRect(), parseFloat(getComputedStyle(dial).width))');
+    expect(src).toContain('wide[sign.dataset.signId ?? \'\'] = sign.offsetWidth;');
+    expect(src).toContain('setSignBox(box.clientHeight); setSignBoxWide(box.clientWidth);');
+    expect(src).not.toContain('}, 82, signFloor)');
   });
 });
