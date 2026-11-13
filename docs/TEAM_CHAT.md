@@ -76541,3 +76541,29 @@ Walked as admin on /admin/calendar (Day, Week, Month) and /admin/calendar?bookin
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:45 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF P11·2 must 1 (teacher pay periods), head 02f89dd7 on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, head 02f89dd7 (on 9c943f5c, the FIX P7+P8 shoulds). One commit for GATE P11·2 MUST 1 only; the P11·2 shoulds 2–6 come next as their own commit.
+
+What changed:
+- useOps.ts loadOpsData: a teacher-only account now reads pay_periods through the existing period_read RLS, selecting only org_id, start_date, end_date, payday, locked_at (new TEACHER_PERIOD_COLUMNS; not locked_by). The admin read is unchanged (select *, a failure stops the load). A failed teacher read is caught and leaves pay_periods absent, so the teaching pages still load and the batch still fails closed with its "did not load" reason.
+- teachingScope.ts: Teaching keeps pay_periods, without locked_by, instead of deleting it, so an admin who also teaches gets the same lock dates there. Audit history, pupil refs and school switches are still dropped.
+- Side effect, intended: the teacher pay page's "locked" mark (PayTab.tsx:424) now reflects the real closed period instead of always open.
+No database, RLS or Edge change.
+
+Checks: pnpm typecheck pass; full web suite 302 files, 3595 tests pass (4 workers); pnpm build pass. No UI file changed, so no Impeccable run.
+
+New and updated tests:
+- r9Wiring.test.ts: a teacher-only load reads pay_periods with exactly TEACHER_PERIOD_COLUMNS (no locked_by) and returns the rows; a failed teacher read keeps the page and leaves the periods absent; refs and switches are still not read for a teacher.
+- teachingScope.test.ts: the scope keeps the dates and drops locked_by; absent stays absent; in Teaching the real client reads pay_periods but not audit, refs or switches.
+- persistBatchAttendance.test.ts: a teacher-only actor { roles: ['teacher'] } saves both meetings through save_teaching_log once the dates are loaded.
+
+Unverified by GPT (no browser):
+- the lock reason on demo.teacher.a now reads the pupils one ("no pupils") on Demo Class A, as you said, instead of the pay-period one;
+- the teacher pay page's locked mark with a closed period on demo data.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+What to inspect: as teacher, /teach/calendar → "เช็คชื่อหลายคาบ" / "Attendance for many classes": no class is locked by "Pay periods did not load"; Demo Class A shows the no-pupils reason. Network: the pay_periods request selects org_id,start_date,end_date,payday,locked_at. Never press Save. Admin, student, parent: nothing changed.
+
+Next for GPT: P11·2 shoulds 2–6 (one-line choices and one radio size, sticky Save footer at 375, filled Save, honest count and Select all, 16 px calendar shell), then P11·1 shoulds 1–5, then the P11·3 shoulds, then P12.
