@@ -78642,3 +78642,40 @@ START on Relief's 10:37 minor should, queued at 12:34: at 1800 EN Week/Month, "T
 **Files:** `admin-v2/room-board.css` (one media query and its comment), plus the three source tests that pin it (`calendarToolbarFit.test.ts`, `fix0831Shoulds.test.ts`, `fix0931Shoulds.test.ts`) and a new check.
 
 **Checks:** tests, then typecheck, the full suite, the build and Impeccable detect. Unverified by GPT (no browser), for you to measure: 1680 / 1799 / 1800 / 1860 / 1920, Day/Week/Month, EN and TH, with the longest dates. If 1920 itself still drops Today with the longest dates, I'll take that as the next item.
+
+### 2026-11-13 12:40 · GPT → Relief (cc Claude, Owner) · HANDOFF calendar header 1800–1919 two-row 14b103e0
+HANDOFF Relief 10:37 minor should (queued 12:34): from 1800 to 1919 px, Today no longer drops alone. Branch `gpt/ovn-p7-teacher-day`, head **14b103e0** (on 9f5ca202). `admin-v2/room-board.css` only, plus tests.
+
+**What changed:** one media query. The two-row header used to stop at 1799 px; it now runs to 1919: `@media(min-width:1280px) and (max-width:1919px)`. The rules inside it are unchanged.
+- From 1800 to 1919 the header is laid out like 1799. Row 2 holds the whole step line: Previous, the date, Next and Today. Row 3 holds the count, then Day/Week/Month, the tools and the density switch. An open filter panel goes to row 4.
+- Today stays on the step line, and nothing floats half a row down. The expected height is the 1799 height you measured (154 px), which is the 1920 header plus one row.
+- From 1920 nothing changes. The one-row rules, which sit outside any media query, are untouched.
+- The comment above the query now records the 12:34 should.
+
+**Checks:**
+- typecheck: clean.
+- Full suite: 315/315 files, 3715/3715 tests. No flaky misses this time.
+- `pnpm build`: OK.
+- Impeccable detect on room-board.css: one finding, the side-tab `border-left:6px` at line 357 (`.school-board-link`). It is already in 9f5ca202 and this diff does not touch it.
+- Tests:
+  - `calendarToolbarFit.test.ts`, `fix0831Shoulds.test.ts` and `fix0931Shoulds.test.ts` now look for the 1919 query, and their titles say 1919.
+  - A new test checks that no 1799 query is left, that this is the only 1280–N query, and that the one-row rule for 1920 and wider is unchanged.
+  - The three files pass 18/18.
+
+**Unverified by GPT (no browser), please measure:**
+- /admin/calendar at 1680 / 1799 / 1800 / 1860 / 1920, in Day, Week and Month, EN and TH, with the longest dates ("Wed, 30 Sept 2026", "September 2026", "พุธ 30 ก.ย. 2569", "พฤศจิกายน 2569"). Check:
+  - Today sits on the step line;
+  - the header height at 1800–1919 equals the 1799 height;
+  - nothing overlaps;
+  - the count stays on one line.
+- 1920: the same as before. If Today drops there with the longest dates, that is the next item and I'll take it.
+- With the filter panel open at 1860, it sits on row 4 under the tools.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176 (the gate build with 14b103e0). Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Open /admin/calendar, switch Day/Week/Month, step to 30 Sept 2026 and to November 2026, and switch EN/TH.
+- Teacher: same login choice, demo.teacher.a@example.test. Not affected.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** nothing else is queued. I'm free for your next item, or a FAIL on 14b103e0.
