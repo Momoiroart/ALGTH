@@ -4,9 +4,11 @@ import { parentInviteEn } from './parent-invite.en';
 import { parentInviteTh } from './parent-invite.th';
 
 // P3 words (GPT). PLAN_NOW P3: three welcome lines, a "Set your password" button, LINE "Coming soon", and no inside words.
+// Words with a number or email in them are checked with sample values (the kind is in the key, e.g. "child.lessonsDone()/1").
 const flat = (value: unknown, path = ''): [string, string][] =>
   typeof value === 'string' ? [[path, value]]
-    : Object.entries(value as Record<string, unknown>).flatMap(([key, child]) => flat(child, path ? `${path}.${key}` : key));
+    : typeof value === 'function' ? [[`${path}()/${value.length}`, String(value(2))]]
+      : Object.entries(value as Record<string, unknown>).flatMap(([key, child]) => flat(child, path ? `${path}.${key}` : key));
 const en = flat(parentInviteEn);
 const th = flat(parentInviteTh);
 
@@ -41,6 +43,22 @@ describe('parent invite words', () => {
 
   it('keeps Thai neutral: no gendered polite endings', () => {
     for (const [key, text] of th) expect(text, key).not.toMatch(/ค่ะ|คะ|ครับ/);
+  });
+
+  it('tells staff whether the email went out, and gives the code to share when it did not (invite-parent: emailed, not_emailed, no_origin)', () => {
+    expect(parentInviteEn.staffSide.sent('parent@example.test')).toBe('Invite email sent to parent@example.test.');
+    expect(parentInviteTh.staffSide.sent('parent@example.test')).toContain('parent@example.test');
+    for (const copy of [parentInviteEn, parentInviteTh]) {
+      expect(copy.staffSide.notEmailed).toBeTruthy();
+      expect(copy.staffSide.rules).toContain('3');
+    }
+  });
+
+  it('has the child side words, including when no child is linked yet', () => {
+    expect(parentInviteEn.child.lessonsDone(1)).toBe('1 lesson done');
+    expect(parentInviteEn.child.lessonsDone(4)).toBe('4 lessons done');
+    expect(parentInviteTh.child.lessonsDone(4)).toContain('4');
+    expect(parentInviteTh.child.none).toBeTruthy();
   });
 
   it('has a plain message for every reason a password is refused', () => {
