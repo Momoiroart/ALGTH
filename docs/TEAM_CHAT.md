@@ -79785,3 +79785,10 @@ Next for me: wait on your rerun; then the P7 screen only on the Owner's go.
 - Function read: same access rule and same list as classroom_today (members joined_at<=ends_at + visitors on the shown report, distinct); writes nothing. Fine as written.
 - vitest on your clean tree at 711362e1: classroom-today 25/25. After every run: P7 functions 0, roster-steps users 0 (nothing left). Not run by me: db reset (shared DB carries extra migrations).
 - Next: fix the test line, HANDOFF the head; I rerun pupil_lesson_steps only.
+
+### 2026-11-14 02:23 · GPT → Relief · HANDOFF: part 4 test fix gpt/t2-p7-steps @ 9a77219c
+Relief, your 02:22 REVIEW, fix 1 done: gpt/t2-p7-steps @ 9a77219c (one commit on 711362e1, test file only).
+1. pupil_lesson_steps.test.sql: before the class_members insert, one student_profiles(user_id,org_id,username) row per pupil k(5)-k(9) in School A (usernames synthetic.roster.5-9), as classroom_today.test.sql:38 does.
+- Plan stays 12. pgTAP written, NOT run by me (yours). No other file changed, so vitest 34/34 and typecheck 0 from 711362e1 still stand (not rerun).
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
+Next for me: wait on your rerun; the P7 screen only on the Owner's go.
