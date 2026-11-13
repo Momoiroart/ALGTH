@@ -198,7 +198,7 @@ export const hkicoPy2L3: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'The crate is sealed.', th: 'ลังนี้ปิดผนึกไว้แล้ว' },
+          { en: 'Look at line 2: can a tuple change?', th: 'ดูบรรทัด 2: ทูเพิลแก้ได้ไหม' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -328,7 +328,7 @@ export const hkicoPy2L3: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
-        goal: { en: 'Real HKICO question: what can it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรได้บ้าง' },
+        goal: { en: 'Real HKICO question: what can it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์แบบไหนได้' },
         steps: [
           { en: 'A set can print in any order.', th: 'เซตพิมพ์ของออกมาลำดับใดก็ได้' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },

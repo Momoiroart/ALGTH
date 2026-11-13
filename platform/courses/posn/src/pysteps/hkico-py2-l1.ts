@@ -157,7 +157,7 @@ export const hkicoPy2L1: PyStepsLesson = {
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
         done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
-        why: { en: 'You\'ll see what a slice and a step take from a list.', th: 'จะได้เห็นว่าการตัดและการข้ามเลือกอะไรจากลิสต์' },
+        why: { en: 'You\'ll see which items cutting and skipping pick from a list.', th: 'จะได้เห็นว่าการตัด และการกระโดดข้าม หยิบตัวไหนจากลิสต์' },
       },
       hint: {
         en: 'Number the items from 0. [a:b] stops before b; [::k] takes every k-th item from the start.',
@@ -269,7 +269,7 @@ export const hkicoPy2L1: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · the crate list', th: 'แก้บั๊ก · ลิสต์ลัง' },
         look: 'blocks',
-        goal: { en: 'Add rope, then print list, length, first.', th: 'เพิ่ม rope แล้วพิมพ์ลิสต์ ความยาว และลังแรก' },
+        goal: { en: 'Add rope; print the list, size, first crate.', th: 'เพิ่ม rope แล้วพิมพ์ลิสต์ ความยาว และลังแรก' },
         steps: [
           { en: 'Press [Run] and enter \'box net oar\'.', th: 'กด [รัน] แล้วป้อน \'box net oar\'' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
@@ -308,7 +308,7 @@ export const hkicoPy2L1: PyStepsLesson = {
           { en: 'Press [Run] and enter \'Dock Beacon Meadow Lantern\'.', th: 'กด [รัน] แล้วป้อน \'Dock Beacon Meadow Lantern\'' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'It shows \'Dock Lantern\' and a list of 2.', th: 'จอขึ้น \'Dock Lantern\' และลิสต์ของ 2 คำกลาง' },
+        done: { en: 'It shows \'Dock Lantern\' and a list of 2.', th: 'จอขึ้น \'Dock Lantern\' และลิสต์ของคำกลาง 2 คำ' },
         why: { en: 'You\'ll pick parts of a list with positions and a slice.', th: 'จะได้เลือกส่วนของลิสต์ด้วยตำแหน่งและการตัด' },
       },
       hint: {

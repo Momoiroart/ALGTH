@@ -139,7 +139,7 @@ export const hkicoPy3L1: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'This range counts down by 2.', th: 'range นี้นับถอยหลังทีละ 2' },
+          { en: 'Watch out: this range counts down.', th: 'ระวัง range นี้นับถอยหลัง' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],

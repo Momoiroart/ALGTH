@@ -157,7 +157,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
         done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
-        why: { en: 'You\'ll see how a for builds a dictionary.', th: 'จะได้เห็นว่า for สร้างดิกชันนารียังไง' },
+        why: { en: 'You\'ll see how a for loop builds a dictionary.', th: 'จะได้เห็นว่าลูป for สร้างดิกชันนารียังไง' },
       },
       hint: {
         en: 'Write the key: value pair for each i that range(5) gives.',
@@ -294,7 +294,7 @@ export const hkicoPy2L4: PyStepsLesson = {
         goal: { en: 'Count the names, then look one up.', th: 'นับชื่อ แล้วค้นหาชื่อหนึ่ง' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
-          { en: 'Press [Run], enter \'oar net oar\', then oar.', th: 'กด [รัน] ป้อน \'oar net oar\' แล้ว oar' },
+          { en: 'Press [Run], enter \'oar net oar\' then \'oar\'.', th: 'กด [รัน] ป้อน \'oar net oar\' แล้วป้อน \'oar\'' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
         done: { en: 'It shows 2, then the list net, oar.', th: 'จอขึ้น 2 แล้วลิสต์ net, oar' },

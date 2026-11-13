@@ -139,7 +139,7 @@ export const hkicoPy3L5: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'The break is in the inner loop.', th: 'break อยู่ในลูปใน' },
+          { en: 'Find which loop the break is in.', th: 'ดูว่า break อยู่ในลูปไหน' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -188,7 +188,7 @@ export const hkicoPy3L5: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'The inner range starts at x.', th: 'range ของลูปในเริ่มที่ x' },
+          { en: 'Count the inner rounds for each x.', th: 'นับรอบของลูปในทีละค่า x' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -319,7 +319,7 @@ export const hkicoPy3L5: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'The inner loop runs in full each time.', th: 'ลูปในทำงานครบทุกครั้งที่ลูปนอกวน' },
+          { en: 'Follow x and y round by round.', th: 'ไล่ค่า x และ y ทีละรอบ' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],

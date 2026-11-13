@@ -251,11 +251,11 @@ export const hkicoPy1Final: PyStepsLesson = {
       task: {
         chip: { en: 'Exam · question 5 of 5', th: 'ข้อสอบ · ข้อ 5 จาก 5' },
         look: 'blocks',
-        goal: { en: 'Real HKICO question: what is its value?', th: 'ข้อสอบ HKICO จริง: โค้ดนี้มีค่าเท่าไร' },
+        goal: { en: 'Real HKICO question: what is its value?', th: 'ข้อสอบ HKICO จริง: โค้ดนี้มีค่าเป็นอะไร' },
         steps: [
           { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
-          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
         done: { en: 'Your card matches the value it gives.', th: 'ข้อที่เลือกตรงกับค่าที่ได้' },
         why: { en: 'You\'ll answer a real HKICO question from Module 1.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 1' },

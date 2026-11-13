@@ -129,7 +129,7 @@ export const hkicoPy3L2: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'The loop runs while n != 9.', th: 'ลูปทำงานตราบที่ n != 9' },
+          { en: 'Check n != 9 before every round.', th: 'ตรวจ n != 9 ก่อนทุกรอบ' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -185,7 +185,7 @@ export const hkicoPy3L2: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'enumerate gives (position, item) pairs.', th: 'enumerate ให้คู่ (ตำแหน่ง, สมาชิก)' },
+          { en: 'Write out the (position, item) pairs.', th: 'เขียนคู่ (ตำแหน่ง, สมาชิก) ออกมา' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -274,7 +274,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           { en: 'Press [Run] and enter 20.', th: 'กด [รัน] แล้วป้อน 20' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Lines: 10, 5, 2, 1, then \'steps 4\'.', th: 'จอขึ้น 10, 5, 2, 1 แล้ว \'steps 4\'' },
+        done: { en: 'It prints 10, 5, 2, 1, \'steps 4\'.', th: 'จอขึ้น 10, 5, 2, 1 แล้ว \'steps 4\'' },
         why: { en: 'You\'ll count steps with a while loop.', th: 'จะได้นับจำนวนรอบด้วยลูป while' },
       },
       hint: {
@@ -310,7 +310,7 @@ export const hkicoPy3L2: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'Which name gets which part of each pair?', th: 'ชื่อไหนได้ค่าส่วนไหนของแต่ละคู่' },
+          { en: 'See which name gets which part.', th: 'ดูว่าชื่อไหนได้ค่าส่วนไหนของแต่ละคู่' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],

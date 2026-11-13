@@ -257,7 +257,7 @@ export const hkicoPy4Final: PyStepsLesson = {
         steps: [
           { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
-          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
         done: { en: 'Your card matches the value it gives.', th: 'ข้อที่เลือกตรงกับค่าที่ได้' },
         why: { en: 'You\'ll answer a real HKICO question from Module 4.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 4' },

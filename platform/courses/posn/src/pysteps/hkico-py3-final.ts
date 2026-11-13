@@ -150,7 +150,7 @@ export const hkicoPy3Final: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
         ],
-        done: { en: 'Your card is the 5th thing it prints.', th: 'ข้อที่เลือกตรงกับค่าที่พิมพ์ตัวที่ 5' },
+        done: { en: 'Your card matches the 5th line printed.', th: 'ข้อที่เลือกตรงกับบรรทัดที่ 5 ที่พิมพ์ออกมา' },
         why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       hint: { en: 'The inner loop prints 3 lines for each x. Which x and which y make line 5?', th: 'ลูปในพิมพ์ 3 บรรทัดต่อ x แต่ละค่า x กับ y ค่าไหนที่ทำให้เกิดบรรทัดที่ 5' },
@@ -279,11 +279,11 @@ export const hkicoPy3Final: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'Now swap break for continue.', th: 'ลองนึกว่าเปลี่ยน break เป็น continue' },
+          { en: 'Imagine break is swapped for continue.', th: 'ลองนึกว่าเปลี่ยน break เป็น continue' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
-          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches the output with continue.', th: 'ข้อที่เลือกตรงกับผลเมื่อใช้ continue' },
         why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       ask: {

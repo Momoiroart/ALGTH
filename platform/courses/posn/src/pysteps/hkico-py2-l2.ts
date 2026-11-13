@@ -252,8 +252,8 @@ export const hkicoPy2L2: PyStepsLesson = {
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
           { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Line 1: \'box net oar\', line 2: \'oar box net\'.', th: 'บรรทัดแรก \'box net oar\' บรรทัดสอง \'oar box net\'' },
-        why: { en: 'You\'ll sort the words and still keep the typed order.', th: 'จะได้เรียงคำ โดยลำดับที่ป้อนไว้ยังอยู่ครบ' },
+        done: { en: 'List 1 is A-Z, list 2 as typed.', th: 'ลิสต์แรกเรียง A-Z ลิสต์ที่สองตามที่ป้อน' },
+        why: { en: 'You\'ll sort the words and still keep the typed order.', th: 'จะได้เรียงคำ และยังเก็บลำดับที่ป้อนไว้ด้วย' },
       },
       hint: {
         en: 'Press \'Run\' with oar box net: the first line shows None and the second line is sorted too. What does sort() give back, and is s a new list or another name for w?',
@@ -286,7 +286,7 @@ export const hkicoPy2L2: PyStepsLesson = {
           { en: 'Press [Run] and enter \'net oar box\'.', th: 'กด [รัน] แล้วป้อน \'net oar box\'' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Line 1: \'box oar\', line 2: \'oar net box\'.', th: 'บรรทัดแรก \'box oar\' บรรทัดสอง \'oar net box\'' },
+        done: { en: 'It shows \'box oar\', then a Z-A list.', th: 'จอขึ้น \'box oar\' แล้วลิสต์เรียง Z ไป A' },
         why: { en: 'You\'ll use sorted() both ways, with reverse=True.', th: 'จะได้ใช้ sorted() ทั้งสองทาง ด้วย reverse=True' },
       },
       hint: {

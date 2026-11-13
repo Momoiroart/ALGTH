@@ -138,7 +138,7 @@ export const hkicoPy3L3: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'i grows before the continue.', th: 'i เพิ่มขึ้นก่อน continue' },
+          { en: 'Watch when i grows: before continue.', th: 'ดูให้ดีว่า i เพิ่มขึ้นก่อน continue' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -243,7 +243,7 @@ export const hkicoPy3L3: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · skip the notes', th: 'แก้บั๊ก · ข้ามบันทึก' },
         look: 'blocks',
-        goal: { en: 'Read names until end; skip lines with #.', th: 'รับชื่อจนเจอ end และข้ามบรรทัดที่มี #' },
+        goal: { en: 'Read to end; skip lines starting with #.', th: 'รับชื่อจนเจอ end ข้ามบรรทัดที่ขึ้นต้นด้วย #' },
         steps: [
           { en: 'Press [Run], enter Gull, #late, Tern, end.', th: 'กด [รัน] ป้อน Gull, #late, Tern, end' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
@@ -284,7 +284,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
         done: { en: 'It shows 3.', th: 'จอขึ้น 3' },
-        why: { en: 'You\'ll stop a loop with break once you find it.', th: 'จะได้ใช้ break หยุดลูปเมื่อเจอแล้ว' },
+        why: { en: 'You\'ll use break to stop at the first divisor.', th: 'จะได้ใช้ break หยุดลูปที่ตัวหารตัวแรก' },
       },
       hint: {
         en: 'A for loop over range(2, n + 1) always meets a number that goes into n exactly (n itself at the latest). Use break at that point: after the loop, the loop variable still keeps that number.',
@@ -317,7 +317,7 @@ export const hkicoPy3L3: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'short() loops over the letters of "talking".', th: 'short() วนทีละตัวอักษรของ "talking"' },
+          { en: 'Go through \'talking\' one letter at a time.', th: 'ไล่ \'talking\' ทีละตัวอักษร' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],

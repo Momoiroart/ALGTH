@@ -194,7 +194,7 @@ export const hkicoPy4L3: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'Only one line changes the list itself.', th: 'มีบรรทัดเดียวที่แก้ลิสต์เดิม' },
+          { en: 'Find the line that changes the list itself.', th: 'หาบรรทัดที่แก้ลิสต์เดิม' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],

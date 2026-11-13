@@ -140,7 +140,7 @@ export const hkicoPy4L1: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'A return ends the call.', th: 'return ทำให้ฟังก์ชันจบทันที' },
+          { en: 'Stop reading at the first return.', th: 'อ่านถึง return ตัวแรกแล้วหยุด' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -316,7 +316,7 @@ export const hkicoPy4L1: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'Which return runs first?', th: 'return ตัวไหนทำงานก่อน' },
+          { en: 'Find which return runs first.', th: 'หาว่า return ตัวไหนทำงานก่อน' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],

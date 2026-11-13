@@ -179,7 +179,7 @@ export const hkicoPy3L4: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'break when found, else when not.', th: 'เจอแล้ว break ไม่เจอค่อยเข้า else' },
+          { en: 'Try d = 2, 3, ... in order.', th: 'ลอง d = 2, 3, ... ตามลำดับ' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
@@ -303,7 +303,7 @@ export const hkicoPy3L4: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'end=", " keeps it on one line.', th: 'end=", " ทำให้พิมพ์ต่อในบรรทัดเดียว' },
+          { en: 'Follow i round by round.', th: 'ไล่ i ทีละรอบ' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],

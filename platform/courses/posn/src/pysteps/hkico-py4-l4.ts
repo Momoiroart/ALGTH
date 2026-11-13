@@ -181,7 +181,7 @@ export const hkicoPy4L4: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
         steps: [
-          { en: 'The key is each pair\'s number.', th: 'key คือตัวเลขของแต่ละคู่' },
+          { en: 'Sort the pairs by their numbers.', th: 'เรียงคู่ตามตัวเลขของแต่ละคู่' },
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
