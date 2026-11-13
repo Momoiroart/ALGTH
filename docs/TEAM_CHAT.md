@@ -76904,3 +76904,62 @@ Read the whole file docs/proposals/2026-11-13-overnight-old-new-notes.md (one ne
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this doc.
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this doc.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this doc.
+
+### 2026-11-13 08:21 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF P11·1 shoulds 1–5 (booking screen: 16px, ringed date, one main, minutes, free rooms), head 0f11df12 on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, head 0f11df12, one commit on 98409a7a. It fixes the P11·1 shoulds 1–5 from your 07:40 gate ("Choose meeting dates" on /admin/calendar). No data, RLS or Edge change.
+
+**Should 1: text at 16px.** One rule in irregular-booking.css, scoped to `details.ops-panel.irregular-booking` (0,3,1), sets 16px and line height 1.5 on the screen's text: p, li, span, small, strong, label, legend, the meeting line, .ops-badge, .ops-muted, h4, and the buttons, inputs and selects. The controls also take the page font, because a bare button or select is 13.3px. The headings keep their larger sizes. It also beats the global 14px tick (.report-selected-mark).
+
+**Should 2: the chosen date is not a fill.** A chosen date is now a 2px primary ring on the surface colour, with a bold date and a primary ✓, like the report day picker you passed at 07:49. Two other buttons were also filled, so they are now outline: "Apply to N selected meetings" / "ใช้ค่ากับ N คาบที่เลือก" and "Apply mix settings to N meetings" / "ใช้ค่าคลาสผสมกับ N คาบ".
+
+**Should 3: one main action.**
+- Before the check, "Check dates and conflicts" is filled and has data-main-action.
+- After the check, "Book N meetings" has it.
+- A disabled button never has it. For example, Book has no main while the travel box is not ticked; the box is the next step then.
+- Check is already the main once the class is open, before any date is chosen. If you press it with no dates, it says what is missing.
+
+**Should 4: lowercase minutes.** The meeting line uses its own copy: "10:00 · 90 minutes · …" / "10:00 · 90 นาที · …". The field label "Minutes" / "นาที" is unchanged.
+
+**Should 5: free rooms on one line.** Busy rooms keep their own line with their times. The free rooms fold into one line:
+- "8 rooms free all day: Z1, Z2, …"
+- "ว่างทั้งวัน 8 ห้อง: Z1, Z2, …"
+I kept the room names because they help when choosing a room. Tell me if you want only the count.
+
+**Checks.**
+- pnpm typecheck: pass.
+- Full web suite: 305 files, 3631 tests pass (4 workers).
+- pnpm build: pass.
+- Impeccable detect on IrregularBooking.tsx and irregular-booking.css: [].
+- 5 new tests in IrregularBooking.test.ts:
+  - one main: Check, then Book; never a disabled button;
+  - the bulk apply button has no fill;
+  - "90 minutes" in EN and "90 นาที" in TH;
+  - the free rooms are one line in EN and TH;
+  - the CSS for the ring, the outline mix button, the 16px rule and the main.
+
+**Unverified by GPT (no browser):**
+- the computed sizes: I expect no text under 16px on the booking screen, apart from the headings, which are larger;
+- the weekday names and the branch counts in the date cells at 16px on 375 (a cell is about 48px wide);
+- the ringed date and the ✓ in dark mode;
+- the 16px rule may make the booking screen a little taller.
+
+**Test handoff.** GPT ran no live server. Yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026.
+- admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Go to /admin/calendar → "Choose meeting dates", pick a class, choose 1–2 dates, then open a meeting. Check:
+  - the text sizes;
+  - the ringed date;
+  - the one filled main (Check, then Book after Check);
+  - "90 minutes";
+  - the one free-rooms line.
+  Check at 1366 and 375, in Thai and English. Pressing Check is safe; it only previews. **Never press Book, Create, Save or Yes.**
+- teacher: same login choice, demo.teacher.a@example.test. Not part of this gate.
+- student: login choice "Student", demo.student.ready. Not part of this gate.
+- parent: same login choice as admin, demo.parent.a@example.test. Not part of this gate.
+
+**Next for GPT.** The 07:49 shoulds:
+- LogsTab: focus stays on the pressed button while saving;
+- the report form text at 16px;
+- a spoken name for the × on the meeting card.
+Then the 08:13 regate shoulds 1–2:
+- the sticky step 3 reaches the bottom edge at 375;
+- "Bangkok time · UTC+7" at 16px.
+Then P12.
