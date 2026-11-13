@@ -194,6 +194,23 @@ describe('pay preview', () => {
     expect(payPreview(course, [rate('r1', '2026-11-20', 500)], weekly(90)).state).toBe('noRate');
     expect(payPreview(course, [rate('r1', '2026-01-01', 500)], []).state).toBe('noMeetings');
   });
+  // Relief 00:22: pay preview tested for all 4 modes, from each mode's own meeting list.
+  it('one-day class: one meeting, paid by its own length', () => {
+    const meetings = wizardMeetings({ ...base, mode: 'oneDay', startDate: '2026-11-21', time: '13:30', minutes: 120 });
+    expect(payPreview(course, [rate('r1', '2026-01-01', 500)], meetings)).toEqual({ state: 'ready', count: 1, total: 666.67, lines: [{ each: 666.67, minutes: 120, count: 1 }], rateFrom: '2026-01-01' });
+  });
+  it('intensive class: two a day for five days is ten paid meetings', () => {
+    const meetings = wizardMeetings({ ...base, mode: 'intensive', weekdays: [1, 2, 3, 4, 5], count: 5, time: '09:00', minutes: 90, perDay: 2, gapMinutes: 15 });
+    expect(payPreview(course, [rate('r1', '2026-01-01', 500)], meetings)).toEqual({ state: 'ready', count: 10, total: 5000, lines: [{ each: 500, minutes: 90, count: 10 }], rateFrom: '2026-01-01' });
+  });
+  it("flexible class: each pupil's own time is paid by its own length", () => {
+    const slots = [{ weekday: 1, time: '10:00', minutes: 90 }, { weekday: 4, time: '16:00', minutes: 60 }];
+    const meetings = wizardMeetings({ ...base, mode: 'flexible', count: 2, slots });
+    const preview = payPreview(course, [rate('r1', '2026-01-01', 500)], meetings);
+    expect(preview).toMatchObject({ state: 'ready', count: 4, total: 1666.66, rateFrom: '2026-01-01' });
+    expect(preview.lines).toHaveLength(2);
+    expect(preview.lines).toEqual(expect.arrayContaining([{ each: 500, minutes: 90, count: 2 }, { each: 333.33, minutes: 60, count: 2 }]));
+  });
 });
 
 describe('class name and code', () => {
