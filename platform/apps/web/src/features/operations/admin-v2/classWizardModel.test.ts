@@ -101,6 +101,10 @@ describe('what stops Next', () => {
     expect(stepProblems(ready, 2, { allowedTeachers: ['teacher-1'], clashCount: 2 })).toEqual(['teacherClash']);
     expect(stepProblems(ready, 2, ok)).toEqual([]);
   });
+  it('waits for the timetable check instead of calling the teacher busy', () => {
+    expect(stepProblems(ready, 2, { allowedTeachers: null, clashCount: 0, checked: false })).toEqual(['timetableNotChecked']);
+    expect(stepProblems(ready, 3, { allowedTeachers: null, clashCount: 1, checked: false })).toEqual(['teacherClash']);
+  });
   it('lets Create run only when every earlier step is clear', () => {
     expect(stepProblems({ ...ready, courseId: '', teacherId: '' }, 3, ok)).toEqual(['pickCourse', 'pickTeacher']);
     expect(stepProblems(ready, 3, ok)).toEqual([]);

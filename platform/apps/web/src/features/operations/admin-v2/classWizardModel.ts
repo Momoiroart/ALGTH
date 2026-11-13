@@ -109,9 +109,10 @@ export const bangkokToday = (now: Date) => new Date(now.getTime() + 7 * 3_600_00
 export const DEFAULT_MEETINGS = 4;
 
 /** Problem codes are i18n keys under `classWizard.problem.*`. */
-export type WizardProblem = 'pickCourse' | 'pickCampus' | 'nameMissing' | 'codeTooLong' | 'noMeetings' | 'pickTeacher' | 'teacherNotOnCourse' | 'teacherClash';
-/** allowedTeachers: null = any teacher (course not restricted). clashCount: from meetingClashes. */
-export interface StepContext { allowedTeachers: string[] | null; clashCount: number }
+export type WizardProblem = 'pickCourse' | 'pickCampus' | 'nameMissing' | 'codeTooLong' | 'noMeetings' | 'pickTeacher' | 'teacherNotOnCourse' | 'teacherClash' | 'timetableNotChecked';
+/** allowedTeachers: null = any teacher (course not restricted). clashCount: from meetingClashes.
+ * checked: false while the timetable is loading or failed (default true). */
+export interface StepContext { allowedTeachers: string[] | null; clashCount: number; checked?: boolean }
 
 /** What stops Next on this step; on the last step, everything that stops Create. */
 export function stepProblems(draft: WizardDraft, step: WizardStep, ctx: StepContext): WizardProblem[] {
@@ -127,6 +128,7 @@ export function stepProblems(draft: WizardDraft, step: WizardStep, ctx: StepCont
     if (!draft.teacherId) out.push('pickTeacher');
     else if (ctx.allowedTeachers && !ctx.allowedTeachers.includes(draft.teacherId)) out.push('teacherNotOnCourse');
     else if (ctx.clashCount > 0) out.push('teacherClash');
+    else if (ctx.checked === false) out.push('timetableNotChecked');
   }
   return out;
 }
