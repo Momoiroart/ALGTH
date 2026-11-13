@@ -1,0 +1,1543 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tranche 1 Playable Mockups — Lantern Archipelago</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+Thai:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Lantern Isles Design System Tokens */
+  --primary: #663bc4;
+  --primary-hover: #532ea6;
+  --primary-soft: #eee7fb;
+  --primary-border: #c4b5fd;
+  --primary-text: #3b0764;
+
+  --meadow: #2ba59a;
+  --meadow-deep: #0f766e;
+  --meadow-soft: #e6f6f4;
+  --meadow-border: #99d5cf;
+
+  --school: #195b4e;
+  --school-soft: #ddece5;
+  --school-border: #99c2b4;
+  --school-text: #193c37;
+
+  --paper: #fbf8f3;
+  --surface: #ffffff;
+  --surface-raised: #f8fafc;
+  --ink: #1b2440;
+  --ink-muted: #5b6275;
+
+  --edge-card: #cbbfae;
+  --edge-input: #8c8576;
+  --border-subtle: #e2e8f0;
+
+  --amber: #78350f;
+  --amber-soft: #fef3c7;
+  --amber-border: #fde68a;
+
+  --status-solved: #166534;
+  --status-solved-soft: #dcfce7;
+  --status-solved-border: #86efac;
+
+  --status-warn: #9a3412;
+  --status-warn-soft: #ffedd5;
+  --status-warn-border: #fdba74;
+
+  --status-danger: #9c263d;
+  --status-danger-soft: #fee2e2;
+
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-stage: 24px;
+  --radius-pill: 9999px;
+
+  --shadow-sm: 0 1px 3px rgba(27, 36, 64, 0.08);
+  --shadow-card: 0 4px 14px -2px rgba(27, 36, 64, 0.08), 0 1px 3px rgba(27, 36, 64, 0.04);
+  --shadow-lg: 0 14px 32px -4px rgba(27, 36, 64, 0.12);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #151b2b;
+    --surface: #20283b;
+    --surface-raised: #182030;
+    --ink: #f8fafc;
+    --ink-muted: #cbd5e1;
+
+    --edge-card: #404b64;
+    --edge-input: #64748b;
+    --border-subtle: #334155;
+
+    --primary: #c4b5fd;
+    --primary-hover: #ddd6fe;
+    --primary-soft: #2e1065;
+    --primary-border: #7c3aed;
+    --primary-text: #f5f3ff;
+
+    --meadow: #5eead4;
+    --meadow-soft: #134e4a;
+    --meadow-border: #14b8a6;
+
+    --school: #6ee7b7;
+    --school-soft: #064e3b;
+    --school-border: #059669;
+    --school-text: #ecfdf5;
+
+    --amber: #fde68a;
+    --amber-soft: #451a03;
+    --amber-border: #b45309;
+
+    --status-solved: #86efac;
+    --status-solved-soft: #14532d;
+    --status-solved-border: #22c55e;
+
+    --shadow-card: 0 4px 14px -2px rgba(0, 0, 0, 0.35);
+    --shadow-lg: 0 14px 32px -4px rgba(0, 0, 0, 0.45);
+    --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper: #151b2b;
+  --surface: #20283b;
+  --surface-raised: #182030;
+  --ink: #f8fafc;
+  --ink-muted: #cbd5e1;
+  --edge-card: #404b64;
+  --edge-input: #64748b;
+  --border-subtle: #334155;
+  --primary: #c4b5fd;
+  --primary-hover: #ddd6fe;
+  --primary-soft: #2e1065;
+  --primary-border: #7c3aed;
+  --primary-text: #f5f3ff;
+  --meadow: #5eead4;
+  --meadow-soft: #134e4a;
+  --meadow-border: #14b8a6;
+  --school: #6ee7b7;
+  --school-soft: #064e3b;
+  --school-border: #059669;
+  --school-text: #ecfdf5;
+  --amber: #fde68a;
+  --amber-soft: #451a03;
+  --amber-border: #b45309;
+  --status-solved: #86efac;
+  --status-solved-soft: #14532d;
+  --status-solved-border: #22c55e;
+  --shadow-card: 0 4px 14px -2px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 14px 32px -4px rgba(0, 0, 0, 0.45);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+:root[data-theme="light"] {
+  --paper: #fbf8f3;
+  --surface: #ffffff;
+  --surface-raised: #f8fafc;
+  --ink: #1b2440;
+  --ink-muted: #5b6275;
+  --edge-card: #cbbfae;
+  --edge-input: #8c8576;
+  --border-subtle: #e2e8f0;
+  --primary: #663bc4;
+  --primary-hover: #532ea6;
+  --primary-soft: #eee7fb;
+  --primary-border: #c4b5fd;
+  --primary-text: #3b0764;
+  --meadow: #2ba59a;
+  --meadow-deep: #0f766e;
+  --meadow-soft: #e6f6f4;
+  --meadow-border: #99d5cf;
+  --school: #195b4e;
+  --school-soft: #ddece5;
+  --school-border: #99c2b4;
+  --school-text: #193c37;
+  --amber: #78350f;
+  --amber-soft: #fef3c7;
+  --amber-border: #fde68a;
+  --status-solved: #166534;
+  --status-solved-soft: #dcfce7;
+  --status-solved-border: #86efac;
+  --shadow-card: 0 4px 14px -2px rgba(27, 36, 64, 0.08), 0 1px 3px rgba(27, 36, 64, 0.04);
+  --shadow-lg: 0 14px 32px -4px rgba(27, 36, 64, 0.12);
+  --card-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Nunito', 'Noto Sans Thai', sans-serif;
+  background-color: var(--paper);
+  color: var(--ink);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* Thai Typography Adjustments */
+:root[lang="th"] body, [lang="th"] {
+  line-height: 1.7;
+  letter-spacing: normal !important;
+}
+
+/* Top Sticky Control Deck */
+.deck-bar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 2px solid var(--border-subtle);
+  box-shadow: var(--shadow-sm);
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.deck-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-badge {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 800;
+  font-size: 13px;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: 0.03em;
+}
+.deck-title {
+  font-weight: 800;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.deck-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ctrl-btn {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  padding: 8px 14px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+  min-height: 38px;
+}
+.ctrl-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary-text);
+}
+.ctrl-btn.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
+}
+
+/* Container */
+.container {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 24px 20px;
+}
+
+/* Section Header */
+.section-hdr {
+  margin: 36px 0 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px dashed var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.section-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.section-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+  border: 1px solid var(--primary-border);
+}
+
+/* Old | New Comparison Switcher */
+.cmp-toggle {
+  display: inline-flex;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  gap: 4px;
+}
+.cmp-opt {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  transition: all 0.15s ease;
+}
+.cmp-opt.active {
+  background: var(--primary);
+  color: #ffffff;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.12);
+}
+
+/* Card Container */
+.mock-card {
+  background: var(--surface);
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  box-shadow: var(--card-highlight), var(--shadow-card);
+  overflow: hidden;
+  margin-bottom: 32px;
+  transition: transform 0.2s ease;
+}
+
+/* PRIORITY 1: SPLIT 3-ZONE WORKSPACE */
+.p1-workspace {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+}
+
+/* Top Stepper Bar */
+.p1-topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1680px;
+  margin: 0 auto;
+  width: 100%;
+}
+.p1-nav-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.p1-exit-btn {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  padding: 8px 12px;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.p1-curriculum-badge {
+  background: var(--amber-soft);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+  font-weight: 800;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.p1-stepper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.step-node {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-pill);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  border: 2px solid var(--border-subtle);
+  background: var(--surface-raised);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.step-node.completed {
+  background: var(--status-solved-soft);
+  border-color: var(--status-solved-border);
+  color: var(--status-solved);
+}
+.step-node.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+.step-line {
+  width: 24px;
+  height: 3px;
+  background: var(--border-subtle);
+  border-radius: 2px;
+}
+.step-line.completed {
+  background: var(--status-solved-border);
+}
+
+.p1-nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.save-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--status-solved);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* 3-Zone Workspace Grid */
+.p1-grid {
+  display: grid;
+  grid-template-columns: 360px 1fr 420px;
+  gap: 0;
+  min-height: 540px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Zone 1: Code Trace Rail */
+.zone-trace {
+  background: var(--surface-raised);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+}
+.zone-hdr {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.trace-scroll {
+  flex: 1;
+  overflow-y: auto;
+  max-height: 480px;
+  padding: 16px 12px;
+}
+.code-line {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 4px;
+  transition: all 0.15s ease;
+}
+.code-line.active {
+  background: var(--primary-soft);
+  border-left: 4px solid var(--primary);
+  color: var(--primary-text);
+  font-weight: 700;
+}
+.line-num {
+  color: var(--ink-muted);
+  width: 24px;
+  text-align: right;
+  user-select: none;
+}
+.trace-controls {
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.btn-trace {
+  flex: 1;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  font-weight: 700;
+  font-size: 13px;
+  padding: 10px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-trace-sec {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink);
+  padding: 10px 14px;
+  border-radius: var(--radius-control);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+/* Live Variable Watch Box */
+.var-box {
+  margin-top: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  padding: 10px 12px;
+}
+.var-title {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+.var-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  margin-right: 6px;
+  margin-bottom: 6px;
+}
+.var-chip b {
+  color: var(--primary);
+}
+
+/* Zone 2: Mission & Task Card */
+.zone-mission {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  max-height: 540px;
+}
+.mission-badge {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--primary-text);
+  background: var(--primary-soft);
+  border: 1px solid var(--primary-border);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  align-self: flex-start;
+  margin-bottom: 12px;
+}
+.mission-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+.mission-desc {
+  font-size: 15px;
+  color: var(--ink-muted);
+  margin-bottom: 20px;
+}
+
+/* 5-Point Contract Bento */
+.contract-bento {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.contract-item {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  padding: 12px 16px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.contract-label {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 3px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+.lbl-do { background: #dbeafe; color: #1e40af; }
+.lbl-have { background: #fef3c7; color: #92400e; }
+.lbl-done { background: #dcfce7; color: #166534; }
+.lbl-check { background: #ede9fe; color: #5b21b6; }
+.lbl-learn { background: #fce7f3; color: #9d174d; }
+
+.contract-text {
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* Challenge Choice Buttons */
+.choice-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: auto;
+}
+.choice-btn {
+  background: var(--surface);
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-control);
+  padding: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.15s ease;
+}
+.choice-btn:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.choice-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary-text);
+}
+
+/* Zone 3: 3D Game Island Stage */
+.zone-stage {
+  background: #f5eedc;
+  border-left: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+.stage-canvas-box {
+  flex: 1;
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: radial-gradient(circle at 50% 40%, #fffae8 0%, #ebdcb9 80%);
+}
+
+/* 3D Dune & Companion Visual Sim */
+.dune-landscape {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 180px;
+  background: linear-gradient(180deg, transparent 0%, #dfc89a 40%, #c9ad75 100%);
+  border-top-left-radius: 50% 40px;
+  border-top-right-radius: 50% 30px;
+}
+.pong-companion {
+  width: 90px;
+  height: 90px;
+  background: #2563eb;
+  border-radius: 50%;
+  position: relative;
+  z-index: 2;
+  box-shadow: 0 16px 28px rgba(37, 99, 235, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 24px;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pong-companion::after {
+  content: "🐾 Pong (Sand Seal)";
+  position: absolute;
+  bottom: -28px;
+  font-size: 11px;
+  font-weight: 800;
+  background: rgba(27, 36, 64, 0.85);
+  color: #fff;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  white-space: nowrap;
+}
+.sand-boat {
+  position: absolute;
+  bottom: 30px;
+  width: 140px;
+  height: 40px;
+  background: #8b5a2b;
+  border-radius: 0 0 40px 40px;
+  border: 3px solid #5c3814;
+  z-index: 1;
+}
+
+.stage-hud {
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  z-index: 10;
+}
+.hud-chip {
+  font-size: 12px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* PRIORITY 4: GUIDED CLASS CREATION WIZARD */
+.wizard-box {
+  padding: 28px;
+}
+.wizard-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  position: relative;
+}
+.wizard-stepper::before {
+  content: "";
+  position: absolute;
+  top: 18px;
+  left: 40px;
+  right: 40px;
+  height: 3px;
+  background: var(--border-subtle);
+  z-index: 1;
+}
+.wiz-step {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  padding: 0 10px;
+}
+.wiz-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  border: 2px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.wiz-step.active .wiz-circle {
+  background: var(--school);
+  border-color: var(--school);
+  color: #fff;
+  box-shadow: 0 0 0 4px var(--school-soft);
+}
+.wiz-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.wiz-step.active .wiz-label {
+  color: var(--school);
+}
+
+/* Schedule Mode Tabs (3 Mandatory Modes) */
+.sched-mode-deck {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.mode-card {
+  border: 2px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 16px;
+  cursor: pointer;
+  background: var(--surface);
+  transition: all 0.2s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mode-card:hover {
+  border-color: var(--school);
+  background: var(--school-soft);
+}
+.mode-card.active {
+  border-color: var(--school);
+  background: var(--school-soft);
+  box-shadow: var(--shadow-sm);
+}
+.mode-badge {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  align-self: flex-start;
+  background: var(--school-border);
+  color: var(--school-text);
+}
+.mode-title {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.mode-desc {
+  font-size: 13px;
+  color: var(--ink-muted);
+  line-height: 1.4;
+}
+
+/* Form Panel */
+.form-panel {
+  background: var(--surface-raised);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-card);
+  padding: 20px;
+  margin-bottom: 24px;
+}
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.form-grp {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.form-lbl {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.form-inp {
+  background: var(--surface);
+  border: 1px solid var(--edge-input);
+  border-radius: var(--radius-control);
+  padding: 10px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  color: var(--ink);
+}
+.form-inp:focus {
+  outline: none;
+  border-color: var(--school);
+  box-shadow: 0 0 0 3px var(--school-soft);
+}
+
+.day-pill-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.day-pill {
+  width: 42px;
+  height: 42px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.day-pill.active {
+  background: var(--school);
+  color: #fff;
+  border-color: var(--school);
+}
+
+/* Wizard Footer */
+.wiz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 20px;
+}
+.btn-wiz-next {
+  background: var(--school);
+  color: #fff;
+  border: none;
+  font-weight: 800;
+  font-size: 15px;
+  padding: 12px 24px;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+.btn-wiz-next:hover {
+  background: #13463c;
+}
+
+/* PRIORITY 3: PARENT LOGIN & INVITATION */
+.p3-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  padding: 24px;
+}
+.auth-box {
+  background: var(--surface);
+  border: 1px solid var(--edge-card);
+  border-radius: var(--radius-card);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.auth-title {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--ink);
+}
+.auth-desc {
+  font-size: 14px;
+  color: var(--ink-muted);
+}
+.line-optin-card {
+  background: var(--surface);
+  border: 1.5px solid #06c755;
+  color: var(--ink);
+  padding: 16px;
+  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.line-optin-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.line-optin-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+  font-size: 14px;
+  color: var(--ink);
+}
+.line-oa-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #06c755;
+  color: #fff;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+.line-oa-link-btn:hover {
+  opacity: 0.9;
+}
+
+/* Old View Comparison Overlay */
+.old-view-overlay {
+  background: #f1f5f9;
+  border: 2px dashed #94a3b8;
+  padding: 24px;
+  border-radius: var(--radius-card);
+  color: #64748b;
+  font-family: monospace;
+  font-size: 13px;
+  display: none;
+}
+.old-view-overlay.active {
+  display: block;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .p1-grid {
+    grid-template-columns: 1fr;
+  }
+  .zone-trace, .zone-stage {
+    border-right: none;
+    border-left: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sched-mode-deck {
+    grid-template-columns: 1fr;
+  }
+  .p3-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- STICKY TOP CONTROL DECK -->
+<div class="deck-bar">
+  <div class="deck-brand">
+    <span class="brand-badge">⚡ LANTERN ISLES</span>
+    <span class="deck-title">Tranche 1 Interactive Playable Mockups</span>
+  </div>
+  <div class="deck-controls">
+    <a href="2026-11-11-tranche1-parent-class-wizard-mockup.html" class="ctrl-btn" style="text-decoration:none; color:var(--primary); font-weight:800;">📋 Full Class Wizard Mock →</a>
+    <button class="ctrl-btn" id="lang-btn" onclick="toggleLang()">🌐 EN / TH</button>
+    <button class="ctrl-btn" id="theme-btn" onclick="toggleTheme()">🌓 Light / Dark</button>
+    <span style="font-size: 12px; font-weight: 700; color: var(--status-solved); padding: 4px 8px; background: var(--status-solved-soft); border-radius: var(--radius-pill);">
+      ● Live Interactive Sandbox
+    </span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ========================================================================= -->
+  <!-- PRIORITY 1: SPLIT 3-ZONE STUDENT WORKSPACE -->
+  <!-- ========================================================================= -->
+  <div class="section-hdr">
+    <div class="section-title">
+      <span>1. Student Lesson & Code Trace UI (Priority 1)</span>
+      <span class="section-pill">Split 3-Zone Workspace</span>
+    </div>
+    <div class="cmp-toggle">
+      <button class="cmp-opt active" onclick="toggleCompare('p1', 'new')">New (3-Zone)</button>
+      <button class="cmp-opt" onclick="toggleCompare('p1', 'old')">Old (Broken Layout)</button>
+    </div>
+  </div>
+
+  <div id="p1-new" class="mock-card">
+    <div class="p1-workspace">
+      <!-- Contextual Stepper Top Bar -->
+      <div class="p1-topbar">
+        <div class="p1-nav-left">
+          <button class="p1-exit-btn">← Exit Lesson</button>
+          <span class="p1-curriculum-badge">HKICO 2024 · Oasis Camp</span>
+        </div>
+        <div class="p1-stepper">
+          <div class="step-node completed" onclick="setStep(1)">✓</div>
+          <div class="step-line completed"></div>
+          <div class="step-node active" id="node-2" onclick="setStep(2)">2</div>
+          <div class="step-line" id="line-2"></div>
+          <div class="step-node" id="node-3" onclick="setStep(3)">3</div>
+          <div class="step-line" id="line-3"></div>
+          <div class="step-node" id="node-4" onclick="setStep(4)">4</div>
+        </div>
+        <div class="p1-nav-right">
+          <span class="save-badge">● Auto-Saved</span>
+          <button class="btn-trace" style="padding: 8px 16px;">Next Lesson →</button>
+        </div>
+      </div>
+
+      <!-- 3-Zone Grid -->
+      <div class="p1-grid">
+        <!-- Zone 1: Code Trace Rail -->
+        <div class="zone-trace">
+          <div class="zone-hdr">
+            <span>💻 LINE-BY-LINE TRACE</span>
+            <span style="font-size: 11px; color: var(--primary);">Step <span id="trace-step-num">1</span> of 5</span>
+          </div>
+          <div class="trace-scroll">
+            <div class="code-line active" id="code-l1">
+              <span class="line-num">1</span>
+              <span>rations = 14</span>
+            </div>
+            <div class="code-line" id="code-l2">
+              <span class="line-num">2</span>
+              <span>crew = 4</span>
+            </div>
+            <div class="code-line" id="code-l3">
+              <span class="line-num">3</span>
+              <span>per_person = rations // crew</span>
+            </div>
+            <div class="code-line" id="code-l4">
+              <span class="line-num">4</span>
+              <span>surplus = rations % crew</span>
+            </div>
+            <div class="code-line" id="code-l5">
+              <span class="line-num">5</span>
+              <span>assert per_person == 3</span>
+            </div>
+
+            <!-- Live Variable Watch -->
+            <div class="var-box">
+              <div class="var-title">Variable Inspector (ตัวแปร)</div>
+              <div id="var-chips">
+                <span class="var-chip">rations: <b id="v-rations">14</b></span>
+                <span class="var-chip" id="chip-crew" style="display:none;">crew: <b>4</b></span>
+                <span class="var-chip" id="chip-res" style="display:none;">per_person: <b style="color:var(--status-solved);">3</b></span>
+              </div>
+            </div>
+          </div>
+          <div class="trace-controls">
+            <button class="btn-trace-sec" onclick="stepTrace(-1)">⏮ Back</button>
+            <button class="btn-trace" onclick="stepTrace(1)">Step Forward ⏭</button>
+            <button class="btn-trace-sec" onclick="resetTrace()">Reset</button>
+          </div>
+        </div>
+
+        <!-- Zone 2: Mission & Task Card -->
+        <div class="zone-mission">
+          <span class="mission-badge">Stage 2 · Computational Thinking</span>
+          <h2 class="mission-title" id="m-title">Ration Parcel Partitioning</h2>
+          <p class="mission-desc" id="m-desc">
+            Divide the desert supplies equally among 4 sand-scouts and calculate how many boxes remain in the emergency reserve.
+          </p>
+
+          <!-- 5-Point Contract -->
+          <div class="contract-bento">
+            <div class="contract-item">
+              <span class="contract-label lbl-do">DO (ทำ)</span>
+              <span class="contract-text" id="c-do">Partition 14 supply parcels across 4 sand-scouts using integer division.</span>
+            </div>
+            <div class="contract-item">
+              <span class="contract-label lbl-have">HAVE (มี)</span>
+              <span class="contract-text" id="c-have">14 total parcels; 4 scouts stationed at the Oasis Camp.</span>
+            </div>
+            <div class="contract-item">
+              <span class="contract-label lbl-done">DONE-WHEN (เสร็จ)</span>
+              <span class="contract-text" id="c-done">per_person equals 3 and surplus equals 2.</span>
+            </div>
+            <div class="contract-item">
+              <span class="contract-label lbl-check">CHECK (ตรวจ)</span>
+              <span class="contract-text" id="c-check">Verify no parcel was lost or dropped in the desert dunes.</span>
+            </div>
+            <div class="contract-item">
+              <span class="contract-label lbl-learn">LEARN (เรียนรู้)</span>
+              <span class="contract-text" id="c-learn">Difference between floor division // and modulo surplus %.</span>
+            </div>
+          </div>
+
+          <!-- Interactive Choices -->
+          <div class="choice-grid">
+            <button class="choice-btn selected" onclick="pickChoice(this)">
+              <span>A) 3 parcels, 2 surplus</span>
+              <span style="color:var(--status-solved);">✓</span>
+            </button>
+            <button class="choice-btn" onclick="pickChoice(this)">
+              <span>B) 2 parcels, 6 surplus</span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Zone 3: 3D Game Island Stage -->
+        <div class="zone-stage">
+          <div class="zone-hdr">
+            <span>🏝 3D DESERT STAGE</span>
+            <span style="font-size: 11px; color: var(--status-solved);">● Three.js Live</span>
+          </div>
+          <div class="stage-canvas-box">
+            <!-- Simulated 3D Scene with Pong the Sand Seal -->
+            <div class="dune-landscape"></div>
+            <div class="sand-boat"></div>
+            <div class="pong-companion" id="pong-cat">
+              🐾
+            </div>
+          </div>
+          <div class="stage-hud">
+            <span class="hud-chip">📍 Position: Dune Milestone <b id="hud-pos">1</b></span>
+            <span class="hud-chip" style="color:var(--primary);">Compass: 045° NE</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p1-old" class="old-view-overlay">
+    <b>[OLD LAYOUT REGRESSION]:</b><br>
+    - Top PracticeEntry banner displaced player down by 240px.<br>
+    - 3D Game Stage completely disappeared because mechanic: 'board' returned null in HkicoStage.tsx.<br>
+    - .py-scene height was clamped to 56px in pycode.css, suppressing Stage3D.<br>
+    - Code trace had no scroll isolation, causing the entire browser page to jump on step clicks.
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PRIORITY 4: GUIDED CLASS CREATION WIZARD (3 SCHEDULE MODES) -->
+  <!-- ========================================================================= -->
+  <div class="section-hdr">
+    <div class="section-title">
+      <span>2. Guided Class Creation Wizard (Priority 4)</span>
+      <span class="section-pill">3 Schedule Modes</span>
+    </div>
+    <div class="cmp-toggle">
+      <button class="cmp-opt active" onclick="toggleCompare('p4', 'new')">New (Wizard)</button>
+      <button class="cmp-opt" onclick="toggleCompare('p4', 'old')">Old (Confusing Grid)</button>
+    </div>
+  </div>
+
+  <div id="p4-new" class="mock-card wizard-box">
+    <!-- Wizard Stepper -->
+    <div class="wizard-stepper">
+      <div class="wiz-step completed">
+        <div class="wiz-circle">✓</div>
+        <span class="wiz-label">1. Course & Campus</span>
+      </div>
+      <div class="wiz-step active">
+        <div class="wiz-circle">2</div>
+        <span class="wiz-label">2. Schedule Mode</span>
+      </div>
+      <div class="wiz-step">
+        <div class="wiz-circle">3</div>
+        <span class="wiz-label">3. Assign Teacher</span>
+      </div>
+      <div class="wiz-step">
+        <div class="wiz-circle">4</div>
+        <span class="wiz-label">4. Pay & Confirm</span>
+      </div>
+    </div>
+
+    <!-- The 3 Mandatory Schedule Modes -->
+    <div class="sched-mode-deck">
+      <div class="mode-card active" id="mode-weekly" onclick="selectMode('weekly')">
+        <span class="mode-badge">STANDARD RECURRING</span>
+        <h4 class="mode-title">1. Weekly Class (คลาสเรียนรายสัปดาห์)</h4>
+        <p class="mode-desc">Standard weekly cadence with explicit <b>Start Date</b>, day-of-week selection, and automatic school term holiday exclusion.</p>
+      </div>
+
+      <div class="mode-card" id="mode-intensive" onclick="selectMode('intensive')">
+        <span class="mode-badge" style="background:#fee2e2; color:#991b1b;">CAMP / BOOTCAMP</span>
+        <h4 class="mode-title">2. Intensive Class (คลาสเร่งรัดรายวัน)</h4>
+        <p class="mode-desc">High-density bootcamp format (e.g. <b>180 minutes per day</b>) across consecutive days for school breaks and competition camps.</p>
+      </div>
+
+      <div class="mode-card" id="mode-flexible" onclick="selectMode('flexible')">
+        <span class="mode-badge" style="background:#fef3c7; color:#92400e;">CUSTOM SLOTS</span>
+        <h4 class="mode-title">3. Flexible Schedule (ตารางเวลาเฉพาะ)</h4>
+        <p class="mode-desc">Tailored time slots for individual students or specialized cohorts with fixed, non-standard weekly schedules.</p>
+      </div>
+    </div>
+
+    <!-- Dynamic Mode Config Form -->
+    <div class="form-panel">
+      <!-- Mode 1: Weekly Config -->
+      <div id="form-weekly">
+        <div class="form-row">
+          <div class="form-grp">
+            <label class="form-lbl">Start Date (วันเริ่มคลาสแรก) *</label>
+            <input type="date" class="form-inp" value="2026-11-20">
+          </div>
+          <div class="form-grp">
+            <label class="form-lbl">Session Duration (ระยะเวลาเรียน) *</label>
+            <select class="form-inp">
+              <option>90 Minutes (1.5 Hours)</option>
+              <option>120 Minutes (2.0 Hours)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Recurring Day of Week (วันเรียนประจำสัปดาห์) *</label>
+          <div class="day-pill-row">
+            <div class="day-pill">Mon</div>
+            <div class="day-pill">Tue</div>
+            <div class="day-pill">Wed</div>
+            <div class="day-pill">Thu</div>
+            <div class="day-pill">Fri</div>
+            <div class="day-pill active">Sat</div>
+            <div class="day-pill">Sun</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode 2: Intensive Config -->
+      <div id="form-intensive" style="display:none;">
+        <div class="form-row">
+          <div class="form-grp">
+            <label class="form-lbl">Bootcamp Start Date (วันเริ่มแคมป์) *</label>
+            <input type="date" class="form-inp" value="2026-12-01">
+          </div>
+          <div class="form-grp">
+            <label class="form-lbl">Daily Intensive Minutes (นาทีต่อวัน) *</label>
+            <select class="form-inp">
+              <option selected>180 Minutes / day (3.0 Hours)</option>
+              <option>240 Minutes / day (4.0 Hours)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grp">
+          <label class="form-lbl">Consecutive Day Span (จำนวนวันติดต่อกัน)</label>
+          <input type="number" class="form-inp" value="5" min="1" max="14">
+        </div>
+      </div>
+
+      <!-- Mode 3: Flexible Config -->
+      <div id="form-flexible" style="display:none;">
+        <div class="form-row">
+          <div class="form-grp">
+            <label class="form-lbl">Slot 1 (เวลาช่วงที่ 1) *</label>
+            <input type="text" class="form-inp" value="Tuesday 16:30 - 18:00">
+          </div>
+          <div class="form-grp">
+            <label class="form-lbl">Slot 2 (เวลาช่วงที่ 2) *</label>
+            <input type="text" class="form-inp" value="Saturday 10:00 - 11:30">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Wizard Footer -->
+    <div class="wiz-footer">
+      <button class="btn-trace-sec">← Previous Step</button>
+      <button class="btn-wiz-next">Proceed to Teacher Assignment →</button>
+    </div>
+  </div>
+
+  <div id="p4-old" class="old-view-overlay">
+    <b>[OLD CLASS CREATION REGRESSION]:</b><br>
+    - Flat single-screen table with 14 unlabelled input boxes.<br>
+    - Required 8 separate clicks to schedule weekly recurring lessons.<br>
+    - Zero support for Intensive (180 min/day) or Flexible custom schedules.<br>
+    - No real-time teacher conflict warnings, leading to double-booked staff.
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- PRIORITY 3: PARENT LOGIN & INVITATION CLARIFICATION -->
+  <!-- ========================================================================= -->
+  <div class="section-hdr">
+    <div class="section-title">
+      <span>3. Clarified Parent Login & Invite Redemption (Priority 3)</span>
+      <span class="section-pill">Trust & Simplicity</span>
+    </div>
+    <div class="cmp-toggle">
+      <button class="cmp-opt active" onclick="toggleCompare('p3', 'new')">New (Clarified)</button>
+      <button class="cmp-opt" onclick="toggleCompare('p3', 'old')">Old (Confusing "Card")</button>
+    </div>
+  </div>
+
+  <div id="p3-new" class="mock-card">
+    <div class="p3-grid">
+      <div class="auth-box">
+        <span class="mission-badge" style="background:#e0f2fe; color:#0369a1; border-color:#bae6fd;">Parent Portal · เข้าสู่ระบบผู้ปกครอง</span>
+        <h3 class="auth-title">Welcome to Algorithmics Thailand</h3>
+        <p class="auth-desc">Enter your registered mobile phone number or email to receive your secure 6-digit access code. No complex password to remember.</p>
+
+        <div class="form-grp">
+          <label class="form-lbl">Mobile Phone or Email (เบอร์โทรหรืออีเมล)</label>
+          <input type="text" class="form-inp" placeholder="081-234-5678 or parent@example.com" value="demo.parent.a@example.com">
+        </div>
+
+        <button class="btn-trace" style="width: 100%; padding: 14px; font-size: 15px;">Send Verification Code (ส่งรหัส OTP) →</button>
+      </div>
+
+      <div class="auth-box" style="background:var(--surface-raised);">
+        <h3 class="auth-title" style="font-size:17px;">Linked Student Progress (นักเรียนที่เชื่อมโยง)</h3>
+
+        <div style="background:var(--surface); border:1px solid var(--border-subtle); border-radius:var(--radius-control); padding:16px; display:flex; align-items:center; gap:14px;">
+          <div style="width:48px; height:48px; border-radius:50%; background:var(--primary); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:18px;">
+            A
+          </div>
+          <div>
+            <div style="font-weight:800; font-size:15px; color:var(--ink);">Alex Suphakit (น้องอเล็กซ์)</div>
+            <div style="font-size:13px; color:var(--ink-muted);">HKICO Level 1 · Asoke Campus · Sat 10:00</div>
+          </div>
+        </div>
+
+        <div class="line-optin-card">
+          <span>💬 Enable LINE Lesson Progress Alerts</span>
+          <span>Opt-In ✓</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="p3-old" class="old-view-overlay">
+    <b>[OLD PARENT AUTH REGRESSION]:</b><br>
+    - Displayed confusing "No Password" prompt with zero explanation.<br>
+    - Called student account activation "Create New Card", alienating parents.<br>
+    - Failed to clearly link child profile on invite redemption screen.
+  </div>
+
+</div>
+
+<!-- SCRIPT FOR PLAYABLE INTERACTIONS -->
+<script>
+// State
+let currentStep = 1;
+let currentLang = 'en';
+let currentTheme = 'light';
+
+// Step Execution Trace
+function stepTrace(dir) {
+  currentStep += dir;
+  if (currentStep < 1) currentStep = 1;
+  if (currentStep > 5) currentStep = 5;
+
+  document.getElementById('trace-step-num').textContent = currentStep;
+
+  // Highlight lines
+  for (let i = 1; i <= 5; i++) {
+    const el = document.getElementById('code-l' + i);
+    if (el) el.classList.remove('active');
+  }
+  const activeEl = document.getElementById('code-l' + currentStep);
+  if (activeEl) activeEl.classList.add('active');
+
+  // Update variables and companion position
+  const vCrew = document.getElementById('chip-crew');
+  const vRes = document.getElementById('chip-res');
+  const pong = document.getElementById('pong-cat');
+  const hudPos = document.getElementById('hud-pos');
+
+  if (currentStep >= 2) vCrew.style.display = 'inline-flex';
+  else vCrew.style.display = 'none';
+
+  if (currentStep >= 4) vRes.style.display = 'inline-flex';
+  else vRes.style.display = 'none';
+
+  // Move Pong
+  const offset = (currentStep - 1) * 35;
+  pong.style.transform = `translateX(${offset}px) translateY(${-(offset % 20)}px)`;
+  hudPos.textContent = currentStep;
+}
+
+function resetTrace() {
+  currentStep = 1;
+  stepTrace(0);
+}
+
+function setStep(num) {
+  for (let i = 2; i <= 4; i++) {
+    const node = document.getElementById('node-' + i);
+    const line = document.getElementById('line-' + (i-1));
+    if (i <= num) {
+      if (node) { node.className = 'step-node completed'; node.textContent = '✓'; }
+      if (line) line.className = 'step-line completed';
+    } else {
+      if (node) { node.className = 'step-node'; node.textContent = i; }
+      if (line) line.className = 'step-line';
+    }
+  }
+  const activeNode = document.getElementById('node-' + num);
+  if (activeNode) { activeNode.className = 'step-node active'; activeNode.textContent = num; }
+}
+
+function pickChoice(btn) {
+  const btns = document.querySelectorAll('.choice-btn');
+  btns.forEach(b => {
+    b.classList.remove('selected');
+    b.querySelector('span:last-child').textContent = '';
+  });
+  btn.classList.add('selected');
+  btn.querySelector('span:last-child').textContent = '✓';
+}
+
+function selectMode(mode) {
+  document.getElementById('mode-weekly').classList.remove('active');
+  document.getElementById('mode-intensive').classList.remove('active');
+  document.getElementById('mode-flexible').classList.remove('active');
+
+  document.getElementById('form-weekly').style.display = 'none';
+  document.getElementById('form-intensive').style.display = 'none';
+  document.getElementById('form-flexible').style.display = 'none';
+
+  document.getElementById('mode-' + mode).classList.add('active');
+  document.getElementById('form-' + mode).style.display = 'block';
+}
+
+function toggleCompare(section, state) {
+  const newBox = document.getElementById(section + '-new');
+  const oldBox = document.getElementById(section + '-old');
+  if (state === 'new') {
+    newBox.style.display = 'block';
+    oldBox.classList.remove('active');
+  } else {
+    newBox.style.display = 'none';
+    oldBox.classList.add('active');
+  }
+}
+
+function toggleTheme() {
+  currentTheme = currentTheme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', currentTheme);
+}
+
+function toggleLang() {
+  currentLang = currentLang === 'en' ? 'th' : 'en';
+  document.documentElement.setAttribute('lang', currentLang);
+
+  if (currentLang === 'th') {
+    document.getElementById('m-title').textContent = 'การจัดสรรเสบียงในค่ายทะเลทราย';
+    document.getElementById('m-desc').textContent = 'แบ่งกล่องเสบียงให้แก่หน่วยลาดตระเวนทราย 4 คนอย่างเท่าเทียม และคำนวณจำนวนกล่องที่เหลือในคลังสำรองฉุกเฉิน';
+    document.getElementById('c-do').textContent = 'แบ่งกล่องเสบียง 14 กล่องให้หน่วยลาดตระเวน 4 คนด้วยการหารปัดเศษ';
+    document.getElementById('c-have').textContent = 'มีเสบียงทั้งหมด 14 กล่อง และหน่วยลาดตระเวน 4 คนประจำค่ายโอเอซิส';
+    document.getElementById('c-done').textContent = 'per_person เท่ากับ 3 และ surplus เท่ากับ 2';
+    document.getElementById('c-check').textContent = 'ตรวจสอบว่าไม่มีกล่องเสบียงใดสูญหายหรือตกหล่นในเนินทราย';
+    document.getElementById('c-learn').textContent = 'ความแตกต่างระหว่างการหารปัดเศษ // และเศษเหลือจากการหาร %';
+  } else {
+    document.getElementById('m-title').textContent = 'Ration Parcel Partitioning';
+    document.getElementById('m-desc').textContent = 'Divide the desert supplies equally among 4 sand-scouts and calculate how many boxes remain in the emergency reserve.';
+    document.getElementById('c-do').textContent = 'Partition 14 supply parcels across 4 sand-scouts using integer division.';
+    document.getElementById('c-have').textContent = '14 total parcels; 4 scouts stationed at the Oasis Camp.';
+    document.getElementById('c-done').textContent = 'per_person equals 3 and surplus equals 2.';
+    document.getElementById('c-check').textContent = 'Verify no parcel was lost or dropped in the desert dunes.';
+    document.getElementById('c-learn').textContent = 'Difference between floor division // and modulo surplus %.';
+  }
+}
+</script>
+</body>
+</html>

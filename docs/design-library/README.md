@@ -1,0 +1,86 @@
+# Algorithmics Thailand — Design Pattern & Asset Library
+
+> **Date:** 2026-11-11  
+> **Status:** Active reference for the Full Platform UI Overhaul  
+> **Governing rules:** Owner design-reference rule (9 Nov 2026, CLAUDE.md), Owner verbatim harvest directive (11 Nov 2026), TEAM_HANDBOOK Section 1.
+
+---
+
+## 1. Purpose & Legal / Craft Boundary
+
+This library gathers patterns, layouts, motions, component structures, typography pairings, and licensed code across all 18 approved design-reference sources so our three agents (Claude, GPT, Relief) can pull from a single unified palette during the platform-wide UI/UX overhaul.
+
+### The Boundary (Owner Direction, 9 Nov + 11 Nov 2026):
+- **What we take:** abstract ideas about patterns, motion curves, grid mathematics, component hierarchy, typography pairings, and spacing rhythm.
+- **What we replicate:** everything we use is recreated in our own original visual style, colors, and branding. We are not copying anyone's whole layout, text, or artwork. Once re-implemented in our own tokens and style, it belongs fully to Algorithmics Thailand.
+- **What code we copy directly:** ONLY code with permissive licenses from its official origin:
+  1. **React Bits** (`reactbits.dev` / `DavidHDev/react-bits` on GitHub) — MIT + Commons Clause licence: use inside our product is allowed, selling or redistributing the components themselves is not. Keep the licence header.
+  2. **lucide-react** (`lucide.dev` / `lucide-icons/lucide` on GitHub) — ISC licence. Keep the licence header.
+  *Never copy React Bits or Lucide code from secondary mirrors or scrapers.*
+- **What we NEVER copy:** proprietary artwork, brand names, logos, illustrations, marketing copy, whole page layouts, or copyrighted assets.
+- **Decision authority:** every change must still pass our design gate (**UI/UX Pro Max + Impeccable**) and be presented to the Owner on the living visual roadmap with an Old|New switch before it ships.
+
+---
+
+## 2. The 18 Approved Reference Sources
+
+| # | Source | Domain / Focus | Our Catalog Location |
+|---|---|---|---|
+| 1 | **bentogrids.com** | Bento-box grid layouts, modular dashboards | `01-layout-structure.md` |
+| 2 | **getlayers.ai** | Depth, layered composition, spatial UI | `01-layout-structure.md` |
+| 3 | **styles.refero.design** | UI style systems, real app sections | `01-layout-structure.md` |
+| 4 | **jiro.build** | Modern site-builder layouts, grid flow | `01-layout-structure.md` |
+| 5 | **navbar.gallery** | Navigation bar patterns & mobile sheets | `02-components-sections.md` |
+| 6 | **footer.design** | Footer patterns, site maps, trust bands | `02-components-sections.md` |
+| 7 | **cta.gallery** | Call-to-action sections, conversion strips | `02-components-sections.md` |
+| 8 | **404s.design** | 404 / empty-state / error pages | `02-components-sections.md` |
+| 9 | **supahero.io** | Hero sections, above-the-fold punch | `02-components-sections.md` |
+| 10 | **appshot.gallery** | App screenshot & feature presentation | `02-components-sections.md` |
+| 11 | **loadmo.re** | Loading animations, skeletons, progress | `03-motion-texture.md` |
+| 12 | **grainient.supply** | Grain, noise, gradient textures | `03-motion-texture.md` |
+| 13 | **designspells.com** | Micro-interactions, delightful details | `03-motion-texture.md` |
+| 14 | **wonderlist.design** | Curated interaction & motion details | `03-motion-texture.md` |
+| 15 | **typewolf.com** | Typography pairings, scale, font craft | `04-type-productui-licensed-code.md` |
+| 16 | **mobbin.com** | Real-world product UI flows (public) | `04-type-productui-licensed-code.md` |
+| 17 | **reactbits.dev** | Open-source React animation components | `04-type-productui-licensed-code.md` |
+| 18 | **lucide.dev** | Open-source icon system (`lucide-react`) | `04-type-productui-licensed-code.md` |
+
+---
+
+## 3. Catalog Structure
+
+1. **`01-layout-structure.md`** — Bento grids, layered depth, split screens, sticky rails, master-detail layouts. Mapped to: Student Lesson Stage, Student Dashboard, Parent Portal, Teacher Today, Admin Console.
+2. **`02-components-sections.md`** — Top bars, footers, CTAs, 404s, empty states, heroes, screenshot cards. Mapped to: Staff top bar, Student lesson bar, Parent invite landing, Class wizard, Error/Closed states.
+3. **`03-motion-texture.md`** — Loading spinners, skeletons, step celebrations, physics-based springs, grain/gradient overlays, reduced-motion fallbacks. Mapped to: Kids' game loading, 3D stage prep, step success modals.
+4. **`04-type-productui-licensed-code.md`** — Typography pairings (EN + Thai loopless considerations), product-UI onboarding flows, React Bits component index with cost/risk analysis, Lucide icon system rules.
+
+---
+
+## 4. How Builders & Relief Use This Library
+
+1. **Before writing UI code:** Check the relevant catalog for approved pattern mechanics, spacing, and motion curves.
+2. **When creating a mock/comp:** Pick named patterns from the library (e.g. `[Bento-3x2-Asymmetric]`, `[Pill-Floating-Nav]`, `[Celebration-Particle-Burst]`) and document them in the comp's metadata.
+3. **During review / gating:** Relief evaluates whether the built surface honors the mechanics documented in these catalogs and whether it passed Impeccable + UI/UX Pro Max standards.
+4. **Owner Review:** Any pattern selected for a live surface appears with an **Old | New** toggle on the living visual roadmap so the Owner can inspect and decide in one pass.
+
+---
+
+## 5. Real Examples, Real Code and the Kit Gate (added 12 November 2026)
+
+The four catalogs above are notes. Since the Owner's direction of 12 November 2026 ("copy, learn, adapt to our style, then delete what is not ours before live") the library also holds the real things:
+
+| What | Where | Tracked in git |
+|---|---|---|
+| Rules for the reference folder | `reference/README.md` | yes |
+| Index of every capture (site, link, date) | `reference/sources.json` | yes |
+| Pictures, scroll clips and page text from the 18 sites | `reference/raw/<site>/` | no, local study copies |
+| Every free React Bits component, official repository, commit `9d9c687d`: source, official preview clips (dark and light), usage code, demo set-up | `reference/raw/reactbits-src/` | no, local study copy |
+| One contact sheet (four frames of the preview clip) per React Bits component | `reference/raw/rb-sheets/` | no, local study copy |
+| React Bits inventory: 218 components with packages, WebGL or WebGPU, reduced motion, outside addresses, device paths (camera, microphone, tilt), fit with our stack | `reference/reactbits-inventory.json` | yes |
+| React Bits clips index: which of the 218 have a clip, light clip, usage code and demo; clip length and size | `reference/reactbits-clips.json` | yes |
+| React Bits motion notes: one per component (what moves, trigger, technique, default timing with file and line, reduced motion, port work, where it could fit, risk). Study notes, not measured facts | `reference/reactbits-motion.json` | yes |
+| The Owner's own jiro collection: motion guide, 17 GIFs (13 buttons, 4 backgrounds), 24 pictures of featured landing pages | `reference/raw/jiro-owner/` | no, local study copy |
+| The gate Relief runs on the adapted kit | `KIT_GATE.md` | yes |
+| Our adapted kit | `platform/packages/ui/` (built by Claude after Relief's handoff) | on the kit branch |
+
+Where a catalog note and the source disagree, the source wins. `04-type-productui-licensed-code.md` has a source check for its React Bits table.

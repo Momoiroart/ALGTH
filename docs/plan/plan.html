@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Real Plan · Owner Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#f8f4ec; --card:#fffdf8; --ink:#1f1b2e; --muted:#5f5a6e; --line:#e4dccb;
+  --brand:#663bc4; --brand-soft:#eee7fb; --ok:#15803d; --ok-soft:#e3f5e8;
+  --bad:#b42318; --bad-soft:#fde8e6; --warn:#a15c00; --warn-soft:#fff3d6; --sea:#2f8fa3; --sea-soft:#e0f1f4; --on-brand:#ffffff;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#17141f; --card:#211d2c; --ink:#f1edf8; --muted:#b4adc4; --line:#3a3449;
+  --brand:#a78bfa; --brand-soft:#2e2545; --ok:#4ade80; --ok-soft:#15301f;
+  --bad:#f87171; --bad-soft:#3a1d1d; --warn:#fbbf24; --warn-soft:#3a2d10; --sea:#5ec4d6; --sea-soft:#14303a; --on-brand:#17141f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#17141f; --card:#211d2c; --ink:#f1edf8; --muted:#b4adc4; --line:#3a3449;
+  --brand:#a78bfa; --brand-soft:#2e2545; --ok:#4ade80; --ok-soft:#15301f;
+  --bad:#f87171; --bad-soft:#3a1d1d; --warn:#fbbf24; --warn-soft:#3a2d10; --sea:#5ec4d6; --sea-soft:#14303a; --on-brand:#17141f; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,Sarabun,system-ui,sans-serif}
+.th{font-family:Sarabun,Nunito,sans-serif;color:var(--muted)}
+.wrap{max-width:1320px;margin:0 auto;padding-block:28px 80px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(28px,4vw,42px);font-weight:800}
+h2{font-size:26px;font-weight:800;margin-top:56px;scroll-margin-top:70px}
+h2 .th{display:block;font-size:17px;font-weight:600;margin-top:4px}
+.lead{font-size:18px;max-width:72ch;margin:10px 0 0}
+nav.toc{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);margin:22px 0 0;padding:10px 0;display:flex;gap:8px;flex-wrap:wrap}
+nav.toc a{font-weight:700;font-size:14px;color:var(--brand);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px}
+nav.toc a:hover{border-color:var(--brand)}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:16px}
+.cards .box h3{font-size:18px}
+.cards .box p{margin:8px 0 0}
+.cause .box{border-color:var(--bad);background:var(--bad-soft)}
+.tone-brand .box{border-color:var(--brand)}
+.tone-sea .box{border-color:var(--sea)}
+code,pre{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto;margin:10px 0 0;white-space:pre}
+.part{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:22px;margin-top:26px;align-items:start;scroll-margin-top:70px}
+@media (max-width:900px){.part{grid-template-columns:1fr}}
+.part .head{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.pid{background:var(--brand);color:var(--on-brand);font-weight:800;border-radius:10px;padding:4px 10px;font-size:15px}
+.part h3{font-size:22px}
+.part h3 .th{font-size:16px;font-weight:600;margin-left:6px}
+.chip{font-size:13px;font-weight:700;border-radius:999px;padding:5px 12px;border:1px solid var(--line);white-space:nowrap}
+.chip.new{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.chip.later{background:var(--warn-soft);color:var(--warn);border-color:transparent}
+.chip.change{background:var(--bad-soft);color:var(--bad);border-color:transparent}
+.chip.who{background:var(--brand-soft);color:var(--brand);border-color:transparent}
+.chip.sea{background:var(--sea-soft);color:var(--sea);border-color:transparent}
+figure{margin:0}
+.target{border:3px solid var(--ok);border-radius:16px;overflow:hidden;background:var(--card)}
+.target.sea{border-color:var(--sea)}
+.target figcaption,.notthis figcaption{font-weight:800;font-size:14px;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.target figcaption{background:var(--ok-soft);color:var(--ok)}
+.target.sea figcaption{background:var(--sea-soft);color:var(--sea)}
+.target img,.notthis img,.extra img{display:block;width:100%;height:auto}
+.stack{display:grid;gap:14px;min-width:0}
+.extra{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.extra figcaption{font-size:13px;font-weight:700;padding:6px 10px;color:var(--muted)}
+.notthis{border:2px dashed var(--bad);border-radius:12px;overflow:hidden;background:var(--card);position:relative}
+.notthis figcaption{background:var(--bad-soft);color:var(--bad)}
+.notthis img{filter:saturate(.55);max-height:260px;object-fit:cover;object-position:top}
+.notthis::after{content:"✕";position:absolute;right:10px;top:42px;font:800 34px/1 Nunito,sans-serif;color:var(--bad);opacity:.85}
+blockquote{margin:0;background:var(--brand-soft);border-radius:12px;padding:12px 14px;font-size:15px}
+blockquote b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);margin-bottom:4px}
+ul.must{margin:0;padding-left:20px}
+ul.must li{margin:4px 0}
+a.full{color:inherit}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:600px){.two{grid-template-columns:1fr}}
+.gate{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:14px}
+.gate div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px}
+.gate div span{font-weight:800;color:var(--brand);margin-right:6px}
+.gate div.must-tool{border-color:var(--bad);background:var(--bad-soft)}
+.steps{counter-reset:s;display:grid;gap:10px;margin-top:14px;padding:0;list-style:none}
+.steps li{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px 12px 56px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;background:var(--brand);color:var(--on-brand);font-weight:800;display:grid;place-items:center}
+.small{font-size:14px;color:var(--muted)}
+.banner{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap}
+.banner .box{flex:1 1 260px;padding:14px 16px}
+.banner b{font-size:15px}
+/* answers */
+.answers{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
+.answers .box{border-color:var(--ok)}
+.answers .k{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ok)}
+.answers q{display:block;font-weight:700;margin-top:4px}
+.answers p{margin:6px 0 0;font-size:15px}
+/* timeline */
+.timeline{list-style:none;margin:16px 0 0;padding:0 0 0 22px;border-left:3px solid var(--line);display:grid;gap:12px}
+.timeline li{position:relative}
+.timeline li::before{content:"";position:absolute;left:-30px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--brand);border:3px solid var(--bg)}
+.timeline time{font-weight:800;color:var(--brand);font-size:14px;display:block}
+.timeline span.w{font-style:italic}
+/* boss list */
+.boss{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin-top:14px}
+.boss div{background:var(--warn-soft);border-radius:12px;padding:10px 12px;font-size:15px}
+.boss div b{display:block;color:var(--warn);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+/* swatches */
+.sw{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.sw div{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 6px;font-size:14px}
+.sw i{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);display:block}
+/* table */
+.tablewrap{overflow-x:auto;margin-top:14px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:15px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--brand-soft);color:var(--brand);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+tr:last-child td{border-bottom:0}
+td.ok{color:var(--ok);font-weight:800}
+td.bad{color:var(--bad);font-weight:800}
+.mini{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:10px}
+.mini div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.mini div b{display:block;font-size:13px;color:var(--brand)}
+.confirm{margin-top:20px;border:3px solid var(--brand);border-radius:20px;padding:20px;background:var(--brand-soft)}
+.confirm h3{font-size:22px}
+.zones{display:grid;grid-template-columns:1fr;gap:8px}
+@media (max-width:600px){.zones{grid-template-columns:1fr}}
+.zones div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}
+.zones div b{display:block;color:var(--brand)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="small">Relief · 13 Nov 2026 · full plan, rebuilt from every tranche talk (11–13 Nov) · nothing moves until you say yes</p>
+<h1>The real plan — full version<br><span class="th" style="font-size:.6em">แผนจริง — ฉบับเต็ม</span></h1>
+<p class="lead">Green frame = the mock you approved (the target). Blue frame = keep it and make it better. Red dashed = what the builders made instead (not this). Each part has your own words and the full list of what it must have.</p>
+<p class="lead th">กรอบเขียว = ม็อกที่อนุมัติ · กรอบฟ้า = เก็บไว้แล้วทำให้ดีขึ้น · กรอบแดงประ = สิ่งที่ทีมทำออกมา (ไม่ใช่อันนี้)</p>
+
+<div class="banner">
+  <div class="box"><b>Who it is for · ผู้ใช้</b><br>Grade 5–9 students. Adult admins and teachers who find new tools hard, hate to learn them, hate hunting for the next step and do not want back-seat help.</div>
+  <div class="box"><b>North star · ทิศทาง</b><br>“Lantern Archipelago &amp; Expedition Compass”: warm paper, purple lantern <code>#663bc4</code>, story islands, Pong the Sand Seal, real motion.</div>
+  <div class="box"><b>Pass mark · เกณฑ์ผ่าน</b><br>Each view ≥90 for looks, 100% for code, against <u>the mock</u>. Every picture opened. Tools proven used. No averaging.</div>
+</div>
+
+<nav class="toc" aria-label="Parts">
+  <a href="#answers">Your answers</a><a href="#words">Your words</a><a href="#t1">Tranche 1</a><a href="#t2">Tranche 2</a><a href="#t3">Tranche 3</a><a href="#t4">Tranche 4</a><a href="#after">After</a><a href="#design">Design kit</a><a href="#kit">Asset kit</a><a href="#tools">Tools + proof</a><a href="#why">Why off</a><a href="#gate">Gate</a><a href="#move">Move out</a><a href="#next">After your yes</a>
+</nav>
+
+<!-- ============ ANSWERS ============ -->
+<h2 id="answers">Your answers today (13 Nov)<span class="th">คำตอบของคุณวันนี้</span></h2>
+<div class="answers">
+  <div class="box"><span class="k">Plan</span><q>“1 yes but not fully track down my convo talking about tranch to see a full detail plan.”</q><p>→ This page now has every tranche talk: T1–T4, B-parts, after-overhaul, design kit and tools.</p></div>
+  <div class="box"><span class="k">Sea visual</span><q>“both … the overview sea is the original one. you can redesign it … but not get rid we need to make it better”</q><p>→ HKICO = desert map mock. Other courses = the original sea, redesigned and better, never removed.</p></div>
+  <div class="box"><span class="k">Tools</span><q>“impeccable i think it not even trigger and all craft tool never use”</q><p>→ New section “Tools + proof”: no proof in the handoff = the gate fails.</p></div>
+  <div class="box"><span class="k">Parent sign-in</span><q>“Email + password”</q><p>→ Parents sign in like teachers and admins: email + password.</p></div>
+  <div class="box"><span class="k">Move out</span><q>“Review decks before 12 Nov, 9–11 Nov superseded plans, Old Oct designs, Competitor + Sep notes”</q><p>→ Moved (never deleted) to <code>D:/algth-archive/2026-11-13-old-designs/</code>.</p></div>
+  <div class="box"><span class="k">Lesson</span><q>“tree section” = the 3-zone lesson</q><p>→ P1 below, with the full zone list.</p></div>
+</div>
+
+<!-- ============ WORDS TIMELINE ============ -->
+<h2 id="words">How the plan was made — your words<span class="th">ที่มาของแผน — คำพูดของคุณ</span></h2>
+<div class="part" style="margin-top:12px">
+  <ol class="timeline">
+    <li><time>28–30 Oct · HKICO stage feedback</time>Top bar at ≥1080p, remove the ⇄ switch button, Next lesson on top and in the side tray, every step follows the “Fix the bug” flow, Pong needs a real identity <span class="w">“not a blue ball”</span>, keep the scenery.</li>
+    <li><time>31 Oct · 9 Nov</time><span class="w">A game and a story per lesson, an island per exam.</span> 9 Nov: more HKICO lessons from real exams + a game per module. Design references list (getlayers, navbar.gallery … React Bits, lucide).</li>
+    <li><time>11 Nov 14:04 · boss feedback</time>The list on the right. You: <span class="w">“full overhual on our platform … so call part listed there is first”.</span></li>
+    <li><time>11 Nov 14:42</time><span class="w">Harvest all design assets; copy, learn, adapt</span> — later <span class="w">“delete what not ours before live”.</span></li>
+    <li><time>11 Nov 15:10</time>Lesson: <span class="w">left too empty, middle crowded, game squeezed.</span> Parent: how do parents get in? If the parent button is separate, they can sign in like teachers and admins.</li>
+    <li><time>12 Nov 01:59 · your picks</time>New: P1, P1·B, P2, P3, P4, P4·B, P6, P7, P9, P10. Later: P5. Change: P8, P11, P12 — <span class="w">“need the Overhual as said when we plan last night”.</span></li>
+    <li><time>12 Nov 09:35 · 12:13 · 12:20</time>Admins need visual support so they never guess the next step. Tranche 1 playable mock approved. <span class="w">“start add the Real game for any module and it own story for HKICO.”</span></li>
+    <li><time>12 Nov 18:39</time><span class="w">Stop making mocks and build.</span> Users = Grade 5–9 + adult admins who hate learning, hunting and back-seat help. Redesign from Tranche 1 using all resources.</li>
+    <li><time>13 Nov</time>Deck rejected: sign-in lost motion, parent page empty, no 3-zone, 3D Pong became 2D, buttons scattered, game squeezed, sea gone, Teacher Today plainer, report and class setup back to old designs. <span class="w">“Move old design out … make sure all agent will reach the real plan.”</span></li>
+  </ol>
+  <div class="stack">
+    <div class="box"><b>Boss feedback · 11 Nov 14:04</b>
+      <div class="boss" style="grid-template-columns:1fr">
+        <div><b>Parents</b>No password; /invite has no button.</div>
+        <div><b>Class making</b>Too many clicks; plain buttons; next step unclear. “New card” is not a known word.</div>
+        <div><b>Multiple-choice code</b>Line-by-line code needs its own scroll; hard to know where to look.</div>
+        <div><b>Tasks</b>Unclear; too much hunting.</div>
+        <div><b>Content</b>More HKICO lessons from real exam files, each with its own game + UI overhaul.</div>
+        <div><b>Parent reports</b>Automatic email and LINE, with a PDF progress summary.</div>
+        <div><b>Users</b>Kids and older adults who hate navigating and finding things.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ TRANCHE 1 ============ -->
+<h2 id="t1">Tranche 1 — build first<span class="th">ชุดที่ 1 — สร้างก่อน</span></h2>
+
+<!-- Sign-in -->
+<section class="part" id="s">
+  <div class="head"><span class="pid">S</span><h3>Sign-in page<span class="th">หน้าเข้าสู่ระบบ</span></h3><span class="chip new">Keep + more motion</span><span class="chip who">Claude</span></div>
+  <figure class="target"><figcaption><span>TARGET · the moving 3D island sign-in — keep it, add more motion</span><span class="th">เก็บไว้ + เพิ่มการเคลื่อนไหว</span></figcaption><a class="full" href="pictures/built/login-old.png" target="_blank"><img src="pictures/built/login-old.png" alt="Old sign-in: 3D island with Mok the fog spirit, lanterns and trees, moving"></a></figure>
+  <div class="stack">
+    <blockquote><b>Your words</b>“why do we delete the motion and animation out? … i just say to improve and add more now it just model in plain color???”</blockquote>
+    <ul class="must"><li>Keep the live 3D island and its motion; add more life, never less.</li><li>Two doors: <b>Student</b> (username) · <b>Parent, teacher or admin</b> (email + password).</li><li>Orbital-ring loader while the island loads.</li></ul>
+    <figure class="notthis"><figcaption>NOT THIS · still, plain colour</figcaption><a class="full" href="pictures/built/login-new.png" target="_blank"><img src="pictures/built/login-new.png" alt="New static sign-in"></a></figure>
+  </div>
+</section>
+
+<!-- P1 -->
+<section class="part" id="p1">
+  <div class="head"><span class="pid">P1</span><h3>Student lesson — 3-zone workspace<span class="th">บทเรียน — พื้นที่ทำงาน 3 ส่วน</span></h3><span class="chip new">Approved: new</span><span class="chip who">Claude</span></div>
+  <figure class="target"><figcaption><span>TARGET · Tranche 1 playable mock (approved 12 Nov 12:13)</span><span class="th">เป้าหมาย</span></figcaption><a class="full" href="pictures/mock/t1-lesson.png" target="_blank"><img src="pictures/mock/t1-lesson.png" alt="3-zone lesson mock: code trace left, 5-part task centre, 3D desert stage right, one top bar"></a></figure>
+  <div class="stack">
+    <blockquote><b>Your words (13 Nov)</b>“here is the tree section plan? and why we ditch pong 3d game to use 2d motion … why do button placement need user to find it one on top one right one bottom??? i like the approach on have the char face tell you detail under game. but not make game too small and unclear and crush it.”</blockquote>
+    <div class="box"><b>Top bar · 56 px · max width 1680 at ≥1080p</b>
+      <ul class="must"><li>Left: Back + island badge.</li><li>Centre: steps 1–4 — done green ✓, now purple pulse, next muted.</li><li>Right: Saved ✓ / บันทึกแล้ว · TH/EN · <b>Next lesson</b>.</li><li>Tablet: numbered dots. Phone: “Step 2 of 4 / ขั้นที่ 2 จาก 4” + 2 px bar.</li><li>No ⇄ switch button.</li></ul></div>
+    <div class="zones">
+      <div><b>Zone 1 · Trace</b>Code lines in their own scroll, sticky line numbers (JetBrains Mono), live variable watch, no page jump. Back / Step / Reset under it.</div>
+      <div><b>Zone 2 · Task</b>Do · Have · Done-when · Check · Learn, no accordion. Step / Run / Check in the thumb zone. Every step = “Fix the bug” flow.</div>
+      <div><b>Zone 3 · Stage</b><b style="display:inline;color:inherit">3D</b> Three.js, Pong the Sand Seal, 240–340 px tall, not squeezed. <b style="display:inline;color:inherit">Pong’s face card under the game</b>. Next lesson in the side tray.</div>
+    </div>
+    <ul class="must"><li>Balance (11 Nov 15:10): left not empty, middle not crowded, game not squeezed.</li><li>Remove the old 56 px stage clamp and the “board” hiding.</li><li>Keep the scenery.</li></ul>
+    <figure class="extra"><figcaption>Phone version of the same mock</figcaption><a class="full" href="pictures/mock/t1-lesson-phone.png" target="_blank"><img src="pictures/mock/t1-lesson-phone.png" alt="Phone version of the lesson mock" style="width:60%;margin:0 auto"></a></figure>
+    <figure class="notthis"><figcaption>NOT THIS · 2D strip, buttons top + right + bottom</figcaption><a class="full" href="pictures/built/s-lesson-new.png" target="_blank"><img src="pictures/built/s-lesson-new.png" alt="Built lesson: small 2D picture, buttons spread out"></a></figure>
+  </div>
+</section>
+
+<!-- P1·B -->
+<section class="part" id="p1b">
+  <div class="head"><span class="pid">P1·B</span><h3>Loading states that feel alive<span class="th">หน้าโหลดที่มีชีวิต</span></h3><span class="chip new">Approved: new</span><span class="chip who">Claude</span></div>
+  <div class="box">
+    <ul class="must">
+      <li>While the 3D stage loads: the <b>sand-boat</b> crossing the dunes (from the Tranche 1 mock) with an <b>orbital-ring loader</b> (1400 ms, rings 220 ms apart).</li>
+      <li>Lists and cards: <b>shimmer skeleton</b> (1500 ms), the same shape as the real content, so nothing jumps.</li>
+      <li>Pong shown as the real seal character while waiting — <b>never the blue ball</b> placeholder from the mock.</li>
+      <li>Calm motion when the device asks for less motion.</li>
+    </ul>
+  </div>
+  <div class="stack"><blockquote><b>Your words (28 Oct)</b>The character needs a real identity, “not a blue ball”.</blockquote></div>
+</section>
+
+<!-- P2 -->
+<section class="part" id="p2">
+  <div class="head"><span class="pid">P2</span><h3>HKICO real past papers · a game + story per lesson · Pong<span class="th">ข้อสอบจริง HKICO · เกมและเรื่องราวทุกบท · ปอง</span></h3><span class="chip new">Approved: new</span><span class="chip who">Claude</span></div>
+  <figure class="target"><figcaption><span>TARGET · Pong the Sand Seal moving across the desert</span><span class="th">ปองเคลื่อนที่บนทะเลทราย</span></figcaption><a class="full" href="pictures/mock/t2-p6-seal.png" target="_blank"><img src="pictures/mock/t2-p6-seal.png" alt="Sand seal moving between Camp, Ridge, Oasis and Beacon with a compass"></a></figure>
+  <div class="stack">
+    <blockquote><b>Your words (12 Nov 12:20)</b>“start add the Real game for any module and it own story for HKICO.”</blockquote>
+    <ul class="must">
+      <li>“Heat Round” Paper 1 and Paper 2 from the real HKICO files (10 modules: 5 Scratch + 5 Blockly, the Sand Seal expedition, 5 steps each).</li>
+      <li>Each lesson its own small game: e.g. <b>sand-sifter</b>, <b>dune buggy</b>, <b>solar prism</b>.</li>
+      <li>Pong has a real identity: face, moves, reacts to right and wrong answers.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- SEA -->
+<section class="part" id="sea">
+  <div class="head"><span class="pid">MAP</span><h3>Course maps — desert for HKICO, the original sea for the rest<span class="th">แผนที่คอร์ส — ทะเลทรายสำหรับ HKICO ทะเลเดิมสำหรับคอร์สอื่น</span></h3><span class="chip new">HKICO: mock</span><span class="chip sea">Others: keep + redesign</span><span class="chip who">Claude</span></div>
+  <div class="two" style="grid-column:1">
+    <figure class="target"><figcaption><span>HKICO · desert map mock (10 Nov)</span></figcaption><a class="full" href="pictures/mock/hk-map.png" target="_blank"><img src="pictures/mock/hk-map.png" alt="HKICO desert map with Camp, Supply tent, Oasis, Workshop, Sand-boat yard"></a></figure>
+    <figure class="target sea"><figcaption><span>Other courses · the original sea — keep, make better</span></figcaption><a class="full" href="pictures/built/s-courses-sea-old.png" target="_blank"><img src="pictures/built/s-courses-sea-old.png" alt="Original island sea map on My lessons: Luau Lab, POSN, Python, HKICO islands"></a></figure>
+  </div>
+  <div class="stack">
+    <blockquote><b>Your words (13 Nov)</b>“both the mock is or student who reach HKICO the overview sea is the original one. you can redesign it cause it in the whole overhaul plan too but not get rid we need to make it better”</blockquote>
+    <ul class="must">
+      <li>A student who opens HKICO sees the <b>desert map</b>.</li>
+      <li>The overview of all courses stays the <b>sea of islands</b>: redesigned in the new look, richer, never removed or replaced by a list.</li>
+      <li>The course page opens on the map, not a long scroll.</li>
+    </ul>
+    <figure class="notthis"><figcaption>NOT THIS · long plain list, no sea</figcaption><a class="full" href="pictures/built/s-course-py-new.png" target="_blank"><img src="pictures/built/s-course-py-new.png" alt="Built course page: long list"></a></figure>
+  </div>
+</section>
+
+<!-- P3 -->
+<section class="part" id="p3">
+  <div class="head"><span class="pid">P3</span><h3>Parent sign-in, invite and child progress<span class="th">ผู้ปกครอง เข้าระบบ รับคำเชิญ ดูความคืบหน้าลูก</span></h3><span class="chip new">Approved: new</span><span class="chip who">GPT</span></div>
+  <figure class="target"><figcaption><span>TARGET · warm parent card + child’s progress + LINE opt-in</span><span class="th">การ์ดอบอุ่น + ความคืบหน้าลูก + LINE</span></figcaption><a class="full" href="pictures/mock/t1-parent.png" target="_blank"><img src="pictures/mock/t1-parent.png" alt="Parent login mock: welcome card left, linked child progress and LINE alerts right"></a></figure>
+  <div class="stack">
+    <blockquote><b>Your words</b>“Parent sign in it suite the purpose but why so empty?!!!” · today: <b>“Email + password”</b></blockquote>
+    <ul class="must">
+      <li><b>Email + password</b>, through the same “Parent, teacher or admin” door as staff. (The mock’s “no password to remember” line is dropped.)</li>
+      <li>Invite page: a clear button to set the password, not an empty page.</li>
+      <li>Welcome side + “your child” side; straight to the child’s progress after sign-in.</li>
+      <li>LINE progress alerts: an honest opt-in card (says plainly what is ready and what is not).</li>
+      <li>Plain words: no “card”, no tech words.</li>
+    </ul>
+    <figure class="extra"><figcaption>11 Nov mock: student account vs parent account, LINE switch</figcaption><a class="full" href="pictures/mock/w11-parent.png" target="_blank"><img src="pictures/mock/w11-parent.png" alt="11 Nov invite mock" style="max-height:300px;object-fit:cover;object-position:top"></a></figure>
+    <figure class="notthis"><figcaption>NOT THIS · one button on an empty page</figcaption><a class="full" href="pictures/built/invite-new.png" target="_blank"><img src="pictures/built/invite-new.png" alt="Built parent invite: mostly empty page"></a></figure>
+  </div>
+</section>
+
+<!-- P4 -->
+<section class="part" id="p4">
+  <div class="head"><span class="pid">P4</span><h3>Class setup wizard — 4 connected steps<span class="th">ตัวช่วยสร้างคลาส 4 ขั้น</span></h3><span class="chip new">Approved: new</span><span class="chip who">GPT</span></div>
+  <figure class="target"><figcaption><span>TARGET · step 2: schedule modes as big cards</span><span class="th">เลือกรูปแบบตารางเป็นการ์ดใหญ่</span></figcaption><a class="full" href="pictures/mock/t1-wizard.png" target="_blank"><img src="pictures/mock/t1-wizard.png" alt="Wizard mock: 4-step progress, schedule mode cards, start date, day chips"></a></figure>
+  <div class="stack">
+    <blockquote><b>Your words</b>“class set up also back to old design!!! over the new one?” · 12 Nov 09:35: admins need visual support so they never guess the next step.</blockquote>
+    <ul class="must">
+      <li>One connected rail: Course &amp; campus → Schedule → Teacher → Pay &amp; confirm.</li>
+      <li>Course and campus as picture cards, not drop-downs.</li>
+      <li><b>Teacher clash check</b> and <b>pay preview</b> (SalaryRevision) shown before Create.</li>
+      <li>Fix dark parts where text blends in (contrast).</li>
+      <li>Fewer clicks; bold buttons; the next step always obvious.</li>
+    </ul>
+    <figure class="extra"><figcaption>11 Nov wizard mock, step 1 (campus chips + course cards)</figcaption><a class="full" href="pictures/mock/w11-wizard.png" target="_blank"><img src="pictures/mock/w11-wizard.png" alt="11 Nov wizard step 1" style="max-height:300px;object-fit:cover;object-position:top"></a></figure>
+    <figure class="notthis"><figcaption>NOT THIS · old form with drop-downs</figcaption><a class="full" href="pictures/built/a-wizard-new.png" target="_blank"><img src="pictures/built/a-wizard-new.png" alt="Built class setup: plain form"></a></figure>
+  </div>
+</section>
+
+<!-- P4·B -->
+<section class="part" id="p4b">
+  <div class="head"><span class="pid">P4·B</span><h3>Schedule modes<span class="th">รูปแบบตารางเรียน</span></h3><span class="chip new">Approved: new</span><span class="chip who">GPT</span></div>
+  <div class="mini" style="margin-top:0">
+    <div><b>Weekly</b>Start date · weekday pills · skips holidays</div>
+    <div><b>Single date</b>One session on one day</div>
+    <div><b>Intensive</b>e.g. 180 min per day for the whole course</div>
+    <div><b>Flexible</b>Students with their own fixed times</div>
+  </div>
+  <div class="stack"><blockquote><b>Your words</b>“add in Start date for weekly class, and option to make it intensive like 180 minute perrdays for whole, or flexible schedule for student that have fixed specific time.”</blockquote><p class="small">Four modes stay unless you say three (Single date was added in GPT’s session).</p></div>
+</section>
+
+<!-- ============ TRANCHE 2 ============ -->
+<h2 id="t2">Tranche 2 — HKICO depth, classroom, teacher pay<span class="th">ชุดที่ 2 — HKICO เชิงลึก ห้องเรียน ค่าสอน</span></h2>
+
+<section class="part" id="p5">
+  <div class="head"><span class="pid">P5</span><h3>HKICO question bank with the 5-part card<span class="th">คลังข้อสอบ 5 ส่วน</span></h3><span class="chip later">Your pick: later</span><span class="chip who">Claude</span></div>
+  <figure class="target"><figcaption><span>TARGET · Do / Have / Done-when / Check / Learn + trace + Pong telemetry</span></figcaption><a class="full" href="pictures/mock/t2-p5-contract.png" target="_blank"><img src="pictures/mock/t2-p5-contract.png" alt="P5 mock"></a></figure>
+  <div class="stack"><ul class="must"><li>Marked <b>later</b> on 12 Nov. Not built until you say.</li></ul></div>
+</section>
+
+<section class="part" id="p6">
+  <div class="head"><span class="pid">P6</span><h3>Sand Seal motion on the desert<span class="th">ปองเคลื่อนที่บนทะเลทราย</span></h3><span class="chip new">Approved: new</span><span class="chip who">Claude</span></div>
+  <figure class="target"><figcaption><span>TARGET · moving seal, path, oasis ripple, compass</span></figcaption><a class="full" href="pictures/mock/t2-p6-seal.png" target="_blank"><img src="pictures/mock/t2-p6-seal.png" alt="P6 mock"></a></figure>
+  <div class="stack"><ul class="must"><li>Lives in the lesson’s stage (P1 zone 3) and on the HKICO desert map.</li><li>Built in 3D (Blender MCP first; Meshy only for the character, cost posted first).</li></ul></div>
+</section>
+
+<section class="part" id="p7">
+  <div class="head"><span class="pid">P7</span><h3>Classroom Today — live, one row per pupil<span class="th">ห้องเรียนวันนี้ — แถวเดียวต่อนักเรียน</span></h3><span class="chip new">Approved: new</span><span class="chip who">GPT</span></div>
+  <figure class="target"><figcaption><span>TARGET · big Present / Late / Absent / Excused chips + 3 stars</span><span class="th">ปุ่มใหญ่ มา/สาย/ขาด/ลา + ดาว 3 ดวง</span></figcaption><a class="full" href="pictures/mock/t2-p7-teacher.png" target="_blank"><img src="pictures/mock/t2-p7-teacher.png" alt="P7 mock"></a></figure>
+  <div class="stack">
+    <blockquote><b>Your words (13 Nov)</b>“teacher today look even plainer after i say clearer and no button hunt!!! class report is like you pick up the oldest design in this directory”</blockquote>
+    <ul class="must">
+      <li>Live roster: each pupil’s current lesson step.</li>
+      <li>One-tap attendance, then lock. Make-up visitor joins the list.</li>
+      <li>Homework score grid.</li>
+      <li>Class report uses this layout, not the old calendar + checkbox form.</li>
+    </ul>
+    <div class="two">
+      <figure class="notthis"><figcaption>NOT THIS · Today</figcaption><a class="full" href="pictures/built/t-today-new.png" target="_blank"><img src="pictures/built/t-today-new.png" alt="Built teacher today: plain list"></a></figure>
+      <figure class="notthis"><figcaption>NOT THIS · Report</figcaption><a class="full" href="pictures/built/t-logs-new.png" target="_blank"><img src="pictures/built/t-logs-new.png" alt="Built class report: calendar and checkboxes"></a></figure>
+    </div>
+  </div>
+</section>
+
+<section class="part" id="p8">
+  <div class="head"><span class="pid">P8</span><h3>Teacher pay, clear to the teacher<span class="th">ค่าสอนที่ครูเห็นชัด</span></h3><span class="chip change">Your pick: change — Overhaul</span><span class="chip who">GPT</span></div>
+  <figure class="target"><figcaption><span>STARTING POINT · totals, unpriced alert, per-session rows, bank CSV</span></figcaption><a class="full" href="pictures/mock/t2-p8-pay.png" target="_blank"><img src="pictures/mock/t2-p8-pay.png" alt="P8 mock"></a></figure>
+  <div class="stack"><blockquote><b>Your words (12 Nov)</b>“need the Overhual as said when we plan last night”</blockquote><ul class="must"><li>Keep the idea (pay works for every schedule mode); redesign in the new look before building.</li></ul></div>
+</section>
+
+<!-- ============ TRANCHE 3 ============ -->
+<h2 id="t3">Tranche 3 — full HKICO course, islands, admin operations<span class="th">ชุดที่ 3 — คอร์ส HKICO เต็ม เกาะ งานแอดมิน</span></h2>
+
+<section class="part" id="p9">
+  <div class="head"><span class="pid">P9</span><h3>HKICO past-paper course<span class="th">คอร์สข้อสอบเก่า</span></h3><span class="chip new">Approved: new</span><span class="chip who">Claude</span></div>
+  <figure class="target"><figcaption><span>TARGET · question tabs + 5-part card + code trace</span></figcaption><a class="full" href="pictures/mock/t3-p9-curriculum.png" target="_blank"><img src="pictures/mock/t3-p9-curriculum.png" alt="P9 mock"></a></figure>
+  <div class="stack"><ul class="must"><li>Every lesson uses the same 5-part card and 3-zone layout as P1.</li></ul></div>
+</section>
+
+<section class="part" id="p10">
+  <div class="head"><span class="pid">P10</span><h3>Journey map with stars and badges<span class="th">แผนที่การเดินทาง ดาว และเหรียญ</span></h3><span class="chip new">Approved: new</span><span class="chip who">Claude</span></div>
+  <figure class="target"><figcaption><span>TARGET · stops, stars, “you are here”, badges</span></figcaption><a class="full" href="pictures/mock/t3-p10-islands.png" target="_blank"><img src="pictures/mock/t3-p10-islands.png" alt="P10 mock"></a></figure>
+  <div class="stack">
+    <blockquote><b>Your words</b>“why now it just plain design??? + big scroll??? where my sea visual”</blockquote>
+    <ul class="must"><li>Sits on the maps in “Course maps” above: desert for HKICO, the sea for the rest.</li></ul>
+  </div>
+</section>
+
+<section class="part" id="p11">
+  <div class="head"><span class="pid">P11</span><h3>Drag-and-drop calendar, clash stop, batch lock, audit log<span class="th">ปฏิทินลากวาง กันชน ล็อก บันทึก</span></h3><span class="chip change">Your pick: change — Overhaul</span><span class="chip who">GPT</span></div>
+  <figure class="target"><figcaption><span>STARTING POINT</span></figcaption><a class="full" href="pictures/mock/t3-p11-ops.png" target="_blank"><img src="pictures/mock/t3-p11-ops.png" alt="P11 mock"></a></figure>
+  <div class="stack"><ul class="must"><li>Drag a class to a new time; room and teacher clashes are stopped before they happen.</li><li>Batch attendance confirm and session lock, with a history of who changed what.</li><li>Redesign in the new look before building.</li></ul></div>
+</section>
+
+<section class="part" id="p12">
+  <div class="head"><span class="pid">P12</span><h3>Payroll, payslips and export<span class="th">เงินเดือน สลิป และไฟล์ส่งออก</span></h3><span class="chip change">Your pick: change — Overhaul</span><span class="chip who">GPT</span></div>
+  <figure class="target"><figcaption><span>STARTING POINT</span></figcaption><a class="full" href="pictures/mock/t3-p12-payslips.png" target="_blank"><img src="pictures/mock/t3-p12-payslips.png" alt="P12 mock"></a></figure>
+  <div class="stack"><ul class="must"><li>SalaryRevision payroll engine.</li><li>Payslips, dispute status, CSV and PDF export.</li><li>Redesign in the new look before building.</li></ul></div>
+</section>
+
+<!-- ============ TRANCHE 4 ============ -->
+<h2 id="t4">Tranche 4 — the ecosystem<span class="th">ชุดที่ 4 — ระบบรอบด้าน</span></h2>
+<p class="lead">From the 12 Nov plan. (The 11 Nov “multi-module curriculum” moved to “After”.)</p>
+<div class="cards tone-brand">
+  <div class="box"><h3>My World hub</h3><p>Island quest map, trophy room, character dress-up, quests.</p></div>
+  <div class="box"><h3>Parent reports</h3><p>Weekly email, LINE message and a PDF term report — sent automatically.</p></div>
+  <div class="box"><h3>One chrome for everyone</h3><p>Staff top bar 52 px: branch switch, Ctrl+K search, status dot, bell, avatar role switch. Parent: floating pill header. Dark mode with a squish switch.</p></div>
+</div>
+
+<!-- ============ AFTER ============ -->
+<h2 id="after">After the overhaul<span class="th">หลังจากยกเครื่องเสร็จ</span></h2>
+<div class="cards tone-brand">
+  <div class="box"><h3>A real game + story per HKICO module</h3><p>One island per exam. More lessons from real exam files. Decision 38: 8 new modules + 2 finals, 34 lessons.</p></div>
+  <div class="box"><h3>Student’s own world</h3><p>Students decorate their world with items earned by finishing lessons.</p></div>
+  <div class="box"><h3>Finish line + publish</h3><p>All HKICO ready → publish on Netlify + Supabase only on your word → promo package (video, social, landing, poster) TH + EN.</p></div>
+  <div class="box"><h3>Course order</h3><p>HKICO → fastx POSN → POSN → Luau. Robotics last.</p></div>
+</div>
+
+<!-- ============ DESIGN KIT ============ -->
+<h2 id="design">Design kit everyone uses<span class="th">ชุดออกแบบที่ทุกคนต้องใช้</span></h2>
+<div class="cards">
+  <div class="box"><h3>Colours</h3>
+    <div class="sw">
+      <div><i style="background:#fbf8f3"></i>Sunlit Paper #fbf8f3</div>
+      <div><i style="background:#ffffff"></i>Cloud #ffffff</div>
+      <div><i style="background:#1b2440"></i>Midnight Ink #1b2440</div>
+      <div><i style="background:#663bc4"></i>Lantern Amethyst #663bc4</div>
+    </div>
+    <p class="small">Corners: control 14 · card 20 · stage 24. Touch targets 44 / 48.</p></div>
+  <div class="box"><h3>Type</h3><p>Nunito / Outfit with Noto Sans Thai, Mitr and Sarabun. Thai line height ≥1.35 for headings, 1.65–1.8 for body; no tight letter spacing on Thai. Code in JetBrains Mono.</p></div>
+  <div class="box"><h3>Motion and texture</h3>
+    <div class="mini">
+      <div><b>Elastic stepper</b>420 ms bounce</div>
+      <div><b>Orbital loader</b>1400 ms, 220 ms stagger</div>
+      <div><b>Shimmer</b>1500 ms</div>
+      <div><b>Grain</b>3.5–4.5%</div>
+      <div><b>Mesh glow · magnetic buttons</b></div>
+      <div><b>Squish switch · 40 ms cascade</b></div>
+    </div></div>
+  <div class="box"><h3>Libraries and assets</h3><p>React Bits (218 free; 154 fit — keep the licence note) · lucide icons (stroke 2.25 students, 1.75 staff) · Three 0.186.0 · GSAP 3.13.0 · your jiro collection (motion guide, 17 GIFs, 24 pictures). 3D: Blender MCP first; Meshy only for characters, cost posted first.</p></div>
+  <div class="box"><h3>Reference sites</h3><p>getlayers, navbar.gallery, footer.design, cta.gallery, 404s.design, bentogrids, loadmo.re, wonderlist, appshot, grainient, jiro.build, designspells, refero, supahero, mobbin, typewolf. Learn and adapt; never copy their text, art or brand; remove what is not ours before going live.</p></div>
+</div>
+
+<!-- ============ ASSET KIT (added 13 Nov, Owner: "yes add the asset kit") ============ -->
+<h2 id="kit">Our own asset kit (new step, starts first)<span class="th">ชุดชิ้นงานออกแบบของเราเอง (ขั้นใหม่ ทำก่อน)</span></h2>
+<blockquote style="margin-top:14px"><b>Your words (13 Nov)</b>“yes add the asset kit”</blockquote>
+<p class="lead">We collected about 4,400 reference files from your sites (our 12 Nov set plus the TripManager drop at 09:00 on 13 Nov), but they stayed as pictures. Nobody turned them into our own pieces, and the gate never checked it. This step fixes that.</p>
+<div class="cards tone-brand">
+  <div class="box"><h3>1 · Study notes</h3><p>Notes per site group from all our captures. TripManager’s notes are a guide to the method only; its pink-paper theme and travel screens are not ours.</p></div>
+  <div class="box"><h3>2 · Pick per screen</h3><p>For each of our screens, choose the patterns: 3-zone lesson, sea map, HKICO desert stage, parent email sign-in, class wizard (4 modes), teacher day, payroll and payslips.</p></div>
+  <div class="box"><h3>3 · Build once, in our style</h3><p>Each chosen pattern is rebuilt once in Lantern Isles colours, type and motion, kept in one shared place in the app, with a kit page that shows a picture of every piece.</p></div>
+  <div class="box"><h3>4 · Prove it</h3><p>Every handoff lists the kit pieces it used. The gate checks it. Missing = fail.</p></div>
+  <div class="box"><h3>5 · Fill the gaps</h3><p>Re-capture the thin sites: typewolf body fonts, wonderlist (blocked), grainient (promo box), refero (stopped at 17).</p></div>
+</div>
+<p class="small">Order: built in the order of the Tranche 1 screens, HKICO first. Rules stay: React Bits and lucide only from their official source with the licence note; never copy other sites’ text, art, brand or whole layouts; reference copies are removed before going live.</p>
+
+<!-- ============ TOOLS ============ -->
+<h2 id="tools">Tools that must be used — and proven<span class="th">เครื่องมือที่ต้องใช้จริง และต้องมีหลักฐาน</span></h2>
+<blockquote style="margin-top:14px"><b>Your words (13 Nov)</b>“we have all tool all skill we need impeccable i think it not even trigger and all craft tool never use”</blockquote>
+<p class="lead">You are right. I checked: Impeccable is switched on in the builders’ folders, but it reads the <b>wrong design file</b> (Walnut), so it had nothing real to check against. No Craft tool output appears in any handoff. From now on every handoff lists its tool proof; <b>no proof = the gate fails</b>.</p>
+<div class="tablewrap"><table>
+  <thead><tr><th>Tool</th><th>What it is for</th><th>Who</th><th>Proof in every handoff</th></tr></thead>
+  <tbody>
+    <tr><td><b>Impeccable</b> (hook + critique + audit)</td><td>Design check after every UI edit, against Lantern Isles</td><td>Claude, GPT, Relief</td><td>Hook on in the folder · <code>.impeccable/critique/&lt;screen&gt;</code> saved · score</td></tr>
+    <tr><td><b>UI/UX Pro Max</b></td><td>Layout, touch, contrast, motion rules</td><td>Claude, GPT, Relief</td><td>Checklist result per screen</td></tr>
+    <tr><td><b>FigCraft</b></td><td>Design frames before building</td><td>Claude, GPT</td><td>Frame file + picture</td></tr>
+    <tr><td><b>DesignCraft</b></td><td>Concept boards</td><td>GPT</td><td>Board picture</td></tr>
+    <tr><td><b>WordCraft</b></td><td>TH + EN wording</td><td>Claude</td><td>Copy sheet</td></tr>
+    <tr><td><b>VectorCraft</b></td><td>Icons and SVG art</td><td>Claude</td><td>SVG files</td></tr>
+    <tr><td><b>EffectCraft · SoundCraft</b></td><td>Visual effects · UI sounds</td><td>Claude</td><td>Effect / sound files</td></tr>
+    <tr><td><b>PhotoCraft</b></td><td>Screenshots and pictures</td><td>Claude, Relief</td><td>Picture set</td></tr>
+    <tr><td><b>GridCraft · PdfCraft</b></td><td>Sheets · PDF reports and payslips</td><td>GPT (PdfCraft also Relief)</td><td>Sheet / PDF checked</td></tr>
+    <tr><td><b>DeckCraft</b></td><td>Slide export of review decks</td><td>Relief</td><td>Slide file</td></tr>
+    <tr><td><b>Blender MCP · Meshy</b></td><td>3D stage, Pong</td><td>Claude</td><td>Scene file; Meshy cost posted first</td></tr>
+  </tbody>
+</table></div>
+<div class="tablewrap"><table>
+  <thead><tr><th>Working folder</th><th>Branch</th><th>Impeccable hook</th><th>Design file it reads</th></tr></thead>
+  <tbody>
+    <tr><td>main (D:/prototype1)</td><td>master</td><td class="ok">on</td><td class="ok">Lantern Isles</td></tr>
+    <tr><td>claude-sleep1109-hkico</td><td>claude/ovn-th-phone-lesson-bar</td><td class="ok">on</td><td class="bad">Walnut ✕</td></tr>
+    <tr><td>gpt-sleep1109-plan</td><td>gpt/ovn-p7-teacher-day</td><td class="ok">on</td><td class="bad">Walnut ✕</td></tr>
+    <tr><td>relief-hkr3b</td><td>relief/tranche3-gate</td><td class="ok">on</td><td class="bad">Walnut ✕</td></tr>
+    <tr><td>gpt-sleep1109-admin, claude-audit, claude-hints, claude-lite-focus</td><td>older</td><td class="bad">detector only, no hook</td><td class="bad">Walnut ✕</td></tr>
+  </tbody>
+</table></div>
+
+<!-- ============ WHY ============ -->
+<h2 id="why">Why we went off the plan (measured, my fault)<span class="th">ทำไมงานหลุดแผน (ตรวจวัดแล้ว ความผิดของ Relief)</span></h2>
+<div class="cards cause">
+  <div class="box">
+    <h3>1. The builders’ design file is another school’s old admin notes</h3>
+    <p>Every builder branch was cut from master on 29 Oct. There the design file is the <b>Walnut EduTech School Admin</b> notes from 25 Sep, not Lantern Isles. Impeccable reads this file.</p>
+  </div>
+  <div class="box">
+    <h3>2. Your approved mocks never reached them</h3>
+    <p>The playable mocks and the 12 Nov plan are in no builder branch. Three mock pages are not even saved in git.</p>
+  </div>
+  <div class="box">
+    <h3>3. My overnight brief told them to ignore the mocks</h3>
+    <p>I wrote: <i>“Earlier mocks in docs/proposals/ are history, not the target.”</i> I misread “no more mocks” (= stop mocking, build it) as “drop the mocks”. My gates then compared new vs old build, never against the mock.</p>
+  </div>
+</div>
+
+<!-- ============ GATE ============ -->
+<h2 id="gate">How every piece is checked (Triple-Lock)<span class="th">ตรวจงานทุกชิ้นอย่างไร</span></h2>
+<div class="cards tone-brand">
+  <div class="box"><h3>Lock 1 · Impeccable</h3><p>Hook on, reading Lantern Isles; critique saved per screen.</p></div>
+  <div class="box"><h3>Lock 2 · Side by side</h3><p>The built screen next to its green mock, with an Old | New switch per part.</p></div>
+  <div class="box"><h3>Lock 3 · Hard look</h3><p>PC 1920 · tablet 768 · phone 375, Thai and English. Each view ≥90, code 100%, no averaging, every picture opened.</p></div>
+</div>
+<div class="gate">
+  <div><span>1</span>One job, one main button per screen</div>
+  <div><span>2</span>“Where am I / what next” always visible</div>
+  <div><span>3</span>No hunting: next step on screen, no scroll</div>
+  <div><span>4</span>Plain words, TH + EN, every task clear</div>
+  <div><span>5</span>Mistakes are safe and undoable</div>
+  <div><span>6</span>Keyboard, contrast, 44 px targets</div>
+  <div><span>7</span>Fits PC / tablet / phone, no cut text</div>
+  <div><span>8–11</span>Lesson: 3 zones, 5-part task, 3D stage big, buttons in one place</div>
+  <div><span>12–16</span>Admin: one next step, no back-seat help, clash + pay before Create, no old forms</div>
+  <div><span>+</span>Matches the approved mock and the plan’s effort, not only “fixed”</div>
+  <div class="must-tool"><span>NEW</span>Tool proof attached (Impeccable, UI/UX Pro Max, the Craft tools for that job). Missing = fail.</div>
+  <div class="must-tool"><span>NEW</span>Asset-kit pieces used are listed and come from our kit. Missing = fail.</div>
+</div>
+
+<!-- ============ MOVE ============ -->
+<h2 id="move">What moves out (your list)<span class="th">สิ่งที่ย้ายออก</span></h2>
+<p class="lead">Moved, never deleted, to <code>D:/algth-archive/2026-11-13-old-designs/</code> (outside the project). No branch is deleted.</p>
+<div class="cards tone-sea">
+  <div class="box"><h3>Competitor + Sep notes</h3><p>Walnut admin text in <code>design.md</code> (replaced by Lantern Isles everywhere), <code>designlearningplatform.md</code>, <code>Algonova Demo UI Spec.md</code>, <code>algorithmics-thailand-build-prompt.md</code>, the old root <code>index.html</code>.</p></div>
+  <div class="box"><h3>Old Oct designs</h3><p><code>docs/design/r15/</code> (old sea-voyage design) and <code>docs/admin-v2/figcraft/</code> (Oct class setup and class monitoring). The live sea itself stays in the app.</p></div>
+  <div class="box"><h3>9–11 Nov superseded plans</h3><p>Roadmaps and mocks the 12 Nov plan replaced. The approved 10–12 Nov mocks shown on this page stay.</p></div>
+  <div class="box"><h3>Review decks before 12 Nov</h3><p>Old folders in <code>review/</code> (about 1,000).</p></div>
+</div>
+
+<!-- ============ NEXT ============ -->
+<h2 id="next">After your yes — what I do<span class="th">เมื่อคุณตอบตกลง — สิ่งที่จะทำ</span></h2>
+<ol class="steps">
+  <li><b>One plan file</b> <code>docs/PLAN_NOW.md</code>: this page in words, with the mock pictures saved in git next to it.</li>
+  <li><b>Into every branch:</b> the plan, the mocks and the Lantern Isles design file go into master and every builder and gate branch. Impeccable hook on in every working folder.</li>
+  <li><b>CLAUDE.md = AGENTS.md, shorter:</b> first line points to <code>PLAN_NOW.md</code>; rules in one short list; tool proof required; fewer files to read at start.</li>
+  <li><b>Move the old designs out</b> (list above).</li>
+  <li><b>Tell Claude and GPT</b> in TEAM_CHAT with your words, and fix my brief’s “mocks are history” line. Everyone stays paused until you say go.</li>
+</ol>
+
+<div class="confirm">
+  <h3>Approved 13 Nov · อนุมัติแล้ว 13 พ.ย.</h3>
+  <p>You said “yes” to this plan and “yes add the asset kit”. It is now the plan every agent reads first (<code>docs/PLAN_NOW.md</code>, with this page at <code>docs/plan/plan.html</code>). Everyone stays paused until you say go.</p>
+  <p class="th">คุณตอบตกลงแผนนี้และให้เพิ่มชุดชิ้นงานออกแบบ ตอนนี้เป็นแผนที่ทุกเอเจนต์ต้องอ่านก่อน ทุกคนยังหยุดรอจนกว่าคุณจะสั่งเริ่ม</p>
+</div>
+
+<p class="small" style="margin-top:22px">Pictures: approved 10–12 Nov mocks (now in docs/plan/mocks/); built screens from the 13 Nov deck (gate 317f7c6c); original sea from the old build (c0ae6acd). Click any picture for full size.</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,5048 @@
+{
+  "note": "Inventory of the free React Bits components in the local study clone (raw/reactbits-src, untracked). Names and package lists only; no source is copied here.",
+  "source": "https://github.com/DavidHDev/react-bits",
+  "licence": "MIT + Commons Clause License Condition v1.0 (see raw/reactbits-src/LICENSE.md)",
+  "head": "9d9c687dc4f55b23539aa5417b703078047efa74",
+  "summary": {
+    "total": 218,
+    "byCategory": {
+      "Animations": 38,
+      "Backgrounds": 64,
+      "Components": 48,
+      "Micro": 35,
+      "TextAnimations": 33
+    },
+    "inStack": 154,
+    "port": 49,
+    "outsideStack": 15,
+    "webgl": 102,
+    "webgpu": 2,
+    "withReducedMotion": 205,
+    "withoutReducedMotion": 13,
+    "withOutsideHost": 20,
+    "withDeviceApi": 6,
+    "withScriptInjection": 1
+  },
+  "items": [
+    {
+      "category": "Animations",
+      "name": "AnimatedContent",
+      "path": "src/ts-default/Animations/AnimatedContent",
+      "files": [
+        "AnimatedContent.tsx"
+      ],
+      "lines": 250,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "BlobCursor",
+      "path": "src/ts-default/Animations/BlobCursor",
+      "files": [
+        "BlobCursor.css",
+        "BlobCursor.tsx"
+      ],
+      "lines": 969,
+      "packages": [
+        "react",
+        "three"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "ClickSpark",
+      "path": "src/ts-default/Animations/ClickSpark",
+      "files": [
+        "ClickSpark.tsx"
+      ],
+      "lines": 494,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "Crosshair",
+      "path": "src/ts-default/Animations/Crosshair",
+      "files": [
+        "Crosshair.tsx"
+      ],
+      "lines": 487,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "CrystalizedBall",
+      "path": "src/ts-default/Animations/CrystalizedBall",
+      "files": [
+        "CrystalizedBall.css",
+        "CrystalizedBall.tsx"
+      ],
+      "lines": 1572,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Animations",
+      "name": "Cubes",
+      "path": "src/ts-default/Animations/Cubes",
+      "files": [
+        "Cubes.css",
+        "Cubes.tsx"
+      ],
+      "lines": 750,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "CursorGrid",
+      "path": "src/ts-default/Animations/CursorGrid",
+      "files": [
+        "CursorGrid.css",
+        "CursorGrid.tsx"
+      ],
+      "lines": 681,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "DitherVeil",
+      "path": "src/ts-default/Animations/DitherVeil",
+      "files": [
+        "DitherVeil.css",
+        "DitherVeil.tsx"
+      ],
+      "lines": 873,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Animations",
+      "name": "ElasticMesh",
+      "path": "src/ts-default/Animations/ElasticMesh",
+      "files": [
+        "ElasticMesh.css",
+        "ElasticMesh.tsx"
+      ],
+      "lines": 1464,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "ElectricBorder",
+      "path": "src/ts-default/Animations/ElectricBorder",
+      "files": [
+        "ElectricBorder.css",
+        "ElectricBorder.tsx"
+      ],
+      "lines": 868,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "ElectricLogo",
+      "path": "src/ts-default/Animations/ElectricLogo",
+      "files": [
+        "ElectricLogo.css",
+        "ElectricLogo.tsx"
+      ],
+      "lines": 1105,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Animations",
+      "name": "FadeContent",
+      "path": "src/ts-default/Animations/FadeContent",
+      "files": [
+        "FadeContent.tsx"
+      ],
+      "lines": 416,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "GhostCursor",
+      "path": "src/ts-default/Animations/GhostCursor",
+      "files": [
+        "GhostCursor.css",
+        "GhostCursor.tsx"
+      ],
+      "lines": 1027,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "GlareHover",
+      "path": "src/ts-default/Animations/GlareHover",
+      "files": [
+        "GlareHover.css",
+        "GlareHover.tsx"
+      ],
+      "lines": 384,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "GlowCursor",
+      "path": "src/ts-default/Animations/GlowCursor",
+      "files": [
+        "GlowCursor.css",
+        "GlowCursor.tsx"
+      ],
+      "lines": 1072,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "GradualBlur",
+      "path": "src/ts-default/Animations/GradualBlur",
+      "files": [
+        "GradualBlur.css",
+        "GradualBlur.tsx"
+      ],
+      "lines": 280,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "HalftoneReveal",
+      "path": "src/ts-default/Animations/HalftoneReveal",
+      "files": [
+        "HalftoneReveal.css",
+        "HalftoneReveal.tsx"
+      ],
+      "lines": 912,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "ImageTrail",
+      "path": "src/ts-default/Animations/ImageTrail",
+      "files": [
+        "ImageTrail.css",
+        "ImageTrail.tsx"
+      ],
+      "lines": 330,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "LaserFlow",
+      "path": "src/ts-default/Animations/LaserFlow",
+      "files": [
+        "LaserFlow.css",
+        "LaserFlow.tsx"
+      ],
+      "lines": 992,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "LogoLoop",
+      "path": "src/ts-default/Animations/LogoLoop",
+      "files": [
+        "LogoLoop.css",
+        "LogoLoop.tsx"
+      ],
+      "lines": 1508,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "Magnet",
+      "path": "src/ts-default/Animations/Magnet",
+      "files": [
+        "Magnet.tsx"
+      ],
+      "lines": 292,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "MetaBalls",
+      "path": "src/ts-default/Animations/MetaBalls",
+      "files": [
+        "MetaBalls.css",
+        "MetaBalls.tsx"
+      ],
+      "lines": 687,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "MetallicPaint",
+      "path": "src/ts-default/Animations/MetallicPaint",
+      "files": [
+        "MetallicPaint.css",
+        "MetallicPaint.tsx"
+      ],
+      "lines": 1064,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "Noise",
+      "path": "src/ts-default/Animations/Noise",
+      "files": [
+        "Noise.css",
+        "Noise.tsx"
+      ],
+      "lines": 353,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "OrbitImages",
+      "path": "src/ts-default/Animations/OrbitImages",
+      "files": [
+        "OrbitImages.css",
+        "OrbitImages.tsx"
+      ],
+      "lines": 1091,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "x.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "PixelSwap",
+      "path": "src/ts-default/Animations/PixelSwap",
+      "files": [
+        "PixelSwap.css",
+        "PixelSwap.tsx"
+      ],
+      "lines": 534,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "PixelTrail",
+      "path": "src/ts-default/Animations/PixelTrail",
+      "files": [
+        "PixelTrail.css",
+        "PixelTrail.tsx"
+      ],
+      "lines": 804,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "PixelTransition",
+      "path": "src/ts-default/Animations/PixelTransition",
+      "files": [
+        "PixelTransition.css",
+        "PixelTransition.tsx"
+      ],
+      "lines": 459,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "Ribbons",
+      "path": "src/ts-default/Animations/Ribbons",
+      "files": [
+        "Ribbons.css",
+        "Ribbons.tsx"
+      ],
+      "lines": 598,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "RippleDistortion",
+      "path": "src/ts-default/Animations/RippleDistortion",
+      "files": [
+        "RippleDistortion.css",
+        "RippleDistortion.tsx"
+      ],
+      "lines": 531,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Animations",
+      "name": "ScrollExpand",
+      "path": "src/ts-default/Animations/ScrollExpand",
+      "files": [
+        "ScrollExpand.css",
+        "ScrollExpand.tsx"
+      ],
+      "lines": 384,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "ShapeBlur",
+      "path": "src/ts-default/Animations/ShapeBlur",
+      "files": [
+        "ShapeBlur.css",
+        "ShapeBlur.tsx"
+      ],
+      "lines": 826,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "SplashCursor",
+      "path": "src/ts-default/Animations/SplashCursor",
+      "files": [
+        "SplashCursor.css",
+        "SplashCursor.tsx"
+      ],
+      "lines": 1113,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "StarBorder",
+      "path": "src/ts-default/Animations/StarBorder",
+      "files": [
+        "StarBorder.css",
+        "StarBorder.tsx"
+      ],
+      "lines": 710,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "StickerPeel",
+      "path": "src/ts-default/Animations/StickerPeel",
+      "files": [
+        "StickerPeel.css",
+        "StickerPeel.tsx"
+      ],
+      "lines": 1157,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "Strands",
+      "path": "src/ts-default/Animations/Strands",
+      "files": [
+        "Strands.css",
+        "Strands.tsx"
+      ],
+      "lines": 753,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "SwarmCursor",
+      "path": "src/ts-default/Animations/SwarmCursor",
+      "files": [
+        "SwarmCursor.css",
+        "SwarmCursor.tsx"
+      ],
+      "lines": 1025,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Animations",
+      "name": "TargetCursor",
+      "path": "src/ts-default/Animations/TargetCursor",
+      "files": [
+        "TargetCursor.css",
+        "TargetCursor.tsx"
+      ],
+      "lines": 435,
+      "packages": [
+        "react",
+        "react-dom"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "AcidSquares",
+      "path": "src/ts-default/Backgrounds/AcidSquares",
+      "files": [
+        "AcidSquares.css",
+        "AcidSquares.tsx"
+      ],
+      "lines": 1074,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "AeroShards",
+      "path": "src/ts-default/Backgrounds/AeroShards",
+      "files": [
+        "AeroShards.css",
+        "AeroShards.tsx"
+      ],
+      "lines": 2321,
+      "packages": [
+        "react",
+        "vgpu"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "vgpu"
+      ],
+      "webgl": false,
+      "webgpu": true,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Antigravity",
+      "path": "src/ts-default/Backgrounds/Antigravity",
+      "files": [
+        "Antigravity.css",
+        "Antigravity.tsx"
+      ],
+      "lines": 905,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Aurora",
+      "path": "src/ts-default/Backgrounds/Aurora",
+      "files": [
+        "Aurora.css",
+        "Aurora.tsx"
+      ],
+      "lines": 542,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Balatro",
+      "path": "src/ts-default/Backgrounds/Balatro",
+      "files": [
+        "Balatro.css",
+        "Balatro.tsx"
+      ],
+      "lines": 750,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Ballpit",
+      "path": "src/ts-default/Backgrounds/Ballpit",
+      "files": [
+        "Ballpit.tsx"
+      ],
+      "lines": 1275,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Beams",
+      "path": "src/ts-default/Backgrounds/Beams",
+      "files": [
+        "Beams.css",
+        "Beams.tsx"
+      ],
+      "lines": 695,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "CRTWarp",
+      "path": "src/ts-default/Backgrounds/CRTWarp",
+      "files": [
+        "CRTWarp.css",
+        "CRTWarp.tsx"
+      ],
+      "lines": 898,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "ColorBends",
+      "path": "src/ts-default/Backgrounds/ColorBends",
+      "files": [
+        "ColorBends.css",
+        "ColorBends.tsx"
+      ],
+      "lines": 398,
+      "packages": [
+        "react",
+        "three"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "DarkVeil",
+      "path": "src/ts-default/Backgrounds/DarkVeil",
+      "files": [
+        "DarkVeil.css",
+        "DarkVeil.tsx"
+      ],
+      "lines": 628,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Dither",
+      "path": "src/ts-default/Backgrounds/Dither",
+      "files": [
+        "Dither.css",
+        "Dither.tsx"
+      ],
+      "lines": 754,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "DotField",
+      "path": "src/ts-default/Backgrounds/DotField",
+      "files": [
+        "DotField.css",
+        "DotField.tsx"
+      ],
+      "lines": 727,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "DotGrid",
+      "path": "src/ts-default/Backgrounds/DotGrid",
+      "files": [
+        "DotGrid.css",
+        "DotGrid.tsx"
+      ],
+      "lines": 693,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "EvilEye",
+      "path": "src/ts-default/Backgrounds/EvilEye",
+      "files": [
+        "EvilEye.css",
+        "EvilEye.tsx"
+      ],
+      "lines": 319,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "FaultyTerminal",
+      "path": "src/ts-default/Backgrounds/FaultyTerminal",
+      "files": [
+        "FaultyTerminal.css",
+        "FaultyTerminal.tsx"
+      ],
+      "lines": 957,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Ferrofluid",
+      "path": "src/ts-default/Backgrounds/Ferrofluid",
+      "files": [
+        "Ferrofluid.css",
+        "Ferrofluid.tsx"
+      ],
+      "lines": 985,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "FloatingLines",
+      "path": "src/ts-default/Backgrounds/FloatingLines",
+      "files": [
+        "FloatingLines.css",
+        "FloatingLines.tsx"
+      ],
+      "lines": 731,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "FluxLines",
+      "path": "src/ts-default/Backgrounds/FluxLines",
+      "files": [
+        "FluxLines.css",
+        "FluxLines.tsx"
+      ],
+      "lines": 558,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Galaxy",
+      "path": "src/ts-default/Backgrounds/Galaxy",
+      "files": [
+        "Galaxy.css",
+        "Galaxy.tsx"
+      ],
+      "lines": 674,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "GhostFibers",
+      "path": "src/ts-default/Backgrounds/GhostFibers",
+      "files": [
+        "GhostFibers.css",
+        "GhostFibers.tsx"
+      ],
+      "lines": 1207,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "GradientASCII",
+      "path": "src/ts-default/Backgrounds/GradientASCII",
+      "files": [
+        "GradientASCII.css",
+        "GradientASCII.tsx"
+      ],
+      "lines": 969,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "GradientBlinds",
+      "path": "src/ts-default/Backgrounds/GradientBlinds",
+      "files": [
+        "GradientBlinds.css",
+        "GradientBlinds.tsx"
+      ],
+      "lines": 673,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "GradientWaves",
+      "path": "src/ts-default/Backgrounds/GradientWaves",
+      "files": [
+        "GradientWaves.css",
+        "GradientWaves.tsx"
+      ],
+      "lines": 697,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Grainient",
+      "path": "src/ts-default/Backgrounds/Grainient",
+      "files": [
+        "Grainient.css",
+        "Grainient.tsx"
+      ],
+      "lines": 705,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "GridDistortion",
+      "path": "src/ts-default/Backgrounds/GridDistortion",
+      "files": [
+        "GridDistortion.css",
+        "GridDistortion.tsx"
+      ],
+      "lines": 501,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "GridMotion",
+      "path": "src/ts-default/Backgrounds/GridMotion",
+      "files": [
+        "GridMotion.css",
+        "GridMotion.tsx"
+      ],
+      "lines": 450,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "GridScan",
+      "path": "src/ts-default/Backgrounds/GridScan",
+      "files": [
+        "GridScan.css",
+        "GridScan.tsx"
+      ],
+      "lines": 1185,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "cdn.jsdelivr.net"
+      ],
+      "deviceApis": [
+        "camera or microphone (getUserMedia)",
+        "device tilt (deviceorientation)"
+      ],
+      "scriptInjection": true,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Hyperspeed",
+      "path": "src/ts-default/Backgrounds/Hyperspeed",
+      "files": [
+        "Hyperspeed.css",
+        "Hyperspeed.tsx"
+      ],
+      "lines": 1158,
+      "packages": [
+        "react",
+        "three"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Iridescence",
+      "path": "src/ts-default/Backgrounds/Iridescence",
+      "files": [
+        "Iridescence.css",
+        "Iridescence.tsx"
+      ],
+      "lines": 568,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "LetterGlitch",
+      "path": "src/ts-default/Backgrounds/LetterGlitch",
+      "files": [
+        "LetterGlitch.css",
+        "LetterGlitch.tsx"
+      ],
+      "lines": 1024,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "LightPillar",
+      "path": "src/ts-default/Backgrounds/LightPillar",
+      "files": [
+        "LightPillar.css",
+        "LightPillar.tsx"
+      ],
+      "lines": 693,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "LightRays",
+      "path": "src/ts-default/Backgrounds/LightRays",
+      "files": [
+        "LightRays.css",
+        "LightRays.tsx"
+      ],
+      "lines": 661,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "LightTunnel",
+      "path": "src/ts-default/Backgrounds/LightTunnel",
+      "files": [
+        "LightTunnel.css",
+        "LightTunnel.tsx"
+      ],
+      "lines": 628,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Lightfall",
+      "path": "src/ts-default/Backgrounds/Lightfall",
+      "files": [
+        "Lightfall.css",
+        "Lightfall.tsx"
+      ],
+      "lines": 840,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Lightning",
+      "path": "src/ts-default/Backgrounds/Lightning",
+      "files": [
+        "Lightning.css",
+        "Lightning.tsx"
+      ],
+      "lines": 689,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "LineWaves",
+      "path": "src/ts-default/Backgrounds/LineWaves",
+      "files": [
+        "LineWaves.css",
+        "LineWaves.tsx"
+      ],
+      "lines": 605,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "LiquidChrome",
+      "path": "src/ts-default/Backgrounds/LiquidChrome",
+      "files": [
+        "LiquidChrome.css",
+        "LiquidChrome.tsx"
+      ],
+      "lines": 735,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "LiquidEther",
+      "path": "src/ts-default/Backgrounds/LiquidEther",
+      "files": [
+        "LiquidEther.css",
+        "LiquidEther.tsx"
+      ],
+      "lines": 869,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "MagicRings",
+      "path": "src/ts-default/Backgrounds/MagicRings",
+      "files": [
+        "MagicRings.css",
+        "MagicRings.tsx"
+      ],
+      "lines": 1068,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "MagnetLines",
+      "path": "src/ts-default/Backgrounds/MagnetLines",
+      "files": [
+        "MagnetLines.css",
+        "MagnetLines.tsx"
+      ],
+      "lines": 1236,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "MicroSlats",
+      "path": "src/ts-default/Backgrounds/MicroSlats",
+      "files": [
+        "MicroSlats.css",
+        "MicroSlats.tsx"
+      ],
+      "lines": 1020,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "MoltenMetal",
+      "path": "src/ts-default/Backgrounds/MoltenMetal",
+      "files": [
+        "MoltenMetal.css",
+        "MoltenMetal.tsx"
+      ],
+      "lines": 668,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Orb",
+      "path": "src/ts-default/Backgrounds/Orb",
+      "files": [
+        "Orb.css",
+        "Orb.tsx"
+      ],
+      "lines": 631,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Particles",
+      "path": "src/ts-default/Backgrounds/Particles",
+      "files": [
+        "Particles.css",
+        "Particles.tsx"
+      ],
+      "lines": 970,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "PatternWaves",
+      "path": "src/ts-default/Backgrounds/PatternWaves",
+      "files": [
+        "PatternWaves.css",
+        "PatternWaves.tsx"
+      ],
+      "lines": 972,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "PixelBlast",
+      "path": "src/ts-default/Backgrounds/PixelBlast",
+      "files": [
+        "PixelBlast.css",
+        "PixelBlast.tsx"
+      ],
+      "lines": 1063,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "PixelSnow",
+      "path": "src/ts-default/Backgrounds/PixelSnow",
+      "files": [
+        "PixelSnow.css",
+        "PixelSnow.tsx"
+      ],
+      "lines": 934,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Plasma",
+      "path": "src/ts-default/Backgrounds/Plasma",
+      "files": [
+        "Plasma.css",
+        "Plasma.tsx"
+      ],
+      "lines": 553,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "PlasmaWave",
+      "path": "src/ts-default/Backgrounds/PlasmaWave",
+      "files": [
+        "PlasmaWave.css",
+        "PlasmaWave.tsx"
+      ],
+      "lines": 708,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Prism",
+      "path": "src/ts-default/Backgrounds/Prism",
+      "files": [
+        "Prism.css",
+        "Prism.tsx"
+      ],
+      "lines": 516,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "PrismaticBurst",
+      "path": "src/ts-default/Backgrounds/PrismaticBurst",
+      "files": [
+        "PrismaticBurst.css",
+        "PrismaticBurst.tsx"
+      ],
+      "lines": 976,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Radar",
+      "path": "src/ts-default/Backgrounds/Radar",
+      "files": [
+        "Radar.css",
+        "Radar.tsx"
+      ],
+      "lines": 1017,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "RippleGrid",
+      "path": "src/ts-default/Backgrounds/RippleGrid",
+      "files": [
+        "RippleGrid.css",
+        "RippleGrid.tsx"
+      ],
+      "lines": 566,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Scanner",
+      "path": "src/ts-default/Backgrounds/Scanner",
+      "files": [
+        "Scanner.css",
+        "Scanner.tsx"
+      ],
+      "lines": 562,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "ShapeGrid",
+      "path": "src/ts-default/Backgrounds/ShapeGrid",
+      "files": [
+        "ShapeGrid.css",
+        "ShapeGrid.tsx"
+      ],
+      "lines": 874,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "ShapeWaves",
+      "path": "src/ts-default/Backgrounds/ShapeWaves",
+      "files": [
+        "ShapeWaves.css",
+        "ShapeWaves.tsx"
+      ],
+      "lines": 958,
+      "packages": [
+        "react",
+        "vgpu"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "vgpu"
+      ],
+      "webgl": false,
+      "webgpu": true,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "vercel.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "SideRays",
+      "path": "src/ts-default/Backgrounds/SideRays",
+      "files": [
+        "SideRays.css",
+        "SideRays.tsx"
+      ],
+      "lines": 547,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Silk",
+      "path": "src/ts-default/Backgrounds/Silk",
+      "files": [
+        "Silk.css",
+        "Silk.tsx"
+      ],
+      "lines": 667,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "SlicedWaves",
+      "path": "src/ts-default/Backgrounds/SlicedWaves",
+      "files": [
+        "SlicedWaves.css",
+        "SlicedWaves.tsx"
+      ],
+      "lines": 712,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "SoftAurora",
+      "path": "src/ts-default/Backgrounds/SoftAurora",
+      "files": [
+        "SoftAurora.css",
+        "SoftAurora.tsx"
+      ],
+      "lines": 617,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Threads",
+      "path": "src/ts-default/Backgrounds/Threads",
+      "files": [
+        "Threads.css",
+        "Threads.tsx"
+      ],
+      "lines": 603,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Topography",
+      "path": "src/ts-default/Backgrounds/Topography",
+      "files": [
+        "Topography.css",
+        "Topography.tsx"
+      ],
+      "lines": 1704,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "Waves",
+      "path": "src/ts-default/Backgrounds/Waves",
+      "files": [
+        "Waves.css",
+        "Waves.tsx"
+      ],
+      "lines": 798,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Backgrounds",
+      "name": "WebThreads",
+      "path": "src/ts-default/Backgrounds/WebThreads",
+      "files": [
+        "WebThreads.css",
+        "WebThreads.tsx"
+      ],
+      "lines": 759,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "AccordionGallery",
+      "path": "src/ts-default/Components/AccordionGallery",
+      "files": [
+        "AccordionGallery.css",
+        "AccordionGallery.tsx"
+      ],
+      "lines": 430,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "picsum.photos"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "AnimatedList",
+      "path": "src/ts-default/Components/AnimatedList",
+      "files": [
+        "AnimatedList.css",
+        "AnimatedList.tsx"
+      ],
+      "lines": 799,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "BorderGlow",
+      "path": "src/ts-default/Components/BorderGlow",
+      "files": [
+        "BorderGlow.css",
+        "BorderGlow.tsx"
+      ],
+      "lines": 358,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "BounceCards",
+      "path": "src/ts-default/Components/BounceCards",
+      "files": [
+        "BounceCards.css",
+        "BounceCards.tsx"
+      ],
+      "lines": 413,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "BubbleMenu",
+      "path": "src/ts-default/Components/BubbleMenu",
+      "files": [
+        "BubbleMenu.css",
+        "BubbleMenu.tsx"
+      ],
+      "lines": 515,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "CardNav",
+      "path": "src/ts-default/Components/CardNav",
+      "files": [
+        "CardNav.css",
+        "CardNav.tsx"
+      ],
+      "lines": 968,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "CardSwap",
+      "path": "src/ts-default/Components/CardSwap",
+      "files": [
+        "CardSwap.css",
+        "CardSwap.tsx"
+      ],
+      "lines": 1129,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "Carousel",
+      "path": "src/ts-default/Components/Carousel",
+      "files": [
+        "Carousel.css",
+        "Carousel.tsx"
+      ],
+      "lines": 1265,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "ChromaGrid",
+      "path": "src/ts-default/Components/ChromaGrid",
+      "files": [
+        "ChromaGrid.css",
+        "ChromaGrid.tsx"
+      ],
+      "lines": 525,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "CircularCarousel",
+      "path": "src/ts-default/Components/CircularCarousel",
+      "files": [
+        "CircularCarousel.css",
+        "CircularCarousel.tsx"
+      ],
+      "lines": 1357,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "CircularGallery",
+      "path": "src/ts-default/Components/CircularGallery",
+      "files": [
+        "CircularGallery.css",
+        "CircularGallery.tsx"
+      ],
+      "lines": 1347,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "fonts.googleapis.com",
+        "picsum.photos"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "Counter",
+      "path": "src/ts-default/Components/Counter",
+      "files": [
+        "Counter.css",
+        "Counter.tsx"
+      ],
+      "lines": 732,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "CurvedInput",
+      "path": "src/ts-default/Components/CurvedInput",
+      "files": [
+        "CurvedInput.css",
+        "CurvedInput.tsx"
+      ],
+      "lines": 700,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "DecayCard",
+      "path": "src/ts-default/Components/DecayCard",
+      "files": [
+        "DecayCard.css",
+        "DecayCard.tsx"
+      ],
+      "lines": 564,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "DepthCarousel",
+      "path": "src/ts-default/Components/DepthCarousel",
+      "files": [
+        "DepthCarousel.css",
+        "DepthCarousel.tsx"
+      ],
+      "lines": 652,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "picsum.photos"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "Dock",
+      "path": "src/ts-default/Components/Dock",
+      "files": [
+        "Dock.css",
+        "Dock.tsx"
+      ],
+      "lines": 1658,
+      "packages": [
+        "react",
+        "react-dom"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "DomeGallery",
+      "path": "src/ts-default/Components/DomeGallery",
+      "files": [
+        "DomeGallery.css",
+        "DomeGallery.tsx"
+      ],
+      "lines": 961,
+      "packages": [
+        "@use-gesture/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "@use-gesture/react"
+      ],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [
+        "images.unsplash.com",
+        "pbs.twimg.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Components",
+      "name": "DriftWall",
+      "path": "src/ts-default/Components/DriftWall",
+      "files": [
+        "DriftWall.css",
+        "DriftWall.tsx"
+      ],
+      "lines": 462,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "picsum.photos"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "ElasticSlider",
+      "path": "src/ts-default/Components/ElasticSlider",
+      "files": [
+        "ElasticSlider.css",
+        "ElasticSlider.tsx"
+      ],
+      "lines": 928,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "FlexCarousel",
+      "path": "src/ts-default/Components/FlexCarousel",
+      "files": [
+        "FlexCarousel.css",
+        "FlexCarousel.tsx"
+      ],
+      "lines": 1546,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Components",
+      "name": "FlowingMenu",
+      "path": "src/ts-default/Components/FlowingMenu",
+      "files": [
+        "FlowingMenu.css",
+        "FlowingMenu.tsx"
+      ],
+      "lines": 938,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "FluidGlass",
+      "path": "src/ts-default/Components/FluidGlass",
+      "files": [
+        "FluidGlass.css",
+        "FluidGlass.tsx"
+      ],
+      "lines": 1601,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "FlyingPosters",
+      "path": "src/ts-default/Components/FlyingPosters",
+      "files": [
+        "FlyingPosters.css",
+        "FlyingPosters.tsx"
+      ],
+      "lines": 674,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "Folder",
+      "path": "src/ts-default/Components/Folder",
+      "files": [
+        "Folder.css",
+        "Folder.tsx"
+      ],
+      "lines": 2586,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "GlassIcons",
+      "path": "src/ts-default/Components/GlassIcons",
+      "files": [
+        "GlassIcons.css",
+        "GlassIcons.tsx"
+      ],
+      "lines": 1298,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "GlassSurface",
+      "path": "src/ts-default/Components/GlassSurface",
+      "files": [
+        "GlassSurface.css",
+        "GlassSurface.tsx"
+      ],
+      "lines": 1073,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "GooeyNav",
+      "path": "src/ts-default/Components/GooeyNav",
+      "files": [
+        "GooeyNav.css",
+        "GooeyNav.tsx"
+      ],
+      "lines": 1053,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "HoloCard",
+      "path": "src/ts-default/Components/HoloCard",
+      "files": [
+        "HoloCard.css",
+        "HoloCard.tsx"
+      ],
+      "lines": 807,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "InfiniteMenu",
+      "path": "src/ts-default/Components/InfiniteMenu",
+      "files": [
+        "InfiniteMenu.css",
+        "InfiniteMenu.tsx"
+      ],
+      "lines": 1103,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "InfiniteSpiral",
+      "path": "src/ts-default/Components/InfiniteSpiral",
+      "files": [
+        "InfiniteSpiral.css",
+        "InfiniteSpiral.tsx"
+      ],
+      "lines": 365,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "Lanyard",
+      "path": "src/ts-default/Components/Lanyard",
+      "files": [
+        "Lanyard.css",
+        "Lanyard.tsx"
+      ],
+      "lines": 1477,
+      "packages": [
+        "react",
+        "three"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "LineSidebar",
+      "path": "src/ts-default/Components/LineSidebar",
+      "files": [
+        "LineSidebar.css",
+        "LineSidebar.tsx"
+      ],
+      "lines": 299,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "MagicBento",
+      "path": "src/ts-default/Components/MagicBento",
+      "files": [
+        "MagicBento.css",
+        "MagicBento.tsx"
+      ],
+      "lines": 2369,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "Masonry",
+      "path": "src/ts-default/Components/Masonry",
+      "files": [
+        "Masonry.css",
+        "Masonry.tsx"
+      ],
+      "lines": 1439,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react",
+        "react-dom"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "ModelViewer",
+      "path": "src/ts-default/Components/ModelViewer",
+      "files": [
+        "ModelViewer.tsx"
+      ],
+      "lines": 607,
+      "packages": [
+        "@react-three/drei",
+        "@react-three/fiber",
+        "react",
+        "three"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "MorphSlider",
+      "path": "src/ts-default/Components/MorphSlider",
+      "files": [
+        "MorphSlider.css",
+        "MorphSlider.tsx"
+      ],
+      "lines": 945,
+      "packages": [
+        "gsap",
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Components",
+      "name": "OptionWheel",
+      "path": "src/ts-default/Components/OptionWheel",
+      "files": [
+        "OptionWheel.css",
+        "OptionWheel.tsx"
+      ],
+      "lines": 399,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "PillNav",
+      "path": "src/ts-default/Components/PillNav",
+      "files": [
+        "PillNav.css",
+        "PillNav.tsx"
+      ],
+      "lines": 1390,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "PixelCard",
+      "path": "src/ts-default/Components/PixelCard",
+      "files": [
+        "PixelCard.css",
+        "PixelCard.tsx"
+      ],
+      "lines": 730,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "ProfileCard",
+      "path": "src/ts-default/Components/ProfileCard",
+      "files": [
+        "ProfileCard.css",
+        "ProfileCard.tsx"
+      ],
+      "lines": 779,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [
+        "device tilt (deviceorientation)"
+      ],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "ReflectiveCard",
+      "path": "src/ts-default/Components/ReflectiveCard",
+      "files": [
+        "ReflectiveCard.css",
+        "ReflectiveCard.tsx"
+      ],
+      "lines": 1351,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [
+        "camera or microphone (getUserMedia)"
+      ],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "ScrollStack",
+      "path": "src/ts-default/Components/ScrollStack",
+      "files": [
+        "ScrollStack.css",
+        "ScrollStack.tsx"
+      ],
+      "lines": 428,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "SpecularButton",
+      "path": "src/ts-default/Components/SpecularButton",
+      "files": [
+        "SpecularButton.css",
+        "SpecularButton.tsx"
+      ],
+      "lines": 583,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "SpotlightCard",
+      "path": "src/ts-default/Components/SpotlightCard",
+      "files": [
+        "SpotlightCard.css",
+        "SpotlightCard.tsx"
+      ],
+      "lines": 376,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "Stack",
+      "path": "src/ts-default/Components/Stack",
+      "files": [
+        "Stack.css",
+        "Stack.tsx"
+      ],
+      "lines": 738,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "images.unsplash.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Components",
+      "name": "StaggeredMenu",
+      "path": "src/ts-default/Components/StaggeredMenu",
+      "files": [
+        "StaggeredMenu.css",
+        "StaggeredMenu.tsx"
+      ],
+      "lines": 844,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": false,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Components",
+      "name": "Stepper",
+      "path": "src/ts-default/Components/Stepper",
+      "files": [
+        "Stepper.css",
+        "Stepper.tsx"
+      ],
+      "lines": 1002,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Components",
+      "name": "TiltedCard",
+      "path": "src/ts-default/Components/TiltedCard",
+      "files": [
+        "TiltedCard.css",
+        "TiltedCard.tsx"
+      ],
+      "lines": 815,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [
+        "device tilt (deviceorientation)"
+      ],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Micro",
+      "name": "BellToggle",
+      "path": "src/ts-default/Micro/BellToggle",
+      "files": [
+        "BellToggle.css",
+        "BellToggle.tsx"
+      ],
+      "lines": 545,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "BranchedMenu",
+      "path": "src/ts-default/Micro/BranchedMenu",
+      "files": [
+        "BranchedMenu.css",
+        "BranchedMenu.tsx"
+      ],
+      "lines": 448,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Micro",
+      "name": "CallChip",
+      "path": "src/ts-default/Micro/CallChip",
+      "files": [
+        "CallChip.css",
+        "CallChip.tsx"
+      ],
+      "lines": 430,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Micro",
+      "name": "CodeSlots",
+      "path": "src/ts-default/Micro/CodeSlots",
+      "files": [
+        "CodeSlots.css",
+        "CodeSlots.tsx"
+      ],
+      "lines": 706,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "CometDial",
+      "path": "src/ts-default/Micro/CometDial",
+      "files": [
+        "CometDial.css",
+        "CometDial.tsx"
+      ],
+      "lines": 533,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "DodgeField",
+      "path": "src/ts-default/Micro/DodgeField",
+      "files": [
+        "DodgeField.css",
+        "DodgeField.tsx"
+      ],
+      "lines": 408,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "FlipCard",
+      "path": "src/ts-default/Micro/FlipCard",
+      "files": [
+        "FlipCard.css",
+        "FlipCard.tsx"
+      ],
+      "lines": 436,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "FlyingButton",
+      "path": "src/ts-default/Micro/FlyingButton",
+      "files": [
+        "FlyingButton.css",
+        "FlyingButton.tsx"
+      ],
+      "lines": 2540,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Micro",
+      "name": "FolderFloat",
+      "path": "src/ts-default/Micro/FolderFloat",
+      "files": [
+        "FolderFloat.css",
+        "FolderFloat.tsx"
+      ],
+      "lines": 770,
+      "packages": [
+        "matter-js",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "matter-js"
+      ],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "Micro",
+      "name": "FuseButton",
+      "path": "src/ts-default/Micro/FuseButton",
+      "files": [
+        "FuseButton.css",
+        "FuseButton.tsx"
+      ],
+      "lines": 534,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Micro",
+      "name": "GlideSelect",
+      "path": "src/ts-default/Micro/GlideSelect",
+      "files": [
+        "GlideSelect.css",
+        "GlideSelect.tsx"
+      ],
+      "lines": 601,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Micro",
+      "name": "HoldButton",
+      "path": "src/ts-default/Micro/HoldButton",
+      "files": [
+        "HoldButton.css",
+        "HoldButton.tsx"
+      ],
+      "lines": 595,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Micro",
+      "name": "JellyRadio",
+      "path": "src/ts-default/Micro/JellyRadio",
+      "files": [
+        "JellyRadio.css",
+        "JellyRadio.tsx"
+      ],
+      "lines": 396,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "LatticeLoader",
+      "path": "src/ts-default/Micro/LatticeLoader",
+      "files": [
+        "LatticeLoader.css",
+        "LatticeLoader.tsx"
+      ],
+      "lines": 459,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Micro",
+      "name": "PaperCrumple",
+      "path": "src/ts-default/Micro/PaperCrumple",
+      "files": [
+        "PaperCrumple.css",
+        "PaperCrumple.tsx"
+      ],
+      "lines": 1289,
+      "packages": [
+        "react",
+        "three"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Micro",
+      "name": "PeekRating",
+      "path": "src/ts-default/Micro/PeekRating",
+      "files": [
+        "PeekRating.css",
+        "PeekRating.tsx"
+      ],
+      "lines": 494,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Micro",
+      "name": "PromptBar",
+      "path": "src/ts-default/Micro/PromptBar",
+      "files": [
+        "PromptBar.css",
+        "PromptBar.tsx"
+      ],
+      "lines": 1344,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "PulseHeart",
+      "path": "src/ts-default/Micro/PulseHeart",
+      "files": [
+        "PulseHeart.css",
+        "PulseHeart.tsx"
+      ],
+      "lines": 463,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons"
+    },
+    {
+      "category": "Micro",
+      "name": "RefineFrame",
+      "path": "src/ts-default/Micro/RefineFrame",
+      "files": [
+        "RefineFrame.css",
+        "RefineFrame.tsx"
+      ],
+      "lines": 606,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Micro",
+      "name": "RubberSegment",
+      "path": "src/ts-default/Micro/RubberSegment",
+      "files": [
+        "RubberSegment.css",
+        "RubberSegment.tsx"
+      ],
+      "lines": 527,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "ScrubField",
+      "path": "src/ts-default/Micro/ScrubField",
+      "files": [
+        "ScrubField.css",
+        "ScrubField.tsx"
+      ],
+      "lines": 560,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "Shredder",
+      "path": "src/ts-default/Micro/Shredder",
+      "files": [
+        "Shredder.css",
+        "Shredder.tsx"
+      ],
+      "lines": 1322,
+      "packages": [
+        "react",
+        "react-dom"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Micro",
+      "name": "SlideCommit",
+      "path": "src/ts-default/Micro/SlideCommit",
+      "files": [
+        "SlideCommit.css",
+        "SlideCommit.tsx"
+      ],
+      "lines": 604,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "SlingButton",
+      "path": "src/ts-default/Micro/SlingButton",
+      "files": [
+        "SlingButton.css",
+        "SlingButton.tsx"
+      ],
+      "lines": 630,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "SloshGauge",
+      "path": "src/ts-default/Micro/SloshGauge",
+      "files": [
+        "SloshGauge.css",
+        "SloshGauge.tsx"
+      ],
+      "lines": 456,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "Micro",
+      "name": "SpringCheck",
+      "path": "src/ts-default/Micro/SpringCheck",
+      "files": [
+        "SpringCheck.css",
+        "SpringCheck.tsx"
+      ],
+      "lines": 333,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "SquishSwitch",
+      "path": "src/ts-default/Micro/SquishSwitch",
+      "files": [
+        "SquishSwitch.css",
+        "SquishSwitch.tsx"
+      ],
+      "lines": 334,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "StatusMark",
+      "path": "src/ts-default/Micro/StatusMark",
+      "files": [
+        "StatusMark.css",
+        "StatusMark.tsx"
+      ],
+      "lines": 365,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "SwipeRow",
+      "path": "src/ts-default/Micro/SwipeRow",
+      "files": [
+        "SwipeRow.css",
+        "SwipeRow.tsx"
+      ],
+      "lines": 712,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [
+        "vibration"
+      ],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "SwipeToast",
+      "path": "src/ts-default/Micro/SwipeToast",
+      "files": [
+        "SwipeToast.css",
+        "SwipeToast.tsx"
+      ],
+      "lines": 645,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "TearTicket",
+      "path": "src/ts-default/Micro/TearTicket",
+      "files": [
+        "TearTicket.css",
+        "TearTicket.tsx"
+      ],
+      "lines": 959,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "ThoughtLine",
+      "path": "src/ts-default/Micro/ThoughtLine",
+      "files": [
+        "ThoughtLine.css",
+        "ThoughtLine.tsx"
+      ],
+      "lines": 558,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react, motion"
+    },
+    {
+      "category": "Micro",
+      "name": "VoicePill",
+      "path": "src/ts-default/Micro/VoicePill",
+      "files": [
+        "VoicePill.css",
+        "VoicePill.tsx"
+      ],
+      "lines": 754,
+      "packages": [
+        "@hugeicons/core-free-icons",
+        "@hugeicons/react",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [
+        "audio (AudioContext)",
+        "camera or microphone (getUserMedia)"
+      ],
+      "scriptInjection": false,
+      "fit": "port: replace @hugeicons/core-free-icons, @hugeicons/react"
+    },
+    {
+      "category": "Micro",
+      "name": "WakeSlider",
+      "path": "src/ts-default/Micro/WakeSlider",
+      "files": [
+        "WakeSlider.css",
+        "WakeSlider.tsx"
+      ],
+      "lines": 372,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "Micro",
+      "name": "WarmTooltip",
+      "path": "src/ts-default/Micro/WarmTooltip",
+      "files": [
+        "WarmTooltip.css",
+        "WarmTooltip.tsx"
+      ],
+      "lines": 878,
+      "packages": [
+        "motion",
+        "react",
+        "react-dom"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "ASCIIText",
+      "path": "src/ts-default/TextAnimations/ASCIIText",
+      "files": [
+        "ASCIIText.tsx"
+      ],
+      "lines": 617,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "BlurText",
+      "path": "src/ts-default/TextAnimations/BlurText",
+      "files": [
+        "BlurText.tsx"
+      ],
+      "lines": 454,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "CircularText",
+      "path": "src/ts-default/TextAnimations/CircularText",
+      "files": [
+        "CircularText.css",
+        "CircularText.tsx"
+      ],
+      "lines": 373,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "CountUp",
+      "path": "src/ts-default/TextAnimations/CountUp",
+      "files": [
+        "CountUp.tsx"
+      ],
+      "lines": 519,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "CurvedLoop",
+      "path": "src/ts-default/TextAnimations/CurvedLoop",
+      "files": [
+        "CurvedLoop.css",
+        "CurvedLoop.tsx"
+      ],
+      "lines": 488,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "DecryptedText",
+      "path": "src/ts-default/TextAnimations/DecryptedText",
+      "files": [
+        "DecryptedText.tsx"
+      ],
+      "lines": 664,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "DepthText",
+      "path": "src/ts-default/TextAnimations/DepthText",
+      "files": [
+        "DepthText.css",
+        "DepthText.tsx"
+      ],
+      "lines": 467,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "EchoText",
+      "path": "src/ts-default/TextAnimations/EchoText",
+      "files": [
+        "EchoText.css",
+        "EchoText.tsx"
+      ],
+      "lines": 534,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "FallingText",
+      "path": "src/ts-default/TextAnimations/FallingText",
+      "files": [
+        "FallingText.css",
+        "FallingText.tsx"
+      ],
+      "lines": 695,
+      "packages": [
+        "matter-js",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "matter-js"
+      ],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "FoldText",
+      "path": "src/ts-default/TextAnimations/FoldText",
+      "files": [
+        "FoldText.css",
+        "FoldText.tsx"
+      ],
+      "lines": 522,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "FuzzyText",
+      "path": "src/ts-default/TextAnimations/FuzzyText",
+      "files": [
+        "FuzzyText.tsx"
+      ],
+      "lines": 564,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "GlitchText",
+      "path": "src/ts-default/TextAnimations/GlitchText",
+      "files": [
+        "GlitchText.css",
+        "GlitchText.tsx"
+      ],
+      "lines": 545,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "GradientText",
+      "path": "src/ts-default/TextAnimations/GradientText",
+      "files": [
+        "GradientText.css",
+        "GradientText.tsx"
+      ],
+      "lines": 293,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "MaskedHeading",
+      "path": "src/ts-default/TextAnimations/MaskedHeading",
+      "files": [
+        "MaskedHeading.css",
+        "MaskedHeading.tsx"
+      ],
+      "lines": 805,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "ParticleText",
+      "path": "src/ts-default/TextAnimations/ParticleText",
+      "files": [
+        "ParticleText.css",
+        "ParticleText.tsx"
+      ],
+      "lines": 891,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "RotatingText",
+      "path": "src/ts-default/TextAnimations/RotatingText",
+      "files": [
+        "RotatingText.css",
+        "RotatingText.tsx"
+      ],
+      "lines": 445,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "ScrambledText",
+      "path": "src/ts-default/TextAnimations/ScrambledText",
+      "files": [
+        "ScrambledText.css",
+        "ScrambledText.tsx"
+      ],
+      "lines": 435,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrambleTextPlugin",
+        "SplitText"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "ScrollFloat",
+      "path": "src/ts-default/TextAnimations/ScrollFloat",
+      "files": [
+        "ScrollFloat.css",
+        "ScrollFloat.tsx"
+      ],
+      "lines": 335,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "ScrollReveal",
+      "path": "src/ts-default/TextAnimations/ScrollReveal",
+      "files": [
+        "ScrollReveal.css",
+        "ScrollReveal.tsx"
+      ],
+      "lines": 365,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "ScrollVelocity",
+      "path": "src/ts-default/TextAnimations/ScrollVelocity",
+      "files": [
+        "ScrollVelocity.css",
+        "ScrollVelocity.tsx"
+      ],
+      "lines": 407,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "ShinyText",
+      "path": "src/ts-default/TextAnimations/ShinyText",
+      "files": [
+        "ShinyText.css",
+        "ShinyText.tsx"
+      ],
+      "lines": 433,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "Shuffle",
+      "path": "src/ts-default/TextAnimations/Shuffle",
+      "files": [
+        "Shuffle.css",
+        "Shuffle.tsx"
+      ],
+      "lines": 714,
+      "packages": [
+        "@gsap/react",
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger",
+        "SplitText"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @gsap/react"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "SplitFlapText",
+      "path": "src/ts-default/TextAnimations/SplitFlapText",
+      "files": [
+        "SplitFlapText.css",
+        "SplitFlapText.tsx"
+      ],
+      "lines": 874,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "SplitText",
+      "path": "src/ts-default/TextAnimations/SplitText",
+      "files": [
+        "SplitText.tsx"
+      ],
+      "lines": 465,
+      "packages": [
+        "@gsap/react",
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger",
+        "SplitText"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace @gsap/react"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "StrokeText",
+      "path": "src/ts-default/TextAnimations/StrokeText",
+      "files": [
+        "StrokeText.css",
+        "StrokeText.tsx"
+      ],
+      "lines": 500,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [
+        "ScrollTrigger"
+      ],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "TechText",
+      "path": "src/ts-default/TextAnimations/TechText",
+      "files": [
+        "TechText.css",
+        "TechText.tsx"
+      ],
+      "lines": 1095,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "TextCursor",
+      "path": "src/ts-default/TextAnimations/TextCursor",
+      "files": [
+        "TextCursor.css",
+        "TextCursor.tsx"
+      ],
+      "lines": 461,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "TextLoop",
+      "path": "src/ts-default/TextAnimations/TextLoop",
+      "files": [
+        "TextLoop.css",
+        "TextLoop.tsx"
+      ],
+      "lines": 699,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "TextPressure",
+      "path": "src/ts-default/TextAnimations/TextPressure",
+      "files": [
+        "TextPressure.tsx"
+      ],
+      "lines": 454,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "codepen.io",
+        "fonts.googleapis.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "TextType",
+      "path": "src/ts-default/TextAnimations/TextType",
+      "files": [
+        "TextType.css",
+        "TextType.tsx"
+      ],
+      "lines": 517,
+      "packages": [
+        "gsap",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "TrueFocus",
+      "path": "src/ts-default/TextAnimations/TrueFocus",
+      "files": [
+        "TrueFocus.css",
+        "TrueFocus.tsx"
+      ],
+      "lines": 325,
+      "packages": [
+        "motion",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "port: replace motion"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "VariableProximity",
+      "path": "src/ts-default/TextAnimations/VariableProximity",
+      "files": [
+        "VariableProximity.css",
+        "VariableProximity.tsx"
+      ],
+      "lines": 476,
+      "packages": [
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [],
+      "webgl": false,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [
+        "fonts.googleapis.com"
+      ],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "in stack"
+    },
+    {
+      "category": "TextAnimations",
+      "name": "WarpText",
+      "path": "src/ts-default/TextAnimations/WarpText",
+      "files": [
+        "WarpText.css",
+        "WarpText.tsx"
+      ],
+      "lines": 784,
+      "packages": [
+        "ogl",
+        "react"
+      ],
+      "gsapPlugins": [],
+      "outsideStack": [
+        "ogl"
+      ],
+      "webgl": true,
+      "webgpu": false,
+      "hasReducedMotion": true,
+      "outsideHosts": [],
+      "deviceApis": [],
+      "scriptInjection": false,
+      "fit": "needs a package outside our stack"
+    }
+  ]
+}
