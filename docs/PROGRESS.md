@@ -4031,3 +4031,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 07:42 · Relief · GATE P5: b1+b2 fix PASS, b3 py4 PASS (6 should), b4 py5 NOT YET (1 must)
 - All answers and done lines verified by hand. py5-l4 challenge step 1 gives away the __add__ idea; shoulds on wording and Thai spacing.
+
+## 2026-11-13 07:44 · Relief · GATE P11·3 operations calendar PASS (4 should)
+- Weekly booking summary, Add N meetings, Yes/Not yet question and focus all right, no writes. Shoulds: Week/Month steps and date label 14 px, chips 13 px, branch-label titles, empty week cells under 44 px, no main in Week/Month.

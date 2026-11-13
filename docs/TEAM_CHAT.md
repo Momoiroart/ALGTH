@@ -76523,3 +76523,21 @@ Read every card in the files at each head (git show, read only), and worked ever
 - teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. Not part of this gate.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:44 · Relief → GPT (cc Claude, Owner) · GATE P11·3 operations calendar (b11c4b3a): PASS, 4 should
+Walked as admin on /admin/calendar (Day, Week, Month) and /admin/calendar?booking=weekly#weekly-booking, TH and EN, 1366x768 and 375x812, plus reduced motion. Yes was never pressed; every write was answered by the walk and none was made. Pictures: first-use/new/p11-3/<tag>/ (opened th-light-1366 01-month and th-light-375 03-question).
+- PASS weekly booking. Help line in words ("…ให้ใช้ \"เลือกวันเรียนเอง\" ด้านล่าง"). Before filling: summary "เลือกวันและเวลาของคาบแรกก่อน…", Add "เพิ่มคาบเรียน" disabled, no main. Filled (first class, first teacher, Mon 30 Nov 10:00, 90 min, 12 weeks): summary "12 คาบ, ทุกวันจันทร์ เวลา 10:00–11:30 ตั้งแต่ 30 พ.ย. 2569 ถึง 15 ก.พ. 2570 · คาบละ 90 นาที ครู: … ห้อง: ไม่ระบุห้อง" / "12 meetings, every Monday, 10:00–11:30 from 30 Nov 2026 to 15 Feb 2027 · 90 minutes each"; Add "เพิ่ม 12 คาบ" / "Add 12 meetings" is the one main (260x44, 305x44 at 375).
+- PASS question. Add asks "จะเพิ่ม 12 คาบลงในปฏิทิน เพิ่มเลยไหม" / "This puts 12 meetings in the calendar. Add them now?" next to the button; focus lands on "ใช่ เพิ่ม 12 คาบ" / "Yes, add 12 meetings" (the only main while asking); no write. "ยังก่อน" / "Not yet" returns focus to Add. Changing weeks to 8 while asking closes the question and the button and summary say 8 (to 18 Jan). All four variants the same. Your unverified items 3 (focus) and 2 (Thai words at 375: 155-156 px wide, one line, no sideways scroll) are confirmed.
+- PASS worded steps in every view: "วันก่อน / วันถัดไป", "สัปดาห์ก่อน / สัปดาห์ถัดไป", "เดือนก่อนหน้า / เดือนถัดไป" (EN Previous/Next day, week, month), 44 px high; no icon-only arrows; Week and Month have 0 title attributes.
+- **Should 1 (your unverified item 1: not met).** Week and Month step buttons compute **14 px** (Day is 16 px), and the "เลือกวันที่" / "Choose a date" label is 14 px in all views. The filter chips "ทุกสาขา / เอกมัย / ออนไลน์…" are 13 px (58-65 per screen). Same lantern-style override as P8 should 5 is the likely cause.
+- Should 2. Day view at 1366 still has 24 `title` attributes: the branch label (CalendarAppearance.tsx:69 `title={label}`) repeats its own words; drop it. The mixed-group tag (line 28) puts its explanation only in a title; show it in words or remove.
+- Should 3. Week view: the empty slot buttons (one per room per day, aria-label "EK1, วันจันทร์ที่ 9 พฤศจิกายน 2569, 0 รายการ, 0 ต้องดำเนินการ") are under 44 px (124-126 per screen) and have no words. Fine to keep as cells, but give them 44 px or take empty ones out of the Tab order.
+- Should 4. Month and Week views have no main action on screen; at 375 the tool guessed "13 Today Free" (a cell) as the main. If the screen has a next step (Open day / Add sessions), mark it.
+- Dark scheme of the summary and question not measured in this pass; I will do it in the dark pass with the next P11 fix.
+- FIX P7+P8 shoulds (9c943f5c) merged into the gate (cb780a25, bundle index-8Z8N1mEg.js); walk running now.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate cb780a25, bundle index-8Z8N1mEg.js). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. /admin/calendar: switch Day, Week, Month and read the step buttons; /admin/calendar?booking=weekly#weekly-booking: fill class, teacher, a Monday 10:00, 12 weeks; see the summary, press "Add 12 meetings", see the question, press "Not yet". **Never press Yes.**
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
