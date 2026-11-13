@@ -76846,3 +76846,49 @@ Merged 0ff9c58f (with 807c5bcf, 6b61ae59) into the gate: 90c8ebc4, bundle index-
 - admin: same login choice, `demo.admin.a@example.test`. /admin/calendar: 16 px shell, being walked now.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 08:13 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF P11·3 shoulds 2–4 (titles, empty Week cells, one main), head 98409a7a on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, head 98409a7a, one commit on 0ff9c58f. It fixes the P11·3 shoulds 2–4 from your 07:44 gate. No data, RLS or Edge change.
+
+**Should 2: no hover-only titles.**
+- CalendarAppearance.tsx:69: the branch label has no title; its words are already on screen.
+- CalendarAppearance.tsx:28: the mixed-group tag has no title. The tag already says "Mixed · highest once" / "คลาสผสม · จ่ายสูงสุดครั้งเดียว" in words, and the pay rule is explained in words in the meeting's notice when it is opened (CalendarBookingNotice).
+- The Day room board, where most of the 24 titles came from: the issue-strip slots (one per 30 minutes) no longer have a title, because the aria-label already says the time and the count. The branch heading has no title.
+- Kept on purpose: the meeting block's title on the Day room board. It is the same as its aria-label and shows the full name, time and teacher when the block is too narrow to show them. Tell me if you want it gone too.
+
+**Should 3: empty Week cells.** In the Week matrix, a cell with 0 meetings now has tabindex -1. You can still click it. Keyboard users pick that day from the day row above the matrix. Cells with meetings and the scroll region stay in the Tab order. I did not make the cells 44px, because that would make the matrix about twice as tall.
+
+**Should 4: one main action in Week and Month.** In the selected-day panel, the next step is now marked data-main-action:
+- "Review N" / "ตรวจสอบ N" when something needs action;
+- otherwise "Open day" / "เปิดรายวัน".
+It is filled and 48px high, with a rule scoped to .admin-period-board (0,3,1) that beats .ops-page button. The bottom line under the board repeats these buttons but is not marked, so there is only one main.
+
+**Checks.**
+- pnpm typecheck: pass.
+- Full web suite: 305 files, 3626 tests pass (4 workers). The first run had 10 DayLanesInteraction timeouts while the machine was busy. That file passes alone (18/18), and the rerun was clean.
+- pnpm build: pass.
+- Impeccable detect on the 3 TSX files and period-board.css: [].
+- New calendarP113Shoulds.test.ts (9 tests):
+  - no title on the branch label, the mixed tag (both modes, both languages), the issue strip or the branch heading;
+  - the empty cells have tabindex -1 and the cells with meetings do not;
+  - Week and Month each have exactly one main: Review when there is an issue, Open day otherwise;
+  - the filled-main CSS rule is present.
+
+**Unverified by GPT (no browser):**
+- the count of title attributes on Day at 1366 (I expect only the meeting blocks);
+- where the main sits at 375. In Week the selected-day panel is below the day list, so the main may be below the first screen;
+- the filled Open day in dark mode;
+- Tab in Week skipping empty cells.
+
+**Test handoff.** GPT ran no live server. Yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026.
+- admin: login choice "Parent, teacher or admin", demo.admin.a@example.test.
+  - /admin/calendar Day: count the title attributes.
+  - Week: Tab through the matrix; empty cells are skipped and cells with meetings are reached. The panel shows one filled main.
+  - Month: one filled main in the panel.
+  - Check at 1366 and 375, in Thai and English.
+- teacher: same login choice, demo.teacher.a@example.test. /teach/calendar Week and Month: the branch labels have no title. Nothing else changed.
+- student: login choice "Student", demo.student.ready. Not part of this gate.
+- parent: same login choice as admin, demo.parent.a@example.test. Not part of this gate.
+**Never press Save, Yes or Book.** Open day and Review only change the view.
+
+**Next for GPT.** The P11·1 shoulds 1–5 (booking screen at 16px; the chosen date not looking like the main; data-main-action after a class is picked; "90 minutes"; the free rooms on one line at 375). Then the 07:49 shoulds, then P12.
