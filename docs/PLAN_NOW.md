@@ -36,6 +36,8 @@
 | Move out | "Review decks before 12 Nov, 9–11 Nov superseded plans, Old Oct designs, Competitor + Sep notes" | Done on 13 Nov (commit `0201ce0c`). Moved, never deleted, to `D:/algth-archive/2026-11-13-old-designs/`. See Section 13. |
 | Lesson | "tree section" = the 3-zone lesson | P1, with the full zone list. |
 | Asset kit | "yes add the asset kit" | Section 8: our own asset kit, built before each screen. |
+| Student door (Impeccable init) | "Username + own password" | Student: username from the school + a password chosen at first login. Never email, never "card". |
+| HKICO size (Impeccable init) | "Decision 38: 8 + 2 finals" | 8 new modules + 2 finals, 34 lessons. T1 = Heat Round Paper 1 and 2. |
 
 ## 2. How the plan was made — the Owner's words (Bangkok time)
 
@@ -63,7 +65,7 @@
 | Never write | Write instead (EN) | Notes |
 |---|---|---|
 | "no password", "passwordless" | "Sign in with your email and password" | Parents use email + password. |
-| "new card", "card" (as a sign-in item), "Username & Card" | "username" / "your school sign-in" | What the Student door asks for is an open question (Section 16). |
+| "new card", "card" (as a sign-in item), "Username & Card" | "username" / "your school sign-in" | Student door = username + own password (Owner 13 Nov). |
 | "draft state", "draft" | "Saved — you can come back later" | |
 | "cadence" | "How often" | Wizard. |
 | "bootcamp" | "Intensive (every day)" | Wizard. |
@@ -91,7 +93,7 @@ In each screen, **"Relief measures"** is what the gate checks. What the builder 
 - Owner: "why do we delete the motion and animation out? … i just say to improve and add more now it just model in plain color???"
 - Keep: Mok the fog spirit, the sky / sea / fog island scene with lanterns, the "Back to the boat" link. Add more motion, and a visible **Pause motion** button.
 - The commit that holds the moving version is not known. Relief finds it in git and names it in the first handoff (the built pictures came from gate `317f7c6c`).
-- User sees/does: the live 3D island with motion; picks one of two doors: **Student** or **Parent, teacher or admin** (email + password). What the Student door asks for is an open question (Section 16). The word "card" is not used.
+- User sees/does: the live 3D island with motion; picks one of two doors: **Student** or **Parent, teacher or admin** (email + password). The Student door asks for a username + the student's own password (Owner 13 Nov). The word "card" is not used.
 - Kit pieces (starting list): island scene frame, orbital-ring loader, door choice (two big doors), sign-in field with label and error line, Pause motion button.
 - Relief measures:
   - The 3D island is live and moving (clip recorded and watched), with at least the motion of `login-old.png` and more, never less.
@@ -150,7 +152,7 @@ In each screen, **"Relief measures"** is what the gate checks. What the builder 
 - **No target picture yet.** `mock/t2-p6-seal.png` shows only the motion idea (Pong moving across the desert). The Owner sees a target picture for P2 before it is built.
 - Owner (12 Nov 12:20): "start add the Real game for any module and it own story for HKICO."
 - User sees/does: "Heat Round" Paper 1 and Paper 2 from the real HKICO files. Each lesson has its own small game (for example sand-sifter, dune buggy, solar prism). Pong has a face, moves, and reacts to right and wrong answers.
-- Open questions (Section 16): which HKICO courses (Scratch, Blockly, Python — the desert map mock says "HKICO Python"); where the block editor sits (zone 1 or zone 2); how many modules and lessons (this plan says 10 modules, 5 Scratch + 5 Blockly, 5 steps each; Decision 38 says 8 new modules + 2 finals, 34 lessons).
+- Open questions (Section 16): which HKICO courses (Scratch, Blockly, Python — the desert map mock says "HKICO Python"); where the block editor sits (zone 1 or zone 2); how many modules and lessons: ANSWERED 13 Nov, Decision 38 (8 new modules + 2 finals, 34 lessons).
 - The exam files: the folder is not named here, and **no agent reads `exams/`** or the HKICO originals. The Owner or Relief gives the builder the exam content to use.
 - Kit pieces (starting list): game frame inside the stage, Pong reaction (right / wrong), question card, answer choice.
 - Relief measures:
@@ -287,7 +289,7 @@ From the 12 Nov plan. (The 11 Nov "multi-module curriculum" moved to "After".)
 
 ## 7. After the overhaul
 
-- **A real game + story per HKICO module.** One island per exam. More lessons from real exam files. Decision 38: 8 new modules + 2 finals, 34 lessons. (T1 covers Heat Round Paper 1 and 2 only. The module counts in P2 and in Decision 38 differ: open question, Section 16.)
+- **A real game + story per HKICO module.** One island per exam. More lessons from real exam files. Decision 38: 8 new modules + 2 finals, 34 lessons. (T1 covers Heat Round Paper 1 and 2 only. Owner 13 Nov: Decision 38 is the count.)
 - **Student's own world.** Students decorate their world with items earned by finishing lessons.
 - **Finish line + publish.** All HKICO ready → publish on Netlify + Supabase only on the Owner's word → promo package (video, social, landing, poster) TH + EN.
 - **Course order.** HKICO → fastx POSN → POSN → Luau. Robotics last.
@@ -493,11 +495,11 @@ Done on 13 Nov 14:21, commit `0201ce0c` ("docs(plan): one plan folder with appro
 
 1. **Fonts:** design.md (Nunito + Noto Sans Thai, system mono) or the plan page (Outfit, Mitr, Sarabun, JetBrains Mono)?
 2. **design.md fixes** in Section 9: may they be made before Impeccable init is run again?
-3. **Student door:** what does a student type to sign in (username + password, or something else)? The word "card" is not used.
+3. ~~**Student door**~~ ANSWERED 13 Nov: "Username + own password" (the school gives a username; the student sets a password at first login; never an email; never "card").
 4. **P2 courses:** which HKICO courses come first (Scratch, Blockly, Python)?
 5. **P2 block editor:** in zone 1 (where the trace is) or zone 2 (the task)?
 6. **P2 target picture:** the Owner sees one before P2 is built.
-7. **HKICO counts:** 10 modules (5 Scratch + 5 Blockly, 5 steps each) or Decision 38 (8 new modules + 2 finals, 34 lessons)?
+7. ~~**HKICO counts**~~ ANSWERED 13 Nov: "Decision 38: 8 + 2 finals" (8 new modules + 2 finals, 34 lessons; T1 starts with Heat Round Paper 1 and 2).
 8. **P4 pupils:** added after Create, or as a step in the wizard?
 9. **P4 cards:** pictures on course and campus cards, or text cards as in the mocks?
 10. **P4 defaults:** confirm the proposed defaults in P4.
