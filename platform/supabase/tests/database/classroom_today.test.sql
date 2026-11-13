@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(66);
+select plan(68);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('c1a55700-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$ begin
  perform set_config('request.jwt.claim.sub',p::text,true);perform set_config('request.jwt.claim.role','authenticated',true);perform set_config('role','authenticated',true);end $$;
@@ -129,7 +129,7 @@ select is((select jsonb_array_length(x->'pupils')||':'||(x->>'own')||':'||(x->>'
 select is((select p->>'status' from jsonb_array_elements(public.classroom_today(pg_temp.k(35))->'pupils') p where p->>'student_id'=pg_temp.k(7)::text),'late',
   'the list shows the visitor''s mark');
 
--- 35-43 Homework stars.
+-- 35-46 Homework stars.
 select is(public.set_homework_stars(pg_temp.k(35),pg_temp.k(5),'hw.1',3::smallint)->>'stars','3','three stars are saved');
 select is(pg_temp.hint_of($$select public.set_homework_stars(pg_temp.k(35),pg_temp.k(5),'hw.1',4::smallint)$$),'bad-stars','four stars are refused');
 select is(pg_temp.hint_of($$select public.set_homework_stars(pg_temp.k(35),pg_temp.k(5),'hw.1',0::smallint)$$),'bad-stars','zero stars are refused');
@@ -145,7 +145,7 @@ select is(pg_temp.hint_of($$select public.set_homework_stars(pg_temp.k(35),pg_te
 select lives_ok($$select public.remove_visitor(pg_temp.k(35),pg_temp.k(7))$$,'the visitor is taken off today''s list');
 select is((select present||'/'||total from public.teaching_logs where id=pg_temp.log_of(pg_temp.k(35),pg_temp.k(2))),'0/2','the counts drop back to the class');
 
--- 44-47 Who may not: another teacher, a parent, another school; future and cancelled meetings.
+-- 47-52 Who may not: another teacher, a parent, another school; future and cancelled meetings.
 select pg_temp.as_user(pg_temp.k(4));
 select is(pg_temp.hint_of($$select public.mark_attendance(pg_temp.k(30),pg_temp.k(5),'present')$$),'no-access','a teacher of another class cannot mark');
 select is((select count(*)::integer from public.homework_scores where session_id=pg_temp.k(35)),0,'a teacher of another class reads no stars');
@@ -160,7 +160,7 @@ select is(pg_temp.hint_of($$select public.mark_attendance(pg_temp.k(31),pg_temp.
 select is(pg_temp.hint_of(format($$select public.admin_set_attendance(%L,%L,'absent','Synthetic reason')$$,pg_temp.log_of(pg_temp.k(30),pg_temp.k(2)),pg_temp.k(6))),
   'no-access','a teacher cannot use the admin change');
 
--- 48-52 The admin change after the lock, with one audit row each.
+-- 53-58 The admin change after the lock, with one audit row each.
 select pg_temp.as_user(pg_temp.k(3));
 select is((select (x->>'own')||':'||(x->>'locked') from (select public.classroom_today(pg_temp.k(30)) x) t),'false:true','the admin sees the teacher''s locked list, read only');
 select is(pg_temp.hint_of(format($$select public.admin_set_attendance(%L,%L,'absent','  ')$$,pg_temp.log_of(pg_temp.k(30),pg_temp.k(2)),pg_temp.k(6))),
@@ -184,7 +184,7 @@ select pg_temp.as_user(pg_temp.k(3));
 select is(pg_temp.hint_of(format($$select public.admin_set_attendance(%L,%L,'present','Synthetic reason')$$,pg_temp.k(44),pg_temp.k(5))),
   'own-report','an admin cannot change the marks of their own report');
 
--- 60-62 (Relief fix 2) A pupil marked, then taken out of the class: the counts and the locked save do not break.
+-- 60-64 (Relief fix 2) A pupil marked, then taken out of the class: the counts and the locked save do not break.
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$select public.mark_attendance(pg_temp.k(35),pg_temp.k(6),'present')$$,'pupil B is marked present in the meeting on now');
 reset role;
@@ -193,14 +193,16 @@ select pg_temp.as_user(pg_temp.k(2));
 select is((select present||'/'||total from public.mark_attendance(pg_temp.k(35),pg_temp.k(5),'present')),'1/1',
   'once pupil B is taken out of the class, their old mark is counted on neither side');
 select is(pg_temp.hint_of(format($$select public.save_teaching_log(%L,array['Lesson 3'],%L::jsonb,0,'Synthetic note',false,false)$$,pg_temp.k(30),
-  jsonb_build_array(jsonb_build_object('student_id',pg_temp.k(5),'present',true))))||':'
-  ||(select present||'/'||total from public.teaching_logs where id=pg_temp.log_of(pg_temp.k(30),pg_temp.k(2))),'none:1/1',
-  'the locked list still saves with the pupils still in the class, and counts 1 of 1');
+  jsonb_build_array(jsonb_build_object('student_id',pg_temp.k(5),'present',true)))),'none',
+  'the locked list still saves with the pupils still in the class');
+-- A second statement, so it reads the report after the save (one statement sees the row as it was before).
+select is((select present||'/'||total from public.teaching_logs where id=pg_temp.log_of(pg_temp.k(30),pg_temp.k(2))),'1/1',
+  'after that save the report counts 1 of 1');
 select pg_temp.as_user(pg_temp.k(3));
 select is(pg_temp.hint_of(format($$select public.admin_set_attendance(%L,%L,'present','Synthetic reason')$$,pg_temp.log_of(pg_temp.k(35),pg_temp.k(2)),pg_temp.k(6))),
   'not-on-list','an admin cannot change the old mark of a pupil taken out of the class');
 
--- 63-66 (Relief fix 3) Pupil B joins the class again now, after k(36) ended: they can come in to k(36) as a visitor.
+-- 65-68 (Relief fix 3) Pupil B joins the class again now, after k(36) ended: they can come in to k(36) as a visitor.
 reset role;
 insert into public.class_members(org_id,class_id,student_id,joined_at) values(pg_temp.k(1),pg_temp.k(20),pg_temp.k(6),now());
 select pg_temp.as_user(pg_temp.k(2));
