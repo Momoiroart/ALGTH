@@ -150,7 +150,7 @@ export const hkicoPy5L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see where self.count += 1 keeps its value.', th: 'จะได้เห็นว่า self.count += 1 เก็บค่าไว้ที่ไหน' },
       },
       hint: {
@@ -209,7 +209,7 @@ export const hkicoPy5L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what happens when objects share one list.', th: 'จะได้เห็นว่าเกิดอะไรขึ้นเมื่อออบเจกต์ใช้ลิสต์เดียวกัน' },
       },
       hint: {
@@ -324,19 +324,19 @@ export const hkicoPy5L3: PyStepsLesson = {
         th: 'HKICO รอบแรก 2021-2022 (Python) ข้อ 15: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Solve this challenge from a real HKICO paper. Look closely at which methods are called.\nWhat is the expected output?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on class attributes and instance attributes.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่าโค้ดเรียกเมธอดไหนบ้าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องแอตทริบิวต์ของคลาสและของออบเจกต์',
+        en: 'Solve this challenge from a real HKICO paper. Follow the code line by line.\nWhat is the expected output?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on class attributes and instance attributes.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ไล่โค้ดทีละบรรทัด\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องแอตทริบิวต์ของคลาสและของออบเจกต์',
       },
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'Find which methods the code really calls.', th: 'หาว่าโค้ดเรียกเมธอดไหนจริง ๆ บ้าง' },
+          { en: 'Follow the code from obj=Add(1000,2000) down.', th: 'ไล่จาก obj=Add(1000,2000) ลงไป' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on class attributes.', th: 'จะได้แก้ข้อสอบจริงเรื่องแอตทริบิวต์ของคลาส' },
       },
       ask: {

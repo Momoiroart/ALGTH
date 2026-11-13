@@ -149,8 +149,8 @@ export const hkicoPy4L5: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
-        why: { en: 'You\'ll follow a recursive function to its base case.', th: 'จะได้ไล่ฟังก์ชันเรียกตัวเองจนถึงกรณีหยุด' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll follow a recursive function to its base case.', th: 'จะได้ไล่ฟังก์ชันเรียกตัวเองจนถึงกรณีฐาน' },
       },
       hint: {
         en: 'Write the calls one under another until e is 0, then multiply on the way back.',
@@ -206,7 +206,7 @@ export const hkicoPy4L5: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see recursion build a word back to front.', th: 'จะได้เห็นการเรียกตัวเองสร้างคำจากหลังมาหน้า' },
       },
       hint: {
@@ -262,14 +262,14 @@ export const hkicoPy4L5: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · sum to n', th: 'แก้บั๊ก · ผลรวมถึง n' },
         look: 'blocks',
-        goal: { en: 'total(n) adds 1 + 2 + ... + n.', th: 'total(n) บวก 1 + 2 + ... + n' },
+        goal: { en: 'Make total(n) add 1 + 2 + ... + n.', th: 'ให้ total(n) บวก 1 + 2 + ... + n' },
         steps: [
           { en: 'Press [Run] and enter 4.', th: 'กด [รัน] แล้วป้อน 4' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
           { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
         ],
         done: { en: 'It shows 10.', th: 'จอขึ้น 10' },
-        why: { en: 'You\'ll fix a recursive function and its base case.', th: 'จะได้แก้ฟังก์ชันเรียกตัวเองและกรณีหยุด' },
+        why: { en: 'You\'ll fix a recursive function and its base case.', th: 'จะได้แก้ฟังก์ชันเรียกตัวเองและกรณีฐาน' },
       },
       hint: {
         en: 'Press \'Run\' with 4 and read the error. Does each call ask about a smaller number? And which base case also works when n is 0?',

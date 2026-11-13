@@ -147,7 +147,7 @@ export const hkicoPy4L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what return a, b hands back.', th: 'จะได้รู้ว่า return a, b ส่งอะไรกลับมา' },
       },
       hint: {
@@ -206,7 +206,7 @@ export const hkicoPy4L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what *nums collects in each call.', th: 'จะได้รู้ว่า *nums เก็บอะไรไว้ในแต่ละการเรียก' },
       },
       hint: {
@@ -338,7 +338,7 @@ export const hkicoPy4L2: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on return values.', th: 'จะได้แก้ข้อสอบจริงเรื่องการคืนค่า' },
       },
       ask: {

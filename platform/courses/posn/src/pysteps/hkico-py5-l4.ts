@@ -150,7 +150,7 @@ export const hkicoPy5L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how __eq__ changes what == means.', th: 'จะได้เห็นว่า __eq__ เปลี่ยนความหมายของ == ยังไง' },
       },
       hint: { en: 'Coin has __eq__. What does it compare, the objects or their values?', th: 'Coin มี __eq__ เมธอดนี้เปรียบเทียบอะไร ตัวออบเจกต์ หรือค่าที่เก็บไว้ข้างใน' },
@@ -203,7 +203,7 @@ export const hkicoPy5L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see min and max use __lt__ to compare.', th: 'จะได้เห็นว่า min และ max ใช้ __lt__ เทียบกัน' },
       },
       hint: {
@@ -285,7 +285,7 @@ export const hkicoPy5L4: PyStepsLesson = {
       task: {
         chip: { en: 'Write · equal pairs', th: 'เขียนเอง · คู่ที่เท่ากัน' },
         look: 'blocks',
-        goal: { en: 'Write __eq__: same 2 numbers means equal.', th: 'เขียน __eq__ ให้คู่ที่เลขตรงกันเท่ากัน' },
+        goal: { en: 'Write __eq__: same 2 numbers, any order.', th: 'เขียน __eq__ ให้คู่ที่เลขตรงกันเท่ากัน' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
           { en: 'Press [Run], enter \'4 9\' then \'9 4\'.', th: 'กด [รัน] ป้อน \'4 9\' แล้ว \'9 4\'' },
@@ -327,11 +327,11 @@ export const hkicoPy5L4: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
         steps: [
-          { en: 'Add v1 and v2 part by part.', th: 'บวก v1 กับ v2 ทีละส่วน' },
+          { en: 'Follow v1 + v2 into __add__, then __str__.', th: 'ไล่ v1 + v2 ผ่าน __add__ กับ __str__' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on special methods.', th: 'จะได้แก้ข้อสอบจริงเรื่องเมธอดพิเศษ' },
       },
       ask: {

@@ -129,7 +129,7 @@ export const hkicoPy1L5: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how a step and a minus start work in a slice.', th: 'จะได้เห็นว่าการกระโดดและจุดเริ่มติดลบใน slice ทำงานยังไง' },
       },
       hint: {
@@ -170,7 +170,7 @@ export const hkicoPy1L5: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what a slice past the end of a word gives.', th: 'จะได้รู้ว่า slice ที่เลยท้ายคำได้อะไรออกมา' },
       },
       hint: {
@@ -288,7 +288,7 @@ export const hkicoPy1L5: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on a backwards slice.', th: 'จะได้แก้ข้อสอบจริงเรื่อง slice แบบถอยหลัง' },
       },
       ask: {

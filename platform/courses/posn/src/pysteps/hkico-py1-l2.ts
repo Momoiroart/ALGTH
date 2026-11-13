@@ -145,7 +145,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see which values bool() turns into False.', th: 'จะได้รู้ว่าค่าไหนที่ bool() เปลี่ยนเป็น False' },
       },
       hint: { en: '"Empty" values are False: zero, the empty text, None and empty lists.', th: 'ค่าที่ "ว่างเปล่า" เป็น False: ศูนย์ ข้อความว่าง None และลิสต์ว่าง [] (ลิสต์ หรือ list คือรายการที่เก็บได้หลายค่า)' },
@@ -199,7 +199,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how True adds up and how a chain of comparisons works.', th: 'จะได้รู้ว่า True บวกกันยังไง และการเปรียบเทียบต่อกันทำงานยังไง' },
       },
       hint: {
@@ -337,7 +337,7 @@ export const hkicoPy1L2: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on True and False.', th: 'จะได้แก้ข้อสอบจริงเรื่อง True และ False' },
       },
       ask: {

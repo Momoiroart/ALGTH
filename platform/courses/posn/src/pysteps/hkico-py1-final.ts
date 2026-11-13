@@ -91,7 +91,7 @@ export const hkicoPy1Final: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll answer a real HKICO question from Module 1.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 1' },
       },
       hint: {
@@ -155,7 +155,7 @@ export const hkicoPy1Final: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll answer a real HKICO question from Module 1.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 1' },
       },
       hint: {
@@ -211,7 +211,7 @@ export const hkicoPy1Final: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll answer a real HKICO question from Module 1.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 1' },
       },
       hint: { en: 'Number the letters from 0. The slice stops before position 3.', th: 'ใส่เลขตำแหน่งตัวอักษรเริ่มจาก 0 การตัดหยุดก่อนตำแหน่ง 3' },

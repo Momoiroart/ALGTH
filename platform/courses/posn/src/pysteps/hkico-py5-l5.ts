@@ -143,7 +143,7 @@ export const hkicoPy5L5: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see which horn runs inside leave.', th: 'จะได้เห็นว่า horn ตัวไหนทำงานใน leave' },
       },
       hint: {
@@ -198,7 +198,7 @@ export const hkicoPy5L5: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see super() run the parent\'s __init__ first.', th: 'จะได้เห็น super() เรียก __init__ ของคลาสแม่ก่อน' },
       },
       hint: {
@@ -243,7 +243,7 @@ export const hkicoPy5L5: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · the ferry', th: 'แก้บั๊ก · เรือเฟอร์รี' },
         look: 'blocks',
-        goal: { en: 'Make a Ferry; print f.info().', th: 'สร้าง Ferry แล้วพิมพ์ f.info()' },
+        goal: { en: 'Make f.info() show \'Swan has 40 seats\'.', th: 'ให้ f.info() แสดง \'Swan has 40 seats\'' },
         steps: [
           { en: 'Press [Run], enter Swan, then 40.', th: 'กด [รัน] ป้อน Swan แล้ว 40' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
@@ -323,7 +323,7 @@ export const hkicoPy5L5: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on inheritance.', th: 'จะได้แก้ข้อสอบจริงเรื่องการสืบทอดคลาส' },
       },
       ask: {

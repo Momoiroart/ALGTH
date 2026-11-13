@@ -139,7 +139,7 @@ export const hkicoPy5L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see when a method changes its object, and when not.', th: 'จะได้เห็นว่าเมื่อไรเมธอดแก้ออบเจกต์ และเมื่อไรไม่แก้' },
       },
       hint: {
@@ -194,7 +194,7 @@ export const hkicoPy5L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll call a method on every object in a list.', th: 'จะได้เรียกเมธอดกับทุกออบเจกต์ในลิสต์' },
       },
       hint: { en: 'The loop calls board once on each boat. Which boat is fleet[1]?', th: 'ลูปเรียก board ครั้งเดียวกับเรือทุกลำ fleet[1] คือเรือลำไหน' },
@@ -240,7 +240,7 @@ export const hkicoPy5L2: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · the coin purse', th: 'แก้บั๊ก · กระเป๋าเหรียญ' },
         look: 'blocks',
-        goal: { en: 'Fill the Purse; print the coins left.', th: 'ใส่เลขลง Purse แล้วพิมพ์เหรียญที่เหลือ' },
+        goal: { en: 'Fill the Purse; print the coins left.', th: 'ใส่เหรียญลง Purse แล้วพิมพ์เหรียญที่เหลือ' },
         steps: [
           { en: 'Press [Run] and enter 5, 8, -3, 0.', th: 'กด [รัน] แล้วป้อน 5, 8, -3, 0' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
@@ -276,8 +276,8 @@ export const hkicoPy5L2: PyStepsLesson = {
         look: 'blocks',
         goal: { en: 'Print the name of the longest boat.', th: 'พิมพ์ชื่อเรือที่ยาวที่สุด' },
         steps: [
-          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
-          { en: 'Press [Run] and enter 3, then 3 boats.', th: 'กด [รัน] ป้อน 3 แล้วป้อนเรือ 3 ลำ' },
+          { en: 'Follow the # notes, then press [Run].', th: 'ทำตามโน้ต # แล้วกด [รัน]' },
+          { en: 'Enter 3, \'Kite 4\', \'Swan 9\', \'Gull 6\'.', th: 'ป้อน 3, \'Kite 4\', \'Swan 9\', \'Gull 6\'' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
         done: { en: 'It shows Swan.', th: 'จอขึ้น Swan' },
@@ -325,7 +325,7 @@ export const hkicoPy5L2: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on methods.', th: 'จะได้แก้ข้อสอบจริงเรื่องเมธอด' },
       },
       ask: {

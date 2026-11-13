@@ -131,7 +131,7 @@ export const hkicoPy3L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see when a while loop\'s else runs.', th: 'จะได้เห็นว่า else ของลูป while ทำงานเมื่อไร' },
       },
       hint: {
@@ -183,7 +183,7 @@ export const hkicoPy3L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll use else to say a search found nothing.', th: 'จะได้ใช้ else บอกว่าค้นหาแล้วไม่เจอ' },
       },
       hint: { en: 'Try d = 2, 3, ... in order. What happens to the else when break runs?', th: 'ลอง d = 2, 3, ... ตามลำดับ ถ้า break ทำงาน else จะเป็นอย่างไร' },
@@ -307,7 +307,7 @@ export const hkicoPy3L4: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on loops with else.', th: 'จะได้แก้ข้อสอบจริงเรื่องลูปที่มี else' },
       },
       ask: {

@@ -143,7 +143,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what happens when two names share one object.', th: 'จะได้เห็นว่าเกิดอะไรขึ้นเมื่อสองชื่อใช้ออบเจกต์เดียวกัน' },
       },
       hint: {
@@ -194,7 +194,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see a default value fill in a missing argument.', th: 'จะได้เห็นว่าค่าเริ่มต้นเติมค่าที่ไม่ได้ส่งมายังไง' },
       },
       hint: {
@@ -243,7 +243,7 @@ export const hkicoPy5L1: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · cloth for a sail', th: 'แก้บั๊ก · ผ้าใบเรือ' },
         look: 'blocks',
-        goal: { en: 'Build a Boat; print its name and cloth.', th: 'สร้าง Boat แล้วพิมพ์ชื่อเรือและผ้าที่ใช้' },
+        goal: { en: 'Print the boat\'s name and cloth needed.', th: 'พิมพ์ชื่อเรือและผ้าที่ต้องใช้' },
         steps: [
           { en: 'Press [Run], enter Kite, then 4.', th: 'กด [รัน] ป้อน Kite แล้ว 4' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
@@ -321,7 +321,7 @@ export const hkicoPy5L1: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on attributes.', th: 'จะได้แก้ข้อสอบจริงเรื่องแอตทริบิวต์' },
       },
       ask: {

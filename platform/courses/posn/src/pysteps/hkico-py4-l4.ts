@@ -129,7 +129,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how key=len changes the order.', th: 'จะได้เห็นว่า key=len เปลี่ยนลำดับยังไง' },
       },
       hint: {
@@ -185,7 +185,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll sort pairs with a lambda key.', th: 'จะได้เรียงคู่ด้วย key ที่เป็น lambda' },
       },
       hint: {
@@ -240,7 +240,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
           { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'It shows a list of 4, 16.', th: 'จอขึ้น ลิสต์ของ 4, 16' },
+        done: { en: 'It shows a list of 4, 16.', th: 'จอขึ้นลิสต์ 4, 16' },
         why: { en: 'You\'ll fix code that uses filter and map.', th: 'จะได้แก้โค้ดที่ใช้ filter และ map' },
       },
       hint: {
@@ -274,7 +274,7 @@ export const hkicoPy4L4: PyStepsLesson = {
           { en: 'Press [Run] and enter \'25 31 47\'.', th: 'กด [รัน] แล้วป้อน \'25 31 47\'' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'It shows a list of 31, 25, 47.', th: 'จอขึ้น ลิสต์ของ 31, 25, 47' },
+        done: { en: 'It shows a list of 31, 25, 47.', th: 'จอขึ้นลิสต์ 31, 25, 47' },
         why: { en: 'You\'ll use sorted() with a key you write.', th: 'จะได้ใช้ sorted() กับ key ที่เขียนเอง' },
       },
       hint: {

@@ -137,7 +137,7 @@ export const hkicoPy1L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what ~ does to a whole number.', th: 'จะได้รู้ว่า ~ ทำอะไรกับจำนวนเต็ม' },
       },
       hint: {
@@ -183,7 +183,7 @@ export const hkicoPy1L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what ^ does, bit by bit.', th: 'จะได้รู้ว่า ^ ทำอะไรทีละบิต' },
       },
       hint: { en: '5 is 101 and 3 is 011 in base 2. Keep the places that differ.', th: '5 คือ 101 และ 3 คือ 011 ในฐานสอง เก็บหลักที่ต่างกันไว้' },

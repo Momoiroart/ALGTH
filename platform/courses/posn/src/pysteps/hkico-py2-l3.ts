@@ -140,7 +140,7 @@ export const hkicoPy2L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how Python compares tuples and lists.', th: 'จะได้เห็นว่า Python เทียบทูเพิลกับลิสต์ยังไง' },
       },
       hint: {
@@ -202,7 +202,7 @@ export const hkicoPy2L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what happens when code changes a tuple.', th: 'จะได้เห็นว่าเกิดอะไรขึ้นเมื่อโค้ดแก้ทูเพิล' },
       },
       hint: { en: 'Can a tuple be changed after it is made?', th: 'ทูเพิลเปลี่ยนได้ไหมหลังจากสร้างแล้ว' },
@@ -295,7 +295,7 @@ export const hkicoPy2L3: PyStepsLesson = {
           { en: 'Press [Run] and enter \'net oar net box\'.', th: 'กด [รัน] แล้วป้อน \'net oar net box\'' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'It shows \'box net oar\' as a list, then 1.', th: 'จอขึ้นลิสต์ \'box net oar\' แล้วตามด้วย 1' },
+        done: { en: 'A list: box, net, oar, then 1.', th: 'จอขึ้นลิสต์ box, net, oar แล้วตามด้วย 1' },
         why: { en: 'You\'ll turn a list into a set and back.', th: 'จะได้เปลี่ยนลิสต์เป็นเซต แล้วกลับเป็นลิสต์' },
       },
       hint: {
@@ -328,9 +328,9 @@ export const hkicoPy2L3: PyStepsLesson = {
       task: {
         chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
         look: 'blocks',
-        goal: { en: 'Real HKICO question: what can it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์แบบไหนได้' },
+        goal: { en: 'Real HKICO question: what can it print?', th: 'ข้อสอบ HKICO จริง: ผลลัพธ์แบบไหนเป็นไปได้' },
         steps: [
-          { en: 'A set can print in any order.', th: 'เซตพิมพ์ของออกมาลำดับใดก็ได้' },
+          { en: 'Check each card: could a set print it?', th: 'ดูทีละข้อว่าเซตพิมพ์แบบนั้นได้ไหม' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],

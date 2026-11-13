@@ -133,7 +133,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see when a while loop stops.', th: 'จะได้เห็นว่าลูป while หยุดเมื่อไร' },
       },
       hint: { en: 'Write down n after each round. Does n ever equal 9 exactly?', th: 'เขียน n ใหม่หลังจบแต่ละรอบ n เท่ากับ 9 พอดีบ้างไหม' },
@@ -189,7 +189,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what enumerate gives each round.', th: 'จะได้เห็นว่า enumerate ให้ค่าอะไรในแต่ละรอบ' },
       },
       hint: {
@@ -314,7 +314,7 @@ export const hkicoPy3L2: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on enumerate.', th: 'จะได้แก้ข้อสอบจริงเรื่อง enumerate' },
       },
       ask: {

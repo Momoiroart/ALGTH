@@ -156,7 +156,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how a for loop builds a dictionary.', th: 'จะได้เห็นว่าลูป for สร้างดิกชันนารียังไง' },
       },
       hint: {
@@ -216,7 +216,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see which value a repeated key keeps.', th: 'จะได้เห็นว่าคีย์ที่ซ้ำเก็บค่าไหนไว้' },
       },
       hint: { en: 'A key appears only once in a dictionary. Which value does \'x\' end up with?', th: 'ในดิกชันนารีคีย์มีได้ครั้งเดียว สุดท้าย \'x\' มีค่าเท่าไร' },
@@ -336,7 +336,7 @@ export const hkicoPy2L4: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on dictionaries.', th: 'จะได้แก้ข้อสอบจริงเรื่องดิกชันนารี' },
       },
       ask: {

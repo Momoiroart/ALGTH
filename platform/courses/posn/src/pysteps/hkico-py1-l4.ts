@@ -129,7 +129,7 @@ export const hkicoPy1L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how * repeats text, whichever side the number is on.', th: 'จะได้เห็นว่า * ทำซ้ำข้อความยังไง ไม่ว่าตัวเลขอยู่ข้างไหน' },
       },
       hint: {
@@ -179,7 +179,7 @@ export const hkicoPy1L4: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how str() turns a number into text.', th: 'จะได้เห็นว่า str() เปลี่ยนตัวเลขเป็นข้อความยังไง' },
       },
       hint: { en: 'str() turns the number 6 into the text "6". "3" * 2 repeats the text.', th: 'str() เปลี่ยนเลข 6 เป็นข้อความ "6" และ "3" * 2 ทำซ้ำข้อความ' },
@@ -300,7 +300,7 @@ export const hkicoPy1L4: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on repeating text.', th: 'จะได้แก้ข้อสอบจริงเรื่องการทำซ้ำข้อความ' },
       },
       ask: {

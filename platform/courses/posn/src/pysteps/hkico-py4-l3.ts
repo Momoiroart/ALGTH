@@ -149,7 +149,7 @@ export const hkicoPy4L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what global lets a function change.', th: 'จะได้เห็นว่า global ทำให้ฟังก์ชันแก้อะไรได้' },
       },
       hint: { en: 'What does the global line let tick do? Count the calls.', th: 'บรรทัด global ทำให้ tick ทำอะไรได้ แล้วนับจำนวนครั้งที่เรียก' },
@@ -198,7 +198,7 @@ export const hkicoPy4L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see how += and = differ for a list.', th: 'จะได้เห็นว่า += กับ = ต่างกันยังไงกับลิสต์' },
       },
       hint: { en: 'For a list, += adds to the same list. What does nums = [9] do to data?', th: 'สำหรับลิสต์ += เติมลงในลิสต์เดิม แล้ว nums = [9] ทำอะไรกับ data' },
@@ -284,13 +284,13 @@ export const hkicoPy4L3: PyStepsLesson = {
       task: {
         chip: { en: 'Write · double the list', th: 'เขียนเอง · คูณสองทั้งลิสต์' },
         look: 'blocks',
-        goal: { en: 'double_all(nums) doubles the list itself.', th: 'double_all(nums) คูณสองทุกตัวในลิสต์เดิม' },
+        goal: { en: 'double_all(nums) doubles each item in nums.', th: 'double_all(nums) คูณสองทุกตัวในลิสต์เดิม' },
         steps: [
           { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
           { en: 'Press [Run] and enter \'3 1 4\'.', th: 'กด [รัน] แล้วป้อน \'3 1 4\'' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'It shows a list of 6, 2, 8.', th: 'จอขึ้น ลิสต์ของ 6, 2, 8' },
+        done: { en: 'It shows a list of 6, 2, 8.', th: 'จอขึ้นลิสต์ 6, 2, 8' },
         why: { en: 'You\'ll change a list from inside a function.', th: 'จะได้แก้ลิสต์จากในฟังก์ชัน' },
       },
       hint: {
@@ -330,7 +330,7 @@ export const hkicoPy4L3: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what happens when it runs.', th: 'ข้อที่เลือกตรงกับที่เกิดขึ้นตอนรัน' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on scope.', th: 'จะได้แก้ข้อสอบจริงเรื่องขอบเขตตัวแปร' },
       },
       ask: {

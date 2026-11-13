@@ -40,7 +40,7 @@ export const hkicoPy3Final: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       hint: { en: 'range(len(x)) gives the positions of x. Does print(i) show a position or a letter?', th: 'range(len(x)) ให้ตำแหน่งของ x แล้ว print(i) แสดงตำแหน่งหรือตัวอักษร' },
@@ -144,13 +144,13 @@ export const hkicoPy3Final: PyStepsLesson = {
       task: {
         chip: { en: 'Exam · question 3 of 5', th: 'ข้อสอบ · ข้อ 3 จาก 5' },
         look: 'blocks',
-        goal: { en: 'Real HKICO question: what is the 5th output?', th: 'ข้อสอบ HKICO จริง: ค่าที่พิมพ์ตัวที่ 5 คืออะไร' },
+        goal: { en: 'Real HKICO question: what is printed 5th?', th: 'ข้อสอบ HKICO จริง: บรรทัดที่ 5 ที่พิมพ์คืออะไร' },
         steps: [
           { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
         ],
-        done: { en: 'Your card matches the 5th line printed.', th: 'ข้อที่เลือกตรงกับบรรทัดที่ 5 ที่พิมพ์ออกมา' },
+        done: { en: 'Your card matches what is printed 5th.', th: 'ข้อที่เลือกตรงกับบรรทัดที่ 5 ที่พิมพ์ออกมา' },
         why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       hint: { en: 'The inner loop prints 3 lines for each x. Which x and which y make line 5?', th: 'ลูปในพิมพ์ 3 บรรทัดต่อ x แต่ละค่า x กับ y ค่าไหนที่ทำให้เกิดบรรทัดที่ 5' },
@@ -220,7 +220,7 @@ export const hkicoPy3Final: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll answer a real HKICO question from Module 3.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 3' },
       },
       hint: {

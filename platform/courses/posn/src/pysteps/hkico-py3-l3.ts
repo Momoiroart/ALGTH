@@ -142,7 +142,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see what continue skips in a while loop.', th: 'จะได้เห็นว่า continue ข้ามอะไรในลูป while' },
       },
       hint: { en: 'Go round by round: first i grows, then the if, then print.', th: 'ไล่ทีละรอบ: i เพิ่มก่อน แล้วตรวจ if แล้วจึง print' },
@@ -196,7 +196,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll see which i is left after a break.', th: 'จะได้เห็นว่า i เหลือค่าอะไรหลัง break' },
       },
       hint: { en: 'After a for loop, i keeps the value it had when the loop ended.', th: 'หลังลูป for ตัวแปร i ยังเก็บค่าตอนที่ลูปจบไว้' },
@@ -243,13 +243,13 @@ export const hkicoPy3L3: PyStepsLesson = {
       task: {
         chip: { en: 'Fix · skip the notes', th: 'แก้บั๊ก · ข้ามบันทึก' },
         look: 'blocks',
-        goal: { en: 'Read to end; skip lines starting with #.', th: 'รับชื่อจนเจอ end ข้ามบรรทัดที่ขึ้นต้นด้วย #' },
+        goal: { en: 'Stop at end; skip lines starting with #.', th: 'หยุดที่ end ข้ามบรรทัดที่ขึ้นต้นด้วย #' },
         steps: [
           { en: 'Press [Run], enter Gull, #late, Tern, end.', th: 'กด [รัน] ป้อน Gull, #late, Tern, end' },
           { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
           { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
         ],
-        done: { en: 'It shows a list of Gull and Tern.', th: 'จอขึ้น ลิสต์ของ Gull กับ Tern' },
+        done: { en: 'It shows a list of Gull and Tern.', th: 'จอขึ้นลิสต์ Gull กับ Tern' },
         why: { en: 'You\'ll use continue to skip and break to stop.', th: 'จะได้ใช้ continue เพื่อข้าม และ break เพื่อหยุด' },
       },
       hint: {
@@ -321,7 +321,7 @@ export const hkicoPy3L3: PyStepsLesson = {
           { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
           { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
         ],
-        done: { en: 'Your card matches what the code prints.', th: 'ข้อที่เลือกตรงกับที่โค้ดพิมพ์' },
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
         why: { en: 'You\'ll solve a real exam question on break and continue.', th: 'จะได้แก้ข้อสอบจริงเรื่อง break และ continue' },
       },
       ask: {
