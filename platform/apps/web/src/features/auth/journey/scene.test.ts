@@ -109,6 +109,21 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(camera.position.distanceTo(position)).toBeGreaterThan(1);
     expect(rendered.disposals).toBe(0);
   });
+  it('eases the warm painted sky into the blue starry dusk of the target picture on sign-in, and back on Back', async () => {
+    const THREE = await import('three');
+    vi.stubGlobal('location', { search: '?look=cel' }); vi.stubGlobal('sessionStorage', { getItem: () => 'cel', setItem() {} });
+    const quality = new JourneyQuality(); quality.limit('low');
+    const view: JourneyView = {calm: false, paused: false, sheet: true, signIn: true, focus: null, held: false};
+    const p = await mount(quality, 620, 824, view);
+    const scene = () => rendered.scene as Three.Scene;
+    const horizon = () => ((scene().getObjectByName('journey-dusk-sky') as Three.Mesh).material as Three.ShaderMaterial).uniforms.horizon!.value as Three.Color;
+    for (let f = 1; f < 120; f++) { p.scene.wake(); await frame(100 + f * 16.67); }
+    expect(horizon().getHexString()).toBe(new THREE.Color('#b7c3c9').getHexString());
+    expect((scene().fog as Three.FogExp2).color.getHexString()).toBe(new THREE.Color('#b7c3c9').getHexString());
+    view.sheet = false; view.signIn = false;
+    for (let f = 120; f < 240; f++) { p.scene.wake(); await frame(100 + f * 16.67); }
+    expect(horizon().getHexString()).toBe(new THREE.Color('#ffd2ae').getHexString());
+  });
   it('keeps the voyage alive on one failed stop and retries only that stop', async () => {
     const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
     p.manager.activate.mockRejectedValueOnce(new Error('offline'));

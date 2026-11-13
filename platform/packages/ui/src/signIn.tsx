@@ -1,7 +1,7 @@
 // Sign-in kit (S): the two doors (Student | Parent, teacher or admin), the labelled field with its own error line,
 // the password field with a show button, and the pause button for the moving island scene.
 // Every word comes in as a prop and every picture as a node; the kit holds no copy and no icon set.
-import { forwardRef } from 'react';
+import { Fragment, forwardRef } from 'react';
 import type { InputHTMLAttributes, ReactNode } from 'react';
 import './sign-in.css';
 
@@ -16,6 +16,12 @@ export interface DoorChoiceProps {
   /** One line under the doors that says what the open door asks for; it changes with the choice. */
   note?: ReactNode;
 }
+/** Thai has no spaces between words, so a narrow door could break "ผู้ดูแล" in the middle. A text title breaks
+ *  only at its spaces: each space-separated phrase stays whole on one line. */
+function phrases(title: ReactNode): ReactNode {
+  if (typeof title !== 'string' || !title.includes(' ')) return title;
+  return title.split(' ').map((phrase, index, all) => <Fragment key={index}><span className="kit-door-phrase">{phrase}</span>{index < all.length - 1 ? ' ' : null}</Fragment>);
+}
 /** Two big doors: full width on a phone, side by side from 768 px. The open door is pressed, grows a little,
  *  and the note under them says what it asks for, so the child always knows what the choice did. */
 export function DoorChoice({ legend, doors, current, onSelect, note }: DoorChoiceProps) {
@@ -24,7 +30,7 @@ export function DoorChoice({ legend, doors, current, onSelect, note }: DoorChoic
     <div className="kit-doors-row">
       {doors.map(door => <button type="button" className="kit-door" aria-pressed={door.id === current} onClick={() => onSelect(door.id)} key={door.id}>
         {door.icon && <span className="kit-door-icon" aria-hidden="true">{door.icon}</span>}
-        <span className="kit-door-title">{door.title}</span>
+        <span className="kit-door-title">{phrases(door.title)}</span>
         {door.hint && <span className="kit-door-hint">{door.hint}</span>}
       </button>)}
     </div>

@@ -12,7 +12,6 @@ import { playCue } from '../../lib/sound';
 // stays, the top bar offers Sign out, and the form says it could not connect. Once that session ends, the line must
 // go. Live (createRoot in the fake DOM), so the effect that clears it runs. The animated scene is left out: it needs
 // matchMedia and animation frames, and it has nothing to do with the form. Synthetic values only.
-vi.mock('./LoginScene', () => ({ LoginScene: () => null }));
 vi.mock('../../lib/sound', () => ({ playCue: vi.fn(), stopCues: vi.fn(), unlockCues: vi.fn() }));
 
 describe('the sign-in form’s error line, live', () => {

@@ -72,6 +72,19 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const dark = material('#394b69');
   const light = material('#fff0b8', { emissive: '#ffbc5c', emissiveIntensity: 0.55 });
   const blue = material('#558e97'), water = material(ramp ? '#63c3d6' : '#6a91b5', { metalness: 0.2, roughness: 0.5 });
+  // Sign-in reads as the target picture's evening: the cel look's warm painted sky eases into the blue dusk with stars, and back on Back.
+  const celSky = ramp ? { horizon: new THREE.Color('#ffd2ae'), dusk: new THREE.Color('#8aa6ef'), zenith: new THREE.Color('#4f6bd8'), fog: new THREE.Color('#f3d9c4'), sea: new THREE.Color('#63c3d6') } : null;
+  const eveningSky = { horizon: new THREE.Color('#b7c3c9'), dusk: new THREE.Color('#627995'), zenith: new THREE.Color('#253952'), fog: new THREE.Color('#b7c3c9'), sea: new THREE.Color('#6a91b5') };
+  let evening = 0;
+  const setEvening = (amount: number) => {
+    if (!celSky) return;
+    evening = amount;
+    const uniforms = (sky.material as THREE.ShaderMaterial).uniforms;
+    for (const part of ['horizon', 'dusk', 'zenith'] as const) uniforms[part]!.value.copy(celSky[part]).lerp(eveningSky[part], amount);
+    (scene.fog as THREE.FogExp2).color.copy(celSky.fog).lerp(eveningSky.fog, amount);
+    if (scene.background instanceof THREE.Color) scene.background.copy(celSky.horizon).lerp(eveningSky.horizon, amount);
+    water.color.copy(celSky.sea).lerp(eveningSky.sea, amount);
+  };
   const cube = geometry(new THREE.BoxGeometry(1, 1, 1));
   const ball = geometry(new THREE.SphereGeometry(1, 12, 8));
   const hoopGeo = geometry(new THREE.TorusGeometry(4.6, 0.12, 5, 28));
@@ -246,6 +259,10 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
       (scene.fog as THREE.FogExp2).density = fogDensity;
+      if (celSky && evening !== (view.signIn ? 1 : 0)) {
+        const to = view.signIn ? 1 : 0, next = evening + (to - evening) * (1 - Math.exp(-dt / 250));
+        setEvening(calm || Math.abs(to - next) < .002 ? to : next);
+      }
       if (assetsReady && probing && frames.length < 60) {
         frames.push(gap); probeFrames = frames.length;
         if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); ready(); }

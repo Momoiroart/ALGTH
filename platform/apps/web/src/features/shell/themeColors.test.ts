@@ -86,9 +86,6 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/registration/registration.css: .registration-page h1:focus → none',
       // The saved class setups' heading, focused after a setup is deleted (tabindex -1); :focus-visible keeps the primary ring.
       'apps/web/src/features/operations/admin-v2/setup-drafts.css: .setup-drafts h3:focus → none',
-      // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
-      // the light sky, the purple one does (the white is 1.12-1.34:1 there).
-      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',
       // The Parent Home week's today marker: an ink ring round the day's dot, not a focus ring.
       'apps/web/src/features/family/family.css: .family-week-days li[data-today] .family-week-dot → var(--color-ink)',
       // A5 (30 Oct lesson plan): Look here's orange ring round the stage while Look here is pointed at, not a focus ring.

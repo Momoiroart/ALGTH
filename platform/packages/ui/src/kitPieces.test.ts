@@ -184,7 +184,12 @@ describe('StageLoading (P1-B)', () => {
 describe('sign-in pieces', () => {
   it('shows two doors as pressed buttons inside a named group', () => {
     const out = html(DoorChoice, { legend: 'Who is signing in?', current: 'student', onSelect: () => undefined, doors: [{ id: 'student', title: 'Student' }, { id: 'staff', title: 'Parent, teacher or admin', hint: 'Use your email' }] });
-    expect(out).toBe('<fieldset class="kit-doors"><legend class="kit-doors-legend">Who is signing in?</legend><div class="kit-doors-row"><button type="button" class="kit-door" aria-pressed="true"><span class="kit-door-title">Student</span></button><button type="button" class="kit-door" aria-pressed="false"><span class="kit-door-title">Parent, teacher or admin</span><span class="kit-door-hint">Use your email</span></button></div></fieldset>');
+    expect(out).toBe('<fieldset class="kit-doors"><legend class="kit-doors-legend">Who is signing in?</legend><div class="kit-doors-row"><button type="button" class="kit-door" aria-pressed="true"><span class="kit-door-title">Student</span></button><button type="button" class="kit-door" aria-pressed="false"><span class="kit-door-title"><span class="kit-door-phrase">Parent,</span> <span class="kit-door-phrase">teacher</span> <span class="kit-door-phrase">or</span> <span class="kit-door-phrase">admin</span></span><span class="kit-door-hint">Use your email</span></button></div></fieldset>');
+  });
+  it('breaks a door title only at its spaces, so a Thai word like ผู้ดูแล never splits in the middle', () => {
+    const out = html(DoorChoice, { legend: 'x', current: 'student', onSelect: () => undefined, doors: [{ id: 'adult', title: 'ผู้ปกครอง ครู หรือผู้ดูแล' }] });
+    expect(out).toContain('<span class="kit-door-phrase">หรือผู้ดูแล</span>');
+    expect(out).toContain('<span class="kit-door-phrase">ผู้ปกครอง</span> <span class="kit-door-phrase">ครู</span> ');
   });
   it('says under the doors what the open door asks for, and reads it out when it changes', () => {
     const out = html(DoorChoice, { legend: 'x', current: 'student', onSelect: () => undefined, doors: [{ id: 'student', title: 'Student' }], note: 'Type the username your teacher gave you' });

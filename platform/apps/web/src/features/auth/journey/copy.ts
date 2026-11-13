@@ -1,6 +1,6 @@
 export const journeyEn = {
-  signInVisit: 'A little stop with', name: 'Lantern Isles', graybox: 'Six little islands. A world to explore.', signIn: 'Sign in now', skip: 'Sail straight to sign-in',
-  adult: 'Parent or teacher?', back: 'Back to the boat', restart: 'Back to the dock', map: 'Map', previous: 'Previous', next: 'Next',
+  signInVisit: 'A little stop with', name: 'Lantern Isles', graybox: 'Six little islands. A world to explore.', signIn: 'Sign in now', signInAs: 'Sign in as', studentDoor: 'Student',
+  adult: 'Parent, teacher or admin', back: 'Back to the boat', restart: 'Back to the dock', map: 'Map', previous: 'Previous', next: 'Next',
   board: 'Board quietly', hint: 'Scroll to set sail · Arrow keys also work', touchHint: 'Swipe up to sail · or use Next',
   loading: 'Preparing the boat… You can sign in now.', lite: 'Still journey', calm: 'Step through the islands without travel.',
   islandLoading: 'Preparing {island}… You can keep exploring or sign in.', retryIsland: 'Try this island again',
@@ -15,13 +15,13 @@ export const journeyEn = {
   progress: 'Journey progress', close: 'Close', retry: 'Try the 3D journey again', unavailable: 'The 3D journey could not load. Every stop and sign-in still work.',
   stations: ['The Dock', 'Longan Meadow', 'Moon Garden', 'Lantern Night Train', 'Mok’s fog', 'Home beacon'],
   friends: ['', 'Wun', 'Tumtum', 'Captain Tao', 'Mok', ''],
-  concepts: ['Set sail', 'Loops', 'Nested loops', 'Arrays', 'Light clears the fog', 'Welcome back'],
+  concepts: ['Set sail', 'Loops', 'Nested loops', 'Arrays', 'Light clears the fog', 'Time to sign in'],
   descriptions: ['A lantern boat waits at the dock.', 'Three slimes gather around Wun.', 'Tumtum tends two rows of moonlit plants.', 'Sail through the lantern hoops to Tao’s station.', 'Hold the lantern or wait: the fog always clears.', 'Your sign-in is ready.'],
 };
 export type JourneyCopy = typeof journeyEn;
 export const journeyTh: JourneyCopy = {
-  signInVisit: 'แวะพักกับเพื่อน', name: 'เกาะโคมไฟ', graybox: 'เกาะเล็ก ๆ หกแห่ง รอให้ออกสำรวจ', signIn: 'เข้าสู่ระบบเลย', skip: 'แล่นตรงไปเข้าสู่ระบบ',
-  adult: 'ผู้ปกครองหรือครู?', back: 'กลับไปที่เรือ', restart: 'กลับไปที่ท่าเรือ', map: 'แผนที่', previous: 'ก่อนหน้า', next: 'ถัดไป',
+  signInVisit: 'แวะพักกับเพื่อน', name: 'เกาะโคมไฟ', graybox: 'เกาะเล็ก ๆ หกแห่ง รอให้ออกสำรวจ', signIn: 'เข้าสู่ระบบเลย', signInAs: 'เข้าสู่ระบบสำหรับ', studentDoor: 'นักเรียน',
+  adult: 'ผู้ปกครอง ครู หรือผู้ดูแล', back: 'กลับไปที่เรือ', restart: 'กลับไปที่ท่าเรือ', map: 'แผนที่', previous: 'ก่อนหน้า', next: 'ถัดไป',
   board: 'ขึ้นเรือแบบเงียบ', hint: 'เลื่อนเพื่อออกเรือ · ใช้ปุ่มลูกศรได้ด้วย', touchHint: 'ปัดขึ้นเพื่อแล่นเรือ · หรือกดถัดไป',
   loading: 'กำลังเตรียมเรือ… เข้าสู่ระบบได้เลย', lite: 'เที่ยวเกาะด้วยภาพนิ่ง', calm: 'เลือกชมแต่ละเกาะโดยไม่เคลื่อนกล้อง',
   islandLoading: 'กำลังเตรียม{island}… เลือกเกาะอื่นหรือเข้าสู่ระบบได้เลย', retryIsland: 'ลองโหลดเกาะนี้อีกครั้ง',
@@ -36,6 +36,6 @@ export const journeyTh: JourneyCopy = {
   progress: 'เส้นทางการเดินทาง', close: 'ปิด', retry: 'ลองการเดินทางแบบ 3 มิติอีกครั้ง', unavailable: 'โหลดการเดินทางแบบ 3 มิติไม่ได้ ยังเลือกทุกจุดแวะและเข้าสู่ระบบได้',
   stations: ['ท่าเรือ', 'ทุ่งลำไย', 'สวนพระจันทร์', 'รถไฟโคมไฟยามค่ำ', 'อ่าวหมอก', 'ประภาคารบ้าน'],
   friends: ['', 'วุ้น', 'ตั้มตั้ม', 'กัปตันเต่า', 'หมอก', ''],
-  concepts: ['ออกเรือ', 'ลูป', 'ลูปซ้อน', 'อาร์เรย์', 'แสงเปิดทางในหมอก', 'ยินดีต้อนรับกลับ'],
+  concepts: ['ออกเรือ', 'ลูป', 'ลูปซ้อน', 'อาร์เรย์', 'แสงเปิดทางในหมอก', 'ได้เวลาเข้าสู่ระบบ'],
   descriptions: ['เรือโคมไฟรออยู่ที่ท่าเรือ', 'สไลม์สามตัวอยู่ล้อมรอบวุ้น', 'ตั้มตั้มดูแลพืชสองแถวในสวนพระจันทร์', 'แล่นผ่านอุโมงค์โคมไฟไปยังสถานีของกัปตันเต่า', 'กดโคมไฟค้างหรือรอสักครู่ หมอกจะเปิดทางเสมอ', 'พร้อมเข้าสู่ระบบแล้ว'],
 };

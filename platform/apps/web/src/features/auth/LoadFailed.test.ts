@@ -349,7 +349,6 @@ describe('Try again’s colours', () => {
       'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
       'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
       'apps/web/src/lantern.css: html[data-lite] body :not(.auth-retry):focus-visible',
-      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible',
       'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible',
       'apps/web/src/features/operations/admin-pay-scope.css: .admin-pay-controls :focus-visible',
       'apps/web/src/features/operations/calendar.css: .calendar-dialog button:focus-visible',
