@@ -277,7 +277,7 @@ export const hkicoPy5L2: PyStepsLesson = {
         goal: { en: 'Print the name of the longest boat.', th: 'พิมพ์ชื่อเรือที่ยาวที่สุด' },
         steps: [
           { en: 'Follow the # notes, then press [Run].', th: 'ทำตามโน้ต # แล้วกด [รัน]' },
-          { en: 'Enter 3, \'Kite 4\', \'Swan 9\', \'Gull 6\'.', th: 'ป้อน 3, \'Kite 4\', \'Swan 9\', \'Gull 6\'' },
+          { en: 'Enter 3, Kite 4, Swan 9, Gull 6.', th: 'ป้อน 3 แล้ว Kite 4, Swan 9, Gull 6' },
           { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
         ],
         done: { en: 'It shows Swan.', th: 'จอขึ้น Swan' },
