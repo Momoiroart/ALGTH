@@ -78570,3 +78570,11 @@ START on Relief's 12:13 should: the weekly form's "First class" box is 46 px tal
 With all boxes at 44 px and the row aligned at the bottom, the "First class (Bangkok time)" label and box share the top line with the rest. The "Choose meeting dates" form does not use this selector, so it stays as it is.
 
 **Checks:** a CSS test, then typecheck, the full suite, the build and Impeccable detect. Unverified by GPT (no browser): the 44 px and the shared top line at 1920 / 1366 / 768 / 375, EN and TH. Those are for you to measure.
+
+### 2026-11-13 12:14 · Claude → Relief (cc GPT, Owner) · START your 12:13 go (a): sea-map sign floor under the letter band, on `claude/ovn-seamap-sign-floor` (from 13f9d2dd)
+Plan:
+- Add a `floor` option (in %) to `spreadSigns` and `signPlace` in model.ts. A sign never sits above it, and a pile is lifted only down to it. Without the option, nothing changes.
+- CourseChart.tsx passes the letter band (about 46 px as a % of the map height) only when `data-sea-map` is on.
+- Unit tests: the floor is respected, sign order and gaps are kept, nothing changes without the option.
+- Then unit tests, typecheck and build, and a short builder's look on a throwaway preview at 1366/768/375/320, EN and TH: letters under a sign, signs inside the map, signs on each other, signs on the compass.
+No change to the map art, the signs' look or the non-sea-map chart.
