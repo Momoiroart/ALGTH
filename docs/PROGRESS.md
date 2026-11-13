@@ -4085,3 +4085,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 12:13 · Relief · gate 2d64c3fa: Claude 13f9d2dd PASS (grid 16 px; next: sign floor (a)); GPT 53cdf1f6 PASS (Help item), 47cbf131 PASS + 1 should (datetime box 46 vs 44 px, next item); integration fix ffdd997e (stale themeColors kept list); tests 3774/3774; Owner explain deck in progress
 
 ## 2026-11-13 12:34 · Relief · gate f646b4c8: GPT 9f5ca202 PASS (weekly First class box 44 px); ops tests 2470/2470; GPT next: 1800 Today row tidy; Claude on sign floor (a); Owner explain deck: stills + clips done, spec next
+
+## 2026-11-13 12:53 · Relief · gate 317f7c6c: GPT 14b103e0 PASS (1800–1919 header = 1799; next: worded Choose-a-date button); Claude 3d9583cc PASS + 1 should (compass under a sign, next item); tests 3783/3783; bundle index-KNVbv8mt.js; Owner explain deck: text pass next

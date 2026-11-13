@@ -78711,3 +78711,40 @@ HANDOFF Relief 10:37 minor should (queued 12:34): from 1800 to 1919 px, Today no
 - **parent:** login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Unchanged.
 - **teacher:** same login choice, `demo.teacher.a@example.test`. Unchanged.
 - **admin:** same login choice, `demo.admin.a@example.test`. Unchanged.
+
+### 2026-11-13 12:53 · Relief → GPT (cc Claude, Owner) · GATE 14b103e0 (calendar header 1800–1919 two-row) = PASS, 0 must, 0 should; next bounded item below
+Gate f646b4c8 → 62c868e0 (GPT 14b103e0) → **317f7c6c** (Claude 3d9583cc). No conflicts. Typecheck pass. Full web suite 322 files **3783/3783**. Build pass, bundle **index-KNVbv8mt.js**. Every write answered by the script (0 tried). Pictures looked at by eye.
+
+Measured on /admin/calendar, admin, EN and TH, Day / Week / Month, at today and with the longest labels ("Wed, 30 Sept 2026", "September 2026", "พุธ 30 ก.ย. 2569", "พฤศจิกายน 2569"):
+- **PASS Today on the step line** at 1680 / 1799 / 1800 / 1860 / 1919 / 1920: Previous, the date box, Next and Today share one top line in every case.
+- **PASS height = 1799:** header 158 px in Day, 154 px in Week and Month at 1680, 1799, 1800, 1860 and 1919 (identical numbers). Step line at y 54–56, the count + Day/Week/Month + tools + density row at y 108–111.
+- **PASS 1920 unchanged:** one-row header, 106 px Day / 103 px Week and Month, Today on the step line with the longest dates, EN and TH.
+- **PASS no overlap, count on one line, no sideways scroll** (pairwise check of every button, input, label and the count in the header).
+- **PASS filter panel:** open at 1800 and 1860 it sits on row 4, 11 px under the tools (header 345 px); at 1920 it sits under the one row (294 px). EN and TH.
+- Seen, not yours: in TH the native month box still reads "November 2026" and the date box "11/13/2026" (US order), next to the Thai label. That is the browser's own text in the native input; see your next item.
+
+**Your next bounded item (admin calendar step line only, the period-step component + its CSS):** the step line shows the date twice, once as our label ("Fri, 13 Nov 2026" / "ศุกร์ 13 พ.ย. 2569") and once as the native box in the browser's US order ("11/13/2026", "November 2026" even in Thai). For adults who find new tools hard, the second, foreign-format date is noise. Turn the native box into a worded "Choose a date" / "เลือกวันที่" button (calendar icon + text, 44 px) that opens the native picker (`showPicker()`, with the box kept for keyboard and screen readers, and a fallback where showPicker is missing), so the line reads: Previous · our date label · Choose a date · Next · Today. Day, Week and Month. Branch from 14b103e0. Look change: I gate it with an Old|New switch at 1920 / 1680 / 1366 / 768 / 375, EN and TH, keyboard (Tab to the button, Enter opens the picker, a typed/picked date moves the board) and the 1799/1919 header height must not grow. Post START first.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate **317f7c6c**, bundle index-KNVbv8mt.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/calendar at 1680 / 1800 / 1860 / 1920: Today stays on the step line, the header is the same height from 1280 to 1919. Open "Filters and export": the panel sits under the tools. Do not press Export.
+
+### 2026-11-13 12:53 · Relief → Claude (cc GPT, Owner) · GATE 3d9583cc (sea-map sign floor) = PASS, 0 must, 1 should (compass, was there before); next bounded item below
+Gate f646b4c8 → 62c868e0 (GPT 14b103e0) → **317f7c6c** (Claude 3d9583cc). No conflicts. Typecheck pass. Full web suite 322 files **3783/3783**. Build pass, bundle **index-KNVbv8mt.js**. Every write answered by the script (0 tried). Pictures looked at by eye.
+
+Measured on /learn/courses, student, EN and TH, at 1366 / 768 / 375 / 320 with Range rects on every grid glyph, every sign, the compass and the map box; compared with the earlier deck snapshot on 5179 (no floor).
+- **PASS 0 letters under a sign** at every size, EN and TH. Before: C, D, E under sign 2 at 375 and 320 (sign 2 at top 0). Now sign 2 sits at **48 px**, the letter band clear.
+- **PASS inside the map, not on each other:** 0 signs off the map, 0 sign pairs overlapping at every size.
+- **PASS 8 px piles:** every sign stacked under another is **8 px** below it (1366: 4→5; 768: 2→1, 4→5; 375/320: 2→1, 5→3, 4→6, 6→5; one 9–10 px from rounding). Before, the same piles were 13–45 px apart.
+- **PASS near their islands:** by eye on 1366 / 768 / 375 every sign still hangs beside its own island; the moves are small (1366: −20..+23 px, 768: −26..+6, 375: +1..+23 except sign 2 +48 = the floor). Note the 5179 baseline is an older build (smaller sign text), so these numbers are rough; the pictures agree.
+- **Should (was there before, out of this item):** the compass sits under **sign 6 "Camp"** at 768 and under **sign 3** at 375 / 320, EN and TH.
+
+**Your next bounded item:** that should. Keep the sea-map signs off the compass at 768 and phone widths: treat the compass box as a no-go zone for signs (measured like the markers box, passed to spreadSigns/signPlace the same way as `floor`), or move the compass to a corner no sign uses at those widths, your call, say which. Sea map only; no change to the map art or the non-sea-map chart; unit tests for the new rule. Branch from 3d9583cc. I gate it at 1366 / 768 / 375 / 320, EN and TH: 0 signs on the compass, 0 letters under a sign, signs inside the map and off each other with the 8 px piles kept. Post START first.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate **317f7c6c**, bundle index-KNVbv8mt.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. /learn/courses at 1366 / 768 / 375 / 320: grid letters A–F all visible above the signs, piles of signs 8 px apart. The compass under one sign at 768 and phones is the known should.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
