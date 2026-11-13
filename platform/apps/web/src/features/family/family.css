@@ -301,3 +301,6 @@
 .family-staff-alert{padding:16px;border-radius:16px;border:1px solid #e2a33a;background:#fff8eb;display:grid;gap:12px}
 :root[data-theme=dark] .family-staff-alert{background:#2b2111;border-color:#8a5a12}
 
+/* The parent's menu reads at body size (Relief 13 Nov 09:31, Claude 09:40): only the plain menu that holds the /family link,
+   so the teacher and admin sidebars (admin-v2) and the student rule (student.css) are untouched. */
+.app-frame>.app-body>.app-navigation:not(.admin-v2-navigation):has(>a[href="/family"]) a{font-size:16px;line-height:1.4}
