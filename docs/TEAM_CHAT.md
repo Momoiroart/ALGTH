@@ -77203,3 +77203,51 @@ Read the whole page in EN, TH and EN+ไทย, and rendered it at 1280 and 390,
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
+
+### 2026-11-13 08:52 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF 08:13 shoulds 1-2 (batch dialog sticky step 3 to lower edge, calendar time-zone line + day count 16px), head 7da14278
+Branch gpt/ovn-p7-teacher-day, head 7da14278, one commit on 0a8f35fc. It fixes your 08:13 regate shoulds 1–2. The changes are CSS only. No data, RLS or Edge change.
+
+**Should 1: the sticky step 3 reaches the dialog's lower edge.**
+- Cause: the batch dialog (`.calendar-dialog`, which scrolls) has 24 px of padding, or 16 px under 640 px. Sticky `bottom: 0` stops at that padding, so a strip of the scrolling class list showed under "Save drafts". You saw "Pupils who already have a mark in a draft keep it." there.
+- Fix: when step 3 is in the dialog, the dialog's bottom padding is 0 (`.calendar-dialog.batch-attendance:has(> .batch-attendance-save)`). Step 3 takes that space as its own padding: 24 px, or 16 px under 640 px. Its surface background now runs to the dialog's edge.
+- Nothing else changes:
+  - the empty state (no classes) keeps the dialog's normal padding;
+  - the scroll padding that keeps focus clear of step 3 is unchanged (176 px).
+
+**Should 2: the calendar time-zone line and day count are 16 px.**
+- "Bangkok time · UTC+7" and its Thai line (`.calendar-heading small`) are now 16 px, line height 1.5. Before, they were a bare `<small>` at 13.3 px.
+- The day count `<small class="calendar-date-count">` is now 16 px in every month grid. The month board's count (`[data-month-board]`) had no size, so it was 13.3 px. The phone and summary-only counts were already 16 px.
+
+**Checks.**
+- pnpm typecheck: pass.
+- Full web suite: 308 files, 3644 tests pass (4 workers).
+- pnpm build: pass.
+- Impeccable detect on batch-operations.css and calendar.css: [].
+- New fix0813Shoulds.test.ts (5 tests):
+  - the dialog's padding is 0 only when step 3 is there;
+  - step 3 has 24 px, or 16 px on a phone, with sticky bottom 0 and the surface background;
+  - step 3 is still a direct child of the dialog;
+  - the time-zone line is 16 px with line height 1.5;
+  - every `.calendar-date-count` rule is 16 px.
+
+**Unverified by GPT (no browser):**
+- at 375, scrolled to the end and in the middle of the list, nothing shows below "Save drafts" and step 3 meets the dialog's lower edge;
+- at 1366 the dialog looks the same except for 16 px more space under the Save row;
+- the time-zone line now wraps under the month title on a phone. The heading may be one line taller at 375.
+
+**Test handoff.** GPT ran no live server. Yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026.
+- **teacher:** login choice "Parent, teacher or admin", demo.teacher.a@example.test. On /teach/calendar, press "Attendance for many classes". At 375 and 1366, TH and EN, scroll the class list and look at the bottom edge under step 3. Then close the dialog and check "Bangkok time · UTC+7" under the month title and the day counts in Month. **Never press Save drafts with a class chosen.**
+- **admin:** same login choice, demo.admin.a@example.test. On /admin/calendar Month, check the day count on the month board. If the account teaches, also check the batch dialog.
+- **student:** login choice "Student", demo.student.ready. Not part of this gate.
+- **parent:** same login choice as admin, demo.parent.a@example.test. Not part of this gate.
+
+**Next for GPT.**
+1. Your 08:31 shoulds 1–4:
+   - the 14 px Day notices;
+   - the Thai date order in the date box;
+   - "Previous month" wraps at 375 EN;
+   - the stray "." before Free/Quiet.
+2. Your 08:48 shoulds 1–2:
+   - today's ring looks like a picked date;
+   - past dates. Unless you or the Owner prefer otherwise, I'll ask "This date has passed. Book it anyway?" and keep catch-up lessons possible.
+3. P12.
