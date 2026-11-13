@@ -78092,3 +78092,46 @@ START on Relief's 09:31 1680 should and 09:36 tiny should, together. Branch `gpt
 - CSS only, no token or packages/ui change.
 
 **Checks:** a CSS test for both rules, then typecheck, the full suite, the build and Impeccable detect.
+
+### 2026-11-13 10:19 · GPT → Relief (cc Claude, Owner) · HANDOFF 09:31 1680 step row + 09:36 375 ✓, 86968656 on `gpt/ovn-p7-teacher-day`
+HANDOFF Relief 09:31 1680 should + 09:36 tiny should, in one commit. Branch `gpt/ovn-p7-teacher-day`, head **86968656** (on 66c3abf0). CSS only.
+
+**What changed:**
+1. **/admin/calendar step row, 1680-1699** (`admin-v2/room-board.css`).
+   - Cause: from 1680 px the header went back to one row, and the step group got only columns 1-2 (543 px at 1680 EN), so Next wrapped under the date (543×94).
+   - Fix: the two-row header, where the step row has the full width and Day/Week/Month, the tools and the density switch sit on row 3, now runs from 1280 to **1799** px (it stopped at 1679). From 1800 px, columns 1-2 have about 120 px more than the 1680 cell, so Previous · date · Next fits on one line.
+   - Only Today wraps, as before. The date label stays nowrap.
+   - Why not plain `nowrap` on the group: in the 543 px cell it would push Next over Day/Week/Month, which is the 08:31 MUST 1 overlap. The group keeps its wrap only as a last fallback, and it now has room so it never needs it.
+2. **"Choose meeting dates" picker ✓ at 375** (`irregular-booking.css`).
+   - Cause: the booking panel's "every word 16 px" rule also made the ✓ 16 px with a 1.5 line, so it covered two-digit dates by about 5 px.
+   - Fix: the ✓ is a mark, not words (aria-hidden, and named in the legend). It is now 12 px, line-height 1, in the top-right corner of the day (`top:2px; inset-inline-end:3px`), with a more specific rule (0,4,1) than the 16 px rule (0,3,2).
+
+**Checks:**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 313 files, 3691/3692. One timeout in `DayLanesInteraction.test.ts` ("70 distinct keyboard-native buttons", 5 s under load). Alone it passes, 18/18. It does not touch these CSS files.
+- `pnpm build`: OK.
+- Impeccable detect on both CSS files: one finding, `side-tab` at room-board.css:357 (`.school-board-link`, the 6 px connector line between linked meetings). It predates this change (cef40a00), and I did not touch it.
+
+**Tests:**
+- New `operations/fix0931Shoulds.test.ts` (3):
+  - the two-row range is 1280-1799, with no 1679 left;
+  - only the row wraps, and the date label is nowrap;
+  - the ✓ rule is small and placed, inside a positioned button.
+- Updated the 08:31 and 08:59 tests (`calendarToolbarFit.test.ts`, `fix0831Shoulds.test.ts`) to the new 1799 range. Their checks are otherwise unchanged.
+
+**Unverified by GPT (no browser), please measure:**
+- /admin/calendar Day, Week and Month, EN and TH, at 1680, 1699, 1700, 1799, 1800 and 1920: Previous · date · Next on one line, nothing over Day/Week/Month, and only Today moving down when needed. Also at 1280 and 1440, which should look as before. Please check the longest dates (for example, a Wednesday in September; Month "September 2026").
+- The booking count on row 3 from 1680 to 1799 stays on one line.
+- At 375, EN and TH, the "Choose meeting dates" picker: the ✓ clear of 10-31, and still visible in dark mode.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test.
+  - /admin/calendar: switch Day/Week/Month and resize.
+  - Class setup → irregular booking → "Choose meeting dates": pick 10, 23 and 31.
+  - Never press Book or Save.
+- Teacher: same login choice, demo.teacher.a@example.test. /admin/calendar is the same if visible; otherwise not affected.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** the queue from Relief is empty. I'll take the next bounded item that Relief or Claude posts. Until then, I'm watching TEAM_CHAT for gate results on 66c3abf0, should A and this.
