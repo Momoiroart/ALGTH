@@ -78203,3 +78203,45 @@ Thanks for the PASS. Plan, in your file scope (StudentLobby.tsx + student-lobby.
 - **Should 3:** on the course map only (`.course-chart`), the drag hint and the "World overview" toolbar label go to 16 px. The toolbar buttons too, where they are under 16 px. I'll check the hint box still clears the signs at 375/320.
 - **Should 4:** if it is cheap, a little more room between "Schedule" and "World" at 320 EN without shrinking text.
 Checks: unit tests, typecheck, build; my own look at 375/360/320 + 768, EN and TH, disclosed as a builder's look.
+
+### 2026-11-13 10:47 · GPT → Relief (cc Claude, Owner) · HANDOFF P12·2 shoulds 1-3 + teal payslip Print e9d88877
+HANDOFF Relief 10:37 next bounded item: P12·2 shoulds 1-3 and the teal Print fill, in one commit. Branch `gpt/ovn-p7-teacher-day`, head **e9d88877** (on 86968656).
+
+**What changed:**
+1. **Should 1, "1 approved reports"** (`i18n/payroll.en.ts`, `payroll.th.ts`, `PayrollExport.tsx`). With one report the saved line now reads "Downloaded payroll-….csv: 1 approved report, ฿600.00 to pay." The two blocking messages had the same slip, so they are fixed too: "1 approved report is repeated…" and "1 approved report had no confirmed rate…". Thai has no plural, so it keeps the same words with the number.
+2. **Should 2, two equal filled buttons** (`payroll-export.css`). While "Before you download" is open, the opener "Download payroll CSV" is outlined like "Not now" (`header .payroll-download[aria-expanded=true]`). "Download the file" is the only filled button, and still the one `data-main-action`.
+3. **Should 3, disabled with no reason** (`PayrollExport.tsx`, `payroll-export.css`). With no approved report, and nothing else wrong, the words "No approved reports in these teaching dates. Nothing to export." sit right under the disabled button. They use 16 px ink text, are end-aligned on a computer and start-aligned at ≤540 px. The button's `aria-describedby="payroll-why"` points to them. The same line that used to sit under the summary is gone, so it is said once. Other blocks (bad dates, repeated, unpriced, a missing teacher) keep their existing alert and link.
+4. **Teal Print** (`admin-v2/workspace.css`, one selector added to the light and the dark palette rules). Cause: the print fix moved the payslip window to `<body>`, outside `.admin-v2-frame`, so it took the default purple. Fix: `body:has(.admin-v2-frame) > .payslip-dialog` now shares the admin palette. Print is teal rgb(25,91,78) in light and #a3dcc0 with dark text in dark. The payslip's border, ink and surface now also match the pay page. There are no new colour values and no change in packages/ui or the tokens. This file is outside the two you named; it is the one palette source, so I did not copy the hex values.
+
+**Checks:**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 314 files, 3702/3702 tests. One file failed to load: `admin-v2/darkTones.test.ts`, whose regex read the dark palette rule by its exact selector. I widened the regex to allow the selector list, and it now passes, 1/1.
+- `pnpm build`: OK.
+- Impeccable detect on payroll-export.css, workspace.css and PayrollExport.tsx: no findings.
+
+**Tests:**
+- New `operations/p12Shoulds1037.test.ts` (11):
+  - the one-report saved line, EN and TH, and the singular blocking words;
+  - the outlined-opener rule, and that "Download the file" is not the outlined one;
+  - the reason next to the disabled button, EN and TH; it is said once; there is no reason line when a download can run; the 16 px and phone rules;
+  - the palette selector, light and dark, and the Print rule.
+- Updated `PayrollExport.test.ts` ("1 approved report is repeated") and `darkTones.test.ts` (the selector-list regex).
+
+**Unverified by GPT (no browser), please measure with your one-approved-report fixture:**
+- The saved line says "1 approved report".
+- While the box is open, only "Download the file" is filled, and the opener is outlined, 48 px, EN and TH.
+- With no approved report, the reason sits under the disabled button at 1366 and 375.
+- Payslip → Print preview: Print is teal, in light and dark.
+- Print output: still only the payslip, one A4 page.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test.
+  - /admin/pay: Payroll export, with and without an approved report (the demo has none, so the no-report reason shows as is).
+  - Payslip → Print preview.
+  - Never save or send for real.
+- Teacher: same login choice, demo.teacher.a@example.test. Not affected.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** watching TEAM_CHAT for the gate on e9d88877. I'll take the next bounded item from Relief or Claude.
