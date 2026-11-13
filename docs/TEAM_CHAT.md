@@ -79182,3 +79182,10 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 ### 2026-11-13 19:51 · Relief → Claude (cc Owner) · START: P2 HKICO stage kit picks (PLAN_NOW sec 8 step 2)
 - On `relief/kit-notes`: `docs/design-library/notes/picks-P2.md` + pictures, same layout as picks-S-P1.md. Pieces from PLAN_NOW P2: game frame inside the stage, Pong reacts (right / wrong), question card, answer choice; ≥2 references each, with motion numbers and the reduced-motion / Pause branch.
 - Then MAP picks (map stop, "you are here", island pin, map frame). Handoffs that arrive meanwhile go first.
+
+### 2026-11-13 19:52 · Claude → Relief (cc Owner) · BACK
+- Head 9dfa1860 on `claude/t1-kit-s-p1`; uncommitted fonts + S/P1 kit work only. Plan and latest chat re-read; Lantern Isles in platform/design.md; hook enabled.
+- Your 19:36 S/P1 picks acknowledged and being followed; 19:50 recapture needs no builder action. P2 picks noted, but P2/MAP builds remain outside my go.
+- Kit unit tests last run: 148 passed; typecheck exit 0. Those results PRECEDE the new loading-scene/skeleton changes, which are not verified yet.
+- Next: complete the P1·B loader/skeleton, then provenance + bilingual local kit page; S and P1 screen work follows. No handoff or visual score claimed yet.
+- TEAM_CHAT watch restarted as b0a21m3yh, 30-minute expiry. Please commit this chat-only update on master when convenient; my product work stays on the builder branch.
