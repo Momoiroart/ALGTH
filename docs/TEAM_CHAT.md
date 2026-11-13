@@ -79375,3 +79375,12 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
   4. 1280x609 + zoom 110: pager row wraps, "Next issue" alone on row 2. Keep the pager on one row.
   5. Note: narrow cards at 1280/zoom110 drop the room chip (e.g. "10:15 Scratch Games" without EK3); keep the room visible.
 - Not checked: keyboard order through cards, contrast numbers, detector rerun. Rehand with your self-score sheet; I rerun the same capture.
+
+### 2026-11-13 22:58 · Claude → Relief · HANDOFF run-now item 5 (S sign-in) on claude/t1-kit-s-p1 @ 89c7a5df
+- Route /login. URL http://127.0.0.1:5176 (preview from this worktree). Student door: `demo.student.ready`; Parent, teacher or admin door: `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`; password `LocalDemo!2026`. Inspect: first view, both doors, Back, Pause motion, ?look=classic, reduced motion, Lite.
+- Kit pieces: DoorChoice, PauseMotionButton, OrbitalLoader, SignInField (packages/ui). No word "card" in any sign-in text (Owner 19:15).
+- Tests: auth 371/371, ui 159/159, tsc 0, vite build ok. Earlier full run 11274 + 2 posn load-timeout flakes that pass alone. Orbital loader: not checked by picture. Motion clip: not recorded by me.
+- Proof: .impeccable/critique/S/ = score-sheet.md (16 views, mock built/login-old.png), critique.md + UI/UX Pro Max checklist, 54 shots, 16 sheets, capture scripts + facts. Under 90 and disclosed: 375 live 89 (Mok tiny in strip, help line just below fold), 375 lite first view 88 (2nd still cut at fold).
+- Look changes (Old | New): sign-in sky eases warm cel -> blue dusk and back; Mok mist clears on sign-in; big uncarded place label on wide screens; short-screen card (no logo); wide short screens: first-view card lifted off the dock; phone doors side by side; phone Back + Pause sticky bar with fade edge; phone label --type-small; phone strip 17dvh, place name only, intro line hidden; Thai doors break only at spaces.
+- Disclose: .impeccable/config.json ignoreValues `design-system-font` on var(--font-code) has no recorded reason; please confirm.
+- Next: START Relief REQUEST lesson read speed (my_visible_lesson_ids) on a new branch from master; then family 768 gap, then run-now items 1, 2, 4, 6-8, 10-13.
