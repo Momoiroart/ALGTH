@@ -344,15 +344,15 @@ describe('staff password texts', () => {
   }
   it('says exactly the agreed words', () => {
     expect([authEn.changePassword, authEn.staffForcedTitle, authEn.cardPassword, authEn.currentPassword, authEn.staffNewPassword, authEn.saveNewPassword]).toEqual(
-      ['Change my password', 'Choose a new password', 'Password on the card', 'Current password', 'New password', 'Save new password']);
+      ['Change my password', 'Choose a new password', 'Temporary password', 'Current password', 'New password', 'Save new password']);
     expect([authTh.changePassword, authTh.staffForcedTitle, authTh.cardPassword, authTh.currentPassword, authTh.staffNewPassword, authTh.saveNewPassword]).toEqual(
-      ['เปลี่ยนรหัสผ่าน', 'ตั้งรหัสผ่านใหม่', 'รหัสผ่านบนบัตร', 'รหัสผ่านปัจจุบัน', 'รหัสผ่านใหม่', 'บันทึกรหัสผ่านใหม่']);
-    expect(authEn.staffForcedBody).toBe('The password on the card works for the first sign-in only. Choose a new password to continue.');
-    expect(authTh.staffForcedBody).toBe('รหัสผ่านบนบัตรใช้ได้เฉพาะการเข้าสู่ระบบครั้งแรก กรุณาตั้งรหัสผ่านใหม่เพื่อใช้งานต่อ');
-    expect(authEn.savedForced).toBe('New password saved. Please destroy the card now.');
-    expect(authTh.savedForced).toBe('บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรทันที');
-    expect(authTh.cardWrong).toBe('รหัสผ่านไม่ตรงกับที่พิมพ์ไว้บนบัตร กรุณาตรวจสอบแล้วลองอีกครั้ง');
-    expect([authEn.cardSame, authTh.cardSame]).toEqual(['Choose a password different from the one on the card.', 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านบนบัตร']);
+      ['เปลี่ยนรหัสผ่าน', 'ตั้งรหัสผ่านใหม่', 'รหัสผ่านชั่วคราว', 'รหัสผ่านปัจจุบัน', 'รหัสผ่านใหม่', 'บันทึกรหัสผ่านใหม่']);
+    expect(authEn.staffForcedBody).toBe('The temporary password from the school works for the first sign-in only. Choose a new password to continue.');
+    expect(authTh.staffForcedBody).toBe('รหัสผ่านชั่วคราวที่โรงเรียนให้มาใช้ได้เฉพาะการเข้าสู่ระบบครั้งแรก กรุณาตั้งรหัสผ่านใหม่เพื่อใช้งานต่อ');
+    expect(authEn.savedForced).toBe('New password saved. The temporary password no longer works.');
+    expect(authTh.savedForced).toBe('บันทึกรหัสผ่านใหม่แล้ว รหัสผ่านชั่วคราวใช้ไม่ได้อีกต่อไป');
+    expect(authTh.cardWrong).toBe('รหัสผ่านนี้ไม่ใช่รหัสผ่านชั่วคราว กรุณาตรวจสอบแล้วลองอีกครั้ง');
+    expect([authEn.cardSame, authTh.cardSame]).toEqual(['Choose a password different from the temporary one.', 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านชั่วคราว']);
     expect([authEn.staffConfirm, authTh.staffConfirm]).toEqual(['Type the new password again', 'พิมพ์รหัสผ่านใหม่อีกครั้ง']);
     expect([authEn.cardHint, authTh.cardHint]).toEqual(['The same password used to sign in.', 'รหัสผ่านเดียวกับที่ใช้เข้าสู่ระบบ']);
     expect(authTh.tips.manager).toBe('ให้ตัวจัดการรหัสผ่านของโทรศัพท์ช่วยจำได้');
