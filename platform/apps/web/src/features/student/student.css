@@ -274,3 +274,6 @@
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation a>span{max-width:100%;text-wrap:balance}
 .app-frame:not(.workspace)>.app-body>main[data-learner].app-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 }
+/* Under 360 "Schedule" fills its whole tab, so the tabs sit 6px apart and its label keeps clear of "World" (Relief 13 Nov
+   10:37: 7.9px, read as one phrase at 320). The other tabs give up the 4px each. */
+@media(max-width:359px){.app-frame>.app-body:has(>main[data-learner])>.app-navigation{gap:6px}}

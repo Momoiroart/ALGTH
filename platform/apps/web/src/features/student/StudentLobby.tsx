@@ -18,7 +18,7 @@ import { lessonWeek, levelFor, XP_PER_LEVEL, type Highlights } from './highlight
 import { worldPlaces } from './worldGrowth';
 import { practiceScorecard } from './practiceScorecard';
 import { trapDeck } from './trapDeckModel';
-import { trayFocusTarget } from './trayFocus';
+import { inertOutside, trayFocusTarget } from './trayFocus';
 import { LobbyParticles, type ParticleHandle } from './LobbyParticles';
 import type { StudentCopy } from '../../i18n/student.en';
 import { questMeta } from './questMeta';
@@ -135,12 +135,16 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
     });
   };
 
-  // Focus follows the tray (trayFocus.ts): into it on open, back to the Side quests button on close.
+  // Focus follows the tray (trayFocus.ts): into it on open, back to the Side quests button on close. While it is open it
+  // is a modal dialog: the rest of the page is inert, apart from the dimmed backdrop that closes it on a tap. The cleanup
+  // frees the page before the next run gives focus back to the button.
   useEffect(() => {
     const target = trayFocusTarget(trayOpen, trayWasOpen.current);
     trayWasOpen.current = trayOpen;
+    const free = trayOpen && trayRef.current ? inertOutside(trayRef.current, node => node.hasAttribute('data-tray-backdrop')) : undefined;
     if (target === 'close') closeBtnRef.current?.focus();
     else if (target === 'toggle') toggleBtnRef.current?.focus();
+    return free;
   }, [trayOpen]);
 
   // Close tray on Escape key
@@ -417,13 +421,15 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
 
       {/* RETRACTABLE SIDE QUEST TRAY (CONCEPT B) */}
       {trayOpen && (
-        <div className="side-quest-scrim" onClick={closeTray} aria-hidden="true" />
+        <div className="side-quest-scrim" data-tray-backdrop onClick={closeTray} aria-hidden="true" />
       )}
 
       <aside
         id={trayId}
         ref={trayRef}
         className="side-quest-tray"
+        role="dialog"
+        aria-modal="true"
         aria-label={t.sideQuests}
         hidden={!trayOpen}
       >
@@ -519,7 +525,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
               <h3>{t.friendsGrownTitle(grownCount, 5)}</h3>
               <p>{t.growFriendsHint}</p>
             </div>
-            <div className="companion-growth-strip" role="group" aria-label="Companion growth">
+            <div className="companion-growth-strip" role="group" aria-label={t.friendsGrownTitle(grownCount, 5)}>
               {(['wun', 'tumtum', 'tao', 'mok', 'young'] as const).map((comp, idx) => {
                 const isEvolved = idx < grownCount || idx === 0;
                 return (

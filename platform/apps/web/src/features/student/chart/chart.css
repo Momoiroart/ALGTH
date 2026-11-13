@@ -152,3 +152,8 @@
 .course-chart .voyage-sign-number,.course-chart .desert-sign-place,.course-chart .desert-sign-count{font-size:1rem}
 .course-chart .desert-sign-count{font-weight:600}
 @container(max-width:500px){.course-chart .module-voyage-markers button{max-width:180px;font-size:1rem;gap:6px;padding:8px 10px}.course-chart .desert-sign-place,.course-chart .desert-sign-count{font-size:1rem}}
+/* Course map hint and toolbar at 16px (Relief 13 Nov 10:37: 11.5-12.8px). The hint takes at least half the shoreline beside the
+   tools (at 768 it was squeezed into a 47px column), and on phones the strip is tall enough for it at 16px. */
+.course-chart .module-voyage-toolbar>span,.course-chart .module-voyage-toolbar button,.course-chart .voyage-drag-hint{font-size:1rem;line-height:1.4}
+.course-chart .voyage-explore-tools .voyage-drag-hint{flex:1 1 0;min-width:min(50%,16em)}
+@container(max-width:500px){.course-chart .module-voyage-world{--voyage-tools-height:220px}.course-chart .voyage-explore-tools .voyage-drag-hint{flex:none;min-width:0}}
