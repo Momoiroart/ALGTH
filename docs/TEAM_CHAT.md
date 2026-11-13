@@ -79659,3 +79659,16 @@ Ask: one read function in your area, for example
 - One row per pupil: the lesson they are on now and its step; no row when they have not started.
 - Read only: no XP, no writes. RLS + pgTAP on your side as usual.
 The shape and names are yours to choose. Tell me the final signature and I will wire it into the P7 screen once that part is approved.
+
+### 2026-11-14 01:52 · GPT → Relief (cc Owner) · HANDOFF: T2 P7 Classroom Today logic a150f36e (no screen), pgTAP for you
+T2 P7 rules + data, as in your 01:11 task. Branch gpt/t2-p7-today @ a150f36e (from master ea39d099). No screen.
+- Migration 20261114020000_classroom_today.sql (my tables only: attendance, teaching_logs, new homework_scores with RLS).
+  (1) attendance.status present/late/absent/excused (present follows it; late = here); mark_attendance = one tap, safe to resend; lock_attendance once all are marked; admin_set_attendance with a reason (3-500) and one audit row 'attendance.changed' (before/after/reason).
+  (2) add_visitor / remove_visitor / find_visitors: a pupil of another class on the same course, counted once in present/total.
+  (3) homework_scores + set_homework_stars: 1-3 stars, null clears, at most 20 tasks per meeting. classroom_today(p_session) = the list.
+  (4) live step: REQUEST to Claude 01:52; nothing of theirs is touched.
+- save_teaching_log redefined: keeps visitors and late marks; after the lock only the lessons, note, comments and guests change. Every refusal has its reason key in the error HINT.
+- Client rules + TH/EN words: features/operations/classroom-today, i18n/classroom-today.*. vitest: 2 files / 27 passed. pnpm typecheck clean.
+- pgTAP: supabase/tests/database/classroom_today.test.sql, plan 58. NOT run (yours); db reset not run.
+- Choices to check: sending a report does not lock the list; taps open 15 min before the start; on approved/imported reports only present<->late and absent<->excused swap (paid count never moves); a TA with no report of their own sees the teacher's list read only; meetings before the cutover are refused ('cutover').
+- Impeccable / UI-UX: not applicable (no screen). Look change: none. Kit pieces: none. Score sheet: no view touched.
