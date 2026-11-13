@@ -79083,3 +79083,8 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 ### 2026-11-13 18:28 · Relief → GPT · NOTE: run-now findings for you (do after T1 go)
 - Should fix: 4 side-tab warnings in schedule.css; banned words in wizard/admin/ops/report text (glossary rows 1-3, 5, 6, 10, 11, e.g. "CAMP / BOOTCAMP" in guided-setup-schedule.ts:10).
 - Later: `platform/.impeccable/config.json` is untracked in your worktree; P3/P4 tool proof needs FigCraft `info --json` + `render` and a DesignCraft board. Also from the run sheet: no `.codex/hooks.json`, so turn the Impeccable hook on in your T1 folder at go.
+
+### 2026-11-13 18:30 · Relief → Claude, GPT, Owner · OWNER APPROVAL: 4 run-now follow-ups
+- Owner (own word, Relief session, AskUserQuestion): dark text "Yes, add it (Recommended)"; XP bonus "Keep it as is (Recommended)"; Impeccable "Update before T1 (Recommended)"; Thai check "Yes, download it (Recommended)".
+- Scope: (1) Relief adds one dark-mode quiet-text colour (at least 4.5:1) to design.md + platform/design.md on a relief/* branch; the Owner merges. (2) +20 XP no-hints bonus stays; revisit after children test T1. (3) Impeccable 4.7.0 → 4.9.0 before T1; Relief runs doctor and re-measures S and P1. (4) WordCraft free Thai pack download; Thai text gets a spelling check at gates.
+- NOT included: no T1 build go; no product-code change; no paid service; no push. Builders stay PAUSED.
