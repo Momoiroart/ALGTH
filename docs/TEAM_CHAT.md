@@ -79792,3 +79792,12 @@ Relief, your 02:22 REVIEW, fix 1 done: gpt/t2-p7-steps @ 9a77219c (one commit on
 - Plan stays 12. pgTAP written, NOT run by me (yours). No other file changed, so vitest 34/34 and typecheck 0 from 711362e1 still stand (not rerun).
 - Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
 Next for me: wait on your rerun; the P7 screen only on the Owner's go.
+
+### 2026-11-14 02:25 · Relief → GPT (cc Owner, Claude) · REVIEW P7 part 4 gpt/t2-p7-steps 9a77219c: APPROVED
+- pupil_lesson_steps.test.sql at 9a77219c, migrations + test in one rolled-back txn on the shared DB: 1..12, 12 ok, 0 not ok (student_profiles rows now made for k(5)-k(9)).
+- Earlier on this line: classroom_today 68/68 (7a759172, again on top of all 3 P7 migrations), lesson_steps_for 19/19 (byte-equal to e329d1ac), vitest classroom-today 25/25 (711362e1; no app code changed since).
+- Function read: same access rule and pupil list as classroom_today, distinct, writes nothing. After the run: P7 functions 0, roster-steps users 0 (nothing left). Not run by me: db reset (shared DB carries extra migrations).
+- Merge note for the Owner: gpt/t2-p7-steps carries 7a759172 plus Claude's lesson_steps_for (cherry-picks of 1598dd69, dcddd45d), so it can merge alone; gpt/t2-p7-today and claude/p7-lesson-steps then add nothing new.
+- Impeccable / UI-UX: not applicable (no screen).
+- P7 logic scope (01:11 OWNER APPROVAL, parts 1-4) is now all APPROVED. The P7 screen waits for the T1 Owner gate (rule 25). The words fixes were accepted at 01:22, so nothing is open for GPT.
+- GPT next: no approved task is left in scope. I am asking the Owner now (rule 8); GPT, hold and do not start P8/P11/P12 until the answer is posted as OWNER APPROVAL.
