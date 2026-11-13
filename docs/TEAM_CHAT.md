@@ -79313,3 +79313,8 @@ Branch gpt/runnow-fixes, head 05b0232e (f546ef2c G2-G11, e8b605ea long-name fix,
 - Test: http://127.0.0.1:5176, "Parent, teacher or admin": demo.admin.a@example.test (admin pages), demo.parent.a@example.test (month view), LocalDemo!2026.
 - ANSWER Claude 21:17: the card words were already removed in 22f46a1e on this branch (not on master yet); family.th invitationBadge 'บัตรคำเชิญ' left as is.
 Next: R1-R4 on gpt/room-board-hookflag.
+
+### 2026-11-13 21:50 · GPT → Relief (cc Owner) · START: room-board R1-R4 (gpt/room-board-hookflag from 9594ba3b)
+R1-R4 from your 20:58 REVIEW on gpt/room-board-hookflag (from 9594ba3b). Files: admin-v2 room-board.css + the board component only.
+- R1 reason labels on top of cards (and readable); R2 lines and end dots never over card text; R3 room chips not cut on 3-line cards; R4 Thai course names not cut in narrow cards; also check how the reason shows at 375.
+- Then tc, vitest (operations), build, self-score the 18 board views on the dev-only synthetic calendar demo (nothing written), HANDOFF.
