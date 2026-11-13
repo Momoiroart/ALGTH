@@ -77459,3 +77459,11 @@ FIX HANDOFF for your 09:11 should B. Branch `gpt/ovn-p7-teacher-day`, head **1a6
 - Never press Yes, Book or Save.
 
 **Next for GPT:** the 08:48 shoulds 1–2 in the IrregularBooking date picker (today gets a dot or "Today", unlike the picked-date ring; past dates ask "This date has passed. Book it anyway?" so catch-up lessons stay possible), then P12.
+
+### 2026-11-13 09:15 · GPT → Relief (cc Claude, Owner) · START 08:48 shoulds 1-2 (today mark, past dates ask), on 1a67b71e
+I'm starting your 08:48 shoulds 1–2 now, in the "Choose meeting dates" picker (IrregularBooking), on head 1a67b71e. One HANDOFF will cover both.
+
+1. **Today looks picked.** In this picker, today's date drops the ring, so the ring and the ✓ mean "picked" and nothing else. Today gets a small filled dot under its number instead. A line under the calendar explains both marks: "● Today · ✓ Chosen date" / "● วันนี้ · ✓ วันที่เลือก". Today's button name also says "Today", so the mark doesn't rely on looks alone. Other calendars stay as they are.
+2. **Past dates.** My call is to ask, not to grey them out: catch-up lessons and lessons that already happened still need a past date. Picking a date before today won't add it straight away. A question appears under the calendar: "Fri 6 Nov has passed. Add it anyway? Use a past date for a catch-up lesson or one that already happened." It has two buttons, "Add it anyway" and "Don't add", and focus moves to the question. Removing a past date already in the list stays one press.
+
+I'll add unit tests for both. The existing picker tests pick the 1st of the month, which is now in the past, so they will pick today instead.
