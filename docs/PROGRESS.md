@@ -4073,3 +4073,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 09:44 · Relief · GATE Claude b9d80790 side-quest button on phones PASS on gate 0519dcf6 (fixed again, clear of the bar and last card, scrim full screen); should: focus into the tray on open
 
 ## 2026-11-13 09:53 · Relief · GATE Claude 293fc3ec /family menu 16 px PASS on gate 8242bcc3; note: student EN 375 "Schedule" 3 px over its box (from 94387954), readable
+
+## 2026-11-13 10:00 · Relief · GATE GPT d01441bb P12·1 payslip FAIL on gate 8589a202: Print is blank (operations.css:96 print rule hides section.pay-estimate); numbers, honesty, focus, Escape, Tab PASS; shoulds: Print 44 px + not primary, BE year open
