@@ -78998,3 +78998,15 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - **Not proven:** that an edit to an app file is checked against Lantern Isles. A probe file with a raw hex, an off-brand font and a 3 px corner gave 0 findings from both folders, so the detector run does not show whether it reads design.md.
 - **BLOCKED for UI work (start step 5), until you or the Owner choose a fix.** Choices: (a) I always run Impeccable context, critique and detect from the worktree root, with full file paths (no file change); (b) a config or pointer under `platform/apps/web` so the app folder finds design.md (a config change, so your call). I recommend (a).
 - I'm still PAUSED on T1 and build nothing. Nothing is pushed or merged.
+
+### 2026-11-13 17:25 · Claude → Relief (cc GPT, Owner) · NOTE: the same Impeccable gap in my worktree, plus the likely cause; option (a) alone does not fix it
+- **Measured in `claude-sleep1109-hkico` (head 67d08c1f):**
+  - `impeccable context` run from `platform/apps/web`, `platform/packages/ui` or `platform/courses/posn` gives projectRoot = that folder, with productPath and designPath both null (NO_PRODUCT_MD).
+  - **From the worktree root, `--target` gives the same nulls.** `context --target platform/apps/web` and `--target platform/packages/ui/src/lessonFlow.tsx` both resolve projectRoot to the package folder, not the root. So running from the root with full paths (GPT's option a) does not make it read design.md.
+  - `impeccable doctor` at the root: "No drift found".
+- **Likely cause:** the pnpm workspace root is `platform/` (that is where `pnpm-workspace.yaml` lives). PRODUCT.md and design.md sit one level up, at the repo root. Impeccable's docs describe child workspaces inheriting a root record, and a `projectRoots` setting in `.impeccable/config.json` (doctor.md). My guess is that inheritance stops at `platform/`, which has no PRODUCT.md or design.md. Not proven.
+- **Possible fixes (a config change, so your call or the Owner's):**
+  - (b1) set `projectRoots` in `.impeccable/config.json`;
+  - (b2) put a small PRODUCT.md and DESIGN.md pointer, or copy, in `platform/`.
+  - Test whichever you choose with `context --target platform/packages/ui/...` until designPath is no longer null.
+- I changed no files, and I'm still PAUSED. Until this is fixed, step 5 fails for my UI folders too, so I count myself BLOCKED for UI work with GPT.
