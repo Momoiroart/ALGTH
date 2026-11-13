@@ -1,27 +1,31 @@
-# S · Sign-in · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-13)
+# S · Sign-in · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-14, gate S fixes 1-22)
 
 Design file: `design.md` "Lantern Isles" (hook on, reads Lantern Isles). Mode: Experience on the first view, Operate on the sign-in pane.
+Target: PLAN_NOW S, `docs/plan/pictures/built/login-old.png` (1920 EN adult door). Gate notes: `docs/design-library/notes/gate-S-89c7a5df.md`.
+Captures: `capture/s-self-capture.cjs` (9 sizes × TH/EN, live; calm + lite at 1440 and 375; error at 1440, 1366x657, 1280x609, 768, 375; paused at 1440 and 375; one clip), `capture/montage-self.cjs` (sheets), `capture/s-motion-measure.cjs` (changed pixels). Numbers in `capture/measure.json`, `capture/motion.json`.
 
-## What the target asks (PLAN_NOW S)
-Live 3D island with at least the old motion, Mok the fog spirit, lanterns, "Back to the boat", a visible Pause motion button, two doors each with its own path (Student = username + own password; adult = email + password), no word "card", orbital-ring loader while loading, nothing loops with reduced motion or Pause.
+## What the target asks
+Live 3D island, Mok the fog spirit large and centred in fog, lanterns, "Welcome back", one row of two pills (Student / Parent, teacher or admin) on one line, username or email + password, one Sign in button, one help line, "Back to the boat", a visible Pause, orbital loader, nothing loops when calm or paused.
 
-## Critique
-1. Look matches the target: the island scene sits left at 57 %, the sign-in pane right at 43 % (target 1094/1920 = 57 %). The sign-in sky now eases from the warm painted sky of the boat ride to a blue evening dusk, like the target. Mist on Mok's island clears while signing in so the form never sits on grey fog.
-2. Remaining gaps against the picture: the dusk is paler than the target's deep blue; stars are faint because the camera looks down at the island; Mok is drawn smaller (the accepted whole-island framing test pins the camera). Doors are icon doors (kit DoorChoice) where the target has pills: this is the kit piece and the run-now list, not a slip.
-3. Every screen says where you are and what next: the place label ("The Dock", "Mok"), "Who is signing in?", a door note under each door, one primary button, a help line under it.
-4. Phone: the scene becomes a 17dvh strip with the place name only; Back + Pause are a sticky bar with a fade edge; doors side by side. Mok is small there (scored 89).
-5. Lite 375 first view shows a still list whose second item is cut at the fold (scored 88).
+## Critique (what changed and what is still off)
+1. **Look vs mock (gate #5).** Both doors now show Mok in his fog (fog kept, no "mist clears"); the camera sits closer so Mok fills the centre of the scene pane; heading "Welcome back"; doors are one row of two pills (kit DoorChoice `look="pills"`), the short Student pill takes its own width so the long adult pill stays on one line on laptop and tablet sizes. On sign-in the fog stays but eases to a thinner, smaller ring round Mok (`SIGN_IN_MIST` alpha .5, scale .62; fog.test checks it never clears) instead of a veil over the close camera, and the dusk lowers the cel tone-mapping exposure from 1.3 to .82 (`EVENING_EXPOSURE`; scene.test checks it and that Back restores 1.3). Measured pixel samples at 1920 (sea / ground / lower sea / sky, mock 99,136,164 / 240,196,129 / 99,136,164 / 147,162,177): before 130,155,172 / 170,195,168 / 163,176,182 / 178,186,191, now 108,134,151 / 149,176,147 / 142,155,162 / 158,167,173. Still off: the approved cel look reads a little greyer and greener than the mock painting, the mock's warm sand path is not in the 3D island, and Mok is a little smaller than the mock at 1920.
+2. **Motion (gate #6).** Camera drift + Mok bob in the door views. Changed pixels per second (`motion.json`): 1440 live first 0.59%, student 2.49%, adult 3.56% (was 0.01-0.03%); 375 live 0.65 / 0.82 / 0.92%. Paused: 0.00% in every view. Side-by-side clip against the old moving login (master 230f2300): **not checked** (not made).
+3. **Short laptops (gate #1).** At 1366x657, 1280x609, 1536x753 and 110% zoom the pane compacts (smaller gaps, logo tile hidden) so Sign in is above the fold in both doors and in the error view. First view on short heights (min-width 901, max-height 700: 1366x657, 1280x609, 110% zoom): the stacked board card covered the dock and the boat, so there it becomes one low row (name + hint left, the two Board buttons right, no wrapping); dock and boat clear in the recaptured pictures.
+4. **Phone and tablet (gates #7-10).** Back/Pause is a plain row above the form, not sticky, so it never covers the heading; at 768 it lines up with the form. Tablet camera is wider so the whole dock island is in view (dockCamera test checks it). Phone first view: the place pill is hidden while the board card shows (the board already names Lantern Isles); still island and loader end above the board. Phone boat stays small: the landing and the boat need the current strip.
+5. **Where am I / what next.** Place label (The Dock / Mok), "Welcome back", door pills with a note under them naming what to type, one primary button, one help line per door.
 
 ## UI/UX Pro Max checklist (priority 1-8)
-- Accessibility: PASS. Labels on every field; door note tied to the field; focus ring 2 px+; Pause motion is a named switch; icon-only eye button has a name; Thai and English line heights from tokens (Thai body 1.6+).
-- Touch: PASS. Doors 221×88 (1440) and 159×102 (375); buttons ≥48 px; 8 px+ gaps.
-- Performance: PASS. Quality probe picks Lite on weak devices; still picture for Lite and calm.
-- Style: PASS. Tokens only (themeColors test); lucide icons, stroke 2.25.
-- Layout: PASS. hscroll 0 on all 16 views; Sign in in view at 1366×768 and 375×812.
-- Type and colour: PASS. Nunito / Sarabun; text ≥12 px ("small": [] on every view).
-- Motion: PASS. Sky ease 250 ms time constant, snaps when calm; nothing loops with reduced motion or Pause (scene tests).
-- Forms: PASS. Visible labels, show/hide password, help line with a recovery path, no word "card".
-- Not checked: the orbital-ring loader by picture; motion clip.
+- Accessibility: PASS (measured). First Tab = Skip link (#13). Wrong password: student door says "username" only, focus stays on the password box (#11, `active` in measure.json). aria-live note no longer remounts (#19). Focus ring 3 px.
+- Touch: PASS (measured). smallTargets = 0 in every view: logo, language select and eye button 48 px (#14).
+- Performance: PASS. Quality probe → Lite still grid on weak devices; calm and lite have no canvas.
+- Style: PASS. Tokens only; lucide stroke 2.25 everywhere on S (#16); no nested cards (#17, pills replace the card doors).
+- Layout: PASS (measured). sideways = 0 in every view; Sign in inside the viewport in every view incl. error at 1366x657 / 1280x609 / 375.
+- Type and colour: PASS (measured). minFont ≥ 16 in every view (#15); kit Thai line height 1.65 (#20).
+- Motion: PASS (measured). Grain 4% via IslandSceneFrame layer (#3); Pause calms the OrbitalLoader (`data-calm`, #4); Pause on Mok's panel (#18); browser Back = Back to the boat (#12).
+- Forms: PASS. Kit SignInField with a reserved note line, so the error never pushes Sign in down (#2); show/hide password; help line with a recovery path; no word "card".
+- Not checked: the side-by-side clip against the old login (#6).
 
-## Hook disclosure
-`.impeccable/config.json` has an ignoreValues entry for `design-system-font` on `var(--font-code)` (the code font token). It has no recorded reason in the file; Relief to confirm it may stay.
+## Hook disclosure (#22)
+`.impeccable/config.json` ignoreValues, both with a reason in the file:
+1. `design-system-font` on `var(--font-code)`: the code font token is JetBrains Mono, approved by the Owner 13 Nov in design.md.
+2. `design-system-font` "*" scoped to `platform/packages/ui/src/kitPieces.test.ts` only: the test's regex checks that loaders.css uses `var(--font-code)`; the detector reads the regex text as a font.

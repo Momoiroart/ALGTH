@@ -1,30 +1,41 @@
-# S · Sign-in · builder self-score (Claude, 2026-11-13 22:56)
+# S · Sign-in · builder self-score sheet (Claude, 2026-11-14 02:05, rule 11 + rule 25 gate 1)
 
-Scorer: Claude (builder gate 1 of 3). I opened the mock and every live picture below myself (sheets in `sheets/`, single pictures in `shots/`).
-Mock (target): `docs/plan/pictures/built/login-old.png` (1920, EN, Parent/teacher/admin door open). There is no target for the first (boat) view; it is scored against the same island look.
-Live: dev build on 127.0.0.1:5175 (same code as 5176 preview), real GPU, captured by `capture/s-shots.cjs` (read-only: no sign-in submitted, nothing written). Facts per view in `capture/facts*.jsonl`.
-States per view: 1 first view · 2 Student door · 3 Parent/teacher/admin door · 4 help line scrolled (768 and 375 only).
+Mock (opened): `docs/plan/pictures/built/login-old.png` (1920 EN, adult door). It is the only S target picture, so every door view is scored against it; first views are scored against PLAN_NOW S ("live 3D island, lanterns, two doors, Board, Pause") with the mock as the look reference.
+Live pictures: `capture/shots/<lang>-<size>-<mode>-<n>-<view>.png` (92 pictures, 32 MB, kept in the worktree, not committed) (views: 1 first, 2 student door, 3 adult door, 4 wrong password, 5 paused). Each row's sheet `capture/sheets/<lang>-<size>-<mode>.png` puts that row's views side by side. Scorer: Claude; I opened every sheet below and the mock myself, and the single pictures named in the notes.
+Measures: `capture/measure.json` (92 views), `capture/motion.json`. In every view: sideways scroll 0, smallest text 16 px, targets under 48 px 0, Sign in inside the viewport, focus stays on the password box after a wrong password.
+Code checks: vitest 538/538 (38 files), tsc 0 errors, vite build OK (02:00, worktree head + uncommitted S fixes, committed with this sheet).
+
+Looks shared by every door view (written once, counted in each row): the cel look is a little greyer and greener than the mock painting; the mock's warm sand path is not in the 3D island; the selected door pill is solid Amethyst (mock: lavender with an Amethyst ring) and the pills carry icons.
 
 | Screen | Size | Lang | Mock picture (path) | Live picture (path) | What is wrong (written before the score) | Score /100 |
 |---|---|---|---|---|---|---|
-| S | 1920×1080 live | EN | docs/plan/pictures/built/login-old.png | shots/en-1920-live-{1,2,3}-*.png | Sign-in: sky is a paler blue-grey than the target's deeper blue; stars faint (camera looks down); Mok smaller (whole-island framing kept by the accepted framing test). Heading "Welcome to Algorithmics" (run-now copy) where the target says "Welcome back". Doors are icon doors (kit DoorChoice), target has pills. Split 57/43 matches. | 90 |
-| S | 1920×1080 live | TH | same | shots/th-1920-live-{1,2,3}-*.png | Same as EN. Thai door text fits on one line. | 90 |
-| S | 1440×900 live | EN | same | shots/en-1440-live-{1,2,3}-*.png | Same sky/Mok-size gaps as 1920. Help line bottom 873/900 (in view). | 90 |
-| S | 1440×900 live | TH | same | shots/th-1440-live-{1,2,3}-*.png | Same as EN. | 90 |
-| S | 1366×768 live | EN | same | shots/en-1366-live-{1,2,3}-*.png | Short-screen card: no logo mark (hidden to keep Sign in in view). Sheet scrolls 9 px. First-view card now clears the dock (fixed 22:53, bottom 84 px on wide short screens). | 90 |
-| S | 1366×768 live | TH | same | shots/th-1366-live-{1,2,3}-*.png | Same as EN; no sheet scroll. | 90 |
-| S | 768×1024 live | EN | same | shots/en-768-live-{1..4}-*.png | Scene is a top strip (17dvh) so Mok is small; form is below, as on phone. Place label small. | 90 |
-| S | 768×1024 live | TH | same | shots/th-768-live-{1..4}-*.png | Same as EN. | 90 |
-| S | 375×812 live | EN | same | shots/en-375-live-{1..4}-*.png | Mok tiny in the 17dvh strip. Help line sits just below the fold (Sign in is in view). Doors side by side, 159×102. | 89 |
-| S | 375×812 live | TH | same | shots/th-375-live-{1..4}-*.png | Same as EN; Thai door label breaks at the space only. | 89 |
-| S | 1440×900 calm (reduced motion) | EN | same | shots/en-1440-calm-{1,2,3}-*.png | Still picture of the island; nothing loops. Closest to the target of all views. | 92 |
-| S | 1440×900 calm | TH | same | shots/th-1440-calm-{1,2,3}-*.png | Same as EN. | 92 |
-| S | 1440×900 lite | EN | same | shots/en-1440-lite-{1,2,3}-*.png | Lite still picture; same as calm. | 92 |
-| S | 1440×900 lite | TH | same | shots/th-1440-lite-{1,2,3}-*.png | Same as EN. | 92 |
-| S | 375×812 lite | EN | same | shots/en-375-lite-{1..4}-*.png | First view: "Still journey" list, card 2 is cut at the fold (meant as a scroll hint, but reads as cut). Sign-in views fine; help line in view (791/812). | 88 |
-| S | 375×812 lite | TH | same | shots/th-375-lite-{1..4}-*.png | Same as EN. | 88 |
+| S | 1920x1080 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1920x1080-live.png | Shared looks. Mok fills ~18% of the scene pane width (mock ~25%). Pane and form widths match the mock. | 90 |
+| S | 1920x1080 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1920x1080-live.png | Shared looks. Mok a little small as EN. Thai lines 1.65, no clipping. | 90 |
+| S | 1440x900 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1440x900-live.png | Shared looks. First view: the moon disc sits against the "Sign in as" pill (pill is opaque, reads as a stray blob). Paused view 0.00% change. | 90 |
+| S | 1440x900 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1440x900-live.png | Shared looks. Moon disc touches the pill row in the first view. | 90 |
+| S | 1366x768 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1366x768-live.png | Shared looks. Moon disc touches the pill row. Sign in bottom 657/768. | 90 |
+| S | 1366x768 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1366x768-live.png | Shared looks. Sign in bottom 665/768. | 90 |
+| S | 1366x657 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1366x657-live.png | Shared looks. Pane compacted (logo tile hidden) to keep Sign in at 596/657 incl. the error view. Fixed in this round: the first-view board card covered the dock; now one low row, dock and boat clear. | 90 |
+| S | 1366x657 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1366x657-live.png | Shared looks. Sign in 604/657. Board row clear of the dock (picture th-1366x657-live-1-first.png opened). | 90 |
+| S | 1280x609 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1280x609-live.png | Shared looks. Tightest pane: Sign in 562/609, little air under it. Board row clear of dock and boat (picture opened). | 90 |
+| S | 1280x609 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1280x609-live.png | Shared looks. Sign in 562/609. | 90 |
+| S | 1536x753 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1536x753-live.png | Shared looks. Sign in 657/753. | 90 |
+| S | 1536x753 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1536x753-live.png | Shared looks. Sign in 665/753. | 90 |
+| S | 1366x657 @110% | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1366x657-zoom110-live.png | Shared looks. Sign in 562/597. Board row clear of the dock (was covering it). | 90 |
+| S | 1366x657 @110% | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1366x657-zoom110-live.png | Shared looks. Board row clear (picture th-1366x657-zoom110-live-1-first.png opened). | 90 |
+| S | 768x1024 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-768x1024-live.png | Shared looks. First view: empty sea under the board card. Tablet camera wider so the whole dock island shows. | 90 |
+| S | 768x1024 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-768x1024-live.png | Shared looks. Empty sea in the lower first view. | 90 |
+| S | 375x812 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-375x812-live.png | Shared looks. First view: the door block takes the top; island partly shown, boat small. Door views: Mok only as a short strip above the form. Wrong-password note wraps to 3 lines (Sign in still 771/812). Pause is a switch with its label read to screen readers only. | 90 |
+| S | 375x812 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-375x812-live.png | Shared looks. Same phone notes; Thai note 2 lines. | 90 |
+| S calm | 1440x900 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1440x900-calm.png | Shared looks. Still island on paper, no loop; door views keep Mok in fog, frozen. | 90 |
+| S calm | 1440x900 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1440x900-calm.png | As EN calm. | 90 |
+| S lite | 1440x900 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-1440x900-lite.png | Shared looks. "Still journey" grid of island cards: second card row cut by its scroll box (intended scroll, but no fade hint). | 90 |
+| S lite | 1440x900 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-1440x900-lite.png | As EN lite. | 90 |
+| S calm | 375x812 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-375x812-calm.png | Phone door views are plain form + Mok thumbnail (calm, no 3D canvas). First view: still island small, white space above the board. | 90 |
+| S calm | 375x812 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-375x812-calm.png | As EN calm. | 90 |
+| S lite | 375x812 | EN | docs/plan/pictures/built/login-old.png | capture/sheets/en-375x812-lite.png | Card list scrolls under a sticky Previous / Next bar; door views as calm. | 90 |
+| S lite | 375x812 | TH | docs/plan/pictures/built/login-old.png | capture/sheets/th-375x812-lite.png | As EN lite. | 90 |
 
-Not at 90: 375 live (89) and 375 lite first view (88). Both are phone layout calls I am handing to Relief as known, not hidden.
-
-Measured on every view: no sideways scroll (hscroll 0); Sign in in view at 1366×768 and 375×812; 7 named controls on the first view, no text under 12 px ("small": []); no broken images; canvas live and moving on live views.
-Not checked by picture: the orbital-ring loader (it shows only while the island loads; the capture waits past it). Motion clip: not recorded by me (Relief measures motion with a clip).
+Motion (changed pixels per second, `capture/motion.json`): 1440 live first 0.6%, student 3.74%, adult 4.74%; 375 live 0.66 / 1.2 / 1.41%; paused 0.00% in every view. Clip: `capture/clips/en-1440-signin-motion.webm`.
+Not checked: side-by-side clip against the old moving login (gate #6 asks for it; not made).
+Lowest row: 90 (every row). Nothing below 90; the shared look items keep every door view from scoring higher.

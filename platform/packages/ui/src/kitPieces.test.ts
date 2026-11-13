@@ -184,7 +184,12 @@ describe('StageLoading (P1-B)', () => {
 describe('sign-in pieces', () => {
   it('shows two doors as pressed buttons inside a named group', () => {
     const out = html(DoorChoice, { legend: 'Who is signing in?', current: 'student', onSelect: () => undefined, doors: [{ id: 'student', title: 'Student' }, { id: 'staff', title: 'Parent, teacher or admin', hint: 'Use your email' }] });
-    expect(out).toBe('<fieldset class="kit-doors"><legend class="kit-doors-legend">Who is signing in?</legend><div class="kit-doors-row"><button type="button" class="kit-door" aria-pressed="true"><span class="kit-door-title">Student</span></button><button type="button" class="kit-door" aria-pressed="false"><span class="kit-door-title"><span class="kit-door-phrase">Parent,</span> <span class="kit-door-phrase">teacher</span> <span class="kit-door-phrase">or</span> <span class="kit-door-phrase">admin</span></span><span class="kit-door-hint">Use your email</span></button></div></fieldset>');
+    expect(out).toBe('<fieldset class="kit-doors" data-look="tiles"><legend class="kit-doors-legend">Who is signing in?</legend><div class="kit-doors-row"><button type="button" class="kit-door" aria-pressed="true"><span class="kit-door-title">Student</span></button><button type="button" class="kit-door" aria-pressed="false"><span class="kit-door-title"><span class="kit-door-phrase">Parent,</span> <span class="kit-door-phrase">teacher</span> <span class="kit-door-phrase">or</span> <span class="kit-door-phrase">admin</span></span><span class="kit-door-hint">Use your email</span></button></div></fieldset>');
+  });
+  it('draws the sign-in pill row (gate S #17) with the same pressed buttons and named group', () => {
+    const out = html(DoorChoice, { legend: 'Who is signing in?', current: 'staff', look: 'pills', onSelect: () => undefined, doors: [{ id: 'student', title: 'Student' }, { id: 'staff', title: 'Parent, teacher or admin' }] });
+    expect(out).toContain('<fieldset class="kit-doors" data-look="pills"><legend class="kit-doors-legend">Who is signing in?</legend>');
+    expect(out.match(/aria-pressed="true"/g)).toHaveLength(1); expect(out).toContain('aria-pressed="false"><span class="kit-door-title">Student</span>');
   });
   it('breaks a door title only at its spaces, so a Thai word like ผู้ดูแล never splits in the middle', () => {
     const out = html(DoorChoice, { legend: 'x', current: 'student', onSelect: () => undefined, doors: [{ id: 'adult', title: 'ผู้ปกครอง ครู หรือผู้ดูแล' }] });
@@ -201,6 +206,10 @@ describe('sign-in pieces', () => {
   });
   it('keeps the note line even when empty, so an error never moves the form', () => {
     expect(html(SignInField, { id: 'pw', label: 'Password' })).toContain('<p class="kit-field-note" id="pw-note"></p>');
+  });
+  it('drops the note line only for a box that never has a note of its own (gate S #1: the fold on short laptops)', () => {
+    const out = html(SignInField, { id: 'user', label: 'Username', noNote: true, hint: 'ignored' });
+    expect(out).not.toContain('kit-field-note'); expect(out).not.toContain('aria-describedby'); expect(out).not.toContain('noNote');
   });
   it('marks a wrong box and reads its error out at once, in place of the hint', () => {
     const out = html(SignInField, { id: 'pw', label: 'Password', type: 'password', error: 'That password is not right', hint: 'h' });

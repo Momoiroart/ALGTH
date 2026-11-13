@@ -5,20 +5,20 @@
 .journey-backdrop>svg{position:absolute;inset:5% auto 0 0;width:57%;height:95%}
 .journey-canvas{position:absolute;inset:0;touch-action:none;overscroll-behavior:none}.journey-canvas canvas{width:100%;height:100%;display:block}
 .journey-stop-notice{padding:12px 16px;margin:12px 0;border:1px solid var(--journey-edge);border-radius:var(--radius-control);background:var(--journey-panel);line-height:1.7}.journey-stop-notice p{margin:0 0 8px}
-.journey-still[data-loading]{bottom:310px;pointer-events:auto}.journey-still[data-loading]>.journey-still-picture{min-height:100px;max-height:25vh}.journey-still[data-loading]>p{font-size:14px}
-.boat-journey button:where(:not([class*="kit-"])){min-width:44px;min-height:48px;padding:10px 16px;border:1px solid var(--journey-edge);border-radius:var(--radius-control);background:var(--journey-panel);color:var(--journey-ink);font:inherit;font-weight:700;font-size:14px;line-height:1.65;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.journey-still[data-loading]{bottom:310px;pointer-events:auto}.journey-still[data-loading]>.journey-still-picture{min-height:100px;max-height:25vh}.journey-still[data-loading]>p{font-size:16px}
+.boat-journey button:where(:not([class*="kit-"])){min-width:44px;min-height:48px;padding:10px 16px;border:1px solid var(--journey-edge);border-radius:var(--radius-control);background:var(--journey-panel);color:var(--journey-ink);font:inherit;font-weight:700;font-size:16px;line-height:1.65;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .boat-journey button:where(:not([class*="kit-"])):hover{background:var(--color-surface)}.boat-journey button:where(:not([class*="kit-"])):active{background:var(--journey-soft)}.boat-journey button:disabled{opacity:.45;cursor:default}
 .boat-journey .journey-primary{background:var(--journey-accent);border-color:var(--journey-accent);color:var(--color-on-primary)}.boat-journey .journey-primary:hover{background:color-mix(in srgb,var(--journey-accent) 85%,var(--color-ink))}
-.journey-top{position:absolute;inset:16px 24px auto;display:flex;align-items:center;gap:12px;pointer-events:none}.journey-top>*{pointer-events:auto}.journey-top>div{display:flex;align-items:center;gap:10px;margin-right:auto;padding:10px 16px;border-radius:20px;background:var(--journey-panel);flex-wrap:wrap}.journey-top small{flex-basis:100%;font-size:12px;margin-left:32px}
-.journey-map{position:absolute;top:130px;left:24px;display:grid;gap:6px;width:220px;padding:12px;background:var(--journey-panel);border:1px solid var(--journey-edge);border-radius:var(--radius-card);max-height:calc(100% - 260px);overflow:auto;overscroll-behavior:contain}.journey-map[hidden]{display:none}.journey-map>span{display:flex;gap:8px;align-items:center;padding:4px 8px;font-weight:800}.journey-map button{justify-content:flex-start;text-align:left;border-color:transparent;border-radius:var(--radius-control);padding:7px 10px}.journey-map button[aria-current=step]{border-color:var(--journey-accent);background:var(--journey-soft)}.journey-map button>span:first-child{font:12px var(--font-code);color:var(--color-muted)}
+.journey-top{position:absolute;inset:16px 24px auto;display:flex;align-items:center;gap:12px;pointer-events:none}.journey-top>*{pointer-events:auto}.journey-top>div{display:flex;align-items:center;gap:10px;margin-right:auto;padding:10px 16px;border-radius:20px;background:var(--journey-panel);flex-wrap:wrap}.journey-top small{flex-basis:100%;font-size:16px;margin-left:32px}
+.journey-map{position:absolute;top:130px;left:24px;display:grid;gap:6px;width:220px;padding:12px;background:var(--journey-panel);border:1px solid var(--journey-edge);border-radius:var(--radius-card);max-height:calc(100% - 260px);overflow:auto;overscroll-behavior:contain}.journey-map[hidden]{display:none}.journey-map>span{display:flex;gap:8px;align-items:center;padding:4px 8px;font-weight:800}.journey-map button{justify-content:flex-start;text-align:left;border-color:transparent;border-radius:var(--radius-control);padding:7px 10px}.journey-map button[aria-current=step]{border-color:var(--journey-accent);background:var(--journey-soft)}.journey-map button>span:first-child{font:16px var(--font-code);color:var(--color-muted)}
 .journey-board{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);text-align:center;padding:24px;border-radius:var(--radius-card);background:var(--journey-panel);width:min(440px,90%)}.boat-journey .journey-board h1{font-size:clamp(28px,4vw,48px);line-height:1.6;margin:0}.journey-board p{margin:8px 0 18px}
-.journey-caption{position:absolute;left:max(270px,21vw);bottom:110px;max-width:430px;padding:18px 24px;background:var(--journey-panel);border:1px solid var(--journey-edge);border-radius:var(--radius-card);pointer-events:auto}.boat-journey .journey-caption h1{font-size:clamp(23px,3vw,38px);line-height:1.7;margin:2px 0}.journey-caption small{font:700 12px/1.8 var(--font-code)}.journey-caption p{margin:0 0 10px;font-size:14px;line-height:1.8}
+.journey-caption{position:absolute;left:max(270px,21vw);bottom:110px;max-width:430px;padding:18px 24px;background:var(--journey-panel);border:1px solid var(--journey-edge);border-radius:var(--radius-card);pointer-events:auto}.boat-journey .journey-caption h1{font-size:clamp(23px,3vw,38px);line-height:1.7;margin:2px 0}.journey-caption small{font:700 16px/1.8 var(--font-code)}.journey-caption p{margin:0 0 10px;font-size:16px;line-height:1.8}
 .journey-bottom{position:absolute;inset:auto 24px 20px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.journey-character{position:absolute;transform:translate(-50%,20px);max-width:240px;box-shadow:0 0 0 5px color-mix(in srgb,var(--journey-accent) 22%,transparent)}.journey-character[data-onscreen=false]{visibility:hidden}
-.journey-still{position:absolute;inset:110px 20px 100px 270px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;overscroll-behavior:contain}.journey-still>svg{max-width:600px;max-height:50vh;flex-shrink:0;width:100%}.journey-still p{padding:8px 16px;background:var(--journey-panel);border-radius:var(--radius-control);text-align:center;margin:0}.journey-still[data-lite]{inset:96px 24px 88px;max-width:1120px;margin-inline:auto;align-items:stretch;background:var(--journey-panel);border-radius:var(--radius-stage);padding:20px}.journey-lite-title{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.4}.journey-lite-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;width:100%}.journey-lite-cards button{display:flex;align-items:stretch;flex-direction:column;border-radius:var(--radius-card);text-align:left;gap:4px}.journey-lite-cards small{font-weight:400;font-size:14px;line-height:1.6}.journey-lite-cards [aria-current=step]{border:2px solid var(--journey-accent);background:var(--journey-soft)}
+.journey-still{position:absolute;inset:110px 20px 100px 270px;display:flex;flex-direction:column;align-items:center;gap:12px;overflow:auto;overscroll-behavior:contain}.journey-still>svg{max-width:600px;max-height:50vh;flex-shrink:0;width:100%}.journey-still p{padding:8px 16px;background:var(--journey-panel);border-radius:var(--radius-control);text-align:center;margin:0}.journey-still[data-lite]{inset:96px 24px 88px;max-width:1120px;margin-inline:auto;align-items:stretch;background:var(--journey-panel);border-radius:var(--radius-stage);padding:20px}.journey-lite-title{margin:0;font-size:clamp(24px,3vw,32px);line-height:1.4}.journey-lite-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:12px;width:100%}.journey-lite-cards button{display:flex;align-items:stretch;flex-direction:column;border-radius:var(--radius-card);text-align:left;gap:4px}.journey-lite-cards small{font-weight:400;font-size:16px;line-height:1.6}.journey-lite-cards [aria-current=step]{border:2px solid var(--journey-accent);background:var(--journey-soft)}
 .journey-sheet{--color-focus:var(--color-ink);--color-focus-offset:var(--color-surface);position:absolute;inset:0 0 0 auto;width:43%;min-width:400px;z-index:5;overflow:auto;overscroll-behavior:contain;background:var(--color-surface);color:var(--color-ink);padding:24px;box-shadow:-20px 0 60px var(--journey-shade)}.journey-sheet[hidden],.journey-world-ui[hidden]{display:none}.journey-sheet .auth-card{width:100%;max-width:460px;margin:auto;border:0;box-shadow:none;padding:18px 4px}.journey-sheet .auth-card h1{font-size:28px}.journey-close{position:sticky;top:0;z-index:1}.journey-friend-sheet{padding:28px 8px;line-height:1.8}.boat-journey .journey-friend-sheet h2{font-size:36px}.journey-friend-sheet>p{margin:20px 0}.boat-journey[data-panel=login] .journey-sheet{min-height:100%}
 .boat-journey[data-login-kind=adult] .journey-backdrop{background:var(--color-background)}
-@media(max-width:900px){.journey-top{inset:12px 14px auto;gap:6px;flex-wrap:wrap}.journey-top>div{padding:6px 12px}.journey-top small{display:none}.journey-top button{padding:8px 12px}.journey-map{top:auto;bottom:82px;left:12px;right:12px;width:auto;padding:5px;display:flex;gap:2px;max-height:none;border-radius:18px}.journey-map>span{display:none}.journey-map button{flex:1;min-width:44px;justify-content:center;padding:7px 2px;position:relative}.journey-map button>span:last-child{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}.journey-map button[aria-current=step]{box-shadow:inset 0 -3px var(--journey-accent)}.journey-bottom{inset:auto 12px 12px;gap:4px}.journey-bottom button{font-size:12px;padding:7px 10px}.journey-caption{left:12px;right:12px;bottom:150px;max-width:360px;padding:10px 16px}.boat-journey .journey-caption h1{font-size:24px;line-height:1.8}.journey-caption p{font-size:13px}.journey-still{inset:100px 12px 150px}.journey-still[data-lite]{inset:100px 12px 80px;padding:14px}.journey-still[data-lite]>svg{display:none}.journey-world-ui:has(.journey-still[data-lite]) .journey-caption{display:none}.journey-sheet{inset:auto 0 0;width:100%;min-width:0;height:55%;border-radius:24px 24px 0 0;padding:16px 20px;max-height:100%}.boat-journey[data-panel=login] .journey-sheet{height:100%;min-height:0;border-radius:0}.journey-board{top:38%;padding:20px}.journey-character{max-width:180px;font-size:12px!important}}
-@media(max-width:639px){.boat-journey{top:66px;height:calc(100dvh - 66px)}.journey-top>div{flex:1 1 100%;justify-content:center}.journey-doors .journey-door{flex:1 1 0}.journey-top{row-gap:8px}.journey-still{top:125px}.journey-caption{bottom:170px}.journey-map{bottom:105px}.journey-bottom{padding-bottom:env(safe-area-inset-bottom);justify-content:space-between}.journey-board{top:40%}.journey-top strong{font-size:17px}.journey-still[data-lite]{top:125px}.journey-top button{font-size:13px}.journey-sheet .auth-card h1{font-size:25px}}
+@media(max-width:900px){.journey-top{inset:12px 14px auto;gap:6px;flex-wrap:wrap}.journey-top>div{padding:6px 12px}.journey-top small{display:none}.journey-top button{padding:8px 12px}.journey-map{top:auto;bottom:82px;left:12px;right:12px;width:auto;padding:5px;display:flex;gap:2px;max-height:none;border-radius:18px}.journey-map>span{display:none}.journey-map button{flex:1;min-width:44px;justify-content:center;padding:7px 2px;position:relative}.journey-map button>span:last-child{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}.journey-map button[aria-current=step]{box-shadow:inset 0 -3px var(--journey-accent)}.journey-bottom{inset:auto 12px 12px;gap:4px}.journey-bottom button{font-size:16px;padding:7px 10px}.journey-caption{left:12px;right:12px;bottom:150px;max-width:360px;padding:10px 16px}.boat-journey .journey-caption h1{font-size:24px;line-height:1.8}.journey-caption p{font-size:16px}.journey-still{inset:100px 12px 150px}.journey-still[data-lite]{inset:100px 12px 80px;padding:14px}.journey-still[data-lite]>svg{display:none}.journey-world-ui:has(.journey-still[data-lite]) .journey-caption{display:none}.journey-sheet{inset:auto 0 0;width:100%;min-width:0;height:55%;border-radius:24px 24px 0 0;padding:16px 20px;max-height:100%}.boat-journey[data-panel=login] .journey-sheet{height:100%;min-height:0;border-radius:0}.journey-board{top:38%;padding:20px}.journey-character{max-width:180px;font-size:16px!important}}
+@media(max-width:639px){.boat-journey{top:66px;height:calc(100dvh - 66px)}.journey-top>div{flex:1 1 100%;justify-content:center}.journey-doors .journey-door{flex:1 1 0}.journey-top{row-gap:8px}.journey-still{top:125px}.journey-caption{bottom:170px}.journey-map{bottom:105px}.journey-bottom{padding-bottom:env(safe-area-inset-bottom);justify-content:space-between}.journey-board{top:40%}.journey-top strong{font-size:17px}.journey-still[data-lite]{top:125px}.journey-top button{font-size:16px}.journey-sheet .auth-card h1{font-size:25px}}
 @media(max-height:650px) and (min-width:901px){.journey-map{top:110px;max-height:calc(100% - 185px)}.journey-caption{bottom:90px;padding:10px 18px}.boat-journey .journey-caption h1{font-size:26px}.journey-caption p{display:none}}
 @media(prefers-reduced-motion:reduce){.boat-journey *{animation:none!important;transition:none!important}}
 
@@ -48,23 +48,23 @@
 .journey-friend-sheet{max-width:540px;margin:auto}
 .journey-friend-sheet h2{margin:8px 0;min-height:1.8em;line-height:1.8}
 .journey-friend-still{width:128px;height:128px;float:right;margin:0 0 12px 12px}
-.journey-demo-note{clear:both;font-size:14px;padding:12px 16px;background:var(--journey-panel);color:var(--journey-ink)}
+.journey-demo-note{clear:both;font-size:16px;padding:12px 16px;background:var(--journey-panel);color:var(--journey-ink)}
 .journey-stepper{display:flex;align-items:center;gap:16px;margin:20px 0}
 .journey-stepper output{font-size:24px;font-weight:800;min-width:32px;text-align:center;font-variant-numeric:tabular-nums}
 .journey-demo-control[aria-disabled=true]{border-style:dashed;cursor:not-allowed}
-.journey-code{list-style:none;padding:16px 10px;margin:20px 0;border:1px solid var(--journey-edge);border-radius:16px;background:var(--journey-panel);color:var(--journey-ink);overflow:auto;overscroll-behavior:contain;font-size:clamp(12px,1.2vw,15px)}
+.journey-code{list-style:none;padding:16px 10px;margin:20px 0;border:1px solid var(--journey-edge);border-radius:16px;background:var(--journey-panel);color:var(--journey-ink);overflow:auto;overscroll-behavior:contain;font-size:16px}
 .journey-code li{display:flex;align-items:baseline;gap:8px;min-height:32px;padding:4px}
 .journey-code li>span:first-child{width:16px;flex-shrink:0;color:var(--journey-accent)}
 .journey-code code{font-size:inherit}
 .journey-code [data-running]{background:var(--journey-soft);border-radius:6px}
-.journey-code .journey-code-comment{font-size:13px;line-height:1.8;color:var(--color-muted)}
+.journey-code .journey-code-comment{font-size:16px;line-height:1.8;color:var(--color-muted)}
 .journey-demo-still{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
 .journey-demo-still>span{display:grid;place-items:center;border:1px dashed var(--journey-edge);border-radius:8px;width:32px;min-height:32px;opacity:.3}
 .journey-demo-still>[data-shown]{opacity:1;background:var(--journey-soft);border-style:solid}
 .journey-friend-sheet>.journey-primary{margin-right:8px}
 .journey-met{margin-top:12px!important}
-@media(max-width:900px){.journey-still[data-lite]>.journey-still-picture{display:none}.journey-code{font-size:13px}.journey-friend-sheet{padding-top:12px}.journey-friend-still{width:96px;height:96px}.journey-backdrop>.journey-still-picture{width:100%;height:45%;inset:0 0 auto;opacity:.7}.journey-friend-sheet h2{font-size:28px!important}.journey-friend-sheet>p{font-size:16px;line-height:1.8}}
-@media(max-width:639px){.journey-sound>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.journey-bottom .journey-sound{padding:7px}.journey-board-actions{gap:8px}.journey-board-actions button{font-size:13px}.journey-caption .journey-met{font-size:13px}}
+@media(max-width:900px){.journey-still[data-lite]>.journey-still-picture{display:none}.journey-code{font-size:16px}.journey-friend-sheet{padding-top:12px}.journey-friend-still{width:96px;height:96px}.journey-backdrop>.journey-still-picture{width:100%;height:45%;inset:0 0 auto;opacity:.7}.journey-friend-sheet h2{font-size:28px!important}.journey-friend-sheet>p{font-size:16px;line-height:1.8}}
+@media(max-width:639px){.journey-sound>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.journey-bottom .journey-sound{padding:7px}.journey-board-actions{gap:8px}.journey-board-actions button{font-size:16px}.journey-caption .journey-met{font-size:16px}}
 @media(max-height:520px){.journey-top>div{display:none}.journey-board{top:42%;padding:12px}.journey-board h1{font-size:24px!important}.journey-board p{margin:0 0 8px}.journey-caption{bottom:140px;padding:8px 12px}.journey-caption p{display:none}.journey-map{max-height:60px}.journey-sheet{height:100%;border-radius:0}}
 
 /* Friend controls float over a small part of the stage; code is opt-in. */
@@ -72,19 +72,19 @@
 .boat-journey[data-panel=friend] .journey-close{position:static;padding:6px 12px}
 .journey-friend-sheet{padding:10px 0 0}
 .boat-journey .journey-friend-sheet h2{font-size:24px!important;line-height:1.5;min-height:1.5em;margin:2px 0}
-.journey-friend-sheet>p{font-size:14px;line-height:1.6;margin:8px 0}
+.journey-friend-sheet>p{font-size:16px;line-height:1.6;margin:8px 0}
 .journey-stepper{display:inline-flex;gap:10px;margin:8px 10px 8px 0}
 .journey-stepper output{font-size:20px}
-.journey-code-details{margin-top:8px;font-size:14px}
+.journey-code-details{margin-top:8px;font-size:16px}
 .journey-code-details summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 4px;font-weight:700}
-.journey-code-details .journey-code{margin:4px 0;padding:8px 4px;font-size:12px}
-.journey-code-details .journey-demo-note{margin:6px 0;padding:0;background:transparent;font-size:12px}
+.journey-code-details .journey-code{margin:4px 0;padding:8px 4px;font-size:16px}
+.journey-code-details .journey-demo-note{margin:6px 0;padding:0;background:transparent;font-size:16px}
 .journey-board{top:auto;bottom:110px;transform:translateX(-50%);padding:16px 20px;background:var(--journey-glass);backdrop-filter:blur(8px)}
 .boat-journey .journey-board h1{font-size:28px}
 @media(min-width:901px) and (max-height:820px){.journey-board{bottom:84px;padding:10px 20px 14px}.journey-board p{margin:2px 0 12px}}
 .journey-caption{padding:12px 18px;background:var(--journey-glass);backdrop-filter:blur(8px);max-width:340px}
 .boat-journey .journey-caption h1{font-size:24px;line-height:1.5}
-@media(max-width:900px){.boat-journey[data-panel=friend] .journey-sheet{inset:auto 12px 12px;width:calc(100% - 24px);max-height:42%;padding:10px 16px;border-radius:22px}.journey-friend-sheet{max-width:none}.journey-friend-sheet>small{float:right}.journey-friend-sheet>p{font-size:14px;margin:5px 0}.journey-board{bottom:160px}.journey-caption{max-width:320px}}
+@media(max-width:900px){.boat-journey[data-panel=friend] .journey-sheet{inset:auto 12px 12px;width:calc(100% - 24px);max-height:42%;padding:10px 16px;border-radius:22px}.journey-friend-sheet{max-width:none}.journey-friend-sheet>small{float:right}.journey-friend-sheet>p{font-size:16px;margin:5px 0}.journey-board{bottom:160px}.journey-caption{max-width:320px}}
 @media(max-height:520px){.boat-journey[data-panel=friend] .journey-sheet{left:auto;width:42%;max-height:calc(100% - 20px)}.journey-board{bottom:80px}}
 
 .boat-journey[data-panel=friend] .journey-close{position:absolute;top:12px;right:12px;width:44px;padding:10px;font-size:0;gap:0}
@@ -100,9 +100,9 @@
 .journey-signin-island{position:absolute;inset:0 auto 0 0;width:57%;margin:0;overflow:hidden;background:var(--color-background)}
 .journey-signin-island>img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block}
 .journey-signin-island figcaption{position:absolute;top:32px;left:32px;right:32px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:var(--color-ink)}
-.journey-signin-island figcaption small{font-size:14px;letter-spacing:.03em}
+.journey-signin-island figcaption small{font-size:16px;letter-spacing:.03em}
 .journey-signin-island figcaption strong{font-size:clamp(28px,3vw,44px);line-height:1.4}
-.journey-signin-island figcaption span{font-size:15px}
+.journey-signin-island figcaption span{font-size:16px}
 .journey-signin-island-compact{display:none}
 .boat-journey[data-panel=login] .journey-sheet{box-shadow:none;border-left:1px solid var(--color-border);padding:24px clamp(20px,3vw,64px)}
 .boat-journey[data-panel=login] .journey-sheet .auth-card{margin:clamp(20px,6vh,64px) auto 0}
@@ -112,7 +112,7 @@
  .journey-signin-island-compact>img{width:42%;height:100%;object-fit:cover;object-position:50% 65%}
  .journey-signin-island-compact figcaption{position:static;justify-content:center;gap:2px;padding:12px;flex:1}
  .journey-signin-island-compact figcaption strong{font-size:24px}
- .journey-signin-island-compact figcaption small,.journey-signin-island-compact figcaption span{font-size:12px}
+ .journey-signin-island-compact figcaption small,.journey-signin-island-compact figcaption span{font-size:16px}
  .boat-journey[data-panel=login] .journey-sheet{padding:16px 20px;border:0}
  .boat-journey[data-panel=login] .journey-sheet .auth-card{margin:0 auto;padding-top:12px}
  .boat-journey[data-panel=login] .auth-card .auth-mark{display:none}
@@ -135,9 +135,9 @@
 .journey-login-visual{pointer-events:none}
 .journey-login-visual>.journey-still-picture{width:100%;height:100%;max-height:none;background:var(--color-background)}
 .journey-login-place{position:absolute;left:24px;top:24px;max-width:calc(100% - 48px);display:flex;flex-direction:column;gap:4px;padding:12px 18px;border-radius:16px;background:var(--journey-panel);color:var(--journey-ink);line-height:1.6}
-.journey-login-place strong{font-size:20px}.journey-login-place span{font-size:14px}.journey-login-place small{font-size:13px;letter-spacing:.03em}
+.journey-login-place strong{font-size:20px}.journey-login-place span{font-size:16px}.journey-login-place small{font-size:16px;letter-spacing:.03em}
 /* Wide screens: the place name sits on the scene as in the target picture and the still view (no card, a big name). */
-@media(min-width:901px){.boat-journey[data-live-login] .journey-login-place{top:32px;left:32px;padding:0;gap:4px;background:none;border-radius:0;color:var(--color-ink)}.boat-journey[data-live-login] .journey-login-place strong{font-size:clamp(28px,3vw,44px);line-height:1.4}.boat-journey[data-live-login] .journey-login-place span{font-size:15px}.boat-journey[data-live-login] .journey-login-place small{font-size:14px}}
+@media(min-width:901px){.boat-journey[data-live-login] .journey-login-place{top:32px;left:32px;padding:0;gap:4px;background:none;border-radius:0;color:var(--color-ink)}.boat-journey[data-live-login] .journey-login-place strong{font-size:clamp(28px,3vw,44px);line-height:1.4}.boat-journey[data-live-login] .journey-login-place span{font-size:16px}.boat-journey[data-live-login] .journey-login-place small{font-size:16px}}
 .journey-signin-island>.journey-still-picture{width:100%;height:100%;max-height:none}
 @media(max-width:900px){
  .boat-journey[data-live-login]{--signin-scene-height:clamp(160px,26dvh,240px)}
@@ -145,7 +145,7 @@
  .boat-journey[data-live-login] .journey-login-visual{inset:0 0 auto;height:var(--signin-scene-height)}
  .boat-journey[data-live-login] .journey-sheet{height:calc(100% - var(--signin-scene-height));min-height:0;border-radius:0}
  .journey-login-place{top:12px;left:16px;padding:8px 12px;max-width:calc(100% - 32px)}
- .journey-login-place strong{font-size:16px}.journey-login-place span{font-size:12px}
+ .journey-login-place strong{font-size:16px}.journey-login-place span{font-size:16px}
  .journey-signin-island-compact>.journey-still-picture{width:42%;height:100%}
 }
 @media(max-width:900px) and (max-height:520px){.boat-journey[data-live-login]{--signin-scene-height:96px}.journey-login-place{top:8px;left:12px;padding:4px 10px}.journey-login-place span,.journey-login-place small{display:none}}
@@ -160,19 +160,80 @@
 .journey-still .kit-orbital{padding:10px 16px;border-radius:var(--radius-control);background:var(--journey-panel)}
 .journey-login-loader{position:absolute;inset:0;display:grid;place-items:center}
 .journey-login-loader .kit-orbital{padding:12px 18px;border-radius:var(--radius-card);background:var(--journey-glass)}
-@media(max-width:639px){.journey-top>.journey-doors{padding:6px;justify-content:center}.journey-doors-lead{flex:1 1 100%;text-align:center;font-size:14px}.boat-journey .journey-door{padding:8px 10px;font-size:15px}}
+@media(max-width:639px){.journey-top>.journey-doors{padding:6px;justify-content:center}.journey-doors-lead{flex:1 1 100%;text-align:center;font-size:16px}.boat-journey .journey-door{padding:8px 10px;font-size:16px}}
 /* The still panel starts below the measured header (BoatJourney sets --journey-top-end), so wrapped Thai doors never sit under it. */
 .journey-top{z-index:3}.journey-still{top:max(110px,calc(var(--journey-top-end,0px) + 14px))}.journey-still[data-lite]{top:max(96px,calc(var(--journey-top-end,0px) + 12px))}
 @media(max-width:639px){.journey-still,.journey-still[data-lite]{top:calc(var(--journey-top-end,113px) + 12px)}}
 /* Sign-in: Back and Pause share one sticky bar. The bar carries a surface strip so the form never shows through beside it while scrolling, and Pause sits inside it, so the strip never paints over Pause. */
 .journey-sheet-bar{position:sticky;top:0;z-index:1;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;background:var(--color-surface);border-image:conic-gradient(var(--color-surface) 0 0) fill 0/0/24px 100vw 0}.journey-sheet-bar::after{content:'';position:absolute;left:0;right:0;top:100%;height:10px;background:linear-gradient(var(--color-surface),transparent);pointer-events:none}.journey-sheet-bar .journey-close{position:static}
-@media(max-width:639px){.journey-sheet-bar .journey-close,.journey-sheet-bar .kit-pause{font-size:var(--type-small);padding-inline:10px}}
-.journey-board>.journey-board-calm{margin:-10px 0 18px;font-size:15px;line-height:1.7;color:var(--color-muted)}
+@media(max-width:639px){.journey-sheet-bar .journey-close,.journey-sheet-bar .kit-pause{font-size:16px;padding-inline:10px}}
+.journey-board>.journey-board-calm{margin:-10px 0 18px;font-size:16px;line-height:1.7;color:var(--color-muted)}
 /* Short laptop screens (1366x768, 1280x609): drop the logo tile and tighten the card so Sign in sits in the first view. */
 @media(min-width:901px) and (max-height:820px){.boat-journey[data-panel=login] .journey-sheet .auth-card{margin:0 auto;padding-top:8px}.boat-journey[data-panel=login] .auth-card .auth-mark{display:none}.boat-journey[data-panel=login] .auth-card h1{margin-top:4px}.boat-journey[data-panel=login] .auth-kind{margin:14px 0 12px}}
-/* Phone sign-in: the two doors sit side by side, so the field that takes focus is already in view and the heading never scrolls away. */
-.journey-sheet .auth-kind .kit-doors-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.journey-sheet .auth-kind .kit-door{padding:10px 8px}
+/* The two doors sit side by side, so the field that takes focus is already in view and the heading never scrolls away.
+   "Student" takes its own width and the longer adult door the rest, so on laptops and tablets it reads on one line (mock). */
+.journey-sheet .auth-kind .kit-doors-row{grid-template-columns:auto minmax(0,1fr);gap:10px}.journey-sheet .auth-kind .kit-door{padding:10px 16px}
 /* The pause switch keeps a readable label on tablets and phones (the small journey-bottom size is for the map controls). */
 .journey-bottom .kit-pause{font-size:var(--type-body)}
 /* Phone sign-in first view: Sign in sits in view at 375x812 without scrolling (screen check 1). A shorter island strip that keeps only the place name, no intro line, tighter spacing. */
 @media(max-width:639px){.boat-journey[data-live-login]{--signin-scene-height:clamp(120px,17dvh,240px)}.boat-journey[data-live-login] .journey-login-place{top:8px;left:12px;padding:4px 10px}.boat-journey[data-live-login] .journey-login-place span,.boat-journey[data-live-login] .journey-login-place small{display:none}.boat-journey[data-panel=login] .journey-sheet .auth-card{padding-top:4px}.boat-journey[data-panel=login] .auth-card h1{margin:6px 0 4px}.boat-journey[data-panel=login] .auth-card>h1+p{display:none}.boat-journey[data-panel=login] .auth-kind{margin:12px 0 10px}.boat-journey[data-panel=login] .auth-card form{gap:6px}.boat-journey[data-panel=login] .journey-signin-island-compact{height:84px;margin:10px auto 0}}
+/* Gate S fixes (Relief 13 Nov 23:50). The kit IslandSceneFrame fills the stage behind every panel (#3). */
+.journey-scene{position:absolute;inset:0}
+/* #14: on the sign-in page the logo and the language select are 48 px learner targets. */
+.app-frame.scene-page .app-topbar .brand{min-height:48px}
+.app-frame.scene-page .app-topbar .language-switch select{min-height:48px}
+/* #17, #5: the two doors are one row of pills with a small label chip, not a card holding cards. */
+.journey-top>.journey-doors{padding:0;background:none;box-shadow:none;border-radius:0;gap:8px}
+.journey-doors-lead{padding:12px 16px;border-radius:999px;background:var(--journey-panel)}
+.boat-journey .journey-door{border-radius:999px;box-shadow:var(--e2)}
+@media(max-width:639px){.journey-top>.journey-doors{padding:0}.journey-doors-lead{padding:6px 12px}}
+/* #7, #8: Back and Pause sit above the form and line up with it; the row is not sticky, so it never covers the heading. */
+.journey-sheet-bar{position:relative;top:auto;max-width:460px;margin-inline:auto;background:none;border-image:none}
+.journey-sheet-bar::after{content:none}
+/* #8, #9, #10: before boarding the board sits low (the map is not shown yet), and the still island and its loader end
+   above the board (BoatJourney measures the board into --journey-board-space), so neither hides behind it. */
+@media(max-width:900px){
+ .journey-board{bottom:calc(84px + env(safe-area-inset-bottom))}
+ .journey-world-ui:has(.journey-board) .journey-still,.journey-world-ui:has(.journey-board) .journey-still[data-loading]{bottom:var(--journey-board-space,360px);justify-content:center}
+ .journey-world-ui:has(.journey-board) .journey-still>.journey-still-picture{max-height:100%;min-height:0;flex-shrink:1}
+}
+/* Gate S #15: the language label beside the select reads at 16 px on the sign-in scene (the shell keeps its own size elsewhere). */
+.app-frame.scene-page .app-topbar .language-switch>span,.app-frame.scene-page .app-topbar .brand small{font-size:16px}
+/* Gate S #1: on short school laptops (1366x657, 1280x609, 110% zoom) the whole form and its Sign in button sit above the fold. */
+@media(min-width:901px) and (max-height:700px){
+ .boat-journey[data-panel=login] .auth-card>h1+p{display:none}
+ .boat-journey[data-panel=login] .auth-kind{margin:10px 0 8px}
+ .boat-journey[data-panel=login] .journey-sheet{padding-top:10px}
+ .boat-journey[data-panel=login] .auth-card h1{margin:2px 0 0}
+}
+/* Under 640 px tall (1280x609, 110% zoom) the gaps close up a little more; every box and the help line stay. */
+@media(min-width:901px) and (max-height:640px){
+ .boat-journey[data-panel=login] .auth-card h1{font-size:24px;line-height:1.4}
+ .boat-journey[data-panel=login] .auth-kind{margin:6px 0 4px}
+ .boat-journey[data-panel=login] .auth-card form{gap:6px}
+ .boat-journey[data-panel=login] .auth-card .kit-field-label{margin-top:0}
+ .boat-journey[data-panel=login] .auth-card .auth-primary{margin-top:6px}
+ .boat-journey[data-panel=login] .journey-sheet{padding-top:6px}
+}
+/* Phones (gate S #1/#2 at 375): Back stays on one line; Pause shows its switch only (its name stays for screen readers
+   and the switch is right under the moving scene); the Student pill takes its own width so the adult pill wraps once. */
+@media(max-width:639px){
+ .journey-sheet-bar .journey-close{white-space:nowrap}
+ .journey-sheet-bar .kit-pause{padding-inline:12px}
+ .journey-sheet-bar .kit-pause>span:not(.kit-pause-track){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+ .journey-sheet .auth-kind .kit-doors-row{grid-template-columns:auto minmax(0,1fr);gap:8px}
+ .journey-sheet .auth-kind .kit-door{padding:8px 12px}
+}
+/* Phone first view (gate S #8): before boarding, the board card already names Lantern Isles, so the place pill above it
+   would only repeat it and cover a row of the island. It comes back once you board and the board card is gone. */
+@media(max-width:639px){.boat-journey:has(.journey-board) .journey-top>div:not(.journey-doors){display:none}}
+/* Short school laptops (1366x657, 1280x609, 110% zoom): the stacked board card covered the dock and the boat.
+   There it becomes one low row (name + hint on the left, the two Board buttons on the right), so the island stays in view. */
+@media(min-width:901px) and (max-height:700px){
+ .journey-board{display:grid;grid-template-columns:auto auto;column-gap:28px;align-items:center;text-align:start;width:max-content;max-width:min(860px,94%);bottom:80px;padding:10px 24px}
+ .journey-board-actions button{white-space:nowrap}
+ .boat-journey .journey-board h1{grid-column:1;font-size:26px;line-height:1.4}
+ .journey-board>p{grid-column:1;margin:0}
+ .journey-board>.journey-board-calm{margin:0}
+ .journey-board-actions{grid-column:2;grid-row:1 / span 3;justify-content:flex-end;flex-wrap:nowrap}
+}

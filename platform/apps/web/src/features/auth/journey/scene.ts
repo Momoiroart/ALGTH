@@ -15,6 +15,9 @@ import { dockArrivalCamera } from './dockCamera';
 import { celMaterials, celShade, lookRenderer, pageLook, softRamp } from '@algorithmics/stage3d/look';
 import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
+/** Tone-mapping exposure of the sign-in dusk (the cel day look uses 1.3). */
+export const EVENING_EXPOSURE = .82;
+
 export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; signIn?: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
 export type SceneCallbacks = {
   read: () => JourneyView;
@@ -76,9 +79,13 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const celSky = ramp ? { horizon: new THREE.Color('#ffd2ae'), dusk: new THREE.Color('#8aa6ef'), zenith: new THREE.Color('#4f6bd8'), fog: new THREE.Color('#f3d9c4'), sea: new THREE.Color('#63c3d6') } : null;
   const eveningSky = { horizon: new THREE.Color('#b7c3c9'), dusk: new THREE.Color('#627995'), zenith: new THREE.Color('#253952'), fog: new THREE.Color('#b7c3c9'), sea: new THREE.Color('#6a91b5') };
   let evening = 0;
+  // Dusk is darker than the voyage's bright day: on sign-in the exposure eases down so the island's colours read deep
+  // and clear, as in the target picture, instead of washed pale (gate S #5).
+  const dayExposure = renderer.toneMappingExposure;
   const setEvening = (amount: number) => {
     if (!celSky) return;
     evening = amount;
+    renderer.toneMappingExposure = dayExposure + (EVENING_EXPOSURE - dayExposure) * amount;
     const uniforms = (sky.material as THREE.ShaderMaterial).uniforms;
     for (const part of ['horizon', 'dusk', 'zenith'] as const) uniforms[part]!.value.copy(celSky[part]).lerp(eveningSky[part], amount);
     (scene.fog as THREE.FogExp2).color.copy(celSky.fog).lerp(eveningSky.fog, amount);
@@ -246,6 +253,8 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (view.signIn) {
         const frame = signInCamera(islands[index]!.position, camera.aspect, camera.fov);
         desired.copy(frame.position); facing.copy(frame.target);
+        // A slow drift around Mok keeps the sign-in island alive while you type (gate S #6); calm and Pause hold it.
+        if (!calm) { desired.x += Math.sin(elapsed * .23) * .45; desired.y += Math.sin(elapsed * .31) * .16; facing.y += Math.sin(elapsed * .4) * .06; }
       }
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
@@ -253,7 +262,8 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
       sky.position.copy(camera.position);
       if (living) { living.group.position.set(camera.position.x - livingFrom.x, 0, camera.position.z - livingFrom.z); if (!calm) living.tick(dt / 1000); }
-      mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm);
+      // Sign-in keeps Mok's fog as a ring around him (the target picture), not a veil over the close camera (gate S #5).
+      mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm, view.signIn);
       route?.update(camera.position, view.sheet);
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }

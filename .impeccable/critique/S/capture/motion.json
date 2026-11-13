@@ -1,0 +1,86 @@
+[
+ {
+  "size": "1440x900",
+  "mode": "live",
+  "view": "first",
+  "changedPct": 0.6,
+  "lite": false
+ },
+ {
+  "size": "1440x900",
+  "mode": "live",
+  "view": "student",
+  "changedPct": 3.74,
+  "lite": false
+ },
+ {
+  "size": "1440x900",
+  "mode": "live",
+  "view": "adult",
+  "changedPct": 4.74,
+  "lite": false
+ },
+ {
+  "size": "1440x900",
+  "mode": "paused",
+  "view": "first",
+  "changedPct": 0,
+  "lite": false
+ },
+ {
+  "size": "1440x900",
+  "mode": "paused",
+  "view": "student",
+  "changedPct": 0,
+  "lite": false
+ },
+ {
+  "size": "1440x900",
+  "mode": "paused",
+  "view": "adult",
+  "changedPct": 0,
+  "lite": false
+ },
+ {
+  "size": "375x812",
+  "mode": "live",
+  "view": "first",
+  "changedPct": 0.66,
+  "lite": false
+ },
+ {
+  "size": "375x812",
+  "mode": "live",
+  "view": "student",
+  "changedPct": 1.2,
+  "lite": false
+ },
+ {
+  "size": "375x812",
+  "mode": "live",
+  "view": "adult",
+  "changedPct": 1.41,
+  "lite": false
+ },
+ {
+  "size": "375x812",
+  "mode": "paused",
+  "view": "first",
+  "changedPct": 0,
+  "lite": false
+ },
+ {
+  "size": "375x812",
+  "mode": "paused",
+  "view": "student",
+  "changedPct": 0,
+  "lite": false
+ },
+ {
+  "size": "375x812",
+  "mode": "paused",
+  "view": "adult",
+  "changedPct": 0,
+  "lite": false
+ }
+]

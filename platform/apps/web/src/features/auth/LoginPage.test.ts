@@ -44,6 +44,15 @@ describe('the login page', () => {
     expect(html).toContain(`aria-label="${authEn.show}" aria-pressed="false"`);
     expect(html).not.toContain(authEn.hide);
   });
+  it('uses the kit fields: the line under the password box holds the help before any error, and a student never reads "email" (gate S #2, #11)', () => {
+    const html = render({});
+    expect(html).toContain('class="kit-field-input"');
+    expect(html).toContain(`<p class="kit-field-note" id="login-password-note">${authEn.accountHelp}</p>`);
+    expect(html).toContain('aria-describedby="login-password-note"');
+    expect(html).toContain(`<h1>${authEn.login}</h1>`);
+    expect(authEn.invalidStudent).not.toMatch(/email/i);
+    expect(authEn.login).toBe('Welcome back');
+  });
   it('shows the offline sign-out notice at once (aria-hidden) and keeps its spoken twin empty from the start (Relief 01:39 P3 #4, 12:15 P3 #1)', () => {
     // A server render runs no effects: the visible copy is there at once, so the form never jumps when it appears; the
     // status region that a screen reader hears is there and empty (SignOutNotice.test.ts fills it after mount).
@@ -72,7 +81,8 @@ describe('the login page', () => {
   it('a sign-in that got no answer says "We could not connect" (Relief 03:38): the form says t.network for every error but invalid and busy', () => {
     // The provider now throws 'network' for no answer or a server error (signInFailure; AuthProvider.state.test.ts).
     const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
-    expect(read('./LoginPage.tsx')).toContain("setError(e instanceof Error && e.message === 'invalid' ? t.invalid : e instanceof Error && e.message === 'busy' ? t.tooMany : t.network);");
+    expect(read('./LoginPage.tsx')).toContain("setError(e instanceof Error && e.message === 'invalid' ? invalid : e instanceof Error && e.message === 'busy' ? t.tooMany : t.network);");
+    expect(read('./LoginPage.tsx')).toContain("const invalid = kind === 'student' ? t.invalidStudent : t.invalid;");
     expect([authEn.network, authTh.network]).toEqual(['We could not connect. Please try again.', 'ยังเชื่อมต่อไม่ได้ กรุณาลองอีกครั้ง']);
   });
 });

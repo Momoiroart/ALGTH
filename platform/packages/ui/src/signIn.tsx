@@ -15,6 +15,10 @@ export interface DoorChoiceProps {
   onSelect: (id: string) => void;
   /** One line under the doors that says what the open door asks for; it changes with the choice. */
   note?: ReactNode;
+  /** 'tiles' = two big doors (default); 'pills' = one row of rounded pills, as on the sign-in card (login-old). */
+  look?: 'tiles' | 'pills';
+  /** Keep the legend for screen readers only (the pills sit right under the heading that already asks). */
+  legendHidden?: boolean;
 }
 /** Thai has no spaces between words, so a narrow door could break "ผู้ดูแล" in the middle. A text title breaks
  *  only at its spaces: each space-separated phrase stays whole on one line. */
@@ -24,9 +28,9 @@ function phrases(title: ReactNode): ReactNode {
 }
 /** Two big doors: full width on a phone, side by side from 768 px. The open door is pressed, grows a little,
  *  and the note under them says what it asks for, so the child always knows what the choice did. */
-export function DoorChoice({ legend, doors, current, onSelect, note }: DoorChoiceProps) {
-  return <fieldset className="kit-doors">
-    <legend className="kit-doors-legend">{legend}</legend>
+export function DoorChoice({ legend, doors, current, onSelect, note, look = 'tiles', legendHidden = false }: DoorChoiceProps) {
+  return <fieldset className="kit-doors" data-look={look}>
+    <legend className={legendHidden ? 'kit-doors-legend kit-sr-only' : 'kit-doors-legend'}>{legend}</legend>
     <div className="kit-doors-row">
       {doors.map(door => <button type="button" className="kit-door" aria-pressed={door.id === current} onClick={() => onSelect(door.id)} key={door.id}>
         {door.icon && <span className="kit-door-icon" aria-hidden="true">{door.icon}</span>}
@@ -34,7 +38,8 @@ export function DoorChoice({ legend, doors, current, onSelect, note }: DoorChoic
         {door.hint && <span className="kit-door-hint">{door.hint}</span>}
       </button>)}
     </div>
-    {note && <p className="kit-doors-note" aria-live="polite" key={current}>{note}</p>}
+    {/* One live region that stays mounted: a remounted region can drop its announcement. */}
+    {note && <p className="kit-doors-note" aria-live="polite">{note}</p>}
   </fieldset>;
 }
 
@@ -47,18 +52,20 @@ export interface SignInFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
   error?: ReactNode;
   /** Something inside the right end of the box (the show-password button). */
   end?: ReactNode;
+  /** This box never has a note of its own (its error is read from another box), so no empty line is kept under it. */
+  noNote?: boolean;
 }
 /** A 48 px box with its label above it and one note line under it: the error when there is one, else the hint.
  *  The note line keeps its space, so an error never moves the form. */
-export const SignInField = forwardRef<HTMLInputElement, SignInFieldProps>(function SignInField({ id, label, hint, error, end, className, ...input }, ref) {
-  const note = error ?? hint;
+export const SignInField = forwardRef<HTMLInputElement, SignInFieldProps>(function SignInField({ id, label, hint, error, end, noNote = false, className, ...input }, ref) {
+  const note = noNote ? undefined : error ?? hint;
   return <div className="kit-field" data-invalid={error ? '' : undefined}>
     <label className="kit-field-label" htmlFor={id}>{label}</label>
     <div className="kit-field-box">
       <input ref={ref} id={id} className={className ? `kit-field-input ${className}` : 'kit-field-input'} aria-invalid={error ? true : undefined} aria-describedby={note ? `${id}-note` : undefined} {...input} />
       {end && <span className="kit-field-end">{end}</span>}
     </div>
-    <p className="kit-field-note" id={`${id}-note`} role={error ? 'alert' : undefined} key={error ? 'error' : 'hint'}>{note}</p>
+    {!noNote && <p className="kit-field-note" id={`${id}-note`} role={error ? 'alert' : undefined} key={error ? 'error' : 'hint'}>{note}</p>}
   </div>;
 });
 
@@ -96,11 +103,14 @@ export interface IslandSceneFrameProps {
   controls?: ReactNode;
   /** The sign-in card that sits over the scene. */
   children?: ReactNode;
+  /** A layer that fills its positioned parent (the page owns the layout): no own height, no paper behind, and the
+   *  scene keeps its own size and place inside, so a page can still put the island beside its form. */
+  layer?: boolean;
 }
 /** The sign-in backdrop. The still picture holds the space so the card never jumps when the scene arrives. */
-export function IslandSceneFrame({ label, state, scene, still, controls, children }: IslandSceneFrameProps) {
+export function IslandSceneFrame({ label, state, scene, still, controls, children, layer = false }: IslandSceneFrameProps) {
   const showScene = state === 'live' || state === 'paused';
-  return <div className="kit-scene" data-state={state}>
+  return <div className="kit-scene" data-state={state} data-layer={layer ? '' : undefined}>
     <div className="kit-scene-art" role="img" aria-label={label}>
       <div className="kit-scene-still">{still}</div>
       {showScene && <div className="kit-scene-live">{scene}</div>}

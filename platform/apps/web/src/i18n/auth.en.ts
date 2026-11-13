@@ -1,5 +1,5 @@
 export const authEn = {
-  login: 'Welcome to Algorithmics', who: 'Who is signing in?', studentNote: 'Type the username your teacher gave you.', adultNote: 'Type the email address your school set up for you.', intro: 'Your next discovery starts here.', student: 'Student', adult: 'Parent, teacher or admin',
+  login: 'Welcome back', who: 'Who is signing in?', studentNote: 'Type the username your teacher gave you.', adultNote: 'Type the email address your school set up for you.', intro: 'Your next discovery starts here.', student: 'Student', adult: 'Parent, teacher or admin',
   username: 'Username', email: 'Email', password: 'Password', show: 'Show password', hide: 'Hide password', signIn: 'Sign in', signingIn: 'Signing in…',
   accountHelp: 'Ask your teacher if you need an account or forgot your password.', adultHelp: 'Forgot your password? Ask an admin at your branch for a new temporary password.',
   inviteNotice: 'Parent invitation: sign in with the parent email and password, not your child’s username.',
@@ -13,7 +13,7 @@ export const authEn = {
   long: 'This password is too long for the system. Use a shorter one: a few words are enough.',
   pwned: 'This password is on a list of easy-to-guess passwords. Choose a different one, for example a few words together.',
   weak: 'This password is not strong enough. Choose a stronger one that is harder to guess.',
-  invalid: 'That sign-in did not work. Check your username or email and password.', network: 'We could not connect. Please try again.', signedOutOffline: 'Signed out on this device. Other devices signed in to this account may still be signed in.', signOutRetry: 'We could not connect. Please try again in a minute.', failed: 'Something went wrong. Please try again.', passwordPending: 'Your new password could not be confirmed. Try again, or choose a different password.',
+  invalid: 'That sign-in did not work. Check your email and password, or ask an admin at your branch.', invalidStudent: 'That sign-in did not work. Check your username and password, or ask your teacher.', network: 'We could not connect. Please try again.', signedOutOffline: 'Signed out on this device. Other devices signed in to this account may still be signed in.', signOutRetry: 'We could not connect. Please try again in a minute.', failed: 'Something went wrong. Please try again.', passwordPending: 'Your new password could not be confirmed. Try again, or choose a different password.',
   // Staff password (C4, K20). Plain and polite; no pronouns. The first-password texts above are reused for the rules.
   changePassword: 'Change my password', staffForcedTitle: 'Choose a new password',
   staffForcedBody: 'The temporary password from the school works for the first sign-in only. Choose a new password to continue.',

@@ -20,8 +20,8 @@
 .kit-face-pic { display: grid; place-items: center; width: 56px; height: 56px; border: 2px solid var(--edge-strong); border-radius: 50%; background: var(--island-desert-soft); overflow: hidden; transition: border-color var(--duration-quick) var(--ease-out); }
 .kit-face-pic > * { width: 100%; height: 100%; object-fit: cover; }
 .kit-face-words { display: grid; gap: 2px; min-width: 0; }
-.kit-face-name { color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
-.kit-face-line { color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.6; }
+.kit-face-name { color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.65; }
+.kit-face-line { color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.7; }
 .kit-face[data-mood=right] .kit-face-pic { border-color: var(--color-fits); animation: kit-face-lift 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
 .kit-face[data-mood=right] .kit-face-line { color: var(--color-fits); }
 /* Wrong is a calm "hmm" (a slow head tilt), never a shake: the guide thinks with the child, it does not scold. */

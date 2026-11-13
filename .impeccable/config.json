@@ -13,8 +13,18 @@
     "ignoreValues": [
       {
         "rule": "design-system-font",
-        "value": "var\\(--font-code\\)[^",
-        "createdAt": "2026-11-13T13:17:40.422Z"
+        "value": "var\\(--font-code\\)",
+        "createdAt": "2026-11-13T13:17:40.422Z",
+        "reason": "--font-code is JetBrains Mono, the one code face design.md approves (Owner 13 Nov: Nunito, Sarabun, JetBrains Mono). The detector reads it as a font outside the system; it is inside it. Gate S #22: the old pattern ended in an unclosed '[^' and is fixed here."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "platform/packages/ui/src/kitPieces.test.ts"
+        ],
+        "createdAt": "2026-11-13T18:05:51.682Z",
+        "reason": "Claude (agent): this unit test holds a regex that checks loaders.css uses var(--font-code), JetBrains Mono, the code face design.md approves (Owner 13 Nov). The detector reads the regex text as a font; no font is set here. Scoped to this one test file."
       }
     ]
   }

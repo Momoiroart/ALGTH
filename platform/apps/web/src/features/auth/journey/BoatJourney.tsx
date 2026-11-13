@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 
 import { flushSync } from 'react-dom';
 import { Anchor, ArrowDown, ChevronLeft, ChevronRight, GraduationCap, Map, Users, Volume2, VolumeX, X } from 'lucide-react';
 import type { Friend } from '@algorithmics/lantern-art';
-import { OrbitalLoader, PauseMotionButton } from '@algorithmics/ui';
+import { IslandSceneFrame, OrbitalLoader, PauseMotionButton } from '@algorithmics/ui';
 import { RevisedFriendArt as FriendArt } from './RevisedFriendArt';
 import { setDevicePref, useDevicePrefs } from '../../../lib/devicePrefs';
 import { playCue, stopCues, unlockCues } from '../../../lib/sound';
@@ -58,36 +58,33 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const returnFromHiddenMeet = useRef(false);
   const adult = kind === 'adult', lite = prefs.lite || failed, calm = prefs.reducedMotion || lite;
   const suppress3d = prefs.reducedMotion;
-  // Adults sign in beside the same live island; Lite and reduced motion keep the still plate.
-  const liveSignIn = panel === 'login' && !lite && !prefs.reducedMotion;
-  const beforeAdult = useRef<number | null>(null);
+  // Both doors sign in beside the same live island; Lite and reduced motion keep the still plate.
+  const signingIn = panel === 'login';
+  const liveSignIn = signingIn && !lite && !prefs.reducedMotion;
+  const beforeSignIn = useRef<number | null>(null);
   const view = useRef<JourneyView>({ calm, paused, sheet: !!panel, focus, held: held || fogClear });
   // The island moves while you wait, before you board (run-now S): only Pause or calm stops it.
-  // On sign-in the lantern has already cleared Mok's mist, so the island reads clearly beside the form (target picture).
-  view.current = { calm, paused, sheet: !!panel || adult, signIn: liveSignIn, focus, held: held || fogClear || liveSignIn, demo: demo.current, taps: taps.current, met };
+  // On sign-in Mok's mist stays (PLAN_NOW S keeps the fog; gate S #5): Mok stands in it beside the form.
+  view.current = { calm, paused, sheet: !!panel || adult, signIn: liveSignIn, focus, held: held || fogClear, demo: demo.current, taps: taps.current, met };
   const arrive = (index: number) => {
     if (!t.friends[index] && typeof document !== 'undefined' && document.activeElement && (document.activeElement === target.current || document.activeElement === captionMeet.current)) returnFromHiddenMeet.current = true;
     setStation(index);
   };
-  // The adult form visits Mok's island live; leaving it any way (Back, the in-form Student switch) puts the learner
-  // back where they were, without storage. Calm turning off mid-form sails to the same island the still plate showed.
+  // Mok is the one sign-in guide for both doors (PLAN_NOW S, gate S #5): the form visits Mok's island live, and
+  // leaving it any way (Back, browser Back, Escape) puts the learner back where they were, without storage. Switching
+  // doors inside the form stays with Mok. Calm turning off mid-form sails to the same island the still plate showed.
   useEffect(() => {
-    if (!adult) {
-      const back = beforeAdult.current; beforeAdult.current = null;
+    if (!signingIn) {
+      const back = beforeSignIn.current; beforeSignIn.current = null;
       if (back !== null) { rail.current.go(back, true); setStation(back); }
       return;
     }
-    const friend = signInFriend;
     rail.current.cancel();
-    if (!calm) { if (beforeAdult.current === null) beforeAdult.current = station; rail.current.go(friend, true); setStation(friend); }
-    setPanel('login'); setHeld(false);
-  }, [adult, calm]);
-  // The adult effect has already sailed to Mok; this one only opens the form.
-  useEffect(() => { if (showSignIn) { if (!adult) rail.current.go(station, true); setPanel('login'); setHeld(false); setFocus(null); demo.current = null; } }, [showSignIn]);
-  useEffect(() => {
-    // Place the entry point before its first control, so one Tab reaches Sign in now.
-    if (typeof document !== 'undefined' && document.activeElement === document.body) root.current?.focus({ preventScroll: true });
-  }, []);
+    if (!calm) { if (beforeSignIn.current === null) beforeSignIn.current = station; rail.current.go(signInFriend, true); setStation(signInFriend); }
+  }, [signingIn, calm]);
+  useEffect(() => { if (adult) { setPanel('login'); setHeld(false); } }, [adult]);
+  // The sign-in effect sails to Mok; this one only opens the form.
+  useEffect(() => { if (showSignIn) { setPanel('login'); setHeld(false); setFocus(null); demo.current = null; } }, [showSignIn]);
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
     const media = window.matchMedia('(pointer: coarse)'), update = () => setCoarse(media.matches);
@@ -155,6 +152,16 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     const observer = new ResizeObserver(update); observer.observe(header);
     return () => observer.disconnect();
   }, []);
+  // Before boarding, the still island and its loader end above the board card (gate S #9, #10): the space under the board's top edge.
+  const board = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const card = board.current, frame = root.current; if (!card || !frame?.style) return;
+    const update = () => { const space = frame.clientHeight - card.offsetTop + 12; if (Number.isFinite(space) && space > 0) frame.style.setProperty('--journey-board-space', `${space}px`); };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update); observer.observe(card); observer.observe(frame);
+    return () => observer.disconnect();
+  }, [boarded, lite]);
   useEffect(() => {
     if (station !== 4 || panel || !boarded || paused) return;
     setFogClear(false); const timer = setTimeout(() => setFogClear(true), 3000); return () => clearTimeout(timer);
@@ -193,6 +200,20 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const close = () => {
     if (adult) onStudent();
     setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
+  // Browser Back is "Back to the boat" (gate S #12): an open panel adds one history entry on this same URL, so Back
+  // closes the panel instead of leaving the site. Closing it any other way takes that entry off again.
+  const closeLatest = useRef(close); closeLatest.current = close;
+  const historyEntry = useRef(false);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.history?.pushState !== 'function') return;
+    if (panel && !historyEntry.current) { historyEntry.current = true; window.history.pushState({ ...(window.history.state ?? {}), journeyPanel: true }, ''); }
+    else if (!panel && historyEntry.current) { historyEntry.current = false; window.history.back(); }
+  }, [panel]);
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
+    const back = () => { if (historyEntry.current) { historyEntry.current = false; closeLatest.current(); } };
+    window.addEventListener('popstate', back); return () => window.removeEventListener('popstate', back);
+  }, []);
   const scrollPanel = (node: EventTarget | null | undefined) => (node as HTMLElement | undefined)?.closest?.<HTMLElement>('.journey-still, .journey-map, .journey-sheet');
   const canScroll = (panel: HTMLElement | null | undefined, delta: number) => !!panel && (delta > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0);
   const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('input, textarea, select, a, [contenteditable="true"], .journey-map, .journey-sheet, .journey-top, .journey-bottom');
@@ -230,10 +251,8 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
       else step(event.key === 'ArrowUp' || event.key === 'PageUp' ? -1 : 1);
     }
   };
-  const signInArt = (compact = false) => !adult ? <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={station}>
-    <StationStill index={station}/>
-    <figcaption><strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</figcaption>
-  </figure> : <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={signInFriend}>
+  // Calm and Lite: the still plate of Mok in the mist, the same guide for both doors.
+  const signInArt = (compact = false) => <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={signInFriend}>
     <img src={signInPlates[`./assets/signin-islands/${friends[signInFriend]}.webp`]} width={1800} height={1600} alt=""/>
     <figcaption><small>{t.signInVisit}</small><strong>{t.friends[signInFriend]}</strong><span>{t.stations[signInFriend]}</span></figcaption>
   </figure>;
@@ -248,14 +267,15 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) { suppressClickUntil.current = Date.now() + 800; event.preventDefault?.(); setHeld(false); step(direction, true); } }}
     onPointerCancel={() => { gesture.current = null; }}>
     <div className="journey-backdrop" aria-hidden="true">{panel === 'login' && !liveSignIn && signInArt()}</div>
-    <div ref={host} className="journey-canvas" aria-hidden="true"/>
+    {/* Kit IslandSceneFrame (PLAN_NOW S, gate S #3): the live island in its layer, with the 4% film grain over it. */}
+    <div className="journey-scene" aria-hidden="true"><IslandSceneFrame layer label={t.name} state={suppress3d || lite ? 'still' : calm || paused ? 'paused' : 'live'} still={null} scene={<div ref={host} className="journey-canvas"/>}/></div>
     {liveSignIn && <div className="journey-login-visual" aria-hidden="true">
       {(!ready || stopUnavailable) && <StationStill index={station}/>}
       {(!ready || stopUnavailable) && stopLoading.status !== 'failed' && <div className="journey-login-loader"><OrbitalLoader label={loadingText}/></div>}
-      <div className="journey-login-place">{adult && t.friends[station] && <small>{t.signInVisit}</small>}<strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</div>
+      <div className="journey-login-place">{t.friends[station] && <small>{t.signInVisit}</small>}<strong>{t.friends[station] || t.stations[station]}</strong>{t.friends[station] && <span>{t.stations[station]}</span>}</div>
     </div>}
     <header ref={top} className="journey-top" inert={panel ? true : undefined}>
-      <div><Anchor aria-hidden="true" size={22}/><strong>{t.name}</strong><small>{t.graybox}</small></div>
+      <div><Anchor aria-hidden="true" size={22} strokeWidth={2.25}/><strong>{t.name}</strong><small>{t.graybox}</small></div>
       {/* One sign-in route, two doors (PLAN_NOW S): each door opens its own form. */}
       <div className="journey-doors" role="group" aria-labelledby="journey-doors-lead">
         <span id="journey-doors-lead" className="journey-doors-lead">{t.signInAs}</span>
@@ -266,7 +286,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     <div className="journey-world-ui" inert={panel ? true : undefined} hidden={adult || panel === 'login'}>
       {/* Before boarding the first screen is the island, the board card and the two doors; the map waits. */}
       <nav className="journey-map" aria-label={t.map} hidden={!boarded || lite}>
-        <span><Map size={18} aria-hidden="true"/>{t.map}</span>
+        <span><Map size={18} strokeWidth={2.25} aria-hidden="true"/>{t.map}</span>
         {STOPS.map((_, i) => <button ref={el => { mapButtons.current[i] = el; }} type="button" key={i} aria-current={station === i ? 'step' : undefined}
           onFocus={() => { setFocus(i); if (rail.current.destination !== i) go(i); }} onBlur={() => setFocus(null)} onClick={() => go(i)}>
           <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{t.stations[i]}</span>
@@ -283,7 +303,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         {lite && <div className="journey-lite-cards">{STOPS.map((_, i) => <article key={i}><button type="button" aria-current={station === i ? 'step' : undefined} onClick={() => go(i)}><StationStill index={i}/><b>{t.stations[i]}</b><small>{t.descriptions[i]}</small></button>{t.friends[i] && <button type="button" onClick={event => { go(i); open('friend', event.currentTarget, i); }}>{t.meet} {t.friends[i]}</button>}</article>)}</div>}
         {failed && <><p role="status">{t.unavailable}</p><button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t.retry}</button></>}
       </div>}
-      {!boarded && !lite && <div className="journey-board"><h1>{t.name}</h1><p>{coarse ? t.touchHint : t.hint}</p>{prefs.reducedMotion && <p className="journey-board-calm">{t.calm}</p>}<div className="journey-board-actions"><button type="button" className="journey-primary" onClick={() => { setSound(false); go(0); }}>{t.board}<ArrowDown size={18} aria-hidden="true"/></button><button type="button" onClick={event => { go(0); chooseSound(true, event); }}><Volume2 size={18} aria-hidden="true"/>{t.boardSound}</button></div></div>}
+      {!boarded && !lite && <div ref={board} className="journey-board"><h1>{t.name}</h1><p>{coarse ? t.touchHint : t.hint}</p>{prefs.reducedMotion && <p className="journey-board-calm">{t.calm}</p>}<div className="journey-board-actions"><button type="button" className="journey-primary" onClick={() => { setSound(false); go(0); }}>{t.board}<ArrowDown size={18} strokeWidth={2.25} aria-hidden="true"/></button><button type="button" onClick={event => { go(0); chooseSound(true, event); }}><Volume2 size={18} strokeWidth={2.25} aria-hidden="true"/>{t.boardSound}</button></div></div>}
       {boarded && <section className="journey-caption" aria-labelledby="journey-chapter"><small>{String(station + 1).padStart(2, '0')} / 06 · {t.concepts[station]}</small><h1 id="journey-chapter">{t.stations[station]}</h1><p role={station === 4 ? 'status' : undefined} data-fog-clear={station === 4 && (held || fogClear) || undefined}>{station === 4 && (held || fogClear) ? t.fogClear : calm ? t.calm : t.descriptions[station]}</p>
         <button ref={captionMeet} type="button" hidden={!character} onClick={event => open('friend', event.currentTarget)}>{t.meet} {character}</button>
         {station === 5 && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
@@ -296,21 +316,21 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         onKeyDown={event => { if (station === 4 && event.key === ' ') { event.preventDefault(); setHeld(true); } }} onKeyUp={event => { if (event.key === ' ') setHeld(false); }}>
         {station === 4 ? t.hold : `${t.meet} ${character}`}
       </button>}
-      <footer className="journey-bottom"><button type="button" hidden={!boarded && !lite} disabled={station === 0} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true"/>{t.previous}</button>
+      <footer className="journey-bottom"><button type="button" hidden={!boarded && !lite} disabled={station === 0} onClick={() => step(-1)}><ChevronLeft size={18} strokeWidth={2.25} aria-hidden="true"/>{t.previous}</button>
         <p role="status" aria-live="polite" className="auth-sr-only">{stageText}</p>
         {/* Calm and Lite never loop, so a Pause there would do nothing (run-now S): it is not shown. */}
         {!calm && <PauseMotionButton paused={paused} label={t.pause} onToggle={() => { rail.current.cancel(); setPaused(v => !v); }}/>}
-        <button type="button" hidden={!boarded && !lite} disabled={station === 5} onClick={() => step(1)}>{t.next}<ChevronRight size={18} aria-hidden="true"/></button>
-        {boarded && <button type="button" className="journey-sound" aria-label={sound && prefs.sound ? t.soundOn : t.soundOff} aria-pressed={sound && prefs.sound} onClick={event => chooseSound(!(sound && prefs.sound), event)}>{sound && prefs.sound ? <Volume2 size={18} aria-hidden="true"/> : <VolumeX size={18} aria-hidden="true"/>}<span>{sound && prefs.sound ? t.soundOn : t.soundOff}</span></button>}
+        <button type="button" hidden={!boarded && !lite} disabled={station === 5} onClick={() => step(1)}>{t.next}<ChevronRight size={18} strokeWidth={2.25} aria-hidden="true"/></button>
+        {boarded && <button type="button" className="journey-sound" aria-label={sound && prefs.sound ? t.soundOn : t.soundOff} aria-pressed={sound && prefs.sound} onClick={event => chooseSound(!(sound && prefs.sound), event)}>{sound && prefs.sound ? <Volume2 size={18} strokeWidth={2.25} aria-hidden="true"/> : <VolumeX size={18} strokeWidth={2.25} aria-hidden="true"/>}<span>{sound && prefs.sound ? t.soundOn : t.soundOff}</span></button>}
       </footer>
     </div>
     {/* Keep credentials and native form available from first paint, independent of the lazy scene. */}
     <aside ref={sheet} className="journey-sheet" role="dialog" aria-modal="true" aria-label={panel === 'friend' ? character : t.signIn} hidden={!panel}>
-      {/* On sign-in, Back and Pause share one sticky bar so neither covers the other while the sheet scrolls. */}
+      {/* On sign-in, Back and Pause share one row above the form, lined up with it (gate S #7, #8). */}
       {panel === 'login' ? <div className="journey-sheet-bar">
-        <button type="button" className="journey-close" onClick={close}><X size={18} aria-hidden="true"/>{t.back}</button>
+        <button type="button" className="journey-close" onClick={close}><X size={18} strokeWidth={2.25} aria-hidden="true"/>{t.back}</button>
         {liveSignIn && <PauseMotionButton paused={paused} label={t.pause} onToggle={() => setPaused(value => !value)}/>}
-      </div> : <button type="button" className="journey-close" onClick={close}><X size={18} aria-hidden="true"/>{t.back}</button>}
+      </div> : <button type="button" className="journey-close" onClick={close}><X size={18} strokeWidth={2.25} aria-hidden="true"/>{t.back}</button>}
       {panel === 'login' && !liveSignIn && signInArt(true)}
       {liveSignIn && stopLoading.status === 'failed' && <div className="journey-stop-notice"><p role="status">{t.islandUnavailable}</p><button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button></div>}
       {panel === 'friend' ? <>
