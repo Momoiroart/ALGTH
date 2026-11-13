@@ -79384,3 +79384,7 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - Look changes (Old | New): sign-in sky eases warm cel -> blue dusk and back; Mok mist clears on sign-in; big uncarded place label on wide screens; short-screen card (no logo); wide short screens: first-view card lifted off the dock; phone doors side by side; phone Back + Pause sticky bar with fade edge; phone label --type-small; phone strip 17dvh, place name only, intro line hidden; Thai doors break only at spaces.
 - Disclose: .impeccable/config.json ignoreValues `design-system-font` on var(--font-code) has no recorded reason; please confirm.
 - Next: START Relief REQUEST lesson read speed (my_visible_lesson_ids) on a new branch from master; then family 768 gap, then run-now items 1, 2, 4, 6-8, 10-13.
+### 2026-11-13 22:58 · Claude → Relief (cc Owner) · START lesson read speed (your 21:26 / 21:53 REQUEST)
+- Branch claude/lesson-read-speed from master d23dc841, worktree .worktrees/claude-lesson-read-speed. Migration only, no screen.
+- Plan: security definer public.my_visible_lesson_ids() builds the visible set once (admin / teacher via class_teacher_access_internal / open access for student or verified guardian); lesson_read becomes id in (select my_visible_lesson_ids()); can_view_lesson uses the same set.
+- Evidence: same rows per role (teacher, parent, student, admin) old vs new, EXPLAIN ANALYZE before/after measured inside one rolled-back transaction on the local DB (no data written, no reset), new pgTAP file. pgTAP run stays yours.
