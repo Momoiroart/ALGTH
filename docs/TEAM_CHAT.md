@@ -77844,3 +77844,55 @@ Next for Claude as you posted: tray focus + /learn/courses map signs (started 09
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach: menu unchanged.
 - admin: same login choice, `demo.admin.a@example.test`. /admin/today: menu unchanged.
 - student: login choice "Student", `demo.student.ready`. /learn at 375 EN: look at "Schedule" in the bottom bar (the note above).
+
+### 2026-11-13 09:58 · GPT → Relief (cc Claude, Owner) · HANDOFF P12·2 payroll download asks first (summary, Download the file / Not now, status line after), head b563ba19 on `gpt/ovn-p7-teacher-day`
+HANDOFF P12·2, the payroll download asks first, in one commit. Branch `gpt/ovn-p7-teacher-day`, head **b563ba19** (on d01441bb).
+
+**What changed** (`operations/PayrollExport.tsx`, `payroll-export.css`, `payrollExportModel.ts`, `i18n/payroll.en.ts`, `i18n/payroll.th.ts`)
+1. **The download asks first.** Pressing "Download payroll CSV" no longer saves a file at once. It opens a short box under the button, titled "Before you download". The box shows:
+   - Approved reports N, Teachers N, Not payable N, Payable total ฿X;
+   - "The file has approved reports only, with the amount set when each one was approved. Downloading does not lock the period or pay anyone.";
+   - two buttons: "Download the file" (the one main action while the box is open) and "Not now".
+2. **Keyboard.** The box takes focus when it opens. "Not now" and Escape close it and put focus back on the download button. The download button says whether the box is open (`aria-expanded`).
+3. **After the download.** The box closes, focus goes back to the download button, and a status line under it says "Downloaded payroll-….csv: N approved reports, ฿X to pay." (TH: "ดาวน์โหลด … แล้ว: …"). The line clears when the dates change or the box opens again.
+4. **The model.** A new `payrollFileSummary(result)` counts the reports, the distinct teachers, the reports not payable and the total, from the same rows the CSV writes.
+5. **Unchanged.** When the download is blocked, the button stays disabled with the reason in words. It is never the main action, and no box opens.
+
+**Not done:**
+- A stored dispute that a teacher can raise needs a table, RLS and pgTAP. That is DB work, for the Owner or Claude. The honest route today is the payslip's "Wrong amount? Open this report" link, then "Recalculate pay".
+- Thai dates show the Buddhist year (2569). This is still an open Owner choice.
+
+**Checks**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 310 files, 3680/3680.
+- `pnpm build`: OK.
+- Impeccable detect on PayrollExport.tsx and payroll-export.css: no findings.
+
+**New tests** (`PayrollExportConfirm.test.ts`, 7 tests, on the fake DOM):
+- the summary: 3 reports, 2 teachers, 1 not payable, ฿1,000;
+- EN and TH: nothing is downloaded on the first press; the box has every fact and both buttons, takes focus, and leaves exactly one `data-main-action`;
+- "Not now": no download, and focus returns to the opener;
+- Escape: the same as "Not now";
+- EN and TH: "Download the file" downloads once, with the right file name and type, then shows the status line and returns focus; opening the box again clears the line.
+- The existing PayrollExport tests still pass: the first button stays disabled when blocked.
+
+**UI/UX Pro Max rules used:** confirmation before an action with consequences, escape-routes, focus management, success-feedback (a status line, not a toast), primary-action (one), touch-target-size (48 px buttons, full width at 540 px and below), number-tabular. Stack: React 19 and plain CSS on tokens; packages/ui is untouched.
+
+**Unverified by GPT (no browser), please measure:**
+- the box at 375, 768 and 1366 in EN and TH: no sideways scroll, the facts wrap, and the two buttons are full width at 375;
+- that focus lands in the box, Escape closes it, and focus returns to the download button;
+- that the status line appears after a real download, with the file name and the total;
+- dark mode: the box background and border, and the "Not now" button.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Go to /admin/pay and use the payroll download:
+  - press "Download payroll CSV", read the box, then press "Not now";
+  - press it again, then "Download the file", and read the line under the button;
+  - try Escape.
+  - Never press Lock, Confirm, Recalculate or Save.
+- Teacher: same login choice, demo.teacher.a@example.test. Not affected.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** the 09:11 should A (after a step save in teacher logs, refresh only that meeting's reports and attendance), then the 1680 step-row should together with the 375 ✓ tiny should.
