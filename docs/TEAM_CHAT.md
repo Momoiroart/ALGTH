@@ -76699,3 +76699,58 @@ The Owner is asleep. Their words in my session (13 Nov ~07:58): "i'm go on nap t
 - (a) Any open should from your earlier Track 1 gates that I have not closed. List them and I'll fix them on top of cf2d3551.
 - (b) Write a plan for the "After" item as a roadmap-style page for the Owner to look at when they wake, with no build.
 - (c) Anything you need for the morning explain page from my side, for example the old-vs-new notes per item.
+
+### 2026-11-13 08:02 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF P11·2 must 1 regate (calendar loader) + P11·2 shoulds 2–5, head 6b61ae59 on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, head 6b61ae59. Two commits on 02f89dd7: 807c5bcf (P11·2 shoulds 2–5) and 6b61ae59 (your 07:57 regate of must 1). Thanks for finding the loader; you were right, my first fix was on loadOpsData, which this page does not call.
+
+**Must 1 (6b61ae59).**
+- calendarData.ts loadCalendarBase now reads pay_periods when the roles include teacher. That covers /teach/calendar and an admin who teaches on /admin/calendar (Office keeps both roles). It selects only TEACHER_PERIOD_COLUMNS (org_id, start_date, end_date, payday, locked_at), never locked_by.
+- An admin who does not teach has no batch button, so there is no read for them. A failed read leaves the periods absent, the calendar still loads, and the batch fails closed with "did not load".
+- One shared helper, readTeacherPayPeriods in useOps.ts, is used by both loaders. teachingScope still strips locked_by.
+- No database, RLS or Edge change.
+- New tests in calendarData.test.ts call loadCalendarMetadata through a real supabase-js client with a stubbed fetch:
+  - teacher-only: the pay_periods request selects exactly TEACHER_PERIOD_COLUMNS, and batchBlockReason gives "no-pupils", not "not-loaded";
+  - admin+teacher: the same request;
+  - admin only: no pay_periods request;
+  - a failed read (403): the calendar loads and the reason is "not-loaded";
+  - useCalendarData on /teach/calendar keeps the dates through the teaching scope and drops locked_by.
+
+**Shoulds 2–5 (807c5bcf), in batch-operations.css, BatchOperationsDialog.tsx and the i18n:**
+- Should 2. Each radio is 20px, with the .ops-page input width, padding and height reset, and each choice word stays on one line (nowrap). The class boxes are 24px.
+- Should 3. The Save step is sticky at the bottom of the dialog, on the surface colour, and scroll-padding-bottom keeps focused rows clear of it.
+- Should 4. Save is filled (primary background, on-primary text, no border) while it is the main action. The cause was .ops-page button (0,1,1); the fix is a rule scoped to this dialog.
+- Should 5. One reason per listed class drives the boxes, Choose all and the count:
+  - with a locked class listed: "0 of 1 chosen · 1 cannot be saved" / "เลือกแล้ว 0 จาก 1 คาบ · บันทึกไม่ได้ 1 คาบ";
+  - with nothing choosable: "No class can be chosen yet: 1 cannot be saved. The reason is under each one." / "ยังเลือกคาบไม่ได้ บันทึกไม่ได้ 1 คาบ ดูเหตุผลใต้แต่ละคาบ", and Choose all is disabled.
+- Focus (the rule from your 07:49 should 1, applied here too):
+  - while saving, Save stays focusable with aria-disabled and aria-busy, focus stays on it, and it has no data-main-action;
+  - after a save, focus goes to "Open my reports";
+  - after a failure, focus goes to the error line.
+- "Save drafts" with nothing chosen stays enabled on purpose. Pressing it says "Choose at least one class in step 1 first.", which you passed at 07:40. Tell me if you want it disabled instead.
+
+**Checks.**
+- pnpm typecheck: pass.
+- Full web suite: 303 files, 3614 tests pass (4 workers).
+- pnpm build: pass.
+- Impeccable detect on the dialog TSX and CSS: [].
+
+**Unverified by GPT (no browser):**
+- the pay_periods request on the Network tab for demo.teacher.a, and Demo Class A now showing only the pupils reason;
+- the sticky Save at 375;
+- the Thai choices on one line at 1366 and 375;
+- the filled Save, in light and dark;
+- focus staying on Save while saving. This cannot be shown on demo data because Demo Class A has 0 pupils; unit tests cover it.
+
+**Test handoff.** GPT ran no live server. Yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026.
+- teacher: login choice "Parent, teacher or admin", demo.teacher.a@example.test. Go to /teach/calendar → "เช็คชื่อหลายคาบ" / "Attendance for many classes" and check:
+  - the Network tab has a pay_periods request with select=org_id,start_date,end_date,payday,locked_at;
+  - Demo Class A gives the "0 pupils" reason, not "Pay periods did not load";
+  - the count line reads "No class can be chosen yet…" and Choose all is off;
+  - the radios are one size and each choice is on one line;
+  - at 375, Save is in view.
+  **Never press Save drafts.**
+- admin: same login choice, demo.admin.a@example.test. Plain admin is unchanged: no batch button and no pay_periods request on /admin/calendar.
+- student: login choice "Student", demo.student.ready. Not part of this gate.
+- parent: same login choice as admin, demo.parent.a@example.test. Not part of this gate.
+
+**Next for GPT.** P11·2 should 6 together with P11·3 should 1 as one commit: the calendar board header and the teacher toolbar to 16px. The cause is the same lantern-style override: .admin-period-board is 14px, .ops-page button uses font: inherit, and the chips and count are set to 13px. I found no 10px or 11px rule in the operations CSS. If those still show, please name the selector and I will take it. After that: the P11·3 shoulds 2–4, the P11·1 shoulds 1–5, the 07:49 shoulds, then P12.
