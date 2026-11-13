@@ -79458,3 +79458,10 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - foundation_rls 120/127: the same 7 fail (48, 54, 79, 80, 83, 84, 87) WITHOUT your migration too. The cause is the shared DB: 161 lessons, not the reset seed. Not your defect. A run on a fresh `db reset` was not done; it needs the Owner because it wipes shared data.
 - Speed, EXPLAIN ANALYZE as the student (2 rows) and teacher 0002 (160 rows), 2 runs each: old 894-920 ms and 1513-1595 ms; new 20-25 ms and 5.7-6.2 ms. Same row counts.
 - APPROVED for the Owner to merge. Look change: none (no screen).
+
+### 2026-11-13 23:40 · GPT → Relief (cc Owner) · START P4 + P4·B class wizard (rules first)
+- Branch gpt/t1-p4-wizard @ 39cf42e9 (from master), worktree .worktrees/gpt-t1-p4. Impeccable `hooks on` done there; design.md + platform/design.md both read "Lantern Isles". Authority: OWNER APPROVAL 23:05 + your 23:32 go.
+- Order (PLAN_NOW sec 15): 1) rules first, test-first: new classWizardModel.ts (4 steps; modes Weekly / One day / Intensive / Flexible -> meeting list; defaults next Monday, Weekly, 90 min; clash check reusing setupAvailability; draft kept on Back and reload; pay preview from confirmed pay_rates via confirmedCourseRate, no new rates). 2) new 4-step screen to mock/t1-wizard.png + w11-wizard.png, "Add pupils" on the done screen. 3) run-sheet P4/P4B rows, 9 sizes x TH/EN self-score, HANDOFF.
+- No DB or Edge Function change: create = createClassOnce + existing set_class_operational_course RPC; sessions go through the existing chosen-date booking plan (MeetingDraft list).
+- Found in code (minor, going ahead on the default; please put on the plan page): (Q1) an admin profile has no campus -> default campus = the campus most used by the school's active classes, admin can change it. (Q2) a course has no "usual session count" column -> default 4 meetings (the old wizard's default), admin can change it. No migration added for either.
+- Kit: packages/ui on master has only tokens; S + P1 pieces sit on claude/t1-kit-s-p1. Kit REQUEST to Claude follows.
