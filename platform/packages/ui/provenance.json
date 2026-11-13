@@ -86,6 +86,9 @@
       "changed": "The real 3-zone frame with zone titles and words for what is loading; only the bars shimmer (1500 ms sweep, 400 ms rest). Calm: no shimmer." },
     { "id": "P1·B-b", "name": "Stage loading", "components": ["StageLoading"], "file": "src/loaders.tsx, src/loaders.css",
       "learnedFrom": ["rb-lattice-loader", "rb-noise", "loadmo.re catalog"],
-      "changed": "Our island scene with a 4% still grain behind the orbital loader; a small friend toy after 1200 ms (designspells latency micro-toy idea); short stages drop the toy and shrink the rings. Calm: the toy becomes a tip card with a Next tip button." }
+      "changed": "Our island scene with a 4% still grain behind the orbital loader; a small friend toy after 1200 ms (designspells latency micro-toy idea); short stages drop the toy and shrink the rings. Calm: the toy becomes a tip card with a Next tip button." },
+    { "id": "P1·B-c", "name": "Desert sand-boat scene", "components": ["SandBoatScene"], "file": "src/loaders.tsx, src/loaders.css",
+      "learnedFrom": ["P1-mock-t1-lesson"],
+      "changed": "Our own SVG paths drawn from the approved mock's sand-boat on the dunes (sky, sun, three dune bands, a dotted trail, a boat with a sail and a purple flag), every colour a token. The rider is a picture passed in (Pong's own still render of desert-assets/pong.glb, never a stand-in shape). CSS motion: the boat crosses in 9 s and rocks every 1.6 s; calm and reduced motion: still at the left third. Replaces the older posn SandBoatLoader (GSAP trail, 10 Nov mock)." }
   ]
 }

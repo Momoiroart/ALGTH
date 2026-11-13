@@ -1,2 +1,3 @@
 /** Lightweight shared loading feedback; deliberately does not import the course player. */
-export { SandBoatLoader } from './components/SandBoatLoader';
+export { LessonLoading } from './components/LessonLoading';
+export { lessonLoadingCopy } from './components/lessonLoadingCopy';

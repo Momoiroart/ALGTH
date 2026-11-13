@@ -1,0 +1,37 @@
+﻿== tsc
+node.exe : npm notice run algorithmics-thailand@0.0.0 npx
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Users\wee__\AppData\Roaming\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...iland@0.0.0 npx:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run tsc --noEmit
+tsc exit 0
+== vitest packages/ui
+
+ Test Files  5 passed (5)
+      Tests  171 passed (171)
+   Duration  647ms (transform 50%, import 34%, tests 12%, worker 4%)
+
+
+== vitest courses/posn
+
+ Test Files  124 passed (124)
+      Tests  5954 passed (5954)
+   Duration  133.97s (tests 66%, import 30%, transform 3%)
+
+
+== vitest apps/web
+
+ Test Files  301 passed (301)
+      Tests  3461 passed (3461)
+   Duration  59.31s (import 58%, tests 32%, transform 8%, worker 1%)
+
+
+== vite build
+  - plugin vite:css transform (140 calls)
+  - plugin vite:asset-import-meta-url transform (11 calls)
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+
+build exit 0

@@ -3,7 +3,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dom, elementsIn, find, reactProps, removeDom, resetDom, type PageElement } from '../operations/payDialogTestDom';
-import { PageTourProvider, TourHelp } from './PageTour';
+import { PageTourProvider, TOUR_WAITS_FOR, TourHelp } from './PageTour';
 
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en' }) }));
 // This is a live React unit harness, not browser, layout or focus-trap acceptance.
@@ -18,6 +18,7 @@ Object.assign(dom.document, { querySelectorAll: (selector: string) => anchor.get
 Object.assign(globalThis.window, { innerWidth: 390, innerHeight: 844 });
 let root: Root | undefined;
 let resizeTour: (() => void) | undefined;
+let pageChanged: (() => void) | undefined;
 const target = (selector: string, tag = 'SECTION') => {
   const element = dom.document.createElement(tag); dom.document.body.appendChild(element); anchor.set(selector, [element]); return element;
 };
@@ -35,7 +36,7 @@ beforeEach(() => {
   vi.stubGlobal('HTMLElement', dom.FakeElement); vi.stubGlobal('Node', dom.FakeNode);
   vi.stubGlobal('getComputedStyle', () => ({ visibility: 'visible' }));
   vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resizeTour = callback; } observe() {} disconnect() {} });
-  vi.stubGlobal('MutationObserver', class { observe() {} disconnect() {} });
+  vi.stubGlobal('MutationObserver', class { constructor(callback: () => void) { pageChanged = callback; } observe() {} disconnect() {} });
   for (const key of ['game', 'code', 'table', 'tools', 'answer']) target(`[data-tour="${key}"]`);
   const module = target('[data-tour-module]'); module.setAttribute('data-tour-module', 'loops');
 });
@@ -102,6 +103,12 @@ describe('rendered guided tour controls and focus', () => {
     await show(false); await click(button('?')); const field = target('external', 'INPUT');
     await act(async () => { field.focus(); field.dispatchEvent(dom.event('focusin')); });
     expect(guide()).toBeNull(); expect(dom.document.activeElement).toBe(field);
+  });
+  it('waits while the lesson is still loading (aria-busy frame), then introduces it once it lands', async () => {
+    target(TOUR_WAITS_FOR, 'DIV');
+    await show(true, 'busy-frame'); await wait(); await wait(); expect(guide()).toBeNull();
+    anchor.delete(TOUR_WAITS_FOR); await act(async () => { pageChanged!(); }); await wait();
+    expect(guide()?.textContent).toContain('Step 1 of 5');
   });
   it('does not interrupt someone already using the page while the auto-introduction waits', async () => {
     await show(true, 'already-working'); await act(async () => { dom.document.dispatchEvent(dom.event('pointerdown')); }); await wait();

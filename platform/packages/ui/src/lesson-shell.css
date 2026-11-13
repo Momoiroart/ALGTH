@@ -82,6 +82,9 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 .kit-lesson-title { display: flex; min-width: 0; margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; }
 .kit-topbar-start { overflow: hidden; }
 .kit-topbar-start .kit-lesson-title .kit-island-badge { max-width: min(40ch, 28vw); }
+/* P1-B: while the lesson loads, its title is one shimmer bar the size of a short badge (the badge's 40 px height). */
+.kit-lesson-title[data-loading] { align-items: center; width: min(22ch, 20vw); min-height: 40px; }
+.kit-lesson-title[data-loading] .kit-skeleton { width: 100%; }
 /* A locked Next lesson reads as waiting, not broken: muted, a lock, and the reason for screen readers. */
 .kit-next[aria-disabled=true] { border-color: var(--color-border); background: var(--color-surface-soft, var(--color-surface)); color: var(--color-muted); cursor: not-allowed; }
 @media (max-width: 1279px) {

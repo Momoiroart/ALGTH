@@ -115,6 +115,9 @@
 .py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor { grid-column: auto; grid-row: auto; min-height: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor-space { height: clamp(360px, 58dvh, 640px); min-height: 320px; }
 .py-player[data-flow][data-flow][data-flow] .lf-code .pc-tabs { display: grid; grid-template-rows: none; min-height: 0; flex: none; }
+/* P1·B: while the editor chunk loads, its skeleton holds at least the editor's own space, so on a stacked screen the trace zone
+   is already at its full height and the task and stage below do not jump down when the editor lands (measured at 375: 0.124). */
+.py-player[data-flow][data-flow][data-flow] .lf-code > .kit-skeleton[data-shape=code] { min-height: clamp(360px, 58dvh, 640px); align-content: start; }
 
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }

@@ -7,7 +7,7 @@ import { CodeLines, VariableWatch, trackLine } from './trace';
 import { TaskCard } from './taskCard';
 import type { TaskPart } from './taskCard';
 import { FaceCard, StageFrame, createReaction, reactionHold } from './stage';
-import { LessonSkeleton, OrbitalLoader, Skeleton, StageLoading, formatElapsed, toyDelay } from './loaders';
+import { LessonSkeleton, OrbitalLoader, SandBoatScene, Skeleton, StageLoading, formatElapsed, toyDelay } from './loaders';
 import { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, SignInField } from './signIn';
 import { createMotion, motionTokens, prefersCalm } from './motion';
 import type { GsapLike } from './motion';
@@ -154,6 +154,13 @@ describe('LessonSkeleton (P1-B)', () => {
     const withStage = html(LessonSkeleton, { label: 'L', titles: { trace: 'a', task: 'b', stage: 'c' }, loading: { trace: 'x', task: 'y', stage: 'z' }, stage: 'scene here' });
     expect(withStage).toContain('scene here'); expect(withStage).not.toContain('data-shape="stage"');
   });
+  it('a heading not known yet is a shimmer bar with the zone\'s loading words for a screen reader, never a guess; icons sit in the heads', () => {
+    const open = html(LessonSkeleton, { label: 'L', titles: { trace: null, task: 'Task', stage: 'Stage' }, icons: { trace: 'ICON-A', task: 'ICON-B' }, loading: { trace: 'Loading the code', task: 'y', stage: 'z' } });
+    expect(open).toMatch(/<h2 class="kit-zone-title" id="[^"]+-trace-title"><span class="kit-skeleton-bar" data-title="" aria-hidden="true"><\/span><span class="kit-sr">Loading the code<\/span><\/h2>/);
+    expect(open).toContain('<span class="kit-zone-icon" aria-hidden="true">ICON-A</span>');
+    expect(open).toContain('<span class="kit-zone-icon" aria-hidden="true">ICON-B</span>');
+    expect(open.split('kit-zone-icon').length - 1).toBe(2);
+  });
 });
 
 describe('StageLoading (P1-B)', () => {
@@ -178,6 +185,32 @@ describe('StageLoading (P1-B)', () => {
   it('drops the Next tip button when there is only one tip', () => {
     expect(html(StageLoading, { ...props, tips: ['only'] })).not.toContain('kit-stage-load-next');
     expect(html(StageLoading, { scene: 's', label: 'l' })).not.toContain('kit-stage-load-tip');
+  });
+});
+
+describe('SandBoatScene (P1-B)', () => {
+  const out = html(SandBoatScene, { rider: '/pong.webp' });
+  it('is a decoration: hidden from a screen reader and never focused', () => {
+    expect(out).toMatch(/^<svg class="kit-sandboat" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">/);
+  });
+  it('carries the rider picture in the boat, under the hull line, and no stand-in shape', () => {
+    expect(out).toContain('<image class="kit-sandboat-rider" href="/pong.webp"');
+    expect(out.indexOf('kit-sandboat-rider')).toBeLessThan(out.indexOf('kit-sandboat-hull'));
+    expect(html(SandBoatScene, {})).not.toContain('<image');
+    expect(out).not.toMatch(/<circle(?![^>]*kit-sandboat-sun)/);
+  });
+  it('paints every part through a class, so all colour comes from the token sheet', () => {
+    expect(out).not.toMatch(/(fill|stroke|stop-color)="(?!url\()/);
+    const css = read('loaders.css');
+    for (const part of ['sky-top', 'sky-low', 'sun', 'dune-far', 'dune-mid', 'dune-near', 'trail', 'hull', 'band', 'mast', 'sail', 'flag']) {
+      expect(out).toContain(`kit-sandboat-${part}`); expect(css).toMatch(new RegExp(`\\.kit-sandboat-${part} \\{[^}]*var\\(--`));
+    }
+  });
+  it('crosses the dunes in 9 s and rocks in 1.6 s, with a still place for calm', () => {
+    const css = read('loaders.css');
+    expect(css).toContain('animation: kit-sandboat-cross 9s linear infinite'); expect(css).toContain('animation: kit-sandboat-bob 1600ms');
+    expect(css).toMatch(/\.kit-sandboat-cross \{ transform: translate\(120px, 276px\);/);
+    expect(css).toContain('[data-calm=true] .kit-sandboat-cross');
   });
 });
 
@@ -346,7 +379,7 @@ describe('the kit sheets', () => {
     expect(opacity).toBeGreaterThanOrEqual(motionTokens.grain.min); expect(opacity).toBeLessThanOrEqual(motionTokens.grain.max);
   });
   it.each([
-    ['loaders.css', ['.kit-orbital-ring', '.kit-skeleton-bar::after', '.kit-stage-load-toy', '.kit-stage-load-tip']],
+    ['loaders.css', ['.kit-orbital-ring', '.kit-skeleton-bar::after', '.kit-stage-load-toy', '.kit-stage-load-tip', '.kit-sandboat-cross', '.kit-sandboat-bob']],
     ['stage.css', ['.kit-face[data-mood=right]', '.kit-face[data-mood=wrong]', '.kit-face[data-mood=look]', '.kit-face-say']],
     ['trace.css', ['.kit-watch-row[data-changed]', '.kit-code-line[data-now]::after', '.kit-code-line[data-now] .kit-code-no::before']],
     ['task-card.css', ['.kit-task-part', '.kit-task-tick']],

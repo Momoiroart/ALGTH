@@ -310,7 +310,7 @@ export interface StageTrail {
 /** Q7 G2: where the 3D Pong stands (his head point and screen box, canvas px), on the canvas, after a settled frame. */
 export type PongAt = (head: Anchor, body: Box | null, canvas: HTMLCanvasElement) => void;
 
-export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet: wrong, quiet, ended, compact, world, onLost, trail, beat, onPong }: StageProps & { onLost: () => void; trail?: StageTrail; beat?: { key: string; clip: string }; onPong?: PongAt }) {
+export default function Stage3D({ run, label, goal, cheer, done, step, locale = 'en', mood, notYet: wrong, quiet, ended, compact, world, onLost, trail, beat, onPong, onDressed }: StageProps & { onLost: () => void; trail?: StageTrail; beat?: { key: string; clip: string }; onPong?: PongAt; onDressed?: () => void }) {
   // A trail never shows the Scratch miss: a wrong answer leaves Pong where he stands (TrailStage gusts the sand instead).
   const notYet = trail ? false : wrong;
   const t = DESERT_COPY[locale];
@@ -337,6 +337,8 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
   const fresh = useRef(false);
   const lost = useRef(onLost); lost.current = onLost;
   const pongAt = useRef(onPong); pongAt.current = onPong;
+  // P1-B: told once, on the first frame drawn with the real scenery and cast (TrailStage lifts its loading scene then).
+  const dressedNow = useRef(onDressed); dressedNow.current = onDressed;
   const flags = useRef(seen);
   // The chip's words and the goal (the ruler's own numbers) for the frame callback, and Pong's last drawn pose.
   const lang = useRef(locale); lang.current = locale;
@@ -371,6 +373,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
     where.appendChild(canvas);
     // missAt: the width (of missRooms) the miss label last showed at, for these widths and words (missFor).
     let laid = '', last: DesertFrame | null = null, missAt = 0, missFor = '';
+    let dressed = false;
     const arrange = (frame: DesertFrame) => {
       const width = canvas.clientWidth, height = canvas.clientHeight, small = width < SMALL;
       // FIX-V (Relief 1 Nov 00:07): the Scratch monitors over the stage (none on the phone, where they sit above it). The
@@ -418,6 +421,7 @@ export default function Stage3D({ run, label, goal, cheer, done, step, locale = 
       arrange(frame);
       mark(pongBox.current, frame.boxes.pong); mark(nanaBox.current, frame.boxes.nana); mark(oasisBox.current, frame.boxes.oasis); mark(crossBox.current, frame.boxes.cross);
       drawnAt.current = performance.now();
+      if (frame.dressed && !dressed) { dressed = true; dressedNow.current?.(); }
       // Q7 G2: the trail's beats hang on Pong once he stands (a walk's frames would lay them out every frame).
       if (frame.settled && frame.anchors.pong.on) pongAt.current?.(frame.anchors.pong, frame.boxes.pong, canvas);
       const on = shown3d.current;

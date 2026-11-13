@@ -14,7 +14,7 @@ import { ArrowRight, Eye, EyeOff, GraduationCap, Lightbulb, MapPin, Play, Rotate
 import {
   ActionDock, CodeLines, DockButton, DoorChoice, FaceCard, IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper,
   LessonTopBar, OrbitalLoader, PauseMotionButton, SaveState, ShowPasswordButton, SideTray, SignInField, StageFrame,
-  StageLoading, TaskCard, VariableWatch, formatElapsed, useGuideReaction,
+  SandBoatScene, StageLoading, TaskCard, VariableWatch, formatElapsed, useGuideReaction,
 } from '@algorithmics/ui';
 import type { FaceMood, LessonStep, SaveStatus, StepState, TaskPartKind } from '@algorithmics/ui';
 import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
@@ -43,15 +43,16 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1f: ['ds-achievement-unlocked'],
   p1ba: ['P1-mock-t1-lesson', 'ds-agent-at-work'],
   p1bb: ['rb-lattice-loader', 'rb-noise'],
+  p1bc: ['P1-mock-t1-lesson'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
   { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
-  { id: 'p1b', pieces: ['p1ba', 'p1bb'] },
+  { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
 ];
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -235,6 +236,20 @@ function StageLoadingRun({ t }: { t: KitCopy }) {
     toy={<FriendArt friend="tumtum" pose="fits" />} tips={t.demo.tips} nextTip={t.demo.nextTip} />;
 }
 
+/** P1·B c: the desert's stage loading as the lesson shows it (TrailStage), with Pong's own still riding the boat. */
+const PONG = new URL('../../../../courses/posn/src/pysteps/pong-trail.webp', import.meta.url).href;
+function SandBoatDemo({ t }: { t: KitCopy }) {
+  const [round, setRound] = useState(0);
+  return <div className="kp-stack">
+    <div className="kp-stage-box"><SandBoatRun key={round} t={t} /></div>
+    <div className="kp-controls"><DockButton onClick={() => setRound(value => value + 1)}>{t.demo.restart}</DockButton></div>
+  </div>;
+}
+function SandBoatRun({ t }: { t: KitCopy }) {
+  const seconds = useSeconds();
+  return <StageLoading scene={<SandBoatScene rider={PONG} />} label={t.demo.desertPreparing} elapsed={formatElapsed(seconds)} tips={t.demo.tips.slice(0, 1)} />;
+}
+
 function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boolean) => void): ReactNode {
   switch (id) {
     case 's1': return <div className="kp-scene-box"><IslandSceneFrame label={t.demo.sceneLabel} state={paused ? 'paused' : 'live'}
@@ -257,6 +272,7 @@ function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boo
       titles={{ trace: t.demo.code, task: t.demo.task, stage: t.demo.stage }}
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;
     case 'p1bb': return <StageLoadingDemo t={t} />;
+    case 'p1bc': return <SandBoatDemo t={t} />;
   }
 }
 

@@ -22,6 +22,7 @@ export const kitEn = {
     p1f: { name: 'P1-f · Side tray', what: 'A tray slides in from the side for a reward or a hint, and never covers the work.' },
     p1ba: { name: 'P1-B a · Lesson skeleton', what: 'The real three-zone frame with shimmer bars inside: a 1500 ms sweep, then a 400 ms rest. Nothing moves when the lesson lands.' },
     p1bb: { name: 'P1-B b · Stage loading', what: 'The loader over the still island scene. The waiting toy comes only after 1200 ms. Calm: no toy, a tip card with a Next tip button.' },
+     p1bc: { name: 'P1-B c · Desert sand-boat scene', what: 'Pong rides a sand boat across our own desert dunes behind the loader, until the 3D desert has him. Calm and reduced motion: the boat stands still at the left third.' },
   },
   demo: {
     sceneLabel: 'A small boat sails to the island',
@@ -38,7 +39,7 @@ export const kitEn = {
     idle: 'I will read the code with you.', look: 'Let\'s look at this line together.',
     right: 'Yes! That is right.', wrong: 'Not yet. Look at line 3 again.',
     lookButton: 'Guide looks', rightButton: 'Right answer', wrongButton: 'Wrong answer',
-    preparing: 'Preparing 3D Stage...', restart: 'Start the timer again',
+    preparing: 'Preparing 3D Stage...', desertPreparing: 'Getting Pong’s desert ready…', restart: 'Start the timer again',
     topBar: 'Lesson', island: 'Meadow island', lesson: 'Lesson 3 · Loops',
     stepper: 'Lesson steps', steps: ['Read', 'Trace', 'Try', 'Check'],
     stateWords: { done: 'done', now: 'now', next: 'next' }, counter: 'Step 2 of 4',

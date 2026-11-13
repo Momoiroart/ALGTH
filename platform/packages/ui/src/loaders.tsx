@@ -56,8 +56,12 @@ export function Skeleton({ shape, lines = 3, label }: SkeletonProps) {
 export interface LessonSkeletonProps {
   /** The workspace's name ("Lesson workspace"), the same as the loaded lesson's. */
   label: string;
-  /** The three zone headings, the same words the loaded lesson shows, so the frame does not change when it lands. */
-  titles: { trace: ReactNode; task: ReactNode; stage: ReactNode };
+  /** The three zone headings, the same words the loaded lesson shows, so the frame does not change when it lands. A heading
+   *  that cannot be known yet (null: the trace zone says "Your code" or "Line-by-line trace" by step) is a shimmer bar,
+   *  never a guess; a screen reader hears that zone's loading words. */
+  titles: { trace: ReactNode | null; task: ReactNode | null; stage: ReactNode | null };
+  /** The zone icons, the same ones the loaded lesson shows (lucide, stroke 2.25 for learners). */
+  icons?: { trace?: ReactNode; task?: ReactNode; stage?: ReactNode };
   /** What a screen reader hears for each zone ("Loading the code", "Loading the task", "Loading the stage"). */
   loading: { trace: string; task: string; stage: string };
   /** Block lessons widen the trace zone; pass the same flag the lesson will use. */
@@ -67,13 +71,18 @@ export interface LessonSkeletonProps {
 }
 /** P1-B: the real 3-zone frame (same workspace, same zone panels) with shimmer bars inside, so nothing moves when the
  *  lesson lands; only the bars are swapped for content. */
-export function LessonSkeleton({ label, titles, loading, wideTrace, stage }: LessonSkeletonProps) {
+export function LessonSkeleton({ label, titles, icons, loading, wideTrace, stage }: LessonSkeletonProps) {
   const id = useId();
+  const title = (zone: 'trace' | 'task' | 'stage') => {
+    const known = titles[zone];
+    if (known !== null) return known;
+    return <><span className="kit-skeleton-bar" data-title="" aria-hidden="true" /><span className="kit-sr">{loading[zone]}</span></>;
+  };
   return <div className="kit-lesson-skeleton" aria-busy="true">
     <LessonWorkspace label={label} wideTrace={wideTrace}
-      trace={<ZonePanel id={`${id}-trace`} title={titles.trace}><Skeleton shape="code" lines={8} label={loading.trace} /></ZonePanel>}
-      task={<ZonePanel id={`${id}-task`} title={titles.task}><Skeleton shape="text" lines={5} label={loading.task} /></ZonePanel>}
-      stage={<ZonePanel id={`${id}-stage`} title={titles.stage}>{stage ?? <Skeleton shape="stage" label={loading.stage} />}</ZonePanel>} />
+      trace={<ZonePanel id={`${id}-trace`} title={title('trace')} icon={icons?.trace}><Skeleton shape="code" lines={8} label={loading.trace} /></ZonePanel>}
+      task={<ZonePanel id={`${id}-task`} title={title('task')} icon={icons?.task}><Skeleton shape="text" lines={5} label={loading.task} /></ZonePanel>}
+      stage={<ZonePanel id={`${id}-stage`} title={title('stage')} icon={icons?.stage}>{stage ?? <Skeleton shape="stage" label={loading.stage} />}</ZonePanel>} />
   </div>;
 }
 
@@ -91,6 +100,38 @@ export interface StageLoadingProps {
   /** "Next tip". */
   nextTip?: string;
 }
+export interface SandBoatSceneProps {
+  /** Who rides in the boat: a picture URL (Pong's still, the real seal; never a stand-in shape). Left out = an empty boat. */
+  rider?: string;
+}
+/** P1-B: the desert island's loading scene from the T1 lesson mock (docs/plan/pictures/mock/t1-lesson.png: the sand-boat on
+ *  the dunes), drawn in tokens: a pale sky, the sun, three dune bands, a dotted trail and a sand-boat with a sail and a purple
+ *  flag carrying the rider. The boat crosses the dunes (9 s, fading in and out at the edges so a cropped stage never shows it
+ *  half-cut) and rocks as it goes (1.6 s). The motion is CSS, not GSAP, on purpose: the loading path must stay light (no
+ *  GSAP chunk before the lesson arrives) and it is two looping transforms the compositor runs alone, the same reason the
+ *  orbital rings are CSS. Calm and reduced motion: the boat stands still at the left third, clear of the loader card.
+ *  The scene is decoration (aria-hidden); the loader in front says what is loading. */
+export function SandBoatScene({ rider }: SandBoatSceneProps) {
+  const sky = `${useId()}-sky`;
+  return <svg className="kit-sandboat" viewBox="0 0 400 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <defs><linearGradient id={sky} x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="kit-sandboat-sky-top" /><stop offset="1" className="kit-sandboat-sky-low" /></linearGradient></defs>
+    <rect width="400" height="300" fill={`url(#${sky})`} />
+    <circle className="kit-sandboat-sun" cx="316" cy="92" r="28" />
+    <path className="kit-sandboat-dune-far" d="M0 196 C 60 172 124 176 184 190 S 306 168 400 184 V300 H0 Z" />
+    <path className="kit-sandboat-dune-mid" d="M0 232 C 72 210 150 220 222 230 S 342 208 400 222 V300 H0 Z" />
+    <path className="kit-sandboat-trail" d="M-10 276 C 80 266 162 282 242 272 S 360 266 410 272" />
+    <path className="kit-sandboat-dune-near" d="M0 284 C 92 272 190 290 282 280 S 372 274 400 278 V300 H0 Z" />
+    <g className="kit-sandboat-cross"><g className="kit-sandboat-bob">
+      <path className="kit-sandboat-mast" d="M6 -18 V -78" />
+      <path className="kit-sandboat-sail" d="M9 -74 L9 -24 L42 -26 Z" />
+      <path className="kit-sandboat-flag" d="M6 -78 L-12 -72 L6 -66 Z" />
+      {rider && <image className="kit-sandboat-rider" href={rider} x="-34" y="-66" width="44" height="44" preserveAspectRatio="xMidYMax meet" />}
+      <path className="kit-sandboat-hull" d="M-44 -24 H44 Q40 -2 22 2 H-22 Q-40 -2 -44 -24 Z" />
+      <path className="kit-sandboat-band" d="M-41 -16 H41" />
+    </g></g>
+  </svg>;
+}
+
 /** The waiting toy only appears once loading has taken this long (ms); short loads never show it. */
 export const toyDelay = 1200;
 /** P1-B: the orbital loader over the island scene, sized by the stage frame's canvas (no layout shift). */

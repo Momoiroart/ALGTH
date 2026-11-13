@@ -13,6 +13,8 @@ import { Guard } from '../blocks/Stage3DSlot.tsx';
 import { want3d } from '../blocks/scratch3d.ts';
 import type { Anchor, Box, TrailArrival } from '../blocks/desert3d.ts';
 import type { Locale } from '../types.ts';
+import { SandBoatScene, StageLoading, formatElapsed } from '@algorithmics/ui';
+import { lessonLoadingCopy } from '../components/lessonLoadingCopy.ts';
 import { trekCount, trekFrame, trekHow, trekLine, trekPlace, trekWho, trekWhy, type Leg, type TrekPlace, type TrekState } from './trek.ts';
 import { anchorMoved, castAnchor, stillAnchor, type TrekAnchor, type TrekBeat } from './trekBeat.ts';
 import './trek.css';
@@ -27,6 +29,26 @@ let failed = false;
 export const resetTrailFallback = () => { failed = false; };
 
 const ICONS: Readonly<Record<TrekPlace, LucideIcon>> = { camp: Tent, tent: Package, oasis: TreePalm, nana: Wrench, yard: Sailboat };
+/** P1-B: how long the 3D desert may take to dress Pong (ms) before the trail gives up on it and goes flat. */
+export const TRAIL_3D_WAIT = 20000;
+
+/**
+ * P1-B (PLAN_NOW sec 8): while the 3D desert loads its models, the kit's stage loading sits over the canvas: the desert
+ * sand-boat scene with Pong (the real seal, his own still) riding the boat, the orbital rings, the words and the time
+ * waited. It owns its one-second clock, so the trail itself does not draw again each second. One tip (the scene is
+ * aria-hidden, so no button in it): the tip follows how far Pong has walked.
+ */
+function StageWait({ locale, walked, done }: { locale: Locale; walked: number; done: boolean }) {
+  const t = lessonLoadingCopy[locale];
+  const [seconds, setSeconds] = useState(0);
+  const [started] = useState(() => Date.now());
+  useEffect(() => {
+    if (done) return;
+    const tick = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
+    return () => clearInterval(tick);
+  }, [done, started]);
+  return <StageLoading scene={<SandBoatScene rider={PONG}/>} label={t.stage} elapsed={formatElapsed(seconds)} tips={[t.tips[walked % t.tips.length]]}/>;
+}
 
 /**
  * The flat trail: the sand band, a dot per leg (big filled: walked, ring: shown, small filled: ahead), the place past the
@@ -131,16 +153,28 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
   // A new step or a switch of trail (3D to flat) can move Pong without a walk: measure him again (the 3D sends his own).
   useLayoutEffect(() => { if (!live) measure(); }, [key, live, measure]);
   const flat = <FlatTrail state={state} place={place} locale={locale} beat={beat} onStill={onStill} onSettle={measure}/>;
-  const drop = () => { failed = true; setThree(false); };
+  const drop = useCallback(() => { failed = true; setThree(false); }, []);
+  // P1-B: the 3D desert is ready once Pong himself is in it (Stage3D onDressed); until then the stage loading covers it.
+  const [ready, setReady] = useState(false);
+  const dressed = useCallback(() => setReady(true), []);
+  useEffect(() => {
+    if (!live) { setReady(false); return; }
+    if (ready) return;
+    const late = setTimeout(drop, TRAIL_3D_WAIT);
+    return () => clearTimeout(late);
+  }, [live, ready, drop]);
   let shown: ReactNode = flat;
   if (live) {
-    shown = <div className="trek-3d"><Guard fallback={flat} onError={drop}><Suspense fallback={flat}>
-      <Stage3D run={stage.run} goal={stage.goal} ended={stage.ended} done={stage.ended} trail={stage.trail} label={label} locale={locale} compact onLost={drop}
-        beat={beat && { key: beat.key, clip: beat.clip }} onPong={onPong}/>
-    </Suspense></Guard></div>;
+    shown = <>
+      <div className="trek-3d"><Guard fallback={flat} onError={drop}><Suspense fallback={null}>
+        <Stage3D run={stage.run} goal={stage.goal} ended={stage.ended} done={stage.ended} trail={stage.trail} label={label} locale={locale} compact onLost={drop}
+          beat={beat && { key: beat.key, clip: beat.clip }} onPong={onPong} onDressed={dressed}/>
+      </Suspense></Guard></div>
+      <div className="trek-wait" data-done={ready || undefined}><StageWait locale={locale} walked={state.walked} done={ready}/></div>
+    </>;
   }
   return (
-    <div ref={box} className="py-scene-flat trek" data-trail={live ? '3d' : 'flat'} data-place={place}>
+    <div ref={box} className="py-scene-flat trek" data-trail={live ? '3d' : 'flat'} data-place={place} aria-busy={live && !ready ? true : undefined}>
       {shown}
       {gust > born && <span key={gust} className="trek-gust"/>}
     </div>

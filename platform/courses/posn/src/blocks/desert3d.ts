@@ -87,6 +87,8 @@ export interface DesertFrame {
    * cheers for CHEER_S (Stage3D's data-acting="cheer": the result drawer waits for all of it).
    */
   cheering: boolean;
+  /** P1-B: the scenery and the cast are in (the stand-ins are gone), so the loading scene over the canvas may go. */
+  dressed: boolean;
 }
 
 const W = (2 * HALF_W) / CELL, D = (2 * HALF_H) / CELL; // 9.6 x 7.2 m
@@ -1184,7 +1186,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       ruler: desert.marks.map(mark => ({ axis: mark.axis, value: mark.value, at: project(new THREE.Vector3(mark.x, 0, mark.z)) })),
       compass: desert.compassMarks.map(mark => ({ value: mark.value, on: mark.on, at: project(new THREE.Vector3(mark.x, 0.024, mark.z)) })),
       stones: desert.stoneMarks.map(mark => ({ index: mark.index, at: project(new THREE.Vector3(mark.x, 0.024, mark.z)) })),
-      prints: desert.prints, settled: desert.settled, miss: desert.miss, cheering: desert.cheering,
+      prints: desert.prints, settled: desert.settled, miss: desert.miss, cheering: desert.cheering, dressed: !!cast.pong,
     };
   };
   // Between busy frames: the cast breathes (once loaded) and the storm drifts (while it shows). Only now: idle() draws a

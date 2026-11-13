@@ -18,6 +18,9 @@ export function visibleTourTarget(selector: string): HTMLElement | null {
   return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(node => !node.closest('[hidden],[inert],[aria-hidden="true"]')
     && getComputedStyle(node).visibility !== 'hidden' && node.getClientRects().length > 0) ?? null;
 }
+/** A page still loading (the P1·B lesson frame says aria-busy) has no real anchors yet: the automatic introduction waits for
+ *  it to land, so it never points at a shimmer bar. */
+export const TOUR_WAITS_FOR = '[aria-busy="true"]';
 const moduleScope = () => document.querySelector('[data-tour-module]')?.getAttribute('data-tour-module')
   ?? document.querySelector('[data-tour-course]')?.getAttribute('data-tour-course');
 function availableSteps(lesson: boolean) {
@@ -60,13 +63,13 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
     const touch = () => { touched = true; };
     const check = () => {
       const scope = lesson ? moduleScope() : 'home';
-      if (!scope || touched || memory.seen(userId, scope) || attempted.current.has(`${userId}:${scope}`)) return;
+      if (!scope || touched || memory.seen(userId, scope) || attempted.current.has(`${userId}:${scope}`) || document.querySelector(TOUR_WAITS_FOR)) return;
       const { steps, specialised } = availableSteps(lesson);
       if ((specialised && steps.length < 3) || !steps.length) return;
       attempted.current.add(`${userId}:${scope}`); start(scope);
     };
     const schedule = () => { clearTimeout(timer); timer = setTimeout(check, 200); };
-    const observer = new MutationObserver(schedule); observer.observe(document.getElementById('main-content') ?? document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tour-module', 'data-tour-course'] });
+    const observer = new MutationObserver(schedule); observer.observe(document.getElementById('main-content') ?? document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tour-module', 'data-tour-course', 'aria-busy'] });
     document.addEventListener('pointerdown', touch, true); document.addEventListener('keydown', touch, true); schedule();
     return () => { clearTimeout(timer); observer.disconnect(); document.removeEventListener('pointerdown', touch, true); document.removeEventListener('keydown', touch, true); };
   }, [route, userId, enabled, learner]);
