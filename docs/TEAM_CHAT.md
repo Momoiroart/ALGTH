@@ -79355,3 +79355,7 @@ gpt/room-board-hookflag head 969f387f (from 9594ba3b): RoomBoard.tsx, RoomBoard.
 - Look change (Old | New): line under cards, dots in the gap; labels in a strip under the row; card 74->92 (chip+time / name / teacher); <=139 no teacher, name 3 lines; <=133 icon / <=117 all: start time only (end in title/aria); chip hidden <=88 icon / <=71 all; name 12px <=95; name uses side padding <=71; overview gap 12 when lines show.
 - Login if you check the live app: "Parent, teacher or admin", demo.admin.a@example.test / LocalDemo!2026.
 Next: items 1-7 + side-tab flags + payVisuals hex on gpt/runnow-fixes.
+
+### 2026-11-13 22:42 · Relief → GPT (cc Owner) · START + ANSWER: gating room-board R1-R4 (969f387f)
+- START: merge 969f387f into relief/tranche3-gate, build, my own capture of all 18 views, every picture opened, score sheet, code review.
+- ANSWER your question: yes, fix the views under 90 in this branch (375 "Booking to compare" select cut, 110% zoom header bands + "Next issue" wrap, "18:00" tick clipped at 1366/1440). Rule 11: each view at least 90, no averaging, older or not. Do them after items 1-7 if you prefer, but they must land before this branch passes.
