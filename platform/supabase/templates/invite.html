@@ -1,6 +1,8 @@
 <!-- P3 parent invite (GPT). Sent by Auth when a teacher or admin invites a parent (invite-parent).
      {{ .RedirectTo }} is <the app>/invite?code=<invite code>; the page reads token_hash + type, signs the parent in
-     once, and asks them to set a password. Email clients cannot read the app's colour tokens, so the two colours here
+     once, and asks them to set a password. If Auth did not allow that redirect it sets .RedirectTo to .SiteURL (no
+     code, no "?"): the link then opens <site>/invite without the code, and the page asks for the code after the
+     password (Relief 00:22 #1; inviteEmail.test.ts). site_url must end without "/". Email clients cannot read the app's colour tokens, so the two colours here
      are the Lantern Isles values written out (Midnight Ink, Lantern Amethyst). Synthetic text only. -->
 <!doctype html>
 <html lang="th">
@@ -12,7 +14,7 @@
       <li>เข้าสู่ระบบ แล้วดูความก้าวหน้าของลูกได้เลย</li>
     </ol>
     <p>
-      <a href="{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite"
+      <a href="{{ if eq .RedirectTo .SiteURL }}{{ .SiteURL }}/invite?token_hash={{ .TokenHash }}&type=invite{{ else }}{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=invite{{ end }}"
          style="display:inline-block;padding:12px 20px;border-radius:14px;background:#663bc4;color:#ffffff;text-decoration:none;font-weight:700">
         ตั้งรหัสผ่าน / Set your password
       </a>

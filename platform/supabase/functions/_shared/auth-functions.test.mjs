@@ -227,23 +227,29 @@ test('a parent invite emails the parent a link back to the calling app, after th
  assert.deepEqual(f.calls.map(call=>call[0]),['parent_invites','auth-invite']);
  assert.deepEqual(f.calls[1],['auth-invite','new.parent@example.test',{redirectTo:`${settings.origins}/invite?code=${body.token}`}]);
 });
-test('a parent who already has an account gets no email, and the reply says to share the code',async()=>{
- for(const invite of [{data:{user:null},error:{status:422,code:'email_exists',message:'private_provider_message'}},{data:{user:null},error:{status:422,message:'private_provider_message'}}]) {
-  const f=fixture({roles:['admin'],invite});
-  const response=await createHandler('invite-parent',f.client,settings)(request(inviteBody,{origin:settings.origins}));
+// Relief 00:22 #2: an existing account and a failed email answer the SAME reason, so the reply never tells a teacher
+// whether an address (of any school) has an account. The detail goes to the server log only, without the address.
+test('an existing account and a failed email both answer "not_emailed"; only the server log tells them apart',async()=>{
+ const cases=[
+  [{data:{user:null},error:{status:422,code:'email_exists',message:'private_provider_message'}},'invite-parent: email not sent (existing_account)'],
+  [{data:{user:null},error:{status:422,message:'private_provider_message'}},'invite-parent: email not sent (existing_account)'],
+  [{data:{user:null},error:{status:500,message:'private_provider_message'}},'invite-parent: email not sent (email_failed)'],
+  [()=>{throw new Error('private_network_message')},'invite-parent: email not sent (email_failed)'],
+ ];
+ for(const [invite,logged] of cases) {
+  const f=fixture({roles:['admin'],invite});const lines=[];
+  const response=await createHandler('invite-parent',f.client,{...settings,log:line=>lines.push(line)})(request(inviteBody,{origin:settings.origins}));
   assert.equal(response.status,200);const body=await response.json();
-  assert.equal(body.emailed,false);assert.equal(body.reason,'existing_account');assert.match(body.token,/^[a-f0-9]{48}$/);
-  assert.doesNotMatch(JSON.stringify(body),/private/);
+  assert.deepEqual(Object.keys(body).sort(),['emailed','expires_in_seconds','ok','reason','token']);
+  assert.equal(body.emailed,false);assert.equal(body.reason,'not_emailed');assert.match(body.token,/^[a-f0-9]{48}$/);
+  assert.doesNotMatch(JSON.stringify(body),/private|existing|exists|failed/);
+  assert.deepEqual(lines,[logged]);assert.doesNotMatch(lines.join(),/new\.parent|example\.test|private/);
  }
 });
-test('a failed invite email keeps the invite (the code still works) and never passes the provider text on',async()=>{
- for(const invite of [{data:{user:null},error:{status:500,message:'private_provider_message'}},()=>{throw new Error('private_network_message')}]) {
-  const f=fixture({roles:['admin'],invite});
-  const response=await createHandler('invite-parent',f.client,settings)(request(inviteBody,{origin:settings.origins}));
-  assert.equal(response.status,200);const body=await response.json();
-  assert.equal(body.emailed,false);assert.equal(body.reason,'email_failed');assert.match(body.token,/^[a-f0-9]{48}$/);
-  assert.doesNotMatch(JSON.stringify(body),/private/);
- }
+test('a sent invite email writes no log line',async()=>{
+ const f=fixture({roles:['admin']});const lines=[];
+ await createHandler('invite-parent',f.client,{...settings,log:line=>lines.push(line)})(request(inviteBody,{origin:settings.origins}));
+ assert.deepEqual(lines,[]);
 });
 test('with no calling app (no Origin) there is no link to send, so no email',async()=>{
  const f=fixture({roles:['teacher']});

@@ -55,14 +55,18 @@ export function createHandler(action, client, settings) {
    // token_hash and type=invite. Best effort: the code works either way, so a failure is a reason, never a 4xx/5xx,
    // and the provider's text is never passed on. An address that already has an Auth user (a second child, a staff
    // account) gets no email: GoTrue answers 422 email_exists, and the school shares the code instead.
+   // Relief 00:22 #2: that case and a failed email answer the same reason, "not_emailed", so the reply never says
+   // whether an address has an account; which one it was goes to the server log, without the address.
    const inviteEmail = async (recipient, token) => {
     const origin = request.headers.get('origin');
     if (!origin) return {emailed:false,reason:'no_origin'};
+    const log = settings.log ?? (line => console.error(line));
+    const notEmailed = cause => { log(`invite-parent: email not sent (${cause})`); return {emailed:false,reason:'not_emailed'}; };
     try {
      const sent = await client.auth.admin.inviteUserByEmail(recipient,{redirectTo:`${origin}/invite?code=${token}`});
      if (!sent?.error) return {emailed:true};
-     return {emailed:false,reason:sent.error.code==='email_exists'||sent.error.status===422?'existing_account':'email_failed'};
-    } catch { return {emailed:false,reason:'email_failed'}; }
+     return notEmailed(sent.error.code==='email_exists'||sent.error.status===422?'existing_account':'email_failed');
+    } catch { return notEmailed('email_failed'); }
    };
    const manageStudent = async studentId => {
     uuid(studentId);
