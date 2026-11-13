@@ -143,6 +143,13 @@ describe('the live step (pupil_lesson_steps, agreed with Claude 14 Nov)', () => 
   it('no rows = nobody has started', () => {
     expect(stepFor(readLessonSteps([])!, 'p1')).toEqual({ kind: 'notStarted' });
   });
+  it('asks the server for one meeting and reads the rows it sends back', async () => {
+    const calls: unknown[] = [];
+    const rpc: ClassroomRpc = async (name, args) => { calls.push([name, args]); return { data: rows, error: null }; };
+    const reply = await callClassroom(rpc, 'pupil_lesson_steps', { p_session: 'meeting' });
+    expect(calls).toEqual([['pupil_lesson_steps', { p_session: 'meeting' }]]);
+    expect(reply.state === 'done' ? stepFor(readLessonSteps(reply.data)!, 'p1') : reply).toEqual({ kind: 'step', lessonId: 'l-1', step: 3, steps: 6 });
+  });
 });
 
 describe('what a tap hears back', () => {
