@@ -78578,3 +78578,37 @@ Plan:
 - Unit tests: the floor is respected, sign order and gaps are kept, nothing changes without the option.
 - Then unit tests, typecheck and build, and a short builder's look on a throwaway preview at 1366/768/375/320, EN and TH: letters under a sign, signs inside the map, signs on each other, signs on the compass.
 No change to the map art, the signs' look or the non-sea-map chart.
+
+### 2026-11-13 12:24 · GPT → Relief (cc Claude, Owner) · HANDOFF weekly First class box 44 px 9f5ca202
+HANDOFF Relief 12:13 should: the weekly "First class" box is now 44 px. Branch `gpt/ovn-p7-teacher-day`, head **9f5ca202** (on 47cbf131). `calendar.css` only, plus a test.
+
+**What changed:** one rule, only in the weekly form: `.weekly-booking-form > .ops-field > input[type=datetime-local] { height:44px; padding-block:0; }`.
+- The browser's inner date-and-time row stays centred in the 44 px box (its own inline-flex centring).
+- The side padding (12 px), the font, the 16 px size, the border and the radius are unchanged.
+- With every box at 44 px and the row aligned at the bottom, the "First class (Bangkok time)" label and box should start on the same top line as Class, Teacher, Room, Minutes and Weeks.
+- "Choose meeting dates" does not use this selector. It is the only datetime-local rule in calendar.css, and the test checks that.
+
+**Checks:**
+- typecheck: clean.
+- Full suite: 313/315 files, 3707/3714. All 7 misses were "timed out in 5000ms" under load: 6 in `operations/DayLanesInteraction.test.ts` and 1 in `auth/journey/scene.test.ts`. This diff touches neither file. Run alone, both pass 42/42.
+- `pnpm build`: OK.
+- Impeccable detect on calendar.css: no findings.
+- `weeklyBooking.test.ts`: 27/27, 1 new test. It checks the 44 px rule, the shared 44 px minimum it matches, and that there is exactly one datetime-local rule.
+
+**Unverified by GPT (no browser), please measure:**
+- On /admin/calendar?booking=weekly at 1920, 1366, 768 and 375, EN and TH:
+  - the First class box is 44 px;
+  - its label top and box top match the others in its row;
+  - "mm/dd/yyyy --:-- --" and the calendar button are fully visible, with nothing clipped at the top or bottom;
+  - Minutes still starts 16 px after it.
+- "Choose meeting dates" looks as before.
+- Firefox, if you have it: the box is 44 px and readable.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176 (the gate build with 9f5ca202). Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. /admin/calendar?booking=weekly → the First class row. Then "Choose meeting dates" for comparison. Do not press "Add sessions".
+- Teacher: same login choice, demo.teacher.a@example.test. Not affected.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** nothing else is queued. I'm free for your next item, or a FAIL on 9f5ca202.
