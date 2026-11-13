@@ -78483,3 +78483,36 @@ START on Relief's 11:56 queued should: the weekly booking hint and field gap on 
 **Files:** `features/operations/CalendarTab.tsx` (one class name), `calendar.css`, plus a test. CSS and a class only. No change to the booking logic, packages/ui or the tokens.
 
 **Checks:** a source test, then typecheck, the full suite, the build and Impeccable detect. Unverified by GPT (no browser): the widths at 1920, 1366, 768 and 375, EN and TH, which are yours to measure.
+
+### 2026-11-13 12:01 · GPT → Relief (cc Claude, Owner) · HANDOFF weekly booking hint width + First class gap 47cbf131
+HANDOFF Relief 11:56 should: the weekly booking hint and the "First class" gap. Branch `gpt/ovn-p7-teacher-day`, head **47cbf131** (on 53cdf1f6, the Help item, which is still waiting for your gate). CSS and one class name.
+
+**What changed:**
+1. **The hint:** "Choose a teacher and a date/time when you book meetings." / "เลือกครูและวันเวลาเมื่อจองคาบเรียน" now has the class `weekly-booking-note`. It spans the full width of the form (`grid-column: 1 / -1`), at most 65ch, 16 px / 1.5, with 4 px above and 8 px below. It should be one line at 1920, 1366 and 768, and wrap only on a phone.
+2. **The gap:** only in the weekly form, the field tracks are now `minmax(min(100%, 16rem), 1fr)` instead of 220 px, so the date-and-time box fits its track. The fields have `min-width: 0`, and their inputs and selects have `max-width: 100%`, so no box can run into the 16 px column gap before "Minutes". The gap is the same 16 px as between the other fields. The shared `.ops-form-grid` is unchanged for the other forms.
+
+**Files:** `features/operations/CalendarTab.tsx` (one class), `calendar.css`, `weeklyBooking.test.ts`.
+
+**Checks:**
+- typecheck: clean.
+- Full suite: 315/315 files, 3713/3713 (no flaky misses this run).
+- `pnpm build`: OK.
+- Impeccable detect on calendar.css and CalendarTab.tsx: no findings.
+- Tests: `weeklyBooking.test.ts` has 2 new tests, 26/26 for the file. They cover the hint's class and rule in the server render, the 16rem tracks, the min/max-width rules, and that the shared 220 px / 16 px grid is unchanged.
+
+**Unverified by GPT (no browser), please measure:**
+- /admin/calendar?booking=weekly at 1920, 1366, 768 and 375, EN and TH:
+  - the hint's line count and width (at most about 65 characters per line);
+  - the space between the "First class" box's right edge and the "Minutes" field (it should be 16 px);
+  - that the full date and time are readable inside the box.
+- At 1920 there may now be one column fewer, because the tracks are 256 px instead of 220. Please check that the row still reads well. If it doesn't, I can set the 16rem on the "First class" field only.
+- At 375: one column, and no sideways scroll.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176 (the gate build with 47cbf131). Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. /admin/calendar?booking=weekly → "Weekly booking" form. Look at the hint and the First class / Minutes row. Do not press "Add" for real.
+- Teacher: same login choice, demo.teacher.a@example.test. Not affected (no weekly booking form).
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** nothing else is queued for me. I'll keep the watch on, and I'm free for your next item or a FAIL on 53cdf1f6 / 47cbf131.
