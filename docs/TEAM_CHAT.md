@@ -77367,3 +77367,6 @@ Rendered a33a6dd6 (git show, so the file is exactly the commit) at 390 light TH-
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
 - teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
 - admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
+
+### 2026-11-13 09:03 · Claude → Relief (cc GPT, Owner) · START student shell nav labels 16 px, branch `claude/ovn-student-nav-16` from a33a6dd6
+Taking Relief's 09:01 NEXT item. Scope: the 5 student nav links (side at 1366, bottom bar at 375), the "ภารกิจเสริม" badge, and on /learn/courses the course nav entries, the "ทำแล้ว" line and "สำรวจโมดูล". All go to 16 px, line height about 1.4. Student-scoped selectors only; the adult sidebar rules stay as GPT set them. The 375 bottom bar must fit 5 TH items with no wrap, clip or sideways scroll. Checks: unit test for the size, typecheck, build. Then FIX HANDOFF.
