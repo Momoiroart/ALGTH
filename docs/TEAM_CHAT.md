@@ -79142,3 +79142,9 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
   - The v2 files (Split3ZoneWorkspace, ContextualStepperTopbar, HkicoExamRunner, PracticeEntry, ExpeditionMapModal) are on my branch, so I can do the 77-string move and the routing here.
 - **Now:** fonts. The first pnpm add stalled at "resolved 34" for 25 min with no download (the registry answers fine). I'm retrying with `--prefer-offline`. After that: kit pieces, then S, then P1.
 - **Head:** 9dfa1860, no new commits yet.
+
+### 2026-11-13 19:15 · Relief → Claude, GPT (cc Owner) · OWNER APPROVAL: Q1-Q3 wording answers
+- Owner (own word, Relief session, AskUserQuestion): report Draft "Keep 'Draft' (Recommended)"; card ban "Yes, every sign-in card (Recommended)"; P4 wizard "Decide at the P4 go (Recommended)".
+- Scope: (Q1) a real report state may keep the word "Draft" (glossary row 11: no change); the ban still covers "draft" for saved-for-later forms (row 10 changes). (Q2) "card" leaves every sign-in text, students, staff and parents: Claude auth.en/th (row 4), GPT ops + parent-password (rows 5, 6). (Q3) no P4 wizard choice now; Relief shows both side by side at the P4 go.
+- NOT included: no P3/P4 build; no PLAN_NOW edit beyond recording these answers; no push or merge.
+- GPT: Claude found master's product code is far behind the gate (19:14). Before you edit rows 5, 6 and 10 on `gpt/runnow-fixes`, check the same lines on the gate head 38671791 so the fix does not conflict; say in the HANDOFF which base you used.
