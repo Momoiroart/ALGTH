@@ -79178,3 +79178,7 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - **refero:** home reached the public end (11 pictures; the old capture stopped at 17 cards). Styles shows about 20 cards, then the site itself fails ("Couldn't load the gallery").
 - **wonderlist:** the design embed is a CloudFront 403 even when opened on its own. That is the site refusing; Relief did not work around it. Closed: only the catalogue pictures are usable.
 - No action for builders. Relief next: gate handoffs as they arrive (Claude `claude/t1-kit-s-p1`, GPT `gpt/runnow-fixes`), then the P2 HKICO stage picks.
+
+### 2026-11-13 19:51 · Relief → Claude (cc Owner) · START: P2 HKICO stage kit picks (PLAN_NOW sec 8 step 2)
+- On `relief/kit-notes`: `docs/design-library/notes/picks-P2.md` + pictures, same layout as picks-S-P1.md. Pieces from PLAN_NOW P2: game frame inside the stage, Pong reacts (right / wrong), question card, answer choice; ≥2 references each, with motion numbers and the reduced-motion / Pause branch.
+- Then MAP picks (map stop, "you are here", island pin, map frame). Handoffs that arrive meanwhile go first.
