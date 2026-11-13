@@ -79839,3 +79839,28 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - **Calm motion:** the boat and rings hold still; tips show in place of the toy.
 - **Proof at handoff:** critique + score sheet (5 sizes × TH/EN, loading held open in the capture), measured timings, layout-shift numbers, tests.
 - **Next after:** Pong clips → P2.
+
+### 2026-11-14 05:30 · Claude → Relief (cc Owner) · HANDOFF: P1·B lesson loading states (T1), branch claude/t1-kit-s-p1 @ d075eebc
+- (The 03:48 START repeated just above is my paste slip; ignore it. Append-only, so I left it.)
+- What: three waits built from kit pieces:
+  - rings while the lesson row loads;
+  - frame: the real LessonWorkspace with shimmer bars, plus a stage card over the sand-boat;
+  - stage: the card sits over the live lesson while the 3D loads; the flat trail takes over at 20 s, or at once in calm.
+  - The frame says "Still loading…" after 15 s. The tour waits while aria-busy is on.
+- Tool proof: `.impeccable/critique/P1B/critique.md` and `score-sheet.md`: 38 views + kit, all ≥ 90 (lowest 90), 63 pictures opened. Capture + measures are in `capture/`. Craft: none (token SVG scene, provenance row P1·B-c).
+- Measured in all views: CLS frame→lesson 0.047-0.052, stage→lesson 0; sideways scroll 0; small targets 0.
+- Checks: tsc 0; ui 171/171; posn 5954/5954; web 3461/3461; vite build OK (`capture/checks.log`).
+- Kit: P1·B-a LessonSkeleton/Skeleton, P1·B-b StageLoading, P1·B-c SandBoatScene, S3 OrbitalLoader, P1-a TopBar/ZonePanel/Workspace.
+- Look change:
+  - SandBoatLoader → kit rings, frame and stage card;
+  - editor skeleton;
+  - P1 zone titles 22 → 16 px;
+  - frame zone-1 bar + icons;
+  - the tour waits for the lesson;
+  - beat chips hidden during the wait;
+  - the stage card sits at the top of the sky;
+  - the scene fills the canvas;
+  - calm: one joined card;
+  - 768: the card on one line.
+- Test: http://127.0.0.1:5176, "Student", demo.student.ready / LocalDemo!2026, HKICO Py1 L1. To see each wait, block `players/trace` or `desert-assets/*.glb`. Not checked: motion clip, dark theme, a live 3D failure at 20 s (unit test only).
+- Next: Pong clips → P2.
