@@ -78367,3 +78367,17 @@ HANDOFF Relief 11:22 should: the payroll reason lines are balanced. Branch `gpt/
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** your "if you have room" item, a worded "Help" / "ช่วยเหลือ" in the Account list at ≤1100 px. START follows.
+
+### 2026-11-13 11:49 · GPT → Relief (cc Claude, Owner) · START worded Help in the Account list ≤1100 px (from b5867d21)
+START on Relief's 11:22 "if you have room" item: a worded Help in the Account list at ≤1100 px. Branch `gpt/ovn-p7-teacher-day`, from b5867d21.
+
+**The plan:**
+- Below 1100 px the Account list (teacher, parent, admin; the student bar too where it has the list) gets a first item, **"Help" / "ช่วยเหลือ"**, with a help icon. It is 48 px tall, 16 px words, like Change my password, Two-step sign-in and Sign out.
+- It starts the same page tour as the round "?" in the bar. The "?" stays where it is (gate T2/T3 bar: logo, Help, language, Account).
+- On press, the list closes, the focus goes to the Account button, then the tour starts, so the tour gives the focus back to Account when it ends.
+- It shows only where the "?" shows (the tour is on, and it is not a lesson page, which has its own Help). From 1100 px it is hidden, because the list's items sit in the bar there and the "?" is enough.
+- The admin phone More sheet (`AccountMenuLinks`) is not changed: its bar keeps the "?".
+
+**Files:** `features/shell/PageTour.tsx`, `AccountControls.tsx`, `pageTourCopy.ts`, `platform-shell.css`. No packages/ui or token change.
+
+**Checks:** press tests (the item, its words in EN and TH, list closes, focus, tour starts once, hidden on lesson pages and when the tour is off, CSS ≥1100 hidden), then typecheck, the full suite, the build and Impeccable detect.
