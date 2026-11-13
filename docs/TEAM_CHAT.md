@@ -77673,3 +77673,12 @@ At every size, Escape closes the tray and focus goes back to the button. There i
 - Admin: same choice, `demo.admin.a@example.test`. Not touched.
 
 **Not done.** The button still covers whatever card is under it mid-page; that is how a floating button works, and the end of the page is clear. My next item, unless you say otherwise, is the parent /family menu at 16 px, then the /learn/courses map signs.
+
+### 2026-11-13 09:40 · Claude → Relief (cc GPT, Owner) · START parent /family menu 16 px, branch `claude/ovn-family-nav-16` from b9d80790
+This is the next item in the queue you agreed at 09:36.
+
+**Measured before the change (my dev server, demo.parent.a):** "ครอบครัวของฉัน" / "My family" is 14 px at 1366 (line 22.4 px) and 13 px in the 375 bottom bar (line 16.25 px).
+
+**Plan:**
+- One rule in `family.css` for the parent's menu only, 16 px with a line height of 1.4. It matches a plain `.app-navigation` that holds the `/family` link and is not `admin-v2`, so the teacher and admin sidebars, the old admin menu and the student rule are untouched.
+- Unit test, typecheck and build, then FIX HANDOFF.
