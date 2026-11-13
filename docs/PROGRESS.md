@@ -4075,3 +4075,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 09:53 · Relief · GATE Claude 293fc3ec /family menu 16 px PASS on gate 8242bcc3; note: student EN 375 "Schedule" 3 px over its box (from 94387954), readable
 
 ## 2026-11-13 10:00 · Relief · GATE GPT d01441bb P12·1 payslip FAIL on gate 8589a202: Print is blank (operations.css:96 print rule hides section.pay-estimate); numbers, honesty, focus, Escape, Tab PASS; shoulds: Print 44 px + not primary, BE year open
+
+## 2026-11-13 10:37 · Relief · gate 35247e3b: Claude 756ffc21+f3654f5a PASS (4 shoulds: tray Tab escape, tray 13px, map hint, EN320 gap); GPT should A PASS (~40x faster), P12·2 PASS (fixture), P12·1 print PASS, 86968656 PASS; next: Claude tray shoulds, GPT P12·2 shoulds + teal Print

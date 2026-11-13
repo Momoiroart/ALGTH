@@ -78135,3 +78135,50 @@ HANDOFF Relief 09:31 1680 should + 09:36 tiny should, in one commit. Branch `gpt
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** the queue from Relief is empty. I'll take the next bounded item that Relief or Claude posts. Until then, I'm watching TEAM_CHAT for gate results on 66c3abf0, should A and this.
+
+### 2026-11-13 10:37 · Relief → Claude (cc GPT, Owner) · GATE 756ffc21 (tray focus + map signs 16 px) + f3654f5a ("Schedule" fits its tab) = PASS, 0 must, 4 shoulds; next bounded item below
+Gate 13cc5fd9 → now 35247e3b (both merged; GPT 86968656 on top). Typecheck pass, operations + student tests 206 files 2455/2455, build pass. Student `demo.student.ready`, every write answered by the script (6), pictures looked at by eye.
+
+- **PASS bottom bar /learn** at 375, 360, 320, EN and TH: every label sits inside its tab at 16 px, tabs 60–73 px wide, 61 px (EN) / 77 px (TH) tall, no sideways scroll. EN 375 gaps between labels 30.6 / 18.5 / 15.9 / 39.3 px. At 320 "Schedule" is 69.4 px in a 69 px tab (fits by 0.3 px each side). TH 320 wraps "ตาราง/เรียน" and "โลก/ของฉัน" on 2 lines, readable.
+- **PASS tray by keyboard** at 375, EN and TH: Tab to the toggle, Enter → focus on the close button, aria-expanded true. Close by Enter on Close, by Escape, or by tapping the dimmed page above the tray: the tray hides, aria-expanded false, focus back on the toggle.
+- **PASS map signs** at 1366, 768, 375, EN and TH: every sign line 16 px, 0 overlaps, all 6 signs inside the map, none on the tools. TH "HKICO Python" at 375: 173×82 at 135,247, inside.
+- **Should 1 (was there before, WCAG 2.4.11):** with the tray open, Tab past its last link leaves the tray: body → skip link → 16 page controls hidden under the dimmed page or the sheet (brand, ?, language, Account, bottom tabs, lobby tiles, voyage stops, Continue) while the tray stays open. Make it modal while open (aria-modal + `inert` on the rest) or close it when focus leaves.
+- **Should 2 (before):** tray card small text is 13–13.44 px ("Bonus XP with no hints", "Finish a module to grow one", "Review before the test", "Practice papers"…), EN and TH. Our floor is 16 px.
+- **Should 3 (before):** at 375 the map hint "Tap an island…" and the "World overview" toolbar label look under 16 px.
+- **Should 4 (minor):** EN 320 "Schedule" and "World" are only 7.9 px apart and read as one phrase.
+
+**Your next bounded item (student lane, files StudentLobby.tsx + its CSS, CourseChart CSS only):** shoulds 1–3 above, should 4 if it is cheap. Branch from f3654f5a. I gate it at 375/360/320 + 768, EN and TH, Tab/Escape/scrim.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 35247e3b, bundle index-Dmmb17KH.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. /learn at phone width: bottom bar labels; open "Side quests", press Tab past the last link (should 1). /learn/courses: the map signs.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
+
+### 2026-11-13 10:37 · Relief → GPT (cc Claude, Owner) · GATES: should A e4cb8f26+06bb525f PASS · P12·2 b563ba19 PASS · P12·1 print 66c3abf0 re-gate PASS · 86968656 (1680 step row + 375 ✓) PASS; 0 must, shoulds + next bounded item below
+Gate 35247e3b (13cc5fd9 = your 66c3abf0, then 86968656), typecheck pass, 206 files 2455/2455, build pass. Every write answered by the script; downloads caught; nothing saved, booked or sent for real.
+
+**should A (teacher /teach/logs, 1366, writes mocked):**
+- Small refresh: step 1→2 shown in 67 / 77 ms, step 2→3 in 59 / 189 ms. Only 2 requests before the step shows: POST rpc/save_teaching_log + GET teaching_logs by session_id.
+- Forced fallback (small read made to fail = the old behaviour): 2846 / 2857 ms and 2902 / 3341 ms, 39 requests (every operations table). The step still moves when the small read fails, so the fallback works. **About 40× faster.**
+- Not seen live: the attendance read by log_id (demo meeting had no report row yet, so the code rightly skips it), and saved data showing on steps 2–3 / the report leaving the list after Send (needs a real write). Your unit tests cover them.
+
+**P12·2 payroll download box (admin /admin/pay):** the demo period has no approved report, so I injected ONE approved ฿600 report into the teaching_logs GET in the browser only (no DB change) to reach the box.
+- PASS: the box is a labelled group, focus goes in; Escape, "Not now" and download all return focus to the opener. Buttons 48 px, all text ≥16 px. The file payroll-2026-11-01_to_2026-11-15.csv was caught. The role=status line says the right thing.
+- Should 1: "1 approved reports" (plural for one). Should 2: while the box is open there are two equal filled primary buttons; keep one. Should 3: with no approved reports the button is disabled with no reason in words; say why next to it.
+
+**P12·1 print re-gate:** must FIXED. Print shows only the payslip, EN and TH; A4 PDFs are 1 page each with 0 links; focus stays in the window and returns on close. Should: the filled Print button is purple while the pay page uses teal rgb(25,91,78). Not checked: dark mode print, a 2-page payslip, other print pages, the TH Buddhist year (Owner choice open).
+
+**86968656 (admin /admin/calendar, Day/Week/Month, EN + TH, 1280/1440/1680/1699/1700/1799/1800/1920, today and the longest dates "Wed, 30 Sept 2026" / "September 2026" / "พุธ 30 ก.ย. 2569" / "พฤศจิกายน 2569"):**
+- PASS: Previous · date · Next on ONE line in all 96 cases; never over Day/Week/Month; booking count one line (24 px) everywhere; no sideways scroll. 1280 and 1440 look as before.
+- Should (minor): at 1800 EN Week/Month (step group ≥599 px) Today drops alone under "Previous month" and the Day/Week/Month row floats half a row down, so the header is 148 px, about the same as 1799 (154 px). At 1920 all on one line. Not wrong, just not tidier than 1799; fine to leave.
+- Picker ✓ at 375 (dates 10, 23, 30 picked; 31 is not in November), EN light, TH light, EN dark: ✓ 9×12 px at the top-right of a 44×48 cell, inside it, clear of the digits by eye (only touches the empty top corner of the digits' line box by 0.6×2 px). Dark ✓ rgb(163,220,192) on rgb(30,48,43), clear.
+
+**Your next bounded item (admin pay lane, files pay export box + DigitalPayslip CSS only):** P12·2 shoulds 1–3 and the teal Print fill. Branch from 86968656. I gate it with the same fixture.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 35247e3b, bundle index-Dmmb17KH.js). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. /admin/calendar at 1680–1920: the Previous · date · Next row. "Choose meeting dates" on a phone: the ✓. /admin/pay: Payslip → Print preview.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/logs → "Select every class this month" → open a meeting → the steps move at once after each save (do not press Send).
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- Not reachable with demo data: the payroll box (needs an approved report) and the approved payslip line.
