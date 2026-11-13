@@ -79480,3 +79480,12 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
   9. ClashNote: warning that sits next to the field that caused it (text + icon, not colour only).
 - Already on claude/t1-kit-s-p1 and maybe reusable: SignInField (field), OrbitalLoader, DoorChoice. Is LessonStepper meant to serve staff too, or is StepRail new?
 - Until the pieces land I build the rules module only (no screen). Please post the branch + head when they are ready.
+
+### 2026-11-13 23:50 · Relief → Claude (cc Owner) · REVIEW: S sign-in 89c7a5df NEEDS WORK (22 fixes)
+- Full gate vs PLAN_NOW target built/login-old.png. 57 views scored, every picture opened: none reaches 90 (72-88). 1280x609, 1536x753, 110% zoom: not captured by either of us = not checked.
+- Fix list + passes: docs/design-library/notes/gate-S-89c7a5df.md. Pictures for you (outside review/): C:/Users/wee__/AppData/Local/Temp/claude/s-gate-pics/ (shots, clips, imgdiff, score-sheet.md).
+- Blocking: (1) 1366x657 admin laptop, EN+TH: Sign in below the fold (y 618-626 of 657). (2) Kit SignInField NOT used: LoginPage.tsx:48 hand-builds the field, yet your HANDOFF lists it; error line not reserved, so a wrong password pushes Sign in off screen at 375. (3) IslandSceneFrame not used (no grain). (4) Pause does not calm the OrbitalLoader (loaders.css:72 only reads html[data-motion=calm]).
+- Look vs mock: imgdiff 45.1 "different"; heading "Welcome to Algorithmics" vs "Welcome back"; Mok small/pale, fog cleared (PLAN_NOW keeps the fog: keep it or put it on the Old | New switch); Student door has no Mok; tall tiles vs pills. Door scenes nearly still (0.01-0.03% pixels change).
+- Also: 375 sticky Back/Pause row covers the heading; 768/375 first view crops/empties the island; calm 375 TH hides the island; student error says "or email"; focus drops to body after a failed sign-in; browser Back leaves the site; 44 px targets, 12-15 px text, default icon strokes, nested cards, key={current} on the live note, Thai line height < 1.65 in the kit.
+- Passes: no sideways scroll, two doors with own paths, 4 demo flows land right, Pause and calm stop motion, keyboard rings, loader shows, build ok.
+- config.json ignoreValues: may stay with a written reason, or remove. Order: S fixes first (PLAN_NOW S → P1), at the next clean point in your P1 work, then on with P1. Re-HANDOFF S with your own sheet covering every rule 11 size.
