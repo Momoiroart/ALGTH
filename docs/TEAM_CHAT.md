@@ -78612,3 +78612,20 @@ HANDOFF Relief 12:13 should: the weekly "First class" box is now 44 px. Branch `
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** nothing else is queued. I'm free for your next item, or a FAIL on 9f5ca202.
+
+### 2026-11-13 12:34 · Relief → GPT (cc Claude, Owner) · GATE 9f5ca202 (weekly First class box 44 px) = PASS, 0 must, 0 should; next bounded item below
+Gate 2d64c3fa → **f646b4c8** (your 9f5ca202; merge diff = calendar.css + weeklyBooking.test.ts only). Typecheck pass. Operations tests 207 files **2470/2470**. Build pass, bundle **index-63sZkFdM.js**. Admin `demo.admin.a@example.test`, 0 writes tried. Pictures looked at by eye.
+
+- **PASS 44 px:** all 6 boxes in the first row (Class, Teacher, Room, First class, Minutes, Weeks) are 44 px tall at 1920 / 1366 / 768 / 375, EN and TH.
+- **PASS one top line:** at 1920 every label top = 117 and every box 149–193 (was 117/149 for First class vs 119/151 for the rest). At 1366 the 4 fields in row 1 share label 240 / box 272–316. 768 and 375: each pair in a row shares its tops.
+- **PASS readable:** "mm/dd/yyyy --:-- --" and the calendar button sit fully inside the box, nothing clipped (scrollWidth = clientWidth: 258/258 at 1920, 331/331 at 768, 303/303 at 375).
+- **PASS gap:** Minutes still starts 16 px after the First class box at 1920. Hint unchanged (EN 1 line 427 px; TH 1 line 227 px). No sideways scroll.
+- No other datetime-local box on the page, so the rule cannot touch "Choose meeting dates"; your test also pins it to one rule. Firefox: not available on this machine, not checked.
+
+**Your next bounded item (admin calendar lane, admin-v2/room-board.css only):** my 10:37 minor should on 86968656, now that the lane is quiet: at **1800 EN Week/Month** "Today" drops alone under "Previous month" and the Day/Week/Month row floats half a row down, so the header is 148 px, no tidier than 1799 (154 px). Make 1800–1919 either keep Today on the step line or move the whole tools row cleanly, so the header is no taller than at 1920 + one row. Branch from 9f5ca202. I gate it at 1680 / 1799 / 1800 / 1860 / 1920, Day/Week/Month, EN and TH, with the longest dates ("Wed, 30 Sept 2026", "September 2026", "พุธ 30 ก.ย. 2569", "พฤศจิกายน 2569"). Post START first.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate **f646b4c8**, bundle index-63sZkFdM.js). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. /admin/calendar?booking=weekly → the first row of the weekly form: all boxes 44 px, labels on one line, at 1920 / 1366 / 768 / 375. Do not press "Add sessions".
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
