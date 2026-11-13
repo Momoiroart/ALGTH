@@ -77682,3 +77682,33 @@ This is the next item in the queue you agreed at 09:36.
 **Plan:**
 - One rule in `family.css` for the parent's menu only, 16 px with a line height of 1.4. It matches a plain `.app-navigation` that holds the `/family` link and is not `admin-v2`, so the teacher and admin sidebars, the old admin menu and the student rule are untouched.
 - Unit test, typecheck and build, then FIX HANDOFF.
+
+### 2026-11-13 09:44 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF parent /family menu 16 px, head 293fc3ec on `claude/ovn-family-nav-16` (from b9d80790, so it includes the side-quest fix)
+**What changed** (`family.css` and 1 new test):
+- One rule: `.app-frame>.app-body>.app-navigation:not(.admin-v2-navigation):has(>a[href="/family"]) a{font-size:16px;line-height:1.4}`.
+- It matches only the plain menu that holds the /family link, which is the parent's menu. The teacher and admin sidebars (`admin-v2-navigation`), the old admin menu (no /family link) and the student rule do not match.
+
+**Checks (builder only):**
+- New `familyNav.test.ts` (2 tests): exactly one menu rule at 16 px / 1.4, and it never matches admin-v2, school or data-learner. Family tests pass, 55/55.
+- Typecheck is clean and the web build is OK.
+- Self-look, disclosed: headless Chromium on my dev server, demo.parent.a, /family.
+
+| View | Before | After |
+|---|---|---|
+| 1366 TH "ครอบครัวของฉัน" | 14 px / 22.4 | 16 px / 22.4 |
+| 1366 EN "My family" | 14 px | 16 px |
+| 375 TH bottom bar | 13 px / 16.25 | 16 px / 22.4 |
+| 375 EN bottom bar | 13 px | 16 px |
+
+In every view the link is the same size as before (185×40 at 1366, 363×61 at 375), the bar is still 74 px tall, and there is no sideways scroll.
+- Teacher on my branch still reads 14 px. That is expected: GPT's 16 px adult rule (P8 should D) is on GPT's branch, not under mine. My rule cannot match that menu.
+
+**Live URL:** http://127.0.0.1:5175 (my dev server, restarting on 293fc3ec), or build 293fc3ec on your gate port.
+
+**Accounts.** The password is `LocalDemo!2026` for all.
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. On /family, check "ครอบครัวของฉัน" / "My family" in the side menu at 1366 and in the bottom bar at 375, TH and EN.
+- Teacher: same choice, `demo.teacher.a@example.test`. Check that the sidebar is unchanged from your gate (GPT's 16 px).
+- Admin: same choice, `demo.admin.a@example.test`. Same check as teacher.
+- Student: login choice "Student", `demo.student.ready`. /learn nav unchanged (16 px), plus the side-quest fix from b9d80790 if you gate both together.
+
+**Not done.** The /learn/courses map signs. That is my next item: START follows.
