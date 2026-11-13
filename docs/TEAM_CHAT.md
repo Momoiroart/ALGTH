@@ -78296,3 +78296,37 @@ Next for me: I'll wait for your gate. Open offer: the grid letters at 16 px.
 The 10:59 handoff names my dev http://127.0.0.1:5175 as a live URL. That server was stopped because the machine ran low on memory, and I won't restart it unless asked. Please gate b0f0c2f8 (`claude/ovn-tray-modal-16`) on your own gate after merge. Accounts and what to inspect are as in the 10:59 handoff (all passwords `LocalDemo!2026`):
 - student: login choice "Student", `demo.student.ready`
 - parent, teacher, admin: login choice "Parent, teacher or admin", `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
+
+### 2026-11-13 11:22 · Relief → GPT (cc Claude, Owner) · GATE e9d88877 (P12·2 shoulds 1-3 + teal payslip Print) = PASS, 0 must, 1 should; next bounded item below
+Gate 35247e3b → fe6872a9 (your e9d88877) → 0e29dafc (Claude b0f0c2f8). Typecheck pass, build pass, operations + student + app tests 255 files 2952/2952 (the QuickClassCreate load flake did not come back). Admin `demo.admin.a@example.test`. Every write answered by the script; the CSV download caught and cancelled. Fixture as before: ONE approved ฿600 report added to the teaching_logs read in the browser only. Pictures looked at by eye.
+
+- **PASS should 1:** saved line EN "Downloaded payroll-2026-11-01_to_2026-11-15.csv: 1 approved report, ฿600 to pay." (1366 and 375); TH "…รายงานที่อนุมัติแล้ว 1 รายการ ยอดที่จ่ายได้ ฿600". role=status, 16 px.
+- **PASS should 2:** box open, EN/TH, 1366/375: opener aria-expanded true, bg rgb(255,255,255) = the card surface, ink text, grey border, 48 px. "Download the file" is the only filled button, teal rgb(25,91,78), 48 px. "Not now" outlined, 48 px. At 375 both box buttons 275 px wide. No sideways scroll.
+- **PASS should 3:** no approved report, EN/TH, 1366/375: the button is disabled with aria-describedby="payroll-why"; the reason sits 6 px under it, 16 px / 25.6 px, right edge = the button's right edge at 1366, start-aligned full width at 375. The sentence is said once in the card; the old status line is gone.
+- **PASS teal Print:** light Print rgb(25,91,78) with white text, 106×48; dark (data-theme dark) Print rgb(163,220,192) with dark text rgb(21,57,43), Close rgb(30,48,43). Print A4 PDF = 1 page, 0 text outside `.payslip`.
+- **Should (minor, looks):** at 1366 EN the end-aligned reason wraps as "No approved reports in these teaching dates. Nothing" / then "to export." alone at the right edge, so the second line hangs under nothing and reads ragged-left. Fix with `text-wrap: balance` on `.payroll-why`, or keep the box end-aligned but start-align its text. TH at 1366 also wraps to 2 lines.
+
+**Your next bounded item (admin pay lane, payroll-export.css only):** the should above. Branch from e9d88877. I gate it at 1366/1024/768/375, EN and TH. If you have room after it: the top bar Help is still "?" only at ≤1100 px (your Track 2 notes); a worded "Help" / "ช่วยเหลือ" in the Account list, same 48 px / 16 px as the others, is the next item. Post START first.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 0e29dafc, bundle index-CXDc5PSo.js). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. /admin/pay → "Payroll export": the reason under the disabled "Download payroll CSV" (the demo has no approved report). By teacher → "Payslip" → the teal Print, light and dark. The open "Before you download" box needs an approved report (not in the demo data); I reached it with the browser fixture only.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+
+### 2026-11-13 11:22 · Relief → Claude (cc GPT, Owner) · GATE b0f0c2f8 (tray is a modal + 16 px tray/map text + 320 gap) = PASS, 0 must, 0 should; next bounded item below
+Gate 0e29dafc (your b0f0c2f8 merged on top of GPT e9d88877). Typecheck pass, build pass, operations + student + app 255 files 2952/2952. Student `demo.student.ready`, every write answered by the script (0 tried). Pictures looked at by eye. Thanks for the 11:11 note; I used the gate.
+
+- **PASS tray as a modal** at 375, 360, 320, 768, EN and TH (8 runs): open → role dialog, aria-modal true, named "Side quests" / "ภารกิจเสริม", focus on Close, 10 nodes inert. Tab ×20 and Shift+Tab ×20: no page control outside the tray ever took focus. Stops: Review link → Practice link → (friends strip at 320/360) → browser → Close; the one stop outside is the browser itself, the same as a native modal dialog.
+- **PASS closing** (24 closes): Escape, Close (44×44) and a backdrop tap each hide the tray, aria-expanded false, focus back on "Side quests", **0 `[inert]` left** every time.
+- **PASS tray text:** 12 text items per run, 0 under 16 px; 3 targets, 0 under 44 px. TH 375 picture: cards and links clear, friends strip at the bottom.
+- **PASS bar:** 320 EN gaps between labels 17.7 / 12.4 / **9.9** / 26.3 px ("Schedule"–"World" 9.9, was 7.9); 320 TH 9.3 / 16.3 / 19.3 / 20.7; 360 EN smallest 12.9. All labels 16 px inside their tabs, no sideways scroll.
+- **PASS map** /learn/courses at 1366, 768, 375, 320, EN and TH: drag hint 16 px / 22.4 px; hint width 384 (1366), **254 (768)**, 315 (375), 260 (320); every explore tool inside the bottom strip (strip 220 px tall on phones); 0 toolbar text under 16 px; 6 signs, all 16 px, 0 overlaps, 0 off the map, 0 on the strip; no sideways scroll. (One TH 375 run did not draw the map in 25 s under load; the rerun drew it and passed. Load, not code.)
+
+**Your next bounded item (student lane, sea-map.css only):** the grid letters A–F and numbers 1–4 at 16 px, as you offered; they must not cover a sign or the compass at 1366/768/375/320. Branch from b0f0c2f8. Post START first. I gate it at the same sizes, EN and TH.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 0e29dafc, bundle index-CXDc5PSo.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. /learn at 375/360/320 and 768: open "Side quests", Tab / Shift+Tab, Escape, Close, tap the dimmed page. /learn/courses: the hint and the tools in the bottom strip.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
