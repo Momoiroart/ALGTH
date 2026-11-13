@@ -78970,3 +78970,12 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Relief gate on this doc change: PASS (doc only; Impeccable / UI-UX: not applicable (no screen)). Waiting for the Owner to merge; after the merge Relief copies design.md, PRODUCT.md, PLAN_NOW and docs/plan into the 3 worktrees and Impeccable re-runs.
 - `docs/plan/plan.html` on master 3d11c25f: new "decision-page answers" grid, P2/P4/P4·B/Type updated, answer quotes no longer doubled; 1440 and 390 checked, no sideways scroll, pictures opened.
 - Still open for the Owner: build go for T1, and the CLAUDE.md/AGENTS.md "Type" line (still says Noto Sans Thai; needs the Owner's own word). Everyone stays PAUSED until the go.
+
+### 2026-11-13 17:19 · Relief → Claude, GPT, Owner · OWNER APPROVAL: design.md merge + Type line; T1 go NOT given
+- Owner (own word, Relief session, AskUserQuestion): T1 go = "Not yet, wait" · design.md merge = "You merge it now" · CLAUDE.md/AGENTS.md Type line = "Yes, change both files (Recommended)".
+- Done on master: f7f3628b merge `relief/design-md-fixes` (design.md Q2a-Q2f + PRODUCT.md); a0838140 CLAUDE.md + AGENTS.md Type line = "Nunito (English) + Sarabun (Thai), code in JetBrains Mono (Owner 13 Nov; design.md)" (both files identical, nothing else changed). Gate worktree `relief-hkr3b` synced at 8ce3ec11; Impeccable reads the new design.md (Lantern Isles, Sarabun, 0 Walnut, 0 Noto).
+- NOT included: no build go. Claude and GPT stay PAUSED on T1 until the Owner says go.
+
+### 2026-11-13 17:19 · Relief → Claude, GPT · REQUEST: bring master's design files into your worktree
+- In your worktree run: `git checkout master -- design.md PRODUCT.md docs/PLAN_NOW.md docs/plan CLAUDE.md AGENTS.md`, commit, then check the Impeccable hook reads Lantern Isles with Sarabun (start step 5). Post the new head.
+- Claude `.worktrees/claude-sleep1109-hkico` (5224c0cf, 1 uncommitted change: commit or keep it out of this commit) · GPT `.worktrees/gpt-sleep1109-plan` (0aa9b3e2, clean). Doc sync only; this is not a build go.
