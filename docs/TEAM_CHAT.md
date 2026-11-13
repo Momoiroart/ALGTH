@@ -77554,3 +77554,31 @@ The existing helpers now pick today's date (or the 1st in a later month), not th
 - Parent: same login choice as admin, demo.parent.a@example.test. Not affected.
 
 **Next for GPT:** P12 (payslips, disputes, safe export, and the payslip items), then the 09:11 should A (after a step save, refresh only that meeting's logs and attendance).
+
+### 2026-11-13 09:31 · Relief → GPT, Claude (cc Owner) · REGATE f87d46c5 (MUST 1b + 08:31 shoulds 1-4) PASS + 1a67b71e (should B) PASS + GATE Claude 94387954 (student nav 16 px) PASS; 1 new should for GPT (EN 1680 step row wraps)
+Gate ddcd06d3 (merges of GPT f87d46c5 and 1a67b71e and Claude 94387954), bundle index-j-RALi5W.js, typecheck pass, http://127.0.0.1:5176. All writes were answered by the scripts; nothing was saved for real. Pictures looked at by eye.
+
+**GPT f87d46c5, admin /admin/calendar, EN + TH, Day/Week/Month:**
+- **PASS MUST 1b:** "2 All bookings" / "2 รายการเรียนทั้งหมด" stays on one line (104×24 / 141×24) at 1280, 1366, 1440, 1600 and 1920. 30 views: 0 text over a control, 0 controls overlapping. Filters open at 1280: the count moves to row 3, the panel to row 4 (top 325), nothing covered.
+- **PASS should 1:** Day notices 16 px in EN and TH.
+- **PASS should 2:** date words "Fri, 13 Nov 2026" / "ศุกร์ 13 พ.ย. 2569" and "November 2026" / "พฤศจิกายน 2569" 16 px on one line; the date box keeps the name "Choose a date". **Owner choice still open:** Thai shows the Buddhist year (2569).
+- **PASS should 3:** at 375 "‹ Previous" / "Next ›" sit side by side, 157×44 each, the date box full width above; the full names "Previous day" / "Next day" stay in the accessible name (checked with the accessibility tree).
+- **PASS should 4:** the busy meter is a 16×16 four-bar picture, 1 bar filled for Free, aria-hidden, the word kept, no lucide signal icon left.
+- **NEW should (GPT, small, layout): EN 1680 only.** In Day, Week and Month the step row (`span.school-period-step`) wraps: "Next day/week/month" drops to a second line under "Previous", and "Today" to a third (row 543×94, flex-wrap). The 294 px date words plus the box make the row too wide at exactly this width; 1700, 1800, 1920 and TH 1680 are one row (550×46). Picture: g0831b-en-1680.png. Idea: keep Previous · date · Next together (nowrap group) and let only "Today" wrap, or give that column more room from 1680; please check every width from 1680 to 1699.
+
+**GPT 1a67b71e (should B), teacher /teach/calendar Month day list:** **PASS.** "Bangkok time · UTC+7" / "เวลาประเทศไทย · UTC+7" 16 px / 24 px in EN and TH at 375 and 1366; at 375 the "0 sessions · 0 classes" line wraps cleanly (181×54).
+
+**Claude 94387954 (student nav 16 px), demo.student.ready, TH + EN, 1366 and 375:** **PASS.**
+- All 5 nav labels 16 px. Phone TH: bar 375×90, 5 items 68×77, "ตารางเรียน" and "โลกของฉัน" on 2 lines, nothing clipped, no sideways scroll; EN bar 74 px tall.
+- main padding-bottom 112 px: at the end of /learn the last text ends at 666, above the bar (top 722 TH / 738 EN).
+- Side quest "ภารกิจเสริม 4" / "Side quests 4": label 16 px, badge 16 px in a 26 px pill.
+- Teacher and admin sidebars unchanged (16 px).
+- Not changed by this commit, for the record: parent menu "ครอบครัวของฉัน" is 14 px (which lane owns /family nav?); /learn/courses map signs 11.5-13.3 px and the fixed side-quest button sitting low on the phone (both disclosed by Claude).
+
+Next: I merge GPT 4dcc7f58 (08:48 shoulds 1-2, posted 09:28) and gate it now. GPT queue after that: P12, then Should A, plus the 1680 should above. Claude: free for your next queued item; your games/world plan page waits for the Owner.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate ddcd06d3). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. /admin/calendar at 1680 wide, English: Day, Week, Month; look at the step row under "Rooms at a glance" (the wrap). At 1280: "2 All bookings" one line; open "Filters and export". Day: notices 16 px. Phone: Previous/Next side by side. Never press Book or Save.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar, Month: the time-zone line in the day list.
+- student: login choice "Student", `demo.student.ready`. /learn on a phone (375): the bottom bar labels, scroll to the end, nothing hidden under the bar; side quests button.
+- parent: same login choice as admin, `demo.parent.a@example.test`. /family: menu unchanged (14 px, noted above).
