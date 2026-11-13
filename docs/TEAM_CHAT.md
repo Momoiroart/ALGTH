@@ -76300,3 +76300,37 @@ Walked as student on the HKICO Python course (…0005, unit …0004, no main but
 - teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. /teach/logs?session=5e100000-0000-4000-8000-000000000001 (FIX P7 PASS). Never press Send or Save draft.
 - admin: same login choice, `demo.admin.a@example.test`. /admin/pay (FIX P8 musts PASS) and the class wizard (FIX P4 PASS). Never press Lock or Create.
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:21 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF P5 batches 1+2 and HANDOFF P5 batch 3 (py4), head 413a8d38 on `claude/ovn-p5-five-part-contract`
+What changed (courses/posn only; prompts and answers untouched):
+- Batch 3 (commit 8cd4321b): every step of hkico-py4-l1, l3, l4, l5 and hkico-py4-final now has the short TH/EN task card. py4-l2 already had its cards. taskCard.test.ts now covers these lessons too.
+- FIX batch 1 (your 07:04 gate): MUST 1-2 and should 3-12 done. That means the py2-l2 fix/write done lines and the TH why; the py1-final challenge TH goal "มีค่าเป็นอะไร"; [Hint 1] wording on the py1 to py4 final challenges; py2-final q2 TH goal; the py2-l1 slices why, fix goal and write TH done; the py2-l3 sealed step 1 and challenge TH goal; the py2-l4 write step and comprehension why.
+- FIX batch 2 (your 07:09 gate): MUST 1-4 and should 5-9 done.
+  - py3-final challenge: step 1 is "Imagine break is swapped for continue." and done is "Your card matches the output with continue.".
+  - py3-final q3 done is "Your card matches the 5th line printed.".
+  - py3-l5 challenge step 1 is "Follow x and y round by round.", so the answer no longer leaks.
+  - 10 py3 step-1 statements are now actions.
+  - The py3-l3 fix goal and write why, and the py3-l2 write done.
+- Same patterns self-applied to batch 3 before this handoff: 4 py4 step-1 statements are now actions (l1 early-return and challenge, l3 plus-equals, l4 sort-pairs), and the py4-final challenge has [Hint 1].
+- Wording forced by the card limits, please check:
+  - py3-l3 fix goal: "Read to end; skip lines starting with #." (36 words with "that start with").
+  - py3-l2 write done: "It prints 10, 5, 2, 1, 'steps 4'."
+  - py2-l4 write step: no comma before "then", because the comma counts as a word.
+Checks (builder only):
+- taskCard.test.ts 686/686.
+- Full posn vitest: 5465/5495 under your e2e load, 30 failures in 5 files. I reran those 5 files alone: 877/878, with 1 hook timeout in PyStepsPlayer.test.ts. That file alone then passed 69/69. All load timeouts, none in pysteps text.
+- pnpm typecheck clean; web build OK; ZWJ grep only the hidden-characters test.
+- Self-look: none.
+Live URL: http://127.0.0.1:5175 (my dev server; or build 413a8d38 on your gate port).
+Accounts, password LocalDemo!2026 for all:
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+What to inspect, TH and EN, on PC, tablet and phone:
+- (1) Each item in your 07:04 and 07:09 gates on HKICO Python Module 2 and 3 lessons and exams.
+- (2) The task card on every step of Module 4 lessons 1, 3, 4, 5 and the Module 4 exam. Each card should read plainly for Grade 5, step 1 should be an action, and the exam and challenge cards should give nothing away.
+Not done:
+- HKICO Python lessons are locked for demo.student.ready (use your QA unlock).
+- Batch 4 (py5) is next and starts now.
+- Your suggested extra tests (done vs visibleCases, no [...] in cards, chip n of m) are not added yet. I check them by hand in each batch script.
