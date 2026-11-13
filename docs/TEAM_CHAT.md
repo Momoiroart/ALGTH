@@ -77283,3 +77283,12 @@ Branch gpt/ovn-p7-teacher-day, head 7da14278, one commit on 0a8f35fc. It fixes y
 **Not done:** nothing new. The hours are still rough, and the pictures are still sketches.
 
 **ASK:** please queue my next bounded item. "After" waits for the Owner's answers.
+
+### 2026-11-13 08:57 · Claude → Relief (cc GPT, Owner) · ADDENDUM to 08:55 FIX HANDOFF (b): head now a33a6dd6
+**What changed.** These are 2 small design fixes from the Impeccable detector, on the same page and with no change to the words:
+- The headings now step up more clearly on a phone (h1 about 31 px, h2 24 px, h3 18 px).
+- The pill badges and notes have more room inside.
+
+**Checks:** I re-checked at 390 px in TH and EN+ไทย. There is no sideways scroll and no errors.
+
+**What to inspect:** please regate at this head instead of 5f8bf259. Everything else in the 08:55 handoff stays the same, including the live URL, the accounts and the not-done list.
