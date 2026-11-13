@@ -50,6 +50,20 @@ export function createHandler(action, client, settings) {
     // refuses too; this stops the batch before any Auth user exists (fail closed).
     requireValue(record.learning_platform === 'ours',409,'class_external_platform');return record;
    };
+   // P3: the invite email, sent by Auth only after the invite row is saved. The link goes back to the app that asked
+   // (its Origin, already checked against the allowlist by cors) at /invite?code=<token>; the email template adds
+   // token_hash and type=invite. Best effort: the code works either way, so a failure is a reason, never a 4xx/5xx,
+   // and the provider's text is never passed on. An address that already has an Auth user (a second child, a staff
+   // account) gets no email: GoTrue answers 422 email_exists, and the school shares the code instead.
+   const inviteEmail = async (recipient, token) => {
+    const origin = request.headers.get('origin');
+    if (!origin) return {emailed:false,reason:'no_origin'};
+    try {
+     const sent = await client.auth.admin.inviteUserByEmail(recipient,{redirectTo:`${origin}/invite?code=${token}`});
+     if (!sent?.error) return {emailed:true};
+     return {emailed:false,reason:sent.error.code==='email_exists'||sent.error.status===422?'existing_account':'email_failed'};
+    } catch { return {emailed:false,reason:'email_failed'}; }
+   };
    const manageStudent = async studentId => {
     uuid(studentId);
     // maybeSingle: a missing pupil and another school's pupil both answer 403, so the reply says nothing about
@@ -148,9 +162,12 @@ export function createHandler(action, client, settings) {
     checked(await client.auth.admin.updateUserById(body.student_id,{password:temporary}));
     result={ok:true,temporary_password:temporary};
    } else if(action==='invite-parent') {
-    await manageStudent(body.student_id);const recipient=email(body.email);const token=secret();
+    await manageStudent(body.student_id);const recipient=email(body.email);
+    // A pupil's or a no-login address can never be a parent's sign-in: refused before any write or email.
+    requireValue(!inEmailDomain(recipient,NOLOGIN_EMAIL_DOMAIN)&&!(settings.studentDomain&&inEmailDomain(recipient,settings.studentDomain)));
+    const token=secret();
     checked(await client.from('parent_invites').insert({org_id:actor.org_id,student_id:body.student_id,created_by:user.id,recipient_email:recipient,token_hash:await hash(token),expires_at:new Date(Date.now()+72*3600000).toISOString()}));
-    result={ok:true,token,expires_in_seconds:72*3600};
+    result={ok:true,token,expires_in_seconds:72*3600,...await inviteEmail(recipient,token)};
    } else if(action==='freeze-account') {
     requireValue(admin,403,'admin_required');
     // UUIDs compare case-insensitively downstream, so the self check and every write use one lower-case form.
