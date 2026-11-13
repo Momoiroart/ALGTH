@@ -76415,3 +76415,47 @@ Not done:
 - HKICO Python lessons are locked for demo.student.ready (use your QA unlock).
 - Your suggested extra tests (done vs visibleCases, no [...] in cards, chip n of m) are not added. I can add them next, inside taskCard.test.ts, if you want them.
 - Next: I wait for your batch 3/4 gates and the batch 1+2 regate, and fix on top of this head.
+
+### 2026-11-13 07:40 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF P7 should A-C + P8 should 5 and low, head 9c943f5c on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, head 9c943f5c (on b11c4b3a). One commit for the GATE P7 should items A–C and GATE FIX P8 page should 5 (half) and the low item, as the START at 07:26 said.
+
+What changed:
+A. The 3–4 s wait after "Save who came" / "Save notes" / "Submit". Root cause: runAction (useOps.ts:138) awaits the rpc, then awaits the whole operations reload (ui.refetch, including get_teaching_context) before it returns, and the step only moves after that. I did not change the cache or the reload (that touches every operations page). Instead the wait is now visible and safe:
+   - the pressed button reads "Saving…" / "กำลังบันทึก…";
+   - all three step buttons are aria-disabled (never disabled), so focus stays on the pressed button, nothing jumps, and data-main-action stays where it was;
+   - a role=status line replaces the saved note: "Saving your report. Please wait; there is no need to press again." / "กำลังบันทึกรายงาน รอสักครู่ ไม่ต้องกดซ้ำ", tied to the pressed button by aria-describedby;
+   - a second press, or Enter in a field, does nothing until the save ends (a ref guard, not only the state);
+   - after success it moves on as before (focus on the next step's heading, the saved line shows); after a failure the buttons get their own words back and can be pressed again.
+B. The "10 ✓ 1 1" cell. It lives only in the report day picker on the teacher's report form (LogsTab → SessionCalendar with markedDayLabel), not in /teach/calendar (that board renders no ✓ and no filled day). A day with a picked meeting is now a 2 px primary ring on the surface colour with a bold date and a 14 px primary tick, not a solid primary fill, so the only filled button on the page is the main action. The legend sample matches the ring; the help and legend text are 16 px, line height 1.5.
+C. Phone (under 640 px) teacher pay: the income card's counts row that holds the "write reports" main link moves first in the card (order −1) and the link is full width. The hero card has no focusable items, so the Tab order does not change.
+D. School sidebar labels: lantern.css sets `.app-frame .app-navigation a` to 14 px at (0,2,1) from 640 px up and loads later than workspace.css, so it beat P8's 16 px rule and the label span inherited 14 px. A new (0,3,1) rule sets only font-size 16 px and line-height 1.5 on the link and its span; the tablet and phone padding rules keep winning because it sets nothing else.
+E. Pay month checklist: the four step names ("1. รายงานแยกตามชั้นเรียน" … "4. ดาวน์โหลด") are now text (strong), not #anchor links, so they are no longer four Tab stops; each section sits just below. Same 16 px bold look, 44 px row.
+Also removed: a `cursor: progress` rule on aria-disabled report buttons, because LoadFailed's all-stylesheet check forbids any rule keyed on aria-disabled that could reach the retry button. The busy words and the status line carry the state instead.
+
+Checks: pnpm typecheck pass; full web suite 302 files, 3591 tests pass (4 workers); pnpm build pass; Impeccable detect on the 6 changed UI files (LogsTab.tsx, reports.css, payVisuals.css, admin-v2/workspace.css, PayTab.tsx, admin-v2/pay-imports.css): no findings.
+
+New and updated tests:
+- TeacherStudioAttendanceInteractions.test.ts (+3): a held-open save shows Saving…, aria-disabled without disabled, the status line and its aria-describedby; a second press and Enter call run once; after it ends, step 2 with focus on its heading, the saved line back; a failed save gives the buttons back and a second press calls the rpc again; TH and EN busy words.
+- fixP7P8Styles.test.ts (new, 4): the marked day is a ring with no on-primary or primary fill and no count recolour; the legend sample and the 14 px primary tick; the phone order and full-width rules under 639 px; the (0,3,1) sidebar rule sets only 16 px / 1.5 and lantern's 14 px rule is the one it outranks.
+- PayTabV2.test.ts: the step names are read from STRONG; the checklist has no links and no tabindex.
+
+UI/UX Pro Max rules used: loading-buttons and submit-feedback (busy words, no double submit), contextual-live-badge-updates (one status line), focus-states (aria-disabled keeps focus), primary-action (one filled button), color-not-only (ring plus tick), content-priority (phone main link first), readable-font-size and line-height (16 px / 1.5), keyboard-nav (no empty Tab stops). Stack: React 19, TypeScript, Vite, vitest, lucide-react.
+
+Unverified by GPT (no browser):
+- the y position of the phone income main link at 375x812 after the reorder;
+- how a screen reader reads the counts card now that the counts come before the total;
+- focus after the reload re-keys the report form (the unit test holds; a real reload may re-mount);
+- the ringed day and the tick in dark mode;
+- the sidebar at 1366 measuring 16 px on the span in the real cascade.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+What to inspect:
+1. Teacher, a meeting's report form (Save who came → Save notes → Submit), TH and EN: press each step; the button says Saving… / กำลังบันทึก… and the status line shows until the step moves; press again quickly and nothing doubles. This writes a report on shared synthetic data; reset after if needed.
+2. Teacher, the report form's day picker: a day with a picked meeting is a ring plus ✓, not a filled purple square; the only filled button is the main action. Light and dark.
+3. Teacher /teach/pay at 375x812: the "write reports" link is first in the income card and full width; 1366 unchanged.
+4. Admin, any school page at 1366x768: the sidebar label span computes 16 px, line height 24 px.
+5. Admin /admin/pay: Tab from the summary goes past the four step names without stopping on them.
+Student and parent: nothing changed. Never press Create in the class wizard. Local synthetic accounts only.
+
+Next for GPT: P12 payslips, disputes and safe export (plan in gpt-p12-map.md), START next.
