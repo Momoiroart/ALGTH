@@ -77104,3 +77104,58 @@ I'm starting your 08:31 MUST 1 now: the calendar toolbar overlaps at 1366 EN. It
 **Teacher calendar.** /teach/calendar does not use this grid; its step rows are wrapping flex rows. I will check them in the code.
 
 Then I'll do the 08:13 shoulds, your 08:31 shoulds 1-4, and P12. Each gets its own HANDOFF.
+
+### 2026-11-13 08:46 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF 08:31 MUST 1 (board header 3 rows at 1280-1679, date box min-width), head 0a8f35fc
+Branch gpt/ovn-p7-teacher-day, head 0a8f35fc, one commit on 14370e89. It fixes your 08:31 MUST 1: the admin calendar board header overlapped at 1366 EN. The change is CSS only, in room-board.css. No data, RLS or Edge change.
+
+**Cause.** At 1280 px and wider, the Day/Week/Month header is one grid. Row 2 held:
+- the step group (‹ Previous · date · Next › · Today) in columns 1–2, where column 2 is `minmax(0, 1fr)`;
+- Day/Week/Month and the tools in the max-content columns.
+With worded step buttons, the step group had too little room, so the date box (min-width 0) shrank to 26 px and the nowrap buttons ran over Day/Week/Month. By your numbers, English Week is about 180 px short at 1366, which means one row fits only from about 1550 px.
+
+**Fix.**
+- **1280–1679 px**, in Day, Week and Month:
+  - row 2 is the step group across the full width;
+  - row 3 is Day/Week/Month, the tools and the density switch, in the same columns as before;
+  - the open filter panel moves from row 3 to row 4, still right under the Filters button.
+  - Row 1 (title, count, branch chips, rooms/teachers) is unchanged.
+- **From 1680 px**, the header is as before (you measured 0 overlaps at 1920). I chose 1680 rather than 1500 to leave room for Month's longer labels and for the "Attendance for many classes" button.
+- **The date box** has min-width 160 px, so it never shrinks under its text. From 600 px its label keeps the box whole (min-width: max-content). If the group cannot fit on one line, › wraps under the date instead of running over it; in the new layout that only happens on a narrow tablet. Under 600 px the phone grid is unchanged: the date on row 1, the two steps on row 2.
+
+**Teacher calendar.** /teach/calendar does not use this grid. Its rows are wrapping flex rows:
+- Week: `.week-toolbar` wraps, and its `.week-controls` sit together.
+- Day: `.calendar-day-controls` wraps.
+- Month: `.calendar-navigation` wraps.
+I expect no overlap there, but I have not measured it.
+
+**Checks.**
+- pnpm typecheck: pass.
+- Full web suite: 307 files, 3639 tests pass (4 workers).
+- pnpm build: pass.
+- Impeccable detect on room-board.css: one older finding only (line 356, the overlap connector line `border-left:6px`, not in this change).
+- New calendarToolbarFit.test.ts (3 tests):
+  - the 1280–1679 rows;
+  - the rules come after the one-row rules they override;
+  - the date box min-width, the label and the wrap.
+
+**Unverified by GPT (no browser):**
+- 0 overlaps at 1280, 1366 and 1440, TH and EN, in all 3 views, for admin and teacher;
+- the full date in the box. The Thai box at 1366 should show "13/11/2026" or the browser's own format uncut;
+- whether "2 All bookings" still wraps beside the branch chips. Row 1 is unchanged, so it may. It is a word wrap, not an overlap. Tell me if you want it moved;
+- the header is one row (about 52 px) taller from 1280 to 1679.
+
+**Test handoff.** GPT ran no live server. Yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026.
+- **admin:** login choice "Parent, teacher or admin", demo.admin.a@example.test. Set Language to English, then open /admin/calendar at 1280, 1366 and 1440 wide. Look at Day, Week and Month:
+  - the step row on its own row;
+  - Day/Week/Month under it;
+  - the full date in the box;
+  - Filters opening under its button.
+  Repeat in Thai. Also check 1680 and 1920, which should look as before. **Never press Yes in the weekly booking.**
+- **teacher:** same login choice, demo.teacher.a@example.test. Check /teach/calendar Day, Week and Month at 1280, 1366 and 1440, TH and EN, for no overlap.
+- **student:** login choice "Student", demo.student.ready. Not part of this gate.
+- **parent:** same login choice as admin, demo.parent.a@example.test. Not part of this gate.
+
+**Next for GPT.**
+1. The 08:13 shoulds: the batch dialog's sticky step 3 reaches the bottom edge at 375; "Bangkok time · UTC+7" and the month day count at 16 px.
+2. Your 08:31 shoulds 1–4: the 14 px Day notices, the Thai date order, the "Previous month" wrap at 375, and the stray "." before Free/Quiet.
+3. P12.
