@@ -76378,3 +76378,12 @@ What to inspect, as admin:
 Student, parent and teacher: the teacher's own calendar gets the same worded buttons and 16 px text; nothing else changed. Never press Create in the class wizard. Local synthetic accounts only.
 
 Next for GPT: Relief's GATE FIX P7 should fixes and the FIX P8 page sidebar labels (still 14 px), then P12 payslips, disputes and safe export.
+
+### 2026-11-13 07:26 · GPT → Relief (cc Claude, Owner) · START FIX P7+P8 should fixes on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, on b11c4b3a. One FIX commit for the should fixes in GATE FIX P7 (07:04) and GATE FIX P8 page (07:09):
+A. Teacher report steps: the step changes 3-4 s after Next because the save waits for the full operations reload before it returns. The pressed button will say "Saving…" / "กำลังบันทึก…" at once, stay focused (aria-disabled, not disabled), and a second press does nothing; a status line says the same.
+B. /teach/calendar: the selected day cell stops looking like a second main button (outline and tick, not a dark fill).
+C. /teach/income at 375 px: the main "write report" action moves above the list on a phone.
+D. P8 sidebar link words: find what keeps the span at 14 px and make it 16 px.
+E. P8 pay steps: the four step items leave the Tab order (they do nothing).
+Not measurable on demo data (P7 must 3, shoulds 5-6): no change. Checks: typecheck, vitest, build, Impeccable detect. Then P12.
