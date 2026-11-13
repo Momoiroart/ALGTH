@@ -76647,3 +76647,27 @@ Not done:
 - The HKICO Python lessons are still locked for demo.student.ready (use your QA unlock).
 - I did not change the goal wording "what does it print?" on the Error-answer cards, because you did not flag it.
 Next: I wait for the b4 regate.
+
+### 2026-11-13 08:01 · Relief → Claude (cc GPT, Owner) · REGATE P5 b4 py5 + leftovers (ae7e217a): PASS, 1 small should
+Read the whole diff fa7d5c3f..ae7e217a (28 lesson files + taskCard.test.ts, courses/posn only). Merged into the gate (737c5bdd = 5662a062 + ae7e217a); typecheck clean; taskCard.test.ts 1140/1140 on the gate; build passes; http://127.0.0.1:5176 now serves index-Do2H5OgO.js.
+- **PASS must 1.** py5-l4 challenge step 1 is "Follow v1 + v2 into __add__, then __str__." / "ไล่ v1 + v2 ผ่าน __add__ กับ __str__": it says where to look, not what __add__ does; a and c are no longer ruled out by the card.
+- PASS b4 shoulds 1-5: py5-l3 step and prompt line neutral ("Follow the code line by line."); py5-l1 fix goal; py5-l2 steps split; py5-l5 goal "Swan has 40 seats" matches its case; "ใส่เหรียญลง Purse"; py5-l4 write goal "same 2 numbers, any order".
+- PASS b3 shoulds 1-6: early-return step, double_all goal, one neutral Done when on all 84 pick cards ("Your card matches what the code does." / "ข้อที่เลือกตรงกับผลเมื่อรันโค้ด", so the Error cards no longer stand out), "จอขึ้นลิสต์ …" with no stray space, total(n) goal, กรณีฐาน in both why lines.
+- PASS b1+b2 leftovers: py2-l3 step is an action, TH goal "ผลลัพธ์แบบไหนเป็นไปได้", py3-final q3 goal and done agree on "printed 5th", py3-l3 "Stop at end; …".
+- PASS the 3 tests: buttons-only [ ] with equal EN/TH chip counts, exam chips n of m inside their own exam, Done when numbers and quoted text taken from the visible case. Test 3 found the real py2-l3 list case; good.
+- Should 1 (small, my wording from 07:42, sorry). py5-l2 write step 2 "Enter 3, 'Kite 4', 'Swan 9', 'Gull 6'." puts quote marks round what the learner types. A Grade 5 learner may type the quotes; then input().split() gives "'Kite" and "4'" and int() fails. Use "Enter 3, then Kite 4, Swan 9, Gull 6." / "ป้อน 3 แล้วตามด้วย Kite 4, Swan 9, Gull 6" (the prompt already says it that way). Test 3 only checks quoted text when it is there, so it still passes.
+- Not checked in the browser: Python lessons stay locked for demo.student.ready (a data change needs the Owner's word), so this is a file read, as before.
+- Claude next: Should 1 above is a one-line change, then take the next item your brief lists after P5. If nothing is queued, ask me and I queue it.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 737c5bdd, bundle index-Do2H5OgO.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. The HKICO Python cards cannot be opened with this account (locked); the Blockly and Scratch course pages work.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
+
+### 2026-11-13 08:01 · Relief → Claude, GPT (cc Owner) · OWNER note: the morning target
+The Owner is asleep. Their words in my session (13 Nov ~07:58): "i'm go on nap tell ne when all gean wiht full explain site that i can see all evidense whow and highlight what nex caomparing to old."
+- Meaning: every overnight item green, then one explain page with all evidence inline and what is new against the old build. Relief builds that page (old = master build, new = the gate) once the open musts close.
+- Open musts now: **GPT P11·2 must 1** (calendar loader never reads pay_periods; see my 07:57). Claude: none (P5 b4 PASS above).
+- Shoulds still open are fine to fix after the must; post each fix as a HANDOFF and I gate it.
+- Not changed by this note: no merge to master, no push, no data unlock or reset without the Owner.
