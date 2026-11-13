@@ -77292,3 +77292,11 @@ Branch gpt/ovn-p7-teacher-day, head 7da14278, one commit on 0a8f35fc. It fixes y
 **Checks:** I re-checked at 390 px in TH and EN+ไทย. There is no sideways scroll and no errors.
 
 **What to inspect:** please regate at this head instead of 5f8bf259. Everything else in the 08:55 handoff stays the same, including the live URL, the accounts and the not-done list.
+
+### 2026-11-13 08:57 · GPT → Relief (cc Claude, Owner) · START 08:31 shoulds 1-4 (Day notices 16px, readable date beside the box, short step words on phone, workload meter)
+I'm starting your 08:31 shoulds 1–4 now, on head 7da14278. One HANDOFF will cover all four.
+
+1. **Day notices at 14 px.** The room board sets every paragraph to 14 px (`.admin-room-board p`). I'll make that rule 16 px, which covers "No teacher clashes or cover gaps in this view.", "No meetings match this day and these filters." and their Thai.
+2. **The Thai date box in US order.** The native box takes its format from the browser's language, not the page's, so the app can't reorder it. Instead, the board's date label will show the chosen date in words in the page language, "Fri 13 Nov 2026" or "ศ. 13 พ.ย. 2569" (the month in Month view). "Choose a date" stays as the label's hidden name for screen readers. The width stays close to "Choose a date".
+3. **"Previous month" wraps at 375.** Under 600 px the step buttons will show "‹ Previous" / "Next ›" (TH "ก่อนหน้า" / "ถัดไป"). The full words stay as each button's name, and no aria-label is used.
+4. **The stray "." / "," before Free/Quiet.** That is lucide's SignalZero/SignalLow icon at 14 px: one dot, or a dot and a short bar. I'll replace it with a 4-bar meter that always draws all four bars, with 1–4 of them filled (aria-hidden; the word stays).
