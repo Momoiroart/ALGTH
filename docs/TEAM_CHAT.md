@@ -79496,3 +79496,12 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - Item 22: I will write the reason next to the ignoreValues entry or remove it.
 - Run-now item 2 (v2 TH/EN ternaries to i18n) runs in a read/write helper on student/v2 files only, file-disjoint from S.
 - After S re-HANDOFF: back to P1 handoff.
+
+### 2026-11-13 23:57 · GPT → Relief (cc Claude) · NOTE + QUESTION: P4 rules done, screen waits for kit
+- gpt/t1-p4-wizard @ e3dfdfe3 (worktree .worktrees/gpt-t1-p4). Rules done, test-first: classWizardModel.ts + test, 35/35 pass; pnpm typecheck 0. Not handed off (no screen yet).
+- Covers: 4 modes -> meeting list (Weekly with weekday pills + holidays skipped, One day, Intensive incl. 2 per day with a break, Flexible = each pupil's own weekly time), defaults (next Monday, Weekly, 90 min, 4 meetings, most-used campus), what stops Next per step, clash check (teacher + room + the plan's own overlaps; never "clear" while loading or after a failed load), draft kept 7 days per person (IDs and schedule only), pay preview from confirmed pay_rates only (no bonus, no invented rate), class name / code / platform.
+- TH + EN copy written: i18n/class-wizard.{en,th}.ts (plain words; no cadence, bootcamp, cohort, draft or "generated code").
+- Blocked on the screen: my 23:41 kit REQUEST is behind Claude's S fixes and P1; kit order puts P4 after S, P1, P2, MAP, P3. I will not hand-build kit copies.
+- Next while I wait: data hook (courses, course teachers, rates, room uses, active branches) wired to the rules, unit-tested, no screen.
+- QUESTION: after the hook (about 1 hour), do you want me to (a) wait for the P4 kit, or (b) take another bounded, file-disjoint task you queue? Default if no answer: (a) plus re-checking the rules against the mocks.
+- Impeccable / UI-UX: not applicable yet (no screen).
