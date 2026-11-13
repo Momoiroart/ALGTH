@@ -62,6 +62,48 @@ export const classWizardEn = {
     teacherClash: 'The teacher or room is busy at some meetings. See the notes above.',
     timetableNotChecked: 'Wait until the timetable check is done. If it failed, press Check again.',
   },
+  /** The small line under each filled-in answer, saying where it came from (classWizardDefaults `from`). */
+  from: {
+    changeAny: 'We filled in the usual answers. You can change any of them.',
+    campus: { mostUsed: 'Filled in: the campus most classes use now', none: 'Pick the campus for this class' },
+    schedule: (day: string, time: string, minutes: number) => `Filled in: weekly, from ${day} at ${time}, ${minutes} minutes`,
+    count: {
+      pastClasses: (rounds: number) => rounds === 1 ? 'Filled from past classes (1 earlier round of this course)' : `Filled from past classes (${rounds} earlier rounds of this course)`,
+      standard: (n: number) => `Filled in: ${n} meetings. This course has no past classes yet.`,
+    },
+    teacher: {
+      free: 'Filled in: the first teacher who is free at every meeting',
+      checking: 'Checking who is free…',
+      notChecked: 'Could not check who is free. Pick a teacher yourself, then press Check again.',
+      noneFree: 'No teacher is free at every meeting. Pick one, then change the times that clash.',
+      pickCourse: 'Pick a course first. Then we show the teachers who can teach it.',
+    },
+  },
+  /** Why Create made nothing (create_class_with_meetings created:false), and notes after it worked (warnings). */
+  createIssue: {
+    title: 'The class was not created. Nothing was saved.',
+    fixThen: 'Fix the lines below, then press Create class again.',
+    meeting: (n: number) => `Meeting ${n}`,
+    reasons: {
+      'teacher-unavailable': 'This teacher cannot take classes right now. Pick another teacher.',
+      'teacher-ineligible': 'This teacher is not on this course. Pick another teacher.',
+      'course-unavailable': 'This course is closed now. Pick another course.',
+      'room-unavailable': 'This room is closed now. Pick another room, or no room.',
+      'code-taken': 'This class code is already used. Choose another code.',
+      cutover: 'This date is before the timetable started on this system. Pick a later date.',
+      'pay-locked': 'Teacher pay for this date is already closed. Pick a later date, or ask the owner.',
+      'teacher-conflict': 'The teacher already has a class at this time.',
+      'room-conflict': 'The room is already in use at this time.',
+      'batch-teacher': 'Two meetings in this plan are at the same time for the teacher.',
+      'batch-room': 'Two meetings in this plan use the same room at the same time.',
+      other: 'Something in this plan could not be saved. Check it and try again.',
+    },
+    notesTitle: 'Class created. Please note:',
+    notes: {
+      travel: 'The teacher has 2 hours or less to travel between campuses before or after this meeting.',
+      other: 'Please check this meeting in the class.',
+    },
+  },
   otherCampus: 'Another campus', otherCampusName: 'Campus name',
   createFailed: 'The class was not created. Nothing was saved. Try again.',
   createUncertain: 'We could not confirm the class was created. Wait a moment, then press Create class again; it will not make a second class.',
