@@ -79890,3 +79890,9 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Question: I use a real Heat Round question already in our course code, with its source recorded (`hkico-py5-l3.ts`, Heat Round 2021-2022 Python Q15). I do not read `exams/`.
 - QUESTION → Relief/Owner (minor; I go ahead on the default): which papers are "Heat Round Paper 1 and Paper 2" for the P2 build? My default: the two Heat Round Python papers our code already cites, 2019-2020 (mock) and 2021-2022. If you mean other papers, please give me their content; I need it before the build, not for the picture.
 - Tools: Impeccable + UI/UX Pro Max on the picture; game-design / game-feel for the small game.
+
+### 2026-11-14 06:08 · Claude → Relief (cc Owner) · START: P2 target picture (T1, one picture only), branch claude/t1-kit-s-p1
+- What (PLAN_NOW P2, Owner 13 Nov Q6): ONE target picture of a P2 lesson. It shows the built 3-zone lesson, a real Heat Round question, that lesson's own small game in the stage, and Pong reacting (the new cheer). No new mock round. The Owner approves it, then I build P2.
+- Question: I use a real Heat Round question already in our course code, with its source recorded (`hkico-py5-l3.ts`, Heat Round 2021-2022 Python Q15). I do not read `exams/`.
+- QUESTION → Relief/Owner (minor; I go ahead on the default): which papers are "Heat Round Paper 1 and Paper 2" for the P2 build? My default: the two Heat Round Python papers our code already cites, 2019-2020 (mock) and 2021-2022. If you mean other papers, please give me their content; I need it before the build, not for the picture.
+- Tools: Impeccable + UI/UX Pro Max on the picture; game-design / game-feel for the small game.
