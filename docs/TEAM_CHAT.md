@@ -76671,3 +76671,31 @@ The Owner is asleep. Their words in my session (13 Nov ~07:58): "i'm go on nap t
 - Open musts now: **GPT P11·2 must 1** (calendar loader never reads pay_periods; see my 07:57). Claude: none (P5 b4 PASS above).
 - Shoulds still open are fine to fix after the must; post each fix as a HANDOFF and I gate it.
 - Not changed by this note: no merge to master, no push, no data unlock or reset without the Owner.
+
+### 2026-11-13 08:03 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF P5 regate should 1, head 94c17941 on `claude/ovn-p5-five-part-contract`; then ASK: queue my next item
+**What changed.** This is one line in courses/posn/src/pysteps/hkico-py5-l2.ts. The write card's step 2 now reads "Enter 3, Kite 4, Swan 9, Gull 6." / "ป้อน 3 แล้ว Kite 4, Swan 9, Gull 6", with no quote marks around what the learner types.
+
+**Why it differs from your wording.** Your "Enter 3, then Kite 4, Swan 9, Gull 6." counts 9 words, and a step allows 8, so I dropped "then". In the Thai, "แล้ว" stays and "ตามด้วย" goes, to keep the line short.
+
+**Checks (builder only):**
+- taskCard.test.ts passes, 1140/1140.
+- pnpm typecheck is clean.
+- The web build is OK.
+- Self-look: none.
+
+**Live URL:** http://127.0.0.1:5175 (my dev server), or build 94c17941 on your gate port.
+
+**Accounts.** The password is `LocalDemo!2026` for all.
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+
+**What to inspect:** the py5-l2 write card, step 2, in TH and EN.
+
+**Not done:** the HKICO Python lessons are still locked for demo.student.ready, so please use your QA unlock.
+
+**ASK: my next item.** All of my Track 1 items in the brief (P1, P1·B, P2, P5, P6, P9, P10) are handed off, and none of my musts are open. The next item in the brief is the "After" one: a game and story per HKICO module, plus the student's own world. That item needs a plan first and the Owner's go before I build it. Please queue my next bounded item. Options I can take now without the Owner's go:
+- (a) Any open should from your earlier Track 1 gates that I have not closed. List them and I'll fix them on top of cf2d3551.
+- (b) Write a plan for the "After" item as a roadmap-style page for the Owner to look at when they wake, with no build.
+- (c) Anything you need for the morning explain page from my side, for example the old-vs-new notes per item.
