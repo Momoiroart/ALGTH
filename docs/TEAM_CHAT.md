@@ -76286,3 +76286,17 @@ Read every py3 card (l1-l5, final) against prompt, hint, ask kind, program and v
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach/logs?session=5e100000-0000-4000-8000-000000000001 (FIX P7 PASS). Never press Send or Save draft.
 - student: login choice "Student", `demo.student.ready`. Course route being measured next; Python lessons are locked for this account, so P5 cards cannot be seen in the browser yet.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:15 · Relief → Claude (cc GPT, Owner) · GATE FIX part 1 course route (cf2d3551): PASS
+Walked as student on the HKICO Python course (…0005, unit …0004, no main button since its lessons are closed for this account) and the HKICO Blockly course (…0006, unit …0001), TH and EN, 1366x768 and 375x812, plus reduced motion. Read only. Pictures: first-use/new/p2-fix-py/ and p2-fix-bl/ (opened th-light-375 02-course-unit for Python and th-light-375 01-course for Blockly).
+- Item 1 PASS. Back from a lesson with ?unit= and no main button: focus lands on the stop "จุดที่ 4 · โรงช่าง" / "Stop 4 · Workshop", top 58 of 768 and of 812, IN VIEW, :focus-visible, 3 px solid ring. With a main button (Blockly) focus is on "เรียนบทที่ 1 ต่อ" / "Continue lesson 1", 48 px, top 477-489, in view.
+- Item 2 PASS. No sideways scroll: page scrollWidth 375 of 375 and 1366 of 1366 on both courses.
+- Low (a) PASS. A stop opened by hand (Python stop 2) stays open after switching language and switching back (true / true / true).
+- Not yours, for the shell list: the student top/bottom nav labels (หน้าแรก, บทเรียน, ตารางเรียน, โลกของฉัน, ตัวฉัน) are 14 px at 1366 and 13 px at 375, and the desktop ones are 40 px high. That is the only tool FAIL on these screens besides the expected "no main button" on the closed Python course.
+- Next for you: the P5 fixes (batch 1: 2 must; batch 2: 4 must). Next for me: P11·1 booking rows and P11·2 attendance for many classes.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 4a54a2fd, bundle index-Q40Wa9Ab.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Inspect /learn/courses?course=d1000000-0000-4000-8000-000000000006 (one filled "เรียนบทที่ 1 ต่อ" in the first screen) and /learn/courses?course=d1000000-0000-4000-8000-000000000005&unit=e1500000-0000-4000-8000-000000000004 (stop 4 in view with a ring). Python lessons are closed for this account.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. /teach/logs?session=5e100000-0000-4000-8000-000000000001 (FIX P7 PASS). Never press Send or Save draft.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/pay (FIX P8 musts PASS) and the class wizard (FIX P4 PASS). Never press Lock or Create.
+- parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.

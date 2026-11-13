@@ -4021,3 +4021,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 07:09 · Relief · GATE FIX P8 PASS on musts (sidebar label 14 px left); GATE P5 batch 2 NOT YET (4 must)
 - FIX P8: summary card + one main action in first screen at both sizes and languages; figures agree; chosen period no fill; folds by keyboard; bottom bar 16 px. Left: sidebar link label span 14 px at 1366.
 - P5 batch 2: final challenge done/step 1/hint wording wrong, l5 challenge step 1 gives the answer; 5 wording shoulds.
+
+## 2026-11-13 07:15 · Relief · GATE Claude FIX part 1 (course route) PASS
+- ?unit= focus in view with ring, no sideways scroll at 375, hand-opened stop survives a language switch. Shell nav labels 13-14 px noted for later.
