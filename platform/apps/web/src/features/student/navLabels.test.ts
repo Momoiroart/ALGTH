@@ -78,6 +78,11 @@ describe('side-quest button and course list at 16px', () => {
     expect(css).toContain('.course-chart .voyage-explore-tools .voyage-drag-hint{flex:1 1 0;min-width:min(50%,16em)}');
     expect(css).toContain('@container(max-width:500px){.course-chart .module-voyage-world{--voyage-tools-height:220px}.course-chart .voyage-explore-tools .voyage-drag-hint{flex:none;min-width:0}}');
   });
+  it('the sea-map grid letters A–F and numbers 1–4 are 1rem (Relief 11:22)', () => {
+    const css = read('./chart/sea-map.css');
+    expect(ruleFor(css, '.sea-map-columns')[0]?.body).toContain('font-size:1rem;line-height:1.4');
+    expect(css).not.toMatch(/\.sea-map-(columns|rows)[^{]*\{[^}]*font-size:\.85rem/);
+  });
   it('the course list: name, done line and the open link are 1rem', () => {
     const css = read('./chart/chart.css');
     expect(ruleFor(css, '.course-chart-direct')[0]?.body).toContain('font-size:1rem;line-height:1.4');

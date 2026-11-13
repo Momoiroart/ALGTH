@@ -5,10 +5,11 @@
   border-radius:18px;box-shadow:inset 0 0 0 10px var(--sea-rim),inset 0 0 0 12px var(--sea-rim-dark),0 10px 24px #2b1a0d38;overflow:hidden}
 .module-voyage-world[data-sea-map=true] .module-voyage-canvas{border-radius:18px;overflow:hidden}
 .sea-map-ink{position:absolute;inset:0;pointer-events:none;color:var(--sea-ink);font-family:var(--font-display);z-index:1}
-.sea-map-columns,.sea-map-rows{position:absolute;display:flex;font-weight:800;font-size:.85rem;opacity:.75}
+.sea-map-columns,.sea-map-rows{position:absolute;display:flex;font-weight:800;font-size:1rem;line-height:1.4;opacity:.75}
 /* The letters run along the top inside the rim, clear of row 1's number at the left (Relief 30 Oct 12:08: "1A" read as one label on a phone); the toolbar is above the world now, so they need not wait under it. */
 .sea-map-columns{left:0;right:0;top:20px}.sea-map-columns span{flex:1;text-align:center}
 .sea-map-rows{top:0;bottom:0;left:16px;flex-direction:column}.sea-map-rows span{flex:1;display:flex;align-items:center}
+/* The compass stays right of the row numbers (16px from the edge, 1rem wide), so it never sits on row 4 (Relief 13 Nov 11:22). */
 .sea-map-compass{position:absolute;left:30px;bottom:74px;width:84px;height:84px;opacity:.85}
 .sea-map-compass .ring{fill:none;stroke:var(--sea-ink);stroke-width:2}.sea-map-compass .ring.thin{stroke-width:1;stroke-dasharray:3 4}
 .sea-map-compass .needle{fill:#efe2c4;stroke:var(--sea-ink);stroke-width:1.5}.sea-map-compass .needle.side{fill:#e3d3ae}
@@ -29,6 +30,6 @@
 .module-voyage-world[data-sea-map=true] .module-voyage-markers button{background:#f6ead0;border-color:var(--sea-rim-dark);color:var(--sea-ink);z-index:2}
 .module-voyage-markers button[aria-pressed=true]{border-color:#b3361f;box-shadow:0 0 0 2px #b3361f}
 .sea-map-ink{--sea-ink:#4a3320;--sea-mark:#b3361f;--sea-rim-dark:#4b301a}
-@container(max-width:500px){.sea-map-compass{width:58px;height:58px;left:18px;bottom:64px}.sea-map-sail-to{display:none}.sea-map-sail{--sail-half:72px}}
+@container(max-width:500px){.sea-map-compass{width:58px;height:58px;left:32px;bottom:64px}.sea-map-sail-to{display:none}.sea-map-sail{--sail-half:72px}}
 @media(prefers-reduced-motion:reduce){.sea-map-circle{animation:none}}
 @media(forced-colors:active){.sea-map-sail{border:1px solid CanvasText}}
