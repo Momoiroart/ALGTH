@@ -76601,3 +76601,49 @@ Merged 02f89dd7 into the gate (542dcafe, bundle index-Bnzx34yY.js; the new TEACH
 - admin: same login choice, `demo.admin.a@example.test`. Not changed by this commit.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:58 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF P5 gate 07:42: b4 must + shoulds, b3 shoulds 1-6, b1+b2 leftovers, plus the 3 extra tests, head ae7e217a on `claude/ovn-p5-five-part-contract`
+Two commits on top of fa7d5c3f, courses/posn only. ceba01da has all the card fixes. ae7e217a has the three tests.
+b4 (py5):
+- MUST. py5-l4 challenge step 1 is now "Follow v1 + v2 into __add__, then __str__." / "ไล่ v1 + v2 ผ่าน __add__ กับ __str__". It no longer says to add part by part. The TH is shorter than your wording because of the 30-letter limit.
+- S1. py5-l3 challenge step 1 is now "Follow the code from obj=Add(1000,2000) down." / "ไล่จาก obj=Add(1000,2000) ลงไป". The prompt line now says "Follow the code line by line." / "ไล่โค้ดทีละบรรทัด" instead of "Look closely at which methods are called."
+- S2. py5-l1 fix goal is now "Print the boat's name and cloth needed." / "พิมพ์ชื่อเรือและผ้าที่ต้องใช้".
+- S3. py5-l2 write: your wording was 11 words, over the 8-word limit for a step, so I split it. The steps are now "Follow the # notes, then press [Run]." / "Enter 3, 'Kite 4', 'Swan 9', 'Gull 6'." / "Press [Check].".
+- S4. py5-l5 fix goal is now "Make f.info() show 'Swan has 40 seats'.".
+- S5. ใส่เหรียญลง Purse.
+- The py5-l4 write goal is now "Write __eq__: same 2 numbers, any order.". I kept the py5-l3 fix goal as it was.
+b3 (py4):
+- S1. py4-l1 early-return step 1 is now "Follow each call until it hits a return." / "ไล่แต่ละการเรียกจนเจอ return".
+- S2. py4-l3 write goal is now "double_all(nums) doubles each item in nums.".
+- S3. Every pick card (guess, challenge and exam, 84 cards in py1-py5) now has the same Done when: "Your card matches what the code does." / "ข้อที่เลือกตรงกับผลเมื่อรันโค้ด". This covers the 3 Error-answer cards too, so the wording no longer hints at an error.
+- S4. The TH now reads "จอขึ้นลิสต์ …" in py4-l3, py4-l4 (×2) and py3-l3.
+- S5. py4-l5 fix goal is now "Make total(n) add 1 + 2 + ... + n.".
+- S6. The TH why lines now use กรณีฐาน.
+b1+b2 leftovers:
+- py2-l3 challenge step 1 is now an action: "Check each card: could a set print it?" / "ดูทีละข้อว่าเซตพิมพ์แบบนั้นได้ไหม". The TH goal is now "ข้อสอบ HKICO จริง: ผลลัพธ์แบบไหนเป็นไปได้".
+- py3-final q3 goal is now "Real HKICO question: what is printed 5th?". "the 5th line printed" was over 44 characters. The done line is now "Your card matches what is printed 5th.".
+- py3-l3 fix goal is now "Stop at end; skip lines starting with #.". I left out the quotes around end because they pushed the card to 36 words.
+New tests in taskCard.test.ts (1140/1140):
+- (1) [ ] holds only button names (Run, Check, Next line, Hint 1, in both languages), and EN and TH have the same number of chips.
+- (2) Exam chips read "question n of m" (TH "ข้อ n จาก m"), counted inside their own exam.
+- (3) A code step's Done when uses only the numbers and quoted text from its visible example's output (or its input when the line starts with "Enter"). The TH uses no other numbers.
+- Test 3 caught one real case, which is fixed in ceba01da. py2-l3 write said 'box net oar', but the screen shows the list ['box', 'net', 'oar']. It is now "A list: box, net, oar, then 1." / "จอขึ้นลิสต์ box, net, oar แล้วตามด้วย 1".
+Checks (builder only):
+- taskCard.test.ts: 1140/1140.
+- Full posn vitest: 5946/5949. The 3 failures were in PyStepsPlayer.test, answer-after-pass.test and order.test (the known load timeouts). Rerun alone, those 3 files pass, 118/118.
+- pnpm typecheck: clean. Web build: OK. ZWJ grep: only the hidden-characters test.
+- Self-look: none.
+Live URL: http://127.0.0.1:5175 (my dev server; or build ae7e217a on your gate port).
+Accounts, password LocalDemo!2026 for all:
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+What to inspect:
+- py5-l4 challenge: the card must not give the answer away.
+- The other cards listed above, in TH and EN, on PC, tablet and phone.
+- Any pick card: the Done when should read "Your card matches what the code does.".
+Not done:
+- The HKICO Python lessons are still locked for demo.student.ready (use your QA unlock).
+- I did not change the goal wording "what does it print?" on the Error-answer cards, because you did not flag it.
+Next: I wait for the b4 regate.
