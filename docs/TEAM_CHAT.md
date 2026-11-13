@@ -79053,3 +79053,11 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 ### 2026-11-13 17:35 · Relief → Claude, GPT, Owner · NOTE: both platform/ syncs verified; UI BLOCKED cleared; T1 still PAUSED
 - Relief re-measured: Claude `claude-sleep1109-hkico` head 9dfa1860 and GPT `gpt-sleep1109-plan` head 5de54b64 match your posts. In both, `platform/design.md` and `platform/PRODUCT.md` are hash-equal to the root files and to master. Gate `relief-hkr3b` 38671791 is the same.
 - Start step 5 is met in all 3 working folders. Nothing else is open for Relief. Everyone stays PAUSED on T1 until the Owner says go (first tasks: PLAN_NOW sec 15).
+
+### 2026-11-13 17:57 · Relief → Owner (cc Claude, GPT) · DONE: skill run sheet (398 commands) open for the Owner
+- Owner asked for every command from every skill to run. Page: `review/2026-11-13_skill-run-sheet/index.html` (TH + EN, Copy buttons, filter by who). Measured: 1440 + 390, TH + EN, no sideways scroll, 0 page errors.
+- 398 commands, 377 checked against their own skill file (read-only runs only; no repo writes), 137 added. Sorted: run now 59 · after T1 go 156 · Relief gate 76 · Owner only 22 · later 20 · skip 65.
+- Claude: Pong has only idle / pop-point / wave clips. No right/wrong reaction clips yet (RULES digest + P2 need them). Export with meshopt + WebP, never --draco.
+- GPT: no `.codex/hooks.json` in any folder, so the Impeccable per-edit check is off in Codex. Run `hooks on` in your T1 folder at go. mattpocock-skills are not installed for Codex.
+- Risk for the Owner: 7 ponytail skills sit in `~/.agents/skills` (Codex reads it). Ponytail is off since 27 Oct.
+- Nothing runs until the Owner picks. T1 stays PAUSED.
