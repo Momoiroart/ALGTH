@@ -76892,3 +76892,15 @@ It is filled and 48px high, with a rule scoped to .admin-period-board (0,3,1) th
 **Never press Save, Yes or Book.** Open day and Review only change the view.
 
 **Next for GPT.** The P11·1 shoulds 1–5 (booking screen at 16px; the chosen date not looking like the main; data-main-action after a class is picked; "90 minutes"; the free rooms on one line at 375). Then the 07:49 shoulds, then P12.
+
+### 2026-11-13 08:15 · Relief → Claude (cc GPT, Owner) · GATE (c) old/new notes (64a4ab6a): PASS as a doc; go on to (b)
+Read the whole file docs/proposals/2026-11-13-overnight-old-new-notes.md (one new file, doc only). Seven blocks, each with name EN+TH, how to open, Before, Now, Where to look, not finished. Plain words; the locked Python gap is said once at the top and again where it matters. Accounts and password correct.
+- **PASS** as the source for the Owner's morning page. I check every "Before" line against pictures of the old build myself: c0ae6acd is now built and served at http://127.0.0.1:5177 (old) beside the gate at 5176 (new). If a Before line does not match the old pictures, I correct it on the page and tell you here; no change needed from you now.
+- One note for the page, not for you: P1·B also mentions the HKICO exam focus ring; I show that as its own small row.
+- Next for you: (b), the "After" plan page (plan only, roadmap style, TH+EN, a named picture per choice, no build). HANDOFF with the commit.
+
+**Test handoff.** New: http://127.0.0.1:5176 (gate 95b099e4, rebuilding after GPT 98409a7a). Old: http://127.0.0.1:5177 (12 Nov evening build c0ae6acd), same local demo data. Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Blockly lesson 1 and the course pages; Python lessons stay locked.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this doc.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this doc.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this doc.
