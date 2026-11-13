@@ -13,28 +13,30 @@
   },
   "dependencies": {
     "@algorithmics/course-sdk": "workspace:*",
+    "@algorithmics/lantern-art": "workspace:*",
     "@algorithmics/luau": "workspace:*",
     "@algorithmics/posn": "workspace:*",
     "@algorithmics/robotics": "workspace:*",
     "@algorithmics/stage3d": "workspace:*",
     "@algorithmics/ui": "workspace:*",
+    "@fontsource/jetbrains-mono": "5.3.0",
+    "@fontsource/mitr": "5.3.0",
     "@fontsource/noto-sans-thai": "5.3.0",
     "@fontsource/noto-sans-thai-looped": "5.3.0",
     "@fontsource/nunito": "5.3.0",
+    "@fontsource/sarabun": "5.3.0",
     "@supabase/supabase-js": "2.117.2",
     "@tanstack/react-query": "5.103.2",
+    "gsap": "3.13.0",
     "lucide-react": "1.48.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-router": "8.4.0",
-    "@algorithmics/lantern-art": "workspace:*",
-    "@fontsource/mitr": "5.3.0",
-    "gsap": "3.13.0",
     "three": "0.186.0"
   },
   "devDependencies": {
+    "@types/three": "0.186.0",
     "@vitejs/plugin-react": "6.1.1",
-    "vite": "8.3.1",
-    "@types/three": "0.186.0"
+    "vite": "8.3.1"
   }
 }

@@ -8,13 +8,13 @@
 .scene-beat-slot{display:contents}
 .beat-in{position:absolute;inset:0}
 .beat-in p{margin:0;display:flex;align-items:center;gap:6px;max-width:calc(100% - 16px);min-width:0;padding:5px 10px;border-radius:999px;background:var(--color-surface);color:var(--color-ink);border:2px solid var(--color-border);box-shadow:0 2px 6px rgb(0 0 0 / .18);white-space:nowrap;overflow:hidden}
-.beat-in code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600;overflow:hidden;text-overflow:ellipsis}
+.beat-in code{font-family:var(--font-code);font-weight:600;overflow:hidden;text-overflow:ellipsis}
 .beat-round{position:absolute;top:8px;left:8px;font-weight:700}
 .beat-dots{display:flex;flex-wrap:wrap;gap:4px}
 .beat-dots+.beat-of{display:none}
 .beat-round i{width:10px;height:10px;border-radius:50%;border:2px solid var(--color-primary)}
 .beat-round i[data-on]{background:var(--color-primary)}
-.beat-print{position:absolute;top:8px;right:8px;max-width:min(60%,22rem)!important;border-radius:14px 14px 4px 14px!important;border-color:var(--color-ink)!important;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:600}
+.beat-print{position:absolute;top:8px;right:8px;max-width:min(60%,22rem)!important;border-radius:14px 14px 4px 14px!important;border-color:var(--color-ink)!important;font-family:var(--font-code);font-weight:600}
 .beat-print span{overflow:hidden;text-overflow:ellipsis}
 .beat-row{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end}
 .beat-row p{max-width:100%}

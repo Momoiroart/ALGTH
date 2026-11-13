@@ -59,7 +59,7 @@
   box-sizing: border-box;
   background: var(--workspace-bg);
   overflow: hidden;
-  font-family: "Nunito", "Noto Sans Thai", system-ui, sans-serif;
+  font-family: "Nunito", Sarabun, system-ui, sans-serif;
 }
 
 /* MOBILE TAB STRIP (Hidden on Desktop) */
@@ -157,7 +157,7 @@
   overscroll-behavior: contain;
   padding: 12px 0;
   background: var(--zone-surface);
-  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-family: var(--font-code);
   font-size: 13.5px;
   line-height: 1.6;
 }
@@ -274,7 +274,7 @@
   border-radius: 8px;
   border: 1px solid var(--zone-border);
   background: var(--zone-surface);
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 12px;
   color: var(--zone-ink);
   transition: all 0.2s ease-out;
@@ -532,7 +532,7 @@
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #ffffff;
-  font-family: ui-monospace, monospace;
+  font-family: var(--font-code);
   font-size: 12px;
   font-weight: 700;
   pointer-events: none;

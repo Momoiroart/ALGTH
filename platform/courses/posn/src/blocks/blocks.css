@@ -23,7 +23,7 @@
    (stage3d.css .stage3d-nana); SpriteStage sizes its box from these numbers and shows it only where it touches nothing. */
 .sprite-stage-clue{position:absolute;left:2px;top:2px;box-sizing:border-box;width:max-content;max-width:calc(100% - 4px);margin:0;
   padding:0 6px;border:2px solid #6b4a22;border-radius:12px;background:#fff7e6;color:#2b2320;text-align:center;pointer-events:none;
-  font:650 13px/1.2 system-ui,-apple-system,"Segoe UI","Noto Sans Thai",sans-serif}
+  font:650 13px/1.2 system-ui,-apple-system,"Segoe UI",Sarabun,sans-serif}
 /* The goal is a dashed outline of the sprite (under a flag where the world has no marker). */
 .sprite-stage-goal{fill:none;stroke:rgb(90 64 30/.8);stroke-width:2.5;stroke-dasharray:5 4}
 .sprite-stage-goal .sprite-stage-flag{fill:#ffbf00;stroke:#a86a00;stroke-dasharray:none}
@@ -135,7 +135,7 @@ html[data-lite] .sprite-stage-winstar{display:inline}
 .block-gate{display:flex;align-items:center;gap:8px;max-width:16em;margin:0;font-size:.9rem;line-height:1.3}
 .block-gate svg{flex:none}
 .block-gate svg>rect{fill:var(--color-border,#d6dae3)}
-.block-gate code{font-family:var(--font-code,ui-monospace,monospace);font-weight:700}
+.block-gate code{font-family:var(--font-code,var(--font-code));font-weight:700}
 .block-gate .block-gate-bar{fill:#5c6475;transform-box:fill-box;transform-origin:3px 3px}
 .block-gate[data-state=open] .block-gate-bar{fill:#0b7a5c;transform:rotate(-70deg)}
 .block-gate[data-state=shut] .block-gate-bar{fill:#b45309}

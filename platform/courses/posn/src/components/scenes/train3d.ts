@@ -192,7 +192,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
     canvas.width = 128; canvas.height = 96;
     g.fillStyle = '#e8c27a'; g.fillRect(0, 0, 128, 96); g.strokeStyle = '#8a6440'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 88);
     const shown = /^[\x20-\x7e]{1,8}$/.test(text) ? text : '';
-    g.fillStyle = '#1b2440'; g.font = `bold ${shown.length > 4 ? 30 : 46}px ui-monospace, Consolas, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shown, 64, 50);
+    g.fillStyle = '#1b2440'; g.font = `bold ${shown.length > 4 ? 30 : 46}px "JetBrains Mono", ui-monospace, Consolas, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shown, 64, 50);
     const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace;
     return new THREE.MeshBasicMaterial({ map, vertexColors: crateGeo.hasAttribute('color') });
   };

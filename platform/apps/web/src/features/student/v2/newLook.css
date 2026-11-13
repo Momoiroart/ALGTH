@@ -2,15 +2,12 @@
    Loaded only once the look is turned on (PlatformApp); every rule is scoped to html[data-look=v2] and the learner
    frame (data-learner-sound), so the old look and the staff and parent screens never change. Lesson pages
    (.workspace) keep their fitted type until the lesson shell phase. */
-/* Noto Sans Thai Looped (SIL OFL 1.1, Owner OK 19 Oct), Thai subset only, bundled from @fontsource and served from our
-   own origin; look.ts loads it with this sheet (no @import: LoadFailed.test bans it in every sheet). Licence:
-   public/licenses/noto-sans-thai-looped-OFL.txt. */
+/* Thai type is Sarabun (design.md, Owner 13 Nov), loaded once for the whole app in main.tsx. */
 html[data-look=v2] .app-frame[data-learner-sound] {
-  /* Nunito has Latin only, so every Thai character takes the looped face first; Tahoma and the old Thai face follow
-     while it loads. */
-  --font-learner: Nunito, "Noto Sans Thai Looped", "IBM Plex Sans Thai Looped", Tahoma, "Noto Sans Thai", sans-serif;
-  /* Headings too (Relief P2 19 Oct: h1/h2 stayed loopless): the looped face before the old Thai one. */
-  --font-display: Nunito, "Noto Sans Thai Looped", "Noto Sans Thai", sans-serif;
+  /* Nunito has Latin only, so every Thai character takes Sarabun; Tahoma covers the moment before it loads. */
+  --font-learner: Nunito, Sarabun, Tahoma, sans-serif;
+  /* Headings use the same pair. */
+  --font-display: Nunito, Sarabun, sans-serif;
   /* The soft ring: 3px #5b8def with a 2px gap, drawn by lantern.css's shared focus-visible rule through its tokens. */
   --color-focus: #5b8def;
   --focus-width: 3px;
@@ -24,8 +21,8 @@ html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) .app-content {
   line-height: 1.6;
 }
 html[data-look=v2]:lang(th) .app-frame[data-learner-sound]:not(.workspace) .app-content { line-height: 1.7; }
-/* A child's Mitr heading choice stays first; Thai glyphs Mitr lacks fall to the looped face. */
-html[data-look=v2] .app-frame[data-learner-sound][data-heading-font=mitr] { --font-display: Mitr, Nunito, "Noto Sans Thai Looped", "Noto Sans Thai", sans-serif; }
+/* A child’s Mitr heading choice stays first; Thai glyphs Mitr lacks fall to Sarabun. */
+html[data-look=v2] .app-frame[data-learner-sound][data-heading-font=mitr] { --font-display: Mitr, Nunito, Sarabun, sans-serif; }
 /* Body copy at the brief's size (Relief P3: Me paragraphs were 15px on PC); phones get 18px below. */
 html[data-look=v2] .app-frame[data-learner-sound]:not(.workspace) main p { font-size: 17px; }
 html[data-look=v2] .v2-word { white-space: nowrap; }

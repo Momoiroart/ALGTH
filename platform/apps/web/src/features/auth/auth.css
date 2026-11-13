@@ -24,7 +24,7 @@
 .login-scene-code{position:absolute;left:3%;top:calc(76px + 4vh);width:min(360px,32%);background:#1f2440;color:#e6e6ff;border-radius:18px;padding:14px;display:grid;gap:8px;box-shadow:0 10px 30px #1f244044}
 .login-scene-code-title{margin:0 0 2px;font-size:13px;font-weight:800;color:#b8b6ff}
 .login-scene-line[data-ran=true]{background:#244a52}
-.login-scene-line code{font:13px/1.5 ui-monospace,Consolas,monospace;color:#7ef0e0;word-break:break-word}
+.login-scene-line code{font:13px/1.5 var(--font-code);color:#7ef0e0;word-break:break-word}
 .login-scene-reset{justify-self:start;display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid #4b5282;border-radius:12px;background:transparent;color:#e6e6ff;font-weight:700;cursor:pointer}
 .login-scene-reset:disabled{opacity:.5;cursor:default}
 .login-scene button:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 6px #663bc4}
@@ -49,7 +49,7 @@
 .login-scene-progress{display:flex;gap:2px;color:#ffd66b}
 .login-scene-line{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"why why" "code run";align-items:center;gap:2px 10px;padding:6px 6px 6px 10px;border-radius:12px;background:#2a3058;transition:background .3s}
 .login-scene-line[data-ran=true]{background:#244a52}.login-scene-line[data-blocked]{background:#4d2a44}
-.login-scene-why{grid-area:why;font:12px/1.4 ui-monospace,Consolas,monospace;color:#a9aede}
+.login-scene-why{grid-area:why;font:12px/1.4 var(--font-code);color:#a9aede}
 .login-scene-line code{grid-area:code}
 .login-scene-line button{grid-area:run;flex-shrink:0;min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;border:0;border-radius:12px;background:#7ef0e0;color:#1f2440;font-weight:800;cursor:pointer}
 .login-scene-line[data-blocked] button{background:#ffb86b}

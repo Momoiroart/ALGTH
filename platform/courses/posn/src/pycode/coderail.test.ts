@@ -27,8 +27,11 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // trace.css; was e6ab50ca6965…)
     // and for the intro labels (31 Oct, Relief 09:04: .py-intro-line span to >span, so the button's own label span keeps
     // the button's look; was 797661c7ba26…)
-    expect(sha(split(steps).before)).toBe('fd6d6468d8c18bdbad9f246209878d53530ac6b106eb71444316cc1d6a067db6');
-    expect(sha(split(code).before)).toBe('92de4d889374b2d2eb6862f0e7dcd3ab236c8c3c325ffe9ab5defcd76e4f4862');
+    // and, both files, for the code font and colour tokens (13 Nov, Owner run-now fixes: ui-monospace stacks to
+    // var(--font-code) = JetBrains Mono, and pysteps' fixed paper and ink to var(--paper) / var(--color-ink); no layout
+    // change; pysteps was fd6d6468d8c1…, pycode 92de4d889374…)
+    expect(sha(split(steps).before)).toBe('e6f4fa8db9c65bdc20884019e146f3acbf7386a32eb03ac08f9e34b4c67ac876');
+    expect(sha(split(code).before)).toBe('bc13611956b386d168d4ea81ba99d34c4a84e9cc5f533c7a8709e3717ba414a9');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
     for (const f1 of [split(steps).f1, split(code).f1]) {

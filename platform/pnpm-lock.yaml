@@ -59,6 +59,9 @@ importers:
       '@algorithmics/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@fontsource/jetbrains-mono':
+        specifier: 5.3.0
+        version: 5.3.0
       '@fontsource/mitr':
         specifier: 5.3.0
         version: 5.3.0
@@ -69,6 +72,9 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@fontsource/nunito':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource/sarabun':
         specifier: 5.3.0
         version: 5.3.0
       '@supabase/supabase-js':
@@ -387,6 +393,9 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@fontsource/jetbrains-mono@5.3.0':
+    resolution: {integrity: sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==}
+
   '@fontsource/mitr@5.3.0':
     resolution: {integrity: sha512-94SSDRpCqQppyPist8DRrF02iu0ri9i0SJ8X7WtKvUpV8d2aSLBhZdT6i9YIoEgbGzZED88YiJ2ph1RrlhOavQ==}
 
@@ -398,6 +407,9 @@ packages:
 
   '@fontsource/nunito@5.3.0':
     resolution: {integrity: sha512-vw9TaTQJ/zpEpKrsODuPmOvaVjXgdda6B+xXA4YqjrdeJ62MLgVoDerdRXFQHyBnSCt2yQ2nHKCHPP/Pv7Xq4Q==}
+
+  '@fontsource/sarabun@5.3.0':
+    resolution: {integrity: sha512-8GWxnEIG9g/2JlZxU+APaVwipcLMkZkBps9N1tEyBxXWaJEnAtHpuaDYmFVG7lzTgr28orG7//htD/rfxDlfFg==}
 
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
@@ -1392,6 +1404,8 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.0
 
+  '@fontsource/jetbrains-mono@5.3.0': {}
+
   '@fontsource/mitr@5.3.0': {}
 
   '@fontsource/noto-sans-thai-looped@5.3.0': {}
@@ -1399,6 +1413,8 @@ snapshots:
   '@fontsource/noto-sans-thai@5.3.0': {}
 
   '@fontsource/nunito@5.3.0': {}
+
+  '@fontsource/sarabun@5.3.0': {}
 
   '@jridgewell/resolve-uri@3.1.2': {}
 

@@ -19,7 +19,7 @@ const words = {
 
 const editorTheme = EditorView.theme({
   '&': { backgroundColor: '#171b2b', color: '#f2f5ff', fontSize: '16px' },
-  '.cm-scroller': { fontFamily: 'Consolas, monospace', lineHeight: '1.8', overflow: 'auto', minHeight: '200px', maxHeight: '480px' },
+  '.cm-scroller': { fontFamily: 'var(--font-code)', lineHeight: '1.8', overflow: 'auto', minHeight: '200px', maxHeight: '480px' },
   '.cm-content': { padding: '16px 0', caretColor: '#ffffff' },
   '.cm-gutters': { background: '#171b2b', color: '#bdc6dd', border: 'none', paddingRight: '8px' },
   '.cm-line': { padding: '0 16px 0 8px' },

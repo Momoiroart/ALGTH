@@ -304,7 +304,8 @@ describe('HOTFIX-D dark-mode text (Relief 1 Nov 10:49)', () => {
     reads([['#86efac', SURFACE], ['#fdba74', SURFACE], ['#fca5a5', SURFACE], ['#fdba74', PAGE], ['#fca5a5', PAGE]], 4.5);
   });
   test('light mode is unchanged', () => {
-    expect(value(steps, '.py-code', 'background')).toBe('#fbf8f2');
+    // 13 Nov (Owner run-now fixes, tokens only): the code box takes the paper token (#fbf8f3), was a fixed #fbf8f2.
+    expect(value(steps, '.py-code', 'background')).toBe('var(--paper)');
     expect(value('courses/posn/src/pycode/pycode.css', '.pc-goal code', 'color')).toBe('#1f7a4d');
     expect(value(trace, '.trace-answer-story', 'color')).toBe('#6b5b3e');
     expect(value(map, '.py-map li[data-done]>*', 'color')).toBe('#1f7a4d');
