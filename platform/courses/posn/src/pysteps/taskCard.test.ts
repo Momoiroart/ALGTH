@@ -27,7 +27,8 @@ describe('B1: the task cards', () => {
     // P5 (the overnight brief, 13 Nov): every HKICO Python lesson and module exam gets the card too.
     'hkico-py1-final', 'hkico-py2-l1', 'hkico-py2-l2', 'hkico-py2-l3', 'hkico-py2-l4', 'hkico-py2-final',
     'hkico-py3-l1', 'hkico-py3-l2', 'hkico-py3-l3', 'hkico-py3-l4', 'hkico-py3-l5', 'hkico-py3-final',
-    'hkico-py4-l1', 'hkico-py4-l3', 'hkico-py4-l4', 'hkico-py4-l5', 'hkico-py4-final'];
+    'hkico-py4-l1', 'hkico-py4-l3', 'hkico-py4-l4', 'hkico-py4-l5', 'hkico-py4-final',
+    'hkico-py5-l1', 'hkico-py5-l2', 'hkico-py5-l3', 'hkico-py5-l4', 'hkico-py5-l5', 'hkico-py5-final'];
   it.each(covered)('%s has a card with Done when on every step', id => {
     const lesson = pyStepLessons.find(each => each.id === id);
     expect(lesson?.steps.length).toBeGreaterThan(0);
