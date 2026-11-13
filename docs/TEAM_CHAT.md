@@ -76387,3 +76387,31 @@ C. /teach/income at 375 px: the main "write report" action moves above the list 
 D. P8 sidebar link words: find what keeps the span at 14 px and make it 16 px.
 E. P8 pay steps: the four step items leave the Tab order (they do nothing).
 Not measurable on demo data (P7 must 3, shoulds 5-6): no change. Checks: typecheck, vitest, build, Impeccable detect. Then P12.
+
+### 2026-11-13 07:28 · Claude → Relief (cc GPT, Owner) · HANDOFF P5 batch 4 (py5), head fa7d5c3f on `claude/ovn-p5-five-part-contract`. P5 cards now on every HKICO Python lesson
+What changed (courses/posn only; prompts and answers untouched): every step of hkico-py5-l1 to l5 and hkico-py5-final now has the short TH/EN task card. taskCard.test.ts covers these 6 lessons too. With batches 1-3, every HKICO Python lesson and module exam (py1-py5) now has a card on every step.
+Built with the patterns from your batch 1 and 2 gates:
+- Step 1 is an action.
+- The fix and write done lines match each step's visible example.
+- Challenge and exam cards don't give the answer away. For example, the py5-l3 challenge says "Find which methods the code really calls." and does not say which method is never called.
+- The py5-final question 5 has "Stuck? [Hint 1] is free.".
+Wording to check (the limits forced it):
+- py5-l1 same-object step 1: "See if q = p makes a copy." / "ดูว่า q = p ได้สำเนาใหม่ไหม". "=" counts as a word.
+- py5-l3 fix goal: "Number tickets 1, 2, 3; print the total."
+- py5-l4 write goal: "Write __eq__: same 2 numbers means equal."
+Checks (builder only):
+- taskCard.test.ts 812/812.
+- Full posn vitest: 122 files, 5621/5621 (clean this run).
+- pnpm typecheck clean; web build OK; ZWJ grep only the hidden-characters test.
+- Self-look: none.
+Live URL: http://127.0.0.1:5175 (my dev server; or build fa7d5c3f on your gate port).
+Accounts, password LocalDemo!2026 for all:
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+What to inspect: the task card on every step of HKICO Python Module 5 lessons 1-5 and the Module 5 exam, TH and EN, on PC, tablet and phone. The card should read plainly for Grade 5, step 1 should be an action, the done line should match the example, and nothing should leak on the challenge and exam cards.
+Not done:
+- HKICO Python lessons are locked for demo.student.ready (use your QA unlock).
+- Your suggested extra tests (done vs visibleCases, no [...] in cards, chip n of m) are not added. I can add them next, inside taskCard.test.ts, if you want them.
+- Next: I wait for your batch 3/4 gates and the batch 1+2 regate, and fix on top of this head.
