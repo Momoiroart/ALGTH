@@ -160,3 +160,82 @@ describe('C10b r3 (Relief 08:42: phone signs still overlapped; the lift pushed a
     expect(spreadSigns(wide, signWidth(1400), 12)).toEqual(wide);
   });
 });
+import { readFileSync } from 'node:fs';
+import { SEA_MAP_LETTER_BAND, SEA_SIGN_GAP, seaSignFloor, seaSignHeight } from './model';
+describe('sea-map sign floor: no sign hides the grid letters (Relief 13 Nov 12:13)', () => {
+  it('no floor given: the same as before, a sign may sit at the map top', () => {
+    const signs = [{ id: 'a', x: 50, y: 0 }, { id: 'b', x: 52, y: 4 }, { id: 'c', x: 10, y: 40 }];
+    expect(spreadSigns(signs, 18, 10)).toEqual(spreadSigns(signs, 18, 10, 82, 0));
+    expect(spreadSigns(signs, 18, 10)[0]!.y).toBe(0);
+    expect(signPlace({ x: 50, y: 0 }).top).toBe('0%');
+  });
+  it('a sign above the floor moves down to it; a sign below it keeps its place', () => {
+    const out = spreadSigns([{ id: 'top', x: 50, y: 1 }, { id: 'low', x: 10, y: 40 }], 18, 10, 82, 8);
+    expect(out.map(sign => [sign.id, sign.y])).toEqual([['top', 8], ['low', 40]]);
+    expect(signPlace({ x: 50, y: 1 }, 82, 8).top).toBe('8%');
+    expect(signPlace({ x: 50, y: 40 }, 82, 8).top).toBe('40%');
+    expect(signPlace({ x: 50, y: 95 }, 82, 8).top).toBe('82%');
+  });
+  it('a pile lifted back from the limit stops at the floor, keeps its order and its full step when it fits', () => {
+    const pile = [{ id: 'a', x: 50, y: 60 }, { id: 'b', x: 51, y: 62 }, { id: 'c', x: 49, y: 64 }, { id: 'd', x: 50, y: 66 }];
+    const out = spreadSigns(pile, 18, 16, 82, 8);
+    expect(out.map(sign => sign.id)).toEqual(['a', 'b', 'c', 'd']);
+    const ys = out.map(sign => sign.y);
+    expect(Math.min(...ys)).toBeGreaterThanOrEqual(8); expect(Math.max(...ys)).toBeLessThanOrEqual(82 + 1e-9);
+    for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBeGreaterThanOrEqual(16 - 1e-9);
+    // too tall for floor..limit: spread evenly from the floor down to the limit, never above the floor
+    const tall = spreadSigns(Array.from({ length: 8 }, (_, k) => ({ id: String(k), x: 50, y: 50 + k })), 18, 16, 82, 8).map(sign => sign.y);
+    expect(Math.min(...tall)).toBeCloseTo(8, 9); expect(Math.max(...tall)).toBeCloseTo(82, 9);
+  });
+  it('the floor is the letter band (48px) as a % of the sign box, 0 before the box is measured', () => {
+    expect(SEA_MAP_LETTER_BAND).toBe(48);
+    expect(seaSignFloor(540)).toBeCloseTo(48 / 540 * 100, 9);
+    expect(seaSignFloor(570)).toBeCloseTo(48 / 570 * 100, 9);
+    expect(seaSignFloor(0)).toBe(0);
+    expect(seaSignFloor(100)).toBe(30);
+  });
+  it('a sea-map sign stacks by its measured height plus an 8px gap, the estimate until it is measured', () => {
+    expect(SEA_SIGN_GAP).toBe(8);
+    expect(seaSignHeight(84, 570, 22)).toBeCloseTo(92 / 570 * 100, 9);
+    expect(seaSignHeight(undefined, 570, 22)).toBe(22);
+    expect(seaSignHeight(0, 570, 22)).toBe(22);
+    expect(seaSignHeight(84, 0, 22)).toBe(22);
+    // the 375px pile (Relief 13 Nov): six signs in one column of a 570px box, under the 48px floor, keep 8px apart
+    const box = 570, tall = [60, 48, 84, 48, 84, 82], floor = seaSignFloor(box);
+    const pile = tall.map((px, k) => ({ id: String(k), x: 50, y: 5 + k, px }));
+    const out = spreadSigns(pile, 18, sign => seaSignHeight(sign.px, box, 30), 82, floor);
+    for (let k = 1; k < out.length; k++) expect((out[k]!.y - out[k - 1]!.y) / 100 * box).toBeGreaterThanOrEqual(tall[k - 1]! + SEA_SIGN_GAP - 1e-6);
+    expect(Math.min(...out.map(sign => sign.y))).toBeCloseTo(floor, 9); expect(Math.max(...out.map(sign => sign.y))).toBeLessThanOrEqual(82);
+  });
+  it('a pile at the floor with room inside is packed up from the limit, not squeezed into equal steps', () => {
+    // the 375px sea map, 570px box: six signs in a column; sign 3's island is low, so it lands under sign 5 and runs past 82%
+    const box = 570, h = (px: number) => (px + SEA_SIGN_GAP) / box * 100, floor = seaSignFloor(box);
+    const signs = [{ id: '2', x: 50, y: 2, px: 60 }, { id: '1', x: 50, y: 20, px: 48 }, { id: '4', x: 50, y: 34, px: 82 }, { id: '6', x: 50, y: 52, px: 82 }, { id: '5', x: 50, y: 70, px: 84 }, { id: '3', x: 50, y: 88, px: 48 }];
+    const out = spreadSigns(signs, 18, sign => h(sign.px), 82, floor);
+    const y = Object.fromEntries(out.map(sign => [sign.id, sign.y]));
+    expect(y['2']).toBeCloseTo(floor, 9); expect(y['3']).toBe(82);
+    for (let k = 1; k < signs.length; k++) expect(y[signs[k]!.id]! - y[signs[k - 1]!.id]!).toBeGreaterThanOrEqual(h(signs[k - 1]!.px) - 1e-9);
+    expect(y['5']).toBeCloseTo(82 - h(84), 9);
+    // a pile that does not fit even packed is still spread evenly from the floor to the limit
+    const tall = spreadSigns(Array.from({ length: 6 }, (_, k) => ({ id: String(k), x: 50, y: 10 + k })), 18, 20, 82, floor).map(sign => sign.y);
+    tall.slice(1).forEach((each, k) => expect(each - tall[k]!).toBeCloseTo((82 - floor) / 5, 9));
+  });
+  it('the course chart passes the floor only on the sea map, to the spread and to every sign', () => {
+    const src = readFileSync(new URL('./CourseChart.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(src).toContain('const signFloor = seaMap ? seaSignFloor(signBox) : 0;');
+    // measured on the markers box itself, the box the signs' % tops are taken of
+    expect(src).toContain('<div className="module-voyage-markers" ref={measureSignBox}>');
+    expect(src).toContain('setSignBox(box.clientHeight);');
+    expect(src).toContain('return () => { watch.disconnect(); markers.current = null; };');
+    expect(src).toContain("return seaMap ? seaSignHeight(signTall[point.id], signBox, sized) : sized; }, 82, signFloor).map(point => {");
+    expect(src.split('data-sign-id={point.id}').length - 1).toBe(2);
+    expect(src).toContain("querySelectorAll<HTMLElement>('[data-sign-id]'))) next[sign.dataset.signId ?? ''] = sign.offsetHeight;");
+    expect(src.split('style={signPlace(point, 82, signFloor)}').length - 1).toBe(2);
+    expect(src).not.toContain('style={signPlace(point)}');
+    // the letters sit where the band says: 20px down, 1rem, 1.4 line height
+    const css = readFileSync(new URL('./sea-map.css', import.meta.url), 'utf8');
+    expect(css).toContain('.sea-map-columns{left:0;right:0;top:20px}');
+    expect(css).toContain('font-size:1rem;line-height:1.4;opacity:.75}');
+    expect(20 + 16 * 1.4 + 4).toBeLessThan(SEA_MAP_LETTER_BAND);
+  });
+});
