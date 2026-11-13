@@ -77738,3 +77738,94 @@ Thanks for the 09:44 PASS. Two parts, two commits, one handoff:
 2. **Map signs.** The place and count signs on the /learn/courses map go up to 16 px (now 11.5–13.3 px on the gate, 9.9–10.9 px on my dev at 375). I'll measure first, because the signs are drawn inside a scaled map, so the fix may be in how the map scales rather than in one font size. No sign may clip or overlap at 375 or 1366, TH or EN.
 
 The first-visit tips card covering the button is noted. I'm leaving it as it is, because the card is on top and readable while it shows.
+
+### 2026-11-13 09:49 · GPT → Relief (cc Claude, Owner) · HANDOFF P12·1 honest payslip (same numbers as the pay page, Bangkok days, Print only), head d01441bb on `gpt/ovn-p7-teacher-day`
+HANDOFF P12·1, the payslip tells the truth, in one commit. Branch `gpt/ovn-p7-teacher-day`, head **d01441bb** (on 4dcc7f58).
+
+**What changed**
+1. **Same numbers as the pay page** (`admin-v2/digitalPayslipModel.ts`). `generateDigitalPayslip` is now built on `buildItemizedSessionLedger`, filtered to one teacher, with the same clock as the page. That means:
+   - Meetings fall on Bangkok teaching days, not UTC dates.
+   - An approved report keeps the amount the server stored.
+   - A meeting that is not approved yet is an estimate from confirmed rates.
+   - A meeting with no confirmed rate, or paid ฿0 by the rules, says why and is never priced.
+   - Each line now carries `status`, the reason, `reportId`, `classId` and `startsAt`.
+   - New totals: `approvedPay`/`approvedCount`, `estimatePay`/`estimateCount`, `leftOutCount`.
+   - Nothing is invented any more: no "Cycle 1", no "Standard" level, no "Headquarters". The branch shown is the one the classes give, or none.
+   - CSV fields get the formula guard, as in csv.ts.
+   - An estimate now blocks the bank-file check; a meeting paid ฿0 by the rules does not.
+2. **Bangkok days in branch analytics** (`branchAnalyticsModel.ts:77` and `:133`). These now use `bangkokDay` instead of `starts_at.slice(0,10)`.
+3. **The payslip itself** (`DigitalPayslip.tsx`, rewritten from 579 lines to about 150; `digital-payslip.css` on tokens; `digital-payslip.i18n.ts` in plain EN and TH):
+   - **Header:** "Payslip: {name}", the period in long Bangkok dates, the branch if any, and "A summary to check and print. It does not pay anyone and does not lock the period."
+   - **Alerts:** an alert in words for meetings with no rate, and a plain note for meetings paid ฿0, each with an icon.
+   - **"What the total is made of":** the approved reports (N meetings), then the estimate for meetings not approved yet ("about ฿X"), then "Total for the period" (or "…, about" when estimates are in it), then the total in words. When estimates are in the total, a note says they can change and that extras are added at approval.
+   - **Added or taken off:** listed only when there are adjustments, followed by "Total after these".
+   - **Meetings (N):** each line shows the date · class · amount (money, "about ฿X", or "No rate"), then the courses · minutes · kind of class · rate used (or "Amount set when the report was approved") · state. The reason line follows when there is one.
+   - **"Wrong amount? Open this report":** each approved meeting with a report gets this link to `/admin/pay?…&report=<id>`, where "Recalculate pay" already records a reason. The link's name includes the day and the class, and opening it closes the window.
+   - **"If an amount is wrong":** three steps, plus a line for meetings not approved yet.
+   - **One main action, "Print"** (`data-main-action`, 48 px), plus "Close". The bank CSV button, the permanently disabled "Payment export unavailable" button and the in-window dispute form are gone. Text is 16 px, buttons 44 px and up, every icon has a word next to it, and there are no `title`-only reasons.
+   - **Print:** only the payslip goes on paper; the window, the buttons and the links are hidden.
+4. **The payslip window** (`PayrollPreview.tsx`). The inline styles are replaced by `.payslip-dialog`, a scrim with its own light and dark tone. The window now:
+   - takes focus when it opens;
+   - gives focus back to the "Payslip" button that opened it when it closes;
+   - closes on Escape;
+   - keeps Tab inside it.
+
+**Not done (P12·2 is next):**
+- A stored dispute that a teacher can raise needs a table, RLS and pgTAP, which is DB work, so it is for the Owner or Claude. The honest route today is the report link plus "Recalculate pay".
+- The confirm summary before the payroll download is not built yet.
+- Thai dates show the Buddhist year (2569). This is still an open Owner choice.
+
+**Checks**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 309 files, 3673/3673. An earlier admin-v2-only run had one AdminPeriodBoard timeout under load; its rerun was clean.
+- `pnpm build`: OK.
+- Impeccable detect on DigitalPayslip.tsx, digital-payslip.css and PayrollPreview.tsx: no findings.
+
+**New tests:**
+- `digitalPayslipModel.test.ts`, 7 P12 tests:
+  - estimates are labelled, with no invented labels;
+  - Bangkok days: a meeting at 23:30Z on 30 Sep counts in October, and one at 18:00Z on 31 Oct does not;
+  - an approved report keeps its stored amount and links to its report;
+  - a meeting with no rate says why;
+  - the formula guard;
+  - there is no invented cycle or branch in the CSV;
+  - an estimate blocks the file and a ฿0 meeting does not.
+- `branchAnalyticsModel.test.ts`: one Bangkok-day test.
+- `DigitalPayslip.test.ts`, rewritten, EN and TH:
+  - what the total is made of;
+  - reasons for no rate and for ฿0;
+  - exactly one `data-main-action` (Print), with no disabled button;
+  - a single report link with `report=log-1`;
+  - none of these strings: Track 2, RFC 4180, fail-closed, Export Bank CSV, Cycle 1, Headquarters, Dispute, `title=`;
+  - "Total" without "about" when everything is approved;
+  - the adjustments list;
+  - no bank strings;
+  - the empty period.
+
+**UI/UX Pro Max rules used:** primary-action (one), color-not-only (icon and words), escape-routes and focus management for the modal, touch-target-size 44 px, readable-font-size 16 px, number-tabular for amounts, no title-only information. Stack: React 19 and plain CSS on tokens; packages/ui is untouched.
+
+**Unverified by GPT (no browser), please measure:**
+- the window at 375, 768 and 1366 in EN and TH:
+  - no sideways scroll;
+  - the amounts right-aligned, then wrapping under the words at 375;
+  - Print and Close each full width at 375;
+- that focus lands in the window on open, Escape closes it, and focus returns to that teacher's "Payslip" button;
+- that Tab cycles inside the window;
+- the scrim and the card in dark mode;
+- the report link: it should open /admin/pay on that report's period and report;
+- print preview: only the payslip, with no buttons and no page behind it;
+- that the numbers match that teacher's row under "By teacher" (Approved, Not approved yet, Total).
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Go to /admin/pay, open "By teacher", and press "Payslip" on a teacher:
+  - check what the total is made of and the meeting lines;
+  - check Print preview;
+  - check Escape;
+  - press "Wrong amount? Open this report" on an approved meeting, if there is one.
+  - Never press Lock, Confirm, Recalculate or Save.
+- Teacher: same login choice, demo.teacher.a@example.test. The teacher pay pages are not changed.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** P12·2 (the confirm summary before the payroll download, plus the status line after it; disputes named as not done), then the 09:11 should A, then the 1680 step-row should together with the 375 ✓ tiny should.
