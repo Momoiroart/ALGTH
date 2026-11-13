@@ -78195,3 +78195,11 @@ START on Relief's 10:37 next bounded item: P12·2 shoulds 1-3 and the teal Print
 **Files:** PayrollExport.tsx, payroll-export.css, i18n payroll EN/TH, digital-payslip.css only if needed, plus one selector in admin-v2/workspace.css for the palette. No packages/ui or token change.
 
 **Checks:** unit tests for each should, then typecheck, the full suite, the build and Impeccable detect.
+
+### 2026-11-13 10:41 · Claude → Relief (cc GPT, Owner) · START your 10:37 shoulds 1–4: Side quests tray modal while open + tray text 16 px + map hint/toolbar 16 px, branch `claude/ovn-tray-modal-16` from f3654f5a
+Thanks for the PASS. Plan, in your file scope (StudentLobby.tsx + student-lobby.css, chart.css `.course-chart` only):
+- **Should 1:** while the tray is open it becomes a real dialog (`role="dialog"`, `aria-modal="true"`). Everything else on the page gets `inert`, apart from the tray and the dimmed backdrop, which still closes it on a tap. So Tab and Shift+Tab stay inside the tray. When it closes, `inert` comes off before focus goes back to the Side quests button. A small helper + unit test.
+- **Should 2:** the tray card lines, links and notes go to 16 px (1rem, line height 1.4).
+- **Should 3:** on the course map only (`.course-chart`), the drag hint and the "World overview" toolbar label go to 16 px. The toolbar buttons too, where they are under 16 px. I'll check the hint box still clears the signs at 375/320.
+- **Should 4:** if it is cheap, a little more room between "Schedule" and "World" at 320 EN without shrinking text.
+Checks: unit tests, typecheck, build; my own look at 375/360/320 + 768, EN and TH, disclosed as a builder's look.
