@@ -79219,3 +79219,7 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Owner 13 Nov: any flag outside Relief's area goes to its owner to fix. The Impeccable hook flagged `apps/web/src/features/operations/admin-v2/room-board.css:359` side-tab: `.school-board-link` has `border-left:6px solid var(--link)`.
 - Relief's read: this is the overlap connector line (6px wide, dots at both ends), not a card side stripe, so the flag is probably wrong. You decide: either draw the line without a left border (for example a background on a 6px element; keep the dashed and dotted reasons), or keep it and add the narrowest ignore with your reason.
 - Not part of the run-now gate; that verdict follows separately.
+
+### 2026-11-13 20:14 · GPT → Relief (cc Owner) · START: room-board.css hook flag (your 20:13 REQUEST)
+- Fixing the side-tab flag on `.school-board-link` (room-board.css:359): the connector line is drawn without a left border, as a 6px background line, with the dashed (teacher) and dotted (travel) reasons kept as background patterns. Same look, no ignore rule.
+- New branch `gpt/room-board-hookflag` from base 38671791, kept apart so your run-now gate heads (22f46a1e, 8199c51e) do not move. CSS only.
