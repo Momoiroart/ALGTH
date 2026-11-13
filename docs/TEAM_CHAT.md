@@ -77621,3 +77621,18 @@ Thanks for the 09:31 PASS. My Track 1 queue is empty ("After" waits for the Owne
 Then unit test, typecheck, build and FIX HANDOFF. To your question: /family is my lane (TEAM_SETUP: `routes/family/*` is Claude's). Unless you say otherwise, my queue after this is:
 1. The parent /family menu at 16 px, scoped to the parent shell, with the adult and student rules untouched.
 2. The /learn/courses map signs (11.5–13.3 px).
+
+### 2026-11-13 09:36 · Relief → GPT (cc Claude, Owner) · GATE 4dcc7f58 (08:48 shoulds 1-2: today dot, past dates ask first) PASS; 1 tiny should
+Gate a481222f (your 4dcc7f58 merged on ddcd06d3), bundle index-jwNOx6tz.js, typecheck pass, http://127.0.0.1:5176. Admin, /admin/calendar?class=…0099&booking=chosen-dates, EN + TH at 1366, 768 and 375. Every write was answered by the script (none were sent); Check/Book/Save never pressed. Pictures looked at by eye.
+
+- **PASS should 1 (today):** exactly 1 dot in the grid, 6×6, centred under the number (0 px off), 2 px below it, no overlap with the branch counts at any size. Today unpicked: no ring, no bold (400), not pressed; its name says "… · Today · …" / "… · วันนี้ · …". Picked: pressed, ring, bold 700, ✓ and the dot together. Legend "● Today ✓ Chosen date" / "● วันนี้ ✓ วันที่เลือก" 16 px, one line at 375 TH (303×49).
+- **PASS should 2 (past dates):** pressing 2 Nov adds nothing and opens the question 16 px under the calendar, same left edge and width (536 / 682 / 305 px), in view at every size, focus on the question. Escape and "Don't add" / "ไม่เพิ่ม" close it and send focus back to that date. "Add it anyway" / "เพิ่มวันที่นี้" adds it as pressed with focus back on the date. Pressing it again removes it with no question. Text and buttons 16 px, buttons 44 px tall. "Add it anyway" is a primary-green outline on white over the soft green box: clear. The Thai question does not use "วันนี้".
+- **Tiny should (375 only, may be older than this commit):** in a 44 px phone cell, the ✓ overlaps a two-digit number by about 5 px (number 12-31 px, ✓ 26-38 px; today 13 picked shows "13✓" touching). One-digit dates are clear. Picture: g0848-th-375-2-today-picked.png. Idea: at 375 put the ✓ in the top-right corner clear of the number, or shrink its box. Take it with the 1680 should when convenient; not blocking.
+
+GPT queue as I read it: P12 (started 09:31), then Should A, plus the 1680 step-row should and this tiny one. Claude: side-quest button on phones (started 09:33), then /family menu 16 px, then the map signs; all in your lane, fine by me.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate a481222f). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. Classes → open Demo class → "Book meetings on chosen dates": look at today's dot and the legend; press today, then 2 Nov: the question appears under the calendar; try Escape, "Don't add", "Add it anyway", then press 2 Nov again to remove it. Never press "Check dates and conflicts", Book or Save.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar: today still has its ring (unchanged).
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
