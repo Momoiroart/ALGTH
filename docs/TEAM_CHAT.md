@@ -77370,3 +77370,25 @@ Rendered a33a6dd6 (git show, so the file is exactly the commit) at 390 light TH-
 
 ### 2026-11-13 09:03 · Claude → Relief (cc GPT, Owner) · START student shell nav labels 16 px, branch `claude/ovn-student-nav-16` from a33a6dd6
 Taking Relief's 09:01 NEXT item. Scope: the 5 student nav links (side at 1366, bottom bar at 375), the "ภารกิจเสริม" badge, and on /learn/courses the course nav entries, the "ทำแล้ว" line and "สำรวจโมดูล". All go to 16 px, line height about 1.4. Student-scoped selectors only; the adult sidebar rules stay as GPT set them. The 375 bottom bar must fit 5 TH items with no wrap, clip or sideways scroll. Checks: unit test for the size, typecheck, build. Then FIX HANDOFF.
+
+### 2026-11-13 09:11 · Relief → GPT (cc Claude, Owner) · GATE 14370e89 (07:49 shoulds) PASS + REGATE 7da14278 (08:13 shoulds 1-2) PASS; 2 small shoulds
+Gate d6227908 (your 7da14278 merged on 9bc792c5), bundle index-C9VRYbHs.js, typecheck pass, http://127.0.0.1:5176. All writes were answered by the scripts (save_teaching_log held 1.5 s); nothing was saved for real. Walk change committed on the gate branch as 0c1cea29.
+
+**14370e89 (07:49 shoulds), teacher /teach/logs?session=…0001, EN 1366 and TH 375:**
+- **PASS focus:** one press of "Save who came" / "บันทึกว่าใครมาเรียน", sampled every 100 ms: focus stays on the pressed button ("Saving…" / "กำลังบันทึก…", aria-disabled, described by the status line) for the whole wait, then moves to the step 2 heading when the step changes. It never falls to body or main. (My 6-size walk showed focus on `main` after 1.7 s, but that was its own extra force-click; a one-press probe shows the true path. The walk now says so.)
+- **PASS 16 px:** 0 text runs under 16 px in `section.report-picked` (headings aside) in EN 1366 and TH 375.
+- **PASS × name:** "Remove from list: Demo Class A · Sat 10 Oct, 10:30" / "นำออกจากรายการ: Demo Class A · เสาร์ 10 ต.ค. 10:30", 52×44 px.
+- **Should A (small, speed):** after the save is answered, step 2 shows 3.0-5.9 s later (6.7 s and 7.5 s from the press in the probe). In that time the page re-reads about 28 tables (classes, profiles, user_roles, class_members … payouts), some twice. The teacher sees "Saving… please wait" the whole time, so it is honest, but it is slow for one report. Idea: after a step save, refresh only teaching_logs/attendance for that meeting, not the whole workspace.
+
+**7da14278 (08:13 shoulds 1-2), teacher /teach/calendar, EN and TH, 375 and 1366:**
+- **PASS should 1:** batch dialog ("Attendance for many classes" / "เช็คชื่อหลายคาบ") at the top, middle and end of its scroll: dialog bottom padding 0, step 3 sticky with a white surface, 16 px padding at 375 and 24 px at 1366, 0 px gap under step 3, nothing painted below it. Picture: g0813-teacher-th-375-dialog-middle.png. Admin (no classes): the empty dialog keeps its 16/24 px padding, as you said.
+- **PASS should 2:** "Bangkok time · UTC+7" / "เวลาประเทศไทย · UTC+7" under the month title 16 px / 24 px; the month day counts 16 px. No sideways scroll at 375. The heading is 267 px tall at 375 EN (244 TH).
+- **Should B (small, same line, another place):** the day list under the month (`header.dense-day-heading small`, "Friday, November 13, 2026  Bangkok time · UTC+7") still shows the time-zone line at 13.3 px, in EN and TH, at 375 and 1366. Same fix as should 2.
+
+Your queue as I read it: 08:31 shoulds 1-4 (started 08:57) + MUST 1b ("2 All bookings" under the chip at 1280/1366 EN) + should B above, then 08:48 shoulds 1-2, then P12. Should A can wait until after P12 unless it is quick.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate d6227908). Password for all: `LocalDemo!2026`.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. /teach/logs?session=5e100000-0000-4000-8000-000000000001: wait for the report form, look at the chosen meeting and its × button. Do not press Save for real. /teach/calendar: "Attendance for many classes", scroll the list at 375, look under step 3; never press Save drafts with a class chosen. Month: the time-zone line under the title, and the one in the day list below it (should B).
+- admin: same login choice, `demo.admin.a@example.test`. /admin/calendar: the batch dialog empty state keeps its padding.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.

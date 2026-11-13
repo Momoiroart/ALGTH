@@ -4063,3 +4063,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 08:59 · Relief · REGATE P11·3 MUST 1 toolbar 0a8f35fc: controls PASS (0 overlaps, 45 views admin+teacher EN/TH, full date); MUST 1b "2 All bookings" under "All branches" at 1280/1366 EN
 
 ## 2026-11-13 09:01 · Relief · REGATE Claude (b) plan page a33a6dd6 PASS (Thai sketch words, 16px badges, sketch text >=16.2px); Claude next: student shell nav 16px
+
+## 2026-11-13 09:11 · Relief · GATE 14370e89 07:49 shoulds PASS (focus held, 16px, × names) + REGATE 7da14278 08:13 shoulds 1-2 PASS; shoulds: 3-6 s refetch after a step save, day-list time-zone line 13.3px
