@@ -36,7 +36,8 @@ export const familyEn = {
   calendar: 'Class calendar', prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'Today',
   monthList: 'Classes this month',
   // The Week view of the same calendar (Owner 5-6 Oct): the staff Week's look, with none of its staff controls.
-  calendarView: 'Calendar view', viewWeek: 'Week', viewMonth: 'Month', prevWeek: 'Previous week', nextWeek: 'Next week', today: 'Today',
+  calendarView: 'Calendar view', viewWeek: 'Week', viewMonth: 'Month', monthEarlier: 'Earlier days', monthLater: 'Later days',
+  monthSwipe: 'The month is wider than the screen: slide it sideways, or use the arrows, to see every day.', prevWeek: 'Previous week', nextWeek: 'Next week', today: 'Today',
   weekList: 'Classes this week', noSessionsWeek: 'No classes this week.', calendarLoading: 'Loading classes…',
   weekNote: 'Times are Thailand time. Choose a class to see its details.', todayBadge: 'Today',
   startedBefore: 'Started the day before', endsAfter: 'Ends the next day',
@@ -62,7 +63,7 @@ export const familyEn = {
   glanceNotesLatest: (day: string) => `latest ${day}`,
   classStreak: (n: number) => n === 1 ? '1 class in a row' : `${n} classes in a row`,
   daysLearned: (n: number) => `Learned on ${n} of the last 7 days`,
-  topicsLabel: 'Topics on this page', topicCalendar: 'Calendar', topicLearning: 'Learning',
+  topicsLabel: 'Topics on this page', topicsBack: 'Earlier topics', topicsMore: 'More topics', topicCalendar: 'Calendar', topicLearning: 'Learning',
   attendance: 'Attendance',
   attendedOf: (attended: number, total: number) => total === 1 ? (attended ? 'Came to the last class' : 'Missed the last class') : `Attended ${attended} of the last ${total} classes`,
   attendList: 'Recent classes, newest first', attendPresent: 'present', attendAbsent: 'absent',

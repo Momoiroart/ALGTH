@@ -249,7 +249,7 @@ export function FamilyPage() {
       </button>)}</div>
       {/* A cancelled class before the next one is the one heads-up, said in words (the icon and tint are extra). */}
       {!data.sessionsUnavailable && data.cancelled && <p className="family-next-notice family-headsup" role="note"><CircleSlash size={18} aria-hidden="true"/><span><b>{t.cancelledOn(className(data.cancelled.class_id), dayShort(data.cancelled.starts_at), daysUntil(data.cancelled.starts_at))}</b>{next && ` ${t.nextBelow}`}</span></p>}
-      <FamilyTopics topics={topics} label={t.topicsLabel} goTo={goTo} hashOpened={hashOpened}/>
+      <FamilyTopics topics={topics} label={t.topicsLabel} back={t.topicsBack} more={t.topicsMore} goTo={goTo} hashOpened={hashOpened}/>
       {/* The four things a parent checks, each said once: when the next class is, what the teacher wrote, whether the
           child came to class and how the week went. A failed request says so; it never pretends there is nothing. */}
       <div className="family-cards">

@@ -160,7 +160,8 @@ export const studentEn = {
   schedule: {
     title: 'My schedule', intro: 'See when your classes meet.',
     calendar: 'My classes', prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'Today', monthList: 'Classes this month',
-    calendarView: 'Calendar view', viewWeek: 'Week', viewMonth: 'Month', prevWeek: 'Previous week', nextWeek: 'Next week', today: 'Today',
+    calendarView: 'Calendar view', viewWeek: 'Week', viewMonth: 'Month', monthEarlier: 'Earlier days', monthLater: 'Later days',
+    monthSwipe: 'Slide the month sideways, or tap the arrows, to see every day.', prevWeek: 'Previous week', nextWeek: 'Next week', today: 'Today',
     weekList: 'Classes this week', noSessionsWeek: 'No classes this week.', noSessionsMonth: 'No classes this month.',
     calendarLoading: 'Opening your schedule…', calendarUnavailable: 'We could not open your schedule yet.', tryAgain: 'Try again',
     weekNote: 'Times are Thailand time. Choose a class to see more.', todayBadge: 'Today',

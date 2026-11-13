@@ -1,0 +1,17 @@
+/* A strip that scrolls sideways (topic tabs, the Month grid on a narrow screen): each end that still hides content
+   fades and shows a round arrow button, so nobody has to guess there is more (Relief run-now C1 and C3, 13 Nov).
+   The strip is the cue box's first child; nothing shows when everything fits. The box itself must be positioned. */
+.scroll-cue[data-more-end] > :first-child{-webkit-mask-image:linear-gradient(to right,black calc(100% - 64px),transparent);mask-image:linear-gradient(to right,black calc(100% - 64px),transparent)}
+.scroll-cue[data-more-start] > :first-child{-webkit-mask-image:linear-gradient(to left,black calc(100% - 64px),transparent);mask-image:linear-gradient(to left,black calc(100% - 64px),transparent)}
+.scroll-cue[data-more-start][data-more-end] > :first-child{-webkit-mask-image:linear-gradient(to right,transparent,black 64px,black calc(100% - 64px),transparent);mask-image:linear-gradient(to right,transparent,black 64px,black calc(100% - 64px),transparent)}
+.scroll-cue > :first-child{scroll-padding-inline:48px}
+.scroll-cue .scroll-cue-arrow{position:absolute;top:4px;z-index:1;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:1px solid var(--color-border);border-radius:999px;background:var(--color-surface);color:var(--color-ink);cursor:pointer;touch-action:manipulation;transition:transform 120ms var(--ease-out, ease-out),border-color 120ms,color 120ms}
+.scroll-cue .scroll-cue-arrow[data-side="start"]{inset-inline-start:0}
+.scroll-cue .scroll-cue-arrow[data-side="end"]{inset-inline-end:0}
+.scroll-cue .scroll-cue-arrow:hover{border-color:var(--color-primary);color:var(--color-primary)}
+.scroll-cue .scroll-cue-arrow:active{transform:scale(.96)}
+.scroll-cue .scroll-cue-arrow:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){.scroll-cue .scroll-cue-arrow{transition:none}}
+/* The Month grid's cue box (the topic tabs' nav is already sticky, so it is positioned). */
+.fam-month-cue{position:relative;min-width:0}
+.fam-month-hint{margin:0 0 8px}

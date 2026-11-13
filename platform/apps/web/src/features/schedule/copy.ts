@@ -5,7 +5,7 @@ import type { SessionState } from './scheduleModel';
  * for a child (studentEn.schedule and studentTh.schedule carry the same keys). */
 export type ClassCalendarCopy = Pick<FamilyCopy,
   'calendar' | 'prevMonth' | 'nextMonth' | 'thisMonth' | 'monthList' | 'noSessionsMonth' | 'calendarUnavailable' | 'tryAgain'
-  | 'calendarView' | 'viewWeek' | 'viewMonth' | 'prevWeek' | 'nextWeek' | 'today' | 'weekList' | 'noSessionsWeek'
+  | 'calendarView' | 'viewWeek' | 'viewMonth' | 'monthEarlier' | 'monthLater' | 'monthSwipe' | 'prevWeek' | 'nextWeek' | 'today' | 'weekList' | 'noSessionsWeek'
   | 'calendarLoading' | 'weekNote' | 'todayBadge' | 'startedBefore' | 'endsAfter' | 'sessionOpen' | 'legend' | 'legendOther'
   | 'detailWhen' | 'detailLength' | 'detailMinutes' | 'detailRoom' | 'detailType' | 'detailStatus' | 'detailReason'
   | 'statusScheduled' | 'statusNow' | 'statusCancelled' | 'statusDone' | 'close' | 'kinds'>;

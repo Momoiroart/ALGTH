@@ -148,7 +148,8 @@ export const studentTh: StudentCopy = {
   schedule: {
     title: 'ตารางเรียนของฉัน', intro: 'ดูวันและเวลาเรียนของแต่ละชั้นเรียน',
     calendar: 'ชั้นเรียนของฉัน', prevMonth: 'เดือนก่อน', nextMonth: 'เดือนถัดไป', thisMonth: 'วันนี้', monthList: 'ชั้นเรียนเดือนนี้',
-    calendarView: 'มุมมองตารางเรียน', viewWeek: 'สัปดาห์', viewMonth: 'เดือน', prevWeek: 'สัปดาห์ก่อน', nextWeek: 'สัปดาห์ถัดไป', today: 'วันนี้',
+    calendarView: 'มุมมองตารางเรียน', viewWeek: 'สัปดาห์', viewMonth: 'เดือน', monthEarlier: 'วันก่อนหน้า', monthLater: 'วันถัดไป',
+    monthSwipe: 'เลื่อนตารางไปด้านข้าง หรือแตะลูกศร เพื่อดูให้ครบทุกวัน', prevWeek: 'สัปดาห์ก่อน', nextWeek: 'สัปดาห์ถัดไป', today: 'วันนี้',
     weekList: 'ชั้นเรียนสัปดาห์นี้', noSessionsWeek: 'สัปดาห์นี้ไม่มีเรียน', noSessionsMonth: 'เดือนนี้ไม่มีเรียน',
     calendarLoading: 'กำลังเปิดตารางเรียน…', calendarUnavailable: 'ยังเปิดตารางเรียนไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
     weekNote: 'เวลาที่แสดงเป็นเวลาประเทศไทย เลือกชั้นเรียนเพื่อดูรายละเอียด', todayBadge: 'วันนี้',
