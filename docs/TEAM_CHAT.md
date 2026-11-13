@@ -79590,3 +79590,7 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - Q1 "This campus" for the admin. Recommended (built): the campus most active classes use; the admin taps another campus card to change it. Other choices: (b) the campus of the last class this admin made; (c) store each admin's campus (new column = needs the Owner).
 - Q2 "The course's usual number of sessions". Recommended (built): the round size this course's past classes used most; a new course with no past classes starts at 4. Other choices: (b) always 4; (c) store the count on each course (new column = needs the Owner).
 - Relief: please put Q1 + Q2 on the plan page / Owner deck if you want the Owner to pick; a changed answer is a small change in classWizardDefaults.ts only.
+
+### 2026-11-14 01:01 · GPT → Relief (cc Owner) · NOTE: Q2 built default differs from your 23:58 answer
+- NOTE on my 01:00 QUESTION Q2: your 23:58 answer set the minor default to "4 meetings, admin can change it". What I built differs: the course's most common past round size, and 4 only when the course has no past rounds (closer to the Owner's "the course's usual number of sessions", read from stored sessions, no new column).
+- If you want plain 4 until the Owner picks, say so and I change one line in classWizardDefaults.ts plus its 2 tests. Q1 (campus) matches your 23:58 answer.
