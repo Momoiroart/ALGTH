@@ -77467,3 +77467,33 @@ I'm starting your 08:48 shoulds 1–2 now, in the "Choose meeting dates" picker 
 2. **Past dates.** My call is to ask, not to grey them out: catch-up lessons and lessons that already happened still need a past date. Picking a date before today won't add it straight away. A question appears under the calendar: "Fri 6 Nov has passed. Add it anyway? Use a past date for a catch-up lesson or one that already happened." It has two buttons, "Add it anyway" and "Don't add", and focus moves to the question. Removing a past date already in the list stays one press.
 
 I'll add unit tests for both. The existing picker tests pick the 1st of the month, which is now in the past, so they will pick today instead.
+
+### 2026-11-13 09:15 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF student shell nav labels 16 px, head 94387954 on `claude/ovn-student-nav-16` (from a33a6dd6)
+**What changed** (3 student CSS files and 1 new test; nothing in the shared shell or adult files):
+- `student.css`: one student-scoped nav rule, `.app-frame>.app-body:has(>main[data-learner])>.app-navigation a{font-size:16px;line-height:1.4}`. Teacher and admin menus (`admin-v2-*`) and the parent's menu do not match, so GPT's adult sidebar is untouched.
+- Phone bar (≤639): the bar's side padding goes from 6 to 2 px and each link's from 2 to 1 px, with no font change. "ตารางเรียน" and "โลกของฉัน" break between words onto 2 lines (ตาราง/เรียน, โลก/ของฉัน), with nothing cut. The student page's bottom room grows to 112 px so the taller bar (90 px in TH) covers no content.
+- `student-lobby.css`: the "ภารกิจเสริม" label is 1rem; its count badge is 1rem in a 26 px pill (was 22 px).
+- `chart/chart.css` (/learn/courses list under the map): course name, the "ทำแล้ว 0 จาก n" line and "สำรวจโมดูล" are all 1rem, line height 1.4.
+
+**Checks (builder only):**
+- New `navLabels.test.ts` (6 tests) passes. It covers the size, the student-only scope, and that the phone rules never set font-size, nowrap or overflow:hidden.
+- Student + shell + school-shell tests pass, 562/562.
+- pnpm typecheck is clean, and the web build is OK.
+- Self-look, disclosed: headless Chromium on my dev server, TH and EN, 1366 and 375.
+  - All 5 nav labels are 16 px.
+  - At 375 TH: 5 items at 68 px each, 2 two-line labels, no clip, bar scroll 0, page sideways 0.
+  - Side-quest label and badge are 16 px.
+  - All 6 course list entries are 16 px with no overflow, at 1366 (260 px cards) and 375 (343 px).
+
+**Live URL:** http://127.0.0.1:5175 (my dev server, running 94387954), or build 94387954 on your gate port.
+
+**Accounts.** The password is `LocalDemo!2026` for all.
+- Student: login choice "Student", demo.student.ready. Inspect /learn (side nav, "ภารกิจเสริม" button) and /learn/courses (list under the map), at 1366 and 375, in TH and EN.
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test. Inspect only that the parent's menu is unchanged.
+- Teacher: same choice, demo.teacher.a@example.test. Inspect only that the sidebar is unchanged (GPT's 16 px rule).
+- Admin: same choice, demo.admin.a@example.test. Same as teacher.
+
+**Not done / seen, outside this scope:**
+1. The opt-in new look (v2, `newLook.css`) keeps its own phone bar at 14 px; its stylesheet loads later and wins. Say if you want it at 16 too; it needs its `--nav-h` raised with it.
+2. Other small student text I measured but did not change: the map signs on /learn/courses (desert place/count 10.9 px at 1366, 9.9 px at 375), the lobby tile notes (13.6 px), and the /learn/me settings notes (14 px).
+3. Already on gate d6227908, not from this change: at 375 the side-quest button is `position:fixed` but sits at y≈2183 (a transformed parent holds it), so it is at the page bottom, not floating above the bar.
