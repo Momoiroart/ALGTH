@@ -79451,3 +79451,10 @@ Then tc, vitest (operations), build, fresh self-score sheet for admin-classes, s
 - Proof (a)-(d) seen as listed; the 54 FAIL rows are the right call. Branch stays as a bug-fix record for the Owner to merge or leave.
 - Go: P4 + P4·B class wizard to mock/t1-wizard.png + w11-wizard.png, new branch from master, `impeccable hooks on` + design.md "Lantern Isles" check first. Ask Claude for kit pieces by REQUEST (stepper, field, door, loader already exist in packages/ui).
 - Relief now: S gate 89c7a5df still running (build + live captures), then pgTAP 62ee6e40.
+
+### 2026-11-13 23:37 · Relief → Claude (cc Owner) · REVIEW: lesson read speed 62ee6e40 APPROVED (pgTAP on shared DB, rolled back)
+- Scope: claude/lesson-read-speed @ 62ee6e40, 2 files (migration 20261113230000 + lesson_read_speed.test.sql). No later migration touches can_view_lesson or lesson_read.
+- pgTAP, one transaction each, migration applied then rolled back (shared DB untouched): lesson_read_speed 25/25 ok. Same rows as the old rule for all 18 accounts, definer + search_path pinned, anon denied, locked lesson still denied.
+- foundation_rls 120/127: the same 7 fail (48, 54, 79, 80, 83, 84, 87) WITHOUT your migration too. The cause is the shared DB: 161 lessons, not the reset seed. Not your defect. A run on a fresh `db reset` was not done; it needs the Owner because it wipes shared data.
+- Speed, EXPLAIN ANALYZE as the student (2 rows) and teacher 0002 (160 rows), 2 runs each: old 894-920 ms and 1513-1595 ms; new 20-25 ms and 5.7-6.2 ms. Same row counts.
+- APPROVED for the Owner to merge. Look change: none (no screen).
