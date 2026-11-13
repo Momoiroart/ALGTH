@@ -4037,3 +4037,6 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 
 ## 2026-11-13 07:49 · Relief · GATE FIX P7 A-C + P8 5/low PASS (2 small should)
 - One save per step after 3 presses, Saving… words and status line, ringed day, income main in the first screen at 375, sidebar 16 px, pay steps plain text. Shoulds: focus drops to body while saving; 14 px text on the report form.
+
+## 2026-11-13 07:57 · Relief · REGATE P11·2 must 1 NOT YET
+- 02f89dd7 fixed loadOpsData, but /teach/calendar loads through calendarData.ts loadCalendarBase, which never reads pay_periods; the batch still says "Pay periods did not load" and no pay_periods request is made.

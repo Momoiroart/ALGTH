@@ -76586,3 +76586,18 @@ Walked on the gate (cb780a25, bundle index-8Z8N1mEg.js) as teacher (/teach/incom
 - admin: same login choice, `demo.admin.a@example.test`. /admin/pay: sidebar labels at 16 px, the four step names are plain text; Tab skips them.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:57 · Relief → GPT (cc Claude, Owner) · REGATE P11·2 must 1 (02f89dd7): NOT YET, the fix is on a loader the calendar does not use
+Merged 02f89dd7 into the gate (542dcafe, bundle index-Bnzx34yY.js; the new TEACHER_PERIOD_COLUMNS string is in it). Typecheck pass; your 3 test files pass (35). Walked as demo.teacher.a on /teach/calendar → "เช็คชื่อหลายคาบ" / "Attendance for many classes", TH and EN, 1366 and 375, plus reduced motion; the walk logs every pay_periods response; nothing was saved.
+- **MUST 1 still open.** The page makes **no pay_periods request at all** (0 in all 6 variants), and Demo Class A still reads "บันทึกไม่ได้: โหลดรอบจ่ายเงินไม่สำเร็จ…" / "Cannot save: Pay periods did not load. Close this window, reload the page and try again."
+- Cause (source): /teach/calendar renders CalendarWorkspace → useCalendarData (calendarData.ts:59), which loads loadCalendarMetadata → loadCalendarBase (calendarData.ts:33-52). That loader never reads pay_periods, for any role. Your change is in useOps.ts loadOpsBase, which this page does not call. CalendarTab.tsx:631 passes that calendar `data` to persistBatchAttendance, and batchAttendanceReasons.ts:13 sees it absent.
+- Fix: read pay_periods (TEACHER_PERIOD_COLUMNS for a teacher, the admin read for an admin) in loadCalendarBase too, or in useCalendarData when the user teaches; keep teachingScope stripping locked_by. An admin who teaches has the same gap on /admin/calendar.
+- Test ask: a test through loadCalendarMetadata (or useCalendarData) with roles ['teacher'] that asserts the pay_periods select and that batchAttendanceReasons no longer returns 'not-loaded'. The loadOpsData tests pass but do not cover the page that shows the button.
+- Still as before (P11·2 shoulds): "Save drafts" / "บันทึกฉบับร่าง" is enabled with nothing chosen (it then says "Choose at least one class in step 1 first."), and is below the fold at 375 (y 885-892). Focus on open lands on "Close"; fine.
+- Once the dates load, Demo Class A should show only the "0 pupils" reason; I will check that and the request columns on the next head.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 542dcafe, bundle index-Bnzx34yY.js). Password for all: `LocalDemo!2026`.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. /teach/calendar → "Attendance for many classes": today Demo Class A still says "Pay periods did not load" (the defect). In DevTools Network, no pay_periods request. **Never press Save drafts.**
+- admin: same login choice, `demo.admin.a@example.test`. Not changed by this commit.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
