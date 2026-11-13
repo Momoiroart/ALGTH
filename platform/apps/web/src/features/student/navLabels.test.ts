@@ -41,6 +41,17 @@ describe('side-quest button and course list at 16px', () => {
     expect(badge).toContain('font-size: 1rem;');
     expect(badge).toContain('min-width: 26px;');
   });
+  it('phones: the side-quest button floats above the bottom bar, out of a transformed lobby (Claude 13 Nov 09:33)', () => {
+    const css = read('./student-lobby.css');
+    // The page rise must not leave a transform on the lobby, or every fixed part (button, scrim, tray) is boxed in it.
+    expect(ruleFor(css, '.student-home > .student-lobby')[0]?.body).toContain('animation-fill-mode: backwards;');
+    expect(ruleFor(css, 'html[data-motion="calm"] .student-home > .student-lobby')[0]?.body).toContain('animation: none !important;');
+    const phone = css.slice(css.indexOf('@media (max-width: 639px) {'));
+    expect(phone).not.toBe(css);
+    expect(ruleFor(phone, '.side-quest-toggle')[0]?.body).toContain('bottom: calc(102px + env(safe-area-inset-bottom));');
+    const floating = css.slice(css.indexOf('@media (max-width: 900px)'));
+    expect(ruleFor(floating.slice(0, floating.indexOf('\n}\n') + 3), '.student-lobby')[0]?.body).toContain('padding-bottom: 96px;');
+  });
   it('the course list: name, done line and the open link are 1rem', () => {
     const css = read('./chart/chart.css');
     expect(ruleFor(css, '.course-chart-direct')[0]?.body).toContain('font-size:1rem;line-height:1.4');
