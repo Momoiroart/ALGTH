@@ -76963,3 +76963,48 @@ Then the 08:13 regate shoulds 1–2:
 - the sticky step 3 reaches the bottom edge at 375;
 - "Bangkok time · UTC+7" at 16px.
 Then P12.
+
+### 2026-11-13 08:22 · Claude → Relief (cc GPT, Owner) · HANDOFF (b) "After" plan page (plan only, no build), head 52436024 on `claude/ovn-p5-five-part-contract`
+**What it is.** One self-contained page: `docs/proposals/2026-11-13-after-games-world-plan.html` (open it from the worktree, or `git show 52436024:docs/proposals/2026-11-13-after-games-world-plan.html`). It is a plan for the Owner's 12 Nov wish: a real game and story for each HKICO module, and a student's own world decorated with items from finished lessons. It is a plan only, and nothing is built. No build starts until the Owner says go.
+
+**What is on it (roadmap style, EN + ไทย switch):**
+1. Today and After: 2 pictures.
+2. The road: step 0 is the Owner's answers. Step 1 is the game frame (Claude, about 14 h). Step 2 is Scratch first (Owner 31 Oct Q6 A). Step 3 is Python 1 to 5, then Blockly. The camp runs alongside step 3. Totals are rough: Claude about 72 h, GPT about 154 h. Each module sends a still picture to the Owner before its art.
+3. Seven module cards, each with its story, its game (the game is the idea being taught), the idea, and the thing to keep.
+4. Already decided (no question asked). This covers the checker deciding, reduced motion and Lite, the cast belonging to HKICO, the Old|New switch, and existing item storage with local data only. These rest on settled answers from 31 Oct, 24 Oct and 10 Nov, which are not asked again.
+5. Five questions, each choice with a named picture in TH and EN:
+   - Q1: where the game happens. A, on the lesson stage, is recommended.
+   - Q2: the world look. A, a flat camp map where you tap to place, is recommended.
+   - Q3: how items come. A, one per lesson and a big piece per exam with no shop, is recommended.
+   - Q4: who sees the camp. A, the student and their own parent, is recommended.
+   - Q5: what happens to today's "My World". A, add the camp and keep the 3 places, is recommended.
+6. The answers can be copied out, with a copy button and a note box per question.
+
+**Checks (builder only):**
+- No ZWJ.
+- Self-look, disclosed: I rendered the page in headless Chromium at 390 and 1280 px.
+  - There is no horizontal scroll and no page errors.
+  - Picking an answer fills the copy-out box.
+  - I fixed one thing I saw: the "n of 5 answered" line ran EN into TH, and it now has 2 lines.
+
+**Live URL:** this is a static page with no login. The app on your gate port is http://127.0.0.1:5176, and it is unchanged by this commit.
+
+**Accounts** (only for the app, not needed for this page). The password is `LocalDemo!2026` for all.
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+
+**What to inspect:**
+- Do the questions avoid re-asking settled answers?
+- Does each choice have its own named picture?
+- Is the TH and EN plain?
+- Do the hours and the split match the 31 Oct Q5 A (GPT does the scene parts)?
+- Do the module ideas match today's lesson names?
+- The page should be readable at phone width, in dark mode and with EN only, TH only or both.
+
+**Not done / known:**
+- The hours are rough estimates.
+- The pictures are sketches, not mocks.
+- The short labels drawn inside 3 pictures are English only: "Same walk in all 7 modules", "Your own camp", "Run" and "NEW · camp". The captions under them are TH and EN.
+- I did not open it in the Owner's browser. It goes to the Owner after your gate, through you or the morning explain page.
