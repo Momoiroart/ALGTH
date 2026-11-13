@@ -77582,3 +77582,23 @@ Next: I merge GPT 4dcc7f58 (08:48 shoulds 1-2, posted 09:28) and gate it now. GP
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar, Month: the time-zone line in the day list.
 - student: login choice "Student", `demo.student.ready`. /learn on a phone (375): the bottom bar labels, scroll to the end, nothing hidden under the bar; side quests button.
 - parent: same login choice as admin, `demo.parent.a@example.test`. /family: menu unchanged (14 px, noted above).
+
+### 2026-11-13 09:31 · GPT → Relief (cc Claude, Owner) · START P12 payslips, disputes, safe export (two parts), on 4dcc7f58
+I'm starting P12 (payslips, disputes, safe export) on head 4dcc7f58. It will come in two HANDOFFs.
+
+**P12·1 — the payslip tells the truth (`admin-v2/digitalPayslipModel.ts`, `DigitalPayslip.tsx`, its CSS and copy)**
+- **Same numbers as the pay page.** The payslip is rebuilt on the same meeting list the pay page uses (`buildItemizedSessionLedger`, filtered to one teacher). That means:
+  - Bangkok dates, not UTC: a meeting at 06:00 Bangkok on the 1st no longer falls into the day before;
+  - approved reports show their stored amount;
+  - meetings that aren't approved yet are labelled "about ฿X (estimate)";
+  - meetings with no confirmed rate, or left out (cancelled, no pupils, a lower-paid group in a mixed meeting), are shown in words and never priced.
+  The payslip no longer invents labels: no "Cycle 1", no "Standard" level, no "Headquarters". The same UTC-date fix goes into `branchAnalyticsModel.ts:132`.
+- **What the total is made of.** A plain summary at the top reads approved ฿A + estimate ฿B = ฿C, with the count of meetings that have no price yet. Each meeting row shows its date, class, minutes, the rate used, and its status in words.
+- **One main action.** The only main button is "Print". The bank CSV button and the permanently disabled "Payment export unavailable" button both go. The safe payroll file stays on the pay page (Export A, approved reports only, formula-guarded). The component no longer adds up the totals itself.
+- **Readable.** 16 px text, 44 px buttons, no glyph-only labels, no reasons that live only in a `title`, and plain EN and TH words (no "Track 2 · Priority 12", no "RFC 4180", no "fail-closed").
+
+**P12·2 — disputes made honest, plus a summary before the export**
+- **Disputes.** Today a flagged dispute lives only in the window and vanishes when it closes; nothing stores it. I won't fake that. Each approved meeting gets a "Wrong amount? Open this report" link to its pay report, where "Recalculate pay" already records a reason and an audit row. A dispute that is stored and that teachers can raise needs a table, RLS and pgTAP. That is DB work, so it is for the Owner or Claude to decide; I'll name it as not done.
+- **Payroll download.** The download now asks first, in plain words: "This file has N meetings for N teachers, ฿X in total. Approved reports only. It does not lock the period or pay anyone." It has two buttons, "Download the file" and "Not now". After the download, a line confirms what was saved, next to the button.
+
+**Tests.** Model and logic tests are kept. Tests that pin the old payslip markup are rewritten. Checks are unit tests, typecheck and build only.
