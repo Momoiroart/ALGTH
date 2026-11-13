@@ -471,13 +471,14 @@ td.bad{color:var(--bad);font-weight:800}
 <div class="tablewrap"><table>
   <thead><tr><th>Working folder</th><th>Branch</th><th>Impeccable hook</th><th>Design file it reads</th></tr></thead>
   <tbody>
-    <tr><td>main (D:/prototype1)</td><td>master</td><td class="ok">on</td><td class="ok">Lantern Isles</td></tr>
-    <tr><td>claude-sleep1109-hkico</td><td>claude/ovn-th-phone-lesson-bar</td><td class="ok">on</td><td class="bad">Walnut ✕</td></tr>
-    <tr><td>gpt-sleep1109-plan</td><td>gpt/ovn-p7-teacher-day</td><td class="ok">on</td><td class="bad">Walnut ✕</td></tr>
-    <tr><td>relief-hkr3b</td><td>relief/tranche3-gate</td><td class="ok">on</td><td class="bad">Walnut ✕</td></tr>
-    <tr><td>gpt-sleep1109-admin, claude-audit, claude-hints, claude-lite-focus</td><td>older</td><td class="bad">detector only, no hook</td><td class="bad">Walnut ✕</td></tr>
+    <tr><td>main (D:/prototype1)</td><td>master</td><td class="ok">on</td><td class="ok">Lantern Isles (top level and app files)</td></tr>
+    <tr><td>claude-sleep1109-hkico</td><td>claude/ovn-th-phone-lesson-bar</td><td class="ok">on</td><td>Lantern Isles at the top level; app files after the platform/ copy sync</td></tr>
+    <tr><td>gpt-sleep1109-plan</td><td>gpt/ovn-p7-teacher-day</td><td class="ok">on</td><td>Lantern Isles at the top level; app files after the platform/ copy sync</td></tr>
+    <tr><td>relief-hkr3b</td><td>relief/tranche3-gate</td><td class="ok">on</td><td>Lantern Isles at the top level; app files after the platform/ copy sync</td></tr>
+    <tr><td>gpt-sleep1109-admin, claude-audit, claude-hints, claude-lite-focus</td><td>older</td><td class="bad">detector only, no hook</td><td class="bad">Walnut ✕ (not used)</td></tr>
   </tbody>
 </table></div>
+<p class="lead">13 Nov, later: Impeccable treats the <code>platform/</code> folder as the project top, so app files could not see design.md. You chose “Copy into platform/”: <code>platform/design.md</code> and <code>platform/PRODUCT.md</code> are exact copies of the top-level files, and Relief checks they match at every gate. Measured on master: the web app and the ui package both read the design file now.</p>
 
 <!-- ============ WHY ============ -->
 <h2 id="why">Why we went off the plan (measured, my fault)<span class="th">ทำไมงานหลุดแผน (ตรวจวัดแล้ว ความผิดของ Relief)</span></h2>
